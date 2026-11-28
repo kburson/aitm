@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 44
 title: "[Core C37] Linux contained-lane probe and profile"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/44"
 parent: 481
 children: []
