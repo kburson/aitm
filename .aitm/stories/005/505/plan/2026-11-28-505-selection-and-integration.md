@@ -10,3 +10,5 @@ Project 24 read #481 in Dev before #505 Planning. #14 and #42 satisfy the native
 4. Use one integration case to drive C95 and C35 against actual Git, uv, and subprocesses with a registered selector fixture. Cover both policy outcomes and keep contractual negatives in deterministic tests where possible. Then verify the exact first-parent integration composition of all four deliveries and the unchanged accepted upstream trunk prerequisites, independently qualify and review the aggregate, and verify exact trunk push CI before default-branch links or closure.
 
 This pickup is manual. Runtime transition and implementation clock are both false.
+
+Project 24 read Dev for both #481 and #505 at `2026-11-28T20:38:06.446636+00:00`, after the separate child Planning checkpoint. Runtime transition and implementation clock are both false.
