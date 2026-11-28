@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 77
 title: "[Core C73] Source-review envelope and independence validation"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/77"
 parent: 482
 children: []
 blocking: [45, 511]
 blocked-by: [8, 12, 21, 32]
 created: "2026-11-09T13:42:08Z"
-updated: "2026-11-28T21:15:56Z"
+updated: "2026-11-28T21:25:49.639002+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
