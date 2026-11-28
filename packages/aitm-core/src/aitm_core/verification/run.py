@@ -14,9 +14,11 @@ from aitm_core.execution.executor import (
     ProcessOutcome,
     dispatch,
 )
+from aitm_core.ext.registry import load_extensions
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
-from aitm_core.services import preflight_policy
+from aitm_core.models.selection import SelectionRequest
+from aitm_core.services import ServicePorts, preflight_policy
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
@@ -25,6 +27,7 @@ from aitm_core.verification.capture import _discard, capture_inputs
 from aitm_core.verification.lanes import LaunchResources, select_lane
 from aitm_core.verification.provision import provision, validate_environment
 from aitm_core.verification.receipts import VerificationReceipt
+from aitm_core.verification.selection import resolve_test_selection
 
 EXECUTOR = "core.managed-verification/v1"
 
@@ -57,6 +60,8 @@ def run_verification(
     binding_id: str,
     generation: int,
     session: str,
+    *,
+    ports: ServicePorts = ServicePorts(),
 ) -> CommandResult:
     operation = uuid4().hex
 
@@ -67,7 +72,7 @@ def run_verification(
 
     capture = None
     try:
-        checked = preflight_policy(installation)
+        checked = preflight_policy(installation, ports=ports)
         policy = checked.policy
         if checked.outcome != LocalOutcome.COMPLETED or policy is None:
             return result(
@@ -85,6 +90,31 @@ def run_verification(
                 StoryRef(story=story), binding_id, generation, session
             )
         capture = capture_inputs(installation, binding, policy)
+        if binding.source is None:
+            return result(
+                LocalOutcome.REFUSED, "The exact selection baseline is unavailable."
+            )
+        registry = (
+            load_extensions(policy, ports.extension_declarations)
+            if test.selection is not None
+            else None
+        )
+        selection = resolve_test_selection(
+            SelectionRequest(base=binding.source, manifest=capture.manifest),
+            policy,
+            registry,
+        )
+        if selection.command is None:
+            outcome = (
+                LocalOutcome.UNAVAILABLE
+                if selection.mode == "hold"
+                else LocalOutcome.REFUSED
+            )
+            return result(
+                outcome,
+                selection.model_dump_json(),
+                ("test-selection",) if selection.mode == "hold" else (),
+            )
         prepared = provision(installation, binding, policy, capture, offline=True)
         environment = prepared.prepared
         if environment is None:
@@ -117,9 +147,11 @@ def run_verification(
         )
         with TemporaryDirectory(prefix="aitm-verification-") as scratch:
             launch = lane.command(
-                LaunchResources(capture, environment, Path(scratch), test.command)
+                LaunchResources(capture, environment, Path(scratch), selection.command)
             )
-            service = AdmissionService(installation, verify_capture=verify_capture)
+            service = AdmissionService(
+                installation, ports=ports, verify_capture=verify_capture
+            )
             decision = service.admit(request)
             admission = decision.admission
             if admission is None:
@@ -159,6 +191,7 @@ def run_verification(
                         selected_assurance=test.assurance,
                         proven_assurance=capability.assurance,
                         command=launch.argv,
+                        selection=selection,
                         result=verdict,
                         exit_code=code,
                         stdout_sha256=_log_digest(stdout),

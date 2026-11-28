@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from aitm_core.models.events import EVENT_TYPE_PATTERN
 from aitm_core.models.lifecycle import RepositoryPath, StoryKind, Text
+from aitm_core.models.selection import SelectionRequest, SelectorProof
 from aitm_core.providers.backlog import BacklogProvider
 from aitm_core.providers.githost import GitHostProvider
 from aitm_core.providers.managed import ManagedProviderRegistration
@@ -97,6 +98,12 @@ class InitStepRegistration(Registration):
     factory: Callable[[], object]
 
 
+class TestSelectorRegistration(Registration):
+    id: Identifier
+    version: Version
+    select: Callable[[SelectionRequest], SelectorProof]
+
+
 class Extension(Registration):
     """Installed declaration. Construction and lookup leave all factories lazy."""
 
@@ -116,3 +123,4 @@ class Extension(Registration):
     githost_factory: Callable[[], GitHostProvider] | None = None
     managed_provider: ManagedProviderRegistration | None = None
     config_model: type[BaseModel] | None = None
+    test_selector: TestSelectorRegistration | None = None
