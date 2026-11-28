@@ -9,3 +9,5 @@ Rank 30 follows #42 and #43, both Closed/Completed and Done. Project 24 read par
 3. Qualify the real installed init, doctor and test routes with one external-contract integration node. Prove absent undeclared content, isolated network, read-only source and dependency mounts, writable scratch, and inherited restrictions. Retain the separate captured-export case. Use deterministic tests for profile path, mounts and assurance states.
 
 This manual Planning pickup records accepted scope applicability. Runtime transition and implementation clock are both false.
+
+Project 24 read Dev for both #481 and #44 at `2026-11-28T20:18:54.598905+00:00`, after the separate child Planning checkpoint. Runtime transition and implementation clock are both false.
