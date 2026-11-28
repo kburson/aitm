@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 77
 title: "[Core C73] Source-review envelope and independence validation"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/77"
 parent: 482
 children: []
 blocking: [45, 511]
 blocked-by: [8, 12, 21, 32]
 created: "2026-11-09T13:42:08Z"
-updated: "2026-11-28T21:25:49.639002+00:00"
+updated: "2026-11-28T21:29:05.966840+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -88,3 +88,7 @@ The current accepted parent section is published `bd4adf06c90fcf02bf0930bbdec5d4
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #482 with scope entry **C73**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Delivery
+
+[Native Linked PR #606](https://github.com/kburson/aitm/pull/606) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-77-delivery.md).
