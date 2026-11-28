@@ -137,6 +137,8 @@ def _declarations(
             *manifest.init_steps,
         ):
             admit(manifest.namespace, item.id)
+        if manifest.test_selector is not None:
+            admit(manifest.namespace, manifest.test_selector.id)
     return capabilities
 
 
