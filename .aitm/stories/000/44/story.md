@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 44
 title: "[Core C37] Linux contained-lane probe and profile"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/44"
 parent: 481
 children: []
@@ -106,3 +106,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Manual pickup
 
 [Planning and proof basis](plan/2026-11-28-44-linux-containment.md).
+
+## Delivery
+
+[Native Linked PR #603](https://github.com/kburson/aitm/pull/603) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-44-delivery.md).

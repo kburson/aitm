@@ -1,0 +1,18 @@
+2026-11-28T20:23:03Z
+Source head: 81d071eca6c9a0320ca44207da5b2b345840f88f
+Tree: 0419bd72877baad9e0ed3da99c5619b6790539e4
+Parent: 42aa553d368bc183320c3a0139333179fec44c9c
+Image: sha256:57ea5aa3bc4a226dbd6ef4d09b00725ab4ae5163130fd766513c2a5858d06fae
+Positive fixture: disposable non-root container, per-container seccomp=unconfined and systempaths=unconfined. No host sysctl or global permission edits.
+Linux 7.0.12-linuxkit aarch64
+uid=10001(proof) gid=10001(proof) groups=10001(proof)
+bubblewrap 0.8.0
+ff5add553bea12a45c18ebe6c67d3ed637052b869a1ca2fc5d74a6a2e8c5cce6  /usr/bin/bwrap
+uv 0.10.6
+Python 3.13.18
+..............                                                           [100%]
+14 passed in 17.08s
+Denial fixture: same disposable non-root image, default container security settings.
+ContainmentCapability(assurance=None, reason='Linux Bubblewrap could not enforce the required namespaces and mounts (exit 1).')
+.                                                                        [100%]
+1 passed in 2.12s

@@ -1,0 +1,13 @@
+{
+  "landing": "38fb280f1ad7000a9c8baa38be836580bb93421f",
+  "tree": "0419bd72877baad9e0ed3da99c5619b6790539e4",
+  "ordered_parents": [
+    "42aa553d368bc183320c3a0139333179fec44c9c",
+    "81d071eca6c9a0320ca44207da5b2b345840f88f"
+  ],
+  "synthetic_merge": "091594a6f9577af22949d25f73f95d37118fbd2d",
+  "target_ref": "codex/core-481-integration",
+  "origin_trunk": "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92",
+  "merged_at": "2026-11-28T20:34:57Z",
+  "github_and_git_verified": true
+}
