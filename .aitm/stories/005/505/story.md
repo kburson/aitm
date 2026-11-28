@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 505
 title: "[Core C95] Test selection policy and execution receipt"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/505"
 parent: 481
 children: []
@@ -29,7 +29,7 @@ design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":481,"des
 
 ## Current scope and parent
 
-Parent: #481. Core coordination: #2. State: In review.
+Parent: #481. Core coordination: #2. State: Done.
 
 `src/aitm_core/verification/selection.py` · `resolve_test_selection(request, policy, registry) -> SelectionDecision`. `tests/integration/test_c95.py` binds selector obligations, policy and fallback to the exact capture. Prove baseline fallback and hold for unavailable and no successful fallback laundering for failed execution or invalid proof.
 
@@ -50,3 +50,7 @@ Parent: #481. Core coordination: #2. State: In review.
 ## Selector leaf delivery
 
 [Selector leaf PR #604](https://github.com/kburson/aitm/pull/604) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-505-leaf-delivery.md).
+
+## Verified trunk delivery
+
+[Linked PR #600](https://github.com/kburson/aitm/pull/600) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-505-aggregate-delivery.md).

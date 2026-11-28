@@ -1,0 +1,73 @@
+{
+  "epic": 481,
+  "aggregate_owner": 505,
+  "pr": 600,
+  "base": "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92",
+  "head": "303727b4a87a32325d68784abf6fe916de6178ae",
+  "merge": "2a300341c15d5463395ff6ddf1d63a4a491e1ef9",
+  "tree": "a3293c2ba680d6cea0e78b2a4242c44634d7f951",
+  "ordered_parents": [
+    "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92",
+    "303727b4a87a32325d68784abf6fe916de6178ae"
+  ],
+  "bootstrap": "734695d6c591ac5a73a579703bac6d6832765e0b",
+  "planning": "d1f016d7666e02d058df6f72936fd7bfe33c1342",
+  "accepted_order": [
+    42,
+    43,
+    44,
+    505
+  ],
+  "ordered_product_landings": [
+    {
+      "story": 42,
+      "pr": 601,
+      "landing": "cf814522221adf8f7782778feccb11e9cca155f9",
+      "tree": "76691f100bcfeb3b19a47032b6d54cc2bf4a0331",
+      "ordered_parents": [
+        "734695d6c591ac5a73a579703bac6d6832765e0b",
+        "66c7af3e8b07469f19c50b33e95e96572cdabfc2"
+      ],
+      "planning_path": ".aitm/stories/000/42/plan/2026-11-28-pr-601-delivery.json"
+    },
+    {
+      "story": 43,
+      "pr": 602,
+      "landing": "42aa553d368bc183320c3a0139333179fec44c9c",
+      "tree": "4f0e8d83e75a6964930ae95a4ce35d345cdba61d",
+      "ordered_parents": [
+        "cf814522221adf8f7782778feccb11e9cca155f9",
+        "5e2ae21114670b7320259c759e81e51553837ae5"
+      ],
+      "planning_path": ".aitm/stories/000/43/plan/2026-11-28-pr-602-delivery.json"
+    },
+    {
+      "story": 44,
+      "pr": 603,
+      "landing": "38fb280f1ad7000a9c8baa38be836580bb93421f",
+      "tree": "0419bd72877baad9e0ed3da99c5619b6790539e4",
+      "ordered_parents": [
+        "42aa553d368bc183320c3a0139333179fec44c9c",
+        "81d071eca6c9a0320ca44207da5b2b345840f88f"
+      ],
+      "planning_path": ".aitm/stories/000/44/plan/2026-11-28-pr-603-delivery.json"
+    },
+    {
+      "story": 505,
+      "pr": 604,
+      "landing": "303727b4a87a32325d68784abf6fe916de6178ae",
+      "tree": "a3293c2ba680d6cea0e78b2a4242c44634d7f951",
+      "ordered_parents": [
+        "38fb280f1ad7000a9c8baa38be836580bb93421f",
+        "3b17e07916b11684b0748df1edce71bfe237b084"
+      ],
+      "planning_path": ".aitm/stories/005/505/plan/2026-11-28-pr-604-delivery.json"
+    }
+  ],
+  "upstream_trunk_receipts": {
+    "15": "92de6dce1bf3f094004b133a793f8036875b2004",
+    "31": "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92",
+    "500": "f0d3591c4afab97eebaa22649810b29461b66537"
+  },
+  "accepted_plan": "0945941c6c024b6dd621202b2456696ae1df0154"
+}

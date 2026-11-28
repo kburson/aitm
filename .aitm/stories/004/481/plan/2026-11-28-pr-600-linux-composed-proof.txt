@@ -1,0 +1,16 @@
+2026-11-28T20:54:34Z
+Synthetic merge: 2a300341c15d5463395ff6ddf1d63a4a491e1ef9
+Tree: a3293c2ba680d6cea0e78b2a4242c44634d7f951
+Ordered parents: 9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92 303727b4a87a32325d68784abf6fe916de6178ae
+Image: sha256:57ea5aa3bc4a226dbd6ef4d09b00725ab4ae5163130fd766513c2a5858d06fae
+Positive non-root fixture: Bubblewrap with disposable per-container seccomp and systempaths settings. No host sysctls or global permissions changed.
+Linux 7.0.12-linuxkit aarch64
+uid=10001(proof) gid=10001(proof) groups=10001(proof)
+bubblewrap 0.8.0
+ff5add553bea12a45c18ebe6c67d3ed637052b869a1ca2fc5d74a6a2e8c5cce6  /usr/bin/bwrap
+uv 0.10.6
+...........................                                              [100%]
+27 passed in 31.98s
+Default non-root fixture: captured-export selection and fail-closed Linux containment.
+..                                                                       [100%]
+2 passed in 16.00s

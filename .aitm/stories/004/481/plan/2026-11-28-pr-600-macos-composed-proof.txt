@@ -1,0 +1,13 @@
+2026-11-28T20:54:46Z
+Synthetic merge: 2a300341c15d5463395ff6ddf1d63a4a491e1ef9
+Tree: a3293c2ba680d6cea0e78b2a4242c44634d7f951
+Ordered parents: 9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92 303727b4a87a32325d68784abf6fe916de6178ae
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+arm64
+uv 0.10.6 (a91bcf268 2026-02-24)
+abc5bb136d6b5cce8fa85d789f78e3326c51ca60cae637b2064adfb67a1dcd9a  /usr/bin/sandbox-exec
+Actual macOS fixture: separate captured-export baseline, contained descendants and contained selector execution.
+...                                                                      [100%]
+3 passed in 271.39s (0:04:31)

@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 481
 title: "[Epic] Core — Managed local verification"
 kind: "epic"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/481"
 parent: 1
 children: [42, 43, 44, 505]
@@ -31,7 +31,7 @@ design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"desig
 
 Run exact-candidate baseline and selector fixtures in captured and qualified contained environments.
 
-Parent: #1. Core coordination: #2. State: In review.
+Parent: #1. Core coordination: #2. State: Done.
 
 ## Delivery
 
@@ -55,3 +55,7 @@ Estimate: **14.5 implementation agent-hours**, including verification and review
 ## Manual admission
 
 [Planning and sequencing correction](plan/2026-11-28-manual-admission.md).
+
+## Verified trunk delivery
+
+[Linked PR #600](https://github.com/kburson/aitm/pull/600) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-481-delivery.md).
