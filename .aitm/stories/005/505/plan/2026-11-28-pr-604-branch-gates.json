@@ -1,0 +1,82 @@
+{
+  "baseRefOid": "38fb280f1ad7000a9c8baa38be836580bb93421f",
+  "headRefOid": "3b17e07916b11684b0748df1edce71bfe237b084",
+  "isDraft": false,
+  "mergeStateStatus": "CLEAN",
+  "potentialMergeCommit": {
+    "oid": "3b63663295e93e147d5a3ab85539dfd3ccfc1b67"
+  },
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:45:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876276/job/141111763165",
+      "name": "python-base",
+      "startedAt": "2026-11-28T20:43:25Z",
+      "status": "COMPLETED",
+      "workflowName": "CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:48:51Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876206/job/141111762972",
+      "name": "Core Python",
+      "startedAt": "2026-11-28T20:43:24Z",
+      "status": "COMPLETED",
+      "workflowName": "Core CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:46:33Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876276/job/141111763451",
+      "name": "python",
+      "startedAt": "2026-11-28T20:43:25Z",
+      "status": "COMPLETED",
+      "workflowName": "CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:43:49Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876276/job/141111763461",
+      "name": "quality",
+      "startedAt": "2026-11-28T20:43:25Z",
+      "status": "COMPLETED",
+      "workflowName": "CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:43:40Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876276/job/141111763376",
+      "name": "file-checks",
+      "startedAt": "2026-11-28T20:43:24Z",
+      "status": "COMPLETED",
+      "workflowName": "CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:46:48Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876276/job/141112598962",
+      "name": "collect-evidence",
+      "startedAt": "2026-11-28T20:46:35Z",
+      "status": "COMPLETED",
+      "workflowName": "CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-11-28T20:46:59Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46187876276/job/141112665986",
+      "name": "aitm-ci",
+      "startedAt": "2026-11-28T20:46:50Z",
+      "status": "COMPLETED",
+      "workflowName": "CI"
+    }
+  ]
+}

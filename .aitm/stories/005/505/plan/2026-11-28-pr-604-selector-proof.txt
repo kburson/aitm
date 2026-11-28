@@ -1,0 +1,14 @@
+2026-11-28T20:43:41Z
+Source head: 3b17e07916b11684b0748df1edce71bfe237b084
+Tree: a3293c2ba680d6cea0e78b2a4242c44634d7f951
+Parent: 38fb280f1ad7000a9c8baa38be836580bb93421f
+Captured-export fixture on default non-root Linux container.
+Linux 7.0.12-linuxkit aarch64
+uid=10001(proof) gid=10001(proof) groups=10001(proof)
+uv 0.10.6
+.........................                                                [100%]
+25 passed in 12.97s
+Contained selector fixture on namespace-capable non-root Linux container with scoped seccomp and systempaths settings.
+bubblewrap 0.8.0
+.                                                                        [100%]
+1 passed in 13.39s

@@ -46,3 +46,7 @@ Parent: #481. Core coordination: #2. State: In review.
 ## Manual pickup
 
 [Planning and aggregate proof basis](plan/2026-11-28-505-selection-and-integration.md).
+
+## Selector leaf delivery
+
+[Selector leaf PR #604](https://github.com/kburson/aitm/pull/604) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-28-505-leaf-delivery.md).
