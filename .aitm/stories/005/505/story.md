@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 505
 title: "[Core C95] Test selection policy and execution receipt"
 kind: "story"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/505"
 parent: 481
 children: []
@@ -29,7 +29,7 @@ design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":481,"des
 
 ## Current scope and parent
 
-Parent: #481. Core coordination: #2. State: Ready for Planning.
+Parent: #481. Core coordination: #2. State: Planning.
 
 `src/aitm_core/verification/selection.py` · `resolve_test_selection(request, policy, registry) -> SelectionDecision`. `tests/integration/test_c95.py` binds selector obligations, policy and fallback to the exact capture. Prove baseline fallback and hold for unavailable and no successful fallback laundering for failed execution or invalid proof.
 
@@ -42,3 +42,7 @@ Parent: #481. Core coordination: #2. State: Ready for Planning.
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **40** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #481 with scope entry **C95**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Manual pickup
+
+[Planning and aggregate proof basis](plan/2026-11-28-505-selection-and-integration.md).
