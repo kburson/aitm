@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 505
 title: "[Core C95] Test selection policy and execution receipt"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/505"
 parent: 481
 children: []
@@ -29,7 +29,7 @@ design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":481,"des
 
 ## Current scope and parent
 
-Parent: #481. Core coordination: #2. State: Dev.
+Parent: #481. Core coordination: #2. State: In review.
 
 `src/aitm_core/verification/selection.py` · `resolve_test_selection(request, policy, registry) -> SelectionDecision`. `tests/integration/test_c95.py` binds selector obligations, policy and fallback to the exact capture. Prove baseline fallback and hold for unavailable and no successful fallback laundering for failed execution or invalid proof.
 
