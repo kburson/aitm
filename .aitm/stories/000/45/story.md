@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 45
 title: "[Core C38] Source review evidence and effective pass activation"
 kind: "story"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/45"
 parent: 482
 children: []
 blocking: [46, 49, 52, 57, 61, 63, 65, 79, 80, 506, 511]
 blocked-by: [38, 42, 77]
 created: "2026-11-09T08:02:37Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-11-28T21:30:23Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c38-source-review-evidence-and-effective-pass-activation"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-28-planning-admission.md"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C38", "parent": 482}
