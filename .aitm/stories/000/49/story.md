@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 49
 title: "[Core C42] Atomic sign-off and retained evidence reconstruction"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/49"
 parent: 482
 children: []
 blocking: [51, 52, 57, 61, 62, 63, 65, 79, 80]
 blocked-by: [38, 45, 46]
 created: "2026-11-09T08:02:54Z"
-updated: "2026-11-29T15:01:03.350209+00:00"
+updated: "2026-11-29T15:19:40.652840+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
