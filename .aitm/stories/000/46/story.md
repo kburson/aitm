@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 46
 title: "[Core C39] Positive delivery observation and archival proof"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/46"
 parent: 482
 children: []
 blocking: [47, 48, 49, 52, 65, 79, 80, 507]
 blocked-by: [45]
 created: "2026-11-09T08:02:41Z"
-updated: "2026-11-29T14:35:45.361501+00:00"
+updated: "2026-11-29T14:39:53.936883+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -115,3 +115,7 @@ The current planning estimate is **3.5 implementation agent-hours** (P1/S). The 
 ## Reviewed EP13 amendment
 
 [Accepted EP13 contract and proof allocation](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).
+
+## Delivery
+
+[Native Linked PR #610](https://github.com/kburson/aitm/pull/610) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-46-delivery.md).
