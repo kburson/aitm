@@ -354,6 +354,16 @@ class DeliverableValidated(AttemptObservation):
     proof_refs: Proofs
 
 
+class DeliveryAdmitted(AttemptObservation):
+    intent: Digest
+    claim: Digest
+    path: RepositoryPath
+    binding: Text
+    target: Text
+    previous: Commit
+    result: Commit
+
+
 class DeliveryVerified(AttemptObservation):
     source: SourceSnapshot | None
     deliverable_digest: Digest | None
