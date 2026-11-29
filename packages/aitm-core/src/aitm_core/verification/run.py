@@ -4,7 +4,7 @@ from hashlib import file_digest
 from json import dumps
 from pathlib import Path
 from subprocess import DEVNULL, Popen
-from tempfile import TemporaryDirectory, mkdtemp
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from aitm_core.execution.admission import AdmissionService, ExecutionRequest
@@ -158,7 +158,8 @@ def run_verification(
                 return decision.command
             logs = state_directory(installation.repository) / "verification" / "runs"
             logs.mkdir(parents=True, exist_ok=True, mode=0o700)
-            directory = Path(mkdtemp(prefix=f"{request.execution_id}-", dir=logs))
+            directory = logs / request.execution_id
+            directory.mkdir(mode=0o700)
             stdout = directory / "stdout.log"
             stderr = directory / "stderr.log"
             receipt_path = directory / "receipt.json"
@@ -197,7 +198,7 @@ def run_verification(
                         stdout_sha256=_log_digest(stdout),
                         stderr_sha256=_log_digest(stderr),
                     )
-                    proof = receipt.retain(receipt_path)
+                    proof = receipt.retain(receipt_path, capture.manifest)
                     return ProcessOutcome(
                         "passed" if verdict == "passed" else "failed", proof
                     )

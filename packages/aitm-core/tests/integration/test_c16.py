@@ -2,14 +2,29 @@
 
 import json
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from subprocess import run
 from sys import executable
+from uuid import uuid4
 
 import pytest
 
-from aitm_core.models.attempts import BindingPurpose, RecoveryAuthority, SourceSnapshot
+from aitm_core.events import core_reducers, fold
+from aitm_core.models.attempts import (
+    AttemptClosed,
+    AttemptStarted,
+    BindingPurpose,
+    ClockChanged,
+    RecoveryAuthority,
+    SourceSnapshot,
+)
 from aitm_core.models.binding import StoryRef
+from aitm_core.models.events import EventActor
+from aitm_core.models.operations import OperationOwner
+from aitm_core.relationships import EventContext
+from aitm_core.rules.trips import _append
+from aitm_core.services import preflight_policy
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import (
@@ -35,6 +50,63 @@ def cli(root, *args):
         check=False,
     )
     return json.loads(result.stdout)
+
+
+def set_attempt_boundary(root, binding, *, start):
+    installation, _ = _active_installation(Repository(root, RECORDS))
+    store = installation.repository
+    policy = preflight_policy(installation).policy
+    assert policy is not None
+    before = store.tip()
+    raw = store.read_blobs(before.tree, (EVENTS,))[EVENTS]
+    state = fold(raw.splitlines(keepends=True), core_reducers())
+    now = datetime.now(UTC)
+    context = EventContext(
+        uuid4().hex,
+        OperationOwner(actor=EventActor(kind="tool")),
+        now.isoformat(),
+        policy.source.digest,
+    )
+    coordinates = {"attempt": binding["attempt"], "generation": binding["generation"]}
+    if start:
+        kind = "core.attempt.started"
+        record = AttemptStarted(
+            **coordinates,
+            plan_generation=1,
+            source=SourceSnapshot(**binding["source"]),
+            binding=binding["identity"],
+            allowance_millis=1000,
+        )
+        prior, mode = None, "active"
+    else:
+        kind = "core.attempt.closed"
+        record = AttemptClosed(
+            **coordinates,
+            from_clock="active",
+            disposition="abandoned",
+            reason="fixture authorizes a fresh scrap attempt",
+        )
+        prior, mode = "active", "terminal-closed"
+    clock = ClockChanged(
+        **coordinates,
+        cause_event_id=f"{context.operation}:boundary:16",
+        **{"from": prior, "to": mode},
+        observed_at=now,
+        used_millis=0,
+    )
+    append = _append(
+        context,
+        state,
+        raw,
+        [(kind, record, "boundary"), ("core.attempt.clock.changed", clock, "clock")],
+        include_null_data=True,
+    )
+    current = store.create_commit(
+        before,
+        {EVENTS: raw + b"\n".join(append.records) + b"\n"},
+        "fixture attempt boundary",
+    )
+    assert store.compare_and_swap(current.revision, before.revision)
 
 
 def test_binding_generation(repository, policy_inputs, tmp_path_factory, monkeypatch):
@@ -175,6 +247,7 @@ def test_binding_generation(repository, policy_inputs, tmp_path_factory, monkeyp
     assert claim["branch"] == "refs/heads/other"
     assert claim["source"] == {"commit": code, "tree": tree}
 
+    set_attempt_boundary(other, claim, start=True)
     (other / PLAN).write_bytes(b"Refactor retains authored work\n")
     refactored = cli(
         other,
@@ -200,6 +273,8 @@ def test_binding_generation(repository, policy_inputs, tmp_path_factory, monkeyp
     assert (
         Path(refactored["evidence"][1]) / PLAN
     ).read_bytes() == b"Refactor retains authored work\n"
+    refactored_claim = json.loads(refactored["evidence"][0])
+    set_attempt_boundary(other, refactored_claim, start=False)
     scrapped = cli(
         other,
         "bind",

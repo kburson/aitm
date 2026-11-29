@@ -76,6 +76,16 @@ class AttemptReconciled(AttemptBoundary):
     binding: Text
 
 
+class ImplementationRebound(AttemptBoundary):
+    prior_generation: Positive
+    prior_binding: Text
+    binding: Text
+    source: SourceSnapshot
+    branch: Text
+    recovery_id: Text
+    observed_at: AwareDatetime
+
+
 class AttemptClosed(AttemptBoundary):
     from_clock: ClockMode
     disposition: Literal[
@@ -159,6 +169,22 @@ class AttemptRecord(AttemptFact):
         default_factory=dict
     )
     executions: dict[str, tuple[ExecutionRecorded, ...]] = Field(default_factory=dict)
+    initial_implementation_event: Text | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    implementation_rebounds: tuple[ImplementationRebound, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
+    @property
+    def activity_generations(self) -> tuple[tuple[int, str | None], ...]:
+        return (
+            *(
+                (change.prior_generation, change.prior_binding)
+                for change in self.implementation_rebounds
+            ),
+            (self.generation, self.binding),
+        )
 
     @property
     def source(self) -> SourceSnapshot | None:
