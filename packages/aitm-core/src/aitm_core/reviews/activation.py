@@ -127,7 +127,7 @@ class _View:
         return self.authority.workspace.repo
 
 
-def _load(authority: ReviewAuthority) -> _View:
+def _load(authority: ReviewAuthority, *, allow_closed: bool = False) -> _View:
     workspace = authority.workspace
     bind = authority.require()
     if bind.purpose != BindingPurpose.IMPLEMENTATION:
@@ -160,7 +160,11 @@ def _load(authority: ReviewAuthority) -> _View:
     state = fold(raw.splitlines(keepends=True), core_reducers())
     life = state.domains.get("lifecycle")
     attempt = current_attempt(state)
-    if not isinstance(life, LifecycleState) or attempt is None or attempt.closed:
+    if (
+        not isinstance(life, LifecycleState)
+        or attempt is None
+        or (attempt.closed and not allow_closed)
+    ):
         raise ReviewUnavailable("There is no open attempt eligible for review.")
     if state.story_id != authority.story or (
         bind.attempt,

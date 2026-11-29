@@ -293,9 +293,16 @@ def preflight_attempt(
             }
             and mode == "enforce"
         ):
-            return TripResult(
-                _preflight(PreflightOutcome.BLOCKED, "Expansion resolution is pending.")
-            )
+            from aitm_core.signoff import qualified_related_closeout
+
+            if not qualified_related_closeout(
+                context.operation, story, expansion_child(state, key)
+            ):
+                return TripResult(
+                    _preflight(
+                        PreflightOutcome.BLOCKED, "Expansion resolution is pending."
+                    )
+                )
     if observations is None:
         unqualified_scope = not scope and any(
             not attempt.closed for attempt in context.attempts

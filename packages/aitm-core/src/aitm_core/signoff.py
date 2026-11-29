@@ -1,0 +1,671 @@
+"""Commit authored sign-off, outcome and terminal authority in a single operation."""
+
+from dataclasses import replace
+from datetime import UTC, datetime
+from hashlib import sha256
+from pathlib import PurePosixPath
+from typing import Annotated, Literal, Self
+
+import rfc8785
+from pydantic import ConfigDict, Field, model_validator
+
+from aitm_core.activity import retained_activity
+from aitm_core.evidence import CloseEvidence, inspect_close_evidence
+from aitm_core.machine.guards import GuardCall, GuardDecision
+from aitm_core.machine.obligations import HOSTED_DELIVERY
+from aitm_core.machine.profile import load_profile
+from aitm_core.models.attempts import AttemptFact, ClockChanged, Positive
+from aitm_core.models.common import CommandResult, LocalOutcome
+from aitm_core.models.events import DIGEST, validate_envelope
+from aitm_core.models.evidence import ExpansionResolved, OutcomeRecorded, SessionEnded
+from aitm_core.models.lifecycle import (
+    LinkChange,
+    SigningAgent,
+    Signoff,
+    StateChange,
+    WorkflowEdge,
+    WorkflowObservation,
+)
+from aitm_core.models.operations import (
+    AuthorityOrigin,
+    BlobWrite,
+    FinalizationIntent,
+    Operation,
+    OperationCategory,
+    ReadExpectation,
+    RelatedWriteSet,
+    WriteAuthorization,
+    repository_path,
+    story_event_path,
+)
+from aitm_core.outcomes import CloseOutcomeInput, build_close_outcome
+from aitm_core.relationships import EventContext, read_graph
+from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable, _load
+from aitm_core.rules.timing import engagement
+from aitm_core.rules.trips import (
+    _append,
+    _stop_rows,
+    current_attempt,
+    expansion_child,
+    facts,
+)
+from aitm_core.services import mutate
+from aitm_core.splitting import _pending_authority
+from aitm_core.store.backend import OperationResult
+
+
+class SignoffRefused(ValueError):
+    """Sign-off conflicts with the authored request or retained authority."""
+
+
+class RetroInput(AttemptFact):
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        strict=True,
+        ser_json_bytes="base64",
+        val_json_bytes="base64",
+    )
+
+    story: Positive
+    path: str
+    content: bytes
+    confidence: Annotated[int, Field(ge=1, le=5)]
+    by: SigningAgent
+    advisory_unverified: bool = False
+
+    @model_validator(mode="after")
+    def usable(self) -> Self:
+        root = PurePosixPath(story_event_path(self.story)).parent / "retro"
+        path = PurePosixPath(repository_path(self.path))
+        if (
+            not path.is_relative_to(root)
+            or path.suffix != ".md"
+            or not self.content.decode("utf-8").strip()
+            or b"\0" in self.content
+            or not self.by.session
+        ):
+            raise ValueError(
+                "Sign-off requires nonempty authored Markdown inside the story retrospective directory and an agent session."
+            )
+        return self
+
+    @property
+    def digest(self) -> str:
+        return sha256(self.content).hexdigest()
+
+
+class CloseReceipt(AttemptFact):
+    schema_version: Literal["aitm.close-receipt/v1"] = Field(
+        default="aitm.close-receipt/v1", alias="schema"
+    )
+    operation: str
+    story: Positive
+    attempt: str
+    generation: Positive
+    policy: DIGEST
+    workflow: WorkflowObservation
+    disposition: Literal["delivered", "unverified"]
+    retro: str
+    retro_digest: DIGEST
+    confidence: Annotated[int, Field(ge=1, le=5)]
+    author: SigningAgent
+    delivery_digest: DIGEST | None
+    proof_refs: tuple[str, ...]
+    expansion_origin: Positive | None = None
+
+    @property
+    def content(self) -> bytes:
+        return rfc8785.dumps(self.model_dump(mode="json", by_alias=True))
+
+
+def _identity(view, retro: RetroInput) -> str:
+    wire = (
+        retro.story,
+        view.attempt.started.attempt,
+        view.attempt.generation,
+        retro.path,
+        retro.digest,
+        retro.confidence,
+        retro.by.model_dump(mode="json"),
+        retro.advisory_unverified,
+    )
+    return "closeout-" + sha256(rfc8785.dumps(wire)).hexdigest()
+
+
+def _close_path(story: int, operation: str) -> str:
+    root = PurePosixPath(story_event_path(story)).parent
+    return f"{root}/evidence/closeout/{operation}.json"
+
+
+def _result(
+    view, identity, local: LocalOutcome, reason: str, pending=()
+) -> OperationResult:
+    return OperationResult(
+        CommandResult(
+            operation_id=identity,
+            local=local,
+            publication=view.publication,
+            evidence=(reason,),
+            pending=pending,
+        ),
+        view.snapshot,
+        reason,
+    )
+
+
+def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
+    path = _close_path(view.story, identity)
+    blobs = view.repo.read_blobs(view.snapshot.tree, (path, retro.path))
+    authored = blobs[retro.path]
+    if blobs[path] is None or authored != retro.content:
+        raise SignoffRefused(
+            "The terminal story was closed by another request or its proof changed."
+        )
+    receipt = CloseReceipt.model_validate_json(blobs[path])
+    rows = [validate_envelope(raw) for raw in view.raw.splitlines(keepends=True)]
+    batch = [row for row in rows if row.operation_id == identity]
+    expected = {
+        "core.signoff.recorded",
+        "core.outcome.recorded",
+        "core.state.changed",
+        "core.attempt.closed",
+        "core.attempt.clock.changed",
+        "core.session.ended",
+    }
+    by_type = {row.type: row for row in batch}
+    if not expected.issubset(by_type) or len(by_type) != len(batch):
+        raise SignoffRefused("The exact closeout batch cannot be reconstructed.")
+    from json import dumps
+
+    signed = Signoff.model_validate_json(dumps(by_type["core.signoff.recorded"].data))
+    outcome = OutcomeRecorded.model_validate_json(
+        dumps(by_type["core.outcome.recorded"].data)
+    )
+    ended = SessionEnded.model_validate_json(dumps(by_type["core.session.ended"].data))
+    receipt_ref = f"close-receipt:{sha256(receipt.content).hexdigest()}"
+    if (
+        (signed.retro, signed.confidence, signed.by)
+        != (retro.path, retro.confidence, retro.by)
+        or signed.verdict
+        != ("delivered" if receipt.disposition == "delivered" else "not-delivered")
+        or (outcome.phase, outcome.workflow, outcome.disposition, outcome.proof_refs)
+        != (
+            "close",
+            receipt.workflow,
+            receipt.disposition,
+            (*receipt.proof_refs, receipt_ref),
+        )
+        or (ended.session, ended.binding, ended.generation, ended.attempt)
+        != (
+            view.binding.session,
+            view.binding.identity,
+            receipt.generation,
+            receipt.attempt,
+        )
+        or (
+            receipt.operation,
+            receipt.story,
+            receipt.attempt,
+            receipt.generation,
+            receipt.author,
+            receipt.retro_digest,
+            receipt.confidence,
+        )
+        != (
+            identity,
+            view.story,
+            view.attempt.started.attempt,
+            view.attempt.generation,
+            retro.by,
+            retro.digest,
+            retro.confidence,
+        )
+        or receipt.content != blobs[path]
+        or receipt.retro != retro.path
+        or view.life.workflow_state != receipt.workflow
+        or view.life.transitions[-1].disposition != receipt.disposition
+    ):
+        raise SignoffRefused("The exact closeout batch cannot be reconstructed.")
+    if receipt.expansion_origin is not None:
+        related_path = story_event_path(receipt.expansion_origin)
+        related = view.repo.read_blobs(view.snapshot.tree, (related_path,))[
+            related_path
+        ]
+        if related is None:
+            raise SignoffRefused("The retained expansion resolution is missing.")
+        related_rows = [
+            row
+            for raw in related.splitlines(keepends=True)
+            if (row := validate_envelope(raw)).operation_id == identity
+        ]
+        if (
+            tuple(row.type for row in related_rows)
+            != (
+                "core.link.changed",
+                "core.expansion.resolved",
+                "core.attempt.clock.changed",
+            )
+            or related_rows[1].data.get("child") != view.story
+            or related_rows[1].data.get("proof_refs") != [path]
+        ):
+            raise SignoffRefused(
+                "The retained expansion resolution disagrees with the closeout."
+            )
+    return _result(
+        view,
+        identity,
+        LocalOutcome.COMPLETED,
+        f"Retained exact sign-off for {receipt.disposition}.",
+    )
+
+
+def _workflow(view):
+    profile = load_profile(view.policy)
+    source = view.life.workflow_state
+    target = profile.lifecycle.terminal
+    edge = next(
+        (
+            item
+            for item in profile.ordinary_edges
+            if (item.source, item.target, item.operation)
+            == (source.state_id, target, HOSTED_DELIVERY.finalize)
+        ),
+        None,
+    )
+    if edge is None or (source.workflow_id, source.revision) != (
+        profile.id,
+        profile.source.digest,
+    ):
+        raise SignoffRefused("The committed workflow has no current sign-off edge.")
+    destination = WorkflowObservation(
+        workflow_id=profile.id,
+        revision=profile.source.digest,
+        state_id=target,
+        label=next(row.label for row in profile.states if row.id == target),
+        terminal=True,
+    )
+    return profile, edge, destination
+
+
+def _guards(view, profile, edge, basis: CloseEvidence, disposition):
+    previous = next(row for row in profile.states if row.id == edge.source)
+    target = next(row for row in profile.states if row.id == edge.target)
+    owner = {
+        HOSTED_DELIVERY.closeout_guard,
+        HOSTED_DELIVERY.terminal_guard,
+        HOSTED_DELIVERY.delivered_guard,
+    }
+    story_path = story_event_path(view.story)
+    blobs = view.repo.read_blobs(
+        view.snapshot.tree, (story_path, *(item.path for item in basis.reads))
+    )
+    requested = (
+        *(("onExit", flag) for flag in previous.on_exit),
+        *(("edge", flag) for flag in edge.guards),
+        *(("onEnter", flag) for flag in target.on_enter),
+    )
+    reads = []
+    for phase, identifier in requested:
+        if identifier in owner:
+            if (
+                identifier == HOSTED_DELIVERY.delivered_guard
+                and disposition != "delivered"
+            ):
+                raise SignoffRefused("This edge requires verified delivery.")
+            continue
+        check = view.authority.ports.story_exit_guards
+        call = GuardCall(
+            identifier,
+            1,
+            phase,
+            view.snapshot,
+            view.life,
+            edge,
+            blobs,
+            view.policy.source.digest,
+        )
+        result = check(call) if callable(check) else None
+        if not isinstance(result, GuardDecision) or result.status != "pass":
+            raise ReviewUnavailable(
+                f"Required closeout guard is unavailable or refused: {identifier}."
+            )
+        reads.extend(result.reads)
+    return tuple(reads)
+
+
+def _related(view, context, disposition, rows, close_path):
+    if disposition != "delivered" or not view.life.relationships.blocking:
+        return None, (), ()
+    graph = read_graph(view.repo, view.snapshot)
+    origins = []
+    for number in view.life.relationships.blocking:
+        related = graph.states.get(number)
+        active = current_attempt(related) if related is not None else None
+        if (
+            active is not None
+            and not active.closed
+            and expansion_child(related, active.started.attempt) == view.story
+        ):
+            origins.append((number, related, active))
+    if not origins:
+        return None, (), ()
+    if len(origins) != 1:
+        raise SignoffRefused("No unique origin owns the required expansion resolution.")
+    number, state, attempt = origins[0]
+    path = story_event_path(number)
+    raw = graph.logs[path]
+    left, right = graph.stories[number].relationships, view.life.relationships
+    if attempt.clock_mode != "expansion-paused" or view.story not in left.blocked_by:
+        raise SignoffRefused(
+            "The linked expansion is no longer eligible for atomic resolution."
+        )
+    proof = ExpansionResolved(
+        attempt=attempt.started.attempt,
+        generation=attempt.generation,
+        child=view.story,
+        dependency=view.story,
+        disposition="delivered",
+        proof_refs=(close_path,),
+    )
+    clock = ClockChanged(
+        attempt=attempt.started.attempt,
+        generation=attempt.generation,
+        cause_event_id=f"{context.operation}:expansion-delivered:{number}",
+        **{"from": "expansion-paused", "to": "active"},
+        observed_at=datetime.fromisoformat(context.stamp),
+        used_millis=attempt.used_millis,
+    )
+    rows.append(
+        (
+            "core.link.changed",
+            LinkChange(
+                before=right,
+                after=right.model_copy(
+                    update={
+                        "blocking": tuple(
+                            item for item in right.blocking if item != number
+                        )
+                    }
+                ),
+            ),
+            "resolve-origin-link",
+        )
+    )
+    event = _append(
+        context,
+        state,
+        raw,
+        [
+            (
+                "core.link.changed",
+                LinkChange(
+                    before=left,
+                    after=left.model_copy(
+                        update={
+                            "blocked_by": tuple(
+                                item for item in left.blocked_by if item != view.story
+                            )
+                        }
+                    ),
+                ),
+                "resolve-child-link",
+            ),
+            ("core.expansion.resolved", proof, "expansion-delivered"),
+            ("core.attempt.clock.changed", clock, "expansion-clock"),
+        ],
+    )
+    return (
+        number,
+        (event,),
+        (ReadExpectation(path=path, digest=sha256(raw).hexdigest()),),
+    )
+
+
+def qualified_related_closeout(operation, origin: int, child: int | None) -> bool:
+    """Allow only the existing delivered-child expansion boundary through C31 pause."""
+    if operation.intent.kind != "closeout.signoff" or child is None:
+        return False
+    by_story = {
+        item.story: tuple(validate_envelope(raw) for raw in item.records)
+        for item in operation.change.events
+    }
+    parent = by_story.get(origin, ())
+    sibling = by_story.get(child, ())
+    return (
+        tuple(row.type for row in parent)
+        == (
+            "core.link.changed",
+            "core.expansion.resolved",
+            "core.attempt.clock.changed",
+        )
+        and parent[1].data.get("child") == child
+        and parent[1].data.get("disposition") == "delivered"
+        and any(
+            row.type == "core.state.changed"
+            and row.data.get("disposition") == "delivered"
+            for row in sibling
+        )
+    )
+
+
+def _deduplicate_reads(reads):
+    pinned = {}
+    for item in reads:
+        if item.path in pinned and pinned[item.path] != item:
+            raise SignoffRefused(
+                "Closeout evidence changed between predecessor checks."
+            )
+        pinned[item.path] = item
+    return tuple(pinned.values())
+
+
+def _disposition(
+    basis: CloseEvidence, mode: str, explicit: bool
+) -> Literal["delivered", "unverified"] | None:
+    if basis.proof is None:
+        return "unverified" if explicit and mode == "advisory" else None
+    if explicit:
+        raise SignoffRefused("Verified delivery requires a delivered sign-off.")
+    return "delivered"
+
+
+def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
+    if view.life.workflow_state.terminal:
+        return _replay(view, retro, identity)
+    attempt = view.attempt
+    if (
+        attempt.closed
+        or attempt.clock_mode not in ("active", "review-stopped")
+        or _pending_authority(view.state)
+        or any(rows[-1].phase != "finished" for rows in attempt.executions.values())
+    ):
+        raise SignoffRefused(
+            "Unresolved attempt or execution authority fences sign-off."
+        )
+    profile, edge, destination = _workflow(view)
+    basis = inspect_close_evidence(view)
+    mode = view.policy.config.enforcement.mode
+    disposition = _disposition(basis, mode, retro.advisory_unverified)
+    if disposition is None:
+        assert basis.requirement is not None
+        return _result(
+            view,
+            identity,
+            LocalOutcome.UNAVAILABLE,
+            basis.requirement.value,
+            (basis.requirement.value,),
+        )
+    guard_reads = _guards(view, profile, edge, basis, disposition)
+    context = EventContext(
+        identity,
+        view.authority.owner,
+        datetime.now(UTC).isoformat(),
+        view.policy.source.digest,
+    )
+    close_path = _close_path(view.story, identity)
+    prior = view.repo.read_blobs(view.snapshot.tree, (retro.path, close_path))
+    if prior[close_path] is not None or prior[retro.path] not in (None, retro.content):
+        raise SignoffRefused(
+            "The retrospective or close receipt already has conflicting bytes."
+        )
+    references = (*basis.proof_refs, f"retro:{retro.path}:{retro.digest}", close_path)
+    if (
+        estimate := view.life.estimates.get("jit") or view.life.estimates.get("plan")
+    ) is not None:
+        references = (
+            *references,
+            f"estimate:{sha256(rfc8785.dumps(estimate.model_dump(mode='json'))).hexdigest()}",
+        )
+    report = engagement(
+        attempt,
+        tuple(
+            item
+            for fact in facts(view.state, "core.activity.recorded")
+            if (item := retained_activity(fact)) is not None
+        ),
+        as_of=datetime.fromisoformat(context.stamp),
+    )
+    outcome = build_close_outcome(
+        CloseOutcomeInput(
+            destination,
+            disposition,
+            report.measured_millis,
+            not report.unknown,
+            references,
+        )
+    )
+    sign = Signoff(
+        retro=retro.path,
+        confidence=retro.confidence,
+        verdict="delivered" if disposition == "delivered" else "not-delivered",
+        by=retro.by,
+    )
+    terminal = StateChange(
+        **{"from": view.life.workflow_state, "to": destination},
+        edge=WorkflowEdge(
+            id=HOSTED_DELIVERY.finalize,
+            workflow_id=profile.id,
+            revision=profile.source.digest,
+            source=edge.source,
+            target=edge.target,
+            kind="terminal",
+        ),
+        mode=mode,
+        attempt=attempt.started.attempt,
+        disposition=disposition,
+    )
+    ended = SessionEnded(
+        session=view.binding.session,
+        generation=attempt.generation,
+        attempt=attempt.started.attempt,
+        binding=view.binding.identity,
+        reason="signoff",
+    )
+    rows = [
+        ("core.signoff.recorded", sign, "signoff"),
+        ("core.outcome.recorded", outcome, "outcome"),
+        ("core.state.changed", terminal, "done"),
+        *_stop_rows(context, view.story, attempt, "signoff", disposition),
+        ("core.session.ended", ended, "end-session"),
+    ]
+    origin, siblings, related_reads = _related(
+        view, context, disposition, rows, close_path
+    )
+    receipt = CloseReceipt(
+        operation=identity,
+        story=view.story,
+        attempt=attempt.started.attempt,
+        generation=attempt.generation,
+        policy=context.policy_digest,
+        workflow=destination,
+        disposition=disposition,
+        retro=retro.path,
+        retro_digest=retro.digest,
+        confidence=retro.confidence,
+        author=retro.by,
+        delivery_digest=basis.proof.digest if basis.proof is not None else None,
+        proof_refs=references,
+        expansion_origin=origin,
+    )
+    outcome = outcome.model_copy(
+        update={
+            "proof_refs": (
+                *references,
+                f"close-receipt:{sha256(receipt.content).hexdigest()}",
+            )
+        }
+    )
+    rows[1] = ("core.outcome.recorded", outcome, "outcome")
+    reads = _deduplicate_reads(
+        (
+            ReadExpectation(
+                path=story_event_path(view.story), digest=sha256(view.raw).hexdigest()
+            ),
+            *(
+                ReadExpectation(
+                    path=path,
+                    digest=sha256(raw).hexdigest() if raw is not None else None,
+                )
+                for path, raw in prior.items()
+            ),
+            *basis.reads,
+            *related_reads,
+            *guard_reads,
+        )
+    )
+    writes = (BlobWrite(path=close_path, content=receipt.content),)
+    if prior[retro.path] is None:
+        writes = (*writes, BlobWrite(path=retro.path, content=retro.content))
+    operation = Operation(
+        operation_id=identity,
+        owner=view.authority.owner,
+        policy_digest=context.policy_digest,
+        category=OperationCategory.NORMAL,
+        intent=FinalizationIntent(
+            kind="closeout.signoff",
+            version=1,
+            related_preconditions=reads,
+            payload=receipt.content,
+        ),
+        change=RelatedWriteSet(
+            read_set=reads,
+            writes=writes,
+            events=(
+                _append(context, view.state, view.raw, rows, include_null_data=True),
+                *siblings,
+            ),
+        ),
+    )
+
+    def authorize(owner, change):
+        return WriteAuthorization(
+            allowed=(owner, change) == (operation.owner, operation.change)
+            and view.authority.require() == view.binding,
+            origin=AuthorityOrigin.REGISTERED,
+        )
+
+    return mutate(
+        view.authority.workspace.installation,
+        operation,
+        view.snapshot,
+        ports=replace(view.authority.ports, write_authorization=authorize),
+    )
+
+
+def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
+    """Restartable atomic closeout of an exact authored request."""
+    if (retro.story, retro.by.session) != (authority.story, authority.session):
+        raise SignoffRefused(
+            "The retrospective author does not match the scoped agent session."
+        )
+    with authority.workspace.lock():
+        for _ in range(3):
+            view = _load(authority, allow_closed=True)
+            result = _sign(view, retro, _identity(view, retro))
+            if (
+                result.command.local != LocalOutcome.CONFLICT
+                or result.command.recovery is not None
+            ):
+                return result
+        return result
