@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 45
 title: "[Core C38] Source review evidence and effective pass activation"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/45"
 parent: 482
 children: []
 blocking: [46, 49, 52, 57, 61, 63, 65, 79, 80, 506, 511]
 blocked-by: [38, 42, 77, 608]
 created: "2026-11-09T08:02:37Z"
-updated: "2026-11-29T13:43:06.595030+00:00"
+updated: "2026-11-29T14:03:24.387678+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -106,3 +106,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Reviewed EP13 amendment
 
 [Accepted EP13 contract and proof allocation](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).
+
+## Delivery
+
+[Native Linked PR #607](https://github.com/kburson/aitm/pull/607) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-45-delivery.md).
