@@ -1,5 +1,6 @@
 """Compare literal Git history and compute an independent clean integration tree."""
 
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -39,15 +40,9 @@ def exact_merge_base(repo: Repository, previous: str, source: str) -> str:
     return repo._oid(bases[0])
 
 
-def clean_integration_tree(
-    repo: Repository, previous: str, source: str, base: str
-) -> str:
-    """Run the ordinary Git merge calculation without touching the caller's refs or index."""
-    previous, source, base = (repo._oid(commit) for commit in (previous, source, base))
-    if exact_merge_base(repo, previous, source) != base:
-        raise DeliveryTreeError(
-            "The observed merge base differs from the pinned input."
-        )
+@contextmanager
+def isolated_objects(repo: Repository):
+    """Use a disposable object database with the original objects as read-only alternates."""
     object_format = "sha1" if repo.oid_length == 40 else "sha256"
     objects = (
         repo._git("rev-parse", "--path-format=absolute", "--git-path", "objects")
@@ -60,17 +55,35 @@ def clean_integration_tree(
             "init", "--quiet", "--bare", f"--object-format={object_format}", str(root)
         )
         (root / "objects/info/alternates").write_text(objects + "\n")
-        scratch_repo = Repository(root, "refs/heads/aitm-delivery-tree")
-        result = scratch_repo._run("merge-tree", "--write-tree", previous, source)
-        if result.returncode == 1:
-            raise DeliveryTreeError(
-                "The authorized inputs require conflict resolution."
-            )
-        if result.returncode:
-            raise GitCommandError("merge-tree", result.stderr)
-        tree = scratch_repo._oid(result.stdout.decode("ascii").splitlines()[0])
-        if scratch_repo._git("cat-file", "-t", tree).strip() != b"tree":
-            raise DeliveryTreeError(
-                "The clean integration calculation did not return a tree."
-            )
-        return tree
+        yield Repository(root, "refs/heads/aitm-delivery-tree")
+
+
+def merge_tree(
+    repo: Repository, previous: str, source: str, base: str | None = None
+) -> str:
+    previous, source = repo._oid(previous), repo._oid(source)
+    options = () if base is None else (f"--merge-base={repo._oid(base)}",)
+    result = repo._run("merge-tree", "--write-tree", *options, previous, source)
+    if result.returncode == 1:
+        raise DeliveryTreeError("The authorized inputs require conflict resolution.")
+    if result.returncode:
+        raise GitCommandError("merge-tree", result.stderr)
+    tree = repo._oid(result.stdout.decode("ascii").splitlines()[0])
+    if repo._git("cat-file", "-t", tree).strip() != b"tree":
+        raise DeliveryTreeError(
+            "The clean integration calculation did not return a tree."
+        )
+    return tree
+
+
+def clean_integration_tree(
+    repo: Repository, previous: str, source: str, base: str
+) -> str:
+    """Run the ordinary Git merge calculation without touching the caller's refs or index."""
+    previous, source, base = (repo._oid(commit) for commit in (previous, source, base))
+    if exact_merge_base(repo, previous, source) != base:
+        raise DeliveryTreeError(
+            "The observed merge base differs from the pinned input."
+        )
+    with isolated_objects(repo) as scratch:
+        return merge_tree(scratch, previous, source)
