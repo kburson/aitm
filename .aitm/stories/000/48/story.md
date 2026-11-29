@@ -10,7 +10,7 @@ children: []
 blocking: [62, 65, 79, 241, 483, 484, 487, 488, 489]
 blocked-by: [11, 41, 46, 47]
 created: "2026-11-09T08:02:49Z"
-updated: "2026-11-29T16:10:23Z"
+updated: "2026-11-29T16:13:59.178859+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -121,3 +121,7 @@ New dependent leaves [C88 / #241](../../002/241/story.md).
 ## EP13 aggregate admission
 
 Require reviewed integration landings #77, #608, #45, #46, #47 and #49 before composing the #48 delivery. [Accepted EP13 amendment](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).
+
+## Integration delivery
+
+[Integration PR #613](https://github.com/kburson/aitm/pull/613) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-48-leaf-delivery.md).
