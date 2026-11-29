@@ -1,0 +1,16 @@
+{
+  "story": 48,
+  "item": "PVTI_lAHOABCEY84Bq1hZzhHL45A",
+  "started_at": "2026-11-29T15:55:48.443120+00:00",
+  "read_back_at": "2026-11-29T15:55:50.576596+00:00",
+  "before": {
+    "name": "Dev",
+    "updatedAt": "2026-11-29T15:27:07Z",
+    "optionId": "47fc9ee4"
+  },
+  "after": {
+    "name": "In review",
+    "updatedAt": "2026-11-29T15:55:49Z",
+    "optionId": "4cc61d42"
+  }
+}
