@@ -362,6 +362,9 @@ class DeliveryVerified(AttemptObservation):
     result_digest: Digest
     method: Text
     proof_refs: Proofs
+    receipt_digest: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class OutcomeRecorded(EvidenceFact):
