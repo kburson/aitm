@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 45
 title: "[Core C38] Source review evidence and effective pass activation"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/45"
 parent: 482
 children: []
 blocking: [46, 49, 52, 57, 61, 63, 65, 79, 80, 506, 511]
 blocked-by: [38, 42, 77, 608]
 created: "2026-11-09T08:02:37Z"
-updated: "2026-11-28T21:30:59Z"
+updated: "2026-11-29T13:43:06.595030+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
