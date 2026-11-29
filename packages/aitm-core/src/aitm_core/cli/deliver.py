@@ -4,6 +4,9 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.delivery.intent import DeliveryIntent
+from aitm_core.delivery.mutate import execute_delivery
+from aitm_core.delivery.reconcile import reconcile_delivery
 from aitm_core.delivery.record import record_delivery
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
@@ -21,9 +24,12 @@ def handle(
 ) -> CommandResult:
     parser = argparse.ArgumentParser(prog="aitm deliver", exit_on_error=False)
     parser.add_argument("--story", required=True, type=int)
-    parser.add_argument("--review", required=True)
-    parser.add_argument("--merge-base", required=True)
-    parser.add_argument("--method", required=True, choices=("fast-forward", "merge"))
+    parser.add_argument("--review")
+    parser.add_argument("--merge-base")
+    parser.add_argument("--method", choices=("fast-forward", "merge"))
+    managed = parser.add_mutually_exclusive_group()
+    managed.add_argument("--managed-intent", type=Path)
+    managed.add_argument("--reconcile-intent", type=Path)
     parser.add_argument("--binding", required=True)
     parser.add_argument("--generation", required=True, type=int)
     parser.add_argument("--session", required=True)
@@ -40,9 +46,51 @@ def handle(
             args.session,
             ports or ServicePorts(),
         )
-        return record_delivery(
-            authority, args.review, args.merge_base, args.method
-        ).command
+        intent_path = args.managed_intent or args.reconcile_intent
+        if intent_path is None:
+            if not all((args.review, args.merge_base, args.method)):
+                raise ValueError(
+                    "Ordinary observation requires one review, merge base and method."
+                )
+            return record_delivery(
+                authority, args.review, args.merge_base, args.method
+            ).command
+        if any((args.review, args.merge_base, args.method)):
+            raise ValueError(
+                "A managed intent supplies its own exact review, merge base and method."
+            )
+        raw = intent_path.read_bytes()
+        intent = DeliveryIntent.model_validate_json(raw)
+        if raw != intent.content:
+            raise ValueError(
+                "Managed intent bytes must be in their canonical retained form."
+            )
+        action = (
+            execute_delivery if args.managed_intent is not None else reconcile_delivery
+        )
+        result = action(authority, intent)
+        planning = result.planning
+        if planning is not None and result.status == "verified":
+            return planning.command
+        status = {
+            "verified": LocalOutcome.COMPLETED,
+            "conflict": LocalOutcome.CONFLICT,
+            "refused": LocalOutcome.REFUSED,
+            "historical": LocalOutcome.CONFLICT,
+            "pending": LocalOutcome.UNAVAILABLE,
+        }[result.status]
+        evidence = planning.command.evidence if planning is not None else ()
+        if result.reason:
+            evidence = (*evidence, result.reason)
+        if result.proof is not None:
+            evidence = (*evidence, f"Exact historical delivery {result.proof.digest}.")
+        if planning is not None:
+            return planning.command.model_copy(
+                update={"local": status, "evidence": evidence}
+            )
+        return CommandResult(
+            operation_id=intent.operation, local=status, evidence=evidence
+        )
     except BindingConflict as error:
         outcome, reason = LocalOutcome.CONFLICT, str(error)
     except (OSError, ReviewUnavailable, UnavailablePort) as error:

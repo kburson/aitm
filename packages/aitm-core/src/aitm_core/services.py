@@ -13,7 +13,9 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
+    from aitm_core.delivery.intent import MutationAuthority
     from aitm_core.delivery.observe import RemoteObserver
+    from aitm_core.delivery.transforms import ApprovalObserver
     from aitm_core.ext.api import Extension
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
@@ -54,6 +56,8 @@ ServicePortName = Literal[
     "story_exit_guards",
     "candidate_verification",
     "ordinary_delivery_observation",
+    "delivery_mutation_authority",
+    "transformation_approval",
 ]
 
 
@@ -93,6 +97,8 @@ class ServicePorts:
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
     ordinary_delivery_observation: RemoteObserver | None = None
+    delivery_mutation_authority: MutationAuthority | None = None
+    transformation_approval: ApprovalObserver | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
