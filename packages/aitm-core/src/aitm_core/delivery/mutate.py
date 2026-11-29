@@ -172,6 +172,10 @@ def _cas_target(repo, intent: DeliveryIntent) -> None:
 
 
 def _current_planning(view, claim: DeliveryClaim) -> None:
+    if view.attempt.closed or view.attempt.clock_mode != "review-stopped":
+        raise ValidationRejected(
+            "Dispatch requires the same open review-stopped attempt."
+        )
     repo = view.repo
     installation = view.authority.workspace.installation
     if repo.tip() != view.snapshot or view.authority.require() != view.binding:
@@ -249,6 +253,10 @@ def execute_delivery(
             view = _load(authority, allow_closed=True)
             if read_claim(view, intent) is not None:
                 return _reconcile(authority, intent)
+            if view.attempt.closed or view.attempt.clock_mode != "review-stopped":
+                return ManagedDeliveryResult(
+                    "refused", "First delivery requires an open review-stopped attempt."
+                )
             installation = authority.workspace.installation
             if installation.code_remote is not None:
                 return ManagedDeliveryResult(
