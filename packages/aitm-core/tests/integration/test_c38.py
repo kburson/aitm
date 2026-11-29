@@ -6,12 +6,17 @@ from json import dumps, loads
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from aitm_core.cli.lifecycle import handle as transition
 from aitm_core.cli.review_source import handle as review_command
+from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.relationships import read_graph
 from aitm_core.reviews import activation
 from aitm_core.services import ServicePorts, preflight_policy
+from aitm_core.store.binding_history import prepare_claim
+from aitm_core.store.workspace import BindingConflict, BindRequest, Workspace
 from aitm_core.verification.guards import (
     CandidateVerification,
     HostedCandidate,
@@ -269,31 +274,34 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
     assert effective.generation == binding.generation
     assert effective.activation_capture == candidate.capture_manifest
     stopped_tip = repo.tip()
-    rebind = cli(
-        root,
-        "bind",
-        "16",
-        "--implementation",
-        "--session",
+    request = BindRequest(
+        installation,
+        binding.scope,
+        binding.purpose,
         "successor",
-        "--attempt",
-        binding.attempt,
-        "--branch",
-        binding.branch,
-        "--branch-mode",
-        "refactor",
-        "--commit",
-        binding.source.commit,
-        "--tree",
-        binding.source.tree,
-        "--recover",
-        binding.identity,
-        "--generation",
-        str(binding.generation),
+        attempt=binding.attempt,
+        branch=binding.branch,
+        source=binding.source,
+        branch_mode="refactor",
     )
-    assert rebind["local"] != "completed" and any(
-        "active implementation attempt" in line for line in rebind["evidence"]
-    ), rebind
+    successor = binding.model_copy(
+        update={
+            "session": request.session,
+            "generation": binding.generation + 1,
+            "planning": SourceSnapshot(
+                commit=stopped_tip.revision, tree=stopped_tip.tree
+            ),
+        }
+    )
+    with pytest.raises(BindingConflict, match="active implementation attempt"):
+        prepare_claim(
+            Workspace(installation),
+            request,
+            successor,
+            binding,
+            "fixture-rebound",
+            None,
+        )
     assert repo.tip() == stopped_tip
     assert state()["attempts"].attempts[binding.attempt].clock_mode == "review-stopped"
     assert review("pass-1", "pass").local == LocalOutcome.COMPLETED
