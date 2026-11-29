@@ -422,8 +422,9 @@ def installed_attempt_observation(repository, context, profile, mode, ports, at)
     ):
         raise ValueError("Attempt activity producer returned untyped observations.")
     scoped_attempts = {
-        (attempt.started.attempt, attempt.generation, attempt.binding)
+        (attempt.started.attempt, generation, binding)
         for attempt in context.attempts
+        for generation, binding in attempt.activity_generations
     }
     retained = tuple(
         item

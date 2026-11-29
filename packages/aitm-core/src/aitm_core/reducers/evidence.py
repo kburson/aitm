@@ -8,7 +8,13 @@ from json import dumps
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from aitm_core.events import StoryState
-from aitm_core.models.attempts import BindingPurpose, RecoveryBinding
+from aitm_core.models.attempts import (
+    AttemptRecord,
+    AttemptStarted,
+    BindingPurpose,
+    ImplementationRebound,
+    RecoveryBinding,
+)
 from aitm_core.models.events import EventEnvelope
 from aitm_core.models.evidence import (
     ActionCompleted,
@@ -43,6 +49,7 @@ from aitm_core.models.evidence import (
     UsageRecorded,
 )
 from aitm_core.reducers.attempts import fold_attempt, validate_boundary_batch
+from aitm_core.reviews.topology import Participant
 
 _SCHEMAS = {
     "core.idea.created": IdeaCreated,
@@ -163,7 +170,156 @@ def _boundary_event(event: EventEnvelope) -> EventEnvelope:
 
 
 def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
-    validate_boundary_batch(_boundary_event(event) for event in batch)
+    rows = tuple(batch)
+    validate_boundary_batch(_boundary_event(event) for event in rows)
+    if not any(event.type == "core.attempt.implementation-rebound" for event in rows):
+        return
+    if tuple(event.type for event in rows) != (
+        "core.session.ended",
+        "core.session.started",
+        "core.attempt.implementation-rebound",
+    ):
+        raise EvidenceIntegrityError(
+            "Implementation recovery requires one atomic session handoff."
+        )
+    ended = _decode(rows[0])
+    started = _decode(rows[1])
+    change = ImplementationRebound.model_validate_json(dumps(rows[2].data))
+    if (
+        len({(event.story, event.operation_id) for event in rows}) != 1
+        or not isinstance(ended, SessionEnded)
+        or not isinstance(started, SessionStarted)
+        or started.implementation is None
+        or ended.reason != "implementation-recovery"
+        or (ended.attempt, ended.generation, ended.binding)
+        != (change.attempt, change.prior_generation, change.prior_binding)
+        or (started.attempt, started.generation, started.binding)
+        != (change.attempt, change.generation, change.binding)
+        or started.implementation.source != change.source
+        or started.branch != change.branch
+        or change.recovery_id != rows[2].operation_id
+        or change.observed_at != datetime.fromisoformat(rows[2].ts)
+    ):
+        raise EvidenceIntegrityError("Implementation recovery facts disagree.")
+
+
+def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
+    domain = state.domains.get("evidence")
+    if not isinstance(domain, EvidenceState):
+        return ()
+    return tuple(
+        row
+        for row in domain.facts.get("core.session.started", ())
+        if isinstance(row.payload, SessionStarted)
+        and row.payload.purpose == BindingPurpose.IMPLEMENTATION
+        and row.payload.attempt == attempt
+    )
+
+
+def initial_implementation_event(
+    state: StoryState, started: AttemptStarted
+) -> str | None:
+    rows = _implementers(state, started.attempt)
+    if not rows or all(row.payload.implementation is None for row in rows):
+        # Existing attempts remain replayable without review authority.
+        return None
+    row, *extra = rows
+    payload = row.payload
+    if (
+        extra
+        or payload.implementation is None
+        or (payload.generation, payload.binding, payload.implementation.source)
+        != (started.generation, started.binding, started.source)
+    ):
+        raise EvidenceIntegrityError(
+            "The attempt disagrees with its initial implementation binding."
+        )
+    return row.envelope.id
+
+
+def check_implementation_predecessor(
+    state: StoryState, attempt: AttemptRecord, change: ImplementationRebound
+) -> None:
+    starts = _implementers(state, change.attempt)
+    prior = [
+        row.payload
+        for row in starts
+        if row.payload.generation == change.prior_generation
+    ]
+    replacement = [
+        row.payload for row in starts if row.payload.generation == change.generation
+    ]
+    domain = state.domains.get("evidence")
+    ended = (
+        [
+            row.payload
+            for row in domain.facts.get("core.session.ended", ())
+            if row.envelope.operation_id == change.recovery_id
+        ]
+        if isinstance(domain, EvidenceState)
+        else []
+    )
+    if (
+        len(prior) != 1
+        or len(replacement) != 1
+        or len(ended) != 1
+        or prior[0].session != ended[0].session
+        or prior[0].implementation is None
+        or replacement[0].implementation is None
+        or prior[0].branch != change.branch
+        or prior[0].implementation.authority_store
+        != replacement[0].implementation.authority_store
+        or prior[0].implementation.source != change.source
+        or attempt.binding != prior[0].binding
+    ):
+        raise EvidenceIntegrityError(
+            "Implementation recovery has no retained predecessor session."
+        )
+
+
+def implementation_participants(
+    state: StoryState, attempt: AttemptRecord, generation: int, *, authority_store: str
+) -> tuple[Participant, ...] | None:
+    """Return every comparable implementing holder through one reviewed generation."""
+    if attempt.initial_implementation_event is None or generation > attempt.generation:
+        return None
+    expected = [(attempt.started.generation, attempt.started.binding)]
+    expected.extend(
+        (change.generation, change.binding)
+        for change in attempt.implementation_rebounds
+        if change.generation <= generation
+    )
+    if expected[-1][0] != generation:
+        return None
+    rows = tuple(
+        row
+        for row in _implementers(state, attempt.started.attempt)
+        if row.payload.generation <= generation
+    )
+    if [
+        (row.payload.generation, row.payload.binding) for row in rows
+    ] != expected or rows[0].envelope.id != attempt.initial_implementation_event:
+        return None
+    participants = []
+    for row in rows:
+        detail = row.payload.implementation
+        if (
+            detail is None
+            or detail.authority_store != authority_store
+            or detail.source != attempt.source
+            or detail.participant is None
+            or not all(
+                value.strip()
+                for value in (
+                    detail.participant.namespace,
+                    detail.participant.session,
+                    detail.participant.provider,
+                )
+            )
+        ):
+            return None
+        participants.append(detail.participant)
+    return tuple(dict.fromkeys(participants))
 
 
 def _apply_action(

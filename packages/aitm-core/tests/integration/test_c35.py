@@ -4,6 +4,7 @@ from hashlib import sha256
 from json import loads
 from pathlib import Path
 
+from aitm_core.events import core_reducers, fold
 from aitm_core.models.operations import story_event_path
 from aitm_core.services import preflight_policy
 from aitm_core.verification.lanes import select_lane
@@ -75,6 +76,56 @@ print("captured dependency", fixture_dep.VALUE)
     assert receipt["stdout_sha256"] == sha256(output).hexdigest()
     assert len(hits) == hit_count
     assert receipt["stdout_sha256"] != receipt["stderr_sha256"]
+
+    # The installed verification process has returned and torn down its sealed export.
+    from aitm_core.verification import receipts
+
+    reader = getattr(receipts, "read_retained_capture", None)
+    assert callable(reader), (
+        "installed verification must expose an exact retained capture"
+    )
+    snapshot = installation.repository.tip()
+    path = story_event_path(16)
+    raw = installation.repository.read_blobs(snapshot.tree, (path,))[path]
+    attempts = fold(raw.splitlines(keepends=True), core_reducers()).domains["attempts"]
+    attempt = attempts.attempts[binding.attempt]
+    completed = next(events[-1] for events in attempt.executions.values())
+    retained = reader(
+        installation.repository, completed, story=16, policy=receipt["policy_digest"]
+    )
+    assert retained is not None
+    assert sha256(retained).hexdigest() == receipt["capture_manifest"]
+    assert loads(retained)["source"] == receipt["source"]
+    assert (
+        reader(
+            installation.repository,
+            completed,
+            story=17,
+            policy=receipt["policy_digest"],
+        )
+        is None
+    )
+    manifest_path = receipt_path.with_name("manifest.json")
+    manifest_path.write_bytes(retained + b" ")
+    assert (
+        reader(
+            installation.repository,
+            completed,
+            story=16,
+            policy=receipt["policy_digest"],
+        )
+        is None
+    )
+    manifest_path.unlink()
+    assert (
+        reader(
+            installation.repository,
+            completed,
+            story=16,
+            policy=receipt["policy_digest"],
+        )
+        is None
+    )
 
     doctor = cli(root, "doctor")
     assert "lane-probe" not in doctor["pending"]
