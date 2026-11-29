@@ -51,7 +51,7 @@ from tests.support.c07 import installation, settings_at
 from tests.unit.test_c15 import graduated
 
 
-def installed_attempt(topology, *, participant_args=()):
+def installed_attempt(topology, *, participant_args=(), delivery_target=None):
     anchor = topology.policy.installation
     code = commit_file(topology.code, WORKFLOW, PROFILE)
     git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
@@ -61,11 +61,17 @@ def installed_attempt(topology, *, participant_args=()):
         return topology.advance_planning(path, content)
 
     return bind_attempt(
-        anchor, code, append_planning, participant_args=participant_args
+        anchor,
+        code,
+        append_planning,
+        participant_args=participant_args,
+        delivery_target=delivery_target,
     )
 
 
-def bind_attempt(anchor, code, advance_planning, *, participant_args=()):
+def bind_attempt(
+    anchor, code, advance_planning, *, participant_args=(), delivery_target=None
+):
     initial = loads(graduated())
     initial["data"]["initial_state"] = {
         "workflow_id": "project",
@@ -73,6 +79,8 @@ def bind_attempt(anchor, code, advance_planning, *, participant_args=()):
         "state_id": "dev",
         "label": "Implement",
     }
+    if delivery_target is not None:
+        initial["data"]["delivery_target"] = delivery_target
     raw = dumps(initial).encode() + b"\n"
     event_path = story_event_path(16)
     advance_planning(event_path, raw)

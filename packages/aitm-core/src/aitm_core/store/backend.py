@@ -152,6 +152,17 @@ def _preflight(context: OperationContext, ports: ServicePorts) -> PreflightResul
                     reason="stop-reconciliation-out-of-scope",
                 )
             )
+    if context.operation.category == OperationCategory.REVIEW_INTAKE:
+        from aitm_core.models.operations import AuthorityOrigin
+        from aitm_core.reviews.source import qualified_review_intake
+
+        if qualified_review_intake(context.operation):
+            return PreflightResult(
+                outcome=PreflightOutcome.PASSED, origin=AuthorityOrigin.REGISTERED
+            )
+        return PreflightResult(
+            outcome=PreflightOutcome.BLOCKED, reason="review-intake-out-of-scope"
+        )
     if not context.attempts:
         return PreflightResult(outcome=PreflightOutcome.NOT_APPLICABLE)
     check = ports.attempt_preflight

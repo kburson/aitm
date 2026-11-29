@@ -377,6 +377,45 @@ def _check_export(capture: CapturedInputs) -> bool:
     return True
 
 
+def _manifest_matches(installation, binding, policy, manifest, roots, source):
+    if manifest != _manifest(
+        installation, binding, policy, source, roots, manifest.entries
+    ):
+        return False
+    tracked = _tracked(installation, source)
+    original = {
+        entry.path: entry for entry in manifest.entries if entry.origin == "tracked"
+    }
+    if original.keys() != tracked.keys() or any(
+        pinned != original[pinned.path]
+        for pinned, _ in _tracked_files(installation, source, tracked)
+    ):
+        return False
+    for entry in manifest.entries:
+        _check_outputs(entry.path, roots)
+    extras = {
+        entry.path: entry for entry in manifest.entries if entry.origin == "extra"
+    }
+    _stable_extras(installation, binding, manifest.declarations, tracked.keys(), extras)
+    return _source(installation, binding, policy) == source
+
+
+def manifest_applicable(
+    installation: Installation,
+    binding: Binding,
+    policy: PolicySnapshot,
+    manifest: CaptureManifest,
+) -> bool:
+    """Recheck retained manifest coordinates and all live inputs without an export."""
+    try:
+        source = _source(installation, binding, policy)
+        return _manifest_matches(
+            installation, binding, policy, manifest, manifest.output_roots, source
+        )
+    except (OSError, GitCommandError, ValueError):
+        return False
+
+
 def capture_applicable(
     installation: Installation,
     binding: Binding,
@@ -399,30 +438,11 @@ def capture_applicable(
             or not stat.S_ISREG(receipt.st_mode)
             or receipt.st_nlink != 1
             or stat.S_IMODE(receipt.st_mode) != 0o444
-            or manifest
-            != _manifest(installation, binding, policy, source, roots, manifest.entries)
             or read_workspace(capture.directory, "manifest.json") != manifest.content
             or not _check_export(capture)
         ):
             return False
         _outside_worktrees(installation, capture.directory)
-        tracked = _tracked(installation, source)
-        original = {
-            entry.path: entry for entry in manifest.entries if entry.origin == "tracked"
-        }
-        if original.keys() != tracked.keys() or any(
-            pinned != original[pinned.path]
-            for pinned, _ in _tracked_files(installation, source, tracked)
-        ):
-            return False
-        for entry in manifest.entries:
-            _check_outputs(entry.path, roots)
-        extras = {
-            entry.path: entry for entry in manifest.entries if entry.origin == "extra"
-        }
-        _stable_extras(
-            installation, binding, manifest.declarations, tracked.keys(), extras
-        )
-        return _source(installation, binding, policy) == source
+        return _manifest_matches(installation, binding, policy, manifest, roots, source)
     except (OSError, GitCommandError, ValueError):
         return False

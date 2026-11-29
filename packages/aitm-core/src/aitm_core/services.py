@@ -549,7 +549,8 @@ def _stop_before_dispatch(anchor, operation, expected, prepared, ports):
 
     if (
         ports.attempt_preflight is not INSTALLED_ATTEMPT_PREFLIGHT
-        or operation.category == OperationCategory.STOP_RECONCILIATION
+        or operation.category
+        in (OperationCategory.STOP_RECONCILIATION, OperationCategory.REVIEW_INTAKE)
     ):
         return None
     paths = tuple(

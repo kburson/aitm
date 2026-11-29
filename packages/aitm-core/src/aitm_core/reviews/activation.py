@@ -1,0 +1,784 @@
+"""Record and activate qualified reviews through the installed planning CAS."""
+
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
+from hashlib import sha256
+from uuid import uuid4
+
+from aitm_core.config import PolicySnapshot
+from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.machine.guards import GuardCall
+from aitm_core.machine.obligations import HOSTED_DELIVERY
+from aitm_core.machine.profile import load_profile
+from aitm_core.models.attempts import (
+    AttemptRecord,
+    BindingPurpose,
+    ClockChanged,
+    ExecutionRecorded,
+)
+from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+from aitm_core.models.events import EventActor, validate_envelope
+from aitm_core.models.evidence import ReviewActivated, ReviewInvalidated, ReviewRecorded
+from aitm_core.models.lifecycle import LifecycleState
+from aitm_core.models.operations import (
+    AuthorityOrigin,
+    BlobWrite,
+    FinalizationIntent,
+    Operation,
+    OperationCategory,
+    OperationOwner,
+    ReadExpectation,
+    RelatedWriteSet,
+    WriteAuthorization,
+    story_event_path,
+)
+from aitm_core.models.source_review import (
+    CodeReviewSource,
+    ReviewBindingHistory,
+    ReviewObservation,
+    ReviewRecovery,
+    SourceReviewRecord,
+)
+from aitm_core.models.verification import CaptureManifest
+from aitm_core.reducers.evidence import EvidenceState, implementation_participants
+from aitm_core.relationships import EventContext
+from aitm_core.reviews.source import (
+    ReviewCapsule,
+    capsule_path,
+    outstanding,
+    read_capsule,
+    validate_outstanding,
+)
+from aitm_core.reviews.source_record import SourceReviewRefusal, validate_source_review
+from aitm_core.reviews.topology import (
+    IdentityBinding,
+    IdentityMapping,
+    IdentityRelation,
+    compare_participants,
+    resolve_participant,
+)
+from aitm_core.rules.trips import _append, current_attempt, expansion_child
+from aitm_core.services import ServicePorts, backend, mutate, preflight_policy
+from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.store.continuity import ContinuityStatus
+from aitm_core.store.workspace import Workspace
+from aitm_core.verification.capture import manifest_applicable
+from aitm_core.verification.guards import VerificationBasis, candidate_guard
+from aitm_core.verification.receipts import read_retained_capture
+
+
+class ReviewUnavailable(ValueError):
+    """A required authoritative review input is unavailable."""
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewAuthority:
+    workspace: Workspace
+    story: int
+    binding: str
+    generation: int
+    session: str
+    ports: ServicePorts = ServicePorts()
+
+    @property
+    def owner(self) -> OperationOwner:
+        return OperationOwner(
+            actor=EventActor(kind="tool", harness="aitm-cli", session=self.session),
+            binding=self.binding,
+            generation=self.generation,
+        )
+
+    def require(self) -> Binding:
+        return self.workspace.require(
+            StoryRef(story=self.story), self.binding, self.generation, self.session
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SourceReviewInput:
+    record: bytes
+    responses: dict[str, bytes]
+    identities: IdentityMapping
+    verdict: str
+    observation: ReviewObservation | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _View:
+    authority: ReviewAuthority
+    policy: PolicySnapshot
+    snapshot: Snapshot
+    binding: Binding
+    state: StoryState
+    life: LifecycleState
+    attempt: AttemptRecord
+    evidence: EvidenceState
+    raw: bytes
+    capsules: dict[str, tuple[bytes, ReviewCapsule]]
+    publication: PublicationOutcome
+
+    @property
+    def story(self) -> int:
+        return self.authority.story
+
+    @property
+    def repo(self):
+        return self.authority.workspace.repo
+
+
+def _load(authority: ReviewAuthority) -> _View:
+    workspace = authority.workspace
+    bind = authority.require()
+    if bind.purpose != BindingPurpose.IMPLEMENTATION:
+        raise SourceReviewRefusal(
+            "Source review requires a current implementation binding."
+        )
+    stage = preflight_policy(workspace.installation, ports=authority.ports)
+    revision = stage.views.planning.observed_commit
+    if (
+        stage.outcome != LocalOutcome.COMPLETED
+        or revision is None
+        or stage.policy is None
+    ):
+        raise ReviewUnavailable("Committed review policy or planning is unavailable.")
+    publication = PublicationOutcome.NOT_APPLICABLE
+    if workspace.installation.store.planning_remote is not None:
+        shared = stage.views.shared
+        if (
+            shared is None
+            or shared.status != ContinuityStatus.VERIFIED
+            or shared.valid_tip != revision
+        ):
+            raise ReviewUnavailable("Shared planning evidence is unavailable.")
+        publication = PublicationOutcome.VERIFIED
+    snapshot = backend(workspace.repo, workspace.installation.store).read_tree(revision)
+    path = story_event_path(authority.story)
+    raw = workspace.repo.read_blobs(snapshot.tree, (path,))[path]
+    if not raw:
+        raise ReviewUnavailable("Story event history is unavailable.")
+    state = fold(raw.splitlines(keepends=True), core_reducers())
+    life = state.domains.get("lifecycle")
+    attempt = current_attempt(state)
+    if not isinstance(life, LifecycleState) or attempt is None or attempt.closed:
+        raise ReviewUnavailable("There is no open attempt eligible for review.")
+    if state.story_id != authority.story or (
+        bind.attempt,
+        bind.generation,
+        bind.identity,
+        bind.source,
+    ) != (attempt.started.attempt, attempt.generation, attempt.binding, attempt.source):
+        raise SourceReviewRefusal("Review attempt and current binding disagree.")
+    evidence = state.domains.get("evidence", EvidenceState(authority.story))
+    paths = {
+        capsule_path(authority.story, identifier): fact
+        for identifier, fact in evidence.reviews.items()
+        if fact.capsule_digest is not None
+    }
+    blobs = workspace.repo.read_blobs(snapshot.tree, tuple(paths))
+    capsules = {}
+    for name, fact in paths.items():
+        blob = blobs[name]
+        capsule = read_capsule(blob, fact)
+        assert blob is not None
+        capsules[fact.review_id] = (blob, capsule)
+    return _View(
+        authority,
+        stage.policy,
+        snapshot,
+        bind,
+        state,
+        life,
+        attempt,
+        evidence,
+        raw,
+        capsules,
+        publication,
+    )
+
+
+def _basis(view: _View) -> tuple[VerificationBasis, CodeReviewSource]:
+    provider = view.authority.ports.candidate_verification
+    if provider is None:
+        raise ReviewUnavailable("The exact review candidate evaluator is unavailable.")
+    profile = load_profile(view.policy)
+    edge = next(
+        (
+            edge
+            for edge in profile.ordinary_edges
+            if edge.target == HOSTED_DELIVERY.review
+        ),
+        None,
+    )
+    if edge is None:
+        raise ReviewUnavailable("The committed workflow has no Review entry.")
+    call = GuardCall(
+        HOSTED_DELIVERY.candidate_guard,
+        1,
+        "onEnter",
+        view.snapshot,
+        view.life,
+        edge,
+        {story_event_path(view.story): view.raw},
+        view.policy.source.digest,
+    )
+    basis = provider.basis(call)
+    hosted = basis.hosted if basis is not None else None
+    target = view.life.graduation.delivery_target
+    if basis is None or hosted is None or target is None:
+        raise ReviewUnavailable(
+            "Literal target and exact review candidate are unavailable."
+        )
+    candidate = basis.candidate
+    if (
+        (basis.story, basis.attempt, basis.generation, basis.policy)
+        != (
+            view.story,
+            view.attempt.started.attempt,
+            view.attempt.generation,
+            view.policy.source.digest,
+        )
+        or (hosted.repository, hosted.target) != (target.repository, target.ref)
+        or hosted.source != candidate.source
+        or candidate.capture_manifest is None
+    ):
+        raise SourceReviewRefusal(
+            "Review candidate does not match the committed target or live attempt."
+        )
+    return basis, CodeReviewSource(
+        kind="code",
+        repository=hosted.repository,
+        scope=hosted.target,
+        base=hosted.base,
+        head=candidate.source.commit,
+        tree=candidate.source.tree,
+        input_manifest=candidate.capture_manifest,
+    )
+
+
+def _executions(view: _View, generation: int, source: CodeReviewSource):
+    for history in reversed(tuple(view.attempt.executions.values())):
+        execution = history[-1]
+        if (
+            execution.generation == generation
+            and execution.phase == "finished"
+            and execution.outcome == "passed"
+            and execution.action_key == "core.verify.local-pre-push"
+            and execution.authority_store == view.binding.anchor.store_uuid
+            and execution.authority_ref == view.repo.ref
+            and execution.proof
+            and execution.candidate is not None
+            and (
+                execution.candidate.source.commit,
+                execution.candidate.source.tree,
+                execution.candidate.capture_manifest,
+            )
+            == (source.head, source.tree, source.input_manifest)
+        ):
+            yield execution
+
+
+def _capture(view: _View, source: CodeReviewSource) -> tuple[ExecutionRecorded, bytes]:
+    for execution in _executions(view, view.attempt.generation, source):
+        raw = read_retained_capture(
+            view.repo, execution, story=view.story, policy=view.policy.source.digest
+        )
+        if raw is not None and manifest_applicable(
+            view.authority.workspace.installation,
+            view.binding,
+            view.policy,
+            CaptureManifest.model_validate_json(raw),
+        ):
+            return execution, raw
+    raise ReviewUnavailable("Exact current managed capture is missing or stale.")
+
+
+def _findings(view: _View, before: str | None = None):
+    records = []
+    for identity, (_, capsule) in view.capsules.items():
+        if identity == before:
+            break
+        records.append(SourceReviewRecord.model_validate_json(capsule.record))
+    return outstanding(records)
+
+
+def _validate(
+    view: _View,
+    source: CodeReviewSource,
+    raw: bytes,
+    responses: dict[str, bytes],
+    identities: IdentityMapping,
+    reviewed_capture: bytes,
+    *,
+    observation: ReviewObservation | None = None,
+    recovery: ReviewRecovery | None = None,
+):
+    record = SourceReviewRecord.model_validate_json(raw)
+    holders = implementation_participants(
+        view.state,
+        view.attempt,
+        record.generation,
+        authority_store=view.binding.anchor.store_uuid,
+    )
+    if holders is None:
+        raise ReviewUnavailable("Complete implementing session history is unavailable.")
+    history = ReviewBindingHistory(
+        view.story,
+        view.attempt.started.attempt,
+        view.attempt.generation,
+        source,
+        holders,
+        identities,
+        reviewed_capture,
+        retained_record_digests={
+            key: sha256(item.record).hexdigest()
+            for key, (_, item) in view.capsules.items()
+        },
+        recovery=recovery,
+        observation=observation,
+    )
+    return validate_source_review(
+        raw, responses, history, view.policy.config.review.source
+    )
+
+
+def _apply(
+    view: _View, rows, *, write: BlobWrite | None = None, still_current=None
+) -> OperationResult:
+    authority = view.authority
+    stamp = datetime.now(UTC).isoformat()
+    context = EventContext(
+        uuid4().hex, authority.owner, stamp, view.policy.source.digest
+    )
+    path = story_event_path(view.story)
+    blobs = {
+        path: view.raw,
+        **{
+            capsule_path(view.story, identity): blob
+            for identity, (blob, _) in view.capsules.items()
+        },
+    }
+    if write is not None:
+        if (
+            view.repo.read_blobs(view.snapshot.tree, (write.path,))[write.path]
+            is not None
+        ):
+            raise SourceReviewRefusal(
+                "A review capsule already exists without matching evidence."
+            )
+        blobs[write.path] = None
+    reads = tuple(
+        ReadExpectation(
+            path=name, digest=None if blob is None else sha256(blob).hexdigest()
+        )
+        for name, blob in sorted(blobs.items())
+    )
+    append = _append(context, view.state, view.raw, rows(context))
+    kind = "review.source-intake" if write is not None else "review.reconcile"
+    category = (
+        OperationCategory.REVIEW_INTAKE
+        if write is not None
+        else OperationCategory.NORMAL
+    )
+    operation = Operation(
+        operation_id=context.operation,
+        owner=authority.owner,
+        policy_digest=context.policy_digest,
+        category=category,
+        intent=FinalizationIntent(
+            kind=kind, version=1, related_preconditions=reads, payload=append.records[0]
+        ),
+        change=RelatedWriteSet(
+            read_set=reads, writes=() if write is None else (write,), events=(append,)
+        ),
+    )
+
+    def authorize(owner, change):
+        allowed = (
+            (owner, change) == (operation.owner, operation.change)
+            and authority.require() == view.binding
+            and (still_current is None or still_current())
+        )
+        return WriteAuthorization(allowed=allowed, origin=AuthorityOrigin.REGISTERED)
+
+    return mutate(
+        authority.workspace.installation,
+        operation,
+        view.snapshot,
+        ports=replace(authority.ports, write_authorization=authorize),
+        categories={(kind, 1): category},
+    )
+
+
+def record_source_review(
+    authority: ReviewAuthority, evidence: SourceReviewInput
+) -> OperationResult:
+    """Validate C73 against both #608 producers and retain the verdict without stopping time."""
+    with authority.workspace.lock():
+        return _record_source_review(authority, evidence)
+
+
+def _record_source_review(
+    authority: ReviewAuthority, evidence: SourceReviewInput
+) -> OperationResult:
+    view = _load(authority)
+    _, source = _basis(view)
+    execution, raw_capture = _capture(view, source)
+    valid = _validate(
+        view,
+        source,
+        evidence.record,
+        evidence.responses,
+        evidence.identities,
+        raw_capture,
+        observation=evidence.observation,
+    )
+    record = valid.record
+    if record.verdict != evidence.verdict:
+        raise SourceReviewRefusal("Review route and retained verdict disagree.")
+    prior = view.capsules.get(record.record_id)
+    if prior is not None:
+        if (prior[1].record, prior[1].files, prior[1].identities) != (
+            valid.record_bytes,
+            dict(valid.retained_files),
+            evidence.identities,
+        ):
+            raise SourceReviewRefusal(
+                "Retained review identity has different evidence."
+            )
+        return OperationResult(
+            CommandResult(
+                operation_id=uuid4().hex,
+                local=LocalOutcome.COMPLETED,
+                publication=view.publication,
+            ),
+            view.snapshot,
+        )
+    if record.verdict == "pass":
+        validate_outstanding(_findings(view), record.findings)
+    assert execution.proof is not None and execution.candidate is not None
+    capsule = ReviewCapsule(
+        record=valid.record_bytes,
+        files=dict(valid.retained_files),
+        source_bytes=raw_capture,
+        identities=evidence.identities,
+        execution_id=execution.execution_id,
+        execution_proof=execution.proof,
+        policy_digest=view.policy.source.digest,
+        observation=evidence.observation,
+    )
+    path = capsule_path(view.story, record.record_id)
+    fact = ReviewRecorded(
+        attempt=record.attempt,
+        generation=record.generation,
+        source=execution.candidate.source,
+        review_id=record.record_id,
+        verdict=record.verdict,
+        reviewer_ref=record.reviewer.provenance,
+        proof_refs=(path, execution.proof),
+        capsule_digest=capsule.digest,
+    )
+    return _apply(
+        view,
+        lambda _: [("core.review.recorded", fact, "verdict")],
+        write=BlobWrite(path=path, content=capsule.content),
+    )
+
+
+def _in_review(view: _View) -> bool:
+    workflow = view.life.workflow_state
+    return (
+        workflow.workflow_id == load_profile(view.policy).id
+        and workflow.revision == view.policy.workflow.digest
+        and workflow.state_id == HOSTED_DELIVERY.review
+        and view.attempt.started.plan_generation is not None
+    )
+
+
+def _independent(view, record, holder, mapping):
+    participant = record.reviewer.participant
+    if compare_participants(participant, holder, mapping) != IdentityRelation.DISTINCT:
+        return False
+    if view.policy.config.review.source.independence == "distinct-session":
+        return True
+    reviewer = resolve_participant(participant, mapping)
+    implementer = resolve_participant(holder, mapping)
+    return (
+        isinstance(reviewer, IdentityBinding)
+        and isinstance(implementer, IdentityBinding)
+        and reviewer.provider_family != implementer.provider_family
+    )
+
+
+def _qualify_retained(
+    view: _View, identity: str, basis: VerificationBasis, source: CodeReviewSource
+) -> tuple[ReviewRecorded, tuple[str, ...]]:
+    _, capsule = view.capsules[identity]
+    recorded = view.evidence.reviews[identity]
+    record = SourceReviewRecord.model_validate_json(capsule.record)
+    if (
+        not isinstance(record.source, CodeReviewSource)
+        or capsule.policy_digest != view.policy.source.digest
+    ):
+        raise SourceReviewRefusal(
+            "The retained review has a different source or policy."
+        )
+    current_execution, raw_capture = _capture(view, source)
+    generation = view.attempt.generation
+    recovery = None
+    if recorded.generation != generation:
+        original = CaptureManifest.model_validate_json(capsule.source_bytes)
+        current = CaptureManifest.model_validate_json(raw_capture)
+        if (
+            (original.binding, recorded.generation)
+            not in {
+                (binding, gen)
+                for gen, binding in view.attempt.activity_generations[:-1]
+            }
+            or original.model_copy(
+                update={"binding": current.binding, "generation": current.generation}
+            )
+            != current
+            or record.source
+            != source.model_copy(
+                update={"input_manifest": record.source.input_manifest}
+            )
+        ):
+            raise SourceReviewRefusal(
+                "The earlier review has no exact unchanged-source recovery path."
+            )
+        recovery = ReviewRecovery(recorded.generation, generation, record.source)
+        holders = implementation_participants(
+            view.state,
+            view.attempt,
+            generation,
+            authority_store=view.binding.anchor.store_uuid,
+        )
+        if holders is None or any(
+            not _independent(view, record, holder, capsule.identities)
+            for holder in holders
+        ):
+            raise SourceReviewRefusal(
+                "Review independence does not cover the replacement implementation holders."
+            )
+    elif raw_capture != capsule.source_bytes or source != record.source:
+        raise SourceReviewRefusal("Qualified capture or review source changed.")
+
+    retained_execution = next(
+        (
+            item
+            for item in _executions(view, recorded.generation, record.source)
+            if (item.execution_id, item.proof)
+            == (capsule.execution_id, capsule.execution_proof)
+        ),
+        None,
+    )
+    if retained_execution is None:
+        raise ReviewUnavailable(
+            "The retained verification execution no longer qualifies."
+        )
+    valid = _validate(
+        view,
+        record.source,
+        capsule.record,
+        capsule.files,
+        capsule.identities,
+        capsule.source_bytes,
+        observation=capsule.observation,
+        recovery=recovery,
+    )
+    validate_outstanding(_findings(view, identity), valid.record.findings)
+    if expansion_child(view.state, recorded.attempt) is not None:
+        raise SourceReviewRefusal("Review expansion is unresolved.")
+    provider = view.authority.ports.candidate_verification
+    assert provider is not None
+    guard = candidate_guard(basis, provider.local, provider.hosted)
+    if guard.status != "pass":
+        raise ReviewUnavailable(guard.reason or guard.code)
+    assert current_execution.proof is not None
+    return recorded, tuple(
+        dict.fromkeys((*recorded.proof_refs, current_execution.proof))
+    )
+
+
+def _clock_rows(view: _View, fact: ReviewActivated, target: str):
+    stopped = target == "review-stopped"
+    label = "activated" if stopped else "invalidated"
+    event = f"core.review.{label}"
+
+    def rows(context):
+        return [
+            (event, fact, label),
+            (
+                "core.attempt.clock.changed",
+                ClockChanged(
+                    attempt=fact.attempt,
+                    generation=view.attempt.generation,
+                    cause_event_id=f"{context.operation}:{label}:{view.story}",
+                    **{"from": "active" if stopped else "review-stopped", "to": target},
+                    observed_at=datetime.fromisoformat(context.stamp),
+                    used_millis=view.attempt.used_millis,
+                ),
+                "clock",
+            ),
+        ]
+
+    return rows
+
+
+def _unchanged(view: _View, message: str) -> OperationResult:
+    return OperationResult(
+        CommandResult(
+            operation_id=uuid4().hex,
+            local=LocalOutcome.COMPLETED,
+            publication=view.publication,
+            evidence=(message,),
+        ),
+        view.snapshot,
+    )
+
+
+def _same_attempt(view: _View, fact: ReviewRecorded | ReviewActivated) -> bool:
+    return fact.attempt == view.attempt.started.attempt
+
+
+def _last_review_exit(view: _View) -> int:
+    for line in reversed(view.raw.splitlines(keepends=True)):
+        event = validate_envelope(line)
+        if (
+            event.type == "core.state.changed"
+            and event.data.get("from", {}).get("state_id") == HOSTED_DELIVERY.review
+        ):
+            return event.sequence
+    return 0
+
+
+def _reconcile(view: _View, preferred: str | None) -> OperationResult:
+    candidates = tuple(view.capsules)
+    last_exit = _last_review_exit(view)
+    activation_events = view.evidence.facts.get("core.review.activated", ())
+    latest_verdicts = {
+        row.payload.review_id: row.envelope.sequence
+        for row in view.evidence.facts.get("core.review.recorded", ())
+    }
+    invalidated = {
+        row.payload.review_id
+        for row in view.evidence.facts.get("core.review.invalidated", ())
+    }
+    current = [
+        fact
+        for fact in view.evidence.effective_reviews.values()
+        if _same_attempt(view, fact) and fact.generation == view.attempt.generation
+    ]
+    state = view.attempt.clock_mode
+    if len(current) > 1 or (current and state != "review-stopped"):
+        raise SourceReviewRefusal(
+            "Effective review and current attempt clock disagree."
+        )
+    if current:
+        active = current[0]
+        active_index = (
+            candidates.index(active.review_id) if active.review_id in candidates else -1
+        )
+        following = candidates[active_index + 1 :]
+        later_changes = any(
+            _same_attempt(view, view.evidence.reviews[key])
+            and view.evidence.reviews[key].verdict == "changes"
+            for key in following
+        )
+        stale = (
+            not _in_review(view)
+            or active.policy_digest != view.policy.source.digest
+            or later_changes
+            or any(
+                row.payload == active and row.envelope.sequence < last_exit
+                for row in activation_events
+            )
+        )
+        if not stale:
+            branch = view.binding.branch
+            if branch is None:
+                raise ReviewUnavailable("Implementation branch is unavailable.")
+            observed = view.repo._run("show-ref", "--verify", "--hash", branch)
+            if observed.returncode != 0:
+                raise ReviewUnavailable("Implementation branch is unavailable.")
+            stale = observed.stdout.strip().decode() != active.source.commit
+        if not stale:
+            _, source = _basis(view)
+            original = view.capsules.get(active.review_id)
+            if original is None:
+                raise ReviewUnavailable("The effective review has no retained capsule.")
+            old = SourceReviewRecord.model_validate_json(original[1].record).source
+            stale = old != source and (
+                active.reviewed_generation is None
+                or old
+                != source.model_copy(update={"input_manifest": old.input_manifest})
+            )
+        if not stale:
+            return _unchanged(view, "Source review is already effective.")
+        invalidation = ReviewInvalidated(**active.model_dump(), resumes_execution=True)
+        return _apply(view, _clock_rows(view, invalidation, "active"))
+    if not _in_review(view) or state != "active":
+        return _unchanged(view, "Verdict retained, pending eligible Review activation.")
+
+    basis, source = _basis(view)
+    for identity in reversed(candidates):
+        fact = view.evidence.reviews[identity]
+        if (
+            not _same_attempt(view, fact)
+            or latest_verdicts[identity] < last_exit
+            or identity in invalidated
+        ):
+            continue
+        if fact.verdict == "changes":
+            return _unchanged(
+                view, "Changes requested. A new independent pass is required."
+            )
+        if preferred is not None and preferred != identity:
+            continue
+        recorded, proofs = _qualify_retained(view, identity, basis, source)
+        generation = view.attempt.generation
+        active = ReviewActivated(
+            review_id=identity,
+            attempt=recorded.attempt,
+            generation=generation,
+            reviewed_generation=recorded.generation
+            if recorded.generation != generation
+            else None,
+            source=recorded.source,
+            policy_digest=view.policy.source.digest,
+            proof_refs=proofs,
+            reason="Qualified source review became effective in Review.",
+        )
+
+        def applicable():
+            try:
+                latest_basis, latest_source = _basis(view)
+                return (latest_basis, latest_source) == (
+                    basis,
+                    source,
+                ) and _qualify_retained(
+                    view, identity, latest_basis, latest_source
+                ) == (recorded, proofs)
+            except (ReviewUnavailable, SourceReviewRefusal):
+                return False
+
+        return _apply(
+            view, _clock_rows(view, active, "review-stopped"), still_current=applicable
+        )
+    return _unchanged(view, "No eligible retained independent pass.")
+
+
+def reconcile_review(
+    authority: ReviewAuthority, source: str | None = None
+) -> OperationResult:
+    """Activate or invalidate once, re-reading pinned inputs on each actual CAS retry."""
+    with authority.workspace.lock():
+        for _ in range(3):
+            result = _reconcile(_load(authority), source)
+            if (
+                result.command.local != LocalOutcome.CONFLICT
+                or result.command.recovery is not None
+            ):
+                return result
+        return result
