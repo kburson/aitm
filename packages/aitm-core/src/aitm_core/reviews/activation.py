@@ -642,6 +642,19 @@ def _same_attempt(view: _View, fact: ReviewRecorded | ReviewActivated) -> bool:
     return fact.attempt == view.attempt.started.attempt
 
 
+def _activation_source_matches(
+    active: ReviewActivated, original: CodeReviewSource, current: CodeReviewSource
+) -> bool:
+    if active.activation_capture != current.input_manifest:
+        return False
+    if active.reviewed_generation is None:
+        return original == current
+    return (
+        original.model_copy(update={"input_manifest": active.activation_capture})
+        == current
+    )
+
+
 def _last_review_exit(view: _View) -> int:
     for line in reversed(view.raw.splitlines(keepends=True)):
         event = validate_envelope(line)
@@ -671,7 +684,7 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
         if _same_attempt(view, fact) and fact.generation == view.attempt.generation
     ]
     state = view.attempt.clock_mode
-    if len(current) > 1 or (current and state != "review-stopped"):
+    if len(current) != int(state == "review-stopped"):
         raise SourceReviewRefusal(
             "Effective review and current attempt clock disagree."
         )
@@ -704,16 +717,16 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
                 raise ReviewUnavailable("Implementation branch is unavailable.")
             stale = observed.stdout.strip().decode() != active.source.commit
         if not stale:
-            _, source = _basis(view)
+            basis, source = _basis(view)
             original = view.capsules.get(active.review_id)
             if original is None:
                 raise ReviewUnavailable("The effective review has no retained capsule.")
             old = SourceReviewRecord.model_validate_json(original[1].record).source
-            stale = old != source and (
-                active.reviewed_generation is None
-                or old
-                != source.model_copy(update={"input_manifest": old.input_manifest})
-            )
+            stale = not isinstance(
+                old, CodeReviewSource
+            ) or not _activation_source_matches(active, old, source)
+            if not stale:
+                _qualify_retained(view, active.review_id, basis, source)
         if not stale:
             return _unchanged(view, "Source review is already effective.")
         invalidation = ReviewInvalidated(**active.model_dump(), resumes_execution=True)
@@ -742,6 +755,7 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
             review_id=identity,
             attempt=recorded.attempt,
             generation=generation,
+            activation_capture=source.input_manifest,
             reviewed_generation=recorded.generation
             if recorded.generation != generation
             else None,

@@ -212,6 +212,23 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
         "pass-1", "pass", reviewer={**envelope["reviewer"], "participant": author}
     )
     assert same_session.local == LocalOutcome.REFUSED, same_session
+    identity_map = identity.read_bytes()
+    identity.write_text(dumps({"evidence": "unmapped", "bindings": []}))
+    unknown = review("pass-1", "pass")
+    assert unknown.local == LocalOutcome.REFUSED and "unknown" in unknown.evidence[0], (
+        unknown
+    )
+    identity.write_bytes(identity_map)
+    stale = review("pass-1", "pass", source={**envelope["source"], "base": "f" * 40})
+    assert stale.local == LocalOutcome.REFUSED, stale
+    manifest_path = receipt_path.with_name("manifest.json")
+    canonical_manifest = manifest_path.read_bytes()
+    manifest_path.write_bytes(canonical_manifest + b" ")
+    mismatch = review("pass-1", "pass")
+    manifest_path.write_bytes(canonical_manifest)
+    assert (
+        mismatch.local == LocalOutcome.UNAVAILABLE and "capture" in mismatch.evidence[0]
+    ), mismatch
     assert repo.tip() == before
     early = review("pass-1", "pass")
     assert (early.local, early.publication) == (
@@ -250,6 +267,34 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
     assert injected and checks.count(hosted) >= 3
     effective = state()["evidence"].effective_reviews["pass-1"]
     assert effective.generation == binding.generation
+    assert effective.activation_capture == candidate.capture_manifest
+    stopped_tip = repo.tip()
+    rebind = cli(
+        root,
+        "bind",
+        "16",
+        "--implementation",
+        "--session",
+        "successor",
+        "--attempt",
+        binding.attempt,
+        "--branch",
+        binding.branch,
+        "--branch-mode",
+        "refactor",
+        "--commit",
+        binding.source.commit,
+        "--tree",
+        binding.source.tree,
+        "--recover",
+        binding.identity,
+        "--generation",
+        str(binding.generation),
+    )
+    assert rebind["local"] != "completed" and any(
+        "active implementation attempt" in line for line in rebind["evidence"]
+    ), rebind
+    assert repo.tip() == stopped_tip
     assert state()["attempts"].attempts[binding.attempt].clock_mode == "review-stopped"
     assert review("pass-1", "pass").local == LocalOutcome.COMPLETED
     assert len(state()["evidence"].facts["core.review.activated"]) == 1

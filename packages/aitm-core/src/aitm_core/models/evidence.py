@@ -279,6 +279,9 @@ class ReviewRecorded(SourceObservation):
 
 class ReviewActivated(SourceObservation):
     review_id: Text
+    activation_capture: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     reviewed_generation: Positive | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
