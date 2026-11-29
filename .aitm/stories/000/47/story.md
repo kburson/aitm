@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 47
 title: "[Core C40] Reviewed squash and rebase transformation plans"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/47"
 parent: 482
 children: []
 blocking: [48, 79]
 blocked-by: [46]
 created: "2026-11-09T08:02:45Z"
-updated: "2026-11-29T14:42:48.844105+00:00"
+updated: "2026-11-29T14:54:07.100575+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
