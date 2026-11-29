@@ -19,6 +19,7 @@ from aitm_core.models.lifecycle import (
     Text,
     WorkflowObservation,
 )
+from aitm_core.reviews.topology import Participant
 
 
 def _utc(value: str) -> str:
@@ -88,6 +89,12 @@ class ActionFailed(ActionScope):
     proof_refs: Proofs
 
 
+class ImplementationSession(EvidenceFact):
+    authority_store: Text
+    source: SourceSnapshot
+    participant: Participant | None = None
+
+
 class SessionStarted(EvidenceFact):
     session: Text
     generation: Positive
@@ -102,6 +109,25 @@ class SessionStarted(EvidenceFact):
     branch: Text | None
     head: Commit
     allowed_paths: tuple[RepositoryPath, ...]
+    implementation: ImplementationSession | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_implementation_session(self) -> Self:
+        detail = self.implementation
+        if detail is not None and (
+            self.purpose != BindingPurpose.IMPLEMENTATION
+            or self.attempt is None
+            or self.branch is None
+            or self.head != detail.source.commit
+            or detail.participant is not None
+            and detail.participant.session != self.session
+        ):
+            raise ValueError(
+                "Implementation session authority disagrees with its binding."
+            )
+        return self
 
 
 class EvidenceSessionStarted(RecoveryBinding):

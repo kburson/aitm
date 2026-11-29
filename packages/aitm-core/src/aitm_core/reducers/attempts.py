@@ -21,6 +21,7 @@ from aitm_core.models.attempts import (
     ClockChanged,
     ClockMode,
     ExecutionRecorded,
+    ImplementationRebound,
     RecoveryBinding,
 )
 from aitm_core.models.events import EventEnvelope
@@ -28,6 +29,7 @@ from aitm_core.models.events import EventEnvelope
 _SCHEMAS: dict[str, type[AttemptBoundary]] = {
     "core.attempt.started": AttemptStarted,
     "core.attempt.reconciled": AttemptReconciled,
+    "core.attempt.implementation-rebound": ImplementationRebound,
     "core.attempt.closed": AttemptClosed,
     "core.attempt.reopened": AttemptReopened,
     "core.attempt.clock.changed": ClockChanged,
@@ -259,9 +261,37 @@ def _record_execution(record: AttemptRecord, fact: ExecutionRecorded) -> Attempt
     )
 
 
+def _rebound(record: AttemptRecord, fact: ImplementationRebound) -> AttemptRecord:
+    if (
+        record.closed
+        or record.clock_mode != "active"
+        or record.initial_implementation_event is None
+        or (record.generation, record.binding, record.source)
+        != (fact.prior_generation, fact.prior_binding, fact.source)
+        or fact.generation != record.generation + 1
+        or (record.clocks and fact.observed_at < record.clocks[-1].observed_at)
+        or (
+            record.implementation_rebounds
+            and fact.observed_at < record.implementation_rebounds[-1].observed_at
+        )
+    ):
+        raise AttemptIntegrityError(
+            "Implementation recovery lacks an exact active predecessor."
+        )
+    return record.model_copy(
+        update={
+            "generation": fact.generation,
+            "binding": fact.binding,
+            "implementation_rebounds": (*record.implementation_rebounds, fact),
+        }
+    )
+
+
 def _update(record: AttemptRecord, fact: AttemptBoundary) -> AttemptRecord:
     if isinstance(fact, RecoveryBinding):
         return _bind_recovery(record, fact)
+    if isinstance(fact, ImplementationRebound):
+        return _rebound(record, fact)
     if isinstance(fact, ExecutionRecorded):
         return _record_execution(record, fact)
     if fact.generation != record.generation:
@@ -342,7 +372,10 @@ def fold_attempt(state: StoryState, event: EventEnvelope) -> StoryState:
             fact.plan_generation is None or fact.source is None or fact.binding is None
         ):
             raise AttemptIntegrityError("attempt start lacks plan and binding evidence")
+        from aitm_core.reducers.evidence import initial_implementation_event
+
         updated = AttemptRecord(
+            initial_implementation_event=initial_implementation_event(state, fact),
             started=fact,
             generation=fact.generation,
             binding=fact.binding,
@@ -353,6 +386,10 @@ def fold_attempt(state: StoryState, event: EventEnvelope) -> StoryState:
             raise AttemptIntegrityError(
                 "attempt fact lacks its current or recoverable attempt"
             )
+        if isinstance(fact, ImplementationRebound):
+            from aitm_core.reducers.evidence import check_implementation_predecessor
+
+            check_implementation_predecessor(state, previous, fact, event)
         updated = _update(previous, fact)
     projection = AttemptState(
         story_id=event.story,

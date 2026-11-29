@@ -1,0 +1,106 @@
+"""Check that retained capture bytes qualify only under their exact execution."""
+
+import pytest
+
+from aitm_core.execution.admission import ExecutionRequest
+from aitm_core.models.attempts import ExecutionCandidate, ExecutionRecorded
+from aitm_core.verification import receipts
+from tests.unit.test_c95 import fixture
+
+
+@pytest.fixture
+def evidence():
+    _, selection = fixture()
+    manifest = selection.manifest
+    candidate = ExecutionCandidate(
+        source=manifest.source, capture_manifest=manifest.digest
+    )
+    request = ExecutionRequest(
+        story=manifest.story,
+        attempt=manifest.attempt,
+        generation=manifest.generation,
+        binding=manifest.binding,
+        session="session",
+        request_id="request",
+        action_key="core.verify.local-pre-push",
+        executor="core.managed-verification/v1",
+        candidate=candidate,
+    )
+    receipt = receipts.VerificationReceipt(
+        request=request,
+        admission_commit="1" * 40,
+        source=manifest.source,
+        capture_manifest=manifest.digest,
+        policy_digest=manifest.policy_digest,
+        environment_identity="a" * 64,
+        environment_inventory="b" * 64,
+        selected_assurance="captured-export",
+        proven_assurance="captured-export",
+        command=("uv", "run", "pytest"),
+        result="passed",
+        exit_code=0,
+        stdout_sha256="c" * 64,
+        stderr_sha256="d" * 64,
+    )
+    from hashlib import sha256
+
+    import rfc8785
+
+    digest = sha256(
+        rfc8785.dumps(receipt.model_dump(mode="json", by_alias=True))
+    ).hexdigest()
+    execution = ExecutionRecorded(
+        attempt=request.attempt,
+        generation=request.generation,
+        execution_id=request.execution_id,
+        request_id=request.request_id,
+        action_key=request.action_key,
+        executor=request.executor,
+        authority_store=manifest.authority_store,
+        authority_ref="refs/heads/planning",
+        expected_prior_version="2" * 40,
+        source=selection.base,
+        phase="finished",
+        candidate=candidate,
+        admission_commit=receipt.admission_commit,
+        outcome="passed",
+        proof=f"verification-receipt:{digest}",
+    )
+    return receipt, manifest.content, execution
+
+
+def qualify(evidence, *, story=42, policy=None):
+    receipt, content, execution = evidence
+    validate = getattr(receipts, "qualified_capture_bytes", None)
+    assert callable(validate), "verification must qualify retained capture bytes"
+    return validate(
+        receipt, content, execution, story=story, policy=policy or receipt.policy_digest
+    )
+
+
+def test_accepts_the_original_manifest(evidence):
+    assert qualify(evidence) == evidence[1]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"phase": "uncertain"},
+        {"generation": 7},
+        {"admission_commit": "9" * 40},
+        {"authority_store": "other"},
+        {"proof": "verification-receipt:" + "0" * 64},
+        {"outcome": "failed"},
+    ],
+)
+def test_rejects_untrusted_execution_coordinates(evidence, changes):
+    receipt, content, execution = evidence
+    assert qualify((receipt, content, execution.model_copy(update=changes))) is None
+
+
+def test_missing_changed_or_wrong_context_cannot_supply_manifest(evidence):
+    receipt, content, execution = evidence
+    assert qualify((receipt, b"", execution)) is None
+    assert qualify((receipt, content + b" ", execution)) is None
+    assert qualify(evidence, story=43) is None
+    assert qualify(evidence, policy="0" * 64) is None
