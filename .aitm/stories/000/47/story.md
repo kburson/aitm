@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 47
 title: "[Core C40] Reviewed squash and rebase transformation plans"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/47"
 parent: 482
 children: []
 blocking: [48, 79]
 blocked-by: [46]
 created: "2026-11-09T08:02:45Z"
-updated: "2026-11-29T14:54:07.100575+00:00"
+updated: "2026-11-29T14:58:55.585191+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -115,3 +115,7 @@ The current planning estimate is **3 implementation agent-hours** (P1/S). The ba
 ## Reviewed EP13 amendment
 
 [Accepted EP13 contract and proof allocation](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).
+
+## Delivery
+
+[Native Linked PR #611](https://github.com/kburson/aitm/pull/611) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-47-delivery.md).
