@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 46
 title: "[Core C39] Positive delivery observation and archival proof"
 kind: "story"
-state: planning
+state: dev
 issue: "https://github.com/kburson/aitm/issues/46"
 parent: 482
 children: []
 blocking: [47, 48, 49, 52, 65, 79, 80, 507]
 blocked-by: [45]
 created: "2026-11-09T08:02:41Z"
-updated: "2026-11-29T14:04:47.380466+00:00"
+updated: "2026-11-29T14:05:31.108141+00:00"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
