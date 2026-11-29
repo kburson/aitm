@@ -117,3 +117,7 @@ New dependent leaves [C88 / #241](../../002/241/story.md).
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **60** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #482 with scope entry **C41**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP13 aggregate admission
+
+Require reviewed integration landings #77, #608, #45, #46, #47 and #49 before composing the #48 delivery. [Accepted EP13 amendment](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).

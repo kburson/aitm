@@ -7,7 +7,7 @@ state: done
 issue: "https://github.com/kburson/aitm/issues/42"
 parent: 481
 children: []
-blocking: [43, 44, 45, 50, 52, 57, 61, 65, 79, 80, 505]
+blocking: [43, 44, 45, 50, 52, 57, 61, 65, 79, 80, 505, 608]
 blocked-by: [20, 31, 40, 41]
 created: "2026-11-09T08:02:23Z"
 updated: "2026-11-27T06:32:11.294Z"

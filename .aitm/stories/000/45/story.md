@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/45"
 parent: 482
 children: []
 blocking: [46, 49, 52, 57, 61, 63, 65, 79, 80, 506, 511]
-blocked-by: [38, 42, 77]
+blocked-by: [38, 42, 77, 608]
 created: "2026-11-09T08:02:37Z"
 updated: "2026-11-28T21:30:59Z"
 last-branch: "planning"
@@ -102,3 +102,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #482 with scope entry **C38**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Reviewed EP13 amendment
+
+[Accepted EP13 contract and proof allocation](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).

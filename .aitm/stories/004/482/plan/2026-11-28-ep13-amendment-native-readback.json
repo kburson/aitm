@@ -1,0 +1,338 @@
+{
+  "aggregate": {
+    "headRefOid": "298467edb41cba639faa6f9283c5351fd0b4c4a9",
+    "isDraft": true
+  },
+  "c38": {
+    "blockedBy": {
+      "nodes": [
+        {
+          "number": 608,
+          "state": "OPEN"
+        },
+        {
+          "number": 77,
+          "state": "CLOSED"
+        },
+        {
+          "number": 42,
+          "state": "CLOSED"
+        },
+        {
+          "number": 38,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    "number": 45,
+    "projectItems": {
+      "nodes": [
+        {
+          "estimate": {
+            "number": 4
+          },
+          "priority": {
+            "name": "P1"
+          },
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 20
+          },
+          "size": {
+            "name": "S"
+          },
+          "status": {
+            "name": "Dev"
+          }
+        }
+      ]
+    },
+    "state": "OPEN"
+  },
+  "c38Draft": {
+    "headRefOid": "b0179f82275d82857c375a0db518d8ad678fda97",
+    "isDraft": true
+  },
+  "epic": {
+    "number": 482,
+    "projectItems": {
+      "nodes": [
+        {
+          "estimate": {
+            "number": 25.5
+          },
+          "priority": {
+            "name": "P1"
+          },
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 130
+          },
+          "size": {
+            "name": "Feature"
+          },
+          "status": {
+            "name": "Dev"
+          }
+        }
+      ]
+    },
+    "state": "OPEN",
+    "subIssues": {
+      "nodes": [
+        {
+          "number": 77,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 3
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 10
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Done"
+                }
+              }
+            ]
+          },
+          "state": "CLOSED"
+        },
+        {
+          "number": 45,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 4
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 20
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Dev"
+                }
+              }
+            ]
+          },
+          "state": "OPEN"
+        },
+        {
+          "number": 46,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 3.5
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 30
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Ready for Planning"
+                }
+              }
+            ]
+          },
+          "state": "OPEN"
+        },
+        {
+          "number": 47,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 3
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 40
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Ready for Planning"
+                }
+              }
+            ]
+          },
+          "state": "OPEN"
+        },
+        {
+          "number": 48,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 4
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 60
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Ready for Planning"
+                }
+              }
+            ]
+          },
+          "state": "OPEN"
+        },
+        {
+          "number": 49,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 4
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 50
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Ready for Planning"
+                }
+              }
+            ]
+          },
+          "state": "OPEN"
+        },
+        {
+          "number": 608,
+          "projectItems": {
+            "nodes": [
+              {
+                "estimate": {
+                  "number": 4
+                },
+                "priority": {
+                  "name": "P1"
+                },
+                "project": {
+                  "number": 24
+                },
+                "rank": {
+                  "number": 15
+                },
+                "size": {
+                  "name": "S"
+                },
+                "status": {
+                  "name": "Ready for Planning"
+                }
+              }
+            ]
+          },
+          "state": "OPEN"
+        }
+      ]
+    }
+  },
+  "leaf": {
+    "blockedBy": {
+      "nodes": [
+        {
+          "number": 42,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 21,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        }
+      ]
+    },
+    "blocking": {
+      "nodes": [
+        {
+          "number": 45
+        }
+      ]
+    },
+    "number": 608,
+    "parent": {
+      "number": 482
+    },
+    "projectItems": {
+      "nodes": [
+        {
+          "estimate": {
+            "number": 4
+          },
+          "priority": {
+            "name": "P1"
+          },
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 15
+          },
+          "size": {
+            "name": "S"
+          },
+          "status": {
+            "name": "Ready for Planning"
+          }
+        }
+      ]
+    },
+    "state": "OPEN"
+  }
+}

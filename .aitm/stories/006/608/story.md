@@ -1,0 +1,27 @@
+---
+schema: "aitm.story/v0"
+id: 608
+title: "[Core] Retain binding and capture evidence for source review"
+kind: "story"
+state: ready-for-plan
+issue: "https://github.com/kburson/aitm/issues/608"
+parent: 482
+children: []
+blocking: [45]
+blocked-by: [21, 42]
+created: "2026-11-29T02:06:17Z"
+updated: "2026-11-29T02:07:07.465660+00:00"
+last-branch: "planning"
+estimate: {"agent-hours": 4.0, "size": "S"}
+priority: "P1"
+origin: ".aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md"
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+expansions: []
+trips: []
+---
+
+# [Core] Retain binding and capture evidence for source review
+
+Discovered work under #482 at rank 15, P1/S, estimated at 4.0 implementation agent-hours. Depends on #21 and #42 and blocks #45. Target the EP13 integration branch. [Accepted amendment and proof budget](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md).
+
+Current native status is Ready for Planning. Parent Dev is already verified. Separate native Planning and Dev checkpoints are required before implementation.
