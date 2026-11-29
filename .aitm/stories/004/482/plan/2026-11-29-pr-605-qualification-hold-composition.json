@@ -1,0 +1,127 @@
+{
+  "epic": 482,
+  "aggregate_owner": 48,
+  "pr": 605,
+  "base": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+  "head": "be8557d1e104718688cdf014c676513a4594ef49",
+  "merge": "21ac4fb38662bfb86995073e91b0b7d8c6f306fa",
+  "tree": "9930066497ca5440ecee371da446689fe67f0fb5",
+  "ordered_parents": [
+    "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "be8557d1e104718688cdf014c676513a4594ef49"
+  ],
+  "bootstrap": "580a73aebaf69bd27eb7f401fb76213a45876318",
+  "planning": "685485dfaae1efe110d66de98718632d88f999c3",
+  "accepted_order": [
+    77,
+    608,
+    45,
+    46,
+    47,
+    49,
+    48
+  ],
+  "ordered_product_landings": [
+    {
+      "story": 77,
+      "pr": 606,
+      "landing": "298467edb41cba639faa6f9283c5351fd0b4c4a9",
+      "tree": "c5922e45df285e19788a7643932f73613d947bd5",
+      "ordered_parents": [
+        "580a73aebaf69bd27eb7f401fb76213a45876318",
+        "7904bf0c8603c6c580cb9d6421d24b0da7507368"
+      ],
+      "planning_path": ".aitm/stories/000/77/plan/2026-11-28-pr-606-delivery.json"
+    },
+    {
+      "story": 608,
+      "pr": 609,
+      "landing": "2be6b7c82aa49a710e4f3c297636d87bd60d24eb",
+      "tree": "d9c165ae7c3fa5f1391fdbf8d138590ab2caa339",
+      "ordered_parents": [
+        "298467edb41cba639faa6f9283c5351fd0b4c4a9",
+        "1eb3601fb17a5e8012829bcb0ecaac4570e6fb6f"
+      ],
+      "planning_path": ".aitm/stories/006/608/plan/2026-11-29-pr-609-delivery.json"
+    },
+    {
+      "story": 45,
+      "pr": 607,
+      "landing": "97babf5827e9d3c4395e286755c96531ea3f68c5",
+      "tree": "a1524d4fb725ee9a0cf0d89b340b6a7f576649f2",
+      "ordered_parents": [
+        "2be6b7c82aa49a710e4f3c297636d87bd60d24eb",
+        "bc63ca9d0e91d23395934b8815b46b4541725f4f"
+      ],
+      "planning_path": ".aitm/stories/000/45/plan/2026-11-29-pr-607-delivery.json"
+    },
+    {
+      "story": 46,
+      "pr": 610,
+      "landing": "59174ae187ab18fc8b93ebc212b462b92820c75d",
+      "tree": "cfdedb284086b1a545df595d4adaec54b425a4a9",
+      "ordered_parents": [
+        "97babf5827e9d3c4395e286755c96531ea3f68c5",
+        "82ddb609fd0d036b7143df112112f3c955d004f4"
+      ],
+      "planning_path": ".aitm/stories/000/46/plan/2026-11-29-pr-610-delivery.json"
+    },
+    {
+      "story": 47,
+      "pr": 611,
+      "landing": "a3aad0fd687ad7ecb92d314630474257a35edc85",
+      "tree": "1c30801d845a31d77debe8e7aa627e1cb8af63a7",
+      "ordered_parents": [
+        "59174ae187ab18fc8b93ebc212b462b92820c75d",
+        "5beaa085a3b0b7540c898bf8973befa56031f9c1"
+      ],
+      "planning_path": ".aitm/stories/000/47/plan/2026-11-29-pr-611-delivery.json"
+    },
+    {
+      "story": 49,
+      "pr": 612,
+      "landing": "abe6ad4700a1df139d14f1fef322bda8238f0591",
+      "tree": "8518c9548631c9d47dac14aa14c017df0421e49b",
+      "ordered_parents": [
+        "a3aad0fd687ad7ecb92d314630474257a35edc85",
+        "24adc70257f36cec2b137e2d29d97fa5be1217a0"
+      ],
+      "planning_path": ".aitm/stories/000/49/plan/2026-11-29-pr-612-delivery.json"
+    },
+    {
+      "story": 48,
+      "pr": 613,
+      "landing": "be8557d1e104718688cdf014c676513a4594ef49",
+      "tree": "9930066497ca5440ecee371da446689fe67f0fb5",
+      "ordered_parents": [
+        "abe6ad4700a1df139d14f1fef322bda8238f0591",
+        "d30388bfba4f36812323b79b11d4487945f42af6"
+      ],
+      "planning_path": ".aitm/stories/000/48/plan/2026-11-29-pr-613-delivery.json"
+    }
+  ],
+  "upstream_trunk_receipts": {
+    "8": "8912327b311b66fa2f557fa0e04c34ecf1d5afe1",
+    "13": "63f88bc8c244ebe1342a20ee2e51b11dacb8a6e9",
+    "31": "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92",
+    "35": "5151beaed72122410e4e794f8c09b358be56b161",
+    "500": "a0cf28c88c4315b478343e4b557ee3b21e0771c4",
+    "504": "57beba9316a3ea18f505c87b9ad2b1800b9f4896",
+    "505": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7"
+  },
+  "accepted_plan": "0945941c6c024b6dd621202b2456696ae1df0154",
+  "accepted_amendment": "bffb4c403185d0c098887c263ec232866b4284dc",
+  "exact_ep12_base_receipt": {
+    "landing": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "tree": "a3293c2ba680d6cea0e78b2a4242c44634d7f951",
+    "ordered_parents": [
+      "9b7dedf7bd19ddf379d1f63c4e5ea48fda876b92",
+      "303727b4a87a32325d68784abf6fe916de6178ae"
+    ],
+    "synthetic_merge": "2a300341c15d5463395ff6ddf1d63a4a491e1ef9",
+    "target_ref": "trunk",
+    "origin_trunk": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "merged_at": "2026-11-28T21:05:14Z",
+    "github_and_git_verified": true
+  }
+}

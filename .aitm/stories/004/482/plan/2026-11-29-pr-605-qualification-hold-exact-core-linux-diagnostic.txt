@@ -1,0 +1,48 @@
+git version 2.51.2
+Using CPython 3.13.9
+Creating virtual environment at: /tmp/ep13/env
+   Building aitm-core @ file:///tmp/ep13/checkout/packages/aitm-core
+      Built aitm-core @ file:///tmp/ep13/checkout/packages/aitm-core
+Downloading pygments (1.2MiB)
+Downloading pydantic-core (2.0MiB)
+Downloading ruff (10.4MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded ruff
+Installed 21 packages in 6ms
+........................................................................ [  5%]
+................s....................................................... [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+============================= slowest 12 durations =============================
+27.89s call     tests/integration/test_c32.py::test_admit_stop_orders
+22.04s call     tests/integration/test_c19.py::test_draft_identity
+15.88s call     tests/integration/test_c595.py::test_lost_reply_reconciles_exact_issue_on_closed_origin
+15.69s call     tests/integration/test_c38.py::test_effective_review_is_published_with_clock_and_stop_precedence
+15.13s call     tests/integration/test_c95.py::test_managed_selection_uses_exact_capture_without_successful_fallback_laundering
+11.74s call     tests/integration/test_c35.py::test_captured_run
+11.44s call     tests/integration/test_c22.py::test_graduate_links
+10.58s call     tests/integration/test_c20.py::test_identity_once
+10.49s call     tests/integration/test_c26.py::test_exact_content
+9.81s call     tests/integration/test_c21.py::test_allocator_two_clones
+8.08s call     tests/integration/test_c41.py::test_git_managed_delivery_recovers_single_effect_and_fences_interference
+7.96s call     tests/integration/test_c74.py::test_entity_authoring
+1368 passed, 1 skipped in 278.88s (0:04:38)
+.                                                                        [100%]
+1 passed in 0.25s

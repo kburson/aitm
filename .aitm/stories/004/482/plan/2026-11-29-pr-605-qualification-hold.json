@@ -1,0 +1,337 @@
+{
+  "observed_at": "2026-11-29T16:40:29.774+00:00",
+  "repository_ci": 46282816273,
+  "core_ci": 46282816289,
+  "attempts": [
+    {
+      "attempt": 1,
+      "completed_at": "2026-11-29T16:22:07Z",
+      "conclusion": "cancelled",
+      "head_sha": "be8557d1e104718688cdf014c676513a4594ef49",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/46282816289/job/141408623854",
+      "id": 141408623854,
+      "name": "Core Python",
+      "started_at": "2026-11-29T16:13:52Z",
+      "status": "completed"
+    },
+    {
+      "attempt": 2,
+      "completed_at": "2026-11-29T16:30:42Z",
+      "conclusion": "cancelled",
+      "head_sha": "be8557d1e104718688cdf014c676513a4594ef49",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/46282816289/job/141411210190",
+      "id": 141411210190,
+      "name": "Core Python",
+      "started_at": "2026-11-29T16:22:27Z",
+      "status": "completed"
+    },
+    {
+      "attempt": 3,
+      "completed_at": "2026-11-29T16:39:36Z",
+      "conclusion": "cancelled",
+      "head_sha": "be8557d1e104718688cdf014c676513a4594ef49",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/46282816289/job/141413838362",
+      "id": 141413838362,
+      "name": "Core Python",
+      "started_at": "2026-11-29T16:31:21Z",
+      "status": "completed"
+    }
+  ],
+  "exact_candidate": {
+    "base": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "head": "be8557d1e104718688cdf014c676513a4594ef49",
+    "merge": "21ac4fb38662bfb86995073e91b0b7d8c6f306fa",
+    "tree": "9930066497ca5440ecee371da446689fe67f0fb5",
+    "ordered_parents": [
+      "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+      "be8557d1e104718688cdf014c676513a4594ef49"
+    ]
+  },
+  "native_pr": {
+    "baseRefOid": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "headRefOid": "be8557d1e104718688cdf014c676513a4594ef49",
+    "isDraft": true,
+    "potentialMergeCommit": {
+      "oid": "21ac4fb38662bfb86995073e91b0b7d8c6f306fa"
+    },
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:39:36Z",
+        "conclusion": "CANCELLED",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816289/job/141413838362",
+        "name": "Core Python",
+        "startedAt": "2026-11-29T16:31:21Z",
+        "status": "COMPLETED",
+        "workflowName": "Core CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:15:09Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816273/job/141408624054",
+        "name": "python-base",
+        "startedAt": "2026-11-29T16:13:52Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:16:58Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816273/job/141408624068",
+        "name": "python",
+        "startedAt": "2026-11-29T16:13:53Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:14:17Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816273/job/141408624094",
+        "name": "quality",
+        "startedAt": "2026-11-29T16:13:53Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:14:06Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816273/job/141408623873",
+        "name": "file-checks",
+        "startedAt": "2026-11-29T16:13:52Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:17:12Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816273/job/141409559033",
+        "name": "collect-evidence",
+        "startedAt": "2026-11-29T16:17:00Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-11-29T16:17:34Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/kburson/aitm/actions/runs/46282816273/job/141409634348",
+        "name": "aitm-ci",
+        "startedAt": "2026-11-29T16:17:15Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      }
+    ]
+  },
+  "native_issues": {
+    "epic": {
+      "number": 482,
+      "projectItems": {
+        "nodes": [
+          {
+            "id": "PVTI_lAHOABCEY84Bq1hZzhMSxVc",
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 130
+            },
+            "status": {
+              "name": "Dev",
+              "updatedAt": "2026-11-28T21:13:53Z"
+            }
+          }
+        ]
+      },
+      "state": "OPEN",
+      "stateReason": null,
+      "subIssues": {
+        "nodes": [
+          {
+            "number": 77,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhHM4W0",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 10
+                  },
+                  "status": {
+                    "name": "Done",
+                    "updatedAt": "2026-11-28T21:29:12Z"
+                  }
+                }
+              ]
+            },
+            "state": "CLOSED",
+            "stateReason": "COMPLETED"
+          },
+          {
+            "number": 45,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhHL44E",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 20
+                  },
+                  "status": {
+                    "name": "Done",
+                    "updatedAt": "2026-11-29T14:03:31Z"
+                  }
+                }
+              ]
+            },
+            "state": "CLOSED",
+            "stateReason": "COMPLETED"
+          },
+          {
+            "number": 46,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhHL44U",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 30
+                  },
+                  "status": {
+                    "name": "Done",
+                    "updatedAt": "2026-11-29T14:40:01Z"
+                  }
+                }
+              ]
+            },
+            "state": "CLOSED",
+            "stateReason": "COMPLETED"
+          },
+          {
+            "number": 47,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhHL44o",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 40
+                  },
+                  "status": {
+                    "name": "Done",
+                    "updatedAt": "2026-11-29T14:59:02Z"
+                  }
+                }
+              ]
+            },
+            "state": "CLOSED",
+            "stateReason": "COMPLETED"
+          },
+          {
+            "number": 48,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhHL45A",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 60
+                  },
+                  "status": {
+                    "name": "In review",
+                    "updatedAt": "2026-11-29T16:10:23Z"
+                  }
+                }
+              ]
+            },
+            "state": "OPEN",
+            "stateReason": null
+          },
+          {
+            "number": 49,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhHL45M",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 50
+                  },
+                  "status": {
+                    "name": "Done",
+                    "updatedAt": "2026-11-29T15:24:09Z"
+                  }
+                }
+              ]
+            },
+            "state": "CLOSED",
+            "stateReason": "COMPLETED"
+          },
+          {
+            "number": 608,
+            "projectItems": {
+              "nodes": [
+                {
+                  "id": "PVTI_lAHOABCEY84Bq1hZzhMu-GM",
+                  "project": {
+                    "number": 24
+                  },
+                  "rank": {
+                    "number": 15
+                  },
+                  "status": {
+                    "name": "Done",
+                    "updatedAt": "2026-11-29T13:18:52Z"
+                  }
+                }
+              ]
+            },
+            "state": "CLOSED",
+            "stateReason": "COMPLETED"
+          }
+        ]
+      }
+    },
+    "owner": {
+      "number": 48,
+      "projectItems": {
+        "nodes": [
+          {
+            "id": "PVTI_lAHOABCEY84Bq1hZzhHL45A",
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 60
+            },
+            "status": {
+              "name": "In review",
+              "updatedAt": "2026-11-29T16:10:23Z"
+            }
+          }
+        ]
+      },
+      "state": "OPEN",
+      "stateReason": null
+    }
+  },
+  "readiness_permitted": false,
+  "aggregate_source_review_launched": false
+}

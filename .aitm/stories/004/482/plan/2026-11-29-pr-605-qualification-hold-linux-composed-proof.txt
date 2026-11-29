@@ -1,0 +1,25 @@
+2026-11-29T16:14:30Z
+Synthetic merge: 21ac4fb38662bfb86995073e91b0b7d8c6f306fa
+Tree: 9930066497ca5440ecee371da446689fe67f0fb5
+Ordered parents: 9ea3f1268e0ae09619be1bba5104fcd72cab99a7 be8557d1e104718688cdf014c676513a4594ef49
+b95f55d3c8ec6902e9ae64c7db8fbfdf86c3551f5e9428d7d85d92a79ba93ba2  /tmp/aitm-605-ep13-exact.0sC05y/test_ep13_composed.py
+Image: sha256:2ba08ac828933ba37e76cd42ce315532850bce55b6daa55cd3c819f3a55c0179
+Linux aarch64
+git version 2.51.2
+uv 0.10.6
+Using CPython 3.13.9
+Creating virtual environment at: /tmp/ep13/env
+   Building aitm-core @ file:///tmp/ep13/checkout/packages/aitm-core
+      Built aitm-core @ file:///tmp/ep13/checkout/packages/aitm-core
+Downloading pygments (1.2MiB)
+Downloading ruff (10.4MiB)
+Downloading pydantic-core (2.0MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded ruff
+Installed 21 packages in 6ms
+Verified actual Git and locked verification, exact source review, positive ordinary delivery, and cold sign-off through one retained attempt.
+.
+1 passed in 15.90s
+..                                                                       [100%]
+2 passed in 9.07s
