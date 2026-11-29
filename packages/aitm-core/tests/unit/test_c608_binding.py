@@ -6,6 +6,7 @@ import pytest
 
 from aitm_core.events import core_reducers, fold
 from aitm_core.reducers import evidence
+from aitm_core.reducers.attempts import fold_attempt
 from aitm_core.reviews.topology import Participant
 from tests.unit.test_c55 import SOURCE, START, TIME, clock, fact, records, start_clock
 
@@ -119,6 +120,48 @@ def test_mismatched_recovery_facts_cannot_replay(index, field, value):
     batch[index][1][field] = value
     with pytest.raises(ValueError):
         reviewed((started("first", 1),), (START, clock("e2", None, "active")), batch)
+
+
+@pytest.mark.parametrize(
+    ("index", "field", "value"),
+    [
+        (0, "generation", 8),
+        (0, "binding", "foreign"),
+        (1, "binding", "foreign"),
+        (1, "branch", "refs/heads/foreign"),
+        (
+            1,
+            "implementation",
+            {
+                "authority_store": "store",
+                "source": {"commit": SOURCE["commit"], "tree": "f" * 40},
+            },
+        ),
+        (1, "operation_id", "different"),
+        (2, "operation_id", "different"),
+        (2, "sequence", 99),
+    ],
+)
+def test_attempt_fold_rejects_inexact_retained_handoff(index, field, value):
+    events = records(
+        (started("first", 1),), (START, clock("e2", None, "active")), replacement()
+    )
+    state = fold(events[:-3], core_reducers())
+    ended, successor, rebound = events[-3:]
+    handoff = [ended, successor, rebound]
+    event = handoff[index]
+    update = (
+        {field: value}
+        if field in {"operation_id", "sequence"}
+        else {"data": {**event.data, field: value}}
+    )
+    handoff[index] = event.model_copy(update=update)
+    ended, successor, rebound = handoff
+    state = evidence.fold_evidence(evidence.fold_evidence(state, ended), successor)
+    with pytest.raises(
+        evidence.EvidenceIntegrityError, match="Implementation recovery"
+    ):
+        fold_attempt(state, rebound)
 
 
 def test_recovery_preserves_measured_engagement_and_ignores_late_old_holder():

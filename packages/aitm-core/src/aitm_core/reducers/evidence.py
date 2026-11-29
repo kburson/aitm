@@ -187,6 +187,8 @@ def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
     change = ImplementationRebound.model_validate_json(dumps(rows[2].data))
     if (
         len({(event.story, event.operation_id) for event in rows}) != 1
+        or (rows[0].sequence, rows[1].sequence)
+        != (rows[2].sequence - 2, rows[2].sequence - 1)
         or not isinstance(ended, SessionEnded)
         or not isinstance(started, SessionStarted)
         or started.implementation is None
@@ -238,7 +240,10 @@ def initial_implementation_event(
 
 
 def check_implementation_predecessor(
-    state: StoryState, attempt: AttemptRecord, change: ImplementationRebound
+    state: StoryState,
+    attempt: AttemptRecord,
+    change: ImplementationRebound,
+    event: EventEnvelope,
 ) -> None:
     starts = _implementers(state, change.attempt)
     prior = [
@@ -246,31 +251,33 @@ def check_implementation_predecessor(
         for row in starts
         if row.payload.generation == change.prior_generation
     ]
-    replacement = [
-        row.payload for row in starts if row.payload.generation == change.generation
-    ]
+    replacement = [row for row in starts if row.payload.generation == change.generation]
     domain = state.domains.get("evidence")
     ended = (
         [
-            row.payload
+            row
             for row in domain.facts.get("core.session.ended", ())
             if row.envelope.operation_id == change.recovery_id
         ]
         if isinstance(domain, EvidenceState)
         else []
     )
+    if len(prior) != 1 or len(replacement) != 1 or len(ended) != 1:
+        raise EvidenceIntegrityError(
+            "Implementation recovery requires one retained session handoff."
+        )
+    previous = prior[0]
+    successor = replacement[0]
+    retired = ended[0]
+    validate_core_batch((retired.envelope, successor.envelope, event))
     if (
-        len(prior) != 1
-        or len(replacement) != 1
-        or len(ended) != 1
-        or prior[0].session != ended[0].session
-        or prior[0].implementation is None
-        or replacement[0].implementation is None
-        or prior[0].branch != change.branch
-        or prior[0].implementation.authority_store
-        != replacement[0].implementation.authority_store
-        or prior[0].implementation.source != change.source
-        or attempt.binding != prior[0].binding
+        previous.session != retired.payload.session
+        or previous.implementation is None
+        or previous.branch != change.branch
+        or previous.implementation.authority_store
+        != successor.payload.implementation.authority_store
+        or previous.implementation.source != change.source
+        or attempt.binding != previous.binding
     ):
         raise EvidenceIntegrityError(
             "Implementation recovery has no retained predecessor session."
