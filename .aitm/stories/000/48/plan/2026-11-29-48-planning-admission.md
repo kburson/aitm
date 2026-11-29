@@ -1,0 +1,9 @@
+# #48 Planning admission
+
+The coordinator moved the open rank-60 child from Ready for Planning to Planning and verified the native state. Parent #482 remains Dev under its published Planning and Dev checkpoints. Native prerequisites #11, #41, #46 and #47 are Closed as Completed. #49 is also Closed as Completed and satisfies the separate aggregate order. Its verified landing `abe6ad4700a1df139d14f1fef322bda8238f0591` is the exact integration base. [#49 sign-off](../../49/retro/2026-11-29-49-delivery.md).
+
+[Inherited C41 scope](../../2/plan/core-implementation-plan.md#c41-admitted-target-mutation-and-exact-result-recovery) and the [reviewed EP13 amendment](../../../004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md) set a 3.5 agent-hour estimate. Admit the one authorized target mutation for a current review-stopped attempt only after verified durable intent. Recheck exact authority, source, literal target and expected result. Use one C06 delivery gate around Git expected-old target CAS, inventory exclusions and interference retention. Preserve the active-only subprocess rule. Recover the exact result from target history after restart without a second effect, including later ordinary advancement. Emit #46's versioned verified-delivery proof. #49 remains independently delivered.
+
+The separate outer aggregate requires #77, #608, #45, #46, #47, #49 and this exact reviewed leaf, in that order, before the independent #605 trunk admission. Begin with Core 1,257 unit and 105 integration cases and Usage 1,644 and 142. One indispensable real Git target CAS/interference/restart test is budgeted. Keep exact qualification and review gates and defer closing references until exact trunk push CI and planning receipts. Maintain timestamps and measured Actual coverage.
+
+This is manual bootstrap evidence. Runtime transition and implementation clock are both false.
