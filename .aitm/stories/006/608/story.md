@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 608
 title: "[Core] Retain binding and capture evidence for source review"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/608"
 parent: 482
 children: []
 blocking: [45]
 blocked-by: [21, 42]
 created: "2026-11-29T02:06:17Z"
-updated: "2026-11-29T12:28:33Z"
+updated: "2026-11-29T12:57:41.191986+00:00"
 last-branch: "planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
