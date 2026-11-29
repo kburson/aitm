@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 48
 title: "[Core C41] Admitted target mutation and exact-result recovery"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/48"
 parent: 482
 children: []
 blocking: [62, 65, 79, 241, 483, 484, 487, 488, 489]
 blocked-by: [11, 41, 46, 47]
 created: "2026-11-09T08:02:49Z"
-updated: "2026-11-29T16:00:32Z"
+updated: "2026-11-29T16:10:23Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
