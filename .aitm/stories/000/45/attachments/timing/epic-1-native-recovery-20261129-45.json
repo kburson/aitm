@@ -1,0 +1,76 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 45,
+  "batch": "epic-1-native-recovery-20261129",
+  "recorded_at_utc": "2026-11-29T14:16:29.650Z",
+  "source": {
+    "ref": "native-recovery:epic-1-20261129"
+  },
+  "observations": [
+    {
+      "observation_id": "grok.item.bdddccabf573daa6e205916a7b3b07ce",
+      "actor": "grok.332b35e76c1d6367c41ddc863452cb5c",
+      "turn": "grok.item.bdddccabf573daa6e205916a7b3b07ce",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-29T13:42:54.970Z",
+      "end_utc": "2026-11-29T13:46:43.899Z",
+      "source": {
+        "sha256": "3688d17bfd6f3cabd039e211d7c53d76bd5123d380851ce11dc4e60da258a4b2"
+      }
+    },
+    {
+      "observation_id": "grok.item.f0251f444359478a9c9986bd5ffd3c1b",
+      "actor": "grok.332b35e76c1d6367c41ddc863452cb5c",
+      "turn": "grok.item.f0251f444359478a9c9986bd5ffd3c1b",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-29T13:46:44.196Z",
+      "end_utc": "2026-11-29T13:46:52.026Z",
+      "source": {
+        "sha256": "3688d17bfd6f3cabd039e211d7c53d76bd5123d380851ce11dc4e60da258a4b2"
+      }
+    },
+    {
+      "observation_id": "grok.item.dd9bd93f85157db6e3107bc53efa3e74",
+      "actor": "grok.1a6950d93339fe9a3a975505ab5ad066",
+      "turn": "grok.item.dd9bd93f85157db6e3107bc53efa3e74",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-29T13:59:38.864Z",
+      "end_utc": "2026-11-29T14:02:36.663Z",
+      "source": {
+        "sha256": "937edc2046579f8908e8e7f183eb9e3ffb5740e7660ab4152f6da19d3b22d789"
+      }
+    },
+    {
+      "observation_id": "grok.item.b0e70c836d25ae3d845838d081b88f58",
+      "actor": "grok.1a6950d93339fe9a3a975505ab5ad066",
+      "turn": "grok.item.b0e70c836d25ae3d845838d081b88f58",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-29T14:02:37.366Z",
+      "end_utc": "2026-11-29T14:02:47.000Z",
+      "source": {
+        "sha256": "937edc2046579f8908e8e7f183eb9e3ffb5740e7660ab4152f6da19d3b22d789"
+      }
+    }
+  ]
+}

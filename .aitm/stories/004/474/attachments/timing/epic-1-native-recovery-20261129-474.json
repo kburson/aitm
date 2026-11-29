@@ -1,0 +1,108 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 474,
+  "batch": "epic-1-native-recovery-20261129",
+  "recorded_at_utc": "2026-11-29T14:16:29.650Z",
+  "source": {
+    "ref": "native-recovery:epic-1-20261129"
+  },
+  "observations": [
+    {
+      "observation_id": "codex.item.4b92b65a8427e7041e2918d9d72f6b75",
+      "actor": "codex.548f1f945acc93ccddb6491772a6df62",
+      "turn": "codex.item.4b92b65a8427e7041e2918d9d72f6b75",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T20:16:45.162Z",
+      "end_utc": "2026-11-27T20:16:48.269Z",
+      "source": {
+        "sha256": "e7681ba93bc1e5ded1dd2f2b4ea2fb1a0124428a055ea295e9cb0add0c4381b8"
+      }
+    },
+    {
+      "observation_id": "codex.item.7f522ffd60574af5f776af2d84022658",
+      "actor": "codex.548f1f945acc93ccddb6491772a6df62",
+      "turn": "codex.item.7f522ffd60574af5f776af2d84022658",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T20:17:28.810Z",
+      "end_utc": "2026-11-27T20:17:30.804Z",
+      "source": {
+        "sha256": "e7681ba93bc1e5ded1dd2f2b4ea2fb1a0124428a055ea295e9cb0add0c4381b8"
+      }
+    },
+    {
+      "observation_id": "grok.item.557bd09568ac6bd37b27308eaa380a3b",
+      "actor": "grok.1b58e8c03482615d4aca07e9f2d666c3",
+      "turn": "grok.item.557bd09568ac6bd37b27308eaa380a3b",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T20:20:55.327Z",
+      "end_utc": "2026-11-27T20:20:55.585Z",
+      "source": {
+        "sha256": "0e628e100b02f4c67a80a3e4b8482a12eb1dd23229d73888391009b1cb259f14"
+      }
+    },
+    {
+      "observation_id": "grok.item.4c08e19f3a3d8232d449a32da70d354a",
+      "actor": "grok.1b58e8c03482615d4aca07e9f2d666c3",
+      "turn": "grok.item.4c08e19f3a3d8232d449a32da70d354a",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T20:20:56.533Z",
+      "end_utc": "2026-11-27T20:20:56.743Z",
+      "source": {
+        "sha256": "0e628e100b02f4c67a80a3e4b8482a12eb1dd23229d73888391009b1cb259f14"
+      }
+    },
+    {
+      "observation_id": "grok.item.5ee2e1e1a40744dc1ef64dc65be22e69",
+      "actor": "grok.d260377a64df7cc7dd11d0391e0ee64b",
+      "turn": "grok.item.5ee2e1e1a40744dc1ef64dc65be22e69",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T20:21:32.262Z",
+      "end_utc": "2026-11-27T20:28:03.463Z",
+      "source": {
+        "sha256": "79fc77ace42b2be03be0be9f394b2eb15c0b6ac86c5fbb6a161ebdbeb649ebae"
+      }
+    },
+    {
+      "observation_id": "grok.item.2596a56980d5150650ae7ee0038c5416",
+      "actor": "grok.d260377a64df7cc7dd11d0391e0ee64b",
+      "turn": "grok.item.2596a56980d5150650ae7ee0038c5416",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T20:28:04.382Z",
+      "end_utc": "2026-11-27T20:28:11.150Z",
+      "source": {
+        "sha256": "79fc77ace42b2be03be0be9f394b2eb15c0b6ac86c5fbb6a161ebdbeb649ebae"
+      }
+    }
+  ]
+}

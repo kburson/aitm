@@ -1,0 +1,44 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 479,
+  "batch": "epic-1-native-recovery-20261129",
+  "recorded_at_utc": "2026-11-29T14:16:29.650Z",
+  "source": {
+    "ref": "native-recovery:epic-1-20261129"
+  },
+  "observations": [
+    {
+      "observation_id": "codex.item.0f90a1e5ebcca5e2daa761df5a75f914",
+      "actor": "codex.ffa6c08405f7524f6ad827bd49b86b3f",
+      "turn": "codex.item.0f90a1e5ebcca5e2daa761df5a75f914",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-28T07:35:08.017Z",
+      "end_utc": "2026-11-28T07:35:08.888Z",
+      "source": {
+        "sha256": "484dcfb4ed420a376387b56937b9634e7782a921b5131bf794d8d0094c1589bd"
+      }
+    },
+    {
+      "observation_id": "codex.item.3b9aa8f1370f579851694077eb637e1e",
+      "actor": "codex.ffa6c08405f7524f6ad827bd49b86b3f",
+      "turn": "codex.item.3b9aa8f1370f579851694077eb637e1e",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-28T07:43:30.894Z",
+      "end_utc": "2026-11-28T07:43:32.398Z",
+      "source": {
+        "sha256": "484dcfb4ed420a376387b56937b9634e7782a921b5131bf794d8d0094c1589bd"
+      }
+    }
+  ]
+}

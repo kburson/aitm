@@ -1,0 +1,492 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 20,
+  "batch": "epic-1-native-recovery-20261129",
+  "recorded_at_utc": "2026-11-29T14:16:29.650Z",
+  "source": {
+    "ref": "native-recovery:epic-1-20261129"
+  },
+  "observations": [
+    {
+      "observation_id": "codex.item.3d99a25ca3b661b5d6b73414bf0ddd0f",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.3d99a25ca3b661b5d6b73414bf0ddd0f",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T20:33:11.962Z",
+      "end_utc": "2026-11-27T20:33:12.789Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "grok.item.0922739d2779759127ec40774b41f653",
+      "actor": "grok.1500281a3df4bec8be0e01fe3efe5ed8",
+      "turn": "grok.item.0922739d2779759127ec40774b41f653",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T22:08:19.905Z",
+      "end_utc": "2026-11-27T22:13:50.800Z",
+      "source": {
+        "sha256": "90ce3d8d089cb41ae562bf7b54a7173916862bc823a26c9d7f80a0274f3f4f6e"
+      }
+    },
+    {
+      "observation_id": "codex.item.35a6e275f6516ace1a0a2ebd4957bbe6",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.35a6e275f6516ace1a0a2ebd4957bbe6",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:08:51.238Z",
+      "end_utc": "2026-11-27T22:08:51.614Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.940ed87938ac728521ffb0ea56bcf1e6",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.940ed87938ac728521ffb0ea56bcf1e6",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:08:53.887Z",
+      "end_utc": "2026-11-27T22:08:54.502Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.5303407a93c6aede5dbbd9ce855f6614",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.5303407a93c6aede5dbbd9ce855f6614",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:08:59.113Z",
+      "end_utc": "2026-11-27T22:09:02.041Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "grok.item.31fb7cb9f8a430d6644b48ed88f6fb55",
+      "actor": "grok.1500281a3df4bec8be0e01fe3efe5ed8",
+      "turn": "grok.item.31fb7cb9f8a430d6644b48ed88f6fb55",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T22:13:50.854Z",
+      "end_utc": "2026-11-27T22:13:55.696Z",
+      "source": {
+        "sha256": "90ce3d8d089cb41ae562bf7b54a7173916862bc823a26c9d7f80a0274f3f4f6e"
+      }
+    },
+    {
+      "observation_id": "codex.item.f6b7b8a8206936be6e2daf50fc5e2229",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.f6b7b8a8206936be6e2daf50fc5e2229",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:13:57.650Z",
+      "end_utc": "2026-11-27T22:13:58.135Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.d1e25ba4d00fe3f171f786630769d8b7",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.d1e25ba4d00fe3f171f786630769d8b7",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:14:00.218Z",
+      "end_utc": "2026-11-27T22:14:02.162Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.801586a62f882151b39b36996249c0bd",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.801586a62f882151b39b36996249c0bd",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:14:05.891Z",
+      "end_utc": "2026-11-27T22:14:17.646Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.145ea8e2a07710706b5cb7b4940872ee",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.145ea8e2a07710706b5cb7b4940872ee",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:14:17.651Z",
+      "end_utc": "2026-11-27T22:14:17.729Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.93d4c48fc26ecf7f2188e50918eebb72",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.93d4c48fc26ecf7f2188e50918eebb72",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:14:22.266Z",
+      "end_utc": "2026-11-27T22:14:34.968Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.8c60cb9ed1b6f7d9709e9741efd316a3",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.8c60cb9ed1b6f7d9709e9741efd316a3",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:14:34.973Z",
+      "end_utc": "2026-11-27T22:14:41.071Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.d7c596a64631ddba1936871773b9c51c",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.d7c596a64631ddba1936871773b9c51c",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:14:41.075Z",
+      "end_utc": "2026-11-27T22:14:42.346Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.cff98c4327a3ec27b70029efc7b5e7c2",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.cff98c4327a3ec27b70029efc7b5e7c2",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:14:48.676Z",
+      "end_utc": "2026-11-27T22:14:53.227Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.8d3966707c349c105076b748ba6f929f",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.8d3966707c349c105076b748ba6f929f",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:16:30.357Z",
+      "end_utc": "2026-11-27T22:21:21.177Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.138044f68e193f9f2ee30c04b5041926",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.138044f68e193f9f2ee30c04b5041926",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:17:30.034Z",
+      "end_utc": "2026-11-27T22:17:30.537Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.8a152dc37f98ce314efea40933b8160f",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.8a152dc37f98ce314efea40933b8160f",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:21:32.995Z",
+      "end_utc": "2026-11-27T22:21:33.593Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.9c07af129aa52b27d7f98f82d6751ff4",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.9c07af129aa52b27d7f98f82d6751ff4",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:21:35.892Z",
+      "end_utc": "2026-11-27T22:21:38.796Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.8731e8b0528a1cb968686e381bc6905c",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.8731e8b0528a1cb968686e381bc6905c",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:21:44.878Z",
+      "end_utc": "2026-11-27T22:21:59.247Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "grok.item.ee43201a78f872be4ad1309131ce933e",
+      "actor": "grok.bb75f784ad892a0d65db47ec9704efaa",
+      "turn": "grok.item.ee43201a78f872be4ad1309131ce933e",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T22:21:47.338Z",
+      "end_utc": "2026-11-27T22:21:47.432Z",
+      "source": {
+        "sha256": "9c0d3c8b1b3246ab76ab55178287d092813517dfff271880e43edfa9bdbc1a90"
+      }
+    },
+    {
+      "observation_id": "grok.item.cfc89bfa2858af69e636996f33ee6104",
+      "actor": "grok.bb75f784ad892a0d65db47ec9704efaa",
+      "turn": "grok.item.cfc89bfa2858af69e636996f33ee6104",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T22:21:48.607Z",
+      "end_utc": "2026-11-27T22:21:48.886Z",
+      "source": {
+        "sha256": "9c0d3c8b1b3246ab76ab55178287d092813517dfff271880e43edfa9bdbc1a90"
+      }
+    },
+    {
+      "observation_id": "grok.item.1cd5427642968f6bb50b8d7598d05ac9",
+      "actor": "grok.bb75f784ad892a0d65db47ec9704efaa",
+      "turn": "grok.item.1cd5427642968f6bb50b8d7598d05ac9",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T22:21:50.865Z",
+      "end_utc": "2026-11-27T22:23:39.168Z",
+      "source": {
+        "sha256": "9c0d3c8b1b3246ab76ab55178287d092813517dfff271880e43edfa9bdbc1a90"
+      }
+    },
+    {
+      "observation_id": "codex.item.1f49efa3fe9366872562db432aefce0e",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.1f49efa3fe9366872562db432aefce0e",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:21:59.252Z",
+      "end_utc": "2026-11-27T22:21:59.361Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.8cdebaa6017c362551d6a449831a2e7b",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.8cdebaa6017c362551d6a449831a2e7b",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:22:22.211Z",
+      "end_utc": "2026-11-27T22:22:22.840Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.51d6d42db84eb7990b1f3a5ee18d60b5",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.51d6d42db84eb7990b1f3a5ee18d60b5",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:22:27.305Z",
+      "end_utc": "2026-11-27T22:22:30.473Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.41b02e2e510324eab4937f951cd447af",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.41b02e2e510324eab4937f951cd447af",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:23:01.956Z",
+      "end_utc": "2026-11-27T22:23:06.077Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.224c0fec7a634c2350b072c5550aec00",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.224c0fec7a634c2350b072c5550aec00",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:23:15.789Z",
+      "end_utc": "2026-11-27T22:23:26.578Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "codex.item.bf01c11afcb564b97c51718770226df1",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.bf01c11afcb564b97c51718770226df1",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-27T22:23:26.583Z",
+      "end_utc": "2026-11-27T22:23:26.898Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    },
+    {
+      "observation_id": "grok.item.e5beaca3f0eba7e830130ff373c0bde1",
+      "actor": "grok.bb75f784ad892a0d65db47ec9704efaa",
+      "turn": "grok.item.e5beaca3f0eba7e830130ff373c0bde1",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-27T22:23:42.657Z",
+      "end_utc": "2026-11-27T22:23:46.012Z",
+      "source": {
+        "sha256": "9c0d3c8b1b3246ab76ab55178287d092813517dfff271880e43edfa9bdbc1a90"
+      }
+    },
+    {
+      "observation_id": "codex.item.a35a34ffa6fea1a10ceeace5057e0a0a",
+      "actor": "codex.3e220a02c13c1b5d932ccc6ae48407be",
+      "turn": "codex.item.a35a34ffa6fea1a10ceeace5057e0a0a",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-27T22:24:19.759Z",
+      "end_utc": "2026-11-27T22:24:47.587Z",
+      "source": {
+        "sha256": "abc6859e0eee9ced819c01180a240f6e5c180d353ea295efd551bcf7a5b486a2"
+      }
+    }
+  ]
+}

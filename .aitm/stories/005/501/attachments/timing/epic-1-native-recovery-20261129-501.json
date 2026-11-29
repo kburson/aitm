@@ -1,0 +1,108 @@
+{
+  "schema": "aitm.story-timing-receipt/v1",
+  "project": "aitm",
+  "subject": 501,
+  "batch": "epic-1-native-recovery-20261129",
+  "recorded_at_utc": "2026-11-29T14:16:29.650Z",
+  "source": {
+    "ref": "native-recovery:epic-1-20261129"
+  },
+  "observations": [
+    {
+      "observation_id": "codex.item.245465421d63ddba2d9f21929f8f8c2e",
+      "actor": "codex.baa45554bdf116cf4563073c388b1db7",
+      "turn": "codex.item.245465421d63ddba2d9f21929f8f8c2e",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-28T07:06:40.014Z",
+      "end_utc": "2026-11-28T07:06:42.096Z",
+      "source": {
+        "sha256": "5e48eceac7721d3ffdce1a5a7ca5864bba003807e6c5162671d5cd924cf05add"
+      }
+    },
+    {
+      "observation_id": "codex.item.d5e110cfc7aa740bab04fba38b24d9ca",
+      "actor": "codex.baa45554bdf116cf4563073c388b1db7",
+      "turn": "codex.item.d5e110cfc7aa740bab04fba38b24d9ca",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-28T07:06:42.677Z",
+      "end_utc": "2026-11-28T07:06:48.740Z",
+      "source": {
+        "sha256": "5e48eceac7721d3ffdce1a5a7ca5864bba003807e6c5162671d5cd924cf05add"
+      }
+    },
+    {
+      "observation_id": "codex.item.6867f39b40c439863afa72945d8a4e0e",
+      "actor": "codex.baa45554bdf116cf4563073c388b1db7",
+      "turn": "codex.item.6867f39b40c439863afa72945d8a4e0e",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-model-item-boundaries",
+      "start_utc": "2026-11-28T07:06:51.230Z",
+      "end_utc": "2026-11-28T07:06:57.473Z",
+      "source": {
+        "sha256": "5e48eceac7721d3ffdce1a5a7ca5864bba003807e6c5162671d5cd924cf05add"
+      }
+    },
+    {
+      "observation_id": "codex.item.41161b8b514f92dc0b857b5561866c82",
+      "actor": "codex.baa45554bdf116cf4563073c388b1db7",
+      "turn": "codex.item.41161b8b514f92dc0b857b5561866c82",
+      "phase": null,
+      "role": "coordinator",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "codex-native-command-boundaries",
+      "start_utc": "2026-11-28T07:07:08.621Z",
+      "end_utc": "2026-11-28T07:07:16.246Z",
+      "source": {
+        "sha256": "5e48eceac7721d3ffdce1a5a7ca5864bba003807e6c5162671d5cd924cf05add"
+      }
+    },
+    {
+      "observation_id": "grok.item.2c89fd630a272f4a200d5aef7ef38da4",
+      "actor": "grok.f5fb63e9212bc07a536b58021b6b4a0a",
+      "turn": "grok.item.2c89fd630a272f4a200d5aef7ef38da4",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-28T07:11:42.572Z",
+      "end_utc": "2026-11-28T07:13:37.723Z",
+      "source": {
+        "sha256": "755c7bd772703942a3367fc3ed486fa30364c8a8b9b5a769b19daba326e90f40"
+      }
+    },
+    {
+      "observation_id": "grok.item.8be40bd4a21b757826144947744e4ff4",
+      "actor": "grok.f5fb63e9212bc07a536b58021b6b4a0a",
+      "turn": "grok.item.8be40bd4a21b757826144947744e4ff4",
+      "phase": "review",
+      "role": "reviewer",
+      "kind": "agent-turn",
+      "coverage": "partial",
+      "missing_reason": "incomplete-story-session-coverage",
+      "basis": "grok-native-streaming-boundaries",
+      "start_utc": "2026-11-28T07:13:37.773Z",
+      "end_utc": "2026-11-28T07:13:40.779Z",
+      "source": {
+        "sha256": "755c7bd772703942a3367fc3ed486fa30364c8a8b9b5a769b19daba326e90f40"
+      }
+    }
+  ]
+}
