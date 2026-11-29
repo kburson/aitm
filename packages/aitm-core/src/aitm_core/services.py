@@ -13,6 +13,7 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
+    from aitm_core.delivery.observe import RemoteObserver
     from aitm_core.ext.api import Extension
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
@@ -52,6 +53,7 @@ ServicePortName = Literal[
     "aggregate_evidence",
     "story_exit_guards",
     "candidate_verification",
+    "ordinary_delivery_observation",
 ]
 
 
@@ -90,6 +92,7 @@ class ServicePorts:
     extension_declarations: tuple[Extension, ...] = ()
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
+    ordinary_delivery_observation: RemoteObserver | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
