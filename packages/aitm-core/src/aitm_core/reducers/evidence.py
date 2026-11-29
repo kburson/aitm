@@ -11,6 +11,7 @@ from aitm_core.events import StoryState
 from aitm_core.models.attempts import (
     AttemptRecord,
     AttemptStarted,
+    AttemptState,
     BindingPurpose,
     ImplementationRebound,
     RecoveryBinding,
@@ -372,7 +373,10 @@ def _apply_action(
 
 
 def _review_scope(fact: ReviewRecorded | ReviewActivated) -> tuple:
-    return fact.attempt, fact.generation, fact.source
+    generation = fact.generation
+    if isinstance(fact, ReviewActivated):
+        generation = fact.reviewed_generation or generation
+    return fact.attempt, generation, fact.source
 
 
 def _apply_review(
@@ -385,6 +389,14 @@ def _apply_review(
         return replace(state, reviews={**state.reviews, fact.review_id: fact})
 
     if (
+        isinstance(fact, ReviewActivated)
+        and fact.reviewed_generation is not None
+        and fact.reviewed_generation >= fact.generation
+    ):
+        raise EvidenceIntegrityError(
+            "review recovery must preserve an earlier generation"
+        )
+    if (
         recorded is None
         or recorded.verdict != "pass"
         or _review_scope(recorded) != _review_scope(fact)
@@ -393,7 +405,9 @@ def _apply_review(
     effective = state.effective_reviews.copy()
     if isinstance(fact, ReviewInvalidated):
         active = effective.get(fact.review_id)
-        if active is None or _review_scope(active) != _review_scope(fact):
+        if active is None or active.model_dump() != fact.model_dump(
+            exclude={"resumes_execution"}
+        ):
             raise EvidenceIntegrityError(
                 "review invalidation lacks a matching effective review"
             )
@@ -591,6 +605,26 @@ def fold_evidence(state: StoryState, event: EventEnvelope) -> StoryState:
     fact = _decode(event)
     if isinstance(fact, ExpansionCustody):
         _check_expansion_custody(state, current, fact)
+    if isinstance(fact, ReviewActivated) and fact.reviewed_generation is not None:
+        attempts = state.domains.get("attempts")
+        attempt = (
+            attempts.attempts.get(fact.attempt)
+            if isinstance(attempts, AttemptState)
+            and attempts.current_attempt == fact.attempt
+            else None
+        )
+        if (
+            attempt is None
+            or attempt.closed
+            or attempt.generation != fact.generation
+            or fact.reviewed_generation
+            not in {
+                change.prior_generation for change in attempt.implementation_rebounds
+            }
+        ):
+            raise EvidenceIntegrityError(
+                "Review activation has no retained implementation recovery lineage."
+            )
     updated = _structured_observation(current, fact, event)
     row = ObservedFact(event, fact)
     facts = {**updated.facts, event.type: (*updated.facts.get(event.type, ()), row)}

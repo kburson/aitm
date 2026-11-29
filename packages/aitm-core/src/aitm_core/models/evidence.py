@@ -272,10 +272,19 @@ class ReviewRecorded(SourceObservation):
     verdict: Literal["pass", "changes"]
     reviewer_ref: Text
     proof_refs: Proofs
+    capsule_digest: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ReviewActivated(SourceObservation):
     review_id: Text
+    activation_capture: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    reviewed_generation: Positive | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     policy_digest: Digest
     proof_refs: Proofs
     reason: Text

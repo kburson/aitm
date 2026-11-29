@@ -18,6 +18,7 @@ Positive = Annotated[int, Field(gt=0)]
 class OperationCategory(StrEnum):
     NORMAL = "normal"
     AUTHORED_SYNC = "authored_sync"
+    REVIEW_INTAKE = "review_intake"
     STOP_RECONCILIATION = "stop_reconciliation"
     RECOVERY = "recovery"
 
