@@ -1,0 +1,21 @@
+{
+  "scope": "EP13 planning amendment",
+  "issue": 482,
+  "integration_base": "298467edb41cba639faa6f9283c5351fd0b4c4a9",
+  "amendment_sha256": "d7bfa5759d8696abc984c293c6b5d3b5cca29c8631a31839797c10e8b02fb17b",
+  "packet_sha256": "e121fb7eaedeb5b3994e784ee68d90bfc5d3d492b3924d96b3d6bb98634023a7",
+  "packet_bytes": 62930,
+  "complete_packet_verified_in_transcript": true,
+  "reviewer_model": "grok-4.7-build",
+  "model_calls": 1,
+  "tool_calls": 0,
+  "stop_reason": "end_turn",
+  "started_at": "2026-11-29T02:04:22Z",
+  "verdict": "PASS",
+  "usage": {
+    "cached_input": 3200,
+    "new_input": 18973,
+    "output": 5025,
+    "verified_billed_cost": null
+  }
+}
