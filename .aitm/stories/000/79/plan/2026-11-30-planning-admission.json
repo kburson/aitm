@@ -1,0 +1,44 @@
+{
+  "issue": 79,
+  "project": 24,
+  "before": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHM4YY",
+    "project": {
+      "number": 24
+    },
+    "rank": {
+      "number": 10.0
+    },
+    "status": {
+      "name": "Ready for Planning"
+    },
+    "actual": null,
+    "coverage": null
+  },
+  "after": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHM4YY",
+    "project": {
+      "number": 24
+    },
+    "rank": {
+      "number": 10.0
+    },
+    "status": {
+      "name": "Planning"
+    },
+    "actual": null,
+    "coverage": null
+  },
+  "initial_read": {
+    "request_at": "2026-11-30T14:44:44.191Z",
+    "response_at": "2026-11-30T14:44:44.581Z"
+  },
+  "mutation": {
+    "request_at": "2026-11-30T14:44:44.581Z",
+    "response_at": "2026-11-30T14:44:45.861Z"
+  },
+  "verification_read": {
+    "request_at": "2026-11-30T14:44:45.862Z",
+    "response_at": "2026-11-30T14:44:46.563Z"
+  }
+}
