@@ -1,0 +1,54 @@
+{
+  "story": 58,
+  "snapshot_commit": "1b3963104c0083693d4b9e6a78f2abaf4c640a38",
+  "snapshot_sha256": "9db747a572bfb7f3db0aa710a6df09e1e3580857813db0f1e7243df918a289b7",
+  "actual_hours": "0.0784",
+  "coverage": "Partial through 2026-11-30T14:36:40.055000Z",
+  "milliseconds": 282151,
+  "before": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL47k",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": null,
+    "coverage": null
+  },
+  "coverage_pending": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL47k",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": null,
+    "coverage": {
+      "text": "Pending verification"
+    }
+  },
+  "value_readback": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL47k",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": {
+      "number": 0.0784
+    },
+    "coverage": {
+      "text": "Pending verification"
+    }
+  },
+  "after": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL47k",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": {
+      "number": 0.0784
+    },
+    "coverage": {
+      "text": "Partial through 2026-11-30T14:36:40.055000Z"
+    }
+  }
+}

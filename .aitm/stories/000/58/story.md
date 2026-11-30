@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 58
 title: "[Core C64] Deterministic two-clone qualification fixtures"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/58"
 parent: 483
 children: []
 blocking: [59, 60, 61, 62, 82, 234, 484, 485, 487, 488, 491]
 blocked-by: [17, 18, 27, 50]
 created: "2026-11-09T08:03:32Z"
-updated: "2026-11-30T14:19:34Z"
+updated: "2026-11-30T14:38:17Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -108,3 +108,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **40** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #483 with scope entry **C64**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP14 delivery
+
+[Native Linked PR #616](https://github.com/kburson/aitm/pull/616) · [Coordinator sign-off and native history](retro/2026-11-30-58-aggregate-delivery.md).

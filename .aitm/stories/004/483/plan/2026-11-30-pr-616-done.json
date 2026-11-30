@@ -1,0 +1,10 @@
+{
+  "story": 483,
+  "before": "In review",
+  "after": "Done",
+  "request_at": "2026-11-30T14:38:23Z",
+  "response_at": "2026-11-30T14:38:25Z",
+  "readback_at": "2026-11-30T14:38:26Z",
+  "runtime_transition": false,
+  "implementation_clock": false
+}

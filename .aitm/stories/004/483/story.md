@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 483
 title: "[Epic] Core — Durable actions and installed extension composition"
 kind: "epic"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/483"
 parent: 1
 children: [50, 58, 63, 64]
 blocking: []
 blocked-by: [8, 15, 23, 27, 31, 48, 500, 504, 505]
 created: "2026-11-27T04:48:50Z"
-updated: "2026-11-30T14:28:02Z"
+updated: "2026-11-30T14:38:26Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 14.5, "size": "Feature"}
@@ -51,3 +51,7 @@ Estimate: **14.5 implementation agent-hours**, including verification and review
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **140** · **P1/Feature** · **14.5 agent-hours**. Design accepted for this manual workflow through issue #1 with scope entry **EP14**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP14 delivery
+
+[Native Linked PR #616](https://github.com/kburson/aitm/pull/616) · [Coordinator sign-off and native history](retro/2026-11-30-483-delivery.md).
