@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 58
 title: "[Core C64] Deterministic two-clone qualification fixtures"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/58"
 parent: 483
 children: []
 blocking: [59, 60, 61, 62, 82, 234, 484, 485, 487, 488, 491]
 blocked-by: [17, 18, 27, 50]
 created: "2026-11-09T08:03:32Z"
-updated: "2026-11-30T14:08:41Z"
+updated: "2026-11-30T14:19:34Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
