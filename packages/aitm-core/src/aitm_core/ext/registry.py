@@ -231,11 +231,15 @@ def _ordered(
 
 def load_extensions(
     policy: PolicySnapshot,
-    installed: Iterable[Extension] = (),
+    installed: Iterable[Extension] | None = None,
     *,
     builtins: Iterable[Capability] = (),
 ) -> Registry:
-    """Validate discovered declarations and committed selection. C63 owns discovery."""
+    """Validate declarations and resolve their committed selection."""
+    if installed is None:
+        from aitm_core.ext.discovery import installed_declarations
+
+        installed = installed_declarations()
     core = Version(version("aitm-core"))
     manifests, statuses = _installed_and_status(
         installed, policy.config.extensions.enabled, core

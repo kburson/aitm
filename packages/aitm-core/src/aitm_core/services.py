@@ -104,7 +104,7 @@ class ServicePorts:
     implementation_binding: object | None = None
     aggregate_evidence: AggregateEvidence | None = installed_aggregate_evidence
     story_exit_guards: object | None = None
-    extension_declarations: tuple[Extension, ...] = ()
+    extension_declarations: tuple[Extension, ...] | None = None
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
     ordinary_delivery_observation: RemoteObserver | None = None
