@@ -1,0 +1,265 @@
+{
+  "trunk": {
+    "before": {
+      "revision": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+      "tree": "a3293c2ba680d6cea0e78b2a4242c44634d7f951",
+      "focused_seconds": [
+        52.64,
+        50.23,
+        53.43
+      ],
+      "focused_median_seconds": 52.64,
+      "trace2_git_by_story": {
+        "19": 25554,
+        "32": 29467
+      },
+      "trace2_git_total": 55021,
+      "focused_node_git_roots": {
+        "tests/integration/test_c19.py::test_draft_identity": 25554,
+        "tests/integration/test_c32.py::test_admit_stop_orders": 29467,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[  Basement & Kitchen!!  -basement-kitchen]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[Caf\\xe9 D\\xe9j\\xe0 Vu-cafe-deja-vu]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[\\u5efa\\u7269-untitled]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[A_b-3-a-b-3]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_location_pins_month_and_minute_to_utc": 0,
+        "tests/unit/test_c19_paths.py::test_candidate_checks_existing_directory_prefixes": 0,
+        "tests/unit/test_c32.py::test_execution_retains_a_distinct_candidate_through_every_phase": 0,
+        "tests/unit/test_c32.py::test_admission_address_binds_the_exact_workspace_holder": 0
+      },
+      "focused_phase_durations": [
+        "27.86s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "23.79s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.06s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "27.28s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "22.63s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "29.59s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "23.51s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity"
+      ],
+      "core_collection": {
+        "unit": 1170,
+        "integration": 100,
+        "total": 1270
+      },
+      "core_collection_sha256": "736e7cceb5cd5ecece774b0de281714372cb635d092131a379436f53399f8834"
+    },
+    "after": {
+      "revision": "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae",
+      "tree": "4ebb09f46818904197cafdea380239600513b745",
+      "focused_seconds": [
+        31.62,
+        31.74,
+        30.99
+      ],
+      "focused_median_seconds": 31.62,
+      "trace2_git_by_story": {
+        "19": 15152,
+        "32": 18999
+      },
+      "trace2_git_total": 34151,
+      "focused_node_git_roots": {
+        "tests/integration/test_c19.py::test_draft_identity": 15152,
+        "tests/integration/test_c32.py::test_admit_stop_orders": 18999,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[  Basement & Kitchen!!  -basement-kitchen]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[Caf\\xe9 D\\xe9j\\xe0 Vu-cafe-deja-vu]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[\\u5efa\\u7269-untitled]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[A_b-3-a-b-3]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_location_pins_month_and_minute_to_utc": 0,
+        "tests/unit/test_c19_paths.py::test_candidate_checks_existing_directory_prefixes": 0,
+        "tests/unit/test_c32.py::test_execution_retains_a_distinct_candidate_through_every_phase": 0,
+        "tests/unit/test_c32.py::test_admission_address_binds_the_exact_workspace_holder": 0,
+        "tests/unit/test_c32.py::test_spent_admission_refuses_a_second_launch": 0,
+        "tests/unit/test_c32.py::test_cancel_before_launch_revokes_the_admission": 0,
+        "tests/unit/test_c32.py::test_lost_result_can_be_retained_without_another_launch": 0,
+        "tests/unit/test_c32.py::test_capture_must_be_available_at_admission_and_launch": 0,
+        "tests/unit/test_c19_intake.py::test_duplicate_and_retired_draft_paths_are_reserved": 0,
+        "tests/unit/test_c19_intake.py::test_identity_and_document_take_precedence_over_slugs": 0,
+        "tests/unit/test_c19_intake.py::test_ambiguous_and_unresolved_slugs_cannot_discard": 0,
+        "tests/unit/test_c19_intake.py::test_graduated_draft_cannot_be_discarded": 0,
+        "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[discarded-draft]": 0,
+        "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[.aitm/drafts/2026-11/20261127-1455-one-idea/draft.md]": 0,
+        "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[original-discard]": 0,
+        "tests/unit/test_c19_intake.py::test_creation_replay_accepts_only_a_vacant_unretired_folder": 0,
+        "tests/unit/test_c19_intake.py::test_discard_replay_accepts_unrelated_advance_and_refuses_new_attachment": 0
+      },
+      "focused_phase_durations": [
+        "17.41s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "13.21s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "0.01s call     tests/unit/test_c32.py::test_lost_result_can_be_retained_without_another_launch",
+        "17.73s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "13.67s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.04s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "17.05s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "13.59s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders"
+      ],
+      "core_collection": {
+        "unit": 1183,
+        "integration": 100,
+        "total": 1283
+      },
+      "core_collection_sha256": "607ee6ba4406c5cc74d99261d0889de2c41e29dc781c010cba925a2332994ccb"
+    },
+    "focused_median_seconds_reduction_percent": 39.93,
+    "trace2_git_total_reduction_percent": 37.93,
+    "removed_nodes": [],
+    "added_nodes": [
+      "tests/unit/test_c19_intake.py::test_ambiguous_and_unresolved_slugs_cannot_discard",
+      "tests/unit/test_c19_intake.py::test_creation_replay_accepts_only_a_vacant_unretired_folder",
+      "tests/unit/test_c19_intake.py::test_discard_replay_accepts_unrelated_advance_and_refuses_new_attachment",
+      "tests/unit/test_c19_intake.py::test_duplicate_and_retired_draft_paths_are_reserved",
+      "tests/unit/test_c19_intake.py::test_graduated_draft_cannot_be_discarded",
+      "tests/unit/test_c19_intake.py::test_identity_and_document_take_precedence_over_slugs",
+      "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[.aitm/drafts/2026-11/20261127-1455-one-idea/draft.md]",
+      "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[discarded-draft]",
+      "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[original-discard]",
+      "tests/unit/test_c32.py::test_cancel_before_launch_revokes_the_admission",
+      "tests/unit/test_c32.py::test_capture_must_be_available_at_admission_and_launch",
+      "tests/unit/test_c32.py::test_lost_result_can_be_retained_without_another_launch",
+      "tests/unit/test_c32.py::test_spent_admission_refuses_a_second_launch"
+    ]
+  },
+  "aggregate": {
+    "before": {
+      "revision": "21ac4fb38662bfb86995073e91b0b7d8c6f306fa",
+      "tree": "9930066497ca5440ecee371da446689fe67f0fb5",
+      "focused_seconds": [
+        59.28,
+        53.66,
+        52.44
+      ],
+      "focused_median_seconds": 53.66,
+      "trace2_git_by_story": {
+        "19": 25554,
+        "32": 31816
+      },
+      "trace2_git_total": 57370,
+      "focused_node_git_roots": {
+        "tests/integration/test_c19.py::test_draft_identity": 25554,
+        "tests/integration/test_c32.py::test_admit_stop_orders": 31816,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[  Basement & Kitchen!!  -basement-kitchen]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[Caf\\xe9 D\\xe9j\\xe0 Vu-cafe-deja-vu]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[\\u5efa\\u7269-untitled]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[A_b-3-a-b-3]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_location_pins_month_and_minute_to_utc": 0,
+        "tests/unit/test_c19_paths.py::test_candidate_checks_existing_directory_prefixes": 0,
+        "tests/unit/test_c32.py::test_execution_retains_a_distinct_candidate_through_every_phase": 0,
+        "tests/unit/test_c32.py::test_admission_address_binds_the_exact_workspace_holder": 0
+      },
+      "focused_phase_durations": [
+        "32.91s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "25.38s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.06s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "29.58s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "23.74s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "29.06s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "23.07s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders"
+      ],
+      "core_collection": {
+        "unit": 1263,
+        "integration": 106,
+        "total": 1369
+      },
+      "core_collection_sha256": "ffa94ff41396c9a3c9b3a2459247fce8661cd31609a902c36a55a00300e6a879"
+    },
+    "after": {
+      "revision": "ab9bb4ca8cd598b35f5b307aa11cb010834029c5",
+      "tree": "ba8417e38da79a2c6989b4618825a574890cd00f",
+      "focused_seconds": [
+        33.66,
+        32.88,
+        32.78
+      ],
+      "focused_median_seconds": 32.88,
+      "trace2_git_by_story": {
+        "19": 15152,
+        "32": 21083
+      },
+      "trace2_git_total": 36235,
+      "focused_node_git_roots": {
+        "tests/integration/test_c19.py::test_draft_identity": 15152,
+        "tests/integration/test_c32.py::test_admit_stop_orders": 21083,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[  Basement & Kitchen!!  -basement-kitchen]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[Caf\\xe9 D\\xe9j\\xe0 Vu-cafe-deja-vu]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[\\u5efa\\u7269-untitled]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[A_b-3-a-b-3]": 0,
+        "tests/unit/test_c19_paths.py::test_slug_is_bounded_ascii[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]": 0,
+        "tests/unit/test_c19_paths.py::test_location_pins_month_and_minute_to_utc": 0,
+        "tests/unit/test_c19_paths.py::test_candidate_checks_existing_directory_prefixes": 0,
+        "tests/unit/test_c32.py::test_execution_retains_a_distinct_candidate_through_every_phase": 0,
+        "tests/unit/test_c32.py::test_admission_address_binds_the_exact_workspace_holder": 0,
+        "tests/unit/test_c32.py::test_spent_admission_refuses_a_second_launch": 0,
+        "tests/unit/test_c32.py::test_cancel_before_launch_revokes_the_admission": 0,
+        "tests/unit/test_c32.py::test_lost_result_can_be_retained_without_another_launch": 0,
+        "tests/unit/test_c32.py::test_capture_must_be_available_at_admission_and_launch": 0,
+        "tests/unit/test_c19_intake.py::test_duplicate_and_retired_draft_paths_are_reserved": 0,
+        "tests/unit/test_c19_intake.py::test_identity_and_document_take_precedence_over_slugs": 0,
+        "tests/unit/test_c19_intake.py::test_ambiguous_and_unresolved_slugs_cannot_discard": 0,
+        "tests/unit/test_c19_intake.py::test_graduated_draft_cannot_be_discarded": 0,
+        "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[discarded-draft]": 0,
+        "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[.aitm/drafts/2026-11/20261127-1455-one-idea/draft.md]": 0,
+        "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[original-discard]": 0,
+        "tests/unit/test_c19_intake.py::test_creation_replay_accepts_only_a_vacant_unretired_folder": 0,
+        "tests/unit/test_c19_intake.py::test_discard_replay_accepts_unrelated_advance_and_refuses_new_attachment": 0
+      },
+      "focused_phase_durations": [
+        "19.13s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "13.55s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.04s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "19.01s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "13.50s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.06s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders",
+        "19.35s call     tests/integration/test_c32.py::test_admit_stop_orders",
+        "13.08s call     tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c19.py::test_draft_identity",
+        "0.05s setup    tests/integration/test_c32.py::test_admit_stop_orders"
+      ],
+      "core_collection": {
+        "unit": 1276,
+        "integration": 106,
+        "total": 1382
+      },
+      "core_collection_sha256": "ad5d655953658314f40796604e7f8baa48ecf9d651d5be78e7c696b85528a78a"
+    },
+    "focused_median_seconds_reduction_percent": 38.73,
+    "trace2_git_total_reduction_percent": 36.84,
+    "removed_nodes": [],
+    "added_nodes": [
+      "tests/unit/test_c19_intake.py::test_ambiguous_and_unresolved_slugs_cannot_discard",
+      "tests/unit/test_c19_intake.py::test_creation_replay_accepts_only_a_vacant_unretired_folder",
+      "tests/unit/test_c19_intake.py::test_discard_replay_accepts_unrelated_advance_and_refuses_new_attachment",
+      "tests/unit/test_c19_intake.py::test_duplicate_and_retired_draft_paths_are_reserved",
+      "tests/unit/test_c19_intake.py::test_graduated_draft_cannot_be_discarded",
+      "tests/unit/test_c19_intake.py::test_identity_and_document_take_precedence_over_slugs",
+      "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[.aitm/drafts/2026-11/20261127-1455-one-idea/draft.md]",
+      "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[discarded-draft]",
+      "tests/unit/test_c19_intake.py::test_retained_discard_precedes_graduation_and_rejects_changed_reason[original-discard]",
+      "tests/unit/test_c32.py::test_cancel_before_launch_revokes_the_admission",
+      "tests/unit/test_c32.py::test_capture_must_be_available_at_admission_and_launch",
+      "tests/unit/test_c32.py::test_lost_result_can_be_retained_without_another_launch",
+      "tests/unit/test_c32.py::test_spent_admission_refuses_a_second_launch"
+    ]
+  }
+}

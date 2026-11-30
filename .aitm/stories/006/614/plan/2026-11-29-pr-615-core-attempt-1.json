@@ -1,0 +1,34 @@
+{
+  "status": "Draft hard gate still open",
+  "link": "https://github.com/kburson/aitm/actions/runs/46341888681/attempts/1",
+  "run": 46341888681,
+  "attempt": 1,
+  "job": 141595308985,
+  "base": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+  "head": "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae",
+  "merge": "5c88410fe296bed6c92b07787f316acecf8e3f00",
+  "ordered_parents": [
+    "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae"
+  ],
+  "tree": "4ebb09f46818904197cafdea380239600513b745",
+  "job_started_at_utc": "2026-11-30T02:36:27Z",
+  "job_completed_at_utc": "2026-11-30T02:44:31Z",
+  "job_conclusion": "cancelled",
+  "hosted_job_cap_minutes": 8,
+  "completed_in_job_log": [
+    "1282 passed, 1 skipped in 463.90s (0:07:43)",
+    "1 passed in 0.36s",
+    "All checks passed!",
+    "256 files already formatted"
+  ],
+  "annotations": [
+    "failure",
+    "",
+    "The job has exceeded the maximum execution time of 8m0s"
+  ],
+  "raw_log_sha256": "877048d833c2c096ed3547d27778ff7df6bd9514e01a803c63cd62cd0641db18",
+  "rerun_requested_at_utc": "2026-11-30T02:44:55Z",
+  "runtime_transition": false,
+  "implementation_clock": false
+}
