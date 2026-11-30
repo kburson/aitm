@@ -1,0 +1,44 @@
+{
+  "issue": 79,
+  "project": 24,
+  "before": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHM4YY",
+    "project": {
+      "number": 24
+    },
+    "rank": {
+      "number": 10.0
+    },
+    "status": {
+      "name": "Planning"
+    },
+    "actual": null,
+    "coverage": null
+  },
+  "after": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHM4YY",
+    "project": {
+      "number": 24
+    },
+    "rank": {
+      "number": 10.0
+    },
+    "status": {
+      "name": "Dev"
+    },
+    "actual": null,
+    "coverage": null
+  },
+  "initial_read": {
+    "request_at": "2026-11-30T14:45:17.939Z",
+    "response_at": "2026-11-30T14:45:18.320Z"
+  },
+  "mutation": {
+    "request_at": "2026-11-30T14:45:18.320Z",
+    "response_at": "2026-11-30T14:45:19.931Z"
+  },
+  "verification_read": {
+    "request_at": "2026-11-30T14:45:19.931Z",
+    "response_at": "2026-11-30T14:45:20.451Z"
+  }
+}
