@@ -16,6 +16,11 @@ def _worker_receipt(destination, worker_id):
 
 
 def pytest_configure(config):
+    timing = os.environ.get("AITM_CI_SLOW_INTEGRATION_REPORT")
+    if timing and not hasattr(config, "workerinput"):
+        config.pluginmanager.register(
+            SlowIntegrationObserver(Path(timing)), "aitm-ci-slow-integration-observer"
+        )
     destination = os.environ.get("AITM_CI_PYTEST_EVIDENCE")
     if destination:
         destination = Path(destination)
@@ -118,3 +123,48 @@ class EvidenceObserver:
         }
         self.destination.write_text(json.dumps(evidence) + "\n", encoding="utf-8")
         return result
+
+
+class SlowIntegrationObserver:
+    threshold = 10
+
+    def __init__(self, destination):
+        self.destination = destination
+        self.in_progress = Counter()
+        self.timed = 0
+        self.warnings = []
+
+    def pytest_runtest_logreport(self, report):
+        self.in_progress[report.nodeid] += report.duration
+        if report.when != "teardown":
+            return
+        seconds = self.in_progress.pop(report.nodeid)
+        self.timed += 1
+        if seconds > self.threshold:
+            self.warnings.append(
+                {"nodeid": report.nodeid, "seconds": round(seconds, 6)}
+            )
+            message = (
+                f"{report.nodeid} took {seconds:.3f}s (threshold {self.threshold}s)"
+            )
+            message = (
+                message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            )
+            print(f"::warning title=Slow integration test::{message}", flush=True)
+
+    def pytest_sessionfinish(self):
+        warnings = sorted(
+            self.warnings, key=lambda row: (-row["seconds"], row["nodeid"])
+        )
+        record = {
+            "threshold_seconds": self.threshold,
+            "timed": self.timed,
+            "warnings": warnings,
+        }
+        try:
+            self.destination.write_text(json.dumps(record) + "\n", encoding="utf-8")
+        except OSError:
+            print(
+                "::warning title=Integration timing report unavailable::Could not write the optional timing report.",
+                flush=True,
+            )
