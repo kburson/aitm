@@ -7,7 +7,7 @@ from os import fsdecode
 from pathlib import Path
 from textwrap import dedent
 from tomllib import loads
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import uuid4
 
 from aitm_core.config import (
@@ -26,7 +26,7 @@ from aitm_core.models.common import (
     RefreshResult,
     StoreAnchor,
 )
-from aitm_core.models.config import BacklogIssuer, CommittedConfig
+from aitm_core.models.config import BacklogIssuer, CommittedConfig, ProviderConfig
 from aitm_core.providers.githost import ProtectionRules
 from aitm_core.services import (
     ServicePorts,
@@ -60,6 +60,9 @@ from aitm_core.store.gate import (
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
 from aitm_core.store.validation import validate_history
+
+if TYPE_CHECKING:
+    from aitm_core.ext.registry import Registry
 
 WORKFLOW_PATH = "aitm-workflow.toml"
 LANDING_COMMANDS = (
@@ -531,22 +534,10 @@ def _readiness(
     return tuple(messages), tuple(pending)
 
 
-def _ready(
-    operation_id: str,
-    installation: Installation,
-    policy: PolicySnapshot,
-    published: bool,
-    ports: ServicePorts,
-) -> InitResult:
-    from aitm_core.ext.discovery import run_provider_init, validate_mounted_registry
-    from aitm_core.ext.registry import load_extensions
-
-    _check_installed_tip(installation, installation.repository.tip().revision)
-    registry = load_extensions(policy, ports.extension_declarations)
-    validate_mounted_registry(registry)
-    _record_installation(installation, policy.revision)
-    providers = policy.config.providers
-    unavailable = {}
+def _init_provider_ports(
+    ports: ServicePorts, providers: ProviderConfig, registry: "Registry"
+) -> tuple[ServicePorts, dict[str, str]]:
+    unavailable: dict[str, str] = {}
     for slot, name, builtin, factory in (
         ("init_provider", providers.backlog, "local", "backlog_factory"),
         ("init_git_host", providers.githost, "none", "githost_factory"),
@@ -568,6 +559,24 @@ def _ready(
                 unavailable[slot] = f"Required provider {name} returned no adapter."
             else:
                 ports = replace(ports, **{slot: provider})
+    return ports, unavailable
+
+
+def _ready(
+    operation_id: str,
+    installation: Installation,
+    policy: PolicySnapshot,
+    published: bool,
+    ports: ServicePorts,
+) -> InitResult:
+    from aitm_core.ext.discovery import run_provider_init, validate_mounted_registry
+    from aitm_core.ext.registry import load_extensions
+
+    _check_installed_tip(installation, installation.repository.tip().revision)
+    registry = load_extensions(policy, ports.extension_declarations)
+    validate_mounted_registry(registry)
+    _record_installation(installation, policy.revision)
+    ports, unavailable = _init_provider_ports(ports, policy.config.providers, registry)
 
     messages, pending = _readiness(installation, ports)
     extension_evidence, extension_pending = run_provider_init(registry, installation)

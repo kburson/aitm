@@ -100,3 +100,29 @@ def test_extension_command_cannot_claim_a_core_route(entries):
     )
     with pytest.raises(RegistrationError, match="Core CLI.*init"):
         discovery.discover_installed(policy("init"))
+
+
+def test_disabled_required_provider_cannot_bind_either_init_port(entries):
+    from aitm_core.services import ServicePorts
+    from aitm_core.setup.init import _init_provider_ports
+
+    def forbidden():
+        pytest.fail("disabled provider factory ran")
+
+    entries(
+        (
+            "fixture",
+            lambda: extension(
+                "fixture", backlog_factory=forbidden, githost_factory=forbidden
+            ),
+        )
+    )
+    registry = discovery.discover_installed(policy())
+    original = ServicePorts()
+    ports, missing = _init_provider_ports(
+        original, SimpleNamespace(backlog="fixture", githost="fixture"), registry
+    )
+
+    assert ports is original
+    assert set(missing) == {"init_provider", "init_git_host"}
+    assert all("disabled" in reason for reason in missing.values())
