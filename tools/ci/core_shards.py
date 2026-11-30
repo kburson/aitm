@@ -133,6 +133,11 @@ def run_lane(root, observed, lane, output, source):
     receipt = directory / "pytest.json"
     environment = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt))
     environment.pop("PYTEST_ADDOPTS", None)
+    environment.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
+    if lane != "unit":
+        environment["AITM_CI_SLOW_INTEGRATION_REPORT"] = str(
+            directory / "slow-integration.json"
+        )
     subprocess.run(
         [
             sys.executable,
