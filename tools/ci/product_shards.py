@@ -132,6 +132,10 @@ def run(
         node_file.write_text(
             "".join(f"{root / node}\n" for node in nodes), encoding="utf-8"
         )
+        env = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt_path))
+        env.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
+        if lane in {"local-integration", "systems-integration"}:
+            env["AITM_CI_SLOW_INTEGRATION_REPORT"] = str(evidence / f"slow-{lane}.json")
         print(f"Running product shard {lane} ({len(nodes)} tests)", flush=True)
         started = monotonic()
         subprocess.run(
@@ -149,7 +153,7 @@ def run(
                 "--durations=15",
                 f"@{node_file}",
             ],
-            env=dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt_path)),
+            env=env,
             check=True,
         )
         seconds = round(monotonic() - started, 3)
