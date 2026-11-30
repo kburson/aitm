@@ -36,7 +36,7 @@ from aitm_core.models.attempts import (
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventEnvelope, validate_envelope
-from aitm_core.models.evidence import ActionScope, GuardEvaluated
+from aitm_core.models.evidence import GuardEvaluated
 from aitm_core.models.lifecycle import LifecycleState, StateChange, WorkflowObservation
 from aitm_core.models.lifecycle import WorkflowEdge as RecordedEdge
 from aitm_core.models.operations import (
@@ -172,6 +172,12 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
         **(extra_inputs or {}),
         path: raw,
     }
+    if lane.evidence == "aggregate":
+        from aitm_core.aggregation import delivery_evidence_paths
+
+        paths = delivery_evidence_paths(lifecycle, inputs)
+        if paths:
+            inputs.update(request.backend.read(snapshot, paths))
     pinned_blobs = MappingProxyType(inputs)
     initial_reads = tuple(
         ReadExpectation(
@@ -573,6 +579,8 @@ def _make_operation(
         reason=request.reason,
         attempt=attempt,
     )
+    from aitm_core.machine.actions import pending_scope
+
     pending = []
     if transition_allowed:
         for index, guard in enumerate(guards):
@@ -607,14 +615,12 @@ def _make_operation(
                     (
                         "core.action.pending",
                         identity,
-                        ActionScope(
-                            origin_operation=request.operation_id,
-                            owner=identifier.split(".", 1)[0],
-                            action_id=identifier,
-                            target_version=registration.version,
-                            owner_version=str(registration.version),
-                            attempt=attempt,
-                            workflow=observation,
+                        pending_scope(
+                            request.registry,
+                            registration,
+                            request.operation_id,
+                            attempt,
+                            observation,
                         ),
                     )
                 )

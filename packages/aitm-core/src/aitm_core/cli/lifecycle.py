@@ -56,6 +56,7 @@ BUILTINS = tuple(
 
 
 def _run(route, args, identity, ports):
+    from aitm_core.machine.actions import PROJECTION
     from aitm_core.models.operations import OperationOwner
 
     installation, _ = _active_installation(
@@ -88,7 +89,9 @@ def _run(route, args, identity, ports):
     policy = staged.policy
     store = backend(workspace.repo, installation.store, ports=ports)
     profile = load_profile(policy)
-    registry = load_extensions(policy, ports.extension_declarations, builtins=BUILTINS)
+    registry = load_extensions(
+        policy, ports.extension_declarations, builtins=(*BUILTINS, PROJECTION)
+    )
     owner = OperationOwner(
         actor=EventActor(kind="tool", harness="aitm-cli", session=args.session),
         binding=args.binding,

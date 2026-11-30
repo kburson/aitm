@@ -61,3 +61,44 @@ def test_missing_delivery_needs_explicit_advisory_disposition(mode, explicit, ex
         )
         == expected
     )
+
+
+def test_existing_close_receipt_without_action_intents_keeps_its_bytes():
+    import rfc8785
+
+    from aitm_core.signoff import CloseReceipt
+
+    original = rfc8785.dumps(
+        {
+            "schema": "aitm.close-receipt/v1",
+            "operation": "closeout-before-actions",
+            "story": 16,
+            "attempt": "attempt-16",
+            "generation": 1,
+            "policy": "a" * 64,
+            "workflow": {
+                "workflow_id": "project",
+                "revision": "c" * 64,
+                "state_id": "closed",
+                "label": "Done",
+                "terminal": True,
+                "capability": None,
+            },
+            "disposition": "delivered",
+            "retro": ".aitm/stories/000/16/retro/signed.md",
+            "retro_digest": "b" * 64,
+            "confidence": 4,
+            "author": {
+                "kind": "agent",
+                "session": "writer",
+                "harness": None,
+                "on_behalf_of": None,
+            },
+            "delivery_digest": "d" * 64,
+            "proof_refs": ["proof:original"],
+            "expansion_origin": None,
+        }
+    )
+    restored = CloseReceipt.model_validate_json(original)
+    assert restored.pending_actions == ()
+    assert restored.content == original

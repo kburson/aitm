@@ -17,6 +17,9 @@ if TYPE_CHECKING:
     from aitm_core.delivery.observe import RemoteObserver
     from aitm_core.delivery.transforms import ApprovalObserver
     from aitm_core.ext.api import Extension
+    from aitm_core.machine.actions import ActionAdapter
+    from aitm_core.machine.guards import GuardCall, GuardDecision
+    from aitm_core.machine.kinds import AggregateEvidence
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
@@ -62,12 +65,19 @@ ServicePortName = Literal[
 
 
 INSTALLED_ATTEMPT_PREFLIGHT = object()
+INSTALLED_PENDING_ACTIONS = object()
 
 
 class UnavailablePort(RuntimeError):
     def __init__(self, port: ServicePortName):
         self.port = port
         super().__init__(f"Core service is unavailable: {port}")
+
+
+def installed_aggregate_evidence(call: GuardCall) -> GuardDecision:
+    from aitm_core.aggregation import aggregate_children
+
+    return aggregate_children(call)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,14 +96,15 @@ class ServicePorts:
     init_provider: object | None = None
     init_git_host: object | None = None
     workflow_cutover: object | None = None
-    action_retry: object | None = None
+    action_retry: object | None = INSTALLED_PENDING_ACTIONS
+    resident_actions: tuple[ActionAdapter, ...] = ()
     lane_selection: object | None = None
     kind_requirements: object | None = None
     planning_capacity: object | None = None
     implementation_binding: object | None = None
-    aggregate_evidence: object | None = None
+    aggregate_evidence: AggregateEvidence | None = installed_aggregate_evidence
     story_exit_guards: object | None = None
-    extension_declarations: tuple[Extension, ...] = ()
+    extension_declarations: tuple[Extension, ...] | None = None
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
     ordinary_delivery_observation: RemoteObserver | None = None
@@ -102,7 +113,11 @@ class ServicePorts:
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
-        if implementation is None or implementation is INSTALLED_ATTEMPT_PREFLIGHT:
+        if (
+            implementation is None
+            or implementation is INSTALLED_ATTEMPT_PREFLIGHT
+            or implementation is INSTALLED_PENDING_ACTIONS
+        ):
             raise UnavailablePort(port)
         return implementation
 
