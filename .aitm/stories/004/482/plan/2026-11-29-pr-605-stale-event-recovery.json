@@ -1,0 +1,112 @@
+{
+  "observed_native_reopen_at_utc": "2026-11-30T03:09:21Z",
+  "pr": 605,
+  "state": "OPEN",
+  "draft": true,
+  "stale_workflow_base": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+  "stale_repo_ci": 46344590118,
+  "stale_core_ci": 46344590209,
+  "stale_core_identity_log": [
+    "Core Python\tVerify exact merge candidate\t2026-11-30T03:03:13.4141458Z Base: 9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "Core Python\tVerify exact merge candidate\t2026-11-30T03:03:13.4141785Z Head: be8557d1e104718688cdf014c676513a4594ef49",
+    "Core Python\tVerify exact merge candidate\t2026-11-30T03:03:13.4142306Z Merge: 21ac4fb38662bfb86995073e91b0b7d8c6f306fa",
+    "Core Python\tVerify exact merge candidate\t2026-11-30T03:03:13.4142768Z Tree: 9930066497ca5440ecee371da446689fe67f0fb5"
+  ],
+  "stale_core_log_sha256": "4c1bf3ac4356a9bed348ef35959924a52929e1b0c25676d1374e29e39237c80a",
+  "stale_repo_log_sha256": "eeadb02ad7105249fd6bac68f2ab199fd314144b086a056acc1871f05e9d1c62",
+  "old_native_synthetic": "66f20cc21a19e4ac6ca7616082842041b09b9190",
+  "new_exact_synthetic": "09b0c2f63c5cf7ce8bdbb9fd105c2bf2181cf609",
+  "base": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+  "head": "be8557d1e104718688cdf014c676513a4594ef49",
+  "tree": "ba8417e38da79a2c6989b4618825a574890cd00f",
+  "ordered_parents": [
+    "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+    "be8557d1e104718688cdf014c676513a4594ef49"
+  ],
+  "fresh_runs": [
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T03:09:23Z",
+      "databaseId": 46345259799,
+      "displayTitle": "[#482] Deliver Core source review, delivery and sign-off evidence",
+      "status": "queued",
+      "updatedAt": "2026-11-30T03:09:23Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46345259799",
+      "workflowName": "CI"
+    },
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T03:09:23Z",
+      "databaseId": 46345259790,
+      "displayTitle": "[#482] Deliver Core source review, delivery and sign-off evidence",
+      "status": "pending",
+      "updatedAt": "2026-11-30T03:09:24Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46345259790",
+      "workflowName": "Core CI"
+    }
+  ],
+  "run_pull_request_associations": [
+    {
+      "event": "pull_request",
+      "head_sha": "be8557d1e104718688cdf014c676513a4594ef49",
+      "id": 46345259799,
+      "pull_requests": [
+        {
+          "base": {
+            "ref": "trunk",
+            "repo": {
+              "id": 1450406435,
+              "name": "aitm",
+              "url": "https://api.github.com/repos/kburson/aitm"
+            },
+            "sha": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607"
+          },
+          "head": {
+            "ref": "codex/core-482-integration",
+            "repo": {
+              "id": 1450406435,
+              "name": "aitm",
+              "url": "https://api.github.com/repos/kburson/aitm"
+            },
+            "sha": "be8557d1e104718688cdf014c676513a4594ef49"
+          },
+          "id": 5544628420,
+          "number": 605,
+          "url": "https://api.github.com/repos/kburson/aitm/pulls/605"
+        }
+      ]
+    },
+    {
+      "event": "pull_request",
+      "head_sha": "be8557d1e104718688cdf014c676513a4594ef49",
+      "id": 46345259790,
+      "pull_requests": [
+        {
+          "base": {
+            "ref": "trunk",
+            "repo": {
+              "id": 1450406435,
+              "name": "aitm",
+              "url": "https://api.github.com/repos/kburson/aitm"
+            },
+            "sha": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607"
+          },
+          "head": {
+            "ref": "codex/core-482-integration",
+            "repo": {
+              "id": 1450406435,
+              "name": "aitm",
+              "url": "https://api.github.com/repos/kburson/aitm"
+            },
+            "sha": "be8557d1e104718688cdf014c676513a4594ef49"
+          },
+          "id": 5544628420,
+          "number": 605,
+          "url": "https://api.github.com/repos/kburson/aitm/pulls/605"
+        }
+      ]
+    }
+  ],
+  "runtime_transition": false,
+  "implementation_clock": false
+}
