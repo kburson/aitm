@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 79
 title: "[Core C76] Source commit guard and retained source evidence"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/79"
 parent: 484
 children: []
 blocking: [61, 62, 65, 66, 80, 81, 82]
 blocked-by: [37, 38, 40, 42, 45, 46, 47, 48, 49, 63, 64]
 created: "2026-11-09T13:42:10Z"
-updated: "2026-11-30T14:45:20.451Z"
+updated: "2026-11-30T14:56:34.901Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 3.0, "size": "S"}
