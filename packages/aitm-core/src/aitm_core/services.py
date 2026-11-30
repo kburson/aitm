@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from aitm_core.delivery.observe import RemoteObserver
     from aitm_core.delivery.transforms import ApprovalObserver
     from aitm_core.ext.api import Extension
+    from aitm_core.machine.actions import ActionAdapter
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
@@ -62,6 +63,7 @@ ServicePortName = Literal[
 
 
 INSTALLED_ATTEMPT_PREFLIGHT = object()
+INSTALLED_PENDING_ACTIONS = object()
 
 
 class UnavailablePort(RuntimeError):
@@ -86,7 +88,8 @@ class ServicePorts:
     init_provider: object | None = None
     init_git_host: object | None = None
     workflow_cutover: object | None = None
-    action_retry: object | None = None
+    action_retry: object | None = INSTALLED_PENDING_ACTIONS
+    resident_actions: tuple[ActionAdapter, ...] = ()
     lane_selection: object | None = None
     kind_requirements: object | None = None
     planning_capacity: object | None = None
@@ -102,7 +105,11 @@ class ServicePorts:
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
-        if implementation is None or implementation is INSTALLED_ATTEMPT_PREFLIGHT:
+        if (
+            implementation is None
+            or implementation is INSTALLED_ATTEMPT_PREFLIGHT
+            or implementation is INSTALLED_PENDING_ACTIONS
+        ):
             raise UnavailablePort(port)
         return implementation
 

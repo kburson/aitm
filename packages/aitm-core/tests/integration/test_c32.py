@@ -69,12 +69,18 @@ def installed_attempt(topology, *, participant_args=(), delivery_target=None):
 
 
 def bind_attempt(
-    anchor, code, advance_planning, *, participant_args=(), delivery_target=None
+    anchor,
+    code,
+    advance_planning,
+    *,
+    participant_args=(),
+    delivery_target=None,
+    workflow=PROFILE,
 ):
     initial = loads(graduated())
     initial["data"]["initial_state"] = {
         "workflow_id": "project",
-        "revision": sha256(PROFILE).hexdigest(),
+        "revision": sha256(workflow).hexdigest(),
         "state_id": "dev",
         "label": "Implement",
     }

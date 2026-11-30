@@ -10,6 +10,7 @@ from aitm_core.cli.lifecycle import handle as transition
 from aitm_core.delivery.record import delivery_proof_path
 from aitm_core.events import core_reducers, fold
 from aitm_core.evidence import EvidenceRequirement
+from aitm_core.ext.api import CapabilitySlot, Extension
 from aitm_core.machine.guards import GuardDecision
 from aitm_core.models.attempts import (
     AttemptStarted,
@@ -351,8 +352,30 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     identify(tmp_path)
     genesis = empty_planning_root(tmp_path)
     git(tmp_path, "update-ref", PLANNING, genesis)
-    commit_file(tmp_path, ".aitm.toml", settings_at(genesis).encode())
-    base = commit_file(tmp_path, WORKFLOW, PROFILE)
+    settings = settings_at(genesis).replace("enabled = []", 'enabled = ["fixture"]')
+    commit_file(tmp_path, ".aitm.toml", settings.encode())
+    configured_profile = PROFILE.replace(
+        b'id = "closed"\nlabel = "Close"\n',
+        b'id = "closed"\nlabel = "Close"\n'
+        b'action = ["core.backlog.project", "fixture.audit.complete"]\n',
+    )
+    base = commit_file(tmp_path, WORKFLOW, configured_profile)
+    extension = Extension(
+        name="fixture",
+        namespace="fixture",
+        version="0.1.0",
+        requires_core=">=0.1,<0.2",
+        capabilities=(
+            CapabilitySlot(
+                id="fixture.audit.complete",
+                version=1,
+                kind="action",
+                placements=("action",),
+                execution="queued",
+            ),
+        ),
+    )
+    close_ports = ServicePorts(extension_declarations=(extension,))
     repo = Repository(tmp_path, PLANNING)
     anchor = installation(repo, genesis)
     target = DeliveryTarget(repository=anchor.code_repository, ref="refs/heads/trunk")
@@ -361,7 +384,11 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         return publish_fixture(repo, repo.tip(), {path: raw}, "fixture-init").revision
 
     _, binding = bind_attempt(
-        anchor, base, advance, delivery_target=target.model_dump()
+        anchor,
+        base,
+        advance,
+        delivery_target=target.model_dump(),
+        workflow=configured_profile,
     )
     git(tmp_path, "switch", "-q", "verification")
     source_commit = commit_file(tmp_path, "feature.md", b"reviewed bytes\n")
@@ -395,7 +422,9 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     entered = transition(
         ("promote",),
         ("16", *coordinates),
-        ports=ServicePorts(story_exit_guards=fixture_guard),
+        ports=ServicePorts(
+            extension_declarations=(extension,), story_exit_guards=fixture_guard
+        ),
     )
     assert entered.local == LocalOutcome.COMPLETED, entered
     seed_activated_review(repo, binding, policy, manifest, execution, target, previous)
@@ -456,7 +485,9 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         raise OSError("interrupted before CAS")
 
     monkeypatch.setattr(closeout, "mutate", interrupted)
-    assert handle(("signoff",), args).local == LocalOutcome.UNAVAILABLE
+    assert (
+        handle(("signoff",), args, ports=close_ports).local == LocalOutcome.UNAVAILABLE
+    )
     assert (
         repo.tip() == before
         and repo.read_blobs(before.tree, (relative,))[relative] is None
@@ -471,7 +502,9 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         raise OSError("acknowledgment lost after CAS")
 
     monkeypatch.setattr(closeout, "mutate", lost_ack)
-    assert handle(("signoff",), args).local == LocalOutcome.UNAVAILABLE
+    assert (
+        handle(("signoff",), args, ports=close_ports).local == LocalOutcome.UNAVAILABLE
+    )
     landed = repo.tip()
     assert landed != before
     restarted = cli(tmp_path, "signoff", *args)
@@ -488,9 +521,62 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         loads(raw)["operation_id"] == restarted["operation_id"]
         for story in (16, 17)
         for raw in graph.logs[story_event_path(story)].splitlines()[
-            -(7 if story == 16 else 3) :
+            -(9 if story == 16 else 3) :
         ]
     )
+    actions = graph.states[16].domains["evidence"].actions
+    assert {row.pending.action_id for row in actions.values()} == {
+        "core.backlog.project",
+        "fixture.audit.complete",
+    }
+    for row in actions.values():
+        assert row.pending.origin_operation == restarted["operation_id"]
+        assert row.pending.attempt == binding.attempt
+        assert row.pending.workflow == graph.stories[16].workflow_state
+        assert row.result is None
+    retained = next(row for row in actions.values() if row.pending.owner == "core")
     retro.write_text("A later edit is a different closeout.\n")
     assert cli(tmp_path, "signoff", *args)["local"] == "refused"
     assert repo.tip() == landed
+    retro.write_bytes(repo.read_blobs(landed.tree, (relative,))[relative])
+    replayed = cli(
+        tmp_path,
+        "actions",
+        "retry",
+        "16",
+        restarted["operation_id"],
+        "core",
+        "core.backlog.project",
+        "1",
+        "1",
+    )
+    assert replayed["local"] == "completed", replayed
+    completed_snapshot = repo.tip()
+    after = read_graph(repo, completed_snapshot).states[16].domains["evidence"].actions
+    assert after[retained.pending.key].result.outcome == "completed"
+
+    event_path = story_event_path(16)
+    complete_log = repo.read_blobs(completed_snapshot.tree, (event_path,))[event_path]
+    lines = complete_log.splitlines(keepends=True)
+    index = next(
+        index
+        for index, line in enumerate(lines)
+        if (entry := loads(line))["type"] == "core.action.pending"
+        and entry["data"]["action_id"] == "fixture.audit.complete"
+    )
+    incomplete_log = b"".join(lines[:index])
+    for line in lines[index + 1 :]:
+        entry = loads(line)
+        entry["sequence"] -= 1
+        entry["prior_log_digest"] = sha256(incomplete_log).hexdigest()
+        incomplete_log += dumps(entry).encode() + b"\n"
+    missing_action = publish_fixture(
+        repo,
+        completed_snapshot,
+        {event_path: incomplete_log},
+        "fixture-missing-terminal-action",
+    )
+    rejected = cli(tmp_path, "signoff", *args)
+    assert rejected["local"] == "refused", rejected
+    assert "The exact closeout batch cannot be reconstructed." in rejected["evidence"]
+    assert repo.tip() == missing_action

@@ -29,6 +29,7 @@ from aitm_core.models.operations import (
 )
 from aitm_core.services import (
     INSTALLED_ATTEMPT_PREFLIGHT,
+    INSTALLED_PENDING_ACTIONS,
     ServicePorts,
     mutate,
     preflight_policy,
@@ -290,10 +291,26 @@ def _pin(workspace: Workspace, binding: Binding, paths: Iterable[str]) -> Bindin
     return value
 
 
-def _actions(
-    ports: ServicePorts, snapshot: Snapshot, command: CommandResult
-) -> CommandResult:
+def _actions[T: SyncResult](workspace: Workspace, result: T, ports: ServicePorts) -> T:
+    command = result.command
+    if (
+        command.local != LocalOutcome.COMPLETED
+        or command.publication == PublicationOutcome.PENDING
+    ):
+        return result
     runner = ports.action_retry
+    if runner is INSTALLED_PENDING_ACTIONS:
+        if not isinstance(result.binding.scope, StoryRef):
+            return result
+        from aitm_core.machine.actions import ActionRunner
+
+        runner = ActionRunner(workspace.installation, result.binding.scope.story, ports)
+    return replace(result, command=_run_actions(runner, workspace.repo.tip(), command))
+
+
+def _run_actions(
+    runner: object, snapshot: Snapshot, command: CommandResult
+) -> CommandResult:
     if not callable(runner):
         return command.model_copy(
             update={
@@ -381,15 +398,11 @@ def _retry_pending(
     )
     pending.unlink()
     return SyncResult(
-        _actions(
-            ports,
-            workspace.repo.tip(),
-            CommandResult(
-                operation_id=identity,
-                local=LocalOutcome.COMPLETED,
-                publication=PublicationOutcome.VERIFIED,
-                evidence=("Verified the retained authored publication.",),
-            ),
+        CommandResult(
+            operation_id=identity,
+            local=LocalOutcome.COMPLETED,
+            publication=PublicationOutcome.VERIFIED,
+            evidence=("Verified the retained authored publication.",),
         ),
         updated,
         tuple(write.path for write in operation.change.writes),
@@ -573,7 +586,7 @@ def _sync(
         )
     else:
         binding = _pin(workspace, binding, writes)
-    return SyncResult(_actions(ports, result.snapshot, command), binding, tuple(writes))
+    return SyncResult(command, binding, tuple(writes))
 
 
 def sync(
@@ -583,10 +596,10 @@ def sync(
     *,
     ports: ServicePorts | None = None,
 ) -> SyncResult:
+    ports = ports or ServicePorts()
     with workspace.lock():
-        return _sync(
-            workspace, _verify(workspace, binding), selected, ports or ServicePorts()
-        )
+        result = _sync(workspace, _verify(workspace, binding), selected, ports)
+    return _actions(workspace, result, ports)
 
 
 def unbind(
@@ -595,6 +608,20 @@ def unbind(
     selected: PathSelection = PathSelection(),
     *,
     ports: ServicePorts | None = None,
+) -> UnbindResult:
+    ports = ports or ServicePorts()
+    result = _unbind(workspace, binding, selected, ports=ports)
+    if binding.purpose == BindingPurpose.EVIDENCE:
+        return result
+    return _actions(workspace, result, ports)
+
+
+def _unbind(
+    workspace: Workspace,
+    binding: Binding,
+    selected: PathSelection,
+    *,
+    ports: ServicePorts,
 ) -> UnbindResult:
     with workspace.lock():
         binding = _verify(workspace, binding)
@@ -613,7 +640,7 @@ def unbind(
                 ),
                 closed,
             )
-        result = _sync(workspace, binding, selected, ports or ServicePorts())
+        result = _sync(workspace, binding, selected, ports)
         outcome = UnbindResult(result.command, result.binding, result.changed)
         if (
             outcome.command.local != LocalOutcome.COMPLETED
@@ -654,6 +681,30 @@ def reconcile_sync(
     ports: ServicePorts | None = None,
 ) -> SyncResult:
     ports = ports or ServicePorts()
+    result = _reconcile_sync(
+        workspace,
+        binding,
+        original_id,
+        retained,
+        expected_shared,
+        selected,
+        resolve,
+        ports=ports,
+    )
+    return _actions(workspace, result, ports)
+
+
+def _reconcile_sync(
+    workspace: Workspace,
+    binding: Binding,
+    original_id: str,
+    retained: str | None,
+    expected_shared: str | None,
+    selected: PathSelection,
+    resolve: bool,
+    *,
+    ports: ServicePorts,
+) -> SyncResult:
     with workspace.lock():
         binding = _verify(workspace, binding)
         repo = workspace.repo
@@ -780,7 +831,7 @@ def reconcile_sync(
             _receipt(workspace, binding).unlink(missing_ok=True)
             binding = _pin(workspace, binding, paths)
         return SyncResult(
-            _actions(ports, outcome.snapshot, outcome.command),
+            outcome.command,
             binding,
             tuple(sorted(paths)),
         )
