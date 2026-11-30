@@ -68,6 +68,11 @@ def assign(collections, catalog):
 
 
 def expected_skip(node, host):
+    core = "packages/aitm-core/tests/integration/"
+    if host == "linux" and node == core + "test_c36.py::test_macos_containment":
+        return "requires actual macOS sandbox"
+    if host == "darwin" and node == core + "test_c37.py::test_linux_containment":
+        return "requires actual Linux namespaces"
     if host == "darwin" and node.startswith(
         PROFILES["product"]
         + "/test_grok_scope_receipts.py::test_linux_scope_staging_and_hook_recheck_external_process_incarnation["
