@@ -3,6 +3,8 @@
 from datetime import datetime
 from hashlib import sha256
 from json import dumps, loads
+from subprocess import run
+from sys import executable
 
 from aitm_core import signoff as closeout
 from aitm_core.cli.evidence import handle
@@ -11,7 +13,6 @@ from aitm_core.delivery.record import delivery_proof_path
 from aitm_core.events import core_reducers, fold
 from aitm_core.evidence import EvidenceRequirement
 from aitm_core.ext.api import CapabilitySlot, Extension
-from aitm_core.machine.guards import GuardDecision
 from aitm_core.models.attempts import (
     AttemptStarted,
     ClockChanged,
@@ -42,6 +43,13 @@ from aitm_core.reviews.topology import IdentityMapping, Participant
 from aitm_core.rules.trips import _append, current_attempt
 from aitm_core.services import ServicePorts, preflight_policy
 from aitm_core.store.objects import Repository
+from aitm_core.verification.guards import (
+    CandidateVerification,
+    HostedCandidate,
+    LocalCandidateProof,
+    VerificationBasis,
+)
+from aitm_core.verification.receipts import VerificationReceipt
 from tests.integration.test_c08 import (
     PLANNING,
     WORKFLOW,
@@ -354,7 +362,12 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     identify(tmp_path)
     genesis = empty_planning_root(tmp_path)
     git(tmp_path, "update-ref", PLANNING, genesis)
-    settings = settings_at(genesis).replace("enabled = []", 'enabled = ["fixture"]')
+    settings = (
+        settings_at(genesis)
+        .replace("enabled = []", 'enabled = ["fixture"]')
+        .replace("uv run pytest", "uv run python verify.py")
+        .replace('prepare_network = "deny"', 'prepare_network = "allow"')
+    )
     commit_file(tmp_path, ".aitm.toml", settings.encode())
     configured_profile = PROFILE.replace(
         b'id = "closed"\nlabel = "Close"\n',
@@ -393,7 +406,30 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         workflow=configured_profile,
     )
     git(tmp_path, "switch", "-q", "verification")
-    source_commit = commit_file(tmp_path, "feature.md", b"reviewed bytes\n")
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "completion-fixture"\nversion = "1.0.0"\nrequires-python = ">=3.13"\ndependencies = []\n'
+    )
+    run(
+        (
+            "uv",
+            "lock",
+            "--offline",
+            "--no-index",
+            "--no-python-downloads",
+            "--python",
+            executable,
+        ),
+        cwd=tmp_path,
+        capture_output=True,
+        check=True,
+    )
+    (tmp_path / "verify.py").write_text(
+        "from pathlib import Path\nassert Path('feature.md').read_text() == 'reviewed bytes\\n'\n"
+    )
+    (tmp_path / "feature.md").write_text("reviewed bytes\n")
+    git(tmp_path, "add", "pyproject.toml", "uv.lock", "verify.py", "feature.md")
+    git(tmp_path, "commit", "-qm", "[#16] Verify and deliver reviewed bytes")
+    source_commit = git(tmp_path, "rev-parse", "HEAD")
     source = SourceSnapshot(
         commit=source_commit, tree=repo.read_tree(source_commit).tree
     )
@@ -412,27 +448,62 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     git(tmp_path, "switch", "-q", "verification")
     monkeypatch.chdir(tmp_path)
     policy = preflight_policy(anchor).policy
-    manifest, execution = seed_managed_run(repo, binding, source, policy)
-
-    def fixture_guard(call):
-        return (
-            GuardDecision("pass", "explicit-fixture-c76")
-            if call.identifier == "core.dev.review-candidate-current"
-            else GuardDecision("unavailable", "unregistered")
-        )
-
-    entered = transition(
-        ("promote",),
-        ("16", *coordinates),
-        ports=ServicePorts(
-            extension_declarations=(extension,), story_exit_guards=fixture_guard
+    prepared = cli(tmp_path, "test", "prepare", "16", *coordinates)
+    assert prepared["local"] == "completed", prepared["evidence"]
+    tested = cli(tmp_path, "test", "16", *coordinates)
+    assert tested["local"] == "completed", tested["evidence"]
+    receipt_path = tmp_path / loads(tested["evidence"][0])["receipt"]
+    receipt = VerificationReceipt.model_validate_json(receipt_path.read_bytes())
+    manifest = CaptureManifest.model_validate_json(
+        receipt_path.with_name("manifest.json").read_bytes()
+    )
+    repo = anchor.repository
+    attempt = current_attempt(read_graph(repo, repo.tip()).states[16])
+    execution = attempt.executions[receipt.request.execution_id][-1]
+    candidate = receipt.request.candidate
+    hosted = HostedCandidate(
+        target.repository, 123, target.ref, previous, source, source
+    )
+    basis = VerificationBasis(
+        16,
+        binding.attempt,
+        binding.generation,
+        candidate,
+        policy.source.digest,
+        "story-tagged",
+        True,
+        hosted,
+    )
+    candidate_ports = ServicePorts(
+        extension_declarations=(extension,),
+        candidate_verification=CandidateVerification(
+            lambda _: basis,
+            lambda _: LocalCandidateProof(
+                16,
+                binding.attempt,
+                binding.generation,
+                candidate,
+                policy.source.digest,
+                "passed",
+            ),
+            lambda subject: (subject, "passed"),
         ),
     )
+    entered = transition(("promote",), ("16", *coordinates), ports=candidate_ports)
     assert entered.local == LocalOutcome.COMPLETED, entered
+    observed = read_graph(repo, repo.tip()).states[16].domains["evidence"]
+    (candidate_guard,) = (
+        row.payload
+        for row in observed.facts["core.guard.evaluated"]
+        if row.payload.guard == "core.dev.review-candidate-current"
+    )
+    assert candidate_guard.candidate_admission.execution_proof == receipt.proof
+    assert candidate_guard.candidate_admission.hosted_tested == source
     seed_activated_review(repo, binding, policy, manifest, execution, target, previous)
     seed_related_expansion(repo, binding, policy)
     git(tmp_path, "switch", "-q", "trunk")
     git(tmp_path, "merge", "-q", "--no-edit", "verification")
+    assert git(tmp_path, "rev-parse", "HEAD^{tree}") != source.tree
     delivery = cli(
         tmp_path,
         "deliver",
@@ -483,13 +554,17 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     )
     real_mutate = closeout.mutate
 
+    enters_transaction = []
+
     def interrupted(*_args, **_kwargs):
+        enters_transaction.append(True)
         raise OSError("interrupted before CAS")
 
     monkeypatch.setattr(closeout, "mutate", interrupted)
     assert (
         handle(("signoff",), args, ports=close_ports).local == LocalOutcome.UNAVAILABLE
     )
+    assert enters_transaction == [True]
     assert (
         repo.tip() == before
         and repo.read_blobs(before.tree, (relative,))[relative] is None

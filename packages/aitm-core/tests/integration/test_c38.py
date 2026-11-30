@@ -16,6 +16,7 @@ from aitm_core.relationships import read_graph
 from aitm_core.reviews import activation
 from aitm_core.services import ServicePorts, preflight_policy
 from aitm_core.store.binding_history import prepare_claim
+from aitm_core.store.git_backend import _Record, _record_path
 from aitm_core.store.workspace import BindingConflict, BindRequest, Workspace
 from aitm_core.verification.guards import (
     CandidateVerification,
@@ -247,6 +248,27 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
     assert not state()["evidence"].effective_reviews
     assert not checks
 
+    manifest_path.write_bytes(canonical_manifest + b" ")
+    try:
+        without_exact_capture = transition(
+            ("promote",), ("16", *coordinates), ports=ports
+        )
+        assert without_exact_capture.local == LocalOutcome.REFUSED
+        path = _record_path(without_exact_capture.operation_id)
+        record = _Record.model_validate_json(
+            repo.read_blobs(repo.tip().tree, (path,))[path]
+        )
+        (missed,) = (
+            guard
+            for guard in record.guards
+            if guard.guard == "core.dev.review-candidate-current"
+        )
+        assert missed.code == "unavailable:candidate-capture-unavailable"
+        assert state()["lifecycle"].workflow_state.state_id == "dev"
+        assert not checks
+    finally:
+        manifest_path.write_bytes(canonical_manifest)
+
     entered = transition(("promote",), ("16", *coordinates), ports=ports)
     assert (entered.local, entered.publication) == (
         LocalOutcome.COMPLETED,
@@ -256,12 +278,38 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
     source_guard = next(
         row.payload
         for row in guards
-        if row.payload.guard == "core.dev.review-candidate-current"
+        if row.payload.guard == "core.dev.review-candidate-current" and row.payload.ok
     )
     evidence_source = source_guard.source_commits
     assert evidence_source.baseline == binding.source
     assert evidence_source.candidate == candidate.source
     assert evidence_source.commits == (candidate.source.commit,)
+    admission = next(
+        row.payload.candidate_admission
+        for row in guards
+        if row.payload.guard == "core.dev.review-candidate-current" and row.payload.ok
+    )
+    assert admission.attempt == binding.attempt
+    assert admission.generation == binding.generation
+    assert admission.candidate == candidate
+    assert admission.execution_proof == receipt.proof
+    assert admission.pull_request == hosted.pull_request
+    assert admission.hosted_tested == hosted.tested
+    mixed_hosted = replace(
+        hosted, tested=hosted.tested.model_copy(update={"tree": "d" * 40})
+    )
+    mixed_ports = replace(
+        ports,
+        candidate_verification=replace(
+            ports.candidate_verification,
+            basis=lambda _: replace(basis, hosted=mixed_hosted),
+            hosted=lambda subject: (subject, "passed"),
+        ),
+    )
+    mismatched = review("pass-1", "pass", selected=mixed_ports)
+    assert mismatched.local == LocalOutcome.UNAVAILABLE, mismatched
+    assert "changed since Review admission" in str(mismatched.evidence)
+    assert not state()["evidence"].effective_reviews
     original_mutate = activation.mutate
     injected = []
 

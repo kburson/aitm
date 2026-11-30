@@ -6,7 +6,7 @@ from typing import Literal, Protocol
 from aitm_core.machine.profile import WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
-from aitm_core.models.evidence import SourceCommitEvidence
+from aitm_core.models.evidence import CandidateAdmissionEvidence, SourceCommitEvidence
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.store.backend import Blobs, Snapshot
@@ -39,6 +39,7 @@ class GuardDecision:
     source: SourceSnapshot | None = None
     binding: ImplementationBinding | None = None
     source_commits: SourceCommitEvidence | None = None
+    candidate_admission: CandidateAdmissionEvidence | None = None
 
 
 @dataclass(frozen=True, slots=True)

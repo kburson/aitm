@@ -366,6 +366,7 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
                     reason=decision.reason,
                     mode=request.mode,
                     source_commits=decision.source_commits,
+                    candidate_admission=decision.candidate_admission,
                 )
             )
     reads = tuple(reads_by_path.values())
