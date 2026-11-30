@@ -1,0 +1,101 @@
+{
+  "threshold_seconds": 10,
+  "synthetic_merge": "58a7c534006ffebb18b433c1083bbb689c128506",
+  "tree": "37bec43d73e843bc4497887c8cd61e8e38fe4d51",
+  "packages": {
+    "aitm-core": [
+      {
+        "artifact": "core-result-git-1/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c595.py::test_lost_reply_reconciles_exact_issue_on_closed_origin",
+        "seconds": 28.193899
+      },
+      {
+        "artifact": "core-result-git-2/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c32.py::test_admit_stop_orders",
+        "seconds": 24.305875
+      },
+      {
+        "artifact": "core-result-git-5/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c22.py::test_graduate_links",
+        "seconds": 22.936407
+      },
+      {
+        "artifact": "core-result-git-3/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c38.py::test_effective_review_is_published_with_clock_and_stop_precedence",
+        "seconds": 21.380385
+      },
+      {
+        "artifact": "core-result-git-5/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c35.py::test_captured_run",
+        "seconds": 21.304936
+      },
+      {
+        "artifact": "core-result-git-4/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c95.py::test_managed_selection_uses_exact_capture_without_successful_fallback_laundering",
+        "seconds": 20.885596
+      },
+      {
+        "artifact": "core-result-git-2/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c26.py::test_exact_content",
+        "seconds": 14.33299
+      },
+      {
+        "artifact": "core-result-git-4/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c20.py::test_identity_once",
+        "seconds": 14.152522
+      },
+      {
+        "artifact": "core-result-git-1/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c595.py::test_stop_before_claim_cannot_send_or_publish_claim",
+        "seconds": 13.540162
+      },
+      {
+        "artifact": "core-result-git-3/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c21.py::test_allocator_two_clones",
+        "seconds": 13.292983
+      },
+      {
+        "artifact": "core-result-git-5/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c30.py::test_expansion_gap_and_production_finalizer_registration",
+        "seconds": 10.980269
+      },
+      {
+        "artifact": "core-result-git-2/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c41.py::test_git_managed_delivery_recovers_single_effect_and_fences_interference",
+        "seconds": 10.763283
+      },
+      {
+        "artifact": "core-result-git-3/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c74.py::test_entity_authoring",
+        "seconds": 10.535581
+      },
+      {
+        "artifact": "core-result-git-5/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c30.py::test_external_expansion_keeps_pause_through_lost_issuance_response",
+        "seconds": 10.512665
+      },
+      {
+        "artifact": "core-result-git-3/slow-integration.json",
+        "nodeid": "packages/aitm-core/tests/integration/test_c17.py::test_sync_and_reconcile",
+        "seconds": 10.436895
+      }
+    ],
+    "aitm-usage": [
+      {
+        "artifact": "usage-data/slow-systems-integration.json",
+        "nodeid": "packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade",
+        "seconds": 34.553656
+      },
+      {
+        "artifact": "usage-data/slow-systems-integration.json",
+        "nodeid": "packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues",
+        "seconds": 17.709703
+      },
+      {
+        "artifact": "usage-data/slow-systems-integration.json",
+        "nodeid": "packages/aitm-usage/tests/test_service_process.py::test_real_service_crash_enrollment_and_private_state",
+        "seconds": 10.780306
+      }
+    ]
+  }
+}

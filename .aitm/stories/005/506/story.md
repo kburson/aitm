@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 506
 title: "[Core C102] Same-attempt Review to Dev rework"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/506"
 parent: 484
 children: []
 blocking: [65, 80, 513]
 blocked-by: [37, 40, 45]
 created: "2026-11-27T04:49:11Z"
-updated: "2026-11-30T15:14:23.905Z"
+updated: "2026-11-30T15:30:11.357Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 3.5, "size": "S"}
