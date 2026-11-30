@@ -1,0 +1,13 @@
+{
+  "from": "review",
+  "state": "done",
+  "native_status": "Done",
+  "native_status_updated_at": "2026-11-30T03:02:07Z",
+  "closed_at": "2026-11-30T03:02:09Z",
+  "closure_reason": "Completed",
+  "linked_pull": 615,
+  "actual_agent_hours": 0.2291,
+  "actual_coverage": "Partial through 2026-11-30T03:01:10.532000Z",
+  "delivery_pin": "30a8d8d5072ae40f3fc7667f4f1181bc4f985abb",
+  "native_closing_link_requested_at": "2026-11-30T03:02:06Z"
+}
