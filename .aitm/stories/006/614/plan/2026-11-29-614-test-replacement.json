@@ -1,0 +1,38 @@
+{
+  "from": "dev",
+  "state": "test",
+  "native_status": "Test",
+  "native_updated_at": "2026-11-30T02:36:33Z",
+  "rank": 5,
+  "pull": "https://github.com/kburson/aitm/pull/615",
+  "draft": true,
+  "base": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+  "head": "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae",
+  "merge": "5c88410fe296bed6c92b07787f316acecf8e3f00",
+  "tree": "4ebb09f46818904197cafdea380239600513b745",
+  "ordered_parents": [
+    "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae"
+  ],
+  "rework_pin": "ec3710bdb961bab902a21f1836c04486fc4a657c",
+  "hosted_runs": [
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T02:36:07Z",
+      "databaseId": 46341888322,
+      "status": "in_progress",
+      "updatedAt": "2026-11-30T02:36:27Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46341888322",
+      "workflowName": "CI"
+    },
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T02:36:07Z",
+      "databaseId": 46341888681,
+      "status": "in_progress",
+      "updatedAt": "2026-11-30T02:36:28Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46341888681",
+      "workflowName": "Core CI"
+    }
+  ]
+}
