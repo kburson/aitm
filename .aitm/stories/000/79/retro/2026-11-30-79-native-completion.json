@@ -1,0 +1,182 @@
+{
+  "issue": 79,
+  "state_timeline": [
+    {
+      "createdAt": "2026-11-09T13:42:15Z",
+      "previousStatus": "",
+      "project": {
+        "number": 24
+      },
+      "status": "Backlog"
+    },
+    {
+      "createdAt": "2026-11-27T06:29:14Z",
+      "previousStatus": "Backlog",
+      "project": {
+        "number": 24
+      },
+      "status": "Refine"
+    },
+    {
+      "createdAt": "2026-11-27T06:31:37Z",
+      "previousStatus": "Refine",
+      "project": {
+        "number": 24
+      },
+      "status": "Ready for Planning"
+    },
+    {
+      "createdAt": "2026-11-30T14:44:46Z",
+      "previousStatus": "Ready for Planning",
+      "project": {
+        "number": 24
+      },
+      "status": "Planning"
+    },
+    {
+      "createdAt": "2026-11-30T14:45:20Z",
+      "previousStatus": "Planning",
+      "project": {
+        "number": 24
+      },
+      "status": "Dev"
+    },
+    {
+      "createdAt": "2026-11-30T14:56:36Z",
+      "previousStatus": "Dev",
+      "project": {
+        "number": 24
+      },
+      "status": "In review"
+    },
+    {
+      "createdAt": "2026-11-30T15:11:57Z",
+      "previousStatus": "In review",
+      "project": {
+        "number": 24
+      },
+      "status": "Done"
+    }
+  ],
+  "done_write": {
+    "issue": 79,
+    "project": 24,
+    "before": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhHM4YY",
+      "project": {
+        "number": 24
+      },
+      "rank": {
+        "number": 10.0
+      },
+      "status": {
+        "name": "In review"
+      },
+      "actual": {
+        "number": 0.0235
+      },
+      "coverage": {
+        "text": "Partial through 2026-11-30T15:10:15.447000Z"
+      }
+    },
+    "after": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhHM4YY",
+      "project": {
+        "number": 24
+      },
+      "rank": {
+        "number": 10.0
+      },
+      "status": {
+        "name": "Done"
+      },
+      "actual": {
+        "number": 0.0235
+      },
+      "coverage": {
+        "text": "Partial through 2026-11-30T15:10:15.447000Z"
+      }
+    },
+    "initial_read": {
+      "request_at": "2026-11-30T15:11:54.365Z",
+      "response_at": "2026-11-30T15:11:55.036Z"
+    },
+    "mutation": {
+      "request_at": "2026-11-30T15:11:55.036Z",
+      "response_at": "2026-11-30T15:11:56.189Z"
+    },
+    "verification_read": {
+      "request_at": "2026-11-30T15:11:56.189Z",
+      "response_at": "2026-11-30T15:11:56.596Z"
+    }
+  },
+  "closing": {
+    "request_at": "2026-11-30T15:11:56Z",
+    "response_at": "2026-11-30T15:11:58Z",
+    "readback_at": "2026-11-30T15:11:58Z"
+  },
+  "final_native_readback": {
+    "closedAt": "2026-11-30T15:11:57Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 625,
+          "state": "MERGED"
+        }
+      ]
+    },
+    "number": 79,
+    "projectItems": {
+      "nodes": [
+        {
+          "actual": {
+            "number": 0.0235
+          },
+          "coverage": {
+            "text": "Partial through 2026-11-30T15:10:15.447000Z"
+          },
+          "disposition": null,
+          "linked": {
+            "pullRequests": {
+              "nodes": [
+                {
+                  "baseRefName": "codex/core-484-integration",
+                  "number": 625,
+                  "state": "MERGED"
+                }
+              ]
+            }
+          },
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 10
+          },
+          "status": {
+            "name": "Done"
+          }
+        }
+      ]
+    },
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
+  },
+  "linked_write": {
+    "request_at": "2026-11-30T15:11:20Z",
+    "response_at": "2026-11-30T15:11:22Z",
+    "readback_at": "2026-11-30T15:11:22Z"
+  },
+  "agent_cost": {
+    "request_at": "2026-11-30T15:11:23Z",
+    "response_at": "2026-11-30T15:11:25Z",
+    "readback_at": "2026-11-30T15:11:25Z",
+    "sha256": "dff2c2aa4c2a6c35dc7377417502566f14ed5ae130f17358d78de34678d7725d"
+  },
+  "actual": {
+    "request_at": "2026-11-30T15:11:49Z",
+    "response_at": "2026-11-30T15:11:52Z",
+    "readback_at": "2026-11-30T15:11:52Z",
+    "planning": "df95f0df195c9c97e7ca7065b07963a78376aaa5"
+  }
+}

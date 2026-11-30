@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 79
 title: "[Core C76] Source commit guard and retained source evidence"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/79"
 parent: 484
 children: []
 blocking: [61, 62, 65, 66, 80, 81, 82]
 blocked-by: [37, 38, 40, 42, 45, 46, 47, 48, 49, 63, 64]
 created: "2026-11-09T13:42:10Z"
-updated: "2026-11-30T14:56:34.901Z"
+updated: "2026-11-30T15:11:57Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -99,3 +99,7 @@ The current planning estimate is **3 implementation agent-hours** (P1/S). The ba
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #484 with scope entry **C76**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Delivery
+
+[Verified C76 delivery](retro/2026-11-30-79-delivery.md) · [Agent Cost](retro/2026-11-30-79-agent-cost.md).
