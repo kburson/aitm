@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 64
 title: "[Core C63] Installed extension discovery and command/init composition"
 kind: "story"
-state: review
+state: dev
 issue: "https://github.com/kburson/aitm/issues/64"
 parent: 483
 children: []
 blocking: [65, 66, 69, 79, 82]
 blocked-by: [3, 14, 15, 20, 50, 63]
 created: "2026-11-09T08:04:02Z"
-updated: "2026-11-30T13:43:53Z"
+updated: "2026-11-30T13:48:45Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
