@@ -1,0 +1,7 @@
+# C62 first hosted qualification hold
+
+Draft PR #618 stayed in Dev while [repository CI 46355365489](https://github.com/kburson/aitm/actions/runs/46355365489/attempts/1) passed and [Core CI 46355365404](https://github.com/kburson/aitm/actions/runs/46355365404/attempts/1) held. The tested base was `3a51d84b9b0ee2ae50db83bf735458d0f4b88165`, source head `00dec50e81b39e8f9b56c934b10aeea2bd28a3a8`, synthetic merge `5a1a0d279dc73fff31693a140097b45448ed1ced`, and tree `68efb076a781ccfda19d3df86d83e9854f475750`. The trusted exact-base repository verifier passed at `2026-11-30T04:50:49.017509+00:00`.
+
+Core CI started at `2026-11-30T04:46:26Z`. The eight-minute lane cancelled at the end of the product test run. The log recorded 1,415 passes, one skip, and one failure in 478.62 seconds before the tooling and lint steps. The failure was the original C01 wheel test asserting that the now-installed `aggregate_evidence` port was missing from default composition. The accepted Core plan requires missing-port vectors to explicitly unregister the slot. The fix supplies `aggregate_evidence=None` in that existing test. The shared Git fixture publishes its seed evidence in one commit to avoid repeated setup pushes. Its installed route, missing-port and pinned snapshot assertions remain in the collection.
+
+The first candidate had no readiness event or governed source review. This checkpoint records a qualification hold and no runtime transition or implementation clock.
