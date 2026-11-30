@@ -10,9 +10,14 @@ from aitm_core.machine.completion_guards import (
     evaluate_completion_exit,
 )
 from aitm_core.machine.obligations import HOSTED_DELIVERY
-from aitm_core.models.attempts import ExecutionCandidate, SourceSnapshot
+from aitm_core.models.attempts import (
+    ExecutionCandidate,
+    ExecutionRecorded,
+    SourceSnapshot,
+)
 from aitm_core.models.evidence import CandidateAdmissionEvidence
 from aitm_core.models.source_review import CodeReviewSource
+from aitm_core.verification.guards import _current_managed_capture
 
 
 @pytest.fixture
@@ -131,3 +136,86 @@ def test_unverified_completion_cannot_satisfy_the_delivered_guard():
         SimpleNamespace(advisory_unverified=True),
     )
     assert (decision.status, decision.code) == ("blocked", "verified-delivery-required")
+
+
+@pytest.fixture
+def passing_execution(candidate):
+    return ExecutionRecorded(
+        attempt="attempt-1",
+        generation=1,
+        execution_id="first-verification",
+        request_id="first-request",
+        action_key="core.verify.local-pre-push",
+        executor="fixture-executor",
+        authority_store="fixture-store",
+        authority_ref="refs/heads/planning",
+        expected_prior_version="1" * 40,
+        source=candidate.source,
+        phase="finished",
+        candidate=candidate,
+        outcome="passed",
+        proof="first-tool-receipt",
+    )
+
+
+@pytest.mark.parametrize(
+    ("phase", "outcome"),
+    [
+        ("prepared", None),
+        ("started", None),
+        ("uncertain", None),
+        ("finished", "failed"),
+    ],
+)
+def test_unqualified_latest_run_cannot_fall_back(
+    candidate, passing_execution, phase, outcome
+):
+    newer = passing_execution.model_copy(
+        update={
+            "execution_id": "new-verification",
+            "phase": phase,
+            "outcome": outcome,
+        }
+    )
+    attempt = SimpleNamespace(
+        generation=1,
+        executions={
+            passing_execution.execution_id: (passing_execution,),
+            newer.execution_id: (newer,),
+        },
+    )
+    checks = []
+    assert (
+        _current_managed_capture(
+            attempt, candidate, lambda execution: checks.append(execution) or True
+        )
+        is None
+    )
+    assert not checks
+
+
+def test_latest_current_passing_run_must_retain_its_own_capture(
+    candidate, passing_execution
+):
+    latest = passing_execution.model_copy(
+        update={"execution_id": "latest-verification"}
+    )
+    attempt = SimpleNamespace(
+        generation=1,
+        executions={
+            passing_execution.execution_id: (passing_execution,),
+            latest.execution_id: (latest,),
+        },
+    )
+    assert (
+        _current_managed_capture(
+            attempt, candidate, lambda execution: execution == passing_execution
+        )
+        is None
+    )
+    assert (
+        _current_managed_capture(
+            attempt, candidate, lambda execution: execution == latest
+        )
+        == latest
+    )

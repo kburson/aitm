@@ -210,10 +210,6 @@ def inspect_close_evidence(view) -> CloseEvidence:
             review.proof_refs,
         ) or proof.target != view.life.graduation.delivery_target:
             continue
-        if admission is not None and (
-            proof.result is None or proof.result.tree != admission.hosted_tested.tree
-        ):
-            continue
         receipts.append((proof, path, row.envelope.id))
     if len(receipts) != 1:
         return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)

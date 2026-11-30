@@ -8,6 +8,7 @@ from typing import Literal
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.guards import GuardCall, GuardDecision
 from aitm_core.models.attempts import (
+    AttemptRecord,
     ExecutionCandidate,
     ExecutionRecorded,
     SourceSnapshot,
@@ -96,6 +97,33 @@ def candidate_guard(
     return GuardDecision("pass", "exact-candidate-verification-current")
 
 
+def _current_managed_capture(
+    attempt: AttemptRecord,
+    candidate: ExecutionCandidate,
+    applicable: Callable[[ExecutionRecorded], bool],
+) -> ExecutionRecorded | None:
+    """Qualify the newest pre-push execution in the current generation."""
+    latest = next(
+        (
+            row
+            for history in reversed(attempt.executions.values())
+            if (row := history[-1]).generation == attempt.generation
+            and row.action_key == "core.verify.local-pre-push"
+        ),
+        None,
+    )
+    if (
+        latest is None
+        or latest.phase != "finished"
+        or latest.outcome != "passed"
+        or latest.candidate != candidate
+        or latest.proof is None
+        or not applicable(latest)
+    ):
+        return None
+    return latest
+
+
 @dataclass(frozen=True, slots=True)
 class CandidateVerification:
     """Compose qualified source, local execution, and hosted evidence readers."""
@@ -145,19 +173,8 @@ class CandidateVerification:
             return GuardDecision("unavailable", "composed-source-provider-unavailable")
         execution = None
         if managed_capture is not None:
-            execution = next(
-                (
-                    row
-                    for history in reversed(tuple(active.executions.values()))
-                    if (row := history[-1]).generation == current.generation
-                    and row.phase == "finished"
-                    and row.outcome == "passed"
-                    and row.action_key == "core.verify.local-pre-push"
-                    and row.candidate == current.candidate
-                    and row.proof is not None
-                    and managed_capture(row)
-                ),
-                None,
+            execution = _current_managed_capture(
+                active, current.candidate, managed_capture
             )
             if execution is None:
                 return GuardDecision("unavailable", "candidate-capture-unavailable")
