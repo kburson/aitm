@@ -1,0 +1,28 @@
+{
+  "base": "9bfb8315af809a1179985f7abb995a1c53b3de1c",
+  "head": "bac96f24ad9024ab35ba51d9df32754a75a0989e",
+  "merge": "0fe1e7e4cca771b2afb1dbda80abf0d6193de4f2",
+  "tree": "d520cfba69050ccd091940bea728090e25c871f7",
+  "ordered_parents": [
+    "9bfb8315af809a1179985f7abb995a1c53b3de1c",
+    "bac96f24ad9024ab35ba51d9df32754a75a0989e"
+  ],
+  "model": "grok-4.7-build",
+  "readiness_at": "2026-11-30T13:21:49Z",
+  "started_at": "2026-11-30T13:22:14Z",
+  "returned_at": "2026-11-30T13:26:22Z",
+  "packet_bytes": 295691,
+  "packet_sha256": "abe82c02b68218e77d02d90420eb7ca3aa2333c89930ac47915313658cd89c5d",
+  "complete_packet_verified_in_transcript": true,
+  "stop_reason": "end_turn",
+  "turns": 1,
+  "model_calls": 1,
+  "tool_calls": 0,
+  "verdict": "PASS",
+  "usage": {
+    "cached_input": 3200,
+    "new_input": 77430,
+    "output": 14557,
+    "verified_billed_cost": null
+  }
+}
