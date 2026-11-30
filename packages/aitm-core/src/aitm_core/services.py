@@ -121,7 +121,7 @@ class ServicePorts:
             raise UnavailablePort(port)
         return implementation
 
-    def workflow_guard_ports(self, source):
+    def workflow_guard_ports(self, source, *, ordinary_source=None):
         """Compose the installed kind policy with any qualified provider ports."""
         from aitm_core.machine.kinds import KIND_EXIT_RULES, evaluate_kind_guard
 
@@ -144,7 +144,11 @@ class ServicePorts:
                 call.identifier == "core.dev.review-candidate-current"
                 and self.candidate_verification is not None
             ):
-                return self.candidate_verification(call)
+                if ordinary_source is None:
+                    return self.candidate_verification(call)
+                return self.candidate_verification(
+                    call, ordinary_source=lambda basis: ordinary_source(call, basis)
+                )
             if callable(self.story_exit_guards):
                 return self.story_exit_guards(call)
             return kind(call)

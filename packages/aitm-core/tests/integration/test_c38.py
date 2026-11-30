@@ -56,9 +56,11 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
     git(root, "switch", "-q", "verification")
     _, url, _ = wheel_origin
     captured_project(root, tmp_path, url)
-    commit_file(
-        root, "verify.py", b"import fixture_dep\nassert fixture_dep.VALUE == 41\n"
+    (root / "verify.py").write_bytes(
+        b"import fixture_dep\nassert fixture_dep.VALUE == 41\n"
     )
+    git(root, "add", "verify.py")
+    git(root, "commit", "-qm", "[#16] Verify prepared inputs")
     config = (
         configured_settings(topology.genesis)
         .replace("uv run pytest", "uv run python verify.py")
@@ -250,6 +252,16 @@ def test_effective_review_is_published_with_clock_and_stop_precedence(
         LocalOutcome.COMPLETED,
         PublicationOutcome.VERIFIED,
     ), entered
+    guards = state()["evidence"].facts["core.guard.evaluated"]
+    source_guard = next(
+        row.payload
+        for row in guards
+        if row.payload.guard == "core.dev.review-candidate-current"
+    )
+    evidence_source = source_guard.source_commits
+    assert evidence_source.baseline == binding.source
+    assert evidence_source.candidate == candidate.source
+    assert evidence_source.commits == (candidate.source.commit,)
     original_mutate = activation.mutate
     injected = []
 

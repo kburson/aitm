@@ -99,7 +99,12 @@ class CandidateVerification:
     local: LocalVerificationPort
     hosted: AuthenticatedHostedPort
 
-    def __call__(self, call: GuardCall) -> GuardDecision:
+    def __call__(
+        self,
+        call: GuardCall,
+        *,
+        ordinary_source: Callable[[VerificationBasis], GuardDecision] | None = None,
+    ) -> GuardDecision:
         path = story_event_path(call.story.story_id)
         raw = call.blobs.get(path)
         if raw is None:
@@ -117,8 +122,25 @@ class CandidateVerification:
             or expansion_child(state, current.attempt) is not None
         ):
             return GuardDecision("blocked", "candidate-attempt-or-expansion-stale")
+        source_commits = None
+        if ordinary_source is not None and current.hosted is not None:
+            target = call.story.graduation.delivery_target
+            if target is None or (current.hosted.repository, current.hosted.target) != (
+                target.repository,
+                target.ref,
+            ):
+                return GuardDecision("blocked", "hosted-candidate-target-mismatch")
+        if ordinary_source is not None and current.source_proof == "story-tagged":
+            source = ordinary_source(current)
+            if source.status != "pass":
+                return source
+            source_commits = source.source_commits
+        elif ordinary_source is not None and current.source_proof == "composed":
+            return GuardDecision("unavailable", "composed-source-provider-unavailable")
         decision = candidate_guard(current, self.local, self.hosted)
         if decision.status != "pass":
             return decision
         read = ReadExpectation(path=path, digest=sha256(raw).hexdigest())
-        return replace(decision, reads=(*decision.reads, read))
+        return replace(
+            decision, reads=(*decision.reads, read), source_commits=source_commits
+        )

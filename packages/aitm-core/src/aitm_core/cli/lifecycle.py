@@ -8,9 +8,10 @@ from uuid import uuid4
 
 from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import core_guard
+from aitm_core.machine.guards import GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
+from aitm_core.machine.source_guards import evaluate_source_exit
 from aitm_core.machine.transitions import (
     TransitionRequest,
     preflight_transition,
@@ -33,6 +34,7 @@ from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.sync import PathSelection, sync
 from aitm_core.store.workspace import BindingConflict, Workspace
+from aitm_core.verification.capture import CaptureUnavailable, _source
 
 CORE_GUARDS = (
     "core.story.identity-recorded",
@@ -146,6 +148,17 @@ def _run(route, args, identity, ports):
                         "Pinned implementation source changed before mutation."
                     )
 
+            for evidence in operation.guards:
+                if evidence.ok and evidence.source_commits is not None:
+                    try:
+                        current_source = _source(installation, current, policy)
+                    except CaptureUnavailable as error:
+                        raise BindingConflict(str(error)) from error
+                    if current_source != evidence.source_commits.candidate:
+                        raise BindingConflict(
+                            "Pinned candidate source changed before mutation."
+                        )
+
             def authorize(candidate, change):
                 return WriteAuthorization(
                     allowed=candidate == owner and change == operation.change,
@@ -168,7 +181,21 @@ def _run(route, args, identity, ports):
             return None
         return ports.implementation_binding(call, lease)
 
-    kind_guard, exit_guard = ports.workflow_guard_ports(lease.source)
+    def ordinary_source(call, basis):
+        with workspace.lock():
+            try:
+                current_source = _source(installation, binding(), policy)
+            except CaptureUnavailable as error:
+                return GuardDecision(
+                    "unavailable", "candidate-source-unavailable", str(error)
+                )
+            if current_source != basis.candidate.source:
+                return GuardDecision("blocked", "candidate-source-stale")
+            return evaluate_source_exit(call, workspace.repo, lease, current_source)
+
+    kind_guard, exit_guard = ports.workflow_guard_ports(
+        lease.source, ordinary_source=ordinary_source
+    )
 
     def guard(call):
         return core_guard(
