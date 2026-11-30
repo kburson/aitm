@@ -1,0 +1,42 @@
+{
+  "observed_at": "2026-11-30T16:58:12.221+00:00",
+  "head": "058ae27f268343704330b5278cd693a8760f6f55",
+  "tree": "d2db3b2128db563f05540d325c1c7614de53d5d9",
+  "python": "3.13.9",
+  "route": "production attempt reducer and current-capture selector",
+  "synthetic_fixture": true,
+  "events": [
+    [
+      "A",
+      "prepared"
+    ],
+    [
+      "A",
+      "admitted"
+    ],
+    [
+      "A",
+      "started"
+    ],
+    [
+      "B",
+      "prepared"
+    ],
+    [
+      "A",
+      "finished"
+    ]
+  ],
+  "insertion_order_after_A_finishes": [
+    "A",
+    "B"
+  ],
+  "selection_order": [
+    "B",
+    "A"
+  ],
+  "latest_phase": "prepared",
+  "admitted_capture": null,
+  "capture_calls": [],
+  "matches_review_claim": false
+}
