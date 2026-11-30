@@ -269,3 +269,26 @@ def test_discard_replay_accepts_unrelated_advance_and_refuses_new_attachment(
     assert draft_replay_conflict(objects, objects.snapshot, operation) == (
         "the draft has graduated"
     )
+
+
+def test_retry_after_lost_cas_chooses_a_new_operation_id(intake_boundary, monkeypatch):
+    intake, objects = intake_boundary
+    objects.include_draft(FIRST, "live-draft")
+
+    def lose_cas(anchor, operation, snapshot, *, ports):
+        attempted = objects.mutate(anchor, operation, snapshot, ports=ports)
+        return OperationResult(
+            attempted.command.model_copy(update={"local": LocalOutcome.CONFLICT}),
+            snapshot,
+        )
+
+    with monkeypatch.context() as failed_cas:
+        failed_cas.setattr(drafts, "mutate", lose_cas)
+        failed = intake.discard_draft("live-draft", "Superseded")
+
+    assert failed.command.local == LocalOutcome.CONFLICT
+    assert failed.snapshot == objects.snapshot
+    retried = intake.discard_draft("live-draft", "Superseded")
+    assert retried.command.local == LocalOutcome.COMPLETED
+    assert retried.command.operation_id != failed.command.operation_id
+    assert len(objects.operations) == 2
