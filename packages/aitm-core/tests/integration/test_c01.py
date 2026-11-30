@@ -152,7 +152,7 @@ result = CliRunner().invoke(build_cli({("probe",): "aitm_core.cli.deliberately_u
                             ["--json", "probe"])
 assert result.exit_code != 0
 assert json.loads(result.stdout)["local"] == "unavailable"
-ports = ServicePorts()
+ports = ServicePorts(aggregate_evidence=None)
 for name in ("policy_resolution", "policy_refresh", "validation_gate",
              "write_authorization", "attempt_preflight", "init_hooks",
              "action_retry", "lane_selection", "kind_requirements",

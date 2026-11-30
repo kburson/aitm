@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from aitm_core.delivery.transforms import ApprovalObserver
     from aitm_core.ext.api import Extension
     from aitm_core.machine.actions import ActionAdapter
+    from aitm_core.machine.guards import GuardCall, GuardDecision
+    from aitm_core.machine.kinds import AggregateEvidence
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
@@ -72,6 +74,12 @@ class UnavailablePort(RuntimeError):
         super().__init__(f"Core service is unavailable: {port}")
 
 
+def installed_aggregate_evidence(call: GuardCall) -> GuardDecision:
+    from aitm_core.aggregation import aggregate_children
+
+    return aggregate_children(call)
+
+
 @dataclass(frozen=True, slots=True)
 class ServicePorts:
     policy_resolution: object | None = None
@@ -94,7 +102,7 @@ class ServicePorts:
     kind_requirements: object | None = None
     planning_capacity: object | None = None
     implementation_binding: object | None = None
-    aggregate_evidence: object | None = None
+    aggregate_evidence: AggregateEvidence | None = installed_aggregate_evidence
     story_exit_guards: object | None = None
     extension_declarations: tuple[Extension, ...] = ()
     entity_sync: object | None = None

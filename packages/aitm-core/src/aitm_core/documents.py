@@ -25,6 +25,7 @@ _DEFAULT_SEMANTIC_TYPES = {
     "title": "string",
     "source": "string",
     "decomposition": "object",
+    "aggregation": "object",
 }
 _STRICT_TYPES = {
     "array": (list,),

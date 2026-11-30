@@ -172,6 +172,12 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
         **(extra_inputs or {}),
         path: raw,
     }
+    if lane.evidence == "aggregate":
+        from aitm_core.aggregation import delivery_evidence_paths
+
+        paths = delivery_evidence_paths(lifecycle, inputs)
+        if paths:
+            inputs.update(request.backend.read(snapshot, paths))
     pinned_blobs = MappingProxyType(inputs)
     initial_reads = tuple(
         ReadExpectation(
