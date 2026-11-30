@@ -5,7 +5,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from aitm_core.activity import ActivityEvidence, _same_observation, _utc
+from aitm_core.activity import (
+    ActivityEvidence,
+    ActivityObservation,
+    _same_observation,
+    _utc,
+)
 from aitm_core.models.attempts import AttemptRecord
 
 type Interval = tuple[datetime, datetime]
@@ -22,11 +27,12 @@ class CoverageReport:
 
 
 def _active_windows(state: AttemptRecord, as_of: datetime) -> tuple[Interval, ...]:
+    generations = {number for number, _ in state.activity_generations}
     clocks = [
         boundary
         for boundary in state.clocks
         if boundary.attempt == state.started.attempt
-        and boundary.generation == state.generation
+        and boundary.generation in generations
         and boundary.observed_at < as_of
     ]
     return tuple(
@@ -97,6 +103,26 @@ def _unique(records: Iterable[ActivityEvidence]) -> Iterable[ActivityEvidence]:
             yield record
 
 
+def activity_in_attempt(state: AttemptRecord, obs: ActivityObservation) -> bool:
+    if obs.attempt != state.started.attempt:
+        return False
+    identity = (obs.generation, obs.binding)
+    if identity not in state.activity_generations:
+        return False
+    for change in state.implementation_rebounds:
+        if (
+            identity == (change.generation, change.binding)
+            and obs.observed_at < change.observed_at
+        ):
+            return False
+        if identity == (change.prior_generation, change.prior_binding) and (
+            obs.recorded_at > change.observed_at
+            or (obs.ended_at or obs.observed_at) > change.observed_at
+        ):
+            return False
+    return True
+
+
 def engagement(
     state: AttemptRecord,
     observations: Iterable[ActivityEvidence],
@@ -127,11 +153,7 @@ def engagement(
                 f"{obs.source_id}: {record.reason or 'unqualified observation'}"
             )
             continue
-        if (obs.attempt, obs.generation, obs.binding) != (
-            state.started.attempt,
-            state.generation,
-            state.binding,
-        ):
+        if not activity_in_attempt(state, obs):
             unknown.append(f"{obs.source_id}: different attempt, generation or binding")
             continue
         coverage = record.producer.coverage_class

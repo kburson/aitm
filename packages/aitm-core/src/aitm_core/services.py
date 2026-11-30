@@ -13,6 +13,9 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
+    from aitm_core.delivery.intent import MutationAuthority
+    from aitm_core.delivery.observe import RemoteObserver
+    from aitm_core.delivery.transforms import ApprovalObserver
     from aitm_core.ext.api import Extension
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
@@ -52,6 +55,9 @@ ServicePortName = Literal[
     "aggregate_evidence",
     "story_exit_guards",
     "candidate_verification",
+    "ordinary_delivery_observation",
+    "delivery_mutation_authority",
+    "transformation_approval",
 ]
 
 
@@ -90,6 +96,9 @@ class ServicePorts:
     extension_declarations: tuple[Extension, ...] = ()
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
+    ordinary_delivery_observation: RemoteObserver | None = None
+    delivery_mutation_authority: MutationAuthority | None = None
+    transformation_approval: ApprovalObserver | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
@@ -422,8 +431,9 @@ def installed_attempt_observation(repository, context, profile, mode, ports, at)
     ):
         raise ValueError("Attempt activity producer returned untyped observations.")
     scoped_attempts = {
-        (attempt.started.attempt, attempt.generation, attempt.binding)
+        (attempt.started.attempt, generation, binding)
         for attempt in context.attempts
+        for generation, binding in attempt.activity_generations
     }
     retained = tuple(
         item
@@ -548,7 +558,8 @@ def _stop_before_dispatch(anchor, operation, expected, prepared, ports):
 
     if (
         ports.attempt_preflight is not INSTALLED_ATTEMPT_PREFLIGHT
-        or operation.category == OperationCategory.STOP_RECONCILIATION
+        or operation.category
+        in (OperationCategory.STOP_RECONCILIATION, OperationCategory.REVIEW_INTAKE)
     ):
         return None
     paths = tuple(

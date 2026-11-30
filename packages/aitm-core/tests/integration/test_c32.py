@@ -50,14 +50,27 @@ from tests.support.c07 import installation, settings_at
 from tests.unit.test_c15 import graduated
 
 
-def installed_attempt(topology):
+def installed_attempt(topology, *, participant_args=(), delivery_target=None):
     anchor = topology.policy.installation
     code = commit_file(topology.code, WORKFLOW, PROFILE)
     git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
-    return bind_attempt(anchor, code, topology.advance_planning)
+
+    def append_planning(path, content):
+        git(topology.planning, "pull", "-q", "--ff-only", "origin", PLANNING)
+        return topology.advance_planning(path, content)
+
+    return bind_attempt(
+        anchor,
+        code,
+        append_planning,
+        participant_args=participant_args,
+        delivery_target=delivery_target,
+    )
 
 
-def bind_attempt(anchor, code, advance_planning):
+def bind_attempt(
+    anchor, code, advance_planning, *, participant_args=(), delivery_target=None
+):
     initial = loads(graduated())
     initial["data"]["initial_state"] = {
         "workflow_id": "project",
@@ -65,6 +78,8 @@ def bind_attempt(anchor, code, advance_planning):
         "state_id": "dev",
         "label": "Implement",
     }
+    if delivery_target is not None:
+        initial["data"]["delivery_target"] = delivery_target
     raw = dumps(initial).encode() + b"\n"
     event_path = story_event_path(16)
     advance_planning(event_path, raw)
@@ -81,6 +96,7 @@ def bind_attempt(anchor, code, advance_planning):
         "--implementation",
         "--session",
         "writer",
+        *participant_args,
         "--attempt",
         "fixture-attempt",
         "--branch",
@@ -95,6 +111,8 @@ def bind_attempt(anchor, code, advance_planning):
     assert result["local"] == "completed", result["evidence"]
     binding = Binding.model_validate_json(result["evidence"][0])
     anchor = replace(anchor, repository=Repository(Path(binding.worktree), PLANNING))
+    tip = anchor.repository.tip()
+    raw = anchor.repository.read_blobs(tip.tree, (event_path,))[event_path]
     attempt = AttemptStarted(
         attempt=binding.attempt,
         generation=binding.generation,

@@ -19,6 +19,7 @@ from aitm_core.models.lifecycle import (
     Text,
     WorkflowObservation,
 )
+from aitm_core.reviews.topology import Participant
 
 
 def _utc(value: str) -> str:
@@ -88,6 +89,12 @@ class ActionFailed(ActionScope):
     proof_refs: Proofs
 
 
+class ImplementationSession(EvidenceFact):
+    authority_store: Text
+    source: SourceSnapshot
+    participant: Participant | None = None
+
+
 class SessionStarted(EvidenceFact):
     session: Text
     generation: Positive
@@ -102,6 +109,25 @@ class SessionStarted(EvidenceFact):
     branch: Text | None
     head: Commit
     allowed_paths: tuple[RepositoryPath, ...]
+    implementation: ImplementationSession | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_implementation_session(self) -> Self:
+        detail = self.implementation
+        if detail is not None and (
+            self.purpose != BindingPurpose.IMPLEMENTATION
+            or self.attempt is None
+            or self.branch is None
+            or self.head != detail.source.commit
+            or detail.participant is not None
+            and detail.participant.session != self.session
+        ):
+            raise ValueError(
+                "Implementation session authority disagrees with its binding."
+            )
+        return self
 
 
 class EvidenceSessionStarted(RecoveryBinding):
@@ -246,10 +272,19 @@ class ReviewRecorded(SourceObservation):
     verdict: Literal["pass", "changes"]
     reviewer_ref: Text
     proof_refs: Proofs
+    capsule_digest: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ReviewActivated(SourceObservation):
     review_id: Text
+    activation_capture: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    reviewed_generation: Positive | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     policy_digest: Digest
     proof_refs: Proofs
     reason: Text
@@ -319,6 +354,16 @@ class DeliverableValidated(AttemptObservation):
     proof_refs: Proofs
 
 
+class DeliveryAdmitted(AttemptObservation):
+    intent: Digest
+    claim: Digest
+    path: RepositoryPath
+    binding: Text
+    target: Text
+    previous: Commit
+    result: Commit
+
+
 class DeliveryVerified(AttemptObservation):
     source: SourceSnapshot | None
     deliverable_digest: Digest | None
@@ -327,6 +372,9 @@ class DeliveryVerified(AttemptObservation):
     result_digest: Digest
     method: Text
     proof_refs: Proofs
+    receipt_digest: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class OutcomeRecorded(EvidenceFact):

@@ -53,7 +53,7 @@ from aitm_core.providers.identity import (
 from aitm_core.reducers.evidence import EvidenceState
 from aitm_core.relationships import EventContext, StoryGraph
 from aitm_core.rules.expansion import ExpansionAuthority
-from aitm_core.rules.timing import engagement
+from aitm_core.rules.timing import activity_in_attempt, engagement
 from aitm_core.store.backend import OperationContext
 
 type Cause = Literal["second-expansion", "nested-expansion", "time-limit"]
@@ -267,9 +267,7 @@ def preflight_attempt(
                 proof = tuple(
                     item.observation.source_id
                     for item in observations
-                    if item.qualified
-                    and item.observation.attempt == key
-                    and item.observation.generation == attempt.generation
+                    if item.qualified and activity_in_attempt(attempt, item.observation)
                 )
                 parent = _expansion_parent(graph, story)
                 return TripResult(
@@ -295,9 +293,16 @@ def preflight_attempt(
             }
             and mode == "enforce"
         ):
-            return TripResult(
-                _preflight(PreflightOutcome.BLOCKED, "Expansion resolution is pending.")
-            )
+            from aitm_core.signoff import qualified_related_closeout
+
+            if not qualified_related_closeout(
+                context.operation, story, expansion_child(state, key)
+            ):
+                return TripResult(
+                    _preflight(
+                        PreflightOutcome.BLOCKED, "Expansion resolution is pending."
+                    )
+                )
     if observations is None:
         unqualified_scope = not scope and any(
             not attempt.closed for attempt in context.attempts

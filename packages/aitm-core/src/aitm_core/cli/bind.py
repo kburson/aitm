@@ -13,6 +13,7 @@ from aitm_core.models.attempts import (
 )
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
+from aitm_core.reviews.topology import Participant
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
@@ -34,6 +35,8 @@ def handle(
     parser = argparse.ArgumentParser(prog="aitm bind", exit_on_error=False)
     parser.add_argument("story", type=int)
     parser.add_argument("--session", required=True)
+    parser.add_argument("--session-namespace")
+    parser.add_argument("--session-provider")
     parser.add_argument("--path", action="append", default=[])
     purpose = parser.add_mutually_exclusive_group()
     for option in ("implementation", "deliverable", "evidence"):
@@ -74,6 +77,22 @@ def handle(
             if authority_lookup is None:
                 raise AuthorityUnavailable("Evidence authority lookup is unavailable.")
             authority = AuthorityRef(options.authority, authority_lookup)
+        participant = None
+        if (
+            options.session_namespace is not None
+            or options.session_provider is not None
+        ):
+            if (
+                options.purpose != "implementation"
+                or not (options.session_namespace or "").strip()
+                or not (options.session_provider or "").strip()
+            ):
+                raise ValueError(
+                    "Comparable session claims require implementation, namespace and provider."
+                )
+            participant = Participant(
+                options.session_namespace, options.session, options.session_provider
+            )
         request = BindRequest(
             installation,
             StoryRef(story=options.story),
@@ -86,6 +105,7 @@ def handle(
             options.branch_mode,
             authority,
             tuple(options.capability),
+            participant,
         )
         workspace = Workspace(installation)
         if options.recover is None:

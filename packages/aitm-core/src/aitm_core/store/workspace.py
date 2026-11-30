@@ -26,6 +26,7 @@ from aitm_core.models.binding import (
 )
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.operations import repository_path, story_event_path
+from aitm_core.reviews.topology import Participant
 from aitm_core.services import preflight_policy
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.fetch import _direct_ref, _is_ancestor
@@ -67,6 +68,7 @@ class BindRequest:
     branch_mode: Literal["existing", "create", "scrap", "refactor"] = "existing"
     authority: AuthorityRef | None = None
     capabilities: tuple[EvidenceOperation, ...] = ()
+    participant: Participant | None = None
 
 
 def digest(data: bytes | None) -> str | None:
@@ -184,7 +186,17 @@ class Workspace:
             fcntl.flock(lock, fcntl.LOCK_EX)
             yield
 
+    def _claim_path(self, scope: StoryRef | EntityRef) -> Path:
+        return self.state / "implementation-claims" / self._key(scope) / "pending.json"
+
     def lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
+        if self._claim_path(scope).exists():
+            raise BindingConflict(
+                "An implementation binding handoff awaits verification."
+            )
+        return self._lookup(scope)
+
+    def _lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
         try:
             value = Binding.model_validate_json(self._record(scope).read_bytes())
         except FileNotFoundError:
@@ -453,7 +465,9 @@ class Workspace:
             )
         return tip, self.repo.read_blobs(tip.tree, paths)
 
-    def _claim(self, request: BindRequest, previous: Binding | None) -> Binding:
+    def _claim(
+        self, request: BindRequest, previous: Binding | None, *, stage: bool = False
+    ) -> Binding:
         root, directory = self._coordinates()
         if request.installation != self.installation:
             raise BindingConflict("Request targets a different installation.")
@@ -535,8 +549,9 @@ class Workspace:
                 else None,
                 capabilities=request.capabilities,
             )
-            self._observe(value)
-            self.persist(value)
+            if not stage:
+                self._observe(value)
+                self.persist(value)
             return value
 
     def _observe(self, value: Binding) -> None:
@@ -570,6 +585,68 @@ class Workspace:
         data = (json.dumps(observation, sort_keys=True) + "\n").encode()
         _materialize(root, path, data, observed=current)
 
+    def _implementation_claim(
+        self,
+        request: BindRequest,
+        previous: Binding | None,
+        export: Path | None,
+        identity: str,
+    ) -> tuple[Binding, Path | None]:
+        from aitm_core.store.binding_history import (
+            complete_claim,
+            prepare_claim,
+            retain_claim,
+        )
+
+        checked = preflight_policy(self.installation)
+        if checked.outcome != LocalOutcome.COMPLETED:
+            raise AuthorityUnavailable(
+                checked.reason
+                or "Implementation binding requires fresh planning authority."
+            )
+        candidate = self._claim(request, previous, stage=True)
+        claim = prepare_claim(self, request, candidate, previous, identity, export)
+        path = self._claim_path(request.scope)
+        retain_claim(path, claim)
+        binding = complete_claim(self, claim)
+        path.replace(path.with_name(f"{identity}.json"))
+        return binding, export
+
+    def _retry_implementation(
+        self, request: BindRequest, prior: tuple[str, int] | None
+    ) -> tuple[Binding, Path | None] | None:
+        from aitm_core.store.binding_history import (
+            ImplementationClaim,
+            claim_identity,
+            complete_claim,
+        )
+
+        path = self._claim_path(request.scope)
+        identity = claim_identity(self, request, prior)
+        completed = path.with_name(f"{identity}.json")
+        if path.exists():
+            claim = ImplementationClaim.model_validate_json(path.read_bytes())
+            if claim.operation.operation_id != identity:
+                raise BindingConflict(
+                    "A different implementation handoff awaits verification."
+                )
+            if self._lookup(request.scope) not in (claim.prior, claim.binding):
+                raise BindingConflict(
+                    "The staged implementation lease has different custody."
+                )
+            binding = complete_claim(self, claim)
+            path.replace(completed)
+        elif completed.exists() and prior is not None:
+            claim = ImplementationClaim.model_validate_json(completed.read_bytes())
+            binding = self._lookup(request.scope)
+            if binding != claim.binding:
+                raise BindingConflict(
+                    "The recovered implementation lease is no longer current."
+                )
+        else:
+            return None
+        return binding, Path(claim.export) if claim.export is not None else None
+
     def bind(self, request: BindRequest) -> Binding:
         return self.bind_purpose(request.purpose, request.authority, request=request)
 
@@ -586,6 +663,12 @@ class Workspace:
                 "Evidence binding requires existing recovery authority."
             )
         with self.lock():
+            if request.purpose == BindingPurpose.IMPLEMENTATION:
+                from aitm_core.store.binding_history import claim_identity
+
+                existing = self._retry_implementation(request, None)
+                if existing is not None:
+                    return existing[0]
             previous = self.lookup(request.scope)
             if previous is not None and previous.active:
                 raise BindingConflict(
@@ -603,6 +686,13 @@ class Workspace:
                         raise BindingConflict(
                             "The entity document already has an active holder."
                         )
+            if request.purpose == BindingPurpose.IMPLEMENTATION:
+                if previous is not None and previous.attempt == request.attempt:
+                    raise BindingConflict(
+                        "Use exact prior lease coordinates for implementation recovery."
+                    )
+                stable_id = claim_identity(self, request, None)
+                return self._implementation_claim(request, previous, None, stable_id)[0]
             return self._claim(request, previous)
 
     def recover_binding(
@@ -613,6 +703,17 @@ class Workspace:
                 "Evidence binding requires existing recovery authority."
             )
         with self.lock():
+            stable_id = None
+            if request.purpose == BindingPurpose.IMPLEMENTATION:
+                from aitm_core.store.binding_history import claim_identity
+
+                coordinates = (identity, expected_generation)
+                existing = self._retry_implementation(request, coordinates)
+                if existing is not None:
+                    binding, export = existing
+                    assert export is not None
+                    return binding, export
+                stable_id = claim_identity(self, request, coordinates)
             previous = self.lookup(request.scope)
             if (
                 previous is None
@@ -630,9 +731,9 @@ class Workspace:
                 / "recovery"
                 / previous.identity
                 / str(previous.generation)
-                / uuid4().hex
+                / (stable_id or uuid4().hex)
             )
-            export.mkdir(parents=True)
+            export.mkdir(parents=True, exist_ok=stable_id is not None)
             removed = []
             for selected in previous.paths:
                 data = read_workspace(root, selected.path)
@@ -648,4 +749,8 @@ class Workspace:
                     "removed": removed,
                 },
             )
+            if stable_id is not None:
+                return self._implementation_claim(request, previous, export, stable_id)[
+                    0
+                ], export
             return self._claim(request, previous), export
