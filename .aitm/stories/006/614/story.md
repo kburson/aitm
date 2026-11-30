@@ -7,10 +7,11 @@ state: "plan"
 issue: "https://github.com/kburson/aitm/issues/614"
 parent: 1
 children: []
-blocking: []
+blocking: [48]
 blocked-by: []
 created: "2026-11-30T00:31:21Z"
-updated: "2026-11-30T02:20:23.717734+00:00"
+updated: "2026-11-30T02:21:44Z"
+rank: 5
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 files: {"events": "events.jsonl", "plan": ["plan/2026-11-29-614-core-test-suite-optimization.md"]}
@@ -18,6 +19,6 @@ files: {"events": "events.jsonl", "plan": ["plan/2026-11-29-614-core-test-suite-
 
 # Optimize Core test suite with focused C32 and C19 contracts
 
-Direct child of [#1](https://github.com/kburson/aitm/issues/1). This story holds #48 by owner direction and is in Planning with the exact plan accepted by Claude Opus 5.5 XPR. Queue promotion follows the publication of this record.
+Direct child of [#1](https://github.com/kburson/aitm/issues/1). This story holds #48 by owner direction and is in Planning with the exact plan accepted by Claude Opus 5.5 XPR. Project 24 promoted #614 to rank 5, ahead of the prior first open rank 10. The native dependency holds #48 until #614 is delivered.
 
 [Accepted implementation plan](plan/2026-11-29-614-core-test-suite-optimization.md).

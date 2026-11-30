@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/48"
 parent: 482
 children: []
 blocking: [62, 65, 79, 241, 483, 484, 487, 488, 489]
-blocked-by: [11, 41, 46, 47]
+blocked-by: [11, 41, 46, 47, 614]
 created: "2026-11-09T08:02:49Z"
 updated: "2026-11-29T16:13:59.178859+00:00"
 last-branch: "planning"

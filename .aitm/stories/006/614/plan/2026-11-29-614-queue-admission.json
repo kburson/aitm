@@ -1,0 +1,11 @@
+{
+  "rank": 5,
+  "previous_minimum_open_rank": 10,
+  "native_parent": 1,
+  "project": 24,
+  "native_rank_updated_at": "2026-11-30T02:21:44Z",
+  "prioritized_before": 48,
+  "dependency_read_back_at": "2026-11-30T02:21:47Z",
+  "prerequisite_to_48": 614,
+  "plan_acceptance_pin": "8aeb4211f628c8641c0070774a111e3c822cd73e"
+}
