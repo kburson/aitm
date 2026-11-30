@@ -1,0 +1,16 @@
+{
+  "review_id": "review-204160889ae46896201fb769e999fc01",
+  "model": "claude-opus-5-5",
+  "provider": "anthropic",
+  "effort": "medium",
+  "rounds": 2,
+  "verdict": "accepted",
+  "accepted_at_utc": "2026-11-30T02:19:34.122Z",
+  "artifact": "2026-11-29-614-core-test-suite-optimization.md",
+  "reviewed_commit": "ea0a1a171282512c837ae89ecc1e2487e24b02f4",
+  "finalization_commit": "e995745b3b01931b14c1291eea6890354569a968",
+  "sha256": "5b441af5e3652332848c2927b9223fd08cf49d6fa7292f780c9173a9bd0d04c3",
+  "reviewer_response": "docs/peer-reviews-614-authenticated-recovery/plan/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/review-204160889ae46896201fb769e999fc01-reviewer-response-2.md",
+  "first_launch": "outcome-unknown; preserved in original review workspace",
+  "native_runtime_transition": false
+}
