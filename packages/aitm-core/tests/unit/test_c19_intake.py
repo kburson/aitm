@@ -269,3 +269,86 @@ def test_discard_replay_accepts_unrelated_advance_and_refuses_new_attachment(
     assert draft_replay_conflict(objects, objects.snapshot, operation) == (
         "the draft has graduated"
     )
+
+
+def test_discard_proposes_one_tombstone_and_exact_attachment_deletions(intake_boundary):
+    intake, objects = intake_boundary
+    objects.include_draft(FIRST, "live-draft")
+    attachment = FIRST.removesuffix("draft.md") + "attachments/note.md"
+    objects.blobs[attachment] = b"retain this digest"
+
+    result = intake.discard_draft("live-draft", "Superseded")
+
+    (operation,) = objects.operations
+    assert operation.operation_id == result.command.operation_id
+    assert operation.intent.kind == "core.draft.discarded"
+    tombstone = Tombstone.model_validate_json(operation.intent.payload)
+    assert tombstone.entity == EntityRef(identity="live-draft", document=FIRST)
+    assert tombstone.prior_tree == objects.snapshot.tree
+    assert tombstone.draft_tree == DRAFT_TREE
+    assert tombstone.attachments == {
+        attachment: sha256(b"retain this digest").hexdigest()
+    }
+    assert {item.path: item.content for item in operation.change.writes} == {
+        FIRST: None,
+        attachment: None,
+        RETAINED: operation.intent.payload,
+    }
+
+
+def test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity(
+    intake_boundary, tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from aitm_core.cli import drafts as intake_cli
+    from aitm_core.drafts import CreatedEntity
+
+    intake, objects = intake_boundary
+    entity = EntityRef(identity="idea-1", document=".aitm/ideas/2026-11/idea.md")
+    requests = []
+    command = CommandResult(
+        operation_id="idea-1",
+        local=LocalOutcome.COMPLETED,
+        publication=PublicationOutcome.VERIFIED,
+    )
+    anchor = tmp_path / "anchor.json"
+    anchor.write_text(intake.installation.store.model_dump_json())
+    prepared = SimpleNamespace(
+        outcome=LocalOutcome.COMPLETED,
+        views=SimpleNamespace(
+            planning=SimpleNamespace(observed_commit=objects.snapshot.revision)
+        ),
+        policy=SimpleNamespace(source=SimpleNamespace(digest=intake.policy_digest)),
+    )
+
+    def create_idea(request):
+        requests.append(request)
+        return CreatedEntity(**entity.model_dump(), command=command)
+
+    def list_entities(kind):
+        assert kind == "idea"
+        return (entity,)
+
+    monkeypatch.setattr(
+        intake_cli,
+        "Repository",
+        lambda *_args: SimpleNamespace(read_tree=lambda _: objects.snapshot),
+    )
+    monkeypatch.setattr(
+        intake_cli, "load_installation", lambda *_args: intake.installation
+    )
+    monkeypatch.setattr(intake_cli, "preflight_policy", lambda _: prepared)
+    monkeypatch.setattr(
+        intake_cli,
+        "Intake",
+        lambda *_args: SimpleNamespace(
+            create_idea=create_idea, list_entities=list_entities
+        ),
+    )
+    options = ("--anchor", str(anchor))
+    added = intake_cli.handle(("idea", "add"), ("Sketch", "--tag", "intake", *options))
+    listed = intake_cli.handle(("idea", "list"), options)
+    assert requests == [CreateEntity("Sketch", tags=("intake",))]
+    assert (added.entity, added.publication) == (entity, PublicationOutcome.VERIFIED)
+    assert listed.entities == (entity,)

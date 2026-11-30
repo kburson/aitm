@@ -9,7 +9,7 @@ from subprocess import run
 
 import pytest
 
-from aitm_core.drafts import CreateEntity, Intake, Tombstone
+from aitm_core.drafts import Intake, Tombstone
 from aitm_core.models.binding import EntityRef
 from aitm_core.models.events import EventActor
 from aitm_core.models.operations import OperationOwner
@@ -38,7 +38,7 @@ def draft_session(anchor, policy_digest):
     )
 
 
-def seed_drafts(topology, slug, *identities):
+def seed_drafts(topology, slug, *identities, attachment=None):
     """Start the Git boundary with published drafts and one short history."""
     drafts = []
     for index, identity in enumerate(identities):
@@ -57,7 +57,14 @@ def seed_drafts(topology, slug, *identities):
         }
         path.write_text(f"---\n{dumps(header)}\n---\nDraft body\n", encoding="utf-8")
         drafts.append(EntityRef(identity=identity, document=document))
-    git(topology.planning, "add", "--", *(draft.document for draft in drafts))
+    paths = [draft.document for draft in drafts]
+    if attachment is not None:
+        name, raw = attachment
+        path = topology.planning / PurePosixPath(drafts[0].document).parent / name
+        path.parent.mkdir(parents=True)
+        path.write_bytes(raw)
+        paths.append(str(path.relative_to(topology.planning)))
+    git(topology.planning, "add", "--", *paths)
     git(
         topology.planning,
         "commit",
@@ -71,101 +78,120 @@ def seed_drafts(topology, slug, *identities):
 def test_draft_identity(topology, tmp_path):
     """Publish through real Git, then verify the retained discard from a new clone."""
     installation = topology.policy.installation
-    policy_digest = observed_policy_digest(installation)
-    config = describe_args(topology, tmp_path)[-4:]
-
-    def invoke(group, action, *args, root=topology.local):
-        cli = which("aitm")
-        assert cli is not None
-        process = run(
-            [cli, "--json", group, action, *args, *config],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert process.stdout, process.stderr
-        return loads(process.stdout)
-
-    idea = invoke("idea", "add", "Sketch", "--tag", "intake")
-    assert idea["publication"] == "verified"
-    entity = idea["entity"]
-    assert invoke("idea", "list")["entities"] == [entity]
-
-    def advance(path, contents):
-        git(topology.planning, "pull", "--ff-only", "-q")
-        return topology.advance_planning(path, contents)
-
-    draft = draft_session(installation, policy_digest).create_draft(
-        CreateEntity("Atomic discard", "Draft body\n")
+    repo = installation.repository
+    attached = b"Supporting notes\n"
+    (draft,) = seed_drafts(
+        topology,
+        "atomic-discard",
+        "seeded-draft",
+        attachment=("attachments/notes.md", attached),
     )
     folder = PurePosixPath(draft.document).parent
     attachment = str(folder / "attachments/notes.md")
-    attached = b"Supporting notes\n"
-    advance(attachment, attached)
-    assert observed_policy_digest(installation) == policy_digest
-    intake = draft_session(installation, policy_digest)
-    before = intake.snapshot
-    prior_draft_tree = git(topology.local, "rev-parse", f"{before.tree}:{folder}")
-    discarded = intake.discard_draft(draft.identity, "Superseded")
-    assert discarded.command.publication == "verified"
-    after = discarded.snapshot
-    assert installation.repository.parent(after) == before.revision
-    assert installation.repository.read_blobs(before.tree, (attachment,)) == {
-        attachment: attached
-    }
-    assert installation.repository.read_blobs(
-        after.tree, (draft.document, attachment)
-    ) == {
+    before = git(topology.planning, "rev-parse", PLANNING)
+    prior_tree = git(topology.planning, "rev-parse", f"{before}^{{tree}}")
+    prior_draft_tree = git(topology.planning, "rev-parse", f"{before}:{folder}")
+    config = describe_args(topology, tmp_path)[-4:]
+
+    def discard(root):
+        cli = which("aitm")
+        assert cli is not None
+        process = run(
+            [
+                cli,
+                "--json",
+                "draft",
+                "discard",
+                draft.identity,
+                "--reason",
+                "Superseded",
+                *config,
+            ],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return loads(process.stdout)
+
+    discarded = discard(topology.local)
+    assert (discarded["local"], discarded["publication"]) == ("completed", "verified")
+    after = repo.tip()
+    assert repo.parent(after) == before
+    assert repo.read_blobs(prior_tree, (attachment,)) == {attachment: attached}
+    assert repo.read_blobs(after.tree, (draft.document, attachment)) == {
         draft.document: None,
         attachment: None,
     }
-    tombstone = ".aitm/drafts/discarded/20261127-1455-atomic-discard.json"
-    saved = Tombstone.model_validate_json(
-        installation.repository.read_blobs(after.tree, (tombstone,))[tombstone]
-    )
-    assert (
-        saved.entity.identity == draft.identity
-        and saved.entity.document == draft.document
-    )
-    assert saved.operation_id == discarded.command.operation_id
-    assert saved.prior_tree == before.tree and saved.draft_tree == prior_draft_tree
+    (tombstone,) = git(
+        topology.local,
+        "ls-tree",
+        "-r",
+        "--name-only",
+        after.tree,
+        ".aitm/drafts/discarded",
+    ).splitlines()
+    assert tombstone.endswith("-atomic-discard.json")
+    (saved_raw,) = repo.read_blobs(after.tree, (tombstone,)).values()
+    saved = Tombstone.model_validate_json(saved_raw)
+    assert saved.entity == draft
+    assert saved.operation_id == discarded["operation_id"]
+    assert saved.prior_tree == prior_tree and saved.draft_tree == prior_draft_tree
     assert saved.attachments == {attachment: sha256(attached).hexdigest()}
 
     other = cloned(topology, tmp_path)
-    retry = invoke(
-        "draft", "discard", draft.identity, "--reason", "Superseded", root=other.local
-    )
+    retry = discard(other.local)
     assert (retry["local"], retry["publication"], retry["operation_id"]) == (
         "completed",
         "verified",
-        discarded.command.operation_id,
+        discarded["operation_id"],
     )
     remote = Path(git(topology.local, "remote", "get-url", PLANNING_REMOTE))
     recovered = other.policy.installation.repository.tip()
     assert (recovered.revision, recovered.tree) == (after.revision, after.tree)
-    assert installation.repository.tip() == after
+    assert repo.tip() == after
     assert git(remote, "rev-parse", PLANNING) == after.revision
     assert git(remote, "cat-file", "-t", saved.draft_tree) == "tree"
 
 
-def test_draft_tombstone_collision_retains_both_discards(
-    topology, tmp_path, monkeypatch
-):
+def test_draft_tombstone_collision_retains_both_discards(topology, monkeypatch):
     """Force competing Git pushes against a short, isolated history."""
     installation = topology.policy.installation
     remote = Path(git(topology.local, "remote", "get-url", PLANNING_REMOTE))
     left, right = seed_drafts(topology, "concurrent-tombstone", "left", "right")
     policy_digest = observed_policy_digest(installation)
     push = Publisher._push
-    competitor = cloned(topology, tmp_path).policy.installation
+    competitor = Repository(topology.planning, PLANNING)
+    before = competitor.tip()
+    path = ".aitm/drafts/discarded/20261127-1455-concurrent-tombstone.json"
+    folder = PurePosixPath(right.document).parent
+    winner = Tombstone(
+        entity=right,
+        title="concurrent-tombstone",
+        reason="Competing discard",
+        discarded_by=EventActor(kind="tool", harness="test"),
+        discarded_at=datetime(2026, 11, 27, 14, 55, tzinfo=UTC),
+        operation_id="fixture-competing-discard",
+        prior_tree=before.tree,
+        draft_tree=git(topology.planning, "rev-parse", f"{before.tree}:{folder}"),
+        attachments={},
+    )
+    winning_commit = competitor.create_commit(
+        before,
+        {right.document: None, path: winner.model_dump_json().encode()},
+        "fixture-competing-discard",
+    )
 
     def push_with_tombstone_collision(self, tip, expected_shared):
         monkeypatch.setattr(Publisher, "_push", push)
-        winner = draft_session(competitor, policy_digest).discard_draft(
-            right.identity, "Competing discard"
+        assert expected_shared == before.revision
+        git(
+            topology.planning,
+            "push",
+            "-q",
+            "origin",
+            f"{winning_commit.revision}:{PLANNING}",
         )
-        assert winner.command.publication == "verified"
         push(self, tip, expected_shared)
 
     monkeypatch.setattr(Publisher, "_push", push_with_tombstone_collision)
@@ -208,7 +234,7 @@ def test_lost_discard_cas_retains_request_and_publishes_retry(topology, monkeypa
             "contender",
         )
         assert compare_and_swap(repo, contender.revision, expected)
-        return False
+        return compare_and_swap(repo, target, expected)
 
     with monkeypatch.context() as race:
         race.setattr(Repository, "compare_and_swap", lose_discard_cas)
