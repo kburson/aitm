@@ -1,0 +1,110 @@
+{
+  "pr": 616,
+  "base": "84069d66ceee6e25338eec987ec35e6ef03fba03",
+  "head": "1365e64a1553bd50934a22a7f135c0df4c74f5f8",
+  "merge": "9ff5b9624a77d6af6369d2109e870311716620bb",
+  "tree": "c30d0b8dedb6b0dff8cae3e6cd6a05f9e1883cc0",
+  "ordered_parents": [
+    "84069d66ceee6e25338eec987ec35e6ef03fba03",
+    "1365e64a1553bd50934a22a7f135c0df4c74f5f8"
+  ],
+  "bootstrap": "1d2d69dc1eaae804dc644dbe57bd06571221fa49",
+  "first_parent_chain": [
+    "3a51d84b9b0ee2ae50db83bf735458d0f4b88165",
+    "9bfb8315af809a1179985f7abb995a1c53b3de1c",
+    "9f1a5395d1aa726d50b5bb6f96861f46054e67cf",
+    "c81f990c421d5df690c40304f9792f22134ea133",
+    "1365e64a1553bd50934a22a7f135c0df4c74f5f8"
+  ],
+  "ranked_product_landings": [
+    {
+      "story": 50,
+      "pr": 617,
+      "landing": "3a51d84b9b0ee2ae50db83bf735458d0f4b88165",
+      "tree": "e78d864b07495721e18e062ce9ff0250e90c7ecc",
+      "parents": [
+        "1d2d69dc1eaae804dc644dbe57bd06571221fa49",
+        "62dffe9e4a415e44519bcd29af7ce3f047a32447"
+      ],
+      "paths": [
+        "packages/aitm-core/src/aitm_core/cli/actions.py",
+        "packages/aitm-core/src/aitm_core/cli/lifecycle.py",
+        "packages/aitm-core/src/aitm_core/machine/actions.py",
+        "packages/aitm-core/src/aitm_core/machine/transitions.py",
+        "packages/aitm-core/src/aitm_core/services.py",
+        "packages/aitm-core/src/aitm_core/signoff.py",
+        "packages/aitm-core/src/aitm_core/store/sync.py",
+        "packages/aitm-core/tests/integration/test_c32.py",
+        "packages/aitm-core/tests/integration/test_c42.py",
+        "packages/aitm-core/tests/integration/test_c43.py",
+        "packages/aitm-core/tests/unit/test_c42.py",
+        "packages/aitm-core/tests/unit/test_c43.py"
+      ]
+    },
+    {
+      "story": 63,
+      "pr": 618,
+      "landing": "9f1a5395d1aa726d50b5bb6f96861f46054e67cf",
+      "tree": "d520cfba69050ccd091940bea728090e25c871f7",
+      "parents": [
+        "9bfb8315af809a1179985f7abb995a1c53b3de1c",
+        "bac96f24ad9024ab35ba51d9df32754a75a0989e"
+      ],
+      "paths": [
+        "packages/aitm-core/src/aitm_core/aggregation.py",
+        "packages/aitm-core/src/aitm_core/documents.py",
+        "packages/aitm-core/src/aitm_core/machine/kinds.py",
+        "packages/aitm-core/src/aitm_core/machine/transitions.py",
+        "packages/aitm-core/src/aitm_core/services.py",
+        "packages/aitm-core/tests/integration/test_c01.py",
+        "packages/aitm-core/tests/integration/test_c29.py",
+        "packages/aitm-core/tests/integration/test_c62.py",
+        "packages/aitm-core/tests/unit/test_c62.py"
+      ]
+    },
+    {
+      "story": 64,
+      "pr": 622,
+      "landing": "c81f990c421d5df690c40304f9792f22134ea133",
+      "tree": "ad49c3ef34a611eb5161112af126f37aac820a93",
+      "parents": [
+        "9f1a5395d1aa726d50b5bb6f96861f46054e67cf",
+        "108d132183f3916b0da1686da4048153ca06a304"
+      ],
+      "paths": [
+        "packages/aitm-core/src/aitm_core/cli/app.py",
+        "packages/aitm-core/src/aitm_core/ext/discovery.py",
+        "packages/aitm-core/src/aitm_core/ext/registry.py",
+        "packages/aitm-core/src/aitm_core/services.py",
+        "packages/aitm-core/src/aitm_core/setup/init.py",
+        "packages/aitm-core/tests/fixtures/extension-package/fixture_extension.py",
+        "packages/aitm-core/tests/integration/test_c63.py",
+        "packages/aitm-core/tests/unit/test_c63.py"
+      ]
+    },
+    {
+      "story": 58,
+      "pr": 623,
+      "landing": "1365e64a1553bd50934a22a7f135c0df4c74f5f8",
+      "tree": "c30d0b8dedb6b0dff8cae3e6cd6a05f9e1883cc0",
+      "parents": [
+        "c81f990c421d5df690c40304f9792f22134ea133",
+        "cdc10babec60f9a3b6ee63dd22e445bb73da2249"
+      ],
+      "paths": [
+        "packages/aitm-core/tests/integration/test_shared_fixture.py",
+        "packages/aitm-core/tests/support/shared_store.py"
+      ]
+    }
+  ],
+  "synchronization": {
+    "commit": "9bfb8315af809a1179985f7abb995a1c53b3de1c",
+    "parents": [
+      "3a51d84b9b0ee2ae50db83bf735458d0f4b88165",
+      "84069d66ceee6e25338eec987ec35e6ef03fba03"
+    ],
+    "tree": "b25cfb559ec45c8ce3cd526b4d8d0a58e1711a77"
+  },
+  "aggregate_paths_equal_union_of_exact_ranks": true,
+  "independent_merge_tree_verified": true
+}

@@ -1,0 +1,83 @@
+{
+  "synthetic_merge": "9ff5b9624a77d6af6369d2109e870311716620bb",
+  "tree": "c30d0b8dedb6b0dff8cae3e6cd6a05f9e1883cc0",
+  "threshold_seconds": 10,
+  "core_workflow": 46438528305,
+  "repository_workflow": 46438528673,
+  "packages": {
+    "aitm-core": {
+      "integration_cases_timed": 114,
+      "warnings": [
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c38.py::test_effective_review_is_published_with_clock_and_stop_precedence",
+          "seconds": 35.103284
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c95.py::test_managed_selection_uses_exact_capture_without_successful_fallback_laundering",
+          "seconds": 34.121965
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c595.py::test_lost_reply_reconciles_exact_issue_on_closed_origin",
+          "seconds": 32.080787
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c32.py::test_admit_stop_orders",
+          "seconds": 24.47965
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c20.py::test_identity_once",
+          "seconds": 24.326299
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c21.py::test_allocator_two_clones",
+          "seconds": 22.298348
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c35.py::test_captured_run",
+          "seconds": 16.253942
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c74.py::test_entity_authoring",
+          "seconds": 16.212753
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c17.py::test_sync_and_reconcile",
+          "seconds": 16.132452
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c22.py::test_graduate_links",
+          "seconds": 15.859431
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c595.py::test_stop_before_claim_cannot_send_or_publish_claim",
+          "seconds": 15.835083
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c26.py::test_exact_content",
+          "seconds": 14.394165
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c34.py::test_provision_policy",
+          "seconds": 11.176436
+        },
+        {
+          "nodeid": "packages/aitm-core/tests/integration/test_c41.py::test_git_managed_delivery_recovers_single_effect_and_fences_interference",
+          "seconds": 10.751132
+        }
+      ]
+    },
+    "aitm-usage": {
+      "integration_cases_timed": 142,
+      "warnings": [
+        {
+          "nodeid": "packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade",
+          "seconds": 28.967316
+        },
+        {
+          "nodeid": "packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues",
+          "seconds": 14.700166
+        }
+      ]
+    }
+  }
+}

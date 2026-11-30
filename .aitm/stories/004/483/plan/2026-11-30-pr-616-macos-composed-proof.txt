@@ -1,0 +1,22 @@
+Platform macOS 26.6.2 (arm64)
+Exact synthetic 9ff5b9624a77d6af6369d2109e870311716620bb
+Tree c30d0b8dedb6b0dff8cae3e6cd6a05f9e1883cc0
+Ordered parents 84069d66ceee6e25338eec987ec35e6ef03fba03 1365e64a1553bd50934a22a7f135c0df4c74f5f8
+Started UTC 2026-11-30T14:24:35Z
+Using CPython 3.13.9
+Creating virtual environment at: .venv
+   Building aitm-core @ file://<managed-checkout>/packages/aitm-core
+      Built aitm-core @ file://<managed-checkout>/packages/aitm-core
+Installed 21 packages in 21ms
+....                                                                     [100%]
+============================= slowest 12 durations =============================
+16.11s call     tests/integration/test_c43.py::test_installed_sync_replays_a_published_action_after_restart
+11.02s call     tests/integration/test_c62.py::test_review_requires_the_accepted_resolution_on_the_installed_route
+10.75s call     tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy
+0.85s call     tests/integration/test_shared_fixture.py::test_shared_fixture
+0.47s setup    tests/integration/test_c43.py::test_installed_sync_replays_a_published_action_after_restart
+0.06s setup    tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+4 passed in 40.57s
+Finished UTC 2026-11-30T14:25:17Z
