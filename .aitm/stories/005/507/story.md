@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 507
 title: "[Core C103] Uncertain-merge and post-delivery recovery fence"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/507"
 parent: 484
 children: []
 blocking: [65, 80, 241, 513]
 blocked-by: [38, 40, 46]
 created: "2026-11-27T04:49:12Z"
-updated: "2026-11-30T15:47:09.210Z"
+updated: "2026-11-30T16:04:34.846Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 3.5, "size": "S"}
