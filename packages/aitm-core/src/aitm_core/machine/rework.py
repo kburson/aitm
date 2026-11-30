@@ -1,0 +1,150 @@
+"""Qualify same-attempt rework and construct its atomic evidence changes."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from pydantic import BaseModel
+
+from aitm_core.events import StoryState
+from aitm_core.machine.guards import GuardDecision
+from aitm_core.models.attempts import ClockChanged
+from aitm_core.models.events import validate_envelope
+from aitm_core.models.evidence import ReviewInvalidated, ReviewRecorded
+from aitm_core.reducers.evidence import EvidenceState
+from aitm_core.rules.trips import current_attempt, expansion_child
+
+if TYPE_CHECKING:
+    from aitm_core.machine.transitions import TransitionRequest
+    from aitm_core.store.backend import OperationResult
+
+type ReworkEvent = tuple[str, str, BaseModel]
+
+
+def last_review_exit(raw: bytes, review_state: str) -> int:
+    for line in reversed(raw.splitlines()):
+        event = validate_envelope(line)
+        if (
+            event.type == "core.state.changed"
+            and event.data.get("from", {}).get("state_id") == review_state
+        ):
+            return event.sequence
+    return 0
+
+
+def evaluate_rework(
+    request: TransitionRequest, state: StoryState, *, last_exit: int = 0
+) -> tuple[GuardDecision, tuple[ReworkEvent, ...]]:
+    """Decide against the same pinned attempt, evidence and binding as the edge."""
+
+    def blocked(code: str):
+        return GuardDecision("blocked", code), ()
+
+    active = current_attempt(state)
+    evidence = state.domains.get("evidence")
+    if active is None or not isinstance(evidence, EvidenceState):
+        return GuardDecision("unavailable", "rework-attempt-unavailable"), ()
+    if active.closed or active.clock_mode not in {"active", "review-stopped"}:
+        return blocked("rework-attempt-unavailable")
+    if (
+        request.source is None
+        or request.binding_ref is None
+        or not request.binding_ref.startswith("refs/heads/")
+    ):
+        return blocked("rework-binding-unavailable")
+    attempt = active.started.attempt
+    if (
+        state.story_id != request.story
+        or active.binding is None
+        or (request.binding_attempt, request.owner.generation, request.owner.binding)
+        != (attempt, active.generation, active.binding)
+    ):
+        return blocked("rework-binding-stale")
+    if expansion_child(state, attempt) is not None:
+        return blocked("rework-expansion-unresolved")
+    if any(
+        row.payload.attempt == attempt
+        for kind in ("core.delivery.admitted", "core.delivery.verified")
+        for row in evidence.facts.get(kind, ())
+    ):
+        return blocked("rework-delivery-must-reconcile")
+    if any(
+        history[-1].phase in {"admitted", "started", "cancel-requested", "uncertain"}
+        for history in active.executions.values()
+    ):
+        return blocked("rework-execution-must-reconcile")
+
+    reason = (request.reason or "").strip()
+    if not reason:
+        latest = max(
+            (
+                row
+                for kind in ("core.review.recorded", "core.review.invalidated")
+                for row in evidence.facts.get(kind, ())
+                if row.envelope.sequence > last_exit
+                and row.envelope.policy_digest == request.policy_digest
+                and row.payload.attempt == attempt
+                and row.payload.generation == active.generation
+            ),
+            key=lambda row: row.envelope.sequence,
+            default=None,
+        )
+        if latest is not None:
+            signal = latest.payload
+            if (
+                isinstance(signal, ReviewInvalidated)
+                and signal.resumes_execution
+                and active.clock_mode == "active"
+            ):
+                reason = f"Retained source invalidation for {signal.review_id}."
+            elif (
+                isinstance(signal, ReviewRecorded)
+                and signal.verdict == "changes"
+                and signal.source == request.source
+            ):
+                reason = f"Changes requested in {signal.review_id}."
+        if not reason:
+            return blocked("rework-signal-required")
+
+    approvals = tuple(
+        row
+        for row in evidence.effective_reviews.values()
+        if row.attempt == attempt and row.generation == active.generation
+    )
+    if len(approvals) != int(active.clock_mode == "review-stopped"):
+        return blocked("rework-review-clock-conflict")
+    guard = GuardDecision("pass", "same-attempt-rework-authorized", reason)
+    if not approvals:
+        return guard, ()
+    approval = approvals[0]
+    invalidation_id = f"{request.operation_id}:invalidate-review"
+    return guard, (
+        (
+            "core.review.invalidated",
+            invalidation_id,
+            ReviewInvalidated(**approval.model_dump(), resumes_execution=True),
+        ),
+        (
+            "core.attempt.clock.changed",
+            f"{request.operation_id}:resume-clock",
+            ClockChanged(
+                attempt=attempt,
+                generation=active.generation,
+                cause_event_id=invalidation_id,
+                **{"from": "review-stopped", "to": "active"},
+                observed_at=datetime.fromisoformat(request.at),
+                used_millis=active.used_millis,
+            ),
+        ),
+    )
+
+
+def resume_implementation_for_rework(request: TransitionRequest) -> OperationResult:
+    """Run the installed rework edge with the transition's preflight and CAS."""
+
+    from aitm_core.machine.transitions import transition
+
+    if request.direction != "rework":
+        raise ValueError("Implementation rework requires the configured rework edge.")
+    return transition(request)

@@ -11,6 +11,7 @@ from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
+from aitm_core.machine.rework import resume_implementation_for_rework
 from aitm_core.machine.source_guards import evaluate_source_exit
 from aitm_core.machine.transitions import (
     TransitionRequest,
@@ -129,6 +130,18 @@ def _run(route, args, identity, ports):
             == lease.source.tree
         )
 
+    rework_route = (
+        route == ("demote",) and args.target != profile.recovery.design_rework
+    )
+    rework_source = None
+    if rework_route and lease.purpose == BindingPurpose.IMPLEMENTATION:
+        with workspace.lock():
+            try:
+                rework_source = _source(installation, binding(), policy)
+            except CaptureUnavailable:
+                # The attempt preflight still runs before the rework guard refuses.
+                pass
+
     def apply(operation, expected):
         with workspace.lock():
             current = binding()
@@ -146,6 +159,19 @@ def _run(route, args, identity, ports):
                 if not implementation_head_is_current():
                     raise BindingConflict(
                         "Pinned implementation source changed before mutation."
+                    )
+
+            if rework_source is not None and any(
+                guard.guard == HOSTED_DELIVERY.rework_guard and guard.ok
+                for guard in operation.guards
+            ):
+                try:
+                    latest_source = _source(installation, current, policy)
+                except CaptureUnavailable as error:
+                    raise BindingConflict(str(error)) from error
+                if latest_source != rework_source:
+                    raise BindingConflict(
+                        "Pinned rework source changed before mutation."
                     )
 
             for evidence in operation.guards:
@@ -227,7 +253,7 @@ def _run(route, args, identity, ports):
         direction="forward" if route == ("promote",) else "rework",
         target=args.target,
         reason=args.reason,
-        source=lease.source,
+        source=rework_source if rework_route else lease.source,
         binding_ref=lease.branch,
         binding_attempt=lease.attempt,
         deliverable_binding=lease
@@ -280,6 +306,8 @@ def _run(route, args, identity, ports):
                 "A current planning binding is required for Design rework."
             )
         return rework_design(request).command
+    if route == ("demote",):
+        return resume_implementation_for_rework(request).command
     return transition(request).command
 
 

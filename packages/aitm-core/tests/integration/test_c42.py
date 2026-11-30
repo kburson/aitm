@@ -140,7 +140,9 @@ def seed_managed_run(repo, binding, source, policy):
     return manifest, finished
 
 
-def seed_activated_review(repo, binding, policy, manifest, execution, target, previous):
+def seed_activated_review(
+    repo, binding, policy, manifest, execution, target, previous, *, findings=()
+):
     snapshot = repo.tip()
     graph = read_graph(repo, snapshot)
     context = EventContext("fixture-c42-pass", OWNER, STAMP, policy.source.digest)
@@ -173,7 +175,7 @@ def seed_activated_review(repo, binding, policy, manifest, execution, target, pr
             ),
             reviewed_at=None,
             verdict="pass",
-            findings=(),
+            findings=findings,
             responses=(
                 ReviewBundleFile(path="answer.md", digest=sha256(response).hexdigest()),
             ),
