@@ -1,0 +1,44 @@
+{
+  "issue": 484,
+  "project": 24,
+  "planning": "bf0a452588f848b54717fcb892550cd6d815de31",
+  "observed_write_interval": {
+    "request_started_at": "2026-11-30T14:55:13Z",
+    "writes_returned_at": "2026-11-30T14:55:15Z"
+  },
+  "qualified_actual": {
+    "bases": [
+      "verified-native-model-items"
+    ],
+    "coverage": "partial",
+    "evidence": [
+      {
+        "path": ".aitm/stories/004/484/attachments/timing/ep484-native-engagement-1-484.json",
+        "reason": null,
+        "receipt_sha256": "5a6dcc2b1a367e29232237f40a3b3b57e08bf4d07e253efe5256f6cba50f431f",
+        "source_ref": "codex-native-sanitized-story-scope",
+        "source_sha256": "8a1ed8f2bdfa4504b5416964df2c36b97c8c4f949bd8d060f4fec7e624cd1db7",
+        "url": "https://github.com/kburson/aitm/blob/bf0a452588f848b54717fcb892550cd6d815de31/.aitm/stories/004/484/attachments/timing/ep484-native-engagement-1-484.json"
+      }
+    ],
+    "evidence_through_utc": "2026-11-30T14:42:43.884000Z",
+    "milliseconds": 6869,
+    "pending": false,
+    "reasons": [
+      "missing-evidence",
+      "missing-work-evidence",
+      "unmeasured-descendant"
+    ]
+  },
+  "native_readback": {
+    "actual": {
+      "number": 0.0019
+    },
+    "coverage": {
+      "text": "Partial through 2026-11-30T14:42:43.884000Z"
+    },
+    "status": {
+      "name": "Dev"
+    }
+  }
+}
