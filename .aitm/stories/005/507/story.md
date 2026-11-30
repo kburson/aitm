@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 507
 title: "[Core C103] Uncertain-merge and post-delivery recovery fence"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/507"
 parent: 484
 children: []
 blocking: [65, 80, 241, 513]
 blocked-by: [38, 40, 46]
 created: "2026-11-27T04:49:12Z"
-updated: "2026-11-30T16:04:34.846Z"
+updated: "2026-11-30T16:14:31Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -40,3 +40,7 @@ Parent: #484. Core coordination: #2. State: Ready for Planning.
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **30** · **P1/S** · **3.5 agent-hours**. Design accepted for this manual workflow through issue #484 with scope entry **C103**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Delivery
+
+[Verified C103 delivery](retro/2026-11-30-507-delivery.md) · [Agent Cost](retro/2026-11-30-507-agent-cost.md).

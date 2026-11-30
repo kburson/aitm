@@ -1,0 +1,203 @@
+{
+  "issue": 507,
+  "state_timeline": [
+    {
+      "createdAt": "2026-11-27T04:49:15Z",
+      "previousStatus": "",
+      "project": {
+        "number": 24
+      },
+      "status": "Backlog"
+    },
+    {
+      "createdAt": "2026-11-27T06:29:16Z",
+      "previousStatus": "Backlog",
+      "project": {
+        "number": 24
+      },
+      "status": "Refine"
+    },
+    {
+      "createdAt": "2026-11-27T06:31:37Z",
+      "previousStatus": "Refine",
+      "project": {
+        "number": 24
+      },
+      "status": "Ready for Planning"
+    },
+    {
+      "createdAt": "2026-11-30T15:46:05Z",
+      "previousStatus": "Ready for Planning",
+      "project": {
+        "number": 24
+      },
+      "status": "Planning"
+    },
+    {
+      "createdAt": "2026-11-30T15:47:08Z",
+      "previousStatus": "Planning",
+      "project": {
+        "number": 24
+      },
+      "status": "Dev"
+    },
+    {
+      "createdAt": "2026-11-30T16:04:34Z",
+      "previousStatus": "Dev",
+      "project": {
+        "number": 24
+      },
+      "status": "In review"
+    },
+    {
+      "createdAt": "2026-11-30T16:14:31Z",
+      "previousStatus": "In review",
+      "project": {
+        "number": 24
+      },
+      "status": "Done"
+    }
+  ],
+  "done_write": {
+    "issue": 507,
+    "project": 24,
+    "before": {
+      "actual": {
+        "number": 0.0804
+      },
+      "coverage": {
+        "text": "Partial through 2026-11-30T16:12:46.823000Z"
+      },
+      "disposition": null,
+      "linked": {
+        "pullRequests": {
+          "nodes": [
+            {
+              "baseRefName": "codex/core-484-integration",
+              "number": 629,
+              "state": "MERGED"
+            }
+          ]
+        }
+      },
+      "project": {
+        "number": 24
+      },
+      "rank": {
+        "number": 30
+      },
+      "status": {
+        "name": "In review"
+      }
+    },
+    "after": {
+      "actual": {
+        "number": 0.0804
+      },
+      "coverage": {
+        "text": "Partial through 2026-11-30T16:12:46.823000Z"
+      },
+      "disposition": null,
+      "linked": {
+        "pullRequests": {
+          "nodes": [
+            {
+              "baseRefName": "codex/core-484-integration",
+              "number": 629,
+              "state": "MERGED"
+            }
+          ]
+        }
+      },
+      "project": {
+        "number": 24
+      },
+      "rank": {
+        "number": 30
+      },
+      "status": {
+        "name": "Done"
+      }
+    },
+    "mutation": {
+      "request_at": null,
+      "response_at": null,
+      "native_event_at": "2026-11-30T16:14:31Z"
+    },
+    "verification_read": {
+      "response_at": "2026-11-30T16:14:55Z"
+    },
+    "reconciliation": "Done mutation observed followed by native closure. The command's confirmation assertion saw Closed. Read back both native outcomes."
+  },
+  "closing": {
+    "request_at": null,
+    "response_at": null,
+    "readback_at": "2026-11-30T16:14:55Z",
+    "client_result": "Native closure followed the Done write. No separate close command was sent.",
+    "native_closed_event_at": "2026-11-30T16:14:31Z"
+  },
+  "final_native_readback": {
+    "closedAt": "2026-11-30T16:14:31Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 629,
+          "state": "MERGED"
+        }
+      ]
+    },
+    "number": 507,
+    "projectItems": {
+      "nodes": [
+        {
+          "actual": {
+            "number": 0.0804
+          },
+          "coverage": {
+            "text": "Partial through 2026-11-30T16:12:46.823000Z"
+          },
+          "disposition": null,
+          "linked": {
+            "pullRequests": {
+              "nodes": [
+                {
+                  "baseRefName": "codex/core-484-integration",
+                  "number": 629,
+                  "state": "MERGED"
+                }
+              ]
+            }
+          },
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 30
+          },
+          "status": {
+            "name": "Done"
+          }
+        }
+      ]
+    },
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
+  },
+  "linked_write": {
+    "request_at": "2026-11-30T16:14:21Z",
+    "response_at": "2026-11-30T16:14:22Z",
+    "readback_at": "2026-11-30T16:14:23Z"
+  },
+  "agent_cost": {
+    "request_at": "2026-11-30T16:14:24Z",
+    "response_at": "2026-11-30T16:14:25Z",
+    "readback_at": "2026-11-30T16:14:25Z",
+    "sha256": "16344d3561b8d9c2a395cf146888543b735fb0244a55c5e8995852c7868bca51"
+  },
+  "actual": {
+    "request_at": "2026-11-30T16:14:26Z",
+    "response_at": "2026-11-30T16:14:28Z",
+    "readback_at": "2026-11-30T16:14:29Z",
+    "planning": "b5d5f1f4e0340a5a0331f632a556e57a1837bc0a"
+  }
+}
