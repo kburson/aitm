@@ -1,0 +1,68 @@
+{
+  "issue": 79,
+  "project": 24,
+  "planning": "8eced19a679f5b8a2bc9813648cdda58eed5ae1e",
+  "writes_started_at": "2026-11-30T15:02:32Z",
+  "writes_returned_at": "2026-11-30T15:02:34Z",
+  "readback_at": "2026-11-30T15:02:35Z",
+  "qualified_actual": {
+    "bases": [
+      "observed-tool-invocation-to-return",
+      "verified-native-model-items"
+    ],
+    "coverage": "partial",
+    "evidence": [
+      {
+        "path": ".aitm/stories/000/79/attachments/timing/c76-native-engagement-1-79.json",
+        "reason": null,
+        "receipt_sha256": "f33b34256a08b0432a51f5596dd60a178b9fb6666a2f17a5f008ad4d5d9835ac",
+        "source_ref": "codex-native-sanitized-story-scope",
+        "source_sha256": "67975283472c73d5dbc7c968451e91fb053a3e17589e08cf259496bd2c126cab",
+        "url": "https://github.com/kburson/aitm/blob/8eced19a679f5b8a2bc9813648cdda58eed5ae1e/.aitm/stories/000/79/attachments/timing/c76-native-engagement-1-79.json"
+      }
+    ],
+    "evidence_through_utc": "2026-11-30T14:56:34.187000Z",
+    "milliseconds": 73446,
+    "pending": false,
+    "reasons": [
+      "missing-evidence"
+    ]
+  },
+  "native_readback": {
+    "closedAt": null,
+    "closedByPullRequestsReferences": {
+      "nodes": []
+    },
+    "number": 79,
+    "projectItems": {
+      "nodes": [
+        {
+          "actual": {
+            "number": 0.0204
+          },
+          "coverage": {
+            "text": "Partial through 2026-11-30T14:56:34.187000Z"
+          },
+          "disposition": {
+            "issueFieldValue": {
+              "name": "BLOCKED",
+              "optionId": "IFSSO_kgDOBTX4kA"
+            }
+          },
+          "linked": null,
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 10
+          },
+          "status": {
+            "name": "In review"
+          }
+        }
+      ]
+    },
+    "state": "OPEN",
+    "stateReason": null
+  }
+}
