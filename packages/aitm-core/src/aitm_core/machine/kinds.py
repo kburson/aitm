@@ -1,18 +1,16 @@
 """Kind policy resolves source, aggregate, and deliverable evidence separately."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
-from json import dumps
 from typing import Literal, Protocol
 
 from aitm_core.decomposition import DecompositionUnavailable, pin_accepted_document
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.guards import GuardCall, GuardDecision
 from aitm_core.models.attempts import AttemptState, BindingPurpose, SourceSnapshot
-from aitm_core.models.decomposition import DecompositionMap
 from aitm_core.models.evidence import DeliverableValidated, DeliveryVerified
-from aitm_core.models.lifecycle import LifecycleState, StoryKind
-from aitm_core.models.operations import ReadExpectation, story_event_path
+from aitm_core.models.lifecycle import StoryKind
+from aitm_core.models.operations import story_event_path
 from aitm_core.reducers.evidence import EvidenceState
 
 type Slot = Literal["admission", "implementation", "candidate", "closeout"]
@@ -63,52 +61,12 @@ def _plan(call: GuardCall):
 
 
 def _aggregate_scope(call: GuardCall) -> GuardDecision:
-    story = call.story
-    design = story.accepted_documents.get("design")
-    if design is None or design.policy_digest != call.policy_digest:
-        return GuardDecision("unavailable", "aggregate-design-unavailable")
-    _, design_read = pin_accepted_document(
-        story.story_id, design, call.blobs.get(design.path)
-    )
-    _, header, plan_read = _plan(call)
-    entries = header.get("decomposition")
-    if entries is None:
-        return GuardDecision("unavailable", "accepted-decomposition-unavailable")
-    accepted = DecompositionMap.model_validate_json(dumps(entries)).root
-    if not accepted or not story.relationships.children:
-        return GuardDecision("blocked", "accepted-child-scope-empty")
-    found = set()
-    reads = [design_read, plan_read]
-    for child in story.relationships.children:
-        path = story_event_path(child)
-        raw = call.blobs.get(path)
-        if raw is None:
-            return GuardDecision(
-                "unavailable", "child-evidence-unavailable", str(child)
-            )
-        record = fold(raw.splitlines(keepends=True), core_reducers())
-        lifecycle = record.domains.get("lifecycle")
-        if record.story_id != child or not isinstance(lifecycle, LifecycleState):
-            raise ValueError("Child event stream has another identity.")
-        graduate = lifecycle.graduation
-        parent, separator, key = graduate.source_id.partition(":")
-        entry = accepted.get(key)
-        if (
-            not separator
-            or parent != str(story.story_id)
-            or graduate.source_kind != "plan-entry"
-            or graduate.parent != story.story_id
-            or lifecycle.relationships.parent != story.story_id
-            or entry is None
-            or key in found
-            or graduate.source_digest != entry.digest
-        ):
-            return GuardDecision("blocked", "stale-child-scope", str(child))
-        found.add(key)
-        reads.append(ReadExpectation(path=path, digest=sha256(raw).hexdigest()))
-    if found != accepted.keys():
-        return GuardDecision("blocked", "accepted-child-scope-incomplete")
-    return GuardDecision("pass", "accepted-child-scope-current", reads=tuple(reads))
+    from aitm_core.aggregation import pin_aggregate_scope
+
+    pinned = pin_aggregate_scope(call)
+    if isinstance(pinned, GuardDecision):
+        return pinned
+    return GuardDecision("pass", "accepted-child-scope-current", reads=pinned.reads)
 
 
 def _spike_exit(call: GuardCall) -> GuardDecision:
@@ -241,7 +199,10 @@ def evaluate_kind_guard(
                 return GuardDecision(
                     "unavailable", "aggregate-evidence-port-unavailable"
                 )
-            return aggregate(call)
+            result = aggregate(call)
+            return replace(
+                result, reads=tuple(dict.fromkeys((*scope.reads, *result.reads)))
+            )
         if kind.evidence == "deliverable" and call.identifier in KIND_EXIT_RULES:
             return _spike_exit(call)
     except DecompositionUnavailable as error:

@@ -47,9 +47,8 @@ def append(raw, name, facts):
     return raw + dumps(row).encode() + b"\n"
 
 
-def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
-    topology, monkeypatch
-):
+def installed_epic(topology, *, aggregation=None, entries=None, prepare_child=None):
+    entries = {"first": FIRST} if entries is None else entries
     installation = topology.policy.installation
     commit_file(topology.code, WORKFLOW, PROFILE)
     git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
@@ -63,7 +62,8 @@ def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
                 "schema": "aitm.doc/v1",
                 "story": 16,
                 "role": "plan",
-                "decomposition": {"first": FIRST},
+                "decomposition": entries,
+                **({"aggregation": aggregation} if aggregation is not None else {}),
             }
         ).encode()
         + b"\n---\nAccepted project plan.\n"
@@ -119,23 +119,30 @@ def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
         "core.link.changed",
         {
             "before": empty,
-            "after": empty | {"children": [17]},
+            "after": empty | {"children": list(range(17, 17 + len(entries)))},
         },
     )
-    child = loads(graduated())
-    child["story"] = 17
-    child["data"].update(
-        source_kind="plan-entry",
-        source_id="16:first",
-        source_digest=PlanEntry.model_validate_json(dumps(FIRST)).digest,
-        issue="local-17",
-        parent=16,
-        initial_state=parent["data"]["initial_state"]
-        | {"state_id": "design", "label": "Design"},
-    )
-    child_path = story_event_path(17)
-    child_raw = dumps(child).encode() + b"\n"
-    topology.advance_planning(child_path, child_raw)
+    seeded = {}
+    for number, (key, entry) in enumerate(entries.items(), 17):
+        child = loads(graduated())
+        child["story"] = number
+        child["data"].update(
+            kind=entry["kind"],
+            source_kind="plan-entry",
+            source_id=f"16:{key}",
+            source_digest=PlanEntry.model_validate_json(dumps(entry)).digest,
+            issue=f"local-{number}",
+            parent=16,
+            initial_state=parent["data"]["initial_state"]
+            | {"state_id": "design", "label": "Design"},
+        )
+        raw = dumps(child).encode() + b"\n"
+        path = story_event_path(number)
+        if prepare_child is not None:
+            raw = prepare_child(key, raw)
+        topology.advance_planning(path, raw)
+        seeded[key] = path, raw
+    child_path, child_raw = seeded["first"]
     topology.advance_planning(EVENTS, parent_stream)
     topology.advance_planning(PLAN, plan)
     topology.advance_planning(DESIGN, design)
@@ -159,6 +166,13 @@ def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
         "--session",
         "epic-owner",
     )
+    return local, options, child_path, child_raw
+
+
+def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
+    topology, monkeypatch
+):
+    local, options, child_path, child_raw = installed_epic(topology)
     pickup = cli(local, "promote", *options)
     assert pickup["local"] == "completed" and pickup["publication"] == "verified", (
         pickup
@@ -172,8 +186,11 @@ def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
     active = replay()
     assert active.domains["lifecycle"].workflow_state.state_id == "dev"
     assert "attempts" not in active.domains
-    missing_port = cli(local, "promote", *options)
-    assert missing_port["local"] == "refused", missing_port
+    monkeypatch.chdir(local)
+    missing_port = handle(
+        ("promote",), options, ports=ServicePorts(aggregate_evidence=None)
+    )
+    assert missing_port.local == "refused", missing_port
     assert replay().domains["lifecycle"].workflow_state.state_id == "dev"
     calls = []
 
@@ -181,7 +198,6 @@ def test_installed_epic_uses_accepted_scope_and_explicit_nondelivery(
         calls.append(call)
         return GuardDecision("pass", "aggregate-fixture-current")
 
-    monkeypatch.chdir(local)
     review = handle(
         ("promote",), options, ports=ServicePorts(aggregate_evidence=aggregate)
     )
