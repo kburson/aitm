@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 483
 title: "[Epic] Core — Durable actions and installed extension composition"
 kind: "epic"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/483"
 parent: 1
 children: [50, 58, 63, 64]
 blocking: []
 blocked-by: [8, 15, 23, 27, 31, 48, 500, 504, 505]
 created: "2026-11-27T04:48:50Z"
-updated: "2026-11-30T03:31:53Z"
+updated: "2026-11-30T14:28:02Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 14.5, "size": "Feature"}
