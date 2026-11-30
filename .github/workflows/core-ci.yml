@@ -11,45 +11,125 @@ concurrency:
   group: core-ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  PYTHON_VERSION: '3.13.9'
+  UV_VERSION: '0.10.6'
+  PR_BASE: ${{ github.event.pull_request.base.sha }}
+  PR_HEAD: ${{ github.event.pull_request.head.sha }}
+
 jobs:
-  core-python:
-    name: Core Python
+  plan:
+    name: Core test plan
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    env:
-      PYTHON_VERSION: '3.13.9'
-      UV_VERSION: '0.10.6'
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify exact merge candidate
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        shell: bash
-        run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = "$PR_BASE $PR_HEAD"
-          printf 'Base: %s\nHead: %s\nMerge: %s\nTree: %s\n' \
-            "$PR_BASE" "$PR_HEAD" "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: false
-      - name: Enforce Core unit-test floor from full collection
-        shell: bash
+      - name: Verify merge identity and plan the full Core collection
+        run: |
+          set -o pipefail
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.core_shards plan "$RUNNER_TEMP/core-plan.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-test-plan
+          path: ${{ runner.temp }}/core-plan.json
+          if-no-files-found: error
+          overwrite: true
+
+  shard:
+    name: Core tests (${{ matrix.lane }})
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [unit, git-1, git-2, git-3, git-4, git-5]
+    env:
+      CORE_LANE: ${{ matrix.lane }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: core-test-plan
+          path: ${{ runner.temp }}
+      - name: Verify merge identity and run the locked shard
         run: |
           uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
-            python -m tools.ci.unit_test_floor aitm-core | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Run locked Core product and tooling tests and lint
-        shell: bash
+            python -m tools.ci.core_shards run "$RUNNER_TEMP/core-plan.json" \
+            --lane "$CORE_LANE" --output "$RUNNER_TEMP/core-shards"
+      - name: Run locked Core tooling tests
+        if: matrix.lane == 'unit'
+        run: uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core python -m pytest packages/aitm-core/tests_tooling -q
+      - name: Check Core lint
+        if: matrix.lane == 'unit'
+        run: uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core ruff check packages/aitm-core
+      - name: Check Core formatting
+        if: matrix.lane == 'unit'
+        run: uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core ruff format --check packages/aitm-core
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-result-${{ matrix.lane }}
+          path: ${{ runner.temp }}/core-shards/${{ matrix.lane }}
+          if-no-files-found: error
+          overwrite: true
+
+  core-python:
+    name: Core Python
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [plan, shard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PLAN_RESULT: ${{ needs.plan.result }}
+      SHARD_RESULT: ${{ needs.shard.result }}
+    steps:
+      - name: Require every prerequisite to pass
         run: |
-          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core pytest packages/aitm-core/tests -q
-          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core pytest packages/aitm-core/tests_tooling -q
-          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core ruff check packages/aitm-core
-          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core ruff format --check packages/aitm-core
+          test "$PLAN_RESULT" = success
+          test "$SHARD_RESULT" = success
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: core-test-plan
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: core-result-*
+          path: ${{ runner.temp }}/core-uploads
+      - name: Verify all Core tests ran on the exact merge tree
+        run: |
+          mkdir "$RUNNER_TEMP/core-shards"
+          for folder in "$RUNNER_TEMP"/core-uploads/core-result-*; do
+            mv "$folder" "$RUNNER_TEMP/core-shards/${folder##*/core-result-}"
+          done
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.core_shards reconcile "$RUNNER_TEMP/core-plan.json" --output "$RUNNER_TEMP/core-shards"
