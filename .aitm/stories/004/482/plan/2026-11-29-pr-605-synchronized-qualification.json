@@ -1,0 +1,59 @@
+{
+  "pr": 605,
+  "draft": true,
+  "observed_at": "2026-11-30T03:12:56Z",
+  "base": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+  "source_head": "9b8966c3ff8dadaf6aaeb6bc4df74cf5d6d5c108",
+  "synthetic_merge": "f0a799eeccb0e2bed4d33dddaecc0517e9ec4176",
+  "tree": "ba8417e38da79a2c6989b4618825a574890cd00f",
+  "ordered_parents": [
+    "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+    "9b8966c3ff8dadaf6aaeb6bc4df74cf5d6d5c108"
+  ],
+  "synchronization_commit_parent": "be8557d1e104718688cdf014c676513a4594ef49",
+  "synchronization_tree_change": false,
+  "ordered_product_landings": [
+    "298467edb41cba639faa6f9283c5351fd0b4c4a9",
+    "2be6b7c82aa49a710e4f3c297636d87bd60d24eb",
+    "97babf5827e9d3c4395e286755c96531ea3f68c5",
+    "59174ae187ab18fc8b93ebc212b462b92820c75d",
+    "a3aad0fd687ad7ecb92d314630474257a35edc85",
+    "abe6ad4700a1df139d14f1fef322bda8238f0591",
+    "be8557d1e104718688cdf014c676513a4594ef49"
+  ],
+  "stale_reopen_2": {
+    "repository_ci": 46345259799,
+    "core_ci": 46345259790,
+    "event_base": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+    "event_synthetic_from_file_checkout": "66f20cc21a19e4ac6ca7616082842041b09b9190",
+    "different_live_merge_ref": "09b0c2f63c5cf7ce8bdbb9fd105c2bf2181cf609",
+    "failed_base_job": 141605954518,
+    "base_log_sha256": "31c76e3061ae5d6b5eadbd34a631e4734bb0b90bc98d7b36cac7bd258055b350",
+    "event_checkout_log_sha256": "e5872fe145134f1a8c896c477cb670f3c6e32c4af6f417841557ae164850468f"
+  },
+  "synchronization_requested_at": "2026-11-30T03:12:52Z",
+  "hosted_runs": [
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T03:12:56Z",
+      "databaseId": 46345641877,
+      "displayTitle": "[#482] Deliver Core source review, delivery and sign-off evidence",
+      "status": "in_progress",
+      "updatedAt": "2026-11-30T03:13:16Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46345641877",
+      "workflowName": "CI"
+    },
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T03:12:56Z",
+      "databaseId": 46345641891,
+      "displayTitle": "[#482] Deliver Core source review, delivery and sign-off evidence",
+      "status": "in_progress",
+      "updatedAt": "2026-11-30T03:13:14Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46345641891",
+      "workflowName": "Core CI"
+    }
+  ],
+  "runtime_transition": false,
+  "implementation_clock": false
+}
