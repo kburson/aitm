@@ -11,33 +11,35 @@ from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
 
 SHARDS = tuple(f"git-{index}" for index in range(1, 6))
-# Rounded module durations from the hosted Linux Core CI pilot 46418129653.
-# Short or unmeasured modules use a per-test fallback.
+# Rounded higher module duration across hosted Linux pilots 46418129653
+# and 46418783307. Cap the fallback so many short cases in one module
+# cannot displace modules with measured long runtimes.
 MODULE_SECONDS = {
     "c08": 7,
     "c09": 21,
     "c11": 12,
     "c12": 6,
-    "c16": 7,
+    "c16": 9,
     "c17": 13,
     "c19": 17,
     "c20": 25,
     "c21": 25,
-    "c22": 16,
+    "c22": 27,
     "c25": 9,
     "c26": 23,
     "c28": 9,
     "c29": 7,
-    "c30": 30,
+    "c30": 31,
+    "c31": 6,
     "c32": 37,
-    "c34": 8,
+    "c34": 11,
     "c35": 21,
     "c38": 36,
-    "c41": 11,
+    "c41": 18,
     "c42": 5,
-    "c595": 32,
+    "c595": 55,
     "c608": 5,
-    "c74": 11,
+    "c74": 14,
     "c95": 35,
 }
 
@@ -54,7 +56,7 @@ def assign(nodes):
 
     def weight(module):
         return MODULE_SECONDS.get(
-            Path(module).stem.removeprefix("test_"), 2 * len(modules[module])
+            Path(module).stem.removeprefix("test_"), min(5, len(modules[module]))
         )
 
     loads = dict.fromkeys(SHARDS, 0)
