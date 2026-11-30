@@ -1,0 +1,40 @@
+{
+  "from": "test",
+  "state": "dev",
+  "native_status": "Dev",
+  "native_updated_at": "2026-11-30T02:34:59Z",
+  "failure_observed_at": "2026-11-30T02:34:57Z",
+  "pull": "https://github.com/kburson/aitm/pull/615",
+  "base": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+  "head": "1dc9455593f6a06ec5536d5468da10da2ce1b04c",
+  "merge": "4e90da295ed525ed10336f40d23f45cb2821426e",
+  "tree": "f84c4c346aa344a5e661d2286bd6d3f4da9db191",
+  "ordered_parents": [
+    "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "1dc9455593f6a06ec5536d5468da10da2ce1b04c"
+  ],
+  "hosted_runs": [
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T02:32:55Z",
+      "databaseId": 46341554577,
+      "status": "in_progress",
+      "updatedAt": "2026-11-30T02:32:58Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46341554577",
+      "workflowName": "Core CI"
+    },
+    {
+      "conclusion": "",
+      "createdAt": "2026-11-30T02:32:55Z",
+      "databaseId": 46341555366,
+      "status": "in_progress",
+      "updatedAt": "2026-11-30T02:32:59Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46341555366",
+      "workflowName": "CI"
+    }
+  ],
+  "failed_test": "tests/integration/test_c19.py::test_draft_identity",
+  "failure": "Compared a Snapshot identifier that includes the local Git common directory across two clones. Both the Git commit and tree matched.",
+  "local_raw_log_sha256": "eefc006f8a0d8eaf4d728fb863157f5d32b6a77d5b51655d5a9a9e8e36208b64",
+  "disposition": "Draft retained. Correct the test to compare both clone-independent Git identities. Repeat all exact hosted and local gates on the replacement."
+}
