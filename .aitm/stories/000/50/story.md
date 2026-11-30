@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 50
 title: "[Core C43] Durable resident-action queue and replay"
 kind: "story"
-state: planning
+state: dev
 issue: "https://github.com/kburson/aitm/issues/50"
 parent: 483
 children: []
 blocking: [58, 63, 64, 65, 234, 509]
 blocked-by: [14, 17, 22, 37, 40, 42, 74]
 created: "2026-11-09T08:02:58Z"
-updated: "2026-11-30T03:33:44Z"
+updated: "2026-11-30T03:35:58Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c43-durable-resident-action-queue-and-replay"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-29-planning-admission.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-11-29-planning-admission.md", "plan/2026-11-29-dev-admission.md"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C43", "parent": 483}
