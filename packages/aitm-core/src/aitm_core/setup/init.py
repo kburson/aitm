@@ -434,6 +434,7 @@ def _record_installation(
     installation: Installation, revision: str, *, replace_existing: bool = False
 ) -> None:
     state = state_directory(installation.repository)
+    state.mkdir(mode=0o700, exist_ok=True)
     descriptor = state / "installation.json"
     anchor_file = state / "store-anchor.json"
     if descriptor.exists() and not replace_existing:
@@ -543,27 +544,31 @@ def _ready(
     _check_installed_tip(installation, installation.repository.tip().revision)
     registry = load_extensions(policy, ports.extension_declarations)
     validate_mounted_registry(registry)
+    _record_installation(installation, policy.revision)
     providers = policy.config.providers
     unavailable = {}
-    for slot, name, factory in (
-        ("init_provider", providers.backlog, "backlog_factory"),
-        ("init_git_host", providers.githost, "githost_factory"),
+    for slot, name, builtin, factory in (
+        ("init_provider", providers.backlog, "local", "backlog_factory"),
+        ("init_git_host", providers.githost, "none", "githost_factory"),
     ):
-        if getattr(ports, slot) is not None or name in {"local", "none"}:
+        if getattr(ports, slot) is not None or name == builtin:
             continue
         selected = registry.extension_status(name)
-        if (
-            selected.registration is None
-            or getattr(selected.registration, factory) is None
-        ):
+        build = getattr(selected.registration, factory, None)
+        if build is None:
             reason = selected.reason or f"no registered {factory}"
             unavailable[slot] = f"Required provider {name} is unavailable: {reason}."
-        elif slot == "init_git_host" and installation.store.planning_remote is not None:
-            ports = replace(
-                ports, init_git_host=selected.registration.githost_factory()
-            )
+            continue
+        try:
+            provider = build()
+        except Exception as error:
+            unavailable[slot] = f"Required provider {name} is unavailable: {error}."
+        else:
+            if provider is None:
+                unavailable[slot] = f"Required provider {name} returned no adapter."
+            else:
+                ports = replace(ports, **{slot: provider})
 
-    _record_installation(installation, policy.revision)
     messages, pending = _readiness(installation, ports)
     extension_evidence, extension_pending = run_provider_init(registry, installation)
     return InitResult(

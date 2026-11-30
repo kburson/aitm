@@ -63,10 +63,14 @@ def test_installed_extension_composes_only_under_committed_policy(
     adopted = command(*init)
     assert adopted.returncode == 0, adopted.stdout + adopted.stderr
     assert not (repository / "extension-init.marker").exists()
+    assert not (repository / "extension-host.marker").exists()
+    assert not (repository / "extension-backlog.marker").exists()
 
     policy = repository / ".aitm.toml"
     policy.write_text(
-        policy.read_text().replace("enabled = []", 'enabled = ["fixture"]')
+        policy.read_text()
+        .replace("enabled = []", 'enabled = ["fixture"]')
+        .replace('githost = "none"', 'githost = "fixture"')
     )
     disabled = command("--json", "fixture", "probe")
     assert disabled.returncode != 0
@@ -79,17 +83,41 @@ def test_installed_extension_composes_only_under_committed_policy(
     assert enabled.returncode == 0, enabled.stdout + enabled.stderr
     assert "installed extension initialized" in enabled.stdout
     assert (repository / "extension-init.marker").is_file()
+    assert (repository / "extension-host.marker").read_text() == "factory\n"
 
     routed = command("fixture", "probe")
     assert routed.returncode == 0, routed.stdout + routed.stderr
-    assert "installed extension command" in routed.stdout
+    assert (
+        "installed extension command accepted its owned write and refused the Core path"
+        in routed.stdout
+    )
     assert (repository / "extension-command.marker").is_file()
+    path = "planning:.aitm/stories/000/9/fixture/record.json"
+    assert git(repository, "show", path) == '{"valid":true}'
+
+    clone = scratch / "fresh"
+    git(repository, "clone", "-q", str(repository), str(clone))
+    git(clone, "branch", "planning", "origin/planning")
+    git(clone, "config", "user.name", "Extension fixture")
+    git(clone, "config", "user.email", "fixture@example.invalid")
+    clone_policy = clone / ".aitm.toml"
+    clone_policy.write_text(
+        clone_policy.read_text().replace('backlog = "local"', 'backlog = "fixture"')
+    )
+    git(clone, "add", ".aitm.toml")
+    git(clone, "commit", "-qm", "Select installed backlog before adoption")
+    selected = invoke(cli, *init, cwd=clone, env=env)
+    assert selected.returncode == 0, selected.stdout + selected.stderr
+    assert "installed backlog provider initialized" in selected.stdout
+    assert "init_provider" not in json.loads(selected.stdout)["pending"]
+    assert (clone / "extension-backlog.marker").read_text() == "factory\ninitialize\n"
 
     (repository / "extension-init.marker").unlink()
+    (repository / "extension-host.marker").unlink()
     policy.write_text(
         policy.read_text()
         .replace('enabled = ["fixture"]', 'enabled = ["missing"]')
-        .replace('githost = "none"', 'githost = "missing"')
+        .replace('githost = "fixture"', 'githost = "missing"')
     )
     git(repository, "add", ".aitm.toml")
     git(repository, "commit", "-qm", "Require an unavailable provider")
@@ -100,3 +128,4 @@ def test_installed_extension_composes_only_under_committed_policy(
         "missing" in line and "unavailable" in line for line in state["evidence"]
     )
     assert not (repository / "extension-init.marker").exists()
+    assert not (repository / "extension-host.marker").exists()
