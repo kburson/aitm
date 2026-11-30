@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 63
 title: "[Core C62] Epic aggregation and scope-resolution checkpoint"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/63"
 parent: 483
 children: []
 blocking: [64, 65, 79, 80, 81, 508]
 blocked-by: [26, 38, 45, 49, 50]
 created: "2026-11-09T08:03:57Z"
-updated: "2026-11-30T04:35:59Z"
+updated: "2026-11-30T13:21:53Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}
