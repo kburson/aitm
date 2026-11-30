@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 50
 title: "[Core C43] Durable resident-action queue and replay"
 kind: "story"
-state: review
+state: dev
 issue: "https://github.com/kburson/aitm/issues/50"
 parent: 483
 children: []
 blocking: [58, 63, 64, 65, 234, 509]
 blocked-by: [14, 17, 22, 37, 40, 42, 74]
 created: "2026-11-09T08:02:58Z"
-updated: "2026-11-30T04:03:20Z"
+updated: "2026-11-30T04:15:09Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}
