@@ -1,0 +1,34 @@
+[
+  {
+    "round": "initial",
+    "verdict": "FAIL",
+    "sha256": "cfa791e36ee4e09aa1a3bf348bee1b3e191e94282d1196ad647acd8519373736",
+    "reviewer": "claude-opus-5-5",
+    "packet_sha256": "2b0b484ee18a649b660ea4cd98bf9588e0106eacb907223b2aaa0c7764e4debf",
+    "invoked_at_utc": "2026-11-30T15:33:10Z",
+    "returned_at_utc": "2026-11-30T15:34:06Z",
+    "tool_allowlist": [],
+    "provider_model_turns": 1,
+    "provider_engagement": "Unknown",
+    "cached_input": 658,
+    "new_input": 14536,
+    "output": 5416,
+    "verified_billed_cost": null
+  },
+  {
+    "round": "accepted",
+    "verdict": "PASS",
+    "sha256": "f09d75e4cf4a5ffa39c2c65711913205af69bc344437e9f5bb5b3197fd30f715",
+    "reviewer": "claude-opus-5-5",
+    "packet_sha256": "29fd3a00ba6624fd8e01238acdb72f211a6670b2cc16aa376b437cd71fb29d55",
+    "invoked_at_utc": "2026-11-30T15:35:12Z",
+    "returned_at_utc": "2026-11-30T15:35:40Z",
+    "tool_allowlist": [],
+    "provider_model_turns": 1,
+    "provider_engagement": "Unknown",
+    "cached_input": 658,
+    "new_input": 17349,
+    "output": 2699,
+    "verified_billed_cost": null
+  }
+]
