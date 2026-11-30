@@ -1,6 +1,6 @@
 """Prepare and resume disposable local installation under the anchored policy."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from json import dumps
 from json import loads as json_loads
 from os import fsdecode
@@ -537,9 +537,35 @@ def _ready(
     published: bool,
     ports: ServicePorts,
 ) -> InitResult:
+    from aitm_core.ext.discovery import run_provider_init, validate_mounted_registry
+    from aitm_core.ext.registry import load_extensions
+
     _check_installed_tip(installation, installation.repository.tip().revision)
+    registry = load_extensions(policy, ports.extension_declarations)
+    validate_mounted_registry(registry)
+    providers = policy.config.providers
+    unavailable = {}
+    for slot, name, factory in (
+        ("init_provider", providers.backlog, "backlog_factory"),
+        ("init_git_host", providers.githost, "githost_factory"),
+    ):
+        if getattr(ports, slot) is not None or name in {"local", "none"}:
+            continue
+        selected = registry.extension_status(name)
+        if (
+            selected.registration is None
+            or getattr(selected.registration, factory) is None
+        ):
+            reason = selected.reason or f"no registered {factory}"
+            unavailable[slot] = f"Required provider {name} is unavailable: {reason}."
+        elif slot == "init_git_host" and installation.store.planning_remote is not None:
+            ports = replace(
+                ports, init_git_host=selected.registration.githost_factory()
+            )
+
     _record_installation(installation, policy.revision)
     messages, pending = _readiness(installation, ports)
+    extension_evidence, extension_pending = run_provider_init(registry, installation)
     return InitResult(
         CommandResult(
             operation_id=operation_id,
@@ -547,10 +573,12 @@ def _ready(
             publication=PublicationOutcome.VERIFIED
             if published
             else PublicationOutcome.NOT_APPLICABLE,
-            pending=pending,
+            pending=tuple(dict.fromkeys((*pending, *unavailable, *extension_pending))),
             evidence=(
                 f"Verified committed policy and workflow at {policy.revision}.",
                 *messages,
+                *unavailable.values(),
+                *extension_evidence,
             ),
         ),
         installation,

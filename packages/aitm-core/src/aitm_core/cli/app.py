@@ -2,9 +2,12 @@
 
 from collections.abc import Mapping
 from importlib import import_module
+from pathlib import Path
 from uuid import uuid4
 
 import typer
+from typer.core import TyperGroup
+from typer.main import get_command
 
 from .catalog import ROUTES
 
@@ -42,6 +45,10 @@ def _execute(
     else:
         result = handle(path, tuple(arguments))
 
+    _emit(result, json_output)
+
+
+def _emit(result, json_output):
     if json_output:
         typer.echo(result.model_dump_json(by_alias=True))
     elif result.evidence:
@@ -52,9 +59,79 @@ def _execute(
     raise typer.Exit(result.exit_code)
 
 
+def _unavailable_command(route, reason):
+    from aitm_core.models.common import CommandResult, LocalOutcome
+
+    app = typer.Typer()
+
+    @app.command(
+        context_settings={"allow_extra_args": True, "ignore_unknown_options": True}
+    )
+    def unavailable(ctx: typer.Context):
+        _emit(
+            CommandResult(
+                operation_id=uuid4().hex,
+                local=LocalOutcome.UNAVAILABLE,
+                evidence=(f"Extension {route}: {reason}",),
+            ),
+            ctx.find_root().obj or "--json" in ctx.args,
+        )
+
+    return get_command(app)
+
+
+class InstalledGroup(TyperGroup):
+    """Keep the fixed Core routes and load only an explicitly selected extension app."""
+
+    def get_command(self, ctx, cmd_name):
+        command = super().get_command(ctx, cmd_name)
+        if command is not None:
+            return command
+
+        from aitm_core.ext.discovery import discover_installed, mount_extension_command
+        from aitm_core.ext.registry import RegistrationError, RegistryStatus
+        from aitm_core.models.common import LocalOutcome
+        from aitm_core.services import preflight_policy
+        from aitm_core.setup.init import _active_installation
+        from aitm_core.store.fetch import Freshness
+        from aitm_core.store.objects import GitCommandError, Repository
+
+        try:
+            installation, _ = _active_installation(
+                Repository(Path.cwd(), "refs/heads/aitm-extension-probe")
+            )
+        except (GitCommandError, ValueError, OSError):
+            return None
+        staged = preflight_policy(installation)
+        if (
+            staged.outcome != LocalOutcome.COMPLETED
+            or staged.policy is None
+            or staged.views.code_freshness
+            not in {Freshness.LOCAL_ONLY, Freshness.FRESH}
+        ):
+            return _unavailable_command(
+                cmd_name, "committed extension policy is unavailable"
+            )
+        try:
+            registry = discover_installed(staged.policy)
+            status = registry.extension_status(cmd_name)
+            if (
+                status.status is RegistryStatus.MISSING
+                and cmd_name not in staged.policy.config.extensions.enabled
+            ):
+                return None
+            route = mount_extension_command(registry, cmd_name)
+            if route.registration is None:
+                return _unavailable_command(cmd_name, route.reason)
+            return get_command(route.registration)
+        except RegistrationError as error:
+            return _unavailable_command(cmd_name, str(error))
+
+
 def build_cli(routes: Mapping[tuple[str, ...], str] = ROUTES) -> typer.Typer:
     app = typer.Typer(
         name="aitm",
+        cls=InstalledGroup,
         help="AITM Core workflow commands.",
         no_args_is_help=True,
         pretty_exceptions_enable=False,
