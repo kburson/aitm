@@ -123,6 +123,7 @@ def installed_epic(topology, *, aggregation=None, entries=None, prepare_child=No
         },
     )
     seeded = {}
+    files = {EVENTS: parent_stream, PLAN: plan, DESIGN: design}
     for number, (key, entry) in enumerate(entries.items(), 17):
         child = loads(graduated())
         child["story"] = number
@@ -140,12 +141,16 @@ def installed_epic(topology, *, aggregation=None, entries=None, prepare_child=No
         path = story_event_path(number)
         if prepare_child is not None:
             raw = prepare_child(key, raw)
-        topology.advance_planning(path, raw)
+        files[path] = raw
         seeded[key] = path, raw
     child_path, child_raw = seeded["first"]
-    topology.advance_planning(EVENTS, parent_stream)
-    topology.advance_planning(PLAN, plan)
-    topology.advance_planning(DESIGN, design)
+    for path, raw in files.items():
+        destination = topology.planning / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(raw)
+    git(topology.planning, "add", "--", *files)
+    git(topology.planning, "commit", "-qm", "Publish accepted aggregate fixture")
+    git(topology.planning, "push", "-q", "origin", f"HEAD:{PLANNING}")
     prepared = preflight_policy(installation)
     assert (
         prepared.policy is not None
