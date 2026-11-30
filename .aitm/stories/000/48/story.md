@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 48
 title: "[Core C41] Admitted target mutation and exact-result recovery"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/48"
 parent: 482
 children: []
@@ -125,3 +125,7 @@ Require reviewed integration landings #77, #608, #45, #46, #47 and #49 before co
 ## Integration delivery
 
 [Integration PR #613](https://github.com/kburson/aitm/pull/613) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-48-leaf-delivery.md).
+
+## Verified trunk delivery
+
+[Linked PR #605](https://github.com/kburson/aitm/pull/605) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-48-aggregate-delivery.md).

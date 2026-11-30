@@ -1,0 +1,24 @@
+{
+  "story": 48,
+  "cutoff_utc": "2026-11-30T03:26:04.779394+00:00",
+  "codex_source_sha256": "14168c25f203aee0180134a161f0b7b3fda1d4aaab3f5614f8af7bbe0e811e6e",
+  "turns": [
+    {
+      "turn": "Codex aggregate coordination turn 1",
+      "cached_input": 26300800,
+      "new_input": 96862,
+      "output": 37427,
+      "model_calls": 93,
+      "coverage": "Qualified recorded calls before cutoff, story portion only"
+    },
+    {
+      "turn": "Grok 4.7 aggregate source review",
+      "cached_input": 1152,
+      "new_input": 134790,
+      "output": 6618,
+      "model_calls": 1,
+      "coverage": "Exact native reviewer call"
+    }
+  ],
+  "verified_billed_cost": "Unknown"
+}

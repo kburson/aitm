@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 482
 title: "[Epic] Core — Source review, delivery and sign-off evidence"
 kind: "epic"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/482"
 parent: 1
 children: [45, 46, 47, 48, 49, 77, 608]
@@ -31,7 +31,7 @@ design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"desig
 
 Bind review to exact source, verify target mutation and recover the sign-off inputs.
 
-Parent: #1. Core coordination: #2. State: In review.
+Parent: #1. Core coordination: #2. State: Done.
 
 ## Delivery
 
@@ -58,3 +58,7 @@ Estimate: **25.5 implementation agent-hours**, including verification and review
 ## Reviewed EP13 amendment
 
 The delivery order is #77, #608, #45, #46, #47, #49 and #48. The rank-15 landing is required before #45 resumes and is included in #48's exact composed delivery. [Accepted amendment](https://github.com/kburson/aitm/blob/bffb4c403185d0c098887c263ec232866b4284dc/.aitm/stories/004/482/plan/2026-11-28-ep13-discovered-prerequisite-amendment.md) · [Native readback](plan/2026-11-28-ep13-amendment-native-readback.json).
+
+## Verified trunk delivery
+
+[Linked PR #605](https://github.com/kburson/aitm/pull/605) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-482-delivery.md).

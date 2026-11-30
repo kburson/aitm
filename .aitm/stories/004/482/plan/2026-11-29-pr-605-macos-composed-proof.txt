@@ -1,0 +1,21 @@
+2026-11-30T03:13:56Z
+Synthetic merge: f0a799eeccb0e2bed4d33dddaecc0517e9ec4176
+Tree: ba8417e38da79a2c6989b4618825a574890cd00f
+Ordered parents: c6c8dc0cd23d971236305d26cc8dfb4cc7c05607 9b8966c3ff8dadaf6aaeb6bc4df74cf5d6d5c108
+b95f55d3c8ec6902e9ae64c7db8fbfdf86c3551f5e9428d7d85d92a79ba93ba2  /tmp/aitm-core-test-optimization.FX5lZl/ep13-after-614-sync/test_ep13_composed.py
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+Darwin arm64
+git version 2.42.1
+uv 0.10.6 (a91bcf268 2026-02-24)
+Using CPython 3.13.9
+Creating virtual environment at: /tmp/aitm-core-test-optimization.FX5lZl/ep13-after-614-sync/macos-uv-env
+   Building aitm-core @ file:///private/tmp/aitm-core-test-optimization.FX5lZl/ep13-after-614-sync/extracted-candidate/packages/aitm-core
+      Built aitm-core @ file:///private/tmp/aitm-core-test-optimization.FX5lZl/ep13-after-614-sync/extracted-candidate/packages/aitm-core
+Installed 21 packages in 24ms
+Verified actual Git and locked verification, exact source review, positive ordinary delivery, and cold sign-off through one retained attempt.
+.
+1 passed in 136.33s (0:02:16)
+.                                                                        [100%]
+1 passed in 84.16s (0:01:24)

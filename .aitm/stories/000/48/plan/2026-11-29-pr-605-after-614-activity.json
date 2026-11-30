@@ -1,0 +1,52 @@
+{
+  "story": 48,
+  "ranges": [
+    [
+      "2026-11-30T03:02:09Z",
+      "2026-11-30T03:26:04.987+00:00"
+    ]
+  ],
+  "record_workflow_start": false,
+  "batch": "ep13-aggregate-after-614-delivered",
+  "review_dirs": [
+    "/tmp/aitm-core-test-optimization.FX5lZl/ep13-after-614-sync"
+  ],
+  "closure": "2026-11-30T03:26:03Z",
+  "async_waits": [
+    {
+      "operation": "repository-ci",
+      "start_utc": "2026-11-30T03:13:20Z",
+      "end_utc": "2026-11-30T03:18:20Z"
+    },
+    {
+      "operation": "core-ci",
+      "start_utc": "2026-11-30T03:13:20Z",
+      "end_utc": "2026-11-30T03:19:29Z"
+    },
+    {
+      "operation": "composed-platform-tests",
+      "start_utc": "2026-11-30T03:13:56Z",
+      "end_utc": "2026-11-30T03:17:38Z"
+    },
+    {
+      "operation": "source-review",
+      "start_utc": "2026-11-30T03:20:16Z",
+      "end_utc": "2026-11-30T03:21:50Z"
+    },
+    {
+      "operation": "trunk-validation",
+      "start_utc": "2026-11-30T03:22:43Z",
+      "end_utc": "2026-11-30T03:26:03Z"
+    },
+    {
+      "operation": "first stale GitHub event",
+      "start_utc": "2026-11-30T03:03:28Z",
+      "end_utc": "2026-11-30T03:09:38Z"
+    },
+    {
+      "operation": "second stale GitHub event",
+      "start_utc": "2026-11-30T03:10:02Z",
+      "end_utc": "2026-11-30T03:13:40Z"
+    }
+  ]
+}
