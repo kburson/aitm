@@ -1,0 +1,47 @@
+{
+  "base": "1d2d69dc1eaae804dc644dbe57bd06571221fa49",
+  "head": "62dffe9e4a415e44519bcd29af7ce3f047a32447",
+  "merge": "76e69695770b2cca81030cc48ba40eaf96f049ad",
+  "ordered_parents": [
+    "1d2d69dc1eaae804dc644dbe57bd06571221fa49",
+    "62dffe9e4a415e44519bcd29af7ce3f047a32447"
+  ],
+  "tree": "e78d864b07495721e18e062ce9ff0250e90c7ecc",
+  "hosted_runs": {
+    "repository": {
+      "id": 46352539811,
+      "attempt": 1,
+      "url": "https://github.com/kburson/aitm/actions/runs/46352539811",
+      "started_at": "2026-11-30T04:19:39Z",
+      "jobs": {
+        "file-checks": "success",
+        "python": "success",
+        "quality": "success",
+        "python-base": "success",
+        "collect-evidence": "success",
+        "aitm-ci": "success"
+      }
+    },
+    "core": {
+      "id": 46352539818,
+      "attempt": 1,
+      "url": "https://github.com/kburson/aitm/actions/runs/46352539818",
+      "started_at": "2026-11-30T04:19:39Z",
+      "jobs": {
+        "Core Python": "success"
+      }
+    }
+  },
+  "linux_full_collections": {
+    "aitm-usage": {
+      "unit": 1644,
+      "integration": 142,
+      "total": 1786
+    },
+    "aitm-core": {
+      "unit": 1295,
+      "integration": 107,
+      "total": 1402
+    }
+  }
+}
