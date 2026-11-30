@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 63
 title: "[Core C62] Epic aggregation and scope-resolution checkpoint"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/63"
 parent: 483
 children: []
 blocking: [64, 65, 79, 80, 81, 508]
 blocked-by: [26, 38, 45, 49, 50]
 created: "2026-11-09T08:03:57Z"
-updated: "2026-11-30T13:21:53Z"
+updated: "2026-11-30T13:29:32Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -113,3 +113,7 @@ The current planning estimate is **4 implementation agent-hours** (P1/S). The ba
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #483 with scope entry **C62**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP14 delivery
+
+[Native Linked PR #618](https://github.com/kburson/aitm/pull/618) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-30-63-delivery.md)

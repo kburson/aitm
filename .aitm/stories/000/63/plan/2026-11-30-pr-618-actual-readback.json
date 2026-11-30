@@ -1,0 +1,54 @@
+{
+  "story": 63,
+  "snapshot_commit": "406ca1de22cd8e42c037443f9900dca1a4001c69",
+  "snapshot_sha256": "624d74b9505bf18f0a75c0582238d4b2b55d2c7c1110f894a1d43cb37e227111",
+  "actual_hours": "0.1930",
+  "coverage": "Partial through 2026-11-30T13:27:36.189000Z",
+  "milliseconds": 694717,
+  "before": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL49I",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": null,
+    "coverage": null
+  },
+  "coverage_pending": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL49I",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": null,
+    "coverage": {
+      "text": "Pending verification"
+    }
+  },
+  "value_readback": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL49I",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": {
+      "number": 0.193
+    },
+    "coverage": {
+      "text": "Pending verification"
+    }
+  },
+  "after": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhHL49I",
+    "project": {
+      "id": "PVT_kwHOABCEY84Bq1hZ",
+      "number": 24
+    },
+    "value": {
+      "number": 0.193
+    },
+    "coverage": {
+      "text": "Partial through 2026-11-30T13:27:36.189000Z"
+    }
+  }
+}
