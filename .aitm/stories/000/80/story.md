@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 80
 title: "[Core C79] Test and Review exit composites with atomic signoff"
 kind: "story"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/80"
 parent: 484
 children: []
 blocking: [61, 62, 65, 66, 81, 82, 238, 239, 510]
 blocked-by: [42, 45, 46, 49, 63, 79, 497, 503, 506, 507]
 created: "2026-11-09T13:42:11Z"
-updated: "2026-11-30T16:19:06.632Z"
+updated: "2026-11-30T16:33:31.680Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}

@@ -1,0 +1,134 @@
+{
+  "base": "2f947994fb551dc51e56af78c1642909a9c21411",
+  "head": "113c9bb13f15fe6d941d7dcb911359bb000fe4cc",
+  "merge": "92d7909cd4f335aae72dff6531b5412b43ca6972",
+  "tree": "a5288bf132a57ad3d39b52aa029cda0bfb2aac60",
+  "ordered_parents": [
+    "2f947994fb551dc51e56af78c1642909a9c21411",
+    "113c9bb13f15fe6d941d7dcb911359bb000fe4cc"
+  ],
+  "hosted_runs": {
+    "repository": {
+      "conclusion": "success",
+      "event": "pull_request",
+      "head_sha": "113c9bb13f15fe6d941d7dcb911359bb000fe4cc",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/46462225994",
+      "id": 46462225994,
+      "name": "CI",
+      "run_attempt": 1,
+      "run_started_at": "2026-11-30T16:28:10Z",
+      "updated_at": "2026-11-30T16:31:54Z",
+      "jobs": [
+        {
+          "completed_at": "2026-11-30T16:28:28Z",
+          "conclusion": "success",
+          "name": "file-checks",
+          "started_at": "2026-11-30T16:28:12Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:31:13Z",
+          "conclusion": "success",
+          "name": "python",
+          "started_at": "2026-11-30T16:28:13Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:28:42Z",
+          "conclusion": "success",
+          "name": "quality",
+          "started_at": "2026-11-30T16:28:13Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:29:37Z",
+          "conclusion": "success",
+          "name": "python-base",
+          "started_at": "2026-11-30T16:28:13Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:31:38Z",
+          "conclusion": "success",
+          "name": "collect-evidence",
+          "started_at": "2026-11-30T16:31:16Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:31:54Z",
+          "conclusion": "success",
+          "name": "aitm-ci",
+          "started_at": "2026-11-30T16:31:41Z"
+        }
+      ]
+    },
+    "core": {
+      "conclusion": "success",
+      "event": "pull_request",
+      "head_sha": "113c9bb13f15fe6d941d7dcb911359bb000fe4cc",
+      "html_url": "https://github.com/kburson/aitm/actions/runs/46462226051",
+      "id": 46462226051,
+      "name": "Core CI",
+      "run_attempt": 1,
+      "run_started_at": "2026-11-30T16:28:10Z",
+      "updated_at": "2026-11-30T16:30:55Z",
+      "jobs": [
+        {
+          "completed_at": "2026-11-30T16:28:31Z",
+          "conclusion": "success",
+          "name": "Core test plan",
+          "started_at": "2026-11-30T16:28:13Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:29:57Z",
+          "conclusion": "success",
+          "name": "Core tests (git-4)",
+          "started_at": "2026-11-30T16:28:34Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:28:55Z",
+          "conclusion": "success",
+          "name": "Core tests (unit)",
+          "started_at": "2026-11-30T16:28:33Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:30:37Z",
+          "conclusion": "success",
+          "name": "Core tests (git-1)",
+          "started_at": "2026-11-30T16:28:33Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:30:19Z",
+          "conclusion": "success",
+          "name": "Core tests (git-3)",
+          "started_at": "2026-11-30T16:28:34Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:30:10Z",
+          "conclusion": "success",
+          "name": "Core tests (git-2)",
+          "started_at": "2026-11-30T16:28:33Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:30:04Z",
+          "conclusion": "success",
+          "name": "Core tests (git-5)",
+          "started_at": "2026-11-30T16:28:33Z"
+        },
+        {
+          "completed_at": "2026-11-30T16:30:54Z",
+          "conclusion": "success",
+          "name": "Core Python",
+          "started_at": "2026-11-30T16:30:39Z"
+        }
+      ]
+    }
+  },
+  "linux_full_collections": {
+    "aitm-core": {
+      "unit": 1368,
+      "integration": 117,
+      "total": 1485
+    },
+    "aitm-usage": {
+      "unit": 1644,
+      "integration": 142,
+      "total": 1786
+    }
+  }
+}
