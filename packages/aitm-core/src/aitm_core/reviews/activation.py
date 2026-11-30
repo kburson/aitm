@@ -10,6 +10,7 @@ from aitm_core.events import StoryState, core_reducers, fold
 from aitm_core.machine.guards import GuardCall
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
+from aitm_core.machine.rework import last_review_exit
 from aitm_core.models.attempts import (
     AttemptRecord,
     BindingPurpose,
@@ -18,7 +19,7 @@ from aitm_core.models.attempts import (
 )
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
-from aitm_core.models.events import EventActor, validate_envelope
+from aitm_core.models.events import EventActor
 from aitm_core.models.evidence import ReviewActivated, ReviewInvalidated, ReviewRecorded
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import (
@@ -659,20 +660,9 @@ def _activation_source_matches(
     )
 
 
-def _last_review_exit(view: _View) -> int:
-    for line in reversed(view.raw.splitlines(keepends=True)):
-        event = validate_envelope(line)
-        if (
-            event.type == "core.state.changed"
-            and event.data.get("from", {}).get("state_id") == HOSTED_DELIVERY.review
-        ):
-            return event.sequence
-    return 0
-
-
 def _reconcile(view: _View, preferred: str | None) -> OperationResult:
     candidates = tuple(view.capsules)
-    last_exit = _last_review_exit(view)
+    last_exit = last_review_exit(view.raw, HOSTED_DELIVERY.review)
     activation_events = view.evidence.facts.get("core.review.activated", ())
     latest_verdicts = {
         row.payload.review_id: row.envelope.sequence

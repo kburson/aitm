@@ -34,7 +34,9 @@ from tests.integration.test_c42 import (
 from tests.support.c07 import installation, settings_at
 
 
-def admitted_review(root, shared, monkeypatch):
+def admitted_review(
+    root, shared, monkeypatch, *, workflow=PROFILE, seed_attempt=None, findings=()
+):
     root.mkdir()
     shared.mkdir()
     git(root, "init", "-q", "-b", "trunk")
@@ -47,7 +49,7 @@ def admitted_review(root, shared, monkeypatch):
         'branch = "records"', 'branch = "records"\nremote = "planning-origin"'
     )
     commit_file(root, ".aitm.toml", settings.encode())
-    base = commit_file(root, WORKFLOW, PROFILE)
+    base = commit_file(root, WORKFLOW, workflow)
     repo = Repository(root, PLANNING)
     anchor = installation(repo, genesis)
     anchor = replace(
@@ -65,7 +67,7 @@ def admitted_review(root, shared, monkeypatch):
         return snapshot.revision
 
     _, binding = bind_attempt(
-        anchor, base, advance, delivery_target=target.model_dump()
+        anchor, base, advance, delivery_target=target.model_dump(), workflow=workflow
     )
     git(root, "switch", "-q", "verification")
     head = commit_file(root, "feature.md", b"reviewed bytes\n")
@@ -73,6 +75,9 @@ def admitted_review(root, shared, monkeypatch):
     share()
     monkeypatch.chdir(root)
     policy = preflight_policy(anchor).policy
+    if seed_attempt is not None:
+        seed_attempt(repo, binding, policy)
+        share()
     manifest, execution = seed_managed_run(repo, binding, source, policy)
     share()
 
@@ -94,7 +99,9 @@ def admitted_review(root, shared, monkeypatch):
         ports=ServicePorts(story_exit_guards=fixture_guard),
     )
     assert entered.local == LocalOutcome.COMPLETED, entered
-    seed_activated_review(repo, binding, policy, manifest, execution, target, base)
+    seed_activated_review(
+        repo, binding, policy, manifest, execution, target, base, findings=findings
+    )
     share()
 
     def grant(intent):
