@@ -1,0 +1,1 @@
+{"closedAt":"2026-11-30T14:05:20Z","closedByPullRequestsReferences":{"nodes":[{"number":622}]},"number":64,"projectItems":{"nodes":[{"actual":{"number":0.1188},"coverage":{"text":"Partial through 2026-11-30T14:04:12.117000Z"},"linked":{"pullRequests":{"nodes":[{"number":622}]}},"project":{"number":24},"status":{"name":"Done"}}]},"state":"CLOSED","stateReason":"COMPLETED"}
