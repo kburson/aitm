@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 506
 title: "[Core C102] Same-attempt Review to Dev rework"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/506"
 parent: 484
 children: []
 blocking: [65, 80, 513]
 blocked-by: [37, 40, 45]
 created: "2026-11-27T04:49:11Z"
-updated: "2026-11-30T15:30:11.357Z"
+updated: "2026-11-30T15:43:12Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -40,3 +40,7 @@ Parent: #484. Core coordination: #2. State: Ready for Planning.
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **3.5 agent-hours**. Design accepted for this manual workflow through issue #484 with scope entry **C102**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Delivery
+
+[Verified C102 delivery](retro/2026-11-30-506-delivery.md) · [Agent Cost](retro/2026-11-30-506-agent-cost.md).
