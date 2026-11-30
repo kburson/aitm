@@ -1,0 +1,111 @@
+{
+  "reason": "Cleared the retained BLOCKED field after verifying all eleven native prerequisites Completed and Done and their exact landed ancestry.",
+  "before": {
+    "blockedBy": {
+      "nodes": [
+        {
+          "number": 64,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 63,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 49,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 48,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 47,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 46,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 45,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 42,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 40,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 38,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        },
+        {
+          "number": 37,
+          "state": "CLOSED",
+          "stateReason": "COMPLETED"
+        }
+      ]
+    },
+    "id": "I_kwDOVnNyI88AAAABdr82Xg",
+    "issueFieldValues": {
+      "nodes": [
+        {
+          "field": {
+            "id": "IFSS_kgDOAvnjuQ",
+            "name": "Disposition"
+          },
+          "name": "BLOCKED"
+        }
+      ]
+    }
+  },
+  "after": {
+    "closedAt": null,
+    "closedByPullRequestsReferences": {
+      "nodes": []
+    },
+    "number": 79,
+    "projectItems": {
+      "nodes": [
+        {
+          "actual": {
+            "number": 0.0204
+          },
+          "coverage": {
+            "text": "Partial through 2026-11-30T14:56:34.187000Z"
+          },
+          "disposition": null,
+          "linked": null,
+          "project": {
+            "number": 24
+          },
+          "rank": {
+            "number": 10
+          },
+          "status": {
+            "name": "In review"
+          }
+        }
+      ]
+    },
+    "state": "OPEN",
+    "stateReason": null
+  },
+  "request_at": "2026-11-30T15:09:12Z",
+  "response_at": "2026-11-30T15:09:13Z",
+  "readback_at": "2026-11-30T15:09:14Z"
+}
