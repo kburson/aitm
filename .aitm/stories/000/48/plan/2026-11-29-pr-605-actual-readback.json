@@ -1,0 +1,7 @@
+{
+  "actual_hours": "0.3889",
+  "coverage": "Partial through 2026-11-30T03:25:55.326000Z",
+  "milliseconds": 1400150,
+  "snapshot_commit": "4ae6373d6989001f47dc9bad4f61fbf51d24e46a",
+  "observation": "https://github.com/kburson/aitm/blob/4ae6373d6989001f47dc9bad4f61fbf51d24e46a/.aitm/stories/000/48/attachments/timing/ep13-aggregate-after-614-delivered-48.json"
+}
