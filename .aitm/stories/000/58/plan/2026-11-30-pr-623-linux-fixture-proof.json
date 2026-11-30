@@ -1,0 +1,36 @@
+{
+  "core_run": {
+    "id": 46436755823,
+    "attempt": 1,
+    "url": "https://github.com/kburson/aitm/actions/runs/46436755823",
+    "started_at": "2026-11-30T14:14:31Z",
+    "jobs": {
+      "Core test plan": "success",
+      "Core tests (unit)": "success",
+      "Core tests (git-2)": "success",
+      "Core tests (git-4)": "success",
+      "Core tests (git-5)": "success",
+      "Core tests (git-1)": "success",
+      "Core tests (git-3)": "success",
+      "Core Python": "success"
+    }
+  },
+  "source": {
+    "commit": "a3e846d6528e798597ad835925109afc89f51177",
+    "tree": "c30d0b8dedb6b0dff8cae3e6cd6a05f9e1883cc0",
+    "parents": [
+      "c81f990c421d5df690c40304f9792f22134ea133",
+      "cdc10babec60f9a3b6ee63dd22e445bb73da2249"
+    ]
+  },
+  "classification": "one new actual external Git node",
+  "proofs": [
+    {
+      "node": "packages/aitm-core/tests/integration/test_shared_fixture.py::test_shared_fixture",
+      "contract": "Real lease-protected Git publication, deterministic release and second-clone readback after loss of acknowledgement.",
+      "lane": "git-1",
+      "seconds": "0.139",
+      "junit_sha256": "fa4cd6e8adb236c8de61aa975e0541ad690c469c36cddf99862bfa8e068e3541"
+    }
+  ]
+}
