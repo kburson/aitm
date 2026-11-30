@@ -15,6 +15,7 @@ from aitm_core.evidence import CloseEvidence, inspect_close_evidence
 from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.actions import PROJECTION, pending_scope
+from aitm_core.machine.completion_guards import evaluate_completion_exit
 from aitm_core.machine.guards import GuardCall, GuardDecision
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
@@ -309,14 +310,9 @@ def _workflow(view):
     return profile, edge, destination
 
 
-def _guards(view, profile, edge, basis: CloseEvidence, disposition):
+def _guards(view, profile, edge, basis: CloseEvidence, disposition, retro: RetroInput):
     previous = next(row for row in profile.states if row.id == edge.source)
     target = next(row for row in profile.states if row.id == edge.target)
-    owner = {
-        HOSTED_DELIVERY.closeout_guard,
-        HOSTED_DELIVERY.terminal_guard,
-        HOSTED_DELIVERY.delivered_guard,
-    }
     story_path = story_event_path(view.story)
     blobs = view.repo.read_blobs(
         view.snapshot.tree, (story_path, *(item.path for item in basis.reads))
@@ -328,12 +324,13 @@ def _guards(view, profile, edge, basis: CloseEvidence, disposition):
     )
     reads = []
     for phase, identifier in requested:
-        if identifier in owner:
-            if (
-                identifier == HOSTED_DELIVERY.delivered_guard
-                and disposition != "delivered"
-            ):
-                raise SignoffRefused("This edge requires verified delivery.")
+        builtin = evaluate_completion_exit(identifier, basis, disposition, retro)
+        if builtin is not None:
+            if builtin.status == "blocked":
+                raise SignoffRefused(builtin.code)
+            if builtin.status == "unavailable":
+                raise ReviewUnavailable(builtin.code)
+            reads.extend(builtin.reads)
             continue
         check = view.authority.ports.story_exit_guards
         call = GuardCall(
@@ -517,7 +514,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             basis.requirement.value,
             (basis.requirement.value,),
         )
-    guard_reads = _guards(view, profile, edge, basis, disposition)
+    guard_reads = _guards(view, profile, edge, basis, disposition, retro)
     context = EventContext(
         identity,
         view.authority.owner,

@@ -7,7 +7,12 @@ from typing import Literal
 
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.guards import GuardCall, GuardDecision
-from aitm_core.models.attempts import ExecutionCandidate, SourceSnapshot
+from aitm_core.models.attempts import (
+    ExecutionCandidate,
+    ExecutionRecorded,
+    SourceSnapshot,
+)
+from aitm_core.models.evidence import CandidateAdmissionEvidence
 from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.rules.trips import current_attempt, expansion_child
 
@@ -104,6 +109,7 @@ class CandidateVerification:
         call: GuardCall,
         *,
         ordinary_source: Callable[[VerificationBasis], GuardDecision] | None = None,
+        managed_capture: Callable[[ExecutionRecorded], bool] | None = None,
     ) -> GuardDecision:
         path = story_event_path(call.story.story_id)
         raw = call.blobs.get(path)
@@ -137,10 +143,47 @@ class CandidateVerification:
             source_commits = source.source_commits
         elif ordinary_source is not None and current.source_proof == "composed":
             return GuardDecision("unavailable", "composed-source-provider-unavailable")
+        execution = None
+        if managed_capture is not None:
+            execution = next(
+                (
+                    row
+                    for history in reversed(tuple(active.executions.values()))
+                    if (row := history[-1]).generation == current.generation
+                    and row.phase == "finished"
+                    and row.outcome == "passed"
+                    and row.action_key == "core.verify.local-pre-push"
+                    and row.candidate == current.candidate
+                    and row.proof is not None
+                    and managed_capture(row)
+                ),
+                None,
+            )
+            if execution is None:
+                return GuardDecision("unavailable", "candidate-capture-unavailable")
         decision = candidate_guard(current, self.local, self.hosted)
         if decision.status != "pass":
             return decision
         read = ReadExpectation(path=path, digest=sha256(raw).hexdigest())
+        admission = None
+        if execution is not None:
+            target = current.hosted
+            assert target is not None and execution.proof is not None
+            admission = CandidateAdmissionEvidence(
+                attempt=current.attempt,
+                generation=current.generation,
+                candidate=current.candidate,
+                execution_id=execution.execution_id,
+                execution_proof=execution.proof,
+                pull_request=target.pull_request,
+                repository=target.repository,
+                target=target.target,
+                base=target.base,
+                hosted_tested=target.tested,
+            )
         return replace(
-            decision, reads=(*decision.reads, read), source_commits=source_commits
+            decision,
+            reads=(*decision.reads, read),
+            source_commits=source_commits,
+            candidate_admission=admission,
         )

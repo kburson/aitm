@@ -7,6 +7,10 @@ from uuid import uuid4
 
 from aitm_core.config import PolicySnapshot
 from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.machine.completion_guards import (
+    candidate_admission_matches,
+    prior_review_entry,
+)
 from aitm_core.machine.guards import GuardCall
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
@@ -530,6 +534,27 @@ def _qualify_retained(
         )
     current_execution, raw_capture = _capture(view, source)
     generation = view.attempt.generation
+    predecessor = prior_review_entry(view)
+    if predecessor is not None and (
+        not candidate_admission_matches(
+            predecessor.payload,
+            source,
+            attempt=view.attempt.started.attempt,
+            generation=generation,
+            candidate=basis.candidate,
+        )
+        or (
+            (admission := predecessor.payload.candidate_admission) is not None
+            and (
+                basis.hosted is None
+                or (admission.pull_request, admission.hosted_tested)
+                != (basis.hosted.pull_request, basis.hosted.tested)
+            )
+        )
+    ):
+        raise ReviewUnavailable(
+            "The exact candidate has changed since Review admission."
+        )
     recovery = None
     if recorded.generation != generation:
         original = CaptureManifest.model_validate_json(capsule.source_bytes)
