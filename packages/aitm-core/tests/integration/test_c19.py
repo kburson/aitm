@@ -17,14 +17,17 @@ from tests.integration.test_c08 import topology as topology
 from tests.integration.test_c09 import cloned, describe_args
 
 
-def draft_session(anchor):
+def observed_policy_digest(anchor):
     preflight = preflight_policy(anchor)
     assert preflight.policy is not None
-    snapshot = anchor.repository.tip()
+    return preflight.policy.source.digest
+
+
+def draft_session(anchor, policy_digest):
     return Intake(
         anchor,
-        snapshot,
-        preflight.policy.source.digest,
+        anchor.repository.tip(),
+        policy_digest,
         OperationOwner(actor=EventActor(kind="tool", harness="test")),
         datetime(2026, 11, 27, 14, 55, tzinfo=UTC),
     )
@@ -33,6 +36,7 @@ def draft_session(anchor):
 def test_draft_identity(topology, tmp_path):
     """Publish through real Git, then verify the retained discard from a new clone."""
     installation = topology.policy.installation
+    policy_digest = observed_policy_digest(installation)
     config = describe_args(topology, tmp_path)[-4:]
 
     def invoke(group, action, *args, root=topology.local):
@@ -57,16 +61,18 @@ def test_draft_identity(topology, tmp_path):
         git(topology.planning, "pull", "--ff-only", "-q")
         return topology.advance_planning(path, contents)
 
-    draft = draft_session(installation).create_draft(
+    draft = draft_session(installation, policy_digest).create_draft(
         CreateEntity("Atomic discard", "Draft body\n")
     )
     folder = PurePosixPath(draft.document).parent
     attachment = str(folder / "attachments/notes.md")
     attached = b"Supporting notes\n"
     advance(attachment, attached)
-    before = draft_session(installation).snapshot
+    assert observed_policy_digest(installation) == policy_digest
+    intake = draft_session(installation, policy_digest)
+    before = intake.snapshot
     prior_draft_tree = git(topology.local, "rev-parse", f"{before.tree}:{folder}")
-    discarded = draft_session(installation).discard_draft(draft.identity, "Superseded")
+    discarded = intake.discard_draft(draft.identity, "Superseded")
     assert discarded.command.publication == "verified"
     after = discarded.snapshot
     assert installation.repository.parent(after) == before.revision
@@ -111,31 +117,33 @@ def test_draft_identity(topology, tmp_path):
 def test_draft_tombstone_collision_retains_both_discards(
     topology, tmp_path, monkeypatch
 ):
+    """Force competing Git pushes against a short, isolated history."""
     installation = topology.policy.installation
     remote = Path(git(topology.local, "remote", "get-url", PLANNING_REMOTE))
+    policy_digest = observed_policy_digest(installation)
     push = Publisher._push
-    left = draft_session(installation).create_draft(
+    left = draft_session(installation, policy_digest).create_draft(
         CreateEntity("Concurrent tombstone")
     )
-    right = draft_session(installation).create_draft(
+    right = draft_session(installation, policy_digest).create_draft(
         CreateEntity("Concurrent tombstone")
     )
     competitor = cloned(topology, tmp_path).policy.installation
 
     def push_with_tombstone_collision(self, tip, expected_shared):
         monkeypatch.setattr(Publisher, "_push", push)
-        winner = draft_session(competitor).discard_draft(
+        winner = draft_session(competitor, policy_digest).discard_draft(
             right.identity, "Competing discard"
         )
         assert winner.command.publication == "verified"
         push(self, tip, expected_shared)
 
     monkeypatch.setattr(Publisher, "_push", push_with_tombstone_collision)
-    pending = draft_session(installation).discard_draft(
+    pending = draft_session(installation, policy_digest).discard_draft(
         left.identity, "Competing discard"
     )
     assert pending.command.publication == "pending" and pending.command.recovery
-    resolved = draft_session(installation).discard_draft(
+    resolved = draft_session(installation, policy_digest).discard_draft(
         left.identity, "Competing discard"
     )
     assert resolved.command.publication == "verified"
