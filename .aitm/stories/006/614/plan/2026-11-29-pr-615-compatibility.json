@@ -1,0 +1,76 @@
+{
+  "original_aggregate": "21ac4fb38662bfb86995073e91b0b7d8c6f306fa",
+  "prospective_merge": "ab9bb4ca8cd598b35f5b307aa11cb010834029c5",
+  "tree": "ba8417e38da79a2c6989b4618825a574890cd00f",
+  "ordered_parents": [
+    "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae",
+    "be8557d1e104718688cdf014c676513a4594ef49"
+  ],
+  "original_product_provisioning_commit": "580a73aebaf69bd27eb7f401fb76213a45876318",
+  "original_product_landings_in_order": [
+    "298467edb41cba639faa6f9283c5351fd0b4c4a9",
+    "2be6b7c82aa49a710e4f3c297636d87bd60d24eb",
+    "97babf5827e9d3c4395e286755c96531ea3f68c5",
+    "59174ae187ab18fc8b93ebc212b462b92820c75d",
+    "a3aad0fd687ad7ecb92d314630474257a35edc85",
+    "abe6ad4700a1df139d14f1fef322bda8238f0591",
+    "be8557d1e104718688cdf014c676513a4594ef49"
+  ],
+  "candidate_test_patch_id_both_baselines": "151ec78fc0809d99d32d4c84cfdccec46a895dac",
+  "candidate_paths": [
+    "packages/aitm-core/tests/integration/test_c19.py",
+    "packages/aitm-core/tests/integration/test_c32.py",
+    "packages/aitm-core/tests/unit/test_c19_intake.py",
+    "packages/aitm-core/tests/unit/test_c32.py"
+  ],
+  "c32_helper_region_sha256_both_baselines": "4266b1ed3054d574ce69e0256a8c92602cfe2bca8daec935e33b74e3869cd90d",
+  "helper_region_comparison": "Compared every helper and the shared context before the first test. The excluded executor import list drops observe_result only. installed_attempt, bind_attempt, and overrun_activity are byte-identical on the prospective aggregate.",
+  "credential_free_logs": {
+    "linux_consumers_full": {
+      "summary": [
+        "10 passed, 1 skipped in 81.65s (0:01:21)"
+      ],
+      "skip_reasons": [
+        "SKIPPED [1] packages/aitm-core/tests/integration/test_c36.py:27: requires actual macOS sandbox"
+      ],
+      "ruff": [],
+      "log_sha256": "50e2b3c03a5b403eb65aaae0d297fc1dfd5dd406ed38f3d94a253f3969360fdf"
+    },
+    "linux_contained_c37_and_c95": {
+      "summary": [
+        "2 passed in 26.57s"
+      ],
+      "skip_reasons": [],
+      "ruff": [],
+      "log_sha256": "0b875a74956dfc9cc132267ed11f4212bc32b258f37c4435abd3e932e71fd62c"
+    },
+    "macos_contained_c36": {
+      "summary": [
+        "1 passed in 70.02s (0:01:10)"
+      ],
+      "skip_reasons": [],
+      "ruff": [],
+      "log_sha256": "030b898da0f2f54b594bab8828076f5314b63321d58320d9ca372d0de3d7eb62"
+    },
+    "trunk_linux_product_tooling_and_ruff": {
+      "summary": [
+        "1282 passed, 1 skipped in 242.04s (0:04:02)",
+        "1 passed in 0.26s"
+      ],
+      "skip_reasons": [],
+      "ruff": [
+        "All checks passed!",
+        "256 files already formatted"
+      ],
+      "log_sha256": "a586de73cfde13bc5a707c20b9e8f48ee19f286cd39818d6a399c6e9e3e1ee1d"
+    }
+  },
+  "full_unique_usage_linux_collection": {
+    "unit": 1644,
+    "integration": 142,
+    "total": 1786
+  },
+  "usage_collection_sha256": "69bc1c0794e23fa08748eb48da284380c939ec8b18aaf8ae8d87390531b94740",
+  "usage_source_git_delta_empty_between_pinned_inputs": true,
+  "hosted_605_qualification_still_required": true
+}
