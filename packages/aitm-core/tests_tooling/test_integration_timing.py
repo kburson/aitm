@@ -29,3 +29,12 @@ def test_setup_call_and_teardown_sum_to_strict_warning_threshold(tmp_path, capsy
     assert boundary not in output
     assert "::warning title=Slow integration test::" in output
     assert "test_slow[2%25] took 10.250s" in output
+
+
+def test_report_write_failure_cannot_fail_the_suite(tmp_path, capsys):
+    missing_parent = tmp_path / "missing" / "slow.json"
+    SlowIntegrationObserver(missing_parent).pytest_sessionfinish()
+    assert (
+        "::warning title=Integration timing report unavailable::"
+        in capsys.readouterr().out
+    )

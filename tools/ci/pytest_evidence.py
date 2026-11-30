@@ -161,4 +161,10 @@ class SlowIntegrationObserver:
             "timed": self.timed,
             "warnings": warnings,
         }
-        self.destination.write_text(json.dumps(record) + "\n", encoding="utf-8")
+        try:
+            self.destination.write_text(json.dumps(record) + "\n", encoding="utf-8")
+        except OSError:
+            print(
+                "::warning title=Integration timing report unavailable::Could not write the optional timing report.",
+                flush=True,
+            )
