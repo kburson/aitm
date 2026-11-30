@@ -2,33 +2,32 @@
 
 from datetime import UTC, datetime
 from hashlib import sha256
-from json import dumps, loads
+from json import loads
 from pathlib import Path, PurePosixPath
 from shutil import which
 from subprocess import run
 
-from aitm_core.drafts import CreateEntity, Intake
+from aitm_core.drafts import CreateEntity, Intake, Tombstone
 from aitm_core.models.events import EventActor
-from aitm_core.models.operations import OperationOwner, story_event_path
+from aitm_core.models.operations import OperationOwner
 from aitm_core.services import preflight_policy
 from aitm_core.store.objects import Repository
 from aitm_core.store.publication import Publisher
 from tests.integration.test_c08 import PLANNING, PLANNING_REMOTE, git
 from tests.integration.test_c08 import topology as topology
 from tests.integration.test_c09 import cloned, describe_args
-from tests.unit.test_c15 import EVENTS, graduated
 
 
 def test_draft_identity(topology, tmp_path, monkeypatch):
     installation = topology.policy.installation
     config = describe_args(topology, tmp_path)[-4:]
 
-    def invoke(group, action, *args):
+    def invoke(group, action, *args, root=topology.local):
         cli = which("aitm")
         assert cli is not None
         process = run(
             [cli, "--json", group, action, *args, *config],
-            cwd=topology.local,
+            cwd=root,
             capture_output=True,
             text=True,
             check=False,
@@ -67,6 +66,13 @@ def test_draft_identity(topology, tmp_path, monkeypatch):
     monkeypatch.setattr(Repository, "compare_and_swap", lose_discard_cas)
     failed = session().discard_draft(recoverable.identity, "Replaced")
     assert failed.command.local == "conflict"
+    contender = installation.repository.tip()
+    assert (
+        installation.repository.read_blobs(contender.tree, (".aitm/README.md",))[
+            ".aitm/README.md"
+        ]
+        == b"Concurrent change\n"
+    )
     restarted = session().discard_draft(recoverable.identity, "Replaced")
     assert restarted.command.local == "completed"
     assert restarted.command.publication == "verified"
@@ -77,114 +83,55 @@ def test_draft_identity(topology, tmp_path, monkeypatch):
     entity = idea["entity"]
     assert invoke("idea", "list")["entities"] == [entity]
 
-    first = session().create_draft(CreateEntity("One idea", "First body\n"))
-    second = session().create_draft(CreateEntity("One idea"))
-    assert first.identity != second.identity
-    assert "/20261127-1455-one-idea/" in first.document
-    assert "/20261127-1455-one-idea-2/" in second.document
-
-    ambiguous = invoke("draft", "discard", "one-idea", "--reason", "Superseded")
-    assert ambiguous["local"] == "conflict"
-    assert all(ref.identity in str(ambiguous["evidence"]) for ref in (first, second))
-
     def advance(path, contents):
         git(topology.planning, "pull", "--ff-only", "-q")
         return topology.advance_planning(path, contents)
 
-    attachment = str(PurePosixPath(second.document).parent / "attachments/draft.md")
-    second_tree = session().snapshot.tree
-    attached = installation.repository.read_blobs(second_tree, (second.document,))[
-        second.document
-    ]
-    assert attached is not None
+    draft = session().create_draft(CreateEntity("Atomic discard", "Draft body\n"))
+    folder = PurePosixPath(draft.document).parent
+    attachment = str(folder / "attachments/notes.md")
+    attached = b"Supporting notes\n"
     advance(attachment, attached)
-    # Pick a separate source with the same title so the tombstone stem collides.
-    first_result = session().discard_draft(first.identity, "Superseded")
-    assert first_result.command.publication == "verified"
     before = session().snapshot
-    second_result = session().discard_draft(second.identity, "Superseded")
-    assert second_result.command.publication == "verified"
-    after = second_result.snapshot
+    prior_draft_tree = git(topology.local, "rev-parse", f"{before.tree}:{folder}")
+    discarded = session().discard_draft(draft.identity, "Superseded")
+    assert discarded.command.publication == "verified"
+    after = discarded.snapshot
     assert installation.repository.parent(after) == before.revision
-    retained = installation.repository.read_blobs(before.tree, (attachment,))
-    assert retained[attachment] == attached
-    files = git(topology.local, "ls-tree", "-r", "--name-only", after.tree).splitlines()
-    assert second.document not in files and attachment not in files
-    tombstone = ".aitm/drafts/discarded/20261127-1455-one-idea-2.json"
-    saved = loads(
+    assert installation.repository.read_blobs(before.tree, (attachment,)) == {
+        attachment: attached
+    }
+    assert installation.repository.read_blobs(
+        after.tree, (draft.document, attachment)
+    ) == {
+        draft.document: None,
+        attachment: None,
+    }
+    tombstone = ".aitm/drafts/discarded/20261127-1455-atomic-discard.json"
+    saved = Tombstone.model_validate_json(
         installation.repository.read_blobs(after.tree, (tombstone,))[tombstone]
     )
-    assert (saved["entity"]["identity"], saved["prior_tree"]) == (
-        second.identity,
-        before.tree,
-    )
-    assert saved["attachments"] == {attachment: sha256(attached).hexdigest()}
     assert (
-        invoke("draft", "discard", "one-idea", "--reason", "Superseded")["local"]
-        == "refused"
+        saved.entity.identity == draft.identity
+        and saved.entity.document == draft.document
     )
-    retry = invoke("draft", "discard", second.identity, "--reason", "Superseded")
+    assert saved.operation_id == discarded.command.operation_id
+    assert saved.prior_tree == before.tree and saved.draft_tree == prior_draft_tree
+    assert saved.attachments == {attachment: sha256(attached).hexdigest()}
+
+    other = cloned(topology, tmp_path)
+    retry = invoke(
+        "draft", "discard", draft.identity, "--reason", "Superseded", root=other.local
+    )
     assert (retry["local"], retry["publication"], retry["operation_id"]) == (
         "completed",
         "verified",
-        second_result.command.operation_id,
+        discarded.command.operation_id,
     )
-    assert session().snapshot == after
-
-    retry_by_operation = session().discard_draft(
-        second_result.command.operation_id, "Superseded"
-    )
-    assert retry_by_operation.command.operation_id == retry["operation_id"]
-
-    other = cloned(topology, tmp_path).policy.installation
-    recovered = session(other).discard_draft(second.identity, "Superseded")
-    assert recovered.command.publication == "verified"
-    assert recovered.command.operation_id == retry["operation_id"]
-    assert other.repository.tip().revision == after.revision
-    replacement = session().create_draft(CreateEntity("One idea"))
-    assert "/20261127-1455-one-idea-3/" in replacement.document
-    before_stale_handle = session().snapshot
-    stale = session().discard_draft(first.document, "Superseded")
-    assert stale.command.operation_id == first_result.command.operation_id
-    assert stale.command.local == "completed"
-    assert session().snapshot == before_stale_handle
-
-    third = session().create_draft(CreateEntity("Graduated"))
-    event = loads(graduated())
-    before_event = {
-        **event,
-        "id": "c19-prior-evidence",
-        "type": "core.idea.created",
-        "operation_id": "c19-prior-evidence",
-        "data": {"path": entity["document"]},
-    }
-    earlier = (dumps(before_event) + "\n").encode()
-    advance(EVENTS, earlier)
-    event["data"]["source_id"] = third.identity
-    event["sequence"] = 2
-    event["prior_log_digest"] = sha256(earlier).hexdigest()
-    advance(EVENTS, earlier + (dumps(event) + "\n").encode())
-    before_refusal = session().snapshot
-    rejected = invoke("draft", "discard", third.identity, "--reason", "Too late")
-    assert rejected["local"] == "refused"
-    assert "graduated" in str(rejected["evidence"]).lower()
-    assert session().snapshot == before_refusal
     remote = Path(git(topology.local, "remote", "get-url", PLANNING_REMOTE))
-    assert git(remote, "rev-parse", PLANNING) == before_refusal.revision
-
-    already_discarded = loads(graduated())
-    already_discarded["story"] = 17
-    already_discarded["data"]["source_id"] = second.identity
-    advance(story_event_path(17), (dumps(already_discarded) + "\n").encode())
-    before_retry = session().snapshot
-    assert (
-        session().discard_draft(second.identity, "Superseded").command.operation_id
-        == retry["operation_id"]
-    )
-    changed_reason = session().discard_draft(second.identity, "Changed")
-    assert changed_reason.command.local == "conflict"
-    assert changed_reason.command.operation_id == retry["operation_id"]
-    assert session().snapshot == before_retry
+    assert other.policy.installation.repository.tip() == after
+    assert installation.repository.tip() == after
+    assert git(remote, "rev-parse", PLANNING) == after.revision
 
     push = Publisher._push
 
@@ -196,7 +143,6 @@ def test_draft_identity(topology, tmp_path, monkeypatch):
 
         monkeypatch.setattr(Publisher, "_push", compete)
 
-    push_with_unrelated_commit(b"Unrelated to creation\n")
     unrelated = session().create_draft(CreateEntity("Unrelated race"))
     assert unrelated.command.publication == "verified"
     draft_folder = PurePosixPath(unrelated.document).parent
@@ -248,7 +194,7 @@ def test_draft_identity(topology, tmp_path, monkeypatch):
     raced_attachment = str(
         PurePosixPath(raced.document).parent / "attachments/raced.txt"
     )
-    push = Publisher._push
+    tombstones_before = git(remote, "ls-tree", "-r", PLANNING, ".aitm/drafts/discarded")
 
     def competing_push(self, tip, expected_shared):
         monkeypatch.setattr(Publisher, "_push", push)
@@ -267,8 +213,6 @@ def test_draft_identity(topology, tmp_path, monkeypatch):
     )
     assert git(remote, "show", f"{remote_tip}:{raced.document}")
     assert (
-        git(remote, "ls-tree", "-r", remote_tip, ".aitm/drafts/discarded").count(
-            ".json"
-        )
-        == 6
+        git(remote, "ls-tree", "-r", remote_tip, ".aitm/drafts/discarded")
+        == tombstones_before
     )

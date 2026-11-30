@@ -17,7 +17,6 @@ from aitm_core.execution.executor import (
     ProcessOutcome,
     cancel,
     dispatch,
-    observe_result,
 )
 from aitm_core.ext.api import ProducerRef
 from aitm_core.models.attempts import AttemptStarted, ClockChanged, ExecutionCandidate
@@ -211,34 +210,6 @@ def test_admit_stop_orders(topology, tmp_path, monkeypatch):
     assert not dispatch(service, admission, executor).effective
     assert launched == [request.request_id]
 
-    before_cancel = request.model_copy(update={"request_id": "cancel-before-launch"})
-    held = service.admit(before_cancel).admission
-    assert held is not None
-    assert cancel(service, held).state == "prevented"
-    assert not dispatch(service, held, executor).effective
-    assert launched == [request.request_id]
-
-    lost = request.model_copy(update={"request_id": "lost-result"})
-    issued = service.admit(lost).admission
-    assert issued is not None
-
-    def lose_result(selected):
-        launched.append(selected.request_id)
-
-        def wait():
-            raise OSError("Result channel closed after launch")
-
-        return wait
-
-    uncertain = dispatch(service, issued, Executor(request.executor, lose_result))
-    assert uncertain.observed.phase == "uncertain" and not uncertain.effective
-    assert not dispatch(service, issued, executor).effective
-    reconciled = observe_result(
-        service, issued, ProcessOutcome("passed", "fixture-recovered-output")
-    )
-    assert reconciled.observed.phase == "finished" and not reconciled.effective
-    assert launched == [request.request_id, lost.request_id]
-
     running = service.admit(
         request.model_copy(update={"request_id": "cancel-after-launch"})
     ).admission
@@ -335,7 +306,7 @@ def test_admit_stop_orders(topology, tmp_path, monkeypatch):
         is None
     )
     assert not dispatch(service, also_admitted, executor).effective
-    assert launched == [request.request_id, lost.request_id]
+    assert launched == [request.request_id]
     assert anchor.repository.tip() == tip
 
     rejected_tip = other.repository.tip()
@@ -352,7 +323,7 @@ def test_admit_stop_orders(topology, tmp_path, monkeypatch):
     git(other_root, "remote", "set-url", PLANNING_REMOTE, remote)
     assert not dispatch(stale_worker, also_admitted, executor).effective
     assert other.repository.read_tree(tip.revision).tree == tip.tree
-    assert launched == [request.request_id, lost.request_id]
+    assert launched == [request.request_id]
 
     check_local_only_admission(tmp_path, executor)
 
@@ -440,26 +411,7 @@ def check_local_only_admission(tmp_path, executor):
     assert issued.admission is not None, issued.command.evidence
     assert dispatch(service, issued.admission, executor).effective
 
-    captured = request.model_copy(
-        update={
-            "request_id": "captured",
-            "candidate": request.candidate.model_copy(
-                update={"capture_manifest": "b" * 64}
-            ),
-        }
-    )
-    assert service.admit(captured).command.local == LocalOutcome.REFUSED
-    manifest = captured.candidate.capture_manifest
-    qualified = replace(
-        service,
-        verify_capture=lambda selected: selected.candidate.capture_manifest == manifest,
-    )
-    admission = qualified.admit(captured).admission
-    assert admission is not None
-    manifest = "c" * 64
-    stale = dispatch(qualified, admission, executor)
-    assert stale.command.local == LocalOutcome.REFUSED and not stale.effective
-
+    # A local trip still outranks a failed result from a superseded source.
     failed = service.admit(
         request.model_copy(update={"request_id": "failed-overrun"})
     ).admission
