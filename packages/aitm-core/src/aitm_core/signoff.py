@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime
 from hashlib import sha256
+from json import dumps
 from pathlib import PurePosixPath
 from typing import Annotated, Literal, Self
 
@@ -20,7 +21,12 @@ from aitm_core.machine.profile import load_profile
 from aitm_core.models.attempts import AttemptFact, ClockChanged, Positive
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import DIGEST, validate_envelope
-from aitm_core.models.evidence import ExpansionResolved, OutcomeRecorded, SessionEnded
+from aitm_core.models.evidence import (
+    ActionScope,
+    ExpansionResolved,
+    OutcomeRecorded,
+    SessionEnded,
+)
 from aitm_core.models.lifecycle import (
     LinkChange,
     SigningAgent,
@@ -116,6 +122,9 @@ class CloseReceipt(AttemptFact):
     delivery_digest: DIGEST | None
     proof_refs: tuple[str, ...]
     expansion_origin: Positive | None = None
+    pending_actions: tuple[ActionScope, ...] = Field(
+        default=(), exclude_if=lambda actions: not actions
+    )
 
     @property
     def content(self) -> bytes:
@@ -176,11 +185,19 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
         "core.attempt.clock.changed",
         "core.session.ended",
     }
-    by_type = {row.type: row for row in batch}
-    if not expected.issubset(by_type) or len(by_type) != len(batch):
+    ordinary = [row for row in batch if row.type != "core.action.pending"]
+    by_type = {row.type: row for row in ordinary}
+    if not expected.issubset(by_type) or len(by_type) != len(ordinary):
         raise SignoffRefused("The exact closeout batch cannot be reconstructed.")
-    from json import dumps
-
+    retained_actions = tuple(
+        (row.id, ActionScope.model_validate_json(dumps(row.data)))
+        for row in batch
+        if row.type == "core.action.pending"
+    )
+    expected_actions = tuple(
+        (f"{identity}:action:{scope.action_id}:{view.story}", scope)
+        for scope in receipt.pending_actions
+    )
     signed = Signoff.model_validate_json(dumps(by_type["core.signoff.recorded"].data))
     outcome = OutcomeRecorded.model_validate_json(
         dumps(by_type["core.outcome.recorded"].data)
@@ -224,6 +241,7 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
             retro.digest,
             retro.confidence,
         )
+        or retained_actions != expected_actions
         or receipt.content != blobs[path]
         or receipt.retro != retro.path
         or view.life.workflow_state != receipt.workflow
@@ -573,6 +591,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         ("core.session.ended", ended, "end-session"),
     ]
     pending = []
+    action_scopes = []
     if disposition == "delivered":
         registry = load_extensions(
             view.policy,
@@ -603,6 +622,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
                     destination,
                 )
                 rows.append(("core.action.pending", scope, label))
+                action_scopes.append(scope)
                 pending.append(f"{identity}:{label}:{view.story}")
     origin, siblings, related_reads = _related(
         view, context, disposition, rows, close_path
@@ -622,6 +642,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         delivery_digest=basis.proof.digest if basis.proof is not None else None,
         proof_refs=references,
         expansion_origin=origin,
+        pending_actions=tuple(action_scopes),
     )
     outcome = outcome.model_copy(
         update={
