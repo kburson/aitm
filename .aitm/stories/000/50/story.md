@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 50
 title: "[Core C43] Durable resident-action queue and replay"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/50"
 parent: 483
 children: []
 blocking: [58, 63, 64, 65, 234, 509]
 blocked-by: [14, 17, 22, 37, 40, 42, 74]
 created: "2026-11-09T08:02:58Z"
-updated: "2026-11-30T04:26:18Z"
+updated: "2026-11-30T04:31:51Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep483-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -115,3 +115,7 @@ New dependent leaves [C81 / #234](../../002/234/story.md).
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #483 with scope entry **C43**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP14 delivery
+
+[Native Linked PR #617](https://github.com/kburson/aitm/pull/617) · [Coordinator sign-off, exact receipts and Agent Cost](retro/2026-11-29-50-delivery.md)
