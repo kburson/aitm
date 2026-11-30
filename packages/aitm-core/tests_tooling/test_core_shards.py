@@ -15,7 +15,7 @@ def collection():
     units = [f"{ROOT}unit/test_example.py::test_{index}" for index in range(130)]
     integration = [
         f"{ROOT}integration/test_c{number}.py::test_{index}"
-        for number, count in ((19, 2), (20, 1), (21, 1), (22, 1), (26, 1), (29, 2))
+        for number, count in ((32, 2), (38, 1), (95, 1), (595, 1), (30, 1), (29, 2))
         for index in range(count)
     ]
     return units + integration
@@ -35,7 +35,10 @@ def test_all_nodes_assigned_once_and_heavy_modules_split():
             assert locations.setdefault(file, shard) == shard
     assert (
         len(
-            {locations[f"{ROOT}integration/test_c{n}.py"] for n in (19, 20, 21, 22, 26)}
+            {
+                locations[f"{ROOT}integration/test_c{n}.py"]
+                for n in (32, 38, 95, 595, 30)
+            }
         )
         == 5
     )

@@ -11,23 +11,34 @@ from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
 
 SHARDS = tuple(f"git-{index}" for index in range(1, 6))
-# Rounded module costs from a locked macOS run on the EP14 candidate. Use
-# hosted timings to rebalance these weights after the first matrix runs.
+# Rounded module durations from the hosted Linux Core CI pilot 46418129653.
+# Short or unmeasured modules use a per-test fallback.
 MODULE_SECONDS = {
-    "c09": 81,
-    "c10": 18,
-    "c11": 34,
-    "c16": 20,
-    "c17": 56,
-    "c18": 11,
-    "c19": 129,
-    "c20": 113,
-    "c21": 118,
-    "c22": 126,
-    "c25": 27,
-    "c26": 79,
-    "c28": 39,
-    "c29": 42,
+    "c08": 7,
+    "c09": 21,
+    "c11": 12,
+    "c12": 6,
+    "c16": 7,
+    "c17": 13,
+    "c19": 17,
+    "c20": 25,
+    "c21": 25,
+    "c22": 16,
+    "c25": 9,
+    "c26": 23,
+    "c28": 9,
+    "c29": 7,
+    "c30": 30,
+    "c32": 37,
+    "c34": 8,
+    "c35": 21,
+    "c38": 36,
+    "c41": 11,
+    "c42": 5,
+    "c595": 32,
+    "c608": 5,
+    "c74": 11,
+    "c95": 35,
 }
 
 
@@ -43,7 +54,7 @@ def assign(nodes):
 
     def weight(module):
         return MODULE_SECONDS.get(
-            Path(module).stem.removeprefix("test_"), 5 * len(modules[module])
+            Path(module).stem.removeprefix("test_"), 2 * len(modules[module])
         )
 
     loads = dict.fromkeys(SHARDS, 0)
