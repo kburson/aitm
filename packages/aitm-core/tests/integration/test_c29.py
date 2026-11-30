@@ -47,14 +47,8 @@ def append(raw, name, facts):
     return raw + dumps(row).encode() + b"\n"
 
 
-def installed_epic(topology, *, aggregation=None, entries=None, prepare_child=None):
+def epic_fixture(policy, *, aggregation=None, entries=None, prepare_child=None):
     entries = {"first": FIRST} if entries is None else entries
-    installation = topology.policy.installation
-    commit_file(topology.code, WORKFLOW, PROFILE)
-    git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
-    observed = preflight_policy(installation)
-    assert observed.policy is not None, observed.reason
-    policy = observed.policy.source.digest
     plan = (
         b"---\n"
         + dumps(
@@ -144,6 +138,16 @@ def installed_epic(topology, *, aggregation=None, entries=None, prepare_child=No
         files[path] = raw
         seeded[key] = path, raw
     child_path, child_raw = seeded["first"]
+    return files, child_path, child_raw
+
+
+def installed_epic(topology):
+    installation = topology.policy.installation
+    commit_file(topology.code, WORKFLOW, PROFILE)
+    git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
+    observed = preflight_policy(installation)
+    assert observed.policy is not None, observed.reason
+    files, child_path, child_raw = epic_fixture(observed.policy.source.digest)
     for path, raw in files.items():
         destination = topology.planning / path
         destination.parent.mkdir(parents=True, exist_ok=True)
