@@ -1,0 +1,281 @@
+{
+  "readback_at": "2026-11-30T14:38:58.977226+00:00",
+  "stories": [
+    {
+      "number": 483,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-30T14:38:26Z",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 616,
+            "state": "MERGED"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 140.0
+            },
+            "status": {
+              "name": "Done"
+            },
+            "actual": {
+              "number": 0.777
+            },
+            "coverage": {
+              "text": "Partial through 2026-11-30T14:36:40.055000Z"
+            },
+            "disposition": {
+              "issueFieldValue": {
+                "name": "Delivered",
+                "optionId": "IFSSO_kgDOBTX4kQ"
+              }
+            },
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 616,
+                    "state": "MERGED"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "native_agent_cost_sha256": "fc1c42ee371b0f31795b0f199a3a6f943a52fd368b3ddc413eecde90a68fe61e"
+    },
+    {
+      "number": 50,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-30T04:31:51Z",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 617,
+            "state": "MERGED"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 10.0
+            },
+            "status": {
+              "name": "Done"
+            },
+            "actual": {
+              "number": 0.1831
+            },
+            "coverage": {
+              "text": "Partial through 2026-11-30T04:29:48.743000Z"
+            },
+            "disposition": null,
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 617,
+                    "state": "MERGED"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "native_agent_cost_sha256": "132caa84ec02873428651db0841f0a9cf09b331ac4ecace2122a35cb06c9db3c"
+    },
+    {
+      "number": 63,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-30T13:29:33Z",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 618,
+            "state": "MERGED"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 20.0
+            },
+            "status": {
+              "name": "Done"
+            },
+            "actual": {
+              "number": 0.193
+            },
+            "coverage": {
+              "text": "Partial through 2026-11-30T13:27:36.189000Z"
+            },
+            "disposition": null,
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 618,
+                    "state": "MERGED"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "native_agent_cost_sha256": "5bd0d8894ee507a112e4896731c000e9dd68d2043d85139f0c28263294e8742a"
+    },
+    {
+      "number": 64,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-30T14:05:20Z",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 622,
+            "state": "MERGED"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 30.0
+            },
+            "status": {
+              "name": "Done"
+            },
+            "actual": {
+              "number": 0.1188
+            },
+            "coverage": {
+              "text": "Partial through 2026-11-30T14:04:12.117000Z"
+            },
+            "disposition": null,
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 622,
+                    "state": "MERGED"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "native_agent_cost_sha256": "e96571afd2120e771e2ef9df9cfd9ae23ad46013271b7b64c6f538fb87638627"
+    },
+    {
+      "number": 58,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-11-30T14:38:18Z",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 623,
+            "state": "MERGED"
+          },
+          {
+            "number": 616,
+            "state": "MERGED"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 40.0
+            },
+            "status": {
+              "name": "Done"
+            },
+            "actual": {
+              "number": 0.0784
+            },
+            "coverage": {
+              "text": "Partial through 2026-11-30T14:36:40.055000Z"
+            },
+            "disposition": null,
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 616,
+                    "state": "MERGED"
+                  },
+                  {
+                    "number": 623,
+                    "state": "MERGED"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "native_agent_cost_sha256": "7a61e94be7efca77cda21890ef90f29f6cc1a8976820e4c94fd1f45a25b21b3a"
+    },
+    {
+      "number": 484,
+      "state": "OPEN",
+      "stateReason": null,
+      "closedAt": null,
+      "closedByPullRequestsReferences": {
+        "nodes": []
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "rank": {
+              "number": 150.0
+            },
+            "status": {
+              "name": "Ready for Planning"
+            },
+            "actual": null,
+            "coverage": null,
+            "disposition": null,
+            "linked": null
+          }
+        ]
+      }
+    }
+  ]
+}
