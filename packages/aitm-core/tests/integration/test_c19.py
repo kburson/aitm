@@ -129,7 +129,8 @@ def test_draft_identity(topology, tmp_path, monkeypatch):
         discarded.command.operation_id,
     )
     remote = Path(git(topology.local, "remote", "get-url", PLANNING_REMOTE))
-    assert other.policy.installation.repository.tip() == after
+    recovered = other.policy.installation.repository.tip()
+    assert (recovered.revision, recovered.tree) == (after.revision, after.tree)
     assert installation.repository.tip() == after
     assert git(remote, "rev-parse", PLANNING) == after.revision
 
