@@ -16,7 +16,7 @@ from aitm_core.models.evidence import (
     DeliveryAdmitted,
     DeliveryVerified,
 )
-from aitm_core.models.lifecycle import StateChange
+from aitm_core.models.lifecycle import LinkChange, StateChange
 from aitm_core.models.operations import (
     AuthorityOrigin,
     Operation,
@@ -141,6 +141,7 @@ def _closeout(
         "core.session.ended",
         "core.action.pending",
         "core.execution.recorded",
+        "core.link.changed",
     }
     if any(
         event.type not in permitted
@@ -151,6 +152,23 @@ def _closeout(
         for event in appends
     ):
         return False
+    links = [event for event in appends if event.type == "core.link.changed"]
+    origin = receipt.expansion_origin
+    if len(links) != int(origin is not None):
+        return False
+    if origin is not None:
+        relationships = state.domains["lifecycle"].relationships
+        expected = relationships.model_copy(
+            update={
+                "blocking": tuple(
+                    number for number in relationships.blocking if number != origin
+                )
+            }
+        )
+        if origin not in relationships.blocking or LinkChange.model_validate_json(
+            dumps(links[0].data)
+        ) != LinkChange(before=relationships, after=expected):
+            return False
     transitions = [event for event in appends if event.type == "core.state.changed"]
     closures = [event for event in appends if event.type == "core.attempt.closed"]
     if len(transitions) != 1 or len(closures) != 1:
