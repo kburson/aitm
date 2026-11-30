@@ -352,7 +352,11 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     genesis = empty_planning_root(tmp_path)
     git(tmp_path, "update-ref", PLANNING, genesis)
     commit_file(tmp_path, ".aitm.toml", settings_at(genesis).encode())
-    base = commit_file(tmp_path, WORKFLOW, PROFILE)
+    configured_profile = PROFILE.replace(
+        b'id = "closed"\nlabel = "Close"\n',
+        b'id = "closed"\nlabel = "Close"\naction = ["core.backlog.project"]\n',
+    )
+    base = commit_file(tmp_path, WORKFLOW, configured_profile)
     repo = Repository(tmp_path, PLANNING)
     anchor = installation(repo, genesis)
     target = DeliveryTarget(repository=anchor.code_repository, ref="refs/heads/trunk")
@@ -488,9 +492,32 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         loads(raw)["operation_id"] == restarted["operation_id"]
         for story in (16, 17)
         for raw in graph.logs[story_event_path(story)].splitlines()[
-            -(7 if story == 16 else 3) :
+            -(8 if story == 16 else 3) :
         ]
     )
+    actions = graph.states[16].domains["evidence"].actions
+    assert len(actions) == 1
+    retained = next(iter(actions.values()))
+    assert retained.pending.origin_operation == restarted["operation_id"]
+    assert retained.pending.attempt == binding.attempt
+    assert retained.pending.workflow == graph.stories[16].workflow_state
+    assert retained.result is None
     retro.write_text("A later edit is a different closeout.\n")
     assert cli(tmp_path, "signoff", *args)["local"] == "refused"
     assert repo.tip() == landed
+    assert (
+        cli(
+            tmp_path,
+            "actions",
+            "retry",
+            "16",
+            restarted["operation_id"],
+            "core",
+            "core.backlog.project",
+            "1",
+            "1",
+        )["local"]
+        == "completed"
+    )
+    after = read_graph(repo, repo.tip()).states[16].domains["evidence"].actions
+    assert after[retained.pending.key].result.outcome == "completed"

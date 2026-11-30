@@ -11,6 +11,9 @@ from pydantic import ConfigDict, Field, model_validator
 
 from aitm_core.activity import retained_activity
 from aitm_core.evidence import CloseEvidence, inspect_close_evidence
+from aitm_core.ext.api import CapabilitySlot
+from aitm_core.ext.registry import load_extensions
+from aitm_core.machine.actions import PROJECTION, pending_scope
 from aitm_core.machine.guards import GuardCall, GuardDecision
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
@@ -569,6 +572,38 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         *_stop_rows(context, view.story, attempt, "signoff", disposition),
         ("core.session.ended", ended, "end-session"),
     ]
+    pending = []
+    if disposition == "delivered":
+        registry = load_extensions(
+            view.policy,
+            view.authority.ports.extension_declarations,
+            builtins=(PROJECTION,),
+        )
+        node = next(
+            state for state in profile.states if state.id == destination.state_id
+        )
+        for identifier in node.action:
+            registration = registry.resolve(identifier, placement="action").registration
+            if registration is None:
+                raise SignoffRefused(f"Terminal action is unavailable: {identifier}.")
+            if (
+                isinstance(registration, CapabilitySlot)
+                and registration.execution == "queued"
+                and (
+                    not registration.scope.story_kinds
+                    or view.life.kind in registration.scope.story_kinds
+                )
+            ):
+                label = f"action:{identifier}"
+                scope = pending_scope(
+                    registry,
+                    registration,
+                    identity,
+                    attempt.started.attempt,
+                    destination,
+                )
+                rows.append(("core.action.pending", scope, label))
+                pending.append(f"{identity}:{label}:{view.story}")
     origin, siblings, related_reads = _related(
         view, context, disposition, rows, close_path
     )
@@ -636,6 +671,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
                 *siblings,
             ),
         ),
+        pending_actions=tuple(pending),
     )
 
     def authorize(owner, change):
