@@ -1,0 +1,18 @@
+{
+  "issue": 48,
+  "native_closed": "2026-11-30T03:26:29Z",
+  "project_done": "2026-11-30T03:26:28Z",
+  "read_back": "2026-11-30T03:26:39.563935+00:00",
+  "closure_reason": "COMPLETED",
+  "linked_pull_requests": [
+    {
+      "number": 613,
+      "state": "MERGED"
+    },
+    {
+      "number": 605,
+      "state": "MERGED"
+    }
+  ],
+  "origin_planning_delivery": "71e5f8558daf0bc2d62950e6a1b2aafc16c89aa9"
+}
