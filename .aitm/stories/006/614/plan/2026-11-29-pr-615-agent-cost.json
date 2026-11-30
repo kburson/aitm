@@ -1,0 +1,78 @@
+{
+  "cutoff_utc": "2026-11-30T03:01:31.041714+00:00",
+  "codex_source_sha256": "51f804fa50837cfa5a2e1f154701c29b2e2d5a5c322225a73e47ccfa1a849c9e",
+  "claude_source_sha256": "0a9b47fe714ad03793ba33ed7ee258ae8124c2ceec44d6c9aad1bb41ad266bcb",
+  "turns": [
+    {
+      "turn": "Codex coordinator turn 1",
+      "cached_input": 9121152,
+      "new_input": 33207,
+      "output": 10146,
+      "model_calls": 23,
+      "coverage": "Qualified recorded calls before cutoff, story portion only"
+    },
+    {
+      "turn": "Codex coordinator turn 2",
+      "cached_input": 2070272,
+      "new_input": 398109,
+      "output": 1554,
+      "model_calls": 6,
+      "coverage": "Qualified recorded calls before cutoff, story portion only"
+    },
+    {
+      "turn": "Codex coordinator turn 3",
+      "cached_input": 49148544,
+      "new_input": 281676,
+      "output": 84138,
+      "model_calls": 227,
+      "coverage": "Qualified recorded calls before cutoff, story portion only"
+    },
+    {
+      "turn": "Claude Opus 5.5 XPR round 1",
+      "cached_input": 598529,
+      "new_input": 50347,
+      "output": 8945,
+      "model_calls": 14,
+      "coverage": "Native usage, duplicate message IDs removed"
+    },
+    {
+      "turn": "Claude Opus 5.5 XPR round 2",
+      "cached_input": 336030,
+      "new_input": 12048,
+      "output": 3542,
+      "model_calls": 5,
+      "coverage": "Native usage, duplicate message IDs removed"
+    },
+    {
+      "turn": "Original unresolved XPR launch",
+      "cached_input": null,
+      "new_input": null,
+      "output": null,
+      "model_calls": null,
+      "coverage": "No qualified provider usage attributed"
+    },
+    {
+      "turn": "Grok 4.7 source review",
+      "cached_input": 2048,
+      "new_input": 31641,
+      "output": 16821,
+      "model_calls": 1,
+      "coverage": "Exact native reviewer call"
+    }
+  ],
+  "claude_invocation_boundaries": [
+    {
+      "round": 1,
+      "invoked_at_utc": "2026-11-30T02:15:40Z",
+      "response_at_utc": "2026-11-30T02:17:50Z",
+      "engagement": "Unknown within invocation"
+    },
+    {
+      "round": 2,
+      "invoked_at_utc": "2026-11-30T02:18:54Z",
+      "response_at_utc": "2026-11-30T02:19:42Z",
+      "engagement": "Unknown within invocation"
+    }
+  ],
+  "billed_cost": "Unknown"
+}

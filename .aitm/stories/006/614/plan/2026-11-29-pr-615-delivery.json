@@ -1,0 +1,13 @@
+{
+  "landing": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+  "tree": "4ebb09f46818904197cafdea380239600513b745",
+  "ordered_parents": [
+    "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+    "3d6d5febdc93cf7fe8bdd268c62937947ad1f1ae"
+  ],
+  "synthetic_merge": "5c88410fe296bed6c92b07787f316acecf8e3f00",
+  "target_ref": "trunk",
+  "origin_trunk": "c6c8dc0cd23d971236305d26cc8dfb4cc7c05607",
+  "merged_at": "2026-11-30T02:57:02Z",
+  "github_and_git_verified": true
+}
