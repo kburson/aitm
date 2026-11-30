@@ -69,11 +69,14 @@ def installed_attempt(topology, *, participant_args=(), delivery_target=None):
 
 
 def bind_attempt(
-    anchor, code, advance_planning, *, participant_args=(), delivery_target=None
+    anchor,
+    code,
+    advance_planning,
+    *,
+    participant_args=(),
+    delivery_target=None,
+    workflow=PROFILE,
 ):
-    tree = anchor.repository.read_tree(code).tree
-    workflow = anchor.repository.read_blobs(tree, (WORKFLOW,))[WORKFLOW]
-    assert workflow is not None
     initial = loads(graduated())
     initial["data"]["initial_state"] = {
         "workflow_id": "project",
@@ -91,6 +94,7 @@ def bind_attempt(
     state_directory(anchor.repository).mkdir(parents=True, exist_ok=True)
     _record_installation(anchor, policy.revision)
     root = anchor.repository.root
+    tree = anchor.repository.read_tree(code).tree
     result = cli(
         root,
         "bind",

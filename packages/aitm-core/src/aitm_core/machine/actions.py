@@ -245,15 +245,22 @@ class ActionRunner:
         return self.run_pending(snapshot)
 
     def run_pending(self, snapshot: Snapshot) -> ActionBatchResult:
+        local_snapshot = self.installation.repository.tip()
+        if local_snapshot.store != snapshot.store:
+            return (self._hold("Pending actions belong to another planning store."),)
+        _, local = self._read(local_snapshot)
+        local_records = _records(local)
+        if not local_records:
+            return ()
         verified = self._qualified()
         if verified is None:
-            _, local = self._read(snapshot)
             pending_publications = tuple(
                 key
-                for record in _records(local)
+                for record in local_records
                 if record.results
                 and self._recover_result(
-                    snapshot, key := ActionKey.retained(self.story, record.pending)
+                    local_snapshot,
+                    key := ActionKey.retained(self.story, record.pending),
                 )
             )
             if not pending_publications:

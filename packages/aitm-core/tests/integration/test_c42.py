@@ -365,7 +365,11 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         return publish_fixture(repo, repo.tip(), {path: raw}, "fixture-init").revision
 
     _, binding = bind_attempt(
-        anchor, base, advance, delivery_target=target.model_dump()
+        anchor,
+        base,
+        advance,
+        delivery_target=target.model_dump(),
+        workflow=configured_profile,
     )
     git(tmp_path, "switch", "-q", "verification")
     source_commit = commit_file(tmp_path, "feature.md", b"reviewed bytes\n")
