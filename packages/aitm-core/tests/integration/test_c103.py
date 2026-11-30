@@ -1,11 +1,16 @@
 """Prove the installed delivery fence through a lost Git target effect."""
 
+import pytest
+
 from aitm_core.cli.evidence import handle as evidence_command
 from aitm_core.cli.lifecycle import handle as lifecycle_command
 from aitm_core.delivery import mutate
 from aitm_core.delivery.reconcile import reconcile_delivery, target_tip
+from aitm_core.models.attempts import BindingPurpose
+from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.relationships import read_graph
+from aitm_core.store.workspace import AuthorityUnavailable, BindRequest
 from tests.integration.test_c28 import PROFILE
 from tests.integration.test_c41 import admitted_review
 from tests.integration.test_c102 import REWORK
@@ -44,6 +49,22 @@ def test_uncertain_delivery_fences_mutation_until_exact_result_can_be_signed_off
     retained_claim = repo.tip()
     held = lifecycle_command(("abandon",), (*args, "--reason", "Competing close"))
     assert held.local == LocalOutcome.REFUSED, held
+    assert repo.tip() == retained_claim
+    prior = authority.require()
+    branch = "refs/heads/competing-work"
+    fresh = BindRequest(
+        authority.workspace.installation,
+        StoryRef(story=16),
+        BindingPurpose.IMPLEMENTATION,
+        "successor",
+        attempt="competing-attempt",
+        branch=branch,
+        source=prior.source,
+        branch_mode="scrap",
+    )
+    with pytest.raises(AuthorityUnavailable, match="delivery-observation-unresolved"):
+        authority.workspace.recover_binding(fresh, prior.identity, prior.generation)
+    assert target_tip(repo, branch) is None
     assert repo.tip() == retained_claim
 
     # Complete the previously issued fixture effect, then recover through observation.

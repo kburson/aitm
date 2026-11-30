@@ -269,6 +269,37 @@ def _permitted(
     return False
 
 
+def _retained_delivery(
+    state: StoryState,
+) -> tuple[tuple[DeliveryAdmitted, ...], tuple[DeliveryVerified, ...]]:
+    active = current_attempt(state)
+    if active is None:
+        return (), ()
+    attempt = active.started.attempt
+    return (
+        tuple(
+            row
+            for row in facts(state, "core.delivery.admitted")
+            if row.attempt == attempt
+        ),
+        tuple(
+            row
+            for row in facts(state, "core.delivery.verified")
+            if row.attempt == attempt
+        ),
+    )
+
+
+def implementation_binding_hold(state: StoryState) -> str | None:
+    """Reject a new binding before it can stage any worktree or ref effects."""
+    claims, results = _retained_delivery(state)
+    if results:
+        return "verified-delivery-mutation-fenced"
+    if claims:
+        return "delivery-observation-unresolved"
+    return None
+
+
 def admit_after_delivery_observation(
     snapshot: Mapping[int, StoryState], operation: Operation
 ) -> PreflightResult:
@@ -276,20 +307,9 @@ def admit_after_delivery_observation(
     protected = False
     for story in sorted(_affected_stories(operation)):
         state = snapshot.get(story)
-        active = current_attempt(state) if state is not None else None
-        if state is None or active is None:
+        if state is None:
             continue
-        attempt = active.started.attempt
-        claims = tuple(
-            row
-            for row in facts(state, "core.delivery.admitted")
-            if row.attempt == attempt
-        )
-        results = tuple(
-            row
-            for row in facts(state, "core.delivery.verified")
-            if row.attempt == attempt
-        )
+        claims, results = _retained_delivery(state)
         if not claims and not results:
             continue
         if (
