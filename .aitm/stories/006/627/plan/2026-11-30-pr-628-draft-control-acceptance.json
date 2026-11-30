@@ -1,0 +1,29 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "960fd3bb7e94db31aa9b34031e31a678f96f00b7",
+  "merge": "2c81f0ea4a583266518dbc4ef49934b1a2fe1f2a",
+  "tree": "fadd80417cbbfab0722c941ac96e85173f131022",
+  "ordered_parents": [
+    "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "960fd3bb7e94db31aa9b34031e31a678f96f00b7"
+  ],
+  "model": "grok-4.7-build",
+  "review_purpose": "draft gate controls",
+  "draft_during_review": true,
+  "started_at": "2026-11-30T15:54:59Z",
+  "returned_at": "2026-11-30T15:58:42Z",
+  "packet_bytes": 176344,
+  "packet_sha256": "84a66dd0802dea63c0943f3094b0bf35bf5cbfe11379e4ab5675b8738b8fda5d",
+  "complete_packet_verified_in_transcript": true,
+  "stop_reason": "end_turn",
+  "turns": 1,
+  "model_calls": 1,
+  "tool_calls": 0,
+  "verdict": "PASS",
+  "usage": {
+    "cached_input": 1536,
+    "new_input": 57376,
+    "output": 13459,
+    "verified_billed_cost": null
+  }
+}

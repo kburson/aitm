@@ -1,0 +1,17 @@
+{
+  "observations": 4074,
+  "usage_full_retry_exit": 0,
+  "timed_rows": 5902,
+  "core_tooling_rerun": 8,
+  "over_5_nodes": 65,
+  "before_git": 7882,
+  "after_git": 5703,
+  "full_wall": 1075.5669100834057,
+  "final_tooling_wall": 0.4518660828471184,
+  "artifact_sha256": {
+    "retro/2026-11-30-627-test-optimization.md": "524b2cfa5791e9c066029e2c0f8c8271d2f66eec96d938078b6d183e9af78df9",
+    "attachments/2026-11-30-627-per-test-timings.csv": "dda3bced3eeb2c0517ece6e59f484d6738e06d5b2ec433e45404e5be82744c7a"
+  },
+  "method": "Primary full macOS sequence, properly rooted native lane, serial Usage rerun, final Core tooling and exact hosted reconciliation.",
+  "draft_pr": 628
+}

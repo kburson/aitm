@@ -1,0 +1,54 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "960fd3bb7e94db31aa9b34031e31a678f96f00b7",
+  "merge": "2c81f0ea4a583266518dbc4ef49934b1a2fe1f2a",
+  "ordered_parents": [
+    "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "960fd3bb7e94db31aa9b34031e31a678f96f00b7"
+  ],
+  "tree": "fadd80417cbbfab0722c941ac96e85173f131022",
+  "hosted_runs": {
+    "repository": {
+      "id": 46454787435,
+      "attempt": 1,
+      "url": "https://github.com/kburson/aitm/actions/runs/46454787435",
+      "started_at": "2026-11-30T15:49:41Z",
+      "jobs": {
+        "quality": "success",
+        "python": "success",
+        "python-base": "success",
+        "file-checks": "success",
+        "collect-evidence": "success",
+        "aitm-ci": "success"
+      }
+    },
+    "core": {
+      "id": 46454787453,
+      "attempt": 1,
+      "url": "https://github.com/kburson/aitm/actions/runs/46454787453",
+      "started_at": "2026-11-30T15:49:41Z",
+      "jobs": {
+        "Core test plan": "success",
+        "Core tests (git-4)": "success",
+        "Core tests (git-3)": "success",
+        "Core tests (git-2)": "success",
+        "Core tests (git-5)": "success",
+        "Core tests (git-1)": "success",
+        "Core tests (unit)": "success",
+        "Core Python": "success"
+      }
+    }
+  },
+  "linux_full_collections": {
+    "aitm-usage": {
+      "unit": 1644,
+      "integration": 142,
+      "total": 1786
+    },
+    "aitm-core": {
+      "unit": 1323,
+      "integration": 114,
+      "total": 1437
+    }
+  }
+}

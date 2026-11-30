@@ -1,0 +1,62 @@
+{
+  "attempt": 1,
+  "lanes": {
+    "git-1": {
+      "job_id": 141967763477,
+      "junit_ms": 84026,
+      "junit_sha256": "51928e21a42161a73067cdd9a071236f79a7af250a3ae775e7543d83ddb5baa7",
+      "nodes": 35,
+      "step_end": "2026-11-30T15:41:10Z",
+      "step_start": "2026-11-30T15:39:42Z"
+    },
+    "git-2": {
+      "job_id": 141967763676,
+      "junit_ms": 75340,
+      "junit_sha256": "cce2c971076b64b3ac2b7d9a85df7ae7dad605182f180e032205804d1377c8d1",
+      "nodes": 10,
+      "step_end": "2026-11-30T15:41:07Z",
+      "step_start": "2026-11-30T15:39:48Z"
+    },
+    "git-3": {
+      "job_id": 141967763690,
+      "junit_ms": 79771,
+      "junit_sha256": "16df7babccb4e4abdcf8a94473c7963c343cb8e7a8c414399e35dc629f13814b",
+      "nodes": 12,
+      "step_end": "2026-11-30T15:41:06Z",
+      "step_start": "2026-11-30T15:39:43Z"
+    },
+    "git-4": {
+      "job_id": 141967763934,
+      "junit_ms": 55911,
+      "junit_sha256": "57ee0028d88d54197c294770e15f2482b135706c09419dfb997333dce202992f",
+      "nodes": 34,
+      "step_end": "2026-11-30T15:40:43Z",
+      "step_start": "2026-11-30T15:39:44Z"
+    },
+    "git-5": {
+      "job_id": 141967763558,
+      "junit_ms": 82521,
+      "junit_sha256": "ab0fe4ef445acf975b193f1e8ee2043b824e6b36eeec013d650b3f89226da5ad",
+      "nodes": 23,
+      "step_end": "2026-11-30T15:41:07Z",
+      "step_start": "2026-11-30T15:39:41Z"
+    },
+    "unit": {
+      "job_id": 141967763411,
+      "junit_ms": 1546,
+      "junit_sha256": "ff3641ce98a5b45b1b9f826c8d09e3b0c8d60591cac38020c7808f17a1852b7a",
+      "nodes": 1323,
+      "step_end": "2026-11-30T15:39:54Z",
+      "step_start": "2026-11-30T15:39:48Z"
+    }
+  },
+  "run": 46452805017,
+  "source": {
+    "commit": "0c00605596310d70f796004ba6a52f0010215b59",
+    "parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "bdff5ec48607281b596d49d64089aeef9dc57119"
+    ],
+    "tree": "a967137cf95a6ec37f003de110d10bf05a24fc7d"
+  }
+}
