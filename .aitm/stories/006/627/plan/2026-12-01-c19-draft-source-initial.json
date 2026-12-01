@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 133743,
+      "outputTokens": 9181,
+      "cacheReadInputTokens": 1536,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.1099356
+    }
+  },
+  "tool_calls": 0,
+  "tested": {
+    "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "head": "15ae867bfe41e2df6f5d348fe639e70d962e69bc",
+    "merge": "25a11a2ed3022b8aceb05a2364ceb6a2665b677a",
+    "tree": "ccd6fd3b6136455fbedb4634d2415eb040956e80",
+    "ordered_parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "15ae867bfe41e2df6f5d348fe639e70d962e69bc"
+    ]
+  },
+  "packet_bytes": 482480,
+  "packet_sha256": "4c550a5a2bcdc0304d7caa5118efff733fe2e46b788e912063f3bcc636849504",
+  "started_utc": "2026-12-01T15:27:04Z",
+  "ended_utc": "2026-12-01T15:30:00Z",
+  "complete_response": "FAIL\n\nThe synthetic merge is base `a506d168498595d62bb7cc8ca36ad869e87065cd`, head `15ae867bfe41e2df6f5d348fe639e70d962e69bc`, synthetic `25a11a2ed3022b8aceb05a2364ceb6a2665b677a`, ordered parents `a506d168498595d62bb7cc8ca36ad869e87065cd` `15ae867bfe41e2df6f5d348fe639e70d962e69bc`, tree `ccd6fd3b6136455fbedb4634d2415eb040956e80`.\n\n`packages/aitm-core/tests/unit/test_c19_workflow.py` is the already accepted C19 body (`fb107b21`). It still drives production `Intake`, `GitBackend.transact`, `CommandService.execute`, `Publisher` (`_push`, `_replay`, `request`, `_retain_ref`), `cli.drafts.handle`, `reconcile`, `services.backend`, `ref_gate`, and `validate_history`, with `refresh_refs` as the only fetch replacement. The three isolated runs stay at 0 top-level and 0 descendant Git starts, and every new case is far under 5 seconds. The archived C19 figure remains 5,703 top-level and 359 descendant starts over 63.280 s. This draft is not suite-budget compliant, and #627 stays open.\n\nThe file this head actually deletes is not that accepted source. Full-diff `test_c19.py` is blob `9744d71b638e3de27d1649ea804aeb3ac5f001f8`, not the reviewed `0690d3e5` file. The deleted test also requires a real installed `idea add` and `idea list` with `publication == verified`, a production `Intake.create_draft`, and a second clone whose production `discard_draft` wins the tombstone race. The unit file only seeds discard blobs and builds the winner with `Tombstone` plus `competing_commit`. `test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity` replaces `Intake` with a `SimpleNamespace`, so those production assertions are gone.\n\nThe same diff drifts past the C19 batch boundary and the accepted `5868ff07` tree `21c0f565`. It deletes integration `test_c38.py`, `test_c95.py`, and `test_c595.py`, removes `test_admit_stop_orders`, and rewrites `tools/ci/core_shards.py` plus `core_integration_durations.json`. That duration inventory still names the deleted C19, C22, C32, C38, C595, and C95 nodes while dropping the old five-way heavy-module split. Those edits opt out other workflows and cut more than the measured C19 calls.\n\nREVIEW COMPLETE"
+}
