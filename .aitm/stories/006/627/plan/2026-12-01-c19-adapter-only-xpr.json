@@ -1,0 +1,20 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "85f76e27bd52ed30bf3ce300635c078a56643e3d00b7c49c93c6f15905560abd",
+  "packet_bytes": 178760,
+  "packet_sha256": "ce57331cded45986b5d8b6a1b3c9d6c3b34d84aca1add3b891dc7b8de68ba4fb",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 47118,
+      "outputTokens": 14294,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.061744
+    }
+  },
+  "tool_calls": 0,
+  "started_utc": "2026-12-01T15:19:55Z",
+  "ended_utc": "2026-12-01T15:23:53Z",
+  "complete_response": "PASS\n85f76e27bd52ed30bf3ce300635c078a56643e3d00b7c49c93c6f15905560abd\n\nVerified coverage: the five replacements preserve the source outcomes against `Intake`, `GitBackend.transact`, `CommandService.execute`, `Publisher.publish` (`_push`, `_replay`, `request`, `_retain_ref`), `cli.dispatch.publish`, `reconcile`, `services.backend`, `ref_gate`, and `validate_history`, with `refresh_refs` as the only fetch replacement. The callback keeps `views.local` on the seeded code commit at `Freshness.FRESH`, `SharedFrontier` `VERIFIED` at the live shared tip, and matching TOML routing so `resolve_policy` keeps `writes_fenced` false. `create_commit` subjects and `cat-file commit` parents stay on one store for later `draft-discard-` ids. Atomic CLI requires completed/verified, one pre-discard parent, joint deletion, pinned prior bytes, one tombstone with entity, operation id, prior tree, folder tree, and attachment digest, `cat-file -t <saved draft tree> == tree`, shared/local identity, and the cold `Intake._retry` ancestry path with the same operation id. Collision requires a first result of local completed, publication pending, and a recovery ref, then a retry whose command publication is verified, with distinct operation ids, real reconcile to the verified shared prefix, the original recovery ref still naming the losing revision, and both tombstone paths and entities. Lost CAS requires the `AITM operation draft-discard-` subject, local conflict, retained discard request, no winner record or tombstone, retry local completed and publication verified on the competing parent, and shared `.aitm/README.md` equal to `b'Concurrent change\\n'`. Disjoint and attachment races require local completed and correct expected-old leases. Disjoint requires verified publication, the competing parent, tombstone entity, retained draft tree typed `tree`, and `b'Concurrent planning write'`. Attachment requires pending recovery of the original candidate, shared tip left on the competitor, `Draft body`, attachment `b'Concurrent planning write'`, and an unchanged tombstone inventory. Real plan validation must refuse an invalid retained candidate. `test_c19_intake.py` and `test_git_adapter_contract.py` stay, the listed raw shapes cover the production calls, unknown commands fail closed, and the 5,703 archive and open #627 zero-start budget stay intact.\n\nPLAN REVIEW COMPLETE"
+}
