@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 113994,
+      "outputTokens": 17145,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.11303572
+    }
+  },
+  "tool_calls": 0,
+  "tested": {
+    "merge": "aa9458a8aa284d00f4f93b78847f45cf3a24d21b",
+    "tree": "21c0f5656353160004612c7edf42c37cdc28782a",
+    "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "head": "5868ff07dc59e12052ca7fa05e9a8c7b8f8211f9",
+    "ordered_parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "5868ff07dc59e12052ca7fa05e9a8c7b8f8211f9"
+    ]
+  },
+  "packet_bytes": 416393,
+  "packet_sha256": "5cf0a484c089643fdc90f690f2b1fd7f4b468e65599eeaca8b51275fc021ea45",
+  "started_utc": "2026-12-01T14:49:18Z",
+  "ended_utc": "2026-12-01T14:54:03Z",
+  "complete_response": "PASS\n\nThe synthetic merge is base `a506d168498595d62bb7cc8ca36ad869e87065cd`, head `5868ff07dc59e12052ca7fa05e9a8c7b8f8211f9`, synthetic `aa9458a8aa284d00f4f93b78847f45cf3a24d21b`, parents `a506d168498595d62bb7cc8ca36ad869e87065cd` `5868ff07dc59e12052ca7fa05e9a8c7b8f8211f9`, tree `21c0f5656353160004612c7edf42c37cdc28782a`.\n\nC22 deletes `test_graduate_links` and keeps `OWNER`, `STAMP`, `PROFILE`, `install_profile`, `create_draft`, `with_attempt`, and `graduation_preflight`. The replacement file has no live Git process: seeded story, draft, and attachment bytes sit on `GraduationStore` over the C595 memory ref, with parent links, related reads, and an in-process `for-each-ref` namespace of `refs/heads/records` and `refs/heads/trunk`.\n\n`test_graduation_and_reciprocal_links_on_pinned_memory` drives real `prepare_draft`, `IdentityAuthority` reserve/dispatch, `finalize_external_identity`, `link`, `evaluate_operation`, and folded events. Story 43 is parented to epic 16, issue 43, one commit from the pre-finalization parent, `VERIFIED`, draft and attachment moved, unpublished worktree bytes and sync-recovery copies retained, and the looked-up lease inactive. Retry stays `COMPLETED` on the same tip with one send. The forward `blocked-by` link is local `COMPLETED`; the inverse raises cycle with the tip unchanged and `provider.sent` still one entry before story 44. The plan-entry case is in that same seeded flow: pin mismatch is `CONFLICT`/`PENDING` with story 44 absent, unregistered preflight is local and preflight `UNAVAILABLE` with no write, and the registered `graduation_preflight` sees only the selected operation. The successful build records distinct candidate operation IDs, the pre-finalization parent, shared child/origin operation identity, `source_kind == \"plan-entry\"`, title `Plan entry`, reciprocal `blocking`/`blocked_by`, the literal `story.md` blocking bytes, no child draft, two sends, and the same branch namespace after story 43, its retry, and story 44.\n\n`test_invalid_finalizer_and_changed_workflow_preserve_tip` uses the production registry and `build` for `FoldIntegrityError` and overlapping `GraduationConflict` with the tip unchanged, then `ordinary_finalization()` and real `prepare_mutation` through `commit`. The replacement policy keeps the route file, changes the workflow digest, and advances revision and tree; the result is `CONFLICT` with workflow-changed evidence and no write. Outcome decisions are not stubbed.\n\nThe three isolated samples are Git starts 0. Setup/call/teardown sums to 0.052 s, 0.052 s, and 0.052 s, with whole-process walls 0.41360970865935087 s, 0.4912322908639908 s, and 0.4127087090164423 s. The archived 14,372 / 541 / 241.798 s figures stay archival only. Hosted qualification is outside this source review.\n\nREVIEW COMPLETE"
+}
