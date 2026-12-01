@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "model": {
+    "grok-4.7-build": {
+      "inputTokens": 110153,
+      "outputTokens": 18368,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.11291876
+    }
+  },
+  "tool_calls": 0,
+  "packet_sha256": "c378b4c40db5f34b7ce4b8d70e065a9c52e3b318b339e58756c0827a9896945e",
+  "packet_bytes": 401742,
+  "started_utc": "2026-12-01T03:26:23Z",
+  "ended_utc": "2026-12-01T03:31:42Z",
+  "tested": {
+    "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "head": "a1671f41886ee5021e572aa1f7b07390d49f72aa",
+    "merge": "2ed30f85317b90f409b747e49f6ee414d1c32ffc",
+    "tree": "c5022690f8c8355b54384b45c2b4033a802f4e27",
+    "ordered_parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "a1671f41886ee5021e572aa1f7b07390d49f72aa"
+    ]
+  },
+  "complete_response": "PASS\n\nNo blockers in the C32/C595 adapter-only extension. The migrated workflows are zero-Git unit tests, the production Git adapter is stubbed at `subprocess.run`, and the shipped Core CI gates still match the accepted scope.\n\nBase: `a506d168498595d62bb7cc8ca36ad869e87065cd`\nHead: `a1671f41886ee5021e572aa1f7b07390d49f72aa`\nMerge: `2ed30f85317b90f409b747e49f6ee414d1c32ffc`\nOrdered parents: `a506d168498595d62bb7cc8ca36ad869e87065cd` `a1671f41886ee5021e572aa1f7b07390d49f72aa`\nTree: `c5022690f8c8355b54384b45c2b4033a802f4e27`\n\nC32 live `test_admit_stop_orders` and its cancel/local-only helpers are gone. `installed_attempt`, `bind_attempt`, and `overrun_activity` stay for the other consumers. The unit cohort drives real `AdmissionService` admission, replay, unqualified planning/shared refusal, local-only `NOT_APPLICABLE`, one-shot dispatch, filesystem `Workspace` locking, time-limit precedence over late passed and drifted failed results, and the stale-worker pending outcome with independent losing and winning tips. Ref updates go through shared `MemoryRefs`.\n\nC595 integration nodes are deleted. Unit tests seed memory bytes and drive real `IdentityAuthority` write/preflight plus `reconcile_stopped_expansion`: stop before claim sends nothing, stop after claim keeps generation and origin digest with no send, lost reply reconciles issue 42 once after restart, stories stay `{16}` with no `blocked_by`, and story 17 keeps ordered `sender-fenced` / `no-child`, refuses contradictory issue 43, and still exposes it from `observe_stopped`. The existing exact-claim fence proof remains.\n\n`test_git_adapter_contract.py` stubs every Git reply. It covers cat-file stdin and framing (spaces, binary, missing, tree, truncated/malformed, newline rejected before launch), direct/missing/symbolic/malformed refs, `read_tree`, expected-old CAS on both the scripted adapter and `MemoryRefs`, ls-remote exits 0, 2, and 128 with no ref writes on failure, and push readback through `CommandService` (`VERIFIED` when the remote record is observed, `PENDING` on stale-info porcelain). `_push` does not decide from stderr.\n\nThree serial samples list those unit nodes, record setup/call/teardown, and show `Git_starts_in_run` 0. Suite wall is about 0.636\u20130.652s, against the archived live C32/C595 timings, with no suite-wide speedup claim. New tests sit under `tests/unit`, so the 92% unit floor and strict under-8% integration gate still apply. `core-ci.yml` is unchanged. Retired C32/C595 ids left in `core_integration_durations.json` are not collected; the duration reader already ignores unknown nodes. Hosted qualification is outside this review. Legacy live stories were not required to move.\n\nREVIEW COMPLETE"
+}
