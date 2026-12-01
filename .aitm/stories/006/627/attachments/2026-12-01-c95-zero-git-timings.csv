@@ -1,0 +1,7 @@
+sample,pytest_classname,pytest_case,setup_call_teardown_s,suite_wall_s,Git_starts_in_run
+1,tests.unit.test_c95,test_managed_selection_retains_exact_receipts_and_never_launders_failure[captured-export],0.048,0.5551154585555196,0
+1,tests.unit.test_c95,test_managed_selection_retains_exact_receipts_and_never_launders_failure[contained],0.05,0.5551154585555196,0
+2,tests.unit.test_c95,test_managed_selection_retains_exact_receipts_and_never_launders_failure[captured-export],0.046,0.4957129592075944,0
+2,tests.unit.test_c95,test_managed_selection_retains_exact_receipts_and_never_launders_failure[contained],0.037,0.4957129592075944,0
+3,tests.unit.test_c95,test_managed_selection_retains_exact_receipts_and_never_launders_failure[captured-export],0.047,0.5838266247883439,0
+3,tests.unit.test_c95,test_managed_selection_retains_exact_receipts_and_never_launders_failure[contained],0.037,0.5838266247883439,0
