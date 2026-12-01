@@ -1,0 +1,18 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "6f003faba6e684c97da170406e6c9b6fbbf9be33956bc430cdfb6e9555fae9dd",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 10420,
+      "outputTokens": 11091,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03025524
+    }
+  },
+  "tool_calls": 0,
+  "started_utc": "2026-12-01T14:44:16Z",
+  "ended_utc": "2026-12-01T14:46:53Z",
+  "complete_response": "PASS\ndigest 6f003faba6e684c97da170406e6c9b6fbbf9be33956bc430cdfb6e9555fae9dd\n\nThe plan keeps the shared C22 helpers and PR #628, and it moves only `test_graduate_links` into two seeded unit nodes. Those nodes cover story 43 finalization and retry, the reciprocal blocked-by link and cycle, plan-entry issuance with README pin mismatch, unregistered and registered preflight, reciprocal edges, literal `story.md` bytes, and workflow-drift refusal with an unchanged tip. Live Git is limited to a fake adapter plus a subprocess, socket, and Trace2 guard. The archived 14,372 / 541 / 241.798 s figures stay archival context. The new nodes are established before the old integration node is deleted, and the later suite, Ruff, collect, CI, and `#627` reporting steps leave the draft unmerged.\n\nPLAN REVIEW COMPLETE"
+}
