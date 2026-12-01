@@ -1,0 +1,19 @@
+{
+  "decision": "PASS",
+  "reviewer": "Grok 4.7",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14504,
+      "outputTokens": 4572,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0197336
+    }
+  },
+  "tool_calls": 0,
+  "started_utc": "2026-12-01T03:17:13Z",
+  "ended_utc": "2026-12-01T03:18:21Z",
+  "plan_sha256": "62ee8e6ff75797f65003dd45f56b7eabb57cd90d0789b6b254c1e69c4dd2bfce",
+  "complete_response": "PASS\n\nSHA-256: `62ee8e6ff75797f65003dd45f56b7eabb57cd90d0789b6b254c1e69c4dd2bfce` (owner-specified digest for this zero-tool review; not recomputed here).\n\n**Blockers:** none.\n\nThe plan now ties lease-rejected push porcelain and ls-remote success / exit 2 / exit 128 through production `Publisher._push`, `Publisher.publish`, `CommandService`, and `store.fetch._fetch`, with zero ref writes on failure and the same failure shape in the workflow preflight. Candidate staleness is specified on the memory repository `_run` path for symbolic-ref, rev-parse, and `read_tree`, with `_direct_ref` / `read_tree` subprocess-seam cases for valid, missing, symbolic, and malformed OID replies. One expected-old case set (advance once, stale reject with no write, create-missing, readback error, preserved winner) runs on both the shared memory ref primitive and `Repository.compare_and_swap` under a stub process. The earlier C32 and C595 assertion gaps (terminal-closed clock, retained non-effective passed and failed results, time-limit precedence, unchanged tips, winner-tree convergence, restarted `IdentityAuthority`, story sets `{16}` and `{16,17}`, one send, `observe_stopped`, space-safe and newline-rejected blob selectors) are explicit. Scope stays adapter-unit and draft-only, with a zero-Git guard.\n\nPLAN REVIEW COMPLETE"
+}
