@@ -1,0 +1,554 @@
+{
+  "counts": {
+    "git_descendant": 6477,
+    "git_direct": 148700,
+    "git_env_time_conflicts": 0,
+    "git_total": 155177,
+    "inferred_git": 487,
+    "invalid_trace_lines": 0,
+    "lanes": {
+      "core-collection": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 0
+      },
+      "core-git-1": {
+        "git_attribution": {
+          "pytest-env": 31108
+        },
+        "git_descendant": 1283,
+        "git_direct": 29825,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 1282,
+        "orphan_descendants": 0,
+        "python_git_attempts": 29825,
+        "python_other_launch_attempts": 22
+      },
+      "core-git-2": {
+        "git_attribution": {
+          "pytest-env": 31412
+        },
+        "git_descendant": 1440,
+        "git_direct": 29972,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 1440,
+        "orphan_descendants": 0,
+        "python_git_attempts": 29973,
+        "python_other_launch_attempts": 38
+      },
+      "core-git-3": {
+        "git_attribution": {
+          "pytest-env": 19391
+        },
+        "git_descendant": 584,
+        "git_direct": 18807,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 498,
+        "orphan_descendants": 0,
+        "python_git_attempts": 18892,
+        "python_other_launch_attempts": 84
+      },
+      "core-git-4": {
+        "git_attribution": {
+          "pytest-env": 19150
+        },
+        "git_descendant": 961,
+        "git_direct": 18189,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 940,
+        "orphan_descendants": 0,
+        "python_git_attempts": 18209,
+        "python_other_launch_attempts": 34
+      },
+      "core-git-5": {
+        "git_attribution": {
+          "pytest-env": 40205
+        },
+        "git_descendant": 1667,
+        "git_direct": 38538,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 1647,
+        "orphan_descendants": 0,
+        "python_git_attempts": 37634,
+        "python_other_launch_attempts": 26
+      },
+      "core-tooling": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 3
+      },
+      "core-unit": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 0
+      },
+      "macos-native": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 5
+      },
+      "repository-tooling": {
+        "git_attribution": {
+          "pytest-env": 11123,
+          "time-in-phase": 487
+        },
+        "git_descendant": 210,
+        "git_direct": 11400,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 210,
+        "orphan_descendants": 0,
+        "python_git_attempts": 13318,
+        "python_other_launch_attempts": 160
+      },
+      "usage-collection": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 0
+      },
+      "usage-fast-unit": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 0
+      },
+      "usage-local-integration": {
+        "git_attribution": {},
+        "git_descendant": 0,
+        "git_direct": 0,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 0,
+        "orphan_descendants": 0,
+        "python_git_attempts": 0,
+        "python_other_launch_attempts": 10
+      },
+      "usage-systems-integration": {
+        "git_attribution": {
+          "pytest-env": 2301
+        },
+        "git_descendant": 332,
+        "git_direct": 1969,
+        "git_env_time_conflicts": 0,
+        "invalid_trace_lines": 0,
+        "matched_trace2_child_events": 332,
+        "orphan_descendants": 0,
+        "python_git_attempts": 1969,
+        "python_other_launch_attempts": 97
+      }
+    },
+    "orphan_descendants": 0,
+    "python_git_attempts": 149820,
+    "python_other_launch_attempts": 479,
+    "unattributed_git": 0
+  },
+  "over_10_alert_count": 61,
+  "over_10_external_count": 313,
+  "over_5_count": 90,
+  "primary": [
+    "core-collection",
+    "usage-collection",
+    "core-unit",
+    "core-git-1",
+    "core-git-2",
+    "core-git-3",
+    "core-git-4",
+    "core-git-5",
+    "usage-fast-unit",
+    "usage-local-integration",
+    "usage-systems-integration",
+    "core-tooling",
+    "repository-tooling",
+    "macos-native"
+  ],
+  "primary_failures_and_passing_retry": [
+    [
+      "core-git-4",
+      "packages/aitm-core/tests/integration/test_c34.py::test_provision_policy",
+      "core-fixture-http-final-34"
+    ],
+    [
+      "core-git-4",
+      "packages/aitm-core/tests/integration/test_c35.py::test_captured_run",
+      "core-loopback-35"
+    ],
+    [
+      "core-git-5",
+      "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+      "core-native-containment-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_archive_rejects_tampered_subject_with_real_signature",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_authentic_bootstrap_archive_verifies_as_its_own_signature",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_authentic_canonical_proof_passes_with_offline_signature",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_full_selection_keeps_the_product_floor",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_malformed_path_selection_holds",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_mapped_selection_does_not_apply_the_product_floor",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_reviewed_candidate_binds_added_verifier_blob",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path0-aitm.ci-candidate/v1-schema]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path1-ffffffffffffffffffffffffffffffffffffffff-candidate head]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path10-skipped-lane]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path11-False-Python evidence]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path12-value12-product coverage]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path13-value13-helpers coverage]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path14-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-trusted base]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path15-0-child]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path16-other-Darwin]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path17-invalid-wheel]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path18-None-platform evidence]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path2-ffffffffffffffffffffffffffffffffffffffff-candidate base]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path3-ffffffffffffffffffffffffffffffffffffffff-candidate tested]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path4-ffffffffffffffffffffffffffffffffffffffff-candidate tree]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path5-42821747865-candidate run]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path6-2-candidate attempt]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path7-107-candidate pr]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path8-ffffffffffffffffffffffffffffffffffffffff-control]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path9-ffffffffffffffffffffffffffffffffffffffff-checkout]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change0-True]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change1-False]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change2-False]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change3-False]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change4-False]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_unchanged_candidate_recheck_detects_movement",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildConfigDigest]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildConfigURI]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildSignerDigest]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildSignerURI]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildTrigger]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[issuer]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[runInvocationURI]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[runnerEnvironment]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryDigest]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryIdentifier]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryRef]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryURI]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "repository-tooling",
+      "tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryVisibilityAtSigning]",
+      "repository-helper-coverage-final"
+    ],
+    [
+      "usage-systems-integration",
+      "packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues",
+      "usage-installed-runtime-retry"
+    ],
+    [
+      "usage-systems-integration",
+      "packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade",
+      "usage-installed-runtime-retry"
+    ],
+    [
+      "usage-systems-integration",
+      "packages/aitm-usage/tests/test_install.py::test_portable_supervisor_reaps_owned_service_across_controllers",
+      "usage-installed-runtime-retry"
+    ]
+  ],
+  "primary_outcomes": {
+    "failed": 54,
+    "passed": 4100,
+    "skipped": 2
+  },
+  "primary_outcomes_after_retries_on_same_tree": {
+    "passed": 4154,
+    "skipped": 2
+  },
+  "primary_skip_reasons": [
+    {
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "reason": "('<SOURCE>/packages/aitm-core/tests/integration/test_c37.py', 29, 'Skipped: requires actual Linux namespaces')",
+      "sample": "core-git-4"
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_grok_scope_receipts.py::test_linux_scope_staging_and_hook_recheck_external_process_incarnation[live-/bin/sh]",
+      "reason": "('<SOURCE>/packages/aitm-usage/tests/test_grok_scope_receipts.py', 820, 'Skipped: Requires the Linux proc filesystem')",
+      "sample": "usage-systems-integration"
+    }
+  ],
+  "primary_wall_s": 1049.560544013977,
+  "supplemental": [
+    "core-fixture-http-final-34",
+    "core-fixture-http-final-35",
+    "core-loopback-34",
+    "core-loopback-35",
+    "core-loopback-36",
+    "core-native-containment",
+    "core-native-containment-final",
+    "effort-wheel-import",
+    "effort-wheel-tests",
+    "quality-ci-check",
+    "quality-ci-format",
+    "quality-core-format",
+    "quality-core-lint",
+    "quality-tracked-files",
+    "quality-usage-format",
+    "quality-usage-lint",
+    "repository-attestation-final",
+    "repository-attestation-retry",
+    "repository-helper-coverage",
+    "repository-helper-coverage-final",
+    "repository-helper-coverage-retry",
+    "usage-cli-smoke",
+    "usage-installed-runtime-retry"
+  ],
+  "tested": {
+    "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "core_ci_run": 46679142292,
+    "head": "15ae867bfe41e2df6f5d348fe639e70d962e69bc",
+    "merge": "25a11a2ed3022b8aceb05a2364ceb6a2665b677a",
+    "repository_ci_run": 46679142213,
+    "tree": "ccd6fd3b6136455fbedb4634d2415eb040956e80"
+  },
+  "unit_integration_local": {
+    "core": [
+      1375,
+      103
+    ],
+    "usage": [
+      1642,
+      138
+    ]
+  },
+  "usage_hosted_only_after_local_cli_smoke": [
+    "packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitive_fails_without_replacement[38]",
+    "packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitive_fails_without_replacement[95]",
+    "packages/aitm-usage/tests/test_host_watch.py::test_linux_kernel_capacity_retires_partial_root_only",
+    "packages/aitm-usage/tests/test_host_watch.py::test_linux_new_and_moved_directories_reconcile",
+    "packages/aitm-usage/tests/test_host_watch.py::test_linux_overlapping_roots_share_descriptor_without_weakening_mask",
+    "packages/aitm-usage/tests/test_host_watch.py::test_linux_registration_bound_falls_back_for_one_root",
+    "packages/aitm-usage/tests/test_host_watch.py::test_linux_reports_real_queue_overflow_and_rebuilds"
+  ],
+  "usage_macos_only": [
+    "packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitive_fails_without_replacement[45]",
+    "packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitive_fails_without_replacement[78]"
+  ]
+}

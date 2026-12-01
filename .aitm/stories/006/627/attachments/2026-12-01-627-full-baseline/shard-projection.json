@@ -1,0 +1,113 @@
+{
+  "disposition": "Check replacement unit statements and actual hosted wall time on the exact next draft. Projections replay this run's test-phase sums and omit replacement unit timing.",
+  "existing_planner": {
+    "git-1": {
+      "nodes": 19,
+      "phase_seconds": 40.146
+    },
+    "git-2": {
+      "nodes": 23,
+      "phase_seconds": 45.345
+    },
+    "git-3": {
+      "nodes": 20,
+      "phase_seconds": 36.921
+    },
+    "git-4": {
+      "nodes": 20,
+      "phase_seconds": 46.343
+    },
+    "git-5": {
+      "nodes": 20,
+      "phase_seconds": 48.252
+    },
+    "unit": {
+      "nodes": 1375,
+      "phase_seconds": 2.289
+    }
+  },
+  "five_lanes_same_run_weights": {
+    "git-1": {
+      "nodes": 22,
+      "phase_seconds": 43.406
+    },
+    "git-2": {
+      "nodes": 20,
+      "phase_seconds": 43.411
+    },
+    "git-3": {
+      "nodes": 20,
+      "phase_seconds": 43.393
+    },
+    "git-4": {
+      "nodes": 20,
+      "phase_seconds": 43.386
+    },
+    "git-5": {
+      "nodes": 20,
+      "phase_seconds": 43.411
+    },
+    "unit": {
+      "nodes": 1375,
+      "phase_seconds": 2.289
+    }
+  },
+  "four_lanes_same_run_weights": {
+    "git-1": {
+      "nodes": 25,
+      "phase_seconds": 54.264
+    },
+    "git-2": {
+      "nodes": 25,
+      "phase_seconds": 54.253
+    },
+    "git-3": {
+      "nodes": 26,
+      "phase_seconds": 54.246
+    },
+    "git-4": {
+      "nodes": 26,
+      "phase_seconds": 54.244
+    },
+    "unit": {
+      "nodes": 1375,
+      "phase_seconds": 2.289
+    }
+  },
+  "observed": {
+    "git-1": {
+      "nodes": 19,
+      "phase_seconds": 50.864
+    },
+    "git-2": {
+      "nodes": 20,
+      "phase_seconds": 43.058
+    },
+    "git-3": {
+      "nodes": 23,
+      "phase_seconds": 38.603
+    },
+    "git-4": {
+      "nodes": 20,
+      "phase_seconds": 51.763
+    },
+    "git-5": {
+      "nodes": 21,
+      "phase_seconds": 46.855
+    },
+    "unit": {
+      "nodes": 1375,
+      "phase_seconds": 2.289
+    }
+  },
+  "omitted_node": "packages/aitm-core/tests/integration/test_c20.py::test_identity_once",
+  "omitted_node_hosted_phase_ms": 14136,
+  "source": {
+    "commit": "25a11a2ed3022b8aceb05a2364ceb6a2665b677a",
+    "parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "15ae867bfe41e2df6f5d348fe639e70d962e69bc"
+    ],
+    "tree": "ccd6fd3b6136455fbedb4634d2415eb040956e80"
+  }
+}

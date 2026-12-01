@@ -1,0 +1,550 @@
+{
+  "core-git-1": {
+    "coverage_data_files": 23,
+    "groups": [
+      "core-git-1"
+    ],
+    "nonempty_data_files": 23,
+    "raw_paths_with_installed_copy": 23,
+    "totals": {
+      "covered_branches": 1723,
+      "covered_lines": 9772,
+      "excluded_lines": 145,
+      "missing_branches": 4165,
+      "missing_lines": 8406,
+      "num_branches": 5888,
+      "num_partial_branches": 983,
+      "num_statements": 18178,
+      "percent_branches_covered": 29.262907608695652,
+      "percent_branches_covered_display": "29",
+      "percent_covered": 47.764481010554306,
+      "percent_covered_display": "48",
+      "percent_statements_covered": 53.75728903069645,
+      "percent_statements_covered_display": "54"
+    }
+  },
+  "core-git-2": {
+    "coverage_data_files": 39,
+    "groups": [
+      "core-git-2"
+    ],
+    "nonempty_data_files": 39,
+    "raw_paths_with_installed_copy": 39,
+    "totals": {
+      "covered_branches": 1737,
+      "covered_lines": 9309,
+      "excluded_lines": 145,
+      "missing_branches": 4151,
+      "missing_lines": 8869,
+      "num_branches": 5888,
+      "num_partial_branches": 1017,
+      "num_statements": 18178,
+      "percent_branches_covered": 29.500679347826086,
+      "percent_branches_covered_display": "30",
+      "percent_covered": 45.89877835951135,
+      "percent_covered_display": "46",
+      "percent_statements_covered": 51.210254153372205,
+      "percent_statements_covered_display": "51"
+    }
+  },
+  "core-git-3": {
+    "coverage_data_files": 82,
+    "groups": [
+      "core-git-3"
+    ],
+    "nonempty_data_files": 82,
+    "raw_paths_with_installed_copy": 82,
+    "totals": {
+      "covered_branches": 1723,
+      "covered_lines": 9452,
+      "excluded_lines": 145,
+      "missing_branches": 4165,
+      "missing_lines": 8726,
+      "num_branches": 5888,
+      "num_partial_branches": 839,
+      "num_statements": 18178,
+      "percent_branches_covered": 29.262907608695652,
+      "percent_branches_covered_display": "29",
+      "percent_covered": 46.43480428820743,
+      "percent_covered_display": "46",
+      "percent_statements_covered": 51.99691935306414,
+      "percent_statements_covered_display": "52"
+    }
+  },
+  "core-git-4": {
+    "coverage_data_files": 37,
+    "groups": [
+      "core-git-4"
+    ],
+    "nonempty_data_files": 35,
+    "raw_paths_with_installed_copy": 35,
+    "totals": {
+      "covered_branches": 1291,
+      "covered_lines": 8241,
+      "excluded_lines": 145,
+      "missing_branches": 4597,
+      "missing_lines": 9937,
+      "num_branches": 5888,
+      "num_partial_branches": 701,
+      "num_statements": 18178,
+      "percent_branches_covered": 21.925951086956523,
+      "percent_branches_covered_display": "22",
+      "percent_covered": 39.60774536690767,
+      "percent_covered_display": "40",
+      "percent_statements_covered": 45.3350203542744,
+      "percent_statements_covered_display": "45"
+    }
+  },
+  "core-git-5": {
+    "coverage_data_files": 28,
+    "groups": [
+      "core-git-5"
+    ],
+    "nonempty_data_files": 27,
+    "raw_paths_with_installed_copy": 27,
+    "totals": {
+      "covered_branches": 1607,
+      "covered_lines": 9363,
+      "excluded_lines": 145,
+      "missing_branches": 4281,
+      "missing_lines": 8815,
+      "num_branches": 5888,
+      "num_partial_branches": 853,
+      "num_statements": 18178,
+      "percent_branches_covered": 27.292798913043477,
+      "percent_branches_covered_display": "27",
+      "percent_covered": 45.58298013795396,
+      "percent_covered_display": "46",
+      "percent_statements_covered": 51.50731653647266,
+      "percent_statements_covered_display": "52"
+    }
+  },
+  "core-integration": {
+    "coverage_data_files": 234,
+    "groups": [
+      "core-git-1",
+      "core-git-2",
+      "core-git-3",
+      "core-git-4",
+      "core-git-5",
+      "core-fixture-http-final-34",
+      "core-fixture-http-final-35",
+      "core-native-containment-final"
+    ],
+    "nonempty_data_files": 228,
+    "raw_paths_with_installed_copy": 228,
+    "totals": {
+      "covered_branches": 3300,
+      "covered_lines": 14213,
+      "excluded_lines": 145,
+      "missing_branches": 2588,
+      "missing_lines": 3965,
+      "num_branches": 5888,
+      "num_partial_branches": 1466,
+      "num_statements": 18178,
+      "percent_branches_covered": 56.046195652173914,
+      "percent_branches_covered_display": "56",
+      "percent_covered": 72.7707138701903,
+      "percent_covered_display": "73",
+      "percent_statements_covered": 78.18791946308725,
+      "percent_statements_covered_display": "78"
+    }
+  },
+  "core-product-combined": {
+    "coverage_data_files": 235,
+    "groups": [
+      "core-unit",
+      "core-git-1",
+      "core-git-2",
+      "core-git-3",
+      "core-git-4",
+      "core-git-5",
+      "core-fixture-http-final-34",
+      "core-fixture-http-final-35",
+      "core-native-containment-final"
+    ],
+    "nonempty_data_files": 229,
+    "raw_paths_with_installed_copy": 229,
+    "totals": {
+      "covered_branches": 4477,
+      "covered_lines": 16372,
+      "excluded_lines": 145,
+      "missing_branches": 1411,
+      "missing_lines": 1806,
+      "num_branches": 5888,
+      "num_partial_branches": 1183,
+      "num_statements": 18178,
+      "percent_branches_covered": 76.03600543478261,
+      "percent_branches_covered_display": "76",
+      "percent_covered": 86.63259370065653,
+      "percent_covered_display": "87",
+      "percent_statements_covered": 90.0649136318627,
+      "percent_statements_covered_display": "90"
+    }
+  },
+  "core-unit": {
+    "coverage_data_files": 1,
+    "groups": [
+      "core-unit"
+    ],
+    "nonempty_data_files": 1,
+    "raw_paths_with_installed_copy": 1,
+    "totals": {
+      "covered_branches": 2958,
+      "covered_lines": 11891,
+      "excluded_lines": 145,
+      "missing_branches": 2930,
+      "missing_lines": 6287,
+      "num_branches": 5888,
+      "num_partial_branches": 758,
+      "num_statements": 18178,
+      "percent_branches_covered": 50.23777173913044,
+      "percent_branches_covered_display": "50",
+      "percent_covered": 61.70115515665254,
+      "percent_covered_display": "62",
+      "percent_statements_covered": 65.41423698976786,
+      "percent_statements_covered_display": "65"
+    }
+  },
+  "hosted-linux-helper-coverage": {
+    "covered_branches": 923,
+    "covered_lines": 3331,
+    "excluded_lines": 0,
+    "missing_branches": 941,
+    "missing_lines": 2657,
+    "num_branches": 1864,
+    "num_partial_branches": 239,
+    "num_statements": 5988,
+    "percent_branches_covered": 49.51716738197425,
+    "percent_branches_covered_display": "50",
+    "percent_covered": 54.177279673968414,
+    "percent_covered_display": "54",
+    "percent_statements_covered": 55.627922511690045,
+    "percent_statements_covered_display": "56"
+  },
+  "hosted-linux-policy-helper-scope": {
+    "covered_branches": 360,
+    "covered_lines": 1082,
+    "num_branches": 412,
+    "num_statements": 1161
+  },
+  "hosted-linux-product-coverage": {
+    "covered_branches": 5587,
+    "covered_lines": 18749,
+    "excluded_lines": 45,
+    "missing_branches": 1513,
+    "missing_lines": 1936,
+    "num_branches": 7100,
+    "num_partial_branches": 1373,
+    "num_statements": 20685,
+    "percent_branches_covered": 78.69014084507042,
+    "percent_branches_covered_display": "79",
+    "percent_covered": 87.58682742486954,
+    "percent_covered_display": "88",
+    "percent_statements_covered": 90.64056079284505,
+    "percent_statements_covered_display": "91"
+  },
+  "hosted-linux-product-coverage-fast-unit": {
+    "covered_branches": 5115,
+    "covered_lines": 17499,
+    "excluded_lines": 45,
+    "missing_branches": 1985,
+    "missing_lines": 3186,
+    "num_branches": 7100,
+    "num_partial_branches": 1353,
+    "num_statements": 20685,
+    "percent_branches_covered": 72.04225352112677,
+    "percent_branches_covered_display": "72",
+    "percent_covered": 81.38923879791254,
+    "percent_covered_display": "81",
+    "percent_statements_covered": 84.59753444525018,
+    "percent_statements_covered_display": "85"
+  },
+  "hosted-linux-product-coverage-local-integration": {
+    "covered_branches": 3253,
+    "covered_lines": 13996,
+    "excluded_lines": 45,
+    "missing_branches": 3847,
+    "missing_lines": 6689,
+    "num_branches": 7100,
+    "num_partial_branches": 1641,
+    "num_statements": 20685,
+    "percent_branches_covered": 45.816901408450704,
+    "percent_branches_covered_display": "46",
+    "percent_covered": 62.080259132625514,
+    "percent_covered_display": "62",
+    "percent_statements_covered": 67.6625574087503,
+    "percent_statements_covered_display": "68"
+  },
+  "hosted-linux-product-coverage-systems-integration": {
+    "covered_branches": 2854,
+    "covered_lines": 13190,
+    "excluded_lines": 45,
+    "missing_branches": 4246,
+    "missing_lines": 7495,
+    "num_branches": 7100,
+    "num_partial_branches": 1544,
+    "num_statements": 20685,
+    "percent_branches_covered": 40.19718309859155,
+    "percent_branches_covered_display": "40",
+    "percent_covered": 57.74338671945294,
+    "percent_covered_display": "58",
+    "percent_statements_covered": 63.76601401982113,
+    "percent_statements_covered_display": "64"
+  },
+  "local-policy-helper-scope": {
+    "covered_branches": 356,
+    "covered_lines": 1067,
+    "num_branches": 412,
+    "num_statements": 1161
+  },
+  "repository-helper-coverage": {
+    "coverage_data_files": 102,
+    "groups": [
+      "repository-helper-coverage-final"
+    ],
+    "nonempty_data_files": 58,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 921,
+      "covered_lines": 3324,
+      "excluded_lines": 0,
+      "missing_branches": 943,
+      "missing_lines": 2664,
+      "num_branches": 1864,
+      "num_partial_branches": 239,
+      "num_statements": 5988,
+      "percent_branches_covered": 49.40987124463519,
+      "percent_branches_covered_display": "49",
+      "percent_covered": 54.062659195109525,
+      "percent_covered_display": "54",
+      "percent_statements_covered": 55.51102204408818,
+      "percent_statements_covered_display": "56"
+    }
+  },
+  "usage-cli-smoke": {
+    "coverage_data_files": 3,
+    "groups": [
+      "usage-cli-smoke"
+    ],
+    "nonempty_data_files": 2,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 42,
+      "covered_lines": 3781,
+      "excluded_lines": 45,
+      "missing_branches": 7058,
+      "missing_lines": 16904,
+      "num_branches": 7100,
+      "num_partial_branches": 14,
+      "num_statements": 20685,
+      "percent_branches_covered": 0.5915492957746479,
+      "percent_branches_covered_display": "1",
+      "percent_covered": 13.759222602123447,
+      "percent_covered_display": "14",
+      "percent_statements_covered": 18.27894609620498,
+      "percent_statements_covered_display": "18"
+    }
+  },
+  "usage-effort-wheel": {
+    "coverage_data_files": 9,
+    "groups": [
+      "effort-wheel-tests"
+    ],
+    "nonempty_data_files": 6,
+    "raw_paths_with_installed_copy": 6,
+    "totals": {
+      "covered_branches": 1335,
+      "covered_lines": 4614,
+      "excluded_lines": 45,
+      "missing_branches": 5765,
+      "missing_lines": 16071,
+      "num_branches": 7100,
+      "num_partial_branches": 421,
+      "num_statements": 20685,
+      "percent_branches_covered": 18.802816901408452,
+      "percent_branches_covered_display": "19",
+      "percent_covered": 21.410833183372322,
+      "percent_covered_display": "21",
+      "percent_statements_covered": 22.306018854242204,
+      "percent_statements_covered_display": "22"
+    }
+  },
+  "usage-integration": {
+    "coverage_data_files": 51,
+    "groups": [
+      "usage-local-integration",
+      "usage-systems-integration",
+      "usage-installed-runtime-retry"
+    ],
+    "nonempty_data_files": 46,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 3928,
+      "covered_lines": 15987,
+      "excluded_lines": 45,
+      "missing_branches": 3172,
+      "missing_lines": 4698,
+      "num_branches": 7100,
+      "num_partial_branches": 1860,
+      "num_statements": 20685,
+      "percent_branches_covered": 55.32394366197183,
+      "percent_branches_covered_display": "55",
+      "percent_covered": 71.67536440525464,
+      "percent_covered_display": "72",
+      "percent_statements_covered": 77.28788977519942,
+      "percent_statements_covered_display": "77"
+    }
+  },
+  "usage-local-integration": {
+    "coverage_data_files": 2,
+    "groups": [
+      "usage-local-integration"
+    ],
+    "nonempty_data_files": 2,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 3248,
+      "covered_lines": 13996,
+      "excluded_lines": 45,
+      "missing_branches": 3852,
+      "missing_lines": 6689,
+      "num_branches": 7100,
+      "num_partial_branches": 1638,
+      "num_statements": 20685,
+      "percent_branches_covered": 45.74647887323944,
+      "percent_branches_covered_display": "46",
+      "percent_covered": 62.06226381140903,
+      "percent_covered_display": "62",
+      "percent_statements_covered": 67.6625574087503,
+      "percent_statements_covered_display": "68"
+    }
+  },
+  "usage-native": {
+    "coverage_data_files": 2,
+    "groups": [
+      "macos-native"
+    ],
+    "nonempty_data_files": 2,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 135,
+      "covered_lines": 2693,
+      "excluded_lines": 45,
+      "missing_branches": 6965,
+      "missing_lines": 17992,
+      "num_branches": 7100,
+      "num_partial_branches": 45,
+      "num_statements": 20685,
+      "percent_branches_covered": 1.9014084507042253,
+      "percent_branches_covered_display": "2",
+      "percent_covered": 10.178153680043188,
+      "percent_covered_display": "10",
+      "percent_statements_covered": 13.0190959632584,
+      "percent_statements_covered_display": "13"
+    }
+  },
+  "usage-product-and-cli-combined": {
+    "coverage_data_files": 55,
+    "groups": [
+      "usage-fast-unit",
+      "usage-local-integration",
+      "usage-systems-integration",
+      "usage-installed-runtime-retry",
+      "usage-cli-smoke"
+    ],
+    "nonempty_data_files": 49,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 5533,
+      "covered_lines": 18687,
+      "excluded_lines": 45,
+      "missing_branches": 1567,
+      "missing_lines": 1998,
+      "num_branches": 7100,
+      "num_partial_branches": 1369,
+      "num_statements": 20685,
+      "percent_branches_covered": 77.92957746478874,
+      "percent_branches_covered_display": "78",
+      "percent_covered": 87.16933597264712,
+      "percent_covered_display": "87",
+      "percent_statements_covered": 90.34082668600435,
+      "percent_statements_covered_display": "90"
+    }
+  },
+  "usage-product-combined": {
+    "coverage_data_files": 52,
+    "groups": [
+      "usage-fast-unit",
+      "usage-local-integration",
+      "usage-systems-integration",
+      "usage-installed-runtime-retry"
+    ],
+    "nonempty_data_files": 47,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 5533,
+      "covered_lines": 18687,
+      "excluded_lines": 45,
+      "missing_branches": 1567,
+      "missing_lines": 1998,
+      "num_branches": 7100,
+      "num_partial_branches": 1369,
+      "num_statements": 20685,
+      "percent_branches_covered": 77.92957746478874,
+      "percent_branches_covered_display": "78",
+      "percent_covered": 87.16933597264712,
+      "percent_covered_display": "87",
+      "percent_statements_covered": 90.34082668600435,
+      "percent_statements_covered_display": "90"
+    }
+  },
+  "usage-systems-integration": {
+    "coverage_data_files": 48,
+    "groups": [
+      "usage-systems-integration"
+    ],
+    "nonempty_data_files": 43,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 2560,
+      "covered_lines": 12293,
+      "excluded_lines": 45,
+      "missing_branches": 4540,
+      "missing_lines": 8392,
+      "num_branches": 7100,
+      "num_partial_branches": 1392,
+      "num_statements": 20685,
+      "percent_branches_covered": 36.056338028169016,
+      "percent_branches_covered_display": "36",
+      "percent_covered": 53.45690120568652,
+      "percent_covered_display": "53",
+      "percent_statements_covered": 59.429538312787045,
+      "percent_statements_covered_display": "59"
+    }
+  },
+  "usage-unit": {
+    "coverage_data_files": 1,
+    "groups": [
+      "usage-fast-unit"
+    ],
+    "nonempty_data_files": 1,
+    "raw_paths_with_installed_copy": 0,
+    "totals": {
+      "covered_branches": 5061,
+      "covered_lines": 17378,
+      "excluded_lines": 45,
+      "missing_branches": 2039,
+      "missing_lines": 3307,
+      "num_branches": 7100,
+      "num_partial_branches": 1339,
+      "num_statements": 20685,
+      "percent_branches_covered": 71.28169014084507,
+      "percent_branches_covered_display": "71",
+      "percent_covered": 80.75940255533561,
+      "percent_covered_display": "81",
+      "percent_statements_covered": 84.012569494803,
+      "percent_statements_covered_display": "84"
+    }
+  }
+}
