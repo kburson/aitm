@@ -1,0 +1,227 @@
+{
+  "head": "15ae867bfe41e2df6f5d348fe639e70d962e69bc",
+  "scope": "Three remaining installed workflow files only. Counts are isolated serial pytest samples including collection, setup, call, teardown, and child Git processes. They give a lower bound, not a full-suite result.",
+  "platform": "macOS arm64",
+  "git_version": "2.42.1",
+  "python_version": "3.13.9",
+  "direct_git_starts": 37596,
+  "child_git_starts": 1319,
+  "files": {
+    "C20": {
+      "wall_seconds": 139.90265362523496,
+      "exit_status": 0,
+      "direct": 13135,
+      "child": 509,
+      "command_processes": {
+        "direct add": 2,
+        "direct cat-file": 2391,
+        "direct check-ref-format": 1524,
+        "direct clone": 3,
+        "direct commit": 2,
+        "direct commit-tree": 12,
+        "direct config": 8,
+        "direct diff-tree": 11,
+        "child fetch": 1,
+        "direct fetch": 131,
+        "child for-each-ref": 14,
+        "direct for-each-ref": 1,
+        "child gc": 14,
+        "direct hash-object": 69,
+        "direct init": 3,
+        "direct ls-remote": 130,
+        "direct ls-tree": 1378,
+        "child maintenance": 5,
+        "child merge": 1,
+        "child merge-base": 1,
+        "direct merge-base": 796,
+        "direct mktree": 1,
+        "child pack-objects": 24,
+        "direct pull": 1,
+        "direct push": 14,
+        "direct read-tree": 11,
+        "child receive-pack": 14,
+        "direct remote": 147,
+        "child rev-list": 146,
+        "direct rev-list": 106,
+        "direct rev-parse": 3451,
+        "direct show": 106,
+        "direct show-ref": 352,
+        "direct symbolic-ref": 2025,
+        "child unpack-objects": 24,
+        "direct update-index": 11,
+        "direct update-ref": 192,
+        "child upload-pack": 265,
+        "direct worktree": 246,
+        "direct write-tree": 11
+      },
+      "phase_timings": {
+        "tests/integration/test_c20.py::test_identity_once": {
+          "setup": {
+            "seconds": 0.5214745420962572,
+            "outcome": "passed"
+          },
+          "call": {
+            "seconds": 139.10883745830506,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "seconds": 0.00022695772349834442,
+            "outcome": "passed"
+          }
+        }
+      },
+      "started_utc": "2026-12-01T15:27:49Z",
+      "ended_utc": "2026-12-01T15:30:09Z"
+    },
+    "C21": {
+      "wall_seconds": 146.9747843341902,
+      "exit_status": 0,
+      "direct": 13618,
+      "child": 441,
+      "command_processes": {
+        "direct add": 4,
+        "direct cat-file": 2556,
+        "direct check-ref-format": 1573,
+        "direct clone": 3,
+        "direct commit": 5,
+        "direct commit-tree": 17,
+        "direct config": 10,
+        "direct diff-tree": 15,
+        "child fetch": 1,
+        "direct fetch": 114,
+        "child for-each-ref": 12,
+        "direct for-each-ref": 1,
+        "child gc": 12,
+        "direct hash-object": 78,
+        "direct init": 4,
+        "direct log": 1,
+        "direct ls-remote": 114,
+        "direct ls-tree": 1436,
+        "child maintenance": 8,
+        "child merge": 1,
+        "child merge-base": 1,
+        "direct merge-base": 800,
+        "direct mktree": 2,
+        "child pack-objects": 17,
+        "direct pull": 1,
+        "direct push": 13,
+        "direct read-tree": 15,
+        "child receive-pack": 13,
+        "direct remote": 132,
+        "child rev-list": 127,
+        "direct rev-list": 110,
+        "direct rev-parse": 3632,
+        "direct show": 109,
+        "direct show-ref": 403,
+        "direct symbolic-ref": 2026,
+        "child unpack-objects": 17,
+        "direct update-index": 15,
+        "direct update-ref": 165,
+        "child upload-pack": 232,
+        "direct worktree": 249,
+        "direct write-tree": 15
+      },
+      "phase_timings": {
+        "tests/integration/test_c21.py::test_allocator_two_clones": {
+          "setup": {
+            "seconds": 0.4963871259242296,
+            "outcome": "passed"
+          },
+          "call": {
+            "seconds": 121.45595695823431,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "seconds": 0.0001905001699924469,
+            "outcome": "passed"
+          }
+        },
+        "tests/integration/test_c21.py::test_local_only_graduation_is_one_planning_commit": {
+          "setup": {
+            "seconds": 0.06448999978601933,
+            "outcome": "passed"
+          },
+          "call": {
+            "seconds": 24.66254787519574,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "seconds": 0.00019637495279312134,
+            "outcome": "passed"
+          }
+        }
+      },
+      "started_utc": "2026-12-01T15:30:09Z",
+      "ended_utc": "2026-12-01T15:32:37Z"
+    },
+    "C35": {
+      "wall_seconds": 120.23276291787624,
+      "exit_status": 0,
+      "direct": 10843,
+      "child": 369,
+      "command_processes": {
+        "direct add": 8,
+        "direct cat-file": 2023,
+        "direct check-ref-format": 1265,
+        "direct clone": 2,
+        "direct commit": 8,
+        "direct commit-tree": 8,
+        "direct config": 6,
+        "direct diff": 68,
+        "direct diff-tree": 7,
+        "child fetch": 2,
+        "direct fetch": 86,
+        "child for-each-ref": 13,
+        "child gc": 13,
+        "direct hash-object": 37,
+        "direct init": 3,
+        "direct log": 10,
+        "direct ls-files": 68,
+        "direct ls-remote": 86,
+        "direct ls-tree": 1042,
+        "child maintenance": 11,
+        "child merge": 2,
+        "child merge-base": 2,
+        "direct merge-base": 680,
+        "direct mktree": 1,
+        "child pack-objects": 18,
+        "direct pull": 2,
+        "direct push": 13,
+        "direct read-tree": 7,
+        "child receive-pack": 13,
+        "direct remote": 95,
+        "child rev-list": 101,
+        "direct rev-list": 68,
+        "direct rev-parse": 2873,
+        "direct show": 68,
+        "direct show-ref": 309,
+        "direct switch": 1,
+        "direct symbolic-ref": 1669,
+        "child unpack-objects": 18,
+        "direct update-index": 7,
+        "direct update-ref": 122,
+        "child upload-pack": 176,
+        "direct worktree": 194,
+        "direct write-tree": 7
+      },
+      "phase_timings": {
+        "tests/integration/test_c35.py::test_captured_run": {
+          "setup": {
+            "seconds": 0.5215680412948132,
+            "outcome": "passed"
+          },
+          "call": {
+            "seconds": 119.37110495846719,
+            "outcome": "passed"
+          },
+          "teardown": {
+            "seconds": 0.0003058752045035362,
+            "outcome": "passed"
+          }
+        }
+      },
+      "started_utc": "2026-12-01T15:32:37Z",
+      "ended_utc": "2026-12-01T15:34:37Z"
+    }
+  }
+}
