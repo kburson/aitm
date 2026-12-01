@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 118941,
+      "outputTokens": 10022,
+      "cacheReadInputTokens": 2048,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.10167292
+    }
+  },
+  "tool_calls": 0,
+  "tested": {
+    "merge": "7d875d53fcfdc413680b55c18921749723c63711",
+    "tree": "b61aa30940af62c997fb668bf6f8ee7116942fa8",
+    "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "head": "3070ecdae1bfaf09f1edd11f38eaa246521278c1",
+    "ordered_parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "3070ecdae1bfaf09f1edd11f38eaa246521278c1"
+    ]
+  },
+  "packet_bytes": 421548,
+  "packet_sha256": "7ab4d413e6cee142ef1fe3bbb35f6f14d663fed2bc01b28d6f8a83a99179bb91",
+  "started_utc": "2026-12-01T04:56:31Z",
+  "ended_utc": "2026-12-01T04:59:10Z",
+  "complete_response": "PASS\n\nThe C38 Git integration node is replaced by `tests/unit/test_c38.py`. The replacement drives `review_source.handle`, `record_source_review`, `reconcile_review`, and `transition` on a seeded in-memory story. Installation, policy discovery, binding, and capture inputs are stubbed. Manifest bytes go through `receipt.retain` and production `read_retained_capture`.\n\nLiteral outcomes match the contract. The six refusal cases return `UNAVAILABLE` or `REFUSED`, leave the tip unchanged, and perform no hosted check. The tampered manifest case carries `capture` in evidence. The early pass is `COMPLETED` and `VERIFIED`, keeps the capsule and the pass verdict, leaves the clock `active`, and does not call the hosted checker. Review entry is `COMPLETED` and `VERIFIED` and records the hosted subject once. The disjoint conflict returns `LocalOutcome.CONFLICT` with no recovery. The retry re-reads the new snapshot, rechecks the registered authorization and the same read pins, checks the same hosted subject at entry and both reconcile attempts, applies once, preserves the unrelated write, and records one `active` to `review-stopped` clock change. `prepare_claim` raises `BindingConflict` for an active implementation attempt and does not move the tip. Replaying the pass stays `COMPLETED` on that snapshot with one `core.review.activated` fact. Required changes clear the effective review and resume the clock. An unresolved pass is `REFUSED` with no write. A resolved pass plus production `preflight_attempt` and `record_trip` keeps the pass, refuses activation, records `time-limit`, and closes the attempt `terminal-closed`.\n\nThree serial unit-lane samples show zero Git starts for all eight C38 cases. The removed node is `tests/integration/test_c38.py::test_effective_review_is_published_with_clock_and_stop_precedence`. C32, C595, C19, the Git adapter contract, and shard weighting stay outside this acceptance. This does not qualify the hosted repository or Core CI.\n\nbase a506d168498595d62bb7cc8ca36ad869e87065cd\nhead 3070ecdae1bfaf09f1edd11f38eaa246521278c1\nsynthetic 7d875d53fcfdc413680b55c18921749723c63711\nparents a506d168498595d62bb7cc8ca36ad869e87065cd 3070ecdae1bfaf09f1edd11f38eaa246521278c1\ntree b61aa30940af62c997fb668bf6f8ee7116942fa8\nREVIEW COMPLETE"
+}
