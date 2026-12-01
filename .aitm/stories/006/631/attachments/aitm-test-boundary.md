@@ -24,7 +24,14 @@ A fake subprocess reply for C32 uses a stale push result plus a subsequent obser
 
 A cat-file case must verify AITM's emitted newline-delimited tree:path inputs and verify how its parser handles binary records, missing objects, trees and bad framing. The raw Git experiment already collected sample response bytes. Source validation remains in the unit suite with a fake Git response.
 
-The archived smoke experiment stays in the spike evidence and is excluded from proposed suite tests. A live external call needs an explicit AITM-specific assertion and a demonstrated gap in controlled adapter coverage. Record that justification per call and count all real Git starts against the suite budget. No workflow branch should need real Git to manufacture its fixture. No automated test may create real GitHub issues or PRs.
+The archived smoke experiment stays in the spike evidence. Only a test of the production Git adapter may start installed Git. Such a test calls the actual adapter and asserts how AITM passes arguments or interprets the actual response. Give each live invocation a stated boundary reason, count its children and setup, and keep it under both the per-endpoint limit and suite-wide budget. No automated test may create real GitHub issues or PRs.
+
+## Adapter ownership and enforcement
+
+- Test the real Git adapter with a stub process runner for argv, stdin, exit status, binary framing, and error permutations. Reserve installed Git for the few adapter integration cases with a specific runtime contract. The C32 lease and C595 byte/readback fixtures may supply fixture responses to these tests.
+- Test AITM workflows with a fake Git adapter. A test focused on a coordinator or validator uses typed, preseeded repository state, and can simulate two workers or a changed ref using snapshots and journals in memory. A composition test can keep the real adapter implementation wired in and substitute its process runner. Both approaches spend zero real Git processes. They need no real shadow, bare or clone repositories to build workflow state.
+- Core's principal runner is Repository._run. Core review patches also invoke git apply directly in reviews/patches.py. Route that case through a production adapter or an injectable Git process boundary before counting it as covered. Usage's effort/session_publication._git and several repository tooling wrappers are distinct launch boundaries. Adapt or stub the owning interface, preserving each caller's command and error behavior and package independence.
+- Require zero Git starts from all non-adapter tests, including their fixtures and spawned test children. Fail on unexpected process launches wherever those tests are collected. Allowlisted adapter tests and their necessary fixtures share one isolated serial integration lane per platform. Keep workflow and non-Git integration tests in their accurate categories. Repository checkout and CI attestation are operational commands outside the pytest process budget and keep their existing checks.
 
 ## Migration milestone
 
