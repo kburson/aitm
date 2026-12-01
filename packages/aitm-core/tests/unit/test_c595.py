@@ -53,9 +53,9 @@ from aitm_core.store.backend import (
     evaluate_operation,
 )
 from aitm_core.store.continuity import ContinuityStatus
-from tests.integration.test_c20 import Issuer, plan_entry
 from tests.integration.test_c22 import OWNER, STAMP, with_attempt
 from tests.support.c07 import DEFAULT, PLANNING, installation
+from tests.support.c20 import Issuer, plan_entry
 from tests.support.memory_refs import MemoryRefs
 from tests.unit.test_c15 import graduated
 

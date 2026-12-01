@@ -44,7 +44,6 @@ from tests.integration.test_c11 import RECORDS, init
 from tests.integration.test_c11 import policy_inputs as policy_inputs
 from tests.integration.test_c11 import repository as repository
 from tests.integration.test_c16 import cli
-from tests.integration.test_c20 import Issuer
 from tests.integration.test_c22 import (
     OWNER,
     PROFILE,
@@ -53,6 +52,7 @@ from tests.integration.test_c22 import (
     install_profile,
     with_attempt,
 )
+from tests.support.c20 import Issuer
 from tests.unit.test_c15 import graduated
 
 

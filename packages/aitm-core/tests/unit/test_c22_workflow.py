@@ -48,7 +48,6 @@ from aitm_core.store import workspace
 from aitm_core.store.backend import OperationResult, evaluate_operation
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.workspace import Workspace
-from tests.integration.test_c20 import Issuer
 from tests.integration.test_c22 import (
     OWNER,
     PROFILE,
@@ -57,6 +56,7 @@ from tests.integration.test_c22 import (
     with_attempt,
 )
 from tests.support.c07 import DEFAULT, PLANNING, installation
+from tests.support.c20 import Issuer
 from tests.unit.test_c15 import graduated
 from tests.unit.test_c90_profile import snapshot as policy_snapshot
 from tests.unit.test_c595 import CustodyStore

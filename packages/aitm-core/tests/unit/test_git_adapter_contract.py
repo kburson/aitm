@@ -1,11 +1,15 @@
 """Cover Python's Git process contract with controlled subprocess replies."""
 
 from contextlib import nullcontext
+from hashlib import sha256
 from subprocess import CompletedProcess
 from types import SimpleNamespace
 
 import pytest
+from pydantic import ValidationError
 
+from aitm_core.models.attempts import SourceSnapshot
+from aitm_core.models.binding import EntityRef
 from aitm_core.models.common import (
     CommandResult,
     LocalOutcome,
@@ -13,12 +17,24 @@ from aitm_core.models.common import (
     StoreAnchor,
 )
 from aitm_core.models.events import EventActor
+from aitm_core.models.identity import DraftSource
 from aitm_core.models.operations import (
     FinalizationIntent,
     Operation,
     OperationCategory,
     OperationOwner,
     RelatedWriteSet,
+)
+from aitm_core.providers.backlog import IdentityReservation, IdentityResult, IssueRef
+from aitm_core.providers.identity import (
+    DispatchClaim,
+    IdentityAuthority,
+    IdentityConflict,
+    IssuedRecord,
+    IssueOwner,
+    ReservationRecord,
+    _State,
+    _View,
 )
 from aitm_core.services import CommandService
 from aitm_core.store import fetch, objects, publication
@@ -28,7 +44,8 @@ from aitm_core.store.fetch import _direct_ref
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
 from aitm_core.store.publication import Publisher, ReplayConflict
-from tests.support.c07 import DEFAULT, PLANNING
+from tests.support.c07 import DEFAULT, PLANNING, installation
+from tests.support.c20 import Issuer, plan_entry
 from tests.support.memory_refs import MemoryRefs
 
 BEFORE = "a" * 40
@@ -473,3 +490,263 @@ def test_adapter_publication_uses_readback_after_push(
         assert retained == [(result.command.recovery, AFTER)]
     else:
         assert retained == []
+
+
+@pytest.fixture
+def identity_fixture(git_process):
+    repo, calls, respond = git_process
+    respond((0, b"", b""))
+    install = installation(repo, BEFORE)
+    assert [argv[3:] for argv, _ in calls] == [("check-ref-format", DEFAULT)]
+    calls.clear()
+    intent = plan_entry("adapter-probe", install.issuer)
+    reservation = IdentityReservation(intent=intent, key=intent.source.semantic_key)
+    claim = DispatchClaim(key=reservation.key, generation=1, token="exact-claim")
+    result = IdentityResult(
+        reservation=reservation,
+        status="issued",
+        issue=IssueRef(issuer=install.issuer, number=42),
+        evidence=("provider-observation",),
+    )
+    return IdentityAuthority(install, Issuer(install.issuer)), claim, result
+
+
+def blob_response(data):
+    return f"{BEFORE} blob {len(data)}\n".encode() + data + b"\n"
+
+
+def test_identity_adapter_reads_pinned_source_records(git_process, identity_fixture):
+    repo, calls, respond = git_process
+    authority, claim, result = identity_fixture
+    reservation = result.reservation
+    root = f".aitm/identity/{reservation.key}"
+    reserved_path = f"{root}/reservation.json"
+    claim_path = f"{root}/claim-1.json"
+    reserved = ReservationRecord(reservation=reservation).model_dump_json().encode()
+    claim_body = claim.model_dump_json().encode()
+    respond(
+        (0, f"{claim_path}\0{reserved_path}\0".encode(), b""),
+        (0, blob_response(claim_body) + blob_response(reserved), b""),
+    )
+
+    view = _View(Snapshot(repo.identity, BEFORE, AFTER), "a" * 64)
+    state = authority._state(view, reservation.key)
+    assert (
+        state.reservation == reservation
+        and state.claim == claim
+        and state.issue is None
+    )
+    assert [argv[3:] for argv, _ in calls] == [
+        ("ls-tree", "-r", "--name-only", "-z", AFTER, root),
+        ("cat-file", "--batch"),
+    ]
+    assert (
+        calls[1][1]["input"]
+        == f"{AFTER}:{claim_path}\n{AFTER}:{reserved_path}\n".encode()
+    )
+
+
+@pytest.mark.parametrize("failure", [None, "ancestry", "wrong-tree", "missing-tree"])
+def test_identity_adapter_reads_pinned_source(
+    git_process, identity_fixture, monkeypatch, failure
+):
+    repo, calls, respond = git_process
+    authority, _, result = identity_fixture
+    folder = ".aitm/drafts/2026-11/adapter-draft"
+    entity = EntityRef(identity="adapter-draft", document=f"{folder}/draft.md")
+    body = b'---\n{"schema":"aitm.intake/v1","identity":"adapter-draft"}\n---\nDraft body\n'
+    source_tree, head_tree, expected_folder = "c" * 40, "d" * 40, "e" * 40
+    original = Snapshot(repo.identity, BEFORE, source_tree)
+    current = Snapshot(repo.identity, AFTER, head_tree)
+
+    def read_original(_repo, revision):
+        assert revision == BEFORE
+        return original
+
+    monkeypatch.setattr(Repository, "read_tree", read_original)
+    intent = result.reservation.intent.model_copy(
+        update={
+            "source": DraftSource(
+                entity=entity,
+                snapshot=SourceSnapshot(commit=BEFORE, tree=source_tree),
+                draft_tree=expected_folder,
+                document_digest=sha256(body).hexdigest(),
+            )
+        }
+    )
+    response = [
+        (0, b"", b""),
+        (1 if failure == "ancestry" else 0, b"", b""),
+        (0, blob_response(body), b""),
+        (0, expected_folder.encode() + b"\n", b""),
+        (0, blob_response(body), b""),
+        (
+            1 if failure == "missing-tree" else 0,
+            b""
+            if failure == "missing-tree"
+            else (
+                (BEFORE if failure == "wrong-tree" else expected_folder) + "\n"
+            ).encode(),
+            b"",
+        ),
+    ]
+    respond(*response)
+    view = _View(current, "a" * 64)
+    if failure:
+        reason = (
+            "outside the planning history" if failure == "ancestry" else "frozen source"
+        )
+        with pytest.raises(IdentityConflict, match=reason):
+            authority._check_source(view, intent)
+    else:
+        authority._check_source(view, intent)
+    expected = [
+        ("check-ref-format", DEFAULT),
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+        ("cat-file", "--batch"),
+        ("rev-parse", "--verify", f"{source_tree}:{folder}"),
+        ("cat-file", "--batch"),
+        ("rev-parse", "--verify", f"{head_tree}:{folder}"),
+    ]
+    assert [argv[3:] for argv, _ in calls] == (
+        expected[:2] if failure == "ancestry" else expected
+    )
+    if failure != "ancestry":
+        assert [calls[i][1]["input"] for i in (2, 4)] == [
+            f"{tree}:{entity.document}\n".encode() for tree in (source_tree, head_tree)
+        ]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "create",
+        "same-winner",
+        "other-issue",
+        "other-claim",
+        "other-reservation",
+        "missing-cas",
+        "malformed",
+        "read-error",
+    ],
+)
+def test_identity_adapter_retains_exact_observation(
+    git_process, identity_fixture, monkeypatch, reply
+):
+    repo, calls, respond = git_process
+    authority, claim, result = identity_fixture
+    reservation = result.reservation
+    expected = IssuedRecord(claim=claim.token, result=result)
+    raw = expected.model_dump_json().encode()
+    digest = sha256(
+        f"fixture-store\0{reservation.key}\0exact-claim".encode()
+    ).hexdigest()
+    ref = f"refs/aitm/issuer-observations/{digest}"
+    observed = []
+    view = _View(Snapshot(repo.identity, BEFORE, AFTER), "a" * 64)
+
+    def record_write(_view, path, record, _identity, pins, *, ownership):
+        assert (_view, path, record) == (
+            view,
+            f".aitm/identity/{reservation.key}/issue.json",
+            expected,
+        )
+        root = f".aitm/identity/{reservation.key}"
+        assert pins == (
+            f"{root}/reservation.json",
+            f"{root}/claim-1.json",
+            f"{root}/claim-2.json",
+        )
+        assert ownership == IssueOwner(issue=result.issue, key=reservation.key)
+        observed.append(record)
+        return True
+
+    # Isolate the observation ref protocol. The workflow cases exercise these
+    # planning reads, ownership checks and atomic publication together.
+    monkeypatch.setattr(authority, "_view", lambda _intent: view)
+    monkeypatch.setattr(
+        authority,
+        "_state",
+        lambda *_: _State(reservation, claim, observed[0] if observed else None),
+    )
+    monkeypatch.setattr(authority, "_issue_owner", lambda *_: None)
+    monkeypatch.setattr(authority, "_write", record_write)
+    want = [("rev-parse", "--verify", "--quiet", ref)]
+    if reply == "read-error":
+        respond((128, b"", b"read failure"))
+        with pytest.raises(GitCommandError, match="rev-parse.*read failure"):
+            authority._retain_issue(result, claim)
+    else:
+        create = reply == "create"
+        replies = [
+            (1, b"", b""),
+            (0, f"{AFTER}\n".encode(), b""),
+            (0 if create else 128, b"", b"CAS refused"),
+        ]
+        want += [
+            ("hash-object", "-w", "--stdin"),
+            ("update-ref", "--no-deref", ref, AFTER, "0" * 40),
+        ]
+        if not create:
+            want.append(("rev-parse", "--verify", "--quiet", ref))
+            if reply == "missing-cas":
+                replies.append((1, b"", b""))
+            else:
+                winner = expected
+                if reply == "other-issue":
+                    winner = expected.model_copy(
+                        update={
+                            "result": result.model_copy(
+                                update={
+                                    "issue": IssueRef(
+                                        issuer=authority.provider.issuer, number=43
+                                    )
+                                }
+                            )
+                        }
+                    )
+                elif reply == "other-claim":
+                    winner = expected.model_copy(update={"claim": "different-claim"})
+                elif reply == "other-reservation":
+                    other_intent = plan_entry(
+                        "other-request", authority.provider.issuer, key="other-key"
+                    )
+                    other = IdentityReservation(
+                        intent=other_intent, key=other_intent.source.semantic_key
+                    )
+                    winner = expected.model_copy(
+                        update={
+                            "result": result.model_copy(update={"reservation": other})
+                        }
+                    )
+                want.append(("cat-file", "blob", BEFORE))
+                replies += [
+                    (0, f"{BEFORE}\n".encode(), b""),
+                    (
+                        0,
+                        b"malformed"
+                        if reply == "malformed"
+                        else winner.model_dump_json().encode(),
+                        b"",
+                    ),
+                ]
+        respond(*replies)
+        errors = {
+            "other-issue": (IdentityConflict, "conflicting permanent identities"),
+            "other-claim": (IdentityConflict, "disagrees with the retained claim"),
+            "other-reservation": (
+                IdentityConflict,
+                "disagrees with the retained claim",
+            ),
+            "missing-cas": (GitCommandError, "update-ref.*CAS refused"),
+            "malformed": (ValidationError, "Invalid JSON"),
+        }
+        if reply in errors:
+            error, message = errors[reply]
+            with pytest.raises(error, match=message):
+                authority._retain_issue(result, claim)
+        else:
+            assert authority._retain_issue(result, claim) == result
+        assert calls[1][1]["input"] == raw
+    assert [argv[3:] for argv, _ in calls] == want
+    assert observed == ([expected] if reply in {"create", "same-winner"} else [])
