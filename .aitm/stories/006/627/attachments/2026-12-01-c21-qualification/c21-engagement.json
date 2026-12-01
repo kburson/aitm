@@ -1,0 +1,56 @@
+{
+  "status": "Partial",
+  "engagement_observation": {
+    "first_utc_checkpoint": "2026-12-01T19:03:41Z",
+    "prepublication_utc_checkpoint": "2026-12-01T19:33:36.857353+00:00"
+  },
+  "explicit_passive_wait_seconds": 905.1137,
+  "author_active_seconds": null,
+  "author_usage_and_billing": null,
+  "notes": "Passive waits are explicit tool waits. Measured coverage and review intervals can overlap active work. The measured run windows are in the local evidence and full Core run receipts.",
+  "review": {
+    "plan_initial": {
+      "started_utc": "2026-12-01T19:06:01Z",
+      "ended_utc": "2026-12-01T19:15:08Z",
+      "model_usage": {
+        "grok-4.7-build": {
+          "inputTokens": 30642,
+          "outputTokens": 32583,
+          "cacheReadInputTokens": 1152,
+          "cacheCreationInputTokens": 0,
+          "modelCalls": 1,
+          "costUSD": 0.08750172
+        }
+      }
+    },
+    "plan_recovery": {
+      "started_utc": "2026-12-01T19:16:12Z",
+      "ended_utc": "2026-12-01T19:18:41Z",
+      "model_usage": {
+        "grok-4.7-build": {
+          "inputTokens": 26051,
+          "outputTokens": 9029,
+          "cacheReadInputTokens": 1152,
+          "cacheCreationInputTokens": 0,
+          "modelCalls": 1,
+          "costUSD": 0.03632968
+        }
+      }
+    },
+    "source": {
+      "started_utc": "2026-12-01T19:28:26Z",
+      "ended_utc": "2026-12-01T19:30:46Z",
+      "model_usage": {
+        "grok-4.7-build": {
+          "inputTokens": 35077,
+          "outputTokens": 9415,
+          "cacheReadInputTokens": 1152,
+          "cacheCreationInputTokens": 0,
+          "modelCalls": 1,
+          "costUSD": 0.0432548
+        }
+      }
+    }
+  },
+  "verified_utc": "2026-12-01T19:31:50.188909+00:00"
+}

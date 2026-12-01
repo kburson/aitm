@@ -1,0 +1,665 @@
+{
+  "samples": {
+    "core-c21-matched-before": {
+      "start_utc": "2026-12-01T19:03:41.844784+00:00",
+      "stop_utc": "2026-12-01T19:08:06.929653+00:00",
+      "pytest_reported_wall_s": 264.66,
+      "process_wall_s": 265.08486890792847,
+      "collected": 2,
+      "passed": 2,
+      "git_direct": 13618,
+      "git_descendants": 440,
+      "unattributed": 0,
+      "python_launch_attempts": 13627,
+      "summed_phases": {
+        "setup": 1.200629834085703,
+        "call": 263.09075708314776,
+        "teardown": 0.0005982900038361549,
+        "node_wall_s": 264.305476
+      },
+      "git_by_phase": {
+        "setup": 48,
+        "call": 14010,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/tb6787/f",
+        "--junitxml",
+        "<RUN>/core-c21-matched-before/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/integration/test_c21.py"
+      ]
+    },
+    "core-c21-matched-after-1": {
+      "start_utc": "2026-12-01T19:22:13.511255+00:00",
+      "stop_utc": "2026-12-01T19:22:14.944923+00:00",
+      "pytest_reported_wall_s": 0.76,
+      "process_wall_s": 1.4336678981781006,
+      "collected": 5,
+      "passed": 5,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.06695616897195578,
+        "call": 0.3567577926442027,
+        "teardown": 0.0007308321073651314,
+        "node_wall_s": 0.43411500000000003
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/tbc25a/f",
+        "--junitxml",
+        "<RUN>/core-c21-matched-after-1/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c21_workflow.py"
+      ]
+    },
+    "core-c21-matched-after-2": {
+      "start_utc": "2026-12-01T19:22:14.946505+00:00",
+      "stop_utc": "2026-12-01T19:22:15.982481+00:00",
+      "pytest_reported_wall_s": 0.72,
+      "process_wall_s": 1.0359759330749512,
+      "collected": 5,
+      "passed": 5,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.0677163740620017,
+        "call": 0.3732197480276227,
+        "teardown": 0.000845249742269516,
+        "node_wall_s": 0.4524480000000001
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/t1de02/f",
+        "--junitxml",
+        "<RUN>/core-c21-matched-after-2/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c21_workflow.py"
+      ]
+    },
+    "core-c21-matched-after-3": {
+      "start_utc": "2026-12-01T19:22:15.983772+00:00",
+      "stop_utc": "2026-12-01T19:22:16.986379+00:00",
+      "pytest_reported_wall_s": 0.69,
+      "process_wall_s": 1.0026071071624756,
+      "collected": 5,
+      "passed": 5,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.06338400114327669,
+        "call": 0.34914470836520195,
+        "teardown": 0.0007537892088294029,
+        "node_wall_s": 0.42340000000000005
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/t09c15/f",
+        "--junitxml",
+        "<RUN>/core-c21-matched-after-3/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c21_workflow.py"
+      ]
+    },
+    "core-c21-adapter-after": {
+      "start_utc": "2026-12-01T19:22:16.987860+00:00",
+      "stop_utc": "2026-12-01T19:22:17.541593+00:00",
+      "pytest_reported_wall_s": 0.26,
+      "process_wall_s": 0.5537331104278564,
+      "collected": 6,
+      "passed": 6,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.0049889180809259415,
+        "call": 0.003659750334918499,
+        "teardown": 0.0006884988397359848,
+        "node_wall_s": 0.018405
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/t613e7/f",
+        "--junitxml",
+        "<RUN>/core-c21-adapter-after/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_git_adapter_contract.py",
+        "-k",
+        "test_c21_local_intent"
+      ]
+    }
+  },
+  "matched_after_median": {
+    "pytest_reported_wall_s": 0.72,
+    "process_wall_s": 1.0359759330749512
+  },
+  "matched_after_median_summed_phases": {
+    "setup": 0.06695616897195578,
+    "call": 0.3567577926442027,
+    "teardown": 0.0007537892088294029,
+    "node_wall_s": 0.43411500000000003
+  },
+  "before_load": "vm.loadavg: { 11.75 10.30 9.86 }",
+  "after_load": "vm.loadavg: { 20.43 19.02 13.91 }\nvm.loadavg: { 20.43 19.02 13.91 }",
+  "coverage": {
+    "matched-before": {
+      "lanes": [
+        "core-c21-matched-before"
+      ],
+      "focus": {
+        "local_backlog": {
+          "covered_lines": 153,
+          "num_statements": 183,
+          "percent_covered": 77.14285714285714,
+          "percent_covered_display": "77",
+          "missing_lines": 30,
+          "excluded_lines": 0,
+          "percent_statements_covered": 83.60655737704919,
+          "percent_statements_covered_display": "84",
+          "num_branches": 62,
+          "num_partial_branches": 20,
+          "covered_branches": 36,
+          "missing_branches": 26,
+          "percent_branches_covered": 58.064516129032256,
+          "percent_branches_covered_display": "58"
+        },
+        "graduation": {
+          "covered_lines": 256,
+          "num_statements": 353,
+          "percent_covered": 66.88453159041394,
+          "percent_covered_display": "67",
+          "missing_lines": 97,
+          "excluded_lines": 0,
+          "percent_statements_covered": 72.52124645892351,
+          "percent_statements_covered_display": "73",
+          "num_branches": 106,
+          "num_partial_branches": 31,
+          "covered_branches": 51,
+          "missing_branches": 55,
+          "percent_branches_covered": 48.113207547169814,
+          "percent_branches_covered_display": "48"
+        }
+      },
+      "core": {
+        "covered_lines": 5680,
+        "num_statements": 18178,
+        "percent_covered": 27.088007978060332,
+        "percent_covered_display": "27",
+        "missing_lines": 12498,
+        "excluded_lines": 145,
+        "percent_statements_covered": 31.246561777973373,
+        "percent_statements_covered_display": "31",
+        "num_branches": 5888,
+        "num_partial_branches": 517,
+        "covered_branches": 839,
+        "missing_branches": 5049,
+        "percent_branches_covered": 14.249320652173912,
+        "percent_branches_covered_display": "14"
+      }
+    },
+    "matched-workflow-after": {
+      "lanes": [
+        "core-c21-matched-after-1",
+        "core-c21-matched-after-2",
+        "core-c21-matched-after-3"
+      ],
+      "focus": {
+        "local_backlog": {
+          "covered_lines": 153,
+          "num_statements": 183,
+          "percent_covered": 77.95918367346938,
+          "percent_covered_display": "78",
+          "missing_lines": 30,
+          "excluded_lines": 0,
+          "percent_statements_covered": 83.60655737704919,
+          "percent_statements_covered_display": "84",
+          "num_branches": 62,
+          "num_partial_branches": 18,
+          "covered_branches": 38,
+          "missing_branches": 24,
+          "percent_branches_covered": 61.29032258064516,
+          "percent_branches_covered_display": "61"
+        },
+        "graduation": {
+          "covered_lines": 256,
+          "num_statements": 353,
+          "percent_covered": 66.88453159041394,
+          "percent_covered_display": "67",
+          "missing_lines": 97,
+          "excluded_lines": 0,
+          "percent_statements_covered": 72.52124645892351,
+          "percent_statements_covered_display": "73",
+          "num_branches": 106,
+          "num_partial_branches": 31,
+          "covered_branches": 51,
+          "missing_branches": 55,
+          "percent_branches_covered": 48.113207547169814,
+          "percent_branches_covered_display": "48"
+        }
+      },
+      "core": {
+        "covered_lines": 5119,
+        "num_statements": 18178,
+        "percent_covered": 23.98819911908917,
+        "percent_covered_display": "24",
+        "missing_lines": 13059,
+        "excluded_lines": 145,
+        "percent_statements_covered": 28.160413686874243,
+        "percent_statements_covered_display": "28",
+        "num_branches": 5888,
+        "num_partial_branches": 420,
+        "covered_branches": 654,
+        "missing_branches": 5234,
+        "percent_branches_covered": 11.107336956521738,
+        "percent_branches_covered_display": "11"
+      }
+    },
+    "matched-workflow-and-adapter-after": {
+      "lanes": [
+        "core-c21-matched-after-1",
+        "core-c21-matched-after-2",
+        "core-c21-matched-after-3",
+        "core-c21-adapter-after"
+      ],
+      "focus": {
+        "local_backlog": {
+          "covered_lines": 156,
+          "num_statements": 183,
+          "percent_covered": 80.40816326530613,
+          "percent_covered_display": "80",
+          "missing_lines": 27,
+          "excluded_lines": 0,
+          "percent_statements_covered": 85.24590163934427,
+          "percent_statements_covered_display": "85",
+          "num_branches": 62,
+          "num_partial_branches": 15,
+          "covered_branches": 41,
+          "missing_branches": 21,
+          "percent_branches_covered": 66.12903225806451,
+          "percent_branches_covered_display": "66"
+        },
+        "graduation": {
+          "covered_lines": 256,
+          "num_statements": 353,
+          "percent_covered": 66.88453159041394,
+          "percent_covered_display": "67",
+          "missing_lines": 97,
+          "excluded_lines": 0,
+          "percent_statements_covered": 72.52124645892351,
+          "percent_statements_covered_display": "73",
+          "num_branches": 106,
+          "num_partial_branches": 31,
+          "covered_branches": 51,
+          "missing_branches": 55,
+          "percent_branches_covered": 48.113207547169814,
+          "percent_branches_covered_display": "48"
+        }
+      },
+      "core": {
+        "covered_lines": 5143,
+        "num_statements": 18178,
+        "percent_covered": 24.12116679132386,
+        "percent_covered_display": "24",
+        "missing_lines": 13035,
+        "excluded_lines": 145,
+        "percent_statements_covered": 28.292441412696665,
+        "percent_statements_covered_display": "28",
+        "num_branches": 5888,
+        "num_partial_branches": 422,
+        "covered_branches": 662,
+        "missing_branches": 5226,
+        "percent_branches_covered": 11.24320652173913,
+        "percent_branches_covered_display": "11"
+      }
+    },
+    "updated-combined-core": {
+      "lanes": [
+        "c21-full-core-git-1",
+        "c21-full-core-git-2",
+        "c21-full-core-git-3",
+        "c21-full-core-git-4",
+        "c21-full-core-git-5",
+        "c21-full-core-unit",
+        "core-fixture-http-final-c21-34",
+        "core-fixture-http-final-c21-35",
+        "core-native-containment-final-c21"
+      ],
+      "focus": {
+        "local_backlog": {
+          "covered_lines": 156,
+          "num_statements": 183,
+          "percent_covered": 80.40816326530613,
+          "percent_covered_display": "80",
+          "missing_lines": 27,
+          "excluded_lines": 0,
+          "percent_statements_covered": 85.24590163934427,
+          "percent_statements_covered_display": "85",
+          "num_branches": 62,
+          "num_partial_branches": 15,
+          "covered_branches": 41,
+          "missing_branches": 21,
+          "percent_branches_covered": 66.12903225806451,
+          "percent_branches_covered_display": "66"
+        },
+        "graduation": {
+          "covered_lines": 311,
+          "num_statements": 353,
+          "percent_covered": 83.44226579520698,
+          "percent_covered_display": "83",
+          "missing_lines": 42,
+          "excluded_lines": 0,
+          "percent_statements_covered": 88.10198300283287,
+          "percent_statements_covered_display": "88",
+          "num_branches": 106,
+          "num_partial_branches": 28,
+          "covered_branches": 72,
+          "missing_branches": 34,
+          "percent_branches_covered": 67.9245283018868,
+          "percent_branches_covered_display": "68"
+        }
+      },
+      "core": {
+        "covered_lines": 16386,
+        "num_statements": 18178,
+        "percent_covered": 86.75309565361921,
+        "percent_covered_display": "87",
+        "missing_lines": 1792,
+        "excluded_lines": 145,
+        "percent_statements_covered": 90.14192980525911,
+        "percent_statements_covered_display": "90",
+        "num_branches": 5888,
+        "num_partial_branches": 1172,
+        "covered_branches": 4492,
+        "missing_branches": 1396,
+        "percent_branches_covered": 76.29076086956522,
+        "percent_branches_covered_display": "76"
+      }
+    },
+    "updated-core-unit": {
+      "lanes": [
+        "c21-full-core-unit"
+      ],
+      "focus": {
+        "local_backlog": {
+          "covered_lines": 156,
+          "num_statements": 183,
+          "percent_covered": 80.40816326530613,
+          "percent_covered_display": "80",
+          "missing_lines": 27,
+          "excluded_lines": 0,
+          "percent_statements_covered": 85.24590163934427,
+          "percent_statements_covered_display": "85",
+          "num_branches": 62,
+          "num_partial_branches": 15,
+          "covered_branches": 41,
+          "missing_branches": 21,
+          "percent_branches_covered": 66.12903225806451,
+          "percent_branches_covered_display": "66"
+        },
+        "graduation": {
+          "covered_lines": 311,
+          "num_statements": 353,
+          "percent_covered": 83.44226579520698,
+          "percent_covered_display": "83",
+          "missing_lines": 42,
+          "excluded_lines": 0,
+          "percent_statements_covered": 88.10198300283287,
+          "percent_statements_covered_display": "88",
+          "num_branches": 106,
+          "num_partial_branches": 28,
+          "covered_branches": 72,
+          "missing_branches": 34,
+          "percent_branches_covered": 67.9245283018868,
+          "percent_branches_covered_display": "68"
+        }
+      },
+      "core": {
+        "covered_lines": 12284,
+        "num_statements": 18178,
+        "percent_covered": 63.841103631679545,
+        "percent_covered_display": "64",
+        "missing_lines": 5894,
+        "excluded_lines": 145,
+        "percent_statements_covered": 67.57619100011003,
+        "percent_statements_covered_display": "68",
+        "num_branches": 5888,
+        "num_partial_branches": 790,
+        "covered_branches": 3080,
+        "missing_branches": 2808,
+        "percent_branches_covered": 52.30978260869565,
+        "percent_branches_covered_display": "52"
+      }
+    },
+    "updated-core-integration": {
+      "lanes": [
+        "c21-full-core-git-1",
+        "c21-full-core-git-2",
+        "c21-full-core-git-3",
+        "c21-full-core-git-4",
+        "c21-full-core-git-5",
+        "core-fixture-http-final-c21-34",
+        "core-fixture-http-final-c21-35",
+        "core-native-containment-final-c21"
+      ],
+      "focus": {
+        "local_backlog": {
+          "covered_lines": 100,
+          "num_statements": 183,
+          "percent_covered": 48.97959183673469,
+          "percent_covered_display": "49",
+          "missing_lines": 83,
+          "excluded_lines": 0,
+          "percent_statements_covered": 54.6448087431694,
+          "percent_statements_covered_display": "55",
+          "num_branches": 62,
+          "num_partial_branches": 10,
+          "covered_branches": 20,
+          "missing_branches": 42,
+          "percent_branches_covered": 32.25806451612903,
+          "percent_branches_covered_display": "32"
+        },
+        "graduation": {
+          "covered_lines": 277,
+          "num_statements": 353,
+          "percent_covered": 72.54901960784314,
+          "percent_covered_display": "73",
+          "missing_lines": 76,
+          "excluded_lines": 0,
+          "percent_statements_covered": 78.47025495750708,
+          "percent_statements_covered_display": "78",
+          "num_branches": 106,
+          "num_partial_branches": 34,
+          "covered_branches": 56,
+          "missing_branches": 50,
+          "percent_branches_covered": 52.83018867924528,
+          "percent_branches_covered_display": "53"
+        }
+      },
+      "core": {
+        "covered_lines": 14110,
+        "num_statements": 18178,
+        "percent_covered": 72.21806698246489,
+        "percent_covered_display": "72",
+        "missing_lines": 4068,
+        "excluded_lines": 145,
+        "percent_statements_covered": 77.62130047309935,
+        "percent_statements_covered_display": "78",
+        "num_branches": 5888,
+        "num_partial_branches": 1460,
+        "covered_branches": 3270,
+        "missing_branches": 2618,
+        "percent_branches_covered": 55.536684782608695,
+        "percent_branches_covered_display": "56"
+      }
+    }
+  },
+  "previous_combined_core": {
+    "covered_lines": 16388,
+    "num_statements": 18178,
+    "percent_covered": 86.75309565361921,
+    "percent_covered_display": "87",
+    "missing_lines": 1790,
+    "excluded_lines": 145,
+    "percent_statements_covered": 90.1529321157443,
+    "percent_statements_covered_display": "90",
+    "num_branches": 5888,
+    "num_partial_branches": 1178,
+    "covered_branches": 4490,
+    "missing_branches": 1398,
+    "percent_branches_covered": 76.25679347826087,
+    "percent_branches_covered_display": "76"
+  },
+  "combined_focus_differences": {
+    "local_backlog": {
+      "lines_gained": [
+        96,
+        100,
+        121
+      ],
+      "lines_lost": [],
+      "branches_gained": [
+        [
+          95,
+          96
+        ],
+        [
+          99,
+          100
+        ],
+        [
+          120,
+          121
+        ],
+        [
+          293,
+          285
+        ],
+        [
+          325,
+          324
+        ]
+      ],
+      "branches_lost": []
+    },
+    "graduation": {
+      "lines_gained": [],
+      "lines_lost": [],
+      "branches_gained": [],
+      "branches_lost": []
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "archive_digest": "sha256:885e3d07a7c4c72a62ebf27d3ae2e6c61ee8f8fae12732331af273b7fe609eb6",
+  "artifact_id": 15528717785,
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "controls": {
+    "gate": "e3f3c1bf5207cae58aa7445d2362d666a600acd9",
+    "lock": "7033982318b761f49de77998aa970e7b9bbbe417",
+    "observer": "328e9e873eaa3019565a7d31a3ca82f24de7a34b",
+    "policy": "b2bef5b180d17fca3f135c45e2eeb98c64a508db",
+    "verifier": "88603331939ce61557f0abcd93a4df6d5c45ea4f",
+    "workflow": "e7f12ef681b626cd269834d0d3f97343e0c85c58"
+  },
+  "coverage": {
+    "helpers": {
+      "covered_lines": 1082,
+      "num_statements": 1161
+    },
+    "product": {
+      "covered_lines": 18749,
+      "num_statements": 20685
+    }
+  },
+  "head": "84b00f96015e70962ff1aea02c956e8808034cf5",
+  "jobs": {
+    "aitm-ci": 142924742299,
+    "collect-evidence": 142924552402,
+    "file-checks": 142922274621,
+    "python": 142922273830,
+    "python-base": 142922274898,
+    "quality": 142922274693
+  },
+  "pr": 628,
+  "repository": "kburson/aitm",
+  "repository_id": 1450406435,
+  "reviewed_tree": "ccac5da491879784104397ef804e7a179c7ebbcd",
+  "run": "https://github.com/kburson/aitm/actions/runs/46725519628/attempts/1",
+  "run_attempt": 1,
+  "run_id": 46725519628,
+  "status": "pass",
+  "subject_digest": "d5a2c9a4c019f28ab3f9aac6818f7452518f8811fbd4fea44535935c1a6f31a8",
+  "target": "trunk",
+  "tested": "700f864f6de4aed82ff1f43c4eb5a85d176c0b8e",
+  "tree": "ccac5da491879784104397ef804e7a179c7ebbcd",
+  "verified_at": "2026-12-01T19:31:50.188909+00:00",
+  "workflow_id": 412848571
+}

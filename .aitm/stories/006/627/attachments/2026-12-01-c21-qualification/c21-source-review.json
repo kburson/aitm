@@ -1,0 +1,33 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "84b00f96015e70962ff1aea02c956e8808034cf5",
+  "merge": "700f864f6de4aed82ff1f43c4eb5a85d176c0b8e",
+  "tree": "ccac5da491879784104397ef804e7a179c7ebbcd",
+  "decision": "PASS",
+  "response": "PASS. C21-only test delta from 51455258318ea76d07be046ca6b6495061a8f764 to 84b00f96015e70962ff1aea02c956e8808034cf5 matches the accepted plan digest 2d05b38888f557db08a7878638f3d65a3b6f91ee8eadca0a1fe7a1acff73f362. Scope is tests only: integration/test_c21.py removed; support/c21.py, unit/test_c21_workflow.py, and the appended unit adapter case added. Shard controls and earlier history are outside this delta.\n\nLegacy obligations retained and executed on production paths: injected GraduationService.build failure after number 1 with tips, story absence, push/outbound silence, and builder restoration; fixture.candidate v1 payload b\"typed\" with absent child stream; one-shot before_send cleared before the rival graduate; stale expected-old lease rejected and the losing recovery ref kept only on the losing worker; rebuild issues 1 then 2 with distinct snapshots and event operations; verified publication; refine estimate absent on 1 and agent_hours 1 on 2; retained left-intent; replay, CLI resume, and CLI --draft add no candidate, lease, or issue; heads remain records and trunk. Lost-reply advances the fake remote, then raises OSError, and production readback verifies issue 3 with one accepted lease, the finalizer operation on the single passing preflight, the one-hour estimate, CLI pending project-backlog:third, one project_latest projection commit, exact ProjectionRecord bytes, and empty pending with stories {1,2,3}. Unavailable and BLOCKED preflights allocate nothing and preserve both tips. STALE shared frontier yields issue None, PENDING, UNAVAILABLE or CONFLICT, unchanged revisions, no push, and no retained number, while code freshness stays FRESH. Local-only refresh uses LOCAL_ONLY.\n\nBootstrap calls prepare_init and resume_init. Recorded argv is empty mktree, commit-tree -m aitm-planning-root: v1, and update-ref --no-deref refs/heads/project/records <tip> 40-zero. Pending committed-bootstrap-policy precedes the exact config, workflow, and ignore landing; disk readback completes it on project/records and trunk. Intake.create_draft plus real CliRunner --json graduate cover epic issue 1, not-applicable publication, one parent-linked planning commit, intact draft move, backlog/default target, source and operation replay, and no shared send. Attempt CAS plus absent and BLOCKED preflight preserve tip and story 1; the passing preflight runs once and yields child issue 2.\n\nAdapter case drives LocalBacklog._retain_intent/_retained_intent: store UUID NUL operation digest, rev-parse --verify --quiet status 1 versus other nonzero, hash-object -w --stdin JSON, update-ref --no-deref zero-old, cat-file readback, same-winner acceptance, and changed-winner, missing-winner, and operation-mismatch refusal. Existing adapter cases stay. The single allowed build monkeypatch is the post-proposal failure. Publisher._push, graduate, and stage_shared_graduation are unpatched. Discovery is limited to the fake root and branch, including CLI and bootstrap probes.\n\nMatched runs: legacy 2 passed and 13618 direct Git starts; three replacement runs 5 passed with 0 direct, 0 descendant, and 0 Python launches; adapter 6 passed with the same zeros. Hosted CI 46725519628 and Core CI 46725519545 passed at Core 1406/100 and Usage 1644/142. No GitHub writes. The suite-wide installed-Git ceiling stays open and outside this acceptance; supplementary full local Core coverage may remain pending for the later exact-base verifier.",
+  "source": {
+    "commit": "700f864f6de4aed82ff1f43c4eb5a85d176c0b8e",
+    "parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "84b00f96015e70962ff1aea02c956e8808034cf5"
+    ],
+    "tree": "ccac5da491879784104397ef804e7a179c7ebbcd"
+  },
+  "round": "initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "e53660b3872732016b84331bcb89624df790d2a3d916f285e1e3adf4d03a5313",
+  "packet_bytes": 72680,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 35077,
+      "outputTokens": 9415,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0432548
+    }
+  },
+  "started_utc": "2026-12-01T19:28:26Z",
+  "ended_utc": "2026-12-01T19:30:46Z"
+}

@@ -1,0 +1,21 @@
+{
+  "decision": "INCOMPLETE",
+  "reason": "The reviewer authored a PASS with an incomplete plan digest. It did not qualify for exact plan acceptance.",
+  "expected_plan_sha256": "2d05b38888f557db08a7878638f3d65a3b6f91ee8eadca0a1fe7a1acff73f362",
+  "reviewer_echoed_plan_sha256": "2d05b38888f557db08a7878638f3d65a3b6f91ee8eadca0a1acff73f362",
+  "packet_sha256": "8385bd84d52e14125d7daaa92cd6396e083c6b19f836d3f26a13a6c58e9f5039",
+  "tool_calls": 0,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 30642,
+      "outputTokens": 32583,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.08750172
+    }
+  },
+  "started_utc": "2026-12-01T19:06:01Z",
+  "ended_utc": "2026-12-01T19:15:08Z",
+  "complete_response": "PASS\n2d05b38888f557db08a7878638f3d65a3b6f91ee8eadca0a1acff73f362\nPreserved: shared build failure after number 1 leaves both tips and story paths unpublished and restores the real builder; the left candidate finalizer then records selections 1 then 2 with distinct snapshots and events operations, the rival\u2019s ordinary graduation publishes issue 1 with no refine estimate, the stale left lease is rejected, and the rebuild publishes verified issue 2 with the one-hour refine estimate. Provider replay, CLI `graduate resume left-intent`, and CLI `graduate --draft` stay on issue 2 with no new candidate, lease, or issue; the retained intent and losing candidate remain on the correct worker. Unavailable and blocked preflights allocate nothing and send no lease; an OSError after the shared ref advances reconciles issue 3 on one accepted lease, CLI resume shows that issue and the pending projection, and one `project_latest` for `third` / `project-backlog` completes and clears pending. A stale planning frontier returns no issue, pending publication, and unavailable/conflict, with local and shared revisions unchanged and heads exactly `records` and `trunk`. Local bootstrap stays pending until the prepared config, workflow, and ignore land, then reads back the active `project/records` installation; real Intake plus CLI `--kind epic` publish issue 1 as not applicable in one parent-linked commit, move the draft bytes to `.aitm/stories/000/1/draft.md`, and record epic/backlog/default target. Source and operation replay keep that tip and code with no shared send. The landed attempt advances by expected-old CAS; a missing port and BLOCKED preflight keep the tip and number, and one passing preflight creates issue 2 as one child commit. The retain unit keeps the store-UUID digest, quiet `rev-parse` status 1 versus other nonzero, `hash-object` JSON, zero-old `update-ref`, blob readback, matching-winner acceptance, and changed-winner or operation-mismatch refusal, plus bootstrap `mktree` and expected-zero argv, with zero installed Git.\nPLAN REVIEW COMPLETE"
+}
