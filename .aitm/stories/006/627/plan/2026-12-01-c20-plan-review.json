@@ -1,0 +1,22 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "dd3e19200a8b5be49d566481d0b8d70988367d3f8316a67939809147cd533ef6",
+  "packet_sha256": "edaa79517809f6befff06074a6052f7d34bde4afeebe84ac679b8ab1fa008085",
+  "packet_bytes": 98083,
+  "requested_model": "grok-4.7",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 33508,
+      "outputTokens": 35429,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.09656204
+    }
+  },
+  "tool_calls": 0,
+  "preflight": "The old build alias was rejected before any reviewer turn. The advertised grok-4.7 request produced one Grok 4.7 Build turn.",
+  "started_utc": "2026-12-01T17:24:32Z",
+  "ended_utc": "2026-12-01T17:32:46Z",
+  "complete_response": "PASS\ndd3e19200a8b5be49d566481d0b8d70988367d3f8316a67939809147cd533ef6\n\nEvery legacy `test_identity_once` assertion has a unit successor. Shared reservation join keeps the first operation id, a byte-identical record, one verified publication, graduated-record absence, semantic-key path, and frozen refusal on digest drift. The lost reply keeps the in-dispatch observer, `TimeoutError`, the uncertain-or-issued first result, one generation-1 send, issue 42 on both workers and a cold authority, caller-local observation refs absent, and the durable issue/owner pair from shared readback. Unsupported observe, observe-only cancel, and unfenced absence stay on generation 1; fenced absence is what allows one generation-2 claim carrying the prior token and fence proof, one issue 43, and cold replay with the reservation, issue-absence, and next-claim pins. The legacy unprepared fields and foreign `backlog_repository` still refuse with the prepared and issuer reasons, with zero planning writes and zero provider calls. Draft drift refuses through real ancestor and draft-byte checks for document bytes and folder-only subtree change, keeps the reservation and original commit, and does not dispatch. Issue 43 owned by another semantic key still conflicts, leaves owner bytes unchanged, and the incumbent replays 43 with no extra send. Local heads stay exactly `refs/heads/records` and `refs/heads/trunk`.\n\nThe adapter cases match the production call sites: `check-ref-format` on the delivery ref, `ls-tree -r --name-only -z` into `read_blobs`, `merge-base --is-ancestor` with nonzero refusal, `rev-parse --verify <tree>:<folder>`, `rev-parse --verify --quiet` with status 1 versus other nonzero, the NUL-separated store UUID, semantic key, and claim token, `hash-object -w --stdin` of the `IssuedRecord`, `update-ref --no-deref` from the all-zero old oid, and `cat-file blob` readback. CAS loss covers a matching winner, conflicting issue, claim, or reservation evidence, missing readback, and malformed records under production errors, and rejected responses create no shared issue.\n\nWorkers keep separate planning refs, outbound refs, and observation blobs against one shared immutable history. Refresh fast-forwards only an ancestral tip, records both revisions, and returns the fresh code ref with a verified frontier. Expected-old CAS, replay, retention, and send eligibility stay with production `mutate`, `CommandService`, `GitBackend.transact`, the publisher, and `IdentityAuthority`. The provider records calls and supplies replies only.\n\nLaunch arithmetic holds: 13,135 + 508 = 13,643 starts, targeted to zero including children. Same-run replay without this node maxes at 48.252s versus 51.763s observed; reweighting projects 43.411s on five lanes and 54.264s on four. The plan states that JUnit sums omit job setup and that the 1,375 unit count omits replacements. Local wall 269.228s stays the instrumented sample, separate from hosted phase 14,136ms. This batch keeps the current shard count, and the CI, coverage, and closure checks are future gates.\n\nPLAN REVIEW COMPLETE"
+}

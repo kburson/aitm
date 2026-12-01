@@ -1,0 +1,33 @@
+{
+  "status": "Partial",
+  "observed_work_window": {
+    "first_utc_checkpoint": "2026-12-01T17:06:00Z",
+    "prepublication_utc_checkpoint": "2026-12-01T17:34:11.077640+00:00"
+  },
+  "author_active_seconds": null,
+  "passive_wait_seconds_measured": 195.0444,
+  "passive_wait_precision": "Six explicitly timed waits in the current chat. Service and test wall intervals overlap analysis and therefore are recorded separately.",
+  "initial_sequence": {
+    "started_utc": "2026-12-01T17:07:35.785242+00:00",
+    "ended_utc": "2026-12-01T17:21:35.372960+00:00"
+  },
+  "corrected_sequence": {
+    "started_utc": "2026-12-01T17:12:02.743517+00:00",
+    "ended_utc": "2026-12-01T17:29:32.304061+00:00"
+  },
+  "independent_review": {
+    "started_utc": "2026-12-01T17:24:32Z",
+    "ended_utc": "2026-12-01T17:32:46Z",
+    "reviewer_usage": {
+      "grok-4.7-build": {
+        "inputTokens": 33508,
+        "outputTokens": 35429,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.09656204
+      }
+    }
+  },
+  "author_tokens_and_billing": null
+}
