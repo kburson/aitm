@@ -1,0 +1,20 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "cc6cc8144f484d4fcb419e3dfdb4b81cd6c76584654821a3c7a4196b17609915",
+  "packet_sha256": "9259cd8b6d8dd17c2382fe60d6a7d8601a9f476962ac7cc7db22cb780e008589",
+  "packet_bytes": 152029,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 42394,
+      "outputTokens": 10812,
+      "cacheReadInputTokens": 2048,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.05123256
+    }
+  },
+  "tool_calls": 0,
+  "started_utc": "2026-12-01T15:06:22Z",
+  "ended_utc": "2026-12-01T15:09:36Z",
+  "complete_response": "FAIL\ncc6cc8144f484d4fcb419e3dfdb4b81cd6c76584654821a3c7a4196b17609915\n\nThe five-case split, the kept `test_c19_intake.py` and `test_git_adapter_contract.py` boundaries, the zero-start budget rule, and the ban on stubbing successful persistence, publication, replay, or reconcile are stated correctly. The atomic CLI case (completed/verified, one parent, joint deletion, prior attachment bytes, one tombstone with entity, operation id, prior tree, folder tree, attachment digest, cold reader, same operation id, no second commit) is covered. These gaps are not:\n\n- Lost assertions. The collision case never requires the first command to be `publication == pending` with recovery set before the retry. The lost-CAS case never requires the retry command to be local `completed` and publication `verified`, only a new id and a \u201cverified shared tip.\u201d The race cases never require `local == completed`. The disjoint case never requires the shared tombstone\u2019s entity to be the discarded draft. The attachment case never requires the competing blob to equal `b\"Concurrent planning write\"` (the original `show` check applies to both ids) or the draft body to still contain `Draft body`.\n- Simulated admission. \u201cProduction GitBackend with a FixtureGate\u201d replaces `services.backend`\u2019s `ref_gate` and `validate_history`. `FixtureGate` only checks ref identity and an unequal revision, so planning-history acceptance is not the production decision. The factories also cannot install `FixtureGate`; `backend()` always builds `ref_gate`.\n- Live Git hole. Real `prepare_mutation` calls `preflight_policy` \u2192 `refresh` \u2192 `refresh_refs` unless `policy_refresh` is replaced. The plan only stubs \u201cpolicy acquisition,\u201d so fetch and the code-pin `symbolic-ref` / `show-ref` checks inside `backend()` still run. The fixture list (pinned snapshots, blobs, first-parent origins, CAS, request/recovery refs, separate shared tip) omits the raw operations those paths actually issue: `merge-base --is-ancestor`, `rev-list --first-parent`, `show -s`, `rev-parse <tree>:<folder>`, `hash-object -w`, `cat-file blob`, `show-ref`, `update-ref`, `remote get-url`, and leased `push`. Implementing only that list cannot serve `Intake._retry`, `Publisher._push` / `_replay` / `retain_request` / `request`, or `reconcile` without falling through to real Git.\n\nPLAN REVIEW COMPLETE"
+}
