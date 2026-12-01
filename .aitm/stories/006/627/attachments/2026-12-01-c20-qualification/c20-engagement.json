@@ -1,0 +1,33 @@
+{
+  "status": "Partial",
+  "work_observation": {
+    "first_utc_checkpoint": "2026-12-01T18:07:39Z",
+    "prepublication_utc_checkpoint": "2026-12-01T18:27:57.836300+00:00"
+  },
+  "author_active_seconds": null,
+  "explicitly_measured_passive_wait_seconds": 385.0373,
+  "clock_notes": "Explicit waits are timed separately. Before/after samples, full Core runs and reviewer windows have their own UTC receipts and may overlap engaged work.",
+  "author_usage_and_billing": null,
+  "review": {
+    "initial": {
+      "grok-4.7-build": {
+        "inputTokens": 37045,
+        "outputTokens": 506,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02772428
+      }
+    },
+    "recovery": {
+      "grok-4.7-build": {
+        "inputTokens": 40893,
+        "outputTokens": 33022,
+        "cacheReadInputTokens": 1152,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.09536796
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "decision": "INCOMPLETE",
+  "reason": "CLI omitted the middle of the first prompt. The reviewer requested one read of the stored packet and reached the one-turn limit without giving a verdict.",
+  "stop_reason": "max_turn_requests",
+  "tool_calls": 1,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 37045,
+      "outputTokens": 506,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02772428
+    }
+  },
+  "packet_sha256": "e1b61ecc4a502c742f6d2a5602c2e63212064530db280154b5c4c14ade0c5f7e",
+  "started_utc": "2026-12-01T18:16:38Z",
+  "ended_utc": "2026-12-01T18:16:51Z"
+}

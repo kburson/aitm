@@ -1,0 +1,584 @@
+{
+  "samples": {
+    "core-c20-matched-before": {
+      "start_utc": "2026-12-01T18:07:39.454121+00:00",
+      "stop_utc": "2026-12-01T18:11:43.412271+00:00",
+      "pytest_reported_wall_s": 243.57,
+      "process_wall_s": 243.95815014839172,
+      "collected": 1,
+      "passed": 1,
+      "git_direct": 13135,
+      "git_descendants": 508,
+      "unattributed": 0,
+      "python_launch_attempts": 13135,
+      "summed_phases": {
+        "setup": 1.049291916191578,
+        "call": 242.21589624974877,
+        "teardown": 0.00033404212445020676,
+        "node_wall_s": 243.27461
+      },
+      "git_by_phase": {
+        "setup": 43,
+        "call": 13600,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/t57dd9/f",
+        "--junitxml",
+        "<RUN>/core-c20-matched-before/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/integration/test_c20.py"
+      ]
+    },
+    "core-c20-matched-after-1": {
+      "start_utc": "2026-12-01T18:12:05.220047+00:00",
+      "stop_utc": "2026-12-01T18:12:06.289817+00:00",
+      "pytest_reported_wall_s": 0.42,
+      "process_wall_s": 1.069770097732544,
+      "collected": 7,
+      "passed": 7,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.006888165138661861,
+        "call": 0.15066904295235872,
+        "teardown": 0.0009890841320157051,
+        "node_wall_s": 0.170634
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/tcb704/f",
+        "--junitxml",
+        "<RUN>/core-c20-matched-after-1/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c20_workflow.py"
+      ]
+    },
+    "core-c20-matched-after-2": {
+      "start_utc": "2026-12-01T18:12:06.291497+00:00",
+      "stop_utc": "2026-12-01T18:12:07.004571+00:00",
+      "pytest_reported_wall_s": 0.42,
+      "process_wall_s": 0.7130739688873291,
+      "collected": 7,
+      "passed": 7,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.006214747205376625,
+        "call": 0.14892541617155075,
+        "teardown": 0.000857209786772728,
+        "node_wall_s": 0.16664199999999998
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/t7df91/f",
+        "--junitxml",
+        "<RUN>/core-c20-matched-after-2/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c20_workflow.py"
+      ]
+    },
+    "core-c20-matched-after-3": {
+      "start_utc": "2026-12-01T18:12:07.005881+00:00",
+      "stop_utc": "2026-12-01T18:12:07.728377+00:00",
+      "pytest_reported_wall_s": 0.42,
+      "process_wall_s": 0.7224960327148438,
+      "collected": 7,
+      "passed": 7,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.006634498946368694,
+        "call": 0.15152654144912958,
+        "teardown": 0.0011539589613676071,
+        "node_wall_s": 0.171396
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/t63a9d/f",
+        "--junitxml",
+        "<RUN>/core-c20-matched-after-3/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c20_workflow.py"
+      ]
+    },
+    "core-c20-adapter-after": {
+      "start_utc": "2026-12-01T18:12:07.729716+00:00",
+      "stop_utc": "2026-12-01T18:12:08.235453+00:00",
+      "pytest_reported_wall_s": 0.23,
+      "process_wall_s": 0.5057368278503418,
+      "collected": 13,
+      "passed": 13,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "unattributed": 0,
+      "python_launch_attempts": 0,
+      "summed_phases": {
+        "setup": 0.013709749095141888,
+        "call": 0.012751292437314987,
+        "teardown": 0.0015149638056755066,
+        "node_wall_s": 0.042271
+      },
+      "git_by_phase": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0
+      },
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN>/test.sb",
+        "<SOURCE>/.venv/bin/python",
+        "<RUN>/boot.py",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN>/td0ece/f",
+        "--junitxml",
+        "<RUN>/core-c20-adapter-after/junit.xml",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<SOURCE>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_git_adapter_contract.py",
+        "-k",
+        "test_identity_adapter"
+      ]
+    }
+  },
+  "matched_after_median": {
+    "pytest_reported_wall_s": 0.42,
+    "process_wall_s": 0.7224960327148438
+  },
+  "matched_after_median_summed_phases": {
+    "setup": 0.006634498946368694,
+    "call": 0.15066904295235872,
+    "teardown": 0.0009890841320157051,
+    "node_wall_s": 0.170634
+  },
+  "coverage": {
+    "matched-before": {
+      "lanes": [
+        "core-c20-matched-before"
+      ],
+      "identity": {
+        "covered_lines": 285,
+        "num_statements": 388,
+        "percent_covered": 68.75,
+        "percent_covered_display": "69",
+        "missing_lines": 103,
+        "excluded_lines": 9,
+        "percent_statements_covered": 73.45360824742268,
+        "percent_statements_covered_display": "73",
+        "num_branches": 156,
+        "num_partial_branches": 39,
+        "covered_branches": 89,
+        "missing_branches": 67,
+        "percent_branches_covered": 57.05128205128205,
+        "percent_branches_covered_display": "57"
+      },
+      "core": {
+        "covered_lines": 4194,
+        "num_statements": 18178,
+        "percent_covered": 19.3717277486911,
+        "percent_covered_display": "19",
+        "missing_lines": 13984,
+        "excluded_lines": 145,
+        "percent_statements_covered": 23.07184508746837,
+        "percent_statements_covered_display": "23",
+        "num_branches": 5888,
+        "num_partial_branches": 308,
+        "covered_branches": 468,
+        "missing_branches": 5420,
+        "percent_branches_covered": 7.948369565217392,
+        "percent_branches_covered_display": "8"
+      }
+    },
+    "matched-workflow-after": {
+      "lanes": [
+        "core-c20-matched-after-1",
+        "core-c20-matched-after-2",
+        "core-c20-matched-after-3"
+      ],
+      "identity": {
+        "covered_lines": 294,
+        "num_statements": 388,
+        "percent_covered": 71.875,
+        "percent_covered_display": "72",
+        "missing_lines": 94,
+        "excluded_lines": 9,
+        "percent_statements_covered": 75.77319587628865,
+        "percent_statements_covered_display": "76",
+        "num_branches": 156,
+        "num_partial_branches": 37,
+        "covered_branches": 97,
+        "missing_branches": 59,
+        "percent_branches_covered": 62.17948717948718,
+        "percent_branches_covered_display": "62"
+      },
+      "core": {
+        "covered_lines": 3841,
+        "num_statements": 18178,
+        "percent_covered": 17.360591706141445,
+        "percent_covered_display": "17",
+        "missing_lines": 14337,
+        "excluded_lines": 145,
+        "percent_statements_covered": 21.129937286830234,
+        "percent_statements_covered_display": "21",
+        "num_branches": 5888,
+        "num_partial_branches": 221,
+        "covered_branches": 337,
+        "missing_branches": 5551,
+        "percent_branches_covered": 5.723505434782608,
+        "percent_branches_covered_display": "6"
+      }
+    },
+    "matched-workflow-and-adapter-after": {
+      "lanes": [
+        "core-c20-matched-after-1",
+        "core-c20-matched-after-2",
+        "core-c20-matched-after-3",
+        "core-c20-adapter-after"
+      ],
+      "identity": {
+        "covered_lines": 301,
+        "num_statements": 388,
+        "percent_covered": 74.44852941176471,
+        "percent_covered_display": "74",
+        "missing_lines": 87,
+        "excluded_lines": 9,
+        "percent_statements_covered": 77.57731958762886,
+        "percent_statements_covered_display": "78",
+        "num_branches": 156,
+        "num_partial_branches": 32,
+        "covered_branches": 104,
+        "missing_branches": 52,
+        "percent_branches_covered": 66.66666666666667,
+        "percent_branches_covered_display": "67"
+      },
+      "core": {
+        "covered_lines": 3887,
+        "num_statements": 18178,
+        "percent_covered": 17.634837530125488,
+        "percent_covered_display": "18",
+        "missing_lines": 14291,
+        "excluded_lines": 145,
+        "percent_statements_covered": 21.382990427989878,
+        "percent_statements_covered_display": "21",
+        "num_branches": 5888,
+        "num_partial_branches": 227,
+        "covered_branches": 357,
+        "missing_branches": 5531,
+        "percent_branches_covered": 6.063179347826087,
+        "percent_branches_covered_display": "6"
+      }
+    },
+    "updated-combined-core": {
+      "lanes": [
+        "c20-full-core-git-1",
+        "c20-full-core-git-2",
+        "c20-full-core-git-3",
+        "c20-full-core-git-4",
+        "c20-full-core-git-5",
+        "c20-full-core-unit",
+        "core-fixture-http-final-c20-34",
+        "core-fixture-http-final-c20-35",
+        "core-native-containment-final-c20"
+      ],
+      "identity": {
+        "covered_lines": 354,
+        "num_statements": 388,
+        "percent_covered": 87.5,
+        "percent_covered_display": "88",
+        "missing_lines": 34,
+        "excluded_lines": 9,
+        "percent_statements_covered": 91.23711340206185,
+        "percent_statements_covered_display": "91",
+        "num_branches": 156,
+        "num_partial_branches": 34,
+        "covered_branches": 122,
+        "missing_branches": 34,
+        "percent_branches_covered": 78.2051282051282,
+        "percent_branches_covered_display": "78"
+      },
+      "core": {
+        "covered_lines": 16388,
+        "num_statements": 18178,
+        "percent_covered": 86.75309565361921,
+        "percent_covered_display": "87",
+        "missing_lines": 1790,
+        "excluded_lines": 145,
+        "percent_statements_covered": 90.1529321157443,
+        "percent_statements_covered_display": "90",
+        "num_branches": 5888,
+        "num_partial_branches": 1178,
+        "covered_branches": 4490,
+        "missing_branches": 1398,
+        "percent_branches_covered": 76.25679347826087,
+        "percent_branches_covered_display": "76"
+      }
+    },
+    "updated-core-unit": {
+      "lanes": [
+        "c20-full-core-unit"
+      ],
+      "identity": {
+        "covered_lines": 354,
+        "num_statements": 388,
+        "percent_covered": 87.5,
+        "percent_covered_display": "88",
+        "missing_lines": 34,
+        "excluded_lines": 9,
+        "percent_statements_covered": 91.23711340206185,
+        "percent_statements_covered_display": "91",
+        "num_branches": 156,
+        "num_partial_branches": 34,
+        "covered_branches": 122,
+        "missing_branches": 34,
+        "percent_branches_covered": 78.2051282051282,
+        "percent_branches_covered_display": "78"
+      },
+      "core": {
+        "covered_lines": 11856,
+        "num_statements": 18178,
+        "percent_covered": 61.572342724175186,
+        "percent_covered_display": "62",
+        "missing_lines": 6322,
+        "excluded_lines": 145,
+        "percent_statements_covered": 65.22169655627683,
+        "percent_statements_covered_display": "65",
+        "num_branches": 5888,
+        "num_partial_branches": 736,
+        "covered_branches": 2962,
+        "missing_branches": 2926,
+        "percent_branches_covered": 50.30570652173913,
+        "percent_branches_covered_display": "50"
+      }
+    },
+    "updated-core-integration": {
+      "lanes": [
+        "c20-full-core-git-1",
+        "c20-full-core-git-2",
+        "c20-full-core-git-3",
+        "c20-full-core-git-4",
+        "c20-full-core-git-5",
+        "core-fixture-http-final-c20-34",
+        "core-fixture-http-final-c20-35",
+        "core-native-containment-final-c20"
+      ],
+      "identity": {
+        "covered_lines": 279,
+        "num_statements": 388,
+        "percent_covered": 65.07352941176471,
+        "percent_covered_display": "65",
+        "missing_lines": 109,
+        "excluded_lines": 9,
+        "percent_statements_covered": 71.90721649484536,
+        "percent_statements_covered_display": "72",
+        "num_branches": 156,
+        "num_partial_branches": 49,
+        "covered_branches": 75,
+        "missing_branches": 81,
+        "percent_branches_covered": 48.07692307692308,
+        "percent_branches_covered_display": "48"
+      },
+      "core": {
+        "covered_lines": 14237,
+        "num_statements": 18178,
+        "percent_covered": 72.90368154242499,
+        "percent_covered_display": "73",
+        "missing_lines": 3941,
+        "excluded_lines": 145,
+        "percent_statements_covered": 78.31994718890967,
+        "percent_statements_covered_display": "78",
+        "num_branches": 5888,
+        "num_partial_branches": 1478,
+        "covered_branches": 3308,
+        "missing_branches": 2580,
+        "percent_branches_covered": 56.182065217391305,
+        "percent_branches_covered_display": "56"
+      }
+    }
+  },
+  "combined_identity_differences": {
+    "lines_gained": [
+      309,
+      499,
+      500,
+      501,
+      502,
+      503,
+      508,
+      511,
+      534,
+      535,
+      536,
+      538,
+      539,
+      542,
+      692,
+      701
+    ],
+    "lines_lost": [],
+    "branches_gained": [
+      [
+        299,
+        309
+      ],
+      [
+        497,
+        499
+      ],
+      [
+        499,
+        500
+      ],
+      [
+        499,
+        501
+      ],
+      [
+        503,
+        508
+      ],
+      [
+        503,
+        511
+      ],
+      [
+        521,
+        537
+      ],
+      [
+        533,
+        534
+      ],
+      [
+        535,
+        536
+      ],
+      [
+        535,
+        537
+      ],
+      [
+        537,
+        538
+      ],
+      [
+        538,
+        539
+      ],
+      [
+        538,
+        542
+      ],
+      [
+        691,
+        692
+      ],
+      [
+        700,
+        701
+      ]
+    ],
+    "branches_lost": []
+  }
+}

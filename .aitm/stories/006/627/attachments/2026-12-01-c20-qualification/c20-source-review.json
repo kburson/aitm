@@ -1,0 +1,30 @@
+{
+  "decision": "PASS",
+  "round": "recovery",
+  "prior_attempt": "incomplete prompt delivery",
+  "requested_model": "grok-4.7",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 40893,
+      "outputTokens": 33022,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.09536796
+    }
+  },
+  "tool_calls": 0,
+  "packet_sha256": "7fc14b45acf035d5c9fd8409d43c1ec1c2b89706699d637b9ebdf316be88f543",
+  "packet_bytes": 94415,
+  "source": {
+    "commit": "a0e647499608c07c3a6280fa0246a78966a061e9",
+    "parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "51455258318ea76d07be046ca6b6495061a8f764"
+    ],
+    "tree": "3805a07a790b3082467cf1c5ed42d988216eca9a"
+  },
+  "started_utc": "2026-12-01T18:18:10Z",
+  "ended_utc": "2026-12-01T18:25:38Z",
+  "complete_response": "PASS\nBase a506d168498595d62bb7cc8ca36ad869e87065cd\nHead 51455258318ea76d07be046ca6b6495061a8f764\nSynthetic merge a0e647499608c07c3a6280fa0246a78966a061e9\nTree 3805a07a790b3082467cf1c5ed42d988216eca9a\n\nRecovery acceptance of plan dd3e19200a8b5be49d566481d0b8d70988367d3f8316a67939809147cd533ef6 against the C20-only delta from 15ae867bfe41e2df6f5d348fe639e70d962e69bc to 51455258318ea76d07be046ca6b6495061a8f764. The delta stays inside `packages/aitm-core/tests/`. No production, Usage, or gate-control files change. Acceptance is test-only, so #628 remains draft. The trusted exact-base verifier stays sequenced after this acceptance because historic Core shard changes sit in its controls scope. Shard count is untouched.\n\nLegacy statements preserved. `Issuer` and `plan_entry` moved byte-for-byte into `tests/support/c20.py`. Imports in `test_c30.py`, `test_c22_workflow.py`, and `test_c595.py` follow them, and `test_identity_once` is deleted only after that move. The seven workflow cases keep the legacy prepared, issuer, frozen, frozen-source, and another-semantic-reservation reasons, the original operation id on the joined reservation, uncertain-or-issued lost-reply status, one generation-1 send, issue 42 on both replays, unsupported and unfenced absence with no second send, observe-only cancellation with fence proof and no replacement claim, generation-2 issue 43 with predecessor token `prior-sender-terminated` and `provider-definitive-absence`, and `refs/heads/records` plus `refs/heads/trunk`.\n\nGrounded seam. `DiscardRepository` keeps C19 commits, trees, subjects, readback, planning-ref CAS, leased push, pinned code settings, and conflict injection. C20 additions are the shared planning list, ancestor-only `observe_shared` fast-forward, separate worker outbound refs and observation blobs, `rev-parse --verify --quiet`, `rev-parse --verify <tree>:<folder>` missing status, direct `cat-file blob <oid>`, NUL `ls-tree`, and `for-each-ref`. Workflow tests call real `IdentityAuthority`, `CommandService.execute`, and `GitBackend.transact`, and record `Operation`/`RelatedWriteSet` at that boundary. `refresh_refs` and the provider are the fakes. Reservation publication is one verified planning lease. The path is `.aitm/identity/<semantic-key>/reservation.json`. Claim and issue writes pin reservation, current claim, issue or next-claim paths, owner bytes, and `PublicationOutcome.VERIFIED`. Lost-reply evidence is ordered. The observing worker alone holds `refs/aitm/issuer-observations/<sha256(store_uuid NUL key NUL token)>` with exact `IssuedRecord` bytes. A cold authority replays 42 and 43 with no extra incumbent send. Document and attachment drift refuse through real ancestor and draft-byte checks, keep the reservation, and create no claim or provider call. Contender issue 43 leaves incumbent owner bytes unchanged and writes no contender `issue.json`. Outbound refs stay under issuer-observations, publication, and recovery.\n\nAdapter contracts match the production excerpts. `test_identity_adapter_reads_pinned_source_records` asserts `ls-tree -r --name-only -z <tree> <reservation-root>` and the NUL names as `cat-file --batch` inputs. `test_identity_adapter_reads_pinned_source` asserts `check-ref-format` on `refs/heads/trunk` (the `plan_entry` delivery ref, which is `DEFAULT`), `merge-base --is-ancestor <frozen> <current>` with exit 0 and nonzero refusal, and `rev-parse --verify <tree>:<folder>` for exact, nonmatching, and missing selectors. `test_identity_adapter_retains_exact_observation` asserts `rev-parse --verify --quiet` status 1 and propagating nonzero, `hash-object -w --stdin` of the exact `IssuedRecord` bytes, `update-ref --no-deref <ref> <blob> <40-zero-old>`, winner readback via `cat-file blob`, acceptance of matching issuance, and refusal of other issue, claim, reservation, missing CAS readback, and malformed JSON with no shared-issue write. The subprocess runner is stubbed. The provider remains the fixture issuer.\n\nZero real Git, issue, and PR writes. The workflow and adapter seams never exec Git or a hosted API. Local launch samples, distinct from hosted JUnit sums: before, 1 passed, `git_direct` 13135, `git_descendants` 508, `python_launch_attempts` 13135, pytest wall 243.57s (the 13,643-start total; the plan\u2019s 269.228s figure is the separate concurrent node wall). After samples 1\u20133: 7 collected, 7 passed, all three launch counters 0, pytest wall 0.42s each. Adapter sample: 13 collected, 13 passed, all launch counters 0, pytest wall 0.23s. Each new node is under five seconds.\n\nHosted evidence, kept separate from those local walls: repository run 46711916386 and Core run 46711916696, both passed. Core 1395 unit + 102 integration = 1497, unit share 93.186%, integration share 6.814%. Usage 1644 unit + 142 integration = 1786, unit share 92.049%, integration share 7.951%. Both unit floors are at least 92% and both integration shares are below 8%. Prior run 46679142292 remains the reweight baseline only (JUnit max 48.252s without C20, 51.763s observed, projections 43.411s on five lanes and 54.264s on four), not a local pytest wall and not a shard-count change.\n\nSOURCE REVIEW COMPLETE"
+}
