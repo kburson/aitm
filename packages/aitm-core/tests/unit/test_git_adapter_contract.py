@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
+from aitm_core.graduation import GraduationConflict, GraduationService
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.binding import EntityRef
 from aitm_core.models.common import (
@@ -36,6 +37,7 @@ from aitm_core.providers.identity import (
     _State,
     _View,
 )
+from aitm_core.providers.local import LocalBacklog
 from aitm_core.services import CommandService
 from aitm_core.store import fetch, objects, publication
 from aitm_core.store.backend import OperationResult, Snapshot
@@ -750,3 +752,76 @@ def test_identity_adapter_retains_exact_observation(
         assert calls[1][1]["input"] == raw
     assert [argv[3:] for argv, _ in calls] == want
     assert observed == ([expected] if reply in {"create", "same-winner"} else [])
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "create",
+        "same-winner",
+        "different-winner",
+        "missing-winner",
+        "wrong-operation",
+        "ref-error",
+    ],
+)
+def test_c21_local_intent_exact_retention_protocol(git_process, scenario):
+    repo, calls, respond = git_process
+    respond((0, b"", b""))
+    anchor = installation(repo, BEFORE)
+    assert [argv[3:] for argv, _ in calls] == [("check-ref-format", DEFAULT)]
+    calls.clear()
+    backlog = LocalBacklog(
+        GraduationService(anchor, OperationOwner(actor=EventActor(kind="tool")))
+    )
+    intent = plan_entry("local-request", anchor.issuer).model_copy(
+        update={"shared": False}
+    )
+    raw = intent.model_dump_json().encode()
+    digest = sha256(b"fixture-store\0local-request").hexdigest()
+    ref = f"refs/aitm/local-graduation-intents/{digest}"
+    expected = [("rev-parse", "--verify", "--quiet", ref)]
+    if scenario == "ref-error":
+        respond((128, b"", b"cannot read ref"))
+        with pytest.raises(GraduationConflict, match="Cannot verify"):
+            backlog._retain_intent(intent)
+    else:
+        replies = [
+            (1, b"", b""),
+            (0, f"{AFTER}\n".encode(), b""),
+            (0 if scenario == "create" else 128, b"", b"CAS rejected"),
+        ]
+        expected += [
+            ("hash-object", "-w", "--stdin"),
+            ("update-ref", "--no-deref", ref, AFTER, "0" * 40),
+        ]
+        if scenario != "create":
+            expected.append(expected[0])
+            if scenario == "missing-winner":
+                replies.append((1, b"", b""))
+            else:
+                winner = intent
+                if scenario == "different-winner":
+                    winner = intent.model_copy(update={"kind": "epic"})
+                elif scenario == "wrong-operation":
+                    winner = intent.model_copy(update={"operation_id": "foreign"})
+                replies.extend(
+                    (
+                        (0, f"{BEFORE}\n".encode(), b""),
+                        (0, winner.model_dump_json().encode(), b""),
+                    )
+                )
+                expected.append(("cat-file", "blob", BEFORE))
+        respond(*replies)
+        if scenario in {"different-winner", "missing-winner", "wrong-operation"}:
+            why = (
+                "operation identity does not match"
+                if scenario == "wrong-operation"
+                else "Cannot retain the exact"
+            )
+            with pytest.raises(GraduationConflict, match=why):
+                backlog._retain_intent(intent)
+        else:
+            assert backlog._retain_intent(intent) is None
+        assert calls[1][1]["input"] == raw
+    assert [argv[3:] for argv, _ in calls] == expected
