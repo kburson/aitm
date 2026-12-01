@@ -118,6 +118,7 @@ class ExecutionStore:
         self.profile, graph = make_graph()
         self.log = graph.logs[story_event_path(16)]
         self.commits = {}
+        self.code_trees = {self.source["commit"]: self.source["tree"]}
         self.git_directory = git_directory
         self.refs = MemoryRefs(
             {self.branch: self.source["commit"], self.ref: self.snapshot.revision}
@@ -149,7 +150,7 @@ class ExecutionStore:
             "merge-base",
             "--is-ancestor",
             self.source["commit"],
-            self.source["commit"],
+            self.refs.refs[self.branch],
         )
         return SimpleNamespace(returncode=0)
 
@@ -162,8 +163,7 @@ class ExecutionStore:
         return self.snapshot
 
     def read_tree(self, revision):
-        assert revision == self.source["commit"]
-        return Snapshot(self.snapshot.store, revision, self.source["tree"])
+        return Snapshot(self.snapshot.store, revision, self.code_trees[revision])
 
     def graph(self, repo, snapshot):
         assert repo is self and snapshot == self.snapshot
