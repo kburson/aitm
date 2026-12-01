@@ -1,0 +1,7 @@
+sample,pytest_classname,pytest_case,setup_call_teardown_s,suite_wall_s,Git_starts_in_run
+1,tests.unit.test_c22_workflow,test_graduation_and_reciprocal_links_on_pinned_memory,0.044,0.41360970865935087,0
+1,tests.unit.test_c22_workflow,test_invalid_finalizer_and_changed_workflow_preserve_tip,0.008,0.41360970865935087,0
+2,tests.unit.test_c22_workflow,test_graduation_and_reciprocal_links_on_pinned_memory,0.044,0.4912322908639908,0
+2,tests.unit.test_c22_workflow,test_invalid_finalizer_and_changed_workflow_preserve_tip,0.008,0.4912322908639908,0
+3,tests.unit.test_c22_workflow,test_graduation_and_reciprocal_links_on_pinned_memory,0.045,0.4127087090164423,0
+3,tests.unit.test_c22_workflow,test_invalid_finalizer_and_changed_workflow_preserve_tip,0.007,0.4127087090164423,0
