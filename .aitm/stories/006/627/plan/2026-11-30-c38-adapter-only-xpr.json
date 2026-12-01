@@ -1,0 +1,18 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "83e36f5e56759374c94fc7a630b40a886ddfb15a1c44e3364a373a3205fdf075",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 9976,
+      "outputTokens": 3450,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01436568
+    }
+  },
+  "tool_calls": 0,
+  "started_utc": "2026-12-01T04:51:41Z",
+  "ended_utc": "2026-12-01T04:52:39Z",
+  "complete_response": "PASS\n83e36f5e56759374c94fc7a630b40a886ddfb15a1c44e3364a373a3205fdf075\n\nNo plan blockers. The C38 zero-Git workflow keeps the production review command, transition, reconcile, trip append, and prepare_claim paths, and it covers the baseline outcomes: missing response and absent evaluator UNAVAILABLE, same-session, unknown reviewer, and bad base REFUSED with an unchanged tip, altered manifest UNAVAILABLE with capture evidence and no write, early pass COMPLETED and VERIFIED without effective review, clock pause, or hosted check, Review entry plus two reconciliations with at least three matching hosted observations, conflict retry without recovery or double activation, surviving disjoint write, one clock change, generation and capture match, successor claim refused, one core.review.activated fact, changes invalidating effective proof and resuming the clock, unresolved pass REFUSED, and resolved overrun closing terminal with the trip retained and no effective review.\n\nPLAN REVIEW COMPLETE"
+}
