@@ -1,0 +1,12 @@
+source,operation,type,variables,observed_live_count,fixture_cases
+tools/board_sync/blocked_by.py,repository.issues with issueFieldValues,GraphQL query,"owner;name;endCursor",Unknown,"initial and cursor pages; missing node; nested pagination; API errors"
+tools/board_sync/blocked_by.py,repository.ref,GraphQL query,"owner;name;ref",Unknown,"known ref and OID; missing or malformed target"
+tools/board_sync/blocked_by.py,createCommitOnBranch,GraphQL mutation,"input.branch.repositoryNameWithOwner;input.branch.branchName;input.expectedHeadOid;input.message.headline;input.fileChanges.additions[path,contents]",Unknown,"accepted commit; stale expected head; exact ordering and encoding; mutation failure"
+tools/board_sync/blocked_by.py,setIssueFieldValue,GraphQL mutation,"issue;field;text",Unknown,"exact field request; mismatched response; rate limit"
+tools/board_sync/blocked_by.py,deleteIssueFieldValue,GraphQL mutation,"issue;field",Unknown,"exact field request; unsuccessful deletion; missing response"
+tools/board_sync/local_sync.py,repository.issues with blockedBy,GraphQL query,"owner;name;endCursor",Unknown,"initial and cursor pages; foreign repository; nested next cursor"
+tools/board_sync/local_sync.py,node(Issue).blockedBy,GraphQL query,"issue;after",Unknown,"nested cursor; final page; invalid or missing cursor"
+tools/board_sync/local_sync.py,addBlockedBy,GraphQL mutation,"issue;blocker",Unknown,"exact orientation; mismatched response; transient failure"
+tools/board_sync/local_sync.py,removeBlockedBy,GraphQL mutation,"issue;blocker",Unknown,"exact orientation; mismatched response; transient failure"
+tools/ci/scheduled_sweep_flag.py,repository.issue,GraphQL query,number,Unknown,"matching issue and editor; identity mismatch; errors"
+tools/ci/scheduled_sweep_flag.py,PATCH repos/{repo}/issues/{number},REST mutation,body,Unknown,"exact issue and body; failure; mismatched readback"

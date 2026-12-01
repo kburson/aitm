@@ -1,0 +1,14 @@
+{
+  "review_initial_started_utc": "2026-12-01T00:30:52Z",
+  "review_initial_ended_utc": "2026-12-01T00:31:43Z",
+  "review_recovery_started_utc": "2026-12-01T00:32:22Z",
+  "review_recovery_ended_utc": "2026-12-01T00:33:21Z",
+  "first_trace_time_utc": "2026-12-01T00:33:51.510580Z",
+  "last_trace_time_utc": "2026-12-01T00:33:52.374301Z",
+  "reviewed_plan_sha256": "e15fbed6c2ef01e56c7e46abd22dcd8b69450d3ffa2118adcdf1802bad78aedb",
+  "probe_sha256": "06d7047fb543c525153d90bf537487aa960c8a8e50b189c2b4d7c542d0d424e3",
+  "local_exact_trace_sha256": "a3bd28568d19666aff64988d5477722bc3ba1f630a17fa436a3b8c49d8692f0b",
+  "local_exact_calls_sha256": "3cc3bf9e2a47e82593043e8927445259f548bf8d1342165951ab6c87299dbd2b",
+  "runtime_transition": false,
+  "implementation_clock": false
+}

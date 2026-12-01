@@ -1,0 +1,39 @@
+{
+  "direct": {
+    "init": 2,
+    "rev-parse": 4,
+    "symbolic-ref": 2,
+    "check-ref-format": 2,
+    "merge-base": 3,
+    "ls-tree": 2,
+    "rev-list": 1,
+    "remote": 1,
+    "ls-remote": 3,
+    "fetch": 1,
+    "push": 2,
+    "show-ref": 2,
+    "read-tree": 1,
+    "hash-object": 1,
+    "update-index": 1,
+    "write-tree": 1,
+    "diff-tree": 1,
+    "commit-tree": 1,
+    "update-ref": 2,
+    "cat-file": 2
+  },
+  "child": {
+    "upload-pack": 4,
+    "rev-list": 2,
+    "receive-pack": 2,
+    "pack-objects": 1,
+    "unpack-objects": 1,
+    "for-each-ref": 1
+  },
+  "total": 46,
+  "git_versions": [
+    "2.54.0 (Apple Git-157)"
+  ],
+  "custody_commit": "95535cc6c2d58f9d6fc2d998c26edbbbba094aa6",
+  "platform": "darwin",
+  "elapsed_git_seconds": 1.2815473303198814
+}

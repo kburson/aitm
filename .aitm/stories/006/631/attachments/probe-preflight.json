@@ -1,0 +1,13 @@
+{
+  "base": "23baf95f96b39d53dbc16ea93a6329e7ef8a1df6",
+  "stop_candidate": "336ec4396a3535b20cc2fee013f0764660627c92",
+  "admission_candidate": "68c0974c3666aaa687cb0db7632c596574bfeff6",
+  "expected_custody_commit": "95535cc6c2d58f9d6fc2d998c26edbbbba094aa6",
+  "direct_budget": 35,
+  "transport_order": [
+    "local pinned fetch",
+    "winning push",
+    "stale push"
+  ],
+  "process_scope": "Git and Git descendant executables; excludes non-Git shell intermediaries"
+}

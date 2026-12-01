@@ -1,0 +1,1 @@
+{"v":0,"story":631,"actor":{"kind":"agent","harness":"codex","role":"delivery-coordinator"},"provenance":{"route":"manual-bootstrap","runtime_transition":false,"implementation_clock":false},"type":"core.story.graduated","ts":"2026-12-01T00:30:01Z","data":{"issue":"https://github.com/kburson/aitm/issues/631","basis":"owner-requested external API test boundary spike"}}
