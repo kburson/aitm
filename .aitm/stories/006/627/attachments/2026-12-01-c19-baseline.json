@@ -1,0 +1,133 @@
+{
+  "wall_seconds": 63.280134124681354,
+  "exit_status": 0,
+  "direct": 5703,
+  "child": 359,
+  "command_processes": {
+    "direct add": 12,
+    "direct cat-file": 692,
+    "direct check-ref-format": 692,
+    "direct clone": 11,
+    "direct commit": 12,
+    "direct commit-tree": 15,
+    "direct config": 32,
+    "direct diff-tree": 10,
+    "direct fetch": 61,
+    "child for-each-ref": 22,
+    "child gc": 22,
+    "direct hash-object": 45,
+    "direct init": 15,
+    "direct log": 4,
+    "direct ls-remote": 60,
+    "direct ls-tree": 447,
+    "child maintenance": 13,
+    "direct merge-base": 365,
+    "direct mktree": 5,
+    "child pack-objects": 31,
+    "direct push": 25,
+    "direct read-tree": 10,
+    "child receive-pack": 25,
+    "direct remote": 86,
+    "child rev-list": 83,
+    "direct rev-list": 70,
+    "direct rev-parse": 1568,
+    "direct show": 73,
+    "direct show-ref": 160,
+    "direct symbolic-ref": 947,
+    "child unpack-objects": 31,
+    "direct update-index": 10,
+    "direct update-ref": 119,
+    "child upload-pack": 132,
+    "direct worktree": 147,
+    "direct write-tree": 10
+  },
+  "phase_timings": {
+    "tests/integration/test_c19.py::test_draft_identity": {
+      "setup": {
+        "seconds": 0.4918768750503659,
+        "outcome": "passed"
+      },
+      "call": {
+        "seconds": 11.661185375414789,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "seconds": 0.0001565404236316681,
+        "outcome": "passed"
+      },
+      "direct": 1047,
+      "child": 72
+    },
+    "tests/integration/test_c19.py::test_draft_tombstone_collision_retains_both_discards": {
+      "setup": {
+        "seconds": 0.49208091758191586,
+        "outcome": "passed"
+      },
+      "call": {
+        "seconds": 20.625972209498286,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "seconds": 0.00021229218691587448,
+        "outcome": "passed"
+      },
+      "direct": 1932,
+      "child": 99
+    },
+    "tests/integration/test_c19.py::test_lost_discard_cas_retains_request_and_publishes_retry": {
+      "setup": {
+        "seconds": 0.507102333009243,
+        "outcome": "passed"
+      },
+      "call": {
+        "seconds": 10.088844458572567,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "seconds": 0.00016404129564762115,
+        "outcome": "passed"
+      },
+      "direct": 977,
+      "child": 60
+    },
+    "tests/integration/test_c19.py::test_discard_publication_after_competing_push[disjoint]": {
+      "setup": {
+        "seconds": 0.4743410423398018,
+        "outcome": "passed"
+      },
+      "call": {
+        "seconds": 10.160478082485497,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "seconds": 0.00018183328211307526,
+        "outcome": "passed"
+      },
+      "direct": 972,
+      "child": 70
+    },
+    "tests/integration/test_c19.py::test_discard_publication_after_competing_push[attachment]": {
+      "setup": {
+        "seconds": 0.49517320841550827,
+        "outcome": "passed"
+      },
+      "call": {
+        "seconds": 8.00682433322072,
+        "outcome": "passed"
+      },
+      "teardown": {
+        "seconds": 0.0001875823363661766,
+        "outcome": "passed"
+      },
+      "direct": 775,
+      "child": 58
+    }
+  },
+  "head": "5868ff07dc59e12052ca7fa05e9a8c7b8f8211f9",
+  "platform": "macOS arm64",
+  "git_version": "2.42.1",
+  "python_version": "3.13.9",
+  "started_utc": "2026-12-01T15:06:43Z",
+  "ended_utc": "2026-12-01T15:07:46Z",
+  "pytest_selection": "packages/aitm-core/tests/integration/test_c19.py"
+}

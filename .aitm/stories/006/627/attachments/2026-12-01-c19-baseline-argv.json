@@ -1,0 +1,1935 @@
+[
+  {
+    "level": "child",
+    "command": "for-each-ref",
+    "literal_argv_count": 10,
+    "normalized_argv_count": 2,
+    "total": 22,
+    "shapes": [
+      {
+        "argv": [
+          "--git-dir=<fixture-root>/code-source.git",
+          "for-each-ref",
+          "--format=%(objectname)"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "--git-dir=<fixture-root>/planning-source.git",
+          "for-each-ref",
+          "--format=%(objectname)"
+        ],
+        "count": 17
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "gc",
+    "literal_argv_count": 1,
+    "normalized_argv_count": 1,
+    "total": 22,
+    "shapes": [
+      {
+        "argv": [
+          "gc",
+          "--auto",
+          "--quiet"
+        ],
+        "count": 22
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "maintenance",
+    "literal_argv_count": 1,
+    "normalized_argv_count": 1,
+    "total": 13,
+    "shapes": [
+      {
+        "argv": [
+          "maintenance",
+          "run",
+          "--auto",
+          "--quiet"
+        ],
+        "count": 13
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "pack-objects",
+    "literal_argv_count": 2,
+    "normalized_argv_count": 2,
+    "total": 31,
+    "shapes": [
+      {
+        "argv": [
+          "pack-objects",
+          "--all-progress-implied",
+          "--revs",
+          "--stdout",
+          "--thin",
+          "--delta-base-offset",
+          "-q"
+        ],
+        "count": 22
+      },
+      {
+        "argv": [
+          "pack-objects",
+          "--revs",
+          "--thin",
+          "--stdout",
+          "--delta-base-offset"
+        ],
+        "count": 9
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "receive-pack",
+    "literal_argv_count": 10,
+    "normalized_argv_count": 2,
+    "total": 25,
+    "shapes": [
+      {
+        "argv": [
+          "<fixture-root>/code-source.git"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "<fixture-root>/planning-source.git"
+        ],
+        "count": 20
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "rev-list",
+    "literal_argv_count": 2,
+    "normalized_argv_count": 2,
+    "total": 83,
+    "shapes": [
+      {
+        "argv": [
+          "rev-list",
+          "--objects",
+          "--stdin",
+          "--not",
+          "--exclude-hidden=fetch",
+          "--all",
+          "--quiet",
+          "--alternate-refs"
+        ],
+        "count": 61
+      },
+      {
+        "argv": [
+          "rev-list",
+          "--objects",
+          "--stdin",
+          "--not",
+          "--exclude-hidden=receive",
+          "--all",
+          "--quiet",
+          "--alternate-refs"
+        ],
+        "count": 22
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "unpack-objects",
+    "literal_argv_count": 12,
+    "normalized_argv_count": 12,
+    "total": 31,
+    "shapes": [
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,12",
+          "-q"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,2",
+          "-q"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,4",
+          "-q"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,6",
+          "-q"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,7",
+          "-q"
+        ],
+        "count": 4
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,8",
+          "-q"
+        ],
+        "count": 4
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "--pack_header=2,9",
+          "-q"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "-q",
+          "--pack_header=2,19"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "-q",
+          "--pack_header=2,4"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "-q",
+          "--pack_header=2,7"
+        ],
+        "count": 4
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "-q",
+          "--pack_header=2,8"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "unpack-objects",
+          "-q",
+          "--pack_header=2,9"
+        ],
+        "count": 2
+      }
+    ]
+  },
+  {
+    "level": "child",
+    "command": "upload-pack",
+    "literal_argv_count": 10,
+    "normalized_argv_count": 2,
+    "total": 132,
+    "shapes": [
+      {
+        "argv": [
+          "<fixture-root>/code-source.git"
+        ],
+        "count": 66
+      },
+      {
+        "argv": [
+          "<fixture-root>/planning-source.git"
+        ],
+        "count": 66
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "add",
+    "literal_argv_count": 12,
+    "normalized_argv_count": 7,
+    "total": 12,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          "--",
+          ".aitm/drafts/2026-11/<stamp>-atomic-discard/draft.md",
+          ".aitm/drafts/2026-11/<stamp>-atomic-discard/attachments/notes.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          "--",
+          ".aitm/drafts/2026-11/<stamp>-concurrent-tombstone/draft.md",
+          ".aitm/drafts/2026-11/<stamp>-concurrent-tombstone-2/draft.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          "--",
+          ".aitm/drafts/2026-11/<stamp>-git-race/draft.md"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          "--",
+          ".aitm/drafts/2026-11/<stamp>-lost-cas/draft.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          ".aitm.toml",
+          ".aitm/workflows/fixture.toml"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          ".aitm/README.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "add",
+          ".aitm/drafts/2026-11/<stamp>-git-race/attachments/new.md"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "cat-file",
+    "literal_argv_count": 47,
+    "normalized_argv_count": 4,
+    "total": 692,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "cat-file",
+          "--batch"
+        ],
+        "count": 379
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "cat-file",
+          "-t",
+          "<oid>"
+        ],
+        "count": 134
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "cat-file",
+          "blob",
+          "refs/aitm/publication/<oid>/<oid>"
+        ],
+        "count": 14
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "cat-file",
+          "commit",
+          "<oid>"
+        ],
+        "count": 165
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "check-ref-format",
+    "literal_argv_count": 31,
+    "normalized_argv_count": 5,
+    "total": 692,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "check-ref-format",
+          "refs/heads/code-source/trunk"
+        ],
+        "count": 132
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "check-ref-format",
+          "refs/heads/records"
+        ],
+        "count": 219
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "check-ref-format",
+          "refs/heads/trunk"
+        ],
+        "count": 111
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "check-ref-format",
+          "refs/remotes/code-source/HEAD"
+        ],
+        "count": 68
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "check-ref-format",
+          "refs/remotes/planning-source/HEAD"
+        ],
+        "count": 162
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "clone",
+    "literal_argv_count": 11,
+    "normalized_argv_count": 3,
+    "total": 11,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "clone",
+          "-q",
+          "-b",
+          "records",
+          "<fixture-root>/planning-source.git",
+          "<fixture-root>/planning-source"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "clone",
+          "-q",
+          "-b",
+          "trunk",
+          "<fixture-root>/code-source.git",
+          "<fixture-root>/code-source"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "clone",
+          "-q",
+          "-b",
+          "trunk",
+          "<fixture-root>/code-source.git",
+          "<fixture-root>/second"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "commit",
+    "literal_argv_count": 12,
+    "normalized_argv_count": 4,
+    "total": 12,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit",
+          "-qm",
+          "Configure trusted code policy"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit",
+          "-qm",
+          "Seed drafts before the operation under test"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit",
+          "-qm",
+          "Update .aitm/README.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit",
+          "-qm",
+          "Update .aitm/drafts/2026-11/<stamp>-git-race/attachments/new.md"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "commit-tree",
+    "literal_argv_count": 15,
+    "normalized_argv_count": 7,
+    "total": 15,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-m",
+          "aitm-planning-root: v1"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-p",
+          "<oid>",
+          "-m",
+          "AITM operation contender"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-p",
+          "<oid>",
+          "-m",
+          "AITM operation draft-discard-draft-before-cas-<nonce>"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-p",
+          "<oid>",
+          "-m",
+          "AITM operation draft-discard-left-<nonce>"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-p",
+          "<oid>",
+          "-m",
+          "AITM operation draft-discard-racing-draft-<nonce>"
+        ],
+        "count": 3
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-p",
+          "<oid>",
+          "-m",
+          "AITM operation draft-discard-seeded-draft-<nonce>"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "commit-tree",
+          "<oid>",
+          "-p",
+          "<oid>",
+          "-m",
+          "AITM operation fixture-competing-discard"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "config",
+    "literal_argv_count": 32,
+    "normalized_argv_count": 2,
+    "total": 32,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "config",
+          "user.email",
+          "fixture@example.invalid"
+        ],
+        "count": 16
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "config",
+          "user.name",
+          "C08 fixture"
+        ],
+        "count": 16
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "diff-tree",
+    "literal_argv_count": 10,
+    "normalized_argv_count": 1,
+    "total": 10,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "diff-tree",
+          "-r",
+          "--no-renames",
+          "--no-commit-id",
+          "--name-only",
+          "-z",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 10
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "fetch",
+    "literal_argv_count": 61,
+    "normalized_argv_count": 3,
+    "total": 61,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "-c",
+          "fetch.prune=false",
+          "-c",
+          "fetch.pruneTags=false",
+          "fetch",
+          "--no-tags",
+          "--no-recurse-submodules",
+          "--no-write-fetch-head",
+          "--no-auto-maintenance",
+          "--refmap=",
+          "--",
+          "<fixture-root>/code-source.git",
+          "+refs/heads/trunk:refs/aitm/candidates/code-<nonce>"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "-c",
+          "fetch.prune=false",
+          "-c",
+          "fetch.pruneTags=false",
+          "fetch",
+          "--no-tags",
+          "--no-recurse-submodules",
+          "--no-write-fetch-head",
+          "--no-auto-maintenance",
+          "--refmap=",
+          "--",
+          "<fixture-root>/planning-source.git",
+          "+refs/heads/records:refs/aitm/candidates/planning-<nonce>"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "fetch",
+          "-q",
+          "planning-source",
+          "refs/heads/records"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "hash-object",
+    "literal_argv_count": 7,
+    "normalized_argv_count": 1,
+    "total": 45,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "hash-object",
+          "-w",
+          "--stdin"
+        ],
+        "count": 45
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "init",
+    "literal_argv_count": 15,
+    "normalized_argv_count": 2,
+    "total": 15,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "init",
+          "-q",
+          "--bare"
+        ],
+        "count": 10
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "init",
+          "-q",
+          "-b",
+          "trunk"
+        ],
+        "count": 5
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "log",
+    "literal_argv_count": 4,
+    "normalized_argv_count": 3,
+    "total": 4,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "log",
+          "-1",
+          "--format=%H",
+          "<oid>",
+          "--",
+          ".aitm/drafts/discarded/<stamp>-atomic-discard.json"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "log",
+          "-1",
+          "--format=%H",
+          "<oid>",
+          "--",
+          ".aitm/drafts/discarded/<stamp>-concurrent-tombstone.json"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "log",
+          "-1",
+          "--format=%H",
+          "<oid>",
+          "--",
+          ".aitm/operations/<oid>.json"
+        ],
+        "count": 2
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "ls-remote",
+    "literal_argv_count": 12,
+    "normalized_argv_count": 2,
+    "total": 60,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "ls-remote",
+          "--refs",
+          "--exit-code",
+          "--",
+          "<fixture-root>/code-source.git",
+          "refs/heads/trunk"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "ls-remote",
+          "--refs",
+          "--exit-code",
+          "--",
+          "<fixture-root>/planning-source.git",
+          "refs/heads/records"
+        ],
+        "count": 30
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "ls-tree",
+    "literal_argv_count": 40,
+    "normalized_argv_count": 5,
+    "total": 447,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "--literal-pathspecs",
+          "ls-tree",
+          "-z",
+          "<oid>",
+          "--",
+          ".aitm.toml"
+        ],
+        "count": 132
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "--literal-pathspecs",
+          "ls-tree",
+          "-z",
+          "<oid>",
+          "--",
+          ".aitm/workflows/fixture.toml"
+        ],
+        "count": 132
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "ls-tree",
+          "-r",
+          "--name-only",
+          "<oid>",
+          ".aitm/drafts/discarded"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "ls-tree",
+          "-r",
+          "-z",
+          "--full-tree",
+          "<oid>"
+        ],
+        "count": 179
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "ls-tree",
+          "-r",
+          "refs/heads/records",
+          ".aitm/drafts/discarded"
+        ],
+        "count": 3
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "merge-base",
+    "literal_argv_count": 54,
+    "normalized_argv_count": 2,
+    "total": 365,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "merge-base",
+          "--is-ancestor",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 304
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "merge-base",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 61
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "mktree",
+    "literal_argv_count": 5,
+    "normalized_argv_count": 1,
+    "total": 5,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "mktree"
+        ],
+        "count": 5
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "push",
+    "literal_argv_count": 23,
+    "normalized_argv_count": 5,
+    "total": 25,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "push",
+          "--porcelain",
+          "--force-with-lease=refs/heads/records:<oid>",
+          "--",
+          "<fixture-root>/planning-source.git",
+          "<oid>:refs/heads/records"
+        ],
+        "count": 7
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "push",
+          "-q",
+          "code-source",
+          "refs/heads/trunk:refs/heads/trunk"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "push",
+          "-q",
+          "origin",
+          "<oid>:refs/heads/records"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "push",
+          "-q",
+          "origin",
+          "HEAD:refs/heads/records"
+        ],
+        "count": 7
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "push",
+          "-q",
+          "planning-source",
+          "refs/heads/records:refs/heads/records"
+        ],
+        "count": 5
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "read-tree",
+    "literal_argv_count": 9,
+    "normalized_argv_count": 1,
+    "total": 10,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "read-tree",
+          "<oid>"
+        ],
+        "count": 10
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "remote",
+    "literal_argv_count": 30,
+    "normalized_argv_count": 7,
+    "total": 86,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "add",
+          "code-source",
+          "<fixture-root>/code-source.git"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "add",
+          "planning-source",
+          "<fixture-root>/planning-source.git"
+        ],
+        "count": 6
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "get-url",
+          "--",
+          "code-source"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "get-url",
+          "--",
+          "planning-source"
+        ],
+        "count": 37
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "get-url",
+          "code-source"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "get-url",
+          "planning-source"
+        ],
+        "count": 6
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "remote",
+          "rename",
+          "origin",
+          "code-source"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "rev-list",
+    "literal_argv_count": 25,
+    "normalized_argv_count": 3,
+    "total": 70,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-list",
+          "--first-parent",
+          "--reverse",
+          "<oid>..<oid>"
+        ],
+        "count": 4
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-list",
+          "--parents",
+          "-n",
+          "1",
+          "<oid>"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-list",
+          "--reverse",
+          "--topo-order",
+          "--parents",
+          "<oid>"
+        ],
+        "count": 61
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "rev-parse",
+    "literal_argv_count": 205,
+    "normalized_argv_count": 29,
+    "total": 1568,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--is-shallow-repository"
+        ],
+        "count": 61
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--path-format=absolute",
+          "--git-common-dir"
+        ],
+        "count": 126
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--quiet",
+          "--verify",
+          "<oid>^{tree}"
+        ],
+        "count": 442
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--quiet",
+          "--verify",
+          "refs/heads/records"
+        ],
+        "count": 48
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--show-object-format"
+        ],
+        "count": 9
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/candidates/code-<nonce>"
+        ],
+        "count": 60
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/candidates/planning-<nonce>"
+        ],
+        "count": 60
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/code-pins/<oid>"
+        ],
+        "count": 65
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/planning/<oid>/checkpoint"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/planning/<oid>/journal"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/planning/<oid>/valid"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/aitm/policy/<oid>/validated"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/heads/records"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "--quiet",
+          "refs/heads/trunk"
+        ],
+        "count": 102
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "refs/aitm/code-pins/<oid>^{commit}"
+        ],
+        "count": 35
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "refs/aitm/policy/<oid>/validated^{commit}"
+        ],
+        "count": 26
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "--verify",
+          "refs/heads/records^{commit}"
+        ],
+        "count": 52
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-atomic-discard"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-concurrent-tombstone"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-concurrent-tombstone-2"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-git-race"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-lost-cas"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>^"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "<oid>^{tree}"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "FETCH_HEAD"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "HEAD"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "refs/aitm/recovery/c09-<oid>/<oid>"
+        ],
+        "count": 2
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "refs/heads/records"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "rev-parse",
+          "refs/heads/trunk"
+        ],
+        "count": 5
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "show",
+    "literal_argv_count": 17,
+    "normalized_argv_count": 9,
+    "total": 73,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "-s",
+          "--format=%B",
+          "<oid>"
+        ],
+        "count": 61
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "-s",
+          "--format=%s",
+          "<oid>"
+        ],
+        "count": 5
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "<oid>:.aitm/README.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-git-race/attachments/new.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "<oid>:.aitm/drafts/2026-11/<stamp>-git-race/draft.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "<oid>:.aitm/drafts/discarded/<stamp>-git-race.json"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "refs/heads/records:.aitm/README.md"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "refs/heads/records:.aitm/drafts/discarded/<stamp>-concurrent-tombstone-2.json"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show",
+          "refs/heads/records:.aitm/drafts/discarded/<stamp>-concurrent-tombstone.json"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "show-ref",
+    "literal_argv_count": 38,
+    "normalized_argv_count": 4,
+    "total": 160,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show-ref",
+          "--hash",
+          "--verify",
+          "refs/aitm/recovery/c09-<oid>/<oid>"
+        ],
+        "count": 1
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show-ref",
+          "--verify",
+          "--hash",
+          "refs/aitm/candidates/code-<nonce>"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show-ref",
+          "--verify",
+          "--hash",
+          "refs/aitm/policy/<oid>/validated"
+        ],
+        "count": 128
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "show-ref",
+          "--verify",
+          "--hash",
+          "refs/aitm/recovery/c09-<oid>/<oid>"
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "symbolic-ref",
+    "literal_argv_count": 103,
+    "normalized_argv_count": 9,
+    "total": 947,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/candidates/code-<nonce>"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/candidates/planning-<nonce>"
+        ],
+        "count": 60
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/code-pins/<oid>"
+        ],
+        "count": 65
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/planning/<oid>/checkpoint"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/planning/<oid>/journal"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/planning/<oid>/valid"
+        ],
+        "count": 90
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/aitm/policy/<oid>/validated"
+        ],
+        "count": 218
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/heads/records"
+        ],
+        "count": 142
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "symbolic-ref",
+          "-q",
+          "refs/heads/trunk"
+        ],
+        "count": 102
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "update-index",
+    "literal_argv_count": 6,
+    "normalized_argv_count": 1,
+    "total": 10,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-index",
+          "-z",
+          "--index-info"
+        ],
+        "count": 10
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "update-ref",
+    "literal_argv_count": 104,
+    "normalized_argv_count": 9,
+    "total": 119,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "-d",
+          "refs/aitm/candidates/code-<nonce>",
+          "<oid>"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "-d",
+          "refs/aitm/candidates/planning-<nonce>",
+          "<oid>"
+        ],
+        "count": 30
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "refs/aitm/code-pins/<oid>",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 6
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "refs/aitm/policy/<oid>/validated",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 6
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "refs/aitm/publication/<oid>/<oid>",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 7
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "refs/aitm/recovery/c09-<oid>/<oid>",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 4
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--no-deref",
+          "refs/heads/records",
+          "<oid>",
+          "<oid>"
+        ],
+        "count": 10
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "--stdin"
+        ],
+        "count": 20
+      },
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "update-ref",
+          "refs/heads/records",
+          "<oid>"
+        ],
+        "count": 6
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "worktree",
+    "literal_argv_count": 6,
+    "normalized_argv_count": 1,
+    "total": 147,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "worktree",
+          "list",
+          "--porcelain",
+          "-z"
+        ],
+        "count": 147
+      }
+    ]
+  },
+  {
+    "level": "direct",
+    "command": "write-tree",
+    "literal_argv_count": 6,
+    "normalized_argv_count": 1,
+    "total": 10,
+    "shapes": [
+      {
+        "argv": [
+          "-C",
+          "<cwd>",
+          "write-tree"
+        ],
+        "count": 10
+      }
+    ]
+  }
+]
