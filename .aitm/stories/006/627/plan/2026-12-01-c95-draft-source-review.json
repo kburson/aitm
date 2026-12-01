@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 91392,
+      "outputTokens": 13598,
+      "cacheReadInputTokens": 3200,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.09043048
+    }
+  },
+  "tool_calls": 0,
+  "tested": {
+    "merge": "d376d36d0de90de00857d2b06e6d9ab2adf7b351",
+    "tree": "12940220efd436f5063ad4256896584ee305dfef",
+    "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "head": "4d0f2d573eb4191cc996b15564d4815e8f9dbd39",
+    "ordered_parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "4d0f2d573eb4191cc996b15564d4815e8f9dbd39"
+    ]
+  },
+  "packet_bytes": 320458,
+  "packet_sha256": "b3da37ced094c8bb6093c037308eac9c7f368f3b4ef05dbacc4ac40db7b6c34b",
+  "started_utc": "2026-12-01T13:05:03Z",
+  "ended_utc": "2026-12-01T13:09:07Z",
+  "complete_response": "PASS\n\nThe C95 batch keeps the production selection path and only stubs the external boundaries the plan names. Base `a506d168498595d62bb7cc8ca36ad869e87065cd`, head `4d0f2d573eb4191cc996b15564d4815e8f9dbd39`, synthetic `d376d36d0de90de00857d2b06e6d9ab2adf7b351`, parents `a506d168498595d62bb7cc8ca36ad869e87065cd` `4d0f2d573eb4191cc996b15564d4815e8f9dbd39`, tree `12940220efd436f5063ad4256896584ee305dfef`.\n\nThe removed node is `tests/integration/test_c95.py::test_managed_selection_uses_exact_capture_without_successful_fallback_laundering`. Its deleted body matches the archived integration source. The replacement is `tests/unit/test_c95.py::test_managed_selection_retains_exact_receipts_and_never_launders_failure`, parametrized `captured-export` and `contained`. The reported three serial samples are that cohort, each Git start count 0, setup+call+teardown about 0.037\u20130.050 s, and suite wall 0.496\u20130.584 s against the archived macOS integration baseline of 15,835 direct and 511 nested Git starts and 173.617 s. C34, C35, C36, and C63 are untouched and remain the owners of wheel provisioning, the captured runner, and platform containment.\n\n`managed_selection` reuses the C32 `execution_boundary` for admission, start, and result, and the existing C95 `provider` and `fixture` policy. The memory adapter change is only `code_trees` plus `read_tree` lookup, with the ancestor probe\u2019s tip taken from the branch ref. The fixture pins the branch and capture manifest at `SOURCE` (`a`*40 / `b`*40) while `binding.source` stays the store baseline (`b`*40 / `c`*40), and the fixture asserts those snapshots differ. Entries are real `CapturedInput` rows from sorted file bytes. Policy, capture, offline `provision`, and `validate_environment` are boundary stubs. `run.Popen` is the only launcher. It accepts only the three exact argv tuples, writes the chosen stdout into the real log, and returns 0 or 7. Any other argv fails the assertion. Captured-export uses real `CapturedExport.command`. Contained stubs `select_lane` with `FixtureContainedLane`, which still builds the export argv and prefixes `/fixture/containment`.\n\n`selected_run` calls `run_verification` with the fake declaration only on that path. Baseline and hold call `test_cli.handle` with discovery stubbed to no declarations, so the committed policy alone chooses baseline or hold. The success receipt is `COMPLETED`, stdout `selected runner\\n`, argv `(*baseline_argv, \"--\", test_selected.py)`, source `SOURCE`, both assurance fields equal to the parameter, and the selection digests, request digest, baseline, `fixture.select`, and obligation match the observed request. A legacy dump with `selection` removed still parses. The CLI absence run is `COMPLETED`, same capture and assurance, mode `baseline`, fallback set, reason containing `not installed`, stdout `baseline runner\\n`, and argv exactly `baseline_argv`. Exit 7 is public `REFUSED`, receipt `failed` / 7, mode `selected`, fallback clear, and that request is one launch. The stale unavailable proof with request `0`*64 is `REFUSED`, serialized mode `failed`, fallback clear, tip unchanged, and launch and provision counts stay 3. Hold replaces the committed file and revision, binds the new manifest to the new policy digest, and the CLI returns `UNAVAILABLE` with pending exactly `(\"test-selection\",)` and serialized mode `hold`, again with no launch, provision, or tip movement. Folded histories contain exactly the three finished execution ids and exactly three `started` facts. `persisted_run` ties each receipt proof to the finished fact and checks manifest, stdout, and stderr digests. Five capture directories are created and their parents are removed. Existing C95 unit negatives stay in the file.\n\nHosted repository CI, Core CI, the 92 percent floors, and the integration share remain outside this source review.\n\nREVIEW COMPLETE"
+}
