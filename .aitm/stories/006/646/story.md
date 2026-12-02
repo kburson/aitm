@@ -46,3 +46,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 Linked PR [#700](https://github.com/kburson/aitm/pull/700) targets trunk. The collection baseline advanced to `fc956f6194acba5db88828796286235606cdc582` when #698 added seven Usage unit cases. Fresh collection and the inventory use that exact baseline.
 
 [Independent exact-candidate source review](plan/source-review.md) accepted the revised inventory. Hosted CI passed. Trusted-verifier verification is tracked separately.
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-02T15:15:04Z` and the exact landed tree.
