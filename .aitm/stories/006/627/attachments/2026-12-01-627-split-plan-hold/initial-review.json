@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "8ad2d51987181bdb3c0a32d469e836c843beaa9aa45eabaf7a53baa3cc8763a1",
+  "response": "FAIL. The plan moves the single installed C71 split onto a C08 RefreshRepository and a fixture audit guard, but the supplied production bind, split, and workspace path still opens and publishes through real Git. CliRunner against the installed Typer routes calls Repository(Path.cwd()) and Workspace._coordinates via rev-parse --absolute-git-dir and --show-toplevel, while BootstrapRepository answers only --git-common-dir and --git-path hooks. Binding then requires ls-tree, show-ref, and update-ref forms the adapter does not implement, and planning publication uses Repository.compare_and_swap rather than the adapter's memory fetch and lease push. That cannot keep the local planning parent, one planning-only lease push, an unchanged code endpoint, and zero candidate refs while also rejecting every runtime process. The pasted legacy case also seeds story 16 already as an epic in Design-labeled Refine, and splitting.py refuses an epic and refuses any state other than refine, so the asserted Design state, Aggregate Design label, refine invalidation, and empty estimates are not reachable from that seed. The same module text also changes shared production behavior outside the requested fixture-only scope.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "8ad2d51987181bdb3c0a32d469e836c843beaa9aa45eabaf7a53baa3cc8763a1",
+      "response": "FAIL. The plan moves the single installed C71 split onto a C08 RefreshRepository and a fixture audit guard, but the supplied production bind, split, and workspace path still opens and publishes through real Git. CliRunner against the installed Typer routes calls Repository(Path.cwd()) and Workspace._coordinates via rev-parse --absolute-git-dir and --show-toplevel, while BootstrapRepository answers only --git-common-dir and --git-path hooks. Binding then requires ls-tree, show-ref, and update-ref forms the adapter does not implement, and planning publication uses Repository.compare_and_swap rather than the adapter's memory fetch and lease push. That cannot keep the local planning parent, one planning-only lease push, an unchanged code endpoint, and zero candidate refs while also rejecting every runtime process. The pasted legacy case also seeds story 16 already as an epic in Design-labeled Refine, and splitting.py refuses an epic and refuses any state other than refine, so the asserted Design state, Aggregate Design label, refine invalidation, and empty estimates are not reachable from that seed. The same module text also changes shared production behavior outside the requested fixture-only scope."
+    }
+  ],
+  "round": "split-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "f018e8164dbdf45c735cac1f43afc6584265edfa3eef010465056620ba604895",
+  "packet_bytes": 100016,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 32726,
+      "outputTokens": 545,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02486692
+    }
+  },
+  "started_utc": "2026-12-02T05:00:19Z",
+  "ended_utc": "2026-12-02T05:00:38Z"
+}

@@ -1,0 +1,35 @@
+{
+  "candidate_head": "3e8c4acc85266043467a5add3f94d54d49219c27",
+  "candidate_edited": false,
+  "start_utc": "2026-12-02T04:59:16.354752+00:00",
+  "stop_utc": "2026-12-02T04:59:36.667997+00:00",
+  "pytest_wall_seconds": 19.94,
+  "runtime_phases": {
+    "setup": 0.837465999647975,
+    "call": 17.37205525022,
+    "teardown": 0.00022558309137821198
+  },
+  "git": {
+    "direct": 1140,
+    "descendant": 75
+  },
+  "git_phases": {
+    "setup": 43,
+    "call": 1172
+  },
+  "python_audit": {
+    "git": 1140,
+    "aitm": 2
+  },
+  "review_waits": {
+    "initial": {
+      "started_utc": "2026-12-02T05:00:19Z",
+      "ended_utc": "2026-12-02T05:00:38Z"
+    },
+    "recovery": {
+      "started_utc": "2026-12-02T05:02:05Z",
+      "ended_utc": "2026-12-02T05:02:26Z"
+    }
+  },
+  "active_agent_duration_seconds": null
+}

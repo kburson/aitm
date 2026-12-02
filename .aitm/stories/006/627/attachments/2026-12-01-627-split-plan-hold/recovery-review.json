@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "f1413972dd0e7bdbb6ffd75f2b7587f85c23a133845cc7eb3eca9965a39868b9",
+  "response": "FAIL. Material findings: the review could not confirm the offloaded plan body (lines 2309\u20135221) because zero tools were required and that span was not in the visible request, so fixture seams, graduated() input, local CAS, and independent remote push cannot be certified as exact. Visible defects already fail the plan: (1) the pasted integration test uses real git() and topology from tests.integration.test_c08, which launches Git, contradicting the fixture-only RefreshRepository seam and the audit guard that rejects all runtime process launches; (2) graduated() is mutated only at data.initial_state while the plan also claims kind stays story and a six-hour refine estimate, but the shown seed facts do not assert the pinned pre-split story/Refine/Shape the work tuple before split, and PROFILE.replace assumptions are unshown; (3) cli.bind and cli.lifecycle still construct Repository(Path.cwd(), probe ref) and call _active_installation unchanged, yet the plan says patch those lookups only in the test while the shown test never patches them and chdirs are unspecified, so bind/split will not see the scratch checkout or the static same-repo views; (4) local CAS versus Publisher._push is described but the shown test only compares repository.tip() parent and remote rev-parse, with no assertion of one force-with-lease push, exact predecessor, lease, candidate ref deletion, event-stream prefix, receipt coupling, or zero process observations; (5) coverage totals 1,454+56=1,510 and usage 1,644/142 are declared without a measurement method that preserves separate launch/phase counts. Do not edit.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "f1413972dd0e7bdbb6ffd75f2b7587f85c23a133845cc7eb3eca9965a39868b9",
+      "response": "FAIL. Material findings: the review could not confirm the offloaded plan body (lines 2309\u20135221) because zero tools were required and that span was not in the visible request, so fixture seams, graduated() input, local CAS, and independent remote push cannot be certified as exact. Visible defects already fail the plan: (1) the pasted integration test uses real git() and topology from tests.integration.test_c08, which launches Git, contradicting the fixture-only RefreshRepository seam and the audit guard that rejects all runtime process launches; (2) graduated() is mutated only at data.initial_state while the plan also claims kind stays story and a six-hour refine estimate, but the shown seed facts do not assert the pinned pre-split story/Refine/Shape the work tuple before split, and PROFILE.replace assumptions are unshown; (3) cli.bind and cli.lifecycle still construct Repository(Path.cwd(), probe ref) and call _active_installation unchanged, yet the plan says patch those lookups only in the test while the shown test never patches them and chdirs are unspecified, so bind/split will not see the scratch checkout or the static same-repo views; (4) local CAS versus Publisher._push is described but the shown test only compares repository.tip() parent and remote rev-parse, with no assertion of one force-with-lease push, exact predecessor, lease, candidate ref deletion, event-stream prefix, receipt coupling, or zero process observations; (5) coverage totals 1,454+56=1,510 and usage 1,644/142 are declared without a measurement method that preserves separate launch/phase counts. Do not edit."
+    }
+  ],
+  "round": "split-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "ec33c838124d49779c00aff2a8b1857dc2c7758c4f5298d795b35d6e2d3bee71",
+  "packet_bytes": 210611,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 32797,
+      "outputTokens": 802,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02543948
+    }
+  },
+  "started_utc": "2026-12-02T05:02:05Z",
+  "ended_utc": "2026-12-02T05:02:26Z"
+}
