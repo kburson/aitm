@@ -1,9 +1,8 @@
-"""Exercise expansion's reservation and child CAS against authoritative Git."""
+"""Exercise expansion reservation and recovery against seeded Git responses."""
 
 from dataclasses import replace
 from datetime import UTC, datetime
 from json import dumps, loads
-from pathlib import Path
 
 import pytest
 
@@ -15,7 +14,6 @@ from aitm_core.graduation import (
     GraduationService,
     completed_record,
 )
-from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.lifecycle import StateChange, WorkflowEdge, WorkflowObservation
@@ -33,39 +31,31 @@ from aitm_core.providers.local import LocalBacklog
 from aitm_core.relationships import EventContext, read_graph
 from aitm_core.rules.expansion import expand, resolve_expansion
 from aitm_core.services import ServicePorts, expansion_graduation, preflight_policy
-from aitm_core.setup.init import _active_installation
-from aitm_core.store.objects import Repository
-from aitm_core.store.publication import Publisher
-from aitm_core.store.workspace import Workspace
-from tests.integration.test_c08 import DEFAULT, PLANNING, git
-from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c09 import cloned
-from tests.integration.test_c11 import RECORDS, init
-from tests.integration.test_c11 import policy_inputs as policy_inputs
-from tests.integration.test_c11 import repository as repository
-from tests.integration.test_c16 import cli
-from tests.integration.test_c22 import (
-    OWNER,
-    PROFILE,
-    STAMP,
-    create_draft,
-    install_profile,
-    with_attempt,
-)
+from tests.integration.test_c22 import OWNER, STAMP, create_draft, with_attempt
+from tests.support.c07 import DEFAULT
 from tests.support.c20 import Issuer
+from tests.support.c21 import AllocatorRepository
+from tests.support.c30 import guard_processes as guard_processes
+from tests.support.c30 import prepare_expand_cli, seed, shared_worker
+from tests.unit import test_c21_workflow as allocator_fixtures
 from tests.unit.test_c15 import graduated
+
+boundary = allocator_fixtures.boundary
+local_setup = allocator_fixtures.local_setup
+policy_inputs = allocator_fixtures.policy_inputs
 
 
 def test_expansion_gap_and_production_finalizer_registration(
-    topology, tmp_path, monkeypatch
+    boundary, tmp_path, monkeypatch
 ):
-    install_profile(topology)
-    installation = topology.policy.installation
-    repository = installation.repository
-    origin = 16
-    topology.advance_planning(
-        story_event_path(origin), with_attempt(graduated(), origin)
+    repository = AllocatorRepository(
+        tmp_path / "writer",
+        {},
+        workflow=allocator_fixtures.PROFILE.replace('"plan"', '"backlog"').encode(),
     )
+    installation = shared_worker(repository, boundary)
+    origin = 16
+    seed(repository, story_event_path(origin), with_attempt(graduated(), origin))
     draft = create_draft(installation, "Split out the blocking work")
     origin_owner = OperationOwner(
         actor=OWNER.actor, binding="fixture-binding", generation=1
@@ -93,7 +83,7 @@ def test_expansion_gap_and_production_finalizer_registration(
     assert missing.issue is None and repository.tip() == before
 
     competing_draft = create_draft(installation, "Concurrent ordinary story")
-    other = cloned(topology, tmp_path).policy.installation
+    other = shared_worker(repository.join_worker(tmp_path / "competitor"), boundary)
     competitor = LocalBacklog(GraduationService(other, OWNER, ports=service.ports))
     competition = competitor.service.prepare_draft(
         competing_draft.identity,
@@ -101,20 +91,27 @@ def test_expansion_gap_and_production_finalizer_registration(
         DeliveryTarget(repository=other.code_repository, ref=DEFAULT),
     )
     finish = LocalBacklog.graduate
-    push = Publisher._push
     attempts = []
+    send = repository._push_response
 
-    def lose_ack(publisher, revision, expected):
+    def respond_once(args, data):
+        try:
+            return send(args, data)
+        finally:
+            repository.lose_reply = False
+
+    monkeypatch.setattr(repository, "_push_response", respond_once)
+
+    def lose_ack(revision, expected):
         attempts.append(revision)
-        monkeypatch.setattr(Publisher, "_push", push)
-        push(publisher, revision, expected)
-        raise OSError("Lost response after accepted expansion push")
+        assert expected == other.repository.shared.revision
+        repository.lose_reply = True
 
-    def compete(publisher, revision, expected):
+    def compete(revision, expected):
         from aitm_core.graduation import ordinary_finalization
 
         attempts.append(revision)
-        monkeypatch.setattr(Publisher, "_push", push)
+        assert expected == repository.shared.revision
         winner = finish(competitor, competition, ordinary_finalization())
         assert winner.issue is not None and winner.issue.number == 17
         graph = read_graph(other.repository, other.repository.tip())
@@ -125,8 +122,8 @@ def test_expansion_gap_and_production_finalizer_registration(
             .clock_mode
             == "expansion-paused"
         )
-        monkeypatch.setattr(Publisher, "_push", lose_ack)
-        push(publisher, revision, expected)
+        assert repository.shared.revision != expected
+        repository.before_send = lose_ack
 
     def observe_gap(backlog, intent, finalization):
         state = read_graph(repository, repository.tip())
@@ -134,7 +131,8 @@ def test_expansion_gap_and_production_finalizer_registration(
         active = state.states[origin].domains["attempts"].attempts["fixture-attempt"]
         assert active.clock_mode == "expansion-paused"
         assert state.states[origin].domains["evidence"].facts["core.expansion.reserved"]
-        monkeypatch.setattr(Publisher, "_push", compete)
+        assert repository.shared == repository.tip()
+        repository.before_send = compete
         return finish(backlog, intent, finalization)
 
     monkeypatch.setattr(LocalBacklog, "graduate", observe_gap)
@@ -154,6 +152,11 @@ def test_expansion_gap_and_production_finalizer_registration(
     )
     assert {"expand", "core.graduated"} <= set(preflight)
     assert len(attempts) == 2
+    assert [(rev, accepted) for rev, _, accepted in repository.pushes[-2:]] == [
+        (attempts[0], False),
+        (attempts[1], True),
+    ]
+    assert repository.tip() == repository.shared
     reserved = (
         graph.states[origin]
         .domains["evidence"]
@@ -209,8 +212,10 @@ def test_expansion_gap_and_production_finalizer_registration(
         )
         + b"\n"
     )
-    git(topology.planning, "pull", "-q", "--ff-only", "origin", PLANNING)
-    disposition = topology.advance_planning(child_path, raw)
+    repository.shared = repository._commit(
+        repository.shared, {child_path: raw}, "Terminal disposition"
+    )
+    disposition = repository.shared.revision
     resolved = resolve_expansion(service, origin, reserved.reservation, child=18)
     assert resolved.command.publication == PublicationOutcome.VERIFIED
     assert repository.parent(repository.tip()) == disposition
@@ -224,33 +229,12 @@ def test_expansion_gap_and_production_finalizer_registration(
 
 
 def test_installed_local_expansion_fences_proposed_child_on_no_issuance(
-    repository, policy_inputs, monkeypatch
+    local_setup, monkeypatch
 ):
-    root = repository
-    profile = Path(policy_inputs[-1]).with_name("expansion-workflow.toml")
-    profile.write_text(PROFILE.replace('"plan"', '"backlog"'))
-    _, proposal = init(
-        root,
-        "--local",
-        "--default-branch",
-        "trunk",
-        "--planning-branch",
-        "project/records",
-        *policy_inputs[:-1],
-        str(profile),
-    )
-    assert proposal["publication"] == "pending"
-    git(root, "add", ".aitm.toml", "aitm-workflow.toml", ".gitignore")
-    git(root, "commit", "-qm", "Land local policy")
-    assert init(root)[1]["local"] == "completed"
-    installation, _ = _active_installation(Repository(root, RECORDS))
-    repo = installation.repository
+    repo, installation = local_setup
+    root = repo.root
     origin_path = story_event_path(16)
-    initial = repo.tip()
-    seeded = repo.create_commit(
-        initial, {origin_path: with_attempt(graduated(), 16)}, "fixture origin"
-    )
-    repo._git("update-ref", repo.ref, seeded.revision, initial.revision)
+    seed(repo, origin_path, with_attempt(graduated(), 16))
     policy = preflight_policy(installation).policy
     assert policy is not None
     draft = Intake(
@@ -262,13 +246,7 @@ def test_installed_local_expansion_fences_proposed_child_on_no_issuance(
     ).create_draft(
         CreateEntity("Cancel a provisional child", "Retain the local draft.")
     )
-    binding = cli(root, "bind", "16", "--session", "writer")
-    assert binding["local"] == "completed"
-    workspace = Workspace(installation)
-    with workspace.lock():
-        lease = workspace.lookup(StoryRef(story=16))
-        assert lease.identity == loads(binding["evidence"][0])["identity"]
-        workspace.persist(lease.model_copy(update={"identity": "fixture-binding"}))
+    prepare_expand_cli(repo, installation, monkeypatch)
     owner = OperationOwner(actor=OWNER.actor, binding="fixture-binding", generation=1)
     ports = ServicePorts(
         attempt_preflight=lambda _context: PreflightResult(
@@ -334,12 +312,8 @@ def test_installed_local_expansion_fences_proposed_child_on_no_issuance(
     another_origin = 17
     initial = loads(graduated())
     initial["story"] = another_origin
-    pin = repo.tip()
     active = with_attempt(dumps(initial).encode() + b"\n", another_origin)
-    seeded = repo.create_commit(
-        pin, {story_event_path(another_origin): active}, "another local attempt"
-    )
-    repo._git("update-ref", repo.ref, seeded.revision, pin.revision)
+    seed(repo, story_event_path(another_origin), active)
     another_draft = Intake(
         installation,
         repo.tip(),
@@ -367,12 +341,17 @@ def test_installed_local_expansion_fences_proposed_child_on_no_issuance(
     assert attempt.clock_mode == "expansion-paused"
 
 
-def test_external_expansion_keeps_pause_through_lost_issuance_response(topology):
-    install_profile(topology)
-    installation = topology.policy.installation
-    repo = installation.repository
+def test_external_expansion_keeps_pause_through_lost_issuance_response(
+    boundary, tmp_path
+):
+    repo = AllocatorRepository(
+        tmp_path / "writer",
+        {},
+        workflow=allocator_fixtures.PROFILE.replace('"plan"', '"backlog"').encode(),
+    )
+    installation = shared_worker(repo, boundary)
     origin = story_event_path(16)
-    topology.advance_planning(origin, with_attempt(graduated(), 16))
+    seed(repo, origin, with_attempt(graduated(), 16))
     draft = create_draft(installation, "External expansion source")
     owner = OperationOwner(actor=OWNER.actor, binding="fixture-binding", generation=1)
     ports = ServicePorts(
