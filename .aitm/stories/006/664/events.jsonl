@@ -1,0 +1,1 @@
+{"v":0,"ts":"2026-12-02T14:36:55Z","story":664,"type":"core.story.graduated","actor":{"kind":"agent","harness":"codex","on-behalf-of":"kburson"},"provenance":{"route":"manual-bootstrap","runtime_transition":false,"implementation_clock":false},"data":{"kind":"story","native_parent":642,"source":"accepted external interface adapter design","delivery_target":"trunk"}}
