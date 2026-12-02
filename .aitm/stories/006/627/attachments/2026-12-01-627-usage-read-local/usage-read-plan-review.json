@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "f2e9ad645875f64530b5330d748b8bd66891386da713ab3092ee3c21fb386dea",
+  "response": "PASS. The draft replaces the nine traced Git-launching Usage cases (944 direct and 71 descendant starts; Core export 875, pinned report 79, pinned inputs 61) without changing production readers. PinnedEvidence gains per-commit, per-path modes defaulting to 100644; both 120000 cases keep the original blob and the prior artifact, and real PinnedTree path/mode checks still refuse and still reopen the normal commit. The listing-cap case keeps real PinnedTree._read, stubs only exact argv Popen and the read-pipe, lets that read cross the configured limit, kills the live child, and expects the established EffortError. Core export's four receiver cases stay on production export plus the independent v1 SQLite fixture; the two fresh CLI cases launch only the locked Python fixture, load the installed module, patch PinnedTree._read from the snapshot, and forbid subprocess in the child, with canonical stdout/error checks unchanged. Catalog node IDs stay; those three cases become fast unit, the four receiver cases local integration, and the two CLI cases systems integration. 1647+139=1786 and Core 1455/55 are consistent. Qualification still requires the fresh matched Git-exec, coverage, hosted-lane, source-review, and protected-catalog checks before #627/#628 move.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "f2e9ad645875f64530b5330d748b8bd66891386da713ab3092ee3c21fb386dea",
+      "response": "PASS. The draft replaces the nine traced Git-launching Usage cases (944 direct and 71 descendant starts; Core export 875, pinned report 79, pinned inputs 61) without changing production readers. PinnedEvidence gains per-commit, per-path modes defaulting to 100644; both 120000 cases keep the original blob and the prior artifact, and real PinnedTree path/mode checks still refuse and still reopen the normal commit. The listing-cap case keeps real PinnedTree._read, stubs only exact argv Popen and the read-pipe, lets that read cross the configured limit, kills the live child, and expects the established EffortError. Core export's four receiver cases stay on production export plus the independent v1 SQLite fixture; the two fresh CLI cases launch only the locked Python fixture, load the installed module, patch PinnedTree._read from the snapshot, and forbid subprocess in the child, with canonical stdout/error checks unchanged. Catalog node IDs stay; those three cases become fast unit, the four receiver cases local integration, and the two CLI cases systems integration. 1647+139=1786 and Core 1455/55 are consistent. Qualification still requires the fresh matched Git-exec, coverage, hosted-lane, source-review, and protected-catalog checks before #627/#628 move."
+    }
+  ],
+  "round": "usage-read-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "f5e7668fe3a11f24c68c8921207e266aad5dcad654a8d198b10218a328e21a72",
+  "packet_bytes": 16902,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14220,
+      "outputTokens": 7352,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02616912
+    }
+  },
+  "started_utc": "2026-12-02T05:14:30Z",
+  "ended_utc": "2026-12-02T05:16:30Z"
+}
