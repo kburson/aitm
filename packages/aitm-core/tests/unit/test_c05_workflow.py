@@ -1,7 +1,6 @@
-"""Run the C04 contract against temporary Git repositories and exercise ref CAS."""
+"""Run the C04 contract through the real Git adapter with seeded process responses."""
 
 from dataclasses import replace
-from subprocess import check_output
 
 import pytest
 
@@ -9,35 +8,34 @@ from aitm_core.models.common import LocalOutcome
 from aitm_core.store.git_backend import GitBackend, ValidationRejected
 from aitm_core.store.objects import Repository
 from tests.support.c05 import REF, FixtureGate
+from tests.support.pickup import no_processes as no_processes
+from tests.support.store_git_facts import git_facts as git_facts
 from tests.unit import test_c04 as _contract
 
-
-def git(root, *args):
-    return check_output(("git", "-C", str(root), *args)).strip()
+SCRATCH = "refs/heads/scratch"
 
 
 @pytest.fixture
-def make_backend(tmp_path):
+def make_backend(git_facts):
     counter = 0
 
     def create(files=None, *, ports=_contract.PORTS, categories=None, gate=None):
         nonlocal counter
         counter += 1
-        root = tmp_path / f"store {counter}"
-        root.mkdir()
-        git(root, "init", "-q", "-b", "scratch")
-        git(root, "config", "user.name", "AITM contract fixture")
-        git(root, "config", "user.email", "fixture@example.invalid")
+        facts = git_facts.create(f"store {counter}")
+        snapshot = facts.seed(None, files or {}, "Seed test repository")
+        facts.refs[REF] = facts.refs[SCRATCH] = snapshot.revision
+        facts.head = SCRATCH
+        facts.checkouts[facts.root] = SCRATCH
         for name, value in (files or {}).items():
-            path = root / name
+            path = facts.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(value)
-        git(root, "add", "-A")
-        git(root, "commit", "-qm", "Seed test repository", "--allow-empty")
-        git(root, "branch", "planning")
-        repo = Repository(root=root, ref=REF)
         return GitBackend(
-            repo, gate or FixtureGate(), ports=ports, categories=categories
+            Repository(facts.root, REF),
+            gate or FixtureGate(),
+            ports=ports,
+            categories=categories,
         )
 
     return create
@@ -48,14 +46,15 @@ def backend(make_backend):
     return make_backend({_contract.BODY: b"old", _contract.RELATED: b"related before"})
 
 
-def test_git_transaction(backend, tmp_path, monkeypatch):
+def test_git_transaction(backend, tmp_path, monkeypatch, git_facts):
     repo = backend.repository
     root = repo.root
-    scratch = git(root, "rev-parse", "HEAD")
+    facts = git_facts.repositories[root]
+    scratch = facts.refs[SCRATCH]
     index = root / ".git/index"
     (root / "scratch.txt").write_bytes(b"staged outside the store")
-    git(root, "add", "scratch.txt")
-    index_before = index.read_bytes()
+    index_before = b"fixture caller index with staged scratch.txt"
+    index.write_bytes(index_before)
     (root / _contract.BODY).write_bytes(b"user edit in the working tree")
     caller_index = tmp_path / "caller.index"
     caller_index.write_bytes(index_before)
@@ -85,12 +84,13 @@ def test_git_transaction(backend, tmp_path, monkeypatch):
         _contract.BODY: b"new\0value",
         _contract.RELATED: b"updated",
     }
-    assert git(root, "rev-parse", REF) == result.snapshot.revision.encode()
-    assert git(root, "rev-parse", "HEAD") == scratch
-    assert (
-        git(root, "rev-parse", result.snapshot.revision + "^")
-        == start.revision.encode()
-    )
+    assert backend.read(result.snapshot, (note.path,)) == {
+        note.path: note.records[0] + b"\n"
+    }
+    assert facts.refs[REF] == result.snapshot.revision
+    assert facts.refs[facts.head] == scratch
+    assert repo.parent(result.snapshot) == start.revision
+    assert not facts.indexes
     assert index.read_bytes() == index_before
     assert caller_index.read_bytes() == index_before
     assert (root / _contract.BODY).read_bytes() == b"user edit in the working tree"
@@ -179,10 +179,8 @@ def test_git_interruption_recovers_by_operation_identity(
     if after_cas:
         assert recovered.snapshot == observed
     assert reopened.transact(request, reopened.snapshot()) == recovered
-    assert (
-        git(backend.repository.root, "rev-list", "--count", f"{before.revision}..{REF}")
-        == b"1"
-    )
+    assert backend.repository.parent(recovered.snapshot) == before.revision
+    assert reopened.snapshot() == recovered.snapshot
 
 
 def test_validation_is_mandatory_and_refusal_preserves_ref(make_backend):
@@ -206,8 +204,8 @@ def test_validation_is_mandatory_and_refusal_preserves_ref(make_backend):
     assert len(gate.observed) == 2
 
 
-def test_ref_cas_preserves_a_competing_update(backend, monkeypatch):
-    root = backend.repository.root
+def test_ref_cas_preserves_a_competing_update(backend, monkeypatch, git_facts):
+    facts = git_facts.repositories[backend.repository.root]
     start = backend.snapshot()
     competitor = backend.repository.create_commit(
         start, {_contract.BODY: b"competing change"}, "competitor"
@@ -216,7 +214,8 @@ def test_ref_cas_preserves_a_competing_update(backend, monkeypatch):
     update = Repository.compare_and_swap
 
     def compete(repo, new, expected):
-        git(root, "update-ref", REF, competitor.revision, expected)
+        assert facts.refs[REF] == expected
+        facts.refs[REF] = competitor.revision
         return update(repo, new, expected)
 
     monkeypatch.setattr(Repository, "compare_and_swap", compete)
@@ -229,18 +228,18 @@ def test_ref_cas_preserves_a_competing_update(backend, monkeypatch):
     )
 
 
-def test_symbolic_planning_ref_is_refused(backend):
-    root = backend.repository.root
+def test_symbolic_planning_ref_is_refused(backend, git_facts):
+    facts = git_facts.repositories[backend.repository.root]
     start = backend.snapshot()
     request = _contract.proposal(backend, start)
-    scratch = git(root, "rev-parse", "refs/heads/scratch")
-    git(root, "symbolic-ref", REF, "refs/heads/scratch")
+    scratch = facts.refs[SCRATCH]
+    facts.symbolic[REF] = SCRATCH
 
     result = backend.transact(request, start)
 
     assert result.command.local == LocalOutcome.INTEGRITY_ERROR
-    assert git(root, "symbolic-ref", REF) == b"refs/heads/scratch"
-    assert git(root, "rev-parse", "refs/heads/scratch") == scratch
+    assert facts.symbolic[REF] == SCRATCH
+    assert facts.refs[SCRATCH] == scratch
 
 
 def test_advance_after_successful_cas_retains_committed_snapshot(backend, monkeypatch):
