@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "66727c64dc195f77e25af781786952021d722757",
+  "merge": "3333accb1da18be2b851c63b9fd1c096ccf41da3",
+  "tree": "4023aae7971eafd783e49c903f9406579f2399cb",
+  "decision": "PASS",
+  "response": "Preserved proof: C28\u2013C31 moved to Core unit modules on the qualified seeded workspace; C28 PLAN/PROFILE and C29 aggregate/event helpers stay for legacy consumers; product statements/branches and CI stay byte-identical. C28 keeps advisory Plan-state bind, prerequisite Dev promote with one provisional clock, unavailable preflight with a frozen tip, illegal closed target as state.transition then workspace-sync on the same SHA, committed second edit, unchanged events, shared=tip, and Review conflict before exit guards with local unsynced bytes and shared plan bytes/tip held. C29 keeps digest-pinned aggregate seed, verified Dev promote without an attempt, refused review when aggregate evidence is absent, guard core.dev.review-candidate-current, verified duplicate close with replacement 17 and reason Duplicate scope, unchanged child bytes, and shared=tip. C31 keeps enforce workflow, open attempt, admission SHA via in-memory log -S only for refs/heads/aitm-lifecycle-probe and aitm-trip-probe, real lock and fixture-binding swap, time-limit trip before authored sync, cancel-requested execution with no outcome, Plan state, pre-trip plan and unsynced bytes, no second tip advance, and refactor trip with the old attempt closed. Coverage-off replacement samples show 0 Git starts, 0 descendants, and 0 Python launches versus 12334/595/12341 before; Git-exec denial blocks legacy Git while replacements pass; line and branch coverage rose on an unchanged 18178/5888 product scope. Draft and Dev stay while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "66727c64dc195f77e25af781786952021d722757",
+      "merge": "3333accb1da18be2b851c63b9fd1c096ccf41da3",
+      "tree": "4023aae7971eafd783e49c903f9406579f2399cb",
+      "decision": "PASS",
+      "response": "Preserved proof: C28\u2013C31 moved to Core unit modules on the qualified seeded workspace; C28 PLAN/PROFILE and C29 aggregate/event helpers stay for legacy consumers; product statements/branches and CI stay byte-identical. C28 keeps advisory Plan-state bind, prerequisite Dev promote with one provisional clock, unavailable preflight with a frozen tip, illegal closed target as state.transition then workspace-sync on the same SHA, committed second edit, unchanged events, shared=tip, and Review conflict before exit guards with local unsynced bytes and shared plan bytes/tip held. C29 keeps digest-pinned aggregate seed, verified Dev promote without an attempt, refused review when aggregate evidence is absent, guard core.dev.review-candidate-current, verified duplicate close with replacement 17 and reason Duplicate scope, unchanged child bytes, and shared=tip. C31 keeps enforce workflow, open attempt, admission SHA via in-memory log -S only for refs/heads/aitm-lifecycle-probe and aitm-trip-probe, real lock and fixture-binding swap, time-limit trip before authored sync, cancel-requested execution with no outcome, Plan state, pre-trip plan and unsynced bytes, no second tip advance, and refactor trip with the old attempt closed. Coverage-off replacement samples show 0 Git starts, 0 descendants, and 0 Python launches versus 12334/595/12341 before; Git-exec denial blocks legacy Git while replacements pass; line and branch coverage rose on an unchanged 18178/5888 product scope. Draft and Dev stay while the suite launch budget is open."
+    }
+  ],
+  "round": "lifecycle-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "a576d7339a85930ecf61ac0e5761465ac57dc01238dcacb2c62416253e1aaa59",
+  "packet_bytes": 57769,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 25423,
+      "outputTokens": 5878,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0307802
+    }
+  },
+  "started_utc": "2026-12-02T03:12:05Z",
+  "ended_utc": "2026-12-02T03:13:51Z"
+}
