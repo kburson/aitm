@@ -1,5 +1,6 @@
 """Seed Git responses for the real planning Repository and ref gates."""
 
+from copy import copy
 from hashlib import sha1
 from os import environ
 from pathlib import Path
@@ -33,6 +34,16 @@ class StoreGitFacts(RefreshRepository):
         assert ref in self.refs
         path.mkdir()
         self.checkouts[path] = ref
+
+    def tree_entry(self, tree, path):
+        raw = self.trees[tree][path]
+        mode = self.modes.get((tree, path), "100644")
+        if mode == "160000":
+            kind, oid = "commit", raw.decode()
+        else:
+            kind = "blob"
+            oid = sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
+        return f"{mode} {kind} {oid}\t{path}\0".encode()
 
     def run(self, args, *, data, index, ambient_index):
         def reply(raw=b"", *, status=0):
@@ -146,16 +157,14 @@ class StoreGitFacts(RefreshRepository):
                 )
                 return reply(b"".join(f"{line}\n".encode() for line in rows))
             case ("ls-tree", "-r", "-z", "--full-tree", tree):
-                entries = []
-                for path, raw in sorted(self.trees[tree].items()):
-                    mode = self.modes.get((tree, path), "100644")
-                    if mode == "160000":
-                        kind, oid = "commit", raw.decode()
-                    else:
-                        kind = "blob"
-                        oid = sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
-                    entries.append(f"{mode} {kind} {oid}\t{path}\0".encode())
-                return reply(b"".join(entries))
+                return reply(
+                    b"".join(
+                        self.tree_entry(tree, path) for path in sorted(self.trees[tree])
+                    )
+                )
+            case ("--literal-pathspecs", "ls-tree", "-z", tree, "--", path):
+                raw = self.tree_entry(tree, path) if path in self.trees[tree] else b""
+                return reply(raw)
             case _:
                 assert index is None
                 return super()._run(*args, data=data)
@@ -169,6 +178,15 @@ def git_facts(tmp_path, monkeypatch, no_processes):
         facts = StoreGitFacts(tmp_path / name)
         repositories[facts.root] = facts
         return facts
+
+    def link(facts, name, ref):
+        root = tmp_path / name
+        facts.set_checkout(root, ref)
+        worker = copy(facts)
+        worker.directory = root
+        worker.head = ref
+        repositories[root] = worker
+        return worker
 
     def run(command, *, input, env, capture_output, check):
         executable, at, root, *args = command
@@ -185,7 +203,7 @@ def git_facts(tmp_path, monkeypatch, no_processes):
         )
 
     monkeypatch.setattr(objects, "subprocess", SimpleNamespace(run=run))
-    return SimpleNamespace(create=create, repositories=repositories)
+    return SimpleNamespace(create=create, link=link, repositories=repositories)
 
 
 @pytest.fixture

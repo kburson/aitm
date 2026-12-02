@@ -1,15 +1,27 @@
-"""Replay C24 patches and check native input/output provenance on the real Git path."""
+"""Replay C24 patches and check native input/output provenance from exact patch process responses."""
 
 import json
 from hashlib import sha1
+from types import SimpleNamespace
 
 import pytest
 
+from aitm_core.reviews import patches
 from aitm_core.reviews.native import validate_bundle
 from aitm_core.reviews.policy import ReviewPolicy
 from aitm_core.reviews.portable import ReviewError
 from aitm_core.reviews.topology import IdentityBinding, IdentityMapping, Participant
-from tests.unit.test_c24 import ARTIFACT, BASE, FINAL, digest, write_bundle
+from tests.support.c26 import PatchProcess
+from tests.support.pickup import no_processes as no_processes
+from tests.unit.test_c24 import (
+    ARTIFACT,
+    BASE,
+    CREATE,
+    EDIT,
+    FINAL,
+    digest,
+    write_bundle,
+)
 
 REVIEW = "review-c58"
 START = "a" * 40
@@ -40,8 +52,12 @@ def _inject(path, extra, body=""):
     )
 
 
-def test_native_mapping(tmp_path):
+def test_native_mapping(tmp_path, monkeypatch, no_processes):
     root = write_bundle(tmp_path / "bundle")
+    apply = PatchProcess(root)
+    apply.register(CREATE, ARTIFACT, None, BASE)
+    apply.register(EDIT, ARTIFACT, BASE, FINAL)
+    monkeypatch.setattr(patches, "subprocess", SimpleNamespace(run=apply.run))
     native = root / "native"
     native.mkdir()
     manifest_path = native / f"{REVIEW}-review-manifest.md"
@@ -159,6 +175,7 @@ def test_native_mapping(tmp_path):
 
     result = validate_bundle(root, policy)
     assert result.record.final_bytes == FINAL
+    assert apply.observed == {CREATE, EDIT}
     facts = result.native
     assert facts.revision_commit == REVISION
     assert facts.finalization_commit == FINALIZATION
