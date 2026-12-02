@@ -1,0 +1,3309 @@
+{
+  "meta": {
+    "format": 3,
+    "version": "7.17.2",
+    "timestamp": "2026-12-02T16:28:24.873651",
+    "branch_coverage": true,
+    "show_contexts": false
+  },
+  "files": {
+    "packages/aitm-usage/src/aitm_usage/backup.py": {
+      "executed_lines": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        44,
+        54,
+        65,
+        76,
+        77,
+        78,
+        81,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        93,
+        103,
+        104,
+        105,
+        108,
+        112,
+        113,
+        115,
+        118,
+        122,
+        123,
+        126,
+        127,
+        130,
+        154,
+        155,
+        165,
+        172,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        216,
+        217,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        230,
+        231,
+        232,
+        233,
+        235,
+        236,
+        238,
+        244,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        254,
+        257,
+        259,
+        260,
+        263,
+        276,
+        281,
+        304,
+        308,
+        309,
+        310,
+        323,
+        325,
+        326,
+        327,
+        409,
+        410,
+        415,
+        474,
+        488,
+        495,
+        496,
+        498,
+        499,
+        503,
+        510,
+        511,
+        512,
+        513,
+        515,
+        516,
+        517,
+        518,
+        519,
+        534,
+        537,
+        538,
+        539,
+        541,
+        542,
+        543,
+        544,
+        546,
+        547,
+        548,
+        551,
+        555,
+        581,
+        590,
+        598,
+        600,
+        601,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611,
+        612,
+        613,
+        618,
+        621,
+        622,
+        623,
+        624,
+        633,
+        634,
+        635,
+        636,
+        638,
+        639,
+        642,
+        643,
+        644,
+        648,
+        649,
+        650,
+        651,
+        652,
+        654,
+        655,
+        665,
+        666,
+        671,
+        672,
+        673,
+        680,
+        681,
+        682,
+        683
+      ],
+      "summary": {
+        "covered_lines": 171,
+        "num_statements": 363,
+        "percent_covered": 44.676409185803756,
+        "percent_covered_display": "45",
+        "missing_lines": 192,
+        "excluded_lines": 0,
+        "percent_statements_covered": 47.107438016528924,
+        "percent_statements_covered_display": "47",
+        "num_branches": 116,
+        "num_partial_branches": 13,
+        "covered_branches": 43,
+        "missing_branches": 73,
+        "percent_branches_covered": 37.06896551724138,
+        "percent_branches_covered_display": "37"
+      },
+      "missing_lines": [
+        94,
+        109,
+        114,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        149,
+        150,
+        151,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        166,
+        167,
+        168,
+        169,
+        173,
+        174,
+        175,
+        176,
+        186,
+        187,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        215,
+        234,
+        237,
+        258,
+        264,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        273,
+        277,
+        278,
+        284,
+        285,
+        293,
+        294,
+        295,
+        305,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        320,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        344,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        357,
+        358,
+        359,
+        360,
+        361,
+        362,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403,
+        407,
+        408,
+        411,
+        412,
+        418,
+        422,
+        423,
+        424,
+        429,
+        433,
+        434,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        448,
+        449,
+        450,
+        451,
+        452,
+        458,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        470,
+        471,
+        476,
+        477,
+        481,
+        482,
+        483,
+        484,
+        485,
+        497,
+        514,
+        535,
+        536,
+        558,
+        559,
+        560,
+        561,
+        565,
+        566,
+        567,
+        568,
+        571,
+        576,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        605,
+        637,
+        653,
+        670
+      ],
+      "excluded_lines": [],
+      "executed_branches": [
+        [
+          113,
+          115
+        ],
+        [
+          126,
+          -118
+        ],
+        [
+          126,
+          127
+        ],
+        [
+          207,
+          208
+        ],
+        [
+          207,
+          217
+        ],
+        [
+          209,
+          210
+        ],
+        [
+          209,
+          211
+        ],
+        [
+          212,
+          216
+        ],
+        [
+          223,
+          224
+        ],
+        [
+          223,
+          244
+        ],
+        [
+          225,
+          230
+        ],
+        [
+          225,
+          231
+        ],
+        [
+          233,
+          235
+        ],
+        [
+          236,
+          238
+        ],
+        [
+          250,
+          251
+        ],
+        [
+          250,
+          260
+        ],
+        [
+          251,
+          252
+        ],
+        [
+          251,
+          254
+        ],
+        [
+          257,
+          259
+        ],
+        [
+          496,
+          498
+        ],
+        [
+          511,
+          512
+        ],
+        [
+          512,
+          513
+        ],
+        [
+          512,
+          538
+        ],
+        [
+          513,
+          515
+        ],
+        [
+          519,
+          534
+        ],
+        [
+          519,
+          537
+        ],
+        [
+          538,
+          539
+        ],
+        [
+          538,
+          541
+        ],
+        [
+          543,
+          -488
+        ],
+        [
+          543,
+          544
+        ],
+        [
+          547,
+          548
+        ],
+        [
+          547,
+          551
+        ],
+        [
+          551,
+          555
+        ],
+        [
+          601,
+          606
+        ],
+        [
+          607,
+          608
+        ],
+        [
+          607,
+          609
+        ],
+        [
+          636,
+          638
+        ],
+        [
+          642,
+          643
+        ],
+        [
+          642,
+          644
+        ],
+        [
+          652,
+          654
+        ],
+        [
+          655,
+          665
+        ],
+        [
+          655,
+          666
+        ],
+        [
+          666,
+          671
+        ]
+      ],
+      "missing_branches": [
+        [
+          113,
+          114
+        ],
+        [
+          140,
+          141
+        ],
+        [
+          140,
+          143
+        ],
+        [
+          144,
+          149
+        ],
+        [
+          144,
+          150
+        ],
+        [
+          187,
+          190
+        ],
+        [
+          187,
+          191
+        ],
+        [
+          191,
+          192
+        ],
+        [
+          191,
+          193
+        ],
+        [
+          196,
+          197
+        ],
+        [
+          196,
+          198
+        ],
+        [
+          198,
+          199
+        ],
+        [
+          198,
+          200
+        ],
+        [
+          200,
+          201
+        ],
+        [
+          200,
+          202
+        ],
+        [
+          212,
+          215
+        ],
+        [
+          233,
+          234
+        ],
+        [
+          236,
+          237
+        ],
+        [
+          257,
+          258
+        ],
+        [
+          264,
+          265
+        ],
+        [
+          264,
+          266
+        ],
+        [
+          266,
+          -263
+        ],
+        [
+          266,
+          267
+        ],
+        [
+          269,
+          -263
+        ],
+        [
+          269,
+          270
+        ],
+        [
+          270,
+          269
+        ],
+        [
+          270,
+          273
+        ],
+        [
+          312,
+          313
+        ],
+        [
+          312,
+          314
+        ],
+        [
+          316,
+          317
+        ],
+        [
+          316,
+          318
+        ],
+        [
+          344,
+          350
+        ],
+        [
+          344,
+          351
+        ],
+        [
+          359,
+          360
+        ],
+        [
+          359,
+          361
+        ],
+        [
+          370,
+          371
+        ],
+        [
+          370,
+          372
+        ],
+        [
+          385,
+          386
+        ],
+        [
+          385,
+          387
+        ],
+        [
+          391,
+          392
+        ],
+        [
+          391,
+          393
+        ],
+        [
+          399,
+          400
+        ],
+        [
+          399,
+          401
+        ],
+        [
+          403,
+          407
+        ],
+        [
+          403,
+          408
+        ],
+        [
+          418,
+          422
+        ],
+        [
+          418,
+          423
+        ],
+        [
+          429,
+          433
+        ],
+        [
+          429,
+          434
+        ],
+        [
+          442,
+          443
+        ],
+        [
+          442,
+          449
+        ],
+        [
+          445,
+          448
+        ],
+        [
+          445,
+          449
+        ],
+        [
+          449,
+          450
+        ],
+        [
+          449,
+          451
+        ],
+        [
+          464,
+          465
+        ],
+        [
+          464,
+          466
+        ],
+        [
+          496,
+          497
+        ],
+        [
+          511,
+          538
+        ],
+        [
+          513,
+          514
+        ],
+        [
+          551,
+          558
+        ],
+        [
+          558,
+          559
+        ],
+        [
+          558,
+          560
+        ],
+        [
+          561,
+          565
+        ],
+        [
+          561,
+          566
+        ],
+        [
+          567,
+          543
+        ],
+        [
+          567,
+          568
+        ],
+        [
+          571,
+          543
+        ],
+        [
+          571,
+          576
+        ],
+        [
+          601,
+          605
+        ],
+        [
+          636,
+          637
+        ],
+        [
+          652,
+          653
+        ],
+        [
+          666,
+          670
+        ]
+      ],
+      "functions": {
+        "BackupReceipt.as_dict": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 1,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            94
+          ],
+          "excluded_lines": [],
+          "start_line": 93,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_json": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 1,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            109
+          ],
+          "excluded_lines": [],
+          "start_line": 108,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_absolute": {
+          "executed_lines": [
+            113,
+            115
+          ],
+          "summary": {
+            "covered_lines": 2,
+            "num_statements": 3,
+            "percent_covered": 60.0,
+            "percent_covered_display": "60",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 66.66666666666667,
+            "percent_statements_covered_display": "67",
+            "num_branches": 2,
+            "num_partial_branches": 1,
+            "covered_branches": 1,
+            "missing_branches": 1,
+            "percent_branches_covered": 50.0,
+            "percent_branches_covered_display": "50"
+          },
+          "missing_lines": [
+            114
+          ],
+          "excluded_lines": [],
+          "start_line": 112,
+          "executed_branches": [
+            [
+              113,
+              115
+            ]
+          ],
+          "missing_branches": [
+            [
+              113,
+              114
+            ]
+          ]
+        },
+        "_require_outside": {
+          "executed_lines": [
+            122,
+            123,
+            126,
+            127
+          ],
+          "summary": {
+            "covered_lines": 4,
+            "num_statements": 4,
+            "percent_covered": 100.0,
+            "percent_covered_display": "100",
+            "missing_lines": 0,
+            "excluded_lines": 0,
+            "percent_statements_covered": 100.0,
+            "percent_statements_covered_display": "100",
+            "num_branches": 2,
+            "num_partial_branches": 0,
+            "covered_branches": 2,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [],
+          "excluded_lines": [],
+          "start_line": 118,
+          "executed_branches": [
+            [
+              126,
+              -118
+            ],
+            [
+              126,
+              127
+            ]
+          ],
+          "missing_branches": []
+        },
+        "_copy_file": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 16,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 16,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 4,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 4,
+            "percent_branches_covered": 0.0,
+            "percent_branches_covered_display": "0"
+          },
+          "missing_lines": [
+            132,
+            133,
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            149,
+            150,
+            151
+          ],
+          "excluded_lines": [],
+          "start_line": 130,
+          "executed_branches": [],
+          "missing_branches": [
+            [
+              140,
+              141
+            ],
+            [
+              140,
+              143
+            ],
+            [
+              144,
+              149
+            ],
+            [
+              144,
+              150
+            ]
+          ]
+        },
+        "_create_file": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 7,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 7,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162
+          ],
+          "excluded_lines": [],
+          "start_line": 155,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_copy_snapshot": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 4,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 4,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            166,
+            167,
+            168,
+            169
+          ],
+          "excluded_lines": [],
+          "start_line": 165,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_private_store": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 4,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 4,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            173,
+            174,
+            175,
+            176
+          ],
+          "excluded_lines": [],
+          "start_line": 172,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_candidate": {
+          "executed_lines": [
+            180,
+            181,
+            182,
+            183,
+            184,
+            185
+          ],
+          "summary": {
+            "covered_lines": 6,
+            "num_statements": 21,
+            "percent_covered": 19.35483870967742,
+            "percent_covered_display": "19",
+            "missing_lines": 15,
+            "excluded_lines": 0,
+            "percent_statements_covered": 28.571428571428573,
+            "percent_statements_covered_display": "29",
+            "num_branches": 10,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 10,
+            "percent_branches_covered": 0.0,
+            "percent_branches_covered_display": "0"
+          },
+          "missing_lines": [
+            186,
+            187,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202
+          ],
+          "excluded_lines": [],
+          "start_line": 179,
+          "executed_branches": [],
+          "missing_branches": [
+            [
+              187,
+              190
+            ],
+            [
+              187,
+              191
+            ],
+            [
+              191,
+              192
+            ],
+            [
+              191,
+              193
+            ],
+            [
+              196,
+              197
+            ],
+            [
+              196,
+              198
+            ],
+            [
+              198,
+              199
+            ],
+            [
+              198,
+              200
+            ],
+            [
+              200,
+              201
+            ],
+            [
+              200,
+              202
+            ]
+          ]
+        },
+        "_receipts": {
+          "executed_lines": [
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            216,
+            217
+          ],
+          "summary": {
+            "covered_lines": 9,
+            "num_statements": 10,
+            "percent_covered": 87.5,
+            "percent_covered_display": "88",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 90.0,
+            "percent_statements_covered_display": "90",
+            "num_branches": 6,
+            "num_partial_branches": 1,
+            "covered_branches": 5,
+            "missing_branches": 1,
+            "percent_branches_covered": 83.33333333333333,
+            "percent_branches_covered_display": "83"
+          },
+          "missing_lines": [
+            215
+          ],
+          "excluded_lines": [],
+          "start_line": 205,
+          "executed_branches": [
+            [
+              207,
+              208
+            ],
+            [
+              207,
+              217
+            ],
+            [
+              209,
+              210
+            ],
+            [
+              209,
+              211
+            ],
+            [
+              212,
+              216
+            ]
+          ],
+          "missing_branches": [
+            [
+              212,
+              215
+            ]
+          ]
+        },
+        "_authority_names": {
+          "executed_lines": [
+            221,
+            222,
+            223,
+            224,
+            225,
+            230,
+            231,
+            232,
+            233,
+            235,
+            236,
+            238,
+            244
+          ],
+          "summary": {
+            "covered_lines": 13,
+            "num_statements": 15,
+            "percent_covered": 82.6086956521739,
+            "percent_covered_display": "83",
+            "missing_lines": 2,
+            "excluded_lines": 0,
+            "percent_statements_covered": 86.66666666666667,
+            "percent_statements_covered_display": "87",
+            "num_branches": 8,
+            "num_partial_branches": 2,
+            "covered_branches": 6,
+            "missing_branches": 2,
+            "percent_branches_covered": 75.0,
+            "percent_branches_covered_display": "75"
+          },
+          "missing_lines": [
+            234,
+            237
+          ],
+          "excluded_lines": [],
+          "start_line": 220,
+          "executed_branches": [
+            [
+              223,
+              224
+            ],
+            [
+              223,
+              244
+            ],
+            [
+              225,
+              230
+            ],
+            [
+              225,
+              231
+            ],
+            [
+              233,
+              235
+            ],
+            [
+              236,
+              238
+            ]
+          ],
+          "missing_branches": [
+            [
+              233,
+              234
+            ],
+            [
+              236,
+              237
+            ]
+          ]
+        },
+        "_authority": {
+          "executed_lines": [
+            248,
+            249,
+            250,
+            251,
+            252,
+            254,
+            257,
+            259,
+            260
+          ],
+          "summary": {
+            "covered_lines": 9,
+            "num_statements": 10,
+            "percent_covered": 87.5,
+            "percent_covered_display": "88",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 90.0,
+            "percent_statements_covered_display": "90",
+            "num_branches": 6,
+            "num_partial_branches": 1,
+            "covered_branches": 5,
+            "missing_branches": 1,
+            "percent_branches_covered": 83.33333333333333,
+            "percent_branches_covered_display": "83"
+          },
+          "missing_lines": [
+            258
+          ],
+          "excluded_lines": [],
+          "start_line": 247,
+          "executed_branches": [
+            [
+              250,
+              251
+            ],
+            [
+              250,
+              260
+            ],
+            [
+              251,
+              252
+            ],
+            [
+              251,
+              254
+            ],
+            [
+              257,
+              259
+            ]
+          ],
+          "missing_branches": [
+            [
+              257,
+              258
+            ]
+          ]
+        },
+        "_write_authority": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 8,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 8,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 8,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 8,
+            "percent_branches_covered": 0.0,
+            "percent_branches_covered_display": "0"
+          },
+          "missing_lines": [
+            264,
+            265,
+            266,
+            267,
+            268,
+            269,
+            270,
+            273
+          ],
+          "excluded_lines": [],
+          "start_line": 263,
+          "executed_branches": [],
+          "missing_branches": [
+            [
+              264,
+              265
+            ],
+            [
+              264,
+              266
+            ],
+            [
+              266,
+              -263
+            ],
+            [
+              266,
+              267
+            ],
+            [
+              269,
+              -263
+            ],
+            [
+              269,
+              270
+            ],
+            [
+              270,
+              269
+            ],
+            [
+              270,
+              273
+            ]
+          ]
+        },
+        "_file_digest": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 2,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 2,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            277,
+            278
+          ],
+          "excluded_lines": [],
+          "start_line": 276,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_manifest": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 5,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 5,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            284,
+            285,
+            293,
+            294,
+            295
+          ],
+          "excluded_lines": [],
+          "start_line": 281,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_authority_digests": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 1,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            305
+          ],
+          "excluded_lines": [],
+          "start_line": 304,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_publication_parent": {
+          "executed_lines": [
+            310
+          ],
+          "summary": {
+            "covered_lines": 1,
+            "num_statements": 10,
+            "percent_covered": 7.142857142857143,
+            "percent_covered_display": "7",
+            "missing_lines": 9,
+            "excluded_lines": 0,
+            "percent_statements_covered": 10.0,
+            "percent_statements_covered_display": "10",
+            "num_branches": 4,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 4,
+            "percent_branches_covered": 0.0,
+            "percent_branches_covered_display": "0"
+          },
+          "missing_lines": [
+            311,
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            320
+          ],
+          "excluded_lines": [],
+          "start_line": 309,
+          "executed_branches": [],
+          "missing_branches": [
+            [
+              312,
+              313
+            ],
+            [
+              312,
+              314
+            ],
+            [
+              316,
+              317
+            ],
+            [
+              316,
+              318
+            ]
+          ]
+        },
+        "backup": {
+          "executed_lines": [
+            325,
+            326,
+            327,
+            409,
+            410
+          ],
+          "summary": {
+            "covered_lines": 5,
+            "num_statements": 56,
+            "percent_covered": 7.142857142857143,
+            "percent_covered_display": "7",
+            "missing_lines": 51,
+            "excluded_lines": 0,
+            "percent_statements_covered": 8.928571428571429,
+            "percent_statements_covered_display": "9",
+            "num_branches": 14,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 14,
+            "percent_branches_covered": 0.0,
+            "percent_branches_covered_display": "0"
+          },
+          "missing_lines": [
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            344,
+            350,
+            351,
+            352,
+            353,
+            354,
+            355,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            385,
+            386,
+            387,
+            388,
+            389,
+            390,
+            391,
+            392,
+            393,
+            394,
+            397,
+            398,
+            399,
+            400,
+            401,
+            402,
+            403,
+            407,
+            408,
+            411,
+            412
+          ],
+          "excluded_lines": [],
+          "start_line": 323,
+          "executed_branches": [],
+          "missing_branches": [
+            [
+              344,
+              350
+            ],
+            [
+              344,
+              351
+            ],
+            [
+              359,
+              360
+            ],
+            [
+              359,
+              361
+            ],
+            [
+              370,
+              371
+            ],
+            [
+              370,
+              372
+            ],
+            [
+              385,
+              386
+            ],
+            [
+              385,
+              387
+            ],
+            [
+              391,
+              392
+            ],
+            [
+              391,
+              393
+            ],
+            [
+              399,
+              400
+            ],
+            [
+              399,
+              401
+            ],
+            [
+              403,
+              407
+            ],
+            [
+              403,
+              408
+            ]
+          ]
+        },
+        "_verify_bundle": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 32,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 32,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 12,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 12,
+            "percent_branches_covered": 0.0,
+            "percent_branches_covered_display": "0"
+          },
+          "missing_lines": [
+            418,
+            422,
+            423,
+            424,
+            429,
+            433,
+            434,
+            438,
+            439,
+            440,
+            441,
+            442,
+            443,
+            444,
+            445,
+            448,
+            449,
+            450,
+            451,
+            452,
+            458,
+            461,
+            462,
+            463,
+            464,
+            465,
+            466,
+            467,
+            468,
+            469,
+            470,
+            471
+          ],
+          "excluded_lines": [],
+          "start_line": 415,
+          "executed_branches": [],
+          "missing_branches": [
+            [
+              418,
+              422
+            ],
+            [
+              418,
+              423
+            ],
+            [
+              429,
+              433
+            ],
+            [
+              429,
+              434
+            ],
+            [
+              442,
+              443
+            ],
+            [
+              442,
+              449
+            ],
+            [
+              445,
+              448
+            ],
+            [
+              445,
+              449
+            ],
+            [
+              449,
+              450
+            ],
+            [
+              449,
+              451
+            ],
+            [
+              464,
+              465
+            ],
+            [
+              464,
+              466
+            ]
+          ]
+        },
+        "verify_backup": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 7,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 7,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            476,
+            477,
+            481,
+            482,
+            483,
+            484,
+            485
+          ],
+          "excluded_lines": [],
+          "start_line": 474,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "_validate_queue": {
+          "executed_lines": [
+            495,
+            496,
+            498,
+            499,
+            503,
+            510,
+            511,
+            512,
+            513,
+            515,
+            516,
+            517,
+            518,
+            519,
+            534,
+            537,
+            538,
+            539,
+            541,
+            542,
+            543,
+            544,
+            546,
+            547,
+            548,
+            551,
+            555
+          ],
+          "summary": {
+            "covered_lines": 27,
+            "num_statements": 41,
+            "percent_covered": 61.19402985074627,
+            "percent_covered_display": "61",
+            "missing_lines": 14,
+            "excluded_lines": 0,
+            "percent_statements_covered": 65.85365853658537,
+            "percent_statements_covered_display": "66",
+            "num_branches": 26,
+            "num_partial_branches": 4,
+            "covered_branches": 14,
+            "missing_branches": 12,
+            "percent_branches_covered": 53.84615384615385,
+            "percent_branches_covered_display": "54"
+          },
+          "missing_lines": [
+            497,
+            514,
+            535,
+            536,
+            558,
+            559,
+            560,
+            561,
+            565,
+            566,
+            567,
+            568,
+            571,
+            576
+          ],
+          "excluded_lines": [],
+          "start_line": 488,
+          "executed_branches": [
+            [
+              496,
+              498
+            ],
+            [
+              511,
+              512
+            ],
+            [
+              512,
+              513
+            ],
+            [
+              512,
+              538
+            ],
+            [
+              513,
+              515
+            ],
+            [
+              519,
+              534
+            ],
+            [
+              519,
+              537
+            ],
+            [
+              538,
+              539
+            ],
+            [
+              538,
+              541
+            ],
+            [
+              543,
+              -488
+            ],
+            [
+              543,
+              544
+            ],
+            [
+              547,
+              548
+            ],
+            [
+              547,
+              551
+            ],
+            [
+              551,
+              555
+            ]
+          ],
+          "missing_branches": [
+            [
+              496,
+              497
+            ],
+            [
+              511,
+              538
+            ],
+            [
+              513,
+              514
+            ],
+            [
+              551,
+              558
+            ],
+            [
+              558,
+              559
+            ],
+            [
+              558,
+              560
+            ],
+            [
+              561,
+              565
+            ],
+            [
+              561,
+              566
+            ],
+            [
+              567,
+              543
+            ],
+            [
+              567,
+              568
+            ],
+            [
+              571,
+              543
+            ],
+            [
+              571,
+              576
+            ]
+          ]
+        },
+        "_swap_store": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 6,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 6,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            582,
+            583,
+            584,
+            585,
+            586,
+            587
+          ],
+          "excluded_lines": [],
+          "start_line": 581,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "restore": {
+          "executed_lines": [
+            598,
+            600,
+            601,
+            606,
+            607,
+            608,
+            609,
+            610,
+            611,
+            612,
+            613
+          ],
+          "summary": {
+            "covered_lines": 11,
+            "num_statements": 12,
+            "percent_covered": 87.5,
+            "percent_covered_display": "88",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 91.66666666666667,
+            "percent_statements_covered_display": "92",
+            "num_branches": 4,
+            "num_partial_branches": 1,
+            "covered_branches": 3,
+            "missing_branches": 1,
+            "percent_branches_covered": 75.0,
+            "percent_branches_covered_display": "75"
+          },
+          "missing_lines": [
+            605
+          ],
+          "excluded_lines": [],
+          "start_line": 590,
+          "executed_branches": [
+            [
+              601,
+              606
+            ],
+            [
+              607,
+              608
+            ],
+            [
+              607,
+              609
+            ]
+          ],
+          "missing_branches": [
+            [
+              601,
+              605
+            ]
+          ]
+        },
+        "_restore_stopped": {
+          "executed_lines": [
+            621,
+            622,
+            623,
+            624,
+            633,
+            634,
+            635,
+            636,
+            638,
+            639,
+            642,
+            643,
+            644,
+            648,
+            649,
+            650,
+            651,
+            652,
+            654,
+            655,
+            665,
+            666,
+            671,
+            672,
+            673,
+            680,
+            681,
+            682,
+            683
+          ],
+          "summary": {
+            "covered_lines": 29,
+            "num_statements": 32,
+            "percent_covered": 85.71428571428571,
+            "percent_covered_display": "86",
+            "missing_lines": 3,
+            "excluded_lines": 0,
+            "percent_statements_covered": 90.625,
+            "percent_statements_covered_display": "91",
+            "num_branches": 10,
+            "num_partial_branches": 3,
+            "covered_branches": 7,
+            "missing_branches": 3,
+            "percent_branches_covered": 70.0,
+            "percent_branches_covered_display": "70"
+          },
+          "missing_lines": [
+            637,
+            653,
+            670
+          ],
+          "excluded_lines": [],
+          "start_line": 618,
+          "executed_branches": [
+            [
+              636,
+              638
+            ],
+            [
+              642,
+              643
+            ],
+            [
+              642,
+              644
+            ],
+            [
+              652,
+              654
+            ],
+            [
+              655,
+              665
+            ],
+            [
+              655,
+              666
+            ],
+            [
+              666,
+              671
+            ]
+          ],
+          "missing_branches": [
+            [
+              636,
+              637
+            ],
+            [
+              652,
+              653
+            ],
+            [
+              666,
+              670
+            ]
+          ]
+        },
+        "": {
+          "executed_lines": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            44,
+            54,
+            65,
+            76,
+            77,
+            78,
+            81,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            93,
+            103,
+            104,
+            105,
+            108,
+            112,
+            118,
+            130,
+            154,
+            155,
+            165,
+            172,
+            179,
+            205,
+            220,
+            247,
+            263,
+            276,
+            281,
+            304,
+            308,
+            309,
+            323,
+            415,
+            474,
+            488,
+            581,
+            590,
+            618
+          ],
+          "summary": {
+            "covered_lines": 55,
+            "num_statements": 55,
+            "percent_covered": 100.0,
+            "percent_covered_display": "100",
+            "missing_lines": 0,
+            "excluded_lines": 0,
+            "percent_statements_covered": 100.0,
+            "percent_statements_covered_display": "100",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [],
+          "excluded_lines": [],
+          "start_line": 1,
+          "executed_branches": [],
+          "missing_branches": []
+        }
+      },
+      "classes": {
+        "BackupError": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 0,
+            "percent_covered": 100.0,
+            "percent_covered_display": "100",
+            "missing_lines": 0,
+            "excluded_lines": 0,
+            "percent_statements_covered": 100.0,
+            "percent_statements_covered_display": "100",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [],
+          "excluded_lines": [],
+          "start_line": 81,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "BackupReceipt": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 1,
+            "percent_covered": 0.0,
+            "percent_covered_display": "0",
+            "missing_lines": 1,
+            "excluded_lines": 0,
+            "percent_statements_covered": 0.0,
+            "percent_statements_covered_display": "0",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [
+            94
+          ],
+          "excluded_lines": [],
+          "start_line": 86,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "RestoreReceipt": {
+          "executed_lines": [],
+          "summary": {
+            "covered_lines": 0,
+            "num_statements": 0,
+            "percent_covered": 100.0,
+            "percent_covered_display": "100",
+            "missing_lines": 0,
+            "excluded_lines": 0,
+            "percent_statements_covered": 100.0,
+            "percent_statements_covered_display": "100",
+            "num_branches": 0,
+            "num_partial_branches": 0,
+            "covered_branches": 0,
+            "missing_branches": 0,
+            "percent_branches_covered": 100.0,
+            "percent_branches_covered_display": "100"
+          },
+          "missing_lines": [],
+          "excluded_lines": [],
+          "start_line": 104,
+          "executed_branches": [],
+          "missing_branches": []
+        },
+        "": {
+          "executed_lines": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            44,
+            54,
+            65,
+            76,
+            77,
+            78,
+            81,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            93,
+            103,
+            104,
+            105,
+            108,
+            112,
+            113,
+            115,
+            118,
+            122,
+            123,
+            126,
+            127,
+            130,
+            154,
+            155,
+            165,
+            172,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            216,
+            217,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            230,
+            231,
+            232,
+            233,
+            235,
+            236,
+            238,
+            244,
+            247,
+            248,
+            249,
+            250,
+            251,
+            252,
+            254,
+            257,
+            259,
+            260,
+            263,
+            276,
+            281,
+            304,
+            308,
+            309,
+            310,
+            323,
+            325,
+            326,
+            327,
+            409,
+            410,
+            415,
+            474,
+            488,
+            495,
+            496,
+            498,
+            499,
+            503,
+            510,
+            511,
+            512,
+            513,
+            515,
+            516,
+            517,
+            518,
+            519,
+            534,
+            537,
+            538,
+            539,
+            541,
+            542,
+            543,
+            544,
+            546,
+            547,
+            548,
+            551,
+            555,
+            581,
+            590,
+            598,
+            600,
+            601,
+            606,
+            607,
+            608,
+            609,
+            610,
+            611,
+            612,
+            613,
+            618,
+            621,
+            622,
+            623,
+            624,
+            633,
+            634,
+            635,
+            636,
+            638,
+            639,
+            642,
+            643,
+            644,
+            648,
+            649,
+            650,
+            651,
+            652,
+            654,
+            655,
+            665,
+            666,
+            671,
+            672,
+            673,
+            680,
+            681,
+            682,
+            683
+          ],
+          "summary": {
+            "covered_lines": 171,
+            "num_statements": 362,
+            "percent_covered": 44.76987447698745,
+            "percent_covered_display": "45",
+            "missing_lines": 191,
+            "excluded_lines": 0,
+            "percent_statements_covered": 47.23756906077348,
+            "percent_statements_covered_display": "47",
+            "num_branches": 116,
+            "num_partial_branches": 13,
+            "covered_branches": 43,
+            "missing_branches": 73,
+            "percent_branches_covered": 37.06896551724138,
+            "percent_branches_covered_display": "37"
+          },
+          "missing_lines": [
+            109,
+            114,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            149,
+            150,
+            151,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            166,
+            167,
+            168,
+            169,
+            173,
+            174,
+            175,
+            176,
+            186,
+            187,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            215,
+            234,
+            237,
+            258,
+            264,
+            265,
+            266,
+            267,
+            268,
+            269,
+            270,
+            273,
+            277,
+            278,
+            284,
+            285,
+            293,
+            294,
+            295,
+            305,
+            311,
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            320,
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            344,
+            350,
+            351,
+            352,
+            353,
+            354,
+            355,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            385,
+            386,
+            387,
+            388,
+            389,
+            390,
+            391,
+            392,
+            393,
+            394,
+            397,
+            398,
+            399,
+            400,
+            401,
+            402,
+            403,
+            407,
+            408,
+            411,
+            412,
+            418,
+            422,
+            423,
+            424,
+            429,
+            433,
+            434,
+            438,
+            439,
+            440,
+            441,
+            442,
+            443,
+            444,
+            445,
+            448,
+            449,
+            450,
+            451,
+            452,
+            458,
+            461,
+            462,
+            463,
+            464,
+            465,
+            466,
+            467,
+            468,
+            469,
+            470,
+            471,
+            476,
+            477,
+            481,
+            482,
+            483,
+            484,
+            485,
+            497,
+            514,
+            535,
+            536,
+            558,
+            559,
+            560,
+            561,
+            565,
+            566,
+            567,
+            568,
+            571,
+            576,
+            582,
+            583,
+            584,
+            585,
+            586,
+            587,
+            605,
+            637,
+            653,
+            670
+          ],
+          "excluded_lines": [],
+          "start_line": 1,
+          "executed_branches": [
+            [
+              113,
+              115
+            ],
+            [
+              126,
+              -118
+            ],
+            [
+              126,
+              127
+            ],
+            [
+              207,
+              208
+            ],
+            [
+              207,
+              217
+            ],
+            [
+              209,
+              210
+            ],
+            [
+              209,
+              211
+            ],
+            [
+              212,
+              216
+            ],
+            [
+              223,
+              224
+            ],
+            [
+              223,
+              244
+            ],
+            [
+              225,
+              230
+            ],
+            [
+              225,
+              231
+            ],
+            [
+              233,
+              235
+            ],
+            [
+              236,
+              238
+            ],
+            [
+              250,
+              251
+            ],
+            [
+              250,
+              260
+            ],
+            [
+              251,
+              252
+            ],
+            [
+              251,
+              254
+            ],
+            [
+              257,
+              259
+            ],
+            [
+              496,
+              498
+            ],
+            [
+              511,
+              512
+            ],
+            [
+              512,
+              513
+            ],
+            [
+              512,
+              538
+            ],
+            [
+              513,
+              515
+            ],
+            [
+              519,
+              534
+            ],
+            [
+              519,
+              537
+            ],
+            [
+              538,
+              539
+            ],
+            [
+              538,
+              541
+            ],
+            [
+              543,
+              -488
+            ],
+            [
+              543,
+              544
+            ],
+            [
+              547,
+              548
+            ],
+            [
+              547,
+              551
+            ],
+            [
+              551,
+              555
+            ],
+            [
+              601,
+              606
+            ],
+            [
+              607,
+              608
+            ],
+            [
+              607,
+              609
+            ],
+            [
+              636,
+              638
+            ],
+            [
+              642,
+              643
+            ],
+            [
+              642,
+              644
+            ],
+            [
+              652,
+              654
+            ],
+            [
+              655,
+              665
+            ],
+            [
+              655,
+              666
+            ],
+            [
+              666,
+              671
+            ]
+          ],
+          "missing_branches": [
+            [
+              113,
+              114
+            ],
+            [
+              140,
+              141
+            ],
+            [
+              140,
+              143
+            ],
+            [
+              144,
+              149
+            ],
+            [
+              144,
+              150
+            ],
+            [
+              187,
+              190
+            ],
+            [
+              187,
+              191
+            ],
+            [
+              191,
+              192
+            ],
+            [
+              191,
+              193
+            ],
+            [
+              196,
+              197
+            ],
+            [
+              196,
+              198
+            ],
+            [
+              198,
+              199
+            ],
+            [
+              198,
+              200
+            ],
+            [
+              200,
+              201
+            ],
+            [
+              200,
+              202
+            ],
+            [
+              212,
+              215
+            ],
+            [
+              233,
+              234
+            ],
+            [
+              236,
+              237
+            ],
+            [
+              257,
+              258
+            ],
+            [
+              264,
+              265
+            ],
+            [
+              264,
+              266
+            ],
+            [
+              266,
+              -263
+            ],
+            [
+              266,
+              267
+            ],
+            [
+              269,
+              -263
+            ],
+            [
+              269,
+              270
+            ],
+            [
+              270,
+              269
+            ],
+            [
+              270,
+              273
+            ],
+            [
+              312,
+              313
+            ],
+            [
+              312,
+              314
+            ],
+            [
+              316,
+              317
+            ],
+            [
+              316,
+              318
+            ],
+            [
+              344,
+              350
+            ],
+            [
+              344,
+              351
+            ],
+            [
+              359,
+              360
+            ],
+            [
+              359,
+              361
+            ],
+            [
+              370,
+              371
+            ],
+            [
+              370,
+              372
+            ],
+            [
+              385,
+              386
+            ],
+            [
+              385,
+              387
+            ],
+            [
+              391,
+              392
+            ],
+            [
+              391,
+              393
+            ],
+            [
+              399,
+              400
+            ],
+            [
+              399,
+              401
+            ],
+            [
+              403,
+              407
+            ],
+            [
+              403,
+              408
+            ],
+            [
+              418,
+              422
+            ],
+            [
+              418,
+              423
+            ],
+            [
+              429,
+              433
+            ],
+            [
+              429,
+              434
+            ],
+            [
+              442,
+              443
+            ],
+            [
+              442,
+              449
+            ],
+            [
+              445,
+              448
+            ],
+            [
+              445,
+              449
+            ],
+            [
+              449,
+              450
+            ],
+            [
+              449,
+              451
+            ],
+            [
+              464,
+              465
+            ],
+            [
+              464,
+              466
+            ],
+            [
+              496,
+              497
+            ],
+            [
+              511,
+              538
+            ],
+            [
+              513,
+              514
+            ],
+            [
+              551,
+              558
+            ],
+            [
+              558,
+              559
+            ],
+            [
+              558,
+              560
+            ],
+            [
+              561,
+              565
+            ],
+            [
+              561,
+              566
+            ],
+            [
+              567,
+              543
+            ],
+            [
+              567,
+              568
+            ],
+            [
+              571,
+              543
+            ],
+            [
+              571,
+              576
+            ],
+            [
+              601,
+              605
+            ],
+            [
+              636,
+              637
+            ],
+            [
+              652,
+              653
+            ],
+            [
+              666,
+              670
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "totals": {
+    "covered_lines": 171,
+    "num_statements": 363,
+    "percent_covered": 44.676409185803756,
+    "percent_covered_display": "45",
+    "missing_lines": 192,
+    "excluded_lines": 0,
+    "percent_statements_covered": 47.107438016528924,
+    "percent_statements_covered_display": "47",
+    "num_branches": 116,
+    "num_partial_branches": 13,
+    "covered_branches": 43,
+    "missing_branches": 73,
+    "percent_branches_covered": 37.06896551724138,
+    "percent_branches_covered_display": "37"
+  },
+  "base": "c8b149af13129fd64a323fe0207e035627602fb2",
+  "unit_nodes": [
+    "packages/aitm-usage/tests/test_install.py::test_backup_copies_only_authority_in_its_pinned_snapshot",
+    "packages/aitm-usage/tests/test_install.py::test_backup_refuses_output_inside_replaceable_store",
+    "packages/aitm-usage/tests/test_install.py::test_backup_refuses_store_through_physical_path_alias",
+    "packages/aitm-usage/tests/test_install.py::test_public_restore_refuses_a_loaded_job_before_store_swap",
+    "packages/aitm-usage/tests/test_install.py::test_restore_preserves_backup_inside_replaceable_store",
+    "packages/aitm-usage/tests/test_install.py::test_restore_refuses_ahead_ack_and_preserves_files",
+    "packages/aitm-usage/tests/test_install.py::test_restore_refuses_incompatible_store_and_interrupted_staging",
+    "packages/aitm-usage/tests/test_install.py::test_restore_refuses_mismatched_private_proof_or_identity",
+    "packages/aitm-usage/tests/test_install.py::test_restore_refuses_replaced_candidate_store",
+    "packages/aitm-usage/tests/test_install.py::test_restore_replays_exact_pending_ack_after_final_anchor_commit"
+  ]
+}
