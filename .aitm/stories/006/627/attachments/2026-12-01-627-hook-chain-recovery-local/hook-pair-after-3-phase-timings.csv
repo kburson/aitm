@@ -1,0 +1,3 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,1.754373,passed,0.0009733336046338081,1.7484114589169621,0.00015820935368537903,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy,0.115401,passed,0.0009840000420808792,0.11349062528461218,8.941534906625748e-05,0,0,0,0,0,0,1

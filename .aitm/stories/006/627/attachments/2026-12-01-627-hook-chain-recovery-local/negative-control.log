@@ -1,0 +1,17 @@
+.F
+=================================== FAILURES ===================================
+________ test_installed_extension_composes_only_under_committed_policy _________
+packages/aitm-core/tests/integration/test_c63.py:140: in test_installed_extension_composes_only_under_committed_policy
+    assert "disabled" in disabled.stdout, disabled.stdout + disabled.stderr
+E   AssertionError: Usage: aitm [OPTIONS] COMMAND [ARGS]...
+E     Try 'aitm --help' for help.
+E     ╭─ Error ──────────────────────────────────────────────────────────────────────╮
+E     │ No such command 'fixture'.                                                   │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E
+E   assert 'disabled' in ''
+E    +  where '' = <Result SystemExit(2)>.stdout
+=========================== short test summary info ============================
+FAILED packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 2.08s

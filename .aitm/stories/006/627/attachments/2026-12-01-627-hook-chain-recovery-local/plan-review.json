@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "c0c4a2aa3e99a042035c7131f7d639677b6907de2b924ad5600cdbdee985eb44",
+  "response": "PASS. C12 fills the process-lifetime functools.cache on installed_declarations with the empty pre-install tuple; load_extensions then rebinds that name on every call, so C63's later uv install never reruns entry-point discovery and the fixture route is absent (\"No such command 'fixture'\"). A new cache(installed_declarations.__wrapped__) installed only inside the existing per-command monkeypatch context reruns the production function on the first lookup of that invocation, keeps one-invocation cache semantics, and context exit puts back the original wrapper and its prior cached state. C12 and production stay unchanged; stand-alone C63 already showed in-process entry_points rediscovery works once this cache is not reused.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "c0c4a2aa3e99a042035c7131f7d639677b6907de2b924ad5600cdbdee985eb44",
+      "response": "PASS. C12 fills the process-lifetime functools.cache on installed_declarations with the empty pre-install tuple; load_extensions then rebinds that name on every call, so C63's later uv install never reruns entry-point discovery and the fixture route is absent (\"No such command 'fixture'\"). A new cache(installed_declarations.__wrapped__) installed only inside the existing per-command monkeypatch context reruns the production function on the first lookup of that invocation, keeps one-invocation cache semantics, and context exit puts back the original wrapper and its prior cached state. C12 and production stay unchanged; stand-alone C63 already showed in-process entry_points rediscovery works once this cache is not reused."
+    }
+  ],
+  "round": "hook-chain-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "7dde05655acbc8b54febf091ede5e641a40ee3e49c7afe08d8dbb669dd4f7f0b",
+  "packet_bytes": 10241,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12220,
+      "outputTokens": 3902,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01777112
+    }
+  },
+  "started_utc": "2026-12-02T05:51:52Z",
+  "ended_utc": "2026-12-02T05:52:57Z"
+}
