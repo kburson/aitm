@@ -58,6 +58,7 @@ class CaptureRepository:
         }
         self.results = {}
         self.blobs = {}
+        self.blob_batches = []
 
     def _git(self, *args):
         assert args in self.commands, f"Unexpected Git command {args}"
@@ -78,8 +79,8 @@ class CaptureRepository:
 
     def read_blobs(self, tree, paths):
         assert tree == TREE
-        assert paths in self.blobs, f"Unexpected pinned blob batch {paths}"
-        return self.blobs[paths]
+        self.blob_batches.append(tuple(paths))
+        return {path: self.blobs[path] for path in paths}
 
 
 @pytest.fixture
@@ -106,7 +107,7 @@ def admission(monkeypatch, tmp_path):
         repo.commands[INDEX] = b"H file.bin\0"
         tracked_listing = ("ls-tree", "-r", "-z", TREE)
         repo.commands[tracked_listing] = f"100755 blob {'1' * 40}\tfile.bin\0".encode()
-        repo.blobs[("file.bin",)] = {"file.bin": b"abc"}
+        repo.blobs["file.bin"] = b"abc"
         repo.results.update(
             {
                 ("symbolic-ref", "-q", code_ref): (1, b""),
@@ -139,10 +140,10 @@ def admission(monkeypatch, tmp_path):
         )
         requested = binding.model_copy(update=binding_changes or {})
         coordinates = (
-            binding.scope,
-            binding.identity,
-            binding.generation,
-            binding.session,
+            requested.scope,
+            requested.identity,
+            requested.generation,
+            requested.session,
         )
 
         class Workspace:
@@ -155,11 +156,12 @@ def admission(monkeypatch, tmp_path):
             def require(self, scope, identity, generation, session):
                 assert (scope, identity, generation, session) == coordinates
                 if drift == "superseded-binding":
-                    return binding.model_copy(update={"attempt": "replacement"})
-                return binding
+                    return requested.model_copy(update={"attempt": "replacement"})
+                return requested
 
         raw = settings_at(ROOT)
         if hosted:
+            assert 'trunk = "trunk"' in raw
             raw = raw.replace('trunk = "trunk"', 'trunk = "central/central"')
         routing = installation.routing
         policy = PolicySnapshot(
@@ -295,6 +297,7 @@ def test_capture_holds_when_policy_no_longer_authorizes_export(
             ("rev-parse", "--verify", "--quiet", BRANCH), (1, b""), id="missing-tip"
         ),
         pytest.param(HEAD, (1, b""), id="detached-head"),
+        pytest.param(HEAD, (1, BRANCH.encode() + b"\n"), id="failed-head-observation"),
         pytest.param(HEAD, (0, b"refs/heads/other\n"), id="wrong-head"),
         pytest.param(ANCESTRY, (1, b""), id="wrong-lineage"),
         pytest.param(ANCESTRY, (128, b""), id="unconfirmed-lineage"),
@@ -394,8 +397,8 @@ def test_pinned_blob_reads_cover_every_path_and_preserve_digest_and_mode():
     repo = CaptureRepository()
     installation = installed_at(repo, ROOT)
     paths = tuple(f"path-{index:03d}" for index in range(129))
-    repo.blobs[paths[:128]] = dict.fromkeys(paths[:128], b"")
-    repo.blobs[paths[128:]] = {paths[128]: b"abc"}
+    repo.blobs = dict.fromkeys(paths, b"")
+    repo.blobs[paths[-1]] = b"abc"
     tracked = dict.fromkeys(paths, False)
     tracked[paths[128]] = True
 
@@ -405,6 +408,8 @@ def test_pinned_blob_reads_cover_every_path_and_preserve_digest_and_mode():
         )
     )
 
+    assert all(0 < len(batch) <= 128 for batch in repo.blob_batches)
+    assert sorted(path for batch in repo.blob_batches for path in batch) == list(paths)
     assert [entry.path for entry, _ in rows] == list(paths)
     assert all(
         entry.origin == "tracked"
@@ -428,7 +433,7 @@ def test_pinned_blob_reads_cover_every_path_and_preserve_digest_and_mode():
 def test_pinned_blob_read_reports_missing_path():
     repo = CaptureRepository()
     installation = installed_at(repo, ROOT)
-    repo.blobs[("fixtures/missing.bin",)] = {"fixtures/missing.bin": None}
+    repo.blobs["fixtures/missing.bin"] = None
 
     with pytest.raises(
         capture.CaptureUnavailable,
@@ -541,19 +546,24 @@ def test_extra_read_qualifies_both_metadata_observations_and_closes_descriptors(
     else:
         path.write_bytes(b"data")
     calls = []
-    descriptors = []
+    parents = []
+    streams = []
 
     def open_leaf(name, flags, *, dir_fd):
         assert name == "sample.bin"
         assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-        leaf = os.open(name, flags, dir_fd=dir_fd)
-        descriptors.extend((dir_fd, leaf))
-        return leaf
+        parents.append(dir_fd)
+        return os.open(name, flags, dir_fd=dir_fd)
+
+    def fdopen(descriptor, mode):
+        stream = os.fdopen(descriptor, mode)
+        streams.append(stream)
+        return stream
 
     def fstat(leaf):
         actual = os.fstat(leaf)
         calls.append(leaf)
-        if observation == "open-file-changed" and len(calls) == 2:
+        if observation == "open-file-changed" and len(calls) == 1:
             return SimpleNamespace(
                 st_dev=actual.st_dev,
                 st_ino=actual.st_ino,
@@ -577,7 +587,7 @@ def test_extra_read_qualifies_both_metadata_observations_and_closes_descriptors(
         O_NOFOLLOW=os.O_NOFOLLOW,
         O_NONBLOCK=os.O_NONBLOCK,
         open=open_leaf,
-        fdopen=os.fdopen,
+        fdopen=fdopen,
         fstat=fstat,
         stat=stat_entry,
     )
@@ -596,8 +606,9 @@ def test_extra_read_qualifies_both_metadata_observations_and_closes_descriptors(
         ):
             capture._read_extra(tmp_path, "fixtures/sample.bin")
 
-    assert len(descriptors) == 2
-    for descriptor in descriptors:
-        with pytest.raises(OSError) as closed:
-            os.fstat(descriptor)
-        assert closed.value.errno == errno.EBADF
+    (stream,) = streams
+    assert stream.closed
+    (parent,) = parents
+    with pytest.raises(OSError) as closed:
+        os.fstat(parent)
+    assert closed.value.errno == errno.EBADF

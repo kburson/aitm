@@ -287,7 +287,10 @@ def test_export_accepts_exact_bytes_modes_and_normalized_output_roots(
     assert stat.S_IMODE((root / TRACKED_PATH).stat().st_mode) == 0o555
     assert stat.S_IMODE((root / EXTRA_PATH).stat().st_mode) == 0o444
     assert current.exported(exported) is True
-    assert current.exported(exported, output_roots=("reports", "artifacts", "reports"))
+    assert (
+        current.exported(exported, output_roots=("reports", "artifacts", "reports"))
+        is True
+    )
     assert current.exported(exported, output_roots=("reports",)) is False
     assert current.exported(exported, output_roots=("../reports",)) is False
 
@@ -300,9 +303,10 @@ def test_export_rejects_registered_worktree(current, exported):
 
 def test_export_rejects_aliased_directory(current, exported, tmp_path):
     alias = tmp_path / "export-alias"
-    alias.symlink_to(exported.directory, target_is_directory=True)
+    alias.symlink_to(exported.directory.parent, target_is_directory=True)
 
-    assert current.exported(replace(exported, directory=alias)) is False
+    aliased = replace(exported, directory=alias / exported.directory.name)
+    assert current.exported(aliased) is False
 
 
 def test_export_rejects_non_directory_observed_after_receipt_stat(
@@ -316,8 +320,9 @@ def test_export_rejects_non_directory_observed_after_receipt_stat(
     def lstat(path):
         return original_lstat(replacement if path == exported.directory else path)
 
-    monkeypatch.setattr(Path, "lstat", lstat)
-    assert current.exported(exported) is False
+    with monkeypatch.context() as filesystem:
+        filesystem.setattr(Path, "lstat", lstat)
+        assert current.exported(exported) is False
 
 
 def test_export_rejects_nonprivate_export_directory(current, exported):
@@ -418,7 +423,7 @@ def test_export_rejects_changed_file(current, exported, tmp_path, change):
     assert current.exported(exported) is False
 
 
-@pytest.mark.parametrize("observed_entry", ["regular", "symlink"])
+@pytest.mark.parametrize("observed_entry", ["removed", "symlink"])
 def test_export_rejects_file_replaced_between_stat_and_read(
     current, exported, tmp_path, monkeypatch, observed_entry
 ):
@@ -457,4 +462,6 @@ def test_export_rejects_walk_error(current, exported, monkeypatch):
 
     with monkeypatch.context() as context:
         context.setattr(os, "scandir", blocked)
+        with pytest.raises(PermissionError, match="cannot list the source directory"):
+            capture._check_export(exported)
         assert current.exported(exported) is False

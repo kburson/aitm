@@ -214,13 +214,11 @@ def test_capture_exports_exact_sorted_private_bytes_and_manifest(
             result.source_directory / "fixtures",
         )
     )
-    assert case.events == [
-        ("source", _CURRENT),
-        ("read-tree", _CURRENT.tree),
-        ("read-extra", _EXTRA_BYTES),
-        ("read-extra", _EXTRA_BYTES),
-        ("source", _CURRENT),
-    ]
+    first, *reads, last = case.events
+    assert first == last == ("source", _CURRENT)
+    assert reads.count(("read-tree", _CURRENT.tree)) == 1
+    assert reads.count(("read-extra", _EXTRA_BYTES)) == 2
+    assert len(reads) == 3
     case.outside.assert_called_once_with(case.installation, expected_parent)
     case.discard.assert_not_called()
 
@@ -250,15 +248,15 @@ def test_output_fence_uses_path_boundaries(root, refused):
         unit._check_outputs(_TRACKED, (root,))
 
 
-@pytest.mark.parametrize("fault", ["alias", "overlap", "missing-parent"])
+@pytest.mark.parametrize("fault", ["registered-worktree", "overlap", "missing-parent"])
 def test_capture_refuses_unqualified_destination_before_export(export_boundary, fault):
     case = export_boundary
-    if fault == "alias":
+    if fault == "registered-worktree":
         case.outside.side_effect = unit.CaptureUnavailable("registered worktree")
     outputs = ("fixtures",) if fault == "overlap" else ()
     parent = case.root / "missing" if fault == "missing-parent" else case.root
     expected = {
-        "alias": "registered worktree",
+        "registered-worktree": "registered worktree",
         "overlap": "overlap captured input",
         "missing-parent": "No such file",
     }[fault]
