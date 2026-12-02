@@ -591,6 +591,9 @@ def _seed_surface(paths, launcher):
     [
         "none",
         "extra-entry",
+        "extra-root-file",
+        "extra-bin-entry",
+        "extra-lib64-link",
         "python-file",
         "python-owner",
         "python-target",
@@ -614,8 +617,16 @@ def test_runtime_surface_requires_exact_tree_links_and_bytes(
             == paths.site
         )
         return
-    if change == "extra-entry":
-        _write_private(paths.site / "hook.pth", b"unapproved import hook")
+    if change.startswith("extra-"):
+        if change == "extra-lib64-link":
+            (paths.environment / "lib64").symlink_to("lib", target_is_directory=True)
+        else:
+            entry = {
+                "extra-entry": paths.site / "hook.pth",
+                "extra-root-file": paths.environment / "unexpected.txt",
+                "extra-bin-entry": paths.executable.parent / "python3",
+            }[change]
+            _write_private(entry, b"unapproved runtime entry")
         message = "Unexpected installed runtime entry"
     elif change in {"python-file", "python-target", "python-owner"}:
         message = "Runtime Python link is not the pinned base interpreter"
@@ -1172,7 +1183,11 @@ def test_prepare_only_publishes_receipt_after_verification(
     assert paths.retained.read_bytes() == paths.wheel.data
     assert stat.S_IMODE(paths.retained.stat().st_mode) == 0o600
     assert calls == [command for command, _, _ in expected]
-    assert not list(paths.directory.glob(".publishing-*"))
+    expected_entries = {paths.environment}
+    if failure in {None, "publish"}:
+        expected_entries.add(paths.receipt)
+    assert set(paths.directory.iterdir()) == expected_entries
+    assert set(paths.retained.parent.iterdir()) == {paths.retained}
     if failure == "build":
         assert not paths.executable.exists()
         assert not paths.site.exists()

@@ -14,7 +14,7 @@ from uuid import UUID
 import pytest
 
 from aitm_usage import install
-from aitm_usage.ledger import Ledger, LedgerIdentity
+from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
 from aitm_usage.supervisor import InstallError, ManagedProcess, ServiceJob
 
 _PROJECT_ID = UUID("5d0835e5-b075-44a4-afc8-013fc88d5d1e")
@@ -79,6 +79,7 @@ class _RegistrationFiles:
         self.operations = []
         self.synced_stage_bytes = []
         self.reject_replace = False
+        self.stage_mode = 0o100600
 
     def validate(self, path, *, directory, allow_missing):
         assert (path, directory, allow_missing) == (_PLIST, False, True)
@@ -130,7 +131,7 @@ class _RegistrationFiles:
 
     def fstat(self, fd):
         assert fd == self.stage_fd
-        return SimpleNamespace(st_mode=0o100600, st_uid=os.geteuid(), st_nlink=1)
+        return SimpleNamespace(st_mode=self.stage_mode, st_uid=os.geteuid(), st_nlink=1)
 
     def fsync(self, fd):
         assert fd in (self.stage_fd, self.parent_fd)
@@ -437,6 +438,24 @@ def test_write_bootstraps_private_directory_and_publishes_exact_bytes(
         "remove-stage",
         "sync-parent",
     ]
+
+
+def test_write_refuses_nonprivate_stage_and_preserves_registration(
+    agent, registration_files
+):
+    registration_files.stage_mode = 0o100644
+    registration_files.files[_PLIST.name] = _PREVIOUS_REGISTRATION
+
+    with pytest.raises(LedgerError, match="Unsafe private ledger path"):
+        agent.write(_REGISTRATION, _PREVIOUS_REGISTRATION)
+
+    assert registration_files.files == {
+        _PLIST.name: _PREVIOUS_REGISTRATION,
+        registration_files.other: b"unrelated bytes",
+    }
+    assert registration_files.operations[-1] == "remove-stage"
+    assert "replace" not in registration_files.operations
+    assert not registration_files.synced_stage_bytes
 
 
 @pytest.mark.parametrize("reject_replace", [False, True], ids=["commit", "rollback"])

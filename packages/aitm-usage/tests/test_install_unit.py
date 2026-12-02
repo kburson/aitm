@@ -4,6 +4,7 @@ import hashlib
 import plistlib
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 from uuid import UUID
 from zipfile import ZipFile
 
@@ -75,15 +76,29 @@ def planning_inputs(tmp_path, monkeypatch):
     def unexpected_lifecycle(_agent):
         pytest.fail("dry run entered the apply lifecycle")
 
+    probe = [
+        str(python),
+        "-I",
+        "-S",
+        "-B",
+        "-c",
+        "import platform,sys\n"
+        "assert sys.version_info >= (3,13) and sys.prefix == sys.base_prefix\n"
+        "assert sys.flags.no_site and sys.flags.isolated\n"
+        "print(platform.python_version())",
+    ]
+
+    def run_probe(argv, *, env, capture_output, text, timeout):
+        assert argv == probe
+        assert env == {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
+        assert capture_output and text and timeout == 120
+        assert run.call_count == 1, "dry run started an extra interpreter process"
+        return SimpleNamespace(returncode=0, stdout="3.13.9\n")
+
+    run = Mock(side_effect=run_probe)
     monkeypatch.setattr(install, "load_registration", lambda _ledger: None)
     monkeypatch.setattr(install, "_lifecycle", unexpected_lifecycle)
-    monkeypatch.setattr(
-        install,
-        "subprocess",
-        SimpleNamespace(
-            run=lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout="3.13.9\n")
-        ),
-    )
+    monkeypatch.setattr(install, "subprocess", SimpleNamespace(run=run))
     return ledger, supervisor, wheel, python
 
 
@@ -182,6 +197,7 @@ def test_dry_run_install_reports_exact_plan_without_writes(planning_inputs):
         None,
     )
     assert receipt.heartbeat is None
+    install.subprocess.run.assert_called_once()
     assert _filesystem_state(ledger.root, supervisor.plist_directory) == before
 
 

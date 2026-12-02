@@ -856,6 +856,7 @@ packages/aitm-usage/tests/test_install_agent_unit.py::test_write_preserves_regis
 packages/aitm-usage/tests/test_install_agent_unit.py::test_write_preserves_registration_custody_across_replacement[rollback]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_write_refuses_changed_registration_before_staging_or_unlink[remove]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_write_refuses_changed_registration_before_staging_or_unlink[swap]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_agent_unit.py::test_write_refuses_nonprivate_stage_and_preserves_registration	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_write_removal_leaves_unrelated_file_only[absent]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_write_removal_leaves_unrelated_file_only[owned]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[install--installed]	fast-unit	yes	yes
@@ -872,10 +873,19 @@ packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_applied_start_use
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_failed_upgrade_recovers_prior_registration_before_reporting_rollback	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_install_wheel_rejects_unknown_action_before_reading_artifact	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_holds_the_service_lock_inside_parent_pin	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-clear-activate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-clear-recover]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-stop-activate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-stop-recover]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[journal-directory-activate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[journal-directory-recover]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_matching_wheel_can_be_planned_over_its_own_registration	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_unsafe_target_before_pinning_or_deleting[active]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_unsafe_target_before_pinning_or_deleting[invalid-version]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_unsafe_target_before_pinning_or_deleting[pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_current_custody_cannot_be_verified[backup-pin]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_current_custody_cannot_be_verified[operation-lease]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_current_custody_cannot_be_verified[running-job]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_recovery_material_moves_inside_selected_version[backup]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_recovery_material_moves_inside_selected_version[wheel]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_verifies_recovery_and_only_removes_the_selected_version[apply]	fast-unit	yes	yes
@@ -913,6 +923,8 @@ packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_stop_and_uninstal
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_stop_and_uninstall_respect_owned_registration[True-True-False-uninstalled]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_stop_and_uninstall_respect_owned_registration[True-True-True-planned]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_writer_refuses_changed_identity_before_body	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_writer_releases_project_guard_when_local_lease_is_busy[deadline]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_writer_releases_project_guard_when_local_lease_is_busy[retries]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_writer_retries_busy_guard_and_rechecks_custody_around_body	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_install_receipt_serializes_optional_backup_for_json[backup]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_install_receipt_serializes_optional_backup_for_json[no-backup]	fast-unit	yes	yes
@@ -982,7 +994,10 @@ packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_probe_rejec
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_probe_requires_the_console_version[failed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_probe_requires_the_console_version[wrong-version]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[config]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[extra-bin-entry]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[extra-entry]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[extra-lib64-link]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[extra-root-file]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[mode]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[none]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[python-file]	fast-unit	yes	yes

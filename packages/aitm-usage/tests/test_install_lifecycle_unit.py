@@ -77,6 +77,16 @@ def _journal(*, fmt=plistlib.FMT_BINARY, **overrides):
     return plistlib.dumps(fields | overrides, fmt=fmt)
 
 
+@pytest.fixture(autouse=True)
+def forbid_host_lifecycle_io(monkeypatch):
+    def unexpected(*args, **kwargs):
+        pytest.fail("lifecycle test reached an unstubbed host boundary")
+
+    for name in ("_pin_directory", "_lease", "project_guard"):
+        monkeypatch.setattr(install, name, unexpected)
+    monkeypatch.setattr(install, "subprocess", SimpleNamespace(run=unexpected))
+
+
 @pytest.fixture
 def transaction(monkeypatch):
     state = SimpleNamespace(
@@ -107,10 +117,12 @@ def transaction(monkeypatch):
 
     def stop(owner, *_owned):
         assert owner == agent
+        state.disabled = True
         effects.append(("stop", state.plist))
 
     def start(owner, runtime, plist):
         assert owner == agent and state.plist == plist
+        state.disabled = False
         effects.append(("start", runtime, plist))
         return _HEALTH
 
@@ -293,7 +305,7 @@ def test_recovery_reinstates_exact_loaded_registration(transaction, prior_disabl
         ("stop", _NEW_PLIST),
         ("replace", _PRIOR_PLIST, _NEW_PLIST),
         ("start", _PRIOR, _PRIOR_PLIST),
-        ("disabled", prior_disabled),
+        *([("disabled", True)] if prior_disabled else []),
         ("clear",),
     ]
 
@@ -358,12 +370,19 @@ def test_recovery_from_first_install_needs_no_prior_runtime(transaction, already
 
     case.recover()
 
-    assert (case.state.plist, case.state.journal) == (b"", None)
-    assert case.effects == (
-        [("stop", b""), ("clear",)]
-        if already_prior
-        else [("stop", _NEW_PLIST), ("replace", b"", _NEW_PLIST), ("clear",)]
+    assert (case.state.plist, case.state.journal, case.state.disabled) == (
+        b"",
+        None,
+        False,
     )
+    previous = b"" if already_prior else _NEW_PLIST
+    removal = [] if already_prior else [("replace", b"", _NEW_PLIST)]
+    assert case.effects == [
+        ("stop", previous),
+        *removal,
+        ("disabled", False),
+        ("clear",),
+    ]
     case.lookup.assert_not_called()
     case.start.assert_not_called()
     case.verify.assert_not_called()
@@ -449,18 +468,20 @@ def test_activation_publishes_recovery_evidence_before_replacing_registration(
 ):
     case = transaction
     case.state.plist = previous
-    if action == "start":
+    if action in {"start", "upgrade"}:
         case.inspect.return_value = object()
 
     receipt = case.activate(_NEW, action)
 
+    case.inspect.assert_called_once_with(case.agent, previous)
+    case.stop.assert_called_once_with(case.agent, previous)
     assert receipt.status == status
     assert receipt.version == "7.8.9" and receipt.producer_pid == 848
     assert (case.state.plist, case.state.journal) == (_NEW_PLIST, None)
     first = {
         "prior": previous,
         "candidate": _NEW_PLIST,
-        "was_loaded": action == "start",
+        "was_loaded": action in {"start", "upgrade"},
         "was_disabled": False,
         "backup_id": str(_BACKUP) if action == "upgrade" else "",
         "backup_manifest": "",
@@ -608,6 +629,11 @@ def test_stop_and_uninstall_respect_owned_registration(
     assert result.status == status
     should_remove = have_plist and uninstall and not dry_run
     assert case.state.plist == (b"" if should_remove else original)
+    case.inspect.assert_called_once_with(case.agent, original)
+    if have_plist and not dry_run:
+        case.stop.assert_called_once_with(case.agent, original)
+    else:
+        case.stop.assert_not_called()
     expected = [("stop", original)] if have_plist and not dry_run else []
     if should_remove:
         expected.append(("replace", b"", original))
@@ -637,6 +663,7 @@ def test_failed_upgrade_recovers_prior_registration_before_reporting_rollback(
             _PRIOR_PLIST,
             _PRIOR_PLIST,
         )
+        case.state.disabled = False
         return _HEALTH
 
     case.start.side_effect = start
@@ -650,6 +677,54 @@ def test_failed_upgrade_recovers_prior_registration_before_reporting_rollback(
     ]
     assert (case.state.plist, case.state.journal) == (_PRIOR_PLIST, None)
     assert case.effects[-2:] == [("replace", _PRIOR_PLIST, _NEW_PLIST), ("clear",)]
+
+
+@pytest.mark.parametrize("operation", ["activate", "recover"])
+@pytest.mark.parametrize(
+    "lost_at", ["before-stop", "before-clear", "journal-directory"]
+)
+def test_lifecycle_preserves_recovery_journal_when_custody_is_lost(
+    transaction, operation, lost_at
+):
+    case = transaction
+    loss = install.LedgerError("service custody lost")
+    if lost_at == "before-stop":
+        # Loss persists across activation's attempt to recover.
+        case.guard.check.side_effect = loss
+    elif lost_at == "before-clear":
+        case.guard.check.side_effect = [None, loss]
+    else:
+        case.directory.check.side_effect = loss
+
+    if operation == "recover":
+        original = _journal()
+        case.state.journal = original
+        with pytest.raises(install.InstallError) as error:
+            case.recover()
+        assert error.value.status == "recovery-required"
+        assert case.state.journal == original
+        before, after, runtime = _NEW_PLIST, _PRIOR_PLIST, _PRIOR
+    else:
+        case.state.plist = _PRIOR_PLIST
+        before, after, runtime = _PRIOR_PLIST, _NEW_PLIST, _NEW
+        if lost_at == "before-stop":
+            with pytest.raises(install.InstallError) as error:
+                case.activate(_NEW, "upgrade")
+            assert error.value.status == "recovery-required"
+        else:
+            with pytest.raises(install.LedgerError, match="service custody lost"):
+                case.activate(_NEW, "upgrade")
+        retained = plistlib.loads(case.state.journal)
+        assert retained["prior"] == _PRIOR_PLIST and retained["candidate"] == _NEW_PLIST
+
+    assert ("clear",) not in case.effects
+    if lost_at == "before-stop":
+        assert case.state.plist == before
+        case.stop.assert_not_called()
+        case.start.assert_not_called()
+    else:
+        assert case.state.plist == after
+        case.start.assert_called_once_with(case.agent, runtime, after)
 
 
 def test_matching_wheel_can_be_planned_over_its_own_registration(
@@ -810,6 +885,35 @@ def test_prune_verifies_recovery_and_only_removes_the_selected_version(
         install.os.fsync.assert_called_once_with(case.pins[case.directory.parent].fd)
 
 
+@pytest.mark.parametrize("lost", ["operation-lease", "backup-pin", "running-job"])
+def test_prune_refuses_when_current_custody_cannot_be_verified(prune_inputs, lost):
+    case = prune_inputs
+    tx = case.transaction
+    loss = install.LedgerError("prune custody lost")
+
+    def refuse_after_verification():
+        tx.verify.assert_called_once_with(_SOURCE, _LEDGER)
+        assert case.wheel.call_count == 1
+        raise loss
+
+    if lost == "operation-lease":
+        tx.guard.check.side_effect = refuse_after_verification
+    elif lost == "backup-pin":
+        case.pins[_SOURCE].check.side_effect = refuse_after_verification
+    else:
+        tx.inspect.side_effect = loss
+
+    with pytest.raises(install.LedgerError, match="prune custody lost"):
+        install.prune_version(_LEDGER, "7.8.8", "a" * 64, _SOURCE, tx.agent.supervisor)
+
+    if lost == "running-job":
+        tx.inspect.assert_called_once_with(tx.agent, _NEW_PLIST)
+        case.pin.assert_not_called()
+    case.remove.assert_not_called()
+    install.os.fsync.assert_not_called()
+    assert (tx.state.plist, tx.state.journal) == (_NEW_PLIST, None)
+
+
 @pytest.mark.parametrize("changed", ["backup", "wheel"])
 def test_prune_refuses_when_recovery_material_moves_inside_selected_version(
     prune_inputs, changed
@@ -820,6 +924,11 @@ def test_prune_refuses_when_recovery_material_moves_inside_selected_version(
     relocated = set()
 
     def read_retained_wheel(*args, **kwargs):
+        selected = case.pins[case.directory]
+        assert case.outside.call_args_list == [
+            call(selected, _SOURCE),
+            call(selected, case.wheel_path, file=True),
+        ]
         relocated.add(vulnerable_path)
         return retained
 
@@ -923,6 +1032,53 @@ def test_writer_retries_busy_guard_and_rechecks_custody_around_body(writer_bound
     case.pin.assert_called_once_with(_ROOT)
     case.ledger_open.assert_called_once_with(_ROOT, _PROJECT)
     assert all(pin.check.call_count == 2 for pin in case.pins)
+
+
+@pytest.mark.parametrize("expire", [False, True], ids=["retries", "deadline"])
+def test_writer_releases_project_guard_when_local_lease_is_busy(
+    writer_boundary, expire
+):
+    case = writer_boundary
+    held = []
+    busy = WriterActive("local lease held")
+
+    @contextmanager
+    def acquire_guard(*args):
+        assert not held, "previous project guard must be released before retry"
+        held.append(case.pins[0])
+        try:
+            yield case.pins[0]
+        finally:
+            held.pop()
+
+    def acquire_local(path):
+        assert path == _LEDGER.lock_path and held == [case.pins[0]]
+        if case.local.call_count == 1:
+            raise busy
+        return nullcontext(case.pins[1])
+
+    def sleep(delay):
+        assert delay == 0.1 and not held
+
+    case.acquire.side_effect = acquire_guard
+    case.local.side_effect = acquire_local
+    case.clock.sleep.side_effect = sleep
+    if expire:
+        case.clock.monotonic.side_effect = [0, 10]
+        with (
+            pytest.raises(WriterActive) as refusal,
+            install._stopped_writer(case.owner, case.operation),
+        ):
+            pytest.fail("expired writer wait entered the body")
+        assert refusal.value is busy
+        case.clock.sleep.assert_not_called()
+        case.pin.assert_not_called()
+    else:
+        with install._stopped_writer(case.owner, case.operation):
+            assert held == [case.pins[0]]
+        case.clock.sleep.assert_called_once_with(0.1)
+        assert case.local.call_count == 2
+    assert not held
 
 
 def test_writer_refuses_changed_identity_before_body(writer_boundary):
