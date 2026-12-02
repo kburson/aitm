@@ -1,0 +1,30 @@
+# Installer recovery-policy unit coverage implementation plan
+
+> Use executing-plans after independent review of the exact plan. Track test and verification steps in the execution record.
+
+**Story:** [#637](https://github.com/kburson/aitm/issues/637)
+
+**Goal:** Increase both unit-only line and branch coverage in `packages/aitm-usage/src/aitm_usage/install.py` with tests that would fail for a plausible wrong result or side effect.
+
+**Strategy:** Unit tests exercise the production decision with literal inputs and limited doubles at external boundaries. Keep test expectations independent of production helpers. Preserve existing integration witnesses and their classifications. Follow the [#635 pilot](https://github.com/kburson/aitm/issues/635). External adapter migrations and real-runtime qualification follow the [#646 inventory](https://github.com/kburson/aitm/tree/240e322cfed39ee24fd82458b16e20e60876648c/docs/architecture/external-interfaces). Reconcile changed seams with their owners before implementing.
+
+**Baseline:** The exact macOS arm64 run at `240e322cfed39ee24fd82458b16e20e60876648c` passed 1,659 Usage unit cases. This module covered **497/701 lines (70.90%)** and **130/244 branches (53.28%)**. There were 128 Usage integration IDs collected separately. [Exact baseline counts, missing lines, and arcs](../../636/attachments/2026-12-02-unit-coverage-audit.json)
+
+## Audit
+
+The #635 pilot covers wheel approval and dry-run decisions in `tests/test_install_unit.py`. `_Operation.decode` and `_recover` retain gaps around conflicting observations and recovery ordering. Existing `test_owned_launchagent_and_recoverable_upgrade`, installed-scope upgrade and portable-supervisor tests witness real launcher, process, and recovery behavior. Keep them and the native owners in the external-interface inventory. No new launcher, supervisor adapter, interpreter, backup job, or real service starts belong in this slice.
+
+## Implementation slices
+
+- [ ] Extend `packages/aitm-usage/tests/test_install_unit.py` with five focused tests of real `_recover` and `_Operation.decode` (source lines 882–915 and 980–1031). Build the journal bytes with `plistlib.dumps(..., fmt=plistlib.FMT_BINARY)` from literal fields. Use canonical owned plists for prior version 7.8.8, candidate 7.8.9, and a third version 7.9.0 with distinct version digests and venv paths. Keep real plist validation. Seed private reads and stubs for the guard, runtime readback, backup verification, and external service operations. Capture exact stored registration and journal bytes with a recording store.
+- [ ] Add `test_recovery_preserves_journal_for_unrecorded_registration` with the third plist currently registered. Require `InstallError.status == "recovery-required"`, equal stored bytes, and no stop, write, restart, or clear. In `test_recovery_refuses_changed_backup_receipt`, use a recorded backup UUID and expected digest of 64 `a` characters with verifier output of 64 `b` characters. Assert the verifier selects `<root>/service-backups/<uuid>`, refusal preserves both artifacts, and no service mutation occurs.
+- [ ] Add `test_recovery_reinstates_recorded_loaded_registration`. Observe the candidate plist, valid backup proof, and a witness-capable prior runtime. The journal records loaded and disabled. Assert the registration changes from the exact candidate to exact prior bytes with candidate as the expected source, the prior runtime restarts with that plist, the prior disabled bit is restored, and the journal is cleared after recovery succeeds. In `test_recovery_preserves_journal_when_restart_fails`, make restart raise `InstallError`; expect `recovery-required` and an intact journal even though the exact prior bytes have already been written.
+- [ ] Add `test_recovery_refuses_loaded_journal_without_prior` with canonical journal bytes declaring `was_loaded=True` and `prior=b""`. Require recovery refusal before service or registration mutation. Collect and catalog the five IDs for both hosts. In an isolated copy, remove the third-registration guard and confirm the state/side-effect assertion fails. Validate focused and full Usage unit coverage.
+
+## Verification and acceptance
+
+- [ ] Get independent review of the exact plan before the first test edit. Verify intended production inputs and fixtures still match current source. If current source, tests, or the catalog have moved, refresh the baseline before comparing.
+- [ ] From the repository root run the focused pytest node IDs from the plan with the package pytest config, `--rootdir .`, and `-p no:cacheprovider`. Use temporary directories only for controlled inputs. Check Ruff lint and format for touched files. Use temporary source perturbations only as described in the slices and leave them outside the delivered patch.
+- [ ] Run `python -m tools.ci.unit_test_floor aitm-usage` from the locked Usage Python environment. Capture the exact integration IDs using collect-only and compare the sorted IDs with the baseline. Preserve the same integration set on each measured host.
+- [ ] Run complete unit-only coverage before and after with CPython 3.13.9 and coverage.py 7.17.2, using the Darwin fast-unit and slow-unit IDs from the checked-in category catalog. Run `packages/aitm-usage/.venv/bin/python -m coverage run -m pytest` with the package config, root, node selection and `-p tools.ci.pytest_evidence`. Set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`. Set `COVERAGE_FILE`, `COVERAGE_RCFILE` and `AITM_CI_PYTEST_EVIDENCE` to scratch files. Use the saved branch, parallel, relative-file, subprocess and source settings, then combine and export coverage JSON. Record exact passed IDs, covered line and branch counts and denominators, and the newly covered behaviors.
+- [ ] Accept this slice when the planned focused cases and complete unit collection pass, both module covered counts rise at the same denominators, and the retained witnesses keep their existing inventory. Record gaps still open by behavior. These local comparisons use unit coverage only.

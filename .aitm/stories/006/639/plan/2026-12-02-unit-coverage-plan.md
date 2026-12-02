@@ -1,0 +1,31 @@
+# Provisioning admission-policy unit coverage implementation plan
+
+> Use executing-plans after independent review of the exact plan. Track test and verification steps in the execution record.
+
+**Story:** [#639](https://github.com/kburson/aitm/issues/639)
+
+**Goal:** Increase both unit-only line and branch coverage in `packages/aitm-core/src/aitm_core/verification/provision.py` with tests that would fail for a plausible wrong result or side effect.
+
+**Strategy:** Unit tests exercise the production decision with literal inputs and limited doubles at external boundaries. Keep test expectations independent of production helpers. Preserve existing integration witnesses and their classifications. Follow the [#635 pilot](https://github.com/kburson/aitm/issues/635). External adapter migrations and real-runtime qualification follow the [#646 inventory](https://github.com/kburson/aitm/tree/240e322cfed39ee24fd82458b16e20e60876648c/docs/architecture/external-interfaces). Reconcile changed seams with their owners before implementing.
+
+**Baseline:** The exact macOS arm64 run at `240e322cfed39ee24fd82458b16e20e60876648c` passed 1,495 Core unit cases. This module covered **107/305 lines (35.08%)** and **11/106 branches (10.38%)**. There were 15 Core integration IDs collected separately. [Exact baseline counts, missing lines, and arcs](../../636/attachments/2026-12-02-unit-coverage-audit.json)
+
+## Audit
+
+`packages/aitm-core/tests/unit/test_c34.py` covers captured local-wheel hashes and limited identity validation. Most of registry/URL/workspace lock admission and provision/cache policy still have uncovered outcomes. The existing C34 integration witness exercises a genuine locked uv install and loopback/offline behavior. Keep that witness with #681 and leave native process, filesystem and lock behavior to #679, #662 and #659. This plan consumes current seams and introduces no adapter replacement.
+
+## Implementation slices
+
+- [ ] Extend `packages/aitm-core/tests/unit/test_c34.py`. Add `test_lock_inputs_accepts_pinned_registry_url_and_workspace_entries` on real `_lock_inputs` (`provision.py:128–190`). Use literal `version=1` TOML with an HTTPS registry and wheel URL, an HTTPS direct URL with a hashed wheel, root virtual source and nested editable workspace. The capture includes `packages/app/pyproject.toml` and exact literal project/lock digests. Assert the exact two digests returned. Use a scoped temporary input or read double and keep TOML parsing, URL checks and path decisions real.
+- [ ] Add `test_lock_inputs_refuses_incomplete_or_unpinned_evidence` with cases `missing-manifest-entry`, `unsupported-lock-version`, `ambiguous-source`, `missing-wheel-hash`, and `uncaptured-editable`. Change one fact for each. Assert, respectively, the existing refusal describing missing project/lock bytes, unsupported package inventory, unsupported source, exact artifact hash, or outside captured wheel/workspace sources. Preserve the existing local-wheel tests.
+- [ ] Add `test_provision_reuses_exact_receipt_without_sync` and `test_provision_refuses_offline_cache_absence_or_failed_readback[missing|invalid]` on real `provision` (`provision.py:487–576`). Supply typed stable identity/admission and pinned cache observations, an inert lock, fake staging and a guarded process boundary. Exact cache hit returns the same `PreparedEnvironment` with status `ready`. With capture policy `prepare_network="deny"`, an absent installer marker or failed cache copy returns `unavailable` with the distinct current reason and publishes no receipt. If a stage exists, assert it is discarded. No uv call can be observed on either refusal.
+- [ ] Add `test_validate_environment_distinguishes_exact_and_stale_receipts[exact|receipt-drift|identity-drift]` on the public check (`provision.py:465–484`). Supply two explicit identity observations and a typed readback. Return the original prepared result only for exact stable evidence. On mismatch return `stale`, no prepared environment, and the current exact-receipt-or-inventory-changed reason. A scratch-copy control that removes the final identity readback must fail the drift case. Preserve the remaining _sync/install artifact policy as a later slice.
+- [ ] Run the 12 added focused IDs plus existing C34 units and the Core unit suite with its process/socket denial. Confirm the same Core integration IDs and no native provisioning activity in added units.
+
+## Verification and acceptance
+
+- [ ] Get independent review of the exact plan before the first test edit. Verify intended production inputs and fixtures still match current source. If current source, tests, or the catalog have moved, refresh the baseline before comparing.
+- [ ] From the repository root run the focused pytest node IDs from the plan with the package pytest config, `--rootdir .`, and `-p no:cacheprovider`. Use temporary directories only for controlled inputs. Check Ruff lint and format for touched files. Use temporary source perturbations only as described in the slices and leave them outside the delivered patch.
+- [ ] Run `python -m tools.ci.unit_test_floor aitm-core` from the locked Core Python environment. Capture the exact integration IDs using collect-only and compare the sorted IDs with the baseline. Preserve the same integration set on each measured host.
+- [ ] Run complete unit-only coverage before and after with CPython 3.13.9 and coverage.py 7.17.2, using all of packages/aitm-core/tests/unit with its process/socket guard. Run `uv run --locked --package aitm-core --with coverage==7.17.2 python -m coverage run -m pytest` with the package config, root, node selection and `-p tools.ci.pytest_evidence`. Set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`. Set `COVERAGE_FILE`, `COVERAGE_RCFILE` and `AITM_CI_PYTEST_EVIDENCE` to scratch files. Use the saved branch, parallel, relative-file, subprocess and source settings, then combine and export coverage JSON. Record exact passed IDs, covered line and branch counts and denominators, and the newly covered behaviors.
+- [ ] Accept this slice when the planned focused cases and complete unit collection pass, both module covered counts rise at the same denominators, and the retained witnesses keep their existing inventory. Record gaps still open by behavior. These local comparisons use unit coverage only.
