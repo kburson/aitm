@@ -1,0 +1,13 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint,5.627228,passed,0.428118540905416,5.193913916125894,0.00012008380144834518,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,2.637413,passed,0.0012365002185106277,2.634428749792278,0.00016079191118478775,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes,0.469201,passed,0.00019270740449428558,0.46745520923286676,0.00010004173964262009,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file,0.267318,passed,0.00036970898509025574,0.2657589176669717,0.00012679025530815125,6,2,0,8,0,6,0
+packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline,0.127887,passed,0.0002498337998986244,0.12626087479293346,0.00012454204261302948,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes,0.109093,passed,0.001503082923591137,0.10647345799952745,9.754206985235214e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.108293,passed,0.0010153753682971,0.10633883345872164,8.704233914613724e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy,0.104806,passed,0.0009652078151702881,0.1029378343373537,0.00013904180377721786,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.055979,passed,0.0007714172825217247,0.05437208339571953,0.00010150019079446793,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction,0.048361,passed,0.00043725036084651947,0.04667999967932701,0.00010912586003541946,2,0,0,2,0,2,0
+packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest,0.037402,passed,0.0004580840468406677,0.036124625243246555,7.654260843992233e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.000716,skipped,6.179232150316238e-05,,3.8333237171173096e-05,0,0,0,0,0,0,0

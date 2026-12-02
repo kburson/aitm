@@ -1,0 +1,183 @@
+{
+  "exact_head": "db45e9a106695210efe03131bc68789440cd4d28",
+  "scope": "coverage-off uncapped macOS test execution",
+  "budget": 100,
+  "total": 18,
+  "git": {
+    "direct": 16,
+    "descendant": 2
+  },
+  "git_by_module": {
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py": 8,
+    "packages/aitm-core/tests/integration/test_c24.py": 2,
+    "tools/ci/tests/test_tia_git_adapter.py": 8
+  },
+  "engagement_seconds": null,
+  "engagement_note": "Tool intervals are UTC and are not an estimate of active agent time.",
+  "scopes": {
+    "core-controls-cap-common": {
+      "collected": 12,
+      "outcomes": {
+        "passed": 11,
+        "skipped": 1
+      },
+      "started_utc": "2026-12-02T12:55:57.269069+00:00",
+      "ended_utc": "2026-12-02T12:56:07.610293+00:00",
+      "elapsed_seconds": 10.341223955154419,
+      "git": {
+        "direct": 8,
+        "descendant": 2
+      },
+      "git_attribution": {
+        "tagged": 10,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "core-controls-cap-loopback": {
+      "collected": 2,
+      "outcomes": {
+        "passed": 2
+      },
+      "started_utc": "2026-12-02T12:56:07.612395+00:00",
+      "ended_utc": "2026-12-02T12:56:11.992669+00:00",
+      "elapsed_seconds": 4.380273818969727,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "core-controls-cap-native": {
+      "collected": 1,
+      "outcomes": {
+        "passed": 1
+      },
+      "started_utc": "2026-12-02T12:56:11.994642+00:00",
+      "ended_utc": "2026-12-02T12:56:14.174747+00:00",
+      "elapsed_seconds": 2.180104970932007,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "core-controls-cap-tooling": {
+      "collected": 8,
+      "outcomes": {
+        "passed": 8
+      },
+      "started_utc": "2026-12-02T12:56:21.502593+00:00",
+      "ended_utc": "2026-12-02T12:56:21.980633+00:00",
+      "elapsed_seconds": 0.4780399799346924,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "core-controls-cap-unit": {
+      "collected": 1495,
+      "outcomes": {
+        "passed": 1495
+      },
+      "started_utc": "2026-12-02T12:56:14.176270+00:00",
+      "ended_utc": "2026-12-02T12:56:21.501423+00:00",
+      "elapsed_seconds": 7.325153112411499,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "macos-native-controls-cap": {
+      "collected": 39,
+      "outcomes": {
+        "passed": 39
+      },
+      "started_utc": "2026-12-02T12:59:00.523666+00:00",
+      "ended_utc": "2026-12-02T12:59:02.041955+00:00",
+      "elapsed_seconds": 1.5182890892028809,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "repository-controls-cap": {
+      "collected": 852,
+      "outcomes": {
+        "passed": 852
+      },
+      "started_utc": "2026-12-02T12:58:17.065626+00:00",
+      "ended_utc": "2026-12-02T12:59:00.522324+00:00",
+      "elapsed_seconds": 43.456697940826416,
+      "git": {
+        "direct": 8,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 8,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "usage-controls-cap-integration": {
+      "collected": 128,
+      "outcomes": {
+        "passed": 127,
+        "skipped": 1
+      },
+      "started_utc": "2026-12-02T12:56:57.948268+00:00",
+      "ended_utc": "2026-12-02T12:58:17.064234+00:00",
+      "elapsed_seconds": 79.11596608161926,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    },
+    "usage-controls-cap-unit": {
+      "collected": 1652,
+      "outcomes": {
+        "passed": 1652
+      },
+      "started_utc": "2026-12-02T12:56:21.988533+00:00",
+      "ended_utc": "2026-12-02T12:56:57.945645+00:00",
+      "elapsed_seconds": 35.957112073898315,
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      }
+    }
+  }
+}

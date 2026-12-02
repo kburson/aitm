@@ -1,0 +1,75 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-c",
+    "packages/aitm-core/pyproject.toml",
+    "-q",
+    "@<RUN_PATH>"
+  ],
+  "started_utc": "2026-12-02T12:55:57.269069+00:00",
+  "ended_utc": "2026-12-02T12:56:07.610293+00:00",
+  "elapsed_seconds": 10.341223955154419,
+  "collection_from_process_start_seconds": 0.6166338920593262,
+  "exit_code": 0,
+  "collected": 12,
+  "outcomes": {
+    "passed": 11,
+    "skipped": 1
+  },
+  "git": {
+    "direct": 8,
+    "descendant": 2
+  },
+  "git_attribution": {
+    "tagged": 10,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py": 8,
+    "packages/aitm-core/tests/integration/test_c24.py": 2
+  },
+  "python_process_attempts_by_executable": {
+    "uv": 6,
+    "aitm": 1,
+    "python": 3,
+    "git": 8,
+    "pre-commit": 3,
+    "pre-push": 4
+  },
+  "over_five_seconds": [
+    {
+      "node": "packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint",
+      "wall_seconds": 5.627228,
+      "outcome": "passed",
+      "setup_seconds": 0.428118540905416,
+      "call_seconds": 5.193913916125894,
+      "teardown_seconds": 0.00012008380144834518,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 7
+    }
+  ]
+}
