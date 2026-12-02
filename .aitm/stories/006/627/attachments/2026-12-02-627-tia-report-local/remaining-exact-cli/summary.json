@@ -1,0 +1,84 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-q",
+    "tools/ci/tests/test_tia_working_tree_report.py",
+    "-k",
+    "exact_cli"
+  ],
+  "started_utc": "2026-12-02T06:41:35.290516+00:00",
+  "ended_utc": "2026-12-02T06:42:06.409354+00:00",
+  "elapsed_seconds": 31.11883807182312,
+  "collection_from_process_start_seconds": 0.16429805755615234,
+  "exit_code": 0,
+  "collected": 3,
+  "outcomes": {
+    "passed": 3
+  },
+  "git": {
+    "direct": 34,
+    "descendant": 4
+  },
+  "git_attribution": {
+    "tagged": 20,
+    "timing": 18,
+    "unattributed": 0
+  },
+  "git_by_module": {
+    "tools/ci/tests/test_tia_working_tree_report.py": 38
+  },
+  "python_process_attempts_by_executable": {
+    "git": 16,
+    "python": 8
+  },
+  "over_five_seconds": [
+    {
+      "node": "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_on_production_anchor",
+      "wall_seconds": 21.272116,
+      "outcome": "passed",
+      "setup_seconds": 0.00047612469643354416,
+      "call_seconds": 21.26979829184711,
+      "teardown_seconds": 0.00011808425188064575,
+      "git_direct": 15,
+      "git_descendant": 1,
+      "git_setup": 0,
+      "git_call": 16,
+      "git_teardown": 0,
+      "audit_git": 5,
+      "audit_other": 4
+    },
+    {
+      "node": "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_qualifies_post_supervisor_anchor",
+      "wall_seconds": 8.617767,
+      "outcome": "passed",
+      "setup_seconds": 0.0005371673032641411,
+      "call_seconds": 8.615848583169281,
+      "teardown_seconds": 0.00011199992150068283,
+      "git_direct": 9,
+      "git_descendant": 2,
+      "git_setup": 0,
+      "git_call": 11,
+      "git_teardown": 0,
+      "audit_git": 5,
+      "audit_other": 2
+    }
+  ]
+}
