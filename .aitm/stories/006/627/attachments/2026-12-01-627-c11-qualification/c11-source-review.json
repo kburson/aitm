@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "080a319f28a4fea628df5e3b11c9772405ebd186",
+  "merge": "60cf3ff5be7e820ecb7f1574020a5409afb30eec",
+  "tree": "c22517cd6dad3835db5117ce764f96343f4b4b9d",
+  "decision": "PASS",
+  "response": "The six legacy cases move to the Core unit lane with legacy git/init/repository/policy_inputs interfaces left for other integration callers. Production statement count stays 18178 and the diff touches only tests. In-process CLI JSON and exit codes drive real bootstrap, adoption, validate --refresh, describe, and reconfigure. The fixture is per-worker refs and object availability, a shared endpoint, a separate common dir per clone, and a story worktree on the writer common and refs. Fetch adds reachable objects and only the supplied candidate ref; update-ref transactions apply old/new values atomically; publication uses the create lease; add/update-index/read-tree and the audit hook reject real Git. Assertions keep exit 4, one planning root, restored config bytes, empty code tree before manual land, exact integrity-error with unchanged refs, separate local and shared tips, withheld publish until the original tip is leased, incomplete replacement objects with intact committed and working config, retained replacement ref and original anchor, scope bytes from the shared ref, no republish after remote deletion, forged-anchor rejection, and issuer adoption only through the verifying provider. Coverage-off samples go from 75.07s and 4149/232 Git starts to three runs at 0.38/0.34/0.32s with zero Git starts; denial blocks legacy Git while the replacements pass; comparable unit coverage rises from 74/63 to 77/66. Leave #628 draft and #627 in Dev while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "080a319f28a4fea628df5e3b11c9772405ebd186",
+      "merge": "60cf3ff5be7e820ecb7f1574020a5409afb30eec",
+      "tree": "c22517cd6dad3835db5117ce764f96343f4b4b9d",
+      "decision": "PASS",
+      "response": "The six legacy cases move to the Core unit lane with legacy git/init/repository/policy_inputs interfaces left for other integration callers. Production statement count stays 18178 and the diff touches only tests. In-process CLI JSON and exit codes drive real bootstrap, adoption, validate --refresh, describe, and reconfigure. The fixture is per-worker refs and object availability, a shared endpoint, a separate common dir per clone, and a story worktree on the writer common and refs. Fetch adds reachable objects and only the supplied candidate ref; update-ref transactions apply old/new values atomically; publication uses the create lease; add/update-index/read-tree and the audit hook reject real Git. Assertions keep exit 4, one planning root, restored config bytes, empty code tree before manual land, exact integrity-error with unchanged refs, separate local and shared tips, withheld publish until the original tip is leased, incomplete replacement objects with intact committed and working config, retained replacement ref and original anchor, scope bytes from the shared ref, no republish after remote deletion, forged-anchor rejection, and issuer adoption only through the verifying provider. Coverage-off samples go from 75.07s and 4149/232 Git starts to three runs at 0.38/0.34/0.32s with zero Git starts; denial blocks legacy Git while the replacements pass; comparable unit coverage rises from 74/63 to 77/66. Leave #628 draft and #627 in Dev while the suite launch budget is open."
+    }
+  ],
+  "round": "c11-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "53203cb9e55135897753e9429dc201d5214f6d044b9908a0538a429ed4e0d02d",
+  "packet_bytes": 58443,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 26156,
+      "outputTokens": 14458,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04878184
+    }
+  },
+  "started_utc": "2026-12-02T03:38:21Z",
+  "ended_utc": "2026-12-02T03:42:34Z"
+}
