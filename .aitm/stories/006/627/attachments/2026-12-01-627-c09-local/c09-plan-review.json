@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "86226f40cd2080381b5ee67584f64a54990e4e25c239b97c15001b21bda4e1ae",
+  "response": "PASS. No material behavior or scope defect. The seven cases match the predecessor: default completed/verified exit 0 with scope text and folded title; four races prepare the local candidate, run the second describe at the push seam, and reject the original lease; authored, related, and policy keep one push, pending publication, read-set or policy evidence, recovery ref, and not-applicable reconcile, with authored replacement lineage only; disjoint keeps two pushes, the recovery commit, the accepted tip, and deferred-provider-action; both lost-ack cases keep one nonzero push and a later ls-remote, with shared effect only when verified, and the pending variant's corrupted read set conflicts until restored. Worker isolation, production publish/reconcile, zero launches, and C17/C74 repository reuse fit the fixture and source.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "86226f40cd2080381b5ee67584f64a54990e4e25c239b97c15001b21bda4e1ae",
+      "response": "PASS. No material behavior or scope defect. The seven cases match the predecessor: default completed/verified exit 0 with scope text and folded title; four races prepare the local candidate, run the second describe at the push seam, and reject the original lease; authored, related, and policy keep one push, pending publication, read-set or policy evidence, recovery ref, and not-applicable reconcile, with authored replacement lineage only; disjoint keeps two pushes, the recovery commit, the accepted tip, and deferred-provider-action; both lost-ack cases keep one nonzero push and a later ls-remote, with shared effect only when verified, and the pending variant's corrupted read set conflicts until restored. Worker isolation, production publish/reconcile, zero launches, and C17/C74 repository reuse fit the fixture and source."
+    }
+  ],
+  "round": "c09-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "db58085572b90305b88c4bfd3df2fcd5ddace8bd20f469786308f31f3258164d",
+  "packet_bytes": 51982,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 21154,
+      "outputTokens": 21607,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.05996444
+    }
+  },
+  "started_utc": "2026-12-02T02:53:40Z",
+  "ended_utc": "2026-12-02T03:00:06Z"
+}
