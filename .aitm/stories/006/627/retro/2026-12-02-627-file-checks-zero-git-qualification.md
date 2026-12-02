@@ -1,0 +1,7 @@
+# File-check workflow qualification
+
+The 44 cases retain real Python CLI and linter subprocesses, tracked loose-byte path inventory, rejection of nested roots and missing files, schema checks, and exact Markdown and YAML input arguments. The same-machine comparison moved from 11.92 seconds and 185 direct Git starts to an 8.99-second median with zero Git. All 44 Python and six linter launches remain. Production file-check line and branch coverage are unchanged. [Local evidence](https://github.com/kburson/aitm/blob/29f8bd6d1b7ce4bce5cba40d88e7f64d92044978/.aitm/stories/006/627/retro/2026-12-02-627-file-checks-local.md)
+
+Exact draft f546343406d86bc17d48e231ddd0a0f3fe98f9bb against a506d168498595d62bb7cc8ca36ad869e87065cd ran as merge 0de32221f81dfa796f50166a3052ef5fb0590f9d and tree eb2669f5b3541713056dcd78f036c0472bc6e02a. Both hosted workflows, Windows, portability, independent source review and the trusted verifier passed. Hosted Core counts 1,494 unit and 16 integration, and Usage counts 1,654 unit and 132 integration. [Repository CI](https://github.com/kburson/aitm/actions/runs/46832041799) · [Core CI](https://github.com/kburson/aitm/actions/runs/46832042669) · [Windows wheel](https://github.com/kburson/aitm/actions/runs/46832042324) · [Effort portability](https://github.com/kburson/aitm/actions/runs/46832041792)
+
+#627 remains Dev and #628 stays draft pending whole-suite Git proof.

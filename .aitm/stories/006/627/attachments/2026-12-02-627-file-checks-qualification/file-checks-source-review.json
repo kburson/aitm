@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "f546343406d86bc17d48e231ddd0a0f3fe98f9bb",
+  "merge": "0de32221f81dfa796f50166a3052ef5fb0590f9d",
+  "tree": "eb2669f5b3541713056dcd78f036c0472bc6e02a",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta changes only test_file_checks.py and new file_checks_fixture.py. Root rev-parse returns literal b\"true\\n\\n\"; a nested cwd returns b\"true\\nnested/\\n\" and is still rejected as a repository root before ls-files; a renamed .git yields CalledProcessError 128. Admitted roots get NUL-separated staged names, including odd names, while deleted staged paths stay tracked and untracked or ignored files stay out of that set. The child runs file_checks.py via runpy as __main__, real markdownlint and yamllint subprocesses keep their argv, and only the two exact Git shapes are stubbed from a bounded manifest. Audit rejects Git launches. Measurements match: Git direct 185 to 0 with descendants 0, 50 remaining launches (44 Python, 3 markdownlint, 3 yamllint), and identical 157/159 line and 65/66 branch coverage. #627 stays Dev and #628 draft.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "f546343406d86bc17d48e231ddd0a0f3fe98f9bb",
+      "merge": "0de32221f81dfa796f50166a3052ef5fb0590f9d",
+      "tree": "eb2669f5b3541713056dcd78f036c0472bc6e02a",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta changes only test_file_checks.py and new file_checks_fixture.py. Root rev-parse returns literal b\"true\\n\\n\"; a nested cwd returns b\"true\\nnested/\\n\" and is still rejected as a repository root before ls-files; a renamed .git yields CalledProcessError 128. Admitted roots get NUL-separated staged names, including odd names, while deleted staged paths stay tracked and untracked or ignored files stay out of that set. The child runs file_checks.py via runpy as __main__, real markdownlint and yamllint subprocesses keep their argv, and only the two exact Git shapes are stubbed from a bounded manifest. Audit rejects Git launches. Measurements match: Git direct 185 to 0 with descendants 0, 50 remaining launches (44 Python, 3 markdownlint, 3 yamllint), and identical 157/159 line and 65/66 branch coverage. #627 stays Dev and #628 draft."
+    }
+  ],
+  "round": "file-checks-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "a88cd79bbda1b43c1acbed93ff42a036ed7a5feec72affe19583cb213046698f",
+  "packet_bytes": 11430,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 13196,
+      "outputTokens": 3150,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01690072
+    }
+  },
+  "started_utc": "2026-12-02T07:22:30Z",
+  "ended_utc": "2026-12-02T07:23:16Z"
+}
