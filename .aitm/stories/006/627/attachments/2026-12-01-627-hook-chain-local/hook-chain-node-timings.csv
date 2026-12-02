@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+hook-chain-before,packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,0.24940212536603212,15.264431624673307,0.00018283259123563766,15.514016582630575,15.51871,840,29,5,864,0
+hook-chain-after-1,packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,0.0010622916743159294,1.8742743339389563,0.00016395840793848038,1.8755005840212107,1.880225,0,0,0,0,0
+hook-chain-after-2,packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,0.0009619584307074547,1.7873731246218085,0.00017220806330442429,1.7885072911158204,1.793158,0,0,0,0,0
+hook-chain-after-3,packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,0.0009615002200007439,1.792618333362043,0.0001799166202545166,1.7937597502022982,1.798071,0,0,0,0,0

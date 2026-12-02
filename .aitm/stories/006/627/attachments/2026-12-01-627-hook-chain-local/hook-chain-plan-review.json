@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "0b08a79ff43b90996315a0d7c192916bba9bf07d54fe27ff11d658bc014c1dbd",
+  "response": "PASS",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "0b08a79ff43b90996315a0d7c192916bba9bf07d54fe27ff11d658bc014c1dbd",
+      "response": "PASS"
+    }
+  ],
+  "round": "hook-chain-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "7d66e61460e8660b861e1b7c69a3f75efe2ea9c093292819ee9aa81c85c969e0",
+  "packet_bytes": 19634,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14861,
+      "outputTokens": 6757,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0253912
+    }
+  },
+  "started_utc": "2026-12-02T05:42:15Z",
+  "ended_utc": "2026-12-02T05:44:08Z"
+}

@@ -1,0 +1,13 @@
+# C12 installed hook chain local qualification
+
+The one legacy case passed in 16.39 seconds with 840 direct and 29 descendant Git starts on the same macOS arm64 host. Setup accounted for five Git starts and calls for 864. Its case wall time was 15.52 seconds. Three coverage-off replacement runs passed in 2.03, 1.93 and 1.93 seconds and recorded zero Git starts. No replacement exceeded five seconds. Git-exec denial blocked the legacy fixture and passed the replacement.
+
+The parent audit observed exactly three pre-commit and four pre-push wrapper starts in each replacement. The test separately verifies three actual foreign script invocations through exact stdin readbacks and exit 17. The generated shell wrappers, fresh Python hook entrypoint, and real foreign shell remain under test. The child bootstrap supplies immutable Git facts for the selected checkout and closes on setup error. The child audit guards its launch arguments independently. The outer Python audit does not count the inner wrapper interpreter or foreign shell exec as extra starts. Git batch stdin and native execution outside both observers remain trace gaps.
+
+Production init and doctor still verify independent ignore landing, exact bootstrap and configured hook directory, checked-out planning refusal and review-branch success, the actual pre-push guard and arguments, stable wrapper bytes, probe availability and hosted manual protection. The unrelated checkout shares the installed hook files and has separate state.
+
+The test remains Core integration. The collection stayed at 1,485 unit and 25 integration, and all local unit and eight Core tooling tests passed. Comparable unit-only coverage was unchanged at 15,536 of 18,178 lines and 4,170 of 5,888 branches. Exact baseline 05687d139cdd1a40593d005f818ef0960e6f20c2 and replacement 4154bb2656a8306277bd22f8a18835b4e501d37b used base a506d168498595d62bb7cc8ca36ad869e87065cd. Independent exact Grok 4.7 plan review passed before edits.
+
+- [Exact plan](../plan/2026-12-01-627-hook-chain-plan.md) and [independent verdict](../attachments/2026-12-01-627-hook-chain-local/hook-chain-plan-review.json)
+- [Matched runtimes and counts](../attachments/2026-12-01-627-hook-chain-local/hook-chain-local-evidence.json), [per-node timing](../attachments/2026-12-01-627-hook-chain-local/hook-chain-node-timings.csv) and [legacy Git argv](../attachments/2026-12-01-627-hook-chain-local/hook-chain-before-git-argv.jsonl.gz)
+- [Unit-only coverage before](../attachments/2026-12-01-627-hook-chain-local/hook-chain-unit-coverage-before.json.gz) and [after](../attachments/2026-12-01-627-hook-chain-local/hook-chain-unit-coverage-after.json.gz)
