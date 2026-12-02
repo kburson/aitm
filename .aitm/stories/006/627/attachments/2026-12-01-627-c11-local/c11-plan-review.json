@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "7f5750e2d6974a227bceec814f92ef18dfb39201399b1637bd1373991d71b239",
+  "response": "The plan preserves the material C11 assertions across local resume, invalid and unrecognized refs, hosted publication, and reconfiguration. Local checks keep the single planning-root marker, pending exit and landing instructions, stable operation id, exact restored config, anchored code tip, empty staging, ready installation, and the story checkout\u2019s untrusted files outside authoritative policy. Hosted checks keep separate code tips, the production create lease of the immutable nondefault tip, staged replacement bytes, adoption of the original anchor with the staged ref retained, real validate and describe against the shared ref, and pending continuity after remote deletion because the verified journal tip still exists. Reconfiguration, zero-Git fixture boundaries, and the three-sample evidence gates line up with the legacy assertions and the adopt, refresh, and journal update-ref production paths.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "7f5750e2d6974a227bceec814f92ef18dfb39201399b1637bd1373991d71b239",
+      "response": "The plan preserves the material C11 assertions across local resume, invalid and unrecognized refs, hosted publication, and reconfiguration. Local checks keep the single planning-root marker, pending exit and landing instructions, stable operation id, exact restored config, anchored code tip, empty staging, ready installation, and the story checkout\u2019s untrusted files outside authoritative policy. Hosted checks keep separate code tips, the production create lease of the immutable nondefault tip, staged replacement bytes, adoption of the original anchor with the staged ref retained, real validate and describe against the shared ref, and pending continuity after remote deletion because the verified journal tip still exists. Reconfiguration, zero-Git fixture boundaries, and the three-sample evidence gates line up with the legacy assertions and the adopt, refresh, and journal update-ref production paths."
+    }
+  ],
+  "round": "c11-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "7493997aa01f1f1d12512df9b59ee8a6dae267c4042a035d4fb4d7ff4f747f85",
+  "packet_bytes": 30738,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17162,
+      "outputTokens": 7820,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0291244
+    }
+  },
+  "started_utc": "2026-12-02T03:33:00Z",
+  "ended_utc": "2026-12-02T03:34:52Z"
+}
