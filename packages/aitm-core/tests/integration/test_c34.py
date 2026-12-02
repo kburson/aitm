@@ -1,24 +1,38 @@
 """Qualify isolated locked provisioning and the installed offline prepare route."""
 
+import sys
+from dataclasses import replace
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from json import loads
 from pathlib import Path
+from shutil import which
 from subprocess import run
 from sys import executable
 from threading import Thread
 from zipfile import ZipFile
 
 import pytest
+from typer.testing import CliRunner
 
+from aitm_core.cli import test_prepare
+from aitm_core.cli.app import build_cli
+from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.services import preflight_policy
+from aitm_core.setup import init
 from aitm_core.setup.journal import state_directory
+from aitm_core.store.workspace import Workspace
 from aitm_core.verification import provision as provision_module
 from aitm_core.verification.capture import capture_inputs
 from aitm_core.verification.provision import provision, validate_environment
-from tests.integration.test_c08 import DEFAULT, commit_file, configured_settings, git
-from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c16 import cli
-from tests.integration.test_c32 import installed_attempt
+from tests.integration.test_c08 import (
+    CODE_REMOTE,
+    PLANNING_REMOTE,
+    configured_settings,
+    git,
+)
+from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, installation
+from tests.support.c34 import CapturedRepository
 
 
 @pytest.fixture
@@ -99,18 +113,158 @@ dependencies = ["fixture-dep @ {wheel_url}"]
     )
 
 
-def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
-    installation, binding = installed_attempt(topology)
+@pytest.fixture
+def provision_authority(tmp_path, monkeypatch):
+    repo = CapturedRepository(tmp_path / "worktree")
+    genesis = repo.genesis.revision
+    code = repo.create_commit(
+        repo.tip_at(DEFAULT),
+        {".aitm.toml": configured_settings(genesis).encode(), WORKFLOW: WORKFLOW_BYTES},
+        "Committed deny policy",
+    )
+    repo.refs[DEFAULT] = code.revision
+    repo.anchor_remote(CODE_REMOTE, DEFAULT)
+    repo.anchor_remote(PLANNING_REMOTE, PLANNING)
+    repo.head = "refs/heads/verification"
+    repo.refs[repo.head] = repo.parents[code.revision]
+    repo.checkouts[repo.root] = repo.head
+    current = installation(repo, genesis)
+    anchor = replace(
+        current,
+        store=current.store.model_copy(update={"planning_remote": PLANNING_REMOTE}),
+        code_remote=CODE_REMOTE,
+        code_remote_ref=DEFAULT,
+    )
+    init._record_installation(anchor, code.revision)
+    baseline = repo.tip()
+    source = repo.tip_at(repo.head)
+    binding = Binding(
+        identity="c34-provisioning",
+        generation=1,
+        anchor=anchor.store,
+        scope=StoryRef(story=16),
+        purpose="implementation",
+        session="writer",
+        attempt="c34-attempt",
+        branch=repo.head,
+        worktree=str(repo.root),
+        git_directory=str(repo.common),
+        planning={"commit": baseline.revision, "tree": baseline.tree},
+        source={"commit": source.revision, "tree": source.tree},
+        paths=(),
+    )
+    Workspace(anchor).persist(binding)
+
+    def repository(path, ref):
+        assert path == repo.root and ref in {PLANNING, "refs/heads/aitm-prepare-probe"}
+        return repo
+
+    monkeypatch.setattr(init, "Repository", repository)
+    monkeypatch.setattr(test_prepare, "Repository", repository)
+    monkeypatch.chdir(repo.root)
+    return anchor, binding
+
+
+@pytest.fixture
+def prepare_processes(tmp_path):
+    selected = which("uv")
+    assert selected is not None
+    uv = str(Path(selected).resolve(strict=True))
+    lock = (
+        uv,
+        "--no-config",
+        "lock",
+        "--no-index",
+        "--no-python-downloads",
+        "--cache-dir",
+        str(tmp_path / "test-uv-cache"),
+        "--python",
+        executable,
+    )
+    sync = (
+        uv,
+        "--no-config",
+        "sync",
+        "--locked",
+        "--no-build",
+        "--no-install-workspace",
+        "--no-editable",
+        "--no-python-downloads",
+        "--link-mode",
+        "copy",
+        "--python",
+        str(Path(executable).resolve()),
+    )
+    interpreters = set()
+    active = True
+
+    def guard(event, args):
+        if not active:
+            return
+        if event == "subprocess.Popen":
+            binary, argv, cwd, env = args
+            argv = tuple(argv)
+            if argv == lock:
+                assert binary == uv and Path(cwd) == tmp_path / "worktree"
+            elif argv in (sync, (*sync, "--offline")):
+                assert binary == uv
+                exported = Path(cwd)
+                assert exported.name == "source"
+                assert exported.parent.name.startswith("aitm-capture-")
+                assert env is not None and env["HOME"] == env["TMPDIR"]
+                assert not Path(env["TMPDIR"]).is_relative_to(exported)
+            elif binary in interpreters:
+                assert argv == (
+                    binary,
+                    "-I",
+                    "-B",
+                    "-c",
+                    "import fixture_dep; assert fixture_dep.VALUE == 41",
+                )
+            else:
+                assert binary == uv and argv == (uv, "--version") and cwd is None, argv
+        elif event in {
+            "os.exec",
+            "os.fork",
+            "os.forkpty",
+            "os.posix_spawn",
+            "os.spawn",
+            "os.system",
+        }:
+            raise AssertionError(f"Unexpected C34 process event: {event}")
+
+    sys.addaudithook(guard)
+    try:
+        yield lock, interpreters
+    finally:
+        active = False
+
+
+def test_provision_policy(
+    prepare_processes, provision_authority, tmp_path, monkeypatch, wheel_origin
+):
+    installation, binding = provision_authority
     repo = installation.repository
-    root = Path(binding.worktree)
-    git(root, "switch", "-q", "verification")
+    root = repo.root
     server, wheel_url, hits = wheel_origin
-    captured_project(root, tmp_path, wheel_url)
+    lock, interpreters = prepare_processes
+    project = root / "pyproject.toml"
+    project.write_text(f"""[project]
+name = "capture-fixture"
+version = "1.0.0"
+requires-python = ">=3.13"
+dependencies = ["fixture-dep @ {wheel_url}"]
+""")
+    locked = run(lock, cwd=root, capture_output=True, text=True, check=False)
+    assert locked.returncode == 0, locked.stderr
+    lockfile = root / "uv.lock"
+    repo.land_source(
+        {"pyproject.toml": project.read_bytes(), "uv.lock": lockfile.read_bytes()}
+    )
     assert preflight_policy(installation).policy is not None
     planning = repo.tip()
-    git(topology.planning, "pull", "--ff-only", "-q", "origin")
-    new_shared = topology.advance_planning(
-        ".aitm/README.md", b"Concurrent planning bytes.\n"
+    new_shared = repo.publish(
+        PLANNING_REMOTE, PLANNING, {".aitm/README.md": b"Concurrent planning bytes.\n"}
     )
     arguments = (
         "test",
@@ -123,24 +277,31 @@ def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
         "--session",
         binding.session,
     )
-    denied = cli(root, *arguments)
+
+    def cli(exit_code, *args):
+        result = CliRunner().invoke(build_cli(), ["--json", *args])
+        assert result.exit_code == exit_code, (result.stdout, result.exception)
+        return loads(result.stdout)
+
+    denied = cli(5, *arguments)
     assert denied["local"] == "unavailable", denied
     assert any("aitm test prepare 16" in item for item in denied["evidence"])
     assert repo.tip() == planning and new_shared != planning.revision
+    assert repo.remotes[repo.routes[PLANNING_REMOTE]][PLANNING] == new_shared
     receipts = state_directory(repo) / "verification" / "environments"
     assert not list(receipts.glob("*.json"))
 
-    allow = configured_settings(topology.genesis).replace(
+    allow = configured_settings(repo.genesis.revision).replace(
         'prepare_network = "deny"', 'prepare_network = "allow"'
     )
-    commit_file(topology.code, ".aitm.toml", allow.encode())
-    git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
+    allow_revision = repo.publish(CODE_REMOTE, DEFAULT, {".aitm.toml": allow.encode()})
     policy = preflight_policy(installation).policy
     assert policy is not None and policy.config.test.prepare_network == "allow"
+    assert policy.revision == allow_revision
     planning = repo.tip()
     assert planning.revision == new_shared
     inputs = capture_inputs(installation, binding, policy, parent=tmp_path)
-    offline = cli(root, *arguments, "--offline")
+    offline = cli(5, *arguments, "--offline")
     assert offline["local"] == "unavailable", offline
     assert any("--offline" in item for item in offline["evidence"])
 
@@ -178,9 +339,11 @@ def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
     server.server_close()
     prepared = result.prepared
     assert prepared is not None
+    interpreter = str(prepared.directory / "bin/python")
+    interpreters.add(interpreter)
     installed = run(
         (
-            str(prepared.directory / "bin/python"),
+            interpreter,
             "-I",
             "-B",
             "-c",
@@ -196,9 +359,11 @@ def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
         validate_environment(installation, binding, policy, inputs, prepared).status
         == "ready"
     )
-    offline = cli(root, *arguments, "--offline")
+    offline_hits = len(hits)
+    offline = cli(0, *arguments, "--offline")
     assert offline["local"] == "completed", offline
-    assert any(prepared.receipt.identity.digest in item for item in offline["evidence"])
+    assert loads(offline["evidence"][0])["identity"] == prepared.receipt.identity.digest
+    assert len(hits) == offline_hits
     assert len(list(receipts.glob("*.json"))) == 1 and repo.tip() == planning
 
     tools = provision_module._tools()
@@ -236,12 +401,14 @@ def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
         validate_environment(installation, binding, policy, inputs, prepared).status
         == "stale"
     )
-    commit_file(
-        topology.code, ".aitm.toml", configured_settings(topology.genesis).encode()
+    deny_revision = repo.publish(
+        CODE_REMOTE,
+        DEFAULT,
+        {".aitm.toml": configured_settings(repo.genesis.revision).encode()},
     )
-    git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
     deny_policy = preflight_policy(installation).policy
     assert deny_policy is not None and deny_policy.config.test.prepare_network == "deny"
+    assert deny_policy.revision == deny_revision
     assert (
         validate_environment(installation, binding, policy, inputs, prepared).status
         == "stale"
@@ -266,7 +433,8 @@ def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
         == "unavailable"
     )
 
-    commit_file(root, "uv.lock", (root / "uv.lock").read_bytes() + b"\n# new lock\n")
+    lockfile.write_bytes(lockfile.read_bytes() + b"\n# new lock\n")
+    repo.land_source({"uv.lock": lockfile.read_bytes()})
     assert (
         validate_environment(
             installation, binding, deny_policy, deny_inputs, copied.prepared
@@ -274,3 +442,4 @@ def test_provision_policy(topology, tmp_path, monkeypatch, wheel_origin):
         == "stale"
     )
     assert repo.tip() == planning
+    assert len(hits) == offline_hits
