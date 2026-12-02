@@ -1,4 +1,4 @@
-"""Read exact accepted pickup inputs from a real Git planning tree."""
+"""Read exact accepted pickup inputs from seeded Git planning trees."""
 
 import json
 from dataclasses import replace
@@ -22,7 +22,10 @@ from aitm_core.models.documents import DocumentSchema
 from aitm_core.models.events import EventActor, EventEnvelope
 from aitm_core.models.operations import story_event_path
 from aitm_core.providers.backlog import GraduationIntent, IssueRef
-from tests.integration.test_c05 import make_backend as make_backend
+from aitm_core.store.git_backend import GitBackend
+from tests.support.c05 import REF, FixtureGate
+from tests.support.pickup import no_processes as no_processes
+from tests.support.planning_repository import DiscardRepository
 from tests.unit.test_c72 import DESIGN, PARENT, PLAN, POLICY, STAMP, inputs
 
 
@@ -87,9 +90,14 @@ def story_log(story, source_id, *, parent=None, source_digest=POLICY, plan=None)
 
 
 def test_git_store_resolves_all_pickup_bases_and_refuses_stale_or_foreign_proof(
-    make_backend,
+    tmp_path, no_processes
 ):
-    code = make_backend({"src/core.py": b"pass\n"}).snapshot()
+    def make_backend(name, files):
+        repo = DiscardRepository(tmp_path / name, files)
+        repo.ref = REF
+        return GitBackend(repo, FixtureGate())
+
+    code = make_backend("source", {"src/core.py": b"pass\n"}).snapshot()
     source = SourceSnapshot(commit=code.revision, tree=code.tree)
     baseline = Baseline(kind="source", snapshot=source)
     observed = SourceObservation(baseline)
@@ -136,6 +144,7 @@ def test_git_store_resolves_all_pickup_bases_and_refuses_stale_or_foreign_proof(
         parent_store.snapshot(), (DESIGN, PLAN, story_event_path(PARENT))
     )
     planning = make_backend(
+        "planning",
         {
             **files,
             standalone_plan: raw_plan,
@@ -149,7 +158,7 @@ def test_git_store_resolves_all_pickup_bases_and_refuses_stale_or_foreign_proof(
                 source_digest=child_source.entry_digest,
             ),
             graduation_path(child_source): issuance.model_dump_json().encode(),
-        }
+        },
     )
     snapshot = planning.snapshot()
 
@@ -194,7 +203,9 @@ def test_git_store_resolves_all_pickup_bases_and_refuses_stale_or_foreign_proof(
     assert evaluate(501, replace(child, attempt_generation=2)).status == "hold"
     assert evaluate(501, standalone).status == "hold"
 
-    other = make_backend({"src/core.py": b"raise RuntimeError\n"}).snapshot()
+    other = make_backend(
+        "alternate", {"src/core.py": b"raise RuntimeError\n"}
+    ).snapshot()
     stale_source = SourceObservation(
         Baseline(
             kind="source",
