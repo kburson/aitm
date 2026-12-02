@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "c7da92b0d4f367f852bb99024b5377cbe4bf646f526d3eb2033186cff7054342",
+  "response": "No material behavior, scope, or qualification defect. The plan keeps one-round SAR replay, in-process open/turn/complete, the legacy rejection outcomes and double-complete idempotence, opening/completion timing with unknown start basis, strict patch-process checks including an empty author patch, and real adapter coverage with C24 Git apply left in integration.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "c7da92b0d4f367f852bb99024b5377cbe4bf646f526d3eb2033186cff7054342",
+      "response": "No material behavior, scope, or qualification defect. The plan keeps one-round SAR replay, in-process open/turn/complete, the legacy rejection outcomes and double-complete idempotence, opening/completion timing with unknown start basis, strict patch-process checks including an empty author patch, and real adapter coverage with C24 Git apply left in integration."
+    }
+  ],
+  "round": "c25-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "c4f6aa6f7adf6b944e96954ee9fd0f4a818e062b845029e5ba6507f486815c8b",
+  "packet_bytes": 30965,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17533,
+      "outputTokens": 9093,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0319736
+    }
+  },
+  "started_utc": "2026-12-02T03:21:07Z",
+  "ended_utc": "2026-12-02T03:23:17Z"
+}

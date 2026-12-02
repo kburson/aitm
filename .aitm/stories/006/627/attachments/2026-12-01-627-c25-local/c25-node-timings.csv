@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c25-before,packages/aitm-core/tests/integration/test_c25.py::test_live_backfill_same_fact,0.9620184162631631,54.09752787463367,0.00016745831817388535,55.05971374921501,55.06482,3189,144,43,3290,0
+c25-after-1,packages/aitm-core/tests/unit/test_c25_workflow.py::test_live_backfill_same_fact,0.0007347501814365387,0.1083585424348712,0.0001582922413945198,0.10925158485770226,0.113375,0,0,0,0,0
+c25-after-2,packages/aitm-core/tests/unit/test_c25_workflow.py::test_live_backfill_same_fact,0.0006902497261762619,0.09877354186028242,0.00014975015074014664,0.09961354173719883,0.103556,0,0,0,0,0
+c25-after-3,packages/aitm-core/tests/unit/test_c25_workflow.py::test_live_backfill_same_fact,0.000855875201523304,0.10175841674208641,0.00012083258479833603,0.10273512452840805,0.106979,0,0,0,0,0
