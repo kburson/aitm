@@ -1,0 +1,42 @@
+{
+  "schema": "aitm.declared-design-acceptance/v1",
+  "issue": 642,
+  "artifact": ".aitm/stories/006/642/design/external-interface-contracts.md",
+  "raw_sha256": "4f3cc6899e6289bab35bc94398cf259520368fb2635320b6ec7191b6a98d9ddf",
+  "decision": "accepted",
+  "accepted_at": "2026-12-02T14:29:44Z",
+  "scope": "specification",
+  "review_policy": {
+    "binding": "exact-content",
+    "required": [
+      "sar",
+      "spr",
+      "xpr"
+    ],
+    "assurance": "declared-session"
+  },
+  "reviews": {
+    "sar": {
+      "path": "sar.md",
+      "sha256": "10164ceade5ede2b29e24df68b13abcbd34340a47d84dc187a340ddf25e08141",
+      "verdict": "accepted"
+    },
+    "spr": {
+      "path": "spr.md",
+      "sha256": "5ba07a23a6b77208f08724cbb56e167d824550f801ab400bcac7c82fbe29cff5",
+      "verdict": "accepted"
+    },
+    "xpr": {
+      "path": "xpr.md",
+      "sha256": "886e4bfcc5f4db4033ece3f64cd218e94f846072f6be2376b7719b2420408c7c",
+      "verdict": "accepted"
+    }
+  },
+  "native_protocol": {
+    "status": "not-started",
+    "reason": "APR_IDENTITY_REQUIRED",
+    "broker_status": "offline"
+  },
+  "baseline_trunk": "1bdc156e5df2d6c01e370161826a5aae51b84393",
+  "planning_pr": "https://github.com/kburson/aitm/pull/643"
+}
