@@ -1,0 +1,38 @@
+{
+  "scope": "Provider CLI reported review requests. Figures are estimates and do not establish verified billing or total story engagement.",
+  "requests": [
+    {
+      "artifact": "claude-review-249b9c7e.md",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "request_duration_ms": 284676,
+      "cached_input_tokens": 658,
+      "new_input_tokens": 81282,
+      "output_tokens": 30783,
+      "reported_cost_estimate_usd": 1.2660396
+    },
+    {
+      "artifact": "claude-rereview-fbed5040.md",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "request_duration_ms": 63624,
+      "cached_input_tokens": 658,
+      "new_input_tokens": 14910,
+      "output_tokens": 6872,
+      "reported_cost_estimate_usd": 0.2568436
+    },
+    {
+      "artifact": "claude-rereview-a0b91406.md",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "request_duration_ms": 11812,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 5132,
+      "output_tokens": 1070,
+      "reported_cost_estimate_usd": 0.062792
+    }
+  ]
+}

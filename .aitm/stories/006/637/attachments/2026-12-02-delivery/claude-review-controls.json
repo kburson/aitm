@@ -1,0 +1,110 @@
+[
+  {
+    "control": "activate-stop-without-custody",
+    "test": "test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-stop-activate]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-stop-activate]"
+  },
+  {
+    "control": "recover-stop-without-custody",
+    "test": "test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-stop-recover]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-stop-recover]"
+  },
+  {
+    "control": "activate-clear-without-lease",
+    "test": "test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-clear-activate]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-clear-activate]"
+  },
+  {
+    "control": "recover-clear-without-lease",
+    "test": "test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-clear-recover]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[before-clear-recover]"
+  },
+  {
+    "control": "clear-without-directory-check",
+    "test": "test_lifecycle_preserves_recovery_journal_when_custody_is_lost[journal-directory-recover]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_lifecycle_preserves_recovery_journal_when_custody_is_lost[journal-directory-recover]"
+  },
+  {
+    "control": "prune-without-running-job-check",
+    "test": "test_prune_refuses_when_current_custody_cannot_be_verified[running-job]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_current_custody_cannot_be_verified[running-job]"
+  },
+  {
+    "control": "prune-without-lease-check",
+    "test": "test_prune_refuses_when_current_custody_cannot_be_verified[operation-lease]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_current_custody_cannot_be_verified[operation-lease]"
+  },
+  {
+    "control": "prune-without-bundle-check",
+    "test": "test_prune_refuses_when_current_custody_cannot_be_verified[backup-pin]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_current_custody_cannot_be_verified[backup-pin]"
+  },
+  {
+    "control": "activate-stops-candidate",
+    "test": "test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-previous1-upgraded]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-previous1-upgraded]"
+  },
+  {
+    "control": "activate-inspects-candidate",
+    "test": "test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-previous1-upgraded]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-previous1-upgraded]"
+  },
+  {
+    "control": "stop-without-owned-registration",
+    "test": "test_stop_and_uninstall_respect_owned_registration[True-False-False-stopped]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_stop_and_uninstall_respect_owned_registration[True-False-False-stopped]"
+  },
+  {
+    "control": "busy-local-leaves-guard-held",
+    "test": "test_writer_releases_project_guard_when_local_lease_is_busy[retries]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_writer_releases_project_guard_when_local_lease_is_busy[retries]"
+  },
+  {
+    "control": "writer-retries-past-deadline",
+    "test": "test_writer_releases_project_guard_when_local_lease_is_busy[deadline]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_writer_releases_project_guard_when_local_lease_is_busy[deadline]"
+  },
+  {
+    "control": "dry-run-probes-twice",
+    "test": "test_dry_run_install_reports_exact_plan_without_writes",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_unit.py::test_dry_run_install_reports_exact_plan_without_writes"
+  },
+  {
+    "control": "surface-only-checks-site",
+    "test": "test_runtime_surface_requires_exact_tree_links_and_bytes[extra-lib64-link]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_runtime_unit.py::test_runtime_surface_requires_exact_tree_links_and_bytes[extra-lib64-link]"
+  },
+  {
+    "control": "unsafe-stage-accepted",
+    "test": "test_write_refuses_nonprivate_stage_and_preserves_registration",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_agent_unit.py::test_write_refuses_nonprivate_stage_and_preserves_registration"
+  },
+  {
+    "control": "rollback-keeps-label-disabled",
+    "test": "test_recovery_from_first_install_needs_no_prior_runtime[candidate-present]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_recovery_from_first_install_needs_no_prior_runtime[candidate-present]"
+  },
+  {
+    "control": "upgrade-misrecords-stopped-prior",
+    "test": "test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-stopped-prior]",
+    "outcome": "caught",
+    "failure": "FAILED packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-stopped-prior]"
+  }
+]
