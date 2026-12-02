@@ -1,9 +1,10 @@
-import subprocess
 import unittest
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+
+from historical_git_fixture import historical_pin
 
 from tools.story_dashboard import timing
 from tools.story_dashboard.attribution import (
@@ -653,14 +654,10 @@ class TimingMetrics(unittest.TestCase):
         self.assertFalse(outside_attempt.calibration.eligible)
 
     def test_real_seed_parity_at_historical_pin(self):
-        available = subprocess.run(
-            ["git", "-C", str(ROOT), "cat-file", "-e", PIN + "^{commit}"],
-            capture_output=True,
-            check=False,
-        )
-        if available.returncode:
-            self.skipTest("historical planning commit is absent from this checkout")
-        pinned = read_tree(ROOT, PIN, datetime(2026, 11, 10, 21, tzinfo=UTC))
+        with historical_pin(ROOT, PIN) as available:
+            if not available:
+                self.skipTest("historical planning commit is absent from this checkout")
+            pinned = read_tree(ROOT, PIN, datetime(2026, 11, 10, 21, tzinfo=UTC))
         facts = resolve_timing(pinned)
         self.assertEqual(len(facts.legacy_readback), 10)
         spans = sorted(
