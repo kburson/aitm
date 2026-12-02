@@ -1,0 +1,108 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-c",
+    "packages/aitm-usage/pyproject.toml",
+    "-q",
+    "packages/aitm-usage/tests"
+  ],
+  "started_utc": "2026-12-02T05:07:09.144936+00:00",
+  "ended_utc": "2026-12-02T05:09:29.951852+00:00",
+  "elapsed_seconds": 140.80691623687744,
+  "collection_from_process_start_seconds": 0.5497150421142578,
+  "exit_code": 0,
+  "collected": 1780,
+  "outcomes": {
+    "passed": 1779,
+    "skipped": 1
+  },
+  "git": {
+    "direct": 1969,
+    "descendant": 332
+  },
+  "git_attribution": {
+    "tagged": 2301,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {
+    "packages/aitm-usage/tests/test_effort_core_export.py": 875,
+    "packages/aitm-usage/tests/test_effort_pinned_publication.py": 720,
+    "packages/aitm-usage/tests/test_effort_session_publication.py": 566,
+    "packages/aitm-usage/tests/test_effort_pinned_report.py": 79,
+    "packages/aitm-usage/tests/test_effort_pinned_inputs.py": 61
+  },
+  "python_process_attempts_by_executable": {
+    "python": 128,
+    "git": 1969,
+    "ssh-keygen": 23,
+    "python3.13": 89,
+    "aitm-usage": 83,
+    "fixture launcher": 3
+  },
+  "over_five_seconds": [
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade",
+      "wall_seconds": 24.826792,
+      "outcome": "passed",
+      "setup_seconds": 0.01348758302628994,
+      "call_seconds": 24.81217841617763,
+      "teardown_seconds": 0.00017037522047758102,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 142
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues",
+      "wall_seconds": 11.91207,
+      "outcome": "passed",
+      "setup_seconds": 0.012421875260770321,
+      "call_seconds": 11.898786290548742,
+      "teardown_seconds": 0.00016949977725744247,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 62
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_portable_supervisor_reaps_owned_service_across_controllers",
+      "wall_seconds": 6.376538,
+      "outcome": "passed",
+      "setup_seconds": 0.012138999998569489,
+      "call_seconds": 6.36311583314091,
+      "teardown_seconds": 0.00022833235561847687,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 31
+    }
+  ]
+}
