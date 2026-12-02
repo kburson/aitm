@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "4a05448e66138d177d4a66386e501ba4c1d3f7a0817cc49da36acac04e3a51af",
+  "response": "PASS",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "4a05448e66138d177d4a66386e501ba4c1d3f7a0817cc49da36acac04e3a51af",
+      "response": "PASS"
+    }
+  ],
+  "round": "tia-snapshot-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "ef302b47681e34f9e95b50cc7b5f5d96ae616bbfc1f96307199139b872ba10f9",
+  "packet_bytes": 14465,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 13726,
+      "outputTokens": 3114,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01718768
+    }
+  },
+  "started_utc": "2026-12-02T06:44:31Z",
+  "ended_utc": "2026-12-02T06:45:15Z"
+}
