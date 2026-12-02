@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "ea7b889e18cec066e11ffe704648869b41df7293",
+  "merge": "0c0ccf03bd326ff0068fbb5e996e358adc60c8a5",
+  "tree": "ccaeb6285c1fb420ccbfb9c18e8011fd3a120858",
+  "decision": "PASS",
+  "response": "No material defect. The three unit cases preserve exact-content behavior: SAR open/turn/import, interrupted projection, retained-byte conflict, plan accept receipt, stale base, generated-metadata replay, isolated round-cap non-acceptance, and design acceptance with surviving plan authority plus ineligible historical XPR refusal. The patches stub checks exact apply argv, raw stdin, private cwd, disabled Git config, and registered before/after bytes; empty patches are unregistered. Production, C24, and hosted policy bytes stay unchanged; measurements show no workflow Git.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "ea7b889e18cec066e11ffe704648869b41df7293",
+      "merge": "0c0ccf03bd326ff0068fbb5e996e358adc60c8a5",
+      "tree": "ccaeb6285c1fb420ccbfb9c18e8011fd3a120858",
+      "decision": "PASS",
+      "response": "No material defect. The three unit cases preserve exact-content behavior: SAR open/turn/import, interrupted projection, retained-byte conflict, plan accept receipt, stale base, generated-metadata replay, isolated round-cap non-acceptance, and design acceptance with surviving plan authority plus ineligible historical XPR refusal. The patches stub checks exact apply argv, raw stdin, private cwd, disabled Git config, and registered before/after bytes; empty patches are unregistered. Production, C24, and hosted policy bytes stay unchanged; measurements show no workflow Git."
+    }
+  ],
+  "round": "c26-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "5addfb3089f79bd40db233e8239a1164fc3791146c228214bcd79854b2ab1d8c",
+  "packet_bytes": 65666,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 27493,
+      "outputTokens": 11661,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04398512
+    }
+  },
+  "started_utc": "2026-12-02T02:30:36Z",
+  "ended_utc": "2026-12-02T02:33:22Z"
+}

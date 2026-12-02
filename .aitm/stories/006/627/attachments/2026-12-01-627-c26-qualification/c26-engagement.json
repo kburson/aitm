@@ -1,0 +1,68 @@
+{
+  "agent_engagement": {
+    "total_seconds": null,
+    "operations": [
+      {
+        "action": "launch matched legacy measurement",
+        "utc": "2026-12-02T02:10:04.645180+00:00"
+      },
+      {
+        "action": "implement tests after verified plan and start matched replacement",
+        "after_utc": "2026-12-02T02:27:16Z",
+        "replacement_started_utc": "2026-12-02T02:29:22.423286+00:00"
+      },
+      {
+        "action": "invoke trusted verifier",
+        "utc": "2026-12-02T02:35:30Z"
+      }
+    ],
+    "scope": "Action boundaries are recoverable. Full active duration and the overlap between agent work and external execution are unavailable."
+  },
+  "machine_execution": {
+    "c26-before": {
+      "start_utc": "2026-12-02T02:10:04.645180+00:00",
+      "end_utc": "2026-12-02T02:12:49.744566+00:00"
+    },
+    "c26-after-1": {
+      "start_utc": "2026-12-02T02:29:22.423286+00:00",
+      "end_utc": "2026-12-02T02:29:23.422079+00:00"
+    },
+    "c26-after-2": {
+      "start_utc": "2026-12-02T02:29:23.423539+00:00",
+      "end_utc": "2026-12-02T02:29:24.345900+00:00"
+    },
+    "c26-after-3": {
+      "start_utc": "2026-12-02T02:29:24.347098+00:00",
+      "end_utc": "2026-12-02T02:29:25.274393+00:00"
+    }
+  },
+  "external_wait_windows": {
+    "plan_review": {
+      "start_utc": "2026-12-02T02:11:20Z",
+      "end_utc": "2026-12-02T02:27:16Z"
+    },
+    "source_review": {
+      "start_utc": "2026-12-02T02:30:36Z",
+      "end_utc": "2026-12-02T02:33:22Z"
+    },
+    "hosted_workflows": {
+      "core": {
+        "created_utc": "2026-12-02T02:30:00Z",
+        "updated_utc": "2026-12-02T02:31:53Z",
+        "started_utc": "2026-12-02T02:30:00Z",
+        "url": "https://github.com/kburson/aitm/actions/runs/46795497381"
+      },
+      "repo": {
+        "created_utc": "2026-12-02T02:30:01Z",
+        "updated_utc": "2026-12-02T02:34:46Z",
+        "started_utc": "2026-12-02T02:30:01Z",
+        "url": "https://github.com/kburson/aitm/actions/runs/46795497501"
+      }
+    },
+    "trusted_verifier": {
+      "start_utc": "2026-12-02T02:35:30Z",
+      "end_utc": "2026-12-02T02:35:52Z"
+    },
+    "scope": "The provider and hosted wait windows overlap active work or each other. They are recorded separately from agent engagement."
+  }
+}
