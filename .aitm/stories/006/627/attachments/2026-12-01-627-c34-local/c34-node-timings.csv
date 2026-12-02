@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c34-before,packages/aitm-core/tests/integration/test_c34.py::test_provision_policy,0.7832691660150886,60.111749541945755,0.0002572499215602875,60.895275957882404,60.908402,3987,161,43,4105,0
+c34-after-1,packages/aitm-core/tests/integration/test_c34.py::test_provision_policy,0.010498708114027977,1.7701916666701436,0.0003193346783518791,1.7810097094625235,1.785452,0,0,0,0,0
+c34-after-2,packages/aitm-core/tests/integration/test_c34.py::test_provision_policy,0.010731874965131283,1.7500401241704822,0.0002664998173713684,1.7610384989529848,1.765175,0,0,0,0,0
+c34-after-3,packages/aitm-core/tests/integration/test_c34.py::test_provision_policy,0.011424916796386242,1.7600938333198428,0.00025633350014686584,1.771775083616376,1.77601,0,0,0,0,0

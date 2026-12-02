@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "dbab7bc3bb5ac78e1638903f7fd6a1c4c11c02c17379d9fd593976e8bdef89ca",
+  "response": "The plan preserves the legacy C34 assertion order on the real installed prepare path. With a committed deny policy and a newer shared planning commit, the installed route must return unavailable, include the retry command in evidence, write no environment receipts, and leave the local planning tip at the pre-advance revision while the remote tip stays unadmitted. Landing the allow policy on the separate code route, then running an explicit production preflight, must admit that policy revision and the new planning tip. Offline prepare is rejected before any receipt exists. Installer interruption and failed atomic environment publication both return unavailable with no prepared evidence; the publication failure also leaves no installer receipt. The following unpatched provision call stays the production service: the loopback server observes requests, the prepared interpreter imports fixture_dep.VALUE == 41, the bound worktree has no .venv, and validation returns ready. After the server is stopped, the installed offline route returns that receipt identity, performs no further download, and does not move the admitted planning tip. Tool-digest mutation, tool replacement during cache readback, permission-preserving file tamper, deny-policy reactivation, an offline cache environment bound to the deny digest, a corrupted installer receipt plus tampered cached dependency, and a seeded commit of changed uv.lock bytes keep the stale and unavailable outcomes with planning unchanged. Git substitution is limited to adapter construction and exact command responses. Seeded objects supply the bound branch, source tree, implementation holder, and later lock commit, while tracked-path and clean-diff responses are derived from the branch and temporary project bytes. wheel_origin and captured_project remain for C35, C36, and C37. Approved non-Git contracts stay the loopback wheel server, uv lock, uv version, locked sync, installer inventory, and one isolated Python import, with executable, argv shape, cwd, scratch, and interpreter asserted and unexpected processes denied. Cached preflight, Workspace.require, policy admission, capture, provision, and validation remain the real installed implementation.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "dbab7bc3bb5ac78e1638903f7fd6a1c4c11c02c17379d9fd593976e8bdef89ca",
+      "response": "The plan preserves the legacy C34 assertion order on the real installed prepare path. With a committed deny policy and a newer shared planning commit, the installed route must return unavailable, include the retry command in evidence, write no environment receipts, and leave the local planning tip at the pre-advance revision while the remote tip stays unadmitted. Landing the allow policy on the separate code route, then running an explicit production preflight, must admit that policy revision and the new planning tip. Offline prepare is rejected before any receipt exists. Installer interruption and failed atomic environment publication both return unavailable with no prepared evidence; the publication failure also leaves no installer receipt. The following unpatched provision call stays the production service: the loopback server observes requests, the prepared interpreter imports fixture_dep.VALUE == 41, the bound worktree has no .venv, and validation returns ready. After the server is stopped, the installed offline route returns that receipt identity, performs no further download, and does not move the admitted planning tip. Tool-digest mutation, tool replacement during cache readback, permission-preserving file tamper, deny-policy reactivation, an offline cache environment bound to the deny digest, a corrupted installer receipt plus tampered cached dependency, and a seeded commit of changed uv.lock bytes keep the stale and unavailable outcomes with planning unchanged. Git substitution is limited to adapter construction and exact command responses. Seeded objects supply the bound branch, source tree, implementation holder, and later lock commit, while tracked-path and clean-diff responses are derived from the branch and temporary project bytes. wheel_origin and captured_project remain for C35, C36, and C37. Approved non-Git contracts stay the loopback wheel server, uv lock, uv version, locked sync, installer inventory, and one isolated Python import, with executable, argv shape, cwd, scratch, and interpreter asserted and unexpected processes denied. Cached preflight, Workspace.require, policy admission, capture, provision, and validation remain the real installed implementation."
+    }
+  ],
+  "round": "c34-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "1d8b1c6f23f58c423e999bd20df8b0280f6f1fbb7ffbb253afa49014581d36f9",
+  "packet_bytes": 21423,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14965,
+      "outputTokens": 6903,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02575976
+    }
+  },
+  "started_utc": "2026-12-02T03:50:49Z",
+  "ended_utc": "2026-12-02T03:52:54Z"
+}
