@@ -1,31 +1,123 @@
 """Exercise the installed initialization, doctor and real Git hook contract."""
 
 import json
+import os
 import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
-from sys import executable
 from types import SimpleNamespace
 
+from typer.testing import CliRunner
+
+from aitm_core.cli import doctor as doctor_cli
+from aitm_core.cli import setup
+from aitm_core.cli.app import build_cli
 from aitm_core.providers.githost import ProtectResult
 from aitm_core.services import ServicePorts
+from aitm_core.setup import init as bootstrap
 from aitm_core.setup.doctor import doctor
-from aitm_core.setup.init import _active_installation, _readiness
-from aitm_core.store.objects import Repository
-from tests.integration.test_c11 import RECORDS, git, init
+from aitm_core.setup.init import _readiness
 from tests.integration.test_c11 import policy_inputs as policy_inputs
-from tests.integration.test_c11 import repository as repository
+from tests.support.c07 import DEFAULT
+from tests.support.c11 import RECORDS
+from tests.support.hook_chain import PROCESS_EVENTS, HookRepository
 
 
-def test_hook_chain(repository, policy_inputs, tmp_path_factory):
-    root = repository
+def test_hook_chain(policy_inputs, tmp_path, monkeypatch, request):
+    root = tmp_path / "repository"
     hook_dir = root / "custom hooks"
+    repo = HookRepository(root, hook_dir)
     hook_dir.mkdir()
-    git(root, "config", "core.hooksPath", str(hook_dir))
-    foreign = b'#!/bin/sh\nprintf "foreign:%s\\n" "$1" >&2\nexit 17\n'
-    (hook_dir / "pre-push").write_bytes(foreign)
-    (hook_dir / "pre-push").chmod(0o755)
+    foreign = (
+        b'#!/bin/sh\nprintf "foreign:%s\n" "$1" >&2\n'
+        b'IFS= read -r update\nprintf "%s\n" "$update" > "$AITM_TEST_HOOK_INPUT"\n'
+        b"exit 17\n"
+    )
+    original = hook_dir / "pre-push"
+    original.write_bytes(foreign)
+    original.chmod(0o755)
     (root / ".gitignore").write_bytes(b"keep-this\n.aitm/\n")
+
+    def repository(path, ref):
+        assert path.resolve() == root
+        assert ref in {
+            RECORDS,
+            "refs/heads/aitm-bootstrap-probe",
+            "refs/heads/aitm-doctor-probe",
+        }
+        return repo.at_ref(ref)
+
+    for module in (setup, doctor_cli, bootstrap):
+        monkeypatch.setattr(module, "Repository", repository)
+
+    def cli(*arguments):
+        with monkeypatch.context() as patch:
+            patch.chdir(root)
+            result = CliRunner().invoke(build_cli(), ["--json", *arguments])
+        if not result.stdout:
+            raise AssertionError(result.output) from result.exception
+        return result.exit_code, json.loads(result.stdout)
+
+    child = tmp_path / "child"
+    child.mkdir()
+    (child / "sitecustomize.py").write_text(
+        "import os, traceback\n"
+        "try:\n"
+        "    from tests.support.hook_chain import install_child\n"
+        "    install_child()\n"
+        "except BaseException:\n"
+        "    traceback.print_exc()\n"
+        "    os._exit(97)\n"
+    )
+    facts = child / "facts.json"
+    received = child / "received"
+    pythonpath = os.pathsep.join((str(child), str(Path(__file__).resolve().parents[2])))
+    env = dict(
+        os.environ,
+        PYTHONPATH=pythonpath,
+        AITM_TEST_HOOK_FACTS=str(facts),
+        AITM_TEST_HOOK_INPUT=str(received),
+    )
+    allowed = None
+    active = True
+
+    def guard(event, body):
+        if active and event in PROCESS_EVENTS:
+            if (
+                event == "subprocess.Popen"
+                and allowed is not None
+                and (body[0], tuple(body[1]), body[2]) == allowed
+            ):
+                return
+            raise AssertionError(f"Unexpected process in hook-chain fixture: {event}")
+
+    def deactivate():
+        nonlocal active
+        active = False
+
+    sys.addaudithook(guard)
+    request.addfinalizer(deactivate)
+
+    def hook(selected, name, *arguments, data=None):
+        nonlocal allowed
+        facts.write_text(json.dumps(selected.child_facts()))
+        received.unlink(missing_ok=True)
+        executable = str(hook_dir / name)
+        argv = (executable, *arguments)
+        allowed = executable, argv, str(selected.root)
+        try:
+            return subprocess.run(
+                argv,
+                cwd=str(selected.root),
+                input=data,
+                env=env,
+                capture_output=True,
+                check=False,
+            )
+        finally:
+            allowed = None
+
     args = (
         "--local",
         "--default-branch",
@@ -33,56 +125,50 @@ def test_hook_chain(repository, policy_inputs, tmp_path_factory):
         "--planning-branch",
         "project/records",
     )
-    _, prepared = init(root, *args, *policy_inputs)
+    _, prepared = cli("init", *args, *policy_inputs)
     assert prepared["publication"] == "pending", prepared
     assert (root / ".gitignore").read_bytes() == b"keep-this\n.aitm/\n/.aitm/\n"
     assert "git add -- .gitignore" in prepared["evidence"]
-    git(root, "add", ".gitignore")
-    git(root, "commit", "-qm", "Land ignore independently")
-    _, resumed = init(root)
+    repo.land("Land ignore independently", ".gitignore")
+    _, resumed = cli("init")
     assert "git add -- .gitignore" not in resumed["evidence"], resumed
-    git(root, "add", ".aitm.toml", "aitm-workflow.toml")
-    git(root, "commit", "-qm", "Land bootstrap")
-    _, ready = init(root)
+    repo.land("Land bootstrap", ".aitm.toml", "aitm-workflow.toml")
+    _, ready = cli("init")
     assert ready["local"] == "completed", ready
     assert "init_hooks" not in ready["pending"], ready
     assert any("force pushes" in line for line in ready["evidence"]), ready
-    assert git(root, "config", "core.hooksPath") == str(hook_dir)
-
-    def run(*args, data=None):
-        return subprocess.run(
-            ("git", "-C", str(root), *args),
-            input=data,
-            capture_output=True,
-            check=False,
-        )
-
-    git(root, "switch", "-q", "project/records")
-    checked_out = subprocess.run(
-        (str(Path(executable).with_name("aitm")), "doctor", "--json"),
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
+    assert (hook_dir / ".pre-push.aitm-original").read_bytes() == foreign
+    assert all(
+        os.access(hook_dir / name, os.X_OK)
+        for name in ("pre-commit", "pre-merge-commit", "pre-push")
     )
-    assert "checkout" in json.loads(checked_out.stdout)["pending"]
-    blocked = run("commit", "--allow-empty", "-m", "Ordinary planning commit")
-    assert blocked.returncode
+    assert repo._git("rev-parse", "--path-format=absolute", "--git-path", "hooks") == (
+        os.fsencode(hook_dir) + b"\n"
+    )
+
+    repo.switch(RECORDS)
+    _, checked_out = cli("doctor")
+    assert "checkout" in checked_out["pending"]
+    blocked = hook(repo, "pre-commit")
+    assert blocked.returncode == 1
     assert b"planning ref" in blocked.stderr
-    git(root, "switch", "-qc", "review-ref")
-    git(root, "commit", "--allow-empty", "-qm", "Review branch commit")
-    good = git(root, "rev-parse", RECORDS)
-    code = git(root, "rev-parse", "trunk")
+    review_ref = "refs/heads/review-ref"
+    repo.refs[review_ref] = repo.refs[RECORDS]
+    repo.switch(review_ref)
+    assert hook(repo, "pre-commit").returncode == 0
+    repo.land("Review branch commit")
+    good = repo.refs[RECORDS]
+    code = repo.refs[DEFAULT]
     zero = "0" * len(good)
 
     def push_hook(revision, target):
-        return subprocess.run(
-            (str(hook_dir / "pre-push"), "origin", "fixture"),
-            cwd=root,
-            input=f"refs/heads/review-ref {revision} {target} {zero}\n".encode(),
-            capture_output=True,
-            check=False,
-        )
+        data = f"{review_ref} {revision} {target} {zero}\n".encode()
+        result = hook(repo, "pre-push", "origin", "fixture", data=data)
+        if result.returncode == 17:
+            assert received.read_bytes() == data
+        else:
+            assert not received.exists()
+        return result
 
     refused = push_hook(code, RECORDS)
     assert refused.returncode and refused.returncode != 17
@@ -92,29 +178,22 @@ def test_hook_chain(repository, policy_inputs, tmp_path_factory):
     assert b"foreign:origin" in chained.stderr
     assert push_hook(code, "refs/heads/review-ref").returncode == 17
     before = (hook_dir / "pre-push").read_bytes()
-    _, rerun = init(root)
+    _, rerun = cli("init")
     assert rerun["local"] == "completed", rerun
     assert (hook_dir / "pre-push").read_bytes() == before
     assert push_hook(good, RECORDS).returncode == 17
 
-    command = subprocess.run(
-        (str(Path(executable).with_name("aitm")), "doctor", "--json"),
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    report = json.loads(command.stdout)
+    _, report = cli("doctor")
     assert report["local"] == "completed", report
     assert any("unanchored .aitm/" in line for line in report["evidence"]), report
 
-    git(root, "switch", "-q", "trunk")
+    repo.switch(DEFAULT)
     (root / ".gitignore").write_bytes(b"keep-this\n.aitm/\n")
-    _, upgraded = init(root)
+    _, upgraded = cli("init")
     assert upgraded["local"] == "completed", upgraded
     assert (root / ".gitignore").read_bytes() == b"keep-this\n.aitm/\n/.aitm/\n"
 
-    installation, _ = _active_installation(Repository(root, RECORDS))
+    installation, _ = bootstrap._active_installation(repo.at_ref(RECORDS))
     missing_probe = doctor(installation, ServicePorts(lane_selection=None))
     assert "lane-probe" in missing_probe.pending
     hosted = replace(
@@ -139,9 +218,9 @@ def test_hook_chain(repository, policy_inputs, tmp_path_factory):
     assert "https://fixture.invalid/settings/branches" in manual.evidence
     assert any("manual" in line for line in manual.evidence)
 
-    unrelated = tmp_path_factory.mktemp("unrelated-repo")
-    git(unrelated, "init", "-q", "-b", "main")
-    git(unrelated, "config", "user.name", "Another repository")
-    git(unrelated, "config", "user.email", "fixture@example.invalid")
-    git(unrelated, "config", "core.hooksPath", str(hook_dir))
-    git(unrelated, "commit", "--allow-empty", "-qm", "Same configured hooks directory")
+    unrelated = HookRepository(tmp_path / "unrelated", hook_dir)
+    unrelated.refs["refs/heads/main"] = unrelated.refs[DEFAULT]
+    unrelated.switch("refs/heads/main")
+    assert not (unrelated.state / "installation.json").exists()
+    assert hook(unrelated, "pre-commit").returncode == 0
+    unrelated.land("Same configured hooks directory")
