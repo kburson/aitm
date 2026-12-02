@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "4154bb2656a8306277bd22f8a18835b4e501d37b",
+  "merge": "71f9f7f279e49ec75ca52a4ce9440b8d16bad58a",
+  "tree": "2eb8978d7c2d4ef7bd0c089f2ed28808d5f7dfc6",
+  "decision": "PASS",
+  "response": "Preserved proof: fixture-only C12 delta matches the accepted plan. CliRunner drives production init and doctor against one HookRepository with explicit refs, immutable lands, ignore and protection assertions, wrapper permissions, original foreign bytes, and idempotent rerun. Seven real wrapper launches remain under a parent audit that allows only those checkouts; the child sitecustomize adapter fail-closes, serves exact facts, and allows only the foreign backup argv, with three stdin readbacks and one refused non-call. Coverage-off samples move from 840/29 Git launches and 16.39s to 0/0 Git and about 2s across three runs, with 7 Python launches and unchanged 82/71 unit coverage. Git-exec denial and independent hosted checks hold. Dev and draft stay open with the suite budget.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "4154bb2656a8306277bd22f8a18835b4e501d37b",
+      "merge": "71f9f7f279e49ec75ca52a4ce9440b8d16bad58a",
+      "tree": "2eb8978d7c2d4ef7bd0c089f2ed28808d5f7dfc6",
+      "decision": "PASS",
+      "response": "Preserved proof: fixture-only C12 delta matches the accepted plan. CliRunner drives production init and doctor against one HookRepository with explicit refs, immutable lands, ignore and protection assertions, wrapper permissions, original foreign bytes, and idempotent rerun. Seven real wrapper launches remain under a parent audit that allows only those checkouts; the child sitecustomize adapter fail-closes, serves exact facts, and allows only the foreign backup argv, with three stdin readbacks and one refused non-call. Coverage-off samples move from 840/29 Git launches and 16.39s to 0/0 Git and about 2s across three runs, with 7 Python launches and unchanged 82/71 unit coverage. Git-exec denial and independent hosted checks hold. Dev and draft stay open with the suite budget."
+    }
+  ],
+  "round": "hook-chain-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "278a69b96eee2dfe16df7ca37da6379adc2448c881dfd77410846508ff3d6f07",
+  "packet_bytes": 27045,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17687,
+      "outputTokens": 8341,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03054424
+    }
+  },
+  "started_utc": "2026-12-02T05:47:55Z",
+  "ended_utc": "2026-12-02T05:50:11Z"
+}

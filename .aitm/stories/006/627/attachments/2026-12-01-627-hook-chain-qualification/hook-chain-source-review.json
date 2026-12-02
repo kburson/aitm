@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "b49f85c297ce95af27370d7af7e417e845f85d91",
+  "merge": "3e4d505c2a6aa19b03669422889178e586a7e920",
+  "tree": "9a08d5a8a183c6b3da5818fee268fe278bfccc47",
+  "decision": "PASS",
+  "response": "Preserved proof: the full scoped delta keeps production untouched and leaves the already qualified C12 hook-chain (test_c12.py plus tests/support/hook_chain.py) intact, including real uv-free hook execution, foreign pre-push chaining, doctor/init policy assertions, and the unrelated shared-hooks checkout. The only new edit is in C63's existing per-command monkeypatch context: each CliRunner invocation installs cache(discovery.installed_declarations.__wrapped__) on the discovery module, so one invocation still shares production argument-free cache semantics while the next invocation rediscovers the installed fixture entrypoint. Context exit puts the original wrapper, and its prior cached state, back. Wheel install, metadata, module isolation, CLI routing, committed policy, and clone-local markers stay in the test. That matches the supplemental plan for Core run 46819697101, where C12's legitimate empty installed_declarations read was reused by later C63 calls. Local proof agrees: C12 then C63 failed on 4154bb26 and passed three times in that order with zero Git; coverage-off samples went from 16.39s and 840 direct Git invocations to 2.03s, 1.95s, and 1.94s with git_direct 0, git_descendants 0, and python_launch_attempts 7; Git-exec denial still passes the replacement cases; unit coverage is unchanged at 15536/18178 (82% lines, 85% statements, 71% branches). Draft and Dev stay open while hosted checks run on their own.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "b49f85c297ce95af27370d7af7e417e845f85d91",
+      "merge": "3e4d505c2a6aa19b03669422889178e586a7e920",
+      "tree": "9a08d5a8a183c6b3da5818fee268fe278bfccc47",
+      "decision": "PASS",
+      "response": "Preserved proof: the full scoped delta keeps production untouched and leaves the already qualified C12 hook-chain (test_c12.py plus tests/support/hook_chain.py) intact, including real uv-free hook execution, foreign pre-push chaining, doctor/init policy assertions, and the unrelated shared-hooks checkout. The only new edit is in C63's existing per-command monkeypatch context: each CliRunner invocation installs cache(discovery.installed_declarations.__wrapped__) on the discovery module, so one invocation still shares production argument-free cache semantics while the next invocation rediscovers the installed fixture entrypoint. Context exit puts the original wrapper, and its prior cached state, back. Wheel install, metadata, module isolation, CLI routing, committed policy, and clone-local markers stay in the test. That matches the supplemental plan for Core run 46819697101, where C12's legitimate empty installed_declarations read was reused by later C63 calls. Local proof agrees: C12 then C63 failed on 4154bb26 and passed three times in that order with zero Git; coverage-off samples went from 16.39s and 840 direct Git invocations to 2.03s, 1.95s, and 1.94s with git_direct 0, git_descendants 0, and python_launch_attempts 7; Git-exec denial still passes the replacement cases; unit coverage is unchanged at 15536/18178 (82% lines, 85% statements, 71% branches). Draft and Dev stay open while hosted checks run on their own."
+    }
+  ],
+  "round": "hook-chain-source-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "7c936f3e55b0ebbf32af60bdaa727b57961bcaa91f579301e033f8186505316d",
+  "packet_bytes": 34611,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 19806,
+      "outputTokens": 7766,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03081216
+    }
+  },
+  "started_utc": "2026-12-02T05:55:50Z",
+  "ended_utc": "2026-12-02T05:57:56Z"
+}
