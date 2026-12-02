@@ -1,7 +1,8 @@
-"""Ordinary Git delivery proves the actual checked-out target movement and tree."""
+"""Verify ordinary delivery against pinned ref, reflog, and tree facts."""
 
 from datetime import datetime
 from hashlib import sha256
+from subprocess import CompletedProcess
 
 from aitm_core.delivery.observe import (
     DeliveryInputs,
@@ -26,47 +27,74 @@ from aitm_core.reviews.source import ReviewCapsule, capsule_path
 from aitm_core.reviews.topology import IdentityMapping, Participant
 from aitm_core.rules.trips import _append
 from aitm_core.services import preflight_policy
-from aitm_core.store.objects import Repository
-from tests.integration.test_c08 import (
-    PLANNING,
-    WORKFLOW,
-    commit_file,
-    empty_planning_root,
-    git,
-    identify,
-)
-from tests.integration.test_c16 import cli
+from aitm_core.setup.init import _record_installation
 from tests.integration.test_c22 import OWNER, STAMP
 from tests.integration.test_c28 import PROFILE
-from tests.integration.test_c32 import bind_attempt
-from tests.support.c07 import installation, settings_at
+from tests.support.c07 import DEFAULT, WORKFLOW, installation, settings_at
+from tests.support.c41 import _seed_binding
+from tests.support.replay import VERIFICATION, ReplayRepository
+from tests.support.replay import replay_commands as replay_commands
 
 
-def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path):
-    git(tmp_path, "init", "-q", "-b", "trunk")
-    identify(tmp_path)
-    genesis = empty_planning_root(tmp_path)
-    git(tmp_path, "update-ref", PLANNING, genesis)
-    commit_file(tmp_path, ".aitm.toml", settings_at(genesis).encode())
-    base = commit_file(tmp_path, WORKFLOW, PROFILE)
-    repo = Repository(tmp_path, PLANNING)
-    anchor = installation(repo, genesis)
-    target = DeliveryTarget(repository=anchor.code_repository, ref="refs/heads/trunk")
+class OrdinaryDeliveryRepository(ReplayRepository):
+    def __init__(self, root):
+        super().__init__(root)
+        self.conflicting_heads = set()
 
-    def advance(path, raw):
-        previous = repo.tip()
-        next_ = repo.create_commit(previous, {path: raw}, "fixture-c39-planning")
-        assert repo.compare_and_swap(next_.revision, previous.revision)
-        return next_.revision
+    def _run(self, *args, data=None):
+        if (
+            args[:2] == ("merge-tree", "--write-tree")
+            and args[2:] in self.conflicting_heads
+        ):
+            return CompletedProcess(args, 1, b"", b"content conflict")
+        return super()._run(*args, data=data)
 
-    _, binding = bind_attempt(
-        anchor, base, advance, delivery_target=target.model_dump()
+
+def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path, replay_commands):
+    repo = OrdinaryDeliveryRepository(tmp_path / "writer")
+    replay_commands.register(repo)
+    genesis = repo.genesis.revision
+    policy_commit = repo.create_commit(
+        repo.tip_at(DEFAULT),
+        {".aitm.toml": settings_at(genesis).encode(), WORKFLOW: PROFILE},
+        "Committed delivery policy",
     )
-    git(tmp_path, "switch", "-q", "verification")
-    head = commit_file(tmp_path, "delivery.md", b"reviewed bytes\n")
-    git(tmp_path, "switch", "-q", "trunk")
-    previous = commit_file(tmp_path, "target.md", b"target bytes\n")
-    source = SourceSnapshot(commit=head, tree=repo.read_tree(head).tree)
+    repo.base = policy_commit
+    repo.refs[DEFAULT] = base = policy_commit.revision
+    anchor = installation(repo, genesis)
+    target = DeliveryTarget(repository=anchor.code_repository, ref=DEFAULT)
+    policy = preflight_policy(anchor).policy
+    assert policy is not None
+    _record_installation(anchor, policy.revision)
+    binding = _seed_binding(repo, anchor, target, policy)
+
+    candidate = repo.create_commit(
+        policy_commit, {"delivery.md": b"reviewed bytes\n"}, "Verification"
+    )
+    repo.refs[VERIFICATION] = head = candidate.revision
+    prior = repo.create_commit(
+        policy_commit, {"target.md": b"target bytes\n"}, "Previous target"
+    )
+    previous = prior.revision
+    source = SourceSnapshot(commit=head, tree=candidate.tree)
+    (repo.root / "untouched.txt").write_bytes(b"original workspace bytes\n")
+
+    def workspace_files():
+        return {
+            path.relative_to(repo.root): path.read_bytes()
+            for path in repo.root.rglob("*")
+            if path.is_file() and repo.common not in path.parents
+        }
+
+    def move(current, predecessor, action):
+        assert current in repo.available and predecessor in repo.available
+        repo.refs[DEFAULT] = current
+        repo.reflog[:] = [(current, action), (predecessor, "commit: Prior target")]
+
+    def merge(parent, writes, subject):
+        commit = repo.create_commit(parent, writes, subject)
+        repo.merge_parents[commit.revision] = head
+        return commit.revision
 
     def inputs(tip, method):
         return DeliveryInputs(
@@ -97,12 +125,13 @@ def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path):
         )
 
     request = inputs(previous, "merge")
-    git(tmp_path, "merge", "-q", "--no-edit", "-s", "ours", "verification")
-    assert observe_delivery(repo, request).status == "refused"
-    git(tmp_path, "reset", "-q", "--hard", previous)
-    git(tmp_path, "merge", "-q", "--no-edit", "verification")
-    exact = git(tmp_path, "rev-parse", "HEAD")
-    unchanged_worktree = git(tmp_path, "status", "--porcelain")
+    wrong = merge(prior, {}, "Merge with wrong tree")
+    move(wrong, previous, "merge verification: Merge made by the ours strategy.")
+    wrong_tree = observe_delivery(repo, request)
+    assert wrong_tree.status == "refused" and "clean tree" in wrong_tree.reason
+    exact = merge(prior, {"delivery.md": b"reviewed bytes\n"}, "Ordinary merge")
+    move(exact, previous, "merge verification: Merge made by the ort strategy.")
+    original_worktree = workspace_files()
     result = observe_delivery(repo, request)
     assert result.status == "verified", result
     assert result.proof.result.commit == exact
@@ -112,8 +141,8 @@ def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path):
     assert (
         observe_delivery(repo, request, remote="unregistered").status == "unavailable"
     )
-    assert git(tmp_path, "rev-parse", "HEAD") == exact
-    assert git(tmp_path, "status", "--porcelain") == unchanged_worktree
+    assert repo.refs[repo.head] == exact
+    assert workspace_files() == original_worktree
 
     reviewed = request.review.reviewed.model_copy(
         update={"input_manifest": sha256(b"qualified capture").hexdigest()}
@@ -138,7 +167,7 @@ def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path):
         "--session",
         binding.session,
     )
-    published = cli(tmp_path, *coordinates)
+    published = replay_commands.cli(repo.root, *coordinates)
     assert published["local"] == "completed", published
     landed = repo.tip()
     row = (
@@ -153,39 +182,44 @@ def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path):
     )
     assert retained is not None and retained.result == result.proof.result
     assert retained.review.reviewed == reviewed
-    assert cli(tmp_path, *coordinates)["local"] == "completed"
-    assert repo.tip() == landed and git(tmp_path, "rev-parse", "HEAD") == exact
+    assert replay_commands.cli(repo.root, *coordinates)["local"] == "completed"
+    assert repo.tip() == landed and repo.refs[repo.head] == exact
 
-    forced = git(
-        tmp_path,
-        "commit-tree",
-        result.proof.result.tree,
-        "-p",
-        previous,
-        "-p",
-        head,
-        "-m",
-        "forced equivalent object",
+    forced = merge(
+        prior, {"delivery.md": b"reviewed bytes\n"}, "Forced equivalent object"
     )
-    git(tmp_path, "update-ref", target.ref, forced, exact)
-    assert observe_delivery(repo, request).status == "refused"
-    git(tmp_path, "reset", "-q", "--hard", base)
-    git(tmp_path, "merge", "-q", "--ff-only", "verification")
+    assert repo.read_tree(forced).tree == result.proof.result.tree
+    move(forced, exact, "forced equivalent object")
+    forced_edge = observe_delivery(repo, request)
+    assert (
+        forced_edge.status == "refused"
+        and "ordinary merge method" in forced_edge.reason
+    )
+
+    move(head, base, "merge verification: Fast-forward")
     forwarded = observe_delivery(repo, inputs(base, "fast-forward"))
     assert forwarded.status == "verified", forwarded
     assert forwarded.proof.result == source
 
-    git(tmp_path, "reset", "-q", "--hard", base)
-    divergent = commit_file(tmp_path, "delivery.md", b"target-only conflicting bytes\n")
-    failed = repo._run("merge", "--no-edit", "verification")
-    assert failed.returncode == 1
-    (tmp_path / "delivery.md").write_bytes(b"resolution outside the reviewed input\n")
-    git(tmp_path, "add", "delivery.md")
-    git(tmp_path, "commit", "-qm", "Unreviewed manual conflict resolution")
-    resolved = git(tmp_path, "rev-parse", "HEAD")
+    divergent = repo.create_commit(
+        policy_commit,
+        {"delivery.md": b"target-only conflicting bytes\n"},
+        "Conflicting target",
+    )
+    assert (
+        repo.trees[divergent.tree]["delivery.md"]
+        != repo.trees[candidate.tree]["delivery.md"]
+    )
+    repo.conflicting_heads.add((divergent.revision, head))
+    resolved = merge(
+        divergent,
+        {"delivery.md": b"resolution outside the reviewed input\n"},
+        "Unreviewed manual conflict resolution",
+    )
+    move(resolved, divergent.revision, "commit (merge): Manual conflict resolution")
     remote_edge = DeliveryObservation(
         target=target,
-        previous=divergent,
+        previous=divergent.revision,
         result=resolved,
         method="merge",
         authority="fixture-remote",
@@ -193,7 +227,7 @@ def test_ordinary_git_delivery_refuses_wrong_target_updates(tmp_path):
     )
     unreviewed = observe_delivery(
         repo,
-        inputs(divergent, "merge"),
+        inputs(divergent.revision, "merge"),
         remote="fixture-remote",
         observer=lambda *_: remote_edge,
     )

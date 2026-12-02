@@ -1,12 +1,16 @@
-"""Reproduce approved transformation objects against actual Git histories."""
+"""Reproduce approved transformation objects against seeded Git histories."""
 
 from datetime import UTC, datetime
 
+import pytest
+
+from aitm_core.delivery import trees
 from aitm_core.delivery.proofs import DeliveryReview
 from aitm_core.delivery.transforms import (
     ApprovalAuthority,
     ApprovalObservation,
     CommitActor,
+    TransformationRefused,
     TransformInputs,
     approve_transformation,
     materialize_transformation,
@@ -15,20 +19,29 @@ from aitm_core.delivery.transforms import (
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.source_review import CodeReviewSource
 from aitm_core.reviews.topology import IdentityBinding, IdentityMapping, Participant
-from aitm_core.store.objects import Repository
-from tests.integration.test_c08 import commit_file, git, identify
+from tests.support.c07 import DEFAULT
+from tests.support.replay import VERIFICATION
+from tests.support.replay import replay_commands as replay_commands
+from tests.support.transformation_objects import AUTHOR, TransformationRepository
 
 
-def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(tmp_path):
-    git(tmp_path, "init", "-q", "-b", "trunk")
-    identify(tmp_path)
-    base = commit_file(tmp_path, "base", b"base\n")
-    git(tmp_path, "switch", "-q", "-c", "work")
-    first = commit_file(tmp_path, "one", b"first delta\n")
-    head = commit_file(tmp_path, "two", b"second delta\n")
-    git(tmp_path, "switch", "-q", "trunk")
-    previous = commit_file(tmp_path, "target", b"unrelated target delta\n")
-    repo = Repository(tmp_path, "refs/heads/records")
+def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(
+    tmp_path, monkeypatch, replay_commands
+):
+    repo = TransformationRepository(tmp_path / "writer")
+    replay_commands.register(repo)
+    monkeypatch.setattr(trees, "Repository", repo.scratch)
+    base_commit = repo.seed(repo.tip_at(DEFAULT), {"base": b"base\n"}, "base")
+    first_commit = repo.seed(base_commit, {"one": b"first delta\n"}, "first delta")
+    head_commit = repo.seed(first_commit, {"two": b"second delta\n"}, "second delta")
+    prior_commit = repo.seed(
+        base_commit, {"target": b"unrelated target delta\n"}, "prior target"
+    )
+    repo.refs[VERIFICATION] = repo.reviewed_head = head = head_commit.revision
+    repo.refs[DEFAULT] = repo.target_before = previous = prior_commit.revision
+    base, first = base_commit.revision, first_commit.revision
+    workspace = repo.root / "existing"
+    workspace.write_bytes(b"original worktree\n")
     target = DeliveryTarget(repository="fixture", ref="refs/heads/trunk")
     review = DeliveryReview(
         story=16,
@@ -65,8 +78,8 @@ def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(tmp_path):
         ),
     )
     authority = ApprovalAuthority((implementer,), identity, "distinct-provider")
-    observed_refs = git(tmp_path, "show-ref")
-    observed_status = git(tmp_path, "status", "--porcelain")
+    observed_refs = dict(repo.refs)
+    observed_worktree = workspace.read_bytes()
     for method in ("squash", "rebase"):
         inputs = TransformInputs(
             review=review,
@@ -77,14 +90,26 @@ def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(tmp_path):
             committer=actor,
             squash_message="Reviewed squash\n" if method == "squash" else None,
         )
+        original_objects = set(repo.available)
+        original_trees = set(repo.trees)
         plan = plan_transformation(repo, inputs)
         assert plan_transformation(repo, inputs) == plan
         assert [row.source.commit for row in plan.mapping] == [first, head]
         if method == "squash":
             assert len({row.result.commit for row in plan.mapping}) == 1
+            assert plan.construction[0].author == actor.header
+            assert plan.construction[0].message == b"Reviewed squash\n"
         else:
             assert len({row.result.commit for row in plan.mapping}) == 2
+            assert [row.author for row in plan.construction] == [AUTHOR, AUTHOR]
+            assert [row.message for row in plan.construction] == [
+                b"first delta\n",
+                b"second delta\n",
+            ]
+        assert all(row.committer == actor.header for row in plan.construction)
         assert repo._run("cat-file", "-e", plan.result.commit).returncode
+        assert set(repo.available) == original_objects
+        assert set(repo.trees) == original_trees
         observed = ApprovalObservation(
             plan_digest=plan.digest,
             expected_result=plan.result,
@@ -95,24 +120,35 @@ def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(tmp_path):
             repo, inputs, plan, authority, lambda _: observed
         )
         assert approved.plan == plan
+        assert set(repo.available) == original_objects
+        assert not repo.pending_packs
         assert materialize_transformation(repo, inputs, approved) == plan.result
-        assert git(tmp_path, "show", f"{plan.result.commit}:one") == "first delta"
-        assert git(tmp_path, "show", f"{plan.result.commit}:two") == "second delta"
+        expected = {row.result.commit for row in plan.mapping}
         assert (
-            git(tmp_path, "show", f"{plan.result.commit}:target")
-            == "unrelated target delta"
+            repo.installed_packs[-1]
+            == set(repo.available) - original_objects
+            == expected
         )
-        assert git(tmp_path, "show-ref") == observed_refs
-        assert git(tmp_path, "status", "--porcelain") == observed_status
-    commit_file(tmp_path, "later", b"target moved\n")
-    import pytest
+        assert repo.pack_requests[-1] == (
+            f"{plan.result.commit}\n^{previous}\n^{head}\n".encode()
+        )
+        tree = repo.read_tree(plan.result.commit).tree
+        assert repo.read_blobs(tree, ("one", "two", "target")) == {
+            "one": b"first delta\n",
+            "two": b"second delta\n",
+            "target": b"unrelated target delta\n",
+        }
+        assert repo.refs == observed_refs
+        assert workspace.read_bytes() == observed_worktree
 
-    from aitm_core.delivery.transforms import TransformationRefused
-
+    later = repo.seed(prior_commit, {"later": b"target moved\n"}, "target moved")
+    repo.refs[DEFAULT] = later.revision
     with pytest.raises(TransformationRefused, match="target"):
         approve_transformation(repo, inputs, plan, authority, lambda _: observed)
-
-    conflicting = commit_file(tmp_path, "one", b"conflicting target delta\n")
+    conflicting = repo.seed(
+        later, {"one": b"conflicting target delta\n"}, "conflict"
+    ).revision
+    repo.refs[DEFAULT] = conflicting
     conflict_review = review.model_copy(
         update={"reviewed": review.reviewed.model_copy(update={"base": conflicting})}
     )
@@ -121,4 +157,4 @@ def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(tmp_path):
     )
     with pytest.raises(TransformationRefused, match="conflict resolution"):
         plan_transformation(repo, conflict)
-    assert git(tmp_path, "rev-parse", "HEAD") == conflicting
+    assert repo.refs[repo.head] == conflicting
