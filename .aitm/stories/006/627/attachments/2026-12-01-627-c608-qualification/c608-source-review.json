@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "f8fb9dc9bd8af952b9be6ac06d4575fa4dd53db3",
+  "merge": "e43c44efab35b4e21615686cf9b3964bd270e157",
+  "tree": "7fa53da83750ab1460ff4b0741616b65cc3acfaa",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta only adds tests/support/c608.py and moves the single C608 integration test to tests/unit/test_c608_workflow.py. Product, adapter, and hosted controls are unchanged, matching identical unit-only statement and branch totals (18178 statements, 5888 branches). The seed installs writer generation 1 with Participant(declared, writer, author), branch refs/heads/verification, the code commit and tree as source, a started attempt, an active clock, and a 3000 ms allowance, then persists real Workspace custody. The first mutate wrapper fails before the append and the second runs production mutate through completed verified publication before losing the response; both leave the claim file, the first keeps local and shared tips on the seeded version, and the second advances both tips to the same child commit, with lookup still raising the pending-claim conflict. The retained tail still drives in-process bind to generation 2 for second-implementer, checks the shared tip, receipt export, equal evidence on repeat, re-fold of the active attempt with unchanged allowance and zero used time, ordered implementer membership, fresh Workspace lookup, and stale-generation sync conflict. Three coverage-off replacements report 0 direct Git, 0 Git descendants, and 0 Python launches; Git-exec denial still blocks the legacy sample while the replacements pass. Draft and Dev stay open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "f8fb9dc9bd8af952b9be6ac06d4575fa4dd53db3",
+      "merge": "e43c44efab35b4e21615686cf9b3964bd270e157",
+      "tree": "7fa53da83750ab1460ff4b0741616b65cc3acfaa",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta only adds tests/support/c608.py and moves the single C608 integration test to tests/unit/test_c608_workflow.py. Product, adapter, and hosted controls are unchanged, matching identical unit-only statement and branch totals (18178 statements, 5888 branches). The seed installs writer generation 1 with Participant(declared, writer, author), branch refs/heads/verification, the code commit and tree as source, a started attempt, an active clock, and a 3000 ms allowance, then persists real Workspace custody. The first mutate wrapper fails before the append and the second runs production mutate through completed verified publication before losing the response; both leave the claim file, the first keeps local and shared tips on the seeded version, and the second advances both tips to the same child commit, with lookup still raising the pending-claim conflict. The retained tail still drives in-process bind to generation 2 for second-implementer, checks the shared tip, receipt export, equal evidence on repeat, re-fold of the active attempt with unchanged allowance and zero used time, ordered implementer membership, fresh Workspace lookup, and stale-generation sync conflict. Three coverage-off replacements report 0 direct Git, 0 Git descendants, and 0 Python launches; Git-exec denial still blocks the legacy sample while the replacements pass. Draft and Dev stay open."
+    }
+  ],
+  "round": "c608-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "36d4a305cacb5b9bd418adf09b79a72218fc572550ee444049f48c158b6f027a",
+  "packet_bytes": 21493,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15438,
+      "outputTokens": 5475,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02316828
+    }
+  },
+  "started_utc": "2026-12-02T03:18:53Z",
+  "ended_utc": "2026-12-02T03:20:11Z"
+}
