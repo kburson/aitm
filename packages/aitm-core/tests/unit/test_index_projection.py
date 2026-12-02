@@ -303,7 +303,10 @@ def test_story_ignores_mistyped_payloads_grouped_as_outcomes(monkeypatch):
         story = fold(records, reducers)
         evidence = story.domains["evidence"]
         facts = dict(evidence.facts)
-        facts["core.outcome.recorded"] += facts["core.usage.recorded"]
+        facts["core.outcome.recorded"] = (
+            *facts["core.outcome.recorded"],
+            *facts["core.usage.recorded"],
+        )
         return replace(
             story, domains={**story.domains, "evidence": replace(evidence, facts=facts)}
         )

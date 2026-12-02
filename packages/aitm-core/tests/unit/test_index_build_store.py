@@ -5,11 +5,12 @@ from contextlib import closing
 from hashlib import sha256
 from json import dumps, loads
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, call
 
 import pytest
 
-from aitm_core.index import build
+from aitm_core.index import build, schema
 from aitm_core.models.events import EnvelopeError
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.objects import GitCommandError, Repository
@@ -34,44 +35,56 @@ def connection():
         yield database
 
 
-def _tree_view(snapshot, entries, blobs, *, diff=None):
-    repository = Mock(spec_set=Repository)
-    tree_listing = b"".join(
-        f"100644 blob {oid}\t{path}\0".encode() for path, oid in entries.items()
-    )
-    ls_tree = ("ls-tree", "-r", "-z", "--full-tree", snapshot.tree)
+@pytest.fixture
+def tree_view(monkeypatch):
+    observations = {}
 
-    def git(*args):
-        if args == ls_tree:
-            return tree_listing
-        assert diff is not None, args
-        previous, result = diff
-        assert args == (
-            "diff-tree",
-            "-r",
-            "--no-commit-id",
-            "--name-only",
-            "--no-renames",
-            "-z",
-            previous,
-            snapshot.tree,
+    def list_entries(repository, snapshot):
+        expected_snapshot, entries = observations[repository]
+        assert snapshot == expected_snapshot
+        return entries
+
+    monkeypatch.setattr(build, "_entries", list_entries)
+
+    def make_view(snapshot, entries, blobs, *, diff=None):
+        repository = Mock(spec_set=Repository)
+        observations[repository] = (
+            snapshot,
+            {path: SimpleNamespace(oid=oid) for path, oid in entries.items()},
         )
-        if isinstance(result, GitCommandError):
-            raise result
-        return result
 
-    def oid(value):
-        assert diff is not None and value == diff[0]
-        return value
+        def git(*args):
+            assert diff is not None, args
+            previous, result = diff
+            assert args == (
+                "diff-tree",
+                "-r",
+                "--no-commit-id",
+                "--name-only",
+                "--no-renames",
+                "-z",
+                previous,
+                snapshot.tree,
+            )
+            if isinstance(result, GitCommandError):
+                raise result
+            return result
 
-    def read_blobs(tree, paths):
-        assert (tree, paths) == (snapshot.tree, tuple(blobs))
-        return blobs
+        def oid(value):
+            assert diff is not None and value == diff[0]
+            return value
 
-    repository._git.side_effect = git
-    repository._oid.side_effect = oid
-    repository.read_blobs.side_effect = read_blobs
-    return build.IndexView(snapshot, repository, DATABASE)
+        def read_blobs(tree, paths):
+            assert tree == snapshot.tree
+            assert sorted(paths) == sorted(blobs)
+            return blobs
+
+        repository._git.side_effect = git
+        repository._oid.side_effect = oid
+        repository.read_blobs.side_effect = read_blobs
+        return build.IndexView(snapshot, repository, DATABASE)
+
+    return make_view
 
 
 def _event(story, sequence, event_id, event_type, payload, prefix=b""):
@@ -179,14 +192,14 @@ def _indexed_tree(connection):
     return connection.execute("SELECT singleton, tree FROM metadata").fetchall()
 
 
-def test_initial_build_replaces_legacy_schema_and_projects_tree(connection):
-    connection.execute("PRAGMA user_version = 73")
+def test_initial_build_replaces_legacy_schema_and_projects_tree(connection, tree_view):
+    connection.execute("PRAGMA user_version = 0")
     connection.execute("CREATE TABLE stories (legacy_title TEXT)")
     connection.execute("INSERT INTO stories VALUES ('Obsolete title')")
     connection.commit()
     story = _story_stream()
     opaque = _event(17, 1, "observation", "local.index.observed", {"recorded": True})
-    view = _tree_view(
+    view = tree_view(
         OLD,
         {
             DRAFT: "1" * 40,
@@ -207,7 +220,9 @@ def test_initial_build_replaces_legacy_schema_and_projects_tree(connection):
 
     build.build_connection(connection, view)
 
-    assert connection.execute("PRAGMA user_version").fetchone() == (1,)
+    assert connection.execute("PRAGMA user_version").fetchone() == (
+        schema.INDEX_VERSION,
+    )
     assert _indexed_tree(connection) == [(1, OLD.tree)]
     assert _files(connection) == [
         (DRAFT, DRAFT_KEY, "1" * 40),
@@ -275,8 +290,8 @@ def test_initial_build_replaces_legacy_schema_and_projects_tree(connection):
     assert _matches(connection, "draft") == [(DRAFT_KEY,)]
 
 
-def test_same_tree_reuses_index_without_repository_reads(connection):
-    initial = _tree_view(OLD, {IDEA: "4" * 40}, {IDEA: b"# Grapefruit"})
+def test_same_tree_reuses_index_without_repository_reads(connection, tree_view):
+    initial = tree_view(OLD, {IDEA: "4" * 40}, {IDEA: b"# Grapefruit"})
     build.build_connection(connection, initial)
     before = list(connection.iterdump())
     repository = Mock(spec_set=Repository)
@@ -289,11 +304,9 @@ def test_same_tree_reuses_index_without_repository_reads(connection):
     assert _matches(connection, "grapefruit") == [(IDEA_KEY,)]
 
 
-@pytest.mark.parametrize(
-    "diff_available", [True, False], ids=["diff", "diff-unavailable"]
-)
-def test_incremental_projection_removes_stale_owners(connection, diff_available):
-    initial = _tree_view(
+@pytest.mark.parametrize("diff_kind", ["diff", "stale-diff", "diff-unavailable"])
+def test_incremental_projection_removes_stale_owners(connection, tree_view, diff_kind):
+    initial = tree_view(
         OLD,
         {DRAFT: "1" * 40, IDEA: "2" * 40, STORY_EVENTS: "3" * 40, ATTACHMENT: "4" * 40},
         {
@@ -305,11 +318,14 @@ def test_incremental_projection_removes_stale_owners(connection, diff_available)
     build.build_connection(connection, initial)
     stable_draft = _documents(connection, "drafts")
     new_blobs = {IDEA: b"# Revised idea\nMulberry"}
-    diff_result = (IDEA + "\0" + GUIDE + "\0").encode()
-    if not diff_available:
+    changed_paths = [IDEA, GUIDE]
+    if diff_kind == "diff":
+        changed_paths.extend((STORY_EVENTS, ATTACHMENT))
+    diff_result = ("\0".join(changed_paths) + "\0").encode()
+    if diff_kind == "diff-unavailable":
         new_blobs = {DRAFT: b"# Stable draft\nSpearmint", **new_blobs}
         diff_result = GitCommandError("diff-tree", b"missing old tree")
-    updated = _tree_view(
+    updated = tree_view(
         NEW,
         {DRAFT: "1" * 40, IDEA: "5" * 40, GUIDE: "6" * 40},
         new_blobs,
@@ -345,15 +361,17 @@ def test_incremental_projection_removes_stale_owners(connection, diff_available)
         ),
     ],
 )
-def test_failed_projection_restores_previous_rows(connection, bad_blob, error, message):
-    initial = _tree_view(
+def test_failed_projection_restores_previous_rows(
+    connection, tree_view, bad_blob, error, message
+):
+    initial = tree_view(
         OLD,
         {IDEA: "2" * 40, STORY_EVENTS: "3" * 40},
         {IDEA: b"# Old idea\nGrapefruit", STORY_EVENTS: _story_stream()},
     )
     build.build_connection(connection, initial)
     before = list(connection.iterdump())
-    updated = _tree_view(
+    updated = tree_view(
         NEW,
         {IDEA: "5" * 40, STORY_EVENTS: "6" * 40},
         {IDEA: b"# Partial update\nMulberry", STORY_EVENTS: bad_blob},

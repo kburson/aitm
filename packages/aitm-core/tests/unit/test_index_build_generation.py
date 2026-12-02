@@ -53,6 +53,9 @@ def generations(tmp_path, monkeypatch):
         (b"\xff", False),
         (b"../planning.db.generation-" + b"c" * 32, False),
         (b"planning.db.generation-" + b"c" * 31, False),
+        (b"planning.db.generation-" + b"c" * 33, False),
+        (b"planning.db.generation-" + b"c" * 32 + b"/../escape", False),
+        (b"c" * 32, False),
         (b"planning.db.generation-" + b"C" * 32, False),
         (b"planning.db.generation-" + b"c" * 32 + b"\n", True),
     ],
@@ -61,6 +64,9 @@ def generations(tmp_path, monkeypatch):
         "invalid-encoding",
         "path-traversal",
         "bad-length",
+        "extra-hex-digit",
+        "suffix-after-valid-name",
+        "missing-generation-prefix",
         "uppercase",
         "exact",
     ],
@@ -221,6 +227,7 @@ def test_failed_recovery_build_never_switches_readers(generations, monkeypatch):
         if view.database == case.previous:
             raise unit.DamagedIndex("bad header")
         assert view.database == case.candidate
+        view.database.write_bytes(b"partial projection")
         raise failure
 
     monkeypatch.setattr(unit, "_build_file", build)
@@ -231,4 +238,4 @@ def test_failed_recovery_build_never_switches_readers(generations, monkeypatch):
     assert unit.active_index(case.database) == case.previous
     assert case.pointer.read_bytes() == (case.previous.name + "\n").encode("ascii")
     assert case.previous.read_bytes() == b"previous generation"
-    assert set(case.parent.iterdir()) == {case.previous, case.pointer}
+    assert case.candidate.read_bytes() == b"partial projection"
