@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "3e0ed211dd1bc779cc9ed07bfaa7e1987c0a8ebb",
+  "merge": "0094805f27e5752e4e52d32924d19348e974ee24",
+  "tree": "af20cd724e41870117e62c0bebed002d013c6969",
+  "decision": "PASS",
+  "response": "Preserved proof: the single C25 live-backfill workflow now lives in tests/unit/test_c25_workflow.py and still drives real in-process review open, turn, and complete over the parsed anchor, identity map, production event fold, publication workspace, and workspace FUR bytes. Discovery is pinned to the allowed root and installation; the C26 PatchProcess stub sits on the production patches subprocess boundary for the registered base patch, with the empty author patch left unregistered and observed calls limited to that base patch. Opening stays completed with an empty turn map and no completion, and FUR is unchanged. Insufficient predecessor, wrong FUR digest, unexpected patch marker, and mutated reviewer bytes still return conflict, conflict, integrity-error, and conflict. The same SAR bundle is completed twice; both roles remain, the reviewer fact matches the pre-complete byte-derived turn, opening and completion started-at match, start basis stays unknown, and the local tip stays equal to the shared tip. Coverage-off samples move from the legacy Git load to three zero-Git runs, unit-only line and branch coverage holds, and Git-exec denial passes on the replacement. Draft and Dev stay while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "3e0ed211dd1bc779cc9ed07bfaa7e1987c0a8ebb",
+      "merge": "0094805f27e5752e4e52d32924d19348e974ee24",
+      "tree": "af20cd724e41870117e62c0bebed002d013c6969",
+      "decision": "PASS",
+      "response": "Preserved proof: the single C25 live-backfill workflow now lives in tests/unit/test_c25_workflow.py and still drives real in-process review open, turn, and complete over the parsed anchor, identity map, production event fold, publication workspace, and workspace FUR bytes. Discovery is pinned to the allowed root and installation; the C26 PatchProcess stub sits on the production patches subprocess boundary for the registered base patch, with the empty author patch left unregistered and observed calls limited to that base patch. Opening stays completed with an empty turn map and no completion, and FUR is unchanged. Insufficient predecessor, wrong FUR digest, unexpected patch marker, and mutated reviewer bytes still return conflict, conflict, integrity-error, and conflict. The same SAR bundle is completed twice; both roles remain, the reviewer fact matches the pre-complete byte-derived turn, opening and completion started-at match, start basis stays unknown, and the local tip stays equal to the shared tip. Coverage-off samples move from the legacy Git load to three zero-Git runs, unit-only line and branch coverage holds, and Git-exec denial passes on the replacement. Draft and Dev stay while the suite launch budget is open."
+    }
+  ],
+  "round": "c25-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "6994d42695fa2f771d91efeab12f5b67de4e56429ec4552e8edeed14137d3cda",
+  "packet_bytes": 19972,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15511,
+      "outputTokens": 3631,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01945616
+    }
+  },
+  "started_utc": "2026-12-02T03:26:48Z",
+  "ended_utc": "2026-12-02T03:27:41Z"
+}
