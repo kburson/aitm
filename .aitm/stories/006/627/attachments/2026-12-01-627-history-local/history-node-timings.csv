@@ -1,0 +1,13 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+history-before,packages/aitm-core/tests/integration/test_c10.py::test_maximal_prefix_is_independently_recomputed,0.8297604164108634,30.782955166883767,0.00017895735800266266,31.612894540652633,31.61768,1841,106,43,1904,0
+history-before,packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.6247755428776145,7.027227374725044,0.0001344168558716774,7.65213733445853,7.653549,435,66,43,458,0
+history-before,packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.6254591252654791,17.177671624347568,0.00019579194486141205,17.803326541557908,17.804995,814,72,43,843,0
+history-after-1,packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.0006075827404856682,0.11286641750484705,0.00011791661381721497,0.11359191685914993,0.114321,0,0,0,0,0
+history-after-1,packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.0009500002488493919,0.04414995852857828,0.00010158400982618332,0.04520154278725386,0.045832,0,0,0,0,0
+history-after-1,packages/aitm-core/tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed,0.0009067496284842491,0.026118666864931583,8.395873010158539e-05,0.027109375223517418,0.030627,0,0,0,0,0
+history-after-2,packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.0006959578022360802,0.11263837479054928,9.770877659320831e-05,0.11343204136937857,0.11411,0,0,0,0,0
+history-after-2,packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.0006925836205482483,0.04050370864570141,9.270943701267242e-05,0.04128900170326233,0.04184,0,0,0,0,0
+history-after-2,packages/aitm-core/tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed,0.0009939996525645256,0.028612500056624413,9.845942258834839e-05,0.029704959131777287,0.033516,0,0,0,0,0
+history-after-3,packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.0006881672888994217,0.11679804231971502,0.00013574957847595215,0.1176219591870904,0.118447,0,0,0,0,0
+history-after-3,packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.0008942503482103348,0.04709400050342083,0.00010124966502189636,0.04808950051665306,0.04875,0,0,0,0,0
+history-after-3,packages/aitm-core/tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed,0.0009391671046614647,0.028803875669836998,0.00011312495917081833,0.02985616773366928,0.033747,0,0,0,0,0

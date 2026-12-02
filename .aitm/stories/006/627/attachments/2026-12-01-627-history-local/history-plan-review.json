@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "6e20d6e5679ee3d0511dccbb55454e015ee4768e6a22a03f06d0a44c6e2796e0",
+  "response": "The divergent graph matches the passing C10 recovery assertions and the production retain predicate. Prior is on both refs; unpublished is a local child of prior left on the writer; maximal is an independent child of prior and bad is its child on the shared ref only. merge-base --is-ancestor of writer versus expected bad is nonzero, so the first mutation retains refs/aitm/recovery/c10-<op>/<unpublished> before commit-tree of the selected maximal tree with bad as sole parent. Stale expected prior conflicts with both tips unchanged. A stopped push leaves publication pending and the shared tip on bad; retry takes the receipt-and-parent match branch, reuses that same candidate and expected-old bad lease, and resolves the same recovery ref to the same unpublished object. Forged trees and receipt bytes still fail closed, and the valid forward plan remains verifiable. C18 keeps real SQLite, WAL, fallback, and the five story/idea/draft queries, with transport absent on cached and unregistered routes and refresh limited to observation without push while the local divergent tree stays verified against a different shared commit.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "6e20d6e5679ee3d0511dccbb55454e015ee4768e6a22a03f06d0a44c6e2796e0",
+      "response": "The divergent graph matches the passing C10 recovery assertions and the production retain predicate. Prior is on both refs; unpublished is a local child of prior left on the writer; maximal is an independent child of prior and bad is its child on the shared ref only. merge-base --is-ancestor of writer versus expected bad is nonzero, so the first mutation retains refs/aitm/recovery/c10-<op>/<unpublished> before commit-tree of the selected maximal tree with bad as sole parent. Stale expected prior conflicts with both tips unchanged. A stopped push leaves publication pending and the shared tip on bad; retry takes the receipt-and-parent match branch, reuses that same candidate and expected-old bad lease, and resolves the same recovery ref to the same unpublished object. Forged trees and receipt bytes still fail closed, and the valid forward plan remains verifiable. C18 keeps real SQLite, WAL, fallback, and the five story/idea/draft queries, with transport absent on cached and unregistered routes and refresh limited to observation without push while the local divergent tree stays verified against a different shared commit."
+    }
+  ],
+  "round": "history-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "96dea24d6387dd9521f2f3c11a71d24b298d27e961137caebdfed0c3f375a735",
+  "packet_bytes": 23002,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15178,
+      "outputTokens": 6560,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02520488
+    }
+  },
+  "started_utc": "2026-12-02T04:42:18Z",
+  "ended_utc": "2026-12-02T04:43:54Z"
+}

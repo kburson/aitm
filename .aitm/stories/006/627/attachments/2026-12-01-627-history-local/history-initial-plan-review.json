@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "e1a8ca51c2b854ffbbbe485d970b000437d3e00294360004ea5e3e89c5894aa9",
+  "response": "Recovery retention does not match the C10 history. The pasted repair keeps a recovery ref only when merge-base --is-ancestor of current against the expected tip is nonzero, but prior\u2192unpublished\u2192maximal\u2192bad makes both the invalid tail and the unpublished revision ancestors of expected tip bad, so the first repair never calls _retain_ref. Retry only reads for-each-ref and therefore cannot resolve recovery to the unpublished revision. Diff-tree, commit-tree, and stopped-push fixtures do not close that gap; SQLite WAL, locked fallback, and cold-reader restart are otherwise specified coherently.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "e1a8ca51c2b854ffbbbe485d970b000437d3e00294360004ea5e3e89c5894aa9",
+      "response": "Recovery retention does not match the C10 history. The pasted repair keeps a recovery ref only when merge-base --is-ancestor of current against the expected tip is nonzero, but prior\u2192unpublished\u2192maximal\u2192bad makes both the invalid tail and the unpublished revision ancestors of expected tip bad, so the first repair never calls _retain_ref. Retry only reads for-each-ref and therefore cannot resolve recovery to the unpublished revision. Diff-tree, commit-tree, and stopped-push fixtures do not close that gap; SQLite WAL, locked fallback, and cold-reader restart are otherwise specified coherently."
+    }
+  ],
+  "round": "history-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "3f78d36fb02a80ee8dd593a9ef3e64365c29bfd28af99af1af373e3f4d794376",
+  "packet_bytes": 25397,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15788,
+      "outputTokens": 5062,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02256376
+    }
+  },
+  "started_utc": "2026-12-02T04:40:32Z",
+  "ended_utc": "2026-12-02T04:41:52Z"
+}
