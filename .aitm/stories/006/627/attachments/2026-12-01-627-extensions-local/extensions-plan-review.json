@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "dd31158bb1ffc623eb3326e30748cf255f49192ad128e7391cd112adb6f4d2ce",
+  "response": "The eight C14 cases are the six legacy tests with both overlap and both path-type parameters. File and directory collisions are explicit leaves and prefixes refused by _extension_path_conflict occupancy after gate(current, None) accepts a normal 100644 tree, with the refusal mutation preserving the seeded snapshot, planning ref, tree, opaque bytes, and object inventory. The symlink is a separate seeded 120000 blob on the test-only planning ref; _check_tree rejects that mode during the earlier gate, so the result stays a regular-or-symlink refusal while the 120000 blob line remains. Completed _record receipts keep registered authorization with extension version and owned paths; the guard path is non-completed, so the stored receipt is exactly allowed true, origin registered, and reason null, with only the receipt path in the audit commit. C63 keeps the legacy wheel bytes including the empty RECORD, one offline no-deps target uv install whose cwd is the scratch directory, and in-process CliRunner calls from each fixture checkout. The adapter is scoped per Repository constructor from the probe through _active_installation's reopen on the anchored planning ref, covering committed enablement, clone-local factory/initialize bytes, and the missing-provider pending coordinate.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "dd31158bb1ffc623eb3326e30748cf255f49192ad128e7391cd112adb6f4d2ce",
+      "response": "The eight C14 cases are the six legacy tests with both overlap and both path-type parameters. File and directory collisions are explicit leaves and prefixes refused by _extension_path_conflict occupancy after gate(current, None) accepts a normal 100644 tree, with the refusal mutation preserving the seeded snapshot, planning ref, tree, opaque bytes, and object inventory. The symlink is a separate seeded 120000 blob on the test-only planning ref; _check_tree rejects that mode during the earlier gate, so the result stays a regular-or-symlink refusal while the 120000 blob line remains. Completed _record receipts keep registered authorization with extension version and owned paths; the guard path is non-completed, so the stored receipt is exactly allowed true, origin registered, and reason null, with only the receipt path in the audit commit. C63 keeps the legacy wheel bytes including the empty RECORD, one offline no-deps target uv install whose cwd is the scratch directory, and in-process CliRunner calls from each fixture checkout. The adapter is scoped per Repository constructor from the probe through _active_installation's reopen on the anchored planning ref, covering committed enablement, clone-local factory/initialize bytes, and the missing-provider pending coordinate."
+    }
+  ],
+  "round": "extensions-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "c3bd92d64b71282f14e48813474328743a6dd16f1dc59131fbb7335ceca734bc",
+  "packet_bytes": 26806,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16213,
+      "outputTokens": 11786,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03656972
+    }
+  },
+  "started_utc": "2026-12-02T04:52:02Z",
+  "ended_utc": "2026-12-02T04:55:04Z"
+}

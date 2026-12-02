@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "1b1c5c6a5a1b2f666497362d87778c727cd5aaa279d360ed4cbd8f36932bc4a5",
+  "response": "Material defect: literal path mode and object kind are not inputs to refusal. `_extension_path_conflict` refuses solely from path-prefix occupancy and records the generic reason \"extension write would change a path type\", so an entry map chooses the AITM outcome with no 120000 blob line. The symlink case also `update-ref`s PLANNING before the attempt, which writes the planning ref. Non-completion then nulls `authorization.extension` and `owned_paths` before the guard receipt, so the independent registered authorization is dropped. The probe binds `Repository` to `refs/heads/fixture-extension-probe` rather than the planning ref, the wheel RECORD is empty, and factory markers are opened on process-cwd paths, so a cold checkout with its own state directory does not own those side effects.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "1b1c5c6a5a1b2f666497362d87778c727cd5aaa279d360ed4cbd8f36932bc4a5",
+      "response": "Material defect: literal path mode and object kind are not inputs to refusal. `_extension_path_conflict` refuses solely from path-prefix occupancy and records the generic reason \"extension write would change a path type\", so an entry map chooses the AITM outcome with no 120000 blob line. The symlink case also `update-ref`s PLANNING before the attempt, which writes the planning ref. Non-completion then nulls `authorization.extension` and `owned_paths` before the guard receipt, so the independent registered authorization is dropped. The probe binds `Repository` to `refs/heads/fixture-extension-probe` rather than the planning ref, the wheel RECORD is empty, and factory markers are opened on process-cwd paths, so a cold checkout with its own state directory does not own those side effects."
+    }
+  ],
+  "round": "extensions-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "77695e7f52a1ebadb69324aa5bc5eae87c1ab60a3065e5724c5bea2f89238f60",
+  "packet_bytes": 31967,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17464,
+      "outputTokens": 6523,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02668388
+    }
+  },
+  "started_utc": "2026-12-02T04:49:15Z",
+  "ended_utc": "2026-12-02T04:50:55Z"
+}

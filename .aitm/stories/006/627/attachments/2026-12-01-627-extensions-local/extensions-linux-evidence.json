@@ -1,0 +1,301 @@
+{
+  "image": "sha256:57ea5aa3bc4a226dbd6ef4d09b00725ab4ae5163130fd766513c2a5858d06fae",
+  "platform": "linux-arm64 python 3.13.18, pytest 9.2.0",
+  "network": "none",
+  "samples": {
+    "before": {
+      "started_utc": "2026-12-02T04:58:51Z",
+      "ended_utc": "2026-12-02T04:58:58Z",
+      "pytest_wall_seconds": 6.47,
+      "git_direct": 2047,
+      "git_descendant": 35,
+      "git_phases": {
+        "setup": 85,
+        "call": 1997,
+        "teardown": 0,
+        "unattributed": 0
+      },
+      "python_audit": {
+        "git": 1142,
+        "uv": 1,
+        "aitm": 7
+      },
+      "nodes": {
+        "packages/aitm-core/tests/integration/test_c14.py::test_registered_write_and_event_survive_disabling_the_extension": {
+          "setup": 0.03283904097042978,
+          "call": 0.5590775420423597,
+          "teardown": 0.00015733414329588413,
+          "wall": 0.597339626
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_overlapping_enabled_declarations_refuse_mutation[extension-overlap]": {
+          "setup": 0.021832874976098537,
+          "call": 0.12097333301790059,
+          "teardown": 0.00012708292342722416,
+          "wall": 0.144026542
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_overlapping_enabled_declarations_refuse_mutation[core-overlap]": {
+          "setup": 0.02237962489016354,
+          "call": 0.12608195887878537,
+          "teardown": 0.00014595803804695606,
+          "wall": 0.149759208
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_foreign_registered_event_refuses_the_whole_operation": {
+          "setup": 0.021350333001464605,
+          "call": 0.17113024997524917,
+          "teardown": 0.00011970917694270611,
+          "wall": 0.193857
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_guard_refusal_records_outcome_without_extension_write_receipt": {
+          "setup": 0.020658374996855855,
+          "call": 0.22118345904164016,
+          "teardown": 0.0001158339437097311,
+          "wall": 0.243149417
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_extension_cannot_change_git_path_type[blob-as-parent]": {
+          "setup": 0.021052791038528085,
+          "call": 0.3910074590239674,
+          "teardown": 0.0001355418935418129,
+          "wall": 0.413382208
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_extension_cannot_change_git_path_type[directory-as-blob]": {
+          "setup": 0.02203904208727181,
+          "call": 0.3658392080105841,
+          "teardown": 0.00010883389040827751,
+          "wall": 0.389102875
+        },
+        "packages/aitm-core/tests/integration/test_c14.py::test_extension_cannot_write_through_tree_symlink": {
+          "setup": 0.024011458037421107,
+          "call": 0.19633049983531237,
+          "teardown": 0.00014883396215736866,
+          "wall": 0.221856916
+        },
+        "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy": {
+          "setup": 0.012388458009809256,
+          "call": 3.8828938759397715,
+          "teardown": 0.0001712918747216463,
+          "wall": 3.898193987
+        }
+      },
+      "cases_over_five_seconds": []
+    },
+    "after-1": {
+      "started_utc": "2026-12-02T04:58:58Z",
+      "ended_utc": "2026-12-02T04:58:59Z",
+      "pytest_wall_seconds": 0.41,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_phases": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0,
+        "unattributed": 0
+      },
+      "python_audit": {
+        "uv": 1
+      },
+      "nodes": {
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_registered_write_and_event_survive_disabling_the_extension": {
+          "setup": 0.001067416975274682,
+          "call": 0.03700549993664026,
+          "teardown": 0.00014816690236330032,
+          "wall": 0.043620458
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_overlapping_enabled_declarations_refuse_mutation[extension-overlap]": {
+          "setup": 0.0007257089018821716,
+          "call": 0.0016470830887556076,
+          "teardown": 0.00013275002129375935,
+          "wall": 0.003875959
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_overlapping_enabled_declarations_refuse_mutation[core-overlap]": {
+          "setup": 0.0005411671008914709,
+          "call": 0.0014957080129534006,
+          "teardown": 0.00010487507097423077,
+          "wall": 0.003215792
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_foreign_registered_event_refuses_the_whole_operation": {
+          "setup": 0.0005426669958978891,
+          "call": 0.002075041877105832,
+          "teardown": 0.00017899996601045132,
+          "wall": 0.004269333
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_guard_refusal_records_outcome_without_extension_write_receipt": {
+          "setup": 0.0005217499565333128,
+          "call": 0.0022404580377042294,
+          "teardown": 0.00010683294385671616,
+          "wall": 0.004093334
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_change_git_path_type[blob-as-parent]": {
+          "setup": 0.0005736250896006823,
+          "call": 0.0034087090753018856,
+          "teardown": 0.00010475004091858864,
+          "wall": 0.005186167
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_change_git_path_type[directory-as-blob]": {
+          "setup": 0.0005876659415662289,
+          "call": 0.0036209591198712587,
+          "teardown": 0.00010541686788201332,
+          "wall": 0.005443625
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_write_through_tree_symlink": {
+          "setup": 0.0005164169706404209,
+          "call": 0.0017190829385071993,
+          "teardown": 9.30840615183115e-05,
+          "wall": 0.003403708
+        },
+        "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy": {
+          "setup": 0.0008514581713825464,
+          "call": 0.13458199985325336,
+          "teardown": 0.00014033308252692223,
+          "wall": 0.136938584
+        }
+      },
+      "cases_over_five_seconds": []
+    },
+    "after-2": {
+      "started_utc": "2026-12-02T04:58:59Z",
+      "ended_utc": "2026-12-02T04:58:59Z",
+      "pytest_wall_seconds": 0.37,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_phases": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0,
+        "unattributed": 0
+      },
+      "python_audit": {
+        "uv": 1
+      },
+      "nodes": {
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_registered_write_and_event_survive_disabling_the_extension": {
+          "setup": 0.0009335828945040703,
+          "call": 0.033266207901760936,
+          "teardown": 0.00013441708870232105,
+          "wall": 0.039517167
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_overlapping_enabled_declarations_refuse_mutation[extension-overlap]": {
+          "setup": 0.0006692500319331884,
+          "call": 0.0019060841295868158,
+          "teardown": 0.00011462485417723656,
+          "wall": 0.003995834
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_overlapping_enabled_declarations_refuse_mutation[core-overlap]": {
+          "setup": 0.0006426658947020769,
+          "call": 0.0017067498993128538,
+          "teardown": 0.00011920812539756298,
+          "wall": 0.003726167
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_foreign_registered_event_refuses_the_whole_operation": {
+          "setup": 0.0005923749413341284,
+          "call": 0.0022560828365385532,
+          "teardown": 0.00017479201778769493,
+          "wall": 0.004426333
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_guard_refusal_records_outcome_without_extension_write_receipt": {
+          "setup": 0.0005465419963002205,
+          "call": 0.002171166939660907,
+          "teardown": 0.00012570805847644806,
+          "wall": 0.003932791
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_change_git_path_type[blob-as-parent]": {
+          "setup": 0.0006732500623911619,
+          "call": 0.004054291872307658,
+          "teardown": 0.00011849985457956791,
+          "wall": 0.006393917
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_change_git_path_type[directory-as-blob]": {
+          "setup": 0.0008691658731549978,
+          "call": 0.0035639998968690634,
+          "teardown": 0.00012458302080631256,
+          "wall": 0.006097459
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_write_through_tree_symlink": {
+          "setup": 0.000572750112041831,
+          "call": 0.002121542114764452,
+          "teardown": 0.00010241684503853321,
+          "wall": 0.004138041
+        },
+        "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy": {
+          "setup": 0.001060041831806302,
+          "call": 0.13346495805308223,
+          "teardown": 0.00014029094018042088,
+          "wall": 0.136160209
+        }
+      },
+      "cases_over_five_seconds": []
+    },
+    "after-3": {
+      "started_utc": "2026-12-02T04:58:59Z",
+      "ended_utc": "2026-12-02T04:59:00Z",
+      "pytest_wall_seconds": 0.4,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_phases": {
+        "setup": 0,
+        "call": 0,
+        "teardown": 0,
+        "unattributed": 0
+      },
+      "python_audit": {
+        "uv": 1
+      },
+      "nodes": {
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_registered_write_and_event_survive_disabling_the_extension": {
+          "setup": 0.00104674999602139,
+          "call": 0.03597337496466935,
+          "teardown": 0.00015308288857340813,
+          "wall": 0.04271975
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_overlapping_enabled_declarations_refuse_mutation[extension-overlap]": {
+          "setup": 0.0006527078803628683,
+          "call": 0.0016117498744279146,
+          "teardown": 0.00011675013229250908,
+          "wall": 0.0035825
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_overlapping_enabled_declarations_refuse_mutation[core-overlap]": {
+          "setup": 0.0006149169057607651,
+          "call": 0.0016099999193102121,
+          "teardown": 0.00012345798313617706,
+          "wall": 0.003553959
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_foreign_registered_event_refuses_the_whole_operation": {
+          "setup": 0.0005205001216381788,
+          "call": 0.0020936669316142797,
+          "teardown": 0.00011966703459620476,
+          "wall": 0.004047083
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_guard_refusal_records_outcome_without_extension_write_receipt": {
+          "setup": 0.0005700420588254929,
+          "call": 0.0025666248984634876,
+          "teardown": 0.00011795898899435997,
+          "wall": 0.004507458
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_change_git_path_type[blob-as-parent]": {
+          "setup": 0.0006449171341955662,
+          "call": 0.0037642500828951597,
+          "teardown": 0.00014175008982419968,
+          "wall": 0.005900875
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_change_git_path_type[directory-as-blob]": {
+          "setup": 0.0007379997987300158,
+          "call": 0.0038049588911235332,
+          "teardown": 0.00012974999845027924,
+          "wall": 0.005894583
+        },
+        "packages/aitm-core/tests/unit/test_c14_workflow.py::test_extension_cannot_write_through_tree_symlink": {
+          "setup": 0.0005226668436080217,
+          "call": 0.0017864999826997519,
+          "teardown": 9.812507778406143e-05,
+          "wall": 0.003540333
+        },
+        "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy": {
+          "setup": 0.0009158749599009752,
+          "call": 0.150829458842054,
+          "teardown": 0.00018233316950500011,
+          "wall": 0.15341025
+        }
+      },
+      "cases_over_five_seconds": []
+    }
+  }
+}
