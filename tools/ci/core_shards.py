@@ -12,7 +12,7 @@ from pathlib import Path
 from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
 
-SHARDS = tuple(f"git-{index}" for index in range(1, 6))
+SHARDS = tuple(f"git-{index}" for index in range(1, 5))
 DURATIONS_PATH = Path(__file__).with_name("core_integration_durations.json")
 DURATION_SCHEMA = "aitm.core-integration-timings/v1"
 UNMEASURED_MS = 4_000

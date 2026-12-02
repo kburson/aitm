@@ -26,7 +26,7 @@ def test_weighted_assignment_keeps_unit_and_integration_separate():
     weights = {node: 20_000 for node in nodes[130:133]}
     weights.update({node: 2_000 for node in nodes[133:]})
     lanes = core_shards.assign(nodes, weights)
-    assert list(lanes) == ["unit", "git-1", "git-2", "git-3", "git-4", "git-5"]
+    assert list(lanes) == ["unit", "git-1", "git-2", "git-3", "git-4"]
     assert lanes["unit"] == sorted(nodes[:130])
     assert sorted(node for shard in lanes.values() for node in shard) == sorted(nodes)
     assert all(lanes.values())
