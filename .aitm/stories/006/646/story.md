@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 646
 title: "[External adapters C01] Inventory external calls and integration witnesses"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/646"
 parent: 642
 children: []
 blocking: [645]
 blocked-by: []
 created: "2026-12-02T14:36:44Z"
-updated: "2026-12-02T14:48:27Z"
+updated: "2026-12-02T15:00:01Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -42,3 +42,5 @@ Primary locations: tools/ci/category_sweep_catalog.tsv, tools/ci/core_integratio
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Pickup plan and exact trunk baseline](plan/pickup.md).
+
+Linked PR [#700](https://github.com/kburson/aitm/pull/700) targets trunk. The collection baseline advanced to `fc956f6194acba5db88828796286235606cdc582` when #698 added seven Usage unit cases. Fresh collection and the inventory use that exact baseline.
