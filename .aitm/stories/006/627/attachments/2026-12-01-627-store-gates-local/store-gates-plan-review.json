@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "9e564c66012d1e2d375d20408eed8f49fccb08183fad56a343a4dcd800cb603f",
+  "response": "PASS",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "9e564c66012d1e2d375d20408eed8f49fccb08183fad56a343a4dcd800cb603f",
+      "response": "PASS"
+    }
+  ],
+  "round": "store-gates-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "58e9b9b837aeae49b18dc8b425398e5841409e090a0b3e3469f58e61241425ae",
+  "packet_bytes": 25430,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16366,
+      "outputTokens": 6734,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02636768
+    }
+  },
+  "started_utc": "2026-12-02T05:33:32Z",
+  "ended_utc": "2026-12-02T05:35:11Z"
+}
