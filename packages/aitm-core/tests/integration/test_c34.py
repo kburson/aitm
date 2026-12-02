@@ -4,7 +4,7 @@ import sys
 from dataclasses import replace
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from json import loads
+from json import dumps, loads
 from pathlib import Path
 from shutil import which
 from subprocess import run
@@ -113,14 +113,16 @@ dependencies = ["fixture-dep @ {wheel_url}"]
     )
 
 
-@pytest.fixture
-def provision_authority(tmp_path, monkeypatch):
-    repo = CapturedRepository(tmp_path / "worktree")
+def seed_capture_authority(root, *, declared=()):
+    repo = CapturedRepository(root)
     genesis = repo.genesis.revision
+    settings = configured_settings(genesis)
+    if declared:
+        settings = settings.replace("inputs = []", f"inputs = {dumps(declared)}")
     code = repo.create_commit(
         repo.tip_at(DEFAULT),
-        {".aitm.toml": configured_settings(genesis).encode(), WORKFLOW: WORKFLOW_BYTES},
-        "Committed deny policy",
+        {".aitm.toml": settings.encode(), WORKFLOW: WORKFLOW_BYTES},
+        "Captured verification policy",
     )
     repo.refs[DEFAULT] = code.revision
     repo.anchor_remote(CODE_REMOTE, DEFAULT)
@@ -154,6 +156,13 @@ def provision_authority(tmp_path, monkeypatch):
         paths=(),
     )
     Workspace(anchor).persist(binding)
+    return anchor, binding
+
+
+@pytest.fixture
+def provision_authority(tmp_path, monkeypatch):
+    anchor, binding = seed_capture_authority(tmp_path / "worktree")
+    repo = anchor.repository
 
     def repository(path, ref):
         assert path == repo.root and ref in {PLANNING, "refs/heads/aitm-prepare-probe"}
