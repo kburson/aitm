@@ -1,0 +1,24 @@
+{
+  "head": "89d1ccadd25668d8c94f460a2ab1ad27a424081a",
+  "platform": "Linux aarch64 Docker and Python 3.13.18",
+  "coverage": "disabled",
+  "history": "existing pinned local objects mounted read-only",
+  "fixture": "exact git archive and a temporary local repository directory for object lookup",
+  "network": "disabled during test",
+  "process_denial": "installed /usr/bin/git replaced by a failing test sentinel",
+  "started_utc": "2026-12-02T07:58:03Z",
+  "ended_utc": "2026-12-02T07:58:10Z",
+  "measured_start_counts": {
+    "direct_git": 0,
+    "descendant_git": 0,
+    "python_launch_attempts": 8
+  },
+  "cases": [
+    "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_has_no_public_fixture_seam",
+    "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_on_production_anchor",
+    "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_qualifies_post_supervisor_anchor",
+    "tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_real_seed_parity_at_historical_pin"
+  ],
+  "passed": 4,
+  "subtests_passed": 10
+}

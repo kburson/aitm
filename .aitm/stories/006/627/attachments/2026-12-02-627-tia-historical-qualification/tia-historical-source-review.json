@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "89d1ccadd25668d8c94f460a2ab1ad27a424081a",
+  "merge": "ec6eae96d7f913b859fdf83c838662f222d404b7",
+  "tree": "b0880f7f72b1906750565b88dc380dea992ac311",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta stays inside the three exact CLI cases and adjacent helpers, with no production or workflow edits and no vendored checkout. seed_history opens the local store through locked Dulwich, rehashes both pinned commit bodies (8799c5a445dd4b51d499132e9a314b64796ae918 and 4ae28dba1493c2171bd8097e58195198c4001a51) and each blob, rebuilds trees to the committed tree ids, and materializes only the selected anchor via detach; a missing object still fails closed, with no subprocess, network, ref update, or credential use. ReportCli keeps fresh -B -E -s children, importtime only when tracing, a bounded manifest outside the scratch checkout, the snapshot Git seam, and runpy __main__. The parent audit allows only that exact child; the child rejects every process event and does not import pytest, aitm_usage, path_map, or tools.ci.tia.local. The shared manifest reader is factored without changing local CLI behavior (cwd check remains on restore). The negative case still binds sandbox authority only in the parent and expects production snapshot-unavailable; historical counts, digest anchor, M status, persistent bytes, unqualified-base refusal, and import traces stay. Before/after samples match: legacy Git 34/4 versus 0/0 under exec denial, Python launches 24 then 8/8/8 (the eight child runs), and coverage drops only 23 lines and 10 branches (784/204 to 761/194) with statement count 3848 unchanged. Dev #627 and draft #628 stay pending whole-suite qualification.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "89d1ccadd25668d8c94f460a2ab1ad27a424081a",
+      "merge": "ec6eae96d7f913b859fdf83c838662f222d404b7",
+      "tree": "b0880f7f72b1906750565b88dc380dea992ac311",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta stays inside the three exact CLI cases and adjacent helpers, with no production or workflow edits and no vendored checkout. seed_history opens the local store through locked Dulwich, rehashes both pinned commit bodies (8799c5a445dd4b51d499132e9a314b64796ae918 and 4ae28dba1493c2171bd8097e58195198c4001a51) and each blob, rebuilds trees to the committed tree ids, and materializes only the selected anchor via detach; a missing object still fails closed, with no subprocess, network, ref update, or credential use. ReportCli keeps fresh -B -E -s children, importtime only when tracing, a bounded manifest outside the scratch checkout, the snapshot Git seam, and runpy __main__. The parent audit allows only that exact child; the child rejects every process event and does not import pytest, aitm_usage, path_map, or tools.ci.tia.local. The shared manifest reader is factored without changing local CLI behavior (cwd check remains on restore). The negative case still binds sandbox authority only in the parent and expects production snapshot-unavailable; historical counts, digest anchor, M status, persistent bytes, unqualified-base refusal, and import traces stay. Before/after samples match: legacy Git 34/4 versus 0/0 under exec denial, Python launches 24 then 8/8/8 (the eight child runs), and coverage drops only 23 lines and 10 branches (784/204 to 761/194) with statement count 3848 unchanged. Dev #627 and draft #628 stay pending whole-suite qualification."
+    }
+  ],
+  "round": "tia-historical-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "18f63851386d6774c4ad71a8441190de441d905c70d76985cad937a3e8884b42",
+  "packet_bytes": 20691,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16078,
+      "outputTokens": 12694,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03833024
+    }
+  },
+  "started_utc": "2026-12-02T07:55:53Z",
+  "ended_utc": "2026-12-02T07:58:46Z"
+}
