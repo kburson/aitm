@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+shared-fixture-before,packages/aitm-core/tests/integration/test_shared_fixture.py::test_shared_fixture,0.0006450004875659943,1.395548166707158,0.00013595819473266602,1.3963291253894567,1.400368,50,23,0,73,0
+shared-fixture-after-1,packages/aitm-core/tests/unit/test_shared_fixture.py::test_shared_fixture,0.0006407499313354492,0.0036419155076146126,7.416680455207825e-05,0.00435683224350214,0.008407,0,0,0,0,0
+shared-fixture-after-2,packages/aitm-core/tests/unit/test_shared_fixture.py::test_shared_fixture,0.0007042922079563141,0.004613500088453293,0.00010445807129144669,0.005422250367701054,0.009484,0,0,0,0,0
+shared-fixture-after-3,packages/aitm-core/tests/unit/test_shared_fixture.py::test_shared_fixture,0.0006047915667295456,0.0036830417811870575,7.391627877950668e-05,0.00436174962669611,0.008289,0,0,0,0,0

@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "ed8093e78a63b363e92cb93deb004bdaafc2d42b43f27bfe6f9732d908b2068a",
+  "response": "PASS. No material behavior, scope, or qualification defect. State separation matches the legacy case: distinct scratch dirs and writer refs, shared immutable objects, separate transport-ref views, README and shared tip seeded on both, canonical tip unchanged across the before-push barrier, then advanced only after real Publisher._push returns; lost ACK leaves the right writer pinned until the explicit simulated fetch makes the published object readable. Exact origin and force-with-lease stay on the real _push path and are journaled. Retained evidence still has the trace, lease push, porcelain command, fault order, seed-71 schedule, and failed cleanup-proof schedule, with workspace cleanup and no production or real process launch.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "ed8093e78a63b363e92cb93deb004bdaafc2d42b43f27bfe6f9732d908b2068a",
+      "response": "PASS. No material behavior, scope, or qualification defect. State separation matches the legacy case: distinct scratch dirs and writer refs, shared immutable objects, separate transport-ref views, README and shared tip seeded on both, canonical tip unchanged across the before-push barrier, then advanced only after real Publisher._push returns; lost ACK leaves the right writer pinned until the explicit simulated fetch makes the published object readable. Exact origin and force-with-lease stay on the real _push path and are journaled. Retained evidence still has the trace, lease push, porcelain command, fault order, seed-71 schedule, and failed cleanup-proof schedule, with workspace cleanup and no production or real process launch."
+    }
+  ],
+  "round": "shared-fixture-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "39c988170e3eb978a9ba0dc3b09fb4690c3eb2065dd676fb1370cdb770033932",
+  "packet_bytes": 19445,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14168,
+      "outputTokens": 11327,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03424276
+    }
+  },
+  "started_utc": "2026-12-02T06:01:57Z",
+  "ended_utc": "2026-12-02T06:05:22Z"
+}

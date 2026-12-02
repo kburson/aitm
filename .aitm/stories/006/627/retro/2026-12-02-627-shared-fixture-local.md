@@ -1,0 +1,11 @@
+# Shared-store fixture schedule and recovery local qualification
+
+The replacement keeps production Publisher ancestry and exact lease calls against seeded independent clone/ref facts. Before the worker proceeds, the shared tip remains unchanged. An injected acknowledgement loss follows actual acceptance in the fake endpoint, and the other writer stays pinned. The second clone first reads the published object after its simulated fetch. The repeatable schedule retains exact outcomes, four fault injections, lease argv and the intentional failed trace. Both fixture checkout paths and the remote scratch path are cleaned.
+
+One legacy case passed in 2.38 seconds on the locked macOS arm64 host with 50 direct and 23 descendant Git starts, all in its call phase. Three coverage-off replacement runs passed in 0.16, 0.17 and 0.16 seconds with zero Git or audited process starts. No case exceeded five seconds. Git-exec denial stopped the legacy setup and passed the replacement. The phase CSV gives collection-to-case context and exact case setup, call and teardown. Git batch stdin and native launches that bypass both observers remain trace gaps.
+
+The case moves to Core unit. The unique Core count stays at 1,510, with 1,494 unit and 16 integration. All unit and eight Core tooling tests passed. Same-scope fresh unit-only coverage stayed at 15,634 of 18,178 lines and 4,217 of 5,888 branches. Exact legacy head dfb0fea7e57991fadc215bf762d6eab530c6afae and replacement e4e71d339df831a6c204e770b4670055f6a005d6 used base a506d168498595d62bb7cc8ca36ad869e87065cd. The independent exact Grok 4.7 plan verdict passed before edits.
+
+- [Exact plan](../plan/2026-12-02-627-shared-fixture-plan.md) and [independent verdict](../attachments/2026-12-02-627-shared-fixture-local/shared-fixture-plan-review.json)
+- [Matched timings and counts](../attachments/2026-12-02-627-shared-fixture-local/shared-fixture-local-evidence.json), [phase timings](../attachments/2026-12-02-627-shared-fixture-local/shared-fixture-node-timings.csv) and [legacy argv](../attachments/2026-12-02-627-shared-fixture-local/shared-fixture-before-git-argv.jsonl.gz)
+- [Core unit-only coverage before](../attachments/2026-12-02-627-shared-fixture-local/shared-fixture-unit-coverage-before.json.gz) and [after](../attachments/2026-12-02-627-shared-fixture-local/shared-fixture-unit-coverage-after.json.gz)
