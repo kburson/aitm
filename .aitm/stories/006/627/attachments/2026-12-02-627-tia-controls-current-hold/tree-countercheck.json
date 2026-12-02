@@ -1,0 +1,21 @@
+{
+  "predecessor": "89d1ccadd25668d8c94f460a2ab1ad27a424081a",
+  "prospective_tree": "6e57153c4aaa3a832f26ce54b99e7d4c6eccd7b7",
+  "helper_source_sha256": "37c762cd370392acec986a9586ef0d1778111c592ae60cd69abbd10c4b8b6aff",
+  "method": "TiaRepository full-path inputs versus independently built Dulwich hierarchy and raw bytes for root, tools and ci trees",
+  "process_starts": 0,
+  "trees": {
+    "base": {
+      "tree": "3c90e7be21430511957700aa6ddacce1c73398c1",
+      "intermediate_tools": "5787258e9233bb131d23c99c5dfdabe695680854",
+      "intermediate_ci": "b85b46a264a47cc5d14e37fd1f2eaa206a5b2d4c",
+      "raw_leaf_count": 3
+    },
+    "tested": {
+      "tree": "92105b4a44c06310f22126e577c08754e0a90afa",
+      "intermediate_tools": "b62834c9d6090927894b1730311d2b99466c3057",
+      "intermediate_ci": "50b3aa19df7cb826f2f8d027db51bedcd798e24d",
+      "raw_leaf_count": 3
+    }
+  }
+}

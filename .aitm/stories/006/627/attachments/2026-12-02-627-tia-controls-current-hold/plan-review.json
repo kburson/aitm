@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "57e5a8541910037872270c0c590ac463aca358c0c932e9ae00f88590b003b052",
+  "response": "FAIL. The shared helper contract is one-level seed_tree entries: tree() maps a single component name to (mode, oid). git_tree now passes full path keys such as b\"tools/ci/mode.py\" and b\"tools/ci/link.py\" in one seed_tree call and drops the path partition that built intermediate 040000 trees. That breaks the precise-tree fixture contract required for hosted snapshot and control parsing, including raw-path R100, 100644-to-100755 M, and regular-to-symlink T. Assertions, test IDs, parent order, adapter exclusion, and the stated post-PASS gates are otherwise intact.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "57e5a8541910037872270c0c590ac463aca358c0c932e9ae00f88590b003b052",
+      "response": "FAIL. The shared helper contract is one-level seed_tree entries: tree() maps a single component name to (mode, oid). git_tree now passes full path keys such as b\"tools/ci/mode.py\" and b\"tools/ci/link.py\" in one seed_tree call and drops the path partition that built intermediate 040000 trees. That breaks the precise-tree fixture contract required for hosted snapshot and control parsing, including raw-path R100, 100644-to-100755 M, and regular-to-symlink T. Assertions, test IDs, parent order, adapter exclusion, and the stated post-PASS gates are otherwise intact."
+    }
+  ],
+  "round": "tia-controls-current-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "ad869e735cf5a9f514bc60a33581161c914528d9908542d32186194f5cde540c",
+  "packet_bytes": 7016,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 11954,
+      "outputTokens": 8348,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02666008
+    }
+  },
+  "started_utc": "2026-12-02T11:09:29Z",
+  "ended_utc": "2026-12-02T11:11:52Z"
+}
