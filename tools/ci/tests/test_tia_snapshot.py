@@ -18,22 +18,6 @@ from tia.snapshot import (
 )
 from tia_git_fixture import TiaRepository, guard_processes
 
-GIT = "/usr/bin/git"
-
-
-def git(repo, *args, data=None):
-    env = {
-        name: value for name, value in os.environ.items() if not name.startswith("GIT_")
-    }
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    return subprocess.run(
-        [GIT, "-C", str(repo), *args],
-        input=data,
-        check=True,
-        capture_output=True,
-        env=env,
-    ).stdout
-
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch, request):
@@ -44,26 +28,15 @@ def repo(tmp_path, monkeypatch, request):
 
 
 def blob(repo, content):
-    if isinstance(repo, TiaRepository):
-        return repo.seed_object("blob", content)
-    return git(repo, "hash-object", "-w", "--stdin", data=content).decode().strip()
+    return repo.seed_object("blob", content)
 
 
 def tree(repo, entries):
-    if isinstance(repo, TiaRepository):
-        return repo.seed_tree({name: (mode, oid) for name, mode, _, oid in entries})
-    records = b"".join(
-        f"{mode} {kind} {oid}\t".encode() + name + b"\0"
-        for name, mode, kind, oid in entries
-    )
-    return git(repo, "mktree", "-z", "--missing", data=records).decode().strip()
+    return repo.seed_tree({name: (mode, oid) for name, mode, _, oid in entries})
 
 
 def commit(repo, tree_id, *parents, message="fixture"):
-    if isinstance(repo, TiaRepository):
-        return repo.commit_tree(tree_id, parents, message)
-    args = [value for parent in parents for value in ("-p", parent)]
-    return git(repo, "commit-tree", tree_id, *args, "-m", message).decode().strip()
+    return repo.commit_tree(tree_id, parents, message)
 
 
 def hosted_request(base, tested, tested_tree, head=None):
