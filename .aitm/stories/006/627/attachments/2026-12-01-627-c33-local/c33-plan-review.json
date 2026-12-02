@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "3ca884766109fe1b4fa4fe409b961c7dc94df6094602ef2f05788adff93eae0e",
+  "response": "The plan keeps C33 on the integration lane and preserves each legacy filesystem assertion with real objects: external private capture parent, NUL source bytes despite export-ignore, declared extra bytes, dropped scratch, distinct inodes, sealed non-writable executable mode, branch commit and manifest digest, applicability, extra-directory omission, hard-link inode sharing, forged manifest payload, live source edit versus unchanged export, byte drift, missing glob, symlink refusal, concurrent _read_extra mutation, output overlap, in-worktree parent, refused-directory cleanup, restored applicability, and stale capture after a later committed byte change. Production decisions stay in real Workspace.require, installed state, policy preflight, and capture: lineage and symbolic-ref must match the bound branch, ls-tree 100644/100755 supplies the executable bit, write bits are sealed only on the export, and export-ignore does not drop a tracked blob. Git replacement is limited to this test's adapter responses\u2014tracked mode on the seeded tree coordinate, cached versus untracked listing, dirty state from worktree bytes and executable bits, workspace paths for extra discovery, and commit advancement\u2014while the shared C34 seed is only the setup vehicle and C33 commits its own fixtures/*.txt input policy. No material defect.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "3ca884766109fe1b4fa4fe409b961c7dc94df6094602ef2f05788adff93eae0e",
+      "response": "The plan keeps C33 on the integration lane and preserves each legacy filesystem assertion with real objects: external private capture parent, NUL source bytes despite export-ignore, declared extra bytes, dropped scratch, distinct inodes, sealed non-writable executable mode, branch commit and manifest digest, applicability, extra-directory omission, hard-link inode sharing, forged manifest payload, live source edit versus unchanged export, byte drift, missing glob, symlink refusal, concurrent _read_extra mutation, output overlap, in-worktree parent, refused-directory cleanup, restored applicability, and stale capture after a later committed byte change. Production decisions stay in real Workspace.require, installed state, policy preflight, and capture: lineage and symbolic-ref must match the bound branch, ls-tree 100644/100755 supplies the executable bit, write bits are sealed only on the export, and export-ignore does not drop a tracked blob. Git replacement is limited to this test's adapter responses\u2014tracked mode on the seeded tree coordinate, cached versus untracked listing, dirty state from worktree bytes and executable bits, workspace paths for extra discovery, and commit advancement\u2014while the shared C34 seed is only the setup vehicle and C33 commits its own fixtures/*.txt input policy. No material defect."
+    }
+  ],
+  "round": "c33-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "b6efd8eaecffe97d14f2bbe08c1ed91d3d2fac754a54931e870052b1ad3ccde3",
+  "packet_bytes": 17069,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14010,
+      "outputTokens": 15498,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04264416
+    }
+  },
+  "started_utc": "2026-12-02T03:58:35Z",
+  "ended_utc": "2026-12-02T04:02:48Z"
+}
