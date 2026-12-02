@@ -1,0 +1,60 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-q",
+    "tools/ci/tests",
+    "tools/board_sync/tests",
+    "tools/story_dashboard/tests"
+  ],
+  "started_utc": "2026-12-02T11:17:05.113140+00:00",
+  "ended_utc": "2026-12-02T11:18:00.051878+00:00",
+  "elapsed_seconds": 54.938738107681274,
+  "collection_from_process_start_seconds": 0.9404070377349854,
+  "exit_code": 0,
+  "collected": 852,
+  "outcomes": {
+    "passed": 852
+  },
+  "git": {
+    "direct": 869,
+    "descendant": 0
+  },
+  "git_attribution": {
+    "tagged": 829,
+    "timing": 40,
+    "unattributed": 0
+  },
+  "git_by_module": {
+    "tools/ci/tests/test_tia_controls.py": 861,
+    "tools/ci/tests/test_tia_git_adapter.py": 8
+  },
+  "python_process_attempts_by_executable": {
+    "python": 125,
+    "ssh-keygen": 6,
+    "aitm-usage": 2,
+    "markdownlint": 3,
+    "yamllint": 3,
+    "git": 869,
+    "uv": 5,
+    "gh": 69
+  },
+  "over_five_seconds": []
+}
