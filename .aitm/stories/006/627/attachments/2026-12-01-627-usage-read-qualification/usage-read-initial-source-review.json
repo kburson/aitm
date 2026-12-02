@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "92c6384cccff7a5108d0d0e87d2d5d7b13573986",
+  "merge": "7703c4dbdcf2c19637f06064961ead999fc3f4b1",
+  "tree": "bb67c8271f24ffe2d482c0aaef144482edce36cf",
+  "decision": "PASS",
+  "response": "Preserved proof: scoped edits stay inside the two CLI tests, five Core export cases, both mode cases, the stream-cap test, PinnedEvidence/pinned CLI fixture support, and catalog categories. Mode facts are copied per commit with default 100644; both 120000 cases keep the original payload and the report case reopens the prior artifact. Stream cap calls production PinnedTree.paths, stubs Popen and os.read, crosses _MAX_INPUT_TOTAL, and kills the live listing child with the established EffortError. Core export still uses production export plus the SQLite receiver. Both fresh CLI cases run aitm_usage.effort.cli through runpy after one PinnedTree._read patch; parent spawn is only the trusted interpreter argv (5 Python launches) and the child blocks every process event. Catalog rows match: two fresh interpreters stay systems-integration, four receiver cases become local-integration, and the two mode cases plus the stream cap become fast-unit. Matched runs drop the legacy 944/71 Git starts to 0/0 while unit line and branch coverage rise on an unchanged statement count. Keep #627 Dev and #628 draft while the full-suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "92c6384cccff7a5108d0d0e87d2d5d7b13573986",
+      "merge": "7703c4dbdcf2c19637f06064961ead999fc3f4b1",
+      "tree": "bb67c8271f24ffe2d482c0aaef144482edce36cf",
+      "decision": "PASS",
+      "response": "Preserved proof: scoped edits stay inside the two CLI tests, five Core export cases, both mode cases, the stream-cap test, PinnedEvidence/pinned CLI fixture support, and catalog categories. Mode facts are copied per commit with default 100644; both 120000 cases keep the original payload and the report case reopens the prior artifact. Stream cap calls production PinnedTree.paths, stubs Popen and os.read, crosses _MAX_INPUT_TOTAL, and kills the live listing child with the established EffortError. Core export still uses production export plus the SQLite receiver. Both fresh CLI cases run aitm_usage.effort.cli through runpy after one PinnedTree._read patch; parent spawn is only the trusted interpreter argv (5 Python launches) and the child blocks every process event. Catalog rows match: two fresh interpreters stay systems-integration, four receiver cases become local-integration, and the two mode cases plus the stream cap become fast-unit. Matched runs drop the legacy 944/71 Git starts to 0/0 while unit line and branch coverage rise on an unchanged statement count. Keep #627 Dev and #628 draft while the full-suite launch budget is open."
+    }
+  ],
+  "round": "usage-read-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "6892a336a34b14aebef73f15db90dc9cf9b6c45116e8d09865ec69f1e7ac9d71",
+  "packet_bytes": 31738,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 19499,
+      "outputTokens": 18494,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.05248852
+    }
+  },
+  "started_utc": "2026-12-02T05:21:18Z",
+  "ended_utc": "2026-12-02T05:26:18Z"
+}

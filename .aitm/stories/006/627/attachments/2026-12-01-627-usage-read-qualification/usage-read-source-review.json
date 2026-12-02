@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "b1f70c518afe58019132d0f2982b0be25d9fe500",
+  "merge": "b1c034711712b8763dc3fd3a075a572bd33d2b29",
+  "tree": "1a898b5f33bce5d15f182df9c9e8a39656ea2c0f",
+  "decision": "PASS",
+  "response": "PASS. The full scoped delta matches plan f2e9ad645875f64530b5330d748b8bd66891386da713ab3092ee3c21fb386dea and the qualified predecessor. PinnedEvidence stores per-commit mode snapshots defaulting to 100644; both 120000 cases keep the original payload and the report case still reopens the prior pin. The stream-cap test drives real PinnedTree.paths, stubs only Popen and the read pipe with exact git argv, asserts the 2-byte read, kill of the live listing child, and EffortError, and does not swap PinnedEvidence._read. Five core-export cases use seeded evidence; production export and the SQLite receiver stay in process. Both fresh-process CLI cases launch only sys.executable plus the bootstrap, patch only PinnedTree._read, run aitm_usage.effort.cli through runpy, and keep exact stdout, repeat-export, JSON/text, key sanitization, and rate-card checks. The child audit hook forbids every process event. Catalog node IDs are unchanged: both CLI cases stay systems-integration, the four receiver cases are local-integration, and both special-mode cases plus the stream cap are fast-unit. The only successor change, the parent guard, allows subprocess.Popen only when args[0] is the installed interpreter, args[1] is the exact argv list or subprocess.list2cmdline of that argv, and args[2] is the scratch cwd, which is the Windows (None, command-line, cwd, env) failure mode from run 46816445301. Matched coverage-off runs drop Git from 944/71 to 0/0 with five Python launches, the two fresh CLI invocations. Coverage moves 17378 to 17400 lines and 5061 to 5067 branches with the same statement and branch totals. Windows 46816720964 and portability 46816721044 passed at this merge. No material defect. Keep #627 Dev and #628 draft while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "b1f70c518afe58019132d0f2982b0be25d9fe500",
+      "merge": "b1c034711712b8763dc3fd3a075a572bd33d2b29",
+      "tree": "1a898b5f33bce5d15f182df9c9e8a39656ea2c0f",
+      "decision": "PASS",
+      "response": "PASS. The full scoped delta matches plan f2e9ad645875f64530b5330d748b8bd66891386da713ab3092ee3c21fb386dea and the qualified predecessor. PinnedEvidence stores per-commit mode snapshots defaulting to 100644; both 120000 cases keep the original payload and the report case still reopens the prior pin. The stream-cap test drives real PinnedTree.paths, stubs only Popen and the read pipe with exact git argv, asserts the 2-byte read, kill of the live listing child, and EffortError, and does not swap PinnedEvidence._read. Five core-export cases use seeded evidence; production export and the SQLite receiver stay in process. Both fresh-process CLI cases launch only sys.executable plus the bootstrap, patch only PinnedTree._read, run aitm_usage.effort.cli through runpy, and keep exact stdout, repeat-export, JSON/text, key sanitization, and rate-card checks. The child audit hook forbids every process event. Catalog node IDs are unchanged: both CLI cases stay systems-integration, the four receiver cases are local-integration, and both special-mode cases plus the stream cap are fast-unit. The only successor change, the parent guard, allows subprocess.Popen only when args[0] is the installed interpreter, args[1] is the exact argv list or subprocess.list2cmdline of that argv, and args[2] is the scratch cwd, which is the Windows (None, command-line, cwd, env) failure mode from run 46816445301. Matched coverage-off runs drop Git from 944/71 to 0/0 with five Python launches, the two fresh CLI invocations. Coverage moves 17378 to 17400 lines and 5061 to 5067 branches with the same statement and branch totals. Windows 46816720964 and portability 46816721044 passed at this merge. No material defect. Keep #627 Dev and #628 draft while the suite launch budget is open."
+    }
+  ],
+  "round": "usage-read-source-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "24ce61f496ab268fa15123dbe12dd8d6bea82b0e071eee6e3fd0b765a22d80ab",
+  "packet_bytes": 32189,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 19633,
+      "outputTokens": 5583,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0262412
+    }
+  },
+  "started_utc": "2026-12-02T05:26:42Z",
+  "ended_utc": "2026-12-02T05:27:51Z"
+}

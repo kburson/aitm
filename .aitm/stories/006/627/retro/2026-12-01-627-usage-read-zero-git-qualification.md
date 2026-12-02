@@ -1,0 +1,13 @@
+# Exact Usage pinned-read and Core export qualification
+
+The nine replacements keep the real bounded reader, pinned modes and retained bytes, production export, the SQLite v1 receiver, and the fresh interpreter CLI. The corrected candidate recorded zero Git starts in three samples with a 0.86-second median. The legacy run took 16.83 seconds and recorded 944 direct and 71 descendant starts. Five Python CLI launches per sample were retained. Fresh comparable Usage unit-only coverage gained 22 lines and six branches. [Corrected local evidence](https://github.com/kburson/aitm/blob/969b6a97c2d7156d7bb9b9bb2c8df7355d62f428/.aitm/stories/006/627/retro/2026-12-01-627-usage-read-local.md)
+
+Exact corrected head b1f70c518afe58019132d0f2982b0be25d9fe500 against a506d168498595d62bb7cc8ca36ad869e87065cd ran as merge b1c034711712b8763dc3fd3a075a572bd33d2b29 and tree 1a898b5f33bce5d15f182df9c9e8a39656ea2c0f. Both required hosted workflows, effort portability, Windows wheel checks, the independent exact recovery source review, and the trusted exact-base verifier passed. Hosted Core had 1,455 unit and 55 integration cases. Hosted Usage had 1,647 unit and 139 integration cases. The integration shares were 3.64% and 7.78%. Both packages passed their 92% unit floors and strict 8% integration limits. [Repository CI](https://github.com/kburson/aitm/actions/runs/46816720965) · [Core CI](https://github.com/kburson/aitm/actions/runs/46816720981) · [Effort portability](https://github.com/kburson/aitm/actions/runs/46816721044) · [Windows wheel checks](https://github.com/kburson/aitm/actions/runs/46816720964)
+
+The initial exact source review passed, then Windows rejected the subprocess guard's POSIX argument-list expectation. The corrected test explicitly selects the interpreter and compares the exact platform argument representation and scratch cwd. The initial run and both source verdicts are retained. The full-suite launch ceiling remains open. #627 stays in Dev and #628 stays draft. [Initial Windows failure](https://github.com/kburson/aitm/actions/runs/46816445301)
+
+- [Hosted readback](../attachments/2026-12-01-627-usage-read-qualification/usage-read-hosted.json)
+- [Exact recovery source review](../attachments/2026-12-01-627-usage-read-qualification/usage-read-source-review.json) and [initial source review](../attachments/2026-12-01-627-usage-read-qualification/usage-read-initial-source-review.json)
+- [Windows and portability checkout evidence](../attachments/2026-12-01-627-usage-read-qualification/usage-read-platform-checkout.json)
+- [Trusted verifier](../attachments/2026-12-01-627-usage-read-qualification/usage-read-verifier.json)
+- [UTC engagement and waits](../attachments/2026-12-01-627-usage-read-qualification/usage-read-engagement.json)
