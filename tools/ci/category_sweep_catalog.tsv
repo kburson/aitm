@@ -676,6 +676,13 @@ packages/aitm-usage/tests/test_isolated_qualification.py::test_reader_exceptions
 packages/aitm-usage/tests/test_isolated_qualification.py::test_revocation_is_terminal_and_writer_thread_is_private	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_signed_supersession_invalidates_the_prior_generation	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_valid_owner_signature_is_bound_to_revision_and_lease	systems-integration	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_approved_wheel_preserves_exact_contents	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_bad_digest_refuses_before_interpreter	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_dry_run_install_reports_exact_plan_without_writes	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_dry_run_refuses_incompatible_registration[install-over-other-wheel]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_dry_run_refuses_incompatible_registration[upgrade-without-service]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_wheel_refuses_invalid_metadata[dependency]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_unit.py::test_wheel_refuses_invalid_metadata[missing-entry-point]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_before_private_creation[control-inside-state-existing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_before_private_creation[control-inside-state-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_before_private_creation[equal-existing]	fast-unit	yes	yes
