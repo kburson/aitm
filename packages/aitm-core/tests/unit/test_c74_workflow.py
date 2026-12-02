@@ -1,28 +1,26 @@
-"""Exercise installed entity authoring against a real local and shared planning store."""
+"""Exercise installed entity authoring against seeded Git transport."""
 
 from hashlib import sha256
 from json import loads
 from pathlib import Path, PurePosixPath
 
 from aitm_core.models.binding import EntityRef
-from aitm_core.services import preflight_policy
-from aitm_core.setup.init import _record_installation
 from aitm_core.store.workspace import Workspace
-from tests.integration.test_c08 import git
-from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c09 import describe_args
-from tests.integration.test_c16 import cli
+from tests.support.workspace_publication import (
+    workspace_publication as workspace_publication,
+)
 
 
-def test_entity_authoring(topology, tmp_path):
-    installation = topology.policy.installation
-    policy = preflight_policy(installation).policy
-    assert policy is not None
-    _record_installation(installation, policy.revision)
-    options = describe_args(topology, tmp_path)[-4:]
-    root = topology.local
-    repo = installation.repository
-
+def test_entity_authoring(publication_workspace, tmp_path):
+    fixture = publication_workspace({})
+    installation, repo, cli = fixture.installation, fixture.repo, fixture.cli
+    root = repo.root
+    options = (
+        "--anchor",
+        str(fixture.anchor),
+        "--installation",
+        str(fixture.descriptor),
+    )
     idea = cli(root, "idea", "add", "Sketch", *options)["entity"]
     draft = cli(root, "draft", "new", "Build", *options)["entity"]
     opened = cli(root, "idea", "open", idea["identity"], "--session", "writer")
@@ -44,6 +42,10 @@ def test_entity_authoring(topology, tmp_path):
     assert idea_binding["scope"] == idea
     assert draft_binding["scope"] == draft
     assert draft_binding["branch"] is None
+    assert {item["path"] for item in draft_binding["paths"]} == {
+        draft["document"],
+        attachment,
+    }
 
     def coordinates(entity, binding, *, holder="writer", generation=None):
         return (
@@ -94,8 +96,7 @@ def test_entity_authoring(topology, tmp_path):
     local_change = original + b"Unsynced idea\n"
     shared_change = original + b"Concurrent idea\n"
     document.write_bytes(local_change)
-    git(topology.planning, "pull", "--ff-only", "-q")
-    topology.advance_planning(idea["document"], shared_change)
+    repo.advance_shared(idea["document"], shared_change)
     unbound = cli(root, "unbind", *idea_args)
     assert unbound["local"] == "conflict", unbound
     recovery = Path(unbound["recovery"])
@@ -140,9 +141,14 @@ def test_entity_authoring(topology, tmp_path):
     assert result["publication"] == "verified", result
     after = repo.tip()
     assert repo.parent(after) == before.revision
-    (tombstone,) = git(
-        root, "ls-tree", "-r", "--name-only", after.tree, ".aitm/drafts/discarded"
-    ).splitlines()
+    (tombstone,) = (
+        repo._git(
+            "ls-tree", "-r", "--name-only", "-z", after.tree, ".aitm/drafts/discarded"
+        )
+        .decode()
+        .rstrip("\0")
+        .split("\0")
+    )
     record = loads(repo.read_blobs(after.tree, (tombstone,))[tombstone])
     assert record["binding_disposition"]["binding"] == draft_binding["identity"]
     assert record["binding_disposition"]["generation"] == draft_binding["generation"]
@@ -162,4 +168,6 @@ def test_entity_authoring(topology, tmp_path):
     assert not workspace.lookup(draft_ref).active
     assert cli(root, "sync", *draft_args)["local"] == "conflict"
     assert draft_path.read_bytes() == original_draft + b"Unsynced draft\n"
-    assert not git(root, "ls-tree", "-r", "--name-only", after.tree, ".aitm/stories")
+    assert not repo._git(
+        "ls-tree", "-r", "--name-only", "-z", after.tree, ".aitm/stories"
+    )

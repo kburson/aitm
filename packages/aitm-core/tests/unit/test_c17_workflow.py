@@ -1,40 +1,35 @@
-"""Exercise installed scoped sync with disposable local and hosted Git repositories."""
+"""Exercise installed scoped sync against seeded Git transport."""
 
 import json
-from os import environ
 from pathlib import Path
-from shlex import quote
-from shutil import which
 
-from aitm_core.services import ServicePorts, preflight_policy
-from aitm_core.setup.init import _record_installation
-from aitm_core.store.objects import Repository
+from aitm_core.services import ServicePorts
 from aitm_core.store.publication import Publisher
-from tests.integration.test_c08 import PLANNING, PLANNING_REMOTE, git
-from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c09 import cloned
-from tests.integration.test_c16 import cli
+from tests.support.workspace_publication import (
+    workspace_publication as workspace_publication,
+)
 from tests.unit.test_c15 import EVENTS, graduated
 
 PLAN = ".aitm/stories/000/16/plan/current.md"
 ATTACHMENT = ".aitm/stories/000/16/attachments/note.txt"
 
 
-def test_sync_and_reconcile(topology, tmp_path, monkeypatch):
-    topology.advance_planning(EVENTS, graduated())
-    topology.advance_planning(PLAN, b"Shared plan\n")
-    topology.advance_planning(ATTACHMENT, b"Original attachment\n")
-    installation = topology.policy.installation
-    observation = preflight_policy(installation)
-    assert observation.policy is not None, observation.reason
-    _record_installation(installation, observation.policy.revision)
-    local = topology.local
-
+def test_sync_and_reconcile(publication_workspace):
+    workspace = publication_workspace(
+        {
+            EVENTS: graduated(),
+            PLAN: b"Shared plan\n",
+            ATTACHMENT: b"Original attachment\n",
+        }
+    )
+    repo, installation, cli = workspace.repo, workspace.installation, workspace.cli
+    local = repo.root
     bound = cli(
         local, "bind", "16", "--session", "writer", "--path", PLAN, "--path", ATTACHMENT
     )
     assert bound["local"] == "completed", bound
     lease = json.loads(bound["evidence"][0])
+    assert {item["path"] for item in lease["paths"]} == {PLAN, ATTACHMENT}
     options = (
         "16",
         "--binding",
@@ -53,7 +48,6 @@ def test_sync_and_reconcile(topology, tmp_path, monkeypatch):
     result = cli(local, "sync", *options, "--push", "--path", PLAN)
     assert result["publication"] == "verified", result
     assert any("Ignored unbound workspace path" in line for line in result["evidence"])
-    repo = Repository(local, PLANNING)
     assert repo.read_blobs(repo.tip().tree, (PLAN, EVENTS, ATTACHMENT)) == {
         PLAN: b"First authored edit\n",
         EVENTS: graduated(),
@@ -67,34 +61,23 @@ def test_sync_and_reconcile(topology, tmp_path, monkeypatch):
     assert deleted["publication"] == "verified", deleted
     assert repo.read_blobs(repo.tip().tree, (ATTACHMENT,))[ATTACHMENT] is None
 
-    rival = cloned(topology, tmp_path)
-    rival_repo = Repository(rival.local, PLANNING)
-    remote_tip = rival_repo.create_commit(
-        rival_repo.tip(), {PLAN: b"Rival plan\n"}, "rival"
-    )
-    remote = git(local, "remote", "get-url", PLANNING_REMOTE)
-    hook_path = (
-        Path(git(local, "rev-parse", "--path-format=absolute", "--git-path", "hooks"))
-        / "pre-push"
-    )
-    assert not hook_path.exists()
-    marker = tmp_path / "race-triggered"
-    hook_path.write_text(
-        "#!/bin/sh\n"
-        f"if test ! -e {quote(str(marker))}; then\n"
-        f"  touch {quote(str(marker))}\n"
-        "  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR\n"
-        f"  git -C {quote(str(rival.local))} push --quiet --no-verify -- {quote(remote)} "
-        f"{quote(f'{remote_tip.revision}:{PLANNING}')}\n"
-        "fi\n"
-    )
-    hook_path.chmod(0o755)
+    remote_tip = repo.create_commit(repo.shared, {PLAN: b"Rival plan\n"}, "rival")
+
+    def advance_rival(_candidate, expected):
+        assert repo.shared.revision == expected
+        assert repo.parent(remote_tip) == expected
+        repo.shared = remote_tip
+
+    repo.before_send = advance_rival
+    prior_pushes = len(repo.pushes)
     path.write_bytes(b"Local competing plan\n")
     contested = cli(local, "sync", *options, "--push", "--path", PLAN)
     assert contested["publication"] == "pending", contested
     assert contested["recovery"]
-    retained = git(local, "rev-parse", contested["recovery"])
-    assert git(Path(remote), "rev-parse", PLANNING) == remote_tip.revision
+    retained = repo.outbound[contested["recovery"]]
+    assert repo.shared == remote_tip
+    assert len(repo.pushes) == prior_pushes + 1
+    assert repo.pushes[-1] == (retained, repo.parent(remote_tip), False)
     reconcile_args = (
         "--reconcile",
         contested["operation_id"],
@@ -115,52 +98,31 @@ def test_sync_and_reconcile(topology, tmp_path, monkeypatch):
         local, "sync", *options, *reconcile_args, "--delete", PLAN, "--resolve"
     )
     assert refused_deletion["local"] == "conflict", refused_deletion
-    assert git(Path(remote), "rev-parse", PLANNING) == remote_tip.revision
+    assert repo.shared == remote_tip
 
     path.write_bytes(b"Explicit merged plan\n")
-    shim = tmp_path / "lost-ack"
-    shim.mkdir()
-    real_git = which("git")
-    assert real_git is not None
-    log = shim / "calls"
-    wrapper = shim / "git"
-    wrapper.write_text(
-        f'#!/bin/sh\nif [ "$3" = push ]; then\nprintf "push\\n" >> {quote(str(log))}\n'
-        f'{quote(real_git)} "$@"\nexit 69\nfi\n'
-        f'if [ "$3" = ls-remote ]; then printf "observe\\n" >> {quote(str(log))}; fi\n'
-        f'exec {quote(real_git)} "$@"\n'
-    )
-    wrapper.chmod(0o755)
-    with monkeypatch.context() as context:
-        context.setenv("PATH", f"{shim}:{environ['PATH']}")
-        resolved = cli(local, "sync", *options, *reconcile_args, "--resolve")
-    commands = log.read_text().splitlines()
-    assert commands.count("push") == 1
-    assert "observe" in commands[commands.index("push") + 1 :]
+    repo.lost_ack = True
+    start = len(repo.transport)
+    resolved = cli(local, "sync", *options, *reconcile_args, "--resolve")
+    commands = repo.transport[start:]
+    [(index, moved)] = [
+        (index, revision)
+        for index, (kind, revision) in enumerate(commands)
+        if kind == "push"
+    ]
+    assert not repo.lost_ack
+    assert repo.shared.revision == moved
+    assert ("observe", moved) in commands[index + 1 :]
     assert resolved["publication"] == "verified", resolved
     assert resolved["operation_id"] != contested["operation_id"]
     assert repo.read_blobs(repo.tip().tree, (PLAN,))[PLAN] == b"Explicit merged plan\n"
-    assert git(local, "rev-parse", contested["recovery"]) == retained
+    assert repo.outbound[contested["recovery"]] == retained
     assert (
         Publisher(installation).request(resolved["operation_id"]).owner.binding
         == lease["identity"]
     )
 
-    git(rival.local, "fetch", "--quiet", "--", remote, PLANNING)
-    later = rival_repo.create_commit(
-        rival_repo.read_tree(git(rival.local, "rev-parse", "FETCH_HEAD")),
-        {PLAN: b"New shared plan\n"},
-        "advance-shared",
-    )
-    git(
-        rival.local,
-        "push",
-        "--quiet",
-        "--no-verify",
-        "--",
-        remote,
-        f"{later.revision}:{PLANNING}",
-    )
+    repo.advance_shared(PLAN, b"New shared plan\n")
     path.write_bytes(b"Changes based on prior plan\n")
     stale_base = cli(local, "unbind", *options)
     assert stale_base["local"] == "conflict", stale_base
@@ -174,15 +136,7 @@ def test_sync_and_reconcile(topology, tmp_path, monkeypatch):
 
     from aitm_core.cli.sync import handle
 
-    observed = []
-    original = Publisher._push
-
-    def observe_push(publisher, *args):
-        observed.append(args)
-        return original(publisher, *args)
-
-    monkeypatch.setattr(Publisher, "_push", observe_push)
-    monkeypatch.chdir(local)
+    writes = len(repo.pushes)
     path.write_bytes(b"One more edit\n")
     applied = handle(
         ("sync",),
@@ -190,7 +144,8 @@ def test_sync_and_reconcile(topology, tmp_path, monkeypatch):
         ports=ServicePorts(action_retry=None),
     )
     assert applied.publication == "verified"
-    assert len(observed) == 1
+    assert len(repo.pushes) == writes + 1
+    assert repo.pushes[-1][2] is True
     assert "action-retry" in applied.pending
     released = cli(local, "unbind", *options)
     assert released["local"] == "completed", released
