@@ -1,0 +1,3 @@
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T07:03:32.3198294Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +677ba7f3ac15a7a3c8df111f9faac742e36fc584:refs/remotes/pull/628/merge
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T07:03:33.0982213Z  * [new ref]         677ba7f3ac15a7a3c8df111f9faac742e36fc584 -> pull/628/merge
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T07:03:33.1668146Z 677ba7f3ac15a7a3c8df111f9faac742e36fc584

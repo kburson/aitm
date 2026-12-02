@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "008f5233221adcf67a799a07383df564d0e2f8b0",
+  "merge": "677ba7f3ac15a7a3c8df111f9faac742e36fc584",
+  "tree": "3b35fe5953dff2023bd08dc5e4f76c65512d2834",
+  "decision": "PASS",
+  "response": "PASS. The test-only fixture matches the accepted plan: native SHA-1 blob/tree/commit/tag bodies, per-checkout facts, real file/mode/symlink bytes, literal git -C seams, offline env denial, inactive replace and promisor config, bounded manifest, and fresh children via runpy __main__ with parent-only Python allow and child process denial. Production modules, node IDs, and CI lanes are untouched. Predecessor advance stays inside the allowed disjoint TIA case; coverage line and branch totals match exactly (1814/2052, 576/754). Three coverage-off reruns stay at 0 direct and 0 descendant Git starts and 37 Python launches (walls 3.52s, 3.49s, 3.45s) against the legacy 1342/62/1379 sample. Git-exec denial passes. Historical timing stays out of scope. Keep #627 Dev and #628 draft while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "008f5233221adcf67a799a07383df564d0e2f8b0",
+      "merge": "677ba7f3ac15a7a3c8df111f9faac742e36fc584",
+      "tree": "3b35fe5953dff2023bd08dc5e4f76c65512d2834",
+      "decision": "PASS",
+      "response": "PASS. The test-only fixture matches the accepted plan: native SHA-1 blob/tree/commit/tag bodies, per-checkout facts, real file/mode/symlink bytes, literal git -C seams, offline env denial, inactive replace and promisor config, bounded manifest, and fresh children via runpy __main__ with parent-only Python allow and child process denial. Production modules, node IDs, and CI lanes are untouched. Predecessor advance stays inside the allowed disjoint TIA case; coverage line and branch totals match exactly (1814/2052, 576/754). Three coverage-off reruns stay at 0 direct and 0 descendant Git starts and 37 Python launches (walls 3.52s, 3.49s, 3.45s) against the legacy 1342/62/1379 sample. Git-exec denial passes. Historical timing stays out of scope. Keep #627 Dev and #628 draft while the suite launch budget is open."
+    }
+  ],
+  "round": "dashboard-fixtures-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "f2b0fa420dfc3f1906d28aadea1e5a925a237063953a50c333ddb0844c83e41e",
+  "packet_bytes": 26614,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17351,
+      "outputTokens": 10984,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03570748
+    }
+  },
+  "started_utc": "2026-12-02T07:03:58Z",
+  "ended_utc": "2026-12-02T07:06:47Z"
+}
