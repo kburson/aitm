@@ -1,0 +1,7 @@
+# Trusted verifier checkout fixture local evidence
+
+Three existing refusal and acceptance cases retain the real trusted-checkout checker. The fixture seeds native-format commit and tree identity, committed verifier bytes, actual physical file reads and exact Git status, HEAD, ls-tree and hash-object arguments. It proves untracked and assume-unchanged concealed changes can leave porcelain clean, and the existing production verifier still refuses both. Production verifier source, signed proof fixtures and real non-Git bounded process tests remain unchanged.
+
+Coverage-off predecessor f546343406d86bc17d48e231ddd0a0f3fe98f9bb took 0.75 seconds with 25 direct and three descendant Git starts. All were attributed. Replacement 6824171219970325dc6794b20545b2b7b102df29 passed in 0.04, 0.02 and 0.02 seconds with zero Git or audited process attempts. OS Git denial caught the predecessor and all replacements passed under denial. No case exceeded five seconds. Collection/setup/call/teardown and raw invocation shapes are attached. The observer does not inspect stdin or launches that drop both contexts.
+
+Verifier-only measurement moved from 112 to 96 of 446 lines and six to three of 82 branches. All changes are in the native pipe-reading implementation, which separate bounded-process tests and the actual trusted verification still exercise. The review allowed a disjoint file-check advance and the matched baseline was remeasured on that exact predecessor. #627 stays Dev and #628 draft.

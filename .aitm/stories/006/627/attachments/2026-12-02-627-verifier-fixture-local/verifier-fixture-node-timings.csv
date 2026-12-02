@@ -1,0 +1,13 @@
+sample,node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+verifier-fixture-before,tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused,0.445424,passed,0.3126587076112628,0.12833383306860924,0.00011370889842510223,9,1,1,9,0,9,0
+verifier-fixture-before,tools/ci/tests/test_verify_pr.py::test_executing_bytes_are_compared_to_trusted_git_blob,0.134246,passed,0.01846766658127308,0.11464433372020721,0.00010791700333356857,9,1,1,9,0,9,0
+verifier-fixture-before,tools/ci/tests/test_verify_pr.py::test_untracked_executable_cannot_impersonate_delivered_verifier,0.133924,passed,0.021267540752887726,0.11126329191029072,0.00011241622269153595,7,1,1,7,0,7,0
+verifier-fixture-after-1,tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused,0.005268,passed,0.0008002491667866707,0.0006487919017672539,7.695890963077545e-05,0,0,0,0,0,0,0
+verifier-fixture-after-1,tools/ci/tests/test_verify_pr.py::test_executing_bytes_are_compared_to_trusted_git_blob,0.001391,passed,0.0004876675084233284,0.0005047498270869255,4.8833899199962616e-05,0,0,0,0,0,0,0
+verifier-fixture-after-1,tools/ci/tests/test_verify_pr.py::test_untracked_executable_cannot_impersonate_delivered_verifier,0.001336,passed,0.0005397917702794075,0.000324334017932415,4.899967461824417e-05,0,0,0,0,0,0,0
+verifier-fixture-after-2,tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused,0.004999,passed,0.0007249154150485992,0.0005970830097794533,7.10831955075264e-05,0,0,0,0,0,0,0
+verifier-fixture-after-2,tools/ci/tests/test_verify_pr.py::test_executing_bytes_are_compared_to_trusted_git_blob,0.001369,passed,0.0004808744415640831,0.00047954171895980835,5.704164505004883e-05,0,0,0,0,0,0,0
+verifier-fixture-after-2,tools/ci/tests/test_verify_pr.py::test_untracked_executable_cannot_impersonate_delivered_verifier,0.001304,passed,0.0005231248214840889,0.00033683422952890396,4.870910197496414e-05,0,0,0,0,0,0,0
+verifier-fixture-after-3,tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused,0.005047,passed,0.0007152501493692398,0.0006292499601840973,7.366575300693512e-05,0,0,0,0,0,0,0
+verifier-fixture-after-3,tools/ci/tests/test_verify_pr.py::test_executing_bytes_are_compared_to_trusted_git_blob,0.001438,passed,0.0004925839602947235,0.0005194162949919701,5.220901221036911e-05,0,0,0,0,0,0,0
+verifier-fixture-after-3,tools/ci/tests/test_verify_pr.py::test_untracked_executable_cannot_impersonate_delivered_verifier,0.001347,passed,0.0005529997870326042,0.0003270413726568222,4.9124471843242645e-05,0,0,0,0,0,0,0
