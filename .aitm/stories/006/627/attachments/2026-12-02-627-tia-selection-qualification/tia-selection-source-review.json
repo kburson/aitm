@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "f2b8f5917c2a38b9f989fadfa9b133223b53ae0c",
+  "merge": "e7e52166e6a89764527971d5aaa01be0335df23c",
+  "tree": "5e706b89b0fa50eb807db077d0bb08bf11477f23",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta is only test_tia_selection.py and tia_git_fixture.py. All 53 original cases, node IDs, and prior assertions remain; production snapshot, parser, filesystem observer, inventory, provider graph, and selection stay on the real path. The fixture seeds SHA-1 blob/tree/commit bytes, string modes, canonical trailing-slash tree order, fixed identity, ordered parents, a physical checkout, exact staged R100, raw invalid UTF-8 index bytes, a true divergence with ordered base/head PR parents, legacy profile rejection and fallback, offline flags, and a process-launch guard that refuses unknown Git arguments. Matched runs show Git starts 3333/70 to 0/0 across three coverage-off samples, and the 23-line/10-arc coverage drop sits in the uninstrumented native pipe runner. Product lanes are unchanged; #627 stays Dev and #628 draft while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "f2b8f5917c2a38b9f989fadfa9b133223b53ae0c",
+      "merge": "e7e52166e6a89764527971d5aaa01be0335df23c",
+      "tree": "5e706b89b0fa50eb807db077d0bb08bf11477f23",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta is only test_tia_selection.py and tia_git_fixture.py. All 53 original cases, node IDs, and prior assertions remain; production snapshot, parser, filesystem observer, inventory, provider graph, and selection stay on the real path. The fixture seeds SHA-1 blob/tree/commit bytes, string modes, canonical trailing-slash tree order, fixed identity, ordered parents, a physical checkout, exact staged R100, raw invalid UTF-8 index bytes, a true divergence with ordered base/head PR parents, legacy profile rejection and fallback, offline flags, and a process-launch guard that refuses unknown Git arguments. Matched runs show Git starts 3333/70 to 0/0 across three coverage-off samples, and the 23-line/10-arc coverage drop sits in the uninstrumented native pipe runner. Product lanes are unchanged; #627 stays Dev and #628 draft while the suite launch budget is open."
+    }
+  ],
+  "round": "tia-selection-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "b4344130478a9145ddf7c73100aa9f8a4fd2c81ea6d8f17fe23acd577d1b54b7",
+  "packet_bytes": 36280,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 20899,
+      "outputTokens": 10479,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03708992
+    }
+  },
+  "started_utc": "2026-12-02T06:36:03Z",
+  "ended_utc": "2026-12-02T06:39:21Z"
+}
