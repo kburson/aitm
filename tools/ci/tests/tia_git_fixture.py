@@ -241,7 +241,7 @@ class TiaRepository:
         assert path in self.index
         self.assume_unchanged.add(path)
 
-    def porcelain_status(self):
+    def _porcelain_status(self):
         changed = {
             path
             for path, file in self._files().items()
@@ -304,11 +304,15 @@ class TiaRepository:
         }
         return b"".join(base.encode() + b"\n" for base in sorted(bases))
 
-    def _batch(self, options, data):
+    def _batch(self, options, data, *, replace_objects):
         assert data.endswith(b"\n")
         response = []
         for line in data.splitlines():
-            obj = self.objects.get(line.decode("ascii"))
+            oid = line.decode("ascii")
+            replacement = self.root / ".git/refs/replace" / oid
+            if replace_objects and replacement.is_file():
+                oid = replacement.read_text(encoding="ascii").strip()
+            obj = self.objects.get(oid)
             if obj is None:
                 response.append(line + b" missing\n")
                 continue
@@ -357,7 +361,7 @@ class TiaRepository:
         header = f":{old_mode} {new_mode} {old_oid} {new_oid} {status}".encode()
         return b"\0".join((header, *paths, b""))
 
-    def _query(self, args, env, data):
+    def _query(self, args, env, data, *, replace_objects):
         membership = (
             "ls-files",
             "--others",
@@ -389,9 +393,11 @@ class TiaRepository:
                     b"true\n" if (self.root / ".git/shallow").is_file() else b"false\n"
                 )
             case ("cat-file", "--batch" | "--batch-check" as operation):
-                return self._batch(operation, data)
+                return self._batch(operation, data, replace_objects=replace_objects)
             case ("ls-files", "--stage", "-z"):
                 return self._index_rows()
+            case ("status", "--porcelain"):
+                return self._porcelain_status()
             case ("diff-tree", "--no-commit-id", "-r", *flags, old, new):
                 assert tuple(flags) == _DIFF_FLAGS
                 return self._diff(self.trees[old], self.trees[new])
@@ -424,13 +430,15 @@ class TiaRepository:
     def run(self, root, command, env, data=None):
         assert root == self.root
         executable = command[0]
-        assert command[1 : 1 + len(_GIT_FLAGS)] == _GIT_FLAGS
+        replacement_disabled = command[1] == "--no-replace-objects"
+        options = _GIT_FLAGS if replacement_disabled else _GIT_FLAGS[1:]
+        assert command[1 : 1 + len(options)] == options
         assert executable in {str(self.executable), str(self.legacy_executable)}
         assert env["GIT_CONFIG_NOSYSTEM"] == env["GIT_ATTR_NOSYSTEM"] == "1"
         assert env["GIT_CONFIG_GLOBAL"] == env["GIT_CONFIG_SYSTEM"] == os.devnull
         assert env["GIT_TERMINAL_PROMPT"] == "0" and env["LC_ALL"] == "C"
         assert set(env).isdisjoint({"GIT_DIR", "GIT_WORK_TREE", "GIT_EXTERNAL_DIFF"})
-        args = command[1 + len(_GIT_FLAGS) :]
+        args = command[1 + len(options) :]
         if executable == str(self.legacy_executable):
             assert args == ("--version",) and data is None
             return subprocess.CompletedProcess(command, 129, b"", b"unknown option")
@@ -438,9 +446,8 @@ class TiaRepository:
             ("cat-file", "--batch"),
             ("cat-file", "--batch-check"),
         }
-        return subprocess.CompletedProcess(
-            command, 0, self._query(args, env, data), b""
-        )
+        output = self._query(args, env, data, replace_objects=not replacement_disabled)
+        return subprocess.CompletedProcess(command, 0, output, b"")
 
 
 def guard_processes():

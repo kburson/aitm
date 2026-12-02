@@ -215,6 +215,23 @@ def test_hosted_object_failures_and_raw_paths(repo):
     repo.replace(base, commit(repo, tested_tree))
     repo.replace(old, blob(repo, b"replacement bytes"))
 
+    reader = snapshot._Git(repo.root, "hosted")
+    unpinned = tuple(arg for arg in reader.command if arg != "--no-replace-objects")
+    expected = (
+        (base, "commit", f"tree {tested_tree}\n".encode()),
+        (old, "blob", b"replacement bytes"),
+    )
+    for oid, kind, body in expected:
+        response = repo.run(
+            repo.root,
+            (*unpinned, "cat-file", "--batch"),
+            reader.env,
+            oid.encode() + b"\n",
+        )
+        header, _, payload = response.stdout.partition(b"\n")
+        assert header.split()[:2] == [oid.encode(), kind.encode()]
+        assert payload.startswith(body)
+
     before, after = resolve(repo.root, request)
     assert before.read_content(b"removed") == b"deleted bytes"
     assert [e.path for e in after.entries] == sorted(
@@ -530,11 +547,14 @@ def test_local_captures_bytes_regardless_of_cached_stat(repo):
     prior = file.stat()
     file.write_bytes(b"new")
     os.utime(file, ns=(prior.st_atime_ns, prior.st_mtime_ns))
-    assert repo.porcelain_status() == b""
+    reader = snapshot._Git(repo.root, "local")
+    assert reader.run("status", "--porcelain") == b""
     before, after = local_pair(repo, local_request(base))
     assert before.read_content(b"tracked") == b"old"
     assert after.read_content(b"tracked") == b"new"
     assert [c.status for c in after.changes] == ["M"]
+    repo.assume_unchanged.remove(b"tracked")
+    assert reader.run("status", "--porcelain") == b" M tracked\n"
     file.write_bytes(b"later")
     assert after.read_content(b"tracked") == b"new"
 
