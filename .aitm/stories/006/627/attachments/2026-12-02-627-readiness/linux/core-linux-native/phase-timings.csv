@@ -1,0 +1,2 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,1.745308334,passed,0.01299337507225573,1.5677939171437174,0.1587547909002751,0,0,0,0,0,0,39

@@ -1,0 +1,212 @@
+{
+  "alternatives": {
+    "4": {
+      "loads_ms": {
+        "git-1": 2739,
+        "git-2": 2514,
+        "git-3": 2095,
+        "git-4": 2094
+      },
+      "max_ms": 2739,
+      "schedule": {
+        "git-1": [
+          "packages/aitm-core/tests/integration/test_c35.py::test_captured_run"
+        ],
+        "git-2": [
+          "packages/aitm-core/tests/integration/test_c34.py::test_provision_policy"
+        ],
+        "git-3": [
+          "packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes",
+          "packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file",
+          "packages/aitm-core/tests/integration/test_c12.py::test_hook_chain",
+          "packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest"
+        ],
+        "git-4": [
+          "packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint",
+          "packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline",
+          "packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes",
+          "packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback",
+          "packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport",
+          "packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction",
+          "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+          "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+          "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy"
+        ]
+      }
+    },
+    "5": {
+      "loads_ms": {
+        "git-1": 2739,
+        "git-2": 2514,
+        "git-3": 1913,
+        "git-4": 1272,
+        "git-5": 1004
+      },
+      "max_ms": 2739,
+      "schedule": {
+        "git-1": [
+          "packages/aitm-core/tests/integration/test_c35.py::test_captured_run"
+        ],
+        "git-2": [
+          "packages/aitm-core/tests/integration/test_c34.py::test_provision_policy"
+        ],
+        "git-3": [
+          "packages/aitm-core/tests/integration/test_c12.py::test_hook_chain"
+        ],
+        "git-4": [
+          "packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint",
+          "packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline",
+          "packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes"
+        ],
+        "git-5": [
+          "packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes",
+          "packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file",
+          "packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback",
+          "packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport",
+          "packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction",
+          "packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest",
+          "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+          "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+          "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy"
+        ]
+      }
+    }
+  },
+  "checkout_parents": [
+    "a506d168498595d62bb7cc8ca36ad869e87065cd",
+    "7ce46a39912e315883f2f81dd6ae16bcd6337cb5"
+  ],
+  "hosted_head": "7ce46a39912e315883f2f81dd6ae16bcd6337cb5",
+  "integration_nodes": 15,
+  "old_layout": {
+    "git-1": {
+      "nodes": [
+        {
+          "milliseconds": 2739,
+          "node": "packages/aitm-core/tests/integration/test_c35.py::test_captured_run",
+          "skipped": false
+        }
+      ],
+      "total_ms": 2739
+    },
+    "git-2": {
+      "nodes": [
+        {
+          "milliseconds": 2514,
+          "node": "packages/aitm-core/tests/integration/test_c34.py::test_provision_policy",
+          "skipped": false
+        }
+      ],
+      "total_ms": 2514
+    },
+    "git-3": {
+      "nodes": [
+        {
+          "milliseconds": 1913,
+          "node": "packages/aitm-core/tests/integration/test_c12.py::test_hook_chain",
+          "skipped": false
+        },
+        {
+          "milliseconds": 108,
+          "node": "packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback",
+          "skipped": false
+        },
+        {
+          "milliseconds": 65,
+          "node": "packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport",
+          "skipped": false
+        },
+        {
+          "milliseconds": 514,
+          "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+          "skipped": false
+        }
+      ],
+      "total_ms": 2600
+    },
+    "git-4": {
+      "nodes": [
+        {
+          "milliseconds": 881,
+          "node": "packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint",
+          "skipped": false
+        },
+        {
+          "milliseconds": 279,
+          "node": "packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline",
+          "skipped": false
+        },
+        {
+          "milliseconds": 112,
+          "node": "packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes",
+          "skipped": false
+        },
+        {
+          "milliseconds": 104,
+          "node": "packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes",
+          "skipped": false
+        },
+        {
+          "milliseconds": 19,
+          "node": "packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file",
+          "skipped": false
+        },
+        {
+          "milliseconds": 12,
+          "node": "packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction",
+          "skipped": false
+        },
+        {
+          "milliseconds": 59,
+          "node": "packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest",
+          "skipped": false
+        },
+        {
+          "milliseconds": 0,
+          "node": "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+          "skipped": true
+        },
+        {
+          "milliseconds": 122,
+          "node": "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy",
+          "skipped": false
+        }
+      ],
+      "total_ms": 1588
+    }
+  },
+  "raw_junit_sha256": {
+    "git-1": "2625e87cdc246bf19af83358a752a9b90021464c757b95aa4b2d31ea8312a640",
+    "git-2": "b99c9713f7bdf5b77998ba0135c4d286a4f5536b1920cd6bdb3f9daefd7edeba",
+    "git-3": "d00342b1227422d8bb8055caa466f800b59cc6318021de7e55aca7744659f286",
+    "git-4": "416fd10843d3efe72bb7541499ae62843d1c85f2e5ef73c0ce0726c8820569c4"
+  },
+  "raw_ms": {
+    "packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint": 881,
+    "packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline": 279,
+    "packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes": 112,
+    "packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes": 104,
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file": 19,
+    "packages/aitm-core/tests/integration/test_c12.py::test_hook_chain": 1913,
+    "packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback": 108,
+    "packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport": 65,
+    "packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction": 12,
+    "packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest": 59,
+    "packages/aitm-core/tests/integration/test_c34.py::test_provision_policy": 2514,
+    "packages/aitm-core/tests/integration/test_c35.py::test_captured_run": 2739,
+    "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment": 0,
+    "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment": 514,
+    "packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy": 122
+  },
+  "source": {
+    "commit": "113313493af344f1bdd2ff42a65e070024ff45d5",
+    "git": "git version 2.56.1",
+    "platform": "linux",
+    "python": "Python 3.13.9",
+    "run_attempt": 1,
+    "run_id": 46887604202,
+    "runner": "ubuntu-24.04",
+    "tree": "13710858c0908e4133de4159bb9f35f3df193ad1"
+  },
+  "unit_nodes": 1495
+}

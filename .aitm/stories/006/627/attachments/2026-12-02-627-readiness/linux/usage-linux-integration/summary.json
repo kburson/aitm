@@ -1,0 +1,113 @@
+{
+  "command": [
+    "/lab/source/packages/aitm-usage/.venv/bin/python",
+    "/kit/boot.py",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "/lab/fixtures/usage-linux-integration",
+    "--junitxml",
+    "/out/usage-linux-integration/junit.xml",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "/lab/source",
+    "-q",
+    "-c",
+    "packages/aitm-usage/pyproject.toml",
+    "@/out/usage-linux-integration.ids"
+  ],
+  "started_utc": "2026-12-02T13:06:43.383893+00:00",
+  "ended_utc": "2026-12-02T13:08:57.604758+00:00",
+  "elapsed_seconds": 134.22086453437805,
+  "collection_from_process_start_seconds": 1.0694153308868408,
+  "exit_code": 0,
+  "collected": 131,
+  "outcomes": {
+    "passed": 131
+  },
+  "git": {
+    "direct": 0,
+    "descendant": 0
+  },
+  "git_attribution": {
+    "tagged": 0,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {},
+  "python_process_attempts_by_executable": {
+    "python": 233,
+    "ssh-keygen": 52,
+    "candidate ) image": 2,
+    "python3.13": 178,
+    "aitm-usage": 165,
+    "fixture launcher": 6
+  },
+  "over_five_seconds": [
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade",
+      "wall_seconds": 49.261317634,
+      "outcome": "passed",
+      "setup_seconds": 0.023124624975025654,
+      "call_seconds": 49.23586673103273,
+      "teardown_seconds": 0.00020783301442861557,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 284
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues",
+      "wall_seconds": 24.064108581,
+      "outcome": "passed",
+      "setup_seconds": 0.02476645912975073,
+      "call_seconds": 24.036693301983178,
+      "teardown_seconds": 0.00023866700939834118,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 124
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_portable_supervisor_reaps_owned_service_across_controllers",
+      "wall_seconds": 12.504758492,
+      "outcome": "passed",
+      "setup_seconds": 0.023109500063583255,
+      "call_seconds": 12.480034088017419,
+      "teardown_seconds": 0.00015287497080862522,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 60
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_service_process.py::test_real_service_crash_enrollment_and_private_state",
+      "wall_seconds": 11.932797797,
+      "outcome": "passed",
+      "setup_seconds": 0.0004469167906790972,
+      "call_seconds": 11.93013471388258,
+      "teardown_seconds": 0.00029591587372124195,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 48
+    }
+  ]
+}

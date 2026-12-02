@@ -1,0 +1,9 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests_tooling/test_pytest_guards.py::test_unit_guards_and_qualified_test_imports,0.884957876,passed,0.0003527500666677952,0.8823051669169217,0.00017362483777105808,0,0,0,0,0,0,3
+packages/aitm-core/tests_tooling/test_core_shards.py::test_reconcile_rejects_missing_shard_and_wrong_tree,0.00704075,passed,0.00041341688483953476,0.005128832999616861,0.00014879205264151096,0,0,0,0,0,0,0
+packages/aitm-core/tests_tooling/test_core_shards.py::test_weighted_assignment_keeps_unit_and_integration_separate,0.005963167,passed,0.0001996669452637434,0.00043174996972084045,0.00013445806689560413,0,0,0,0,0,0,0
+packages/aitm-core/tests_tooling/test_core_shards.py::test_weights_verify_digest_and_kind_without_contributing_extra_nodes,0.002884792,passed,0.0005423340480774641,0.001024165889248252,0.00010212487541139126,0,0,0,0,0,0,0
+packages/aitm-core/tests_tooling/test_core_shards.py::test_rejects_duplicate_and_exact_eight_percent,0.002365875,passed,0.00012587499804794788,0.0004227079916745424,0.00012912508100271225,0,0,0,0,0,0,0
+packages/aitm-core/tests_tooling/test_integration_timing.py::test_report_write_failure_cannot_fail_the_suite,0.002326459,passed,0.0005022080149501562,0.00019916612654924393,0.00014537503011524677,0,0,0,0,0,0,0
+packages/aitm-core/tests_tooling/test_integration_timing.py::test_setup_call_and_teardown_sum_to_strict_warning_threshold,0.002088875,passed,0.00038854219019412994,0.0003012081142514944,0.00010766717605292797,0,0,0,0,0,0,0
+packages/aitm-core/tests_tooling/test_core_shards.py::test_module_fixture_setup_keeps_c01_cases_together,0.001969209,passed,0.00012679188512265682,0.0002334581222385168,0.00015633320435881615,0,0,0,0,0,0,0

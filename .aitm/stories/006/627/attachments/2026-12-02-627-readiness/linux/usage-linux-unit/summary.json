@@ -1,0 +1,45 @@
+{
+  "command": [
+    "/lab/source/packages/aitm-usage/.venv/bin/python",
+    "/kit/boot.py",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "/lab/fixtures/usage-linux-unit",
+    "--junitxml",
+    "/out/usage-linux-unit/junit.xml",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "/lab/source",
+    "-q",
+    "-c",
+    "packages/aitm-usage/pyproject.toml",
+    "@/out/usage-linux-unit.ids"
+  ],
+  "started_utc": "2026-12-02T13:05:52.985597+00:00",
+  "ended_utc": "2026-12-02T13:06:43.380445+00:00",
+  "elapsed_seconds": 50.39484786987305,
+  "collection_from_process_start_seconds": 4.549667596817017,
+  "exit_code": 0,
+  "collected": 1654,
+  "outcomes": {
+    "passed": 1654
+  },
+  "git": {
+    "direct": 0,
+    "descendant": 0
+  },
+  "git_attribution": {
+    "tagged": 0,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {},
+  "python_process_attempts_by_executable": {},
+  "over_five_seconds": []
+}

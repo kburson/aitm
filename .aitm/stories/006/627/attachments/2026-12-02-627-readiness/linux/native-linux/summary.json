@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/lab/source/packages/aitm-usage/.venv/bin/python",
+    "/kit/boot.py",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "/lab/fixtures/native-linux",
+    "--junitxml",
+    "/out/native-linux/junit.xml",
+    "-q",
+    "native-tests",
+    "tests/test_host_fs_publication.py",
+    "tests/test_host_watch.py"
+  ],
+  "started_utc": "2026-12-02T13:10:21.706871+00:00",
+  "ended_utc": "2026-12-02T13:10:22.854122+00:00",
+  "elapsed_seconds": 1.1472516059875488,
+  "collection_from_process_start_seconds": 0.5974433422088623,
+  "exit_code": 0,
+  "collected": 44,
+  "outcomes": {
+    "passed": 29,
+    "skipped": 15
+  },
+  "git": {
+    "direct": 0,
+    "descendant": 0
+  },
+  "git_attribution": {
+    "tagged": 0,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {},
+  "python_process_attempts_by_executable": {
+    "python": 2
+  },
+  "over_five_seconds": []
+}

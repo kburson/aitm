@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "f2e8730dd5de489661168ed4cf0f687b9f05dd7b01bea38ba95f605b7a4f9a98",
+  "response": "PASS",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "f2e8730dd5de489661168ed4cf0f687b9f05dd7b01bea38ba95f605b7a4f9a98",
+      "response": "PASS"
+    }
+  ],
+  "round": "shards-final-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "76713adc8a6ed8987395c9a7c3e1b10e31868f2a28a2bc6a41ceed277faa9373",
+  "packet_bytes": 13739,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14326,
+      "outputTokens": 3863,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01912364
+    }
+  },
+  "started_utc": "2026-12-02T13:01:56Z",
+  "ended_utc": "2026-12-02T13:02:53Z"
+}

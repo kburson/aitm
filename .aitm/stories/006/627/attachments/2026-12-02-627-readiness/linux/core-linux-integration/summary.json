@@ -1,0 +1,73 @@
+{
+  "command": [
+    "/lab/source/.venv/bin/python",
+    "/kit/boot.py",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "/lab/fixtures/core-linux-integration",
+    "--junitxml",
+    "/out/core-linux-integration/junit.xml",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "/lab/source",
+    "-q",
+    "-c",
+    "packages/aitm-core/pyproject.toml",
+    "packages/aitm-core/tests/integration/test_c01.py",
+    "packages/aitm-core/tests/integration/test_c06.py",
+    "packages/aitm-core/tests/integration/test_c08.py",
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py",
+    "packages/aitm-core/tests/integration/test_c09.py",
+    "packages/aitm-core/tests/integration/test_c11.py",
+    "packages/aitm-core/tests/integration/test_c12.py",
+    "packages/aitm-core/tests/integration/test_c16.py",
+    "packages/aitm-core/tests/integration/test_c18.py",
+    "packages/aitm-core/tests/integration/test_c22.py",
+    "packages/aitm-core/tests/integration/test_c24.py",
+    "packages/aitm-core/tests/integration/test_c28.py",
+    "packages/aitm-core/tests/integration/test_c29.py",
+    "packages/aitm-core/tests/integration/test_c32.py",
+    "packages/aitm-core/tests/integration/test_c33.py",
+    "packages/aitm-core/tests/integration/test_c36.py",
+    "packages/aitm-core/tests/integration/test_c42.py",
+    "packages/aitm-core/tests/integration/test_c63.py"
+  ],
+  "started_utc": "2026-12-02T13:05:36.766814+00:00",
+  "ended_utc": "2026-12-02T13:05:43.707988+00:00",
+  "elapsed_seconds": 6.941173315048218,
+  "collection_from_process_start_seconds": 0.9216077327728271,
+  "exit_code": 0,
+  "collected": 12,
+  "outcomes": {
+    "passed": 11,
+    "skipped": 1
+  },
+  "git": {
+    "direct": 8,
+    "descendant": 1
+  },
+  "git_attribution": {
+    "tagged": 9,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py": 7,
+    "packages/aitm-core/tests/integration/test_c24.py": 2
+  },
+  "python_process_attempts_by_executable": {
+    "uv": 6,
+    "aitm": 1,
+    "python": 3,
+    "git": 8,
+    "pre-commit": 3,
+    "pre-push": 4
+  },
+  "over_five_seconds": []
+}

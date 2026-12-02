@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "7ce46a39912e315883f2f81dd6ae16bcd6337cb5",
+  "merge": "113313493af344f1bdd2ff42a65e070024ff45d5",
+  "tree": "13710858c0908e4133de4159bb9f35f3df193ad1",
+  "decision": "PASS",
+  "response": "Source acceptance PASS for the scoped four-file delta. SHARDS range(1, 5), the Core CI matrix [unit, git-1, git-2, git-3, git-4], and the tooling expectation name the same unit lane plus four integration lanes. The replacement duration file lists the same 15 integration testcases, pins run 46886225242 attempt 1, merge ab25c039425c568e5b3288aeadf69acfdfd2ebd0, tree 67231244d144ea9be2e38596fbc8342d98caab56, Ubuntu 24.04, Git 2.56.1, and Python 3.13.9, uses schema aitm.core-integration-timings/v1, and sets the macOS-only case to the 1 ms floor. Packing C01 as one shared-setup group (925+321+129=1375 ms) and assigning longest-first with lowest-index tie-break yields lanes 2591, 2504, 2235, and 2224 ms, matching 2.591, 2.504, 2.235, and 2.224 s. The single 2591 ms case fixes the makespan, so four lanes keep that makespan and drop one runner. The quoted five-lane split 1.470/1.463 differs by 22 ms from this assigner (1.448/1.485); makespan and the four-lane choice stay the same. Stale weights are removed, the 4000 ms default stays only for unmeasured nodes, and workflow jobs, pins, permissions, identities, coverage, and unit floors are untouched. Full macOS and Linux measured checks, authenticated repository/Core and platform checks, trusted verifier, and exact trunk qualification remain required before ready and merge.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "7ce46a39912e315883f2f81dd6ae16bcd6337cb5",
+      "merge": "113313493af344f1bdd2ff42a65e070024ff45d5",
+      "tree": "13710858c0908e4133de4159bb9f35f3df193ad1",
+      "decision": "PASS",
+      "response": "Source acceptance PASS for the scoped four-file delta. SHARDS range(1, 5), the Core CI matrix [unit, git-1, git-2, git-3, git-4], and the tooling expectation name the same unit lane plus four integration lanes. The replacement duration file lists the same 15 integration testcases, pins run 46886225242 attempt 1, merge ab25c039425c568e5b3288aeadf69acfdfd2ebd0, tree 67231244d144ea9be2e38596fbc8342d98caab56, Ubuntu 24.04, Git 2.56.1, and Python 3.13.9, uses schema aitm.core-integration-timings/v1, and sets the macOS-only case to the 1 ms floor. Packing C01 as one shared-setup group (925+321+129=1375 ms) and assigning longest-first with lowest-index tie-break yields lanes 2591, 2504, 2235, and 2224 ms, matching 2.591, 2.504, 2.235, and 2.224 s. The single 2591 ms case fixes the makespan, so four lanes keep that makespan and drop one runner. The quoted five-lane split 1.470/1.463 differs by 22 ms from this assigner (1.448/1.485); makespan and the four-lane choice stay the same. Stale weights are removed, the 4000 ms default stays only for unmeasured nodes, and workflow jobs, pins, permissions, identities, coverage, and unit floors are untouched. Full macOS and Linux measured checks, authenticated repository/Core and platform checks, trusted verifier, and exact trunk qualification remain required before ready and merge."
+    }
+  ],
+  "round": "shards-final-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "2f7e4276639d6a48941945f8e3d24e3f684f7cafed51c95279aae65b4015abf5",
+  "packet_bytes": 7892,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12423,
+      "outputTokens": 5314,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02078964
+    }
+  },
+  "started_utc": "2026-12-02T13:04:46Z",
+  "ended_utc": "2026-12-02T13:06:05Z"
+}

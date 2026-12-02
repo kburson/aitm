@@ -1,0 +1,5 @@
+scope,node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+usage-release-cap-integration,packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade,26.83389,passed,0.016286125406622887,26.815935750491917,0.00017458293586969376,0,0,0,0,0,0,142
+usage-release-cap-integration,packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues,12.307995,passed,0.014746750704944134,12.291375291533768,0.00020308326929807663,0,0,0,0,0,0,62
+usage-release-cap-integration,packages/aitm-usage/tests/test_install.py::test_portable_supervisor_reaps_owned_service_across_controllers,7.104845,passed,0.015241249464452267,7.08809741679579,0.0002788323909044266,0,0,0,0,0,0,31
+usage-release-cap-integration,packages/aitm-usage/tests/test_service_process.py::test_real_service_crash_enrollment_and_private_state,5.189911,passed,0.0003886250779032707,5.186715042218566,0.00015112478286027908,0,0,0,0,0,0,26
