@@ -1,0 +1,42 @@
+---
+schema: "aitm.story/v0"
+id: 694
+title: "[External adapters C04] Qualify the Git version matrix and suite process budgets"
+kind: "story"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/694"
+parent: 642
+children: []
+blocking: [695]
+blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680]
+created: "2026-12-02T14:37:14Z"
+updated: "2026-12-02T14:39:48Z"
+estimate: {"agent-hours": 4.0, "size": "S"}
+priority: "P2"
+files: {"events": "events.jsonl"}
+---
+
+# Qualify the Git version matrix and suite process budgets
+
+[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/694)
+
+Part of #642. Follow the [accepted design and exact-digest reviews](https://github.com/kburson/aitm/pull/644).
+
+**Interface** · Controls
+**Estimate** · 4 active hours
+**Delivery target** · One story PR directly to `trunk`
+**Prerequisites** · G02, G03, G04, G05, G06, G07, G08, G09, G11, R02
+
+## Scope
+
+Pin/report actual binaries, versions and supported object formats for each adapter. Reuse the baseline macOS and Linux binaries or record exact verified replacements. Keep network Git evidence separate by transport.
+
+Primary locations: .github/workflows/core-ci.yml, tools/ci, docs/platform-requirements.md.
+
+## Acceptance
+
+- [ ] Observe fixture phases and descendants. Require zero workflow starts, <10 per named witness within a host and version lane, and <=100 across all required qualification lanes combined. Fail closed when the observer cannot account for a material call path. Verify exact candidates and landed trunk.
+- [ ] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
+- [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
+
+Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
