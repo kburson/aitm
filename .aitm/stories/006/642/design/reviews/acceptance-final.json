@@ -1,0 +1,42 @@
+{
+  "schema": "aitm.declared-design-acceptance/v1",
+  "issue": 642,
+  "artifact": ".aitm/stories/006/642/design/external-interface-contracts.md",
+  "raw_sha256": "a1876f78d09dec791ccf7df7c334723ffbc273642a5a2dffc08e7eaac4154f1e",
+  "decision": "accepted",
+  "accepted_at": "2026-12-02T14:35:17Z",
+  "scope": "specification",
+  "review_policy": {
+    "binding": "exact-content",
+    "required": [
+      "sar",
+      "spr",
+      "xpr"
+    ],
+    "assurance": "declared-session"
+  },
+  "reviews": {
+    "sar": {
+      "path": "sar-final.md",
+      "sha256": "25a9ba63a11fc204f9a7b4214b1657210f4cbc2459cd0d2f24f1fb96a1a354f9",
+      "verdict": "accepted"
+    },
+    "spr": {
+      "path": "spr-final.md",
+      "sha256": "0f0bb885d15d8ba98e6a53d59e4a3ac4794c46fef990498aa5f01e22d0c69ea5",
+      "verdict": "accepted"
+    },
+    "xpr": {
+      "path": "xpr-final.md",
+      "sha256": "ee92f04366c58fe1392af4b1cdbfedd75604f00d3a034ac99c574f85ecaa68e3",
+      "verdict": "accepted"
+    }
+  },
+  "native_protocol": {
+    "status": "not-started",
+    "reason": "APR_IDENTITY_REQUIRED",
+    "broker_status": "offline"
+  },
+  "baseline_trunk": "1bdc156e5df2d6c01e370161826a5aae51b84393",
+  "supersedes": "acceptance.json"
+}

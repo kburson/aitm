@@ -16,6 +16,6 @@ files: {"events":"events.jsonl","design":["design/external-interface-contracts.m
 
 # External interface adapters and contract tests
 
-[Accepted design](design/external-interface-contracts.md) · [Exact review evidence](design/reviews/acceptance.json) · [Design PR](https://github.com/kburson/aitm/pull/643)
+[Accepted design](design/external-interface-contracts.md) · [Exact review evidence](design/reviews/acceptance-final.json) · [Initial design PR](https://github.com/kburson/aitm/pull/643)
 
 SAR, SPR and cross-provider peer review accepted the same design bytes. The reviews carry declared session assurance. This coordination record owns planning and collection-level completion. Each implementation story has its own trunk PR.
