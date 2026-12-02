@@ -15,21 +15,19 @@ from aitm_core.models.operations import story_event_path
 from aitm_core.relationships import EventContext, read_graph
 from aitm_core.rules.trips import _append
 from aitm_core.services import ServicePorts, preflight_policy
-from aitm_core.setup.init import _record_installation
 from aitm_core.store.workspace import Workspace
-from tests.integration.test_c08 import DEFAULT, PLANNING, WORKFLOW, commit_file, git
 from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c16 import cli
 from tests.integration.test_c22 import OWNER, STAMP, with_attempt
 from tests.integration.test_c28 import PLAN, PROFILE
+from tests.support.lifecycle_workflows import lifecycle_workspace as lifecycle_workspace
+from tests.support.lifecycle_workflows import seed_planning
+from tests.support.workspace_publication import (
+    workspace_publication as workspace_publication,
+)
 from tests.unit.test_c15 import graduated
 
 
-def test_trip_precedence(topology, monkeypatch):
-    installation = topology.policy.installation
-    repository = installation.repository
-    commit_file(topology.code, WORKFLOW, PROFILE)
-    git(topology.code, "push", "-q", "origin", f"HEAD:{DEFAULT}")
+def test_trip_precedence(lifecycle_worktree, monkeypatch):
     event_path = story_event_path(16)
     initial = loads(graduated())
     initial["data"]["initial_state"] = {
@@ -38,10 +36,14 @@ def test_trip_precedence(topology, monkeypatch):
         "state_id": "dev",
         "label": "Develop",
     }
-    topology.advance_planning(
-        event_path, with_attempt(dumps(initial).encode() + b"\n", 16)
+    fixture = lifecycle_worktree(
+        {
+            event_path: with_attempt(dumps(initial).encode() + b"\n", 16),
+            PLAN: b"Shared plan\n",
+        }
     )
-    topology.advance_planning(PLAN, b"Shared plan\n")
+    installation, repository, cli = fixture.installation, fixture.repo, fixture.cli
+    local = repository.root
     observed = preflight_policy(installation)
     assert observed.policy is not None
     before_admission = repository.tip()
@@ -77,11 +79,11 @@ def test_trip_precedence(topology, monkeypatch):
             ),
         ],
     )
-    admission = topology.advance_planning(
-        event_path, graph.logs[event_path] + b"\n".join(updated.records) + b"\n"
-    )
-    _record_installation(installation, observed.policy.revision)
-    bound = cli(topology.local, "bind", "16", "--session", "writer", "--path", PLAN)
+    admission = seed_planning(
+        repository,
+        {event_path: graph.logs[event_path] + b"\n".join(updated.records) + b"\n"},
+    ).revision
+    bound = cli(local, "bind", "16", "--session", "writer", "--path", PLAN)
     assert bound["local"] == "completed", bound
     lease = loads(bound["evidence"][0])
     workspace = Workspace(installation)
@@ -90,9 +92,9 @@ def test_trip_precedence(topology, monkeypatch):
         assert authority.identity == lease["identity"]
         workspace.persist(authority.model_copy(update={"identity": "fixture-binding"}))
     lease["identity"] = "fixture-binding"
-    local_plan = topology.local / PLAN
+    local_plan = local / PLAN
     local_plan.write_bytes(b"Unpublished authored bytes\n")
-    monkeypatch.chdir(topology.local)
+    monkeypatch.chdir(local)
     observed_at = datetime.fromisoformat(STAMP)
     ended = observed_at + timedelta(seconds=4)
     producer = ProducerRef(
@@ -168,8 +170,7 @@ def test_trip_precedence(topology, monkeypatch):
     assert repository.tip() == stopped
 
     analysis = ".aitm/stories/000/16/plan/trip-fixture.md"
-    git(topology.planning, "pull", "-q", "--ff-only", "origin", PLANNING)
-    topology.advance_planning(
+    repository.advance_shared(
         analysis, b"# Trip analysis\n\nA smaller replacement plan.\n"
     )
     recorded = attempt_control(
