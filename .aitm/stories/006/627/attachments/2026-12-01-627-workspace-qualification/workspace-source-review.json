@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "579ab24b576bebe8ada7daad7a557a3e8b029a16",
+  "merge": "acd35b7c54f9275c00c35b637ced37123cdb66df",
+  "tree": "c73f1e87042a6cc8a68b8e48dfd475cd01e3bf72",
+  "decision": "PASS",
+  "response": "PASS. Scoped delta is test-only and keeps C17/C74 on the production Typer bind, Workspace open, sync, reconcile, unbind, and draft discard paths. The fixture calls production fetch._fetch and _cleanup; ls-remote, candidate fetch, literal ref check, and cleanup are strict process responses; local tip and shared ref stay distinct. Rival arrival uses the expected-old lease, leaves publication pending, and keeps the named recovery SHA. Lost ACK applies return code 69 only after one accepted push, then a later ls-remote observes that same SHA with no second push. Stale unbind, unsafe path/identity/symlink cases, tombstone payload, both recovery copies, and missing-coordinate evidence match the legacy assertions. Replacement samples are 0.40/0.39/0.38s with git_direct, git_descendants, and python_launch_attempts all 0; both Git-exec denials pass. Core unit count 1414\u21921416 and unit-only coverage 13495\u219213790 lines and 3472\u21923587 branches at the same denominators. Draft and Dev stay unadvanced while the hosted suite budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "579ab24b576bebe8ada7daad7a557a3e8b029a16",
+      "merge": "acd35b7c54f9275c00c35b637ced37123cdb66df",
+      "tree": "c73f1e87042a6cc8a68b8e48dfd475cd01e3bf72",
+      "decision": "PASS",
+      "response": "PASS. Scoped delta is test-only and keeps C17/C74 on the production Typer bind, Workspace open, sync, reconcile, unbind, and draft discard paths. The fixture calls production fetch._fetch and _cleanup; ls-remote, candidate fetch, literal ref check, and cleanup are strict process responses; local tip and shared ref stay distinct. Rival arrival uses the expected-old lease, leaves publication pending, and keeps the named recovery SHA. Lost ACK applies return code 69 only after one accepted push, then a later ls-remote observes that same SHA with no second push. Stale unbind, unsafe path/identity/symlink cases, tombstone payload, both recovery copies, and missing-coordinate evidence match the legacy assertions. Replacement samples are 0.40/0.39/0.38s with git_direct, git_descendants, and python_launch_attempts all 0; both Git-exec denials pass. Core unit count 1414\u21921416 and unit-only coverage 13495\u219213790 lines and 3472\u21923587 branches at the same denominators. Draft and Dev stay unadvanced while the hosted suite budget is open."
+    }
+  ],
+  "round": "workspace-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "146536a7f5a94df7ce49102b7bbeee42d52d23fc6687085a86d4866dd49bebc4",
+  "packet_bytes": 44668,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 22038,
+      "outputTokens": 10719,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03835404
+    }
+  },
+  "started_utc": "2026-12-02T02:49:50Z",
+  "ended_utc": "2026-12-02T02:52:35Z"
+}
