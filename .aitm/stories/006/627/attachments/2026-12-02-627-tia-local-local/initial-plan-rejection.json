@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "03d3540f6115906fd280afe01488171a1427931173282a0a05383216d98df3a9",
+  "response": "FAIL. The shared _cli child only nulls local._capabilities and calls local.main() with no argv handoff, seeded TIA responses, or bounded out-of-checkout manifest on both the local and snapshot production modules, so the Git response seam and scoped capability contract are not preserved. test_nested_pytest_cache_stays_outside_bound_source requires .pytest_cache under runtime.root and also asserts that same path is not relative to runtime.root, so the outside-bound-source check cannot pass.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "03d3540f6115906fd280afe01488171a1427931173282a0a05383216d98df3a9",
+      "response": "FAIL. The shared _cli child only nulls local._capabilities and calls local.main() with no argv handoff, seeded TIA responses, or bounded out-of-checkout manifest on both the local and snapshot production modules, so the Git response seam and scoped capability contract are not preserved. test_nested_pytest_cache_stays_outside_bound_source requires .pytest_cache under runtime.root and also asserts that same path is not relative to runtime.root, so the outside-bound-source check cannot pass."
+    }
+  ],
+  "round": "tia-local-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "03be14e89bf99ad237d144e19042df5d90d9a4588f5c165703c201e4655cce98",
+  "packet_bytes": 10815,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12812,
+      "outputTokens": 4029,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01843276
+    }
+  },
+  "started_utc": "2026-12-02T07:04:55Z",
+  "ended_utc": "2026-12-02T07:06:02Z"
+}
