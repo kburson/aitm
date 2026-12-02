@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "138f05e7c0bb5d27c46e351c842f8ad28d4ac323",
+  "merge": "579e7e98909ffa022e7f701412a545c716bee3ae",
+  "tree": "c36d22b3ebfcd2b38743b23c8c976e4964225996",
+  "decision": "PASS",
+  "response": "Preserved proof: C39 and C40 move only into Core unit modules on ReplayRepository and the installed replay command fixture, with production, CLI, and CI untouched. C41 _seed_binding supplies the initial binding; installation recording and two installed deliver calls still perform downstream binding and exact receipt reread without ref movement. Ordinary delivery keeps literal refs, ordered parents, digest, reflog subjects (wrong tree, ort merge, non-merge forced equivalent, fast-forward, manual conflict), unavailable remote, merge-tree status 1 on the conflicting pair, and sentinel workspace bytes. C40 keeps isolated scratch objects, alternates, typed author and message metadata, Git hash-object commit identity, strategy results, stale-target and conflict refusal, and the exact fake pack boundary so only permitted objects appear after pack install. Coverage-off repeats report 0 Git and 0 Python launches, denial blocks legacy Git, and comparable coverage rises from 81% to 82% with statement count unchanged. Draft and Dev stay open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "138f05e7c0bb5d27c46e351c842f8ad28d4ac323",
+      "merge": "579e7e98909ffa022e7f701412a545c716bee3ae",
+      "tree": "c36d22b3ebfcd2b38743b23c8c976e4964225996",
+      "decision": "PASS",
+      "response": "Preserved proof: C39 and C40 move only into Core unit modules on ReplayRepository and the installed replay command fixture, with production, CLI, and CI untouched. C41 _seed_binding supplies the initial binding; installation recording and two installed deliver calls still perform downstream binding and exact receipt reread without ref movement. Ordinary delivery keeps literal refs, ordered parents, digest, reflog subjects (wrong tree, ort merge, non-merge forced equivalent, fast-forward, manual conflict), unavailable remote, merge-tree status 1 on the conflicting pair, and sentinel workspace bytes. C40 keeps isolated scratch objects, alternates, typed author and message metadata, Git hash-object commit identity, strategy results, stale-target and conflict refusal, and the exact fake pack boundary so only permitted objects appear after pack install. Coverage-off repeats report 0 Git and 0 Python launches, denial blocks legacy Git, and comparable coverage rises from 81% to 82% with statement count unchanged. Draft and Dev stay open."
+    }
+  ],
+  "round": "delivery-exact-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "c409b9ba6f19f0912dfe176b81b5c9729a676fc57a4d2fe865ffed7262dec674",
+  "packet_bytes": 47757,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 22648,
+      "outputTokens": 8071,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03336692
+    }
+  },
+  "started_utc": "2026-12-02T05:31:04Z",
+  "ended_utc": "2026-12-02T05:33:15Z"
+}

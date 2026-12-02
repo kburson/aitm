@@ -1,0 +1,36 @@
+{
+  "windows": {
+    "databaseId": 46817615548,
+    "event": "pull_request",
+    "headSha": "138f05e7c0bb5d27c46e351c842f8ad28d4ac323",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/kburson/aitm/actions/runs/46817615548",
+    "startedAt": "2026-12-02T05:30:32Z",
+    "updatedAt": "2026-12-02T05:30:58Z",
+    "tested_merge": "579e7e98909ffa022e7f701412a545c716bee3ae",
+    "checkout_log": [
+      "Windows wheel and canonical bytes\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:40.7441899Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +579e7e98909ffa022e7f701412a545c716bee3ae:refs/remotes/pull/628/merge",
+      "Windows wheel and canonical bytes\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:41.9313231Z  * [new ref]         579e7e98909ffa022e7f701412a545c716bee3ae -> pull/628/merge",
+      "Windows wheel and canonical bytes\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:42.2018147Z HEAD is now at 579e7e9 Merge 138f05e7c0bb5d27c46e351c842f8ad28d4ac323 into a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "Windows wheel and canonical bytes\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:42.2807685Z 579e7e98909ffa022e7f701412a545c716bee3ae"
+    ]
+  },
+  "portability": {
+    "databaseId": 46817615530,
+    "event": "pull_request",
+    "headSha": "138f05e7c0bb5d27c46e351c842f8ad28d4ac323",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/kburson/aitm/actions/runs/46817615530",
+    "startedAt": "2026-12-02T05:30:32Z",
+    "updatedAt": "2026-12-02T05:30:58Z",
+    "tested_merge": "579e7e98909ffa022e7f701412a545c716bee3ae",
+    "checkout_log": [
+      "Effort fixtures (ubuntu-24.04)\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:43.3359734Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +579e7e98909ffa022e7f701412a545c716bee3ae:refs/remotes/pull/628/merge",
+      "Effort fixtures (ubuntu-24.04)\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:44.1279931Z  * [new ref]         579e7e98909ffa022e7f701412a545c716bee3ae -> pull/628/merge",
+      "Effort fixtures (ubuntu-24.04)\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:44.1775190Z HEAD is now at 579e7e9 Merge 138f05e7c0bb5d27c46e351c842f8ad28d4ac323 into a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "Effort fixtures (ubuntu-24.04)\tRun actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\t2026-12-02T05:30:44.1836594Z 579e7e98909ffa022e7f701412a545c716bee3ae"
+    ]
+  }
+}
