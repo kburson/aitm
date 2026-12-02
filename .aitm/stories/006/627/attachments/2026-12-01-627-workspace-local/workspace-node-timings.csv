@@ -1,0 +1,9 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+workspace-before,packages/aitm-core/tests/integration/test_c17.py::test_sync_and_reconcile,0.8426534170284867,102.67857120838016,0.0002377089112997055,103.52146233431995,103.525957,6071,264,43,6292,0
+workspace-before,packages/aitm-core/tests/integration/test_c74.py::test_entity_authoring,0.6553745828568935,98.36674316693097,0.00017087534070014954,99.02228862512857,99.02343,6259,254,43,6470,0
+workspace-after-1,packages/aitm-core/tests/unit/test_c17_workflow.py::test_sync_and_reconcile,0.0006383750587701797,0.0999088753014803,0.00012191664427518845,0.10066916700452566,0.104519,0,0,0,0,0
+workspace-after-1,packages/aitm-core/tests/unit/test_c74_workflow.py::test_entity_authoring,0.0006966246291995049,0.10965029243379831,9.383354336023331e-05,0.11044075060635805,0.11105,0,0,0,0,0
+workspace-after-2,packages/aitm-core/tests/unit/test_c17_workflow.py::test_sync_and_reconcile,0.0006722081452608109,0.10590995941311121,0.00010612513870000839,0.10668829269707203,0.110782,0,0,0,0,0
+workspace-after-2,packages/aitm-core/tests/unit/test_c74_workflow.py::test_entity_authoring,0.00039720721542835236,0.12084987480193377,0.00011470820754766464,0.12136179022490978,0.122072,0,0,0,0,0
+workspace-after-3,packages/aitm-core/tests/unit/test_c17_workflow.py::test_sync_and_reconcile,0.0006254576146602631,0.10243808291852474,0.00011812523007392883,0.10318166576325893,0.107111,0,0,0,0,0
+workspace-after-3,packages/aitm-core/tests/unit/test_c74_workflow.py::test_entity_authoring,0.0004042079672217369,0.1155046671628952,9.041745215654373e-05,0.11599929258227348,0.116636,0,0,0,0,0
