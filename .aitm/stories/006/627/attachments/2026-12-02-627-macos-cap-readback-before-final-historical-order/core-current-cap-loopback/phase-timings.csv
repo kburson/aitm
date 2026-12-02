@@ -1,0 +1,3 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c35.py::test_captured_run,1.946007,passed,0.008472832851111889,1.9363013748079538,0.00026908330619335175,0,0,0,0,0,0,35
+packages/aitm-core/tests/integration/test_c34.py::test_provision_policy,1.836708,passed,0.015966416336596012,1.8159059584140778,0.00033691711723804474,0,0,0,0,0,0,33

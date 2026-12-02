@@ -1,0 +1,5 @@
+sample,node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+dashboard-historical-ordered-before,tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_real_seed_parity_at_historical_pin,6.309111,passed,0.00015533249825239182,6.307886249385774,0.00013470929116010666,346,0,0,346,0,346,0
+dashboard-historical-ordered-after-1,tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_real_seed_parity_at_historical_pin,0.141549,passed,0.00015795882791280746,0.1405345844104886,9.145773947238922e-05,0,0,0,0,0,0,0
+dashboard-historical-ordered-after-2,tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_real_seed_parity_at_historical_pin,0.138193,passed,0.00015954207628965378,0.137189875356853,7.850024849176407e-05,0,0,0,0,0,0,0
+dashboard-historical-ordered-after-3,tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_real_seed_parity_at_historical_pin,0.138632,passed,0.000128917396068573,0.1378358332440257,7.32913613319397e-05,0,0,0,0,0,0,0

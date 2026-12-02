@@ -1,0 +1,14 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c71.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit,17.785293,passed,0.6253437083214521,17.157672999426723,0.00048058293759822845,1140,75,43,1172,0,1140,2
+packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,1.975959,passed,0.0009064171463251114,1.9738097917288542,0.00017858296632766724,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint,0.786218,passed,0.29578124918043613,0.485815417021513,9.724963456392288e-05,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes,0.427869,passed,0.00017308257520198822,0.4264433328062296,0.00010108388960361481,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file,0.258905,passed,0.00034908391535282135,0.257577832788229,0.00010491721332073212,6,2,0,8,0,6,0
+packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline,0.128229,passed,0.00019591674208641052,0.1267060823738575,0.0001287497580051422,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes,0.1134,passed,0.0013084588572382927,0.11114658322185278,8.88751819729805e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.112975,passed,0.0010358747094869614,0.11106579098850489,7.999967783689499e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy,0.094789,passed,0.0008865427225828171,0.09313520882278681,9.291619062423706e-05,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction,0.045166,passed,0.00039574969559907913,0.043660917319357395,0.00014020781964063644,2,0,0,2,0,2,0
+packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.043487,passed,0.0006784992292523384,0.04214412532746792,9.537488222122192e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest,0.031941,passed,0.0004986673593521118,0.03063516691327095,6.912462413311005e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.000684,skipped,6.429199129343033e-05,,3.7999823689460754e-05,0,0,0,0,0,0,0

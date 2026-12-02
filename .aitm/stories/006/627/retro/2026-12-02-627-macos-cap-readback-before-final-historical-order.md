@@ -1,0 +1,7 @@
+# macOS complete-scope cap readback before the historical order correction
+
+An uncapped, coverage-off macOS run on exact local 448f3870a640f2133ba0bc1283105401933f62ac passed all measured Core, Usage, repository and native scopes after correcting the harness's C36 localhost setting. The first C36 invocation failed because the measurement harness disabled uv networking, before opening the production containment proof. The repeated invocation enabled the fixture loopback wheel and passed. No candidate code changed for that correction.
+
+The observer attributed all 2,094 starts, with 2,017 direct and 77 descendants. C71 accounts for 1,215 and TIA controls for 861. The genuine C08, C24 and standalone TIA adapter cases account for eight, two and eight respectively. Every other measured scope recorded zero. Usage product passed 1,779 cases with one Linux-only skip, native macOS passed 39, and repository tooling passed 852 cases plus 84 subtests. Core product collected 1,510 with a Linux-only skip and Core tooling passed eight.
+
+This is a local early diagnostic at the stated source. It used the prior version of the historical dashboard listing adapter. The canonical listing was corrected in a disjoint successor and will be included in a fresh current-scope readback. Linux-native measurement and final shard selection remain separate. #627 stays Dev and #628 draft. The attached summaries give UTC tool boundaries and node phase timing. Active agent time is unknown and tool elapsed is not attributed to active work.
