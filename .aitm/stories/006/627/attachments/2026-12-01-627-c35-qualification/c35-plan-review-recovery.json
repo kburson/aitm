@@ -1,0 +1,22 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "fa6d911e933e50e610516bc8c9795f585c69b1a6f90e32db23db255cf826a3a7",
+  "response": "PASS. The three revised status contracts match legacy C35 and the production routes.\n\nExit 7: prepare CLI returns COMPLETED only when provision status is ready. run_verification then launches offline, sets receipt result failed when the child exit is non-zero and inputs_current stays ready, and verification_command maps that non-effective completed launch to local refused. The plan requires second prepare local completed while the loopback origin is still up, then origin shutdown, then local refused with receipt result exactly failed (never diagnostic), exit code exactly 7, the second pinned source, and a different capture manifest. Shutdown-before-prepare would miss the cache for the new tree and surface unavailable or diagnostic; the stated order keeps the sealed environment valid so the receipt stays failed.\n\nContained: select_lane plus probe runs before capture, provision, and admission. A typed ContainmentCapability with assurance None and configured assurance contained returns local unavailable, pending lane-probe, and does not launch captured-export. Planning tip and the two core.execution.recorded started events (success and exit 7) stay unchanged. That replaces the legacy host-dependent early return with a deterministic probe seam while the production mismatch branch remains the assertion.\n\nSeams hold: real loopback wheel, uv lock, Python child, seal and post-return export removal, in-process prepare/test CLI, production policy comparison (code ref, resolve_policy, unfenced snapshot), strict fake ref/ancestry/diff/worktree/blob operations, C32 admission and dispatch, retained-reader story/modified/missing checks, and doctor on the captured-export lane. Git stays on the fake store; the process guard allows only resolved uv, fixture Python, and the sealed argv.",
+  "round": "recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "0aea7d1dda17eca0a633745e9b5d307b78c4555f5dab1b9afd799811f47aed06",
+  "packet_bytes": 57658,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 31369,
+      "outputTokens": 4785,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03128816
+    }
+  },
+  "started_utc": "2026-12-02T01:24:52Z",
+  "ended_utc": "2026-12-02T01:26:10Z"
+}

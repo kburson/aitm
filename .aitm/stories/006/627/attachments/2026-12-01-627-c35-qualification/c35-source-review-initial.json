@@ -1,0 +1,25 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "496a83c458062a1f91381a540d39c6d0737ed643",
+  "merge": "08a68454de68e0ca3abe0c3149b1ce312430532f",
+  "tree": "7192068206b0c7974fb72106fbe9b3897b93c1c6",
+  "decision": "PASS",
+  "response": "PASS. C35 remains one integration node in test_c35.py and changes only that workflow. Seeded authority is strict on the planned Git observations: symbolic and direct refs, ancestor pairs, clean diff, worktree list, tracked files, ls-tree entries, and blob reads, with distinct commits 1*40, d*40, e*40, and 2*40 and deterministic 40-hex trees. The audit hook admits only the resolved uv executable for lock, sync, offline verify, and version, checks sealed capture cwd, HOME=TMPDIR, bytecode disabled, and the environment directory, and rejects exec/fork/spawn/system in-process. Receipts bind those verify arguments, exact source commit/tree, stdout bytes, stdout and stderr hashes, and the retained manifest digest. Production CLI results cover prepare completed with a real loopback hit, captured-export passed, doctor without lane-probe, post-shutdown refused with result failed and exit 7, a second source, a different manifest, and an unchanged hit count. The typed UnavailableLane probe returns local unavailable with lane-probe pending, leaves the planning tip and the two started events unchanged, and adds no third launch. Export directories are gone after return. Matched runs show zero direct and descendant Git starts; coverage-off samples and the identical 163-file Core unit coverage stay inside the authorized local-versus-hosted split.",
+  "round": "initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "08954cc9ed6de3081d103cbd73c968dd975e7b190601574f2d5f884028daf13b",
+  "packet_bytes": 70538,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 35672,
+      "outputTokens": 8048,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04087072
+    }
+  },
+  "started_utc": "2026-12-02T01:42:43Z",
+  "ended_utc": "2026-12-02T01:44:21Z"
+}

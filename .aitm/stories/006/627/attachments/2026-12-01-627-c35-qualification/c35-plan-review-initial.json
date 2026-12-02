@@ -1,0 +1,22 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "7330457c9fbcfc867f2f8aeda53b1ac3506ba18384ab7bc6072ba136ad813b19",
+  "response": "The migration drops two production outcomes that the legacy C35 proof and run route distinguish. Exit 7 is a completed child whose receipt result is failed and whose command local outcome is refused because the execution is not effective (verification_command). Contained assurance with a probe whose assurance is None returns local unavailable, pending lane-probe, and never launches; it is not LocalOutcome.REFUSED. The replacement row calls that case a typed probe refusal and checks only pending lane, planning revision, launch count, and two started events, so it never requires local unavailable. The changed-revision row also drops the legacy requirement that the second prepare completes while the loopback origin is still up; shutdown is only specified before the child. Without both assertions, a cache miss, a diagnostic verdict, or an unavailable-vs-refused mixup can still satisfy the written replacement proof. The fake Git surface, sealed export, offline uv child, receipt hashes, three retained-manifest rejections, and zero real Git binaries are otherwise aligned with capture, provision, lanes, and the test route.",
+  "round": "initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "e1c54ff6d9b1f2a596cf9f2a6a241d2cddafa28919007b2d58c322a7dda6d4fc",
+  "packet_bytes": 56973,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 31249,
+      "outputTokens": 9561,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0409496
+    }
+  },
+  "started_utc": "2026-12-02T01:21:28Z",
+  "ended_utc": "2026-12-02T01:24:22Z"
+}

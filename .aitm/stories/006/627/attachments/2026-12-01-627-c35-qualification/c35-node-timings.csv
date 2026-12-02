@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c35-matched-before,packages/aitm-core/tests/integration/test_c35.py::test_captured_run,0.9986885413527489,186.9998650830239,0.0003448743373155594,187.99889849871397,188.005301,11056,382,43,11395,0
+c35-matched-after-1,packages/aitm-core/tests/integration/test_c35.py::test_captured_run,0.015365291386842728,2.0179702499881387,0.0002720002084970474,2.0336075415834785,2.037763,0,0,0,0,0
+c35-matched-after-2,packages/aitm-core/tests/integration/test_c35.py::test_captured_run,0.012742375023663044,1.9450000002980232,0.00029479246586561203,1.9580371677875519,1.962857,0,0,0,0,0
+c35-matched-after-3,packages/aitm-core/tests/integration/test_c35.py::test_captured_run,0.024588041938841343,1.9814709573984146,0.0003409581258893013,2.0063999574631453,2.011192,0,0,0,0,0

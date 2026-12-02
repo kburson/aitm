@@ -1,0 +1,124 @@
+{
+  "status": "Partial",
+  "first_measured_utc": "2026-12-02T01:18:35.995468+00:00",
+  "prepublication_utc": "2026-12-02T01:45:12.558238+00:00",
+  "author_active_seconds": null,
+  "author_token_usage": null,
+  "observed_passive_wait_seconds": 393.145,
+  "passive_intervals": [
+    {
+      "start_utc": "2026-12-02T01:32:07.625Z",
+      "seconds": 45.003,
+      "waiting_for": "local Core integration"
+    },
+    {
+      "start_utc": "2026-12-02T01:34:22.345Z",
+      "seconds": 45.003,
+      "waiting_for": "local Core integration"
+    },
+    {
+      "start_utc": "2026-12-02T01:35:24.069Z",
+      "seconds": 45.004,
+      "waiting_for": "local Core integration"
+    },
+    {
+      "start_utc": "2026-12-02T01:36:16.728Z",
+      "seconds": 50.003,
+      "waiting_for": "local Core integration"
+    },
+    {
+      "start_utc": "2026-12-02T01:37:23.838Z",
+      "seconds": 28.404,
+      "waiting_for": "local Core integration and non-editable recheck"
+    },
+    {
+      "start_utc": "2026-12-02T01:39:16.374Z",
+      "seconds": 45.004,
+      "waiting_for": "exact hosted CI"
+    },
+    {
+      "start_utc": "2026-12-02T01:40:16.116Z",
+      "seconds": 45.003,
+      "waiting_for": "exact hosted CI"
+    },
+    {
+      "start_utc": "2026-12-02T01:41:25.325Z",
+      "seconds": 45.006,
+      "waiting_for": "exact hosted repository CI"
+    },
+    {
+      "start_utc": "2026-12-02T01:43:13.293Z",
+      "seconds": 40.005,
+      "waiting_for": "independent source review"
+    },
+    {
+      "start_utc": "2026-12-02T01:44:44.020Z",
+      "seconds": 4.71,
+      "waiting_for": "trusted exact-base verifier"
+    }
+  ],
+  "notes": "Passive seconds include explicit recorded blocking checks only. Other elapsed time may contain overlapping runs, author activity or unmeasured idle gaps. Author active seconds and token usage remain unknown.",
+  "review": {
+    "plan_initial": {
+      "decision": "FAIL",
+      "started_utc": "2026-12-02T01:21:28Z",
+      "ended_utc": "2026-12-02T01:24:22Z",
+      "model_usage": {
+        "grok-4.7-build": {
+          "inputTokens": 31249,
+          "outputTokens": 9561,
+          "cacheReadInputTokens": 1152,
+          "cacheCreationInputTokens": 0,
+          "modelCalls": 1,
+          "costUSD": 0.0409496
+        }
+      }
+    },
+    "plan_recovery": {
+      "decision": "PASS",
+      "started_utc": "2026-12-02T01:24:52Z",
+      "ended_utc": "2026-12-02T01:26:10Z",
+      "model_usage": {
+        "grok-4.7-build": {
+          "inputTokens": 31369,
+          "outputTokens": 4785,
+          "cacheReadInputTokens": 1152,
+          "cacheCreationInputTokens": 0,
+          "modelCalls": 1,
+          "costUSD": 0.03128816
+        }
+      }
+    },
+    "source_initial": {
+      "decision": "PASS",
+      "started_utc": "2026-12-02T01:42:43Z",
+      "ended_utc": "2026-12-02T01:44:21Z",
+      "model_usage": {
+        "grok-4.7-build": {
+          "inputTokens": 35672,
+          "outputTokens": 8048,
+          "cacheReadInputTokens": 1152,
+          "cacheCreationInputTokens": 0,
+          "modelCalls": 1,
+          "costUSD": 0.04087072
+        }
+      }
+    }
+  },
+  "hosted": {
+    "core": {
+      "created_utc": "2026-12-02T01:38:14Z",
+      "updated_utc": "2026-12-02T01:40:11Z",
+      "started_utc": "2026-12-02T01:38:14Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46788797498"
+    },
+    "repo": {
+      "created_utc": "2026-12-02T01:38:14Z",
+      "updated_utc": "2026-12-02T01:42:14Z",
+      "started_utc": "2026-12-02T01:38:14Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46788797397"
+    }
+  },
+  "pushed_utc": "2026-12-02T01:38:08Z",
+  "trusted_verified_utc": "2026-12-02T01:44:48.717861+00:00"
+}

@@ -1,0 +1,157 @@
+{
+  "baseline_git_subcommands": {
+    "add": {
+      "direct": 9
+    },
+    "cat-file": {
+      "direct": 2066
+    },
+    "check-ref-format": {
+      "direct": 1293
+    },
+    "clone": {
+      "direct": 2
+    },
+    "commit": {
+      "direct": 9
+    },
+    "commit-tree": {
+      "direct": 8
+    },
+    "config": {
+      "direct": 6
+    },
+    "diff": {
+      "direct": 68
+    },
+    "diff-tree": {
+      "direct": 7
+    },
+    "fetch": {
+      "descendant": 2,
+      "direct": 88
+    },
+    "for-each-ref": {
+      "descendant": 14
+    },
+    "gc": {
+      "descendant": 14
+    },
+    "hash-object": {
+      "direct": 37
+    },
+    "init": {
+      "direct": 3
+    },
+    "log": {
+      "direct": 10
+    },
+    "ls-files": {
+      "direct": 68
+    },
+    "ls-remote": {
+      "direct": 88
+    },
+    "ls-tree": {
+      "direct": 1062
+    },
+    "maintenance": {
+      "descendant": 12
+    },
+    "merge": {
+      "descendant": 2
+    },
+    "merge-base": {
+      "direct": 691
+    },
+    "mktree": {
+      "direct": 1
+    },
+    "pack-objects": {
+      "descendant": 20
+    },
+    "pull": {
+      "direct": 2
+    },
+    "push": {
+      "direct": 14
+    },
+    "read-tree": {
+      "direct": 7
+    },
+    "receive-pack": {
+      "descendant": 14
+    },
+    "remote": {
+      "direct": 97
+    },
+    "rev-list": {
+      "descendant": 104,
+      "direct": 69
+    },
+    "rev-parse": {
+      "direct": 2930
+    },
+    "show": {
+      "direct": 69
+    },
+    "show-ref": {
+      "direct": 314
+    },
+    "switch": {
+      "direct": 1
+    },
+    "symbolic-ref": {
+      "direct": 1701
+    },
+    "unpack-objects": {
+      "descendant": 20
+    },
+    "update-index": {
+      "direct": 7
+    },
+    "update-ref": {
+      "direct": 126
+    },
+    "upload-pack": {
+      "descendant": 180
+    },
+    "worktree": {
+      "direct": 196
+    },
+    "write-tree": {
+      "direct": 7
+    }
+  },
+  "python_exec_by_phase": {
+    "c35-matched-before": {
+      "setup": {
+        "subprocess.Popen git": 28
+      },
+      "call": {
+        "subprocess.Popen git": 11028,
+        "subprocess.Popen aitm": 7,
+        "subprocess.Popen uv": 35,
+        "subprocess.Popen sandbox-exec": 2
+      }
+    },
+    "c35-matched-after-1": {
+      "call": {
+        "subprocess.Popen uv": 35
+      }
+    },
+    "c35-matched-after-2": {
+      "call": {
+        "subprocess.Popen uv": 35
+      }
+    },
+    "c35-matched-after-3": {
+      "call": {
+        "subprocess.Popen uv": 35
+      }
+    }
+  },
+  "sanitized_argv_distinct_records": 689,
+  "sanitized_argv_sha256": "e521fb91e0e9f78ca77fe417059ad483cc677897291f47ba1c250952a6c6cd42",
+  "note": "The recorded argv omits stdin, process-exec image accounting below uv, and native subprocesses with both Trace2 and process audit context cleared."
+}
