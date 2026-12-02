@@ -1,0 +1,11 @@
+{
+  "issue": 636,
+  "pr": 701,
+  "reviewer": "Independent Codex reviewer",
+  "decision": "PASS",
+  "base": "240e322cfed39ee24fd82458b16e20e60876648c",
+  "head": "577060c5955feb442ba1a1974450f1486086d978",
+  "tree": "c4e76dbcb36e141c739ac1ea12bb96cbad780677",
+  "response": "The tests exercise production parsing and event policy with inert native boundaries. The 13 new tests and six existing cases passed locally. Ruff passed, all existing catalog rows were preserved, and the 13 additions match the collected IDs. Both temporary controls failed at the intended assertions. No blocking findings.",
+  "transport": "Direct independent source review"
+}
