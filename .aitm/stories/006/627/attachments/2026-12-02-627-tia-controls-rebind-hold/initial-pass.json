@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "d620cd045a704ab6b60b7f7659314c3087b43f42dca81d9b9e2a9c95c9cdcd98",
+  "response": "PASS. No material behavior, scope, or qualification defect in the proposed fixture change. The legacy git/blob/tree/commit excerpt is comparison input only. The change is limited to test_tia_controls.py and test_tia_snapshot.py: TiaRepository raw responses replace control bootstrap, canonical binary-path trees and an explicit R100 rename keep equal blob identity, and M (100644\u2192100755) and T (100644\u2192120000 blob) stay native. Distinct parent/head objects, ordered synthetic merge parents, real snapshot parsing, gate_controls, qualify_controls, approval/identity/policy/scope/fallback/inventory checks, and prior helper-signature callers stay. The process-launch refusal covers the response fixture in setup, execution, and teardown; the real adapter case stays unchanged and outside mocked timings. Production controls, snapshot, verifier, and platform/workflow policy stay untouched. Fresh measurements, coverage, independent source and lane verification, and immutable evidence are required before edits, with #627 Dev and #628 draft still pending whole-suite qualification.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "d620cd045a704ab6b60b7f7659314c3087b43f42dca81d9b9e2a9c95c9cdcd98",
+      "response": "PASS. No material behavior, scope, or qualification defect in the proposed fixture change. The legacy git/blob/tree/commit excerpt is comparison input only. The change is limited to test_tia_controls.py and test_tia_snapshot.py: TiaRepository raw responses replace control bootstrap, canonical binary-path trees and an explicit R100 rename keep equal blob identity, and M (100644\u2192100755) and T (100644\u2192120000 blob) stay native. Distinct parent/head objects, ordered synthetic merge parents, real snapshot parsing, gate_controls, qualify_controls, approval/identity/policy/scope/fallback/inventory checks, and prior helper-signature callers stay. The process-launch refusal covers the response fixture in setup, execution, and teardown; the real adapter case stays unchanged and outside mocked timings. Production controls, snapshot, verifier, and platform/workflow policy stay untouched. Fresh measurements, coverage, independent source and lane verification, and immutable evidence are required before edits, with #627 Dev and #628 draft still pending whole-suite qualification."
+    }
+  ],
+  "round": "tia-controls-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "b186f9205741cac1b75a84e92e2ad3798795889f4c26141432eb36a64b15fe01",
+  "packet_bytes": 6552,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 11570,
+      "outputTokens": 7067,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02378572
+    }
+  },
+  "started_utc": "2026-12-02T06:51:46Z",
+  "ended_utc": "2026-12-02T06:53:32Z"
+}

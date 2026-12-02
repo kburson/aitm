@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "b8999e67d204efac65543d18047b129b317d85daa4b594480d327930a10a8090",
+  "response": "FAIL. The packet is not a two-file controls delta on predecessor 2e36e122fce30a1b4931b658b34c48632354b9ae. test_tia_snapshot.py is given two alternate diffs from the same pre-recovery blob 79a972a2 (results e1d300a3 and 3d238cf1): one re-adds the hosted-object and cached-stat proofs, the other only strips the legacy Git helpers. Those hunks are not one disjoint apply on the recovered snapshot, so the helper edit drops or conflicts with both corrected snapshot assertions and adds predecessor recovery work outside the controls rebind.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "b8999e67d204efac65543d18047b129b317d85daa4b594480d327930a10a8090",
+      "response": "FAIL. The packet is not a two-file controls delta on predecessor 2e36e122fce30a1b4931b658b34c48632354b9ae. test_tia_snapshot.py is given two alternate diffs from the same pre-recovery blob 79a972a2 (results e1d300a3 and 3d238cf1): one re-adds the hosted-object and cached-stat proofs, the other only strips the legacy Git helpers. Those hunks are not one disjoint apply on the recovered snapshot, so the helper edit drops or conflicts with both corrected snapshot assertions and adds predecessor recovery work outside the controls rebind."
+    }
+  ],
+  "round": "tia-controls-rebound-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "50ba9857b54855ab369aefa0ff643080cdca1238103eadb983c13d103677d9a1",
+  "packet_bytes": 9178,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12569,
+      "outputTokens": 5006,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0202606
+    }
+  },
+  "started_utc": "2026-12-02T06:57:53Z",
+  "ended_utc": "2026-12-02T06:59:11Z"
+}
