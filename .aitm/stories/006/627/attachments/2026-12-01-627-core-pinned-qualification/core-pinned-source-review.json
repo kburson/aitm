@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "dfb0fea7e57991fadc215bf762d6eab530c6afae",
+  "merge": "778628deb1dfe35900a1a0b9fbeb564f8dd9c963",
+  "tree": "0ec85a4bec51cdbda749237e966bfc5355639604",
+  "decision": "PASS",
+  "response": "No material defect. The scoped delta is tests and test support only: pinned_policy seeding, a narrow StoreGitFacts extension (shared tree_entry, one literal ls-tree pathspec, and link() for a second checkout on the same object/ref store), and the full move of the C07, C90, and C58 read-side modules into unit tests. C07 still admits the code-default commit, refuses the unanchored candidate, keeps the old pin after the later commit, separates planning and code remotes from the git-host provider, records the admission ref, fences a routing change, and leaves the literal trunk ref in place; the workflow leaf is seeded as mode 120000 and the real reader must reject it as a non-regular file. C90 keeps the shared common store, a distinct story root and branch, exact profile path/revision/tree/digest/ordered states/terminal state, and the duplicate-state plus v1-to-v9 failures after the pinned policy read. C58 keeps native parsing and provenance, replays only the pinned C24 CREATE and EDIT bytes through PatchProcess, checks that observed set, and guards with no_processes; raw C24 is not in the diff. Eight nodes move 1,485/25 to 1,493/17. Legacy Git totals reconcile (204+105+4=313=289 direct+24 descendants). Three coverage-off reruns are 0.24/0.24/0.25s with zero Git and zero Python launches, and the unit coverage identities hold (statements 18,178; lines +98; branches 4,170+1,718 and 4,217+1,671 both equal 5,888). Qualified predecessor b49f85c2 and the disjoint C63 advance stay outside this batch. Keep #627 Dev and #628 draft while the suite budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "dfb0fea7e57991fadc215bf762d6eab530c6afae",
+      "merge": "778628deb1dfe35900a1a0b9fbeb564f8dd9c963",
+      "tree": "0ec85a4bec51cdbda749237e966bfc5355639604",
+      "decision": "PASS",
+      "response": "No material defect. The scoped delta is tests and test support only: pinned_policy seeding, a narrow StoreGitFacts extension (shared tree_entry, one literal ls-tree pathspec, and link() for a second checkout on the same object/ref store), and the full move of the C07, C90, and C58 read-side modules into unit tests. C07 still admits the code-default commit, refuses the unanchored candidate, keeps the old pin after the later commit, separates planning and code remotes from the git-host provider, records the admission ref, fences a routing change, and leaves the literal trunk ref in place; the workflow leaf is seeded as mode 120000 and the real reader must reject it as a non-regular file. C90 keeps the shared common store, a distinct story root and branch, exact profile path/revision/tree/digest/ordered states/terminal state, and the duplicate-state plus v1-to-v9 failures after the pinned policy read. C58 keeps native parsing and provenance, replays only the pinned C24 CREATE and EDIT bytes through PatchProcess, checks that observed set, and guards with no_processes; raw C24 is not in the diff. Eight nodes move 1,485/25 to 1,493/17. Legacy Git totals reconcile (204+105+4=313=289 direct+24 descendants). Three coverage-off reruns are 0.24/0.24/0.25s with zero Git and zero Python launches, and the unit coverage identities hold (statements 18,178; lines +98; branches 4,170+1,718 and 4,217+1,671 both equal 5,888). Qualified predecessor b49f85c2 and the disjoint C63 advance stay outside this batch. Keep #627 Dev and #628 draft while the suite budget is open."
+    }
+  ],
+  "round": "core-pinned-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "c2f9e6aff8bb1094196f9381825ff490cfa89221c0b1e218ccd4ac650944879f",
+  "packet_bytes": 27077,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17673,
+      "outputTokens": 10040,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03400068
+    }
+  },
+  "started_utc": "2026-12-02T06:02:14Z",
+  "ended_utc": "2026-12-02T06:05:01Z"
+}
