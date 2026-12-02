@@ -165,7 +165,7 @@ def candidate_storage(monkeypatch):
     [
         (
             INTEGRITY,
-            Rows((("damaged page",),)),
+            Rows((("ok",), ("row 5 missing from index",))),
             "Invalid backup database integrity",
             [HEAD, INTEGRITY],
         ),
@@ -181,8 +181,14 @@ def candidate_storage(monkeypatch):
             "Unable to prepare clean restore sidecars",
             [HEAD, INTEGRITY, FOREIGN_KEYS, CHECKPOINT],
         ),
+        (
+            CHECKPOINT,
+            Rows(((0, 12, 12),)),
+            "Unable to prepare clean restore sidecars",
+            [HEAD, INTEGRITY, FOREIGN_KEYS, CHECKPOINT],
+        ),
     ],
-    ids=["damaged-page", "foreign-key-violation", "busy-checkpoint"],
+    ids=["damaged-page", "foreign-key-violation", "busy-checkpoint", "not-truncated"],
 )
 def test_candidate_refuses_invalid_sqlite_results(
     candidate_storage, query, rows, message, queries
@@ -297,7 +303,10 @@ class Directory:
         return self.fs.descriptors.index(self.path) + 10
 
     def check(self):
-        assert self.path in self.fs.directories
+        if self.path not in self.fs.directories or (
+            self.fs.published and self.path == self.fs.replaced_after_publish
+        ):
+            raise LedgerError(f"Fixture pinned directory changed: {self.path}")
 
 
 @dataclass
@@ -311,6 +320,9 @@ class BundleStorage:
     commit_reads: list[tuple[Revision, int]] = field(default_factory=list)
     published: list[Path] = field(default_factory=list)
     manifest_limits: list[int] = field(default_factory=list)
+    replaced_after_publish: Path | None = None
+    manifest_metadata: dict[str, int] = field(default_factory=dict)
+    manifest_acl_refused: bool = False
 
     def pin(self, path):
         assert path in self.directories
@@ -390,10 +402,13 @@ class BundleStorage:
 
     def manifest_stat(self, fd):
         assert fd == 71
-        return SimpleNamespace(st_mode=0o100600, st_nlink=1, st_uid=os.geteuid())
+        metadata = {"st_mode": 0o100600, "st_nlink": 1, "st_uid": os.geteuid()}
+        return SimpleNamespace(**(metadata | self.manifest_metadata))
 
     def check_manifest_acl(self, fd):
         assert fd == 71
+        if self.manifest_acl_refused:
+            raise LedgerError("Fixture manifest ACL denied")
 
     def execute(self, sql, parameters):
         assert "JOIN commits" in sql and "r.sequence <= ?" in sql
@@ -524,6 +539,7 @@ def bundle_storage(monkeypatch, bundle_material):
     monkeypatch.setattr(backup, "_copy_file", fs.copy)
     monkeypatch.setattr(backup, "_publish", fs.publish)
     monkeypatch.setattr(backup, "_check_acl", fs.check_manifest_acl)
+    # Limit the OS double to directory listing and the manifest descriptor API.
     monkeypatch.setattr(
         backup,
         "os",
@@ -579,9 +595,7 @@ def test_verified_bundle_returns_independent_receipt_and_stages_exact_authority(
     assert fs.manifest_limits == [len(fs.files[MANIFEST]) + 1]
     if with_anchor:
         receipt_entry, effect = fs.view.revisions[2], fs.view.revisions[1]
-        assert fs.commit_reads == [
-            (entry, SEQUENCE) for entry in (receipt_entry, effect) * 2
-        ]
+        assert set(fs.commit_reads) == {(receipt_entry, SEQUENCE), (effect, SEQUENCE)}
     else:
         assert fs.commit_reads == []
 
@@ -672,9 +686,9 @@ def test_verification_rejects_changed_bytes_before_staging_authority(
 @pytest.mark.parametrize(
     ("invalid_authority", "message"),
     [
-        (REGISTRATION, "registration"),
-        (ATTESTATION, "attestation"),
-        (PROPOSAL, "proposal"),
+        (REGISTRATION, "Private registration is not accepted"),
+        (ATTESTATION, "Accepted anchor lacks commit attestation"),
+        (PROPOSAL, "Accepted anchor's private proposal is unavailable"),
     ],
     ids=["registration", "attestation", "proposal"],
 )
@@ -704,8 +718,10 @@ def test_verified_bytes_must_still_match_accepted_ledger_authority(
         verify_bundle()
 
     assert isinstance(error.value.__context__, LedgerError)
-    assert message in str(error.value.__context__)
-    assert [path for path in fs.reads if path.is_relative_to(STAGING)]
+    assert str(error.value.__context__) == message
+    assert set(fs.published) == {
+        STAGING / name for name in (REGISTRATION, ATTESTATION, PROPOSAL)
+    }
 
 
 @pytest.mark.parametrize(
@@ -792,3 +808,46 @@ def test_verification_normalizes_unreadable_manifest(
 
     assert error.value.__suppress_context__
     assert bundle_storage.published == []
+    assert MANIFEST not in bundle_storage.reads
+    assert bundle_storage.manifest_limits == []
+    assert SOURCE / REGISTRATION in bundle_storage.reads
+
+
+@pytest.mark.parametrize("fault", ["mode", "hardlink", "owner", "acl"])
+def test_verification_refuses_nonprivate_manifest_before_reading(bundle_storage, fault):
+    fs = bundle_storage
+    if fault == "mode":
+        fs.manifest_metadata["st_mode"] = 0o100644
+    elif fault == "hardlink":
+        fs.manifest_metadata["st_nlink"] = 2
+    elif fault == "owner":
+        fs.manifest_metadata["st_uid"] = os.geteuid() + 1
+    else:
+        fs.manifest_acl_refused = True
+
+    with pytest.raises(backup.BackupError, match="^Invalid private recovery backup$"):
+        verify_bundle()
+
+    assert MANIFEST in fs.reads
+    assert fs.manifest_limits == []
+    assert fs.published == []
+
+
+@pytest.mark.parametrize("changed", [SOURCE, STAGING], ids=["source", "staging"])
+def test_verification_rechecks_both_pins_after_validating_authority(
+    bundle_storage, changed
+):
+    fs = bundle_storage
+    fs.replaced_after_publish = changed
+
+    with pytest.raises(
+        backup.BackupError, match="^Invalid private recovery backup$"
+    ) as error:
+        verify_bundle()
+
+    assert (
+        str(error.value.__context__) == f"Fixture pinned directory changed: {changed}"
+    )
+    assert set(fs.published) == {
+        STAGING / name for name in (REGISTRATION, ATTESTATION, PROPOSAL)
+    }

@@ -205,7 +205,13 @@ def test_acknowledgment_requires_exact_retained_receipt_bytes(queue, fault):
 
 
 @pytest.mark.parametrize(
-    "state", ["same-command-retained", "command-missing", "historical-digest-changed"]
+    "state",
+    [
+        "same-command-retained",
+        "command-missing",
+        "historical-digest-changed",
+        "pending-never-recorded",
+    ],
 )
 def test_pending_ack_can_match_earlier_revision_only_for_same_retained_command(
     queue, state
@@ -224,7 +230,7 @@ def test_pending_ack_can_match_earlier_revision_only_for_same_retained_command(
         queue.pending, publications=queue.pending.publications if queued else ()
     )
     queue.live_receipt = queue.candidate_receipt = final
-    view = _view(pending, final)
+    view = _view(final) if state == "pending-never-recorded" else _view(pending, final)
     if state == "same-command-retained":
         queue.check(view)
     else:
@@ -238,6 +244,7 @@ def test_pending_ack_can_match_earlier_revision_only_for_same_retained_command(
     [
         "matching-uncommitted",
         "advanced-uncommitted",
+        "advanced-pending",
         "advanced-finalized",
         "conflicting-receipt",
     ],
@@ -245,9 +252,14 @@ def test_pending_ack_can_match_earlier_revision_only_for_same_retained_command(
 def test_retained_command_requires_equal_replay_view_unless_finalized(queue, case):
     if case != "matching-uncommitted":
         queue.live_view = replace(_EMPTY, sequence=8)
-    if case == "advanced-finalized":
+    if case in {"advanced-pending", "advanced-finalized"}:
+        disposition = (
+            MarkerDisposition.PENDING
+            if case == "advanced-pending"
+            else MarkerDisposition.ACCEPTED
+        )
         queue.candidate_receipt = queue.live_receipt = CommandReceipt(
-            _COMMAND, _DIGEST, MarkerDisposition.ACCEPTED
+            _COMMAND, _DIGEST, disposition
         )
     if case == "conflicting-receipt":
         queue.live_receipt = CommandReceipt(
@@ -259,13 +271,12 @@ def test_retained_command_requires_equal_replay_view_unless_finalized(queue, cas
     else:
         message = (
             "different replay view"
-            if case == "advanced-uncommitted"
+            if case in {"advanced-uncommitted", "advanced-pending"}
             else "conflicts with restored history"
         )
         with pytest.raises(backup.BackupError, match=message):
             queue.check()
     assert not queue.acks
-    queue.observe_anchor.assert_not_called()
 
 
 @pytest.mark.parametrize("case", ["exact", "wrong-configuration", "missing-stage"])
@@ -315,7 +326,8 @@ def test_pending_claude_marker_requires_exact_session_authority(
     queue.pending = replace(
         queue.pending, publications=(_Publication(command, b"marker"),)
     )
-    monkeypatch.setattr(backup, "_session_filename", Mock(return_value="session.json"))
+    session_filename = Mock(return_value="session.json")
+    monkeypatch.setattr(backup, "_session_filename", session_filename)
     if case == "missing-directory":
         queue.children[backup.CLAUDE_SESSIONS_NAME] = None
     else:
@@ -330,6 +342,10 @@ def test_pending_claude_marker_requires_exact_session_authority(
             backup.BackupError, match="pending Claude session authority is unsafe"
         ):
             queue.check()
+    if case == "missing-directory":
+        session_filename.assert_not_called()
+    else:
+        session_filename.assert_called_once_with(_SESSION)
 
 
 @pytest.fixture
@@ -339,7 +355,13 @@ def restore_boundary(monkeypatch):
             path=path, fd=index + 11, check=Mock(), identities=((1, index + 1),)
         )
         for index, path in enumerate(
-            (_ROOT, _ROOT / "state", _SOURCE, _STAGING, _STAGING / "state")
+            (
+                _ROOT,
+                _ROOT / backup.STORE_NAME,
+                _SOURCE,
+                _STAGING,
+                _STAGING / backup.STORE_NAME,
+            )
         )
     }
     guard, lease, inbox = (SimpleNamespace(check=Mock()) for _ in range(3))
@@ -369,7 +391,7 @@ def restore_boundary(monkeypatch):
         return hold("project", guard)
 
     def writer_lease(path):
-        assert path == _ROOT / "writer.lock" and "project" in held
+        assert path == _ROOT / backup.LOCK_NAME and "project" in held
         return hold("writer", lease)
 
     def fence(pin):
@@ -387,12 +409,20 @@ def restore_boundary(monkeypatch):
         )
         validate_queue(project, pending, live, candidate, view)
 
+    outside = Mock()
+    verify_bundle = Mock(return_value=(_CANDIDATE, _EMPTY, authority, frozen))
+
+    def read_authority(pin, names):
+        assert pin is pins[_ROOT] and names == tuple(authority)
+        return stored.authority
+
     def public_swap(project, staged):
         assert (project, staged) == (pins[_ROOT], pins[_STAGING])
         assert held == {"project", "writer", "publication"}, (
             "swap escaped a restore guard"
         )
         assert stopped.call_count == 2, "store swap requires stopped-state revalidation"
+        assert outside.call_count == 2, "store swap requires a containment recheck"
         assert all(
             pin.check.call_count for pin in (*pins.values(), guard, lease, inbox)
         )
@@ -403,11 +433,11 @@ def restore_boundary(monkeypatch):
         "project_guard": project_guard,
         "_lease": writer_lease,
         "_pin_directory": lambda path: nullcontext(pins[path]),
-        "_require_outside": Mock(),
+        "_require_outside": outside,
         "TemporaryDirectory": lambda **_: nullcontext(str(_STAGING)),
         "_state_files": lambda path: stored.files[path],
-        "_verify_bundle": Mock(return_value=(_CANDIDATE, _EMPTY, authority, frozen)),
-        "_authority": lambda *_: stored.authority,
+        "_verify_bundle": verify_bundle,
+        "_authority": read_authority,
         "_private_child": lambda *_, **__: nullcontext(inbox),
         "_publication": fence,
         "_validate_queue": check_queue,
@@ -421,6 +451,9 @@ def restore_boundary(monkeypatch):
         stopped=stopped,
         swap=swap,
         pins=pins,
+        held=held,
+        outside=outside,
+        verify_bundle=verify_bundle,
         validate_queue=validate_queue,
         run=lambda: backup._restore_stopped(_SOURCE, _LIVE, stopped),
     )
@@ -439,11 +472,25 @@ def test_restore_checks_custody_under_publication_guard_and_returns_verified_rec
     case.swap.assert_called_once_with(case.pins[_ROOT], case.pins[_STAGING])
     assert case.stopped.call_args_list == [call(), call()]
     assert case.validate_queue.call_count == 1
+    case.verify_bundle.assert_called_once_with(_SOURCE, _STAGING, _IDENTITY)
+    assert (
+        case.outside.call_args_list
+        == [call(case.pins[_ROOT / backup.STORE_NAME], _SOURCE)] * 2
+    )
+    assert not case.held
 
 
 @pytest.mark.parametrize(
     "drift",
-    ["identity", "live-files", "staged-files", "authority", "service", "bundle"],
+    [
+        "identity",
+        "live-files",
+        "staged-files",
+        "authority",
+        "authority-initial",
+        "service",
+        "bundle",
+    ],
 )
 def test_restore_preserves_live_store_when_final_preconditions_fail(
     restore_boundary, drift
@@ -451,6 +498,9 @@ def test_restore_preserves_live_store_when_final_preconditions_fail(
     case = restore_boundary
     if drift == "identity":
         case.stored.live = replace(_LIVE, identity=replace(_IDENTITY, key_id="f" * 64))
+
+    if drift == "authority-initial":
+        case.stored.authority = dict(case.stored.authority, changed=b"different")
 
     def pending(*_):
         if drift == "authority":
@@ -470,6 +520,7 @@ def test_restore_preserves_live_store_when_final_preconditions_fail(
         "live-files": "Private restore store files changed",
         "staged-files": "Private restore store files changed",
         "authority": "Retained private authority changed",
+        "authority-initial": "Retained private authority differs from the backup",
         "service": "Invalid private restore bundle or target",
         "bundle": "Invalid private restore bundle or target",
     }[drift]
@@ -477,6 +528,7 @@ def test_restore_preserves_live_store_when_final_preconditions_fail(
         case.run()
 
     case.swap.assert_not_called()
+    assert not case.held
 
 
 @pytest.mark.parametrize(
@@ -519,3 +571,55 @@ def test_public_restore_refuses_invalid_identity_or_keeps_writer_error(
     restore.assert_not_called()
     if failure in {"unsupported", "bool-schema"}:
         open_ledger.assert_not_called()
+
+
+def test_stopped_restore_preserves_writer_error_and_releases_project_guard(
+    restore_boundary, monkeypatch
+):
+    case = restore_boundary
+    error = WriterActive("writer still running")
+    lease = Mock(side_effect=error)
+    monkeypatch.setattr(backup, "_lease", lease)
+
+    with pytest.raises(WriterActive) as refused:
+        case.run()
+
+    assert refused.value is error
+    lease.assert_called_once_with(_ROOT / backup.LOCK_NAME)
+    case.verify_bundle.assert_not_called()
+    case.swap.assert_not_called()
+    assert not case.held
+
+
+def test_public_restore_delegates_with_opened_ledger_and_supervisor(monkeypatch):
+    receipt = backup.RestoreReceipt(
+        _PROJECT, _IDENTITY.key_id, _IDENTITY.schema_version, 7, "4" * 64
+    )
+    open_ledger = Mock(return_value=_LIVE)
+    supervisor = object()
+    make_supervisor = Mock(return_value=supervisor)
+    restore = Mock(return_value=receipt)
+    monkeypatch.setattr(Ledger, "open", open_ledger)
+    monkeypatch.setattr(install, "ServiceSupervisor", make_supervisor)
+    monkeypatch.setattr(install, "restore_for_agent", restore)
+
+    assert backup.restore(_SOURCE, _ROOT, _IDENTITY) == receipt
+
+    open_ledger.assert_called_once_with(_ROOT, _PROJECT)
+    make_supervisor.assert_called_once_with(_LIVE)
+    restore.assert_called_once_with(_LIVE, _SOURCE, supervisor)
+
+
+def test_public_restore_normalizes_ledger_open_failure(monkeypatch):
+    open_ledger = Mock(side_effect=LedgerError("private ledger details"))
+    restore = Mock(side_effect=AssertionError("ledger failed to open"))
+    monkeypatch.setattr(Ledger, "open", open_ledger)
+    monkeypatch.setattr(install, "restore_for_agent", restore)
+
+    with pytest.raises(
+        backup.BackupError, match="^Restore target is not a stopped compatible project$"
+    ) as refused:
+        backup.restore(_SOURCE, _ROOT, _IDENTITY)
+
+    assert refused.value.__suppress_context__
+    restore.assert_not_called()

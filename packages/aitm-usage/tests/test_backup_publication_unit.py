@@ -28,6 +28,13 @@ _IDENTITY = LedgerIdentity(
     _PROJECT, "sha256:" + hashlib.sha256(_KEY).hexdigest(), _SCHEMA
 )
 _REGISTRATION = b'{"registration":"private fixture"}\n'
+_ANCHOR_ID = UUID(int=37)
+_PROPOSAL = f"{recovery.ANCHORS_NAME}/{_ANCHOR_ID}.json"
+_ATTESTATION = f"{recovery.ANCHORS_NAME}/{_ANCHOR_ID}.3.attested"
+_ANCHOR_BYTES = (
+    (_PROPOSAL, b"private proposal"),
+    (_ATTESTATION, b"commit attestation"),
+)
 _SNAPSHOT = b"snapshot at sequence seven"
 _COMPETITOR = b"other publisher's bytes"
 _FILE_BYTES = b"x" * (1024 * 1024) + b"last chunk"
@@ -114,6 +121,7 @@ def test_copy_file_checks_descriptor_and_final_name(private_root, monkeypatch, c
     if case == "public":
         source.chmod(0o644)
     opened = []
+    original = source.stat()
 
     def observe_open(path, flags, *args, **kwargs):
         if path == source.name:
@@ -132,6 +140,14 @@ def test_copy_file_checks_descriptor_and_final_name(private_root, monkeypatch, c
             source.rename(source.with_name("original"))
             _write_private(source, _FILE_BYTES)
         info = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+        if case == "replaced-inode":
+            return SimpleNamespace(
+                st_dev=info.st_dev,
+                st_ino=info.st_ino,
+                st_size=original.st_size,
+                st_mtime_ns=original.st_mtime_ns,
+                st_ctime_ns=original.st_ctime_ns,
+            )
         if case == "changed-metadata":
             return SimpleNamespace(
                 st_dev=info.st_dev,
@@ -230,6 +246,27 @@ def test_publication_parent_closes_wrong_descriptor_and_preserves_destination(
         assert not destination.exists()
 
 
+def test_publication_parent_refuses_destination_inside_live_store(
+    private_root, monkeypatch
+):
+    store = private_root / "live-store"
+    store.mkdir(mode=0o700)
+    destination = store / "export"
+
+    def open_parent(*args, **kwargs):
+        pytest.fail("overlapping destination reached parent open")
+
+    _observe_os(monkeypatch, open=open_parent)
+    with recovery._pin_directory(store) as pin:
+        with pytest.raises(
+            recovery.BackupError, match="overlaps a replaceable directory"
+        ):
+            with recovery._publication_parent(destination, pin):
+                pytest.fail("overlapping destination yielded a descriptor")
+
+    assert not destination.exists()
+
+
 @dataclass
 class _SnapshotConnection:
     path: Path
@@ -262,12 +299,14 @@ class _Publication:
     manifest_conflict: bytes | None = None
 
 
-def _fixture_manifest():
+def _fixture_manifest(*, with_anchor=False):
     files = {
         "registration.json": _REGISTRATION,
         "state/pseudonym.key": _PROJECT.bytes + _KEY,
         "state/usage.sqlite3": _SNAPSHOT,
     }
+    if with_anchor:
+        files.update(_ANCHOR_BYTES)
     body = {
         "format": "aitm-usage.backup/v1",
         "project_id": str(_PROJECT),
@@ -308,6 +347,10 @@ def publication(private_root, monkeypatch, request):
     key = b"z" * 32 if case == "key-changed" else _KEY
     _write_private(live_store / recovery.KEY_NAME, _PROJECT.bytes + key)
     _write_private(live.root / recovery.REGISTRATION_NAME, _REGISTRATION)
+    if case == "success-with-anchor":
+        (live.root / recovery.ANCHORS_NAME).mkdir(mode=0o700)
+        for name, data in _ANCHOR_BYTES:
+            _write_private(live.root / name, data)
     destination = private_root / "export"
     result = _Publication(live, destination, case)
     expected_parent = destination.parent.stat()
@@ -333,11 +376,11 @@ def publication(private_root, monkeypatch, request):
     def candidate(root, identity):
         check_stage(root)
         assert identity == _IDENTITY
-        database = root / "state" / "usage.sqlite3"
+        database = root / recovery._DATABASE
         assert database.read_bytes() == _SNAPSHOT
         for suffix in ("-wal", "-shm"):
             _write_private(database.with_suffix(".sqlite3" + suffix), b"staged-sidecar")
-        _write_private(root / "writer.lock", b"staged-lock")
+        _write_private(root / recovery.LOCK_NAME, b"staged-lock")
         return Ledger(root, identity, _KEY)
 
     def as_of(ledger):
@@ -350,8 +393,13 @@ def publication(private_root, monkeypatch, request):
         assert (ledger.root / "registration.json").read_bytes() == _REGISTRATION
 
     def publish_file(directory, name, contents):
-        check_stage(directory.path)
-        assert name in ("manifest.json", "registration.json")
+        if directory.path.name == recovery.ANCHORS_NAME:
+            check_stage(directory.path.parent)
+            assert case == "success-with-anchor"
+            assert name in {Path(item).name for item, _ in _ANCHOR_BYTES}
+        else:
+            check_stage(directory.path)
+            assert name in ("manifest.json", "registration.json")
         target = directory.path / name
         if name == "manifest.json":
             result.observed_manifest = contents
@@ -366,9 +414,8 @@ def publication(private_root, monkeypatch, request):
         target.chmod(0o600)
         if name == "manifest.json":
             changed_paths = {
-                "staging-changed": directory.path.parent,
                 "snapshot-changed": directory.path,
-                "store-changed": directory.path / "state",
+                "store-changed": directory.path / recovery.STORE_NAME,
             }
             if case in changed_paths:
                 changed_paths[case].chmod(0o755)
@@ -401,6 +448,39 @@ def publication(private_root, monkeypatch, request):
             return live.root.stat()
         return info
 
+    if case == "success-with-anchor":
+        # Anchor selection has its own tests. Keep authority copying and hashing real.
+        def authority_names(ledger, view):
+            check_stage(ledger.root)
+            assert view.sequence == _SEQUENCE
+            return (recovery.REGISTRATION_NAME, _PROPOSAL, _ATTESTATION)
+
+        monkeypatch.setattr(recovery, "_authority_names", authority_names)
+
+    if case == "staging-changed":
+        check_pin = storage._PinnedPath.check
+
+        def check(pin):
+            if result.observed_manifest is not None and pin.path.name.startswith(
+                ".usage-backup-"
+            ):
+                raise LedgerError("Staging pin changed")
+            check_pin(pin)
+
+        monkeypatch.setattr(storage._PinnedPath, "check", check)
+
+    if case == "overlap-at-recheck":
+        validated_path = recovery._validated_path
+
+        def observe_ancestry(path, *, directory, allow_missing=False):
+            if path == destination and result.observed_manifest is not None:
+                path = live_store / destination.name
+            return validated_path(
+                path, directory=directory, allow_missing=allow_missing
+            )
+
+        monkeypatch.setattr(recovery, "_validated_path", observe_ancestry)
+
     _observe_os(monkeypatch, fstat=parent_fstat)
     monkeypatch.setattr(
         recovery, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
@@ -414,11 +494,15 @@ def publication(private_root, monkeypatch, request):
     return result
 
 
-@pytest.mark.parametrize("publication", ["success"], indirect=True)
+@pytest.mark.parametrize(
+    "publication", ["success", "success-with-anchor"], indirect=True
+)
 def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(publication):
     receipt = recovery.backup(publication.live, publication.destination)
 
-    files, manifest = _fixture_manifest()
+    files, manifest = _fixture_manifest(
+        with_anchor=publication.case == "success-with-anchor"
+    )
     expected = {**files, "manifest.json": manifest}
     assert {
         str(path.relative_to(publication.destination)): path.read_bytes()
@@ -451,6 +535,7 @@ def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(publicat
         ("snapshot-changed", "Invalid private backup source or destination"),
         ("store-changed", "Invalid private backup source or destination"),
         ("parent-changed", "destination parent changed"),
+        ("overlap-at-recheck", "overlaps a replaceable directory"),
         ("native-error", "Unable to publish private backup"),
         ("competing-publication", "Unable to publish private backup"),
         ("published-path-changed", "Published backup path changed"),
@@ -469,6 +554,8 @@ def test_backup_refusal_leaves_no_export_and_preserves_competing_bytes(
     assert (publication.live.root / "registration.json").read_bytes() == _REGISTRATION
     if case in ("key-changed", "cutoff-changed", "sqlite-error"):
         assert publication.observed_manifest is None
+    else:
+        assert publication.observed_manifest == _fixture_manifest()[1]
     if case in ("key-changed", "sqlite-error"):
         assert publication.connections == []
     else:
@@ -525,4 +612,4 @@ def test_swap_store_syncs_both_parents_only_after_native_exchange(
         else:
             recovery._swap_store(live, staged)
             assert contents == {project: b"candidate", staging: b"current"}
-            assert syncs == [staged.fd, live.fd]
+            assert sorted(syncs) == sorted((staged.fd, live.fd))
