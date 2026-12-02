@@ -1,0 +1,87 @@
+{
+  "base": "1bdc156e5df2d6c01e370161826a5aae51b84393",
+  "scope": "Usage unit-only, macOS arm64, CPython 3.13.9, coverage.py 7.17.2, branch and subprocess coverage",
+  "baseline": {
+    "passed": 1652,
+    "seconds": 87.8,
+    "install_py": {
+      "covered_lines": 437,
+      "num_statements": 701,
+      "percent_covered": 57.354497354497354,
+      "percent_covered_display": "57",
+      "missing_lines": 264,
+      "excluded_lines": 0,
+      "percent_statements_covered": 62.339514978602,
+      "percent_statements_covered_display": "62",
+      "num_branches": 244,
+      "num_partial_branches": 55,
+      "covered_branches": 105,
+      "missing_branches": 139,
+      "percent_branches_covered": 43.032786885245905,
+      "percent_branches_covered_display": "43"
+    }
+  },
+  "candidate": {
+    "passed": 1659,
+    "seconds": 88.86,
+    "install_py": {
+      "covered_lines": 497,
+      "num_statements": 701,
+      "percent_covered": 66.34920634920636,
+      "percent_covered_display": "66",
+      "missing_lines": 204,
+      "excluded_lines": 0,
+      "percent_statements_covered": 70.89871611982882,
+      "percent_statements_covered_display": "71",
+      "num_branches": 244,
+      "num_partial_branches": 64,
+      "covered_branches": 130,
+      "missing_branches": 114,
+      "percent_branches_covered": 53.278688524590166,
+      "percent_branches_covered_display": "53"
+    },
+    "head": "040919da87fab6b445ca8e10068edf85c71329fb",
+    "pull_request": "https://github.com/kburson/aitm/pull/698"
+  },
+  "new_unit_nodes": [
+    "packages/aitm-usage/tests/test_install_unit.py::test_approved_wheel_preserves_exact_contents",
+    "packages/aitm-usage/tests/test_install_unit.py::test_bad_digest_refuses_before_interpreter",
+    "packages/aitm-usage/tests/test_install_unit.py::test_dry_run_install_reports_exact_plan_without_writes",
+    "packages/aitm-usage/tests/test_install_unit.py::test_dry_run_refuses_incompatible_registration[install-over-other-wheel]",
+    "packages/aitm-usage/tests/test_install_unit.py::test_dry_run_refuses_incompatible_registration[upgrade-without-service]",
+    "packages/aitm-usage/tests/test_install_unit.py::test_wheel_refuses_invalid_metadata[dependency]",
+    "packages/aitm-usage/tests/test_install_unit.py::test_wheel_refuses_invalid_metadata[missing-entry-point]"
+  ],
+  "integration_nodes": {
+    "macos_before": 128,
+    "macos_after": 128,
+    "catalog_changes": 0
+  },
+  "new_install_py_lines_by_function": {
+    "_wheel_metadata": 26,
+    "_check_install_plan": 4,
+    "install_wheel": 3,
+    "_wheel": 7,
+    "_open_parent": 9,
+    "_run_python": 3,
+    "_interpreter": 5,
+    "_read_owned": 3
+  },
+  "new_install_py_branches_by_function": {
+    "_wheel_metadata": 11,
+    "install_wheel": 1,
+    "_open_parent": 3,
+    "_wheel": 3,
+    "_check_install_plan": 3,
+    "_read_owned": 1,
+    "_interpreter": 2,
+    "_run_python": 1
+  },
+  "controls": [
+    "Ignoring the approved digest failed at the interpreter tripwire",
+    "Removing the empty-registration upgrade refusal failed with DID NOT RAISE",
+    "Deleting both dry-run state root directories failed at the new state assertion"
+  ],
+  "review": "Independent candidate reviewer found the state-root deletion gap. The reviewer retested the correction and returned PASS.",
+  "linux_focused": "7 passed in a Linux arm64 container using CPython 3.13.9"
+}
