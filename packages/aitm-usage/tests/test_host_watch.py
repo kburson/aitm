@@ -149,7 +149,7 @@ def test_root_loss_and_replacement_are_terminal(monkeypatch, replacement):
     observed.native.close.assert_called_once_with()
 
 
-def _observed_watch(monkeypatch, *names):
+def _observed_watch(monkeypatch, *names, max_events=256):
     roots = tuple(
         WatchRoot(
             SourceRef(f"hmac-sha256:{'a' * 64}:{sha256(name.encode()).hexdigest()}"),
@@ -174,7 +174,7 @@ def _observed_watch(monkeypatch, *names):
     monkeypatch.setattr(
         host_watch, "platform", SimpleNamespace(system=lambda: "Darwin")
     )
-    watches = WatchSet(roots)
+    watches = WatchSet(roots, max_events=max_events)
     return SimpleNamespace(
         roots=roots,
         directories=directories,
