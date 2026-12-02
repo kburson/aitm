@@ -1,0 +1,4 @@
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:56.7215592Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1c796c8609dcb419620d2c279b07bce743cb026a:refs/remotes/origin/trunk
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.3241859Z  * [new ref]         1c796c8609dcb419620d2c279b07bce743cb026a -> origin/trunk
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.3312576Z 1c796c8609dcb419620d2c279b07bce743cb026a
+Effort fixtures (ubuntu-24.04)	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.3865390Z 1c796c8609dcb419620d2c279b07bce743cb026a

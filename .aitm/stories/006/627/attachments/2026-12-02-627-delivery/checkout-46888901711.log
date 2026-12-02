@@ -1,0 +1,36 @@
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:53.6978481Z   ref: 1c796c8609dcb419620d2c279b07bce743cb026a
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.1431307Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1c796c8609dcb419620d2c279b07bce743cb026a
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.7435378Z  * branch            1c796c8609dcb419620d2c279b07bce743cb026a -> FETCH_HEAD
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.7442257Z [command]/usr/bin/git rev-parse --verify --quiet 1c796c8609dcb419620d2c279b07bce743cb026a^{object}
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.7464872Z 1c796c8609dcb419620d2c279b07bce743cb026a
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.7555762Z [command]/usr/bin/git checkout --progress --force 1c796c8609dcb419620d2c279b07bce743cb026a
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.7958655Z Note: switching to '1c796c8609dcb419620d2c279b07bce743cb026a'.
+quality	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.8020345Z 1c796c8609dcb419620d2c279b07bce743cb026a
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:53.6856718Z   ref: 1c796c8609dcb419620d2c279b07bce743cb026a
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:57.5620046Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1c796c8609dcb419620d2c279b07bce743cb026a
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:58.2217492Z  * branch            1c796c8609dcb419620d2c279b07bce743cb026a -> FETCH_HEAD
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:58.2225684Z [command]/usr/bin/git rev-parse --verify --quiet 1c796c8609dcb419620d2c279b07bce743cb026a^{object}
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:58.2248675Z 1c796c8609dcb419620d2c279b07bce743cb026a
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:58.2344698Z [command]/usr/bin/git checkout --progress --force 1c796c8609dcb419620d2c279b07bce743cb026a
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:58.2778511Z Note: switching to '1c796c8609dcb419620d2c279b07bce743cb026a'.
+file-checks	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:58.2848844Z 1c796c8609dcb419620d2c279b07bce743cb026a
+python	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:11:55.7172362Z   ref: 1c796c8609dcb419620d2c279b07bce743cb026a
+python	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:12:00.9974873Z [command]/usr/bin/git rev-parse --verify --quiet 1c796c8609dcb419620d2c279b07bce743cb026a^{object}
+python	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:12:00.9975283Z 1c796c8609dcb419620d2c279b07bce743cb026a
+python	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:12:00.9979117Z [command]/usr/bin/git checkout --progress --force 1c796c8609dcb419620d2c279b07bce743cb026a
+python	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:12:01.0445485Z Note: switching to '1c796c8609dcb419620d2c279b07bce743cb026a'.
+python	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:12:01.0510367Z 1c796c8609dcb419620d2c279b07bce743cb026a
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:01.9463352Z   ref: 1c796c8609dcb419620d2c279b07bce743cb026a
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:05.1462922Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1c796c8609dcb419620d2c279b07bce743cb026a
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:06.0111113Z  * branch            1c796c8609dcb419620d2c279b07bce743cb026a -> FETCH_HEAD
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:06.0119389Z [command]/usr/bin/git rev-parse --verify --quiet 1c796c8609dcb419620d2c279b07bce743cb026a^{object}
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:06.0141254Z 1c796c8609dcb419620d2c279b07bce743cb026a
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:06.0236186Z [command]/usr/bin/git checkout --progress --force 1c796c8609dcb419620d2c279b07bce743cb026a
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:06.0632374Z Note: switching to '1c796c8609dcb419620d2c279b07bce743cb026a'.
+collect-evidence	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2026-12-02T13:15:06.0701157Z 1c796c8609dcb419620d2c279b07bce743cb026a
+collect-evidence	Check every required dependency and its checkout and artifact custody	      "checkout": "1c796c8609dcb419620d2c279b07bce743cb026a",
+collect-evidence	Check every required dependency and its checkout and artifact custody	      "checkout": "1c796c8609dcb419620d2c279b07bce743cb026a"
+collect-evidence	Check every required dependency and its checkout and artifact custody	      "checkout": "1c796c8609dcb419620d2c279b07bce743cb026a"
+collect-evidence	Evaluate required evidence and assemble the candidate	      "checkout": "1c796c8609dcb419620d2c279b07bce743cb026a",
+collect-evidence	Evaluate required evidence and assemble the candidate	      "checkout": "1c796c8609dcb419620d2c279b07bce743cb026a"
+collect-evidence	Evaluate required evidence and assemble the candidate	      "checkout": "1c796c8609dcb419620d2c279b07bce743cb026a"

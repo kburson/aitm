@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 627
 title: "[Core] Optimize Python-to-Git contract tests and CI shard balance"
 kind: "story"
-state: dev
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/627"
 children: []
 blocking: []
 blocked-by: []
 created: "2026-11-30T15:32:13Z"
-updated: "2026-11-30T15:36:24Z"
+updated: "2026-12-02T13:15:39.209Z"
 files: {"events":"events.jsonl","design":[],"plan":["plan/2026-11-30-git-contract-optimization.md"],"attachments":[]}
 ---
 
@@ -46,3 +46,18 @@ The captured verification workflow stays in Core integration. On draft head `496
 The local comparison uses unit coverage only. For follow-up after #627, preserve unit-only coverage distribution as a measurement constraint. The owner approved keeping existing hosted coverage behavior for #627.
 
 [Accepted C35 plan](plan/2026-12-01-627-c35-plan.md) · [C35 qualification](retro/2026-12-01-627-c35-zero-git-qualification.md) · [Per-node measurements](attachments/2026-12-01-627-c35-qualification/c35-node-timings.csv) · [Hosted evidence](attachments/2026-12-01-627-c35-qualification/c35-hosted.json) · [Trusted verifier](attachments/2026-12-01-627-c35-qualification/c35-verifier.json)
+
+## Delivery
+
+[PR #628](https://github.com/kburson/aitm/pull/628) merged to trunk at `1c796c8609dcb419620d2c279b07bce743cb026a`. The landed tree matches the reviewed tree and exact trunk CI passed. [Release readiness](retro/2026-12-02-627-readiness.md) · [Delivery sign-off](retro/2026-12-02-627-delivery-signoff.md)
+
+## Agent Cost
+
+| Agent or evidence scope | Observed engagement | Cached input tokens | New input tokens | Output tokens | Codex API estimate | Grok reported USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Codex delivery | Unknown | Unknown | Unknown | Unknown | Unknown | — |
+| Grok 4.7 reviews with retained provider receipts (97) | Unknown | 849,408 | 899,863 | 817,810 | — | $3.002236 |
+
+**Actual coverage is Partial.** The Grok row covers retained unique invocations in this delivery chat. New input excludes provider-reported cache hits. Output includes provider-reported reasoning. Provider and CI wait intervals are recorded separately from engagement. Verified billed story cost is unknown.
+
+[Partial agent cost evidence](attachments/2026-12-02-627-delivery/story-627-agent-cost.json)

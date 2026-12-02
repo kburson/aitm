@@ -1,0 +1,1469 @@
+{
+  "scope": "Retained Grok 4.7 reviews in this delivery chat, deduplicated by packet digest and UTC execution interval",
+  "actual_coverage": "Partial",
+  "review_invocations": 97,
+  "grok_cached_input_tokens": 849408,
+  "grok_new_input_tokens": 899863,
+  "grok_output_tokens": 817810,
+  "grok_reported_usd": "3.00223604",
+  "codex_engagement_seconds": null,
+  "codex_usage": null,
+  "verified_billed_story_cost": null,
+  "provider_waits": [
+    {
+      "round": "initial",
+      "decision": "PASS",
+      "packet_sha256": "bffaeb5ebfc9fe489c35b639767a5642ddc37cb33165388a84ef42e7f5ecca12",
+      "start_utc": "2026-12-02T01:59:04Z",
+      "end_utc": "2026-12-02T02:05:23Z",
+      "model_usage": {
+        "inputTokens": 26613,
+        "outputTokens": 32820,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.08655108
+      }
+    },
+    {
+      "round": "source-initial",
+      "decision": "PASS",
+      "packet_sha256": "2be7ccff5fbbfe84df2dfab2b929485eaad213e78831b00c51e4de054da0fedb",
+      "start_utc": "2026-12-02T02:09:26Z",
+      "end_utc": "2026-12-02T02:18:17Z",
+      "model_usage": {
+        "inputTokens": 26944,
+        "outputTokens": 31236,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0835448
+      }
+    },
+    {
+      "round": "c26-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "2b118e1e2ee998d9ec625a8c8820dac57564a87774178bb992fcf7f9e013ac17",
+      "start_utc": "2026-12-02T02:11:20Z",
+      "end_utc": "2026-12-02T02:27:16Z",
+      "model_usage": {
+        "inputTokens": 24281,
+        "outputTokens": 26968,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.07302724
+      }
+    },
+    {
+      "round": "c26-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "5addfb3089f79bd40db233e8239a1164fc3791146c228214bcd79854b2ab1d8c",
+      "start_utc": "2026-12-02T02:30:36Z",
+      "end_utc": "2026-12-02T02:33:22Z",
+      "model_usage": {
+        "inputTokens": 27493,
+        "outputTokens": 11661,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04398512
+      }
+    },
+    {
+      "round": "c30-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "da93501bda9c8c2ee287f915c55d790f2fb215f38313cc8d16742d4a6ff8d67a",
+      "start_utc": "2026-12-02T02:33:56Z",
+      "end_utc": "2026-12-02T02:36:24Z",
+      "model_usage": {
+        "inputTokens": 25770,
+        "outputTokens": 11402,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04228512
+      }
+    },
+    {
+      "round": "c30-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "1d7d1f899bd7c9c243ac08cdecb4ab202cc4ae42bad258ea6cd531562af5cc26",
+      "start_utc": "2026-12-02T02:39:25Z",
+      "end_utc": "2026-12-02T02:43:00Z",
+      "model_usage": {
+        "inputTokens": 20852,
+        "outputTokens": 12111,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04038724
+      }
+    },
+    {
+      "round": "workspace-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "51bbb9f57275729b0bfe570c4f9b8dbcaa3484b403c4bf3760d72cc0d5e2a29f",
+      "start_utc": "2026-12-02T02:43:37Z",
+      "end_utc": "2026-12-02T02:47:03Z",
+      "model_usage": {
+        "inputTokens": 25008,
+        "outputTokens": 13447,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04593876
+      }
+    },
+    {
+      "round": "workspace-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "146536a7f5a94df7ce49102b7bbeee42d52d23fc6687085a86d4866dd49bebc4",
+      "start_utc": "2026-12-02T02:49:50Z",
+      "end_utc": "2026-12-02T02:52:35Z",
+      "model_usage": {
+        "inputTokens": 22038,
+        "outputTokens": 10719,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03835404
+      }
+    },
+    {
+      "round": "c09-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "db58085572b90305b88c4bfd3df2fcd5ddace8bd20f469786308f31f3258164d",
+      "start_utc": "2026-12-02T02:53:40Z",
+      "end_utc": "2026-12-02T03:00:06Z",
+      "model_usage": {
+        "inputTokens": 21154,
+        "outputTokens": 21607,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.05996444
+      }
+    },
+    {
+      "round": "c09-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "52339f9fe91003255447c4d0e46a2bb995ca287c269f8ababd8bc8ea9ee8a822",
+      "start_utc": "2026-12-02T03:03:14Z",
+      "end_utc": "2026-12-02T03:06:10Z",
+      "model_usage": {
+        "inputTokens": 24541,
+        "outputTokens": 9699,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03797528
+      }
+    },
+    {
+      "round": "lifecycle-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "67f2f6b4a8f4b12d477b22b4e5544840866b234c2c471f73e5ccdfb96187152f",
+      "start_utc": "2026-12-02T03:07:06Z",
+      "end_utc": "2026-12-02T03:08:54Z",
+      "model_usage": {
+        "inputTokens": 18643,
+        "outputTokens": 9231,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03300992
+      }
+    },
+    {
+      "round": "lifecycle-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "a576d7339a85930ecf61ac0e5761465ac57dc01238dcacb2c62416253e1aaa59",
+      "start_utc": "2026-12-02T03:12:05Z",
+      "end_utc": "2026-12-02T03:13:51Z",
+      "model_usage": {
+        "inputTokens": 25423,
+        "outputTokens": 5878,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0307802
+      }
+    },
+    {
+      "round": "c608-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "5095777bf1c291f13fb37119165bbb9658e4802772e99aa194dd083030796926",
+      "start_utc": "2026-12-02T03:15:17Z",
+      "end_utc": "2026-12-02T03:16:28Z",
+      "model_usage": {
+        "inputTokens": 16572,
+        "outputTokens": 5207,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02339268
+      }
+    },
+    {
+      "round": "c608-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "36d4a305cacb5b9bd418adf09b79a72218fc572550ee444049f48c158b6f027a",
+      "start_utc": "2026-12-02T03:18:53Z",
+      "end_utc": "2026-12-02T03:20:11Z",
+      "model_usage": {
+        "inputTokens": 15438,
+        "outputTokens": 5475,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02316828
+      }
+    },
+    {
+      "round": "c25-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "c4f6aa6f7adf6b944e96954ee9fd0f4a818e062b845029e5ba6507f486815c8b",
+      "start_utc": "2026-12-02T03:21:07Z",
+      "end_utc": "2026-12-02T03:23:17Z",
+      "model_usage": {
+        "inputTokens": 17533,
+        "outputTokens": 9093,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0319736
+      }
+    },
+    {
+      "round": "c25-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "6994d42695fa2f771d91efeab12f5b67de4e56429ec4552e8edeed14137d3cda",
+      "start_utc": "2026-12-02T03:26:48Z",
+      "end_utc": "2026-12-02T03:27:41Z",
+      "model_usage": {
+        "inputTokens": 15511,
+        "outputTokens": 3631,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01945616
+      }
+    },
+    {
+      "round": "c11-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "9d66c576a7a11acf8f54d911fda9dd8c9808fc819c32b117d9656d1f0cef4828",
+      "start_utc": "2026-12-02T03:28:58Z",
+      "end_utc": "2026-12-02T03:32:25Z",
+      "model_usage": {
+        "inputTokens": 25589,
+        "outputTokens": 11791,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0429556
+      }
+    },
+    {
+      "round": "c11-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "7493997aa01f1f1d12512df9b59ee8a6dae267c4042a035d4fb4d7ff4f747f85",
+      "start_utc": "2026-12-02T03:33:00Z",
+      "end_utc": "2026-12-02T03:34:52Z",
+      "model_usage": {
+        "inputTokens": 17162,
+        "outputTokens": 7820,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0291244
+      }
+    },
+    {
+      "round": "c11-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "53203cb9e55135897753e9429dc201d5214f6d044b9908a0538a429ed4e0d02d",
+      "start_utc": "2026-12-02T03:38:21Z",
+      "end_utc": "2026-12-02T03:42:34Z",
+      "model_usage": {
+        "inputTokens": 26156,
+        "outputTokens": 14458,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04878184
+      }
+    },
+    {
+      "round": "c08-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "bec116257e69e2e15214a6439f77cb50d37004b91b2060f3501ff9c9c6aa14e3",
+      "start_utc": "2026-12-02T03:40:16Z",
+      "end_utc": "2026-12-02T03:41:28Z",
+      "model_usage": {
+        "inputTokens": 25391,
+        "outputTokens": 5981,
+        "cacheReadInputTokens": 1536,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02972824
+      }
+    },
+    {
+      "round": "c08-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "f7cc267777cd7393a506a9293b54fa4b9eccd5a5f2c1cc0ac90d7412ef95a23c",
+      "start_utc": "2026-12-02T03:42:55Z",
+      "end_utc": "2026-12-02T03:44:50Z",
+      "model_usage": {
+        "inputTokens": 17968,
+        "outputTokens": 6755,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02749988
+      }
+    },
+    {
+      "round": "c08-source-initial",
+      "decision": "FAIL",
+      "packet_sha256": "1daae5d71001d1119f7625261a4130b880eb4aac6d9cbd552af96877d81e8ea6",
+      "start_utc": "2026-12-02T03:48:28Z",
+      "end_utc": "2026-12-02T03:52:47Z",
+      "model_usage": {
+        "inputTokens": 32968,
+        "outputTokens": 13391,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.05123732
+      }
+    },
+    {
+      "round": "c34-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "1d8b1c6f23f58c423e999bd20df8b0280f6f1fbb7ffbb253afa49014581d36f9",
+      "start_utc": "2026-12-02T03:50:49Z",
+      "end_utc": "2026-12-02T03:52:54Z",
+      "model_usage": {
+        "inputTokens": 14965,
+        "outputTokens": 6903,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02575976
+      }
+    },
+    {
+      "round": "c08-source-recovery",
+      "decision": "PASS",
+      "packet_sha256": "361eae99b0dc0aadbad02c84a538ef699976aad4419ced051ec5d52d8d82f904",
+      "start_utc": "2026-12-02T03:53:20Z",
+      "end_utc": "2026-12-02T03:54:26Z",
+      "model_usage": {
+        "inputTokens": 33346,
+        "outputTokens": 3802,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0319328
+      }
+    },
+    {
+      "round": "c34-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "c6af23e667a7b6a99b036f3873d5c6d581a8c4c06cdce0176a45e95d1b3b1cb5",
+      "start_utc": "2026-12-02T03:57:33Z",
+      "end_utc": "2026-12-02T04:00:36Z",
+      "model_usage": {
+        "inputTokens": 18209,
+        "outputTokens": 12834,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04006492
+      }
+    },
+    {
+      "round": "c33-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "b6efd8eaecffe97d14f2bbe08c1ed91d3d2fac754a54931e870052b1ad3ccde3",
+      "start_utc": "2026-12-02T03:58:35Z",
+      "end_utc": "2026-12-02T04:02:48Z",
+      "model_usage": {
+        "inputTokens": 14010,
+        "outputTokens": 15498,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04264416
+      }
+    },
+    {
+      "round": "c33-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "a71f52ab90a67ed6ea03520771435c5422032e5baed34daca2ece0a111284096",
+      "start_utc": "2026-12-02T04:04:52Z",
+      "end_utc": "2026-12-02T04:07:03Z",
+      "model_usage": {
+        "inputTokens": 15483,
+        "outputTokens": 7858,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0280602
+      }
+    },
+    {
+      "round": "native-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "78dcccfec6884774b46e9cbca8be2a9dae0bb7d867bf1e4e19a944f301aa805b",
+      "start_utc": "2026-12-02T04:10:09Z",
+      "end_utc": "2026-12-02T04:12:22Z",
+      "model_usage": {
+        "inputTokens": 16579,
+        "outputTokens": 8123,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02934608
+      }
+    },
+    {
+      "round": "native-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "6ba095b28ed03308e546fe1bde578d016994cc57eb7473e718f3692e575653db",
+      "start_utc": "2026-12-02T04:16:40Z",
+      "end_utc": "2026-12-02T04:20:21Z",
+      "model_usage": {
+        "inputTokens": 20416,
+        "outputTokens": 13306,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04252856
+      }
+    },
+    {
+      "round": "native-source-recovery",
+      "decision": "PASS",
+      "packet_sha256": "2df66bf7d451c7e1ab0aa0e8ac0696b4157397be94493427b07bc65b72551c9c",
+      "start_utc": "2026-12-02T04:21:16Z",
+      "end_utc": "2026-12-02T04:23:06Z",
+      "model_usage": {
+        "inputTokens": 20506,
+        "outputTokens": 6727,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0291686
+      }
+    },
+    {
+      "round": "replay-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "d542e020c1256c53bcca3711788f65511efacfa215ec767a91176ac33bd8a671",
+      "start_utc": "2026-12-02T04:22:52Z",
+      "end_utc": "2026-12-02T04:24:45Z",
+      "model_usage": {
+        "inputTokens": 15856,
+        "outputTokens": 7128,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02682464
+      }
+    },
+    {
+      "round": "replay-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "f0f2828cdcbf30fa76f9d3044cbd26cb0dd5fe7bdf20fa03b401dd941e1e5557",
+      "start_utc": "2026-12-02T04:25:52Z",
+      "end_utc": "2026-12-02T04:27:08Z",
+      "model_usage": {
+        "inputTokens": 16061,
+        "outputTokens": 6016,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02469556
+      }
+    },
+    {
+      "round": "replay-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "e015dcfcacba983e73b8df30ec40d2fa4b1dafd13c84fbc4d05606b020e87fe5",
+      "start_utc": "2026-12-02T04:31:04Z",
+      "end_utc": "2026-12-02T04:33:07Z",
+      "model_usage": {
+        "inputTokens": 29329,
+        "outputTokens": 8086,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0379406
+      }
+    },
+    {
+      "round": "c16-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "ac28ef5e6dc09ba30acc4667d861e8515351ea47462680749f2c39af385136a8",
+      "start_utc": "2026-12-02T04:32:51Z",
+      "end_utc": "2026-12-02T04:35:21Z",
+      "model_usage": {
+        "inputTokens": 15766,
+        "outputTokens": 10215,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03306092
+      }
+    },
+    {
+      "round": "c16-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "92c00a6e7a1fc06decf29eb553a7f5f4076ab576cc67d45c1e0238223de60368",
+      "start_utc": "2026-12-02T04:38:18Z",
+      "end_utc": "2026-12-02T04:40:35Z",
+      "model_usage": {
+        "inputTokens": 23319,
+        "outputTokens": 9616,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.036975
+      }
+    },
+    {
+      "round": "history-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "3f78d36fb02a80ee8dd593a9ef3e64365c29bfd28af99af1af373e3f4d794376",
+      "start_utc": "2026-12-02T04:40:32Z",
+      "end_utc": "2026-12-02T04:41:52Z",
+      "model_usage": {
+        "inputTokens": 15788,
+        "outputTokens": 5062,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02256376
+      }
+    },
+    {
+      "round": "history-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "96dea24d6387dd9521f2f3c11a71d24b298d27e961137caebdfed0c3f375a735",
+      "start_utc": "2026-12-02T04:42:18Z",
+      "end_utc": "2026-12-02T04:43:54Z",
+      "model_usage": {
+        "inputTokens": 15178,
+        "outputTokens": 6560,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02520488
+      }
+    },
+    {
+      "round": "history-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "c0b292734de3a207cef679c841b741c39efb35a45dcdacb5c7f06052dc495ef2",
+      "start_utc": "2026-12-02T04:47:08Z",
+      "end_utc": "2026-12-02T04:49:29Z",
+      "model_usage": {
+        "inputTokens": 22810,
+        "outputTokens": 9168,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03571496
+      }
+    },
+    {
+      "round": "extensions-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "77695e7f52a1ebadb69324aa5bc5eae87c1ab60a3065e5724c5bea2f89238f60",
+      "start_utc": "2026-12-02T04:49:15Z",
+      "end_utc": "2026-12-02T04:50:55Z",
+      "model_usage": {
+        "inputTokens": 17464,
+        "outputTokens": 6523,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02668388
+      }
+    },
+    {
+      "round": "extensions-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "c3bd92d64b71282f14e48813474328743a6dd16f1dc59131fbb7335ceca734bc",
+      "start_utc": "2026-12-02T04:52:02Z",
+      "end_utc": "2026-12-02T04:55:04Z",
+      "model_usage": {
+        "inputTokens": 16213,
+        "outputTokens": 11786,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03656972
+      }
+    },
+    {
+      "round": "extensions-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "6c8b1f79654943f03f86dac05361495b1a6629d4b7bb1c8db5280adc99f09ec6",
+      "start_utc": "2026-12-02T04:59:02Z",
+      "end_utc": "2026-12-02T05:02:46Z",
+      "model_usage": {
+        "inputTokens": 22332,
+        "outputTokens": 14154,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04556136
+      }
+    },
+    {
+      "round": "split-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "f018e8164dbdf45c735cac1f43afc6584265edfa3eef010465056620ba604895",
+      "start_utc": "2026-12-02T05:00:19Z",
+      "end_utc": "2026-12-02T05:00:38Z",
+      "model_usage": {
+        "inputTokens": 32726,
+        "outputTokens": 545,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02486692
+      }
+    },
+    {
+      "round": "split-plan-recovery",
+      "decision": "FAIL",
+      "packet_sha256": "ec33c838124d49779c00aff2a8b1857dc2c7758c4f5298d795b35d6e2d3bee71",
+      "start_utc": "2026-12-02T05:02:05Z",
+      "end_utc": "2026-12-02T05:02:26Z",
+      "model_usage": {
+        "inputTokens": 32797,
+        "outputTokens": 802,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02543948
+      }
+    },
+    {
+      "round": "pickup-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "f75938afee8b56f992360ec1c5604f6c76bfd43e5b8c827d73c8a0d36d69d3af",
+      "start_utc": "2026-12-02T05:06:51Z",
+      "end_utc": "2026-12-02T05:09:49Z",
+      "model_usage": {
+        "inputTokens": 14928,
+        "outputTokens": 10993,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0340782
+      }
+    },
+    {
+      "round": "pickup-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "27b51c78ea86f0016d9631e11dffbc8f20eca9ed5b180c5eedbb53646e113bcd",
+      "start_utc": "2026-12-02T05:11:45Z",
+      "end_utc": "2026-12-02T05:13:06Z",
+      "model_usage": {
+        "inputTokens": 17794,
+        "outputTokens": 5390,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02459696
+      }
+    },
+    {
+      "round": "usage-read-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "f5e7668fe3a11f24c68c8921207e266aad5dcad654a8d198b10218a328e21a72",
+      "start_utc": "2026-12-02T05:14:30Z",
+      "end_utc": "2026-12-02T05:16:30Z",
+      "model_usage": {
+        "inputTokens": 14220,
+        "outputTokens": 7352,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02616912
+      }
+    },
+    {
+      "round": "usage-read-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "6892a336a34b14aebef73f15db90dc9cf9b6c45116e8d09865ec69f1e7ac9d71",
+      "start_utc": "2026-12-02T05:21:18Z",
+      "end_utc": "2026-12-02T05:26:18Z",
+      "model_usage": {
+        "inputTokens": 19499,
+        "outputTokens": 18494,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.05248852
+      }
+    },
+    {
+      "round": "delivery-exact-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "5f4a02dc3eb838b211537808264ce4a3dd0f8f89f5d02278556c1063b5f15ea7",
+      "start_utc": "2026-12-02T05:24:39Z",
+      "end_utc": "2026-12-02T05:26:15Z",
+      "model_usage": {
+        "inputTokens": 15381,
+        "outputTokens": 6102,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0244086
+      }
+    },
+    {
+      "round": "usage-read-source-recovery",
+      "decision": "PASS",
+      "packet_sha256": "24ce61f496ab268fa15123dbe12dd8d6bea82b0e071eee6e3fd0b765a22d80ab",
+      "start_utc": "2026-12-02T05:26:42Z",
+      "end_utc": "2026-12-02T05:27:51Z",
+      "model_usage": {
+        "inputTokens": 19633,
+        "outputTokens": 5583,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0262412
+      }
+    },
+    {
+      "round": "delivery-exact-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "c409b9ba6f19f0912dfe176b81b5c9729a676fc57a4d2fe865ffed7262dec674",
+      "start_utc": "2026-12-02T05:31:04Z",
+      "end_utc": "2026-12-02T05:33:15Z",
+      "model_usage": {
+        "inputTokens": 22648,
+        "outputTokens": 8071,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03336692
+      }
+    },
+    {
+      "round": "store-gates-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "58e9b9b837aeae49b18dc8b425398e5841409e090a0b3e3469f58e61241425ae",
+      "start_utc": "2026-12-02T05:33:32Z",
+      "end_utc": "2026-12-02T05:35:11Z",
+      "model_usage": {
+        "inputTokens": 16366,
+        "outputTokens": 6734,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02636768
+      }
+    },
+    {
+      "round": "store-gates-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "e0f72507979509a24e45cfcf862fd4239a738d9e9333979ff574591b017d44ab",
+      "start_utc": "2026-12-02T05:41:05Z",
+      "end_utc": "2026-12-02T05:43:23Z",
+      "model_usage": {
+        "inputTokens": 23158,
+        "outputTokens": 8997,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03560276
+      }
+    },
+    {
+      "round": "hook-chain-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "7d66e61460e8660b861e1b7c69a3f75efe2ea9c093292819ee9aa81c85c969e0",
+      "start_utc": "2026-12-02T05:42:15Z",
+      "end_utc": "2026-12-02T05:44:08Z",
+      "model_usage": {
+        "inputTokens": 14861,
+        "outputTokens": 6757,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0253912
+      }
+    },
+    {
+      "round": "hook-chain-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "278a69b96eee2dfe16df7ca37da6379adc2448c881dfd77410846508ff3d6f07",
+      "start_utc": "2026-12-02T05:47:55Z",
+      "end_utc": "2026-12-02T05:50:11Z",
+      "model_usage": {
+        "inputTokens": 17687,
+        "outputTokens": 8341,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03054424
+      }
+    },
+    {
+      "round": "core-pinned-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "9dfc947b26b24c31bfa9a91fbfa02cbd287e6b486fcb70eacc726ad223c065dd",
+      "start_utc": "2026-12-02T05:49:42Z",
+      "end_utc": "2026-12-02T05:51:06Z",
+      "model_usage": {
+        "inputTokens": 13833,
+        "outputTokens": 5316,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02175252
+      }
+    },
+    {
+      "round": "hook-chain-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "7dde05655acbc8b54febf091ede5e641a40ee3e49c7afe08d8dbb669dd4f7f0b",
+      "start_utc": "2026-12-02T05:51:52Z",
+      "end_utc": "2026-12-02T05:52:57Z",
+      "model_usage": {
+        "inputTokens": 12220,
+        "outputTokens": 3902,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01777112
+      }
+    },
+    {
+      "round": "core-pinned-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "86e5910a698177139f0bd20d77e4661e09a82ee2b20eef8335f6f7d87a70e4f1",
+      "start_utc": "2026-12-02T05:53:00Z",
+      "end_utc": "2026-12-02T05:53:30Z",
+      "model_usage": {
+        "inputTokens": 14392,
+        "outputTokens": 2073,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01551692
+      }
+    },
+    {
+      "round": "hook-chain-source-recovery",
+      "decision": "PASS",
+      "packet_sha256": "7c936f3e55b0ebbf32af60bdaa727b57961bcaa91f579301e033f8186505316d",
+      "start_utc": "2026-12-02T05:55:50Z",
+      "end_utc": "2026-12-02T05:57:56Z",
+      "model_usage": {
+        "inputTokens": 19806,
+        "outputTokens": 7766,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03081216
+      }
+    },
+    {
+      "round": "shared-fixture-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "39c988170e3eb978a9ba0dc3b09fb4690c3eb2065dd676fb1370cdb770033932",
+      "start_utc": "2026-12-02T06:01:57Z",
+      "end_utc": "2026-12-02T06:05:22Z",
+      "model_usage": {
+        "inputTokens": 14168,
+        "outputTokens": 11327,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03424276
+      }
+    },
+    {
+      "round": "core-pinned-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "c2f9e6aff8bb1094196f9381825ff490cfa89221c0b1e218ccd4ac650944879f",
+      "start_utc": "2026-12-02T06:02:14Z",
+      "end_utc": "2026-12-02T06:05:01Z",
+      "model_usage": {
+        "inputTokens": 17673,
+        "outputTokens": 10040,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03400068
+      }
+    },
+    {
+      "round": "usage-transport-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "34b85cc37bb4f408ab05775061f2f0b7000c5eb2e7a6be4c156f5feaa03ba122",
+      "start_utc": "2026-12-02T06:07:15Z",
+      "end_utc": "2026-12-02T06:08:49Z",
+      "model_usage": {
+        "inputTokens": 15585,
+        "outputTokens": 5594,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.023511
+      }
+    },
+    {
+      "round": "shared-fixture-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "14b3f95f1ec0cc32b9645a7e7d60af54bfa64bc4f48911924fb3b26fadd01516",
+      "start_utc": "2026-12-02T06:09:20Z",
+      "end_utc": "2026-12-02T06:11:12Z",
+      "model_usage": {
+        "inputTokens": 15504,
+        "outputTokens": 6870,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02605896
+      }
+    },
+    {
+      "round": "usage-transport-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "ae22bc66cf7d5dc4a2fe8c6a10205f16b1f93c4b1a8f72b7aaf16a626cc55837",
+      "start_utc": "2026-12-02T06:20:27Z",
+      "end_utc": "2026-12-02T06:24:49Z",
+      "model_usage": {
+        "inputTokens": 33049,
+        "outputTokens": 12537,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04955024
+      }
+    },
+    {
+      "round": "tia-selection-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "531e769ca0701e63e7a5466dee0093aeafe92230d7e9d2a0394360098bdfeee4",
+      "start_utc": "2026-12-02T06:27:13Z",
+      "end_utc": "2026-12-02T06:31:41Z",
+      "model_usage": {
+        "inputTokens": 14266,
+        "outputTokens": 14885,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04156772
+      }
+    },
+    {
+      "round": "tia-selection-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "b4344130478a9145ddf7c73100aa9f8a4fd2c81ea6d8f17fe23acd577d1b54b7",
+      "start_utc": "2026-12-02T06:36:03Z",
+      "end_utc": "2026-12-02T06:39:21Z",
+      "model_usage": {
+        "inputTokens": 20899,
+        "outputTokens": 10479,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03708992
+      }
+    },
+    {
+      "round": "tia-report-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "09eec5906b575094b8332fabf67636d7b3bbc6c5c639ddb4553f5cbd682404ce",
+      "start_utc": "2026-12-02T06:37:43Z",
+      "end_utc": "2026-12-02T06:38:57Z",
+      "model_usage": {
+        "inputTokens": 12796,
+        "outputTokens": 4674,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01973768
+      }
+    },
+    {
+      "round": "tia-report-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "63cb8c370952b3778181c60fe55dd7a5abd7b38eb802bfe6c340244262dc909c",
+      "start_utc": "2026-12-02T06:42:36Z",
+      "end_utc": "2026-12-02T06:44:11Z",
+      "model_usage": {
+        "inputTokens": 15146,
+        "outputTokens": 8602,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0293488
+      }
+    },
+    {
+      "round": "tia-snapshot-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "ef302b47681e34f9e95b50cc7b5f5d96ae616bbfc1f96307199139b872ba10f9",
+      "start_utc": "2026-12-02T06:44:31Z",
+      "end_utc": "2026-12-02T06:45:15Z",
+      "model_usage": {
+        "inputTokens": 13726,
+        "outputTokens": 3114,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01718768
+      }
+    },
+    {
+      "round": "tia-snapshot-source-initial",
+      "decision": "FAIL",
+      "packet_sha256": "69c976cd149168eaea37bdfdc47d5409e2535c0b5c7af781178a8251e69d21a3",
+      "start_utc": "2026-12-02T06:51:16Z",
+      "end_utc": "2026-12-02T06:54:40Z",
+      "model_usage": {
+        "inputTokens": 24546,
+        "outputTokens": 12198,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04307664
+      }
+    },
+    {
+      "round": "tia-controls-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "b186f9205741cac1b75a84e92e2ad3798795889f4c26141432eb36a64b15fe01",
+      "start_utc": "2026-12-02T06:51:46Z",
+      "end_utc": "2026-12-02T06:53:32Z",
+      "model_usage": {
+        "inputTokens": 11570,
+        "outputTokens": 7067,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02378572
+      }
+    },
+    {
+      "round": "dashboard-fixtures-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "d1284962941421fcc7d921f0918395018653d9f403e42f1717be7712ece81dfa",
+      "start_utc": "2026-12-02T06:53:19Z",
+      "end_utc": "2026-12-02T06:55:58Z",
+      "model_usage": {
+        "inputTokens": 12666,
+        "outputTokens": 9512,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0295188
+      }
+    },
+    {
+      "round": "tia-snapshot-corrected-source-recovery",
+      "decision": "PASS",
+      "packet_sha256": "460e91c2c2d36905636e541de2716824a90c3d6db2c8374e8790e2fb8c679c55",
+      "start_utc": "2026-12-02T06:57:37Z",
+      "end_utc": "2026-12-02T07:01:04Z",
+      "model_usage": {
+        "inputTokens": 25484,
+        "outputTokens": 12482,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.04429384
+      }
+    },
+    {
+      "round": "tia-controls-rebound-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "50ba9857b54855ab369aefa0ff643080cdca1238103eadb983c13d103677d9a1",
+      "start_utc": "2026-12-02T06:57:53Z",
+      "end_utc": "2026-12-02T06:59:11Z",
+      "model_usage": {
+        "inputTokens": 12569,
+        "outputTokens": 5006,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0202606
+      }
+    },
+    {
+      "round": "dashboard-fixtures-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "f2b0fa420dfc3f1906d28aadea1e5a925a237063953a50c333ddb0844c83e41e",
+      "start_utc": "2026-12-02T07:03:58Z",
+      "end_utc": "2026-12-02T07:06:47Z",
+      "model_usage": {
+        "inputTokens": 17351,
+        "outputTokens": 10984,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03570748
+      }
+    },
+    {
+      "round": "tia-local-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "03be14e89bf99ad237d144e19042df5d90d9a4588f5c165703c201e4655cce98",
+      "start_utc": "2026-12-02T07:04:55Z",
+      "end_utc": "2026-12-02T07:06:02Z",
+      "model_usage": {
+        "inputTokens": 12812,
+        "outputTokens": 4029,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01843276
+      }
+    },
+    {
+      "round": "tia-local-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "76f655f2b81994b696c4659765be439a8d745688e595a4acd9887f000b23dd4f",
+      "start_utc": "2026-12-02T07:06:52Z",
+      "end_utc": "2026-12-02T07:07:13Z",
+      "model_usage": {
+        "inputTokens": 10577,
+        "outputTokens": 1383,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01151512
+      }
+    },
+    {
+      "round": "file-checks-plan-initial",
+      "decision": "FAIL",
+      "packet_sha256": "6f4f129f801dea4511e31d18fd37729e8cc76ca00dc46371446c1d4b61cace27",
+      "start_utc": "2026-12-02T07:08:05Z",
+      "end_utc": "2026-12-02T07:08:27Z",
+      "model_usage": {
+        "inputTokens": 10581,
+        "outputTokens": 1669,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01210128
+      }
+    },
+    {
+      "round": "file-checks-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "d0c54a421713e97fdb0bc8c62d573e012ff6a1bab5f67a7084cf7cf2fa34d621",
+      "start_utc": "2026-12-02T07:09:33Z",
+      "end_utc": "2026-12-02T07:09:51Z",
+      "model_usage": {
+        "inputTokens": 10507,
+        "outputTokens": 1581,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01187144
+      }
+    },
+    {
+      "round": "tia-local-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "7785150fe18f9d974ea72bcedfeb8edd95115940fd330cbce02c68cb0b94c964",
+      "start_utc": "2026-12-02T07:14:22Z",
+      "end_utc": "2026-12-02T07:15:54Z",
+      "model_usage": {
+        "inputTokens": 16737,
+        "outputTokens": 5681,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02447184
+      }
+    },
+    {
+      "round": "verifier-fixture-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "97d8962822fb4ea3f57ac0b7ec529fc7cf5f6c1743d7b8548b813504a042c704",
+      "start_utc": "2026-12-02T07:15:12Z",
+      "end_utc": "2026-12-02T07:16:07Z",
+      "model_usage": {
+        "inputTokens": 10461,
+        "outputTokens": 3529,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01581408
+      }
+    },
+    {
+      "round": "tia-probe-graph-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "53255b9812245f7aba360250863237b8dbe78d670a4322dc87e4adc9a94a556a",
+      "start_utc": "2026-12-02T07:19:24Z",
+      "end_utc": "2026-12-02T07:19:53Z",
+      "model_usage": {
+        "inputTokens": 10467,
+        "outputTokens": 2067,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01283568
+      }
+    },
+    {
+      "round": "file-checks-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "a88cd79bbda1b43c1acbed93ff42a036ed7a5feec72affe19583cb213046698f",
+      "start_utc": "2026-12-02T07:22:30Z",
+      "end_utc": "2026-12-02T07:23:16Z",
+      "model_usage": {
+        "inputTokens": 13196,
+        "outputTokens": 3150,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01690072
+      }
+    },
+    {
+      "round": "dashboard-historical-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "1cd524e80e5850c77645adf8df61555617081eb253fbde60c5b0b0f1f65c8ee7",
+      "start_utc": "2026-12-02T07:23:48Z",
+      "end_utc": "2026-12-02T07:24:37Z",
+      "model_usage": {
+        "inputTokens": 10538,
+        "outputTokens": 3278,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.0153544
+      }
+    },
+    {
+      "round": "tia-historical-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "5b55ef6474d3bf602a779cd565f9aaa0096a5f131d62924f12525b463b4b490c",
+      "start_utc": "2026-12-02T07:25:28Z",
+      "end_utc": "2026-12-02T07:26:36Z",
+      "model_usage": {
+        "inputTokens": 10644,
+        "outputTokens": 4217,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01734204
+      }
+    },
+    {
+      "round": "dashboard-historical-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "fe9e88a8ca3d5a893fb2726762d7a07fabe4e8706865e8f7ca268ec3fc8907aa",
+      "start_utc": "2026-12-02T07:28:06Z",
+      "end_utc": "2026-12-02T07:28:48Z",
+      "model_usage": {
+        "inputTokens": 10520,
+        "outputTokens": 2831,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01443028
+      }
+    },
+    {
+      "round": "verifier-fixture-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "5473b273cdef8a22fdfa9611b8a4da21e65f49b299eb445cc4f0cf095f45e9d5",
+      "start_utc": "2026-12-02T07:32:04Z",
+      "end_utc": "2026-12-02T07:34:15Z",
+      "model_usage": {
+        "inputTokens": 13228,
+        "outputTokens": 7997,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02681036
+      }
+    },
+    {
+      "round": "tia-historical-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "577b501b135f39d950849f7126bc14d22fe9661a2536752fac4d3142969ece34",
+      "start_utc": "2026-12-02T07:33:41Z",
+      "end_utc": "2026-12-02T07:34:17Z",
+      "model_usage": {
+        "inputTokens": 10585,
+        "outputTokens": 2451,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01369928
+      }
+    },
+    {
+      "round": "tia-probe-graph-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "0a92521d68f57a41706394fb030244fe6ff041734598c32730d764f9fc4e1a6b",
+      "start_utc": "2026-12-02T07:39:53Z",
+      "end_utc": "2026-12-02T07:40:29Z",
+      "model_usage": {
+        "inputTokens": 13068,
+        "outputTokens": 3321,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01716252
+      }
+    },
+    {
+      "round": "dashboard-historical-ordered-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "0373b27d39097fbe0f2e24fb09a208d3786bf5173d5976ddad53b43a29d7ea6f",
+      "start_utc": "2026-12-02T07:50:12Z",
+      "end_utc": "2026-12-02T07:53:06Z",
+      "model_usage": {
+        "inputTokens": 16429,
+        "outputTokens": 9971,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.033014
+      }
+    },
+    {
+      "round": "tia-historical-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "18f63851386d6774c4ad71a8441190de441d905c70d76985cad937a3e8884b42",
+      "start_utc": "2026-12-02T07:55:53Z",
+      "end_utc": "2026-12-02T07:58:46Z",
+      "model_usage": {
+        "inputTokens": 16078,
+        "outputTokens": 12694,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.03833024
+      }
+    },
+    {
+      "round": "tia-controls-current-plan-recovery",
+      "decision": "FAIL",
+      "packet_sha256": "ad869e735cf5a9f514bc60a33581161c914528d9908542d32186194f5cde540c",
+      "start_utc": "2026-12-02T11:09:29Z",
+      "end_utc": "2026-12-02T11:11:52Z",
+      "model_usage": {
+        "inputTokens": 11954,
+        "outputTokens": 8348,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02666008
+      }
+    },
+    {
+      "round": "split-current-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "7bfca075baf0f5fcc4d1b50d9685d62ff821b02feeb7f455bb6d97013dcc7f51",
+      "start_utc": "2026-12-02T11:10:35Z",
+      "end_utc": "2026-12-02T11:11:15Z",
+      "model_usage": {
+        "inputTokens": 10833,
+        "outputTokens": 2890,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01476348
+      }
+    },
+    {
+      "round": "split-current-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "8674bfec8907c5e58f02fceed2f75fe3c5bee62d6f916d5be1b1ced37ec506b9",
+      "start_utc": "2026-12-02T11:14:54Z",
+      "end_utc": "2026-12-02T11:17:24Z",
+      "model_usage": {
+        "inputTokens": 16143,
+        "outputTokens": 9033,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.030906
+      }
+    },
+    {
+      "round": "tia-controls-focused-plan-recovery",
+      "decision": "PASS",
+      "packet_sha256": "79506c9af359acd8209cf545acb22c0932c87fe6a4deb8a18e4c2bc9dcc665c8",
+      "start_utc": "2026-12-02T12:51:49Z",
+      "end_utc": "2026-12-02T12:54:25Z",
+      "model_usage": {
+        "inputTokens": 12693,
+        "outputTokens": 7719,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02587944
+      }
+    },
+    {
+      "round": "tia-controls-focused-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "c6e5e5e3c979a9049352e2592544ae48c12e3e959eb6b764954be6d699cb7461",
+      "start_utc": "2026-12-02T12:56:57Z",
+      "end_utc": "2026-12-02T12:57:42Z",
+      "model_usage": {
+        "inputTokens": 12846,
+        "outputTokens": 2459,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01525308
+      }
+    },
+    {
+      "round": "shards-final-plan-initial",
+      "decision": "PASS",
+      "packet_sha256": "76713adc8a6ed8987395c9a7c3e1b10e31868f2a28a2bc6a41ceed277faa9373",
+      "start_utc": "2026-12-02T13:01:56Z",
+      "end_utc": "2026-12-02T13:02:53Z",
+      "model_usage": {
+        "inputTokens": 14326,
+        "outputTokens": 3863,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.01912364
+      }
+    },
+    {
+      "round": "shards-final-source-initial",
+      "decision": "PASS",
+      "packet_sha256": "2f7e4276639d6a48941945f8e3d24e3f684f7cafed51c95279aae65b4015abf5",
+      "start_utc": "2026-12-02T13:04:46Z",
+      "end_utc": "2026-12-02T13:06:05Z",
+      "model_usage": {
+        "inputTokens": 12423,
+        "outputTokens": 5314,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.02078964
+      }
+    }
+  ]
+}

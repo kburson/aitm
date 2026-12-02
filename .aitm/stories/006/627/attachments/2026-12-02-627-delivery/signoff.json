@@ -1,0 +1,31 @@
+{
+  "head": "7ce46a39912e315883f2f81dd6ae16bcd6337cb5",
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "reviewed_merge": "113313493af344f1bdd2ff42a65e070024ff45d5",
+  "tree": "13710858c0908e4133de4159bb9f35f3df193ad1",
+  "trunk_merge": "1c796c8609dcb419620d2c279b07bce743cb026a",
+  "ready_utc": "2026-12-02T13:11:15Z",
+  "project_in_review_utc": "2026-12-02T13:11:35Z",
+  "merged_utc": "2026-12-02T13:11:41Z",
+  "tree_verified_utc": "2026-12-02T13:11:59Z",
+  "trunk_ci_verified_utc": "2026-12-02T13:15:29Z",
+  "signoff_utc": "2026-12-02T13:15:39.209Z",
+  "passive_waits": {
+    "46888901711": {
+      "createdAt": "2026-12-02T13:11:48Z",
+      "startedAt": "2026-12-02T13:11:48Z",
+      "updatedAt": "2026-12-02T13:15:15Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46888901711"
+    },
+    "46888901791": {
+      "createdAt": "2026-12-02T13:11:48Z",
+      "startedAt": "2026-12-02T13:11:48Z",
+      "updatedAt": "2026-12-02T13:12:07Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46888901791"
+    }
+  },
+  "engagement_seconds": null,
+  "readiness_planning": "5a082aac5213a200550e5a5a352c31c3939ff26f",
+  "story": 627,
+  "pr": 628
+}
