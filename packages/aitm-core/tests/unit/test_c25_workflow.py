@@ -1,41 +1,22 @@
-"""Exercise installed review commands with a real worktree, store, and Git replay."""
+"""Exercise installed review backfill against seeded Git responses."""
 
 import json
 from datetime import UTC, datetime
-from pathlib import Path
-from shutil import which
-from subprocess import run
+from types import SimpleNamespace
 
+from aitm_core.cli import review_turns
 from aitm_core.events import core_reducers, fold
-from aitm_core.store.objects import Repository
-from tests.integration.test_c08 import PLANNING
-from tests.integration.test_c09 import describe_args
-from tests.integration.test_c09 import topology as topology
+from aitm_core.reviews import patches
+from tests.support.c07 import PLANNING
+from tests.support.c26 import PatchProcess
+from tests.support.workspace_publication import (
+    workspace_publication as workspace_publication,
+)
 from tests.unit.test_c15 import EVENTS, graduated
 from tests.unit.test_c24 import digest
 
 DOC = ".aitm/stories/000/16/plan/current.md"
 FUR = b'---\n{"schema":"aitm.doc/v1","story":16,"role":"plan","title":"Capsule"}\n---\nReview this plan.\n'
-
-
-def _invoke(topology, args, command, *fields):
-    executable = which("aitm")
-    assert executable is not None
-    result = run(
-        [executable, "--json", "review", command, *fields, *args],
-        cwd=topology.local,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.stdout, result.stderr
-    return json.loads(result.stdout)
-
-
-def _read(topology):
-    repository = Repository(topology.local, PLANNING)
-    events = repository.read_blobs(repository.tip().tree, (EVENTS,))[EVENTS]
-    return fold(events.splitlines(keepends=True), core_reducers()).domains["evidence"]
 
 
 def _bundle(folder):
@@ -68,26 +49,57 @@ def _bundle(folder):
     (folder / "patch-001.diff").write_bytes(b"")
 
 
-def test_live_backfill_same_fact(topology, tmp_path):
-    topology.advance_planning(EVENTS, graduated())
+def test_live_backfill_same_fact(publication_workspace, tmp_path, monkeypatch):
+    fixture = publication_workspace({EVENTS: graduated()})
+    repo = fixture.repo
     scratch = tmp_path / "review-input"
-    options = describe_args(topology, scratch)[-4:]
-    fur = Path(topology.local) / DOC
+    scratch.mkdir()
+    options = (
+        "--anchor",
+        str(fixture.anchor),
+        "--installation",
+        str(fixture.descriptor),
+    )
+    process = PatchProcess(repo.root)
+
+    def select_repo(path, ref):
+        assert path == repo.root and ref == PLANNING
+        return repo
+
+    def load_installation(selected, anchor, descriptor):
+        assert selected is repo and anchor == fixture.installation.store
+        assert descriptor == fixture.descriptor
+        return fixture.installation
+
+    monkeypatch.setattr(review_turns, "Repository", select_repo)
+    monkeypatch.setattr(review_turns, "load_installation", load_installation)
+    monkeypatch.setattr(patches, "subprocess", SimpleNamespace(run=process.run))
+
+    def invoke(command, *fields):
+        return fixture.cli(repo.root, "review", command, *fields, *options)
+
+    def read_evidence():
+        events = repo.read_blobs(repo.tip().tree, (EVENTS,))[EVENTS]
+        return fold(events.splitlines(keepends=True), core_reducers()).domains[
+            "evidence"
+        ]
+
+    fur = repo.root / DOC
     fur.parent.mkdir(parents=True, exist_ok=True)
     fur.write_bytes(FUR)
 
-    opened = _invoke(
-        topology, options, "open", "--story", "16", "--doc", DOC, "--level", "sar"
-    )
+    opened = invoke("open", "--story", "16", "--doc", DOC, "--level", "sar")
     assert opened["local"] == "completed", opened["evidence"]
-    state = _read(topology)
+    state = read_evidence()
     record_id, initial = next(iter(state.document_reviews.items()))
     assert initial.opening is not None and initial.turns == {}
     assert initial.completion is None
-    assert Path(fur).read_bytes() == FUR
+    assert fur.read_bytes() == FUR
 
     folder = scratch / "bundle"
     _bundle(folder)
+    patch = (folder / "patch-000.diff").read_bytes()
+    process.register(patch, DOC, None, FUR)
     mapping = scratch / "mapping.json"
     mapping.write_text(
         json.dumps(
@@ -110,36 +122,26 @@ def test_live_backfill_same_fact(topology, tmp_path):
     late = folder / "ahead-of-predecessor.md"
     response = folder / "reviewer-response-1.md"
     late.write_bytes(response.read_bytes().replace(b"round: 1", b"round: 2"))
-    ahead = _invoke(
-        topology, options, "turn", "--record", record_id, "--response", str(late)
-    )
+    ahead = invoke("turn", "--record", record_id, "--response", str(late))
     assert ahead["local"] == "conflict", ahead
     source = response.read_bytes()
     response.write_bytes(
         source.replace(digest(FUR).encode(), digest(b"different").encode())
     )
-    misplaced = _invoke(
-        topology, options, "turn", "--record", record_id, "--response", str(response)
-    )
+    misplaced = invoke("turn", "--record", record_id, "--response", str(response))
     assert misplaced["local"] == "conflict", misplaced
     response.write_bytes(
         source.replace(b"role: reviewer", b"role: reviewer\npatch: patch-001.diff")
     )
-    patched = _invoke(
-        topology, options, "turn", "--record", record_id, "--response", str(response)
-    )
+    patched = invoke("turn", "--record", record_id, "--response", str(response))
     assert patched["local"] == "integrity-error", patched
     response.write_bytes(source)
-    turn = _invoke(
-        topology, options, "turn", "--record", record_id, "--response", str(response)
-    )
+    turn = invoke("turn", "--record", record_id, "--response", str(response))
     assert turn["local"] == "completed", turn
-    prior = _read(topology).document_reviews[record_id].turns[(1, "reviewer")]
+    prior = read_evidence().document_reviews[record_id].turns[(1, "reviewer")]
     first_bytes = response.read_bytes()
     response.write_bytes(first_bytes + b"\nChanged evidence.\n")
-    conflict = _invoke(
-        topology, options, "turn", "--record", record_id, "--response", str(response)
-    )
+    conflict = invoke("turn", "--record", record_id, "--response", str(response))
     assert conflict["local"] == "conflict", conflict
     response.write_bytes(first_bytes)
 
@@ -151,12 +153,18 @@ def test_live_backfill_same_fact(topology, tmp_path):
         "--identity-map",
         str(mapping),
     )
-    for _ in range(2):
-        completed = _invoke(topology, options, "complete", *fields)
-        assert completed["local"] == "completed", completed
-    final = _read(topology).document_reviews[record_id]
+    completed = invoke("complete", *fields)
+    assert completed["local"] == "completed", completed
+    complete_tip = repo.tip()
+    assert complete_tip == repo.shared
+    repeated = invoke("complete", *fields)
+    assert repeated["local"] == "completed", repeated
+    assert complete_tip == repo.tip() == repo.shared
+    final = read_evidence().document_reviews[record_id]
     assert set(final.turns) == {(1, "reviewer"), (1, "author")}
     assert final.turns[(1, "reviewer")] == prior
     assert final.opening == initial.opening
     assert final.completion.started_at == initial.opening.opened_at
     assert final.turns[(1, "reviewer")].start_basis == "unknown"
+    assert process.observed == {patch}
+    assert fur.read_bytes() == FUR
