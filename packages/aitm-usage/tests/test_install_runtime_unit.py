@@ -63,6 +63,18 @@ def _archive(files=_FILES):
     return data.getvalue()
 
 
+@pytest.fixture(scope="module")
+def approved_wheel_bytes():
+    """Share the immutable archive and digest across fresh runtime filesystems."""
+    blob = _archive()
+    return blob, _digest(blob)
+
+
+def _observe_installer_os(monkeypatch, **observations):
+    """Intercept only install.py's OS calls, leaving other modules on real os."""
+    monkeypatch.setattr(install, "os", SimpleNamespace(**(vars(os) | observations)))
+
+
 def _write_private(path, contents, mode=0o600):
     path.write_bytes(contents)
     path.chmod(mode)
@@ -206,7 +218,12 @@ def test_wheel_rejects_too_many_members():
 def test_wheel_limits_expanded_size_before_reading_members(monkeypatch):
     data = _archive()
     monkeypatch.setattr(install, "_WHEEL_LIMIT", 1)
-    monkeypatch.setattr(ZipFile, "read", _unexpected)
+
+    class HeadersOnlyZip(ZipFile):
+        def read(self, *args, **kwargs):
+            _unexpected(*args, **kwargs)
+
+    monkeypatch.setattr(install, "ZipFile", HeadersOnlyZip)
 
     with pytest.raises(
         install.InstallError, match="^Unsupported wheel size or duplicate path$"
@@ -262,7 +279,7 @@ def test_runtime_input_refuses_noncanonical_path_before_validating_ancestry(
 
 def test_runtime_input_refuses_missing_ancestry_before_open(tmp_path, monkeypatch):
     path = tmp_path.resolve() / "missing" / "python"
-    monkeypatch.setattr(install.os, "open", _unexpected)
+    _observe_installer_os(monkeypatch, open=_unexpected)
 
     with pytest.raises(
         install.InstallError, match="^service or runtime ancestry is unavailable$"
@@ -307,7 +324,7 @@ def test_runtime_input_closes_parent_when_ancestry_changes(
         return original_open(target, flags, *args, **kwargs)
 
     monkeypatch.setattr(install, "_validated_path", validate_ancestry)
-    monkeypatch.setattr(install.os, "open", open_file)
+    _observe_installer_os(monkeypatch, open=open_file)
 
     with pytest.raises(
         install.InstallError, match="^service or runtime ancestry changed$"
@@ -353,8 +370,7 @@ def test_runtime_input_closes_leaf_after_size_or_custody_failure(
             fields[field] += 1
         return SimpleNamespace(**fields)
 
-    monkeypatch.setattr(install.os, "open", open_file)
-    monkeypatch.setattr(install.os, "stat", stat_entry)
+    _observe_installer_os(monkeypatch, open=open_file, stat=stat_entry)
     limit = len(_BASE_BYTES) - (change == "size")
 
     with pytest.raises(
@@ -383,7 +399,7 @@ def test_runtime_input_rejects_unsafe_nonprivate_file(tmp_path, monkeypatch, uns
                 )
             return found
 
-        monkeypatch.setattr(install.os, "fstat", fstat)
+        _observe_installer_os(monkeypatch, fstat=fstat)
     else:
         path.chmod(0o620 if unsafe == "group-write" else 0o602)
 
@@ -475,7 +491,7 @@ def test_pinned_interpreter_uses_isolated_process_and_checks_output(
 
 
 @pytest.fixture
-def runtime_paths(tmp_path):
+def runtime_paths(tmp_path, approved_wheel_bytes):
     root = tmp_path.resolve()
     project = root / "project"
     project.mkdir(mode=0o700)
@@ -483,8 +499,7 @@ def runtime_paths(tmp_path):
     ledger = Ledger(project, LedgerIdentity(_PROJECT, _digest(key), 3), key)
     base = root / "python"
     _write_private(base, _BASE_BYTES, 0o700)
-    wheel_bytes = _archive()
-    digest = _digest(wheel_bytes)
+    wheel_bytes, digest = approved_wheel_bytes
     wheel = install._Wheel(
         _VERSION,
         digest,
@@ -622,7 +637,7 @@ def test_runtime_surface_requires_exact_tree_links_and_bytes(
                     )
                 return found
 
-            monkeypatch.setattr(install.os, "stat", stat_entry)
+            _observe_installer_os(monkeypatch, stat=stat_entry)
     elif change == "mode":
         paths.executable.chmod(0o600)
         message = "Verified launcher is not executable"
@@ -655,10 +670,12 @@ def test_runtime_write_is_exact_private_durable_and_no_replace(
 
     def fsync(descriptor):
         info = os.fstat(descriptor)
+        if stat.S_ISREG(info.st_mode):
+            assert path.read_bytes() == contents, "sync preceded the payload flush"
         synced.append((stat.S_IFMT(info.st_mode), info.st_ino))
         sync(descriptor)
 
-    monkeypatch.setattr(install.os, "fsync", fsync)
+    _observe_installer_os(monkeypatch, fsync=fsync)
 
     install._write_runtime_file(path, contents, executable=executable)
 

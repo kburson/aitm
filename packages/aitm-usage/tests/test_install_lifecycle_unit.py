@@ -12,6 +12,7 @@ from uuid import UUID
 import pytest
 
 from aitm_usage import install
+from aitm_usage.backup import BackupError
 from aitm_usage.ledger import Ledger, LedgerIdentity, WriterActive
 
 _PROJECT = UUID(int=637)
@@ -807,6 +808,38 @@ def test_prune_verifies_recovery_and_only_removes_the_selected_version(
     else:
         case.remove.assert_called_once_with(case.directory)
         install.os.fsync.assert_called_once_with(case.pins[case.directory.parent].fd)
+
+
+@pytest.mark.parametrize("changed", ["backup", "wheel"])
+def test_prune_refuses_when_recovery_material_moves_inside_selected_version(
+    prune_inputs, changed
+):
+    case = prune_inputs
+    tx = case.transaction
+    vulnerable_path = _SOURCE if changed == "backup" else case.wheel_path
+    relocated = set()
+
+    def read_retained_wheel(*args, **kwargs):
+        relocated.add(vulnerable_path)
+        return retained
+
+    def require_outside(selected, path, *, file=False):
+        assert selected is case.pins[case.directory]
+        assert file == (path == case.wheel_path)
+        if path in relocated:
+            raise BackupError("Recovery material overlaps a replaceable directory")
+
+    retained = case.wheel.return_value
+    case.wheel.side_effect = read_retained_wheel
+    case.outside.side_effect = require_outside
+
+    with pytest.raises(BackupError, match="Recovery material overlaps"):
+        install.prune_version(_LEDGER, "7.8.8", "a" * 64, _SOURCE, tx.agent.supervisor)
+
+    tx.verify.assert_called_once_with(_SOURCE, _LEDGER)
+    case.remove.assert_not_called()
+    install.os.fsync.assert_not_called()
+    assert (tx.state.plist, tx.state.journal) == (_NEW_PLIST, None)
 
 
 def test_lifecycle_holds_the_service_lock_inside_parent_pin(monkeypatch):

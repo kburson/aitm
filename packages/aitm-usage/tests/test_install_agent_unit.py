@@ -77,6 +77,7 @@ class _RegistrationFiles:
         self.exists = True
         self.files = {_PLIST.name: _REGISTRATION, self.other: b"unrelated bytes"}
         self.operations = []
+        self.synced_stage_bytes = []
         self.reject_replace = False
 
     def validate(self, path, *, directory, allow_missing):
@@ -116,6 +117,11 @@ class _RegistrationFiles:
     def fdopen(self, fd, mode):
         assert (fd, mode) == (self.stage_fd, "wb")
         with BytesIO() as stream:
+
+            def flush():
+                self.files[self.stage] = stream.getvalue()
+
+            stream.flush = flush
             try:
                 yield stream
             finally:
@@ -128,6 +134,8 @@ class _RegistrationFiles:
 
     def fsync(self, fd):
         assert fd in (self.stage_fd, self.parent_fd)
+        if fd == self.stage_fd:
+            self.synced_stage_bytes.append(self.files[self.stage])
         self.operations.append("sync-stage" if fd == self.stage_fd else "sync-parent")
 
     def replace(self, src, dst, *, src_dir_fd, dst_dir_fd):
@@ -418,6 +426,7 @@ def test_write_bootstraps_private_directory_and_publishes_exact_bytes(
     agent.write(_REGISTRATION, b"")
 
     assert registration_files.files == {_PLIST.name: _REGISTRATION}
+    assert registration_files.synced_stage_bytes == [_REGISTRATION]
     assert registration_files.operations == [
         "mkdir",
         "stage",
@@ -517,6 +526,36 @@ def test_stop_disables_then_waits_for_the_owned_job_to_leave(agent, clock):
     agent.stop(_REGISTRATION)
 
     assert clock.sleeps == [0.1, 0.1]
+
+
+def test_stop_refuses_job_that_changes_ownership_when_respawn_is_disabled(
+    agent, clock, monkeypatch
+):
+    supervisor = agent.supervisor
+    replacement = replace(_JOB, arguments=(*_ARGUMENTS[:-1], "report"))
+    state = SimpleNamespace(job=_JOB, disabled=False, bootout_requests=[])
+    supervisor.disabled.append(False)
+
+    def disable(label):
+        assert label == _LABEL
+        state.disabled = True
+        state.job = replacement
+
+    def bootout(label):
+        state.bootout_requests.append(label)
+
+    monkeypatch.setattr(supervisor, "job", lambda label: state.job)
+    monkeypatch.setattr(supervisor, "disable", disable)
+    monkeypatch.setattr(supervisor, "bootout", bootout)
+
+    with pytest.raises(
+        InstallError, match="Running service does not match its owned registration"
+    ):
+        agent.stop(_REGISTRATION)
+
+    assert state.disabled and state.job is replacement
+    assert not state.bootout_requests
+    assert clock.sleeps == []
 
 
 def test_stop_accepts_bootout_error_when_the_owned_job_is_gone(agent, clock):

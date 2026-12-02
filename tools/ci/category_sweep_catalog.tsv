@@ -847,6 +847,7 @@ packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_leaves_mismatche
 packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_leaves_mismatched_job_untouched[plist]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_leaves_mismatched_job_untouched[program]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_propagates_bootout_error_when_the_job_remains	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_refuses_job_that_changes_ownership_when_respawn_is_disabled	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_refuses_owned_job_that_survives_the_deadline	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_refuses_to_certify_stopped_after_a_final_state_change[job-returned]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_agent_unit.py::test_stop_refuses_to_certify_stopped_after_a_final_state_change[re-enabled]	fast-unit	yes	yes
@@ -875,6 +876,8 @@ packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_matching_wheel_ca
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_unsafe_target_before_pinning_or_deleting[active]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_unsafe_target_before_pinning_or_deleting[invalid-version]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_unsafe_target_before_pinning_or_deleting[pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_recovery_material_moves_inside_selected_version[backup]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_refuses_when_recovery_material_moves_inside_selected_version[wheel]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_verifies_recovery_and_only_removes_the_selected_version[apply]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_prune_verifies_recovery_and_only_removes_the_selected_version[preview]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_recovery_from_first_install_needs_no_prior_runtime[already-absent]	fast-unit	yes	yes
