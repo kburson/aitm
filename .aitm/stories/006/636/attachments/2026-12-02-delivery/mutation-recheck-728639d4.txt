@@ -1,0 +1,159 @@
+# Fixed harness (PYTHONDONTWRITEBYTECODE=1), run 2026-12-02 12:45 CST against 728639d4
+### 728639d4 ALL
+killed   V01 WatchRoot: drop '..' check
+killed   V02 WatchRoot: drop NUL check
+killed   V03 WatchRoot: accept negative identity
+killed   V04 WatchRoot: drop identity len==2
+killed   V05 WatchRoot: drop SourceRef type check
+killed   V06 accepted: drop _MAX_ROOTS cap
+killed   V07 accepted: drop duplicate-key check
+killed   V08 accepted: drop duplicate-identity check
+killed   V09 accepted: ignore identity mismatch
+killed   V10 WatchSet: drop max_events cap
+killed   V11 WatchSet: drop per-root cap
+killed   V12 WatchSet: drop scan-entries cap
+killed   V13 WatchSet: accept bool/float limits
+killed   V14 WatchSet: accept fallback > _MAX_WAIT
+killed   V15 WatchSet: accept fallback == 0
+killed   V16 events: accept NaN/inf timeout
+killed   V17 events: accept negative timeout
+killed   R01 _Root.check: ignore chain change
+killed   R02 _Root.check: ELOOP reported as LOST
+killed   R03 _Root.check: ENOTDIR reported as LOST
+killed   L01 Linux.rebuild: deadline >= -> >
+killed   L02 Linux.drop: release shared watch
+killed   L03 Linux.drop: EINVAL treated as fatal
+killed   L04 Linux.drop: no fallback on rm error
+SURVIVED L05 Linux.enroll: per_root off-by-one (expected-equivalent)
+SURVIVED L06 Linux.enroll: pending bound >= -> > (expected-equivalent)
+killed   L07 Linux.enroll: directory limit >= -> >
+killed   L08 Linux.enroll: shared identity not exempt from limit
+killed   L09 Linux.enroll: entry limit > -> >=
+killed   L10 Linux.enroll: follow symlinks
+killed   L11 Linux.enroll: no ancestry check
+killed   L12 Linux.enroll: no re-check after add
+killed   L13 Linux.enroll: no drop on failure
+killed   L14 Linux.read: ignore overflow bit
+killed   L15 Linux.read: ignore truncation
+killed   L16 Linux.read: EOF is quiet
+killed   D01 Darwin cb: 4096 boundary
+killed   D02 Darwin cb: OR -> last flag
+killed   D03 Darwin cb: swallow consumer error
+killed   D04 Darwin start: ignore startup root change
+killed   D05 Darwin loop: keep running without roots
+killed   D06 Darwin close: keep callbacks
+killed   D07 Darwin failure: no rescan
+killed   D08 hint: unknown bits are changes
+killed   D09 hint: RECHECK flags are changes
+killed   D10 hint: RESCAN flags are changes
+killed   Q01 enqueue: lost root not terminal
+killed   Q02 enqueue: accepts after close
+killed   Q03 enqueue: queue bound < -> <=
+killed   Q04 enqueue: existing hint not exempt from bound
+killed   Q05 enqueue: CHANGED added beside pending priority
+killed   Q06 enqueue: priority keeps stale hint
+killed   Q07 _check: lost root not removed
+SURVIVED Q08 _check: fallback not discarded (expected-equivalent)
+killed   Q09 _check: startup event not filtered
+killed   Q10 _check: linux not dropped
+killed   Q11 enqueue: callback blocks
+killed   Q12 _drain: pressure ignored
+killed   Q13 _drain: pressure keeps ordinary hint
+killed   Q14 _drain: hints not cleared
+killed   T01 deadlines: dead darwin ignored
+killed   T02 deadlines: >= -> >
+killed   T03 deadlines: interval not reset
+killed   T04 deadlines: fallback does not cap wait
+killed   T05 events: no _MAX_WAIT clamp
+killed   T06 linux_wait: poll ms truncates
+killed   W01 linux_wait: file create re-enrolls
+killed   W02 linux_wait: directory create is CHANGED
+killed   W03 linux_wait: root self flags ignored
+killed   W04 linux_wait: no _check after read
+killed   W05 linux_wait: no rebuild on overflow
+killed   W06 linux_wait: no enroll
+killed   W07 events: no _check after wait
+killed   C01 close: no wake write
+killed   C02 close: linux backend not closed
+killed   C03 close: darwin backend not closed
+
+73/76 killed; 0 unexpected survivors: none
+### 728639d4 UNIT
+killed   V01 WatchRoot: drop '..' check
+killed   V02 WatchRoot: drop NUL check
+killed   V03 WatchRoot: accept negative identity
+killed   V04 WatchRoot: drop identity len==2
+killed   V05 WatchRoot: drop SourceRef type check
+killed   V06 accepted: drop _MAX_ROOTS cap
+killed   V07 accepted: drop duplicate-key check
+SURVIVED V08 accepted: drop duplicate-identity check
+killed   V09 accepted: ignore identity mismatch
+killed   V10 WatchSet: drop max_events cap
+killed   V11 WatchSet: drop per-root cap
+killed   V12 WatchSet: drop scan-entries cap
+killed   V13 WatchSet: accept bool/float limits
+killed   V14 WatchSet: accept fallback > _MAX_WAIT
+killed   V15 WatchSet: accept fallback == 0
+killed   V16 events: accept NaN/inf timeout
+killed   V17 events: accept negative timeout
+killed   R01 _Root.check: ignore chain change
+SURVIVED R02 _Root.check: ELOOP reported as LOST
+killed   R03 _Root.check: ENOTDIR reported as LOST
+killed   L01 Linux.rebuild: deadline >= -> >
+killed   L02 Linux.drop: release shared watch
+killed   L03 Linux.drop: EINVAL treated as fatal
+killed   L04 Linux.drop: no fallback on rm error
+SURVIVED L05 Linux.enroll: per_root off-by-one (expected-equivalent)
+SURVIVED L06 Linux.enroll: pending bound >= -> > (expected-equivalent)
+killed   L07 Linux.enroll: directory limit >= -> >
+killed   L08 Linux.enroll: shared identity not exempt from limit
+killed   L09 Linux.enroll: entry limit > -> >=
+killed   L10 Linux.enroll: follow symlinks
+killed   L11 Linux.enroll: no ancestry check
+killed   L12 Linux.enroll: no re-check after add
+killed   L13 Linux.enroll: no drop on failure
+killed   L14 Linux.read: ignore overflow bit
+killed   L15 Linux.read: ignore truncation
+killed   L16 Linux.read: EOF is quiet
+killed   D01 Darwin cb: 4096 boundary
+killed   D02 Darwin cb: OR -> last flag
+killed   D03 Darwin cb: swallow consumer error
+killed   D04 Darwin start: ignore startup root change
+killed   D05 Darwin loop: keep running without roots
+killed   D06 Darwin close: keep callbacks
+killed   D07 Darwin failure: no rescan
+killed   D08 hint: unknown bits are changes
+killed   D09 hint: RECHECK flags are changes
+killed   D10 hint: RESCAN flags are changes
+SURVIVED Q01 enqueue: lost root not terminal
+killed   Q02 enqueue: accepts after close
+killed   Q03 enqueue: queue bound < -> <=
+killed   Q04 enqueue: existing hint not exempt from bound
+killed   Q05 enqueue: CHANGED added beside pending priority
+SURVIVED Q06 enqueue: priority keeps stale hint
+killed   Q07 _check: lost root not removed
+SURVIVED Q08 _check: fallback not discarded (expected-equivalent)
+killed   Q09 _check: startup event not filtered
+killed   Q10 _check: linux not dropped
+killed   Q11 enqueue: callback blocks
+killed   Q12 _drain: pressure ignored
+killed   Q13 _drain: pressure keeps ordinary hint
+killed   Q14 _drain: hints not cleared
+killed   T01 deadlines: dead darwin ignored
+killed   T02 deadlines: >= -> >
+killed   T03 deadlines: interval not reset
+killed   T04 deadlines: fallback does not cap wait
+killed   T05 events: no _MAX_WAIT clamp
+killed   T06 linux_wait: poll ms truncates
+killed   W01 linux_wait: file create re-enrolls
+killed   W02 linux_wait: directory create is CHANGED
+killed   W03 linux_wait: root self flags ignored
+killed   W04 linux_wait: no _check after read
+killed   W05 linux_wait: no rebuild on overflow
+killed   W06 linux_wait: no enroll
+killed   W07 events: no _check after wait
+killed   C01 close: no wake write
+killed   C02 close: linux backend not closed
+SURVIVED C03 close: darwin backend not closed
+
+68/76 killed; 5 unexpected survivors: V08 R02 Q01 Q06 C03
