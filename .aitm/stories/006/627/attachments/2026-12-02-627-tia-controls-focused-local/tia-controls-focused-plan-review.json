@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "aa7cfbbcac6a4643303e0a4b887b3df6c4fd866de2007e93299214b40fc07f70",
+  "response": "PASS. The disputed premise is resolved in favor of the helper: unchanged seed_tree accepts full raw-path keys, and _tree_body splits on the first b\"/\", recurses on each directory map, and writes intermediate tree objects with Git canonical mode 40000 (octal 040000, no leading zero). The generator binds the inner directory map, so the recursive call is not the flat parent map. seed_tree records the root flat map; nested calls persist raw tree bytes through _object before the parent is hashed. The raw-tree countercheck matches that behavior: 0 process starts, distinct root/tools/ci objects, raw_leaf_count 3 on base and tested, against an independent Dulwich hierarchy. Its predecessor 89d1ccad and tree 6e57153c are the helper proof, not proposed tree 67231244; the plan correctly treats C71 on eac81d70 as outside these paths and the helper bytes as unchanged.\n\nThe single composed patch stays on tools/ci/tests/test_tia_controls.py and test_tia_snapshot.py. git_tree now feeds full paths and blob oids to seed_tree, so directory modes come from the canonical recursive writer rather than a one-level 040000 mktree record. resolve uses repo.root. Ordered synthetic parents are unchanged. declare_rename keeps raw-path R100 with unchanged bytes; 100644-to-100755 M and regular-to-symlink T stay in the file map. Snapshot blob/tree/commit keep the existing TiaRepository path only; the Git subprocess fallback is removed. No production edit and no Git process in workflow setup or cleanup. Before any apply: this PASS, fresh matched baseline, C71 exact qualification, then the exact patch only. Keep all 63 IDs and original policy assertions, adapter runtime test outside the sample, three coverage-off samples, OS Git denial, phase/slow-case and direct/descendant process counts, snapshot and adapter regressions, fresh production line and branch coverage, hosted repo/Core/platform checks, sanitized timings with UTC action/wait bounds. Issue stays Dev and the PR draft until whole-suite proof.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "aa7cfbbcac6a4643303e0a4b887b3df6c4fd866de2007e93299214b40fc07f70",
+      "response": "PASS. The disputed premise is resolved in favor of the helper: unchanged seed_tree accepts full raw-path keys, and _tree_body splits on the first b\"/\", recurses on each directory map, and writes intermediate tree objects with Git canonical mode 40000 (octal 040000, no leading zero). The generator binds the inner directory map, so the recursive call is not the flat parent map. seed_tree records the root flat map; nested calls persist raw tree bytes through _object before the parent is hashed. The raw-tree countercheck matches that behavior: 0 process starts, distinct root/tools/ci objects, raw_leaf_count 3 on base and tested, against an independent Dulwich hierarchy. Its predecessor 89d1ccad and tree 6e57153c are the helper proof, not proposed tree 67231244; the plan correctly treats C71 on eac81d70 as outside these paths and the helper bytes as unchanged.\n\nThe single composed patch stays on tools/ci/tests/test_tia_controls.py and test_tia_snapshot.py. git_tree now feeds full paths and blob oids to seed_tree, so directory modes come from the canonical recursive writer rather than a one-level 040000 mktree record. resolve uses repo.root. Ordered synthetic parents are unchanged. declare_rename keeps raw-path R100 with unchanged bytes; 100644-to-100755 M and regular-to-symlink T stay in the file map. Snapshot blob/tree/commit keep the existing TiaRepository path only; the Git subprocess fallback is removed. No production edit and no Git process in workflow setup or cleanup. Before any apply: this PASS, fresh matched baseline, C71 exact qualification, then the exact patch only. Keep all 63 IDs and original policy assertions, adapter runtime test outside the sample, three coverage-off samples, OS Git denial, phase/slow-case and direct/descendant process counts, snapshot and adapter regressions, fresh production line and branch coverage, hosted repo/Core/platform checks, sanitized timings with UTC action/wait bounds. Issue stays Dev and the PR draft until whole-suite proof."
+    }
+  ],
+  "round": "tia-controls-focused-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "79506c9af359acd8209cf545acb22c0932c87fe6a4deb8a18e4c2bc9dcc665c8",
+  "packet_bytes": 9368,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12693,
+      "outputTokens": 7719,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02587944
+    }
+  },
+  "started_utc": "2026-12-02T12:51:49Z",
+  "ended_utc": "2026-12-02T12:54:25Z"
+}
