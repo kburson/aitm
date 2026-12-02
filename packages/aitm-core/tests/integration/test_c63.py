@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+from functools import cache
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -12,6 +13,7 @@ from typer.testing import CliRunner
 
 from aitm_core.cli import setup
 from aitm_core.cli.app import build_cli
+from aitm_core.ext import discovery
 from aitm_core.setup import init as bootstrap
 from aitm_core.store import objects
 from tests.integration.test_c11 import policy_inputs as policy_inputs
@@ -105,6 +107,11 @@ def test_installed_extension_composes_only_under_committed_policy(
     def command(*args, repo=writer):
         with monkeypatch.context() as patch:
             patch.chdir(repo.root)
+            patch.setattr(
+                discovery,
+                "installed_declarations",
+                cache(discovery.installed_declarations.__wrapped__),
+            )
             patch.delitem(sys.modules, "fixture_extension", raising=False)
             try:
                 result = CliRunner().invoke(build_cli(), args)
