@@ -4,7 +4,7 @@ import platform
 from threading import Event, Thread
 
 import pytest
-from test_host_watch import _next, _root, _startup
+from host_watch_cases import _next, _root, _startup
 
 from aitm_usage import host_watch
 from aitm_usage.host_watch import WatchError, WatchKind, WatchSet

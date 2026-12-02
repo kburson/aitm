@@ -1,9 +1,15 @@
-"""Exercise FSEvents ownership and delivery with an inert native runtime."""
+"""Exercise FSEvents ownership and delivery with an inert native runtime.
+
+The fake Thread runs the owner synchronously. The macOS native tests
+`test_darwin_last_lost_root_retires_native_owner_without_waiting_for_close` and
+`test_darwin_join_timeout_keeps_callback_until_verified_close` exercise
+retirement and close with a live owner thread.
+"""
 
 import ctypes as ct
 from contextlib import nullcontext
 from pathlib import Path
-from threading import Event, Thread
+from threading import Thread
 from types import SimpleNamespace
 from unittest.mock import Mock, call
 
@@ -73,19 +79,30 @@ def darwin(monkeypatch):
         SimpleNamespace(**(vars(ct) | {"CDLL": load, "c_void_p": CFPointer})),
     )
 
-    stop = Event()
-    ready = Mock(spec_set=Event, wraps=Event())
-    ready.wait.side_effect = lambda _timeout: ready.is_set()
-    monkeypatch.setattr(host_watch, "Event", Mock(side_effect=(stop, ready)))
-
+    ready_wait = Mock()
     thread = Mock(spec_set=Thread)
     thread.is_alive.return_value = False
-    thread_factory = Mock(return_value=thread)
-    thread.start.side_effect = lambda: thread_factory.call_args.kwargs["target"]()
+
+    def make_thread(*, target, **_):
+        ready = target.__self__.ready
+        ready_wait.side_effect = lambda _timeout: ready.is_set()
+        monkeypatch.setattr(ready, "wait", ready_wait)
+        return thread
+
+    thread_factory = Mock(side_effect=make_thread)
+
+    def target():
+        return thread_factory.call_args.kwargs["target"]
+
+    def owner():
+        return target().__self__
+
+    thread.start.side_effect = lambda: target()()
     monkeypatch.setattr(host_watch, "Thread", thread_factory)
 
     def run_once(observe=None):
         def tick(*_):
+            stop = owner().stop
             if stop.is_set():
                 pytest.fail("FSEvents owner ran again after stop was requested")
             if observe is not None:
@@ -104,6 +121,7 @@ def darwin(monkeypatch):
     receive = Mock()
 
     def start(*keys):
+        # Construct the backend directly so missing native symbols fail startup.
         return host_watch._Darwin({key: roots[key] for key in keys}, receive)
 
     return SimpleNamespace(
@@ -114,8 +132,8 @@ def darwin(monkeypatch):
         pointer=CFPointer,
         thread=thread,
         thread_factory=thread_factory,
-        ready=ready,
-        stop=stop,
+        ready_wait=ready_wait,
+        owner=owner,
         chains=chains,
         receive=receive,
         start=start,
@@ -161,6 +179,7 @@ def test_stream_watches_authorized_root_and_releases_native_custody(darwin):
     darwin.mode.assert_called_once_with(
         darwin.libraries["CoreFoundation"], "kCFRunLoopDefaultMode"
     )
+    # ABI pin for the configured ctypes signatures.
     assert native.CFRetain.restype is darwin.pointer
     assert native.FSEventStreamCreate.argtypes == (
         darwin.pointer,
@@ -324,8 +343,8 @@ def test_startup_timeout_requests_shutdown_and_joins_owner(darwin):
     with pytest.raises(WatchError, match="FSEvents did not start"):
         darwin.start(_ROOTS[0].key)
 
-    darwin.ready.wait.assert_called_once_with(2)
-    assert darwin.stop.is_set()
+    darwin.ready_wait.assert_called_once_with(2)
+    assert darwin.owner().stop.is_set()
     darwin.thread.join.assert_called_once_with(2)
     assert not darwin.native.mock_calls
 
@@ -340,7 +359,7 @@ def test_drop_wakes_owner_and_retires_only_the_requested_stream(darwin):
     pending_drops = iter(((first.key,), (first.key, second.key)))
 
     def run_step(*_):
-        owner = darwin.thread_factory.call_args.kwargs["target"].__self__
+        owner = darwin.owner()
         for key in next(pending_drops):
             owner.drop(key)
 
@@ -376,12 +395,13 @@ def test_run_loop_failure_reconciles_and_retires_existing_stream(darwin):
 def test_close_preserves_callbacks_until_owner_has_joined(darwin):
     owner = darwin.start(_ROOTS[0].key)
     callback = darwin.native.FSEventStreamCreate.call_args.args[1]
+    owner.stop.clear()
     darwin.thread.is_alive.return_value = True
 
     with pytest.raises(WatchError, match="owner did not retire"):
         owner.close()
 
-    assert darwin.stop.is_set()
+    assert owner.stop.is_set()
     assert owner.alive()
     assert owner._callbacks == [callback]
 

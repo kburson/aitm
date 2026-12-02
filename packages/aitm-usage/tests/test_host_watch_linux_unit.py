@@ -7,7 +7,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
 import pytest
 
@@ -22,6 +22,11 @@ class Directory:
     chain: tuple[tuple[int, int, int], ...]
     fd: int
     watch: int
+
+
+class _NativeBindings(SimpleNamespace):
+    def __getattr__(self, name):
+        raise AssertionError(f"Native fixture has no stub for {name}")
 
 
 @pytest.fixture(scope="module")
@@ -77,13 +82,18 @@ def native(monkeypatch, topology):
         file_entry=file_entry,
         dir_entry=dir_entry,
     )
-    library = Mock(return_value=native)
-    native.library = library
+    native.library = Mock(
+        return_value=_NativeBindings(
+            inotify_init1=native.inotify_init1,
+            inotify_add_watch=native.inotify_add_watch,
+            inotify_rm_watch=native.inotify_rm_watch,
+        )
+    )
     monkeypatch.setattr(
         host_watch,
         "ct",
-        SimpleNamespace(
-            CDLL=library,
+        _NativeBindings(
+            CDLL=native.library,
             c_int=ctypes.c_int,
             c_char_p=ctypes.c_char_p,
             c_uint32=ctypes.c_uint32,
@@ -93,7 +103,7 @@ def native(monkeypatch, topology):
     monkeypatch.setattr(
         host_watch,
         "os",
-        SimpleNamespace(
+        _NativeBindings(
             O_NONBLOCK=os.O_NONBLOCK,
             O_CLOEXEC=os.O_CLOEXEC,
             fsencode=os.fsencode,
@@ -139,7 +149,10 @@ def test_enrolls_nested_roots_at_capacity_and_closes_once(native, topology):
 
 
 def test_missing_native_symbol_reconciles_all_roots(native, topology):
-    del native.inotify_rm_watch
+    native.library.return_value = SimpleNamespace(
+        inotify_init1=native.inotify_init1,
+        inotify_add_watch=native.inotify_add_watch,
+    )
 
     watcher = _start(*topology)
 
@@ -231,10 +244,14 @@ def test_startup_budget_leaves_unvisited_root_in_fallback(native, topology):
 
     native.scandir.side_effect = finish_walk
 
-    watcher = _start(parent, child)
+    with patch.object(
+        host_watch._Linux, "enroll", autospec=True, side_effect=host_watch._Linux.enroll
+    ) as enroll:
+        watcher = _start(parent, child)
 
     assert watcher.fallback == {child.root.key}
     assert watcher.watches[8] == {parent.root.key: (1, 3, 0)}
+    enroll.assert_called_once_with(watcher, parent.root.key, deadline=2.0)
 
 
 @pytest.mark.parametrize("limit", ["directory_limit", "entry_limit"])
