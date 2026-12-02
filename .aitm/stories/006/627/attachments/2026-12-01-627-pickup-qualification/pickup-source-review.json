@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "d56303460a43cd9a6e81ae086342e3e241d6855c",
+  "merge": "ec21f72daece1f5fc685c34ca3b7b2b81a3021c8",
+  "tree": "a7301295e3c5ed26d22e1b521e7301d6eabd52a6",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta only adds tests/support/pickup.py and moves the two legacy workflows to unit/test_c62_workflow.py and unit/test_c93_workflow.py, leaving Core product source and the existing unit test_c62.py module untouched (unit-only num_statements stays 18178). C62 subclasses RefreshRepository, seeds settings and profile on the default ref through in-memory commits, answers only the two rev-parse coordinates and the leaf-name ls-tree form, stubs Repository solely in bind, lifecycle, and bootstrap, and drives real build_cli, _record_installation, preflight, bind, pickup, refusal, and Review promotion. Refusal is still before the required-child resolution; the parent workflow state and the second child's terminal bytes stay put; publication stays not-applicable and attempts stay absent. C93 still uses production GitBackend with FixtureGate on separate DiscardRepository stores and keeps the original approval, hold, stale-source, and later-parent read-at-revision assertions with no new gate. Both tests take the audit hook that rejects process launches. Three coverage-off samples are 0.38s with zero direct Git, descendant Git, and Python launches; denial blocks legacy Git and the replacements pass. Line and branch coverage stay comparable and rise slightly. #627 Dev and #628 draft stay pending the open all-suite budget.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "d56303460a43cd9a6e81ae086342e3e241d6855c",
+      "merge": "ec21f72daece1f5fc685c34ca3b7b2b81a3021c8",
+      "tree": "a7301295e3c5ed26d22e1b521e7301d6eabd52a6",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta only adds tests/support/pickup.py and moves the two legacy workflows to unit/test_c62_workflow.py and unit/test_c93_workflow.py, leaving Core product source and the existing unit test_c62.py module untouched (unit-only num_statements stays 18178). C62 subclasses RefreshRepository, seeds settings and profile on the default ref through in-memory commits, answers only the two rev-parse coordinates and the leaf-name ls-tree form, stubs Repository solely in bind, lifecycle, and bootstrap, and drives real build_cli, _record_installation, preflight, bind, pickup, refusal, and Review promotion. Refusal is still before the required-child resolution; the parent workflow state and the second child's terminal bytes stay put; publication stays not-applicable and attempts stay absent. C93 still uses production GitBackend with FixtureGate on separate DiscardRepository stores and keeps the original approval, hold, stale-source, and later-parent read-at-revision assertions with no new gate. Both tests take the audit hook that rejects process launches. Three coverage-off samples are 0.38s with zero direct Git, descendant Git, and Python launches; denial blocks legacy Git and the replacements pass. Line and branch coverage stay comparable and rise slightly. #627 Dev and #628 draft stay pending the open all-suite budget."
+    }
+  ],
+  "round": "pickup-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "27b51c78ea86f0016d9631e11dffbc8f20eca9ed5b180c5eedbb53646e113bcd",
+  "packet_bytes": 28739,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17794,
+      "outputTokens": 5390,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02459696
+    }
+  },
+  "started_utc": "2026-12-02T05:11:45Z",
+  "ended_utc": "2026-12-02T05:13:06Z"
+}
