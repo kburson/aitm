@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "bde7d7e31945af60d43e75c8422e675a4942d7ef79f76f6d02d2f09e7e2ef53d",
+  "response": "Material FAIL. The plan requires the eight read-side workflows to move from tests/integration (C07, C90, C58) into dedicated Core unit modules, and it also requires the suite to stay 1,510 unique Core tests as 1,493 unit and 17 integration. Those conditions cannot hold together: the move keeps the unique total at 1,510 only by shifting the eight cases, which yields 1,501 unit and 9 integration. A second exactness break is the C90 failure pair: the legacy parameter is unsupported-version and the committed bytes replace aitm.workflow/v1 with aitm.workflow/v9, while the plan names that case unsupported-schema. Git-start arithmetic (204+105+4 = 289 direct + 24 descendant) and the C07 mode-120000, pinned-history, and C26 PatchProcess boundaries are internally consistent and do not repair the acceptance-count conflict.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "bde7d7e31945af60d43e75c8422e675a4942d7ef79f76f6d02d2f09e7e2ef53d",
+      "response": "Material FAIL. The plan requires the eight read-side workflows to move from tests/integration (C07, C90, C58) into dedicated Core unit modules, and it also requires the suite to stay 1,510 unique Core tests as 1,493 unit and 17 integration. Those conditions cannot hold together: the move keeps the unique total at 1,510 only by shifting the eight cases, which yields 1,501 unit and 9 integration. A second exactness break is the C90 failure pair: the legacy parameter is unsupported-version and the committed bytes replace aitm.workflow/v1 with aitm.workflow/v9, while the plan names that case unsupported-schema. Git-start arithmetic (204+105+4 = 289 direct + 24 descendant) and the C07 mode-120000, pinned-history, and C26 PatchProcess boundaries are internally consistent and do not repair the acceptance-count conflict."
+    }
+  ],
+  "round": "core-pinned-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "9dfc947b26b24c31bfa9a91fbfa02cbd287e6b486fcb70eacc726ad223c065dd",
+  "packet_bytes": 15571,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 13833,
+      "outputTokens": 5316,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02175252
+    }
+  },
+  "started_utc": "2026-12-02T05:49:42Z",
+  "ended_utc": "2026-12-02T05:51:06Z"
+}
