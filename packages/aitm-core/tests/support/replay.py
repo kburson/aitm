@@ -11,7 +11,16 @@ from types import SimpleNamespace
 import pytest
 from typer.testing import CliRunner
 
-from aitm_core.cli import actions, bind, deliver, evidence, lifecycle, sync
+from aitm_core.cli import (
+    actions,
+    bind,
+    deliver,
+    evidence,
+    lifecycle,
+    planning,
+    read,
+    sync,
+)
 from aitm_core.cli.app import build_cli
 from aitm_core.delivery import trees
 from aitm_core.setup import init
@@ -140,7 +149,17 @@ def replay_commands(monkeypatch):
         view.directory = path
         return view
 
-    for module in (actions, bind, deliver, evidence, init, lifecycle, sync):
+    for module in (
+        actions,
+        bind,
+        deliver,
+        evidence,
+        init,
+        lifecycle,
+        planning,
+        read,
+        sync,
+    ):
         monkeypatch.setattr(module, "Repository", repository)
     monkeypatch.setattr(trees, "Repository", scratch)
 
