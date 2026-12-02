@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "7ada224a4ba8eb350150bf0b0758231411539fdb",
+  "merge": "f2419a6a6891800c8a5b10037154330c9a055755",
+  "tree": "f1281100105e53a41fefd4d6d5462ed556a8de60",
+  "decision": "PASS",
+  "response": "PASS. The C34 delta matches the accepted plan and keeps the qualified predecessor behavior. wheel_origin and captured_project stay importable for C35/C36/C37; Git replacement is limited to CapturedRepository command responses plus Repository injection on init and test_prepare. The case still uses the real Typer prepare route, Workspace binding, preflight, capture, provision, validation, loopback wheel server, uv lock/version/locked sync, and one prepared interpreter import of fixture_dep.VALUE == 41. Deny leaves the local planning tip unmoved with no environment receipts; allow admits the exact policy revision and new planning tip; offline is rejected before receipts; both interruptions stay receipt-free; successful provisioning, exact offline receipt identity, no extra downloads, stale tool/tamper/policy/lock cases, and a distinct deny-digest offline environment are intact. Three coverage-off runs are zero-Git (0 direct, 0 descendant) at 1.97s/1.91s/1.92s with 33 launch attempts, matching 32 uv plus one prepared Python, against the qualified 62.01s / 3987+161 baseline. Git-exec denial blocks legacy Git while the replacement passes. Unit-only line and branch coverage is unchanged, so production coverage did not move. Draft and Dev stay while the suite cap is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "7ada224a4ba8eb350150bf0b0758231411539fdb",
+      "merge": "f2419a6a6891800c8a5b10037154330c9a055755",
+      "tree": "f1281100105e53a41fefd4d6d5462ed556a8de60",
+      "decision": "PASS",
+      "response": "PASS. The C34 delta matches the accepted plan and keeps the qualified predecessor behavior. wheel_origin and captured_project stay importable for C35/C36/C37; Git replacement is limited to CapturedRepository command responses plus Repository injection on init and test_prepare. The case still uses the real Typer prepare route, Workspace binding, preflight, capture, provision, validation, loopback wheel server, uv lock/version/locked sync, and one prepared interpreter import of fixture_dep.VALUE == 41. Deny leaves the local planning tip unmoved with no environment receipts; allow admits the exact policy revision and new planning tip; offline is rejected before receipts; both interruptions stay receipt-free; successful provisioning, exact offline receipt identity, no extra downloads, stale tool/tamper/policy/lock cases, and a distinct deny-digest offline environment are intact. Three coverage-off runs are zero-Git (0 direct, 0 descendant) at 1.97s/1.91s/1.92s with 33 launch attempts, matching 32 uv plus one prepared Python, against the qualified 62.01s / 3987+161 baseline. Git-exec denial blocks legacy Git while the replacement passes. Unit-only line and branch coverage is unchanged, so production coverage did not move. Draft and Dev stay while the suite cap is open."
+    }
+  ],
+  "round": "c34-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "c6af23e667a7b6a99b036f3873d5c6d581a8c4c06cdce0176a45e95d1b3b1cb5",
+  "packet_bytes": 31300,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 18209,
+      "outputTokens": 12834,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04006492
+    }
+  },
+  "started_utc": "2026-12-02T03:57:33Z",
+  "ended_utc": "2026-12-02T04:00:36Z"
+}
