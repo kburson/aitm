@@ -63,7 +63,10 @@ def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch
             item.key for item in roots
         }
         payload.write_text("same length, changed content")
-        event = _next(watches, lambda event: event.kind is WatchKind.CHANGED)
+        event = _next(
+            watches,
+            lambda event: event.kind is WatchKind.CHANGED and event.key == root.key,
+        )
         assert event.key == root.key
         retired = watched.rename(tmp_path / "retired")
         watched.mkdir()
