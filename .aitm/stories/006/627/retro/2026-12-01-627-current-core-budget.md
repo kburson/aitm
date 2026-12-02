@@ -1,0 +1,10 @@
+# Current exact Core integration Git budget
+
+Three coverage-off macOS arm64 lanes ran all 55 Core integration nodes at draft head d56303460a43cd9a6e81ae086342e3e241d6855c, base a506d168498595d62bb7cc8ca36ad869e87065cd. The ordinary lane passed 51 cases with one skip for Linux namespaces in 84.56 seconds. Two loopback fixture cases passed in 3.99 seconds and the native macOS case passed in 1.90 seconds. The exact hosted Linux lane passed separately. This readback covers integration collection and execution. The earlier exact per-batch Core unit run used coverage.
+
+The ordinary lane recorded 4,988 direct and 215 descendant Git starts, all attributed to individual nodes. The loopback fixture and native macOS lanes recorded zero. C71 remains the largest unrefactored module, with 1,215 starts and an independent plan hold. The other legacy modules with starts were C05 (1,015), C12 (869), C39 (868), C06 (582), C40 (258), C07 (204), C90 (105), and the shared fixture (73). The already isolated C08 adapter, C58, and C24 cases recorded eight, four, and two starts respectively. These counts do not establish endpoint qualification for C58.
+
+The ordinary lane ran with test egress prohibited apart from localhost. The two validated loopback cases used local fixture wheels. The native macOS case used its own sandbox with file-only Git transport and the GitHub CLI refusal stub. Git Trace2 recorded direct and nested starts, while Python audit recorded attempts separately. Git batch stdin and native children that bypass both observers remain measurement gaps.
+
+- [Ordinary timings and module counts](../attachments/2026-12-01-627-current-core-budget/common-summary.json), [per-node phase timing](../attachments/2026-12-01-627-current-core-budget/common-phase-timings.csv.gz), and [sanitized Git argv](../attachments/2026-12-01-627-current-core-budget/common-git-argv.jsonl.gz)
+- [Loopback fixture timing](../attachments/2026-12-01-627-current-core-budget/loopback-summary.json) and [native macOS timing](../attachments/2026-12-01-627-current-core-budget/native-summary.json)

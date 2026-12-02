@@ -1,0 +1,115 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-c",
+    "packages/aitm-core/pyproject.toml",
+    "-q",
+    "@<RUN_PATH>"
+  ],
+  "started_utc": "2026-12-02T05:15:06.450048+00:00",
+  "ended_utc": "2026-12-02T05:16:31.302899+00:00",
+  "elapsed_seconds": 84.85285091400146,
+  "collection_from_process_start_seconds": 0.4972100257873535,
+  "exit_code": 0,
+  "collected": 52,
+  "outcomes": {
+    "passed": 51,
+    "skipped": 1
+  },
+  "git": {
+    "direct": 4988,
+    "descendant": 215
+  },
+  "git_attribution": {
+    "tagged": 5203,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {
+    "packages/aitm-core/tests/integration/test_c71.py": 1215,
+    "packages/aitm-core/tests/integration/test_c05.py": 1015,
+    "packages/aitm-core/tests/integration/test_c12.py": 869,
+    "packages/aitm-core/tests/integration/test_c39.py": 868,
+    "packages/aitm-core/tests/integration/test_c06.py": 582,
+    "packages/aitm-core/tests/integration/test_c40.py": 258,
+    "packages/aitm-core/tests/integration/test_c07.py": 204,
+    "packages/aitm-core/tests/integration/test_c90.py": 105,
+    "packages/aitm-core/tests/integration/test_shared_fixture.py": 73,
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py": 8,
+    "packages/aitm-core/tests/integration/test_c58.py": 4,
+    "packages/aitm-core/tests/integration/test_c24.py": 2
+  },
+  "python_process_attempts_by_executable": {
+    "uv": 6,
+    "aitm": 14,
+    "python": 3,
+    "git": 5012,
+    "pre-push": 4,
+    ".pre-push.aitm-original": 3
+  },
+  "over_five_seconds": [
+    {
+      "node": "packages/aitm-core/tests/integration/test_c71.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit",
+      "wall_seconds": 17.594087,
+      "outcome": "passed",
+      "setup_seconds": 0.5744922496378422,
+      "call_seconds": 17.006012708880007,
+      "teardown_seconds": 0.00010362453758716583,
+      "git_direct": 1140,
+      "git_descendant": 75,
+      "git_setup": 43,
+      "git_call": 1172,
+      "git_teardown": 0,
+      "audit_git": 1140,
+      "audit_other": 2
+    },
+    {
+      "node": "packages/aitm-core/tests/integration/test_c12.py::test_hook_chain",
+      "wall_seconds": 15.71296,
+      "outcome": "passed",
+      "setup_seconds": 0.07194154243916273,
+      "call_seconds": 15.639761416241527,
+      "teardown_seconds": 0.00012179184705018997,
+      "git_direct": 840,
+      "git_descendant": 29,
+      "git_setup": 5,
+      "git_call": 864,
+      "git_teardown": 0,
+      "audit_git": 864,
+      "audit_other": 14
+    },
+    {
+      "node": "packages/aitm-core/tests/integration/test_c39.py::test_ordinary_git_delivery_refuses_wrong_target_updates",
+      "wall_seconds": 13.683728,
+      "outcome": "passed",
+      "setup_seconds": 0.00034520868211984634,
+      "call_seconds": 13.659544583410025,
+      "teardown_seconds": 0.00010837521404027939,
+      "git_direct": 855,
+      "git_descendant": 13,
+      "git_setup": 0,
+      "git_call": 868,
+      "git_teardown": 0,
+      "audit_git": 855,
+      "audit_other": 3
+    }
+  ]
+}
