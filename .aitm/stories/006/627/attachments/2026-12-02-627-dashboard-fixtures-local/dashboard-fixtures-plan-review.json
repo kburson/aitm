@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "9b4c4659e9e0fce6059aba12794e2b21914f91f7dd79cc057dc8d4037349a08a",
+  "response": "PASS",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "9b4c4659e9e0fce6059aba12794e2b21914f91f7dd79cc057dc8d4037349a08a",
+      "response": "PASS"
+    }
+  ],
+  "round": "dashboard-fixtures-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "d1284962941421fcc7d921f0918395018653d9f403e42f1717be7712ece81dfa",
+  "packet_bytes": 11466,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12666,
+      "outputTokens": 9512,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0295188
+    }
+  },
+  "started_utc": "2026-12-02T06:53:19Z",
+  "ended_utc": "2026-12-02T06:55:58Z"
+}
