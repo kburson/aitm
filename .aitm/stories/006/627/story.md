@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 627
 title: "[Core] Optimize Python-to-Git contract tests and CI shard balance"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/627"
 children: []
 blocking: []
 blocked-by: []
 created: "2026-11-30T15:32:13Z"
-updated: "2026-12-02T13:15:39.209Z"
+updated: "2026-12-02T13:16:06.960Z"
 files: {"events":"events.jsonl","design":[],"plan":["plan/2026-11-30-git-contract-optimization.md"],"attachments":[]}
 ---
 
@@ -61,3 +61,5 @@ The local comparison uses unit coverage only. For follow-up after #627, preserve
 **Actual coverage is Partial.** The Grok row covers retained unique invocations in this delivery chat. New input excludes provider-reported cache hits. Output includes provider-reported reasoning. Provider and CI wait intervals are recorded separately from engagement. Verified billed story cost is unknown.
 
 [Partial agent cost evidence](attachments/2026-12-02-627-delivery/story-627-agent-cost.json)
+
+GitHub closed #627 as completed. Project 24 read back Done, linked PR #628, and Partial actual coverage. [Native closeout](attachments/2026-12-02-627-delivery/native-closeout.json)
