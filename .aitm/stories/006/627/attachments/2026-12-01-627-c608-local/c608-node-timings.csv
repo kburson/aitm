@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c608-before,packages/aitm-core/tests/integration/test_c608.py::test_installed_recovery_replays_every_implementer,0.912780124694109,60.95320662483573,0.0002965843304991722,61.86628333386034,61.871411,3625,181,43,3763,0
+c608-after-1,packages/aitm-core/tests/unit/test_c608_workflow.py::test_installed_recovery_replays_every_implementer,0.0007401667535305023,0.03618120774626732,0.00013137515634298325,0.037052749656140804,0.040968,0,0,0,0,0
+c608-after-2,packages/aitm-core/tests/unit/test_c608_workflow.py::test_installed_recovery_replays_every_implementer,0.0007046246901154518,0.033747291192412376,0.00012125074863433838,0.03457316663116217,0.038371,0,0,0,0,0
+c608-after-3,packages/aitm-core/tests/unit/test_c608_workflow.py::test_installed_recovery_replays_every_implementer,0.0006995005533099174,0.03559487499296665,0.00012787431478500366,0.03642224986106157,0.040451,0,0,0,0,0

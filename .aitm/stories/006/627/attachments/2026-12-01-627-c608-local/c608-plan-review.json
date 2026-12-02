@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "086375ff86a2d92f88169148b6a0ecfbcb1877e6f00112bc4f9843de52e7ccbb",
+  "response": "PASS. No material behavior, scope, or qualification defect. The two interruption boundaries stay distinct: pre-append leaves both planning tips at the seeded version and lookup raises pending-claim conflict; post-verified publication advances both planning refs to one new commit, drops the response as unavailable, and lookup still conflicts, with claim and export bytes retained. Recovery then uses the real in-process bind route, exact held Workspace custody, generation-2 evidence, unchanged 3000-ms allowance and zero used time, and the ordered writer/author then second-implementer/second identities; repeated recovery matches evidence at the same tip, and the old holder\u2019s real sync conflicts. Git observations are seeded porcelain only, with a separate Git-exec denial and no live endpoint or workflow Git.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "086375ff86a2d92f88169148b6a0ecfbcb1877e6f00112bc4f9843de52e7ccbb",
+      "response": "PASS. No material behavior, scope, or qualification defect. The two interruption boundaries stay distinct: pre-append leaves both planning tips at the seeded version and lookup raises pending-claim conflict; post-verified publication advances both planning refs to one new commit, drops the response as unavailable, and lookup still conflicts, with claim and export bytes retained. Recovery then uses the real in-process bind route, exact held Workspace custody, generation-2 evidence, unchanged 3000-ms allowance and zero used time, and the ordered writer/author then second-implementer/second identities; repeated recovery matches evidence at the same tip, and the old holder\u2019s real sync conflicts. Git observations are seeded porcelain only, with a separate Git-exec denial and no live endpoint or workflow Git."
+    }
+  ],
+  "round": "c608-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "5095777bf1c291f13fb37119165bbb9658e4802772e99aa194dd083030796926",
+  "packet_bytes": 29867,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16572,
+      "outputTokens": 5207,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02339268
+    }
+  },
+  "started_utc": "2026-12-02T03:15:17Z",
+  "ended_utc": "2026-12-02T03:16:28Z"
+}
