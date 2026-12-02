@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "14f6878f4066450c8f9c398a974f9686d6a546f7",
+  "merge": "b979e92dd3328de569421c277d0fdd577fdce1e8",
+  "tree": "dca0b11b73d4095bb51b77c0f9160560a59f6e3c",
+  "decision": "PASS",
+  "response": "PASS. Predecessor C42 drove real Git through reconcile, promote, ordinary delivery, signoff CAS, cold replay, core retry, and omission refusal. Predecessor C43 cloned a real planning remote and ran installed bind, sync, and actions retry. The scoped delta keeps those assertions and the C41/C62 seed helpers, and moves both cases to Core unit. ReplayRepository answers the exact caller argv merge-base --all, reflog show -n 2, rev-parse --path-format=absolute --git-path objects, and init --quiet --bare --object-format=sha1 (objects/info only). The trees.Repository patch supplies refs/heads/aitm-delivery-tree, checks production-written alternates bytes, and accepts only merge-tree --write-tree with the prior and reviewed commits. The clean tree is built from baseline, prior, and reviewed file bytes. Proof checks pin the source candidate, previous target, merge base, ordered two parents, and retained delivery bytes. Real closeout.mutate still publishes; before-CAS keeps the prior tip with no retro file; lost ack leaves one child commit; an independent at_ref view replays the same operation id and tip; story logs, clocks, closure, dependency removal, both pending actions, retro refusal, core retry, and the recomputed fixture.audit.complete omission chain still end on The exact closeout batch cannot be reconstructed. with the tip on that commit. _seed_binding keeps the old signature via profile=PROFILE and resolves git_directory through rev-parse --absolute-git-dir. C43's restart has separate refs, an empty state dir, and excludes the retained commit until preflight admits the shared planning history; bind/sync/retry run under the process audit hook; the shared log gains one completion with the same coordinates and projection:local-no-op proof; retry leaves that log and the authored plan unchanged. Coverage-off samples drop from 61.22s and 3843/101 Git starts to about 0.4s with zero Git and zero Python launches; denial blocks legacy Git; unit coverage rises from 77/67 to 79/68 line/branch. No material defect against plan 3f6c414c.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "14f6878f4066450c8f9c398a974f9686d6a546f7",
+      "merge": "b979e92dd3328de569421c277d0fdd577fdce1e8",
+      "tree": "dca0b11b73d4095bb51b77c0f9160560a59f6e3c",
+      "decision": "PASS",
+      "response": "PASS. Predecessor C42 drove real Git through reconcile, promote, ordinary delivery, signoff CAS, cold replay, core retry, and omission refusal. Predecessor C43 cloned a real planning remote and ran installed bind, sync, and actions retry. The scoped delta keeps those assertions and the C41/C62 seed helpers, and moves both cases to Core unit. ReplayRepository answers the exact caller argv merge-base --all, reflog show -n 2, rev-parse --path-format=absolute --git-path objects, and init --quiet --bare --object-format=sha1 (objects/info only). The trees.Repository patch supplies refs/heads/aitm-delivery-tree, checks production-written alternates bytes, and accepts only merge-tree --write-tree with the prior and reviewed commits. The clean tree is built from baseline, prior, and reviewed file bytes. Proof checks pin the source candidate, previous target, merge base, ordered two parents, and retained delivery bytes. Real closeout.mutate still publishes; before-CAS keeps the prior tip with no retro file; lost ack leaves one child commit; an independent at_ref view replays the same operation id and tip; story logs, clocks, closure, dependency removal, both pending actions, retro refusal, core retry, and the recomputed fixture.audit.complete omission chain still end on The exact closeout batch cannot be reconstructed. with the tip on that commit. _seed_binding keeps the old signature via profile=PROFILE and resolves git_directory through rev-parse --absolute-git-dir. C43's restart has separate refs, an empty state dir, and excludes the retained commit until preflight admits the shared planning history; bind/sync/retry run under the process audit hook; the shared log gains one completion with the same coordinates and projection:local-no-op proof; retry leaves that log and the authored plan unchanged. Coverage-off samples drop from 61.22s and 3843/101 Git starts to about 0.4s with zero Git and zero Python launches; denial blocks legacy Git; unit coverage rises from 77/67 to 79/68 line/branch. No material defect against plan 3f6c414c."
+    }
+  ],
+  "round": "replay-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "e015dcfcacba983e73b8df30ec40d2fa4b1dafd13c84fbc4d05606b020e87fe5",
+  "packet_bytes": 70685,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 29329,
+      "outputTokens": 8086,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0379406
+    }
+  },
+  "started_utc": "2026-12-02T04:31:04Z",
+  "ended_utc": "2026-12-02T04:33:07Z"
+}
