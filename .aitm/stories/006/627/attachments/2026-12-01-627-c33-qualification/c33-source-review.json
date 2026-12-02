@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "63f6cbda6014b0778c8533832b7feba01b537a5f",
+  "merge": "d83dca60d06392f6b22796ad235c41b5785255d2",
+  "tree": "d3a83196dfdf0ac7f5a4efffb985d693f4c04cb0",
+  "decision": "PASS",
+  "response": "PASS. The scoped delta matches plan 3ca884766109fe1b4fa4fe409b961c7dc94df6094602ef2f05788adff93eae0e against qualified predecessor 7ada224a4ba8eb350150bf0b0758231411539fdb.\n\nC33 stays in the integration lane and calls real preflight_policy, capture_inputs, and capture_applicable. seed_capture_authority extracts C34 setup, persists the typed binding through Workspace, and gives C33 its own declared policy. Empty declared leaves C34 on inputs = []. JSON encoding yields inputs = [\"fixtures/*.txt\"], and the test requires policy.config.test.inputs == (\"fixtures/*.txt\",). The C34 repository monkeypatch remains on provision_authority. C34 still passes as a companion under Git-exec denial.\n\nCapturedRepository.land_source records executable bits on the seeded tree id from the worktree file mode at commit time. ls-tree emits 100755 only for that tree coordinate. The quiet diff is clean only when tracked bytes and executable bits match the commit. ls-files --cached --others -z discovers regular files and symlinks under the real worktree, skipping .git. Lineage advance is a second land_source. No Git binary or clone remains in C33.\n\nLegacy assertions stay: private capture outside the bound worktree; NUL source bytes Exact committed input\\x00\\n despite export-ignore; declared extra bytes; dropped scratch; distinct inode; sealed mode without write and with execute; branch revision and manifest digest; applicability. Filesystem refusals stay: unexpected directory, hard link via os.link, forged manifest omission, extra-byte drift, missing glob, symlink, concurrent _read_extra mutation, declared output overlap, parent inside the worktree, cleanup to the original capture directory, restored applicability, then stale applicability after committed byte advance. Worktree restore writes the same original bytes back.\n\nno_processes is an active-flag audit hook for Popen, exec, posix_spawn, spawn, system, fork, and forkpty, enabled only for this test. Coverage-off samples move from 35.34s, 2143 direct Git, 119 descendants, and 2144 Python launches to three runs at 0.19s, 0.20s, and 0.19s with 0 Git and 0 Python launches. Denial blocks legacy Git; replacement cases pass. Core unit-only coverage is unchanged at 14696/18178 lines (77%, display 77) and 3916/5888 branches (66.508%, display 67). Draft and Dev stay open while the suite launch budget is open. Hosted checks are independent of this verdict.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "63f6cbda6014b0778c8533832b7feba01b537a5f",
+      "merge": "d83dca60d06392f6b22796ad235c41b5785255d2",
+      "tree": "d3a83196dfdf0ac7f5a4efffb985d693f4c04cb0",
+      "decision": "PASS",
+      "response": "PASS. The scoped delta matches plan 3ca884766109fe1b4fa4fe409b961c7dc94df6094602ef2f05788adff93eae0e against qualified predecessor 7ada224a4ba8eb350150bf0b0758231411539fdb.\n\nC33 stays in the integration lane and calls real preflight_policy, capture_inputs, and capture_applicable. seed_capture_authority extracts C34 setup, persists the typed binding through Workspace, and gives C33 its own declared policy. Empty declared leaves C34 on inputs = []. JSON encoding yields inputs = [\"fixtures/*.txt\"], and the test requires policy.config.test.inputs == (\"fixtures/*.txt\",). The C34 repository monkeypatch remains on provision_authority. C34 still passes as a companion under Git-exec denial.\n\nCapturedRepository.land_source records executable bits on the seeded tree id from the worktree file mode at commit time. ls-tree emits 100755 only for that tree coordinate. The quiet diff is clean only when tracked bytes and executable bits match the commit. ls-files --cached --others -z discovers regular files and symlinks under the real worktree, skipping .git. Lineage advance is a second land_source. No Git binary or clone remains in C33.\n\nLegacy assertions stay: private capture outside the bound worktree; NUL source bytes Exact committed input\\x00\\n despite export-ignore; declared extra bytes; dropped scratch; distinct inode; sealed mode without write and with execute; branch revision and manifest digest; applicability. Filesystem refusals stay: unexpected directory, hard link via os.link, forged manifest omission, extra-byte drift, missing glob, symlink, concurrent _read_extra mutation, declared output overlap, parent inside the worktree, cleanup to the original capture directory, restored applicability, then stale applicability after committed byte advance. Worktree restore writes the same original bytes back.\n\nno_processes is an active-flag audit hook for Popen, exec, posix_spawn, spawn, system, fork, and forkpty, enabled only for this test. Coverage-off samples move from 35.34s, 2143 direct Git, 119 descendants, and 2144 Python launches to three runs at 0.19s, 0.20s, and 0.19s with 0 Git and 0 Python launches. Denial blocks legacy Git; replacement cases pass. Core unit-only coverage is unchanged at 14696/18178 lines (77%, display 77) and 3916/5888 branches (66.508%, display 67). Draft and Dev stay open while the suite launch budget is open. Hosted checks are independent of this verdict."
+    }
+  ],
+  "round": "c33-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "a71f52ab90a67ed6ea03520771435c5422032e5baed34daca2ece0a111284096",
+  "packet_bytes": 20787,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15483,
+      "outputTokens": 7858,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0280602
+    }
+  },
+  "started_utc": "2026-12-02T04:04:52Z",
+  "ended_utc": "2026-12-02T04:07:03Z"
+}
