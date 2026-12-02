@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "db3d9f1e259159daa9ec7380ec30daf846621d66df2a77b286b42fe67a2948cf",
+  "response": "The checkout case assigns raw Git worktree compatibility to separate adapter runtime checks and forbids a real indexed repository, so the legacy proof no longer records a real worktree add during update-ref --stdin, unchanged index bytes, both recovery tips, and a production-gate checkout fence. The interrupted-journal case also omits the immediate writer assertion that the planning ref advances only after that transaction is applied. A mistimed intercept can still satisfy the later forged-tail refusal, recovery, partial-record fence, and prior-writer checks without proving the two interruption points straddle the production compare-and-swap.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "db3d9f1e259159daa9ec7380ec30daf846621d66df2a77b286b42fe67a2948cf",
+      "response": "The checkout case assigns raw Git worktree compatibility to separate adapter runtime checks and forbids a real indexed repository, so the legacy proof no longer records a real worktree add during update-ref --stdin, unchanged index bytes, both recovery tips, and a production-gate checkout fence. The interrupted-journal case also omits the immediate writer assertion that the planning ref advances only after that transaction is applied. A mistimed intercept can still satisfy the later forged-tail refusal, recovery, partial-record fence, and prior-writer checks without proving the two interruption points straddle the production compare-and-swap."
+    }
+  ],
+  "round": "c08-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "bec116257e69e2e15214a6439f77cb50d37004b91b2060f3501ff9c9c6aa14e3",
+  "packet_bytes": 34853,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 25391,
+      "outputTokens": 5981,
+      "cacheReadInputTokens": 1536,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02972824
+    }
+  },
+  "started_utc": "2026-12-02T03:40:16Z",
+  "ended_utc": "2026-12-02T03:41:28Z"
+}

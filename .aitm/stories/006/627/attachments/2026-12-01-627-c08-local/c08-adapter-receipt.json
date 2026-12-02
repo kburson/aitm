@@ -1,0 +1,109 @@
+{
+  "start_utc": "2026-12-02T03:47:40.057877+00:00",
+  "stop_utc": "2026-12-02T03:47:40.612266+00:00",
+  "process_wall_s": 0.5543889999389648,
+  "pytest_wall_s": 0.41,
+  "status": 0,
+  "git_starts": {
+    "direct": 6,
+    "descendant": 2
+  },
+  "git_by_phase": {
+    "call": 8
+  },
+  "python_launch_attempts": 6,
+  "node_phase_seconds": {
+    "setup": 0.0005867928266525269,
+    "call": 0.3140176674351096,
+    "teardown": 0.00014741532504558563
+  },
+  "observed_git_argv_without_checkout_paths": [
+    {
+      "depth": "direct",
+      "command": "check-ref-format",
+      "arguments": [
+        "-C",
+        "<TEMP>",
+        "check-ref-format",
+        "refs/heads/records"
+      ]
+    },
+    {
+      "depth": "direct",
+      "command": "rev-parse",
+      "arguments": [
+        "-C",
+        "<TEMP>",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir"
+      ]
+    },
+    {
+      "depth": "direct",
+      "command": "rev-parse",
+      "arguments": [
+        "-C",
+        "<TEMP>",
+        "rev-parse",
+        "--show-object-format"
+      ]
+    },
+    {
+      "depth": "direct",
+      "command": "worktree",
+      "arguments": [
+        "-C",
+        "<TEMP>",
+        "worktree",
+        "add",
+        "--quiet",
+        "<TEMP>",
+        "records"
+      ]
+    },
+    {
+      "depth": "descendant",
+      "command": "symbolic-ref",
+      "arguments": [
+        "symbolic-ref",
+        "HEAD",
+        "refs/heads/records",
+        "--quiet"
+      ]
+    },
+    {
+      "depth": "descendant",
+      "command": "reset",
+      "arguments": [
+        "reset",
+        "--hard",
+        "--no-recurse-submodules",
+        "--quiet"
+      ]
+    },
+    {
+      "depth": "direct",
+      "command": "worktree",
+      "arguments": [
+        "-C",
+        "<TEMP>",
+        "worktree",
+        "list",
+        "--porcelain",
+        "-z"
+      ]
+    },
+    {
+      "depth": "direct",
+      "command": "update-ref",
+      "arguments": [
+        "-C",
+        "<TEMP>",
+        "update-ref",
+        "--stdin"
+      ]
+    }
+  ],
+  "index_and_dirty_file": "Exact initial and final checks passed."
+}

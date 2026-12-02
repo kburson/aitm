@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "85817e0da1a9f34e9e3560d22b533fcb493f0ec324f9ed73045028a3bc39050e",
+  "response": "Writer-tip proof is restored inside the planning update-ref intercept: local tip equals the previous admitted tip before the transaction, the advanced tip after apply and before the interruption, and the same CAS-specific tip immediately after either exception, while later journal forge, restore, and fence checks stay. Checkout proof is preserved by the zero-Git workflow\u2019s porcelain-driven fence receipt, both recovery commits, live and cached refusal, unsynced file, and index fixture, plus one real adapter case for linked-worktree porcelain, Repository update-ref, and unchanged index and dirty bytes under the ten-launch cap. The seven workflow replacements still have no Git starts.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "85817e0da1a9f34e9e3560d22b533fcb493f0ec324f9ed73045028a3bc39050e",
+      "response": "Writer-tip proof is restored inside the planning update-ref intercept: local tip equals the previous admitted tip before the transaction, the advanced tip after apply and before the interruption, and the same CAS-specific tip immediately after either exception, while later journal forge, restore, and fence checks stay. Checkout proof is preserved by the zero-Git workflow\u2019s porcelain-driven fence receipt, both recovery commits, live and cached refusal, unsynced file, and index fixture, plus one real adapter case for linked-worktree porcelain, Repository update-ref, and unchanged index and dirty bytes under the ten-launch cap. The seven workflow replacements still have no Git starts."
+    }
+  ],
+  "round": "c08-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "f7cc267777cd7393a506a9293b54fa4b9eccd5a5f2c1cc0ac90d7412ef95a23c",
+  "packet_bytes": 34181,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 17968,
+      "outputTokens": 6755,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02749988
+    }
+  },
+  "started_utc": "2026-12-02T03:42:55Z",
+  "ended_utc": "2026-12-02T03:44:50Z"
+}
