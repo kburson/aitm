@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "529eb262ae6b1480bf751b7e78f95fc11b5f2620",
+  "merge": "d333cd68f5116718a7793b3a38275a21e112956f",
+  "tree": "7cb9129bb364aed88b5feb4ddeb42f426c737616",
+  "decision": "PASS",
+  "response": "Preserved proof: the delta is test-transport only. Dulwich 0.25.2 is locked in the Usage dev group with urllib3 transitive; production dependencies and workflows are untouched. The adapter opens the local repo read-only, checks raw SHA-1 before use, binds .aitm/stories from the pinned commit tree, and answers only the existing evidence git surface (sanitized config names, absolute objects path, cat-file type/size/commit/blob, NUL ls-tree rows). Absent pin still skips; bad or unexpected objects raise. The historical test still calls production read_tree at 2026-11-10 21:00 UTC and keeps the legacy_readback and later span assertions. Coverage is identical (986/2052 lines, 44.44%). Git calls drop from 346 to 0 across three coverage-off runs (~0.18s); exec denial blocks legacy git and the replacement passes. No historical bytes are written. Keep #627 Dev and #628 draft while the suite budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "529eb262ae6b1480bf751b7e78f95fc11b5f2620",
+      "merge": "d333cd68f5116718a7793b3a38275a21e112956f",
+      "tree": "7cb9129bb364aed88b5feb4ddeb42f426c737616",
+      "decision": "PASS",
+      "response": "Preserved proof: the delta is test-transport only. Dulwich 0.25.2 is locked in the Usage dev group with urllib3 transitive; production dependencies and workflows are untouched. The adapter opens the local repo read-only, checks raw SHA-1 before use, binds .aitm/stories from the pinned commit tree, and answers only the existing evidence git surface (sanitized config names, absolute objects path, cat-file type/size/commit/blob, NUL ls-tree rows). Absent pin still skips; bad or unexpected objects raise. The historical test still calls production read_tree at 2026-11-10 21:00 UTC and keeps the legacy_readback and later span assertions. Coverage is identical (986/2052 lines, 44.44%). Git calls drop from 346 to 0 across three coverage-off runs (~0.18s); exec denial blocks legacy git and the replacement passes. No historical bytes are written. Keep #627 Dev and #628 draft while the suite budget is open."
+    }
+  ],
+  "round": "dashboard-historical-ordered-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "0373b27d39097fbe0f2e24fb09a208d3786bf5173d5976ddad53b43a29d7ea6f",
+  "packet_bytes": 18752,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16429,
+      "outputTokens": 9971,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.033014
+    }
+  },
+  "started_utc": "2026-12-02T07:50:12Z",
+  "ended_utc": "2026-12-02T07:53:06Z"
+}

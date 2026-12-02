@@ -1,0 +1,68 @@
+{
+  "agent_engagement": {
+    "total_seconds": null,
+    "operations": [
+      {
+        "action": "launch legacy measurement",
+        "utc": "2026-12-02T07:32:03.767447+00:00"
+      },
+      {
+        "action": "implement tests and start matched replacement",
+        "after_utc": "2026-12-02T07:28:48Z",
+        "replacement_started_utc": "2026-12-02T07:43:40.365432+00:00"
+      },
+      {
+        "action": "invoke trusted verifier",
+        "utc": "2026-12-02T07:53:24Z"
+      }
+    ],
+    "scope": "Action boundaries are recoverable. Full active duration and overlap allocation are unavailable."
+  },
+  "machine_execution": {
+    "dashboard-historical-ordered-before": {
+      "start_utc": "2026-12-02T07:32:03.767447+00:00",
+      "end_utc": "2026-12-02T07:32:10.533354+00:00"
+    },
+    "dashboard-historical-ordered-after-1": {
+      "start_utc": "2026-12-02T07:43:40.365432+00:00",
+      "end_utc": "2026-12-02T07:43:40.730391+00:00"
+    },
+    "dashboard-historical-ordered-after-2": {
+      "start_utc": "2026-12-02T07:43:40.731681+00:00",
+      "end_utc": "2026-12-02T07:43:41.069461+00:00"
+    },
+    "dashboard-historical-ordered-after-3": {
+      "start_utc": "2026-12-02T07:43:41.070654+00:00",
+      "end_utc": "2026-12-02T07:43:41.410554+00:00"
+    }
+  },
+  "external_wait_windows": {
+    "plan_review": {
+      "start_utc": "2026-12-02T07:28:06Z",
+      "end_utc": "2026-12-02T07:28:48Z"
+    },
+    "source_review": {
+      "start_utc": "2026-12-02T07:50:12Z",
+      "end_utc": "2026-12-02T07:53:06Z"
+    },
+    "hosted_workflows": {
+      "core": {
+        "created_utc": "2026-12-02T07:47:42Z",
+        "updated_utc": "2026-12-02T07:48:47Z",
+        "started_utc": "2026-12-02T07:47:42Z",
+        "url": "https://github.com/kburson/aitm/actions/runs/46835589375"
+      },
+      "repo": {
+        "created_utc": "2026-12-02T07:47:42Z",
+        "updated_utc": "2026-12-02T07:51:22Z",
+        "started_utc": "2026-12-02T07:47:42Z",
+        "url": "https://github.com/kburson/aitm/actions/runs/46835589296"
+      }
+    },
+    "trusted_verifier": {
+      "start_utc": "2026-12-02T07:53:24Z",
+      "end_utc": "2026-12-02T07:53:46Z"
+    },
+    "scope": "Provider and hosted wait windows can overlap active work or each other."
+  }
+}
