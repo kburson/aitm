@@ -34,7 +34,7 @@ def pinned_cli(tmp_path):
                 event == "subprocess.Popen"
                 and allowed is not None
                 and args[0] == sys.executable
-                and tuple(args[1]) == allowed
+                and args[1] in (list(allowed), subprocess.list2cmdline(allowed))
                 and args[2] == str(tmp_path)
             ):
                 return
@@ -56,7 +56,9 @@ def pinned_cli(tmp_path):
         )
         allowed = (sys.executable, __file__, str(payload), *args)
         try:
-            return subprocess.check_output(allowed, cwd=str(tmp_path))
+            return subprocess.check_output(
+                allowed, executable=sys.executable, cwd=str(tmp_path)
+            )
         finally:
             allowed = None
 
