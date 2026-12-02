@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from tia_git_fixture import TiaRepository, guard_processes
+from tia_report_cli_fixture import ReportCli, seed_history
 
 from tools.ci import path_map
 from tools.ci.tia import snapshot as report_snapshot
@@ -19,38 +20,13 @@ ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "packages/aitm-usage/src/aitm_usage/sources/grok_scope_hook.py"
 MODULE = "packages/aitm-usage/tests/test_grok_scope_receipts.py"
 ANCHOR = "8799c5a445dd4b51d499132e9a314b64796ae918"
+SUPERVISOR_ANCHOR = "4ae28dba1493c2171bd8097e58195198c4001a51"
 INVENTORY_SHA = "812bc918dd9da7b413786454906d2ec8f486b5624bc8d1deecf9d546928d48e6"
 TOOL_FILES = (
     "tools/ci/tia/working_tree_report.py",
     "tools/ci/tia/working_tree_obligations.json",
     "tools/ci/tests/test_tia_working_tree_report.py",
 )
-
-
-def git(repo, *args):
-    env = {key: val for key, val in os.environ.items() if not key.startswith("GIT_")}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    return (
-        subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(repo),
-                "-c",
-                "user.name=Test Fixture",
-                "-c",
-                "user.email=fixture@example.test",
-                "-c",
-                "commit.gpgsign=false",
-                "-c",
-                "core.hooksPath=/dev/null",
-                *args,
-            ],
-            env=env,
-        )
-        .decode()
-        .strip()
-    )
 
 
 def write(repo, path, data):
@@ -114,19 +90,22 @@ def sandbox(tmp_path, monkeypatch, request):
 
 
 @pytest.fixture
-def cli_sandbox(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    git(repo, "init", "-q")
-    map_bytes, selector = seed_sandbox(
-        repo, lambda name: git(repo, "hash-object", name)
+def cli_sandbox(tmp_path, monkeypatch, request):
+    cli = ReportCli(
+        tmp_path / "repo", tmp_path / "report-state.json", monkeypatch, request
     )
-    git(repo, "add", ".")
-    git(repo, "commit", "-qm", "Witness base")
-    anchor = git(repo, "rev-parse", "HEAD")
-    tree = git(repo, "rev-parse", "HEAD^{tree}")
-    bind_sandbox(monkeypatch, anchor, tree, map_bytes, selector)
-    return repo, anchor
+    repo = cli.fixture.root
+    map_bytes, selector = seed_sandbox(repo, lambda name: local_blob_id(repo / name))
+    anchor = cli.fixture.commit()
+    bind_sandbox(monkeypatch, anchor, cli.fixture.tree(anchor), map_bytes, selector)
+    return cli, anchor
+
+
+@pytest.fixture
+def historical_cli(tmp_path, monkeypatch, request):
+    return ReportCli(
+        tmp_path / "target", tmp_path / "report-state.json", monkeypatch, request
+    )
 
 
 def append(repo, suffix, *, path=SOURCE):
@@ -361,13 +340,14 @@ def assert_report_imports(trace):
 
 
 def test_exact_cli_has_no_public_fixture_seam(cli_sandbox):
-    repo, base = cli_sandbox
+    cli, base = cli_sandbox
+    repo = cli.fixture.root
     args = ["--repo", str(repo), "--base", base]
-    child = run_cli(*args)
+    child = cli.run(*args)
     assert child.returncode == 2
     unavailable(json.loads(child.stdout), "snapshot-unavailable")
 
-    trace = run_cli(*args, tracing=True)
+    trace = cli.run(*args, tracing=True)
     assert trace.returncode == 2
     assert_report_imports(trace)
 
@@ -393,26 +373,23 @@ def test_cli_startup_leaves_a_fresh_tooling_checkout_unchanged(tmp_path):
     assert {path.relative_to(tmp_path) for path in tmp_path.rglob("*")} == before
 
 
-def test_exact_cli_on_production_anchor(tmp_path):
-    target = tmp_path / "target"
-    subprocess.run(
-        ["git", "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(target)],
-        check=True,
-        capture_output=True,
-    )
-    git(target, "checkout", "-q", "--detach", ANCHOR)
+def test_exact_cli_on_production_anchor(historical_cli):
+    fixture = historical_cli.fixture
+    target = fixture.root
+    seed_history(fixture, (ANCHOR, SUPERVISOR_ANCHOR), ANCHOR)
+    reader = report_snapshot._Git(target, "local")
     args = ["--repo", str(target), "--base", ANCHOR]
-    bad_base = run_cli("--repo", str(target), "--base", "0" * 40)
+    bad_base = historical_cli.run("--repo", str(target), "--base", "0" * 40)
     assert bad_base.returncode == 2
     unavailable(json.loads(bad_base.stdout), "unqualified-base")
-    initial = run_cli(*args)
+    initial = historical_cli.run(*args)
     assert initial.returncode == 2
     unavailable(json.loads(initial.stdout), "no-local-change")
 
     append(target, b"\n# Scratch-only local selection probe for #352.\n")
-    before = git(target, "status", "--porcelain=v1")
+    before = reader.run("status", "--porcelain").decode().strip()
     body = (target / SOURCE).read_bytes()
-    child = run_cli(*args)
+    child = historical_cli.run(*args)
     assert child.returncode == 0, child.stderr
     result = json.loads(child.stdout)
     assert result["mode"] == "pinned-mapped-obligations"
@@ -420,22 +397,24 @@ def test_exact_cli_on_production_anchor(tmp_path):
     assert len(result["node_ids"]) == 30
     assert all(node.startswith(MODULE + "::") for node in result["node_ids"])
     assert result["authority"]["anchor_commit"] == ANCHOR
-    trace = run_cli(*args, tracing=True)
+    trace = historical_cli.run(*args, tracing=True)
     assert trace.returncode == 0 and json.loads(trace.stdout) == result
     assert_report_imports(trace)
-    assert git(target, "rev-parse", "HEAD") == ANCHOR
-    assert git(target, "status", "--porcelain=v1") == before == f"M {SOURCE}"
+    assert reader.run("rev-parse", "--verify", "HEAD").decode().strip() == ANCHOR
+    assert (
+        reader.run("status", "--porcelain").decode().strip() == before == f"M {SOURCE}"
+    )
     assert (target / SOURCE).read_bytes() == body
 
 
-def test_exact_cli_qualifies_post_supervisor_anchor(tmp_path):
-    target = tmp_path / "target"
-    git(tmp_path, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(target))
-    anchor = "4ae28dba1493c2171bd8097e58195198c4001a51"
-    git(target, "checkout", "-q", "--detach", anchor)
+def test_exact_cli_qualifies_post_supervisor_anchor(historical_cli):
+    fixture = historical_cli.fixture
+    target = fixture.root
+    anchor = SUPERVISOR_ANCHOR
+    seed_history(fixture, (ANCHOR, SUPERVISOR_ANCHOR), anchor)
 
     append(target, b"\n# Requalification probe.\n")
-    child = run_cli("--repo", str(target), "--base", anchor)
+    child = historical_cli.run("--repo", str(target), "--base", anchor)
     assert child.returncode == 0, child.stdout
     result = json.loads(child.stdout)
     assert result["authority"]["anchor_commit"] == anchor
@@ -446,9 +425,11 @@ def test_exact_cli_qualifies_post_supervisor_anchor(tmp_path):
     assert all(node.startswith(MODULE + "::") for node in result["node_ids"])
 
     write(target, "unrelated.txt", b"Not part of the qualified release.\n")
-    git(target, "add", "unrelated.txt")
-    git(target, "commit", "-qm", "Unrelated committed path")
-    child = run_cli("--repo", str(target), "--base", git(target, "rev-parse", "HEAD"))
+    fixture.stage("unrelated.txt")
+    fixture.head = fixture.commit_tree(
+        fixture.write_tree(), (anchor,), "Unrelated committed path"
+    )
+    child = historical_cli.run("--repo", str(target), "--base", fixture.head)
     assert child.returncode == 2
     unavailable(json.loads(child.stdout), "unqualified-base")
 

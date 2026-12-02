@@ -69,7 +69,7 @@ def _entries(rows):
     return {bytes.fromhex(path): tuple(entry) for path, entry in rows.items()}
 
 
-def _freeze_state(repo, manifest):
+def write_seeded_state(repo, manifest, *, maximum=_MAX_MANIFEST_BYTES):
     assert not (repo.intent or repo.unmerged or repo.renames or repo.assume_unchanged)
     contents = json.dumps(
         {
@@ -85,18 +85,16 @@ def _freeze_state(repo, manifest):
         },
         sort_keys=True,
     ).encode()
-    assert len(contents) <= _MAX_MANIFEST_BYTES
+    assert len(contents) <= maximum
     manifest.write_bytes(contents)
 
 
-def _restore_state(manifest, monkeypatch):
-    from tools.ci.tia import local, snapshot
-
-    assert manifest.stat().st_size <= _MAX_MANIFEST_BYTES
+def read_seeded_state(manifest, *, maximum=_MAX_MANIFEST_BYTES):
+    assert manifest.stat().st_size <= maximum
     contents = json.loads(manifest.read_bytes())
     repo = TiaRepository.__new__(TiaRepository)
     repo.root = Path(contents["root"]).resolve(strict=True)
-    assert repo.root == Path.cwd() and not manifest.is_relative_to(repo.root)
+    assert not manifest.is_relative_to(repo.root)
     repo.head = contents["head"]
     repo.head_ref = bytes.fromhex(contents["head_ref"])
     repo.index = _entries(contents["index"])
@@ -114,6 +112,14 @@ def _restore_state(manifest, monkeypatch):
     repo.unmerged = {}
     repo.renames = {}
     assert (repo.root / ".git/index").read_bytes() == repo._index_rows()
+    return repo
+
+
+def _restore_state(manifest, monkeypatch):
+    from tools.ci.tia import local, snapshot
+
+    repo = read_seeded_state(manifest)
+    assert repo.root == Path.cwd()
     repo.install(monkeypatch, git_module=snapshot, keep_tool_path=True)
     _patch_requests(repo, local, monkeypatch)
     return local
@@ -138,7 +144,7 @@ class LocalWorkflow:
 
     def cli(self, *args, bypass_capabilities, env):
         assert not self.manifest.is_relative_to(self.root)
-        _freeze_state(self.git, self.manifest)
+        write_seeded_state(self.git, self.manifest)
         mode = "bypass" if bypass_capabilities else "normal"
         return subprocess.run(
             [sys.executable, __file__, str(self.manifest), mode, *args],
