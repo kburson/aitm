@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "eac81d706e196c6b268dacae08b109cf4f393b25",
+  "merge": "2b1080156620d3f440903af8222d9a4f3e3947c1",
+  "tree": "1bb05fbfc690a3df80e38ec3842c183a4517e474",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta is test-only, deletes legacy integration blob 50839ef6, and moves the one C71 case onto Core unit. SplitRepository subclasses RefreshRepository, answers only the Workspace rev-parse and ls-tree replies, and delegates planning update-ref plus porcelain push and ls-remote to the inherited compare-and-swap fake. The fixture shims bind, lifecycle, and setup.init Repository for the scratch checkout and the planning, binding-probe, and lifecycle-probe refs, then chdirs and runs real build_cli Typer bind/split. The test pins a story in Refine labeled Shape the work, a code-only Aggregate Design profile, a six-hour Refine estimate, and distinct trunk versus endpoint tips; it reuses the bind identity, generation, and session; and it checks one parented commit whose only changes are the description, event stream, and receipt, with the event prefix kept and every appended record tied to that receipt operation. Transport order is one planning CAS from the prior shared tip, one accepted planning lease push, and the immediate exact readback, with local trunk and the code endpoint unchanged and no leftover candidate refs. An active audit hook rejects unexpected process starts through setup, call, and teardown. Counts reconcile to Core 1,495 unit and 15 integration with Usage unchanged. Same-checkout coverage-off samples go from 19.17s and 1140/75 Git plus 1142 Python launches to three after runs at 0.23\u20130.24s with all three counters at 0; OS Git denial blocks the legacy path and passes the replacement. Comparable unit-only coverage stays on 18,178 statements while covered lines rise by 6 and covered branches by 3. Draft and Dev stay unpublished while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "eac81d706e196c6b268dacae08b109cf4f393b25",
+      "merge": "2b1080156620d3f440903af8222d9a4f3e3947c1",
+      "tree": "1bb05fbfc690a3df80e38ec3842c183a4517e474",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta is test-only, deletes legacy integration blob 50839ef6, and moves the one C71 case onto Core unit. SplitRepository subclasses RefreshRepository, answers only the Workspace rev-parse and ls-tree replies, and delegates planning update-ref plus porcelain push and ls-remote to the inherited compare-and-swap fake. The fixture shims bind, lifecycle, and setup.init Repository for the scratch checkout and the planning, binding-probe, and lifecycle-probe refs, then chdirs and runs real build_cli Typer bind/split. The test pins a story in Refine labeled Shape the work, a code-only Aggregate Design profile, a six-hour Refine estimate, and distinct trunk versus endpoint tips; it reuses the bind identity, generation, and session; and it checks one parented commit whose only changes are the description, event stream, and receipt, with the event prefix kept and every appended record tied to that receipt operation. Transport order is one planning CAS from the prior shared tip, one accepted planning lease push, and the immediate exact readback, with local trunk and the code endpoint unchanged and no leftover candidate refs. An active audit hook rejects unexpected process starts through setup, call, and teardown. Counts reconcile to Core 1,495 unit and 15 integration with Usage unchanged. Same-checkout coverage-off samples go from 19.17s and 1140/75 Git plus 1142 Python launches to three after runs at 0.23\u20130.24s with all three counters at 0; OS Git denial blocks the legacy path and passes the replacement. Comparable unit-only coverage stays on 18,178 statements while covered lines rise by 6 and covered branches by 3. Draft and Dev stay unpublished while the suite launch budget is open."
+    }
+  ],
+  "round": "split-current-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "8674bfec8907c5e58f02fceed2f75fe3c5bee62d6f916d5be1b1ced37ec506b9",
+  "packet_bytes": 22240,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16143,
+      "outputTokens": 9033,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.030906
+    }
+  },
+  "started_utc": "2026-12-02T11:14:54Z",
+  "ended_utc": "2026-12-02T11:17:24Z"
+}
