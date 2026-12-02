@@ -1,0 +1,11 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c26-before,packages/aitm-core/tests/integration/test_c26.py::test_exact_content,0.8498680843040347,162.81180945783854,0.00022025033831596375,163.6618977924809,163.66746,9012,346,43,9315,0
+c26-after-1,packages/aitm-core/tests/unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance,0.00039449986070394516,0.2235966669395566,0.00010616704821586609,0.2240973338484764,0.224717,0,0,0,0,0
+c26-after-1,packages/aitm-core/tests/unit/test_c26_workflow.py::test_plan_review_import_replays_and_accepts_exact_content,0.00070966687053442,0.2935544587671757,0.00010958313941955566,0.29437370877712965,0.298313,0,0,0,0,0
+c26-after-1,packages/aitm-core/tests/unit/test_c26_workflow.py::test_round_cap_retains_evidence_without_changing_or_accepting_plan,0.0003999583423137665,0.048978291451931,8.729193359613419e-05,0.0494655417278409,0.050087,0,0,0,0,0
+c26-after-2,packages/aitm-core/tests/unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance,0.0003576250746846199,0.20739354193210602,0.00010679196566343307,0.20785795897245407,0.208412,0,0,0,0,0
+c26-after-2,packages/aitm-core/tests/unit/test_c26_workflow.py::test_plan_review_import_replays_and_accepts_exact_content,0.0006597917526960373,0.28200604021549225,0.00014537479728460312,0.2828112067654729,0.287157,0,0,0,0,0
+c26-after-2,packages/aitm-core/tests/unit/test_c26_workflow.py::test_round_cap_retains_evidence_without_changing_or_accepting_plan,0.00044354144483804703,0.05297808349132538,9.05422493815422e-05,0.05351216718554497,0.054136,0,0,0,0,0
+c26-after-3,packages/aitm-core/tests/unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance,0.0004282081499695778,0.2104824585840106,0.0001078341156244278,0.2110185008496046,0.211624,0,0,0,0,0
+c26-after-3,packages/aitm-core/tests/unit/test_c26_workflow.py::test_plan_review_import_replays_and_accepts_exact_content,0.0006787087768316269,0.2998322080820799,0.00010924972593784332,0.30062016658484936,0.304852,0,0,0,0,0
+c26-after-3,packages/aitm-core/tests/unit/test_c26_workflow.py::test_round_cap_retains_evidence_without_changing_or_accepting_plan,0.0003836667165160179,0.04978583287447691,8.737482130527496e-05,0.0502568744122982,0.050833,0,0,0,0,0

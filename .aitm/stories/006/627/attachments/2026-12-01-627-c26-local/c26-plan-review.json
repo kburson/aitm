@@ -1,0 +1,34 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "457a9c7dbe4e928e057a244746bd81d8325fd00dc31b9090dc0083016b0b2682",
+  "response": "PASS. The plan keeps both installed acceptance routes and the legacy exact-content assertions: same-capsule A-to-B retention, verified publication, one planning child and shared tip, projection retry, round-2 conflict under the current base, pre-acceptance plan receipt, generated-metadata replay, isolated round-cap non-acceptance, design/plan coexistence, and ineligible historical XPR refusal with unchanged design bytes. Real Git apply stays on the C24 integration node; the C26 double only replaces patches subprocess.run while production validation, binding custody, and empty-patch behavior remain. No material behavioral, factual, or category gap requires a change.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "457a9c7dbe4e928e057a244746bd81d8325fd00dc31b9090dc0083016b0b2682",
+      "response": "PASS. The plan keeps the legacy exact-content assertions and matches the production boundaries in the supplied importer, acceptance adapter, and Git-apply adapter.\n\nBoth installed routes remain real in-process Typer flows: SAR plan acceptance and XPR design acceptance. Review open, the provisional first turn, import, retention, reducers, policy loading, workspace lock, and projection stay production code. Binding issuance stays outside this workflow; downstream require/custody still runs on a seeded receipt that carries both bound paths, raw digests, and revision facts.\n\nThe three independent cases cover the legacy results. Case 1 has completed/verified A-to-B import, one planning child, shared tip update, B in commit and workspace, four turns with the original first response, completion, and no acceptance; interrupted projection back to workspace A plus the original receipt with shared B kept, then retry that projects B, stays verified, and adds no commit; round-2 reviewer byte conflict under the current base with the tip unchanged and originals restored; plan accept checks generation, pre-acceptance planning SHA, policy digest, B raw digest, retained manifest, identity-map receipt path, and SAR; stale original content/base conflicts without a new commit; generated-metadata replay refreshes the consumer and repeat accept stays completed, leaves that tip, and keeps the same acceptance object. Case 2 imports a two-round capped B-to-unaccepted-output review, expects one round-cap, leaves B on both paths, and rejects acceptance with no accepted plan. Case 3 accepts the own-design XPR, then the assurance-only policy advance, retains a distinct declared-manual historical capsule as completed without current acceptance eligibility, leaves design bytes in workspace and planning, refuses that record, and keeps the plan-and-design coexistence fact across design writes.\n\nGit scope is accurate. Only reviews.patches.subprocess.run is stubbed, after real portable reads, inventory checks, and digest checks. The fake must prove argv, raw stdin, cwd, ceiling/config isolation, and prior bytes, then write the known after-image. Empty patches make no request. C24 remains the real Git apply integration. The process audit rejects every other subprocess. No product, CI, adapter, or coverage-gate change is required."
+    },
+    {
+      "decision": "PASS",
+      "plan_sha256": "457a9c7dbe4e928e057a244746bd81d8325fd00dc31b9090dc0083016b0b2682",
+      "response": "PASS. The plan keeps both installed acceptance routes and the legacy exact-content assertions: same-capsule A-to-B retention, verified publication, one planning child and shared tip, projection retry, round-2 conflict under the current base, pre-acceptance plan receipt, generated-metadata replay, isolated round-cap non-acceptance, design/plan coexistence, and ineligible historical XPR refusal with unchanged design bytes. Real Git apply stays on the C24 integration node; the C26 double only replaces patches subprocess.run while production validation, binding custody, and empty-patch behavior remain. No material behavioral, factual, or category gap requires a change."
+    }
+  ],
+  "round": "c26-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "2b118e1e2ee998d9ec625a8c8820dac57564a87774178bb992fcf7f9e013ac17",
+  "packet_bytes": 60504,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 24281,
+      "outputTokens": 26968,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.07302724
+    }
+  },
+  "started_utc": "2026-12-02T02:11:20Z",
+  "ended_utc": "2026-12-02T02:27:16Z"
+}
