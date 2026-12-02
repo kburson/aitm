@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "3e8c4acc85266043467a5add3f94d54d49219c27",
+  "merge": "a38453b7de1acde1238bd3aa8c8f8c2cee42ceca",
+  "tree": "1875250380bd7fee76ee5e8d7b8293900c646af9",
+  "decision": "PASS",
+  "response": "Preserved proof: C14's eight cases now run as Core unit tests on ExtensionRepository, while production policy, mutate, validation, receipts, and fold stay real. Seeded trees supply the file, directory-prefix child, and 120000 blob; ls-tree replies are exact mode/kind bytes and the tests still assert refusal. Successful mutation keeps opaque bytes, event bytes, receipt, base, and registered authorization with extension version and owned paths, and the changed-path set is exactly those three paths. Disable keeps history and opaque replay, rejects new work, and preserves the receipt; the unreceipted bypass is rejected at the introduced commit. Overlap and foreign-event refusals leave the planning ref and tree unchanged. The guard receipt stays allowed/registered/reason null with no extension or owned-paths field and no owned blob. Collision cases keep the snapshot, opaque bytes, and object inventory; the symlink case stores the bad ref and inventory first, then checks the unchanged 120000 line, pointer bytes, and regular/symlink reason. C63 still builds the legacy wheel byte-for-byte, including the empty RECORD, installs it with offline uv --no-deps --target, and allows only that executable, argv, and cwd. Real entry points, in-process CLI, and per-checkout cwd drive init and routing; Repository views cover the probe and anchored planning constructors. Disabled, working-tree-only, landed, backlog-adoption, and missing-provider outcomes match the predecessor, and the fresh clone has its own empty state, copied refs/checkout, and factory/initialize marker bytes. Three coverage-off samples drop Git from 2047/35 to 0/0 and Python launches from 1150 to 1, with wall time about 0.3s; unit line and branch coverage rise slightly on an unchanged statement count. Git denial blocks legacy Git and the replacement cases pass.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "3e8c4acc85266043467a5add3f94d54d49219c27",
+      "merge": "a38453b7de1acde1238bd3aa8c8f8c2cee42ceca",
+      "tree": "1875250380bd7fee76ee5e8d7b8293900c646af9",
+      "decision": "PASS",
+      "response": "Preserved proof: C14's eight cases now run as Core unit tests on ExtensionRepository, while production policy, mutate, validation, receipts, and fold stay real. Seeded trees supply the file, directory-prefix child, and 120000 blob; ls-tree replies are exact mode/kind bytes and the tests still assert refusal. Successful mutation keeps opaque bytes, event bytes, receipt, base, and registered authorization with extension version and owned paths, and the changed-path set is exactly those three paths. Disable keeps history and opaque replay, rejects new work, and preserves the receipt; the unreceipted bypass is rejected at the introduced commit. Overlap and foreign-event refusals leave the planning ref and tree unchanged. The guard receipt stays allowed/registered/reason null with no extension or owned-paths field and no owned blob. Collision cases keep the snapshot, opaque bytes, and object inventory; the symlink case stores the bad ref and inventory first, then checks the unchanged 120000 line, pointer bytes, and regular/symlink reason. C63 still builds the legacy wheel byte-for-byte, including the empty RECORD, installs it with offline uv --no-deps --target, and allows only that executable, argv, and cwd. Real entry points, in-process CLI, and per-checkout cwd drive init and routing; Repository views cover the probe and anchored planning constructors. Disabled, working-tree-only, landed, backlog-adoption, and missing-provider outcomes match the predecessor, and the fresh clone has its own empty state, copied refs/checkout, and factory/initialize marker bytes. Three coverage-off samples drop Git from 2047/35 to 0/0 and Python launches from 1150 to 1, with wall time about 0.3s; unit line and branch coverage rise slightly on an unchanged statement count. Git denial blocks legacy Git and the replacement cases pass."
+    }
+  ],
+  "round": "extensions-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "6c8b1f79654943f03f86dac05361495b1a6629d4b7bb1c8db5280adc99f09ec6",
+  "packet_bytes": 45859,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 22332,
+      "outputTokens": 14154,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04556136
+    }
+  },
+  "started_utc": "2026-12-02T04:59:02Z",
+  "ended_utc": "2026-12-02T05:02:46Z"
+}
