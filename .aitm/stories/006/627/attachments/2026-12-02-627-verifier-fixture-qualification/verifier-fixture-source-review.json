@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "6824171219970325dc6794b20545b2b7b102df29",
+  "merge": "596ed23ecdc5da4018cc3ca69d934441e99f49dc",
+  "tree": "6ed52eff6d1510b405263f237b0866407c7795f6",
+  "decision": "PASS",
+  "response": "Preserved proof: scoped delta only replaces the three local_checkout cases in test_verify_pr.py; production verifier, signed-proof fixtures, case IDs, and the real bounded-process test stay untouched. TrustedCheckout seeds physical tracked and verifier bytes, freezes a canonical SHA1 path-to-mode/blob snapshot and HEAD, and keeps assume-unchanged separate. Git is answered only at run_bounded with the verified argv and bounds; unexpected argv fails; porcelain lists tracked byte changes unless concealed; ls-tree returns committed 100644 and object id or empty; hash-object recomputes from the live file. The three cases still accept a clean exact head, refuse a dirty tracked file, reject an untracked impostor on clean porcelain, and refuse substituted verifier bytes while the same seam shows the hidden M line after the flag is cleared. Audit plus measured Git-exec denial blocks legacy Git; matched coverage-off runs go from 25 direct / 3 descendant / 25 Python launches to 0/0/0 three times. The unit-only drop (112 to 96 lines, branches 6 to 3) stays inside the real pipe runner, still exercised by other tests and each trusted verifier run. #627 remains Dev and #628 draft while whole-suite qualification is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "6824171219970325dc6794b20545b2b7b102df29",
+      "merge": "596ed23ecdc5da4018cc3ca69d934441e99f49dc",
+      "tree": "6ed52eff6d1510b405263f237b0866407c7795f6",
+      "decision": "PASS",
+      "response": "Preserved proof: scoped delta only replaces the three local_checkout cases in test_verify_pr.py; production verifier, signed-proof fixtures, case IDs, and the real bounded-process test stay untouched. TrustedCheckout seeds physical tracked and verifier bytes, freezes a canonical SHA1 path-to-mode/blob snapshot and HEAD, and keeps assume-unchanged separate. Git is answered only at run_bounded with the verified argv and bounds; unexpected argv fails; porcelain lists tracked byte changes unless concealed; ls-tree returns committed 100644 and object id or empty; hash-object recomputes from the live file. The three cases still accept a clean exact head, refuse a dirty tracked file, reject an untracked impostor on clean porcelain, and refuse substituted verifier bytes while the same seam shows the hidden M line after the flag is cleared. Audit plus measured Git-exec denial blocks legacy Git; matched coverage-off runs go from 25 direct / 3 descendant / 25 Python launches to 0/0/0 three times. The unit-only drop (112 to 96 lines, branches 6 to 3) stays inside the real pipe runner, still exercised by other tests and each trusted verifier run. #627 remains Dev and #628 draft while whole-suite qualification is open."
+    }
+  ],
+  "round": "verifier-fixture-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "5473b273cdef8a22fdfa9611b8a4da21e65f49b299eb445cc4f0cf095f45e9d5",
+  "packet_bytes": 11769,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 13228,
+      "outputTokens": 7997,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02681036
+    }
+  },
+  "started_utc": "2026-12-02T07:32:04Z",
+  "ended_utc": "2026-12-02T07:34:15Z"
+}

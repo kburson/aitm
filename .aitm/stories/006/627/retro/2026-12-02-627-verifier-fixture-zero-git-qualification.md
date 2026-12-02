@@ -1,0 +1,7 @@
+# Trusted verifier checkout fixture qualification
+
+Three trusted-checkout cases retain exact committed verifier identity, raw current bytes, explicit dirty and hidden-status witnesses, and verifier refusal behavior. Their matched run fell from 25 direct and three descendant Git starts in 0.75 seconds to zero Git and a 0.02-second median. Coverage changes were limited to the native pipe runner. The production verifier and its signed attestation inputs are unchanged. [Local evidence](https://github.com/kburson/aitm/blob/6ad293c087c1c8581dd5a020ed8f6ddad3120152/.aitm/stories/006/627/retro/2026-12-02-627-verifier-fixture-local.md)
+
+Exact source 6824171219970325dc6794b20545b2b7b102df29 against a506d168498595d62bb7cc8ca36ad869e87065cd ran as 596ed23ecdc5da4018cc3ca69d934441e99f49dc and tree 6ed52eff6d1510b405263f237b0866407c7795f6. Both hosted workflows, Windows, portability, independent Grok 4.7 source acceptance, and the actual trusted verifier passed. Hosted Core is 1,494 unit and 16 integration, and Usage is 1,654 unit and 132 integration. [Repository CI](https://github.com/kburson/aitm/actions/runs/46833386866) · [Core CI](https://github.com/kburson/aitm/actions/runs/46833386895) · [Windows wheel](https://github.com/kburson/aitm/actions/runs/46833387119) · [Effort portability](https://github.com/kburson/aitm/actions/runs/46833386864)
+
+#627 stays Dev and #628 draft while the whole-suite limit remains unmet.
