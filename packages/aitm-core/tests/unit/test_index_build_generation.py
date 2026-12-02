@@ -238,4 +238,7 @@ def test_failed_recovery_build_never_switches_readers(generations, monkeypatch):
     assert unit.active_index(case.database) == case.previous
     assert case.pointer.read_bytes() == (case.previous.name + "\n").encode("ascii")
     assert case.previous.read_bytes() == b"previous generation"
-    assert case.candidate.read_bytes() == b"partial projection"
+    assert set(case.parent.iterdir()) - {case.candidate} == {
+        case.previous,
+        case.pointer,
+    }

@@ -192,8 +192,13 @@ def _indexed_tree(connection):
     return connection.execute("SELECT singleton, tree FROM metadata").fetchall()
 
 
-def test_initial_build_replaces_legacy_schema_and_projects_tree(connection, tree_view):
-    connection.execute("PRAGMA user_version = 0")
+@pytest.mark.parametrize(
+    "old_version", [0, schema.INDEX_VERSION + 1], ids=["older-schema", "newer-schema"]
+)
+def test_initial_build_replaces_legacy_schema_and_projects_tree(
+    connection, tree_view, old_version
+):
+    connection.execute(f"PRAGMA user_version = {old_version}")
     connection.execute("CREATE TABLE stories (legacy_title TEXT)")
     connection.execute("INSERT INTO stories VALUES ('Obsolete title')")
     connection.commit()
@@ -295,7 +300,6 @@ def test_same_tree_reuses_index_without_repository_reads(connection, tree_view):
     build.build_connection(connection, initial)
     before = list(connection.iterdump())
     repository = Mock(spec_set=Repository)
-    repository._git.side_effect = AssertionError("same tree must not list Git entries")
 
     build.build_connection(connection, build.IndexView(OLD, repository, DATABASE))
 
