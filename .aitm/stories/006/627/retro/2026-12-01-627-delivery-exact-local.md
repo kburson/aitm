@@ -1,0 +1,13 @@
+# C39 and C40 ordinary delivery and transformation local qualification
+
+C39 retains the real ordinary edge verifier, independent merge result, ordered parents and receipt digest. The installed route uses the compatible implementation binding and retained review, publishes the exact proof, and returns the same result on replay without moving either writer. The wrong-tree and forced-equivalent cases retain distinct refusal causes. Unknown remote, exact fast-forward and unreviewed manual conflict resolution remain covered. C40 keeps exact source commits, squash/rebase construction and independent approval, observes the real scratch directory and alternates protocol, and preserves the exact pack coordinates, isolation until materialization, source author metadata, and target unrelated bytes. Stale target and overlapping-byte refusals remain covered.
+
+The legacy pair passed in 18.77 seconds on macOS arm64 with 1,107 direct and 19 descendant Git starts, all during calls. The separate Python auditor saw 1,107 Git and three AITM launches. Legacy C39 exceeded five seconds at 14.53 seconds including setup and teardown. The three replacement samples passed in 0.32, 0.28 and 0.28 seconds with zero Git starts and zero audited process attempts. No replacement exceeded five seconds. Git-exec denial stopped the old fixture and passed the replacements. Git batch stdin and native launches outside both observers remain measurement gaps.
+
+Both workflow cases moved to Core unit. Core still collects 1,510 tests with 1,457 unit and 53 integration. All unit tests and eight Core tooling tests passed. Same-scope Core unit-only coverage increased from 15,435 to 15,517 of 18,178 lines and from 4,124 to 4,153 of 5,888 branches.
+
+Exact baseline b1f70c518afe58019132d0f2982b0be25d9fe500 and replacement 138f05e7c0bb5d27c46e351c842f8ad28d4ac323 used base a506d168498595d62bb7cc8ca36ad869e87065cd. Independent exact Grok 4.7 plan review passed before edits.
+
+- [Exact plan](../plan/2026-12-01-627-delivery-exact-plan.md) and [Grok 4.7 verdict](../attachments/2026-12-01-627-delivery-exact-local/delivery-exact-plan-review.json)
+- [Matched runtimes and counts](../attachments/2026-12-01-627-delivery-exact-local/delivery-exact-local-evidence.json), [per-node phase timings](../attachments/2026-12-01-627-delivery-exact-local/delivery-exact-node-timings.csv) and [legacy Git argv](../attachments/2026-12-01-627-delivery-exact-local/delivery-exact-before-git-argv.jsonl.gz)
+- [Unit-only coverage before](../attachments/2026-12-01-627-delivery-exact-local/delivery-exact-unit-coverage-before.json.gz) and [after](../attachments/2026-12-01-627-delivery-exact-local/delivery-exact-unit-coverage-after.json.gz)

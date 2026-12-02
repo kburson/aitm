@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "3baa6f5caf2429d0dc66b480f4f15acaf21e714de3ef384e914878606fb9cb27",
+  "response": "PASS. The plan keeps production, CLI, and CI unchanged, moves the C39 and C40 Git-backed workflows onto shared Core replay fixtures, and preserves all five C39 edges (wrong tree, exact ordinary result/parents/digest plus receipt replay and unknown remote, forced non-merge reflog, fast-forward source, manual conflict-resolution refusal) and the C40 squash/rebase mapping, isolated pack materialization, stale-target refusal, and overlapping-byte conflict refusal.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "3baa6f5caf2429d0dc66b480f4f15acaf21e714de3ef384e914878606fb9cb27",
+      "response": "PASS. The plan keeps production, CLI, and CI unchanged, moves the C39 and C40 Git-backed workflows onto shared Core replay fixtures, and preserves all five C39 edges (wrong tree, exact ordinary result/parents/digest plus receipt replay and unknown remote, forced non-merge reflog, fast-forward source, manual conflict-resolution refusal) and the C40 squash/rebase mapping, isolated pack materialization, stale-target refusal, and overlapping-byte conflict refusal."
+    }
+  ],
+  "round": "delivery-exact-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "5f4a02dc3eb838b211537808264ce4a3dd0f8f89f5d02278556c1063b5f15ea7",
+  "packet_bytes": 22856,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15381,
+      "outputTokens": 6102,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0244086
+    }
+  },
+  "started_utc": "2026-12-02T05:24:39Z",
+  "ended_utc": "2026-12-02T05:26:15Z"
+}
