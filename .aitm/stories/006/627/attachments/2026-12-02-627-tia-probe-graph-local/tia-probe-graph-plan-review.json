@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "a097a8bb8ae1c016589ad35b3c87f387f30c70b95f8f9c4be27f398f89e9b5e2",
+  "response": "PASS. No material behavior, scope, or qualification defect in the proposed two-test fixture change. Production probe/graph behavior, physical observations, namespaces, proofs, and non-Git containment stay in force; predecessor substitution is gated on unchanged inputs and repeated measurements; #627/#628 status and whole-suite qualification limits hold.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "a097a8bb8ae1c016589ad35b3c87f387f30c70b95f8f9c4be27f398f89e9b5e2",
+      "response": "PASS. No material behavior, scope, or qualification defect in the proposed two-test fixture change. Production probe/graph behavior, physical observations, namespaces, proofs, and non-Git containment stay in force; predecessor substitution is gated on unchanged inputs and repeated measurements; #627/#628 status and whole-suite qualification limits hold."
+    }
+  ],
+  "round": "tia-probe-graph-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "53255b9812245f7aba360250863237b8dbe78d670a4322dc87e4adc9a94a556a",
+  "packet_bytes": 2643,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 10467,
+      "outputTokens": 2067,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01283568
+    }
+  },
+  "started_utc": "2026-12-02T07:19:24Z",
+  "ended_utc": "2026-12-02T07:19:53Z"
+}
