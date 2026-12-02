@@ -1,7 +1,5 @@
 import json
 import re
-import subprocess
-import sys
 import tempfile
 import unittest
 from copy import deepcopy
@@ -138,18 +136,8 @@ class RendererFixture(unittest.TestCase):
         return self.view
 
     def run_cli(self, source, output):
-        return subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "tools.story_dashboard.render",
-                "--snapshot",
-                str(source),
-                "--output",
-                str(output),
-            ],
-            capture_output=True,
-            text=True,
+        return self.git.invoke_cli(
+            "tools.story_dashboard.render", "--snapshot", source, "--output", output
         )
 
     def test_offline_render_and_escaped_evidence(self):
