@@ -1,0 +1,22 @@
+{
+  "issue": 635,
+  "pull_request": 698,
+  "disposition": "accepted",
+  "base": "1bdc156e5df2d6c01e370161826a5aae51b84393",
+  "head": "040919da87fab6b445ca8e10068edf85c71329fb",
+  "tested_merge": "7d3eddb4089c63baa7b6455d79ce50eb793997bb",
+  "reviewed_tree": "7bcdce2b92b35562b85176bb042fe11fe3b04706",
+  "source_review": {
+    "verdict": "PASS",
+    "reviewer": "Independent Codex reviewer",
+    "scope": "Exact committed source diff and seven macOS/Linux fast-unit catalog entries",
+    "response": "The committed patch matches the reviewed tests, including the directory preservation check, and adds exactly seven fast-unit catalog entries for macOS and Linux. No blocking findings. The exact diff passed git diff --check."
+  },
+  "plan_review": "../../plan/2026-12-02-install-unit-pilot-review.json",
+  "trusted_verifier": "trusted-verifier.json",
+  "hosted_runs": {
+    "CI": 46905436062,
+    "Core CI": 46905436227,
+    "Effort portability": 46905436087
+  }
+}
