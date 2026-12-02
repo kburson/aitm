@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "cd465086ad23eb88802d2934a632be5a41dee650",
+  "merge": "75dc2eafc15c810fac6b7801245e37c152c9c526",
+  "tree": "a51b589060339ea8b7be296dfb65c94b8e8b430f",
+  "decision": "PASS",
+  "response": "PASS. Scoped delta is only tests/integration/test_c36.py, test_c37.py, and new tests/support/native_containment.py; production admission, capture, provisioning, execution, receipts, probes, and CI controls are untouched, matching identical Core unit-only coverage (14696/18178 lines, 77.33732236350038%, 3916/5888 branches, 66.50815217391305%). Both cases stay in the integration lane. macOS and Linux verify.py bodies are byte-for-byte the predecessor scripts (package value, scratch write, stat/read/write or exists refusal, source and dependency immutability, network refusal, descendant denial, stdout marker); no sandbox operation was added. Git setup, push, clone, and live topology are removed. use_contained_policy rewrites assurance to contained and prepare_network to allow through the C35 committed-policy reader and seeds story/binding/generation/session args. stage_captured_source locks against the loopback wheel, then install_tree commits pyproject.toml, uv.lock, and verify.py at the adapter seam. qualify_bootstrap uses a separate BootstrapRepository, seeds .gitignore, dispatches setup.Repository and init.Repository by source path, runs real preflight_policy and validate_history, and lands the captured policy then the exact contained .aitm.toml bytes; init stays publication pending then local completed with the original macOS sandbox-exec or Linux Bubblewrap evidence. Doctor, prepare, and test go through in-process build_cli. Unavailable Bubblewrap still returns lane-probe, local unavailable, unchanged tip, and checks == {probe}. Qualified paths keep /usr/bin/sandbox-exec or /usr/bin/bwrap, proven_assurance contained, receipt source, one verify plus probe, stdout contained descendant, and unchanged outside-fixture bytes, with no outer sandbox. native_processes allowlists only resolved uv lock, uv sync, uv --version, and those native argv shapes; posix_spawn is only (uv, --version), matching the forked Linux dual audit of Popen plus posix_spawn for that same uv version; os.exec/fork/forkpty/spawn/system fail closed. Nine coverage-off samples are three triples (python launches 22, 39, 3; git direct 0; descendants 0; walls about 2.01/1.64/0.82, 1.88/1.68/0.84, 1.89/1.63/0.82) against legacy 101.14s/6517+259, 16.03s/6517+259, and 5.38s/1912+130. Git-exec denial still blocks legacy Git and the replacements pass. No observer gap beyond that disclosed uv-version double event. Keep draft and Dev while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "cd465086ad23eb88802d2934a632be5a41dee650",
+      "merge": "75dc2eafc15c810fac6b7801245e37c152c9c526",
+      "tree": "a51b589060339ea8b7be296dfb65c94b8e8b430f",
+      "decision": "PASS",
+      "response": "PASS. Scoped delta is only tests/integration/test_c36.py, test_c37.py, and new tests/support/native_containment.py; production admission, capture, provisioning, execution, receipts, probes, and CI controls are untouched, matching identical Core unit-only coverage (14696/18178 lines, 77.33732236350038%, 3916/5888 branches, 66.50815217391305%). Both cases stay in the integration lane. macOS and Linux verify.py bodies are byte-for-byte the predecessor scripts (package value, scratch write, stat/read/write or exists refusal, source and dependency immutability, network refusal, descendant denial, stdout marker); no sandbox operation was added. Git setup, push, clone, and live topology are removed. use_contained_policy rewrites assurance to contained and prepare_network to allow through the C35 committed-policy reader and seeds story/binding/generation/session args. stage_captured_source locks against the loopback wheel, then install_tree commits pyproject.toml, uv.lock, and verify.py at the adapter seam. qualify_bootstrap uses a separate BootstrapRepository, seeds .gitignore, dispatches setup.Repository and init.Repository by source path, runs real preflight_policy and validate_history, and lands the captured policy then the exact contained .aitm.toml bytes; init stays publication pending then local completed with the original macOS sandbox-exec or Linux Bubblewrap evidence. Doctor, prepare, and test go through in-process build_cli. Unavailable Bubblewrap still returns lane-probe, local unavailable, unchanged tip, and checks == {probe}. Qualified paths keep /usr/bin/sandbox-exec or /usr/bin/bwrap, proven_assurance contained, receipt source, one verify plus probe, stdout contained descendant, and unchanged outside-fixture bytes, with no outer sandbox. native_processes allowlists only resolved uv lock, uv sync, uv --version, and those native argv shapes; posix_spawn is only (uv, --version), matching the forked Linux dual audit of Popen plus posix_spawn for that same uv version; os.exec/fork/forkpty/spawn/system fail closed. Nine coverage-off samples are three triples (python launches 22, 39, 3; git direct 0; descendants 0; walls about 2.01/1.64/0.82, 1.88/1.68/0.84, 1.89/1.63/0.82) against legacy 101.14s/6517+259, 16.03s/6517+259, and 5.38s/1912+130. Git-exec denial still blocks legacy Git and the replacements pass. No observer gap beyond that disclosed uv-version double event. Keep draft and Dev while the suite launch budget is open."
+    }
+  ],
+  "round": "native-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "6ba095b28ed03308e546fe1bde578d016994cc57eb7473e718f3692e575653db",
+  "packet_bytes": 38799,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 20416,
+      "outputTokens": 13306,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04252856
+    }
+  },
+  "started_utc": "2026-12-02T04:16:40Z",
+  "ended_utc": "2026-12-02T04:20:21Z"
+}

@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "1a71f88b2805e5207cd3709827f0fc8e0c6165a8",
+  "merge": "1926fcf1f0f41d4cbcab22d37202ac4fefb81dc1",
+  "tree": "7a213c03d8534e3808b749c6f9c86ca361e05e4c",
+  "decision": "PASS",
+  "response": "PASS. The revised exact head keeps the qualified C36/C37 containment replacement and adds one Linux unavailable-branch assertion, assert \"verify\" not in checks, after the existing lane-probe, local unavailable, and immutable planning-tip checks. That assertion matches the hosted Core CI failure at test_c37.py line 46 and the disposable helper-unavailable reproduction: Bubblewrap cannot execute, checks stays empty, and the branch must not demand a verification or probe process. select_lane(\"contained\").probe() still runs, doctor and test still require the lane-probe pending token, AITM_REQUIRE_LINUX_CONTAINMENT still guards the skip, and the tip comparison remains authority.repo.tip().\n\nThe full scoped delta matches plan 11ca8370 and the predecessor cases. Both tests stay in the integration lane with the original darwin and linux skips. macOS and Linux verify.py bodies are unchanged, including package value, scratch write, outside read/stat/write refusal, source and dependency immutability, network refusal, namespace separation, remount and unshare refusal, and inherited descendant denial. stage_captured_source seeds those same script bytes plus pyproject and uv.lock through the C35 install tree. use_contained_policy admits contained assurance and prepare_network allow through the committed-policy reader. qualify_bootstrap uses a separate BootstrapRepository, real journal landing, exact contained config bytes, path-dispatched production Repository, and real preflight and history. cli still drives init, doctor, test prepare, and test in process. Receipts still require proven contained assurance, the seeded source, one verify launch plus a probe on the positive path, /usr/bin/sandbox-exec or /usr/bin/bwrap, exact stdout, and unchanged outside-fixture bytes. The process guard allows only the approved uv lock, uv sync, uv --version, and native argument shapes. No production AITM or CI control changes, and no new sandbox operation is added.\n\nSupplied proof holds. Legacy rows remain 101.14s/6517/259, 16.03s/6517/259, and 5.38s/1912/130. The nine fresh coverage-off samples repeat macOS, Linux qualified, and Linux default with Git direct and descendant counts at 0, Python attempts 22, 39, and 3, and walls about 1.87s, 1.65s, and 0.83s. Git-exec denial blocks legacy Git while every replacement passes. Comparable Core unit-only coverage is identical at 14696/18178 lines and 3916/5888 branches. Draft and Dev stay in place while the full-suite launch budget is open. No material defect remains in the revised exact source.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "1a71f88b2805e5207cd3709827f0fc8e0c6165a8",
+      "merge": "1926fcf1f0f41d4cbcab22d37202ac4fefb81dc1",
+      "tree": "7a213c03d8534e3808b749c6f9c86ca361e05e4c",
+      "decision": "PASS",
+      "response": "PASS. The revised exact head keeps the qualified C36/C37 containment replacement and adds one Linux unavailable-branch assertion, assert \"verify\" not in checks, after the existing lane-probe, local unavailable, and immutable planning-tip checks. That assertion matches the hosted Core CI failure at test_c37.py line 46 and the disposable helper-unavailable reproduction: Bubblewrap cannot execute, checks stays empty, and the branch must not demand a verification or probe process. select_lane(\"contained\").probe() still runs, doctor and test still require the lane-probe pending token, AITM_REQUIRE_LINUX_CONTAINMENT still guards the skip, and the tip comparison remains authority.repo.tip().\n\nThe full scoped delta matches plan 11ca8370 and the predecessor cases. Both tests stay in the integration lane with the original darwin and linux skips. macOS and Linux verify.py bodies are unchanged, including package value, scratch write, outside read/stat/write refusal, source and dependency immutability, network refusal, namespace separation, remount and unshare refusal, and inherited descendant denial. stage_captured_source seeds those same script bytes plus pyproject and uv.lock through the C35 install tree. use_contained_policy admits contained assurance and prepare_network allow through the committed-policy reader. qualify_bootstrap uses a separate BootstrapRepository, real journal landing, exact contained config bytes, path-dispatched production Repository, and real preflight and history. cli still drives init, doctor, test prepare, and test in process. Receipts still require proven contained assurance, the seeded source, one verify launch plus a probe on the positive path, /usr/bin/sandbox-exec or /usr/bin/bwrap, exact stdout, and unchanged outside-fixture bytes. The process guard allows only the approved uv lock, uv sync, uv --version, and native argument shapes. No production AITM or CI control changes, and no new sandbox operation is added.\n\nSupplied proof holds. Legacy rows remain 101.14s/6517/259, 16.03s/6517/259, and 5.38s/1912/130. The nine fresh coverage-off samples repeat macOS, Linux qualified, and Linux default with Git direct and descendant counts at 0, Python attempts 22, 39, and 3, and walls about 1.87s, 1.65s, and 0.83s. Git-exec denial blocks legacy Git while every replacement passes. Comparable Core unit-only coverage is identical at 14696/18178 lines and 3916/5888 branches. Draft and Dev stay in place while the full-suite launch budget is open. No material defect remains in the revised exact source."
+    }
+  ],
+  "round": "native-source-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "2df66bf7d451c7e1ab0aa0e8ac0696b4157397be94493427b07bc65b72551c9c",
+  "packet_bytes": 39262,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 20506,
+      "outputTokens": 6727,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0291686
+    }
+  },
+  "started_utc": "2026-12-02T04:21:16Z",
+  "ended_utc": "2026-12-02T04:23:06Z"
+}
