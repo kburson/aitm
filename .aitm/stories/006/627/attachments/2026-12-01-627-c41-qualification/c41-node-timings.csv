@@ -1,0 +1,8 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c41-before,packages/aitm-core/tests/integration/test_c41.py::test_git_managed_delivery_recovers_single_effect_and_fences_interference,0.0006144996732473373,148.23561070859432,0.00021525006741285324,148.23644045833498,148.241363,9428,279,0,9707,0
+c41-after-1,packages/aitm-core/tests/unit/test_c41_workflow.py::test_managed_delivery_recovers_single_effect[interference],0.0004502078518271446,0.04319566674530506,0.00010191649198532104,0.04374779108911753,0.044336,0,0,0,0,0
+c41-after-1,packages/aitm-core/tests/unit/test_c41_workflow.py::test_managed_delivery_recovers_single_effect[lost-ack],0.0007428750395774841,0.07517141569405794,0.00012533366680145264,0.07603962440043688,0.080286,0,0,0,0,0
+c41-after-2,packages/aitm-core/tests/unit/test_c41_workflow.py::test_managed_delivery_recovers_single_effect[interference],0.0004619155079126358,0.04561625048518181,0.00013979244977235794,0.0462179584428668,0.04694,0,0,0,0,0
+c41-after-2,packages/aitm-core/tests/unit/test_c41_workflow.py::test_managed_delivery_recovers_single_effect[lost-ack],0.0007548751309514046,0.07985329255461693,0.00013745948672294617,0.08074562717229128,0.084958,0,0,0,0,0
+c41-after-3,packages/aitm-core/tests/unit/test_c41_workflow.py::test_managed_delivery_recovers_single_effect[interference],0.0006998749449849129,0.04224949982017279,0.0001312093809247017,0.0430805841460824,0.043745,0,0,0,0,0
+c41-after-3,packages/aitm-core/tests/unit/test_c41_workflow.py::test_managed_delivery_recovers_single_effect[lost-ack],0.000675625167787075,0.07146395836025476,0.00010299962013959885,0.07224258314818144,0.076022,0,0,0,0,0

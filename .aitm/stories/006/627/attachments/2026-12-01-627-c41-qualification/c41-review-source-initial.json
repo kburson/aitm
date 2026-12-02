@@ -1,0 +1,25 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "dbe42bd5d13e56b084a9ad03c91bfb4890261b82",
+  "merge": "da0ac149ef41f286d5deb26b9c97e8841ec37516",
+  "tree": "f4b5212ed2bd78b0dd43cc0ad27e273e62b544e7",
+  "decision": "PASS",
+  "response": "PASS against base a506d168498595d62bb7cc8ca36ad869e87065cd, head dbe42bd5d13e56b084a9ad03c91bfb4890261b82, merge da0ac149ef41f286d5deb26b9c97e8841ec37516, and tree f4b5212ed2bd78b0dd43cc0ad27e273e62b544e7. No blocker. The scoped delta preserves the legacy C41 material behavior and matches plan d32c312fda4517a3f6a94f87ba1434f275fc23ec137bd318d345d3ee53e9ac97.\n\nThe integration node is removed and replaced by one parametrized unit test with lost-ack and interference outcomes. Fixture Git responses live in tests/support/c41.py on the in-memory planning repository. Production policy load, promote, admission, claim bytes, ref gate, lock, postcheck, JSON fence, _cas_target, reconcile_delivery, and execute_delivery stay on the real controller. The Git double supplies observations only: no verdict, claim, fence, or proof.\n\nSeeded state has distinct base, reviewed feature bytes, and a later descendant, plus an independent verification ref. Promote runs with the explicit candidate guard and must complete before the activated-review seed. Refresh uses typed RefreshedViews. The target CAS match is the production argv update-ref --no-deref --create-reflog -m aitm-managed-delivery:DIGEST TARGET RESULT BASE, and the callback checks canonical claim bytes, grant, binding, code revision, admission readback, and shared tip before either effect. Lost ACK records the ref update and reflog marker, then raises OSError. Interference records both effects, marks the racer checkout, and returns success. The stdin fence transaction is a separate start/create old/create observed/prepare/commit path.\n\nLost ACK first maps checkout exclusion to CLI CONFLICT with an absent claim, unchanged target, and zero target updates; the next CLI call is UNAVAILABLE with the lost-ACK text and the target at the reviewed result. The ordinary first-parent advance keeps the verification ref and untouched file. reconcile_delivery and execute_delivery both return verified with the same managed-git proof, result commit/tree, previous target, one verified event, one canonical proof publication, no fence, and no second target CAS. The target remains the later descendant. Interference returns CLI CONFLICT and historical on both entry points, keeps one CAS, and leaves a real fence whose old, observed, candidate, racer path, and both recovery refs match the production receipt, with no verified event or proof publication.\n\nA case-wide audit hook is installed before seeded setup and cleared at teardown for subprocess and process-spawn events. Supplied samples go from 149.47s and 9428/279/9430 launches to three coverage-off runs at 0.47s, 0.38s, and 0.37s with all launch counts at 0. The legacy node fails closed under Git denial and both replacements pass. Core unit coverage moves from 12359/18178 lines and 3112/5888 branches to 12827/18178 and 3240/5888, with the same denominator and an unchanged gate. Unit passes move from 1406 to 1408. Draft #628 and Dev #627 remain correct while full-suite and endpoint limits are open.",
+  "round": "source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "2be7ccff5fbbfe84df2dfab2b929485eaad213e78831b00c51e4de054da0fedb",
+  "packet_bytes": 69635,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 26944,
+      "outputTokens": 31236,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0835448
+    }
+  },
+  "started_utc": "2026-12-02T02:09:26Z",
+  "ended_utc": "2026-12-02T02:18:17Z"
+}
