@@ -1,6 +1,4 @@
 import json
-import os
-import subprocess
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
@@ -23,6 +21,7 @@ from tia.snapshot import (
     ProbeRequest,
     resolve,
 )
+from tia_git_fixture import TiaRepository, guard_processes
 
 _CI = Path(__file__).resolve().parents[1]
 _SUITES = (_CI / "tia/suites.json").read_bytes()
@@ -64,60 +63,38 @@ def _encode(value):
     ).encode("utf-8")
 
 
-def _git(repo, *args, data=None):
-    env = {key: val for key, val in os.environ.items() if not key.startswith("GIT_")}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    return (
-        subprocess.run(
-            ["/usr/bin/git", "-C", str(repo), *args],
-            input=data,
-            check=True,
-            capture_output=True,
-            env=env,
-        )
-        .stdout.decode()
-        .strip()
-    )
-
-
 def _write(repo, name, data):
-    path = repo / name
+    path = repo.root / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
 
 
 @pytest.fixture
-def repo(tmp_path):
-    _git(tmp_path, "init", "-q", "-b", "trunk")
-    _git(tmp_path, "config", "user.name", "Fixture")
-    _git(tmp_path, "config", "user.email", "fixture@example.test")
+def repo(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
+    repository = TiaRepository(tmp_path, monkeypatch)
     policy = json.loads(_CI103)
     for node in [*policy["required_tests"], _CLI, _OPTIONAL, _NODE]:
-        _write(tmp_path, node.split("::", 1)[0], b"")
+        _write(repository, node.split("::", 1)[0], b"")
     for helper in json.loads(_SUITES)["profiles"]["ci-helpers"]["targets"]:
-        _write(tmp_path, helper, b"")
-    return tmp_path
-
-
-def _commit(repo):
-    _git(repo, "add", "--all")
-    _git(repo, "commit", "-qm", "fixture")
-    return _git(repo, "rev-parse", "HEAD")
+        _write(repository, helper, b"")
+    return repository
 
 
 def _snapshots(repo, base, role="local-effective"):
     if role == "local-effective":
-        return resolve(repo, LocalRequest(_REPO, role, base))
-    head = _commit(repo)
-    tree = _git(repo, "rev-parse", "HEAD^{tree}")
+        return resolve(repo.root, LocalRequest(_REPO, role, base))
+    head = repo.commit()
+    tree = repo.tree(head)
     if role == "pr-tested":
-        tested = _git(repo, "commit-tree", tree, "-p", base, "-p", head, "-m", "PR")
+        tested = repo.commit_tree(tree, (base, head), "PR")
         ref = "refs/pull/142/merge"
     else:
         tested, head, ref = head, None, "refs/heads/trunk"
     binding = HostedBinding(_REPO, ref, 102, 3, base, tested, tree, head)
     return resolve(
-        repo, HostedRequest(_REPO, role, ref, 102, 3, base, tested, tree, head, binding)
+        repo.root,
+        HostedRequest(_REPO, role, ref, 102, 3, base, tested, tree, head, binding),
     )
 
 
@@ -247,7 +224,7 @@ def _reencode_candidate(pair, policy, mutation):
 
 @pytest.mark.parametrize("role", ["local-effective", "pr-tested", "trunk-tested"])
 def test_binds_independent_endpoint_inventories(repo, role):
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, _TARGET, b"VALUE = 1\n")
     before, after = _snapshots(repo, base, role)
     pair, policy = _inputs(before, after)
@@ -272,7 +249,7 @@ def test_binds_independent_endpoint_inventories(repo, role):
     ],
 )
 def test_stale_hosted_collection_expectation_is_unavailable(repo, field, value):
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, _TARGET, b"VALUE = 1\n")
     before, after = _snapshots(repo, base, "pr-tested")
     pair, policy = _inputs(before, after)
@@ -289,7 +266,7 @@ def test_stale_hosted_collection_expectation_is_unavailable(repo, field, value):
 
 
 def test_bad_before_expectation_runs_every_candidate_lane(repo):
-    base = _commit(repo)
+    base = repo.commit()
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
     result = select(
@@ -311,7 +288,7 @@ def test_bad_before_expectation_runs_every_candidate_lane(repo):
     "fault", ["digest", "canonical", "lane", "policy", "mandatory", "row"]
 )
 def test_candidate_inventory_must_be_complete_and_exact(repo, fault):
-    base = _commit(repo)
+    base = repo.commit()
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
     if fault == "digest":
@@ -387,10 +364,17 @@ def _witnesses(result, path, key=_key(_NODE)):
 def test_renamed_module_selects_former_consumer(repo):
     _write(repo, "src/old.py", b"VALUE = 1\n")
     _write(repo, _TARGET, b"import old\n")
-    base = _commit(repo)
-    _git(repo, "mv", "src/old.py", "src/new.py")
+    base = repo.commit()
+    repo.rename("src/old.py", "src/new.py")
     _write(repo, _TARGET, b"import new\n")
     before, after = _snapshots(repo, base)
+    (staged,) = after.provenance.staged_changes
+    assert (staged.status, staged.old.path, staged.new.path) == (
+        "R",
+        b"src/old.py",
+        b"src/new.py",
+    )
+    assert staged.old.content_id == staged.new.content_id
     pair, policy = _inputs(before, after)
     result = select(before, after, pair, replace(policy, provider=_provider()))
     assert result.mode == "selected"
@@ -417,7 +401,7 @@ def test_direct_and_multihop_exact_witnesses(repo):
     fixture_test = _PRODUCT + "test_claude.py"
     fixture_key = _key(fixture_test + "::test_fixture[two]")
     _write(repo, fixture_test, b"")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"import a\nVALUE = 2\n")
     before, after = _snapshots(repo, base)
     old, old_expected = _inventory(before, extra=(_NODE, fixture_key[3]))
@@ -450,7 +434,7 @@ def test_direct_and_multihop_exact_witnesses(repo):
 def test_cross_package_declared_subprocess_path(repo):
     cli = "packages/aitm-usage/src/aitm_usage/cli.py"
     _write(repo, cli, b"VALUE = 1\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, cli, b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -475,8 +459,8 @@ def test_deleted_source_keeps_only_surviving_former_witnesses(repo):
     other = _TARGET + "::test_use[two]"
     _write(repo, "src/retired.py", b"VALUE = 1\n")
     _write(repo, _TARGET, b"import retired\n")
-    base = _commit(repo)
-    (repo / "src/retired.py").unlink()
+    base = repo.commit()
+    (repo.root / "src/retired.py").unlink()
     _write(repo, _TARGET, b"VALUE = 1\n")
     before, after = _snapshots(repo, base)
     old, old_expected = _inventory(before, extra=(_NODE, other))
@@ -496,7 +480,7 @@ def test_deleted_source_keeps_only_surviving_former_witnesses(repo):
 def test_known_edge_plus_unbounded_reader_runs_full(repo):
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, _TARGET, b"import leaf\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     suite = json.loads(_SUITES)
@@ -542,7 +526,7 @@ def test_bounded_reader_matches_a_transitive_consumer_by_path_components(
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, "src/transit.py", b"import leaf\n")
     _write(repo, _TARGET, b"import transit\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -566,7 +550,7 @@ def test_missing_declaration_only_matters_when_an_endpoint_is_reached(
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, "src/transit.py", b"import leaf\n")
     _write(repo, _TARGET, b"import transit\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -583,7 +567,7 @@ def test_missing_declaration_only_matters_when_an_endpoint_is_reached(
 
 def test_changed_test_and_non_test_disposition(repo):
     _write(repo, "guide.md", b"old")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "guide.md", b"new")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(
@@ -611,7 +595,7 @@ def test_unsupported_no_impact_claims_run_full(repo, kind):
     _write(repo, dependency, b"VALUE = 1\n")
     if kind == "conflicting-non-test":
         _write(repo, _TARGET, b"import test_accounting\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, dependency, b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -647,8 +631,8 @@ def test_no_tests_requires_positive_classification():
 def test_required_row_removal_retains_verified_deleted_source(repo, changed_policy):
     removed_source = _PRODUCT + "test_service_process.py"
     removed = removed_source + "::test_real_service_crash_enrollment_and_private_state"
-    base = _commit(repo)
-    (repo / removed_source).unlink()
+    base = repo.commit()
+    (repo.root / removed_source).unlink()
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
     if changed_policy:
@@ -677,7 +661,7 @@ def test_required_row_removal_retains_verified_deleted_source(repo, changed_poli
 
 def test_allowed_skip_is_kept_and_same_key_disposition_change_runs_full(repo):
     _write(repo, _PRODUCT + "test_install.py", b"VALUE = 1\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, _PRODUCT + "test_install.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     ci103 = json.loads(_CI103)
@@ -701,7 +685,7 @@ def test_declared_fixture_cross_package(repo):
     fixture = _PRODUCT + "conftest.py"
     _write(repo, dependency, b"{}")
     _write(repo, fixture, b"")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, dependency, b'{"changed":true}')
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -723,7 +707,7 @@ def test_declared_fixture_cross_package(repo):
 def test_contradictory_pair_cannot_supply_before_witnesses(repo, fault):
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, _TARGET, b"import leaf\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     if fault == "duplicate-change":
@@ -741,22 +725,15 @@ def test_contradictory_pair_cannot_supply_before_witnesses(repo, fault):
 
 
 def test_raw_hosted_path_never_matches_a_display_spelling(repo):
-    base = _commit(repo)
+    base = repo.commit()
     path = b"guide-\xff.md"
-    blob = _git(repo, "hash-object", "-w", "--stdin", data=b"new")
-    _git(
-        repo,
-        "update-index",
-        "-z",
-        "--index-info",
-        data=f"100644 {blob}\t".encode() + path + b"\0",
-    )
-    tree = _git(repo, "write-tree")
-    head = _git(repo, "commit-tree", tree, "-p", base, "-m", "raw path")
+    repo.add_blob(path, b"new")
+    tree = repo.write_tree()
+    head = repo.commit_tree(tree, (base,), "raw path")
     ref = "refs/heads/trunk"
     binding = HostedBinding(_REPO, ref, 102, 3, base, head, tree)
     before, after = resolve(
-        repo,
+        repo.root,
         HostedRequest(
             _REPO, "trunk-tested", ref, 102, 3, base, head, tree, None, binding
         ),
@@ -787,7 +764,7 @@ def test_raw_hosted_path_never_matches_a_display_spelling(repo):
 def test_invalid_manifest_cannot_narrow_selection(repo, manifest):
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, _TARGET, b"import leaf\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -800,7 +777,7 @@ def test_invalid_manifest_cannot_narrow_selection(repo, manifest):
 def test_inventory_test_outside_all_qualified_pytest_scopes_forces_full(repo):
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, _TARGET, b"import leaf\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
     before, after = _snapshots(repo, base)
     pair, policy = _inputs(before, after)
@@ -830,9 +807,9 @@ def test_project_manifest_traces_measured_grok_fixture(repo):
     for declaration in json.loads(manifest)["edges"]:
         for field in ("consumer", "input"):
             endpoint = declaration[field]
-            if not (repo / endpoint).exists():
+            if not (repo.root / endpoint).exists():
                 _write(repo, endpoint, b"")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, fixture, b'[{"requestId":"changed"}]')
     before, after = _snapshots(repo, base)
     old, old_expected = _inventory(before, extra=(_NODE, _OPTIONAL, node))
@@ -890,10 +867,10 @@ def test_probe_falls_back_with_direct_and_hidden_obligations(repo, hidden_source
     _write(repo, "src/pkg/changed.py", changed_module(True))
     _write(repo, _TARGET, b"from pkg import changed\ndef test_use(): assert changed\n")
     _write(repo, hidden, hidden_source)
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/pkg/changed.py", changed_module(False))
-    _commit(repo)
-    before, after = resolve(repo, ProbeRequest(_REPO, "head", base))
+    repo.commit()
+    before, after = resolve(repo.root, ProbeRequest(_REPO, "head", base))
     old, old_expected = _inventory(before, extra=(_NODE, _OPTIONAL, node))
     new, new_expected = _inventory(after, extra=(_NODE, _OPTIONAL, node))
     provider = replace(_GRAPH, external_modules=("importlib", "pytest"))
@@ -915,19 +892,19 @@ def test_probe_falls_back_with_direct_and_hidden_obligations(repo, hidden_source
 
 def test_probe_pr_path_mismatch_keeps_complete_candidate_assignment(repo):
     _write(repo, "deleted.txt", b"delete on head only\n")
-    divergence = _commit(repo)
+    divergence = repo.commit()
     _write(repo, "base.txt", b"base advance\n")
-    base = _commit(repo)
-    _git(repo, "checkout", "--detach", divergence)
-    (repo / "deleted.txt").unlink()
-    head = _commit(repo)
-    _git(repo, "checkout", "--detach", base)
+    base = repo.commit()
+    repo.detach(divergence)
+    (repo.root / "deleted.txt").unlink()
+    head = repo.commit()
+    repo.detach(base)
     _write(repo, _TARGET, b"VALUE = 1\n")
-    kept = _commit(repo)
-    tested_tree = _git(repo, "rev-parse", f"{kept}^{{tree}}")
-    tested = _git(repo, "commit-tree", tested_tree, "-p", base, "-p", head, "-m", "PR")
+    kept = repo.commit()
+    tested_tree = repo.tree(kept)
+    tested = repo.commit_tree(tested_tree, (base, head), "PR")
     before, after = resolve(
-        repo, ProbeRequest(_REPO, "pr", base, head, tested, tested_tree)
+        repo.root, ProbeRequest(_REPO, "pr", base, head, tested, tested_tree)
     )
     pair, policy = _inputs(before, after)
     result = select(before, after, pair, policy)
@@ -945,10 +922,10 @@ def test_probe_shared_input_forces_full_when_reached_transitively(repo):
     _write(repo, "src/leaf.py", b"VALUE = 1\n")
     _write(repo, "src/transit.py", b"import leaf\n")
     _write(repo, _TARGET, b"import transit\n")
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    _commit(repo)
-    before, after = resolve(repo, ProbeRequest(_REPO, "head", base))
+    repo.commit()
+    before, after = resolve(repo.root, ProbeRequest(_REPO, "head", base))
     pair, policy = _inputs(before, after)
     manifest = _manifest(rules=[_rule("conditional", "src/transit.py", "shared-input")])
     result = select(before, after, pair, replace(policy, manifest=manifest))
@@ -1002,10 +979,10 @@ def test_probe_import_uncertainty_matches_the_target_or_reached_reader(
     )
     _write(repo, _TARGET, direct_import)
     _write(repo, hidden, source)
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, path, b"VALUE = 1\n")
-    _commit(repo)
-    before, after = resolve(repo, ProbeRequest(_REPO, "head", base))
+    repo.commit()
+    before, after = resolve(repo.root, ProbeRequest(_REPO, "head", base))
     old, old_expected = _inventory(before, extra=(_NODE, _OPTIONAL, node))
     new, new_expected = _inventory(after, extra=(_NODE, _OPTIONAL, node))
     provider = replace(_GRAPH, external_modules=("importlib",))
@@ -1045,10 +1022,10 @@ def test_probe_cannot_discard_imports_through_a_mutated_package_path(repo):
     _write(
         repo, hidden, b"import pkg.leaf\ndef test_hidden(): assert pkg.leaf.enabled\n"
     )
-    base = _commit(repo)
+    base = repo.commit()
     _write(repo, "src/alt/leaf.py", b"enabled = False\n")
-    _commit(repo)
-    before, after = resolve(repo, ProbeRequest(_REPO, "head", base))
+    repo.commit()
+    before, after = resolve(repo.root, ProbeRequest(_REPO, "head", base))
     old, old_expected = _inventory(before, extra=(_NODE, _OPTIONAL, node))
     new, new_expected = _inventory(after, extra=(_NODE, _OPTIONAL, node))
     provider = replace(_GRAPH, external_modules=("pathlib",))

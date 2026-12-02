@@ -8,6 +8,7 @@ from uuid import UUID
 
 import pytest
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
+from publication_git_fixture import publication_git as publication_git
 
 from aitm_usage.effort import session_publication as publication
 from aitm_usage.effort.receipts import Outcome, Role, TimeBasis, UsageScope
@@ -25,25 +26,16 @@ def git(repo: Path, *args: str) -> str:
 
 
 @pytest.fixture
-def repo_pair(tmp_path):
-    remote = tmp_path / "remote.git"
-    checkout = tmp_path / "checkout"
-    remote.mkdir()
-    checkout.mkdir()
-    git(remote, "init", "--bare")
-    git(checkout, "init", "-b", "planning")
-    git(checkout, "config", "user.email", "test@example.invalid")
-    git(checkout, "config", "user.name", "AITM test")
-    git(checkout, "remote", "add", "origin", str(remote))
+def repo_pair(publication_git):
+    git = publication_git
+    checkout = git.checkout("checkout")
     for story in (457, 458):
-        path = checkout / f".aitm/stories/004/{story}"
+        path = checkout.root / f".aitm/stories/004/{story}"
         path.mkdir(parents=True)
         (path / "story.md").write_text(f'---\nid: {story}\ntitle: "test"\n---\n')
-    git(checkout, "add", ".aitm")
-    git(checkout, "commit", "-m", "planning fixture")
-    git(checkout, "push", "origin", f"{PLANNING}:{PLANNING}")
-    git(checkout, "switch", "-c", "work")
-    return checkout, remote
+    git.commit(checkout, "planning fixture")
+    git.push(checkout)
+    return checkout, git
 
 
 def receipt(identity="a" * 64, *, revision=1, story=457, marker="one", previous=None):
@@ -79,23 +71,23 @@ def receipt(identity="a" * 64, *, revision=1, story=457, marker="one", previous=
 
 
 def test_publishes_once_without_touching_worktree(repo_pair):
-    checkout, remote = repo_pair
+    work, git = repo_pair
+    checkout, remote = work.root, git.remote
     (checkout / STORY / "story.md").write_text("uncommitted local edit\n")
-    before = git(checkout, "status", "--porcelain=v1")
+    before = work.caller_state()
     item = receipt()
     tip = publish_receipts(checkout, str(remote), PROJECT, [item])
-    assert git(remote, "rev-parse", PLANNING) == tip
-    content = git(remote, "show", f"{PLANNING}:{item.path}")
-    assert content.encode() == item.data
+    assert git.tip == tip
+    assert git.read(tip, item.path) == item.data
     assert publish_receipts(checkout, str(remote), PROJECT, [item]) == tip
-    assert git(checkout, "status", "--porcelain=v1") == before
-    assert git(checkout, "branch", "--show-current") == "work"
-    assert git(checkout, "for-each-ref", "refs/aitm/session-publication") == ""
+    assert work.caller_state() == before
+    assert work.branch == "work"
+    assert not work.refs
 
     second = receipt(revision=2, previous=hashlib.sha256(item.data).hexdigest())
     tip = publish_receipts(checkout, str(remote), PROJECT, [second])
     for landed in (item, second):
-        assert git(remote, "show", f"{tip}:{landed.path}").encode() == landed.data
+        assert git.read(tip, landed.path) == landed.data
 
     with pytest.raises(ValueError, match="conflicting immutable"):
         publish_receipts(
@@ -104,19 +96,12 @@ def test_publishes_once_without_touching_worktree(repo_pair):
             PROJECT,
             [receipt("b" * 64), receipt(marker="conflict")],
         )
-    assert git(remote, "rev-parse", PLANNING) == tip
+    assert git.tip == tip
 
-    git(
-        checkout,
-        "remote",
-        "set-url",
-        "--push",
-        "origin",
-        str(remote.parent / "other.git"),
-    )
+    work.push_url = str(remote.parent / "other.git")
     with pytest.raises(ValueError, match="remote"):
         publish_receipts(checkout, str(remote), PROJECT, [item])
-    assert git(remote, "rev-parse", PLANNING) == tip
+    assert git.tip == tip
 
 
 def test_conflict_does_not_push_new_files_in_same_batch(planning_tree):
@@ -155,22 +140,22 @@ def test_refuses_mismatched_identity_project_and_remote(monkeypatch):
 
 
 def test_refuses_missing_story_and_symlinked_tree(repo_pair):
-    checkout, remote = repo_pair
+    work, git = repo_pair
+    checkout, remote = work.root, git.remote
     with pytest.raises(ValueError, match="story"):
         publish_receipts(checkout, str(remote), PROJECT, [receipt(story=459)])
-    git(checkout, "switch", "planning")
-    (checkout / STORY / "attachments").symlink_to("elsewhere")
-    git(checkout, "add", ".aitm")
-    git(checkout, "commit", "-m", "conflicting entry type")
-    git(checkout, "push", "origin", f"{PLANNING}:{PLANNING}")
-    tip = git(remote, "rev-parse", PLANNING)
+    tip = git.commit(
+        work, "conflicting entry type", symlink=(f"{STORY}/attachments", "elsewhere")
+    )
+    git.push(work)
     with pytest.raises(ValueError, match="tree"):
         publish_receipts(checkout, str(remote), PROJECT, [receipt()])
-    assert git(remote, "rev-parse", PLANNING) == tip
+    assert git.tip == tip
 
 
 def test_recovers_remote_acceptance_after_lost_push_ack(repo_pair, monkeypatch):
-    checkout, remote = repo_pair
+    work, git = repo_pair
+    checkout, remote = work.root, git.remote
     real_run = publication._git
 
     def lose_ack(repo, *args, **kwargs):
@@ -182,11 +167,10 @@ def test_recovers_remote_acceptance_after_lost_push_ack(repo_pair, monkeypatch):
     monkeypatch.setattr(publication, "_git", lose_ack)
     item = receipt()
     tip = publish_receipts(checkout, str(remote), PROJECT, [item])
-    assert git(remote, "rev-parse", PLANNING) == tip
-    assert git(remote, "show", f"{tip}:{item.path}").encode() == item.data
+    assert git.tip == tip
+    assert git.read(tip, item.path) == item.data
 
-    # The retry matrix isolates policy. Retain the real remote-tip readback
-    # after all attempted pushes are refused as the complementary Git contract.
+    # Verify the publisher rereads the unchanged tip after every refusal.
     pushes = []
 
     def refuse(repo, *args, **kwargs):
@@ -199,11 +183,12 @@ def test_recovers_remote_acceptance_after_lost_push_ack(repo_pair, monkeypatch):
     with pytest.raises(publication.PublicationHold, match="unverified"):
         publish_receipts(checkout, str(remote), PROJECT, [receipt("b" * 64)])
     assert len(pushes) == 3
-    assert git(remote, "rev-parse", PLANNING) == tip
+    assert git.tip == tip
 
 
 def test_concurrent_writers_keep_both_disjoint_receipts(repo_pair, monkeypatch):
-    checkout, remote = repo_pair
+    work, git = repo_pair
+    checkout, remote = work.root, git.remote
     first_push = Barrier(2, timeout=15)
     real_run = publication._git
     tries = set()
@@ -223,9 +208,9 @@ def test_concurrent_writers_keep_both_disjoint_receipts(repo_pair, monkeypatch):
         ]
         for future in sends:
             future.result()
-    tip = git(remote, "rev-parse", PLANNING)
+    tip = git.tip
     for item in items:
-        assert git(remote, "show", f"{tip}:{item.path}").encode() == item.data
+        assert git.read(tip, item.path) == item.data
 
 
 @pytest.fixture

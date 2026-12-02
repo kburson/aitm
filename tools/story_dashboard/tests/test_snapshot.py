@@ -1,8 +1,6 @@
 import hashlib
 import json
 import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,8 +44,6 @@ class SnapshotFixture(unittest.TestCase):
 
     def run_cli(self, repo, output, *, pin=None, selector=None, env=None):
         args = [
-            sys.executable,
-            "-m",
             "tools.story_dashboard.snapshot",
             "--repo",
             str(repo),
@@ -60,17 +56,14 @@ class SnapshotFixture(unittest.TestCase):
         ]
         if selector is not None:
             args += ["--usage-report", str(selector)]
-        return subprocess.run(args, capture_output=True, text=True, env=env)
+        return self.git.invoke_cli(*args, env=env)
 
     def assert_pass(self, run):
         self.assertEqual(run.returncode, 0, run.stderr)
 
     def test_rebuild_seed_snapshot_byte_for_byte(self):
         second = self.out / "second-reader"
-        subprocess.run(
-            ["git", "clone", "--quiet", "--no-local", str(self.git.repo), str(second)],
-            check=True,
-        )
+        self.git.transport.clone(self.git.repo, second)
         first_out, second_out = self.out / "first", self.out / "second"
         self.assert_pass(self.run_cli(self.git.repo, first_out))
         self.assert_pass(self.run_cli(second, second_out))
@@ -144,7 +137,7 @@ class SnapshotFixture(unittest.TestCase):
 
     def test_output_rejects_worktrees_and_artifact_symlinks(self):
         other = self.out / "different-repository"
-        subprocess.run(["git", "init", "-q", str(other)], check=True)
+        self.git.transport.checkout(other)
         alias = self.out / "alias"
         alias.symlink_to(other, target_is_directory=True)
         env = {

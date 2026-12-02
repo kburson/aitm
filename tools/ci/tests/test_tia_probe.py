@@ -1,30 +1,23 @@
-"""Exact-input advisory CLI controls using disposable Git checkouts."""
+"""Exact-input advisory CLI controls using seeded Git responses."""
 
 import json
 import subprocess
 
 import pytest
+from tia_git_fixture import TiaRepository, guard_processes
 
-from tools.ci.tia import local, probe
-
-
-def git(repo, *args):
-    return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+from tools.ci.tia import local, probe, snapshot
 
 
 @pytest.fixture
-def git_checkout(tmp_path):
+def git_checkout(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
     repo = tmp_path / "repo"
     repo.mkdir()
-    git(repo, "init", "-q")
-    git(repo, "config", "user.name", "Fixture")
-    git(repo, "config", "user.email", "fixture@example.invalid")
-    git(repo, "config", "commit.gpgsign", "false")
+    fixture = TiaRepository(repo, monkeypatch, git_module=snapshot)
     source = repo / "example.py"
     source.write_text("VALUE = 1\n")
-    git(repo, "add", "example.py")
-    git(repo, "commit", "--no-verify", "-qm", "base")
-    return repo, source, git(repo, "rev-parse", "HEAD")
+    return fixture, source, fixture.commit()
 
 
 def argv(repo, base, kind):
@@ -33,7 +26,8 @@ def argv(repo, base, kind):
 
 @pytest.mark.parametrize("kind, extra", [("pr", []), ("head", ["--pr-head", "0" * 40])])
 def test_ambiguous_input_options_are_unavailable(git_checkout, capsys, kind, extra):
-    repo, _, base = git_checkout
+    fixture, _, base = git_checkout
+    repo = fixture.root
     assert probe.main(argv(repo, base, kind) + extra) == 2
     plan = json.loads(capsys.readouterr().out)["plan"]
     assert plan["mode"] == "unavailable"
@@ -41,9 +35,10 @@ def test_ambiguous_input_options_are_unavailable(git_checkout, capsys, kind, ext
 
 
 def test_cli_reports_exact_index_identity(git_checkout, monkeypatch, capsys):
-    repo, source, base = git_checkout
+    fixture, source, base = git_checkout
+    repo = fixture.root
     source.write_text("VALUE = 2\n")
-    git(repo, "add", "example.py")
+    fixture.stage("example.py")
     source.write_text("VALUE = 3\n")
     (repo / "untracked.py").touch()
 
@@ -73,10 +68,11 @@ def test_cli_reports_exact_index_identity(git_checkout, monkeypatch, capsys):
 def test_endpoint_drift_discards_the_planned_assignment(
     git_checkout, monkeypatch, capsys
 ):
-    repo, _, base = git_checkout
+    fixture, _, base = git_checkout
+    repo = fixture.root
 
     def move_head(*args, **kwargs):
-        git(repo, "commit", "--allow-empty", "--no-verify", "-qm", "moved")
+        fixture.commit("moved")
         return {"mode": "selected", "selected": [{"nodeid": "discard-me"}]}, None
 
     monkeypatch.setattr(probe, "_capabilities", lambda _: None)
@@ -91,7 +87,8 @@ def test_endpoint_drift_discards_the_planned_assignment(
 def test_missing_candidate_inventory_never_returns_a_list(
     git_checkout, monkeypatch, capsys
 ):
-    repo, _, base = git_checkout
+    fixture, _, base = git_checkout
+    repo = fixture.root
 
     def refuse(*args, **kwargs):
         raise local.Refusal("fixture inventory absent")

@@ -1,9 +1,9 @@
+import os
 import shlex
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from file_checks_fixture import guard_processes, run_cli
 
 CI_DIR = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = CI_DIR.parents[1]
@@ -16,21 +16,20 @@ class Checkout:
     def __init__(self, directory):
         self.root = directory / "checkout"
         self.root.mkdir()
-        self.git("init", "-q")
+        (self.root / ".git").mkdir()
+        self.tracked = set()
+        self.manifest = directory / "tracked-files.json"
         self.tools = directory / "test tools"
         self.tools.mkdir()
         self.executable("markdownlint")
         self.executable("yamllint")
-
-    def git(self, *args):
-        subprocess.run(["git", *args], cwd=self.root, check=True)
 
     def write(self, name, data, *, tracked=True):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
         if tracked:
-            self.git("add", "--", f":(literal){name}")
+            self.tracked.add(os.fsencode(name))
         return path
 
     def executable(self, tool, exit_code=0):
@@ -47,25 +46,26 @@ class Checkout:
         return path
 
     def check(self, root=None):
-        return subprocess.run(
-            [
-                sys.executable,
-                str(CI_DIR / "file_checks.py"),
-                "--root",
-                str(root or self.root),
-                "--markdownlint",
-                str(self.tools / "markdownlint"),
-                "--yamllint",
-                str(self.tools / "yamllint"),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
+        markdown = self.tools / "markdownlint"
+        yaml = self.tools / "yamllint"
+        return run_cli(
+            CI_DIR / "file_checks.py",
+            self.manifest,
+            self.root,
+            self.tracked,
+            (markdown, yaml),
+            "--root",
+            root or self.root,
+            "--markdownlint",
+            markdown,
+            "--yamllint",
+            yaml,
         )
 
 
 @pytest.fixture
-def checkout(tmp_path):
+def checkout(tmp_path, request):
+    request.addfinalizer(guard_processes())
     return Checkout(tmp_path)
 
 

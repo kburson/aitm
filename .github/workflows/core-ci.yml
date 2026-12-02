@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [unit, git-1, git-2, git-3, git-4, git-5]
+        lane: [unit, git-1, git-2, git-3, git-4]
     env:
       CORE_LANE: ${{ matrix.lane }}
     steps:

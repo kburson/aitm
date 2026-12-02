@@ -1,8 +1,8 @@
-"""Qualify the installed private export against exact Git and workspace inputs."""
+"""Qualify captured export with seeded Git facts and actual filesystem contracts."""
 
+import sys
 from dataclasses import replace
 from os import link
-from pathlib import Path
 from shutil import copytree
 
 import pytest
@@ -14,27 +14,48 @@ from aitm_core.verification.capture import (
     capture_applicable,
     capture_inputs,
 )
-from tests.integration.test_c08 import commit_file, configured_settings, git
-from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c32 import installed_attempt
+from tests.integration.test_c34 import seed_capture_authority
 
 
-def test_capture_manifest(topology, tmp_path, monkeypatch):
-    settings = configured_settings(topology.genesis).replace(
-        "inputs = []", 'inputs = ["fixtures/*.txt"]'
-    )
-    commit_file(topology.code, ".aitm.toml", settings.encode())
-    installation, binding = installed_attempt(topology)
+@pytest.fixture
+def no_processes():
+    active = True
+
+    def guard(event, _args):
+        if active and event in {
+            "subprocess.Popen",
+            "os.exec",
+            "os.posix_spawn",
+            "os.spawn",
+            "os.system",
+            "os.fork",
+            "os.forkpty",
+        }:
+            raise AssertionError(f"Unexpected C33 process event: {event}")
+
+    sys.addaudithook(guard)
+    try:
+        yield
+    finally:
+        active = False
+
+
+@pytest.mark.usefixtures("no_processes")
+def test_capture_manifest(tmp_path, monkeypatch):
+    root = tmp_path / "worktree"
+    installation, binding = seed_capture_authority(root, declared=("fixtures/*.txt",))
+    repo = installation.repository
     policy = preflight_policy(installation).policy
-    assert policy is not None
-    root = Path(binding.worktree)
-    git(root, "switch", "-q", "verification")
-    commit_file(root, ".gitattributes", b"source.bin export-ignore\n")
-    (root / "source.bin").write_bytes(b"Exact committed input\x00\n")
-    (root / "source.bin").chmod(0o755)
-    git(root, "add", "source.bin")
-    git(root, "commit", "-qm", "Add executable tracked input")
-    revision = git(root, "rev-parse", "HEAD")
+    assert policy is not None and policy.config.test.inputs == ("fixtures/*.txt",)
+    attributes = root / ".gitattributes"
+    attributes.write_bytes(b"source.bin export-ignore\n")
+    source = root / "source.bin"
+    original_source = b"Exact committed input\x00\n"
+    source.write_bytes(original_source)
+    source.chmod(0o755)
+    revision = repo.land_source(
+        {".gitattributes": attributes.read_bytes(), "source.bin": original_source}
+    ).revision
     fixtures = root / "fixtures"
     fixtures.mkdir()
     extra = fixtures / "extra.txt"
@@ -96,7 +117,7 @@ def test_capture_manifest(topology, tmp_path, monkeypatch):
     (root / "source.bin").write_bytes(b"Transient original edit")
     assert (exported / "source.bin").read_bytes() == b"Exact committed input\x00\n"
     assert not capture_applicable(installation, binding, policy, capture)
-    git(root, "restore", "source.bin")
+    source.write_bytes(original_source)
     assert capture_applicable(installation, binding, policy, capture)
 
     extra.write_bytes(b"Changed fixture")
@@ -137,5 +158,6 @@ def test_capture_manifest(topology, tmp_path, monkeypatch):
     assert list(parent.iterdir()) == [capture.directory]
     assert capture_applicable(installation, binding, policy, capture)
 
-    commit_file(root, "source.bin", b"Candidate advanced")
+    source.write_bytes(b"Candidate advanced")
+    repo.land_source({"source.bin": source.read_bytes()})
     assert not capture_applicable(installation, binding, policy, capture)

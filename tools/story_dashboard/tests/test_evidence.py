@@ -1,14 +1,14 @@
 import hashlib
 import json
 import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
+
+from dashboard_git_fixture import ChildLauncher, DashboardGit
 
 from tools.story_dashboard import evidence
 
@@ -103,23 +103,11 @@ class PlanningFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.repo = Path(tmp.name)
-        self.git("init", "-q")
-        self.git("config", "user.name", "Planning Fixture")
-        self.git("config", "user.email", "fixture@example.invalid")
-
-    def git(self, *args):
-        env = {
-            key: value
-            for key, value in os.environ.items()
-            if not key.startswith("GIT_")
-        }
-        env.update(GIT_AUTHOR_DATE=STAMP, GIT_COMMITTER_DATE=STAMP)
-        return (
-            subprocess.check_output(["git", "-C", str(self.repo), *args], env=env)
-            .decode()
-            .strip()
-        )
+        root = Path(tmp.name)
+        self.transport = DashboardGit(STAMP)
+        self.repo = self.transport.checkout(root / "checkout")
+        self.child = ChildLauncher(self, root / "child-planning-facts.json")
+        self.transport.attach(self)
 
     def root(self, story):
         return self.repo / ".aitm" / "stories" / f"{story // 100:03d}" / str(story)
@@ -162,26 +150,21 @@ class PlanningFixture(unittest.TestCase):
         return record
 
     def commit(self):
-        self.git("add", ".")
-        self.git("commit", "-qm", "fixture", "--allow-empty")
-        return self.git("rev-parse", "HEAD")
+        return self.transport.commit(self.repo)
+
+    def invoke_cli(self, module, *args, env=None):
+        return self.child.run(self.transport, module, *args, env=env)
 
     def cli(self, pin, *args):
-        return subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "tools.story_dashboard.evidence",
-                "--repo",
-                str(self.repo),
-                "--commit",
-                pin,
-                "--as-of",
-                STAMP,
-                *map(str, args),
-            ],
-            capture_output=True,
-            text=True,
+        return self.invoke_cli(
+            "tools.story_dashboard.evidence",
+            "--repo",
+            self.repo,
+            "--commit",
+            pin,
+            "--as-of",
+            STAMP,
+            *args,
         )
 
     def test_pinned_tree_and_receipt_registration(self):
@@ -305,19 +288,19 @@ class PlanningFixture(unittest.TestCase):
                 path.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
             self.append(186, row)
         pin = self.commit()
-        self.git("tag", "-am", "tag", "release")
+        tag = self.transport.tag(self.repo, "release", pin)
         bogus = "f" * 40
-        self.git("update-ref", f"refs/heads/{bogus}", pin)
+        self.transport.set_ref(self.repo, f"refs/heads/{bogus}", pin)
         self.append(186, event(186, "core.state.entered", {"state": "done"}))
         replacement = self.commit()
-        self.git("replace", pin, replacement)
+        self.transport.replace(self.repo, pin, replacement)
         for invalid in (
             "HEAD",
             bogus,
             pin[:12],
             pin.upper(),
-            self.git("rev-parse", "HEAD^{tree}"),
-            self.git("rev-parse", "release"),
+            self.transport.commits[replacement],
+            tag,
         ):
             with self.subTest(pin=invalid), self.assertRaises(ValueError):
                 evidence.read_tree(self.repo, invalid, AS_OF)
@@ -328,8 +311,10 @@ class PlanningFixture(unittest.TestCase):
             tree = evidence.read_tree(self.repo, pin, AS_OF)
         self.assertEqual({gap.code for gap in tree.gaps}, {"receipt-blob"})
         self.assertEqual(tree.stories[186].state, "backlog")
-        self.git("config", "remote.upstream.promisor", "true")
-        self.git("config", "remote.upstream.url", "https://invalid.example")
+        self.transport.set_config(self.repo, "remote.upstream.promisor", "true")
+        self.transport.set_config(
+            self.repo, "remote.upstream.url", "https://invalid.example"
+        )
         with self.assertRaisesRegex(ValueError, "partial or promisor"):
             evidence.read_tree(self.repo, pin, AS_OF)
 

@@ -1,7 +1,9 @@
 """Run and reconcile the full hosted Core test collection on an exact PR merge."""
 
 import argparse
+import json
 import os
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -10,61 +12,89 @@ from pathlib import Path
 from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
 
-SHARDS = tuple(f"git-{index}" for index in range(1, 6))
-# Rounded higher module duration across hosted Linux pilots 46418129653
-# and 46418783307. Cap the fallback so many short cases in one module
-# cannot displace modules with measured long runtimes.
-MODULE_SECONDS = {
-    "c08": 7,
-    "c09": 21,
-    "c11": 12,
-    "c12": 6,
-    "c16": 9,
-    "c17": 13,
-    "c19": 17,
-    "c20": 25,
-    "c21": 25,
-    "c22": 27,
-    "c25": 9,
-    "c26": 23,
-    "c28": 9,
-    "c29": 7,
-    "c30": 31,
-    "c31": 6,
-    "c32": 37,
-    "c34": 11,
-    "c35": 21,
-    "c38": 36,
-    "c41": 18,
-    "c42": 5,
-    "c595": 55,
-    "c608": 5,
-    "c74": 14,
-    "c95": 35,
-}
+SHARDS = tuple(f"git-{index}" for index in range(1, 5))
+DURATIONS_PATH = Path(__file__).with_name("core_integration_durations.json")
+DURATION_SCHEMA = "aitm.core-integration-timings/v1"
+UNMEASURED_MS = 4_000
+# C01's module-scoped fixture builds two installed environments once.
+SHARED_SETUP = {"packages/aitm-core/tests/integration/test_c01.py"}
 
 
-def assign(nodes):
+def unique_fields(pairs):
+    fields = dict(pairs)
+    sweep.require(len(fields) == len(pairs), "duplicate integration duration field")
+    return fields
+
+
+def read_durations(path):
+    document = json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+    sweep.require(
+        isinstance(document, dict)
+        and set(document) == {"schema", "source", "milliseconds", "sha256"}
+        and document["schema"] == DURATION_SCHEMA,
+        "unknown integration duration schema",
+    )
+    signature = document.pop("sha256")
+    sweep.require(
+        signature == sweep.digest(sweep.encoded(document)),
+        "integration duration digest mismatch",
+    )
+    source = document["source"]
+    sweep.require(
+        isinstance(source, dict)
+        and source.get("platform") == "linux"
+        and source.get("runner") == "ubuntu-24.04"
+        and all(
+            isinstance(source.get(key), str)
+            and source[key].startswith(prefix)
+            and len(source[key]) > len(prefix)
+            for key, prefix in (("git", "git version "), ("python", "Python "))
+        )
+        and all(
+            isinstance(source.get(key), str)
+            and re.fullmatch(r"[0-9a-f]{40}", source[key])
+            for key in ("commit", "tree")
+        )
+        and all(
+            type(source.get(key)) is int and source[key] > 0
+            for key in ("run_id", "run_attempt")
+        ),
+        "invalid hosted integration duration source",
+    )
+    weights = document["milliseconds"]
+    sweep.require(
+        isinstance(weights, dict)
+        and weights
+        and all(type(value) is int and value > 0 for value in weights.values()),
+        "invalid integration duration values",
+    )
+    sweep.require(
+        set(floor.core_categories(list(weights))) == {"local-integration"},
+        "duration inventory contains a non-integration node",
+    )
+    return weights
+
+
+def assign(nodes, weights, *, shards=SHARDS):
     categories = floor.core_categories(nodes)
     unit = []
-    modules = defaultdict(list)
+    groups = defaultdict(list)
     for node, category in zip(nodes, categories, strict=True):
         if category == "fast-unit":
             unit.append(node)
         else:
-            modules[node.partition("::")[0]].append(node)
+            module = node.partition("::")[0]
+            groups[module if module in SHARED_SETUP else node].append(node)
 
-    def weight(module):
-        return MODULE_SECONDS.get(
-            Path(module).stem.removeprefix("test_"), min(5, len(modules[module]))
-        )
+    def weight(group):
+        return sum(weights.get(node, UNMEASURED_MS) for node in groups[group])
 
-    loads = dict.fromkeys(SHARDS, 0)
-    lanes = {name: [] for name in SHARDS}
-    for module in sorted(modules, key=lambda path: (-weight(path), path)):
+    loads = dict.fromkeys(shards, 0)
+    lanes = {name: [] for name in shards}
+    for group in sorted(groups, key=lambda key: (-weight(key), key)):
         lane = min(loads, key=loads.__getitem__)
-        lanes[lane].extend(modules[module])
-        loads[lane] += weight(module)
+        lanes[lane].extend(groups[group])
+        loads[lane] += weight(group)
     sweep.require(bool(unit) and all(lanes.values()), "empty Core test shard")
     return {
         "unit": sorted(unit),
@@ -88,7 +118,10 @@ def plan(nodes, source):
         "schema": sweep.PLAN_SCHEMA,
         "source": source,
         "host": sys.platform,
-        "lanes": {lane: {"pytest": tests} for lane, tests in assign(nodes).items()},
+        "lanes": {
+            lane: {"pytest": tests}
+            for lane, tests in assign(nodes, read_durations(DURATIONS_PATH)).items()
+        },
     }
 
 

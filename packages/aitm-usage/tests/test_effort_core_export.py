@@ -1,18 +1,16 @@
 """Qualify the pinned planning producer against the unchanged v1 receiver."""
 
 import json
-import subprocess
-import sys
 from hashlib import sha256
 from importlib.resources import files
 from uuid import UUID
 
 import pytest
 from fixtures.receiver import ImportInterrupted, Receiver, ReceiverConflict
+from pinned_cli_fixture import pinned_cli as pinned_cli
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
 from test_effort_pinned_inputs import add_receipt, append, at, pin, write
 from test_effort_session_publication import PROJECT, STORY
-from test_effort_session_publication import repo_pair as repo_pair
 
 from aitm_usage.effort.cli import main
 from aitm_usage.effort.pinned_amounts import load_comparison_rates
@@ -190,8 +188,20 @@ def materialize(path, outputs):
     return path
 
 
-def test_core_export_derives_pinned_rows_and_provenance(repo_pair, tmp_path):
-    repo, _ = repo_pair
+@pytest.fixture
+def export_evidence(pinned_evidence):
+    repo = pinned_evidence(STORY, STORY_ID)
+    for story in (457, 458):
+        repo.write(
+            f".aitm/stories/004/{story}/story.md",
+            f'---\nid: {story}\ntitle: "test"\n---\n'.encode(),
+        )
+    repo.pin()
+    return repo
+
+
+def test_core_export_derives_pinned_rows_and_provenance(export_evidence, tmp_path):
+    repo = export_evidence
     receipt_digest = exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -317,9 +327,9 @@ def test_core_export_refuses_foreign_forged_and_wrong_rate(pinned_evidence, tmp_
 
 
 def test_fixture_reprices_and_refuses_scope_key_change_at_same_cutoff(
-    repo_pair, tmp_path
+    export_evidence, tmp_path
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -359,9 +369,9 @@ def test_fixture_reprices_and_refuses_scope_key_change_at_same_cutoff(
 
 
 def test_fixture_reconciles_correction_and_retains_acceptance_after_dispute(
-    repo_pair, tmp_path
+    export_evidence, tmp_path
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     digest = exact_receipt(repo)
     roster(repo)
     original = export(repo, artifact(repo))
@@ -425,9 +435,9 @@ def _fixture_readback(reader, source, expected_digest, *, controlled_rollback=Fa
 
 
 def test_fixture_proves_ambiguous_acceptance_or_absence_before_identical_retry(
-    repo_pair, tmp_path
+    export_evidence, tmp_path
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -490,9 +500,9 @@ def core_cli(repo, pair, key):
 
 
 def test_core_export_cli_emits_exact_files_and_sanitizes_key_errors(
-    repo_pair, tmp_path, capsys
+    export_evidence, tmp_path, capsys, pinned_cli
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -509,10 +519,9 @@ def test_core_export_cli_emits_exact_files_and_sanitizes_key_errors(
     key.write_bytes(SECRET)
     assert main(core_cli(repo, (pair[0], "b" * 64), key)) == 2
     assert "report unavailable" in capsys.readouterr().err
-    command = [sys.executable, "-m", "aitm_usage.effort.cli", *args]
-    raw = subprocess.check_output(command)
+    raw = pinned_cli(repo, *args)
     bundle = json.loads(raw)
-    assert raw == subprocess.check_output(command) and raw.endswith(b"\n")
+    assert raw == pinned_cli(repo, *args) and raw.endswith(b"\n")
     assert bundle["schema"] == "aitm.story-core-export-bundle/v1"
     assert {
         name: rendered.encode() for name, rendered in bundle["files"].items()

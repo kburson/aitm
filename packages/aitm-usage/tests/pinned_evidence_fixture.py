@@ -14,12 +14,15 @@ class PinnedEvidence:
     def __init__(self, story_root, story):
         self.work = {f"{story_root}/story.md": f"---\nid: {story}\n---\n".encode()}
         self.commits = {}
+        self.modes = {}
+        self.commit_modes = {}
 
     def __str__(self):
         return str(self.path)
 
-    def write(self, path, raw):
+    def write(self, path, raw, *, mode="100644"):
         self.work[path] = raw
+        self.modes[path] = mode
 
     def append(self, path, raw):
         self.write(path, self.work.get(path, b"") + raw)
@@ -27,6 +30,7 @@ class PinnedEvidence:
     def pin(self):
         commit = f"{len(self.commits) + 1:040x}"
         self.commits[commit] = self.work.copy()
+        self.commit_modes[commit] = self.modes.copy()
         return commit
 
     @staticmethod
@@ -44,7 +48,8 @@ class PinnedEvidence:
                 assert commit == tree.commit
                 if path in snapshot:
                     blob = self.oid(snapshot[path])
-                    raw = f"100644 blob {blob}\t{path}\0".encode()
+                    mode = self.commit_modes[tree.commit].get(path, "100644")
+                    raw = f"{mode} blob {blob}\t{path}\0".encode()
                 elif any(name.startswith(path + "/") for name in snapshot):
                     raw = f"040000 tree {'0' * 40}\t{path}\0".encode()
                 else:

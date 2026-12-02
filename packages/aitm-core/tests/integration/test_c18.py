@@ -4,19 +4,17 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from hashlib import sha256
 from json import dumps, loads
-from os import environ
-from shlex import quote
-from shutil import which
 from sqlite3 import connect
-from subprocess import run
 
 from aitm_core.cli.read import handle
 from aitm_core.description import DescriptionInput, DescriptionTarget, describe
 from aitm_core.index.build import index_snapshot
 from aitm_core.index.query import Query, query
 from aitm_core.services import refresh
-from tests.integration.test_c08 import PLANNING, git
-from tests.integration.test_c08 import topology as topology
+from tests.support.c07 import DEFAULT, PLANNING
+from tests.support.history_reader import anchor_inputs
+from tests.support.history_reader import topology as topology
+from tests.support.replay import replay_commands as replay_commands
 from tests.unit.test_c15 import DESCRIPTION, EVENTS, OWNER, POLICY, STAMP, graduated
 
 IDEA = ".aitm/ideas/2026-11/idea.md"
@@ -149,63 +147,16 @@ def test_index_snapshot_is_atomic_with_exact_fallback(topology, tmp_path):
         writer.close()
 
 
-def test_installed_queries_pin_freshness_without_transport(topology, tmp_path):
+def test_installed_queries_pin_freshness_without_transport(
+    topology, tmp_path, replay_commands
+):
     installation = seed(topology)
-    code = which("aitm")
-    git_executable = which("git")
-    assert code and git_executable
-    anchor = tmp_path / "anchor.json"
-    anchor.write_text(installation.store.model_dump_json())
-    descriptor = tmp_path / "install.json"
-    descriptor.write_text(
-        dumps(
-            {
-                "code_repository": installation.code_repository,
-                "planning_repository": installation.planning_repository,
-                "bootstrap_source": installation.bootstrap_source,
-                "issuer": installation.issuer.model_dump(),
-                "code_remote": installation.code_remote,
-                "code_remote_ref": installation.code_remote_ref,
-            }
-        )
-    )
-    shim = tmp_path / "shim"
-    shim.mkdir()
-    guard = shim / "git"
-    log = tmp_path / "transport"
-    guard.write_text(
-        f"""#!/bin/sh
-if [ "$3" = ls-remote ] || [ "$3" = push ]; then printf '%s\\n' "$3" >> {quote(str(log))}; fi
-exec {quote(git_executable)} "$@"
-"""
-    )
-    guard.chmod(0o755)
-    model_calls = tmp_path / "model-calls"
-    harness = shim / "codex"
-    harness.write_text(
-        f"#!/bin/sh\nprintf called > {quote(str(model_calls))}\nexit 1\n"
-    )
-    harness.chmod(0o755)
-    env = dict(environ, PATH=f"{shim}:{environ['PATH']}")
+    repo = installation.repository
+    options = anchor_inputs(tmp_path / "explicit", installation)
+    repo.transport.clear()
 
     def invoke(*route):
-        result = run(
-            [
-                code,
-                "--json",
-                *route,
-                "--anchor",
-                str(anchor),
-                "--installation",
-                str(descriptor),
-            ],
-            cwd=topology.local,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return loads(result.stdout)
+        return replay_commands.cli(topology.local, *route, *options)
 
     rebuilt = invoke("index", "rebuild")
     assert rebuilt["local"] == "completed", rebuilt
@@ -224,10 +175,7 @@ exec {quote(git_executable)} "$@"
         ("explain",),
         (
             "16",
-            "--anchor",
-            str(anchor),
-            "--installation",
-            str(descriptor),
+            *options,
             "--repository",
             str(topology.local),
         ),
@@ -241,25 +189,27 @@ exec {quote(git_executable)} "$@"
     assert discussed["local"] == "completed"
     assert discussed["read"]["context"]["suggested_invocation"]
     assert "Pinned orchard" in discussed["read"]["context"]["title"]
-    assert not log.exists()
-    assert not model_calls.exists()
-    assert git(topology.local, "rev-parse", PLANNING) == before.revision
+    assert repo.transport == []
+    assert repo.refs[PLANNING] == before.revision
 
     topology.advance_planning(IDEA, b"# Lime idea\n\nNext observed view.")
     updated = invoke("search", "lime", "--refresh")
     assert updated["local"] == "completed", updated
     assert updated["read"]["tree"] != before.tree
-    assert log.read_text().splitlines() and set(log.read_text().splitlines()) == {
-        "ls-remote"
+    assert {step[0] for step in repo.transport} == {"observe", "fetch"}
+    assert {ref for action, _, ref in repo.transport if action == "observe"} == {
+        DEFAULT,
+        PLANNING,
     }
 
     shared = installation.repository.tip()
     unpublished = installation.repository.create_commit(
         shared, {IDEA: b"# Unpublished nectarine idea"}, "unpublished-idea"
     )
-    git(topology.local, "update-ref", PLANNING, unpublished.revision, shared.revision)
+    assert repo.compare_and_swap(unpublished.revision, shared.revision)
     diverged = invoke("search", "nectarine", "--refresh")
     assert diverged["read"]["tree"] == unpublished.tree
     assert diverged["read"]["shared_freshness"] == "verified"
     assert diverged["read"]["shared_commit"] == shared.revision
     assert diverged["read"]["matches_shared_tip"] is False
+    assert all(step[0] != "push" for step in repo.transport)

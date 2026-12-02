@@ -1,0 +1,827 @@
+"""Cover Python's Git process contract with controlled subprocess replies."""
+
+from contextlib import nullcontext
+from hashlib import sha256
+from subprocess import CompletedProcess
+from types import SimpleNamespace
+
+import pytest
+from pydantic import ValidationError
+
+from aitm_core.graduation import GraduationConflict, GraduationService
+from aitm_core.models.attempts import SourceSnapshot
+from aitm_core.models.binding import EntityRef
+from aitm_core.models.common import (
+    CommandResult,
+    LocalOutcome,
+    PublicationOutcome,
+    StoreAnchor,
+)
+from aitm_core.models.events import EventActor
+from aitm_core.models.identity import DraftSource
+from aitm_core.models.operations import (
+    FinalizationIntent,
+    Operation,
+    OperationCategory,
+    OperationOwner,
+    RelatedWriteSet,
+)
+from aitm_core.providers.backlog import IdentityReservation, IdentityResult, IssueRef
+from aitm_core.providers.identity import (
+    DispatchClaim,
+    IdentityAuthority,
+    IdentityConflict,
+    IssuedRecord,
+    IssueOwner,
+    ReservationRecord,
+    _State,
+    _View,
+)
+from aitm_core.providers.local import LocalBacklog
+from aitm_core.services import CommandService
+from aitm_core.store import fetch, objects, publication
+from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.store.continuity import ContinuityStatus
+from aitm_core.store.fetch import _direct_ref
+from aitm_core.store.git_backend import ValidationRejected
+from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
+from aitm_core.store.publication import Publisher, ReplayConflict
+from tests.support.c07 import DEFAULT, PLANNING, installation
+from tests.support.c20 import Issuer, plan_entry
+from tests.support.memory_refs import MemoryRefs
+
+BEFORE = "a" * 40
+AFTER = "b" * 40
+
+
+@pytest.fixture
+def git_process(tmp_path, monkeypatch):
+    calls = []
+    replies = iter(((0, b"", b""), (0, b"/fixture/git\n", b""), (0, b"sha1\n", b"")))
+
+    def run(argv, **kwargs):
+        options = dict(kwargs)
+        options["env"] = {
+            key: value for key, value in kwargs["env"].items() if key.startswith("GIT_")
+        }
+        calls.append((tuple(argv), options))
+        status, stdout, stderr = next(replies)
+        return CompletedProcess(argv, status, stdout, stderr)
+
+    monkeypatch.setattr(objects.subprocess, "run", run)
+    repo = Repository(tmp_path, PLANNING)
+    calls.clear()
+
+    def respond(*values):
+        nonlocal replies
+        replies = iter(values)
+
+    return repo, calls, respond
+
+
+def test_git_launch_binds_repository_input_and_selected_index(git_process, monkeypatch):
+    repo, calls, respond = git_process
+    monkeypatch.setenv("GIT_DIR", "/caller/repo")
+    monkeypatch.setenv("GIT_WORK_TREE", "/caller/worktree")
+    monkeypatch.setenv("GIT_INDEX_FILE", "/caller/index")
+    monkeypatch.setenv("GIT_TRACE2_EVENT", "/fixture/trace")
+    index = repo.root / "index"
+    respond((0, b"object\n", b""))
+
+    assert (
+        repo._git("hash-object", "--stdin", data=b"draft", index=index) == b"object\n"
+    )
+    ((argv, options),) = calls
+    assert argv == ("git", "-C", str(repo.root), "hash-object", "--stdin")
+    assert options["input"] == b"draft"
+    assert options["capture_output"] is True and options["check"] is False
+    env = options["env"]
+    assert {"GIT_DIR", "GIT_WORK_TREE"}.isdisjoint(env)
+    assert env["GIT_INDEX_FILE"] == str(index)
+    assert env["GIT_NO_REPLACE_OBJECTS"] == "1"
+    assert env["GIT_TRACE2_EVENT"] == "/fixture/trace"
+
+
+def test_git_error_keeps_the_command_and_decoded_stderr(git_process):
+    repo, _, respond = git_process
+    respond((128, b"", b" bad object \xff\n"))
+
+    with pytest.raises(GitCommandError, match="git cat-file failed: bad object �"):
+        repo._git("cat-file", "-t", AFTER)
+
+
+@pytest.mark.parametrize(
+    ("exit_status", "observed", "expected"),
+    [(0, None, True), (1, AFTER, False), (1, BEFORE, GitCommandError)],
+)
+def test_compare_and_swap_uses_exact_ref_and_distinguishes_failure(
+    git_process, monkeypatch, exit_status, observed, expected
+):
+    repo, calls, respond = git_process
+    respond((exit_status, b"", b"cannot update ref"))
+
+    def tip(_repo):
+        assert observed is not None
+        return Snapshot(repo.identity, observed, "c" * 40)
+
+    monkeypatch.setattr(Repository, "tip", tip)
+    if expected is GitCommandError:
+        with pytest.raises(GitCommandError, match="update-ref failed"):
+            repo.compare_and_swap(AFTER, BEFORE)
+    else:
+        assert repo.compare_and_swap(AFTER, BEFORE) is expected
+    assert [argv[3:] for argv, _ in calls] == [
+        ("update-ref", "--no-deref", PLANNING, AFTER, BEFORE)
+    ]
+
+
+def publisher_for(repo):
+    store = SimpleNamespace(store_uuid="fixture", planning_remote="origin")
+    return Publisher(SimpleNamespace(repository=repo, store=store))
+
+
+def test_publisher_uses_a_literal_remote_endpoint_and_exact_lease(git_process):
+    repo, calls, respond = git_process
+    publisher = publisher_for(repo)
+    endpoint = "/fixture/remote with spaces\nand-newline"
+    respond((0, b"", b""), (0, (endpoint + "\n").encode(), b""), (1, b"", b"stale"))
+
+    publisher._push(AFTER, BEFORE)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+        ("remote", "get-url", "--", "origin"),
+        (
+            "push",
+            "--porcelain",
+            f"--force-with-lease={PLANNING}:{BEFORE}",
+            "--",
+            endpoint,
+            f"{AFTER}:{PLANNING}",
+        ),
+    ]
+
+
+def test_publisher_refuses_non_ancestral_update_before_transport(git_process):
+    repo, calls, respond = git_process
+    publisher = publisher_for(repo)
+    respond((1, b"", b""))
+
+    with pytest.raises(ReplayConflict, match="must extend the observed shared tip"):
+        publisher._push(AFTER, BEFORE)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER)
+    ]
+
+
+def test_cat_file_preserves_exact_selectors_and_parses_binary_responses(git_process):
+    repo, calls, respond = git_process
+    tree = AFTER
+    paths = ("space here", "missing", "subtree")
+    body = b"binary\x00line\n"
+    respond(
+        (
+            0,
+            b"".join(
+                (
+                    f"{BEFORE} blob {len(body)}\n".encode(),
+                    body,
+                    b"\n",
+                    f"{tree}:missing missing\n{BEFORE} tree 0\n\n".encode(),
+                )
+            ),
+            b"",
+        )
+    )
+    assert repo.read_blobs(tree, paths) == {
+        "space here": body,
+        "missing": None,
+        "subtree": None,
+    }
+    ((argv, options),) = calls
+    assert argv[3:] == ("cat-file", "--batch")
+    assert options["input"] == b"".join(f"{tree}:{path}\n".encode() for path in paths)
+    with pytest.raises(ValueError, match="normalized repository-relative"):
+        repo.read_blobs(tree, ("line\nbreak",))
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("raw", [b"invalid\n", f"{BEFORE} blob 4\nxx".encode()])
+def test_cat_file_refuses_malformed_or_incomplete_frames(git_process, raw):
+    repo, _, respond = git_process
+    respond((0, raw, b""))
+    with pytest.raises(ValueError, match="unsupported|incomplete"):
+        repo.read_blobs(AFTER, ("custody.jsonl",))
+
+
+@pytest.mark.parametrize(
+    ("status", "stdout", "expected"),
+    [
+        (0, BEFORE.encode() + b"\n", BEFORE),
+        (1, b"", None),
+        (0, b"not an object id\n", ValueError),
+    ],
+)
+def test_candidate_ref_uses_exact_direct_oid(git_process, status, stdout, expected):
+    repo, calls, respond = git_process
+    respond((1, b"", b""), (status, stdout, b""))
+    if expected is ValueError:
+        with pytest.raises(ValueError, match="full Git object"):
+            _direct_ref(repo, PLANNING)
+    else:
+        assert _direct_ref(repo, PLANNING) == expected
+    assert [argv[3:] for argv, _ in calls] == [
+        ("symbolic-ref", "-q", PLANNING),
+        ("rev-parse", "--verify", "--quiet", PLANNING),
+    ]
+
+
+def test_symbolic_reference_does_not_resolve_as_candidate(git_process):
+    repo, calls, respond = git_process
+    respond((0, b"refs/heads/other\n", b""))
+    with pytest.raises(ValidationRejected, match="must be direct"):
+        _direct_ref(repo, PLANNING)
+    assert [argv[3:] for argv, _ in calls] == [("symbolic-ref", "-q", PLANNING)]
+
+
+@pytest.mark.parametrize("status", [0, 1])
+def test_candidate_tree_resolves_exact_pinned_commit(git_process, status):
+    repo, calls, respond = git_process
+    respond((status, AFTER.encode() + b"\n" if not status else b"", b""))
+    if status:
+        with pytest.raises(UnknownTree):
+            repo.read_tree(BEFORE)
+    else:
+        assert repo.read_tree(BEFORE).tree == AFTER
+    assert [argv[3:] for argv, _ in calls] == [
+        ("rev-parse", "--quiet", "--verify", f"{BEFORE}^{{tree}}"),
+    ]
+
+
+@pytest.mark.parametrize("layer", ["scripted-subprocess", "memory"])
+@pytest.mark.parametrize(
+    ("initial", "expected", "advances"),
+    [
+        (BEFORE, BEFORE, True),
+        (AFTER, BEFORE, False),
+        (None, "0" * 40, True),
+        (None, BEFORE, False),
+    ],
+)
+def test_expected_old_contract(git_process, layer, initial, expected, advances):
+    repo, calls, respond = git_process
+    new = "c" * 40
+    memory = MemoryRefs({PLANNING: initial} if initial else {})
+    if layer == "memory":
+
+        def action():
+            return memory.compare_and_swap(PLANNING, new, expected)
+    else:
+        replies = [(0 if advances else 128, b"", b"update rejected")]
+        if not advances:
+            replies.append((1, b"", b""))
+            if initial is None:
+                replies.append((128, b"", b"unknown ref"))
+            else:
+                replies.extend(
+                    ((0, initial.encode() + b"\n", b""), (0, b"d" * 40 + b"\n", b""))
+                )
+        respond(*replies)
+
+        def action():
+            return repo.compare_and_swap(new, expected)
+
+    if initial is None and not advances:
+        with pytest.raises(GitCommandError, match="rev-parse"):
+            action()
+    else:
+        assert action() is advances
+    if layer == "memory":
+        assert memory.refs.get(PLANNING) == (new if advances else initial)
+        assert memory.updates == int(advances)
+    else:
+        mutations = [argv[3:] for argv, _ in calls if argv[3] == "update-ref"]
+        assert mutations == [("update-ref", "--no-deref", PLANNING, new, expected)]
+        if not advances:
+            assert any(
+                argv[3:] == ("rev-parse", "--verify", f"{PLANNING}^{{commit}}")
+                for argv, _ in calls
+            )
+
+
+@pytest.mark.parametrize("status", [0, 2, 128])
+def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
+    git_process, status, monkeypatch
+):
+    repo, calls, respond = git_process
+    endpoint = "/fixture/remote with spaces"
+    candidate = "refs/aitm/candidates/planning-attempt"
+    monkeypatch.setattr(fetch, "uuid4", lambda: SimpleNamespace(hex="attempt"))
+    replies = [(0, b"", b""), (0, b"", b""), (0, f"{endpoint}\n".encode(), b"")]
+    if not status:
+        replies.extend(
+            (
+                (0, f"{BEFORE}\t{PLANNING}\n".encode(), b""),
+                (0, b"", b""),
+                (1, b"", b""),
+                (0, BEFORE.encode() + b"\n", b""),
+            )
+        )
+    else:
+        replies.append(
+            (status, b"", b"fatal: repository is unavailable" if status == 128 else b"")
+        )
+    respond(*replies)
+    result = fetch._fetch(repo, "origin", PLANNING, "planning")
+    argv = [call[0][3:] for call in calls]
+    assert argv[:4] == [
+        ("check-ref-format", "refs/remotes/origin/HEAD"),
+        ("check-ref-format", PLANNING),
+        ("remote", "get-url", "--", "origin"),
+        ("ls-remote", "--refs", "--exit-code", "--", endpoint, PLANNING),
+    ]
+    if status == 128:
+        assert (
+            result.observation is None
+            and result.reason == "cannot observe anchored planning remote"
+        )
+    elif status == 2:
+        assert result.observation.observed_commit is None
+    else:
+        assert result.observation.observed_commit == BEFORE and result.ref == candidate
+        assert argv[4][-3:] == ("--", endpoint, f"+{PLANNING}:{candidate}")
+        assert argv[-2:] == [
+            ("symbolic-ref", "-q", candidate),
+            ("rev-parse", "--verify", "--quiet", candidate),
+        ]
+    assert len(argv) == (7 if not status else 4)
+
+
+@pytest.mark.parametrize("push_status", [0, 1])
+def test_adapter_publication_uses_readback_after_push(
+    git_process, push_status, monkeypatch
+):
+    repo, calls, respond = git_process
+    original = Snapshot(repo.identity, AFTER, "c" * 40)
+    remote = Snapshot(repo.identity, BEFORE, "d" * 40)
+    winner = Snapshot(repo.identity, "e" * 40, "f" * 40)
+    installation = SimpleNamespace(
+        repository=repo,
+        store=StoreAnchor(
+            store_uuid="fixture",
+            planning_ref=PLANNING,
+            planning_remote="origin",
+            code_default_ref=DEFAULT,
+            root_commit=BEFORE,
+        ),
+        policy_ref=lambda _: DEFAULT,
+    )
+    operation = Operation(
+        operation_id="publish",
+        owner=OperationOwner(actor=EventActor(kind="tool", harness="fixture")),
+        policy_digest="a" * 64,
+        category=OperationCategory.NORMAL,
+        change=RelatedWriteSet(read_set=()),
+        intent=FinalizationIntent(
+            kind="test-fixture", version=1, related_preconditions=(), payload=b"{}"
+        ),
+    )
+    local = OperationResult(
+        CommandResult(
+            operation_id=operation.operation_id, local=LocalOutcome.COMPLETED
+        ),
+        original,
+    )
+    shared = SimpleNamespace(status=ContinuityStatus.VERIFIED, valid_tip=BEFORE)
+    prepared = SimpleNamespace(
+        policy=SimpleNamespace(
+            digest=operation.policy_digest,
+            source=SimpleNamespace(digest=operation.policy_digest),
+        ),
+        outcome=LocalOutcome.COMPLETED,
+        publication=PublicationOutcome.PENDING,
+        evidence=(),
+        views=SimpleNamespace(
+            shared=shared,
+            code_freshness="fresh",
+            local=SimpleNamespace(observed_commit=AFTER),
+        ),
+    )
+    endpoint = "/fixture/shared"
+    target = SimpleNamespace(
+        _gate=lambda *_: nullcontext(lambda *_: None),
+        transact=lambda *_: local,
+    )
+    monkeypatch.setattr(Publisher, "retain_request", lambda *_: None)
+    monkeypatch.setattr(Publisher, "request", lambda *_: operation)
+    monkeypatch.setattr(Publisher, "_committed_record", lambda *_: local)
+    monkeypatch.setattr(
+        Publisher,
+        "record",
+        lambda publisher, pin, request: local if pin == original else None,
+    )
+    monkeypatch.setattr(Repository, "tip", lambda self: original)
+    monkeypatch.setattr(
+        Repository,
+        "read_tree",
+        lambda self, revision: {
+            BEFORE: remote,
+            AFTER: original,
+            winner.revision: winner,
+        }[revision],
+    )
+    calls_before = len(calls)
+
+    retained = []
+
+    def preflight(*args, **kwargs):
+        if len(calls) > calls_before:
+            shared.valid_tip = winner.revision if push_status else AFTER
+        return prepared
+
+    def changed_read_set(publisher, locked, candidate, observed, policy):
+        assert locked is target and candidate == original and observed == winner
+        publisher._retain_ref(
+            publisher._recovery_ref(candidate.revision), candidate.revision
+        )
+        raise ReplayConflict("read-set-changed at the observed winning snapshot")
+
+    monkeypatch.setattr(Publisher, "_replay", changed_read_set)
+    monkeypatch.setattr(
+        Publisher, "_retain_ref", lambda _, ref, oid: retained.append((ref, oid))
+    )
+
+    monkeypatch.setattr(publication, "preflight_policy", preflight)
+    monkeypatch.setattr(publication, "backend", lambda *args, **kwargs: target)
+    porcelain = (
+        b"!\trefs/heads/records:refs/heads/records\t[rejected] (stale info)\n"
+        if push_status
+        else b"Done\n"
+    )
+    replies = [
+        (0, b"", b""),
+        (0, b"", b""),
+        (0, f"{endpoint}\n".encode(), b""),
+        (push_status, porcelain, b"error: failed to push" if push_status else b""),
+    ]
+    if push_status:
+        replies.append((1, b"", b""))
+    respond(*replies)
+    result = CommandService(installation, target).execute(operation, remote, prepared)
+    assert result.command.local == LocalOutcome.COMPLETED
+    assert result.command.publication == (
+        PublicationOutcome.PENDING if push_status else PublicationOutcome.VERIFIED
+    )
+    assert result.snapshot == original
+    assert [argv[3] for argv, _ in calls] == [
+        "merge-base",
+        "merge-base",
+        "remote",
+        "push",
+    ] + (["merge-base"] if push_status else [])
+    assert calls[3][0][-3:] == ("--", endpoint, f"{AFTER}:{PLANNING}")
+    if push_status:
+        assert calls[4][0][3:] == (
+            "merge-base",
+            "--is-ancestor",
+            winner.revision,
+            AFTER,
+        )
+        assert any("read-set-changed" in detail for detail in result.command.evidence)
+        assert retained == [(result.command.recovery, AFTER)]
+    else:
+        assert retained == []
+
+
+@pytest.fixture
+def identity_fixture(git_process):
+    repo, calls, respond = git_process
+    respond((0, b"", b""))
+    install = installation(repo, BEFORE)
+    assert [argv[3:] for argv, _ in calls] == [("check-ref-format", DEFAULT)]
+    calls.clear()
+    intent = plan_entry("adapter-probe", install.issuer)
+    reservation = IdentityReservation(intent=intent, key=intent.source.semantic_key)
+    claim = DispatchClaim(key=reservation.key, generation=1, token="exact-claim")
+    result = IdentityResult(
+        reservation=reservation,
+        status="issued",
+        issue=IssueRef(issuer=install.issuer, number=42),
+        evidence=("provider-observation",),
+    )
+    return IdentityAuthority(install, Issuer(install.issuer)), claim, result
+
+
+def blob_response(data):
+    return f"{BEFORE} blob {len(data)}\n".encode() + data + b"\n"
+
+
+def test_identity_adapter_reads_pinned_source_records(git_process, identity_fixture):
+    repo, calls, respond = git_process
+    authority, claim, result = identity_fixture
+    reservation = result.reservation
+    root = f".aitm/identity/{reservation.key}"
+    reserved_path = f"{root}/reservation.json"
+    claim_path = f"{root}/claim-1.json"
+    reserved = ReservationRecord(reservation=reservation).model_dump_json().encode()
+    claim_body = claim.model_dump_json().encode()
+    respond(
+        (0, f"{claim_path}\0{reserved_path}\0".encode(), b""),
+        (0, blob_response(claim_body) + blob_response(reserved), b""),
+    )
+
+    view = _View(Snapshot(repo.identity, BEFORE, AFTER), "a" * 64)
+    state = authority._state(view, reservation.key)
+    assert (
+        state.reservation == reservation
+        and state.claim == claim
+        and state.issue is None
+    )
+    assert [argv[3:] for argv, _ in calls] == [
+        ("ls-tree", "-r", "--name-only", "-z", AFTER, root),
+        ("cat-file", "--batch"),
+    ]
+    assert (
+        calls[1][1]["input"]
+        == f"{AFTER}:{claim_path}\n{AFTER}:{reserved_path}\n".encode()
+    )
+
+
+@pytest.mark.parametrize("failure", [None, "ancestry", "wrong-tree", "missing-tree"])
+def test_identity_adapter_reads_pinned_source(
+    git_process, identity_fixture, monkeypatch, failure
+):
+    repo, calls, respond = git_process
+    authority, _, result = identity_fixture
+    folder = ".aitm/drafts/2026-11/adapter-draft"
+    entity = EntityRef(identity="adapter-draft", document=f"{folder}/draft.md")
+    body = b'---\n{"schema":"aitm.intake/v1","identity":"adapter-draft"}\n---\nDraft body\n'
+    source_tree, head_tree, expected_folder = "c" * 40, "d" * 40, "e" * 40
+    original = Snapshot(repo.identity, BEFORE, source_tree)
+    current = Snapshot(repo.identity, AFTER, head_tree)
+
+    def read_original(_repo, revision):
+        assert revision == BEFORE
+        return original
+
+    monkeypatch.setattr(Repository, "read_tree", read_original)
+    intent = result.reservation.intent.model_copy(
+        update={
+            "source": DraftSource(
+                entity=entity,
+                snapshot=SourceSnapshot(commit=BEFORE, tree=source_tree),
+                draft_tree=expected_folder,
+                document_digest=sha256(body).hexdigest(),
+            )
+        }
+    )
+    response = [
+        (0, b"", b""),
+        (1 if failure == "ancestry" else 0, b"", b""),
+        (0, blob_response(body), b""),
+        (0, expected_folder.encode() + b"\n", b""),
+        (0, blob_response(body), b""),
+        (
+            1 if failure == "missing-tree" else 0,
+            b""
+            if failure == "missing-tree"
+            else (
+                (BEFORE if failure == "wrong-tree" else expected_folder) + "\n"
+            ).encode(),
+            b"",
+        ),
+    ]
+    respond(*response)
+    view = _View(current, "a" * 64)
+    if failure:
+        reason = (
+            "outside the planning history" if failure == "ancestry" else "frozen source"
+        )
+        with pytest.raises(IdentityConflict, match=reason):
+            authority._check_source(view, intent)
+    else:
+        authority._check_source(view, intent)
+    expected = [
+        ("check-ref-format", DEFAULT),
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+        ("cat-file", "--batch"),
+        ("rev-parse", "--verify", f"{source_tree}:{folder}"),
+        ("cat-file", "--batch"),
+        ("rev-parse", "--verify", f"{head_tree}:{folder}"),
+    ]
+    assert [argv[3:] for argv, _ in calls] == (
+        expected[:2] if failure == "ancestry" else expected
+    )
+    if failure != "ancestry":
+        assert [calls[i][1]["input"] for i in (2, 4)] == [
+            f"{tree}:{entity.document}\n".encode() for tree in (source_tree, head_tree)
+        ]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "create",
+        "same-winner",
+        "other-issue",
+        "other-claim",
+        "other-reservation",
+        "missing-cas",
+        "malformed",
+        "read-error",
+    ],
+)
+def test_identity_adapter_retains_exact_observation(
+    git_process, identity_fixture, monkeypatch, reply
+):
+    repo, calls, respond = git_process
+    authority, claim, result = identity_fixture
+    reservation = result.reservation
+    expected = IssuedRecord(claim=claim.token, result=result)
+    raw = expected.model_dump_json().encode()
+    digest = sha256(
+        f"fixture-store\0{reservation.key}\0exact-claim".encode()
+    ).hexdigest()
+    ref = f"refs/aitm/issuer-observations/{digest}"
+    observed = []
+    view = _View(Snapshot(repo.identity, BEFORE, AFTER), "a" * 64)
+
+    def record_write(_view, path, record, _identity, pins, *, ownership):
+        assert (_view, path, record) == (
+            view,
+            f".aitm/identity/{reservation.key}/issue.json",
+            expected,
+        )
+        root = f".aitm/identity/{reservation.key}"
+        assert pins == (
+            f"{root}/reservation.json",
+            f"{root}/claim-1.json",
+            f"{root}/claim-2.json",
+        )
+        assert ownership == IssueOwner(issue=result.issue, key=reservation.key)
+        observed.append(record)
+        return True
+
+    # Isolate the observation ref protocol. The workflow cases exercise these
+    # planning reads, ownership checks and atomic publication together.
+    monkeypatch.setattr(authority, "_view", lambda _intent: view)
+    monkeypatch.setattr(
+        authority,
+        "_state",
+        lambda *_: _State(reservation, claim, observed[0] if observed else None),
+    )
+    monkeypatch.setattr(authority, "_issue_owner", lambda *_: None)
+    monkeypatch.setattr(authority, "_write", record_write)
+    want = [("rev-parse", "--verify", "--quiet", ref)]
+    if reply == "read-error":
+        respond((128, b"", b"read failure"))
+        with pytest.raises(GitCommandError, match="rev-parse.*read failure"):
+            authority._retain_issue(result, claim)
+    else:
+        create = reply == "create"
+        replies = [
+            (1, b"", b""),
+            (0, f"{AFTER}\n".encode(), b""),
+            (0 if create else 128, b"", b"CAS refused"),
+        ]
+        want += [
+            ("hash-object", "-w", "--stdin"),
+            ("update-ref", "--no-deref", ref, AFTER, "0" * 40),
+        ]
+        if not create:
+            want.append(("rev-parse", "--verify", "--quiet", ref))
+            if reply == "missing-cas":
+                replies.append((1, b"", b""))
+            else:
+                winner = expected
+                if reply == "other-issue":
+                    winner = expected.model_copy(
+                        update={
+                            "result": result.model_copy(
+                                update={
+                                    "issue": IssueRef(
+                                        issuer=authority.provider.issuer, number=43
+                                    )
+                                }
+                            )
+                        }
+                    )
+                elif reply == "other-claim":
+                    winner = expected.model_copy(update={"claim": "different-claim"})
+                elif reply == "other-reservation":
+                    other_intent = plan_entry(
+                        "other-request", authority.provider.issuer, key="other-key"
+                    )
+                    other = IdentityReservation(
+                        intent=other_intent, key=other_intent.source.semantic_key
+                    )
+                    winner = expected.model_copy(
+                        update={
+                            "result": result.model_copy(update={"reservation": other})
+                        }
+                    )
+                want.append(("cat-file", "blob", BEFORE))
+                replies += [
+                    (0, f"{BEFORE}\n".encode(), b""),
+                    (
+                        0,
+                        b"malformed"
+                        if reply == "malformed"
+                        else winner.model_dump_json().encode(),
+                        b"",
+                    ),
+                ]
+        respond(*replies)
+        errors = {
+            "other-issue": (IdentityConflict, "conflicting permanent identities"),
+            "other-claim": (IdentityConflict, "disagrees with the retained claim"),
+            "other-reservation": (
+                IdentityConflict,
+                "disagrees with the retained claim",
+            ),
+            "missing-cas": (GitCommandError, "update-ref.*CAS refused"),
+            "malformed": (ValidationError, "Invalid JSON"),
+        }
+        if reply in errors:
+            error, message = errors[reply]
+            with pytest.raises(error, match=message):
+                authority._retain_issue(result, claim)
+        else:
+            assert authority._retain_issue(result, claim) == result
+        assert calls[1][1]["input"] == raw
+    assert [argv[3:] for argv, _ in calls] == want
+    assert observed == ([expected] if reply in {"create", "same-winner"} else [])
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "create",
+        "same-winner",
+        "different-winner",
+        "missing-winner",
+        "wrong-operation",
+        "ref-error",
+    ],
+)
+def test_c21_local_intent_exact_retention_protocol(git_process, scenario):
+    repo, calls, respond = git_process
+    respond((0, b"", b""))
+    anchor = installation(repo, BEFORE)
+    assert [argv[3:] for argv, _ in calls] == [("check-ref-format", DEFAULT)]
+    calls.clear()
+    backlog = LocalBacklog(
+        GraduationService(anchor, OperationOwner(actor=EventActor(kind="tool")))
+    )
+    intent = plan_entry("local-request", anchor.issuer).model_copy(
+        update={"shared": False}
+    )
+    raw = intent.model_dump_json().encode()
+    digest = sha256(b"fixture-store\0local-request").hexdigest()
+    ref = f"refs/aitm/local-graduation-intents/{digest}"
+    expected = [("rev-parse", "--verify", "--quiet", ref)]
+    if scenario == "ref-error":
+        respond((128, b"", b"cannot read ref"))
+        with pytest.raises(GraduationConflict, match="Cannot verify"):
+            backlog._retain_intent(intent)
+    else:
+        replies = [
+            (1, b"", b""),
+            (0, f"{AFTER}\n".encode(), b""),
+            (0 if scenario == "create" else 128, b"", b"CAS rejected"),
+        ]
+        expected += [
+            ("hash-object", "-w", "--stdin"),
+            ("update-ref", "--no-deref", ref, AFTER, "0" * 40),
+        ]
+        if scenario != "create":
+            expected.append(expected[0])
+            if scenario == "missing-winner":
+                replies.append((1, b"", b""))
+            else:
+                winner = intent
+                if scenario == "different-winner":
+                    winner = intent.model_copy(update={"kind": "epic"})
+                elif scenario == "wrong-operation":
+                    winner = intent.model_copy(update={"operation_id": "foreign"})
+                replies.extend(
+                    (
+                        (0, f"{BEFORE}\n".encode(), b""),
+                        (0, winner.model_dump_json().encode(), b""),
+                    )
+                )
+                expected.append(("cat-file", "blob", BEFORE))
+        respond(*replies)
+        if scenario in {"different-winner", "missing-winner", "wrong-operation"}:
+            why = (
+                "operation identity does not match"
+                if scenario == "wrong-operation"
+                else "Cannot retain the exact"
+            )
+            with pytest.raises(GraduationConflict, match=why):
+                backlog._retain_intent(intent)
+        else:
+            assert backlog._retain_intent(intent) is None
+        assert calls[1][1]["input"] == raw
+    assert [argv[3:] for argv, _ in calls] == expected

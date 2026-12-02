@@ -1,24 +1,77 @@
 """Exercise installed distribution discovery, CLI dispatch and committed init."""
 
 import json
-import os
+import shutil
+import subprocess
+import sys
+from functools import cache
 from pathlib import Path
-from sys import executable
 from zipfile import ZipFile
 
-from tests.integration.test_c01 import invoke
-from tests.integration.test_c11 import git
+import pytest
+from typer.testing import CliRunner
+
+from aitm_core.cli import setup
+from aitm_core.cli.app import build_cli
+from aitm_core.ext import discovery
+from aitm_core.setup import init as bootstrap
+from aitm_core.store import objects
 from tests.integration.test_c11 import policy_inputs as policy_inputs
-from tests.integration.test_c11 import repository as repository
+from tests.support.extensions import ExtensionRepository
 
 PACKAGE = Path(__file__).resolve().parents[1] / "fixtures" / "extension-package"
 
 
-def test_installed_extension_composes_only_under_committed_policy(
-    repository, policy_inputs, tmp_path_factory
-):
+@pytest.fixture
+def boundary(tmp_path_factory, monkeypatch):
     scratch = tmp_path_factory.mktemp("extension")
     wheel = scratch / "fixture_extension-1.0.0-py3-none-any.whl"
+    target = scratch / "installed"
+    uv = shutil.which("uv")
+    assert uv is not None
+    install = (
+        uv,
+        "pip",
+        "install",
+        "--offline",
+        "--no-deps",
+        "--target",
+        str(target),
+        str(wheel),
+    )
+    active = True
+
+    def guard(event, args):
+        if not active:
+            return
+        if event == "subprocess.Popen" and args[:3] == (
+            uv,
+            list(install),
+            str(scratch),
+        ):
+            return
+        if event in {
+            "subprocess.Popen",
+            "os.exec",
+            "os.posix_spawn",
+            "os.spawn",
+            "os.system",
+            "os.fork",
+            "os.forkpty",
+        }:
+            raise AssertionError(f"Unexpected process launch in C63: {event}")
+
+    sys.addaudithook(guard)
+    try:
+        yield scratch, wheel, install, target
+    finally:
+        active = False
+
+
+def test_installed_extension_composes_only_under_committed_policy(
+    boundary, policy_inputs, monkeypatch
+):
+    scratch, wheel, install, target = boundary
     metadata = "fixture_extension-1.0.0.dist-info"
     with ZipFile(wheel, "w") as archive:
         archive.write(PACKAGE / "fixture_extension.py", "fixture_extension.py")
@@ -35,33 +88,50 @@ def test_installed_extension_composes_only_under_committed_policy(
             "[aitm.extensions]\nfixture = fixture_extension:manifest\n",
         )
         archive.writestr(f"{metadata}/RECORD", "")
-    target = scratch / "installed"
-    installed = invoke(
-        "uv",
-        "pip",
-        "install",
-        "--offline",
-        "--no-deps",
-        "--target",
-        target,
-        wheel,
-        cwd=scratch,
+    installed = subprocess.run(
+        install, cwd=str(scratch), capture_output=True, text=True, check=False
     )
     assert installed.returncode == 0, installed.stderr
 
-    env = {**os.environ, "PYTHONPATH": str(target)}
-    cli = Path(executable).with_name("aitm")
+    writer = ExtensionRepository(scratch / "repository")
+    repository = writer.root
+    views = {repository: writer}
 
-    def command(*args):
-        return invoke(cli, *args, cwd=repository, env=env)
+    def open_repository(root, ref):
+        return views[root.resolve()].at_ref(ref)
+
+    for module in (objects, setup, bootstrap):
+        monkeypatch.setattr(module, "Repository", open_repository)
+    monkeypatch.syspath_prepend(str(target))
+
+    def command(*args, repo=writer):
+        with monkeypatch.context() as patch:
+            patch.chdir(repo.root)
+            patch.setattr(
+                discovery,
+                "installed_declarations",
+                cache(discovery.installed_declarations.__wrapped__),
+            )
+            patch.delitem(sys.modules, "fixture_extension", raising=False)
+            try:
+                result = CliRunner().invoke(build_cli(), args)
+            finally:
+                sys.modules.pop("fixture_extension", None)
+        if result.exception and not isinstance(result.exception, SystemExit):
+            raise result.exception
+        return result
+
+    def land(repo, subject, *files):
+        repo.commit_code(
+            {name: (repo.root / name).read_bytes() for name in files}, subject
+        )
 
     init = ("init", "--json", "--local", "--default-branch", "trunk")
     proposed = command(*init, *policy_inputs)
     assert "committed-bootstrap-policy" in json.loads(proposed.stdout)["pending"]
-    git(repository, "add", ".aitm.toml", "aitm-workflow.toml")
-    git(repository, "commit", "-qm", "Land disabled extension policy")
+    land(writer, "Land disabled extension policy", ".aitm.toml", "aitm-workflow.toml")
     adopted = command(*init)
-    assert adopted.returncode == 0, adopted.stdout + adopted.stderr
+    assert adopted.exit_code == 0, adopted.stdout + adopted.stderr
     assert not (repository / "extension-init.marker").exists()
     assert not (repository / "extension-host.marker").exists()
     assert not (repository / "extension-backlog.marker").exists()
@@ -73,41 +143,43 @@ def test_installed_extension_composes_only_under_committed_policy(
         .replace('githost = "none"', 'githost = "fixture"')
     )
     disabled = command("--json", "fixture", "probe")
-    assert disabled.returncode != 0
+    assert disabled.exit_code != 0
     assert "disabled" in disabled.stdout, disabled.stdout + disabled.stderr
     assert not (repository / "extension-command.marker").exists()
 
-    git(repository, "add", ".aitm.toml")
-    git(repository, "commit", "-qm", "Enable the installed fixture")
+    land(writer, "Enable the installed fixture", ".aitm.toml")
     enabled = command(*init)
-    assert enabled.returncode == 0, enabled.stdout + enabled.stderr
+    assert enabled.exit_code == 0, enabled.stdout + enabled.stderr
     assert "installed extension initialized" in enabled.stdout
     assert (repository / "extension-init.marker").is_file()
     assert (repository / "extension-host.marker").read_text() == "factory\n"
 
     routed = command("fixture", "probe")
-    assert routed.returncode == 0, routed.stdout + routed.stderr
+    assert routed.exit_code == 0, routed.stdout + routed.stderr
     assert (
         "installed extension command accepted its owned write and refused the Core path"
         in routed.stdout
     )
     assert (repository / "extension-command.marker").is_file()
-    path = "planning:.aitm/stories/000/9/fixture/record.json"
-    assert git(repository, "show", path) == '{"valid":true}'
+    planning = "refs/heads/planning"
+    path = ".aitm/stories/000/9/fixture/record.json"
+    assert (
+        writer.read_blobs(writer.tip_at(planning).tree, (path,))[path]
+        == b'{"valid":true}'
+    )
 
-    clone = scratch / "fresh"
-    git(repository, "clone", "-q", str(repository), str(clone))
-    git(clone, "branch", "planning", "origin/planning")
-    git(clone, "config", "user.name", "Extension fixture")
-    git(clone, "config", "user.email", "fixture@example.invalid")
+    worker = writer.clone_local(scratch / "fresh", planning)
+    clone = worker.root
+    views[clone] = worker
+    assert worker.state != writer.state and not worker.state.exists()
+    assert not (clone / "extension-backlog.marker").exists()
     clone_policy = clone / ".aitm.toml"
     clone_policy.write_text(
         clone_policy.read_text().replace('backlog = "local"', 'backlog = "fixture"')
     )
-    git(clone, "add", ".aitm.toml")
-    git(clone, "commit", "-qm", "Select installed backlog before adoption")
-    selected = invoke(cli, *init, cwd=clone, env=env)
-    assert selected.returncode == 0, selected.stdout + selected.stderr
+    land(worker, "Select installed backlog before adoption", ".aitm.toml")
+    selected = command(*init, repo=worker)
+    assert selected.exit_code == 0, selected.stdout + selected.stderr
     assert "installed backlog provider initialized" in selected.stdout
     assert "init_provider" not in json.loads(selected.stdout)["pending"]
     assert (clone / "extension-backlog.marker").read_text() == "factory\ninitialize\n"
@@ -119,8 +191,7 @@ def test_installed_extension_composes_only_under_committed_policy(
         .replace('enabled = ["fixture"]', 'enabled = ["missing"]')
         .replace('githost = "fixture"', 'githost = "missing"')
     )
-    git(repository, "add", ".aitm.toml")
-    git(repository, "commit", "-qm", "Require an unavailable provider")
+    land(writer, "Require an unavailable provider", ".aitm.toml")
     missing = command(*init)
     state = json.loads(missing.stdout)
     assert "init_git_host" in state["pending"]

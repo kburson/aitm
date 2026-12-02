@@ -21,28 +21,74 @@ def collection():
     return units + integration
 
 
-def test_all_nodes_assigned_once_and_heavy_modules_split():
+def test_weighted_assignment_keeps_unit_and_integration_separate():
     nodes = collection()
-    lanes = core_shards.assign(nodes)
-    assert list(lanes) == ["unit", "git-1", "git-2", "git-3", "git-4", "git-5"]
+    weights = {node: 20_000 for node in nodes[130:133]}
+    weights.update({node: 2_000 for node in nodes[133:]})
+    lanes = core_shards.assign(nodes, weights)
+    assert list(lanes) == ["unit", "git-1", "git-2", "git-3", "git-4"]
     assert lanes["unit"] == sorted(nodes[:130])
     assert sorted(node for shard in lanes.values() for node in shard) == sorted(nodes)
     assert all(lanes.values())
-    locations = {}
-    for shard, selected in lanes.items():
-        for node in selected:
-            file = node.partition("::")[0]
-            assert locations.setdefault(file, shard) == shard
-    assert (
-        len(
-            {
-                locations[f"{ROOT}integration/test_c{n}.py"]
-                for n in (32, 38, 95, 595, 30)
-            }
-        )
-        == 5
+    assert all(
+        "/integration/" in node
+        for name, lane in lanes.items()
+        if name != "unit"
+        for node in lane
     )
-    assert lanes == core_shards.assign(list(reversed(nodes)))
+    assert nodes[130] in lanes["git-1"] and nodes[131] in lanes["git-2"]
+    assert lanes == core_shards.assign(list(reversed(nodes)), weights)
+
+
+def test_module_fixture_setup_keeps_c01_cases_together():
+    nodes = collection()
+    shared = [
+        f"{ROOT}integration/test_c01.py::test_first",
+        f"{ROOT}integration/test_c01.py::test_second",
+    ]
+    nodes += shared
+    weights = {node: 12_000 for node in nodes[130:]}
+    lanes = core_shards.assign(nodes, weights)
+    assert sum(set(shared).issubset(lane) for lane in lanes.values()) == 1
+
+
+def duration_document(weights):
+    unsigned = {
+        "schema": "aitm.core-integration-timings/v1",
+        "source": {
+            "platform": "linux",
+            "runner": "ubuntu-24.04",
+            "git": "git version 2.53.0",
+            "python": "Python 3.13.9",
+            "run_id": 12,
+            "run_attempt": 1,
+            "commit": "a" * 40,
+            "tree": "b" * 40,
+        },
+        "milliseconds": weights,
+    }
+    return unsigned | {"sha256": sweep.digest(sweep.encoded(unsigned))}
+
+
+def test_weights_verify_digest_and_kind_without_contributing_extra_nodes(tmp_path):
+    current = collection()
+    stale = f"{ROOT}integration/test_removed.py::test_old"
+    known = current[130]
+    weights = {known: 2_005, stale: 45_000}
+    path = tmp_path / "durations.json"
+    path.write_bytes(sweep.encoded(duration_document(weights)))
+    assert core_shards.read_durations(path) == weights
+    lanes = core_shards.assign(current, weights)
+    assert stale not in {node for lane in lanes.values() for node in lane}
+
+    path.write_bytes(sweep.encoded(duration_document(weights) | {"sha256": "0" * 64}))
+    with pytest.raises(sweep.Refusal, match="digest"):
+        core_shards.read_durations(path)
+
+    for invalid in ({current[0]: 2}, {known: -1}, {known: True}):
+        path.write_bytes(sweep.encoded(duration_document(invalid)))
+        with pytest.raises(sweep.Refusal, match="integration|duration"):
+            core_shards.read_durations(path)
 
 
 def test_rejects_duplicate_and_exact_eight_percent():

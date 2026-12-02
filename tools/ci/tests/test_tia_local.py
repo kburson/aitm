@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from tia import local
 from tia.snapshot import LocalRequest, resolve
+from tia_local_fixture import LocalWorkflow
 
 _SOURCE = Path(__file__).resolve().parents[3]
 _PYTHONPATH = os.pathsep.join(map(str, (_SOURCE, _SOURCE / "tools/ci")))
@@ -18,14 +19,6 @@ _CLI = "tools/ci/tests/test_cli_evidence.py::test_usage_console_help"
 _SERVICE = f"{_PRODUCT}/tests/test_service.py::test_one_shot_status_uses_collecting_subprocess_pid"
 _OTHER = f"{_PRODUCT}/tests/test_codex.py::test_unaffected"
 _PARAM = _ACCOUNTING + "::test_value[1]"
-
-
-def _git(repo, *args):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    return subprocess.check_output(
-        ["/usr/bin/git", "-C", str(repo), *args], env=env, text=True
-    ).strip()
 
 
 def _write(repo, name, contents):
@@ -52,12 +45,12 @@ def _node(repo, nodeid, label=None):
 
 
 @pytest.fixture
-def checkout(tmp_path):
+def checkout(tmp_path, monkeypatch, request):
     repo = tmp_path / "work"
     repo.mkdir()
-    _git(repo, "init", "-q", "-b", "trunk")
-    _git(repo, "config", "user.name", "Fixture")
-    _git(repo, "config", "user.email", "fixture@example.invalid")
+    workflow = LocalWorkflow(
+        repo, tmp_path / "git-state.json", local, monkeypatch, request
+    )
     for path in (
         "tools/ci/policy.json",
         "tools/ci/pytest_evidence.py",
@@ -90,34 +83,24 @@ def checkout(tmp_path):
     _write(repo, "tools/ci/policy.json", json.dumps(policy))
     for target in targets:
         _node(repo, target + "::test_helper")
-    _git(repo, "add", "-A")
-    _git(repo, "commit", "-qm", "fixture")
-    return repo, _git(repo, "rev-parse", "HEAD")
+    return workflow, workflow.git.commit()
 
 
-def _cli(repo, base, flag, **injected):
-    return subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "from tools.ci.tia import local; local._capabilities = lambda _: None; "
-            "raise SystemExit(local.main())",
-            "--base",
-            base,
-            flag,
-        ],
-        cwd=repo,
+def _cli(workflow, base, flag, **injected):
+    return workflow.cli(
+        "--base",
+        base,
+        flag,
+        bypass_capabilities=True,
         env={**os.environ, "PYTHONPATH": _PYTHONPATH, **injected},
-        text=True,
-        capture_output=True,
-        check=False,
     )
 
 
 def test_frozen_copy_rejects_changed_bytes_and_added_inputs(checkout, tmp_path):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     (repo / _SAMPLE).write_text("VALUE = 2\n")
-    _git(repo, "add", _SAMPLE)
+    workflow.git.stage(_SAMPLE)
     (repo / _SAMPLE).write_text("VALUE = 3\n")
     _write(repo, "guide-é.md", "untracked\n")
     before, after = resolve(
@@ -138,10 +121,11 @@ def test_frozen_copy_rejects_changed_bytes_and_added_inputs(checkout, tmp_path):
 
 
 def test_local_dirty_snapshot_never_mints_hosted_proof(checkout):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     _write(repo, _SAMPLE, "VALUE = 2\n")
     observed = _cli(
-        repo,
+        workflow,
         base,
         "--plan",
         PYTEST_ADDOPTS=f"--ignore={_ACCOUNTING}",
@@ -163,9 +147,10 @@ def test_local_dirty_snapshot_never_mints_hosted_proof(checkout):
 
 
 def test_selected_run_reports_real_failure_and_plan_identity(checkout):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     _write(repo, _SAMPLE, "VALUE = 0\n")
-    observed = _cli(repo, base, "--run")
+    observed = _cli(workflow, base, "--run")
     assert observed.returncode == 1, observed.stderr
     data = json.loads(observed.stdout)
     plan, result = data["plan"], data["result"]
@@ -181,7 +166,8 @@ def test_selected_run_reports_real_failure_and_plan_identity(checkout):
 
 
 def test_selection_failure_runs_entire_applicable_suite(checkout, monkeypatch, capsys):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     _write(repo, _SAMPLE, "VALUE = 2\n")
     monkeypatch.setattr(local, "_capabilities", lambda _: None)
     monkeypatch.chdir(repo)
@@ -209,7 +195,8 @@ def test_selection_failure_runs_entire_applicable_suite(checkout, monkeypatch, c
 
 
 def test_stops_on_checkout_drift_before_execution(checkout, monkeypatch, capsys):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     _write(repo, _SAMPLE, "VALUE = 2\n")
     monkeypatch.setattr(local, "_capabilities", lambda _: None)
     monkeypatch.chdir(repo)
@@ -229,7 +216,8 @@ def test_stops_on_checkout_drift_before_execution(checkout, monkeypatch, capsys)
 
 
 def test_unsupported_capability_refuses_before_pytest(checkout, monkeypatch, capsys):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     monkeypatch.chdir(repo)
     monkeypatch.setattr(local.platform, "system", lambda: "Windows")
     assert local.main(["--base", base, "--run"]) == 2
@@ -240,9 +228,10 @@ def test_unsupported_capability_refuses_before_pytest(checkout, monkeypatch, cap
 
 
 def test_missing_child_is_not_a_local_pass(checkout):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     _write(repo, _CLI.split("::")[0], "def test_usage_console_help():\n    pass\n")
-    observed = _cli(repo, base, "--run")
+    observed = _cli(workflow, base, "--run")
     assert observed.returncode == 2, observed.stderr
     result = json.loads(observed.stdout)["result"]
     assert result["status"] == "failed"
@@ -254,24 +243,23 @@ def test_missing_child_is_not_a_local_pass(checkout):
 
 
 def test_bad_base_ref_reports_unavailable(checkout):
-    repo, _ = checkout
-    observed = _cli(repo, "--not-a-ref", "--plan")
+    workflow, _ = checkout
+    observed = _cli(workflow, "--not-a-ref", "--plan")
     # An option-like value belongs after --base=, not in the Git option list.
     assert observed.returncode == 2
-    observed = subprocess.run(
-        [sys.executable, "-m", "tools.ci.tia.local", "--base=--not-a-ref", "--plan"],
-        cwd=repo,
+    observed = workflow.cli(
+        "--base=--not-a-ref",
+        "--plan",
+        bypass_capabilities=False,
         env={**os.environ, "PYTHONPATH": _PYTHONPATH},
-        text=True,
-        capture_output=True,
-        check=False,
     )
     assert observed.returncode == 2
     assert json.loads(observed.stdout)["plan"]["mode"] == "unavailable"
 
 
 def test_copy_recreates_a_relative_symlink_in_its_own_directory(checkout, tmp_path):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     links = repo / "links"
     links.mkdir()
     (links / "sample").symlink_to("../" + _SAMPLE)
@@ -282,7 +270,8 @@ def test_copy_recreates_a_relative_symlink_in_its_own_directory(checkout, tmp_pa
 
 
 def test_candidate_collection_that_mutates_copy_is_refused(checkout):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     _write(
         repo,
         f"{_PRODUCT}/tests/conftest.py",
@@ -290,7 +279,7 @@ def test_candidate_collection_that_mutates_copy_is_refused(checkout):
         "def pytest_sessionfinish(session):\n"
         f"    Path({_SAMPLE!r}).write_text('VALUE = 9\\n')\n",
     )
-    result = _cli(repo, base, "--run")
+    result = _cli(workflow, base, "--run")
     assert result.returncode == 2, result.stderr
     document = json.loads(result.stdout)
     assert document["plan"]["mode"] == "unavailable"
@@ -300,7 +289,8 @@ def test_candidate_collection_that_mutates_copy_is_refused(checkout):
 
 
 def test_nested_pytest_cache_stays_outside_bound_source(checkout, tmp_path):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     helper = "tools/ci/tests/test_python_gate.py"
     _write(
         repo,
@@ -322,7 +312,8 @@ def test_nested_pytest_cache_stays_outside_bound_source(checkout, tmp_path):
 def test_native_fixtures_avoid_the_shared_temporary_ancestor(
     checkout, tmp_path, monkeypatch, capsys
 ):
-    repo, base = checkout
+    workflow, base = checkout
+    repo = workflow.root
     cache = tmp_path / "home/Library/Caches"
     cache.mkdir(parents=True)
     shared = tmp_path / "shared"
