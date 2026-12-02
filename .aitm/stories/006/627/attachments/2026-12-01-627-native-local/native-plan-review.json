@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "11ca8370417daa67120444f0b9df943da2e11dbd355e1239d39a28328306e3a6",
+  "response": "PASS: The plan replaces only workflow Git setup and the qualified C35 store/authority fixture plus a path-dispatched C11 BootstrapRepository. Native sandbox-exec and Bubblewrap probes, uv, the loopback wheel, production admission, provisioning, execution, receipts, and every legacy verify-script denial stay, including the Linux unavailable lane-probe and unchanged planning tip. Both cases remain integration tests, add no sandbox operations, use no real Git, GitHub transport, or cloned repository, and require plan PASS before edits.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "11ca8370417daa67120444f0b9df943da2e11dbd355e1239d39a28328306e3a6",
+      "response": "PASS: The plan replaces only workflow Git setup and the qualified C35 store/authority fixture plus a path-dispatched C11 BootstrapRepository. Native sandbox-exec and Bubblewrap probes, uv, the loopback wheel, production admission, provisioning, execution, receipts, and every legacy verify-script denial stay, including the Linux unavailable lane-probe and unchanged planning tip. Both cases remain integration tests, add no sandbox operations, use no real Git, GitHub transport, or cloned repository, and require plan PASS before edits."
+    }
+  ],
+  "round": "native-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "78dcccfec6884774b46e9cbca8be2a9dae0bb7d867bf1e4e19a944f301aa805b",
+  "packet_bytes": 26716,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16579,
+      "outputTokens": 8123,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02934608
+    }
+  },
+  "started_utc": "2026-12-02T04:10:09Z",
+  "ended_utc": "2026-12-02T04:12:22Z"
+}

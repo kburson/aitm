@@ -1,0 +1,13 @@
+sample,node,setup,call,teardown,node_wall_s,git_direct,git_descendant,git_setup,git_call,git_teardown,git_unattributed
+native-before,packages/aitm-core/tests/integration/test_c36.py::test_macos_containment,0.8241010420024395,99.16438712459058,0.07782437466084957,100.07195,6517,259,43,6733,0,0
+linux-qualified-before,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.09936191700398922,15.397638672962785,0.270246917149052,15.774666244,6517,259,43,6733,0,0
+linux-default-before,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.1003553329501301,4.683531461050734,0.3248253329657018,5.115712711,1912,130,43,1999,0,0
+native-after-1,packages/aitm-core/tests/integration/test_c36.py::test_macos_containment,0.01808087434619665,1.6684622904285789,0.07467216718941927,1.765665,0,0,0,0,0,0
+linux-qualified-after-1,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.007623875048011541,0.8243393760640174,0.4950353750027716,1.333442043,0,0,0,0,0,0
+linux-default-after-1,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.007537374971434474,0.01163770817220211,0.4900647911708802,0.516457042,0,0,0,0,0,0
+native-after-2,packages/aitm-core/tests/integration/test_c36.py::test_macos_containment,0.015050332993268967,1.6098664170131087,0.06920270808041096,1.698891,0,0,0,0,0,0
+linux-qualified-after-2,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.008891499834135175,0.8500283760949969,0.48131012497469783,1.348192459,0,0,0,0,0,0
+linux-default-after-2,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.008706791093572974,0.013029749970883131,0.49719033390283585,0.526587375,0,0,0,0,0,0
+native-after-3,packages/aitm-core/tests/integration/test_c36.py::test_macos_containment,0.014945625327527523,1.5990804582834244,0.07630375027656555,1.69466,0,0,0,0,0,0
+linux-qualified-after-3,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.007572458125650883,0.8101443760097027,0.5032312921248376,1.328360084,0,0,0,0,0,0
+linux-default-after-3,packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.0075157079845666885,0.011953582987189293,0.4986441668588668,0.525409333,0,0,0,0,0,0

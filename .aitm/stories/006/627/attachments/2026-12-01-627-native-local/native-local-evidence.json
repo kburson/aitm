@@ -1,0 +1,289 @@
+{
+  "samples": {
+    "native-before": {
+      "start_utc": "2026-12-02T04:05:07.912047+00:00",
+      "stop_utc": "2026-12-02T04:06:49.444690+00:00",
+      "pytest_reported_wall_s": 101.14,
+      "process_wall_s": 101.53264284133911,
+      "git_direct": 6517,
+      "git_descendants": 259,
+      "git_by_phase": {
+        "setup": 43,
+        "call": 6733
+      },
+      "python_launch_attempts": 6556,
+      "python_launch_kinds": {
+        "git": 6527,
+        "aitm": 7,
+        "uv": 18,
+        "sandbox-exec": 4
+      },
+      "node": "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+      "phase_seconds": {
+        "setup": 0.8241010420024395,
+        "call": 99.16438712459058,
+        "teardown": 0.07782437466084957
+      }
+    },
+    "linux-qualified-before": {
+      "start_utc": "2026-12-02T04:08:13Z",
+      "stop_utc": "2026-12-02T04:08:29Z",
+      "pytest_reported_wall_s": 16.03,
+      "process_wall_s": null,
+      "git_direct": 6517,
+      "git_descendants": 259,
+      "git_by_phase": {
+        "setup": 43,
+        "call": 6733
+      },
+      "python_launch_attempts": 6573,
+      "python_launch_kinds": {
+        "git": 6527,
+        "aitm": 7,
+        "bwrap": 5,
+        "uv": 34
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.09936191700398922,
+        "call": 15.397638672962785,
+        "teardown": 0.270246917149052
+      }
+    },
+    "linux-default-before": {
+      "start_utc": "2026-12-02T04:09:35Z",
+      "stop_utc": "2026-12-02T04:09:41Z",
+      "pytest_reported_wall_s": 5.38,
+      "process_wall_s": null,
+      "git_direct": 1912,
+      "git_descendants": 130,
+      "git_by_phase": {
+        "setup": 43,
+        "call": 1999
+      },
+      "python_launch_attempts": 1918,
+      "python_launch_kinds": {
+        "git": 1912,
+        "aitm": 3,
+        "bwrap": 3
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.1003553329501301,
+        "call": 4.683531461050734,
+        "teardown": 0.3248253329657018
+      }
+    },
+    "native-after-1": {
+      "start_utc": "2026-12-02T04:15:22.620222+00:00",
+      "stop_utc": "2026-12-02T04:15:24.832968+00:00",
+      "pytest_reported_wall_s": 2.01,
+      "process_wall_s": 2.2127461433410645,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 22,
+      "python_launch_kinds": {
+        "uv": 18,
+        "sandbox-exec": 4
+      },
+      "node": "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+      "phase_seconds": {
+        "setup": 0.01808087434619665,
+        "call": 1.6684622904285789,
+        "teardown": 0.07467216718941927
+      }
+    },
+    "linux-qualified-after-1": {
+      "start_utc": "2026-12-02T04:15:31Z",
+      "stop_utc": "2026-12-02T04:15:33Z",
+      "pytest_reported_wall_s": 1.64,
+      "process_wall_s": null,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 39,
+      "python_launch_kinds": {
+        "bwrap": 5,
+        "uv": 34
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.007623875048011541,
+        "call": 0.8243393760640174,
+        "teardown": 0.4950353750027716
+      }
+    },
+    "linux-default-after-1": {
+      "start_utc": "2026-12-02T04:15:37Z",
+      "stop_utc": "2026-12-02T04:15:38Z",
+      "pytest_reported_wall_s": 0.82,
+      "process_wall_s": null,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 3,
+      "python_launch_kinds": {
+        "bwrap": 3
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.007537374971434474,
+        "call": 0.01163770817220211,
+        "teardown": 0.4900647911708802
+      }
+    },
+    "native-after-2": {
+      "start_utc": "2026-12-02T04:15:24.834165+00:00",
+      "stop_utc": "2026-12-02T04:15:26.888022+00:00",
+      "pytest_reported_wall_s": 1.88,
+      "process_wall_s": 2.05385684967041,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 22,
+      "python_launch_kinds": {
+        "uv": 18,
+        "sandbox-exec": 4
+      },
+      "node": "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+      "phase_seconds": {
+        "setup": 0.015050332993268967,
+        "call": 1.6098664170131087,
+        "teardown": 0.06920270808041096
+      }
+    },
+    "linux-qualified-after-2": {
+      "start_utc": "2026-12-02T04:15:33Z",
+      "stop_utc": "2026-12-02T04:15:35Z",
+      "pytest_reported_wall_s": 1.68,
+      "process_wall_s": null,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 39,
+      "python_launch_kinds": {
+        "bwrap": 5,
+        "uv": 34
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.008891499834135175,
+        "call": 0.8500283760949969,
+        "teardown": 0.48131012497469783
+      }
+    },
+    "linux-default-after-2": {
+      "start_utc": "2026-12-02T04:15:38Z",
+      "stop_utc": "2026-12-02T04:15:39Z",
+      "pytest_reported_wall_s": 0.84,
+      "process_wall_s": null,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 3,
+      "python_launch_kinds": {
+        "bwrap": 3
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.008706791093572974,
+        "call": 0.013029749970883131,
+        "teardown": 0.49719033390283585
+      }
+    },
+    "native-after-3": {
+      "start_utc": "2026-12-02T04:15:26.889300+00:00",
+      "stop_utc": "2026-12-02T04:15:28.952854+00:00",
+      "pytest_reported_wall_s": 1.89,
+      "process_wall_s": 2.063554048538208,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 22,
+      "python_launch_kinds": {
+        "uv": 18,
+        "sandbox-exec": 4
+      },
+      "node": "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment",
+      "phase_seconds": {
+        "setup": 0.014945625327527523,
+        "call": 1.5990804582834244,
+        "teardown": 0.07630375027656555
+      }
+    },
+    "linux-qualified-after-3": {
+      "start_utc": "2026-12-02T04:15:35Z",
+      "stop_utc": "2026-12-02T04:15:37Z",
+      "pytest_reported_wall_s": 1.63,
+      "process_wall_s": null,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 39,
+      "python_launch_kinds": {
+        "bwrap": 5,
+        "uv": 34
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.007572458125650883,
+        "call": 0.8101443760097027,
+        "teardown": 0.5032312921248376
+      }
+    },
+    "linux-default-after-3": {
+      "start_utc": "2026-12-02T04:15:39Z",
+      "stop_utc": "2026-12-02T04:15:41Z",
+      "pytest_reported_wall_s": 0.82,
+      "process_wall_s": null,
+      "git_direct": 0,
+      "git_descendants": 0,
+      "git_by_phase": {},
+      "python_launch_attempts": 3,
+      "python_launch_kinds": {
+        "bwrap": 3
+      },
+      "node": "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment",
+      "phase_seconds": {
+        "setup": 0.0075157079845666885,
+        "call": 0.011953582987189293,
+        "teardown": 0.4986441668588668
+      }
+    }
+  },
+  "unit_coverage": {
+    "before": {
+      "covered_lines": 14696,
+      "num_statements": 18178,
+      "percent_covered": 77.33732236350038,
+      "percent_covered_display": "77",
+      "missing_lines": 3482,
+      "excluded_lines": 145,
+      "percent_statements_covered": 80.84497744526351,
+      "percent_statements_covered_display": "81",
+      "num_branches": 5888,
+      "num_partial_branches": 1076,
+      "covered_branches": 3916,
+      "missing_branches": 1972,
+      "percent_branches_covered": 66.50815217391305,
+      "percent_branches_covered_display": "67"
+    },
+    "after": {
+      "covered_lines": 14696,
+      "num_statements": 18178,
+      "percent_covered": 77.33732236350038,
+      "percent_covered_display": "77",
+      "missing_lines": 3482,
+      "excluded_lines": 145,
+      "percent_statements_covered": 80.84497744526351,
+      "percent_statements_covered_display": "81",
+      "num_branches": 5888,
+      "num_partial_branches": 1076,
+      "covered_branches": 3916,
+      "missing_branches": 1972,
+      "percent_branches_covered": 66.50815217391305,
+      "percent_branches_covered_display": "67"
+    }
+  }
+}
