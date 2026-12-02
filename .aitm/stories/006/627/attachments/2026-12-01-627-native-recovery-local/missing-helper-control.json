@@ -1,0 +1,18 @@
+{
+  "c37-absent-before": {
+    "started_utc": "2026-12-02T04:18:39Z",
+    "finished_utc": "2026-12-02T04:18:40Z",
+    "exit": 1,
+    "pytest_result": "1 failed in 0.84s",
+    "git_starts": 0,
+    "audit_events": {}
+  },
+  "c37-absent-after": {
+    "started_utc": "2026-12-02T04:19:14Z",
+    "finished_utc": "2026-12-02T04:19:15Z",
+    "exit": 0,
+    "pytest_result": "1 passed in 0.83s",
+    "git_starts": 0,
+    "audit_events": {}
+  }
+}
