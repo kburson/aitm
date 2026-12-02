@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "0aa56329fe3ab949044b22fd402728c7f249d9a3",
+  "merge": "5fa77e853a1180e2dd73220909093d9e165618f7",
+  "tree": "45b2aff9ce336e7387c146c2b1fe483eb1ceebbf",
+  "decision": "PASS",
+  "response": "No material defect. The three integration workflows are now unit cases on the qualified C21 allocator repository, shared worker, local bootstrap, and push-response seams; production, adapter tests, and hosted policy are untouched. Case 1 still checks unregistered finalizer and missing preflight as unavailable with an unchanged tip, then the reservation gap (only #16, durable reservation, expansion-paused) before real graduation. The second worker commits ordinary #17 on the same in-memory planning state; the stale lease is rejected, the replay is accepted, and that push loses its ACK after the ref effect. Verified #18, reciprocal edges, paused origin, retained finalizer intent, idempotent retry, second-expansion refusal, and resolution of one seeded terminal child that clears links and restores the active attempt all remain. Case 2 keeps the installed expand route, Workspace custody for the seeded lease, construction refusal, reservation reuse rejection, local #18, and the prior paused commit with no child. Case 3 still uses the in-memory issuer, one lost issuance, refused uncertain resolution, and recovered external #42. The autouse process guard covers setup, call, and teardown. Samples show legacy Git versus replacement Git-exec denial with zero Git and zero Python launches; draft stays draft until full-suite and endpoint rules pass.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "0aa56329fe3ab949044b22fd402728c7f249d9a3",
+      "merge": "5fa77e853a1180e2dd73220909093d9e165618f7",
+      "tree": "45b2aff9ce336e7387c146c2b1fe483eb1ceebbf",
+      "decision": "PASS",
+      "response": "No material defect. The three integration workflows are now unit cases on the qualified C21 allocator repository, shared worker, local bootstrap, and push-response seams; production, adapter tests, and hosted policy are untouched. Case 1 still checks unregistered finalizer and missing preflight as unavailable with an unchanged tip, then the reservation gap (only #16, durable reservation, expansion-paused) before real graduation. The second worker commits ordinary #17 on the same in-memory planning state; the stale lease is rejected, the replay is accepted, and that push loses its ACK after the ref effect. Verified #18, reciprocal edges, paused origin, retained finalizer intent, idempotent retry, second-expansion refusal, and resolution of one seeded terminal child that clears links and restores the active attempt all remain. Case 2 keeps the installed expand route, Workspace custody for the seeded lease, construction refusal, reservation reuse rejection, local #18, and the prior paused commit with no child. Case 3 still uses the in-memory issuer, one lost issuance, refused uncertain resolution, and recovered external #42. The autouse process guard covers setup, call, and teardown. Samples show legacy Git versus replacement Git-exec denial with zero Git and zero Python launches; draft stays draft until full-suite and endpoint rules pass."
+    }
+  ],
+  "round": "c30-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "1d7d1f899bd7c9c243ac08cdecb4ab202cc4ae42bad258ea6cd531562af5cc26",
+  "packet_bytes": 42855,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 20852,
+      "outputTokens": 12111,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04038724
+    }
+  },
+  "started_utc": "2026-12-02T02:39:25Z",
+  "ended_utc": "2026-12-02T02:43:00Z"
+}
