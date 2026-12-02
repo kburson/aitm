@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "3040d657b511b50d91f0e4bcccb2033a6d698e6d109ac4bf2c36ed17c72db5f7",
+  "response": "PASS. The plan matches the legacy expansion outcomes and the production and C21 seams: paused-reservation state, first child lease rejected then one replay accepted with acknowledgement lost after the ref effect, idempotent #18 retry, local NOT_APPLICABLE versus shared VERIFIED, in-memory issuer recovery to #42 with no network mutation, and workflow tests kept distinct from unchanged adapter cases.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "3040d657b511b50d91f0e4bcccb2033a6d698e6d109ac4bf2c36ed17c72db5f7",
+      "response": "PASS. The plan matches the legacy expansion outcomes and the production and C21 seams: paused-reservation state, first child lease rejected then one replay accepted with acknowledgement lost after the ref effect, idempotent #18 retry, local NOT_APPLICABLE versus shared VERIFIED, in-memory issuer recovery to #42 with no network mutation, and workflow tests kept distinct from unchanged adapter cases."
+    }
+  ],
+  "round": "c30-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "da93501bda9c8c2ee287f915c55d790f2fb215f38313cc8d16742d4a6ff8d67a",
+  "packet_bytes": 70713,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 25770,
+      "outputTokens": 11402,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04228512
+    }
+  },
+  "started_utc": "2026-12-02T02:33:56Z",
+  "ended_utc": "2026-12-02T02:36:24Z"
+}
