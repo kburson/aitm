@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "1541828b3b2993241e5e82184bcb3e0a48541343eda0014a3345c59e40602dbe",
+  "response": "FAIL: the fixture router treats a nested root as a nonempty literal Git show-prefix. Production tracked_files qualifies the worktree only with literal true, an empty prefix, and exact NUL ls-files paths, so a nonempty prefix changes tracked-file qualification and is a material behavior defect.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "1541828b3b2993241e5e82184bcb3e0a48541343eda0014a3345c59e40602dbe",
+      "response": "FAIL: the fixture router treats a nested root as a nonempty literal Git show-prefix. Production tracked_files qualifies the worktree only with literal true, an empty prefix, and exact NUL ls-files paths, so a nonempty prefix changes tracked-file qualification and is a material behavior defect."
+    }
+  ],
+  "round": "file-checks-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "6f4f129f801dea4511e31d18fd37729e8cc76ca00dc46371446c1d4b61cace27",
+  "packet_bytes": 3253,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 10581,
+      "outputTokens": 1669,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01210128
+    }
+  },
+  "started_utc": "2026-12-02T07:08:05Z",
+  "ended_utc": "2026-12-02T07:08:27Z"
+}

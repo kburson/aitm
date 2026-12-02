@@ -1,0 +1,7 @@
+# Tracked file-check workflow local evidence
+
+The 44 existing cases retain the production file-check CLI and physical linter subprocesses. The independent tracked-name set and literal root/prefix and NUL output preserve rejection of nested roots, missing repository metadata and deleted tracked files. The exact file and argv witnesses for Markdown and YAML, malformed JSON and schema results, TypeScript applicability, missing linters and exit 17 remain active.
+
+Coverage-off predecessor dcbdbc4b53ce5999020c02538e965f00ceaf7c92 took 11.92 pytest seconds with 185 direct and zero descendant Git starts. All 185 were independently audited and attributed. Replacement f546343406d86bc17d48e231ddd0a0f3fe98f9bb passed in 9.28, 8.99 and 8.99 seconds with zero Git. Each sample retained 44 Python calls and three calls to each linter. The existing non-Git shell find/sort descendants remain. OS denial caught old Git and all 44 replacement cases passed under denial. No case exceeded five seconds. The attached observer records collection/setup/call/teardown and cannot inspect stdin or uninstrumented processes that drop both observation contexts.
+
+Separately matched production file_checks coverage remains 157 of 159 lines and 65 of 66 branches with subprocess coverage enabled. The recovered plan explicitly preserves nested-prefix rejection and allowed the measured disjoint TIA-only predecessor advance. #627 remains Dev and #628 draft.
