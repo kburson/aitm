@@ -64,17 +64,19 @@ class TiaRepository:
                     self.empty_path,
                     str(self.legacy_executable.parent),
                     str(self.executable.parent),
-                    os.environ.get("PATH", ""),
                 )
             ),
         )
         self.head = None
         self.head_ref = b"refs/heads/trunk"
         self.index = {}
+        self.intent = set()
+        self.unmerged = {}
         self.objects = {}
         self.trees = {}
         self.commits = {}
         self.renames = {}
+        self.assume_unchanged = set()
         monkeypatch.setattr(git_module, "_run_git", self.run)
         monkeypatch.setattr(git_module, "shutil", SimpleNamespace(which=self.which))
 
@@ -99,6 +101,40 @@ class TiaRepository:
             if file.relative_to(self.root).parts[0] != ".git"
             and (file.is_file() or file.is_symlink())
         }
+
+    def _ignored(self, path):
+        parts = path.split(b"/")
+        for depth in range(len(parts)):
+            directory = self.root / os.fsdecode(b"/".join(parts[:depth]))
+            rules = directory / ".gitignore"
+            if not rules.is_file():
+                continue
+            for rule in rules.read_bytes().splitlines():
+                if rule in (b"", b"#"):
+                    continue
+                if rule.endswith(b"/"):
+                    directory_name = rule[:-1]
+                    if directory_name in parts[depth:-1]:
+                        stop = parts.index(directory_name, depth) + 1
+                        return b"/".join(parts[:stop]) + b"/"
+                elif rule == b"*" or rule == parts[-1]:
+                    return path
+        return None
+
+    def _index_rows(self):
+        rows = [(path, mode, oid, 0) for path, (mode, oid) in self.index.items()]
+        rows.extend(
+            (path, mode, oid, stage)
+            for path, stages in self.unmerged.items()
+            for mode, oid, stage in stages
+        )
+        return b"".join(
+            f"{mode} {oid} {stage}\t".encode() + path + b"\0"
+            for path, mode, oid, stage in sorted(rows)
+        )
+
+    def _write_index(self):
+        (self.root / ".git/index").write_bytes(self._index_rows())
 
     def _file_entry(self, file):
         if file.is_symlink():
@@ -128,10 +164,19 @@ class TiaRepository:
             ),
         )
 
-    def write_tree(self):
-        oid = self._tree_body(self.index)
-        self.trees[oid] = self.index.copy()
+    def seed_object(self, kind, raw):
+        oid = self._object(kind, raw)
+        if kind == "tree":
+            self.trees[oid] = {}
         return oid
+
+    def seed_tree(self, entries):
+        oid = self._tree_body(entries)
+        self.trees[oid] = entries.copy()
+        return oid
+
+    def write_tree(self):
+        return self.seed_tree(self.index)
 
     def commit_tree(self, tree, parents, message):
         assert tree in self.trees and all(parent in self.commits for parent in parents)
@@ -151,12 +196,15 @@ class TiaRepository:
         self.commits[oid] = tree, parents
         return oid
 
-    def commit(self):
+    def commit(self, message="fixture"):
         self.index = {
-            path: self._file_entry(file) for path, file in self._files().items()
+            path: self._file_entry(file)
+            for path, file in self._files().items()
+            if path in self.index or self._ignored(path) is None
         }
+        self._write_index()
         parents = (self.head,) if self.head else ()
-        self.head = self.commit_tree(self.write_tree(), parents, "fixture")
+        self.head = self.commit_tree(self.write_tree(), parents, message)
         return self.head
 
     def tree(self, commit):
@@ -165,19 +213,56 @@ class TiaRepository:
     def stage(self, path):
         file = self.root / path
         self.index[os.fsencode(path)] = self._file_entry(file)
+        self._write_index()
 
     def add_blob(self, path, data):
-        self.index[path] = "100644", self._object("blob", data)
+        self.set_index(path, "100644", self._object("blob", data))
+
+    def set_index(self, path, mode, oid):
+        self.index[path] = mode, oid
+        self._write_index()
+
+    def stage_unmerged(self, path, *stages):
+        del self.index[path]
+        self.unmerged[path] = stages
+        self._write_index()
+
+    def mark_intent(self, path):
+        assert (self.root / os.fsdecode(path)).is_file()
+        self.intent.add(path)
+        self.add_blob(path, b"")
+
+    def staged_remove(self, path):
+        (self.root / os.fsdecode(path)).unlink()
+        del self.index[path]
+        self._write_index()
+
+    def set_assume_unchanged(self, path):
+        assert path in self.index
+        self.assume_unchanged.add(path)
+
+    def porcelain_status(self):
+        changed = {
+            path
+            for path, file in self._files().items()
+            if path not in self.assume_unchanged
+            and self._file_entry(file) != self.index.get(path)
+        }
+        return b"".join(b" M " + path + b"\n" for path in sorted(changed))
+
+    def declare_rename(self, source, destination, *, score="100"):
+        self.renames[source] = (destination, score)
 
     def rename(self, source, destination):
         (self.root / source).rename(self.root / destination)
         old, new = os.fsencode(source), os.fsencode(destination)
         entry = self.index.pop(old)
         self.index[new] = entry
-        self.renames[old] = new
+        self.declare_rename(old, new)
+        self._write_index()
 
     def detach(self, commit):
-        old = self.trees[self.tree(self.head)]
+        old = self.trees[self.tree(self.head)] if self.head else {}
         new = self.trees[self.tree(commit)]
         for path in old.keys() - new.keys():
             (self.root / os.fsdecode(path)).unlink()
@@ -189,6 +274,16 @@ class TiaRepository:
         self.head = commit
         self.head_ref = b"HEAD"
         self.index = new.copy()
+        self._write_index()
+
+    def write_metadata(self, name, data):
+        target = self.root / ".git" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+    def replace(self, old, new):
+        assert old in self.objects and new in self.objects
+        self.write_metadata(f"refs/replace/{old}", new.encode() + b"\n")
 
     def _ancestors(self, oid):
         found = set()
@@ -207,8 +302,7 @@ class TiaRepository:
             for oid in common
             if not any(oid in self._ancestors(other) for other in common - {oid})
         }
-        (base,) = bases
-        return base.encode() + b"\n"
+        return b"".join(base.encode() + b"\n" for base in sorted(bases))
 
     def _batch(self, options, data):
         assert data.endswith(b"\n")
@@ -229,15 +323,22 @@ class TiaRepository:
             path for path in old.keys() | new.keys() if old.get(path) != new.get(path)
         }
         records = []
-        for source, destination in self.renames.items():
-            if source not in new and destination not in old and source in old:
-                if destination in new and old[source] == new[destination]:
-                    records.append(
-                        self._diff_row(
-                            old[source], new[destination], "R100", source, destination
-                        )
+        for source, (destination, score) in self.renames.items():
+            if (
+                source in old
+                and source not in new
+                and destination in new
+                and destination not in old
+            ):
+                assert old[source][0][:3] == new[destination][0][:3]
+                if score == "100" and old[source] != new[destination]:
+                    continue
+                records.append(
+                    self._diff_row(
+                        old[source], new[destination], f"R{score}", source, destination
                     )
-                    changed.difference_update((source, destination))
+                )
+                changed.difference_update((source, destination))
         for path in sorted(changed):
             left, right = old.get(path, _EMPTY), new.get(path, _EMPTY)
             if path not in old:
@@ -264,14 +365,14 @@ class TiaRepository:
             "-z",
         )
         if args[:4] == membership:
-            files = self._files()
-            assert not any(path.split(b"/")[-1] == b".gitignore" for path in files)
+            paths = self._files().keys() - self.index.keys() - self.unmerged.keys()
+            ignored = {path: self._ignored(path) for path in paths}
             if args == (*membership, "--ignored", "--directory"):
-                return b""
-            assert args == membership
-            return b"".join(
-                path + b"\0" for path in sorted(files.keys() - self.index.keys())
-            )
+                result = {path for path in ignored.values() if path is not None}
+            else:
+                assert args == membership
+                result = {path for path, rule in ignored.items() if rule is None}
+            return b"".join(path + b"\0" for path in sorted(result))
         match args:
             case ("--version",):
                 return b"git version 2.50.0\n"
@@ -284,14 +385,13 @@ class TiaRepository:
             case ("rev-parse", "--symbolic-full-name", "HEAD"):
                 return self.head_ref + b"\n"
             case ("rev-parse", "--is-shallow-repository"):
-                return b"false\n"
+                return (
+                    b"true\n" if (self.root / ".git/shallow").is_file() else b"false\n"
+                )
             case ("cat-file", "--batch" | "--batch-check" as operation):
                 return self._batch(operation, data)
             case ("ls-files", "--stage", "-z"):
-                return b"".join(
-                    f"{mode} {oid} 0\t".encode() + path + b"\0"
-                    for path, (mode, oid) in sorted(self.index.items())
-                )
+                return self._index_rows()
             case ("diff-tree", "--no-commit-id", "-r", *flags, old, new):
                 assert tuple(flags) == _DIFF_FLAGS
                 return self._diff(self.trees[old], self.trees[new])
@@ -301,7 +401,14 @@ class TiaRepository:
                     "--ita-invisible-in-index",
                 }
                 assert tuple(flags) == _DIFF_FLAGS
-                return self._diff(self.trees[old], self.index)
+                entries = self.index
+                if index_flag == "--ita-invisible-in-index":
+                    entries = {
+                        path: row
+                        for path, row in entries.items()
+                        if path not in self.intent
+                    }
+                return self._diff(self.trees[old], entries)
             case (
                 "-c",
                 "advice.graftFileDeprecated=false",
@@ -322,6 +429,7 @@ class TiaRepository:
         assert env["GIT_CONFIG_NOSYSTEM"] == env["GIT_ATTR_NOSYSTEM"] == "1"
         assert env["GIT_CONFIG_GLOBAL"] == env["GIT_CONFIG_SYSTEM"] == os.devnull
         assert env["GIT_TERMINAL_PROMPT"] == "0" and env["LC_ALL"] == "C"
+        assert set(env).isdisjoint({"GIT_DIR", "GIT_WORK_TREE", "GIT_EXTERNAL_DIFF"})
         args = command[1 + len(_GIT_FLAGS) :]
         if executable == str(self.legacy_executable):
             assert args == ("--version",) and data is None
