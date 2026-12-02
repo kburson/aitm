@@ -1,0 +1,101 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-c",
+    "packages/aitm-usage/pyproject.toml",
+    "-q",
+    "@<RUN_PATH>"
+  ],
+  "started_utc": "2026-12-02T06:29:40.931707+00:00",
+  "ended_utc": "2026-12-02T06:30:48.923856+00:00",
+  "elapsed_seconds": 67.99214887619019,
+  "collection_from_process_start_seconds": 0.4176371097564697,
+  "exit_code": 0,
+  "collected": 128,
+  "outcomes": {
+    "passed": 127,
+    "skipped": 1
+  },
+  "git": {
+    "direct": 0,
+    "descendant": 0
+  },
+  "git_attribution": {
+    "tagged": 0,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {},
+  "python_process_attempts_by_executable": {
+    "python": 125,
+    "ssh-keygen": 23,
+    "python3.13": 89,
+    "aitm-usage": 83,
+    "fixture launcher": 3
+  },
+  "over_five_seconds": [
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_owned_launchagent_and_recoverable_upgrade",
+      "wall_seconds": 23.546518,
+      "outcome": "passed",
+      "setup_seconds": 0.013108542189002037,
+      "call_seconds": 23.532140124589205,
+      "teardown_seconds": 0.00017862487584352493,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 142
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues",
+      "wall_seconds": 10.934464,
+      "outcome": "passed",
+      "setup_seconds": 0.012226291932165623,
+      "call_seconds": 10.921020708046854,
+      "teardown_seconds": 0.00018629152327775955,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 62
+    },
+    {
+      "node": "packages/aitm-usage/tests/test_install.py::test_portable_supervisor_reaps_owned_service_across_controllers",
+      "wall_seconds": 6.018307,
+      "outcome": "passed",
+      "setup_seconds": 0.01252166647464037,
+      "call_seconds": 6.004553125239909,
+      "teardown_seconds": 0.00020175054669380188,
+      "git_direct": 0,
+      "git_descendant": 0,
+      "git_setup": 0,
+      "git_call": 0,
+      "git_teardown": 0,
+      "audit_git": 0,
+      "audit_other": 31
+    }
+  ]
+}
