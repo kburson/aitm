@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "3f6c414c0d688e7dfb8361bd202b14dbbf55adcb5e7fd96374f56a336de8828a",
+  "response": "The revised plan matches the included production control flow and both legacy assertions. exact_merge_base runs merge-base --all on the caller repository with the prior target and reviewed source, and clean_integration_tree accepts the result only when that single base equals the pinned base. merge_tree on the scratch repository is then invoked as merge-tree --write-tree with those two commits and an empty options tuple, so no --merge-base argument is presented. isolated_objects asks the caller for rev-parse --path-format=absolute --git-path objects, runs init --quiet --bare --object-format=sha1 against the caller adapter for this SHA-1 fixture, writes objects/info/alternates itself, and yields Repository(temporary root, refs/heads/aitm-delivery-tree); a patched constructor can supply the scratch view that checks the alternates file, serves that exact merge-tree invocation, and answers cat-file -t. The clean tree is required to come from the distinct seeded file contributions rather than the observed result tree. The closeout section keeps the before-CAS tip, the lost-ack publication via the real mutator, stable operation id, the 16/17 log windows and shared operation id, both pending actions, retro-byte refusal, core retry, and the intact-chain omission: drop only the fixture.audit.complete pending event, decrement every later sequence, recompute each prior_log_digest from the rewritten prefix, advance the fixture tip, refuse with The exact closeout batch cannot be reconstructed., and leave the tip on that modified commit. C43 still requires one core.action.completed carrying the pending coordinates plus outcome completed and proof_refs [projection:local-no-op], then an unchanged shared log after retry, with no live provider.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "3f6c414c0d688e7dfb8361bd202b14dbbf55adcb5e7fd96374f56a336de8828a",
+      "response": "The revised plan matches the included production control flow and both legacy assertions. exact_merge_base runs merge-base --all on the caller repository with the prior target and reviewed source, and clean_integration_tree accepts the result only when that single base equals the pinned base. merge_tree on the scratch repository is then invoked as merge-tree --write-tree with those two commits and an empty options tuple, so no --merge-base argument is presented. isolated_objects asks the caller for rev-parse --path-format=absolute --git-path objects, runs init --quiet --bare --object-format=sha1 against the caller adapter for this SHA-1 fixture, writes objects/info/alternates itself, and yields Repository(temporary root, refs/heads/aitm-delivery-tree); a patched constructor can supply the scratch view that checks the alternates file, serves that exact merge-tree invocation, and answers cat-file -t. The clean tree is required to come from the distinct seeded file contributions rather than the observed result tree. The closeout section keeps the before-CAS tip, the lost-ack publication via the real mutator, stable operation id, the 16/17 log windows and shared operation id, both pending actions, retro-byte refusal, core retry, and the intact-chain omission: drop only the fixture.audit.complete pending event, decrement every later sequence, recompute each prior_log_digest from the rewritten prefix, advance the fixture tip, refuse with The exact closeout batch cannot be reconstructed., and leave the tip on that modified commit. C43 still requires one core.action.completed carrying the pending coordinates plus outcome completed and proof_refs [projection:local-no-op], then an unchanged shared log after retry, with no live provider."
+    }
+  ],
+  "round": "replay-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "f0f2828cdcbf30fa76f9d3044cbd26cb0dd5fe7bdf20fa03b401dd941e1e5557",
+  "packet_bytes": 25185,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16061,
+      "outputTokens": 6016,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02469556
+    }
+  },
+  "started_utc": "2026-12-02T04:25:52Z",
+  "ended_utc": "2026-12-02T04:27:08Z"
+}

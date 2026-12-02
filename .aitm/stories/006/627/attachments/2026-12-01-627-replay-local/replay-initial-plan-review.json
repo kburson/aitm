@@ -1,0 +1,29 @@
+{
+  "decision": "FAIL",
+  "plan_sha256": "5249a611dc901663f90f80cc58ec19041a2fe2a00f23bac5fd86ce0e1fcc7fc4",
+  "response": "The plan keeps the right C42/C43 outcomes (literal ordinary delivery, before-CAS interruption, lost-ack commit with one closeout, mixed hold, cold C43 completion bytes and retry idempotence) but mis-specifies the production tree seam it says to preserve. clean_integration_tree checks uniqueness with merge-base --all, then isolated_objects builds a new Repository and merge_tree(scratch, previous, source) runs merge-tree --write-tree with only those two commits; it does not pass --merge-base. The plan instead tells the fake to answer a merge-tree call that includes the exact base plus prior and reviewed source, so the adapter argv will not match the route under test. isolated_objects also does rev-parse --git-path objects, git init --bare --object-format, and cat-file -t on that fresh repository. An adapter bound only to the caller repository or described only as a view of the caller's setup/transport will not see those calls, so the test cannot both execute the real alternate-object bookkeeping and satisfy Git-exec denial. The extension-removal case is also short of the legacy proof: refusal must be the reconstruction failure whose evidence contains \"The exact closeout batch cannot be reconstructed.\", produced by deleting the fixture.audit.complete pending event and rewriting later sequence and prior_log_digest values into one chained log. A raw deletion can refuse for a broken digest chain and still look like an exact replay refusal under this plan.",
+  "streamed_dispositions": [
+    {
+      "decision": "FAIL",
+      "plan_sha256": "5249a611dc901663f90f80cc58ec19041a2fe2a00f23bac5fd86ce0e1fcc7fc4",
+      "response": "The plan keeps the right C42/C43 outcomes (literal ordinary delivery, before-CAS interruption, lost-ack commit with one closeout, mixed hold, cold C43 completion bytes and retry idempotence) but mis-specifies the production tree seam it says to preserve. clean_integration_tree checks uniqueness with merge-base --all, then isolated_objects builds a new Repository and merge_tree(scratch, previous, source) runs merge-tree --write-tree with only those two commits; it does not pass --merge-base. The plan instead tells the fake to answer a merge-tree call that includes the exact base plus prior and reviewed source, so the adapter argv will not match the route under test. isolated_objects also does rev-parse --git-path objects, git init --bare --object-format, and cat-file -t on that fresh repository. An adapter bound only to the caller repository or described only as a view of the caller's setup/transport will not see those calls, so the test cannot both execute the real alternate-object bookkeeping and satisfy Git-exec denial. The extension-removal case is also short of the legacy proof: refusal must be the reconstruction failure whose evidence contains \"The exact closeout batch cannot be reconstructed.\", produced by deleting the fixture.audit.complete pending event and rewriting later sequence and prior_log_digest values into one chained log. A raw deletion can refuse for a broken digest chain and still look like an exact replay refusal under this plan."
+    }
+  ],
+  "round": "replay-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "d542e020c1256c53bcca3711788f65511efacfa215ec767a91176ac33bd8a671",
+  "packet_bytes": 24044,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15856,
+      "outputTokens": 7128,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02682464
+    }
+  },
+  "started_utc": "2026-12-02T04:22:52Z",
+  "ended_utc": "2026-12-02T04:24:45Z"
+}
