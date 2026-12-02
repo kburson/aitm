@@ -1,0 +1,40 @@
+{
+  "issue": 635,
+  "reviewer": "Grok 4.7",
+  "requested_model": "grok-4.7",
+  "requested_effort": "medium",
+  "transport": "Grok CLI independent direct review",
+  "decision": "PASS",
+  "plan_sha256": "7b21458bcf21a7c1b2564488c29ed5d909402b49ed8b1826b3ea196b50260074",
+  "review_input_sha256": "008acb85431d7869e84a9cf93f69c8824086b9a1fd0dfeb08bd2cb9ffc8f27fa",
+  "started_utc": "2026-12-02T14:23:48Z",
+  "ended_utc": "2026-12-02T14:34:32Z",
+  "complete_response": "Decision: PASS\n\nThe plan is fit to execute as written. The seven tests drive the real ZIP parser, hasher, wheel gate, owned-plist reader, dry-run planner, and receipt, and the stated mutations fail closed.\n\nThe fixture is an in-memory stored wheel, `aitm_usage-7.8.9-py3-none-any.whl`, with the two module members plus `METADATA`, `WHEEL`, the literal console entry, and `RECORD`. Its own SHA-256 is the approved digest. Omitting `entry_points.txt` hits `Incomplete pure-wheel contents`. Adding `Requires-Dist` hits `Unsupported wheel metadata`. Both refusals are one change from the valid archive, and both use that malformed archive\u2019s own digest, so they reach metadata validation. The direct `_wheel` assertions lock version `7.8.9`, the independent digest, the original archive bytes, and the extracted module bytes.\n\n`install_wheel(..., dry_run=True)` checks the digest inside `_wheel` before `_interpreter`. A different 64-character digest therefore raises `Wheel digest does not match the approved artifact` while a fail-on-call `install.subprocess.run` shows the probe did not run. The successful dry run keeps `load_registration`, the process boundary, and the stopped supervisor as seams, and keeps `_interpreter`\u2019s file and version checks, `_check_install_plan`, and receipt assembly real. The planned receipt must carry the project id, label, version, digest, and interpreter `3.13.9`, with no producer evidence. A fail-on-call lifecycle stub plus before/after names and bytes on the project root and plist directory catch an apply that starts or writes. Upgrade with no plist expects `Install an owned service before upgrading it`. Install over a canonical owned plist for `7.8.8` and another digest, on the accepted runtime layout, expects `Use upgrade to replace a different installed wheel` and unchanged plist bytes. The interpreter stays stubbed and the plan validator stays real.\n\nThat is seven collected node IDs, all `fast-unit`, Darwin and Linux `yes`, with published integration rows left in place. Inputs stay in a private temp directory: no service, interpreter, virtualenv, ledger database, Git, or network. The focused run, Ruff, and one-at-a-time copies that delete the digest rejection and the empty-upgrade refusal confirm those two assertions fail for the expected reason before the copies are discarded. Full baseline and candidate unit suites then share interpreter, launcher, branch and subprocess settings, and host. Coverage JSON for `install.py` must show higher `covered_lines` and `covered_branches`, zero failures, seven new unit cases, and an unchanged integration inventory.",
+  "provider_receipt": {
+    "requestId": "b5fc7b71-572a-4b9b-aa9f-9c45caf9dfce",
+    "sessionId": "01a23723-e264-7781-9a9a-228aea41508c",
+    "num_turns": 1,
+    "stopReason": "end_turn",
+    "usage": {
+      "input_tokens": 15563,
+      "cache_read_input_tokens": 8832,
+      "cache_creation_input_tokens": 0,
+      "output_tokens": 38255,
+      "reasoning_tokens": 37679,
+      "total_tokens": 62650
+    },
+    "modelUsage": {
+      "grok-4.7-build": {
+        "inputTokens": 15563,
+        "outputTokens": 38255,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.09012448
+      }
+    },
+    "total_cost_usd": 0.09012448
+  },
+  "runtime_note": "Registered peer-review primary authority was unavailable. This record captures the direct independent review only.",
+  "uncompleted_attempts": "High-effort and low-effort attempts ended without a verdict. Their costs are unknown."
+}
