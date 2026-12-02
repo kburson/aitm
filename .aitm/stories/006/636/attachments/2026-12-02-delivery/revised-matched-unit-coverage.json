@@ -1,0 +1,95 @@
+{
+  "base": "240e322cfed39ee24fd82458b16e20e60876648c",
+  "head": "34466ed27a70d30a7bfe0020acee626801048c86",
+  "tree": "27806fe512f395432506dbae6069fff57108326e",
+  "scope": "Usage unit-only, macOS arm64, CPython 3.13.9, coverage.py 7.17.2, branch and subprocess coverage",
+  "baseline": {
+    "passed": 1659,
+    "seconds": 89.43,
+    "host_watch_py": {
+      "covered_lines": 209,
+      "num_statements": 506,
+      "percent_covered": 37.391304347826086,
+      "percent_covered_display": "37",
+      "missing_lines": 297,
+      "excluded_lines": 0,
+      "percent_statements_covered": 41.30434782608695,
+      "percent_statements_covered_display": "41",
+      "num_branches": 184,
+      "num_partial_branches": 21,
+      "covered_branches": 49,
+      "missing_branches": 135,
+      "percent_branches_covered": 26.630434782608695,
+      "percent_branches_covered_display": "27"
+    }
+  },
+  "candidate": {
+    "passed": 1672,
+    "seconds": 85.72,
+    "host_watch_py": {
+      "covered_lines": 266,
+      "num_statements": 506,
+      "percent_covered": 50.289855072463766,
+      "percent_covered_display": "50",
+      "missing_lines": 240,
+      "excluded_lines": 0,
+      "percent_statements_covered": 52.569169960474305,
+      "percent_statements_covered_display": "53",
+      "num_branches": 184,
+      "num_partial_branches": 17,
+      "covered_branches": 81,
+      "missing_branches": 103,
+      "percent_branches_covered": 44.02173913043478,
+      "percent_branches_covered_display": "44"
+    }
+  },
+  "new_unit_nodes": [
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_bounded_queue_preserves_existing_hint_and_marks_extra_root",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_darwin_hint_preserves_changed_and_rescan_meanings[known-loss]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_darwin_hint_preserves_changed_and_rescan_meanings[normal]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_darwin_hint_preserves_changed_and_rescan_meanings[unknown-bit]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_read_decodes_ordered_records",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_read_incomplete_or_lost_batch_requires_reconciliation[eof]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_read_incomplete_or_lost_batch_requires_reconciliation[overflow-flag]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_read_incomplete_or_lost_batch_requires_reconciliation[short-header]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_read_incomplete_or_lost_batch_requires_reconciliation[truncated-name]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_read_would_block_has_no_event",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_watch_dispatch_reconciles_all_roots_on_loss[overflow]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_watch_dispatch_reconciles_all_roots_on_loss[read-error]",
+    "packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_watch_dispatch_routes_change_and_enrollment"
+  ],
+  "integration_nodes": {
+    "before": 128,
+    "after": 128,
+    "sha256": "a97220831b908a7ef45ede82996e6e697be25a6ca1337a2855a962f7abf0656b"
+  },
+  "new_lines_by_function": {
+    "_linux_wait:606": 28,
+    "__init__:464": 3,
+    "read:265": 17,
+    "events:643": 1,
+    "_enqueue:534": 1,
+    "close:675": 6,
+    "_darwin_hint:558": 1
+  },
+  "new_branches_by_function": {
+    "read:265": 8,
+    "__init__:464": 1,
+    "_enqueue:534": 1,
+    "_linux_wait:606": 15,
+    "close:675": 5,
+    "events:643": 1,
+    "_darwin_hint:558": 1
+  },
+  "controls": [
+    "Returning already-parsed events after a short header failed the reconciliation assertion",
+    "Omitting queue-bound conversion failed the expected event sequence"
+  ],
+  "linux_focused": "13 passed in a Linux arm64 container using CPython 3.13.9",
+  "pull_request": "https://github.com/kburson/aitm/pull/701",
+  "native_witness_replay": {
+    "targeted_passed": 30,
+    "targeted_total": 30,
+    "local_native_workflow_selection_passed": 39
+  }
+}

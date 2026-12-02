@@ -1,0 +1,9 @@
+{
+  "decision": "PASS",
+  "reviewer": "Independent Codex reviewer",
+  "base": "240e322cfed39ee24fd82458b16e20e60876648c",
+  "head": "34466ed27a70d30a7bfe0020acee626801048c86",
+  "tree": "27806fe512f395432506dbae6069fff57108326e",
+  "addendum_sha256": "0a3dbd32b2594e21ce1dc5bba3ac6f50a9fe7170335771eeb87719ae153827ce",
+  "response": "The change matches the approved addendum. The native witness still requires a CHANGED event for the written root within four seconds and retains all lifecycle checks. The 13 new unit cases and catalog are identical to the prior reviewed candidate. All 20 focused macOS tests passed, including the native witness. Ruff and the diff check passed. No blocking findings."
+}
