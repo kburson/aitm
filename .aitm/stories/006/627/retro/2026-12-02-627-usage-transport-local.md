@@ -1,0 +1,10 @@
+# Usage publication transport and dashboard local evidence
+
+Eight existing tests preserve exact receipt and report bytes, isolated staging, independent shared-origin ancestry, concurrent writers, stale concurrent acceptance, lost acknowledgement, immutable history and registration readback. The cross-tool dashboard keeps real evidence parsing, cost selection and snapshot assembly. It continues to assert the authorized $0.0095, a complete receipt and its digest, unchanged 60-second actual time, and the refusal to use cost evidence with a changed operator binding. The test fixture rejects every real process launch. Production files were untouched.
+
+Matched macOS measurements on the same checkout and interpreter used coverage off. The predecessor e4e71d339df831a6c204e770b4670055f6a005d6 took 18.32 pytest seconds for eight cases with 1,025 direct and 261 descendant Git starts. Python audit recorded 1,025 Git calls and three Python subprocesses. Replacement 9e2f7b5948c40c73ecc72db059becba4c5afb583 took 0.19, 0.18 and 0.16 seconds with zero Git and audited process starts. OS Git-exec denial caught the predecessor and all replacements passed with denial enabled. There were no cases over five seconds. The attached timings separate setup, call and teardown. The observer does not inspect stdin or uninstrumented processes that remove all observation context. The targeted after-samples additionally enforce a process-launch guard and OS Git-exec denial.
+
+Fresh Usage unit-only coverage increased from 17,400 to 17,506 of 20,685 lines and 5,067 to 5,105 of 7,100 branches. The macOS unit lane moved from 1,645 to 1,652 cases. Seven existing transport cases move to fast unit and dashboard readback stays local integration. Hosted exact checks and source acceptance are tracked separately. #627 remains Dev and #628 remains draft.
+
+- [Local results and collection timing](../attachments/2026-12-02-627-usage-transport-local/usage-transport-local-evidence.json)
+- [Node setup, call and teardown](../attachments/2026-12-02-627-usage-transport-local/usage-transport-node-timings.csv)

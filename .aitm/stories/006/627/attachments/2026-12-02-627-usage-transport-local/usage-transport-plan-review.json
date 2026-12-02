@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "836b449d637d20d3c4989f723fc20f2d4f9da8acab52a467ea4bc918d6ec5993",
+  "response": "PASS. The fixture-only plan matches the legacy session, pinned-report, and dashboard contracts: one process-seam adapter, fast-forward origin with lost-ACK and policy retry, isolated index and tree/mode facts, concurrent barrier with both receipts, in-process dashboard bindings, seven workflows reclassified to unit with the dashboard cross-tool test left in integration, and inventory 1654+132=1786 with Git starts 720+566=1025+261. Production publication behavior and zero-Git cases stay put. No material omission against the stated predecessor gates.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "836b449d637d20d3c4989f723fc20f2d4f9da8acab52a467ea4bc918d6ec5993",
+      "response": "PASS. The fixture-only plan matches the legacy session, pinned-report, and dashboard contracts: one process-seam adapter, fast-forward origin with lost-ACK and policy retry, isolated index and tree/mode facts, concurrent barrier with both receipts, in-process dashboard bindings, seven workflows reclassified to unit with the dashboard cross-tool test left in integration, and inventory 1654+132=1786 with Git starts 720+566=1025+261. Production publication behavior and zero-Git cases stay put. No material omission against the stated predecessor gates."
+    }
+  ],
+  "round": "usage-transport-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "34b85cc37bb4f408ab05775061f2f0b7000c5eb2e7a6be4c156f5feaa03ba122",
+  "packet_bytes": 22467,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15585,
+      "outputTokens": 5594,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.023511
+    }
+  },
+  "started_utc": "2026-12-02T06:07:15Z",
+  "ended_utc": "2026-12-02T06:08:49Z"
+}
