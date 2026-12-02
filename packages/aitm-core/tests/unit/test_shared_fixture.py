@@ -11,13 +11,15 @@ from aitm_core.models.evidence import ActionFailed, ActionScope
 from aitm_core.models.lifecycle import LifecycleState, WorkflowObservation
 from aitm_core.providers.backlog import GraduationIntent, IssueRef
 from aitm_core.services import ServicePorts
+from aitm_core.store.objects import UnknownTree
 from aitm_core.store.publication import Publisher
 from aitm_core.store.validation import DiagnosedHistory, ValidationReport
 from tests.support.c07 import PLANNING, installation
+from tests.support.pickup import no_processes as no_processes
 from tests.support.shared_store import SharedStoreFixture, run_schedule
 
 
-def test_shared_fixture(tmp_path):
+def test_shared_fixture(tmp_path, no_processes):
     evidence = tmp_path / "failure.json"
     with pytest.raises(AssertionError, match="retain this trace"):
         with SharedStoreFixture.create(tmp_path, evidence) as fixture:
@@ -62,6 +64,10 @@ def test_shared_fixture(tmp_path):
                 fixture.git(right.root, "fetch", "origin")
                 return fixture.git(right.root, "rev-parse", "FETCH_HEAD")
 
+            assert fixture.git(fixture.remote, "rev-parse", PLANNING) == candidate
+            assert right.tip().revision == base.revision
+            with pytest.raises(UnknownTree):
+                right.read_tree(candidate)
             assert observe() == candidate
             steps = (
                 ("remote", lambda: fixture.git(fixture.remote, "rev-parse", PLANNING)),
@@ -156,7 +162,18 @@ def test_shared_fixture(tmp_path):
         "stale_action",
         "repair",
     ]
-    assert any("--porcelain" in item["argv"] for item in retained["commands"])
+    assert any(
+        item["argv"][-5:]
+        == [
+            "--porcelain",
+            f"--force-with-lease={PLANNING}:{base.revision}",
+            "--",
+            str(fixture.remote),
+            f"{candidate}:{PLANNING}",
+        ]
+        and item["status"] == 0
+        for item in retained["commands"]
+    )
     assert retained["schedules"][0]["seed"] == 71
     assert len(retained["schedules"][0]["operations"]) == 3
     (failed,) = retained["schedules"][-1]["operations"]

@@ -1,7 +1,6 @@
-"""Deterministic qualification helpers for the real shared Git boundary."""
+"""Deterministic fixture schedules and fault evidence with seeded Git responses."""
 
 import json
-import os
 import random
 import subprocess
 from collections.abc import Callable, Iterator, Sequence
@@ -20,19 +19,9 @@ from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.publication import Publisher
 from aitm_core.store.validation import ForwardRepairVerifier
 from tests.support.c07 import PLANNING
+from tests.support.store_git_facts import REF, StoreGitFacts
 
-_BRANCH = PLANNING.removeprefix("refs/heads/")
 _WAIT_SECONDS = 5
-_GIT_CONFIG = (
-    "-c",
-    "user.name=AITM Fixture",
-    "-c",
-    "user.email=fixture@example.invalid",
-    "-c",
-    "commit.gpgSign=false",
-    "-c",
-    "core.hooksPath=/dev/null",
-)
 
 
 @dataclass(frozen=True)
@@ -179,29 +168,26 @@ class FaultHooks:
 @dataclass(frozen=True, slots=True)
 class _ObservedRepository(Repository):
     journal: _Journal = field(compare=False, repr=False)
+    facts: StoreGitFacts = field(compare=False, repr=False)
 
     def _run(self, *args, data=None, index=None):
-        result = Repository._run(self, *args, data=data, index=index)
+        match args:
+            case ("fetch", "origin"):
+                endpoint = self.facts.routes["origin"]
+                revision = self.facts.remotes[endpoint][PLANNING]
+                self.facts.available.update(self.facts._lineage(revision))
+                self.facts.refs["FETCH_HEAD"] = revision
+                result = subprocess.CompletedProcess(args, 0, b"", b"")
+            case ("rev-parse", "FETCH_HEAD"):
+                raw = self.facts.refs["FETCH_HEAD"].encode() + b"\n"
+                result = subprocess.CompletedProcess(args, 0, raw, b"")
+            case _:
+                result = self.facts.run(
+                    args, data=data, index=index, ambient_index=None
+                )
+        result.args = ("git", "-C", str(self.root), *args)
         self.journal.record(result)
         return result
-
-
-def _git(journal: _Journal, root: Path, *args: str) -> str:
-    result = subprocess.run(
-        ("git", "-C", str(root), *_GIT_CONFIG, *args),
-        env={
-            **os.environ,
-            "GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z",
-            "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z",
-        },
-        capture_output=True,
-        check=False,
-        timeout=_WAIT_SECONDS,
-    )
-    journal.record(result)
-    if result.returncode:
-        raise GitCommandError(args[0], result.stderr)
-    return result.stdout.decode().rstrip("\n")
 
 
 @dataclass(frozen=True)
@@ -211,6 +197,7 @@ class SharedStoreFixture:
     barriers: dict[str, Barrier]
     faults: FaultHooks
     _journal: _Journal = field(repr=False)
+    _remote_refs: dict[str, str] = field(repr=False)
 
     @classmethod
     @contextmanager
@@ -227,52 +214,41 @@ class SharedStoreFixture:
                     workspace / name for name in ("remote", "left", "right")
                 )
                 try:
-                    _git(
-                        journal,
-                        workspace,
-                        "init",
-                        "--bare",
-                        f"--initial-branch={_BRANCH}",
-                        str(remote),
-                    )
-                    _git(
-                        journal,
-                        workspace,
-                        "clone",
-                        "--no-local",
-                        str(remote),
-                        str(left),
-                    )
-                    (left / ".aitm").mkdir()
-                    (left / ".aitm" / "README.md").write_text(
-                        "aitm-planning-root: v1\n"
-                    )
-                    _git(journal, left, "add", ".aitm/README.md")
-                    _git(journal, left, "commit", "-m", "Fixture genesis")
-                    _git(journal, left, "push", "origin", PLANNING)
-                    _git(
-                        journal,
-                        workspace,
-                        "clone",
-                        "--no-local",
-                        str(remote),
-                        str(right),
-                    )
-                    for clone in (left, right):
-                        _git(journal, clone, "config", "user.name", "AITM Fixture")
-                        _git(
-                            journal,
-                            clone,
-                            "config",
-                            "user.email",
-                            "fixture@example.invalid",
-                        )
-                        _git(journal, clone, "config", "commit.gpgSign", "false")
+                    remote.mkdir()
+                    writer = StoreGitFacts(left)
+                    reader = StoreGitFacts(right)
+                    seed = {".aitm/README.md": b"aitm-planning-root: v1\n"}
+                    initial = writer.seed(None, seed, "Fixture genesis")
+                    reader.commits = writer.commits
+                    reader.trees = writer.trees
+                    reader.parents = writer.parents
+                    reader.subjects = writer.subjects
+                    reader.objects = writer.objects
+                    remote_refs = {PLANNING: initial.revision}
+                    endpoint = str(remote)
+                    for clone in (writer, reader):
+                        del clone.refs[REF]
+                        clone.ref = clone.head = PLANNING
+                        clone.refs[PLANNING] = initial.revision
+                        clone.checkouts[clone.root] = PLANNING
+                        clone.available = {initial.revision}
+                        clone.routes["origin"] = endpoint
+                        clone.remotes[endpoint] = remote_refs
+                        path = clone.root / ".aitm/README.md"
+                        path.parent.mkdir()
+                        path.write_bytes(seed[".aitm/README.md"])
                     clones = (
-                        _ObservedRepository(left, PLANNING, journal),
-                        _ObservedRepository(right, PLANNING, journal),
+                        _ObservedRepository(left, PLANNING, journal, writer),
+                        _ObservedRepository(right, PLANNING, journal, reader),
                     )
-                    yield cls(clones, remote, barriers, FaultHooks(journal), journal)
+                    yield cls(
+                        clones,
+                        remote,
+                        barriers,
+                        FaultHooks(journal),
+                        journal,
+                        remote_refs,
+                    )
                 except BaseException as failure:
                     evidence = asdict(journal)
                     evidence["failure"] = _describe(failure)
@@ -288,4 +264,16 @@ class SharedStoreFixture:
         return self.barriers.setdefault(name, Barrier())
 
     def git(self, root: Path, *args: str) -> str:
-        return _git(self._journal, root, *args)
+        if root == self.remote:
+            assert args == ("rev-parse", PLANNING)
+            raw = self._remote_refs[PLANNING].encode() + b"\n"
+            result = subprocess.CompletedProcess(
+                ("git", "-C", str(root), *args), 0, raw, b""
+            )
+            self._journal.record(result)
+        else:
+            (clone,) = (repo for repo in self.clones if repo.root == root)
+            result = clone._run(*args)
+        if result.returncode:
+            raise GitCommandError(args[0], result.stderr)
+        return result.stdout.decode().rstrip("\n")
