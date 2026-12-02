@@ -27,7 +27,7 @@ The source inventory is a conservative static snapshot. It walks tracked
 package and tool Python syntax, resolves import aliases, records recognizable
 process, filesystem, metadata, socket and database operations, and identifies
 Git and GitHub wrappers by call shape. It scans workflow run blocks, action
-references, and the scheduled shell helper. The named board/advisory
+references, the scheduled shell helper, and top-level Makefile recipes. The named board/advisory
 operations come from the [#631 inventory](https://github.com/kburson/aitm/issues/631)
 and were located in the pinned source. Logical wrapper calls, type declarations,
 receiver-indirect candidates and unresolved invocation blocks have explicit
@@ -85,8 +85,8 @@ runtime, timing or live credential proof.
   Catalog inclusion, collection membership and runtime eligibility are
   distinct. The Linux projection below uses checked-in assignment rather than
   a fresh Linux collection.
-- No cases are marked redundant yet. The first pass proposes 402 fake-backed
-  behavior cases, 161 real-runtime contract candidates, and seven packaging
+- No cases are marked redundant yet. The first pass proposes 445 fake-backed
+  behavior cases, 119 real-runtime contract candidates, and six packaging
   smoke candidates. Keep current tests until the proposed successor is
   verified, including native assertions inside mixed nodes. These rows do not
   set the final number of real tests.
@@ -94,8 +94,8 @@ runtime, timing or live credential proof.
 | Existing floor scope | Existing unit / integration | Existing unit share | One-for-one move forecast | Forecast unit share |
 | --- | ---: | ---: | ---: | ---: |
 | Core observed collection | 1,495 / 15 | 99.01% | 1,498 / 12 | 99.21% |
-| Usage macOS observed product | 1,659 / 128 | 92.84% | 1,713 / 74 | 95.86% |
-| Usage Linux catalog and installed CLI smoke | 1,661 / 132 | 92.64% | 1,715 / 78 | 95.65% |
+| Usage macOS observed product | 1,659 / 128 | 92.84% | 1,714 / 73 | 95.91% |
+| Usage Linux catalog and installed CLI smoke | 1,661 / 132 | 92.64% | 1,716 / 77 | 95.71% |
 
 The scenario preserves a successor for each proposed behavior-only
 conversion. It assumes no new tests, deleted witnesses, or split nodes.
