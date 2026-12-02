@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "fcc7462ddfd78800bab4e18effc53d5fdf12a401",
+  "merge": "e275f0b64fdc2cbc6adba59c78b6e5b1b020ba55",
+  "tree": "1e65f386d75e336f1c0312ea8ee6f65607f6f9a3",
+  "decision": "PASS",
+  "response": "No material loss. Preserved proof: the seven unit cases keep legacy outcomes\u2014default completed/verified/exit 0 with scope bytes and folded title; isolated writers where non-disjoint is one rejected lease, pending publication, recovery custody, policy or read-set evidence, and not-applicable reconcile, with authored replacement lineage; disjoint is two pushes (reject then accept) plus deferred-provider-action; lost ack is one push then a real post-push ls-remote, verified only if the shared tip moved, and corrupt read-set stays conflict until the expected-old ref is restored. describe_args and cloned remain; only consumerless invoke_describe was removed. Zero-Git counts, +7 units, and line/branch coverage at fixed denominators match that proof. Leave #627 in Dev and #628 draft while the full-suite budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "fcc7462ddfd78800bab4e18effc53d5fdf12a401",
+      "merge": "e275f0b64fdc2cbc6adba59c78b6e5b1b020ba55",
+      "tree": "1e65f386d75e336f1c0312ea8ee6f65607f6f9a3",
+      "decision": "PASS",
+      "response": "No material loss. Preserved proof: the seven unit cases keep legacy outcomes\u2014default completed/verified/exit 0 with scope bytes and folded title; isolated writers where non-disjoint is one rejected lease, pending publication, recovery custody, policy or read-set evidence, and not-applicable reconcile, with authored replacement lineage; disjoint is two pushes (reject then accept) plus deferred-provider-action; lost ack is one push then a real post-push ls-remote, verified only if the shared tip moved, and corrupt read-set stays conflict until the expected-old ref is restored. describe_args and cloned remain; only consumerless invoke_describe was removed. Zero-Git counts, +7 units, and line/branch coverage at fixed denominators match that proof. Leave #627 in Dev and #628 draft while the full-suite budget is open."
+    }
+  ],
+  "round": "c09-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "52339f9fe91003255447c4d0e46a2bb995ca287c269f8ababd8bc8ea9ee8a822",
+  "packet_bytes": 59306,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 24541,
+      "outputTokens": 9699,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03797528
+    }
+  },
+  "started_utc": "2026-12-02T03:03:14Z",
+  "ended_utc": "2026-12-02T03:06:10Z"
+}
