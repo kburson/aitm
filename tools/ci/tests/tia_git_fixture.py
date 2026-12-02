@@ -7,8 +7,6 @@ import sys
 from hashlib import sha1
 from types import SimpleNamespace
 
-from tia import snapshot
-
 _PROCESS_EVENTS = {
     "subprocess.Popen",
     "os.exec",
@@ -49,7 +47,10 @@ _GIT_FLAGS = (
 
 
 class TiaRepository:
-    def __init__(self, root, monkeypatch):
+    def __init__(self, root, monkeypatch, *, git_module=None):
+        if git_module is None:
+            from tia import snapshot as git_module
+
         self.root = root.resolve()
         metadata = self.root / ".git"
         metadata.mkdir()
@@ -74,8 +75,8 @@ class TiaRepository:
         self.trees = {}
         self.commits = {}
         self.renames = {}
-        monkeypatch.setattr(snapshot, "_run_git", self.run)
-        monkeypatch.setattr(snapshot, "shutil", SimpleNamespace(which=self.which))
+        monkeypatch.setattr(git_module, "_run_git", self.run)
+        monkeypatch.setattr(git_module, "shutil", SimpleNamespace(which=self.which))
 
     def which(self, name, *, path):
         assert name == "git"
@@ -161,6 +162,10 @@ class TiaRepository:
     def tree(self, commit):
         return self.commits[commit][0]
 
+    def stage(self, path):
+        file = self.root / path
+        self.index[os.fsencode(path)] = self._file_entry(file)
+
     def add_blob(self, path, data):
         self.index[path] = "100644", self._object("blob", data)
 
@@ -209,7 +214,11 @@ class TiaRepository:
         assert data.endswith(b"\n")
         response = []
         for line in data.splitlines():
-            kind, raw = self.objects[line.decode("ascii")]
+            obj = self.objects.get(line.decode("ascii"))
+            if obj is None:
+                response.append(line + b" missing\n")
+                continue
+            kind, raw = obj
             response.append(line + f" {kind} {len(raw)}\n".encode())
             if options == "--batch":
                 response.append(raw + b"\n")

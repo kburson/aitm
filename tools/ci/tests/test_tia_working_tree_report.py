@@ -1,16 +1,18 @@
-"""Exercise the working-tree report against actual Git repositories."""
+"""Exercise advisory report policy, committed evidence and CLI custody."""
 
 import json
 import os
 import subprocess
 import sys
 import tracemalloc
-from hashlib import sha256
+from hashlib import sha1, sha256
 from pathlib import Path
 
 import pytest
+from tia_git_fixture import TiaRepository, guard_processes
 
 from tools.ci import path_map
+from tools.ci.tia import snapshot as report_snapshot
 from tools.ci.tia import working_tree_report as report
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,18 +60,19 @@ def write(repo, path, data):
     return target
 
 
-@pytest.fixture
-def sandbox(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    git(repo, "init", "-q")
+def local_blob_id(path):
+    data = path.read_bytes()
+    return sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def seed_sandbox(repo, blob_id):
     write(repo, SOURCE, b"LIMIT = 10\n")
     write(repo, MODULE, b"def test_pinned():\n    assert True\n")
     write(repo, "docs/ci.md", b"# Fixtures\n")
     write(repo, "unrelated.txt", b"original\n")
     selector = Path(path_map.__file__).read_bytes()
     write(repo, path_map.SELECTOR_PATH, selector)
-    module = {"mode": "100644", "type": "blob", "sha": git(repo, "hash-object", MODULE)}
+    module = {"mode": "100644", "type": "blob", "sha": blob_id(MODULE)}
     rules = {
         "schema": path_map.MAP_SCHEMA,
         "full_names": [],
@@ -88,13 +91,41 @@ def sandbox(tmp_path, monkeypatch):
     }
     map_bytes = json.dumps(rules).encode()
     write(repo, path_map.MAP_PATH, map_bytes)
+    return map_bytes, selector
+
+
+def bind_sandbox(monkeypatch, anchor, tree, map_bytes, selector):
+    monkeypatch.setattr(report, "_ANCHOR_COMMIT", anchor)
+    monkeypatch.setattr(report, "_ANCHOR_TREE", tree)
+    monkeypatch.setattr(report, "_MAP_SHA256", sha256(map_bytes).hexdigest())
+    monkeypatch.setattr(report, "_SELECTOR_SHA256", sha256(selector).hexdigest())
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    repository = TiaRepository(repo, monkeypatch, git_module=report_snapshot)
+    map_bytes, selector = seed_sandbox(repo, lambda name: local_blob_id(repo / name))
+    anchor = repository.commit()
+    bind_sandbox(monkeypatch, anchor, repository.tree(anchor), map_bytes, selector)
+    return repository, anchor
+
+
+@pytest.fixture
+def cli_sandbox(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    map_bytes, selector = seed_sandbox(
+        repo, lambda name: git(repo, "hash-object", name)
+    )
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "Witness base")
     anchor = git(repo, "rev-parse", "HEAD")
-    monkeypatch.setattr(report, "_ANCHOR_COMMIT", anchor)
-    monkeypatch.setattr(report, "_ANCHOR_TREE", git(repo, "rev-parse", "HEAD^{tree}"))
-    monkeypatch.setattr(report, "_MAP_SHA256", sha256(map_bytes).hexdigest())
-    monkeypatch.setattr(report, "_SELECTOR_SHA256", sha256(selector).hexdigest())
+    tree = git(repo, "rev-parse", "HEAD^{tree}")
+    bind_sandbox(monkeypatch, anchor, tree, map_bytes, selector)
     return repo, anchor
 
 
@@ -114,10 +145,11 @@ def unavailable(result, reason):
 
 @pytest.mark.parametrize("stage", ["unstaged", "staged", "mixed"])
 def test_audited_comment_report_binds_effective_bytes(sandbox, stage):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b" \t\n\t# local note\n")
     if stage != "unstaged":
-        git(repo, "add", SOURCE)
+        repository.stage(SOURCE)
     if stage == "mixed":
         append(repo, b"# worktree-only note\n")
 
@@ -125,7 +157,7 @@ def test_audited_comment_report_binds_effective_bytes(sandbox, stage):
     assert result["mode"] == "pinned-mapped-obligations"
     assert (result["base_commit"], result["base_tree"]) == (
         base,
-        git(repo, "rev-parse", "HEAD^{tree}"),
+        repository.tree(base),
     )
     assert result["path"] == SOURCE and result["file_mode"] == "100644"
     assert result["content_sha256"] == sha256((repo / SOURCE).read_bytes()).hexdigest()
@@ -159,7 +191,8 @@ def test_audited_comment_report_binds_effective_bytes(sandbox, stage):
     ],
 )
 def test_nonqualifying_suffix_never_reports_ids(sandbox, suffix):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, suffix)
     unavailable(report.build_report(repo, base), "unsupported-change")
 
@@ -177,21 +210,26 @@ def test_multiline_comment_validation_limits_temporary_memory():
 
 
 def test_base_without_lf_refuses_comment_suffix(sandbox, monkeypatch):
-    repo, _ = sandbox
+    repository, _ = sandbox
+    repo = repository.root
     write(repo, SOURCE, b"LIMIT = 10")
-    git(repo, "commit", "-qam", "No terminal LF")
-    base = git(repo, "rev-parse", "HEAD")
+    base = repository.commit()
     monkeypatch.setattr(report, "_ANCHOR_COMMIT", base)
-    monkeypatch.setattr(report, "_ANCHOR_TREE", git(repo, "rev-parse", "HEAD^{tree}"))
+    monkeypatch.setattr(report, "_ANCHOR_TREE", repository.tree(base))
     append(repo, b"\n# would append a new line\n")
     unavailable(report.build_report(repo, base), "unsupported-change")
 
 
 def test_remote_url_does_not_supply_authority_or_change_snapshot(sandbox):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     initial = report.build_report(repo, base)
-    git(repo, "remote", "add", "origin", "https://example.test/other/project.git")
+    write(
+        repo,
+        ".git/config",
+        b'[remote "origin"]\n    url = https://example.test/other/project.git\n',
+    )
     assert report.build_report(repo, base) == initial
 
 
@@ -199,13 +237,14 @@ def test_remote_url_does_not_supply_authority_or_change_snapshot(sandbox):
     "change", ["extra-untracked", "index-only", "rename", "delete", "symlink", "mode"]
 )
 def test_unqualified_changed_scope_refuses(sandbox, change):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     if change == "extra-untracked":
         write(repo, "extra.txt", b"new\n")
     elif change == "index-only":
         write(repo, "unrelated.txt", b"staged new value\n")
-        git(repo, "add", "unrelated.txt")
+        repository.stage("unrelated.txt")
         write(repo, "unrelated.txt", b"original\n")
     elif change == "rename":
         (repo / SOURCE).rename(repo / "renamed.py")
@@ -222,27 +261,25 @@ def test_unqualified_changed_scope_refuses(sandbox, change):
 
 
 def test_baseline_and_clean_refusals(sandbox):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     unavailable(report.build_report(repo, "HEAD"), "invalid-arguments")
     unavailable(report.build_report(repo, "0" * 40), "unqualified-base")
     unavailable(report.build_report(repo, base), "no-local-change")
     write(repo, "unrelated.txt", b"new committed value\n")
-    git(repo, "commit", "-qam", "Unqualified baseline")
+    unrelated = repository.commit()
     append(repo, b"# working\n")
     unavailable(report.build_report(repo, base), "unqualified-base")
-    unavailable(
-        report.build_report(repo, git(repo, "rev-parse", "HEAD")), "unqualified-base"
-    )
+    unavailable(report.build_report(repo, unrelated), "unqualified-base")
 
 
 def test_report_works_on_qualified_delivery_tree(sandbox):
-    repo, anchor = sandbox
+    repository, anchor = sandbox
+    repo = repository.root
     for path in TOOL_FILES:
         write(repo, path, b"# Fixture file; candidate tooling stays unread\n")
     append(repo, b"\nQualified additions.\n", path="docs/ci.md")
-    git(repo, "add", ".")
-    git(repo, "commit", "-qm", "The four delivery paths")
-    base = git(repo, "rev-parse", "HEAD")
+    base = repository.commit()
     append(repo, b"# working\n")
     result = report.build_report(repo, base)
     assert result["mode"] == "pinned-mapped-obligations"
@@ -253,7 +290,8 @@ def test_report_works_on_qualified_delivery_tree(sandbox):
 
 
 def test_drift_refuses_after_initial_snapshot(sandbox, monkeypatch):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     resolve = report.resolve
 
@@ -267,7 +305,8 @@ def test_drift_refuses_after_initial_snapshot(sandbox, monkeypatch):
 
 
 def test_inventory_and_selector_custody(sandbox, monkeypatch, tmp_path):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     malformed = tmp_path / "invalid-inventory.json"
     malformed.write_text('["unexpected"]')
@@ -321,8 +360,8 @@ def assert_report_imports(trace):
         )
 
 
-def test_exact_cli_has_no_public_fixture_seam(sandbox):
-    repo, base = sandbox
+def test_exact_cli_has_no_public_fixture_seam(cli_sandbox):
+    repo, base = cli_sandbox
     args = ["--repo", str(repo), "--base", base]
     child = run_cli(*args)
     assert child.returncode == 2
