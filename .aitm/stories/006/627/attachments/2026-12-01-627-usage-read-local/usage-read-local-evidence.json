@@ -99,10 +99,10 @@
         "packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_rejects_report_path_with_special_mode",
         "packages/aitm-usage/tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process"
       ],
-      "started_utc": "2026-12-02T05:18:48.788027+00:00",
-      "ended_utc": "2026-12-02T05:18:49.795660+00:00",
-      "elapsed_seconds": 1.0076332092285156,
-      "collection_from_process_start_seconds": 0.2110581398010254,
+      "started_utc": "2026-12-02T05:23:14.237696+00:00",
+      "ended_utc": "2026-12-02T05:23:15.251688+00:00",
+      "elapsed_seconds": 1.0139920711517334,
+      "collection_from_process_start_seconds": 0.18867111206054688,
       "exit_code": 0,
       "collected": 9,
       "outcomes": {
@@ -118,11 +118,11 @@
         "python": 5
       },
       "over_five_seconds": [],
-      "start_utc": "2026-12-02T05:18:48.788027+00:00",
-      "stop_utc": "2026-12-02T05:18:49.795660+00:00",
+      "start_utc": "2026-12-02T05:23:14.237696+00:00",
+      "stop_utc": "2026-12-02T05:23:15.251688+00:00",
       "git_direct": 0,
       "git_descendants": 0,
-      "pytest_reported_wall_s": 0.84,
+      "pytest_reported_wall_s": 0.86,
       "python_launch_attempts": 5
     },
     "usage-read-after-2": {
@@ -159,10 +159,10 @@
         "packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_rejects_report_path_with_special_mode",
         "packages/aitm-usage/tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process"
       ],
-      "started_utc": "2026-12-02T05:18:49.796843+00:00",
-      "ended_utc": "2026-12-02T05:18:50.841277+00:00",
-      "elapsed_seconds": 1.044433832168579,
-      "collection_from_process_start_seconds": 0.1993720531463623,
+      "started_utc": "2026-12-02T05:23:15.252891+00:00",
+      "ended_utc": "2026-12-02T05:23:16.254044+00:00",
+      "elapsed_seconds": 1.0011529922485352,
+      "collection_from_process_start_seconds": 0.18309807777404785,
       "exit_code": 0,
       "collected": 9,
       "outcomes": {
@@ -178,11 +178,11 @@
         "python": 5
       },
       "over_five_seconds": [],
-      "start_utc": "2026-12-02T05:18:49.796843+00:00",
-      "stop_utc": "2026-12-02T05:18:50.841277+00:00",
+      "start_utc": "2026-12-02T05:23:15.252891+00:00",
+      "stop_utc": "2026-12-02T05:23:16.254044+00:00",
       "git_direct": 0,
       "git_descendants": 0,
-      "pytest_reported_wall_s": 0.9,
+      "pytest_reported_wall_s": 0.85,
       "python_launch_attempts": 5
     },
     "usage-read-after-3": {
@@ -219,10 +219,10 @@
         "packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_rejects_report_path_with_special_mode",
         "packages/aitm-usage/tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process"
       ],
-      "started_utc": "2026-12-02T05:18:50.842451+00:00",
-      "ended_utc": "2026-12-02T05:18:51.863270+00:00",
-      "elapsed_seconds": 1.0208189487457275,
-      "collection_from_process_start_seconds": 0.18140912055969238,
+      "started_utc": "2026-12-02T05:23:16.255277+00:00",
+      "ended_utc": "2026-12-02T05:23:17.331224+00:00",
+      "elapsed_seconds": 1.0759468078613281,
+      "collection_from_process_start_seconds": 0.18059062957763672,
       "exit_code": 0,
       "collected": 9,
       "outcomes": {
@@ -238,11 +238,11 @@
         "python": 5
       },
       "over_five_seconds": [],
-      "start_utc": "2026-12-02T05:18:50.842451+00:00",
-      "stop_utc": "2026-12-02T05:18:51.863270+00:00",
+      "start_utc": "2026-12-02T05:23:16.255277+00:00",
+      "stop_utc": "2026-12-02T05:23:17.331224+00:00",
       "git_direct": 0,
       "git_descendants": 0,
-      "pytest_reported_wall_s": 0.86,
+      "pytest_reported_wall_s": 0.93,
       "python_launch_attempts": 5
     }
   },

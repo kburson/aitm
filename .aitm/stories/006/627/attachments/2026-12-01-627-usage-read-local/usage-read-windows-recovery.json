@@ -1,0 +1,24 @@
+{
+  "initial": {
+    "databaseId": 46816445301,
+    "event": "pull_request",
+    "headSha": "92c6384cccff7a5108d0d0e87d2d5d7b13573986",
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/kburson/aitm/actions/runs/46816445301",
+    "startedAt": "2026-12-02T05:20:54Z",
+    "updatedAt": "2026-12-02T05:21:20Z"
+  },
+  "corrected": {
+    "databaseId": 46816720964,
+    "event": "pull_request",
+    "headSha": "b1f70c518afe58019132d0f2982b0be25d9fe500",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/kburson/aitm/actions/runs/46816720964",
+    "startedAt": "2026-12-02T05:23:10Z",
+    "updatedAt": "2026-12-02T05:23:41Z"
+  },
+  "failure": "Windows CPython supplies the subprocess.Popen audit argv as a command-line string. The old guard expected a POSIX argument list and blocked both planned Python subprocesses.",
+  "fix": "Provide the explicit installed interpreter and verify the exact argument list or its Windows command-line serialization plus the exact scratch directory."
+}
