@@ -1,0 +1,296 @@
+{
+  "samples": {
+    "tia-historical-before": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_working_tree_report.py",
+        "-k",
+        "exact_cli"
+      ],
+      "started_utc": "2026-12-02T07:54:03.554658+00:00",
+      "ended_utc": "2026-12-02T07:54:35.537911+00:00",
+      "elapsed_seconds": 31.983253002166748,
+      "collection_from_process_start_seconds": 0.198411226272583,
+      "exit_code": 0,
+      "collected": 3,
+      "outcomes": {
+        "passed": 3
+      },
+      "git": {
+        "direct": 34,
+        "descendant": 4
+      },
+      "git_attribution": {
+        "tagged": 20,
+        "timing": 18,
+        "unattributed": 0
+      },
+      "git_by_module": {
+        "tools/ci/tests/test_tia_working_tree_report.py": 38
+      },
+      "python_process_attempts_by_executable": {
+        "git": 16,
+        "python": 8
+      },
+      "over_five_seconds": [
+        {
+          "node": "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_on_production_anchor",
+          "wall_seconds": 21.731945,
+          "outcome": "passed",
+          "setup_seconds": 0.00043729133903980255,
+          "call_seconds": 21.730177000164986,
+          "teardown_seconds": 0.0001139175146818161,
+          "git_direct": 15,
+          "git_descendant": 1,
+          "git_setup": 0,
+          "git_call": 16,
+          "git_teardown": 0,
+          "audit_git": 5,
+          "audit_other": 4
+        },
+        {
+          "node": "tools/ci/tests/test_tia_working_tree_report.py::test_exact_cli_qualifies_post_supervisor_anchor",
+          "wall_seconds": 8.898281,
+          "outcome": "passed",
+          "setup_seconds": 0.0004990417510271072,
+          "call_seconds": 8.89667141623795,
+          "teardown_seconds": 0.00010658428072929382,
+          "git_direct": 9,
+          "git_descendant": 2,
+          "git_setup": 0,
+          "git_call": 11,
+          "git_teardown": 0,
+          "audit_git": 5,
+          "audit_other": 2
+        }
+      ],
+      "start_utc": "2026-12-02T07:54:03.554658+00:00",
+      "stop_utc": "2026-12-02T07:54:35.537911+00:00",
+      "git_direct": 34,
+      "git_descendants": 4,
+      "python_launch_attempts": 24,
+      "pytest_reported_wall_s": 31.79
+    },
+    "tia-historical-after-1": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_working_tree_report.py",
+        "-k",
+        "exact_cli"
+      ],
+      "started_utc": "2026-12-02T07:55:09.198573+00:00",
+      "ended_utc": "2026-12-02T07:55:11.587101+00:00",
+      "elapsed_seconds": 2.3885278701782227,
+      "collection_from_process_start_seconds": 0.16159892082214355,
+      "exit_code": 0,
+      "collected": 3,
+      "outcomes": {
+        "passed": 3
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {
+        "python": 8
+      },
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T07:55:09.198573+00:00",
+      "stop_utc": "2026-12-02T07:55:11.587101+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 8,
+      "pytest_reported_wall_s": 2.24
+    },
+    "tia-historical-after-2": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_working_tree_report.py",
+        "-k",
+        "exact_cli"
+      ],
+      "started_utc": "2026-12-02T07:55:11.588292+00:00",
+      "ended_utc": "2026-12-02T07:55:13.994033+00:00",
+      "elapsed_seconds": 2.405740737915039,
+      "collection_from_process_start_seconds": 0.14443087577819824,
+      "exit_code": 0,
+      "collected": 3,
+      "outcomes": {
+        "passed": 3
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {
+        "python": 8
+      },
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T07:55:11.588292+00:00",
+      "stop_utc": "2026-12-02T07:55:13.994033+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 8,
+      "pytest_reported_wall_s": 2.25
+    },
+    "tia-historical-after-3": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_working_tree_report.py",
+        "-k",
+        "exact_cli"
+      ],
+      "started_utc": "2026-12-02T07:55:13.995144+00:00",
+      "ended_utc": "2026-12-02T07:55:16.400052+00:00",
+      "elapsed_seconds": 2.4049081802368164,
+      "collection_from_process_start_seconds": 0.1392982006072998,
+      "exit_code": 0,
+      "collected": 3,
+      "outcomes": {
+        "passed": 3
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {
+        "python": 8
+      },
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T07:55:13.995144+00:00",
+      "stop_utc": "2026-12-02T07:55:16.400052+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 8,
+      "pytest_reported_wall_s": 2.26
+    }
+  },
+  "unit_coverage": {
+    "before": {
+      "covered_lines": 784,
+      "num_statements": 3848,
+      "percent_covered": 19.657779546358935,
+      "percent_covered_display": "20",
+      "missing_lines": 3064,
+      "excluded_lines": 0,
+      "percent_statements_covered": 20.374220374220375,
+      "percent_statements_covered_display": "20",
+      "num_branches": 1178,
+      "num_partial_branches": 104,
+      "covered_branches": 204,
+      "missing_branches": 974,
+      "percent_branches_covered": 17.31748726655348,
+      "percent_branches_covered_display": "17"
+    },
+    "after": {
+      "covered_lines": 761,
+      "num_statements": 3848,
+      "percent_covered": 19.001193792280144,
+      "percent_covered_display": "19",
+      "missing_lines": 3087,
+      "excluded_lines": 0,
+      "percent_statements_covered": 19.776507276507278,
+      "percent_statements_covered_display": "20",
+      "num_branches": 1178,
+      "num_partial_branches": 102,
+      "covered_branches": 194,
+      "missing_branches": 984,
+      "percent_branches_covered": 16.468590831918505,
+      "percent_branches_covered_display": "16"
+    }
+  }
+}

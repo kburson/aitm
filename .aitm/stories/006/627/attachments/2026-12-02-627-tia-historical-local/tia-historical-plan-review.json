@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "8f34f144e1af6950bcf30d4c1783bb841b64b327d12968abe6059c5875ba51fc",
+  "response": "PASS. The #627 recovery stays inside the approved three-CLI-case scope: read-only Dulwich on the two immutable local pins, exact commit/blob/tree identity, scratch materialization of only the selected anchor, no vendored checkout archive, explicit single-child transport, and unchanged production workflow, tests, and IDs. History load still fails closed with no subprocess, network, ref, credential, or production writes. Qualification still requires this plan PASS before edits, predecessor re-measure after the inherited dashboard batch, before/after samples, OS and process audit, coverage, hosted workflows, and the trusted verifier, with #627 Dev and #628 left pending whole-suite qualification. No material behavior, scope, or qualification defect.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "8f34f144e1af6950bcf30d4c1783bb841b64b327d12968abe6059c5875ba51fc",
+      "response": "PASS. The #627 recovery stays inside the approved three-CLI-case scope: read-only Dulwich on the two immutable local pins, exact commit/blob/tree identity, scratch materialization of only the selected anchor, no vendored checkout archive, explicit single-child transport, and unchanged production workflow, tests, and IDs. History load still fails closed with no subprocess, network, ref, credential, or production writes. Qualification still requires this plan PASS before edits, predecessor re-measure after the inherited dashboard batch, before/after samples, OS and process audit, coverage, hosted workflows, and the trusted verifier, with #627 Dev and #628 left pending whole-suite qualification. No material behavior, scope, or qualification defect."
+    }
+  ],
+  "round": "tia-historical-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "577b501b135f39d950849f7126bc14d22fe9661a2536752fac4d3142969ece34",
+  "packet_bytes": 3226,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 10585,
+      "outputTokens": 2451,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01369928
+    }
+  },
+  "started_utc": "2026-12-02T07:33:41Z",
+  "ended_utc": "2026-12-02T07:34:17Z"
+}
