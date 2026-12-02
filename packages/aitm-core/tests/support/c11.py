@@ -26,6 +26,8 @@ class BootstrapRepository(DiscardRepository):
         self.refs = {DEFAULT: code.revision}
         self.available = {code.revision}
         self.remote = {DEFAULT: code.revision} if hosted else None
+        self.routes = {"origin": ENDPOINT} if hosted else {}
+        self.remotes = {ENDPOINT: self.remote} if hosted else {}
         self.pushes = []
 
     @property
@@ -56,6 +58,7 @@ class BootstrapRepository(DiscardRepository):
         worker.refs = {DEFAULT: self.remote[DEFAULT]}
         worker.available = set(self._lineage(worker.refs[DEFAULT]))
         worker.objects = {}
+        worker.routes = dict(self.routes)
         worker.pushes = []
         for path, raw in self.trees[worker.tip_at(DEFAULT).tree].items():
             (root / path).write_bytes(raw)
@@ -107,21 +110,25 @@ class BootstrapRepository(DiscardRepository):
         first, *updates, prepare, commit = data.decode().splitlines()
         assert (first, prepare, commit) == ("start", "prepare", "commit")
         pending = dict(self.refs)
-        for option, update in zip(updates[::2], updates[1::2], strict=True):
-            assert option == "option no-deref"
-            action, ref, *values, expected = update.split()
-            assert self.refs.get(ref, ZERO) == expected
+        lines = iter(updates)
+        for line in lines:
+            if line == "option no-deref":
+                action, ref, *values, expected = next(lines).split()
+                assert self.refs.get(ref, ZERO) == expected
+            else:
+                action, ref, *values = line.split()
+                assert action == "create" and ref not in self.refs
             match action, values:
                 case "verify", []:
                     continue
                 case "delete", []:
                     del pending[ref]
-                case "update", [revision]:
+                case "create" | "update", [revision]:
                     if ref.startswith("refs/heads/"):
                         assert revision in self.available
                     pending[ref] = revision
                 case _:
-                    raise AssertionError(update)
+                    raise AssertionError((action, ref, values))
         self.refs.update(pending)
         for ref in self.refs.keys() - pending.keys():
             del self.refs[ref]
@@ -190,15 +197,16 @@ class BootstrapRepository(DiscardRepository):
                 return reply()
             case ("cat-file", "blob", ref):
                 return CompletedProcess(args, 0, self.objects[self.refs[ref]], b"")
-            case ("remote", "get-url", "--", "origin"):
-                assert self.remote is not None
-                return reply(f"{ENDPOINT}\n")
+            case ("remote", "get-url", "--", route):
+                return reply(f"{self.routes[route]}\n")
             case ("ls-remote", "--symref", "--", endpoint, "HEAD"):
-                assert endpoint == ENDPOINT and self.remote is not None
-                return reply(f"ref: {DEFAULT}\tHEAD\n{self.remote[DEFAULT]}\tHEAD\n")
+                refs = self.remotes[endpoint]
+                return reply(f"ref: {DEFAULT}\tHEAD\n{refs[DEFAULT]}\tHEAD\n")
             case ("ls-remote", "--refs", "--exit-code", "--", endpoint, ref):
-                assert endpoint == ENDPOINT and self.remote is not None
-                revision = self.remote.get(ref)
+                refs = self.remotes.get(endpoint)
+                if refs is None:
+                    return reply(status=128)
+                revision = refs.get(ref)
                 return reply(f"{revision}\t{ref}\n") if revision else reply(status=2)
             case (
                 "-c",
@@ -216,24 +224,23 @@ class BootstrapRepository(DiscardRepository):
                 update,
             ):
                 source, target = update.removeprefix("+").split(":")
-                assert endpoint == ENDPOINT and self.remote is not None
                 assert (
                     target.startswith("refs/aitm/candidates/")
                     and target not in self.refs
                 )
-                revision = self.remote[source]
+                revision = self.remotes[endpoint][source]
                 self.available.update(self._lineage(revision))
                 self.refs[target] = revision
                 return reply()
             case ("push", "--porcelain", lease, "--", endpoint, update):
                 revision, ref = update.split(":")
-                assert self.remote is not None and endpoint == ENDPOINT
-                before = self.remote.get(ref, "")
+                refs = self.remotes[endpoint]
+                before = refs.get(ref, "")
                 self.pushes.append((ref, lease, revision))
                 if lease != f"--force-with-lease={ref}:{before}":
                     return reply(status=1)
                 assert revision in self.available
-                self.remote[ref] = revision
+                refs[ref] = revision
                 return reply()
             case ("add" | "update-index" | "read-tree", *_):
                 raise AssertionError(
