@@ -8,6 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
 import pytest
+import verify_pr as verifier_module
 from verify_pr import (
     VERIFIER,
     GitHub,
@@ -701,42 +702,110 @@ def test_bounded_command_rejects_overlarge_output_and_failure():
         run_bounded([sys.executable, "-c", "raise SystemExit(1)"], 4)
 
 
-@pytest.fixture
-def local_checkout(tmp_path):
-    import subprocess
+class TrustedCheckout:
+    def __init__(self, root):
+        self.root = root
+        self.tracked = root / "tracked"
+        self.tracked.write_text("initial")
+        self.executable = root / VERIFIER
+        self.executable.parent.mkdir(parents=True)
+        self.head = None
+        self.files = {}
+        self.assume_unchanged = set()
+        self.git = ["git", "--no-optional-locks", "-C", str(root)]
 
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(tmp_path), *args])
+    @staticmethod
+    def oid(kind, data):
+        return sha1(f"{kind} {len(data)}\0".encode() + data).hexdigest()
 
-    def commit():
-        git("add", "--all")
-        git(
-            "-c",
-            "user.name=Fixture",
-            "-c",
-            "user.email=fixture@example.invalid",
-            "-c",
-            "commit.gpgsign=false",
+    def commit(self):
+        self.files = {
+            path.relative_to(self.root).as_posix(): self.oid("blob", path.read_bytes())
+            for path in (self.tracked, self.executable)
+            if path.exists()
+        }
+        tree = b"100644 tracked\0" + bytes.fromhex(self.files["tracked"])
+        if VERIFIER in self.files:
+            nested = self.oid(
+                "tree", b"100644 verify_pr.py\0" + bytes.fromhex(self.files[VERIFIER])
+            )
+            tools = self.oid("tree", b"40000 ci\0" + bytes.fromhex(nested))
+            tree = b"40000 tools\0" + bytes.fromhex(tools) + tree
+        tree_oid = self.oid("tree", tree)
+        identity = b"Fixture <fixture@example.invalid> 1795622400 +0000"
+        self.head = self.oid(
             "commit",
-            "-qm",
-            "fixture",
+            f"tree {tree_oid}\n".encode()
+            + b"author "
+            + identity
+            + b"\ncommitter "
+            + identity
+            + b"\n\nfixture\n",
         )
-        return git("rev-parse", "HEAD").decode().strip()
+        return self.head
 
-    git("init", "-q")
-    tracked = tmp_path / "tracked"
-    tracked.write_text("initial")
-    executable = tmp_path / VERIFIER
-    executable.parent.mkdir(parents=True)
-    return git, commit, tracked, executable
+    def status(self):
+        return verifier_module.run_bounded(
+            [*self.git, "status", "--porcelain", "--untracked-files=no"],
+            verifier_module.MAX_MEMBER,
+        )
+
+    def responses(self, argv, maximum):
+        assert argv[:4] == self.git
+        match tuple(argv[4:]):
+            case ("status", "--porcelain", "--untracked-files=no"):
+                assert maximum == verifier_module.MAX_MEMBER
+                return b"".join(
+                    f" M {path}\n".encode()
+                    for path, oid in sorted(self.files.items())
+                    if path not in self.assume_unchanged
+                    and self.oid("blob", (self.root / path).read_bytes()) != oid
+                )
+            case ("rev-parse", "HEAD"):
+                assert maximum == 4096
+                return self.head.encode() + b"\n"
+            case ("ls-tree", "--format=%(objectmode) %(objectname)", head, "--", path):
+                assert maximum == 4096 and head == self.head and path == VERIFIER
+                if path in self.files:
+                    return f"100644 {self.files[path]}\n".encode()
+                return b""
+            case ("hash-object", "--no-filters", "--", path):
+                assert maximum == 4096 and Path(path) == self.executable
+                return self.oid("blob", self.executable.read_bytes()).encode() + b"\n"
+        raise AssertionError(f"Unexpected trusted-checkout Git args: {argv!r}")
+
+
+@pytest.fixture
+def local_checkout(tmp_path, monkeypatch, request):
+    active = True
+
+    def reject(event, _args):
+        if active and event in {
+            "subprocess.Popen",
+            "os.exec",
+            "os.posix_spawn",
+            "os.spawn",
+            "os.system",
+        }:
+            raise AssertionError(f"Unexpected process during verifier fixture: {event}")
+
+    def finish():
+        nonlocal active
+        active = False
+
+    sys.addaudithook(reject)
+    request.addfinalizer(finish)
+    checkout = TrustedCheckout(tmp_path)
+    monkeypatch.setattr(verifier_module, "run_bounded", checkout.responses)
+    return checkout
 
 
 def test_dirty_trusted_checkout_is_refused(tmp_path, local_checkout):
-    _, commit, tracked, executable = local_checkout
+    executable = local_checkout.executable
     executable.write_text("delivered verifier")
-    head = commit()
+    head = local_checkout.commit()
     assert checked_out_base(tmp_path, executable) == head
-    tracked.write_text("changed")
+    local_checkout.tracked.write_text("changed")
     with pytest.raises(Hold, match="clean"):
         checked_out_base(tmp_path, executable)
 
@@ -744,21 +813,25 @@ def test_dirty_trusted_checkout_is_refused(tmp_path, local_checkout):
 def test_untracked_executable_cannot_impersonate_delivered_verifier(
     tmp_path, local_checkout
 ):
-    _, commit, _, executable = local_checkout
-    commit()
+    executable = local_checkout.executable
+    local_checkout.commit()
     executable.write_text("untracked verifier")
+    assert local_checkout.status() == b""
     with pytest.raises(Hold, match="delivered verifier"):
         checked_out_base(tmp_path, executable)
 
 
 def test_executing_bytes_are_compared_to_trusted_git_blob(tmp_path, local_checkout):
-    git, commit, _, executable = local_checkout
+    executable = local_checkout.executable
     executable.write_text("delivered verifier")
-    commit()
-    git("update-index", "--assume-unchanged", VERIFIER)
+    local_checkout.commit()
+    local_checkout.assume_unchanged.add(VERIFIER)
     executable.write_text("substitute verifier")
+    assert local_checkout.status() == b""
     with pytest.raises(Hold, match="executing verifier bytes"):
         checked_out_base(tmp_path, executable)
+    local_checkout.assume_unchanged.remove(VERIFIER)
+    assert local_checkout.status() == f" M {VERIFIER}\n".encode()
 
 
 def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path):
