@@ -1,0 +1,76 @@
+{
+  "merge": "fc956f6194acba5db88828796286235606cdc582",
+  "tree": "7bcdce2b92b35562b85176bb042fe11fe3b04706",
+  "parents": [
+    "1bdc156e5df2d6c01e370161826a5aae51b84393",
+    "040919da87fab6b445ca8e10068edf85c71329fb"
+  ],
+  "verified_utc": "2026-12-02T14:53:02.741851+00:00",
+  "trunk_workflows": [
+    {
+      "conclusion": "success",
+      "databaseId": 46907016699,
+      "event": "push",
+      "headSha": "fc956f6194acba5db88828796286235606cdc582",
+      "name": "CI",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/46907016699"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 46907016733,
+      "event": "push",
+      "headSha": "fc956f6194acba5db88828796286235606cdc582",
+      "name": "Effort portability",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/46907016733"
+    }
+  ],
+  "native_closeout": {
+    "closedAt": "2026-12-02T14:48:55Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 698,
+          "state": "MERGED",
+          "url": "https://github.com/kburson/aitm/pull/698"
+        }
+      ]
+    },
+    "projectItems": {
+      "nodes": [
+        {
+          "coverage": {
+            "text": "Partial"
+          },
+          "project": {
+            "number": 24
+          },
+          "status": {
+            "name": "Done"
+          }
+        }
+      ]
+    },
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "url": "https://github.com/kburson/aitm/issues/635"
+  },
+  "unit_coverage": {
+    "baseline_lines": "437/701",
+    "landed_tree_lines": "497/701",
+    "baseline_branches": "105/244",
+    "landed_tree_branches": "130/244"
+  },
+  "agent_cost": {
+    "actual_coverage": "Partial",
+    "grok_approved_review": {
+      "cached_input": 8832,
+      "new_input": 15563,
+      "output": 38255,
+      "provider_reported_usd": 0.09012448
+    },
+    "other_usage_and_billing": "Unknown"
+  },
+  "follow_up": "https://github.com/kburson/aitm/issues/637"
+}
