@@ -1,0 +1,10 @@
+{
+  "issue": 636,
+  "decision": "PASS",
+  "reviewer": "Independent Codex reviewer",
+  "reviewed_sha256": "0a3dbd32b2594e21ce1dc5bba3ac6f50a9fe7170335771eeb87719ae153827ce",
+  "hosted_first_attempt": "https://github.com/kburson/aitm/actions/runs/46918886607/attempts/1",
+  "baseline_samples": {"pass": 8, "fail": 2, "same_assertion": true},
+  "candidate_samples": {"pass": 8, "fail": 2, "same_assertion": true},
+  "response": "The predicate preserves the native integration contract. A real CHANGED event for the written root is still required within the original timeout. A missing or misrouted event still fails. Both baseline and candidate logs show two failures at the same assertion, each receiving a sibling hint first. The watcher uses separate FSEvents streams and the contract does not require ordering across streams. Keep startup, root removal/replacement, and teardown; run focused and hosted replay."
+}
