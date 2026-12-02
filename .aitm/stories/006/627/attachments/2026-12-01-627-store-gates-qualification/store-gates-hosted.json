@@ -1,0 +1,151 @@
+{
+  "source": {
+    "commit": "31eda03aee8358128dee4750b821548b9c17e267",
+    "parents": [
+      "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "05687d139cdd1a40593d005f818ef0960e6f20c2"
+    ],
+    "tree": "c3b0018d109ac11a45590366a029b6226a12e2c2"
+  },
+  "core_shards": {
+    "git-1": {
+      "nodes": 1,
+      "junit_sum_s": 2.933
+    },
+    "git-2": {
+      "nodes": 7,
+      "junit_sum_s": 2.808
+    },
+    "git-3": {
+      "nodes": 3,
+      "junit_sum_s": 1.94
+    },
+    "git-4": {
+      "nodes": 5,
+      "junit_sum_s": 1.497
+    },
+    "git-5": {
+      "nodes": 9,
+      "junit_sum_s": 4.527
+    },
+    "unit": {
+      "nodes": 1485,
+      "junit_sum_s": 5.593
+    }
+  },
+  "core_unit": 1485,
+  "core_integration": 25,
+  "usage": {
+    "inventory": 1786,
+    "coverage": {
+      "covered_lines": 18749,
+      "num_statements": 20685,
+      "percent_covered": 87.58682742486954,
+      "percent_covered_display": "88",
+      "missing_lines": 1936,
+      "excluded_lines": 45,
+      "percent_statements_covered": 90.64056079284505,
+      "percent_statements_covered_display": "91",
+      "num_branches": 7100,
+      "num_partial_branches": 1373,
+      "covered_branches": 5587,
+      "missing_branches": 1513,
+      "percent_branches_covered": 78.69014084507042,
+      "percent_branches_covered_display": "79"
+    },
+    "repository_identity": {
+      "commit": "31eda03aee8358128dee4750b821548b9c17e267",
+      "parents": [
+        "a506d168498595d62bb7cc8ca36ad869e87065cd",
+        "05687d139cdd1a40593d005f818ef0960e6f20c2"
+      ],
+      "tree": "c3b0018d109ac11a45590366a029b6226a12e2c2"
+    },
+    "jobs": {
+      "core": {
+        "Core test plan": {
+          "id": 143246914003,
+          "result": "success"
+        },
+        "Core tests (unit)": {
+          "id": 143247067946,
+          "result": "success"
+        },
+        "Core tests (git-4)": {
+          "id": 143247067948,
+          "result": "success"
+        },
+        "Core tests (git-1)": {
+          "id": 143247067950,
+          "result": "success"
+        },
+        "Core tests (git-2)": {
+          "id": 143247067967,
+          "result": "success"
+        },
+        "Core tests (git-5)": {
+          "id": 143247068003,
+          "result": "success"
+        },
+        "Core tests (git-3)": {
+          "id": 143247068048,
+          "result": "success"
+        },
+        "Core Python": {
+          "id": 143247296809,
+          "result": "success"
+        }
+      },
+      "repo": {
+        "file-checks": {
+          "id": 143246914554,
+          "result": "success"
+        },
+        "quality": {
+          "id": 143246914709,
+          "result": "success"
+        },
+        "python-base": {
+          "id": 143246914798,
+          "result": "success"
+        },
+        "python": {
+          "id": 143246914842,
+          "result": "success"
+        },
+        "collect-evidence": {
+          "id": 143248030603,
+          "result": "success"
+        },
+        "aitm-ci": {
+          "id": 143248175769,
+          "result": "success"
+        }
+      }
+    },
+    "selection": {
+      "mode": "full",
+      "source": "base"
+    },
+    "unit": 1647,
+    "integration": 139,
+    "runs": {
+      "repository": 46818761408,
+      "core": 46818761290
+    }
+  },
+  "timing": {
+    "core": {
+      "created_utc": "2026-12-02T05:39:57Z",
+      "updated_utc": "2026-12-02T05:41:15Z",
+      "started_utc": "2026-12-02T05:39:57Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46818761290"
+    },
+    "repo": {
+      "created_utc": "2026-12-02T05:39:57Z",
+      "updated_utc": "2026-12-02T05:43:19Z",
+      "started_utc": "2026-12-02T05:39:57Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/46818761408"
+    }
+  }
+}

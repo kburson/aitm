@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "05687d139cdd1a40593d005f818ef0960e6f20c2",
+  "merge": "31eda03aee8358128dee4750b821548b9c17e267",
+  "tree": "c3b0018d109ac11a45590366a029b6226a12e2c2",
+  "decision": "PASS",
+  "response": "Preserved proof: the delta is test-only and leaves Repository, GitBackend, validators, ref gates, and service policy on the real objects-module process runner. StoreGitFacts supplies narrow argv, stdin, and results for isolated GIT_INDEX_FILE index commands, NUL update-index records, D/F collapse with exit 0, diff/tree checks, commit-tree parents, ordered cat-file batch size headers, and ls-tree modes 120000, 100755, and 160000. no_processes stays on the fixture. All 19 C05 cases and 9 C06 cases moved to Core unit modules; the clone-wide advisory lock remains the sole C06 integration case (29 total), and the prior C06 unit file is untouched. Physical index and author bytes stay separate from fake index coordinates. CAS loss, both interruption edges, one durable commit, symbolic-ref refusal, recovery refs old/observed, checkout fencing, and delivery-only validation remain asserted. Three coverage-off samples are 0.44s, 0.39s, and 0.37s with 0 direct, descendant, and audited launches versus 25.58s and 1554/43/1555; denial blocks legacy Git and replacements pass. Comparable coverage rises (15517 to 15536 lines, 4153 to 4170 branches). Dev #627 and draft #628 stay open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "05687d139cdd1a40593d005f818ef0960e6f20c2",
+      "merge": "31eda03aee8358128dee4750b821548b9c17e267",
+      "tree": "c3b0018d109ac11a45590366a029b6226a12e2c2",
+      "decision": "PASS",
+      "response": "Preserved proof: the delta is test-only and leaves Repository, GitBackend, validators, ref gates, and service policy on the real objects-module process runner. StoreGitFacts supplies narrow argv, stdin, and results for isolated GIT_INDEX_FILE index commands, NUL update-index records, D/F collapse with exit 0, diff/tree checks, commit-tree parents, ordered cat-file batch size headers, and ls-tree modes 120000, 100755, and 160000. no_processes stays on the fixture. All 19 C05 cases and 9 C06 cases moved to Core unit modules; the clone-wide advisory lock remains the sole C06 integration case (29 total), and the prior C06 unit file is untouched. Physical index and author bytes stay separate from fake index coordinates. CAS loss, both interruption edges, one durable commit, symbolic-ref refusal, recovery refs old/observed, checkout fencing, and delivery-only validation remain asserted. Three coverage-off samples are 0.44s, 0.39s, and 0.37s with 0 direct, descendant, and audited launches versus 25.58s and 1554/43/1555; denial blocks legacy Git and replacements pass. Comparable coverage rises (15517 to 15536 lines, 4153 to 4170 branches). Dev #627 and draft #628 stay open."
+    }
+  ],
+  "round": "store-gates-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "e0f72507979509a24e45cfcf862fd4239a738d9e9333979ff574591b017d44ab",
+  "packet_bytes": 46890,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 23158,
+      "outputTokens": 8997,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03560276
+    }
+  },
+  "started_utc": "2026-12-02T05:41:05Z",
+  "ended_utc": "2026-12-02T05:43:23Z"
+}
