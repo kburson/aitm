@@ -862,6 +862,7 @@ packages/aitm-usage/tests/test_install_agent_unit.py::test_write_removal_leaves_
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[install--installed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[start-previous2-started]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-previous1-upgraded]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_publishes_recovery_evidence_before_replacing_registration[upgrade-stopped-prior]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_refuses_before_mutating_service[candidate-no-witness]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_refuses_before_mutating_service[install-over-another-version]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install_lifecycle_unit.py::test_activation_refuses_before_mutating_service[journal-already-owned]	fast-unit	yes	yes

@@ -456,19 +456,26 @@ def test_activation_returns_existing_healthy_process_without_transaction(transac
 
 
 @pytest.mark.parametrize(
-    ("action", "previous", "status"),
+    ("action", "previous", "loaded", "status"),
     [
-        ("install", b"", "installed"),
-        ("upgrade", _PRIOR_PLIST, "upgraded"),
-        ("start", _NEW_PLIST, "started"),
+        pytest.param("install", b"", False, "installed", id="install--installed"),
+        pytest.param(
+            "upgrade", _PRIOR_PLIST, True, "upgraded", id="upgrade-previous1-upgraded"
+        ),
+        pytest.param(
+            "start", _NEW_PLIST, True, "started", id="start-previous2-started"
+        ),
+        pytest.param(
+            "upgrade", _PRIOR_PLIST, False, "upgraded", id="upgrade-stopped-prior"
+        ),
     ],
 )
 def test_activation_publishes_recovery_evidence_before_replacing_registration(
-    transaction, action, previous, status
+    transaction, action, previous, loaded, status
 ):
     case = transaction
     case.state.plist = previous
-    if action in {"start", "upgrade"}:
+    if loaded:
         case.inspect.return_value = object()
 
     receipt = case.activate(_NEW, action)
@@ -481,7 +488,7 @@ def test_activation_publishes_recovery_evidence_before_replacing_registration(
     first = {
         "prior": previous,
         "candidate": _NEW_PLIST,
-        "was_loaded": action in {"start", "upgrade"},
+        "was_loaded": loaded,
         "was_disabled": False,
         "backup_id": str(_BACKUP) if action == "upgrade" else "",
         "backup_manifest": "",
@@ -692,7 +699,12 @@ def test_lifecycle_preserves_recovery_journal_when_custody_is_lost(
         # Loss persists across activation's attempt to recover.
         case.guard.check.side_effect = loss
     elif lost_at == "before-clear":
-        case.guard.check.side_effect = [None, loss]
+
+        def check_lease():
+            if any(effect[0] == "start" for effect in case.effects):
+                raise loss
+
+        case.guard.check.side_effect = check_lease
     else:
         case.directory.check.side_effect = loss
 

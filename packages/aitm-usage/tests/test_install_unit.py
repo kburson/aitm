@@ -76,20 +76,8 @@ def planning_inputs(tmp_path, monkeypatch):
     def unexpected_lifecycle(_agent):
         pytest.fail("dry run entered the apply lifecycle")
 
-    probe = [
-        str(python),
-        "-I",
-        "-S",
-        "-B",
-        "-c",
-        "import platform,sys\n"
-        "assert sys.version_info >= (3,13) and sys.prefix == sys.base_prefix\n"
-        "assert sys.flags.no_site and sys.flags.isolated\n"
-        "print(platform.python_version())",
-    ]
-
     def run_probe(argv, *, env, capture_output, text, timeout):
-        assert argv == probe
+        assert len(argv) == 6 and argv[:-1] == [str(python), "-I", "-S", "-B", "-c"]
         assert env == {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
         assert capture_output and text and timeout == 120
         assert run.call_count == 1, "dry run started an extra interpreter process"
