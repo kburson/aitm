@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 646
 title: "[External adapters C01] Inventory external calls and integration witnesses"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/646"
 parent: 642
 children: []
 blocking: [645]
 blocked-by: []
 created: "2026-12-02T14:36:44Z"
-updated: "2026-12-02T15:06:11Z"
+updated: "2026-12-02T15:15:40Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
