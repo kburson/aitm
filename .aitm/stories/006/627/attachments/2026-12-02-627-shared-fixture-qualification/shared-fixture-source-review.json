@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "e4e71d339df831a6c204e770b4670055f6a005d6",
+  "merge": "1094bf376edb4fb79032fdc88bb6d58047793977",
+  "tree": "2e6190b04fcab8aaebcd6a464b548f7fab374d66",
+  "decision": "PASS",
+  "response": "Preserved proof: fixture-only delta moves the shared-store case to Core unit and replaces bootstrap, clone, remote, and observation Git with StoreGitFacts. Left and right have separate scratch roots, refs, checkouts, and available sets; object maps are shared; both use one origin endpoint and one transport ref dict seeded with the same README bytes and genesis tip. Real Publisher._push still runs through the observed repository path; lost ACK is injected after push; remote tip advances to the candidate while the right tip stays pinned and read_tree raises UnknownTree until the simulated fetch updates available and FETCH_HEAD. The pause barrier, seed-71 schedule, four fault hooks, registration payload, patched-function restore, lease argv plus status, fault list, both schedules, and workspace cleanup assertions remain. Coverage-off samples drop from 50/23 Git and 50 Python launches at 2.38s to 0/0/0 at 0.16\u20130.17s; unit line and branch coverage is unchanged; denial blocks legacy Git and the replacement passes. Keep #627 in Dev and #628 draft while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "e4e71d339df831a6c204e770b4670055f6a005d6",
+      "merge": "1094bf376edb4fb79032fdc88bb6d58047793977",
+      "tree": "2e6190b04fcab8aaebcd6a464b548f7fab374d66",
+      "decision": "PASS",
+      "response": "Preserved proof: fixture-only delta moves the shared-store case to Core unit and replaces bootstrap, clone, remote, and observation Git with StoreGitFacts. Left and right have separate scratch roots, refs, checkouts, and available sets; object maps are shared; both use one origin endpoint and one transport ref dict seeded with the same README bytes and genesis tip. Real Publisher._push still runs through the observed repository path; lost ACK is injected after push; remote tip advances to the candidate while the right tip stays pinned and read_tree raises UnknownTree until the simulated fetch updates available and FETCH_HEAD. The pause barrier, seed-71 schedule, four fault hooks, registration payload, patched-function restore, lease argv plus status, fault list, both schedules, and workspace cleanup assertions remain. Coverage-off samples drop from 50/23 Git and 50 Python launches at 2.38s to 0/0/0 at 0.16\u20130.17s; unit line and branch coverage is unchanged; denial blocks legacy Git and the replacement passes. Keep #627 in Dev and #628 draft while the suite launch budget is open."
+    }
+  ],
+  "round": "shared-fixture-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "14b3f95f1ec0cc32b9645a7e7d60af54bfa64bc4f48911924fb3b26fadd01516",
+  "packet_bytes": 22598,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15504,
+      "outputTokens": 6870,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02605896
+    }
+  },
+  "started_utc": "2026-12-02T06:09:20Z",
+  "ended_utc": "2026-12-02T06:11:12Z"
+}
