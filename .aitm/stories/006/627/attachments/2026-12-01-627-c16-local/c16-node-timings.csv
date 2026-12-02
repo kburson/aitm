@@ -1,0 +1,5 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c16-before,packages/aitm-core/tests/integration/test_c16.py::test_binding_generation,0.24928295891731977,33.360206542536616,0.00017837528139352798,33.60966787673533,33.614254,2089,8,5,2092,0
+c16-after-1,packages/aitm-core/tests/unit/test_c16_workflow.py::test_binding_generation,0.0013660406693816185,0.13911458384245634,0.00011891685426235199,0.1405995413661003,0.144828,0,0,0,0,0
+c16-after-2,packages/aitm-core/tests/unit/test_c16_workflow.py::test_binding_generation,0.0012490414083003998,0.1386753749102354,0.0001205001026391983,0.140044916421175,0.143889,0,0,0,0,0
+c16-after-3,packages/aitm-core/tests/unit/test_c16_workflow.py::test_binding_generation,0.0012360839173197746,0.1401163749396801,0.00012537464499473572,0.1414778335019946,0.145303,0,0,0,0,0

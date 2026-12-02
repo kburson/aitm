@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "c3848126d061d58c712a671bd5d52acaeaafcb79cda327118587acf3961655e2",
+  "response": "Seeded in-process Git still preserves the material C16 lease: generation-1 holder and observational mirror, competing-holder refusal, recovery export of unsaved bytes with the committed plan on the new holder, unchanged author bytes and mirror, stale generation conflict, stable code ref and worktree porcelain, trunk integrity-error versus planning-derived conflict, exact code/tree implementation bind, CAS attempt start and terminal abandonment, refactor export of unsynced bytes, scrap at the source commit without moving the old branch or worktrees, evidence capability refusal then registered recovery (incremented generation, empty paths, null branch), sync and selected-path unbind refusals, wrong-worktree conflict, evidence release with unchanged planning tip and retained bytes, repeat-release conflict, and the next planning holder generation increment. verify_binding_worktree is reopened via type(repository)(root, ref) on the shared common identity rather than bypassed, with executable Git guarded.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "c3848126d061d58c712a671bd5d52acaeaafcb79cda327118587acf3961655e2",
+      "response": "Seeded in-process Git still preserves the material C16 lease: generation-1 holder and observational mirror, competing-holder refusal, recovery export of unsaved bytes with the committed plan on the new holder, unchanged author bytes and mirror, stale generation conflict, stable code ref and worktree porcelain, trunk integrity-error versus planning-derived conflict, exact code/tree implementation bind, CAS attempt start and terminal abandonment, refactor export of unsynced bytes, scrap at the source commit without moving the old branch or worktrees, evidence capability refusal then registered recovery (incremented generation, empty paths, null branch), sync and selected-path unbind refusals, wrong-worktree conflict, evidence release with unchanged planning tip and retained bytes, repeat-release conflict, and the next planning holder generation increment. verify_binding_worktree is reopened via type(repository)(root, ref) on the shared common identity rather than bypassed, with executable Git guarded."
+    }
+  ],
+  "round": "c16-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "ac28ef5e6dc09ba30acc4667d861e8515351ea47462680749f2c39af385136a8",
+  "packet_bytes": 25504,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15766,
+      "outputTokens": 10215,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03306092
+    }
+  },
+  "started_utc": "2026-12-02T04:32:51Z",
+  "ended_utc": "2026-12-02T04:35:21Z"
+}
