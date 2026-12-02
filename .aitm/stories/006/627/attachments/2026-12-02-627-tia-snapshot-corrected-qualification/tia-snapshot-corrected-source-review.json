@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "2e36e122fce30a1b4931b658b34c48632354b9ae",
+  "merge": "82b07da84e2587ccf03be0f227e2f228fc758d7d",
+  "tree": "c036c2ff700a9d2bf2c4e442651a0bdf05edcc38",
+  "decision": "PASS",
+  "response": "Preserved proof: production sources and existing assertions stay put; TiaRepository is the only mocked Git seam and still refuses unknown queries, ambient config, path aliases, and legacy Git. Replacements are separate refs/replace refs and are substituted only when --no-replace-objects is absent; the hosted test reads both commit and blob replacement bodies at that seam, then resolve() readback still returns the pinned original bytes. Assume-unchanged status goes through production _Git.run and literal porcelain, empty before the bit is cleared and \" M tracked\" after, while the snapshot still reads the changed physical bytes. Multiple merge bases, ITA visible vs invisible, unmerged stages, R100 vs explicit R097, ignore membership, and shallow/HEAD drift remain native responses. The separate adapter seeds a real object database without Git, then one production _Git endpoint; macOS measured 8 direct and 0 descendant starts (cap 9), and Linux skipped on unsupported_profile after one probe. Workflow coverage-off runs are 0 Git starts; unit-only coverage stays on the same 2116 statements (about 47% to 46% lines, 34% to 32% branches). Draft and Dev stay open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "2e36e122fce30a1b4931b658b34c48632354b9ae",
+      "merge": "82b07da84e2587ccf03be0f227e2f228fc758d7d",
+      "tree": "c036c2ff700a9d2bf2c4e442651a0bdf05edcc38",
+      "decision": "PASS",
+      "response": "Preserved proof: production sources and existing assertions stay put; TiaRepository is the only mocked Git seam and still refuses unknown queries, ambient config, path aliases, and legacy Git. Replacements are separate refs/replace refs and are substituted only when --no-replace-objects is absent; the hosted test reads both commit and blob replacement bodies at that seam, then resolve() readback still returns the pinned original bytes. Assume-unchanged status goes through production _Git.run and literal porcelain, empty before the bit is cleared and \" M tracked\" after, while the snapshot still reads the changed physical bytes. Multiple merge bases, ITA visible vs invisible, unmerged stages, R100 vs explicit R097, ignore membership, and shallow/HEAD drift remain native responses. The separate adapter seeds a real object database without Git, then one production _Git endpoint; macOS measured 8 direct and 0 descendant starts (cap 9), and Linux skipped on unsupported_profile after one probe. Workflow coverage-off runs are 0 Git starts; unit-only coverage stays on the same 2116 statements (about 47% to 46% lines, 34% to 32% branches). Draft and Dev stay open."
+    }
+  ],
+  "round": "tia-snapshot-corrected-source-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "460e91c2c2d36905636e541de2716824a90c3d6db2c8374e8790e2fb8c679c55",
+  "packet_bytes": 53140,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 25484,
+      "outputTokens": 12482,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04429384
+    }
+  },
+  "started_utc": "2026-12-02T06:57:37Z",
+  "ended_utc": "2026-12-02T07:01:04Z"
+}
