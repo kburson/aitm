@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "bbc1b1e2a00f85fa6617d15d1a865321c09b55ff4e289143e5d85bc589796332",
+  "response": "PASS. The recovery stays on test transport only: Dulwich read-only Repo/object_store against the existing local pin 17761cc1928fd916cf32a9c078d4a742bfcb32b8, with production dashboard read_tree, receipt and ancestry checks, the fixed UTC cutoff, timing attribution, and the aggregate and 114-span assertions left unchanged. Historical planning bytes stay out of repository source and fixtures. SHA1 and bound-tree checks use object data, blob bytes keep Git blob identity, a missing historic commit still skips, and missing or inconsistent selected objects fail closed. Dulwich is limited to the Usage development group and lock; production dependencies, workflows, ref lookup, network, and GitHub writes stay out. Git-exec denial plus a process guard matches the no-executable rule, and the stated same-host before/after coverage, audits, exact-base verifier, and hold on #627/#628 until full-suite proof are adequate qualification gates. No material behavior, scope, or qualification defect in this proposal.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "bbc1b1e2a00f85fa6617d15d1a865321c09b55ff4e289143e5d85bc589796332",
+      "response": "PASS. The recovery stays on test transport only: Dulwich read-only Repo/object_store against the existing local pin 17761cc1928fd916cf32a9c078d4a742bfcb32b8, with production dashboard read_tree, receipt and ancestry checks, the fixed UTC cutoff, timing attribution, and the aggregate and 114-span assertions left unchanged. Historical planning bytes stay out of repository source and fixtures. SHA1 and bound-tree checks use object data, blob bytes keep Git blob identity, a missing historic commit still skips, and missing or inconsistent selected objects fail closed. Dulwich is limited to the Usage development group and lock; production dependencies, workflows, ref lookup, network, and GitHub writes stay out. Git-exec denial plus a process guard matches the no-executable rule, and the stated same-host before/after coverage, audits, exact-base verifier, and hold on #627/#628 until full-suite proof are adequate qualification gates. No material behavior, scope, or qualification defect in this proposal."
+    }
+  ],
+  "round": "dashboard-historical-plan-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "fe9e88a8ca3d5a893fb2726762d7a07fabe4e8706865e8f7ca268ec3fc8907aa",
+  "packet_bytes": 2979,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 10520,
+      "outputTokens": 2831,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01443028
+    }
+  },
+  "started_utc": "2026-12-02T07:28:06Z",
+  "ended_utc": "2026-12-02T07:28:48Z"
+}

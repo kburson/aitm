@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "a2b9dab181f30db96e50c89073abcb80ffb5ff1eec9918b238b90d24aa24f7ba",
+  "response": "PASS",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "a2b9dab181f30db96e50c89073abcb80ffb5ff1eec9918b238b90d24aa24f7ba",
+      "response": "PASS"
+    }
+  ],
+  "round": "dashboard-historical-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "1cd524e80e5850c77645adf8df61555617081eb253fbde60c5b0b0f1f65c8ee7",
+  "packet_bytes": 3148,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 10538,
+      "outputTokens": 3278,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0153544
+    }
+  },
+  "started_utc": "2026-12-02T07:23:48Z",
+  "ended_utc": "2026-12-02T07:24:37Z"
+}
