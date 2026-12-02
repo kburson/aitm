@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "835d447fecf333b8c65b940508e7cd703d34a353",
+  "merge": "1d15502ebfa812939452af3fb76698b9e1b260b3",
+  "tree": "273bd6c247bc85a1a8cc69dbcacb916e9f1b49b5",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta stays inside the two test modules and matches plan 3a0d8ccc. Shared seed_sandbox feeds both fixtures; in-process sandbox binds TiaRepository to tools.ci.tia.snapshot, commits a synthetic anchor and tree, stages physical index entries, and returns native missing-object lines so the real parser refuses the absent production anchor. Effective-byte, suffix, base, delivery, drift, inventory, and selector assertions still call build_report. The remote URL is written only to .git/config. test_exact_cli_has_no_public_fixture_seam keeps its node id, real git cli_sandbox, and -B -E -s child; the two historical anchors are unedited. Default TiaRepository still patches tia.snapshot for the prior 53 selections. Supplied runs show 25 workflow samples passing, three coverage-off samples at 0 git direct/descendant/python launches versus 2434/28/2434 before, git-exec denial holding, and the 23-line/10-branch drop (789\u2192766 lines, 212\u2192202 branches, 1061 statements and 392 branches unchanged) limited to the unexecuted subprocess piping runner. Product, workflows, anchors, and verifier code are untouched; #627 Dev and #628 draft stay while the launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "835d447fecf333b8c65b940508e7cd703d34a353",
+      "merge": "1d15502ebfa812939452af3fb76698b9e1b260b3",
+      "tree": "273bd6c247bc85a1a8cc69dbcacb916e9f1b49b5",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta stays inside the two test modules and matches plan 3a0d8ccc. Shared seed_sandbox feeds both fixtures; in-process sandbox binds TiaRepository to tools.ci.tia.snapshot, commits a synthetic anchor and tree, stages physical index entries, and returns native missing-object lines so the real parser refuses the absent production anchor. Effective-byte, suffix, base, delivery, drift, inventory, and selector assertions still call build_report. The remote URL is written only to .git/config. test_exact_cli_has_no_public_fixture_seam keeps its node id, real git cli_sandbox, and -B -E -s child; the two historical anchors are unedited. Default TiaRepository still patches tia.snapshot for the prior 53 selections. Supplied runs show 25 workflow samples passing, three coverage-off samples at 0 git direct/descendant/python launches versus 2434/28/2434 before, git-exec denial holding, and the 23-line/10-branch drop (789\u2192766 lines, 212\u2192202 branches, 1061 statements and 392 branches unchanged) limited to the unexecuted subprocess piping runner. Product, workflows, anchors, and verifier code are untouched; #627 Dev and #628 draft stay while the launch budget is open."
+    }
+  ],
+  "round": "tia-report-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "63cb8c370952b3778181c60fe55dd7a5abd7b38eb802bfe6c340244262dc909c",
+  "packet_bytes": 17695,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 15146,
+      "outputTokens": 8602,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0293488
+    }
+  },
+  "started_utc": "2026-12-02T06:42:36Z",
+  "ended_utc": "2026-12-02T06:44:11Z"
+}
