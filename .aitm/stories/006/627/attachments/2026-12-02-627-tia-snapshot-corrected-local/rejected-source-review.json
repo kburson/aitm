@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "72cb9fbb1440020061101ab3a5ab55052702ae23",
+  "merge": "c30aeaf154da773290c8338117cff7666e20ac2f",
+  "tree": "6fdad271622af384d90bbfccf28225cd4bcf72a2",
+  "decision": "FAIL",
+  "response": "Material defect: replace() only writes refs/replace/<oid> and the emulator never applies those refs. cat-file still returns the pinned object with or without --no-replace-objects, so the hosted replacement assertion cannot catch a dropped flag. The plan required original objects only when that flag is present. Secondary hole: set_assume_unchanged is invisible to every Git response, and the clean-status witness calls porcelain_status() on the fixture instead of the process seam. Workflow timings, denial, merge-base lines, R097/R100 pairing, ignore membership, ITA visibility, and the separate 8-start adapter do not repair those two protocol gaps.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "72cb9fbb1440020061101ab3a5ab55052702ae23",
+      "merge": "c30aeaf154da773290c8338117cff7666e20ac2f",
+      "tree": "6fdad271622af384d90bbfccf28225cd4bcf72a2",
+      "decision": "FAIL",
+      "response": "Material defect: replace() only writes refs/replace/<oid> and the emulator never applies those refs. cat-file still returns the pinned object with or without --no-replace-objects, so the hosted replacement assertion cannot catch a dropped flag. The plan required original objects only when that flag is present. Secondary hole: set_assume_unchanged is invisible to every Git response, and the clean-status witness calls porcelain_status() on the fixture instead of the process seam. Workflow timings, denial, merge-base lines, R097/R100 pairing, ignore membership, ITA visibility, and the separate 8-start adapter do not repair those two protocol gaps."
+    }
+  ],
+  "round": "tia-snapshot-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "69c976cd149168eaea37bdfdc47d5409e2535c0b5c7af781178a8251e69d21a3",
+  "packet_bytes": 49729,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 24546,
+      "outputTokens": 12198,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04307664
+    }
+  },
+  "started_utc": "2026-12-02T06:51:16Z",
+  "ended_utc": "2026-12-02T06:54:40Z"
+}

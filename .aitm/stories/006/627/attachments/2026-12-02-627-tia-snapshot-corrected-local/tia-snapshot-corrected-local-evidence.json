@@ -1,0 +1,255 @@
+{
+  "samples": {
+    "tia-snapshot-corrected-before": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_snapshot.py",
+        "tools/ci/tests/test_tia_probe_snapshots.py"
+      ],
+      "started_utc": "2026-12-02T06:43:19.182689+00:00",
+      "ended_utc": "2026-12-02T06:43:52.532492+00:00",
+      "elapsed_seconds": 33.34980297088623,
+      "collection_from_process_start_seconds": 0.4547882080078125,
+      "exit_code": 0,
+      "collected": 50,
+      "outcomes": {
+        "passed": 50
+      },
+      "git": {
+        "direct": 1696,
+        "descendant": 24
+      },
+      "git_attribution": {
+        "tagged": 1586,
+        "timing": 134,
+        "unattributed": 0
+      },
+      "git_by_module": {
+        "tools/ci/tests/test_tia_snapshot.py": 1217,
+        "tools/ci/tests/test_tia_probe_snapshots.py": 503
+      },
+      "python_process_attempts_by_executable": {
+        "git": 1696
+      },
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T06:43:19.182689+00:00",
+      "stop_utc": "2026-12-02T06:43:52.532492+00:00",
+      "git_direct": 1696,
+      "git_descendants": 24,
+      "python_launch_attempts": 1696,
+      "pytest_reported_wall_s": 32.96
+    },
+    "tia-snapshot-corrected-after-1": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_snapshot.py",
+        "tools/ci/tests/test_tia_probe_snapshots.py"
+      ],
+      "started_utc": "2026-12-02T06:56:21.895942+00:00",
+      "ended_utc": "2026-12-02T06:56:22.211524+00:00",
+      "elapsed_seconds": 0.3155820369720459,
+      "collection_from_process_start_seconds": 0.15000414848327637,
+      "exit_code": 0,
+      "collected": 50,
+      "outcomes": {
+        "passed": 50
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {},
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T06:56:21.895942+00:00",
+      "stop_utc": "2026-12-02T06:56:22.211524+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 0,
+      "pytest_reported_wall_s": 0.16
+    },
+    "tia-snapshot-corrected-after-2": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_snapshot.py",
+        "tools/ci/tests/test_tia_probe_snapshots.py"
+      ],
+      "started_utc": "2026-12-02T06:56:22.213111+00:00",
+      "ended_utc": "2026-12-02T06:56:22.527172+00:00",
+      "elapsed_seconds": 0.31406116485595703,
+      "collection_from_process_start_seconds": 0.15171217918395996,
+      "exit_code": 0,
+      "collected": 50,
+      "outcomes": {
+        "passed": 50
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {},
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T06:56:22.213111+00:00",
+      "stop_utc": "2026-12-02T06:56:22.527172+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 0,
+      "pytest_reported_wall_s": 0.16
+    },
+    "tia-snapshot-corrected-after-3": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-q",
+        "tools/ci/tests/test_tia_snapshot.py",
+        "tools/ci/tests/test_tia_probe_snapshots.py"
+      ],
+      "started_utc": "2026-12-02T06:56:22.528457+00:00",
+      "ended_utc": "2026-12-02T06:56:22.833608+00:00",
+      "elapsed_seconds": 0.30515098571777344,
+      "collection_from_process_start_seconds": 0.15935993194580078,
+      "exit_code": 0,
+      "collected": 50,
+      "outcomes": {
+        "passed": 50
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {},
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T06:56:22.528457+00:00",
+      "stop_utc": "2026-12-02T06:56:22.833608+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 0,
+      "pytest_reported_wall_s": 0.15
+    }
+  },
+  "unit_coverage": {
+    "before": {
+      "covered_lines": 1096,
+      "num_statements": 2116,
+      "percent_covered": 46.675712347354136,
+      "percent_covered_display": "47",
+      "missing_lines": 1020,
+      "excluded_lines": 0,
+      "percent_statements_covered": 51.79584120982987,
+      "percent_statements_covered_display": "52",
+      "num_branches": 832,
+      "num_partial_branches": 78,
+      "covered_branches": 280,
+      "missing_branches": 552,
+      "percent_branches_covered": 33.65384615384615,
+      "percent_branches_covered_display": "34"
+    },
+    "after": {
+      "covered_lines": 1073,
+      "num_statements": 2116,
+      "percent_covered": 45.556309362279514,
+      "percent_covered_display": "46",
+      "missing_lines": 1043,
+      "excluded_lines": 0,
+      "percent_statements_covered": 50.708884688090734,
+      "percent_statements_covered_display": "51",
+      "num_branches": 832,
+      "num_partial_branches": 76,
+      "covered_branches": 270,
+      "missing_branches": 562,
+      "percent_branches_covered": 32.45192307692308,
+      "percent_branches_covered_display": "32"
+    }
+  }
+}
