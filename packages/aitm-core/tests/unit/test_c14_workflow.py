@@ -1,7 +1,7 @@
-"""Exercise extension ownership at the normal mutation entry in real Git."""
+"""Exercise extension ownership at the normal mutation entry with seeded Git facts."""
 
 import json
-import subprocess
+import sys
 from hashlib import sha256
 
 import pytest
@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 
 from aitm_core.events import core_reducers, fold
 from aitm_core.ext.api import EventRegistration, Extension
-from aitm_core.models.common import LocalOutcome
+from aitm_core.models.common import LocalOutcome, RefObservation, RefreshResult
 from aitm_core.models.events import EventActor
 from aitm_core.models.evidence import GuardEvaluated
 from aitm_core.models.operations import (
@@ -24,12 +24,16 @@ from aitm_core.models.operations import (
     RelatedWriteSet,
 )
 from aitm_core.services import ServicePorts, mutate, policy
-from aitm_core.store.objects import Repository
 from aitm_core.store.validation import validate_history
-from tests.integration.test_c06 import candidate_with_mode
-from tests.integration.test_c07 import commit_policy
-from tests.integration.test_c08 import empty_planning_root, git, identify
-from tests.support.c07 import PLANNING, installation, settings_at
+from tests.support.c07 import (
+    DEFAULT,
+    PLANNING,
+    WORKFLOW,
+    WORKFLOW_BYTES,
+    installation,
+    settings_at,
+)
+from tests.support.extensions import ExtensionRepository
 
 OWNED = ".aitm/stories/000/9/fixture/record.json"
 STREAM = ".aitm/stories/000/9/events.jsonl"
@@ -59,19 +63,44 @@ def manifest(name="fixture", *, paths=("stories/*/*/fixture/**",)):
 
 @pytest.fixture
 def installed(tmp_path):
-    git(tmp_path, "init", "-q", "-b", "trunk")
-    identify(tmp_path)
-    genesis = empty_planning_root(tmp_path)
-    git(tmp_path, "update-ref", PLANNING, genesis)
-    return installation(Repository(tmp_path, PLANNING), genesis)
+    active = True
+
+    def guard(event, _args):
+        if active and event in {
+            "subprocess.Popen",
+            "os.exec",
+            "os.posix_spawn",
+            "os.spawn",
+            "os.system",
+            "os.fork",
+            "os.forkpty",
+        }:
+            raise AssertionError(f"Unexpected process launch in C14: {event}")
+
+    sys.addaudithook(guard)
+    try:
+        repo = ExtensionRepository(tmp_path)
+        repo.ref = PLANNING
+        genesis = repo.genesis.revision
+        repo.refs[PLANNING] = genesis
+        repo.available.add(genesis)
+        yield installation(repo, genesis)
+    finally:
+        active = False
 
 
 def enable(installed, *names):
     settings = settings_at(installed.store.root_commit).replace(
         "enabled = []", f"enabled = {json.dumps(names)}"
     )
-    revision = commit_policy(installed.repository.root, settings)
-    return policy(installed, revision).source.digest
+    commit = installed.repository.commit_code(
+        {".aitm.toml": settings.encode(), WORKFLOW: WORKFLOW_BYTES},
+        "Commit fixture policy",
+    )
+    refresh = RefreshResult(
+        local=RefObservation(ref=DEFAULT, observed_commit=commit.revision)
+    )
+    return policy(installed, refresh).source.digest
 
 
 def event(operation_id, event_type):
@@ -133,16 +162,22 @@ def operation(
 
 
 def blob(repo, path):
-    return subprocess.check_output(
-        ("git", "-C", str(repo.root), "cat-file", "blob", f"{PLANNING}:{path}"),
-        stderr=subprocess.PIPE,
-    )
+    return repo.read_blobs(repo.tip().tree, (path,))[path]
+
+
+def changes(repo, before, after):
+    old, new = repo.trees[before.tree], repo.trees[after.tree]
+    return {path for path in old.keys() | new.keys() if old.get(path) != new.get(path)}
+
+
+def inventory(repo):
+    return set(repo.commits), set(repo.trees), set(repo.objects)
 
 
 def assert_unchanged(repo, before, result):
     assert result.snapshot == before
-    assert git(repo.root, "rev-parse", PLANNING) == before.revision
-    assert git(repo.root, "rev-parse", f"{PLANNING}^{{tree}}") == before.tree
+    assert repo.refs[PLANNING] == before.revision
+    assert repo.tip().tree == before.tree
 
 
 def test_registered_write_and_event_survive_disabling_the_extension(installed):
@@ -169,11 +204,7 @@ def test_registered_write_and_event_survive_disabling_the_extension(installed):
     receipt_path = f".aitm/operations/{key}.json"
     receipt_bytes = blob(repo, receipt_path)
     receipt = json.loads(receipt_bytes)
-    assert set(
-        git(
-            repo.root, "diff-tree", "-r", "--no-commit-id", "--name-only", PLANNING
-        ).splitlines()
-    ) == {OWNED, STREAM, receipt_path}
+    assert changes(repo, before, written.snapshot) == {OWNED, STREAM, receipt_path}
     assert receipt["base"] == before.revision
     assert receipt["authorization"] == {
         "allowed": True,
@@ -296,10 +327,8 @@ def test_guard_refusal_records_outcome_without_extension_write_receipt(installed
     assert repo.parent(result.snapshot) == before.revision
     key = sha256(b"guard-refused").hexdigest()
     receipt_path = f".aitm/operations/{key}.json"
-    assert (
-        git(repo.root, "diff-tree", "-r", "--no-commit-id", "--name-only", PLANNING)
-        == receipt_path
-    )
+    assert changes(repo, before, result.snapshot) == {receipt_path}
+    assert blob(repo, OWNED) is None
     receipt = json.loads(blob(repo, receipt_path))
     assert receipt["command"]["local"] == "refused"
     assert receipt["authorization"] == {
@@ -322,14 +351,14 @@ def test_extension_cannot_change_git_path_type(installed, existing, target):
     seeded = mutate(installed, initial, repo.tip(), ports=ports)
     assert seeded.command.local is LocalOutcome.COMPLETED, seeded.reason
     request = operation(digest, "collision", BlobWrite(path=target, content=b"blocked"))
-    objects = git(repo.root, "count-objects")
+    objects = inventory(repo)
 
     result = mutate(installed, request, seeded.snapshot, ports=ports)
 
     assert result.command.local is LocalOutcome.REFUSED, result.reason
     assert "path type" in result.reason
     assert_unchanged(repo, seeded.snapshot, result)
-    assert git(repo.root, "count-objects") == objects
+    assert inventory(repo) == objects
     assert blob(repo, existing) == OPAQUE
 
 
@@ -337,9 +366,13 @@ def test_extension_cannot_write_through_tree_symlink(installed):
     digest = enable(installed, "fixture")
     repo = installed.repository
     link = ".aitm/stories/000/9/fixture/link"
-    revision = candidate_with_mode(repo, repo.tip(), "120000", link)
-    git(repo.root, "update-ref", PLANNING, revision)
+    seeded = repo.create_commit(repo.tip(), {link: b"text fixture"}, "Fixture")
+    repo.modes[seeded.tree, link] = "120000"
+    repo.refs[PLANNING] = seeded.revision
     before = repo.tip()
+    objects = inventory(repo)
+    link_entry = repo.tree_entry(before.tree, link)
+    assert link_entry.startswith(b"120000 blob ")
     ports = ServicePorts(extension_declarations=(manifest(),))
     request = operation(
         digest, "symlink", BlobWrite(path=f"{link}/leaf.txt", content=OPAQUE)
@@ -350,4 +383,6 @@ def test_extension_cannot_write_through_tree_symlink(installed):
     assert result.command.local in (LocalOutcome.REFUSED, LocalOutcome.INTEGRITY_ERROR)
     assert "regular" in result.reason or "symlink" in result.reason
     assert_unchanged(repo, before, result)
-    assert git(repo.root, "ls-tree", PLANNING, link).startswith("120000 blob ")
+    assert inventory(repo) == objects
+    assert repo.tree_entry(repo.tip().tree, link) == link_entry
+    assert blob(repo, link) == b"text fixture"
