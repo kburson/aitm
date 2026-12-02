@@ -1,0 +1,7 @@
+# TIA local advisory workflow qualification
+
+All 16 cases retain real uv, pytest and nested worker processes, exact source bytes and real local and snapshot evaluation. Matched on the same machine, the suite moved from 41.68 pytest seconds and 949 direct plus 12 descendant Git starts to a 10.68-second median with zero Git starts. The same 18 Python and five uv process attempts were audited. Comparable local line and branch coverage decreased only in the native pipe and CLI dispatch lines documented in the local evidence. [Local evidence](https://github.com/kburson/aitm/blob/def749a0a9fac9c9f36a9c545d2b44828eaeafe6/.aitm/stories/006/627/retro/2026-12-02-627-tia-local-local.md)
+
+Exact draft dcbdbc4b53ce5999020c02538e965f00ceaf7c92 against a506d168498595d62bb7cc8ca36ad869e87065cd ran as merge 83e6d545a9d1e52205e55bd2f014328b48719b52 and tree 26e31765bd8762e8d2eab5465f4315893bf26e95. The independent source review, both hosted workflows, Windows, portability and trusted exact-base verifier passed. Hosted Core is 1,494 unit and 16 integration. Usage is 1,654 unit and 132 integration. [Repository CI](https://github.com/kburson/aitm/actions/runs/46830943201) · [Core CI](https://github.com/kburson/aitm/actions/runs/46830943177) · [Windows wheel](https://github.com/kburson/aitm/actions/runs/46830943171) · [Effort portability](https://github.com/kburson/aitm/actions/runs/46830943206)
+
+#627 remains Dev and #628 stays draft while whole-suite qualification is incomplete.

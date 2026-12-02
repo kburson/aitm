@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "dcbdbc4b53ce5999020c02538e965f00ceaf7c92",
+  "merge": "83e6d545a9d1e52205e55bd2f014328b48719b52",
+  "tree": "26e31765bd8762e8d2eab5465f4315893bf26e95",
+  "decision": "PASS",
+  "response": "Preserved proof: scoped edits stay in test_tia_local.py plus adjacent fixtures. The parent keeps the physical scratch tree, staged versus unstaged bytes, real _freeze/_prepare/selection/copy/drift/pytest paths, the nested symlink cache assertion, and all 16 nodes. The fresh Python child loads the bounded manifest from outside the checkout, attaches the seeded TiaRepository to production snapshot, stubs only Git argv at local._capture (toplevel, pinned base with --end-of-options, missing remote), and calls local.main(original argv). Capability bypass is limited to the five historical CLI calls; the invalid-base normal branch does not use it. Audits reject Git while real Python, uv, and nested pytest remain. Matched after runs show 0 direct and 0 descendant Git starts, 23 launch attempts (18 Python + 5 uv), and the 24-line coverage drop is the 23 native Git pipe lines plus the child __main__ dispatch. No material defect.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "dcbdbc4b53ce5999020c02538e965f00ceaf7c92",
+      "merge": "83e6d545a9d1e52205e55bd2f014328b48719b52",
+      "tree": "26e31765bd8762e8d2eab5465f4315893bf26e95",
+      "decision": "PASS",
+      "response": "Preserved proof: scoped edits stay in test_tia_local.py plus adjacent fixtures. The parent keeps the physical scratch tree, staged versus unstaged bytes, real _freeze/_prepare/selection/copy/drift/pytest paths, the nested symlink cache assertion, and all 16 nodes. The fresh Python child loads the bounded manifest from outside the checkout, attaches the seeded TiaRepository to production snapshot, stubs only Git argv at local._capture (toplevel, pinned base with --end-of-options, missing remote), and calls local.main(original argv). Capability bypass is limited to the five historical CLI calls; the invalid-base normal branch does not use it. Audits reject Git while real Python, uv, and nested pytest remain. Matched after runs show 0 direct and 0 descendant Git starts, 23 launch attempts (18 Python + 5 uv), and the 24-line coverage drop is the 23 native Git pipe lines plus the child __main__ dispatch. No material defect."
+    }
+  ],
+  "round": "tia-local-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "7785150fe18f9d974ea72bcedfeb8edd95115940fd330cbce02c68cb0b94c964",
+  "packet_bytes": 22984,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 16737,
+      "outputTokens": 5681,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.02447184
+    }
+  },
+  "started_utc": "2026-12-02T07:14:22Z",
+  "ended_utc": "2026-12-02T07:15:54Z"
+}
