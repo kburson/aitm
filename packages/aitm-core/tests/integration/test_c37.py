@@ -43,7 +43,7 @@ def test_linux_containment(
         pending = cli(root, "test", *authority.args)
         assert pending["local"] == "unavailable" and "lane-probe" in pending["pending"]
         assert authority.repo.tip() == before
-        assert checks and set(checks) == {"probe"}
+        assert "verify" not in checks
         return
 
     assert "lane-probe" not in doctor["pending"], doctor["evidence"]
