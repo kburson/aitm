@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "0ecb258b676e97cef37ac3a4d27c436c164a1afd",
+  "merge": "2142aa3ba66b98b62f7ac4ce9e5e76a749f85f92",
+  "tree": "321be60b3471adb61c0628fba064ee6734ee58ad",
+  "decision": "PASS",
+  "response": "Preserved proof: only test_tia_probe.py and test_tia_python_graph.py change. Each workflow is rebound to the production module it already used (probe via tools.ci.tia.snapshot; graph via the tia.snapshot resolve/build_graph namespace). Probe still drives production main with the same argv, modes, proofs, endpoint identity, and conservative fallback; stage writes physical index bytes, later worktree and untracked bytes stay distinct, and drift advances HEAD with commit of unchanged tracked bytes. Graph still calls production resolve on physical bytes and a staged exact rename, with prior import edges, distinct snapshot hashes, the same policy hash, and all 51-node and CLI assertions intact. No production source, test IDs, policy, adapter cases, or inventory edits. Fresh before is 195 direct Git plus 7 descendants; three coverage-off replacements are 0/0/0 with wall 0.11, 0.09, and 0.09s. Git-exec denial blocks legacy Git and the replacements pass. The unit-coverage drop (1589 to 1566 lines, 488 to 478 branches) sits entirely on native Git pipes still exercised by the retained adapter contract. #627 stays Dev and #628 stays draft while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "0ecb258b676e97cef37ac3a4d27c436c164a1afd",
+      "merge": "2142aa3ba66b98b62f7ac4ce9e5e76a749f85f92",
+      "tree": "321be60b3471adb61c0628fba064ee6734ee58ad",
+      "decision": "PASS",
+      "response": "Preserved proof: only test_tia_probe.py and test_tia_python_graph.py change. Each workflow is rebound to the production module it already used (probe via tools.ci.tia.snapshot; graph via the tia.snapshot resolve/build_graph namespace). Probe still drives production main with the same argv, modes, proofs, endpoint identity, and conservative fallback; stage writes physical index bytes, later worktree and untracked bytes stay distinct, and drift advances HEAD with commit of unchanged tracked bytes. Graph still calls production resolve on physical bytes and a staged exact rename, with prior import edges, distinct snapshot hashes, the same policy hash, and all 51-node and CLI assertions intact. No production source, test IDs, policy, adapter cases, or inventory edits. Fresh before is 195 direct Git plus 7 descendants; three coverage-off replacements are 0/0/0 with wall 0.11, 0.09, and 0.09s. Git-exec denial blocks legacy Git and the replacements pass. The unit-coverage drop (1589 to 1566 lines, 488 to 478 branches) sits entirely on native Git pipes still exercised by the retained adapter contract. #627 stays Dev and #628 stays draft while the suite launch budget is open."
+    }
+  ],
+  "round": "tia-probe-graph-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "0a92521d68f57a41706394fb030244fe6ff041734598c32730d764f9fc4e1a6b",
+  "packet_bytes": 10373,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 13068,
+      "outputTokens": 3321,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01716252
+    }
+  },
+  "started_utc": "2026-12-02T07:39:53Z",
+  "ended_utc": "2026-12-02T07:40:29Z"
+}

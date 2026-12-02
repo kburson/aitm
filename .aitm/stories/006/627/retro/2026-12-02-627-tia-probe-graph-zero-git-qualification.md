@@ -1,0 +1,7 @@
+# TIA advisory probe and Python graph qualification
+
+The 51 cases retain real production probe and graph behavior, exact index versus worktree bytes, HEAD drift, unsafe input and missing inventory refusal, and before/after dependency witnesses. The matched test run fell from 195 direct and seven descendant Git starts in 4.10 seconds to zero Git and a 0.09-second median. Coverage changes are confined to native pipe reading retained in the genuine Git adapter case. [Local evidence](https://github.com/kburson/aitm/blob/a3babb07ef762b333ff00d92c890d9c9448dbc1c/.aitm/stories/006/627/retro/2026-12-02-627-tia-probe-graph-local.md)
+
+Exact draft 0ecb258b676e97cef37ac3a4d27c436c164a1afd against a506d168498595d62bb7cc8ca36ad869e87065cd ran as 2142aa3ba66b98b62f7ac4ce9e5e76a749f85f92 and tree 321be60b3471adb61c0628fba064ee6734ee58ad. Both hosted workflows, Windows, portability, independent exact Grok 4.7 source review and the trusted verifier passed. Hosted Core is 1,494 unit and 16 integration and Usage is 1,654 unit and 132 integration. [Repository CI](https://github.com/kburson/aitm/actions/runs/46834471032) · [Core CI](https://github.com/kburson/aitm/actions/runs/46834471147) · [Windows wheel](https://github.com/kburson/aitm/actions/runs/46834471036) · [Effort portability](https://github.com/kburson/aitm/actions/runs/46834470984)
+
+#627 continues in Dev and #628 stays draft pending whole-suite qualification.
