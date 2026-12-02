@@ -203,12 +203,12 @@ class DeliveryBoundary:
     untouched: Path
 
 
-def _seed_binding(repo, anchor, target, policy):
+def _seed_binding(repo, anchor, target, policy, *, profile=PROFILE):
     path = story_event_path(STORY)
     initial = loads(graduated())
     initial["data"]["initial_state"] = {
         "workflow_id": "project",
-        "revision": sha256(PROFILE).hexdigest(),
+        "revision": sha256(profile).hexdigest(),
         "state_id": "dev",
         "label": "Implement",
     }
@@ -223,7 +223,9 @@ def _seed_binding(repo, anchor, target, policy):
         purpose="implementation",
         session="writer",
         worktree=str(repo.root),
-        git_directory=str(repo.root),
+        git_directory=os.fsdecode(
+            repo._git("rev-parse", "--absolute-git-dir").rstrip(b"\n")
+        ),
         planning=SourceSnapshot(commit=repo.tip().revision, tree=repo.tip().tree),
         paths=(),
         attempt="fixture-attempt",
