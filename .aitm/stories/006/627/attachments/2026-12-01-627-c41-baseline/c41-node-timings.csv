@@ -1,0 +1,2 @@
+sample,node,setup,call,teardown,phase_sum_s,node_wall_s,git_direct,git_descendants,git_setup,git_call,git_teardown
+c41-before,packages/aitm-core/tests/integration/test_c41.py::test_git_managed_delivery_recovers_single_effect_and_fences_interference,0.0006144996732473373,148.23561070859432,0.00021525006741285324,148.23644045833498,148.241363,9428,279,0,9707,0

@@ -1,0 +1,22 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "d32c312fda4517a3f6a94f87ba1434f275fc23ec137bd318d345d3ee53e9ac97",
+  "response": "PASS. The plan retains both material C41 outcomes and their workflow assertions. Lost ACK first maps checkout exclusion through the real CLI to CONFLICT, with the claim absent, the target unchanged, and zero CAS attempts; after that checkout fact is removed, canonical intent bytes and parsed coordinates yield UNAVAILABLE with the lost-ACK evidence, one production _cas_target update plus one managed-delivery reflog marker, the shared claim (intent, grant, binding, code revision, admission event, and shared tip) checked against seeded state before accept, and the target at the reviewed result. A later ordinary first-parent commit with a commit reflog action, a fixed verification ref, and the same untouched sibling then reaches verified on reconcile_delivery and execute_delivery, with identical managed-git proofs pinning result commit and tree and the previous target, one verified event and canonical proof on the shared planning tip, zero fence, one target CAS, and one planning publication, while the target remains the later descendant. Interference, injected only after that sole successful CAS, returns CLI CONFLICT and historical on both production entry points with identical managed-git proofs, a real fence file holding old, observed, and candidate revisions, the interfering checkout path, and both recovery refs, zero verified event or proof publication, zero second CAS, an unchanged verification ref, and untouched bytes. Promote still uses the explicit candidate guard and keeps the completed-transition assertion before activated-review seeding. Policy load, event fold, publication, admission authorization, ref gate, lock, postcheck, JSON fence, history extraction, delivery verification, and reconciliation stay in production; adapter fakes answer state-derived Git observations and are forbidden from supplying a verdict, claim, fence, or delivery proof. Placement in unit/test_c41_workflow.py matches controller tests driven by fake observations and temporary fence and sibling files, while existing C41 unit coverage, production, CI lane policy, and genuine adapter tests stay put. The whole-case subprocess guard from setup through teardown, real Git executable deny, refused GitHub transport, Trace2 audit, and loud failure on any unhandled adapter request enforce zero workflow Git.",
+  "round": "initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "bffaeb5ebfc9fe489c35b639767a5642ddc37cb33165388a84ef42e7f5ecca12",
+  "packet_bytes": 72578,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 26613,
+      "outputTokens": 32820,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.08655108
+    }
+  },
+  "started_utc": "2026-12-02T01:59:04Z",
+  "ended_utc": "2026-12-02T02:05:23Z"
+}
