@@ -1,0 +1,29 @@
+{
+  "decision": "PASS",
+  "plan_sha256": "5fb9b09c1c973e40c7411ad56e9eec872c6358688d9a1288d192b8c40887e561",
+  "response": "PASS. No material behavior, scope, or qualification defect in the response-adapter approach. Independent Git-format SHA-1 blob, tree, and commit bytes can satisfy the live cat-file rehash; staged exact R100 plus preserved worktree bytes can feed the unchanged filesystem observer; raw invalid UTF-8 index and diff bytes can miss the U+FFFD display rule; ordered base/head parents with a separate divergence commit can reproduce the probe path-set disagreement; the scratch-repo _run_git patch, discovery seam, offline flags, and process-launch guard stay inside the two test modules.",
+  "streamed_dispositions": [
+    {
+      "decision": "PASS",
+      "plan_sha256": "5fb9b09c1c973e40c7411ad56e9eec872c6358688d9a1288d192b8c40887e561",
+      "response": "PASS. No material behavior, scope, or qualification defect in the response-adapter approach. Independent Git-format SHA-1 blob, tree, and commit bytes can satisfy the live cat-file rehash; staged exact R100 plus preserved worktree bytes can feed the unchanged filesystem observer; raw invalid UTF-8 index and diff bytes can miss the U+FFFD display rule; ordered base/head parents with a separate divergence commit can reproduce the probe path-set disagreement; the scratch-repo _run_git patch, discovery seam, offline flags, and process-launch guard stay inside the two test modules."
+    }
+  ],
+  "round": "tia-selection-plan-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "531e769ca0701e63e7a5466dee0093aeafe92230d7e9d2a0394360098bdfeee4",
+  "packet_bytes": 16420,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 14266,
+      "outputTokens": 14885,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04156772
+    }
+  },
+  "started_utc": "2026-12-02T06:27:13Z",
+  "ended_utc": "2026-12-02T06:31:41Z"
+}
