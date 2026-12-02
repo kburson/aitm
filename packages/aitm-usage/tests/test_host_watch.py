@@ -15,35 +15,11 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from host_watch_cases import _next, _observed_watch, _root, _startup
 
 from aitm_usage import host_watch
 from aitm_usage.host_watch import WatchError, WatchKind, WatchRoot, WatchSet
 from aitm_usage.types import SourceRef
-
-
-def _root(path, label="root"):
-    path = path.resolve()
-    info = path.stat()
-    key = SourceRef(f"hmac-sha256:{'a' * 64}:{sha256(label.encode()).hexdigest()}")
-    return WatchRoot(key, path, (info.st_dev, info.st_ino))
-
-
-def _next(watches, predicate, *, timeout=4.0):
-    deadline = monotonic() + timeout
-    while (remaining := deadline - monotonic()) > 0:
-        for event in watches.events(min(remaining, 0.25)):
-            if predicate(event):
-                return event
-    pytest.fail("Expected watch event was not observed")
-
-
-def _startup(watches, root):
-    assert any(
-        item.key == root.key
-        and item.kind is WatchKind.RECONCILE
-        and item.reason == "startup"
-        for item in watches.events(0)
-    )
 
 
 def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch):
@@ -63,7 +39,10 @@ def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch
             item.key for item in roots
         }
         payload.write_text("same length, changed content")
-        event = _next(watches, lambda event: event.kind is WatchKind.CHANGED)
+        event = _next(
+            watches,
+            lambda event: event.kind is WatchKind.CHANGED and event.key == root.key,
+        )
         assert event.key == root.key
         retired = watched.rename(tmp_path / "retired")
         watched.mkdir()
@@ -147,41 +126,6 @@ def test_root_loss_and_replacement_are_terminal(monkeypatch, replacement):
         observed.notify(root.key, 0)
         assert watches.events(0) == ()
     observed.native.close.assert_called_once_with()
-
-
-def _observed_watch(monkeypatch, *names):
-    roots = tuple(
-        WatchRoot(
-            SourceRef(f"hmac-sha256:{'a' * 64}:{sha256(name.encode()).hexdigest()}"),
-            Path("/fixture") / name,
-            (1, index),
-        )
-        for index, name in enumerate(names, start=2)
-    )
-    directories = {root.path: ((1, 1, 0), (*root.identity, 0)) for root in roots}
-    native = Mock()
-    native.alive.return_value = True
-    backend = Mock(return_value=native)
-
-    def directory(selected):
-        observation = directories[selected]
-        if isinstance(observation, OSError):
-            raise observation
-        return nullcontext((90, observation, ()))
-
-    monkeypatch.setattr(host_watch, "_directory", directory)
-    monkeypatch.setattr(host_watch, "_Darwin", backend)
-    monkeypatch.setattr(
-        host_watch, "platform", SimpleNamespace(system=lambda: "Darwin")
-    )
-    watches = WatchSet(roots)
-    return SimpleNamespace(
-        roots=roots,
-        directories=directories,
-        native=native,
-        watches=watches,
-        notify=backend.call_args.args[1],
-    )
 
 
 def test_losing_one_root_preserves_other_watch_events(monkeypatch):
