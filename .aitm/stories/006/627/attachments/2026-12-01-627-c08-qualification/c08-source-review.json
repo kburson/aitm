@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "a8d107d3d5db269e8ef1510c77e62f2256734e0c",
+  "merge": "e4122fa41d0679a825406a9d94f2257f27c9c8c1",
+  "tree": "499ffd92b6d29f9dd8616c943a4e6dcaedacf298",
+  "decision": "PASS",
+  "response": "The prior FAIL is disproved: retained tests/integration/test_c08.py still imports Repository at line 10 and calls installation(Repository(local, PLANNING), genesis) at line 118, so the legacy topology was not left referencing a removed import. The accepted plan holds. Six refresh workflows plus the installed CLI case are the seven zero-Git replacements in tests/unit/test_c08_workflow.py (journal before/after CAS is the seventh), with process-launch audit, exact update-ref stdin matching, writer==previous before CAS and writer==advanced after apply, then the same post-exception CAS check and the original forged-tail, missing-journal, and partial-record fences. The checkout case injects the linked worktree on that boundary and checks the fence receipt path, old/observed/candidate revisions, recovery ref names and tips, live and cached refusal, unsynced file bytes, and index fixture. test_c08_git_adapter.py is the single real linked-checkout contract (seed without Git, one worktree add, Repository porcelain, update-ref --stdin, dirty file and index unchanged) and the reported 6 direct + 2 descendant starts stay under ten. C11 only gains the multi-endpoint and create/update facts C08 needs; test_c34.py::test_provision_policy passed in 62.01s, coverage-off samples are ~0.19s with zero Git, denial still blocks legacy Git, unit statement count stays 18178 with coverage up, and no production file is in the delta. Hosted Core 46805243954 and repository 46805244041 passed on merge e4122fa41d0679a825406a9d94f2257f27c9c8c1. Draft and Dev stay pending full-suite qualification.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "a8d107d3d5db269e8ef1510c77e62f2256734e0c",
+      "merge": "e4122fa41d0679a825406a9d94f2257f27c9c8c1",
+      "tree": "499ffd92b6d29f9dd8616c943a4e6dcaedacf298",
+      "decision": "PASS",
+      "response": "The prior FAIL is disproved: retained tests/integration/test_c08.py still imports Repository at line 10 and calls installation(Repository(local, PLANNING), genesis) at line 118, so the legacy topology was not left referencing a removed import. The accepted plan holds. Six refresh workflows plus the installed CLI case are the seven zero-Git replacements in tests/unit/test_c08_workflow.py (journal before/after CAS is the seventh), with process-launch audit, exact update-ref stdin matching, writer==previous before CAS and writer==advanced after apply, then the same post-exception CAS check and the original forged-tail, missing-journal, and partial-record fences. The checkout case injects the linked worktree on that boundary and checks the fence receipt path, old/observed/candidate revisions, recovery ref names and tips, live and cached refusal, unsynced file bytes, and index fixture. test_c08_git_adapter.py is the single real linked-checkout contract (seed without Git, one worktree add, Repository porcelain, update-ref --stdin, dirty file and index unchanged) and the reported 6 direct + 2 descendant starts stay under ten. C11 only gains the multi-endpoint and create/update facts C08 needs; test_c34.py::test_provision_policy passed in 62.01s, coverage-off samples are ~0.19s with zero Git, denial still blocks legacy Git, unit statement count stays 18178 with coverage up, and no production file is in the delta. Hosted Core 46805243954 and repository 46805244041 passed on merge e4122fa41d0679a825406a9d94f2257f27c9c8c1. Draft and Dev stay pending full-suite qualification."
+    }
+  ],
+  "round": "c08-source-recovery",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "361eae99b0dc0aadbad02c84a538ef699976aad4419ced051ec5d52d8d82f904",
+  "packet_bytes": 87822,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 33346,
+      "outputTokens": 3802,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.0319328
+    }
+  },
+  "started_utc": "2026-12-02T03:53:20Z",
+  "ended_utc": "2026-12-02T03:54:26Z"
+}

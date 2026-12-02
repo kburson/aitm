@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "a8d107d3d5db269e8ef1510c77e62f2256734e0c",
+  "merge": "e4122fa41d0679a825406a9d94f2257f27c9c8c1",
+  "tree": "499ffd92b6d29f9dd8616c943a4e6dcaedacf298",
+  "decision": "FAIL",
+  "response": "The seven in-memory workflow cases, journal CAS intercepts, live and cached fence receipt, zero-Git checkout bytes, C11 route compatibility, and the single linked-worktree Git adapter case match the accepted plan and recovery adjustments. Supplied timings, Git-exec denial, unchanged statement count, and coverage deltas support that proof, with no production edit in the scoped diff. The preserved legacy topology fixture in test_c08.py still calls Repository(local, PLANNING), but the refactor removed the Repository import, so that retained fixture raises NameError when another integration module runs it.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "a8d107d3d5db269e8ef1510c77e62f2256734e0c",
+      "merge": "e4122fa41d0679a825406a9d94f2257f27c9c8c1",
+      "tree": "499ffd92b6d29f9dd8616c943a4e6dcaedacf298",
+      "decision": "FAIL",
+      "response": "The seven in-memory workflow cases, journal CAS intercepts, live and cached fence receipt, zero-Git checkout bytes, C11 route compatibility, and the single linked-worktree Git adapter case match the accepted plan and recovery adjustments. Supplied timings, Git-exec denial, unchanged statement count, and coverage deltas support that proof, with no production edit in the scoped diff. The preserved legacy topology fixture in test_c08.py still calls Repository(local, PLANNING), but the refactor removed the Repository import, so that retained fixture raises NameError when another integration module runs it."
+    }
+  ],
+  "round": "c08-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "1daae5d71001d1119f7625261a4130b880eb4aac6d9cbd552af96877d81e8ea6",
+  "packet_bytes": 86247,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 32968,
+      "outputTokens": 13391,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.05123732
+    }
+  },
+  "started_utc": "2026-12-02T03:48:28Z",
+  "ended_utc": "2026-12-02T03:52:47Z"
+}

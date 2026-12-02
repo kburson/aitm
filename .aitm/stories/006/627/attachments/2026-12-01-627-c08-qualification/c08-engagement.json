@@ -1,0 +1,68 @@
+{
+  "agent_engagement": {
+    "total_seconds": null,
+    "operations": [
+      {
+        "action": "launch legacy measurement",
+        "utc": "2026-12-02T03:38:35.748678+00:00"
+      },
+      {
+        "action": "implement tests and start matched replacement",
+        "after_utc": "2026-12-02T03:44:50Z",
+        "replacement_started_utc": "2026-12-02T03:47:38.677065+00:00"
+      },
+      {
+        "action": "invoke trusted verifier",
+        "utc": "2026-12-02T03:55:45Z"
+      }
+    ],
+    "scope": "Action boundaries are recoverable. Full active duration and overlap allocation are unavailable."
+  },
+  "machine_execution": {
+    "c08-before": {
+      "start_utc": "2026-12-02T03:38:35.748678+00:00",
+      "end_utc": "2026-12-02T03:39:44.365707+00:00"
+    },
+    "c08-after-1": {
+      "start_utc": "2026-12-02T03:47:38.677065+00:00",
+      "end_utc": "2026-12-02T03:47:39.032795+00:00"
+    },
+    "c08-after-2": {
+      "start_utc": "2026-12-02T03:47:39.034041+00:00",
+      "end_utc": "2026-12-02T03:47:39.391012+00:00"
+    },
+    "c08-after-3": {
+      "start_utc": "2026-12-02T03:47:39.392164+00:00",
+      "end_utc": "2026-12-02T03:47:39.717879+00:00"
+    }
+  },
+  "external_wait_windows": {
+    "plan_review": {
+      "start_utc": "2026-12-02T03:42:55Z",
+      "end_utc": "2026-12-02T03:44:50Z"
+    },
+    "source_review": {
+      "start_utc": "2026-12-02T03:53:20Z",
+      "end_utc": "2026-12-02T03:54:26Z"
+    },
+    "hosted_workflows": {
+      "core": {
+        "created_utc": "2026-12-02T03:48:14Z",
+        "updated_utc": "2026-12-02T03:49:25Z",
+        "started_utc": "2026-12-02T03:48:14Z",
+        "url": "https://github.com/kburson/aitm/actions/runs/46805243954"
+      },
+      "repo": {
+        "created_utc": "2026-12-02T03:48:14Z",
+        "updated_utc": "2026-12-02T03:52:08Z",
+        "started_utc": "2026-12-02T03:48:14Z",
+        "url": "https://github.com/kburson/aitm/actions/runs/46805244041"
+      }
+    },
+    "trusted_verifier": {
+      "start_utc": "2026-12-02T03:55:45Z",
+      "end_utc": "2026-12-02T03:56:06Z"
+    },
+    "scope": "Provider and hosted wait windows can overlap active work or each other."
+  }
+}
