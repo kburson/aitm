@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "db45e9a106695210efe03131bc68789440cd4d28",
+  "merge": "ab25c039425c568e5b3288aeadf69acfdfd2ebd0",
+  "tree": "67231244d144ea9be2e38596fbc8342d98caab56",
+  "decision": "PASS",
+  "response": "Preserved proof: the scoped delta is only the controls test and the older snapshot fixture helpers, matching the accepted composed patch. Real git(init/config/hash-object/mktree/commit-tree) is removed; repo setup is TiaRepository plus a process guard; trees go through seed_tree on full raw paths; resolve uses repo.root; declare_rename keeps the raw-path R100. Ordered synthetic parents, 100644-to-100755 M, regular-to-symlink T, all 63 IDs, and the earlier snapshot assertions stay. Three coverage-off samples show 861 direct Git starts and 861 Python launch attempts before, then 0 direct, 0 descendant, and 0 launch attempts after, with wall time about 20.41s then 1.70s, 1.48s, and 1.48s. Git-exec denial, 51 snapshot and adapter regressions, and hosted checks hold. Unit coverage stays on 3848 statements (about 25% line / 28% to 27% statement / 17% to 16% branch), a measurement shift from dropping the Git-backed fixture paths. No production edit. Draft and Dev stay while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "db45e9a106695210efe03131bc68789440cd4d28",
+      "merge": "ab25c039425c568e5b3288aeadf69acfdfd2ebd0",
+      "tree": "67231244d144ea9be2e38596fbc8342d98caab56",
+      "decision": "PASS",
+      "response": "Preserved proof: the scoped delta is only the controls test and the older snapshot fixture helpers, matching the accepted composed patch. Real git(init/config/hash-object/mktree/commit-tree) is removed; repo setup is TiaRepository plus a process guard; trees go through seed_tree on full raw paths; resolve uses repo.root; declare_rename keeps the raw-path R100. Ordered synthetic parents, 100644-to-100755 M, regular-to-symlink T, all 63 IDs, and the earlier snapshot assertions stay. Three coverage-off samples show 861 direct Git starts and 861 Python launch attempts before, then 0 direct, 0 descendant, and 0 launch attempts after, with wall time about 20.41s then 1.70s, 1.48s, and 1.48s. Git-exec denial, 51 snapshot and adapter regressions, and hosted checks hold. Unit coverage stays on 3848 statements (about 25% line / 28% to 27% statement / 17% to 16% branch), a measurement shift from dropping the Git-backed fixture paths. No production edit. Draft and Dev stay while the suite launch budget is open."
+    }
+  ],
+  "round": "tia-controls-focused-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "c6e5e5e3c979a9049352e2592544ae48c12e3e959eb6b764954be6d699cb7461",
+  "packet_bytes": 9725,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 12846,
+      "outputTokens": 2459,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.01525308
+    }
+  },
+  "started_utc": "2026-12-02T12:56:57Z",
+  "ended_utc": "2026-12-02T12:57:42Z"
+}

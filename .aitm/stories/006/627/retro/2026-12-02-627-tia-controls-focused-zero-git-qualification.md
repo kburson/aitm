@@ -1,0 +1,10 @@
+# TIA controls exact qualification
+
+The focused independent re-review confirmed the recursive tree helper. The exact two-file patch keeps all 63 controls cases and their production assertions. Matched pytest time fell from 20.41 seconds and 861 direct Git starts to 1.48 seconds median and zero starts. The production coverage delta is confined to the native Git pipe. The whole macOS sweep passed the launch budget with 18 genuine adapter starts and zero workflow starts. [Matched evidence](https://github.com/kburson/aitm/blob/2692726757ee47f541390a08298d82b15cbd8f2f/.aitm/stories/006/627/retro/2026-12-02-627-tia-controls-focused-local.md) · [macOS cap evidence](https://github.com/kburson/aitm/blob/2ecabf50dada340767b4ddd538cfd392958c1171/.aitm/stories/006/627/retro/2026-12-02-627-macos-full-cap-pass.md)
+
+Exact draft db45e9a106695210efe03131bc68789440cd4d28 against a506d168498595d62bb7cc8ca36ad869e87065cd ran as merge ab25c039425c568e5b3288aeadf69acfdfd2ebd0 and tree 67231244d144ea9be2e38596fbc8342d98caab56. Repository CI, Core CI, effort portability, Windows, independent exact Grok 4.7 source and the trusted verifier passed. Hosted Core collected 1,495 unit and 15 integration. Usage collected 1,654 unit and 132 integration. [Repository CI](https://github.com/kburson/aitm/actions/runs/46886225224) · [Core CI](https://github.com/kburson/aitm/actions/runs/46886225242) · [Portability](https://github.com/kburson/aitm/actions/runs/46886225160) · [Windows](https://github.com/kburson/aitm/actions/runs/46886225148)
+
+- [Hosted readback](../attachments/2026-12-02-627-tia-controls-focused-qualification/tia-controls-focused-hosted.json)
+- [Independent exact source](../attachments/2026-12-02-627-tia-controls-focused-qualification/tia-controls-focused-source-review.json)
+- [Trusted verifier](../attachments/2026-12-02-627-tia-controls-focused-qualification/tia-controls-focused-verifier.json)
+- [UTC engagement and waits](../attachments/2026-12-02-627-tia-controls-focused-qualification/tia-controls-focused-engagement.json)
