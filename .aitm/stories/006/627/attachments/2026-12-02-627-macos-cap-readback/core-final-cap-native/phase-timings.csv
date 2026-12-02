@@ -1,0 +1,2 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c36.py::test_macos_containment,1.824399,passed,0.016337042674422264,1.7057453328743577,0.09782091714441776,0,0,0,0,0,0,22

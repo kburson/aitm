@@ -1,0 +1,48 @@
+{
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "<RUN_PATH>",
+    "<HOST_PATH>",
+    "<RUN_PATH>",
+    "-p",
+    "baseline_probe",
+    "-p",
+    "no:cacheprovider",
+    "-r",
+    "a",
+    "--basetemp",
+    "<RUN_PATH>",
+    "--junitxml",
+    "<RUN_PATH>",
+    "-p",
+    "tools.ci.pytest_evidence",
+    "--rootdir",
+    "<HOST_PATH>",
+    "-c",
+    "packages/aitm-core/pyproject.toml",
+    "-q",
+    "packages/aitm-core/tests/unit"
+  ],
+  "started_utc": "2026-12-02T07:45:59.546554+00:00",
+  "ended_utc": "2026-12-02T07:46:06.906737+00:00",
+  "elapsed_seconds": 7.360182762145996,
+  "collection_from_process_start_seconds": 1.5577948093414307,
+  "exit_code": 0,
+  "collected": 1494,
+  "outcomes": {
+    "passed": 1494
+  },
+  "git": {
+    "direct": 0,
+    "descendant": 0
+  },
+  "git_attribution": {
+    "tagged": 0,
+    "timing": 0,
+    "unattributed": 0
+  },
+  "git_by_module": {},
+  "python_process_attempts_by_executable": {},
+  "over_five_seconds": []
+}

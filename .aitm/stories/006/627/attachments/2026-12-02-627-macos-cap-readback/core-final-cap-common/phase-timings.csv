@@ -1,0 +1,14 @@
+node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+packages/aitm-core/tests/integration/test_c71.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit,17.276305,passed,0.5908336248248816,16.68391575012356,0.00020562484860420227,1140,75,43,1172,0,1140,2
+packages/aitm-core/tests/integration/test_c12.py::test_hook_chain,1.682474,passed,0.0008361656218767166,1.6802562922239304,0.00013791676610708237,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint,0.807114,passed,0.30136924982070923,0.500575041398406,0.00012291688472032547,0,0,0,0,0,0,7
+packages/aitm-core/tests/integration/test_c01.py::test_result_schema_and_exit_codes,0.419095,passed,0.0001844177022576332,0.4177278745919466,9.029079228639603e-05,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file,0.320444,passed,0.00032283272594213486,0.31921041663736105,9.65408980846405e-05,6,2,0,8,0,6,0
+packages/aitm-core/tests/integration/test_c06.py::test_clone_lock_serializes_distinct_ref_purposes,0.113341,passed,0.0011660829186439514,0.1110901664942503,8.154194802045822e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c18.py::test_index_snapshot_is_atomic_with_exact_fallback,0.110983,passed,0.0010079164057970047,0.10909875016659498,8.65831971168518e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c01.py::test_missing_route_and_port_decline,0.107059,passed,0.00017079059034585953,0.1056772917509079,0.0001187911257147789,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c63.py::test_installed_extension_composes_only_under_committed_policy,0.097268,passed,0.0007487498223781586,0.09575783461332321,8.929241448640823e-05,0,0,0,0,0,0,1
+packages/aitm-core/tests/integration/test_c18.py::test_installed_queries_pin_freshness_without_transport,0.047001,passed,0.0007239580154418945,0.04556691739708185,8.266698569059372e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c24.py::test_portable_reconstruction,0.046522,passed,0.00038008298724889755,0.04504520818591118,0.00012699980288743973,2,0,0,2,0,2,0
+packages/aitm-core/tests/integration/test_c33.py::test_capture_manifest,0.030688,passed,0.0004757903516292572,0.02950083464384079,6.133317947387695e-05,0,0,0,0,0,0,0
+packages/aitm-core/tests/integration/test_c37.py::test_linux_containment,0.000633,skipped,6.741564720869064e-05,,3.229081630706787e-05,0,0,0,0,0,0,0
