@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "9e2f7b5948c40c73ecc72db059becba4c5afb583",
+  "merge": "ce2e8e0ff4bf82cbf7087858a6d227a85d98fcf4",
+  "tree": "17aa45aa9fdecd1bc597f7fb548c1aa6a5aa95a9",
+  "decision": "PASS",
+  "response": "PASS. Test-only adapter plus catalog reclassification matches plan 836b449d637d20d3c4989f723fc20f2d4f9da8acab52a467ea4bc918d6ec5993. Production publication, registration, dashboard, and files are untouched; statement and branch inventory stay 20685 and 7100. One PublicationGit seam keeps per-checkout refs, index sentinel, worktree bytes, available objects, shared origin tip, parents, and immutable tree modes. Fast-forward push, stale refusal, lost ACK after the tip advances, and an RLock around the real two-thread barrier are intact, with both disjoint receipts read back from one history. Pinned replay, conflicting registration, immutable removal, and both independent stale-remote edits remain byte-exact, and caller branch, HEAD, index, and worktree stay put. Dashboard cost 0.0095, coverage, operator refusal, 60000 ms, and digest still flow through in-process evidence, select_usage, and build_snapshot on the separate dashboard Git env, bound to COMMIT_TIME. The audit hook blocks real process launches. Seven node IDs moved systems-integration to fast-unit; the dashboard node moved to local-integration. Coverage-off wall time fell from 18.32s and 1025 direct plus 261 descendant Git starts to three 0.16\u20130.19s samples with zero Git and zero Python launches; denial blocks legacy Git and the replacement cases pass. Unit coverage rose from 17400 to 17506 lines and 5067 to 5105 branches. Keep #627 Dev and #628 draft while the suite launch budget is open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "9e2f7b5948c40c73ecc72db059becba4c5afb583",
+      "merge": "ce2e8e0ff4bf82cbf7087858a6d227a85d98fcf4",
+      "tree": "17aa45aa9fdecd1bc597f7fb548c1aa6a5aa95a9",
+      "decision": "PASS",
+      "response": "PASS. Test-only adapter plus catalog reclassification matches plan 836b449d637d20d3c4989f723fc20f2d4f9da8acab52a467ea4bc918d6ec5993. Production publication, registration, dashboard, and files are untouched; statement and branch inventory stay 20685 and 7100. One PublicationGit seam keeps per-checkout refs, index sentinel, worktree bytes, available objects, shared origin tip, parents, and immutable tree modes. Fast-forward push, stale refusal, lost ACK after the tip advances, and an RLock around the real two-thread barrier are intact, with both disjoint receipts read back from one history. Pinned replay, conflicting registration, immutable removal, and both independent stale-remote edits remain byte-exact, and caller branch, HEAD, index, and worktree stay put. Dashboard cost 0.0095, coverage, operator refusal, 60000 ms, and digest still flow through in-process evidence, select_usage, and build_snapshot on the separate dashboard Git env, bound to COMMIT_TIME. The audit hook blocks real process launches. Seven node IDs moved systems-integration to fast-unit; the dashboard node moved to local-integration. Coverage-off wall time fell from 18.32s and 1025 direct plus 261 descendant Git starts to three 0.16\u20130.19s samples with zero Git and zero Python launches; denial blocks legacy Git and the replacement cases pass. Unit coverage rose from 17400 to 17506 lines and 5067 to 5105 branches. Keep #627 Dev and #628 draft while the suite launch budget is open."
+    }
+  ],
+  "round": "usage-transport-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "ae22bc66cf7d5dc4a2fe8c6a10205f16b1f93c4b1a8f72b7aaf16a626cc55837",
+  "packet_bytes": 80613,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 33049,
+      "outputTokens": 12537,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.04955024
+    }
+  },
+  "started_utc": "2026-12-02T06:20:27Z",
+  "ended_utc": "2026-12-02T06:24:49Z"
+}
