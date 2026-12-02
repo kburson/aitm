@@ -1,6 +1,8 @@
 """Decisions about reusing, staging, and publishing a verified environment."""
 
 from contextlib import contextmanager
+from dataclasses import replace
+from subprocess import CalledProcessError
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -8,6 +10,7 @@ import pytest
 
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.verification import CapturedInputs, CaptureManifest
+from aitm_core.store.objects import GitCommandError
 from aitm_core.verification import provision as unit
 
 _SOURCE = SourceSnapshot(commit="a" * 40, tree="b" * 40)
@@ -110,6 +113,8 @@ def workflow(tmp_path, monkeypatch):
         events.append(("sync", offline))
         environment.mkdir()
         (environment / "installed").write_bytes(b"isolated fixture")
+        if offline:
+            assert (scratch / "uv-cache" / "wheel").read_bytes() == b"installer cache"
         if state.installer:
             (scratch / "uv-cache").mkdir()
             (scratch / "uv-cache" / "wheel").write_bytes(b"installer cache")
@@ -185,6 +190,7 @@ def workflow(tmp_path, monkeypatch):
         sync=sync_spy,
         cached=cached_spy,
         copy=copy,
+        identify=identify_spy,
         inputs=inputs,
         installation=installation,
         binding=binding,
@@ -251,8 +257,15 @@ def test_offline_provision_requires_readable_exact_installer_cache(
     if artifact != "absent":
         case.installer_marker.parent.mkdir(parents=True)
         case.installer_marker.write_text("pinned installer marker")
-        case.copy.side_effect = None
-        case.copy.return_value = artifact == "verified"
+
+        def copy_installer(_cache, _marker, destination):
+            if artifact == "corrupt":
+                return False
+            destination.mkdir()
+            (destination / "wheel").write_bytes(b"installer cache")
+            return True
+
+        case.copy.side_effect = copy_installer
 
     result = case.provision(offline=source == "explicit")
 
@@ -260,6 +273,10 @@ def test_offline_provision_requires_readable_exact_installer_cache(
         assert result == unit.EnvironmentResult("ready", _prepared(case))
         assert case.events[0] == ("sync", True)
         assert case.marker.is_file()
+        unit._relocate_installer.assert_not_called()
+        unit._installer_inventory.assert_not_called()
+        assert [entry.args[0] for entry in case.publish.call_args_list] == [case.marker]
+        assert case.installer_marker.read_text() == "pinned installer marker"
     else:
         assert result.status == "unavailable"
         expected = "unavailable offline" if artifact == "absent" else "failed readback"
@@ -341,6 +358,9 @@ def test_online_provision_publishes_required_receipt_and_keeps_optional_cache_se
         unit.EnvironmentReceipt.model_validate_json(case.marker.read_bytes())
         == result.prepared.receipt
     )
+    assert case.publish.call_args_list[0].args[1]["schema"] == (
+        "aitm.prepared-environment/v1"
+    )
     assert (case.prepared_directory / "installed").read_bytes() == b"isolated fixture"
     assert case.events[:3] == [
         ("sync", False),
@@ -386,7 +406,14 @@ def test_failed_environment_receipt_write_discards_stage(workflow):
 
 
 @pytest.mark.parametrize(
-    "state", ["exact", "missing-receipt", "identity-drift", "observation-error"]
+    "state",
+    [
+        "exact",
+        "missing-receipt",
+        "different-receipt",
+        "identity-drift",
+        "observation-error",
+    ],
 )
 def test_validate_environment_rechecks_receipt_and_current_identity(workflow, state):
     case = workflow
@@ -398,6 +425,13 @@ def test_validate_environment_rechecks_receipt_and_current_identity(workflow, st
             case.state.identity = _CHANGED
         if state == "observation-error":
             raise OSError("observation lost")
+        if state == "different-receipt":
+            return replace(
+                expected,
+                receipt=expected.receipt.model_copy(
+                    update={"inventory_digest": "0" * 64}
+                ),
+            )
         return None if state == "missing-receipt" else expected
 
     case.cached.side_effect = observed
@@ -413,5 +447,23 @@ def test_validate_environment_rechecks_receipt_and_current_identity(workflow, st
             if state == "observation-error"
             else "The exact environment receipt or inventory changed."
         )
+    case.sync.assert_not_called()
+    case.publish.assert_not_called()
+
+
+@pytest.mark.parametrize("failure", ["repository", "tool-command"])
+def test_external_observation_failure_reports_unavailable_or_stale(workflow, failure):
+    case = workflow
+    error = (
+        GitCommandError("read-tree", b"repository unavailable")
+        if failure == "repository"
+        else CalledProcessError(1, "uv")
+    )
+    case.identify.side_effect = error
+
+    assert case.provision() == unit.EnvironmentResult("unavailable", reason=str(error))
+    assert case.validate(_prepared(case)) == unit.EnvironmentResult(
+        "stale", reason=str(error)
+    )
     case.sync.assert_not_called()
     case.publish.assert_not_called()

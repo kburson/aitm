@@ -4,6 +4,7 @@ import errno
 import fcntl
 import os
 import tomllib
+from contextlib import contextmanager
 from dataclasses import replace
 from hashlib import sha256
 from stat import S_IMODE
@@ -231,6 +232,30 @@ wheels = [{{ url = "{WHEEL_URL}", hash = "sha256:{WHEEL_DIGEST}" }}]
 
 
 @pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param('registry = "https://index.example.test/simple"', id="registry"),
+        pytest.param(f'url = "{WHEEL_URL}"', id="url"),
+    ],
+)
+def test_lock_rejects_a_later_wheel_without_a_hash(captured, source):
+    (captured.source_directory / "uv.lock").write_text(
+        f"""version = 1
+[[package]]
+source = {{ {source} }}
+wheels = [
+    {{ url = "{WHEEL_URL}", hash = "sha256:{WHEEL_DIGEST}" }},
+    {{ url = "https://files.example.test/other.whl" }},
+]
+"""
+    )
+    with pytest.raises(
+        provision.ProvisionUnavailable, match="lacks its exact artifact hash"
+    ):
+        provision._lock_inputs(captured)
+
+
+@pytest.mark.parametrize(
     "wheel_inventory",
     [
         pytest.param("", id="no-artifacts"),
@@ -239,6 +264,14 @@ wheels = [{{ url = "{WHEEL_URL}", hash = "sha256:{WHEEL_DIGEST}" }}]
         pytest.param(
             f'wheels = [{{ url = "{WHEEL_URL}", hash = "sha256:abcd" }}]',
             id="malformed-hash",
+        ),
+        pytest.param(
+            f'wheels = [{{ url = "{WHEEL_URL}", hash = "sha256:{WHEEL_DIGEST}00" }}]',
+            id="long-hash",
+        ),
+        pytest.param(
+            f'wheels = [{{ url = "{WHEEL_URL}", hash = "sha256:{"A" * 64}" }}]',
+            id="uppercase-hash",
         ),
         pytest.param(
             f'wheels = [{{ hash = "sha256:{WHEEL_DIGEST}" }}]',
@@ -335,22 +368,28 @@ def discovered_tools(monkeypatch, tool_paths):
         assert check and capture_output and text
         return CompletedProcess(command, 0, stdout=" uv 1.2.3\n", stderr="")
 
-    monkeypatch.setattr(provision.shutil, "which", which)
-    monkeypatch.setattr(provision.subprocess, "run", version)
-    monkeypatch.setattr(provision.sys, "executable", str(python_link))
-    monkeypatch.setattr(provision.sys, "version", "3.13.9 fixture")
-    monkeypatch.setattr(provision.sysconfig, "get_platform", lambda: "fixture-platform")
-    monkeypatch.setattr(provision.platform, "libc_ver", lambda: ("fixture-libc", "1.0"))
-    monkeypatch.setattr(
-        provision.platform, "mac_ver", lambda: ("15.0", ("", "", ""), "arm64")
-    )
-
+    @contextmanager
     def configure(abi):
         def config_var(name):
             assert name == "SOABI"
             return abi
 
-        monkeypatch.setattr(provision.sysconfig, "get_config_var", config_var)
+        with monkeypatch.context() as tools:
+            tools.setattr(provision.shutil, "which", which)
+            tools.setattr(provision.subprocess, "run", version)
+            tools.setattr(provision.sys, "executable", str(python_link))
+            tools.setattr(provision.sys, "version", "3.13.9 fixture")
+            tools.setattr(
+                provision.sysconfig, "get_platform", lambda: "fixture-platform"
+            )
+            tools.setattr(provision.sysconfig, "get_config_var", config_var)
+            tools.setattr(
+                provision.platform, "libc_ver", lambda: ("fixture-libc", "1.0")
+            )
+            tools.setattr(
+                provision.platform, "mac_ver", lambda: ("15.0", ("", "", ""), "arm64")
+            )
+            yield
 
     return configure
 
@@ -368,8 +407,9 @@ def discovered_tools(monkeypatch, tool_paths):
 def test_tools_pin_resolved_executables_content_and_platform(
     discovered_tools, tool_paths, abi, fingerprint
 ):
-    discovered_tools(abi)
-    assert provision._tools() == expected_tools(*tool_paths, fingerprint)
+    with discovered_tools(abi):
+        actual = provision._tools()
+    assert actual == expected_tools(*tool_paths, fingerprint)
 
 
 def test_tools_refuse_missing_installed_uv(monkeypatch):
@@ -396,8 +436,9 @@ def test_identity_binds_the_exact_capture_policy_project_lock_and_tools(
     authority, captured, applicable, discovered_tools, tool_paths
 ):
     applicable(True)
-    discovered_tools(None)
-    assert provision._identify(*authority, captured) == provision.EnvironmentIdentity(
+    with discovered_tools(None):
+        actual = provision._identify(*authority, captured)
+    assert actual == provision.EnvironmentIdentity(
         capture=sha256(captured.manifest.content).hexdigest(),
         source=SOURCE,
         project_digest=PROJECT_DIGEST,
@@ -409,9 +450,10 @@ def test_identity_binds_the_exact_capture_policy_project_lock_and_tools(
 
 
 def test_identity_refuses_stale_capture_before_examining_its_lock_or_tools(
-    authority, captured, applicable
+    authority, captured, applicable, monkeypatch
 ):
     applicable(False)
+    monkeypatch.setattr(provision, "_tools", lambda: pytest.fail("tools examined"))
     (captured.source_directory / "uv.lock").unlink()
     with pytest.raises(
         provision.ProvisionUnavailable, match="source, inputs or policy are stale"
@@ -497,7 +539,7 @@ def test_sync_uses_only_the_pinned_command_and_isolated_environment(
                 str(python),
                 *flags,
             ),
-            captured.directory / "source",
+            captured.source_directory,
             {
                 "PATH": os.defpath,
                 "HOME": str(scratch),

@@ -140,7 +140,10 @@ def test_seal_records_exact_modes_bytes_and_permitted_symlinks(
     )
 
 
-@pytest.mark.parametrize("defect", ("absolute-link", "external-link", "wrong-python"))
+@pytest.mark.parametrize(
+    "defect",
+    ("absolute-link", "external-link", "wrong-python", "wrong-parent", "wrong-name"),
+)
 def test_inventory_refuses_an_unqualified_link(
     environment: Path, identity: storage.EnvironmentIdentity, defect: str
 ) -> None:
@@ -149,6 +152,10 @@ def test_inventory_refuses_an_unqualified_link(
     elif defect == "external-link":
         target = Path(identity.tools.python)
         (environment / "alias").symlink_to(os.path.relpath(target, environment))
+    elif defect == "wrong-parent":
+        (environment / "python").symlink_to(identity.tools.python)
+    elif defect == "wrong-name":
+        (environment / "bin/other").symlink_to(identity.tools.python)
     else:
         (environment / "bin/python").unlink()
         (environment / "bin/python").symlink_to(environment / "bin/runner")
@@ -159,12 +166,18 @@ def test_inventory_refuses_an_unqualified_link(
 
 
 @pytest.mark.parametrize("relative", ("lib", "lib/settings"))
+@pytest.mark.parametrize(
+    "write_bit", (0o200, 0o020, 0o002), ids=["owner", "group", "other"]
+)
 def test_inventory_refuses_writable_entries(
-    environment: Path, identity: storage.EnvironmentIdentity, relative: str
+    environment: Path,
+    identity: storage.EnvironmentIdentity,
+    relative: str,
+    write_bit: int,
 ) -> None:
     storage._seal(environment)
     path = environment / relative
-    path.chmod(S_IMODE(path.stat().st_mode) | 0o020)
+    path.chmod(S_IMODE(path.stat().st_mode) | write_bit)
 
     with pytest.raises(storage.ProvisionUnavailable, match="mutable or unsupported"):
         storage._inventory(environment, identity.tools)
