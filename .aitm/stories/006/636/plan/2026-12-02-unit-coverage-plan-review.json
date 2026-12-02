@@ -1,0 +1,10 @@
+{
+  "issue": 636,
+  "reviewer": "Independent Codex reviewer",
+  "decision": "PASS",
+  "plan_sha256": "ab648801a609cd2c84dea04a1175b666f89261688bfbe48c96540241920c5fb1",
+  "plan_commit": "1ac413e1d8c737d6b6d72433dc82fae1294e6d47",
+  "source_commit": "240e322cfed39ee24fd82458b16e20e60876648c",
+  "recorded_at_utc": "2026-12-02T15:43:39.606084+00:00",
+  "response": "No blocking findings. Pinned actual source hash matches audit; real read_catalog confirms exact Darwin product baseline 1659 fast-unit and 128 integration IDs, and independently computed sorted integration digest matches audit a97220831b908a7ef45ede82996e6e697be25a6ca1337a2855a962f7abf0656b. Source review validates all 13 cases and both negative-control concepts. Map change and enrollment records to distinct roots. Replace module-local host_watch.os and select references with fixture namespaces so Darwin does not need os.pipe2 and synthetic cleanup cannot touch a real FD. Run both independent controls."
+}
