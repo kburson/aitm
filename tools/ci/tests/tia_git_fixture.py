@@ -47,26 +47,9 @@ _GIT_FLAGS = (
 
 
 class TiaRepository:
-    def __init__(self, root, monkeypatch, *, git_module=None):
-        if git_module is None:
-            from tia import snapshot as git_module
-
+    def __init__(self, root, monkeypatch, *, git_module=None, keep_tool_path=False):
         self.root = root.resolve()
-        metadata = self.root / ".git"
-        metadata.mkdir()
-        self.empty_path = str(metadata / "empty")
-        self.legacy_executable = metadata / "legacy" / "git"
-        self.executable = metadata / "current" / "git"
-        monkeypatch.setenv(
-            "PATH",
-            os.pathsep.join(
-                (
-                    self.empty_path,
-                    str(self.legacy_executable.parent),
-                    str(self.executable.parent),
-                )
-            ),
-        )
+        (self.root / ".git").mkdir()
         self.head = None
         self.head_ref = b"refs/heads/trunk"
         self.index = {}
@@ -77,6 +60,24 @@ class TiaRepository:
         self.commits = {}
         self.renames = {}
         self.assume_unchanged = set()
+        self.install(monkeypatch, git_module=git_module, keep_tool_path=keep_tool_path)
+
+    def install(self, monkeypatch, *, git_module=None, keep_tool_path=False):
+        if git_module is None:
+            from tia import snapshot as git_module
+
+        metadata = self.root / ".git"
+        self.empty_path = str(metadata / "empty")
+        self.legacy_executable = metadata / "legacy" / "git"
+        self.executable = metadata / "current" / "git"
+        paths = [
+            self.empty_path,
+            str(self.legacy_executable.parent),
+            str(self.executable.parent),
+        ]
+        if keep_tool_path:
+            paths.append(os.environ["PATH"])
+        monkeypatch.setenv("PATH", os.pathsep.join(paths))
         monkeypatch.setattr(git_module, "_run_git", self.run)
         monkeypatch.setattr(git_module, "shutil", SimpleNamespace(which=self.which))
 
