@@ -1,15 +1,18 @@
 import json
+import os
+import subprocess
 from dataclasses import replace
 from datetime import UTC, datetime
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from pinned_evidence_fixture import PinnedEvidence
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
 from test_effort_pinned_coverage import WINDOW
 from test_effort_session_publication import PROJECT, STORY, git, receipt
-from test_effort_session_publication import repo_pair as repo_pair
 
 from aitm_usage.effort import pinned_inputs
 from aitm_usage.effort.pinned_coverage import MAX_INPUT_BLOB_BYTES, canonical
@@ -201,19 +204,16 @@ def test_refuses_broken_lineage_and_inexact_commit(pinned_evidence):
 
 
 @pytest.mark.parametrize("problem", ["path", "mode", "size", "project", "placement"])
-def test_pin_refuses_invalid_target_receipt_evidence(pinned_evidence, problem, request):
+def test_pin_refuses_invalid_target_receipt_evidence(pinned_evidence, problem):
     entry = receipt()
+    repo = pinned_evidence(STORY, 457)
     if problem == "mode":
-        repo, _ = request.getfixturevalue("repo_pair")
-        link_value = write(repo, "link-fixture", b"private-target")
-        oid = git(repo, "hash-object", "-w", str(link_value))
-        git(repo, "update-index", "--add", "--cacheinfo", f"120000,{oid},{entry.path}")
-        git(repo, "commit", "-m", "pin special mode")
+        write(repo, "link-fixture", b"private-target")
+        repo.write(entry.path, b"private-target", mode="120000")
         with pytest.raises(EffortError, match="normal pinned evidence file"):
-            read_inputs(repo, PROJECT, 457, git(repo, "rev-parse", "HEAD"), WINDOW)
+            read_inputs(repo, PROJECT, 457, pin(repo), WINDOW)
         return
 
-    repo = pinned_evidence(STORY, 457)
     if problem == "path":
         write(repo, entry.path + "~", b"disallowed")
     elif problem == "size":
@@ -238,13 +238,79 @@ def test_coverage_fork_and_cutoff_crossing_lineage_remain_explicit(pinned_eviden
     assert set(result.gaps) == {"coverage-conflict", "cutoff-lineage"}
 
 
-def test_pin_bounds_recursive_path_stream(repo_pair, monkeypatch):
-    repo, _ = repo_pair
+def test_pin_bounds_recursive_path_stream(monkeypatch):
+    repo = PinnedEvidence(STORY, 457)
     add_receipt(repo)
     commit = pin(repo)
+    coordinate = SimpleNamespace(repository=repo.path, commit=commit)
+    listing = ("ls-tree", "-rz", "--name-only", commit, "--", STORY)
+    pipes = {}
+    listing_reads = []
+    killed = []
+
+    class Child:
+        def __init__(self, command, stdout):
+            self.command = command
+            self.stdout = stdout
+            self.status = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def wait(self, *, timeout):
+            assert timeout > 0
+            self.status = 0
+            return self.status
+
+        def poll(self):
+            return self.status
+
+        def kill(self):
+            assert self.status is None
+            killed.append(self.command)
+            self.status = -9
+
+    def popen(command, *, env, stdin, stdout, stderr):
+        assert command[:3] == ["git", "-C", str(repo.path)]
+        assert (stdin, stdout, stderr) == (
+            subprocess.DEVNULL,
+            subprocess.PIPE,
+            subprocess.DEVNULL,
+        )
+        assert env["GIT_LITERAL_PATHSPECS"] == "1"
+        args = tuple(command[3:])
+        raw = repo.response(coordinate, *args, limit=4096)
+        fd = len(pipes)
+        pipes[fd] = (args, BytesIO(raw))
+        return Child(args, SimpleNamespace(fileno=lambda: fd))
+
+    def read_pipe(fd, size):
+        args, reader = pipes[fd]
+        if args == listing:
+            listing_reads.append(size)
+        return reader.read(size)
+
+    monkeypatch.setattr(
+        pinned_inputs,
+        "subprocess",
+        SimpleNamespace(
+            Popen=popen,
+            DEVNULL=subprocess.DEVNULL,
+            PIPE=subprocess.PIPE,
+            TimeoutExpired=subprocess.TimeoutExpired,
+        ),
+    )
+    monkeypatch.setattr(
+        pinned_inputs, "os", SimpleNamespace(environ=os.environ, read=read_pipe)
+    )
     monkeypatch.setattr(pinned_inputs, "_MAX_INPUT_TOTAL", 1)
     with pytest.raises(EffortError, match="listing exceeds"):
-        pinned_inputs.PinnedTree(repo, commit).paths(STORY)
+        pinned_inputs.PinnedTree(repo.path, commit).paths(STORY)
+    assert listing_reads == [2]
+    assert killed == [listing]
 
 
 @pytest.mark.parametrize(

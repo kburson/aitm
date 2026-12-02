@@ -1,14 +1,13 @@
 """Pinned report reopening follows the requested immutable artifact."""
 
 import json
-import subprocess
-import sys
 from hashlib import sha256
 from importlib.resources import files
 from pathlib import Path
 from uuid import UUID
 
 import pytest
+from pinned_cli_fixture import pinned_cli as pinned_cli
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
 from test_effort_pinned_inputs import pin as pin_evidence
 from test_effort_pinned_inputs import write
@@ -33,27 +32,10 @@ WINDOW = {
 }
 
 
-def _git(repo, *args):
-    return subprocess.check_output(["git", "-C", str(repo), *args]).decode().strip()
-
-
-def _commit(repo, message):
-    _git(repo, "add", ".")
-    _git(repo, "commit", "-qm", message)
-    return _git(repo, "rev-parse", "HEAD")
-
-
 @pytest.fixture
-def target(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    _git(repo, "init", "-q")
-    _git(repo, "config", "user.name", "Test")
-    _git(repo, "config", "user.email", "test@example.com")
-    root = repo / ".aitm/stories/004/458"
-    root.mkdir(parents=True)
-    (root / "story.md").write_text("---\nid: 458\n---\n")
-    return repo, _commit(repo, "source evidence")
+def target(pinned_evidence):
+    repo = pinned_evidence(".aitm/stories/004/458", STORY)
+    return repo, repo.pin()
 
 
 def _manifest(pin, rate=RATE):
@@ -80,14 +62,6 @@ def _report(price="0.00123"):
         "cost_eligible": False,
         "cost_hold_reasons": ["coverage-unavailable"],
     }
-
-
-def _publish(repo, raw):
-    report_id = validate_envelope(raw)["report_id"]
-    path = repo / report_path(STORY, report_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(raw)
-    return report_id, path, _commit(repo, "frozen report")
 
 
 def _publish_in_memory(repo, raw):
@@ -228,18 +202,10 @@ def test_publisher_refuses_rehashed_text_outside_its_renderer():
 def test_reopen_rejects_report_path_with_special_mode(target):
     repo, pin = target
     raw = freeze_report(_manifest(pin), _report())
-    report_id, path, first = _publish(repo, raw)
-    external = repo / "external.json"
-    external.write_bytes(raw)
-    blob = _git(repo, "hash-object", "-w", str(external))
-    _git(
-        repo,
-        "update-index",
-        "--cacheinfo",
-        f"120000,{blob},{path.relative_to(repo).as_posix()}",
-    )
-    _git(repo, "commit", "-qm", "replace report with symlink")
-    replaced = _git(repo, "rev-parse", "HEAD")
+    report_id, path, first = _publish_in_memory(repo, raw)
+    repo.write("external.json", raw)
+    repo.write(path, raw, mode="120000")
+    replaced = repo.pin()
     with pytest.raises(ReportUnavailable, match="mode"):
         reopen_pinned_report(repo, replaced, PROJECT, STORY, report_id)
     assert reopen_pinned_report(repo, first, PROJECT, STORY, report_id) == json.loads(
@@ -247,35 +213,34 @@ def test_reopen_rejects_report_path_with_special_mode(target):
     )
 
 
-def test_public_cli_redirects_canonical_bytes_in_fresh_process(target):
+def test_public_cli_redirects_canonical_bytes_in_fresh_process(target, pinned_cli):
     repo, pin = target
     rate_card = files("aitm_usage").joinpath(
         "rates/effort/2026-11-25-sol-standard.json"
     )
     digest = sha256(rate_card.read_bytes()).hexdigest()
-    command = [sys.executable, "-m", "aitm_usage.effort.cli", "--project", str(PROJECT)]
-    raw = subprocess.check_output(
-        [
-            *command,
-            "story-report-build",
-            str(STORY),
-            "--repository",
-            str(repo),
-            "--planning-commit",
-            pin,
-            "--window-start",
-            WINDOW["window_start_utc"],
-            "--window-end",
-            WINDOW["window_end_utc"],
-            "--cutoff",
-            WINDOW["cutoff_utc"],
-            "--rate-card",
-            str(rate_card),
-            "--rate-sha256",
-            digest,
-        ]
+    command = ("--project", str(PROJECT))
+    raw = pinned_cli(
+        repo,
+        *command,
+        "story-report-build",
+        str(STORY),
+        "--repository",
+        str(repo),
+        "--planning-commit",
+        pin,
+        "--window-start",
+        WINDOW["window_start_utc"],
+        "--window-end",
+        WINDOW["window_end_utc"],
+        "--cutoff",
+        WINDOW["cutoff_utc"],
+        "--rate-card",
+        str(rate_card),
+        "--rate-sha256",
+        digest,
     )
-    report_id, _, artifact_commit = _publish(repo, raw)
+    report_id, _, artifact_commit = _publish_in_memory(repo, raw)
     report = validate_envelope(raw)
     assert report["report"]["cost_eligible"] is False
     for view, expected in (
@@ -283,19 +248,18 @@ def test_public_cli_redirects_canonical_bytes_in_fresh_process(target):
         ("text", report["text"].encode()),
     ):
         assert (
-            subprocess.check_output(
-                [
-                    *command,
-                    "story-report-open",
-                    str(STORY),
-                    report_id,
-                    "--repository",
-                    str(repo),
-                    "--artifact-commit",
-                    artifact_commit,
-                    "--format",
-                    view,
-                ]
+            pinned_cli(
+                repo,
+                *command,
+                "story-report-open",
+                str(STORY),
+                report_id,
+                "--repository",
+                str(repo),
+                "--artifact-commit",
+                artifact_commit,
+                "--format",
+                view,
             )
             == expected
         )

@@ -404,7 +404,7 @@ packages/aitm-usage/tests/test_effort_session_publication.py::test_refuses_misma
 packages/aitm-usage/tests/test_effort_session_publication.py::test_refuses_missing_story_and_symlinked_tree	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_revision_requires_its_exact_public_predecessor	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_cli_emits_exact_files_and_sanitizes_key_errors	systems-integration	yes	yes
-packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_derives_pinned_rows_and_provenance	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_derives_pinned_rows_and_provenance	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_preserves_held_evidence[ambiguous-scope]	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_preserves_held_evidence[disputed]	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_preserves_held_evidence[duplicate]	fast-unit	yes	yes
@@ -415,9 +415,9 @@ packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_preserves
 packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_preserves_held_evidence[unscoped]	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_core_export_refuses_foreign_forged_and_wrong_rate	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_keeps_unpriced_complete_usage_and_partial_usage_separate	local-integration	yes	yes
-packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_proves_ambiguous_acceptance_or_absence_before_identical_retry	systems-integration	yes	yes
-packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_reconciles_correction_and_retains_acceptance_after_dispute	systems-integration	yes	yes
-packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_reprices_and_refuses_scope_key_change_at_same_cutoff	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_proves_ambiguous_acceptance_or_absence_before_identical_retry	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_reconciles_correction_and_retains_acceptance_after_dispute	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_core_export.py::test_fixture_reprices_and_refuses_scope_key_change_at_same_cutoff	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_core_export.py::test_oversized_cli_bundle_writes_no_stdout	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_grok.py::test_cancelled_output_without_retained_turn_keeps_a_gap	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_grok.py::test_conflicting_usage_cannot_create_a_receipt[evidence0-None]	fast-unit	yes	yes
@@ -2620,12 +2620,12 @@ packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_m
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[True-False-False-coverage-file-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[True-True-True-coverage-digest-mismatch]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_new_pin_withdrawal_removes_older_visible_attempt	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_bounds_recursive_path_stream	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_bounds_recursive_path_stream	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[path]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[placement]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[project]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[size]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[mode]	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[mode]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pinned_inputs_cutoff_and_window_edges	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_refuses_broken_lineage_and_inexact_commit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_timing_joins_require_registered_actor_and_wait_evidence[None]	fast-unit	yes	yes
@@ -2650,5 +2650,5 @@ packages/aitm-usage/tests/test_effort_pinned_report.py::test_exact_reopen_preser
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_publisher_refuses_rehashed_text_outside_its_renderer	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_refuses_corrupt_artifact_and_scope_mismatch	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_rejects_report_path_with_special_mode	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_rejects_report_path_with_special_mode	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_validation_rejects_noncanonical_bytes_and_external_paths	fast-unit	yes	yes
