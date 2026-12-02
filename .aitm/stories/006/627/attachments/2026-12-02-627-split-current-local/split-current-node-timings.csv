@@ -1,0 +1,5 @@
+sample,node,wall_seconds,outcome,setup_seconds,call_seconds,teardown_seconds,git_direct,git_descendant,git_setup,git_call,git_teardown,audit_git,audit_other
+split-current-before,packages/aitm-core/tests/integration/test_c71.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit,18.329715,passed,0.897166708484292,17.42740633431822,0.00018312502652406693,1140,75,43,1172,0,1140,2
+split-current-after-1,packages/aitm-core/tests/unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit,0.050817,passed,0.0010367920622229576,0.045876082964241505,9.270850569009781e-05,0,0,0,0,0,0,0
+split-current-after-2,packages/aitm-core/tests/unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit,0.045262,passed,0.0009045405313372612,0.04049654118716717,0.00010212510824203491,0,0,0,0,0,0,0
+split-current-after-3,packages/aitm-core/tests/unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit,0.047784,passed,0.0009105410426855087,0.04247170872986317,0.00010229181498289108,0,0,0,0,0,0,0

@@ -1,0 +1,275 @@
+{
+  "samples": {
+    "split-current-before": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/integration/test_c71.py"
+      ],
+      "started_utc": "2026-12-02T11:10:54.512504+00:00",
+      "ended_utc": "2026-12-02T11:11:14.055249+00:00",
+      "elapsed_seconds": 19.542744874954224,
+      "collection_from_process_start_seconds": 1.149911880493164,
+      "exit_code": 0,
+      "collected": 1,
+      "outcomes": {
+        "passed": 1
+      },
+      "git": {
+        "direct": 1140,
+        "descendant": 75
+      },
+      "git_attribution": {
+        "tagged": 1215,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {
+        "packages/aitm-core/tests/integration/test_c71.py": 1215
+      },
+      "python_process_attempts_by_executable": {
+        "git": 1140,
+        "aitm": 2
+      },
+      "over_five_seconds": [
+        {
+          "node": "packages/aitm-core/tests/integration/test_c71.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit",
+          "wall_seconds": 18.329715,
+          "outcome": "passed",
+          "setup_seconds": 0.897166708484292,
+          "call_seconds": 17.42740633431822,
+          "teardown_seconds": 0.00018312502652406693,
+          "git_direct": 1140,
+          "git_descendant": 75,
+          "git_setup": 43,
+          "git_call": 1172,
+          "git_teardown": 0,
+          "audit_git": 1140,
+          "audit_other": 2
+        }
+      ],
+      "start_utc": "2026-12-02T11:10:54.512504+00:00",
+      "stop_utc": "2026-12-02T11:11:14.055249+00:00",
+      "git_direct": 1140,
+      "git_descendants": 75,
+      "python_launch_attempts": 1142,
+      "pytest_reported_wall_s": 19.17
+    },
+    "split-current-after-1": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c71_workflow.py"
+      ],
+      "started_utc": "2026-12-02T11:13:08.727154+00:00",
+      "ended_utc": "2026-12-02T11:13:09.139250+00:00",
+      "elapsed_seconds": 0.4120957851409912,
+      "collection_from_process_start_seconds": 0.298429012298584,
+      "exit_code": 0,
+      "collected": 1,
+      "outcomes": {
+        "passed": 1
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {},
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T11:13:08.727154+00:00",
+      "stop_utc": "2026-12-02T11:13:09.139250+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 0,
+      "pytest_reported_wall_s": 0.23
+    },
+    "split-current-after-2": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c71_workflow.py"
+      ],
+      "started_utc": "2026-12-02T11:13:09.140367+00:00",
+      "ended_utc": "2026-12-02T11:13:09.552276+00:00",
+      "elapsed_seconds": 0.4119088649749756,
+      "collection_from_process_start_seconds": 0.2901439666748047,
+      "exit_code": 0,
+      "collected": 1,
+      "outcomes": {
+        "passed": 1
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {},
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T11:13:09.140367+00:00",
+      "stop_utc": "2026-12-02T11:13:09.552276+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 0,
+      "pytest_reported_wall_s": 0.23
+    },
+    "split-current-after-3": {
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "<RUN_PATH>",
+        "<HOST_PATH>",
+        "<RUN_PATH>",
+        "-p",
+        "baseline_probe",
+        "-p",
+        "no:cacheprovider",
+        "-r",
+        "a",
+        "--basetemp",
+        "<RUN_PATH>",
+        "--junitxml",
+        "<RUN_PATH>",
+        "-p",
+        "tools.ci.pytest_evidence",
+        "--rootdir",
+        "<HOST_PATH>",
+        "-c",
+        "packages/aitm-core/pyproject.toml",
+        "-q",
+        "packages/aitm-core/tests/unit/test_c71_workflow.py"
+      ],
+      "started_utc": "2026-12-02T11:13:09.553392+00:00",
+      "ended_utc": "2026-12-02T11:13:09.970379+00:00",
+      "elapsed_seconds": 0.41698694229125977,
+      "collection_from_process_start_seconds": 0.3003408908843994,
+      "exit_code": 0,
+      "collected": 1,
+      "outcomes": {
+        "passed": 1
+      },
+      "git": {
+        "direct": 0,
+        "descendant": 0
+      },
+      "git_attribution": {
+        "tagged": 0,
+        "timing": 0,
+        "unattributed": 0
+      },
+      "git_by_module": {},
+      "python_process_attempts_by_executable": {},
+      "over_five_seconds": [],
+      "start_utc": "2026-12-02T11:13:09.553392+00:00",
+      "stop_utc": "2026-12-02T11:13:09.970379+00:00",
+      "git_direct": 0,
+      "git_descendants": 0,
+      "python_launch_attempts": 0,
+      "pytest_reported_wall_s": 0.24
+    }
+  },
+  "unit_coverage": {
+    "before": {
+      "covered_lines": 15634,
+      "num_statements": 18178,
+      "percent_covered": 82.4856644228372,
+      "percent_covered_display": "82",
+      "missing_lines": 2544,
+      "excluded_lines": 145,
+      "percent_statements_covered": 86.00506106282319,
+      "percent_statements_covered_display": "86",
+      "num_branches": 5888,
+      "num_partial_branches": 1133,
+      "covered_branches": 4217,
+      "missing_branches": 1671,
+      "percent_branches_covered": 71.62024456521739,
+      "percent_branches_covered_display": "72"
+    },
+    "after": {
+      "covered_lines": 15640,
+      "num_statements": 18178,
+      "percent_covered": 82.5230615806532,
+      "percent_covered_display": "83",
+      "missing_lines": 2538,
+      "excluded_lines": 145,
+      "percent_statements_covered": 86.0380679942788,
+      "percent_statements_covered_display": "86",
+      "num_branches": 5888,
+      "num_partial_branches": 1132,
+      "covered_branches": 4220,
+      "missing_branches": 1668,
+      "percent_branches_covered": 71.6711956521739,
+      "percent_branches_covered_display": "72"
+    }
+  }
+}
