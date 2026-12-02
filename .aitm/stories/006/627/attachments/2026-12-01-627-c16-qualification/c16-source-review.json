@@ -1,0 +1,35 @@
+{
+  "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+  "head": "6501072e89b6465c1af65e1ebe589c524add5d5c",
+  "merge": "9b169ea4ef945fcbc61f9f9a0d74a04e8610c14a",
+  "tree": "ad42c0f5455e318b6d8b69ad9116bc1935d0d5b1",
+  "decision": "PASS",
+  "response": "Preserved proof: the qualified predecessor scenario is intact and only the workflow lane moved. Legacy test_c16.cli still launches the installed aitm executable for other callers. The unit test drives init, bind, sync, and unbind through build_cli and CliRunner, seeds C11 policy plus the graduated plan with in-process compare-and-swap, and writes attempt start and terminal-abandonment events through the typed reducers. Author, other, and writer roots reopen through BindingRepository(path, ref) by copying the registered view, so verify_binding_worktree sees one shared common, one shared ref store, and distinct per-worktree git directories. Porcelain -z, cached ls-tree, and create-if-absent update-ref cover scrap at the exact source while the old branch and worktree list stay put. Real temp files hold the mirror, unsaved author bytes, original-plan recovery, and refactor export. Unsupported capability recovery raises AuthorityUnavailable; the allowed evidence bind increments generation with empty paths, no branch, and managed-verification. Sync and selected-path unbind refuse, the other worktree conflicts, release leaves the planning ref and authored bytes unchanged, and a repeat release conflicts before the next planning holder increments generation. The audit hook covers process launch, three coverage-off samples show 0 git and 0 Python launches at 0.31s, unit coverage rises from 79% to 80% on an unchanged statement count, and Draft and Dev stay open.",
+  "streamed_dispositions": [
+    {
+      "base": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+      "head": "6501072e89b6465c1af65e1ebe589c524add5d5c",
+      "merge": "9b169ea4ef945fcbc61f9f9a0d74a04e8610c14a",
+      "tree": "ad42c0f5455e318b6d8b69ad9116bc1935d0d5b1",
+      "decision": "PASS",
+      "response": "Preserved proof: the qualified predecessor scenario is intact and only the workflow lane moved. Legacy test_c16.cli still launches the installed aitm executable for other callers. The unit test drives init, bind, sync, and unbind through build_cli and CliRunner, seeds C11 policy plus the graduated plan with in-process compare-and-swap, and writes attempt start and terminal-abandonment events through the typed reducers. Author, other, and writer roots reopen through BindingRepository(path, ref) by copying the registered view, so verify_binding_worktree sees one shared common, one shared ref store, and distinct per-worktree git directories. Porcelain -z, cached ls-tree, and create-if-absent update-ref cover scrap at the exact source while the old branch and worktree list stay put. Real temp files hold the mirror, unsaved author bytes, original-plan recovery, and refactor export. Unsupported capability recovery raises AuthorityUnavailable; the allowed evidence bind increments generation with empty paths, no branch, and managed-verification. Sync and selected-path unbind refuse, the other worktree conflicts, release leaves the planning ref and authored bytes unchanged, and a repeat release conflicts before the next planning holder increments generation. The audit hook covers process launch, three coverage-off samples show 0 git and 0 Python launches at 0.31s, unit coverage rises from 79% to 80% on an unchanged statement count, and Draft and Dev stay open."
+    }
+  ],
+  "round": "c16-source-initial",
+  "requested_model": "grok-4.7",
+  "tool_calls": 0,
+  "packet_sha256": "92c00a6e7a1fc06decf29eb553a7f5f4076ab576cc67d45c1e0238223de60368",
+  "packet_bytes": 49415,
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 23319,
+      "outputTokens": 9616,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.036975
+    }
+  },
+  "started_utc": "2026-12-02T04:38:18Z",
+  "ended_utc": "2026-12-02T04:40:35Z"
+}
