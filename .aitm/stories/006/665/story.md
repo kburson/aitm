@@ -42,3 +42,5 @@ Primary locations: tools/ci/tia/local.py, tools/ci/tia/snapshot.py, tools/story_
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T09:02:41Z` and the exact landed tree.
