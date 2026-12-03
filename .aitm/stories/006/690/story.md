@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 690
 title: "[External adapters R12] Separate actual linter CLI contracts from file-check policy"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/690"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [647, 656]
 created: "2026-12-02T14:37:12Z"
-updated: "2026-12-03T04:43:38Z"
+updated: "2026-12-03T04:54:20Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
