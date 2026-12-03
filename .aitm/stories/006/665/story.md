@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 665
 title: "[External adapters F07] Fence TIA and dashboard snapshot IO behind filesystem adapters"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/665"
 parent: 642
 children: []
 blocking: [695, 797, 798, 799, 801]
 blocked-by: [647]
 created: "2026-12-02T14:36:55Z"
-updated: "2026-12-03T08:59:34Z"
+updated: "2026-12-03T09:02:53Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
