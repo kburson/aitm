@@ -1,4 +1,4 @@
-"""Bounded, read-only GitHub transport for repository tooling."""
+"""Bounded GitHub transport with explicit repository operations."""
 
 import json
 import math
@@ -17,6 +17,10 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 HOST = "github.com"
 API_HOST = f"api.{HOST}"
+PLANNING_RELAY_REPOSITORY = "kburson/aitm"
+PLANNING_RELAY_REPOSITORY_ID = 1450406435
+PLANNING_RELAY_REF = "refs/heads/planning"
+_PLANNING_RELAY_EVENT = b'{"event_type":"aitm-planning-dependencies-changed"}'
 REPOSITORY = re.compile(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+")
 QUERY = re.compile(r"(?:\s|#[^\n]*(?:\n|$))*(?:query\b|\{)")
 LINK_PARAMETER = re.compile(r'\s*;\s*([\w-]+)\s*=\s*(?:"([^"]*)"|([^;\s,]+))')
@@ -396,6 +400,42 @@ class GhTransport:
         raise GitHubTransportError(
             "pagination", "GitHub pagination page limit exceeded"
         )
+
+    def dispatch_planning_relay(self, source_ref: str) -> None:
+        """Send only the planning push notification after checking the target ID."""
+        if (
+            self._repository != PLANNING_RELAY_REPOSITORY
+            or self._repository_id != PLANNING_RELAY_REPOSITORY_ID
+            or source_ref != PLANNING_RELAY_REF
+        ):
+            raise GitHubTransportError("configuration", "invalid planning relay target")
+        deadline = time.monotonic() + self._timeout
+        identity, used = self._request(
+            "GET", self._endpoint(""), deadline, self._max_bytes
+        )
+        target = _json(identity.body)
+        if (
+            identity.status != 200
+            or not isinstance(target, dict)
+            or type(target.get("id")) is not int
+            or target["id"] != self._repository_id
+            or target.get("full_name") != self._repository
+        ):
+            raise GitHubTransportError(
+                "invalid-response", "planning relay repository identity disagrees"
+            )
+        receipt, _ = self._request(
+            "POST",
+            self._endpoint("dispatches"),
+            deadline,
+            self._max_bytes - used,
+            _PLANNING_RELAY_EVENT,
+        )
+        if receipt.status != 204 or receipt.body:
+            raise GitHubTransportError(
+                "invalid-response",
+                "planning relay dispatch did not return an empty HTTP 204",
+            )
 
     def graphql(
         self,
