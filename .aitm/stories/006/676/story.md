@@ -42,3 +42,7 @@ Primary locations: tools/board_sync GitHub adapter and dedicated qualification e
 Execution is blocked until an isolated pre-provisioned GitHub target, exact fixtures and scoped credentials are separately approved and available. Fixture-only coverage leaves live qualification open.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+## Qualification hold
+
+The [credentialless GraphQL preparation](https://github.com/kburson/aitm/pull/775) passed its fake-provider checks. Live qualification awaits approved pre-existing issue, project field and isolated nondefault branch fixtures, a scoped credential, exclusive fixture custody and approval to retain the probe and compensating branch history. No live qualification or fixture writes ran.

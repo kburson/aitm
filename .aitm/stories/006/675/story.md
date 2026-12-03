@@ -42,3 +42,7 @@ Primary locations: tools/ci GitHub REST adapter and dedicated qualification entr
 Execution is blocked until an isolated pre-provisioned GitHub target, exact fixtures and scoped credentials are separately approved and available. Fixture-only coverage leaves live qualification open.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+## Qualification hold
+
+The [credentialless REST preparation](https://github.com/kburson/aitm/pull/773) passed its fake-provider checks. Live qualification awaits an approved pre-existing private repository, fixture manifest and dedicated scoped credential. Advisory mutation also needs exclusive fixture custody or a provider-supported conditional update. No live provider qualification or fixture writes ran.

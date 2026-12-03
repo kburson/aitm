@@ -40,3 +40,7 @@ Primary locations: docs/platform-requirements.md, docs/ci.md.
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+## Qualification hold
+
+Closing the qualification matrix requires real evidence from #675 and #676, the approved installed provider-client host when required, and the completed #695 suite reconciliation. Credentialless fixture evidence is available separately. The live slices remain open.
