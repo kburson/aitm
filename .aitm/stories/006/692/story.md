@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 692
 title: "[External adapters D02] Put ledger opening and transaction semantics behind SQLite storage"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/692"
 parent: 642
 children: []
 blocking: [693, 695]
 blocked-by: [647, 661]
 created: "2026-12-02T14:37:13Z"
-updated: "2026-12-03T05:22:45Z"
+updated: "2026-12-03T05:34:30Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
