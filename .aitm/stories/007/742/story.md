@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 742
 title: "[External adapters H11 prerequisite] Land the pinned CI artifact custody entry point"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/742"
 parent: 642
 children: []
 blocking: [677]
 blocked-by: [668, 673]
 created: "2026-12-03T05:04:24Z"
-updated: "2026-12-03T05:40:36Z"
+updated: "2026-12-03T05:44:57Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
