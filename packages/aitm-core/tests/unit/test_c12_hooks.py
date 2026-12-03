@@ -125,3 +125,40 @@ def test_ignore_policy_uses_observed_mode_and_keeps_exact_line_endings():
     files.publish.assert_called_once_with(
         repo.root / ".gitignore", b"preserve\r\n/.aitm/\r\n", 0o640, observed=existing
     )
+
+
+@pytest.mark.parametrize(
+    ("hook", "arguments", "supplied", "status"),
+    [
+        ("pre-push", ["origin", "fixture"], b"exact\x00\n", 17),
+        ("pre-commit", [], None, 0),
+    ],
+)
+def test_selected_hook_runner_receives_exact_foreign_command(
+    monkeypatch, hook, arguments, supplied, status
+):
+    from io import BytesIO
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock, Mock
+
+    from aitm_core.setup import hooks
+
+    state = Mock(spec=["exists", "is_symlink"])
+    state.exists.return_value = False
+    state.is_symlink.return_value = False
+    monkeypatch.setattr(hooks, "Repository", lambda *_: object())
+    directory = MagicMock()
+    directory.__truediv__.return_value = state
+    monkeypatch.setattr(hooks, "state_directory", lambda _: directory)
+    monkeypatch.setattr(
+        hooks,
+        "sys",
+        SimpleNamespace(stdin=SimpleNamespace(buffer=BytesIO(b"exact\x00\n"))),
+    )
+    runner = Mock()
+    runner.run.return_value = status
+    wrapper = Path("/fixture/custom hooks") / hook
+
+    assert hooks._execute(hook, wrapper, arguments, runner=runner) == status
+    runner.run.assert_called_once_with(hooks._backup(wrapper), arguments, supplied)
