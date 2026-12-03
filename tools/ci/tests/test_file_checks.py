@@ -1,6 +1,7 @@
 import os
 import shlex
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from file_checks_fixture import guard_processes, run_cli
@@ -69,6 +70,46 @@ def checkout(tmp_path, request):
     return Checkout(tmp_path)
 
 
+@pytest.fixture
+def policy_checkout(tmp_path, monkeypatch, capsys):
+    """Run manifest and lane decisions with exact in-memory adapter responses."""
+    import file_checks
+
+    documents = {}
+
+    def write(name, data):
+        documents[Path(name)] = data.encode("utf-8") if isinstance(data, str) else data
+
+    def read(root, path):
+        assert root == tmp_path
+        return documents[path]
+
+    def no_linters(root, tool, command, files):
+        assert root == tmp_path
+        assert not files
+        return []
+
+    monkeypatch.setattr(file_checks, "tracked_files", lambda root: sorted(documents))
+    monkeypatch.setattr(file_checks, "_FILESYSTEM", SimpleNamespace(read_regular=read))
+    monkeypatch.setattr(file_checks, "lint", no_linters)
+
+    def check():
+        result = file_checks.main(
+            [
+                "--root",
+                str(tmp_path),
+                "--markdownlint",
+                "markdownlint",
+                "--yamllint",
+                "yamllint",
+            ]
+        )
+        output = capsys.readouterr()
+        return SimpleNamespace(returncode=result, stdout=output.out, stderr=output.err)
+
+    return SimpleNamespace(write=write, check=check)
+
+
 def test_checks_only_tracked_files_and_reports_typescript_not_applicable(checkout):
     checkout.write("product.json", '{"value": 1}')
     checkout.write(
@@ -130,22 +171,22 @@ def test_checks_only_tracked_files_and_reports_typescript_not_applicable(checkou
     ],
 )
 def test_refuses_new_malformed_tracked_json_even_in_fixture_directory(
-    checkout, data, reason
+    policy_checkout, data, reason
 ):
     path = "tools/ci/tests/fixtures/verify-pr/new.json"
-    checkout.write(path, data)
+    policy_checkout.write(path, data)
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert path in result.stderr
     assert reason in result.stderr.lower()
 
 
-def test_tooling_manifest_still_requires_strict_json(checkout):
-    checkout.write(TOOL_MANIFEST, "{")
+def test_tooling_manifest_still_requires_strict_json(policy_checkout):
+    policy_checkout.write(TOOL_MANIFEST, "{")
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert TOOL_MANIFEST in result.stderr
@@ -165,31 +206,33 @@ def test_tooling_manifest_still_requires_strict_json(checkout):
         ),
     ],
 )
-def test_refuses_json_that_disagrees_with_its_schema(checkout, name, value, reason):
-    checkout.write(name, value)
+def test_refuses_json_that_disagrees_with_its_schema(
+    policy_checkout, name, value, reason
+):
+    policy_checkout.write(name, value)
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert name in result.stderr
     assert reason in result.stderr.lower()
 
 
-def test_accepts_current_schema_documents(checkout):
+def test_accepts_current_schema_documents(policy_checkout):
     for name in ("tools/ci/policy.json", f"{RATE_DIR}/2026-11-09.json", RECEIPT):
-        checkout.write(name, (SOURCE_ROOT / name).read_bytes())
+        policy_checkout.write(name, (SOURCE_ROOT / name).read_bytes())
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_refuses_rate_card_version_that_disagrees_with_its_filename(checkout):
+def test_refuses_rate_card_version_that_disagrees_with_its_filename(policy_checkout):
     old = SOURCE_ROOT / RATE_DIR / "2026-11-09.json"
     path = f"{RATE_DIR}/2026-11-10.json"
-    checkout.write(path, old.read_bytes())
+    policy_checkout.write(path, old.read_bytes())
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert path in result.stderr
@@ -216,10 +259,12 @@ def test_refuses_rate_card_version_that_disagrees_with_its_filename(checkout):
         ),
     ],
 )
-def test_holds_for_product_typescript_without_a_required_lane(checkout, name, contents):
-    checkout.write(name, contents)
+def test_holds_for_product_typescript_without_a_required_lane(
+    policy_checkout, name, contents
+):
+    policy_checkout.write(name, contents)
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert "typescript: detected" in result.stderr.lower()
@@ -228,11 +273,11 @@ def test_holds_for_product_typescript_without_a_required_lane(checkout, name, co
     assert "typescript: not applicable" not in result.stdout.lower()
 
 
-def test_reports_typescript_detection_even_when_config_json_is_invalid(checkout):
+def test_reports_typescript_detection_even_when_config_json_is_invalid(policy_checkout):
     path = "packages/web/tsconfig.json"
-    checkout.write(path, "{")
+    policy_checkout.write(path, "{")
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert "typescript: detected" in result.stderr.lower()
@@ -308,11 +353,13 @@ def test_git_subdirectory_cannot_narrow_tracked_scope(checkout):
         "utf-32-be",
     ],
 )
-def test_yaml_file_wide_disable_cannot_skip_invalid_yaml(checkout, encoding):
+def test_yaml_file_wide_disable_cannot_skip_invalid_yaml(policy_checkout, encoding):
     path = ".github/workflows/broken.yaml"
-    checkout.write(path, "#  yamllint disable-file\r\nbroken: [\n".encode(encoding))
+    policy_checkout.write(
+        path, "#  yamllint disable-file\r\nbroken: [\n".encode(encoding)
+    )
 
-    result = checkout.check()
+    result = policy_checkout.check()
 
     assert result.returncode == 1
     assert path in result.stderr
