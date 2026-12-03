@@ -41,7 +41,8 @@ class PlanningGitTests(TestCase):
             ),
             b"selected story\n",
         )
-        responses = deque((b"true\n", b"", b""))
+        responses = deque((b"", b"true\n", b"", b""))
+        branch = "refs/heads/planning+release"
         calls = []
 
         def run(*query):
@@ -49,22 +50,25 @@ class PlanningGitTests(TestCase):
             return responses.popleft()
 
         reader = board.PlanningGit(run=run, objects=objects)
-        assert board.read_planning_files("origin", board.BRANCH, git_reader=reader) == (
+        assert board.read_planning_files("origin", branch, git_reader=reader) == (
             pin,
             {path: "selected story\n"},
         )
-        destination = calls[1][-1].split(":")[1]
+        destination = calls[2][-1].split(":")[1]
         self.assertRegex(destination, r"^refs/aitm/board-fetch/[0-9a-f]{32}$")
         assert calls == [
+            ("git", "check-ref-format", branch),
             ("git", "rev-parse", "--is-shallow-repository"),
             (
                 "git",
                 "fetch",
                 "--no-tags",
                 "--no-write-fetch-head",
+                "--refmap=",
                 "--depth=1",
+                "--",
                 "origin",
-                f"{board.BRANCH}:{destination}",
+                f"{branch}:{destination}",
             ),
             ("git", "update-ref", "-d", destination),
         ]
@@ -80,7 +84,7 @@ class PlanningGitTests(TestCase):
         objects = FakeLocalObjects(
             pin, (GitTreeEntry(path.encode(), "120000", "blob", "b" * 40),), b""
         )
-        responses = deque((b"false\n", b"", b""))
+        responses = deque((b"", b"false\n", b"", b""))
         reader = board.PlanningGit(run=lambda *_: responses.popleft(), objects=objects)
         with self.assertRaisesRegex(ValueError, "regular file"):
             board.read_planning_files("origin", board.BRANCH, git_reader=reader)

@@ -177,12 +177,9 @@ class PlanningGit:
         return self._objects
 
     def fetch(self, remote: str, ref: str) -> str:
-        if (
-            remote.startswith("-")
-            or not re.fullmatch(r"[A-Za-z0-9/_.-]+", ref)
-            or ref.startswith("-")
-        ):
+        if remote.startswith("-") or not ref.startswith("refs/heads/"):
             raise ValueError("Planning remote and ref must be literal names")
+        self._git("check-ref-format", ref)
         depth = (
             ("--depth=1",)
             if self._git("rev-parse", "--is-shallow-repository").strip() == "true"
@@ -194,7 +191,9 @@ class PlanningGit:
                 "fetch",
                 "--no-tags",
                 "--no-write-fetch-head",
+                "--refmap=",
                 *depth,
+                "--",
                 remote,
                 f"{ref}:{destination}",
             )
