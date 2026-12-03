@@ -1,14 +1,55 @@
 """Qualify exact dashboard Git paths and modes with a local checked-in tree."""
 
-import os
-import subprocess
 import tempfile
 import unittest
+from hashlib import sha1
 from pathlib import Path
 from shutil import which
+from zlib import compress
 
 from tools.story_dashboard.evidence import _Git
 from tools.story_dashboard.snapshot import GitCheckoutDiscovery
+
+
+def _seed_story_commit(root: Path, story: Path, payload: bytes) -> str:
+    metadata = root / ".git"
+    objects = metadata / "objects"
+    objects.mkdir(parents=True)
+    refs = metadata / "refs/heads"
+    refs.mkdir(parents=True)
+    (metadata / "HEAD").write_bytes(b"ref: refs/heads/trunk\n")
+    (metadata / "config").write_bytes(
+        b"[core]\nrepositoryformatversion = 0\nbare = false\n"
+    )
+
+    def seed(kind: str, body: bytes) -> bytes:
+        content = f"{kind} {len(body)}\0".encode("ascii") + body
+        oid = sha1(content)
+        folder = objects / oid.hexdigest()[:2]
+        folder.mkdir(exist_ok=True)
+        (folder / oid.hexdigest()[2:]).write_bytes(compress(content))
+        return oid.digest()
+
+    regular = seed("blob", payload)
+    symbolic = seed("blob", b"story.md")
+    tree = seed(
+        "tree", b"120000 other.md\0" + symbolic + b"100644 story.md\0" + regular
+    )
+    for folder in reversed(story.relative_to(root).parts):
+        tree = seed("tree", b"40000 " + folder.encode("ascii") + b"\0" + tree)
+    actor = b"Fixture <fixture@example.invalid> 1700000000 +0000"
+    commit = seed(
+        "commit",
+        b"tree "
+        + tree.hex().encode("ascii")
+        + b"\nauthor "
+        + actor
+        + b"\ncommitter "
+        + actor
+        + b"\n\nfixture\n",
+    ).hex()
+    (refs / "trunk").write_bytes(commit.encode("ascii") + b"\n")
+    return commit
 
 
 class NativeDashboardGitTests(unittest.TestCase):
@@ -16,19 +57,8 @@ class NativeDashboardGitTests(unittest.TestCase):
         selected = which("git")
         self.assertIsNotNone(selected)
         executable = Path(selected).absolute()
-        env = {
-            "PATH": os.defpath,
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_AUTHOR_NAME": "Fixture",
-            "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
-            "GIT_COMMITTER_NAME": "Fixture",
-            "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
-        }
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            command = [str(executable), "-c", "maintenance.auto=false"]
-            subprocess.run([*command, "init", "-q"], cwd=root, env=env, check=True)
             story = root / ".aitm/stories/006/655"
             story.mkdir(parents=True)
             path = story / "story.md"
@@ -36,13 +66,7 @@ class NativeDashboardGitTests(unittest.TestCase):
             path.write_bytes(payload)
             link = story / "other.md"
             link.symlink_to(path.name)
-            subprocess.run([*command, "add", ".aitm"], cwd=root, env=env, check=True)
-            subprocess.run(
-                [*command, "commit", "-qm", "fixture"], cwd=root, env=env, check=True
-            )
-            metadata = root / ".git"
-            ref = (metadata / "HEAD").read_text().removeprefix("ref: ").strip()
-            pin = (metadata / ref).read_text().strip()
+            pin = _seed_story_commit(root, story, payload)
 
             git = _Git(root, executable=executable)
             entries = git.tree(pin)
