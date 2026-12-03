@@ -15,12 +15,8 @@ concurrency:
 env:
   PYTHON_VERSION: '3.13.9'
   UV_VERSION: '0.10.6'
-  BOOTSTRAP_BASE: f80f22645e2008c4cac9dc6e4003640bba976b5f
-  # Initial observer and policy are pinned after independent bootstrap review.
-  BOOTSTRAP_OBSERVER_BLOB: 839b73cdcc1e44f45af78bcebdbf53e9adfeee67
-  BOOTSTRAP_OBSERVER_SHA: dd08c448cafe1ef0e6f5b8eba660d8485bfe76657c109c5249e86efd735025d1
-  BOOTSTRAP_POLICY_BLOB: b93942fb31a999702ed1c2ad14035b1a5a1d22a4
-  BOOTSTRAP_POLICY_SHA: dae97b53685c6c5f079de479ef49a0dfb5c522f4c2aae9a8bfdc5618286c71a2
+  # Independently reviewed bootstrap entry point and its imports, landed in #733.
+  CI_BOOTSTRAP_REVISION: e8468a9c1d8622d715585f74dee58d4911d8a435
 
 jobs:
   python-base:
@@ -34,11 +30,40 @@ jobs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
       artifact-digest: ${{ steps.upload.outputs.artifact-digest }}
     steps:
+      - &bootstrap_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: bootstrap
+        with:
+          ref: ${{ env.CI_BOOTSTRAP_REVISION }}
+          path: .aitm-ci-bootstrap
+          persist-credentials: false
+      - &stage_bootstrap
+        name: Stage the independently pinned bootstrap
+        env:
+          CHECKED_OUT: ${{ steps.bootstrap.outputs.commit }}
+        shell: bash
+        run: |
+          test "$CHECKED_OUT" = "$CI_BOOTSTRAP_REVISION"
+          mv .aitm-ci-bootstrap "$RUNNER_TEMP/aitm-ci-bootstrap"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: tested
+        with:
+          ref: ${{ github.sha }}
+          path: .aitm-ci-tested
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Stage the tested commit as read-only bootstrap input
+        env:
+          CHECKED_OUT: ${{ steps.tested.outputs.commit }}
+        shell: bash
+        run: |
+          test "$CHECKED_OUT" = "$GITHUB_SHA"
+          mv .aitm-ci-tested "$RUNNER_TEMP/aitm-ci-tested"
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: ${{ env.UV_VERSION }}
@@ -47,50 +72,31 @@ jobs:
       - name: Run isolated trusted base inventory and outcomes
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_CHECKED_OUT: ${{ steps.source.outputs.commit }}
           RUNNER_LABEL: *linux_python_runner
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$BASE_CHECKED_OUT" = "$BASE"
           root=$(pwd -P)
           out="$RUNNER_TEMP/aitm-base"
-          mkdir -p "$out/observer" "$out/evidence"
-          # Use the literal base and the exact tested merge in both lanes.
-          # The legacy diff also retains both sides of a rename.
-          if [[ -f tools/ci/path_map.py && -f tools/ci/path_map.json ]]; then
-            git fetch --no-tags --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
-            test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
-            if [[ "$(jq -r .schema tools/ci/path_map.json)" == aitm.path-map/v2 ]]; then
-              python3 -I tools/ci/path_map.py --map tools/ci/path_map.json \
-                --base "$BASE" --candidate "$GITHUB_SHA" --pull-number "$PR_NUMBER" > "$out/evidence/selection.json"
-            else
-              git diff --name-only --no-renames --diff-filter=ACDMRTUXB "$BASE" FETCH_HEAD > "$out/changed.txt"
-              python3 -I tools/ci/path_map.py --map tools/ci/path_map.json --changed-from "$out/changed.txt" > "$out/evidence/selection.json"
-            fi
-            mode=$(jq -er .mode "$out/evidence/selection.json")
-            if [[ "$mode" != full ]]; then
-              jq -n --arg runner "$RUNNER_LABEL" --arg image "${ImageOS:?}:${ImageVersion:?}" \
-                --arg runtime "$(python -c 'import platform; print(platform.python_version())')" \
-                '{schema:"aitm.path-selection-skip/v1",platform:{$runner,$image,$runtime}}' > "$out/evidence/base-skip.json"
-              exit 0
-            fi
+          workers=$(
+            /usr/bin/python3 -I "$RUNNER_TEMP/aitm-ci-bootstrap/tools/ci/ci_bootstrap.py" base \
+              --event "$GITHUB_EVENT_NAME" --repository "$RUNNER_TEMP/aitm-ci-tested" \
+              --output "$out" --tested "$GITHUB_SHA" --base "$BASE" --head "$PR_HEAD" \
+              --pull-number "$PR_NUMBER" --runtime "$PYTHON_VERSION" \
+              --runner "$RUNNER_LABEL" --image "${ImageOS:?}:${ImageVersion:?}"
+          )
+          mode=$(jq -er .mode "$out/evidence/selection.json")
+          if [[ "$mode" != full ]]; then
+            jq -n --arg runner "$RUNNER_LABEL" --arg image "${ImageOS:?}:${ImageVersion:?}" \
+              --arg runtime "$(python -c 'import platform; print(platform.python_version())')" \
+              '{schema:"aitm.path-selection-skip/v1",platform:{$runner,$image,$runtime}}' > "$out/evidence/base-skip.json"
+            exit 0
           fi
-          workers=0
-          if [[ -f tools/ci/pytest_evidence.py && -f tools/ci/policy.json ]]; then
-            workers=3
-            git show HEAD:tools/ci/pytest_evidence.py > "$out/observer/pytest_evidence.py"
-            git show HEAD:tools/ci/policy.json > "$out/observer/policy.json"
-          else
-            test "$BASE" = "$BOOTSTRAP_BASE"
-            gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BOOTSTRAP_OBSERVER_BLOB" --jq .content |
-              python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' > "$out/observer/pytest_evidence.py"
-            gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BOOTSTRAP_POLICY_BLOB" --jq .content |
-              python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' > "$out/observer/policy.json"
-            test "$(sha256sum "$out/observer/pytest_evidence.py" | cut -d' ' -f1)" = "$BOOTSTRAP_OBSERVER_SHA"
-            test "$(sha256sum "$out/observer/policy.json" | cut -d' ' -f1)" = "$BOOTSTRAP_POLICY_SHA"
-          fi
+          [[ "$workers" == 0 || "$workers" == 3 ]]
           cp "$out/observer/policy.json" "$out/evidence/base-policy.json"
           # Keep custody fixtures and the installed Python out of the runner home.
           fixtures=$(mktemp -d /var/tmp/aitm-base-fixtures.XXXXXXXX)
@@ -165,14 +171,11 @@ jobs:
               --basetemp "$fixtures/pytest" -q packages/aitm-usage/tests
           fi
           cd packages/aitm-usage
-          sha() { sha256sum "$1" | cut -d' ' -f1; }
-          jq -n --arg base "$BASE" --arg tree "$(git rev-parse 'HEAD^{tree}')" \
-            --arg observer "$(sha "$out/observer/pytest_evidence.py")" --arg policy "$(sha "$out/observer/policy.json")" \
-            --arg lock "$(sha uv.lock)" --arg configuration "$(sha pyproject.toml)" \
-            --arg runtime "$(uv run --locked python -c 'import platform; print(platform.python_version())')" \
-            --arg runner "$RUNNER_LABEL" --arg image "${ImageOS:?}:${ImageVersion:?}" \
-            --slurpfile evidence "$out/outcomes.json" \
-            '{identity:{$base,$tree,$observer,$policy,$lock,$configuration,$runtime,$runner,$image},evidence:$evidence[0]}' > "$out/evidence/base.json"
+          runtime=$(uv run --locked python -c 'import platform; print(platform.python_version())')
+          jq -n --arg runtime "$runtime" \
+            --slurpfile expected "$out/evidence/expected-base.json" --slurpfile evidence "$out/outcomes.json" \
+            '{identity:($expected[0] + {$runtime}),evidence:$evidence[0]}' > "$out/evidence/base.json"
+          rm "$out/evidence/expected-base.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         with:
@@ -193,6 +196,8 @@ jobs:
       artifact-digest: ${{ steps.upload.outputs.artifact-digest }}
       full-once: ${{ steps.full-suite-once.outcome }}
     steps:
+      - *bootstrap_checkout
+      - *stage_bootstrap
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
         with:
@@ -218,62 +223,15 @@ jobs:
         run: |
           root=$(pwd -P)
           out="$RUNNER_TEMP/aitm-python"
-          mkdir -p "$out/evidence"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          coordinates=()
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            test "$(git cat-file -p HEAD | awk '/^$/{exit} /^parent /{print $2}')" = "$(printf '%s\n%s' "$BASE" "$PR_HEAD")"
-            sha() { sha256sum | cut -d' ' -f1; }
-            if git cat-file -e "$BASE:tools/ci/pytest_evidence.py" 2>/dev/null && git cat-file -e "$BASE:tools/ci/policy.json" 2>/dev/null; then
-              observer=$(git show "$BASE:tools/ci/pytest_evidence.py" | sha)
-              policy=$(git show "$BASE:tools/ci/policy.json" | sha)
-            else
-              test "$BASE" = "$BOOTSTRAP_BASE"
-              observer=$BOOTSTRAP_OBSERVER_SHA
-              policy=$BOOTSTRAP_POLICY_SHA
-            fi
-            jq -n --arg base "$BASE" --arg tree "$(git rev-parse "$BASE^{tree}")" \
-              --arg observer "$observer" --arg policy "$policy" \
-              --arg lock "$(git show "$BASE:packages/aitm-usage/uv.lock" | sha)" \
-              --arg configuration "$(git show "$BASE:packages/aitm-usage/pyproject.toml" | sha)" \
-              --arg runtime "$PYTHON_VERSION" --arg runner "$RUNNER_LABEL" \
-              --arg image "${ImageOS:?}:${ImageVersion:?}" \
-              '{$base,$tree,$observer,$policy,$lock,$configuration,$runtime,$runner,$image}' > "$out/evidence/expected-base.json"
+            coordinates=(--base "$BASE" --head "$PR_HEAD" --pull-number "$PR_NUMBER")
           fi
-          test -d "$root/packages/aitm-usage/src/aitm_usage"
-          git ls-tree -r --name-only -z HEAD -- packages/aitm-usage/src/aitm_usage |
-            python3 -c 'import json,sys; paths=sys.stdin.buffer.read().decode().split(chr(0)); print(json.dumps([p.removeprefix("packages/aitm-usage/") for p in paths if p.endswith(".py")]))' \
-              > "$out/evidence/product-inventory.json"
+          /usr/bin/python3 -I "$RUNNER_TEMP/aitm-ci-bootstrap/tools/ci/ci_bootstrap.py" tested \
+            --event "$GITHUB_EVENT_NAME" --repository "$root" --output "$out" --tested "$GITHUB_SHA" \
+            --runtime "$PYTHON_VERSION" --runner "$RUNNER_LABEL" --image "${ImageOS:?}:${ImageVersion:?}" \
+            "${coordinates[@]}"
           selection="$out/evidence/selection.json"
-          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            python3 - "$selection" <<'PY'
-          import json, sys
-          from pathlib import Path
-          Path(sys.argv[1]).write_text(json.dumps({
-              "schema": "aitm.path-selection/v1", "mode": "full", "tests": [],
-              "key": "full", "source": "push",
-          }, sort_keys=True) + "\n", encoding="utf-8")
-          PY
-          elif git cat-file -e "$BASE:tools/ci/path_map.py" 2>/dev/null && git cat-file -e "$BASE:tools/ci/path_map.json" 2>/dev/null; then
-            # Run the selector from the base blobs. The merge tree must not choose tests.
-            git show "$BASE:tools/ci/path_map.py" > "$out/base-path-map.py"
-            git show "$BASE:tools/ci/path_map.json" > "$out/base-path-map.json"
-            if [[ "$(jq -r .schema "$out/base-path-map.json")" == aitm.path-map/v2 ]]; then
-              python3 -I "$out/base-path-map.py" --map "$out/base-path-map.json" \
-                --base "$BASE" --candidate "$GITHUB_SHA" --pull-number "$PR_NUMBER" > "$selection"
-            else
-              git diff --name-only --no-renames --diff-filter=ACDMRTUXB "$BASE" HEAD > "$out/changed.txt"
-              python3 -I "$out/base-path-map.py" --map "$out/base-path-map.json" --changed-from "$out/changed.txt" > "$selection"
-            fi
-          else
-            python3 - "$selection" <<'PY'
-          import json, sys
-          from pathlib import Path
-          Path(sys.argv[1]).write_text(json.dumps({
-              "schema": "aitm.path-selection/v1", "mode": "full", "tests": [],
-              "key": "full", "source": "absent",
-          }, sort_keys=True) + "\n", encoding="utf-8")
-          PY
-          fi
           mode=$(jq -er .mode "$selection")
           cache_key=$(jq -r '.cache_key // empty' "$selection")
           printf 'mode=%s\ncache_key=%s\n' "$mode" "$cache_key" >> "$GITHUB_OUTPUT"
@@ -392,7 +350,7 @@ jobs:
             --output "$out/helpers" --fixtures "$fixtures/helpers" --workers 1 --coverage --label helpers \
             tools/ci/tests/test_python_gate.py tools/ci/tests/test_pytest_evidence.py \
             tools/ci/tests/test_verify_pr.py tools/ci/tests/test_file_checks.py \
-            tools/ci/tests/test_github_transport.py \
+            tools/ci/tests/test_github_transport.py tools/ci/tests/test_ci_artifact_custody.py \
             tools/ci/tests/test_path_map.py tools/ci/tests/test_tia_local.py \
             tools/ci/tests/test_tia_git_adapter.py tools/ci/tests/test_category_sweep.py
           packages/aitm-usage/.venv/bin/python -m coverage combine
