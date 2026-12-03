@@ -5,6 +5,7 @@ import os
 import stat
 import sys
 from contextlib import ExitStack, contextmanager, suppress
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 from uuid import uuid4
@@ -20,8 +21,24 @@ class NotRegularFile(OSError):
     """A contained path is present but does not identify a regular file."""
 
 
+class ExecutableFile(OSError):
+    """The requested read permits only a nonexecutable file."""
+
+
 class ChangedFile(OSError):
     """A contained path changed during a stable read."""
+
+
+@dataclass(frozen=True, slots=True)
+class FileInfo:
+    mode: int
+    links: int
+
+
+@dataclass(frozen=True, slots=True)
+class FileContents:
+    data: bytes
+    info: FileInfo
 
 
 class WorkspaceFilesystem(Protocol):
@@ -48,6 +65,35 @@ class PosixWorkspaceFilesystem:
         return PurePosixPath(repository_path(path)).parts
 
     @contextmanager
+    def _open_root(self, root: Path):
+        if sys.platform not in {"darwin", "linux"}:
+            raise OSError(errno.ENOTSUP, "Confined workspace IO is unavailable")
+        descriptor = os.open(root, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+        try:
+            yield descriptor
+        finally:
+            os.close(descriptor)
+
+    @contextmanager
+    def _directory_at(
+        self,
+        area: int,
+        parts: tuple[str, ...],
+        *,
+        create: bool = False,
+        directory_mode: int = 0o777,
+    ):
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
+        with ExitStack() as stack:
+            for part in parts:
+                if create:
+                    with suppress(FileExistsError):
+                        os.mkdir(part, directory_mode, dir_fd=area)
+                area = os.open(part, flags, dir_fd=area)
+                stack.callback(os.close, area)
+            yield area
+
+    @contextmanager
     def _parent(
         self,
         root: Path,
@@ -56,24 +102,21 @@ class PosixWorkspaceFilesystem:
         create: bool = False,
         directory_mode: int = 0o777,
     ):
-        if sys.platform not in {"darwin", "linux"}:
-            raise OSError(errno.ENOTSUP, "Confined workspace IO is unavailable")
         parts = self._path_parts(path)
-        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
-        with ExitStack() as stack:
-            area = os.open(root, flags)
-            stack.callback(os.close, area)
-            for part in parts[:-1]:
-                if create:
-                    with suppress(FileExistsError):
-                        os.mkdir(part, directory_mode, dir_fd=area)
-                area = os.open(part, flags, dir_fd=area)
-                stack.callback(os.close, area)
-            yield area, parts[-1]
+        with self._open_root(root) as area:
+            with self._directory_at(
+                area, parts[:-1], create=create, directory_mode=directory_mode
+            ) as parent:
+                yield parent, parts[-1]
 
     def _read_at(
-        self, directory: int, name: str, *, stable: bool = False
-    ) -> tuple[bytes, bool]:
+        self,
+        directory: int,
+        name: str,
+        *,
+        stable: bool = False,
+        nonexecutable: bool = False,
+    ) -> FileContents:
         descriptor = os.open(
             name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
         )
@@ -81,6 +124,8 @@ class PosixWorkspaceFilesystem:
             before = os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):
                 raise NotRegularFile(name)
+            if nonexecutable and before.st_mode & 0o111:
+                raise ExecutableFile(name)
             data = stream.read()
             if stable:
                 after = os.fstat(stream.fileno())
@@ -89,12 +134,12 @@ class PosixWorkspaceFilesystem:
                     after
                 ) != _fingerprint(current):
                     raise ChangedFile(name)
-            return data, bool(before.st_mode & stat.S_IXUSR)
+            return FileContents(data, FileInfo(before.st_mode, before.st_nlink))
 
     def read(self, root: Path, path: str) -> bytes | None:
         try:
             with self._parent(root, path) as (directory, name):
-                return self._read_at(directory, name)[0]
+                return self._read_at(directory, name).data
         except FileNotFoundError:
             return None
         except NotRegularFile as error:
@@ -106,7 +151,8 @@ class PosixWorkspaceFilesystem:
 
     def read_stable(self, root: Path, path: str) -> tuple[bytes, bool]:
         with self._parent(root, path) as (directory, name):
-            return self._read_at(directory, name, stable=True)
+            read = self._read_at(directory, name, stable=True)
+            return read.data, bool(read.info.mode & stat.S_IXUSR)
 
     def materialize(
         self,
@@ -171,7 +217,7 @@ class PosixWorkspaceFilesystem:
         observed: bytes,
     ) -> None:
         try:
-            current, _ = self._read_at(parent, name, stable=True)
+            current = self._read_at(parent, name, stable=True).data
         except OSError as error:
             raise BindingConflict(
                 f"Existing workspace bytes differ at {path}."
