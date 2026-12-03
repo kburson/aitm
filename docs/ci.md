@@ -309,3 +309,18 @@ policy or check are CI control changes and require exact-tree review.
 This is a static regression check. Dynamic execution and receiver
 resolution remain review obligations. The operation inventory describes
 which external behavior each adapter must qualify.
+
+## GitHub read transport
+
+Repository tooling can construct `GhTransport` with an absolute `gh`
+executable, an owner/repository, an explicit token, and request limits.
+REST reads preserve response bytes. REST pagination follows continuation
+links on the same GitHub API host and repository path within one deadline,
+page limit, and byte limit. GraphQL sends query variables in a JSON body and
+refuses partial responses. Transport failures carry a typed kind and
+optional HTTP status.
+
+The new transport uses POSIX subprocess pipes. Its tests use fixture
+responses or a local Python child. Existing GitHub clients still use their
+current entry points. Authenticated GitHub qualification and the trusted
+workflow cutover are separate stories.
