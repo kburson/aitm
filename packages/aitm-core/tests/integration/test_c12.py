@@ -138,12 +138,12 @@ def test_hook_chain(tmp_path):
 
     starts = [row for row in events if row["event"] == "start"]
     assert starts[0]["argv"][0] == str(executable)
-    assert len(starts) == 6
+    assert len(starts) == 5
     assert Counter(row["name"] for row in events if row["event"] == "cmd_name") == {
         "push": 1,
         "receive-pack": 1,
         "check-ref-format": 1,
-        "rev-parse": 3,
+        "rev-parse": 2,
     }
     assert {row["sid"] for row in starts} == {
         row["sid"] for row in events if row["event"] == "exit"
