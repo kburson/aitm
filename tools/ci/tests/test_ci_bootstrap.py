@@ -8,6 +8,7 @@ from tools.ci.ci_bootstrap import (
     BootstrapError,
     ExactInputs,
     HistoricalBlobs,
+    main,
     product_inventory,
     selection,
 )
@@ -148,3 +149,36 @@ def test_historical_blobs_bind_route_and_both_digest_forms():
     assert routes[0][0] == f"git/blobs/{oid}"
     with pytest.raises(BootstrapError, match="digest"):
         blobs.read(oid, "5" * 64)
+
+
+@pytest.mark.parametrize(
+    "coordinates",
+    [
+        ["--event", "pull_request"],
+        ["--event", "pull_request", "--pull-number", "24"],
+        ["--event", "push", "--pull-number", "24"],
+    ],
+)
+def test_invocation_refuses_partial_or_cross_event_identity(tmp_path, coordinates):
+    output = tmp_path / "output"
+    with pytest.raises(SystemExit) as error:
+        main(
+            [
+                "tested",
+                "--repository",
+                str(tmp_path),
+                "--output",
+                str(output),
+                "--tested",
+                TESTED,
+                "--runner",
+                "linux",
+                "--image",
+                "ubuntu:fixture",
+                "--runtime",
+                "3.13.9",
+                *coordinates,
+            ]
+        )
+    assert error.value.code == 2
+    assert not output.exists()

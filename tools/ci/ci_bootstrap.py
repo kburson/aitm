@@ -205,6 +205,7 @@ class BootstrapArtifacts:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lane", choices=("base", "tested"))
+    parser.add_argument("--event", required=True, choices=("pull_request", "push"))
     parser.add_argument("--repository", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--tested", required=True)
@@ -215,13 +216,16 @@ def main(argv=None):
     parser.add_argument("--image", required=True)
     parser.add_argument("--runtime", required=True)
     args = parser.parse_args(argv)
+    if args.event == "pull_request":
+        if args.base is None or args.head is None or not (args.pull_number or 0) > 0:
+            parser.error("pull request event requires base, head and pull number")
+    elif args.lane == "base" or any(
+        value is not None for value in (args.base, args.head, args.pull_number)
+    ):
+        parser.error("push event cannot use pull request coordinates or the base lane")
     inputs = ExactInputs(
         TrustedGit(args.repository.resolve()), args.base, args.tested, args.head
     )
-    if inputs.base is not None and (args.pull_number is None or args.pull_number <= 0):
-        parser.error("pull number is required for an exact PR")
-    if args.lane == "base" and inputs.base is None:
-        parser.error("base lane requires PR inputs")
     decision = selection(inputs, args.pull_number)
     artifacts = BootstrapArtifacts(args.output)
     artifacts.receipt("selection.json", decision)

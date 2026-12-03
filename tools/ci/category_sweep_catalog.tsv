@@ -3219,3 +3219,6 @@ tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_gets_both_paths_of_a_r
 tools/ci/tests/test_ci_bootstrap.py::test_partial_or_substituted_pinned_base_objects_fail_closed	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_product_inventory_uses_exact_commit_paths	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_historical_blobs_bind_route_and_both_digest_forms	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates0]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
