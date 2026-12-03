@@ -420,8 +420,10 @@ packages/aitm-usage/tests/test_codex.py::test_verified_child_epoch_authenticates
 packages/aitm-usage/tests/test_codex.py::test_warm_scanner_frontier_keeps_provisional_first_request_output	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_caller_cancellation_reaps_direct_child_before_return	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_configured_launch_inherits_only_selected_environment	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_capture.py::test_exact_recovery_replays_live_observation	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_exact_recovery_replays_live_observation	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_native_capture_times_out_and_reaps_direct_child	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_output_limit_returns_before_inherited_pipe_closes	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_stderr_limit_returns_before_inherited_pipe_closes	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_reads_only_up_to_evidence_limit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_evidence_for_another_native_turn[account]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_evidence_for_another_native_turn[session]	fast-unit	yes	yes
@@ -431,7 +433,7 @@ packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_wrong_ha
 packages/aitm-usage/tests/test_effort_capture.py::test_stream_limit_preserves_prior_terminal_receipt	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_terminal_outcome_and_usage_survive_process_exit[failed-9-12]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_terminal_outcome_and_usage_survive_process_exit[interrupted-0-8]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_capture.py::test_timeout_is_independent_of_unobserved_terminal_outcome	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_timeout_is_independent_of_unobserved_terminal_outcome	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_armed_adapter_refuses_another_attempt_in_the_same_project	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_cancelled_result_cannot_conflict_with_retained_completion	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_cancelled_result_with_no_retained_request_keeps_only_live_numbers	fast-unit	yes	yes
@@ -709,9 +711,11 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitiv
 packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitive_fails_without_replacement[95]	fast-unit	no	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_darwin_acl_reader_refuses_a_grant[empty]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_darwin_acl_reader_refuses_a_grant[grant]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_security.py::test_ledger_uses_one_adapter_for_account_uid_and_acl	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[None]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[relative/home]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_security.py::test_linux_native_private_acl_and_confined_read	systems-integration	no	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_pinned_directory_refuses_acl_on_its_descriptor[system.posix_acl_access]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_pinned_directory_refuses_acl_on_its_descriptor[system.posix_acl_default]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_private_regular_file_checks_only_access_acl	fast-unit	yes	yes
@@ -723,6 +727,7 @@ packages/aitm-usage/tests/test_host_fs_security.py::test_private_acl_rejects_lin
 packages/aitm-usage/tests/test_host_fs_security.py::test_private_acl_rejects_linux_default_acl_and_unknown_enforcement[unreadable]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_private_acl_rejects_linux_default_acl_and_unknown_enforcement[unsupported]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_private_acl_rejects_linux_default_acl_and_unknown_enforcement[vanished]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_security.py::test_private_filesystem_explicitly_refuses_unsupported_host	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_uid_guard_ignores_home_override[darwin-Library/Application Support/aitm-usage-control]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_uid_guard_ignores_home_override[linux-.local/state/aitm-usage-control]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_unsupported_platform_refuses_acl_admission	fast-unit	yes	yes
