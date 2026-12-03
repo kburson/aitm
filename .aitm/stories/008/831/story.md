@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 831
 title: "[External adapters G01 committed policy follow-up] Select typed Git for Core committed policy facts"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/831"
 parent: 642
 children: []
 blocking: [695, 842]
 blocked-by: [648]
 created: "2026-12-03T12:47:34Z"
-updated: "2026-12-03T12:47:34Z"
+updated: "2026-12-03T13:34:25Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
