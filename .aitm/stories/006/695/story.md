@@ -40,3 +40,5 @@ Primary locations: tools/ci/category_sweep_catalog.tsv, tools/ci/core_integratio
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Guard and integration audit progress](plan/audit-progress.md). Final matched evidence and retirement of remaining entries are open.
