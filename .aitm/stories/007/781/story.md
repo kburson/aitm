@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 781
 title: "[External adapters C04 prerequisite] Reduce repeated Core Git repository discovery"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/781"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [648, 650]
 created: "2026-12-03T07:13:44Z"
-updated: "2026-12-03T07:13:44Z"
+updated: "2026-12-03T07:16:22Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
