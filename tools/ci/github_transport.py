@@ -124,9 +124,10 @@ class Response(NamedTuple):
     headers: dict[str, str]
     body: bytes
     status: int
+    returncode: int
 
 
-def _response(output: ProcessOutput) -> Response:
+def _response(output: ProcessOutput, *, parse_graphql_errors: bool = False) -> Response:
     boundary = re.search(rb"\r?\n\r?\n", output.stdout)
     lines = (
         output.stdout[: boundary.start()].decode("latin-1").splitlines()
@@ -162,10 +163,14 @@ def _response(output: ProcessOutput) -> Response:
         kind = {401: "authentication", 403: "authorization", 404: "not-found"}[status]
     elif not 200 <= status < 300:
         kind = "provider"
-    elif output.returncode:
+    elif output.returncode and not (
+        parse_graphql_errors and status == 200 and output.returncode == 1
+    ):
         kind = "command"
     else:
-        return Response(headers, output.stdout[boundary.end() :], status)
+        return Response(
+            headers, output.stdout[boundary.end() :], status, output.returncode
+        )
     raise GitHubTransportError(
         kind,
         f"GitHub {kind} failure (HTTP {status})",
@@ -314,7 +319,11 @@ class GhTransport:
         deadline: float,
         limit: int,
         body: bytes | None = None,
+        *,
+        parse_graphql_errors: bool = False,
     ) -> tuple[Response, int]:
+        if parse_graphql_errors and (method != "POST" or endpoint != "graphql"):
+            raise ValueError("Only GraphQL can return a structured command error")
         timeout = deadline - time.monotonic()
         if timeout <= 0:
             raise GitHubTransportError("timeout", "GitHub command timed out")
@@ -341,7 +350,10 @@ class GhTransport:
         )
         if len(output.stdout) > limit:
             raise GitHubTransportError("byte-limit", "GitHub byte limit exceeded")
-        return _response(output), len(output.stdout)
+        return (
+            _response(output, parse_graphql_errors=parse_graphql_errors),
+            len(output.stdout),
+        )
 
     def rest(self, endpoint: str = "", *, max_body: int | None = None) -> bytes:
         limit = self._max_bytes
