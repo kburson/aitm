@@ -10,7 +10,7 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from aitm_core.index import build, schema
+from aitm_core.index import build, schema, storage
 from aitm_core.models.events import EnvelopeError
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.objects import GitCommandError, Repository
@@ -160,6 +160,12 @@ def _story_stream():
     return prefix + outcome + description
 
 
+def _replace_connection(connection, view):
+    storage.SQLITE_INDEX._replace_connection(
+        connection, view.snapshot.tree, view.project
+    )
+
+
 def _files(connection):
     return connection.execute(
         "SELECT path, owner, oid FROM files ORDER BY path"
@@ -223,7 +229,7 @@ def test_initial_build_replaces_legacy_schema_and_projects_tree(
         },
     )
 
-    build.build_connection(connection, view)
+    _replace_connection(connection, view)
 
     assert connection.execute("PRAGMA user_version").fetchone() == (
         schema.INDEX_VERSION,
@@ -297,11 +303,11 @@ def test_initial_build_replaces_legacy_schema_and_projects_tree(
 
 def test_same_tree_reuses_index_without_repository_reads(connection, tree_view):
     initial = tree_view(OLD, {IDEA: "4" * 40}, {IDEA: b"# Grapefruit"})
-    build.build_connection(connection, initial)
+    _replace_connection(connection, initial)
     before = list(connection.iterdump())
     repository = Mock(spec_set=Repository)
 
-    build.build_connection(connection, build.IndexView(OLD, repository, DATABASE))
+    _replace_connection(connection, build.IndexView(OLD, repository, DATABASE))
 
     assert repository.mock_calls == []
     assert list(connection.iterdump()) == before
@@ -319,7 +325,7 @@ def test_incremental_projection_removes_stale_owners(connection, tree_view, diff
             STORY_EVENTS: _story_stream(),
         },
     )
-    build.build_connection(connection, initial)
+    _replace_connection(connection, initial)
     stable_draft = _documents(connection, "drafts")
     new_blobs = {IDEA: b"# Revised idea\nMulberry"}
     changed_paths = [IDEA, GUIDE]
@@ -336,7 +342,7 @@ def test_incremental_projection_removes_stale_owners(connection, tree_view, diff
         diff=(OLD.tree, diff_result),
     )
 
-    build.build_connection(connection, updated)
+    _replace_connection(connection, updated)
 
     assert _indexed_tree(connection) == [(1, NEW.tree)]
     assert _files(connection) == [
@@ -373,7 +379,7 @@ def test_failed_projection_restores_previous_rows(
         {IDEA: "2" * 40, STORY_EVENTS: "3" * 40},
         {IDEA: b"# Old idea\nGrapefruit", STORY_EVENTS: _story_stream()},
     )
-    build.build_connection(connection, initial)
+    _replace_connection(connection, initial)
     before = list(connection.iterdump())
     updated = tree_view(
         NEW,
@@ -383,7 +389,7 @@ def test_failed_projection_restores_previous_rows(
     )
 
     with pytest.raises(error, match=message):
-        build.build_connection(connection, updated)
+        _replace_connection(connection, updated)
 
     assert not connection.in_transaction
     assert list(connection.iterdump()) == before
@@ -404,19 +410,21 @@ def test_file_build_enables_wal_and_closes_connection(monkeypatch, fail):
     failure = RuntimeError("projection failed")
     if fail:
         effects.build_connection.side_effect = failure
-    monkeypatch.setattr(build, "open_index", effects.open_index)
-    monkeypatch.setattr(build, "build_connection", effects.build_connection)
+    monkeypatch.setattr(storage, "open_index", effects.open_index)
+    monkeypatch.setattr(
+        storage.SQLITE_INDEX, "_replace_connection", effects.build_connection
+    )
 
     if fail:
         with pytest.raises(RuntimeError) as raised:
-            build._build_file(view)
+            storage.SQLITE_INDEX._build_file(DATABASE, OLD.tree, view.project)
         assert raised.value is failure
     else:
-        build._build_file(view)
+        storage.SQLITE_INDEX._build_file(DATABASE, OLD.tree, view.project)
 
     assert effects.mock_calls == [
         call.open_index(DATABASE),
         call.open_index().execute("PRAGMA journal_mode = WAL"),
-        call.build_connection(connection, view),
+        call.build_connection(connection, OLD.tree, view.project),
         call.open_index().close(),
     ]
