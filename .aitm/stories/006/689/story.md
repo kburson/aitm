@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 689
 title: "[External adapters R11] Bind installed client callbacks to explicit qualification"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/689"
 parent: 642
 children: []
 blocking: [695, 696, 757]
 blocked-by: [685, 686, 687]
 created: "2026-12-02T14:37:11Z"
-updated: "2026-12-03T06:39:42Z"
+updated: "2026-12-03T06:43:51Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
