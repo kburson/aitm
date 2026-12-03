@@ -5,11 +5,8 @@ import base64
 import json
 import os
 import re
-import select
 import shutil
 import stat
-import subprocess
-import time
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -114,82 +111,6 @@ def decode_json(raw):
         raise Hold("nonfinite JSON number")
 
     return json.loads(raw, object_pairs_hook=unique, parse_constant=nonfinite)
-
-
-def run_bounded(argv, maximum):
-    deadline = time.monotonic() + 90
-    data = bytearray()
-    try:
-        with subprocess.Popen(
-            argv,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        ) as process:
-            try:
-                while True:
-                    remaining = deadline - time.monotonic()
-                    require(
-                        remaining > 0
-                        and select.select([process.stdout], [], [], remaining)[0],
-                        "trusted command timed out",
-                    )
-                    chunk = os.read(
-                        process.stdout.fileno(), min(65536, maximum + 1 - len(data))
-                    )
-                    if not chunk:
-                        break
-                    data.extend(chunk)
-                    require(
-                        len(data) <= maximum, "trusted command output exceeds limit"
-                    )
-                require(
-                    process.wait(timeout=max(0, deadline - time.monotonic())) == 0,
-                    "trusted command failed",
-                )
-            finally:
-                if process.poll() is None:
-                    process.kill()
-    except (OSError, subprocess.TimeoutExpired):
-        raise Hold("trusted command could not complete") from None
-    return bytes(data)
-
-
-class GitHub:
-    def __init__(self, repo):
-        require(
-            isinstance(repo, str)
-            and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
-            and repo.split("/")[1] not in {".", ".."},
-            "invalid GitHub repository name",
-        )
-        self.repo = repo
-        self.url = f"https://github.com/{repo}"
-
-    def command(self, args, maximum):
-        return run_bounded(["gh", *args], maximum)
-
-    def api(self, endpoint, *, paginate=False, limit=MAX_API):
-        path = f"repos/{self.repo}"
-        if endpoint:
-            path += "/" + endpoint
-        args = ["api", "--hostname", "github.com", "--method", "GET", path]
-        if paginate:
-            args.extend(("--paginate", "--slurp"))
-        try:
-            return self.command(args, limit)
-        except Hold as exc:
-            # Endpoint strings only contain validated repository identities and route components.
-            raise Hold(
-                f"GitHub read failed for {endpoint or 'repository'}: {exc}"
-            ) from None
-
-    def document(self, endpoint):
-        return decode_json(self.api(endpoint))
-
-    def pages(self, endpoint, key):
-        pages = decode_json(self.api(endpoint, paginate=True))
-        return complete_pages(pages, key)
 
 
 @dataclass(frozen=True)
@@ -325,11 +246,18 @@ def complete_pages(pages, key):
     return entries
 
 
-class EvidenceGitHub(GitHub):
+class EvidenceGitHub:
     """REST resources used by CI evidence readers."""
 
     def __init__(self, repo: str, *, transport: GhTransport | None = None):
-        super().__init__(repo)
+        require(
+            isinstance(repo, str)
+            and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
+            and repo.split("/")[1] not in {".", ".."},
+            "invalid GitHub repository name",
+        )
+        self.repo = repo
+        self.url = f"https://github.com/{repo}"
         self._transport = transport
 
     def _client(self) -> GhTransport:
@@ -368,6 +296,18 @@ class EvidenceGitHub(GitHub):
     def compare_commits(self, base: str, head: str) -> dict:
         require(digest(base) and digest(head), "invalid comparison commit")
         return self.document(f"compare/{base}...{head}")
+
+    def git_ref(self, ref: str) -> dict:
+        require(
+            isinstance(ref, str)
+            and ref.startswith("refs/")
+            and branch_name(ref.removeprefix("refs/")),
+            "invalid GitHub ref name",
+        )
+        return self.document("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
+
+    def ci_workflow(self) -> dict:
+        return self.document("actions/workflows/ci.yml")
 
     def git_commit(self, sha: str) -> dict:
         require(digest(sha), "invalid Git object identity")
@@ -478,7 +418,7 @@ def branch_name(value):
 
 
 def check_ref(github, ref, sha, context):
-    document = github.document("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
+    document = github.git_ref(ref)
     require(
         document["ref"] == ref
         and document["object"]["sha"] == sha
@@ -488,7 +428,7 @@ def check_ref(github, ref, sha, context):
 
 
 def live_pull(github, number, target):
-    repository = github.document("")
+    repository = github.repository()
     require(
         repository["visibility"] == "public"
         and repository["full_name"] == github.repo
@@ -534,7 +474,7 @@ def live_pull(github, number, target):
 
 
 def canonical_workflow(github):
-    workflow = github.document("actions/workflows/ci.yml")
+    workflow = github.ci_workflow()
     require(
         workflow["path"] == WORKFLOW
         and workflow["state"] == "active"
@@ -698,7 +638,7 @@ def verify_jobs(github, pull, selected, started, suite, required):
 
 
 def commit(github, sha):
-    return _commit_document(github.document(f"git/commits/{sha}"), sha)
+    return github.git_commit(sha)
 
 
 def _commit_document(node, sha):
@@ -710,7 +650,7 @@ def _commit_document(node, sha):
 
 
 def tree_entries(github, tree):
-    return _tree_document(github.document(f"git/trees/{tree}?recursive=1"), tree)
+    return github.git_tree_entries(tree)
 
 
 def _tree_document(document, tree):
@@ -755,7 +695,7 @@ def regular_blob(entries, path):
 
 
 def blob(github, identity):
-    return _blob_document(github.document(f"git/blobs/{identity}"), identity)
+    return github.git_blob(identity)
 
 
 def _blob_document(data, identity):
