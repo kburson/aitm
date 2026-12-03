@@ -149,10 +149,10 @@ class Workspace:
         return self._lookup(scope)
 
     def _lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
-        try:
-            value = Binding.model_validate_json(self._record(scope).read_bytes())
-        except FileNotFoundError:
+        raw = self._read_binding_bytes(self._record(scope).name)
+        if raw is None:
             return None
+        value = Binding.model_validate_json(raw)
         if value.scope != scope or value.anchor != self.installation.store:
             raise BindingConflict(
                 "Binding authority belongs to another scope or routing anchor."
@@ -167,8 +167,9 @@ class Workspace:
         return value
 
     def entity_scope(self, handle: str, identity: str) -> EntityRef:
-        for path in self.state.glob("*.json"):
-            record = Binding.model_validate_json(path.read_bytes())
+        for path in self.filesystem.list_binding_records(self.state):
+            raw, _ = self.filesystem.read_stable(self.state, path)
+            record = Binding.model_validate_json(raw)
             if (
                 record.identity == identity
                 and record.anchor == self.installation.store
