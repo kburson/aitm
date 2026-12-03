@@ -324,8 +324,10 @@ class BundleStorage:
     manifest_metadata: dict[str, int] = field(default_factory=dict)
     manifest_acl_refused: bool = False
 
-    def pin(self, path):
+    def pin(self, path, *, filesystem=None):
         assert path in self.directories
+        if filesystem is not None:
+            assert filesystem is self and path == SOURCE
         if path not in self.descriptors:
             self.descriptors.append(path)
         return nullcontext(Directory(path, self))

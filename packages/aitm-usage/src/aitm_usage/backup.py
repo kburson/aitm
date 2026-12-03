@@ -428,12 +428,13 @@ def _verify_bundle(
     ):
         raise BackupError("Unsupported restore schema")
     store = _private_store(staging)
+    selected = _filesystem
     with (
-        _pin_directory(_absolute(source)) as bundle,
+        _pin_directory(_absolute(source), filesystem=selected) as bundle,
         _private_child(bundle, STORE_NAME, create=False) as original,
         _pin_directory(staging) as staged,
     ):
-        if original is None or set(_filesystem.list_entries(original.fd)) != {
+        if original is None or set(selected.list_entries(original.fd)) != {
             DATABASE_NAME,
             KEY_NAME,
         }:
@@ -449,11 +450,11 @@ def _verify_bundle(
         if len(names) > 1:
             top_level.add(ANCHORS_NAME)
             with _private_child(bundle, ANCHORS_NAME, create=False) as anchors:
-                if anchors is None or set(_filesystem.list_entries(anchors.fd)) != {
+                if anchors is None or set(selected.list_entries(anchors.fd)) != {
                     Path(name).name for name in names if name != REGISTRATION_NAME
                 }:
                     raise BackupError("Unexpected backup anchor authority")
-        if set(_filesystem.list_entries(bundle.fd)) != top_level:
+        if set(selected.list_entries(bundle.fd)) != top_level:
             raise BackupError("Unexpected backup bundle files")
         authority = _authority(bundle, names)
         manifest, receipt = _manifest(
@@ -462,10 +463,10 @@ def _verify_bundle(
         # Compare the complete authenticated manifest with the copied bytes.
         # Read by fd, with a bound derived from the expected manifest, so a
         # legitimate project with many accepted anchors can still be restored.
-        fd = _filesystem.open_read_at(bundle.fd, _MANIFEST)
-        with _filesystem.reader(fd) as stream:
-            _private(_filesystem.descriptor_info(fd), filesystem=_filesystem)
-            _check_acl(fd, filesystem=_filesystem)
+        fd = selected.open_read_at(bundle.fd, _MANIFEST)
+        with selected.reader(fd) as stream:
+            _private(selected.descriptor_info(fd), filesystem=selected)
+            _check_acl(fd, filesystem=selected)
             if stream.read(len(manifest) + 1) != manifest:
                 raise BackupError("Backup manifest does not match its verified bytes")
         _write_authority(staged, authority)
