@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 742
 title: "[External adapters H11 prerequisite] Land the pinned CI artifact custody entry point"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/742"
 parent: 642
 children: []
 blocking: [677]
 blocked-by: [668, 673]
 created: "2026-12-03T05:04:24Z"
-updated: "2026-12-03T05:11:13Z"
+updated: "2026-12-03T05:40:36Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -36,3 +36,5 @@ Land an independently pinnable entry point for typed Actions artifact metadata a
 - [ ] Exercise artifact/run substitution, receipt mismatch and missing pin with credentialless evidence fixtures.
 - [ ] Preserve the exact artifact, attempt, runner and job bindings expected by current consumers.
 - [ ] Pass independent review, exact signed candidate checks and exact landed trunk validation.
+
+[Independent source review](plan/source-review.md).
