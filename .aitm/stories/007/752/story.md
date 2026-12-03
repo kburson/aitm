@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 752
 title: "[External adapters C04 prerequisite] Bring the installed Windows effort witness within the Git process budget"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/752"
 parent: 642
 children: []
 blocking: [664, 694]
 blocked-by: [652]
 created: "2026-12-03T05:54:56Z"
-updated: "2026-12-03T06:10:51Z"
+updated: "2026-12-03T06:15:04Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
