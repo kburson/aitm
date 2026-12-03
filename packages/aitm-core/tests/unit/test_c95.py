@@ -398,14 +398,18 @@ def managed_selection(request, execution_boundary, monkeypatch, tmp_path):
         (*baseline_argv, "--", failure): (b"selected failure\n", 7),
     }
 
-    def launch(argv, *, cwd, env, stdin, stdout, stderr, start_new_session):
-        assert argv in allowed and cwd == capture_paths[-1]
-        assert env["UV_PROJECT_ENVIRONMENT"] == str(provisions[-1].directory)
-        assert stdin == run.DEVNULL and start_new_session
-        output, status = allowed[argv]
-        stdout.write(output)
-        launches.append((argv, status))
-        return SimpleNamespace(wait=lambda: status)
+    def launch(process, stdout, stderr):
+        from aitm_core.verification.process import ProcessResult
+
+        assert process.argv in allowed and process.cwd == capture_paths[-1]
+        assert process.environment["UV_PROJECT_ENVIRONMENT"] == str(
+            provisions[-1].directory
+        )
+        output, status = allowed[process.argv]
+        stdout.write_bytes(output)
+        stderr.write_bytes(b"")
+        launches.append((process.argv, status))
+        return lambda: ProcessResult(status)
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(test_cli, "Repository", lambda *_: repo)
@@ -423,7 +427,9 @@ def managed_selection(request, execution_boundary, monkeypatch, tmp_path):
     monkeypatch.setattr(run, "capture_inputs", capture_inputs)
     monkeypatch.setattr(run, "provision", provision)
     monkeypatch.setattr(run, "validate_environment", validate)
-    monkeypatch.setattr(run, "Popen", launch)
+    monkeypatch.setattr(
+        run, "NativeVerificationProcess", lambda: SimpleNamespace(start=launch)
+    )
     if assurance == "contained":
 
         def contained_lane(selected_assurance):
