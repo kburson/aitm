@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 811
 title: "[External adapters R11 journal follow-up] Separate paired journal restart policy from native transcript custody"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/811"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [757, 778, 693]
 created: "2026-12-03T10:32:23Z"
-updated: "2026-12-03T10:34:18Z"
+updated: "2026-12-03T10:40:28Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
