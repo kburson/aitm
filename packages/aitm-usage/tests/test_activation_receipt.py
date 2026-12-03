@@ -819,8 +819,6 @@ def _observe_export_snapshots(snapshots, monkeypatch):
     from io import BytesIO
     from types import SimpleNamespace
 
-    from aitm_usage import export
-
     folders = dict(enumerate(snapshots, 1))
     entries = {
         (parent, name): (index, snapshots[folder][name])
@@ -841,24 +839,23 @@ def _observe_export_snapshots(snapshots, monkeypatch):
     def file_stat(directory, name):
         return file_status(entries[directory, name][0])
 
+    filesystem = SimpleNamespace(
+        list_entries=lambda fd: tuple(snapshots[folders[fd]]),
+        open_read_at=file_open,
+        reader=lambda fd: BytesIO(by_descriptor[fd]),
+        descriptor_info=file_status,
+        entry_info=file_stat,
+        effective_uid=os.geteuid,
+        check_acl=lambda fd, *, ancestor: None,
+    )
     pins = {
-        folder: SimpleNamespace(fd=fd, identities=((1, fd),), check=Mock())
+        folder: SimpleNamespace(
+            fd=fd, identities=((1, fd),), check=Mock(), filesystem=filesystem
+        )
         for fd, folder in folders.items()
     }
     monkeypatch.setattr(
         qualification, "_pin_directory", lambda path: nullcontext(pins[path])
-    )
-    monkeypatch.setattr(export, "_check_acl", Mock())
-    monkeypatch.setattr(
-        export,
-        "_filesystem",
-        SimpleNamespace(
-            list_entries=lambda fd: tuple(snapshots[folders[fd]]),
-            open_read_at=file_open,
-            reader=lambda fd: BytesIO(by_descriptor[fd]),
-            descriptor_info=file_status,
-            entry_info=file_stat,
-        ),
     )
     return pins
 

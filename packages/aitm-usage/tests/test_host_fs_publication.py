@@ -343,10 +343,18 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     files = {"manifest.json": b"data"}
     with pytest.raises(export.ExportError, match="Unable to publish export snapshot"):
         export._publish_staged(
-            container, parent.fd, parent.path / "snapshot", ((1, 1),), files
+            container,
+            parent.fd,
+            parent.path / "snapshot",
+            ((1, 1),),
+            files,
+            filesystem=export._filesystem,
         )
     private_child.assert_called_once_with(
-        container.fd, container.path / "snapshot", container.identities
+        container.fd,
+        container.path / "snapshot",
+        container.identities,
+        filesystem=export._filesystem,
     )
     write_snapshot.assert_called_once_with(staged, files)
     unlink.assert_called_once_with(staged.fd, "manifest.json")

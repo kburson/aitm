@@ -669,7 +669,9 @@ def test_refuses_unsafe_or_different_destination(
         before = dict(metadata.entries)
         open_parent = Mock(side_effect=AssertionError("Linked export ancestor opened"))
         monkeypatch.setattr(
-            export, "_filesystem", SimpleNamespace(open_directory=open_parent)
+            export,
+            "_filesystem",
+            Mock(wraps=store._filesystem, open_directory=open_parent),
         )
         with pytest.raises(ExportError, match="Invalid export snapshot or destination"):
             export_as_of(
@@ -693,7 +695,8 @@ def test_refuses_unsafe_or_different_destination(
         monkeypatch.setattr(
             export,
             "_filesystem",
-            SimpleNamespace(
+            Mock(
+                wraps=store._filesystem,
                 open_directory=open_parent,
                 descriptor_info=lambda fd: parent_info,
                 entry_info=lambda directory, name: destination.lstat(),
@@ -763,11 +766,14 @@ def _assert_observed_destination_conflict(monkeypatch, card, *, competing=False)
             close=Mock(),
         ),
     )
+    pin.filesystem = export._filesystem
     with pytest.raises(export.ExportError, match="Conflicting export destination"):
         export.export_as_of(LedgerView(PROJECT, 0, (), ()), card, destination)
     open_parent.assert_called_once_with(destination.parent)
     stat_destination.assert_called_once_with(9, destination.name)
-    export._pin_directory.assert_called_once_with(destination)
+    export._pin_directory.assert_called_once_with(
+        destination, filesystem=export._filesystem
+    )
     if competing:
         publish.assert_called_once_with(15, "snapshot", 9, destination.name)
         assert stage.call_count == 2
@@ -790,7 +796,8 @@ def _observe_competing_publication(
     staged = SimpleNamespace(fd=16, identities=(*container.identities, (1, 5)))
 
     @contextmanager
-    def stage(parent_fd, path, identities):
+    def stage(parent_fd, path, identities, *, filesystem):
+        assert filesystem is export._filesystem
         if parent_fd == 9:
             assert path.parent == destination.parent and path.name.startswith(
                 ".export-"
@@ -1044,42 +1051,81 @@ def test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesy
 ):
     from aitm_usage import export
 
-    directory = SimpleNamespace(fd=11, check=Mock())
+    destination = Path("/fixture/export")
     name = "usage.jsonl"
     payload = b'{"count":1}\n'
-    original = SimpleNamespace(st_dev=1, st_ino=7, st_size=len(payload))
-    changed = SimpleNamespace(st_dev=1, st_ino=8, st_size=len(payload))
-    file = SimpleNamespace(read=Mock(return_value=payload))
-    filesystem = SimpleNamespace(
-        list_entries=Mock(return_value=(name,)),
-        open_read_at=Mock(return_value=22),
-        reader=Mock(return_value=nullcontext(file)),
-        descriptor_info=Mock(return_value=original),
-        entry_info=Mock(return_value=original),
-    )
-    private = Mock()
-    acl = Mock()
-    monkeypatch.setattr(export, "_filesystem", filesystem)
-    monkeypatch.setattr(export, "_private", private)
-    monkeypatch.setattr(export, "_check_acl", acl)
-    export._check_snapshot(directory, {name: payload})
-    assert filesystem.list_entries.call_args_list == [call(11), call(11)]
-    filesystem.open_read_at.assert_called_once_with(11, name)
-    filesystem.reader.assert_called_once_with(22)
-    filesystem.entry_info.assert_called_once_with(11, name)
-    file.read.assert_called_once_with(len(payload) + 1)
-    private.assert_called_once_with(original)
-    acl.assert_called_once_with(22)
-    directory.check.assert_called_once_with()
+    uid = 917
+    parent, snapshot, source = object(), object(), object()
 
-    filesystem.entry_info.return_value = changed
+    def status(inode, mode, size=0):
+        return os.stat_result((mode, inode, 1, 1, uid, 0, size, 0, 0, 0))
+
+    directories = {
+        path: status(inode, stat.S_IFDIR | 0o700)
+        for inode, path in enumerate((*reversed(destination.parents), destination), 1)
+    }
+    original = status(7, stat.S_IFREG | 0o600, len(payload))
+    changed = status(8, stat.S_IFREG | 0o600, len(payload))
+    handles = {
+        parent: directories[destination.parent],
+        snapshot: directories[destination],
+        source: original,
+    }
+    file = SimpleNamespace(read=Mock(return_value=payload))
+
+    def path_info(path):
+        if path not in directories:
+            raise FileNotFoundError(path)
+        return directories[path]
+
+    def entry_info(directory, entry):
+        assert entry == (destination.name if directory is parent else name)
+        return {parent: directories[destination], snapshot: original}[directory]
+
+    filesystem = SimpleNamespace(
+        effective_uid=lambda: uid,
+        path_info=Mock(side_effect=path_info),
+        open_directory=Mock(
+            side_effect={destination.parent: parent, destination: snapshot}.__getitem__
+        ),
+        close=Mock(),
+        check_acl=Mock(),
+        list_entries=Mock(return_value=(name,)),
+        open_read_at=Mock(return_value=source),
+        reader=Mock(return_value=nullcontext(file)),
+        descriptor_info=Mock(side_effect=handles.__getitem__),
+        entry_info=Mock(side_effect=entry_info),
+        sync=Mock(),
+    )
+
+    class UnselectedFilesystem:
+        def __getattr__(self, name):
+            pytest.fail(f"export used the unselected ledger filesystem for {name}")
+
+    monkeypatch.setattr(store, "_filesystem", UnselectedFilesystem())
+    monkeypatch.setattr(export, "_filesystem", filesystem)
+    export._publish(destination, {name: payload})
+    assert filesystem.list_entries.call_args_list == [call(snapshot), call(snapshot)]
+    filesystem.open_read_at.assert_called_once_with(snapshot, name)
+    filesystem.reader.assert_called_once_with(source)
+    filesystem.entry_info.assert_any_call(snapshot, name)
+    file.read.assert_called_once_with(len(payload) + 1)
+    filesystem.check_acl.assert_any_call(source, ancestor=False)
+    filesystem.check_acl.assert_any_call(snapshot, ancestor=False)
+    filesystem.check_acl.assert_any_call(destination.parent, ancestor=True)
+    filesystem.sync.assert_called_once_with(parent)
+    assert filesystem.close.call_args_list == [call(snapshot), call(parent)]
+
+    filesystem.entry_info.side_effect = lambda directory, entry: (
+        entry_info(directory, entry) if directory is parent else changed
+    )
     with pytest.raises(export.ExportError, match="Conflicting export destination"):
-        export._check_snapshot(directory, {name: payload})
-    filesystem.entry_info.return_value = original
+        export._publish(destination, {name: payload})
+    filesystem.entry_info.side_effect = entry_info
     file.read.return_value = payload.replace(b"1", b"2")
     with pytest.raises(export.ExportError, match="Conflicting export destination"):
-        export._check_snapshot(directory, {name: payload})
-    directory.check.assert_called_once_with()
+        export._publish(destination, {name: payload})
+    filesystem.sync.assert_called_once_with(parent)
 
 
 def test_exact_replay_resyncs_parent_after_interrupted_publication(
@@ -1097,7 +1143,8 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
     published_files = {}
 
     @contextmanager
-    def new_private_child(parent_fd, path, identities):
+    def new_private_child(parent_fd, path, identities, *, filesystem):
+        assert filesystem is export._filesystem
         if parent_fd == 9:
             assert path.parent == destination.parent and path.name.startswith(
                 ".export-"
