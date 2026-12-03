@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 668
 title: "[External adapters H02] Route PR and Actions evidence reads through typed REST operations"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/668"
 parent: 642
 children: []
 blocking: [675, 677]
 blocked-by: [667]
 created: "2026-12-02T14:36:57Z"
-updated: "2026-12-03T03:59:36Z"
+updated: "2026-12-03T04:04:08Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
