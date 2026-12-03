@@ -18,6 +18,7 @@ import pytest
 
 from aitm_usage.ledger import Ledger, LedgerIdentity
 from aitm_usage.monitor_registry import _ServiceEvidence
+from aitm_usage.sources.transcript_directory import TranscriptDirectoryEntry
 from aitm_usage.types import (
     Eligibility,
     LedgerBatch,
@@ -224,17 +225,17 @@ class NativeDirectoryMetadata:
             )
             if child.parent == path
         ]
-        return nullcontext(iter(entries))
+        return nullcontext(TranscriptDirectoryEntry(entry) for entry in entries)
 
-    def open_directory(self, name, flags, *, dir_fd):
-        assert flags == scanner._DIRECTORY_FLAGS
-        path = self.descriptors[dir_fd] / name
+    def open_anchor(self, anchor):
+        return self.files._identity(Path(anchor))
+
+    def open_child(self, directory, name):
+        path = self.descriptors[directory] / name
         assert path in self.descriptors.values()
         return self.files._identity(path)
 
     def open(self, name, flags, *, dir_fd):
-        if flags == scanner._DIRECTORY_FLAGS:
-            return self.open_directory(name, flags, dir_fd=dir_fd)
         assert flags == scanner._FILE_FLAGS
         path = self.descriptors[dir_fd] / name
         if path in self.symlinks:
@@ -275,10 +276,21 @@ class NativeDirectoryMetadata:
         monkeypatch.setattr(scanner, "_directory", self.directory)
         monkeypatch.setattr(scanner, "_probe", self.snapshot)
         monkeypatch.setattr(scanner, "_reprobe", self.snapshot)
+        monkeypatch.setattr(
+            scanner,
+            "_directory_filesystem",
+            SimpleNamespace(
+                open_anchor=self.open_anchor,
+                open_child=self.open_child,
+                close=self.close,
+                descriptor_info=self.fstat,
+                entry_info=lambda fd, name: self.stat(
+                    name, dir_fd=fd, follow_symlinks=False
+                ),
+                scan=self.scandir,
+            ),
+        )
         monkeypatch.setattr(scanner.os, "fstat", self.fstat)
-        monkeypatch.setattr(scanner.os, "scandir", self.scandir)
-        monkeypatch.setattr(scanner.os, "open", self.open_directory)
-        monkeypatch.setattr(scanner.os, "close", self.close)
         monkeypatch.setattr(scanner.os, "stat", self.stat)
         if native_file_reads:
             for name, operation in _NATIVE_FILE_READS.items():

@@ -326,7 +326,7 @@ def complete_pages(pages, key):
 
 
 class EvidenceGitHub(GitHub):
-    """REST resources used by PR, scheduled and fast-story evidence readers."""
+    """REST resources used by CI evidence readers."""
 
     def __init__(self, repo: str, *, transport: GhTransport | None = None):
         super().__init__(repo)
@@ -353,6 +353,13 @@ class EvidenceGitHub(GitHub):
         except GitHubTransportError as exc:
             raise Hold(f"GitHub read failed for {endpoint}: {exc}") from None
         return complete_pages(pages, key)
+
+    def repository(self) -> dict:
+        return self.document("")
+
+    def branch(self, name: str) -> dict:
+        require(branch_name(name), "invalid GitHub branch name")
+        return self.document(f"branches/{quote(name, safe='')}")
 
     def pull_request(self, number: int) -> dict:
         require(positive(number), "invalid pull request number")

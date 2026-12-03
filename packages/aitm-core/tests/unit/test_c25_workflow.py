@@ -2,13 +2,12 @@
 
 import json
 from datetime import UTC, datetime
-from types import SimpleNamespace
 
 from aitm_core.cli import review_turns
 from aitm_core.events import core_reducers, fold
 from aitm_core.reviews import patches
 from tests.support.c07 import PLANNING
-from tests.support.c26 import PatchProcess
+from tests.support.c26 import PatchReplay
 from tests.support.workspace_publication import (
     workspace_publication as workspace_publication,
 )
@@ -60,7 +59,7 @@ def test_live_backfill_same_fact(publication_workspace, tmp_path, monkeypatch):
         "--installation",
         str(fixture.descriptor),
     )
-    process = PatchProcess(repo.root)
+    replay = PatchReplay(repo.root)
 
     def select_repo(path, ref):
         assert path == repo.root and ref == PLANNING
@@ -73,7 +72,7 @@ def test_live_backfill_same_fact(publication_workspace, tmp_path, monkeypatch):
 
     monkeypatch.setattr(review_turns, "Repository", select_repo)
     monkeypatch.setattr(review_turns, "load_installation", load_installation)
-    monkeypatch.setattr(patches, "subprocess", SimpleNamespace(run=process.run))
+    monkeypatch.setattr(patches, "GitRuntime", lambda: replay)
 
     def invoke(command, *fields):
         return fixture.cli(repo.root, "review", command, *fields, *options)
@@ -99,7 +98,7 @@ def test_live_backfill_same_fact(publication_workspace, tmp_path, monkeypatch):
     folder = scratch / "bundle"
     _bundle(folder)
     patch = (folder / "patch-000.diff").read_bytes()
-    process.register(patch, DOC, None, FUR)
+    replay.register(patch, DOC, None, FUR)
     mapping = scratch / "mapping.json"
     mapping.write_text(
         json.dumps(
@@ -166,5 +165,5 @@ def test_live_backfill_same_fact(publication_workspace, tmp_path, monkeypatch):
     assert final.opening == initial.opening
     assert final.completion.started_at == initial.opening.opened_at
     assert final.turns[(1, "reviewer")].start_basis == "unknown"
-    assert process.observed == {patch}
+    assert replay.observed == {patch}
     assert fur.read_bytes() == FUR
