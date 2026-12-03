@@ -381,10 +381,8 @@ class TiaRepository:
         match args:
             case ("--version",):
                 return b"git version 2.50.0\n"
-            case ("rev-parse", "--show-toplevel"):
-                return os.fsencode(self.root) + b"\n"
-            case ("rev-parse", "--show-object-format"):
-                return b"sha1\n"
+            case ("rev-parse", "--show-object-format", "--show-toplevel"):
+                return b"sha1\n" + os.fsencode(self.root) + b"\n"
             case ("rev-parse", "--verify", "--end-of-options", ref):
                 assert ref.endswith("^{commit}")
                 oid = ref.removesuffix("^{commit}")
