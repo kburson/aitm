@@ -46,3 +46,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Trunk PR #708](https://github.com/kburson/aitm/pull/708).
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T03:22:09Z` and the exact landed tree.
