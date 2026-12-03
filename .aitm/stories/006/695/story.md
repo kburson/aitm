@@ -48,3 +48,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Usage filesystem and SQLite residual triage](plan/usage-residual-triage.md) records observed ownership, candidate native witnesses, and the remaining scoped calls.
 
 [CI incident test dispositions](plan/ci-incident-test-disposition.md) cover all 15 currently integrated nodes and their required native or fake successor.
+
+[Exact Linux Core duration sample](plan/core-linux-duration-sample.json) joins every stable integration node to the matching hosted duration and host outcome. This supplies a provisional input for the final matched refresh. [Hosted Core run](https://github.com/kburson/aitm/actions/runs/47111732568).
