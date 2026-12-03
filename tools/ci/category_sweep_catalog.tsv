@@ -3413,3 +3413,12 @@ tools/ci/tests/test_file_checks.py::test_markdown_cli_passes_only_literal_paths_
 tools/ci/tests/test_file_checks.py::test_yaml_cli_pins_config_and_does_not_treat_a_path_as_an_option	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_restore_unit.py::test_acknowledgment_requires_exact_retained_receipt_bytes[listed-then-missing]	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_publish_requires_actions_token_before_constructing_writable_store	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_cli_blocks_missing_qualification_token_before_transport	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_exact_mutation_readbacks_restore_all_known_fixture_state	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_foreign_branch_change_stops_cleanup_without_overwriting	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_manifest_rejects_unapproved_or_overbroad_coordinates	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_preflight_follows_exact_outer_cursor_and_ref_without_mutation	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_stale_mapping_or_missing_capability_stops_before_mutation	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unacknowledged_commit_is_not_adopted_as_a_cleanup_head	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unacknowledged_field_change_is_observed_and_restored	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unexpected_field_readback_stops_without_retrying_cleanup	fast-unit	yes	yes
