@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 819
 title: "[External adapters H02 replay controls follow-up] Read trusted CI replay controls through selected filesystem"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/819"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [777]
 created: "2026-12-03T12:19:08Z"
-updated: "2026-12-03T12:27:24Z"
+updated: "2026-12-03T12:30:12Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -24,3 +24,5 @@ Part of #642 and required for #695. Depends on #777. Follow the [accepted design
 **Delivery target** · One independently reviewed PR to `trunk`
 
 Use selected regular-file reads for replay workflow, Python gate and policy bytes. Preserve exact local/provider comparison and fail closed for incomplete or unsafe inputs. Keep replay policy in credentialless fake-backed tests and reuse native filesystem evidence.
+
+[Independent source review](plan/source-review.md).
