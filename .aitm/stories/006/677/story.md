@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/677"
 parent: 642
 children: []
 blocking: [695]
-blocked-by: [668, 673]
+blocked-by: [668, 673, 742]
 created: "2026-12-02T14:37:03Z"
 updated: "2026-12-03T05:03:07Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -25,7 +25,7 @@ Part of #642. Follow the [accepted design and exact-digest reviews](https://gith
 **Interface** · GitHub Actions trust
 **Estimate** · 4 active hours
 **Delivery target** · One story PR directly to `trunk`
-**Prerequisites** · H07, H02
+**Prerequisites** · H07, H02, and the [pinned artifact custody entry point #742](https://github.com/kburson/aitm/issues/742)
 
 ## Scope
 
