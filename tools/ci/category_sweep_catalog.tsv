@@ -3235,3 +3235,14 @@ tools/ci/tests/test_ci_artifact_custody.py::test_attempt_timing_binds_attempt_jo
 tools/ci/tests/test_ci_artifact_custody.py::test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_missing_or_substituted_sibling_pin_is_refused_before_loading	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_checkout_free_entry_loads_only_the_pinned_sibling	local-integration	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution7]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution8]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution9]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[run-id-bool]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[run-id-float]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[run-attempt-bool]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[run-attempt-float]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-run-id-bool]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-run-id-float]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-attempt-bool]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-attempt-float]	fast-unit	yes	yes

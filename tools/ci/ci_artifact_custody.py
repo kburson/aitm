@@ -36,6 +36,10 @@ def _positive(value):
     return type(value) is int and value > 0
 
 
+def _matches_id(value, expected: int) -> bool:
+    return _positive(value) and value == expected
+
+
 @dataclass(frozen=True)
 class Attempt:
     run: int
@@ -78,7 +82,7 @@ class ActionsReads:
     def authorize(
         self, attempt: Attempt, lane: str, artifact_id: int, digest: str
     ) -> Artifact:
-        pin = digest.removeprefix("sha256:")
+        pin = digest.removeprefix("sha256:") if isinstance(digest, str) else ""
         if (
             not _positive(artifact_id)
             or lane not in _LANES
@@ -88,13 +92,11 @@ class ActionsReads:
         data = self._document(f"actions/artifacts/{artifact_id}")
         link, size = data.get("workflow_run"), data.get("size_in_bytes")
         if (
-            type(data.get("id")) is not int
-            or data["id"] != artifact_id
+            not _matches_id(data.get("id"), artifact_id)
             or not isinstance(link, dict)
-            or type(link.get("id")) is not int
-            or link["id"] != attempt.run
-            or link.get("repository_id") != self.repository_id
-            or link.get("head_repository_id") != self.repository_id
+            or not _matches_id(link.get("id"), attempt.run)
+            or not _matches_id(link.get("repository_id"), self.repository_id)
+            or not _matches_id(link.get("head_repository_id"), self.repository_id)
             or data.get("name") != f"aitm-ci-{lane}-a{attempt.number}"
             or data.get("digest") != f"sha256:{pin}"
             or data.get("expired") is not False
@@ -104,13 +106,10 @@ class ActionsReads:
             raise CustodyError("artifact metadata disagrees with the receipt")
         return Artifact(artifact_id, pin, size)
 
-    def archive(self, artifact: Artifact) -> bytes:
-        if (
-            not _positive(artifact.id)
-            or not _positive(artifact.size)
-            or _SHA256.fullmatch(artifact.digest) is None
-        ):
-            raise CustodyError("invalid artifact receipt")
+    def archive(
+        self, attempt: Attempt, lane: str, artifact_id: int, digest: str
+    ) -> bytes:
+        artifact = self.authorize(attempt, lane, artifact_id, digest)
         try:
             raw = self._transport.rest(
                 f"actions/artifacts/{artifact.id}/zip", max_body=artifact.size
@@ -128,7 +127,9 @@ class ActionsReads:
 
     def attempt(self, attempt: Attempt) -> dict:
         data = self._document(attempt.route)
-        if data.get("id") != attempt.run or data.get("run_attempt") != attempt.number:
+        if not _matches_id(data.get("id"), attempt.run) or not _matches_id(
+            data.get("run_attempt"), attempt.number
+        ):
             raise CustodyError("provider run disagrees with the requested attempt")
         return data
 
@@ -144,7 +145,8 @@ class ActionsReads:
             or not all(isinstance(page, dict) for page in pages)
             or type(count := pages[0].get("total_count")) is not int
             or any(
-                page.get("total_count") != count
+                type(page.get("total_count")) is not int
+                or page["total_count"] != count
                 or not isinstance(page.get("jobs"), list)
                 for page in pages
             )
@@ -153,8 +155,8 @@ class ActionsReads:
         jobs = tuple(job for page in pages for job in page["jobs"])
         if len(jobs) != count or any(
             not isinstance(job, dict)
-            or job.get("run_id") != attempt.run
-            or job.get("run_attempt") != attempt.number
+            or not _matches_id(job.get("run_id"), attempt.run)
+            or not _matches_id(job.get("run_attempt"), attempt.number)
             for job in jobs
         ):
             raise CustodyError("provider jobs disagree with the requested attempt")
@@ -176,8 +178,8 @@ class ActionsReads:
                 isinstance(run, dict)
                 and artifact.get("name") == key
                 and artifact.get("expired") is False
-                and run.get("repository_id") == self.repository_id
-                and run.get("head_repository_id") == self.repository_id
+                and _matches_id(run.get("repository_id"), self.repository_id)
+                and _matches_id(run.get("head_repository_id"), self.repository_id)
                 and _positive(run.get("id"))
             ):
                 seen[run["id"]] = None
@@ -187,12 +189,14 @@ class ActionsReads:
         if not _positive(run):
             raise CustodyError("invalid Actions run")
         data = self._document(f"actions/runs/{run}")
-        if data.get("id") != run:
+        if not _matches_id(data.get("id"), run) or not _positive(
+            data.get("run_attempt")
+        ):
             raise CustodyError("provider run disagrees with the requested run")
         return data
 
     def workflow_blob(self, head: str) -> str:
-        if _OID.fullmatch(head) is None:
+        if not isinstance(head, str) or _OID.fullmatch(head) is None:
             raise CustodyError("invalid prior workflow revision")
         value = self._document(f"contents/{_WORKFLOW}?ref={head}").get("sha")
         if not isinstance(value, str) or _OID.fullmatch(value) is None:
@@ -251,7 +255,7 @@ def restored_stamp(
     match = _STAMP.fullmatch(key)
     if (
         match is None
-        or int(match[1]) != pull
+        or not _matches_id(pull, int(match[1]))
         or match[2] != base
         or not _positive(current_run)
         or _OID.fullmatch(workflow) is None
@@ -272,14 +276,15 @@ def restored_stamp(
                 or run["event"] != "pull_request"
                 or run["status"] != "completed"
                 or run["conclusion"] != "success"
-                or run["repository"]["id"] != repo
-                or run["head_repository"]["id"] != repo
+                or not _matches_id(run["repository"]["id"], repo)
+                or not _matches_id(run["head_repository"]["id"], repo)
                 or not any(
-                    link["number"] == pull
+                    _matches_id(link["number"], pull)
                     and link["base"]["sha"] == base
                     and link["base"]["ref"] == target
                     and link["head"]["ref"] == branch
-                    and link["head"]["repo"]["id"] == link["base"]["repo"]["id"] == repo
+                    and _matches_id(link["head"]["repo"]["id"], repo)
+                    and _matches_id(link["base"]["repo"]["id"], repo)
                     for link in run["pull_requests"]
                 )
                 or reads.workflow_blob(run["head_sha"]) != workflow

@@ -64,6 +64,12 @@ class FixtureTransport:
         {"digest": "sha256:" + "0" * 64},
         {"expired": True},
         {"size_in_bytes": 2**21 + 1},
+        {"id": 42.0},
+        {"workflow_run": ARTIFACT["workflow_run"] | {"id": float(RUN)}},
+        {
+            "workflow_run": ARTIFACT["workflow_run"]
+            | {"repository_id": float(REPOSITORY)}
+        },
     ],
 )
 def test_collector_authority_refuses_substituted_provider_metadata(substitution):
@@ -78,12 +84,28 @@ def test_archive_requires_exact_authorized_bytes_and_digest():
     archive = f"{metadata}/zip"
     transport = FixtureTransport({metadata: ARTIFACT, archive: BODY})
     reads = ActionsReads(transport, REPOSITORY)
-    custody = reads.authorize(ATTEMPT, "collector", 42, f"sha256:{DIGEST}")
-    assert reads.archive(custody) == BODY
+    assert reads.archive(ATTEMPT, "collector", 42, f"sha256:{DIGEST}") == BODY
     assert transport.calls == [(metadata, None), (archive, len(BODY))]
     transport.routes[archive] = b"x" * len(BODY)
     with pytest.raises(CustodyError, match="digest"):
-        reads.archive(custody)
+        reads.archive(ATTEMPT, "collector", 42, DIGEST)
+    transport.calls.clear()
+    for wrong_attempt, wrong_lane in (
+        (Attempt(RUN, 1), "collector"),
+        (Attempt(RUN + 1, 2), "collector"),
+        (ATTEMPT, "python"),
+    ):
+        with pytest.raises(CustodyError, match="metadata"):
+            reads.archive(wrong_attempt, wrong_lane, 42, DIGEST)
+    assert transport.calls == [(metadata, None)] * 3
+    transport.calls.clear()
+    transport.routes[metadata] = ARTIFACT | {
+        "workflow_run": ARTIFACT["workflow_run"]
+        | {"head_repository_id": REPOSITORY + 1}
+    }
+    with pytest.raises(CustodyError, match="metadata"):
+        reads.archive(ATTEMPT, "collector", 42, DIGEST)
+    assert transport.calls == [(metadata, None)]
 
 
 def test_attempt_timing_binds_attempt_jobs_and_keeps_rerun_queue_unknown():
@@ -110,6 +132,42 @@ def test_attempt_timing_binds_attempt_jobs_and_keeps_rerun_queue_unknown():
     transport.routes[run_route]["id"] = RUN + 2
     with pytest.raises(CustodyError, match="run.*attempt"):
         provider_timing(reads, ATTEMPT)
+
+
+@pytest.mark.parametrize("invalid", [True, 1.0], ids=["bool", "float"])
+@pytest.mark.parametrize(
+    "location", ["run-id", "run-attempt", "job-run-id", "job-attempt"]
+)
+def test_timing_refuses_noninteger_provider_identity(invalid, location):
+    attempt = Attempt(1, 1)
+    run = {"id": 1, "run_attempt": 1, "created_at": "2026-11-10T19:29:18Z"}
+    job = {
+        "run_id": 1,
+        "run_attempt": 1,
+        "name": "python",
+        "started_at": "2026-11-10T19:29:28Z",
+        "completed_at": "2026-11-10T19:30:28Z",
+    }
+    target, field = {
+        "run-id": (run, "id"),
+        "run-attempt": (run, "run_attempt"),
+        "job-run-id": (job, "run_id"),
+        "job-attempt": (job, "run_attempt"),
+    }[location]
+    target[field] = invalid
+    reads = ActionsReads(
+        FixtureTransport(
+            {
+                attempt.route: run,
+                f"{attempt.route}/jobs?per_page=100": (
+                    {"total_count": 1, "jobs": [job]},
+                ),
+            }
+        ),
+        REPOSITORY,
+    )
+    with pytest.raises(CustodyError, match="attempt"):
+        provider_timing(reads, attempt)
 
 
 def test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr():
@@ -179,6 +237,14 @@ def test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr():
         workflow=workflow,
     )
     assert restored_stamp(reads, **inputs) == Attempt(prior, 1)
+    run = paths[f"actions/runs/{prior}"]
+    for invalid in (True, 1.0):
+        run["run_attempt"] = invalid
+        assert restored_stamp(reads, **inputs) is None
+    run["run_attempt"] = 1
+    run["id"] = float(prior)
+    assert restored_stamp(reads, **inputs) is None
+    run["id"] = prior
     paths[f"contents/.github/workflows/ci.yml?ref={head}"]["sha"] = "0" * 40
     assert restored_stamp(reads, **inputs) is None
 
