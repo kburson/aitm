@@ -10,6 +10,7 @@ from zipfile import ZipFile, ZipInfo
 import pytest
 import verify_pr as verifier_module
 from github_transport import GhTransport, ProcessOutput
+from path_map import GitTreeEntry
 from verify_pr import (
     VERIFIER,
     EvidenceGitHub,
@@ -724,10 +725,9 @@ class TrustedCheckout:
         self.tracked.write_text("initial")
         self.executable = root / VERIFIER
         self.executable.parent.mkdir(parents=True)
-        self.head = None
+        self.revision = None
         self.files = {}
         self.assume_unchanged = set()
-        self.git = ["git", "--no-optional-locks", "-C", str(root)]
 
     @staticmethod
     def oid(kind, data):
@@ -748,7 +748,7 @@ class TrustedCheckout:
             tree = b"40000 tools\0" + bytes.fromhex(tools) + tree
         tree_oid = self.oid("tree", tree)
         identity = b"Fixture <fixture@example.invalid> 1795622400 +0000"
-        self.head = self.oid(
+        self.revision = self.oid(
             "commit",
             f"tree {tree_oid}\n".encode()
             + b"author "
@@ -757,37 +757,28 @@ class TrustedCheckout:
             + identity
             + b"\n\nfixture\n",
         )
-        return self.head
+        return self.revision
 
     def status(self):
-        return verifier_module.run_bounded(
-            [*self.git, "status", "--porcelain", "--untracked-files=no"],
-            verifier_module.MAX_MEMBER,
+        return b"".join(
+            f" M {path}\n".encode()
+            for path, oid in sorted(self.files.items())
+            if path not in self.assume_unchanged
+            and self.oid("blob", (self.root / path).read_bytes()) != oid
         )
 
-    def responses(self, argv, maximum):
-        assert argv[:4] == self.git
-        match tuple(argv[4:]):
-            case ("status", "--porcelain", "--untracked-files=no"):
-                assert maximum == verifier_module.MAX_MEMBER
-                return b"".join(
-                    f" M {path}\n".encode()
-                    for path, oid in sorted(self.files.items())
-                    if path not in self.assume_unchanged
-                    and self.oid("blob", (self.root / path).read_bytes()) != oid
-                )
-            case ("rev-parse", "HEAD"):
-                assert maximum == 4096
-                return self.head.encode() + b"\n"
-            case ("ls-tree", "--format=%(objectmode) %(objectname)", head, "--", path):
-                assert maximum == 4096 and head == self.head and path == VERIFIER
-                if path in self.files:
-                    return f"100644 {self.files[path]}\n".encode()
-                return b""
-            case ("hash-object", "--no-filters", "--", path):
-                assert maximum == 4096 and Path(path) == self.executable
-                return self.oid("blob", self.executable.read_bytes()).encode() + b"\n"
-        raise AssertionError(f"Unexpected trusted-checkout Git args: {argv!r}")
+    def head(self):
+        return self.revision
+
+    def entries(self, revision, path, *, maximum):
+        assert revision == self.revision and path == VERIFIER and maximum == 4096
+        if path in self.files:
+            return (GitTreeEntry(path.encode(), "100644", "blob", self.files[path]),)
+        return ()
+
+    def hash_file(self, path):
+        assert path == self.executable
+        return self.oid("blob", path.read_bytes())
 
 
 @pytest.fixture
@@ -811,7 +802,12 @@ def local_checkout(tmp_path, monkeypatch, request):
     sys.addaudithook(reject)
     request.addfinalizer(finish)
     checkout = TrustedCheckout(tmp_path)
-    monkeypatch.setattr(verifier_module, "run_bounded", checkout.responses)
+
+    def selected(root):
+        assert root == checkout.root
+        return checkout
+
+    monkeypatch.setattr(verifier_module, "TrustedGit", selected)
     return checkout
 
 

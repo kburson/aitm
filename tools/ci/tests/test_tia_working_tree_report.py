@@ -377,7 +377,7 @@ def test_exact_cli_on_production_anchor(historical_cli):
     fixture = historical_cli.fixture
     target = fixture.root
     seed_history(fixture, (ANCHOR, SUPERVISOR_ANCHOR), ANCHOR)
-    reader = report_snapshot._Git(target, "local")
+    reader = report_snapshot.GitReader(target, "local")
     args = ["--repo", str(target), "--base", ANCHOR]
     bad_base = historical_cli.run("--repo", str(target), "--base", "0" * 40)
     assert bad_base.returncode == 2
