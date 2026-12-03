@@ -297,19 +297,23 @@ def test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime(
 
     repo = tmp_path / "checkout"
     repo.mkdir()
-    git = "/usr/bin/git"
+    git = ["/usr/bin/git", "-c", "maintenance.auto=false"]
     env = {
         "PATH": os.defpath,
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_AUTHOR_NAME": "Fixture",
         "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
         "GIT_COMMITTER_NAME": "Fixture",
         "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
     }
     name = os.fsencode("tracked-é.txt")
-    subprocess.run([git, "init", "-q"], cwd=repo, env=env, check=True)
+    subprocess.run([*git, "init", "-q"], cwd=repo, env=env, check=True)
     (repo / os.fsdecode(name)).write_bytes(b"exact\x00bytes\n")
-    subprocess.run([git, "add", "--", os.fsdecode(name)], cwd=repo, env=env, check=True)
-    subprocess.run([git, "commit", "-qm", "fixture"], cwd=repo, env=env, check=True)
+    subprocess.run(
+        [*git, "add", "--", os.fsdecode(name)], cwd=repo, env=env, check=True
+    )
+    subprocess.run([*git, "commit", "-qm", "fixture"], cwd=repo, env=env, check=True)
     candidate = tmp_path / "candidate"
     candidate.mkdir()
     shadow = candidate / "git"
