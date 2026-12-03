@@ -422,7 +422,8 @@ packages/aitm-usage/tests/test_effort_capture.py::test_caller_cancellation_reaps
 packages/aitm-usage/tests/test_effort_capture.py::test_configured_launch_inherits_only_selected_environment	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_exact_recovery_replays_live_observation	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_native_capture_times_out_and_reaps_direct_child	systems-integration	yes	yes
-packages/aitm-usage/tests/test_effort_capture.py::test_output_limit_returns_before_inherited_pipe_closes	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_output_limit_returns_before_inherited_pipe_closes[1-stdout-stderr]	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_output_limit_returns_before_inherited_pipe_closes[2-stderr-stdout]	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_reads_only_up_to_evidence_limit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_evidence_for_another_native_turn[account]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_evidence_for_another_native_turn[session]	fast-unit	yes	yes

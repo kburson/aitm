@@ -209,7 +209,13 @@ def test_recovery_reads_only_up_to_evidence_limit():
     assert result.gap is effort_capture.CaptureGap.EVIDENCE_LIMIT
 
 
-def test_output_limit_returns_before_inherited_pipe_closes(tmp_path):
+@pytest.mark.parametrize(
+    ("descriptor", "stream", "other"),
+    [(1, "stdout", "stderr"), (2, "stderr", "stdout")],
+)
+def test_output_limit_returns_before_inherited_pipe_closes(
+    tmp_path, descriptor, stream, other
+):
     marker = tmp_path / "descendant-finished"
     descendant = (
         "import time; from pathlib import Path; "
@@ -219,17 +225,20 @@ def test_output_limit_returns_before_inherited_pipe_closes(tmp_path):
         tmp_path,
         "import subprocess, sys; "
         f"subprocess.Popen([sys.executable, '-c', {descendant!r}], "
-        "stdout=subprocess.DEVNULL); "
-        'print(\'{"terminal":"failed","tokens":12}\', flush=True); '
-        "sys.stdout.buffer.write(b'x' * 16384); sys.stdout.flush()",
-        limits=effort_capture.CaptureLimits(timeout_seconds=4, stdout_bytes=64),
+        f"{stream}=subprocess.DEVNULL); "
+        f"sys.{other}.buffer.write(b'independent\\n'); sys.{other}.flush(); "
+        f"sys.{stream}.buffer.write(b'x' * 16384); sys.{stream}.flush()",
+        limits=effort_capture.CaptureLimits(
+            timeout_seconds=4, stdout_bytes=64, stderr_bytes=64
+        ),
     )
 
     assert result.process.state is effort_capture.ProcessState.OUTPUT_LIMIT
     assert not marker.exists()
     assert result.process.descendants is effort_capture.DescendantState.UNKNOWN
-    assert len(result.stdout) == 64
-    assert result.truncated_streams == frozenset({1})
+    assert getattr(result, stream) == b"x" * 64
+    assert getattr(result, other) == b"independent\n"
+    assert result.truncated_streams == frozenset({descriptor})
 
     async def wait_for_fixture_descendant():
         async with asyncio.timeout(3):
