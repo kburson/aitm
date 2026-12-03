@@ -34,6 +34,10 @@ class UnknownTree(ValueError):
     """The requested Git object does not identify a tree."""
 
 
+class NonDirectRef(ValueError):
+    """Git did not establish a direct, fully qualified local ref."""
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class GitRuntimeProfile:
     """Selected Git executable, environment and explicitly bound local remotes.
@@ -191,6 +195,24 @@ class Repository:
             raise ValueError("expected a full Git object identity")
         return value
 
+    def validate_ref_name(self, name: str) -> None:
+        """Validate the proposed ref spelling with the selected Git binary."""
+        self._git("check-ref-format", name)
+
+    def require_direct_ref(self, name: str) -> str:
+        """Resolve a literal ref without accepting symbolic or pseudo refs."""
+        if (
+            not name.startswith("refs/")
+            or self._run("symbolic-ref", "-q", name).returncode != 1
+        ):
+            raise NonDirectRef(name)
+        revision = self._git("show-ref", "--verify", "--hash", name)
+        return self._oid(revision.strip().decode("ascii"))
+
+    def is_commit(self, revision: str) -> bool:
+        """Confirm the exact object is a commit without peeling other types."""
+        return self._git("cat-file", "-t", self._oid(revision)).strip() == b"commit"
+
     def is_ancestor(self, older: str, newer: str) -> bool | None:
         """Check exact commits, returning None when Git cannot decide."""
         result = self._run(
@@ -216,6 +238,22 @@ class Repository:
             raise GitCommandError("rev-parse", resolved.stderr)
         return Snapshot(
             self.identity, revision, self._oid(resolved.stdout.strip().decode("ascii"))
+        )
+
+    def has_regular_blob(self, tree: str, path: str) -> bool:
+        """Check that a literal path names a regular blob in the exact tree."""
+        name = repository_path(path)
+        entry = self._git(
+            "--literal-pathspecs", "ls-tree", "-z", self._oid(tree), "--", name
+        )
+        header, tab, observed = entry.partition(b"\t")
+        return (
+            bool(tab)
+            and observed == os.fsencode(name) + b"\0"
+            and re.fullmatch(
+                rb"100(?:644|755) blob [0-9a-f]{%d}" % self.oid_length, header
+            )
+            is not None
         )
 
     def read_blobs(self, tree: str, paths: Sequence[str]) -> Blobs:

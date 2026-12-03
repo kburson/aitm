@@ -292,19 +292,30 @@ class GitReader:
             LC_ALL="C",
         )
         version = self._resolve_git(executable)
-        raw_root = self.run("rev-parse", "--show-toplevel", failure="unreadable_input")
-        if not raw_root.endswith(b"\n"):
+        discovery = self.run(
+            "rev-parse",
+            "--show-object-format",
+            "--show-toplevel",
+            failure="unreadable_input",
+        )
+        # The format is one line. A root name can contain newlines of its own.
+        object_format, _, raw_root = discovery.partition(b"\n")
+        root_bytes = raw_root.removesuffix(b"\n")
+        if (
+            not raw_root.endswith(b"\n")
+            or b"\0" in root_bytes
+            or not os.path.isabs(root_bytes)
+        ):
             self.refuse("unsafe_path")
-        root = Path(os.fsdecode(os.path.realpath(raw_root[:-1])))
+        root = Path(os.fsdecode(os.path.realpath(root_bytes)))
         if discover_root and self.root.is_relative_to(root):
             self.root = root
         elif root != self.root:
             self.refuse("unsafe_path")
-        object_format = self.run("rev-parse", "--show-object-format")
-        if object_format not in (b"sha1\n", b"sha256\n"):
+        if object_format not in (b"sha1", b"sha256"):
             self.refuse("unsupported_profile")
         self.profile = GitProfile(
-            version[:-1].decode("ascii"), object_format[:-1].decode("ascii")
+            version[:-1].decode("ascii"), object_format.decode("ascii")
         )
         self.oid_size = hashlib.new(self.profile.object_format).digest_size
         self.oid_pattern = re.compile(rf"[0-9a-f]{{{self.oid_size * 2}}}")
