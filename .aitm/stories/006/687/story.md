@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 687
 title: "[External adapters R08] Move Usage local socket transport behind an IPC adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/687"
 parent: 642
 children: []
 blocking: [686, 689, 695]
 blocked-by: [647]
 created: "2026-12-02T14:37:10Z"
-updated: "2026-12-03T05:31:30Z"
+updated: "2026-12-03T05:32:01Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
