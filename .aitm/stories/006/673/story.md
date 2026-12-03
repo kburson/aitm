@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/673"
 parent: 642
 children: []
 blocking: [675, 677]
-blocked-by: [656, 667]
+blocked-by: [656, 667, 733]
 created: "2026-12-02T14:37:01Z"
 updated: "2026-12-03T04:26:11Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -25,7 +25,7 @@ Part of #642. Follow the [accepted design and exact-digest reviews](https://gith
 **Interface** · GitHub and CI trust
 **Estimate** · 4 active hours
 **Delivery target** · One story PR directly to `trunk`
-**Prerequisites** · G09, H01
+**Prerequisites** · G09, H01, and the [pinned bootstrap entry point #733](https://github.com/kburson/aitm/issues/733)
 
 ## Scope
 
