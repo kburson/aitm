@@ -14,15 +14,6 @@ BASELINE = ".aitm/board/dependency-baseline.json"
 SCHEMA = "aitm.dependency-baseline/v1"
 Edge = tuple[int, int]
 
-ADD = """
-mutation($issue: ID!, $blocker: ID!) {
-  addBlockedBy(input: {issueId: $issue, blockingIssueId: $blocker}) {
-    issue { id } blockingIssue { id }
-  }
-}
-"""
-REMOVE = ADD.replace("addBlockedBy", "removeBlockedBy")
-
 
 class GitHub(board.GitHub):
     def relationships(self, issues: dict[int, board.Issue]) -> set[Edge]:
@@ -54,12 +45,10 @@ class GitHub(board.GitHub):
 
     def change_relationship(self, issue: str, blocker: str, *, add: bool) -> None:
         self.pace_write()
-        mutation, key = (ADD, "addBlockedBy") if add else (REMOVE, "removeBlockedBy")
-        changed = self.graphql(mutation, {"issue": issue, "blocker": blocker})[key]
-        if changed != {"issue": {"id": issue}, "blockingIssue": {"id": blocker}}:
-            raise RuntimeError(
-                f"GitHub did not confirm the relationship change for {issue}"
-            )
+        if add:
+            self.writes.add_dependency(issue, blocker)
+        else:
+            self.writes.remove_dependency(issue, blocker)
 
 
 def in_scope(
