@@ -19,10 +19,8 @@ from unittest.mock import Mock
 from uuid import UUID
 from zipfile import ZipFile
 
-import pytest
-from test_ledger import _memory_ledger
-
 import aitm_usage
+import pytest
 from aitm_usage import cli, install, scopes, service
 from aitm_usage import ledger as ledger_module
 from aitm_usage.export import export_as_of
@@ -46,6 +44,7 @@ from aitm_usage.types import (
     _decode,
     _encode,
 )
+from test_ledger import _memory_ledger
 
 PROJECT = UUID(int=940)
 CUTOFF = "2026-11-09T16:00:00+00:00"
@@ -980,6 +979,8 @@ def launch_control(project, tmp_path, monkeypatch):
 
 
 def test_owned_launchagent_and_recoverable_upgrade(project, tmp_path, launch_control):
+    from aitm_usage import qualification
+    from aitm_usage.backup import BackupReceipt, backup
     from test_activation_receipt import (
         _assert_running_qualification,
         _collector_for_lifecycle,
@@ -988,9 +989,6 @@ def test_owned_launchagent_and_recoverable_upgrade(project, tmp_path, launch_con
     )
     from test_export import _observation
     from test_service import _fixtures
-
-    from aitm_usage import qualification
-    from aitm_usage.backup import BackupReceipt, backup
 
     registration, ledger, command = project
     _fixtures(registration.source_roots[0], registration.checkout_anchors[0])
@@ -2221,16 +2219,29 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
 def test_portable_supervisor_reaps_owned_service_across_controllers(
     project, tmp_path, monkeypatch
 ):
-    from aitm_usage import supervisor as managed_service
-    from aitm_usage.ledger import LedgerError, _pin_directory
-    from aitm_usage.scopes import _publish
     from aitm_usage.supervisor import ServiceSupervisor
+    from aitm_usage.usage_launcher import NativeUsageLauncher
 
-    _, ledger, command = project
+    class ObservedLauncher(NativeUsageLauncher):
+        owner = None
+
+        def start_owner(self, directory, label, lease):
+            self.owner = super().start_owner(directory, label, lease)
+            return self.owner
+
+    _, ledger, _ = project
     wheel, digest = _wheel(tmp_path, "supervised")
-    supervisor = ServiceSupervisor(ledger)
+    launcher = ObservedLauncher()
+    monkeypatch.setattr(
+        ServiceSupervisor,
+        "_legacy_registration",
+        lambda _: tmp_path / "disposable-legacy.plist",
+    )
+    supervisor = ServiceSupervisor(ledger, launcher=launcher)
     interpreter = Path(sys._base_executable).resolve(strict=True)
-    label = f"org.aitm.usage.{ledger.identity.project_id}"
+    label = supervisor.label
+    pid_record = supervisor.plist_directory / f"{label}.pid.json"
+    registration = supervisor.plist_directory / f"{label}.plist"
 
     try:
         receipt = install.install_wheel(
@@ -2246,64 +2257,95 @@ def test_portable_supervisor_reaps_owned_service_across_controllers(
         job = observer.job(label)
         assert job.pid == receipt.producer_pid
         assert observer.process(job.pid).executable == interpreter
-        pid_record = supervisor.plist_directory / f"{label}.pid.json"
-        assert pid_record.stat().st_mode & 0o777 == 0o600
-        saved = pid_record.read_bytes()
-        assert (ledger.root / service.STATUS_NAME).stat().st_mode & 0o777 == 0o600
-
-        with _pin_directory(supervisor.plist_directory) as directory:
-            _publish(directory, f"{label}.stop", b"previous-incarnation")
-        assert observer.process(job.pid) is not None
-
-        for transient in (None, LedgerError("record replaced while reading")):
-            read = managed_service._read_private
-            calls = []
-
-            def read_during_transition(directory, name):
-                if name == pid_record.name and not calls:
-                    calls.append(name)
-                    if transient is not None:
-                        raise transient
-                    return None
-                return read(directory, name)
-
-            with monkeypatch.context() as patch:
-                patch.setattr(managed_service, "_read_private", read_during_transition)
-                assert observer.job(label) == job
-                assert calls == [pid_record.name]
+        assert stat.S_IMODE(registration.stat().st_mode) == 0o600
+        assert stat.S_IMODE(pid_record.stat().st_mode) == 0o600
+        assert stat.S_IMODE((ledger.root / service.STATUS_NAME).stat().st_mode) == 0o600
     finally:
-        assert install.stop_agent(ledger, ServiceSupervisor(ledger)).status == "stopped"
+        try:
+            stopped = install.stop_agent(
+                ledger, ServiceSupervisor(ledger), uninstall=True
+            )
+            assert stopped.status == "uninstalled"
+        finally:
+            if launcher.owner is not None:
+                try:
+                    assert launcher.owner.wait(timeout=5) == 0
+                finally:
+                    launcher.stop_child(launcher.owner, 2)
 
-    assert not pid_record.exists()
+    assert not registration.exists() and not pid_record.exists()
     assert observer.job(label) is None
-    assert observer.is_disabled(label)
     with pytest.raises(ProcessLookupError):
         os.kill(job.pid, 0)
 
-    try:
-        restarted = command("service", "start")
-        assert restarted["status"] == "started"
-        status = command("status")
-        assert status["producer_pid"] == restarted["producer_pid"]
-        assert status["heartbeat_age_seconds"] >= 0
-        assert command("service", "start")["status"] == "already-active"
-    finally:
-        assert command("service", "stop")["status"] == "stopped"
 
-    unrelated = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
-    try:
-        stale = json.loads(saved)
-        stale["pid"] = unrelated.pid
-        raw = json.dumps(stale, sort_keys=True, separators=(",", ":")).encode()
-        pid_record.write_bytes(raw)
-        pid_record.chmod(0o600)
-        with pytest.raises(install.InstallError, match="stale"):
-            install.stop_agent(ledger, ServiceSupervisor(ledger))
-        assert pid_record.read_bytes() == raw
-        assert unrelated.poll() is None
-    finally:
-        unrelated.terminate()
-        unrelated.wait(timeout=5)
+@pytest.mark.parametrize("transient", ["missing", "replaced"])
+def test_portable_supervisor_retries_transient_owned_pid_record(monkeypatch, transient):
+    from aitm_usage import supervisor
+
+    label = "org.aitm.usage.fixture"
+    controller = supervisor.ServiceSupervisor.__new__(supervisor.ServiceSupervisor)
+    controller.label = label
+    controller.plist_directory = Path("/fixture/services")
+    monkeypatch.setattr(controller, "_legacy_registration", lambda: None)
+    monkeypatch.setattr(supervisor, "_path_exists", lambda _: True)
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(object()))
+    monkeypatch.setattr(
+        supervisor, "_lease", Mock(side_effect=supervisor.WriterActive())
+    )
+    record = supervisor._Launch(
+        "a" * 32,
+        ("/fixture/aitm-usage", "service", "run", "--project", "/fixture"),
+        "/fixture/python",
+        pid=41,
+        started=datetime.now(UTC),
+    )
+    first = (
+        None
+        if transient == "missing"
+        else supervisor.LedgerError("PID record replaced")
+    )
+    read = Mock(side_effect=(first, record))
+    sleep = Mock()
+    monkeypatch.setattr(supervisor._Launch, "read", read)
+    monkeypatch.setattr(supervisor.time, "sleep", sleep)
+
+    assert controller.job(label).pid == 41
+    assert read.call_count == 2
+    sleep.assert_called_once_with(supervisor._INTERVAL)
+
+
+def test_portable_supervisor_refuses_stale_pid_without_addressing_a_process(
+    monkeypatch,
+):
+    from aitm_usage import supervisor
+
+    fake_launcher = Mock()
+    ledger = SimpleNamespace(
+        root=Path("/fixture"), identity=SimpleNamespace(project_id=PROJECT)
+    )
+    monkeypatch.setattr(
+        supervisor, "_guard_path", lambda *_: Path("/fixture/writer.lock")
+    )
+    controller = supervisor.ServiceSupervisor(ledger, launcher=fake_launcher)
+    monkeypatch.setattr(controller, "_legacy_registration", lambda: None)
+    monkeypatch.setattr(supervisor, "_path_exists", lambda _: True)
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(object()))
+    monkeypatch.setattr(supervisor, "_lease", lambda _lease: nullcontext())
+    stale = supervisor._Launch(
+        "a" * 32,
+        ("/fixture/aitm-usage", "service", "run", "--project", "/fixture"),
+        "/fixture/python",
+        pid=41,
+        started=datetime.now(UTC),
+    )
+    monkeypatch.setattr(supervisor._Launch, "read", Mock(return_value=stale))
+    publish_stop = Mock()
+    monkeypatch.setattr(supervisor, "_publish", publish_stop)
+    with pytest.raises(supervisor.InstallError, match="PID record is stale"):
+        controller.bootout(controller.label)
+    publish_stop.assert_not_called()
+    assert not fake_launcher.mock_calls
 
 
 def test_portable_supervisor_holds_existing_legacy_registration(
@@ -2380,3 +2422,69 @@ def test_portable_supervisor_owner_refuses_a_reaped_child(monkeypatch):
     assert not supervisor._confirms_live_child(record)
     assert transport.status_matches.call_count == 2
     assert child.poll.call_count == 2
+
+
+def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
+    monkeypatch,
+):
+    from aitm_usage import supervisor
+
+    root, label, lease_fd = Path("/fixture/services"), "org.aitm.usage.fixture", 12
+    pinned = SimpleNamespace(fd=13, check=Mock())
+    lease = SimpleNamespace(check=Mock())
+    arguments = (
+        "/fixture/aitm-usage",
+        "--project",
+        "/fixture/project",
+        "service",
+        "run",
+    )
+    record = supervisor._Launch("a" * 32, arguments, "/fixture/python")
+    registration = plistlib.dumps({"ProgramArguments": arguments})
+    stop_tokens = iter((b"prior-incarnation", record.incarnation.encode()))
+
+    def read_private(_directory, name):
+        if name.endswith(".plist"):
+            return registration
+        if name.endswith(".stop"):
+            return next(stop_tokens)
+        assert name.endswith(".disabled")
+        return None
+
+    status = Mock()
+    status.status_listener.return_value = nullcontext(object())
+    launcher = Mock()
+    launcher.start_child.return_value = SimpleNamespace(
+        pid=42, poll=Mock(return_value=None)
+    )
+    retire = Mock()
+    monkeypatch.setattr(supervisor, "_validated_path", Mock())
+    monkeypatch.setattr(supervisor, "_PinnedPath", Mock(return_value=lease))
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda *_: nullcontext(pinned))
+    monkeypatch.setattr(supervisor, "_read_private", read_private)
+    monkeypatch.setattr(
+        supervisor, "fcntl", SimpleNamespace(flock=Mock(), LOCK_EX=2, LOCK_NB=4)
+    )
+    monkeypatch.setattr(supervisor, "os", SimpleNamespace(set_inheritable=Mock()))
+    monkeypatch.setattr(
+        supervisor, "signal", SimpleNamespace(signal=Mock(), SIGINT=2, SIGTERM=15)
+    )
+    monkeypatch.setattr(
+        supervisor, "TemporaryDirectory", lambda **_: nullcontext("/fixture/scratch")
+    )
+    monkeypatch.setattr(supervisor._Launch, "read", Mock(return_value=record))
+    publish = Mock()
+    monkeypatch.setattr(supervisor._Launch, "publish", publish)
+    monkeypatch.setattr(supervisor, "_STATUS", status)
+    monkeypatch.setattr(supervisor, "_remove", retire)
+
+    supervisor._own_child(str(root), label, lease_fd, launcher=launcher)
+
+    launcher.start_child.assert_called_once_with(arguments)
+    launcher.stop_child.assert_called_once_with(launcher.start_child.return_value, 4)
+    status.serve_status.assert_called_once()
+    publish.assert_called_once_with(pinned, label, replace_pending=True)
+    assert [call.args for call in retire.call_args_list] == [
+        (pinned, f"{label}.stop"),
+        (pinned, f"{label}.pid.json"),
+    ]

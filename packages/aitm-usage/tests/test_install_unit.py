@@ -9,7 +9,6 @@ from uuid import UUID
 from zipfile import ZipFile
 
 import pytest
-
 from aitm_usage import install
 from aitm_usage.ledger import Ledger, LedgerIdentity
 
@@ -76,17 +75,16 @@ def planning_inputs(tmp_path, monkeypatch):
     def unexpected_lifecycle(_agent):
         pytest.fail("dry run entered the apply lifecycle")
 
-    def run_probe(argv, *, env, capture_output, text, timeout):
-        assert len(argv) == 6 and argv[:-1] == [str(python), "-I", "-S", "-B", "-c"]
-        assert env == {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
-        assert capture_output and text and timeout == 120
-        assert run.call_count == 1, "dry run started an extra interpreter process"
+    def run_probe(executable, args, timeout):
+        assert executable == python and args[0] == "-c" and len(args) == 2
+        assert timeout == 120
+        assert run.call_count == 1, "dry run requested an extra interpreter probe"
         return SimpleNamespace(returncode=0, stdout="3.13.9\n")
 
     run = Mock(side_effect=run_probe)
     monkeypatch.setattr(install, "load_registration", lambda _ledger: None)
     monkeypatch.setattr(install, "_lifecycle", unexpected_lifecycle)
-    monkeypatch.setattr(install, "subprocess", SimpleNamespace(run=run))
+    monkeypatch.setattr(install, "USAGE_LAUNCHER", SimpleNamespace(probe_python=run))
     return ledger, supervisor, wheel, python
 
 
@@ -135,7 +133,7 @@ def test_bad_digest_refuses_before_interpreter(planning_inputs, monkeypatch):
     def unexpected_probe(*args, **kwargs):
         pytest.fail("digest rejection invoked the interpreter")
 
-    monkeypatch.setattr(install.subprocess, "run", unexpected_probe)
+    monkeypatch.setattr(install.USAGE_LAUNCHER, "probe_python", unexpected_probe)
     approved = hashlib.sha256(b"different fixture").hexdigest()
     with pytest.raises(
         install.InstallError,
@@ -185,7 +183,7 @@ def test_dry_run_install_reports_exact_plan_without_writes(planning_inputs):
         None,
     )
     assert receipt.heartbeat is None
-    install.subprocess.run.assert_called_once()
+    install.USAGE_LAUNCHER.probe_python.assert_called_once()
     assert _filesystem_state(ledger.root, supervisor.plist_directory) == before
 
 

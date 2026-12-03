@@ -10,7 +10,6 @@ from unittest.mock import MagicMock, Mock
 from uuid import UUID
 
 import pytest
-
 from aitm_usage import backup, cli, install, ledger, service
 from aitm_usage.export import export_as_of
 from aitm_usage.pricing import load_rate_card
@@ -531,10 +530,12 @@ def test_new_runtime_accepts_unmodified_legacy_store_backup_and_installer_probe(
     monkeypatch.setattr(install, "_inspect_surface", lambda *args: root)
     monkeypatch.setattr(install, "_run_python", lambda *args: json.dumps(observed))
     monkeypatch.setattr(
-        install.subprocess,
-        "run",
-        lambda *args, **kwargs: SimpleNamespace(
-            returncode=0, stdout="aitm-usage 0.1.0\n"
+        install,
+        "USAGE_LAUNCHER",
+        SimpleNamespace(
+            probe_console=lambda *_: SimpleNamespace(
+                returncode=0, stdout="aitm-usage 0.1.0\n"
+            )
         ),
     )
     wheel = install._Wheel("0.1.0", "1" * 64, b"", {})

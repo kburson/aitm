@@ -387,6 +387,7 @@ def test_service_commands_and_coverage(collector_policy, monkeypatch):
     assert status["heartbeat"] is not None
     assert status["producer_mode"] == "one-shot"
     assert status["producer_pid"] == 123
+    assert status["heartbeat_age_seconds"] >= 0
     assert status["collector_version"] == "1.2.3"
     assert status["collector_interpreter_version"] == "3.13.9"
     assert not status["read_gap"]

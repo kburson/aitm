@@ -13,7 +13,6 @@ from uuid import UUID
 from zipfile import ZipFile, ZipInfo
 
 import pytest
-
 from aitm_usage import install
 from aitm_usage.backup import BackupReceipt
 from aitm_usage.ledger import Ledger, LedgerIdentity
@@ -432,19 +431,28 @@ def _python_probe(host):
 def _process_runner(monkeypatch, *expected):
     calls = []
 
-    def run(argv, *, env, capture_output, text, timeout):
+    def run(argv, timeout):
         assert len(calls) < len(expected), f"unexpected process: {argv!r}"
         command, deadline, response = expected[len(calls)]
         assert (argv, timeout) == (command, deadline)
-        assert env == {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
-        assert capture_output is True and text is True
         calls.append(argv)
         if callable(response):
             return response()
         returncode, stdout = response
         return SimpleNamespace(returncode=returncode, stdout=stdout)
 
-    monkeypatch.setattr(install.subprocess, "run", run)
+    monkeypatch.setattr(
+        install,
+        "USAGE_LAUNCHER",
+        SimpleNamespace(
+            probe_python=lambda executable, args, timeout: run(
+                [str(executable), "-I", "-S", "-B", *args], timeout
+            ),
+            probe_console=lambda executable, timeout: run(
+                [str(executable), "--version"], timeout
+            ),
+        ),
+    )
     return calls
 
 
