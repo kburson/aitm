@@ -2267,6 +2267,9 @@ tools/ci/tests/test_ci_advisory.py::test_empty_run_observation_reverifies_live_s
 tools/ci/tests/test_ci_advisory.py::test_exact_attempt_endpoint_change_prevents_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_jobs_without_artifact_is_incomplete	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_requires_exact_current_attempt	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_refuses_incomplete_typed_pagination	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_replays_typed_rest	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_incident_persists_typed_rest_provenance	local-integration	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_malformed_sibling_keeps_red	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_moving_trunk_invalidates_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_pending_does_not_look_like_green	fast-unit	yes	yes

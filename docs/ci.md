@@ -339,6 +339,12 @@ refuses partial responses. Transport failures carry a typed kind and
 optional HTTP status.
 
 The new transport uses POSIX subprocess pipes. Its tests use fixture
-responses or a local Python child. Existing GitHub clients still use their
-current entry points. Authenticated GitHub qualification and the trusted
-workflow cutover are separate stories.
+responses or a local Python child. The live trunk advisory and incident
+intake share the typed REST client for protected-branch readback, Actions
+run attempts, jobs, checks, and bounded archive reads. Their policy
+checks bind the archive and its source to the exact branch and attempt.
+Credentialless transport replay exercises the same CLI entrypoints in CI.
+
+Recovery still uses the legacy read command when it authenticates a
+repair against protected planning. The PR verifier still invokes the
+pinned CLI for attestation verification.
