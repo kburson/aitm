@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 802
 title: "[External adapters G03 budget follow-up] Reduce the Core file-transport witness Git starts"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/802"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [657, 781, 782]
 created: "2026-12-03T08:44:32Z"
-updated: "2026-12-03T09:05:21Z"
+updated: "2026-12-03T09:09:10Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
