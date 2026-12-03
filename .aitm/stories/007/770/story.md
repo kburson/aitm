@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 770
 title: "[External adapters H07 follow-up] Route signed CI candidate Git facts through the trusted adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/770"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [673, 677]
 created: "2026-12-03T06:56:30Z"
-updated: "2026-12-03T06:57:19Z"
+updated: "2026-12-03T07:05:25Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
