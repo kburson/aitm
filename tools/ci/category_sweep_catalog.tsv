@@ -1610,7 +1610,7 @@ packages/aitm-usage/tests/test_monitor_journal.py::test_pair_refuses_one_bad_sid
 packages/aitm-usage/tests/test_monitor_journal.py::test_pair_refuses_one_bad_side_without_moving_either_frontier[late-rival]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_pair_refuses_one_bad_side_without_moving_either_frontier[swap-owner]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_pair_refuses_one_bad_side_without_moving_either_frontier[swap-rival]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_journal.py::test_pair_resumes_clean_next_turn_from_committed_prefix_after_restart	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_journal.py::test_pair_resumes_clean_next_turn_from_committed_prefix_after_restart	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_pair_rolls_back_staged_upgrade_claims_and_both_cursors	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_pair_settles_two_frontiers_and_preserves_first_ownership	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retains_only_committed_history[after-commit]	local-integration	yes	yes
