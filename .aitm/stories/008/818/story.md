@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 818
 title: "[External adapters F09 legacy read follow-up] Route legacy Usage export input through selected filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/818"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [780]
 created: "2026-12-03T12:19:06Z"
-updated: "2026-12-03T12:46:40Z"
+updated: "2026-12-03T12:51:24Z"
 estimate: {"agent-hours": 1.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
