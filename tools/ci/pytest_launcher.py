@@ -60,6 +60,49 @@ class PytestRuntime:
     ) -> subprocess.CompletedProcess[str | bytes]:
         return self._launch(targets, receipt, options, environment, collect=False)
 
+    def run_snapshot(
+        self,
+        targets: Iterable[Path | str],
+        receipt: Path,
+        *,
+        fixtures: Path,
+        environment: Mapping[str, str],
+        collect: bool,
+    ) -> subprocess.CompletedProcess[bytes]:
+        """Run TIA pytest against only the selected frozen source and observer."""
+        if self.config is None:
+            raise ValueError("Snapshot pytest requires an explicit configuration")
+        env = {**environment, "AITM_CI_PYTEST_EVIDENCE": str(receipt)}
+        argv = [
+            str(self.executable),
+            "-P",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            self.observer,
+            "-p",
+            "no:cacheprovider",
+            "-c",
+            str(self.config),
+            "-o",
+            "addopts=",
+            "--rootdir",
+            str(self.root),
+            "--confcutdir",
+            str(self.root),
+            "--basetemp",
+            str(fixtures),
+        ]
+        if collect:
+            argv.append("--collect-only")
+        argv.extend(("--", *map(str, targets)))
+        return self._run_command(
+            argv,
+            env,
+            PytestOptions(stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False),
+        )
+
     def _launch(
         self,
         targets: Iterable[Path | str],
@@ -110,6 +153,14 @@ class PytestRuntime:
         if options.selection_file is not None:
             argv.append(f"@{options.selection_file}")
         argv.extend(map(str, targets))
+        return self._run_command(argv, env, options)
+
+    def _run_command(
+        self,
+        argv: list[str],
+        env: Mapping[str, str],
+        options: PytestOptions,
+    ) -> subprocess.CompletedProcess:
         return subprocess.run(
             argv,
             cwd=self.cwd,

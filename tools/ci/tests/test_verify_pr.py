@@ -7,6 +7,7 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 from zipfile import ZipFile, ZipInfo
 
 import ci_recovery as recovery
@@ -17,7 +18,6 @@ from path_map import GitTreeEntry
 from verify_pr import (
     VERIFIER,
     EvidenceGitHub,
-    GitHub,
     Hold,
     checked_out_base,
     complete_pages,
@@ -25,7 +25,6 @@ from verify_pr import (
     main,
     read_attempt,
     read_evidence_archive,
-    run_bounded,
     verify_pr,
 )
 
@@ -443,6 +442,102 @@ def test_unchanged_candidate_recheck_detects_movement(client, verified_signature
 
 
 @pytest.mark.parametrize(
+    "moved_ref",
+    [None, "target", "merge"],
+    ids=["unchanged", "target-moved", "merge-moved"],
+)
+def test_final_verifier_reads_use_typed_rest_routes(client, moved_ref):
+    routes = []
+    target_ref = f"git/ref/heads/{TARGET}"
+    merge_ref = f"git/ref/pull/{PR}/merge"
+    ref_routes = {"target": target_ref, "merge": merge_ref}
+    subject, bundle = read_evidence_archive(client.raw_archive)
+
+    def runner(argv, *, body, **_options):
+        assert argv[:-1] == (
+            "/fixture/gh",
+            "api",
+            "--hostname",
+            "github.com",
+            "--include",
+            "--method",
+            "GET",
+            "--",
+        )
+        assert body is None
+        prefix = f"repos/{REPO}"
+        assert argv[-1] == prefix or argv[-1].startswith(prefix + "/")
+        route = argv[-1].removeprefix(prefix).removeprefix("/")
+        routes.append(route)
+        if route == ARCHIVE:
+            payload = client.raw_archive
+        else:
+            document = client.document(route)
+            if route == ref_routes.get(moved_ref) and routes.count(route) == 2:
+                document["object"]["sha"] = "f" * 40
+            if isinstance(document, list):
+                [document] = document
+            payload = json.dumps(document).encode()
+        return ProcessOutput(0, b"HTTP/2 200\r\n\r\n" + payload)
+
+    github = EvidenceGitHub(
+        REPO,
+        transport=GhTransport("/fixture/gh", REPO, "fixture-token", runner=runner),
+    )
+    methods = (
+        "repository",
+        "git_ref",
+        "ci_workflow",
+        "git_commit",
+        "git_tree_entries",
+        "git_blob",
+    )
+    for name in methods:
+        setattr(github, name, Mock(wraps=getattr(github, name)))
+
+    def attest(actual_subject, actual_bundle, claim):
+        assert (actual_subject, actual_bundle) == (subject, bundle)
+        assert (claim.ref, claim.digest) == (f"refs/pull/{PR}/merge", MERGE)
+        return client.verified
+
+    attestor = SimpleNamespace(verify=attest)
+    if moved_ref is None:
+        proof = verify_pr(github, PR, TARGET, BASE, attestor=attestor)
+        assert (proof["base"], proof["head"], proof["tested"]) == (BASE, HEAD, MERGE)
+    else:
+        context = {"target": "target", "merge": "merge ref"}[moved_ref]
+        with pytest.raises(Hold, match=f"live {context} moved"):
+            verify_pr(github, PR, TARGET, BASE, attestor=attestor)
+
+    prefix = ["", f"pulls/{PR}", target_ref, merge_ref]
+    assert routes[:5] == [*prefix, WORKFLOW]
+    after_attestation = {
+        None: [*prefix, WORKFLOW, RUN_LIST],
+        "target": prefix[:3],
+        "merge": prefix,
+    }
+    assert routes[routes.index(ARCHIVE) + 1 :] == after_attestation[moved_ref]
+    assert github.repository.call_count == 2
+    assert github.git_ref.call_args_list == [
+        call(f"refs/heads/{TARGET}"),
+        call(f"refs/pull/{PR}/merge"),
+        call(f"refs/heads/{TARGET}"),
+        *([] if moved_ref == "target" else [call(f"refs/pull/{PR}/merge")]),
+    ]
+    assert github.ci_workflow.call_count == (2 if moved_ref is None else 1)
+    assert github.git_commit.call_args_list == [call(MERGE), call(BASE)]
+    assert github.git_tree_entries.call_args_list == [
+        call(client.documents[f"git/commits/{sha}"]["tree"]["sha"])
+        for sha in (BASE, MERGE)
+    ]
+    assert {item.args[0] for item in github.git_blob.call_args_list} == {
+        route.removeprefix("git/blobs/")
+        for route in client.documents
+        if route.startswith("git/blobs/")
+    }
+
+
+@pytest.mark.parametrize(
     "claim",
     [
         "issuer",
@@ -810,11 +905,25 @@ def test_archive_rejects_malformed_zip():
 
 
 def test_bounded_command_rejects_overlarge_output_and_failure():
-    assert run_bounded([sys.executable, "-c", "print('abc')"], 4) == b"abc\n"
+    outputs = iter(
+        (
+            ProcessOutput(0, b"HTTP/2 200\r\n\r\nabc\n"),
+            ProcessOutput(0, b"HTTP/2 200\r\n\r\nabcd\n"),
+            ProcessOutput(1, b""),
+        )
+    )
+    transport = GhTransport(
+        "/fixture/gh",
+        REPO,
+        "fixture-token",
+        runner=lambda *_args, **_options: next(outputs),
+    )
+    client = EvidenceGitHub(REPO, transport=transport)
+    assert client.artifact_archive(13766658345, 4) == b"abc\n"
     with pytest.raises(Hold, match="limit"):
-        run_bounded([sys.executable, "-c", "print('abcd')"], 4)
+        client.artifact_archive(13766658345, 4)
     with pytest.raises(Hold, match="command"):
-        run_bounded([sys.executable, "-c", "raise SystemExit(1)"], 4)
+        client.artifact_archive(13766658345, 4)
 
 
 class TrustedCheckout:
@@ -1282,9 +1391,6 @@ def test_repair_authentication_rest_routes(monkeypatch, fault):
         assert github.repo == repo
         return transport
 
-    def unexpected(*args, **kwargs):
-        pytest.fail("repair evidence used the legacy CLI transport")
-
     transaction = object()
     observation = object()
     store = SimpleNamespace(
@@ -1303,7 +1409,6 @@ def test_repair_authentication_rest_routes(monkeypatch, fault):
         assert (actor, token, evidence_ok) == (None, None, fault is None)
         return repair
 
-    monkeypatch.setattr(GitHub, "command", unexpected)
     monkeypatch.setattr(EvidenceGitHub, "_client", client)
     monkeypatch.setattr(recovery.intake, "observe_live", lambda: observation)
     monkeypatch.setattr(recovery, "_reconcile", reconcile)
