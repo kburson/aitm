@@ -3349,6 +3349,9 @@ tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_snapshot_preserves
 packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_rejects_raced_membership_and_replaced_inode	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_qualification.py::test_native_qualification_refuses_swapped_directories_with_unchanged_sqlite	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_grok_inventory_routes_selected_stream_and_refreshes_fake_sideband	fast-unit	yes	yes
+tools/ci/tests/test_tia_local.py::test_collection_uses_the_same_verified_bytes_for_policy_and_control_digests	fast-unit	yes	yes
+tools/ci/tests/test_tia_local.py::test_plan_uses_candidate_verified_edges_or_falls_back[verified]	fast-unit	yes	yes
+tools/ci/tests/test_tia_local.py::test_plan_uses_candidate_verified_edges_or_falls_back[refused]	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_snapshot_pytest_launch_keeps_exact_command_and_cooperative_receipt[collection]	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_snapshot_pytest_launch_keeps_exact_command_and_cooperative_receipt[execution]	fast-unit	yes	yes
 tools/ci/tests/test_tia_probe.py::test_tia_uv_operations_keep_selected_program_and_locked_project	fast-unit	yes	yes
