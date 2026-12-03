@@ -2837,10 +2837,10 @@ tools/ci/tests/test_tia_working_tree_run.py::test_run_checks_snapshot_before_and
 tools/ci/tests/test_tia_working_tree_run.py::test_uv_cache_stays_outside_both_source_trees[external]	fast-unit	yes	yes
 tools/ci/tests/test_tia_working_tree_run.py::test_uv_cache_stays_outside_both_source_trees[frozen]	fast-unit	yes	yes
 tools/ci/tests/test_tia_working_tree_run.py::test_uv_cache_stays_outside_both_source_trees[inspected]	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[packages/aitm-usage/.coveragerc]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[packages/aitm-usage/conftest.py]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[packages/aitm-usage/sitecustomize.py]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[tools/conftest.py]	local-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[packages/aitm-usage/.coveragerc]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[packages/aitm-usage/conftest.py]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[packages/aitm-usage/sitecustomize.py]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_active_ci_hook_additions_require_review[tools/conftest.py]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_malformed_zip	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[../candidate.json]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[candidate.json/]	fast-unit	yes	yes
@@ -2848,98 +2848,98 @@ tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[can
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[unexpected.json]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_symlink_and_overlarge_members	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_tampered_subject_with_real_signature	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[1-2026-11-11T16:42:30Z-first attempt creation disagrees]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:25:47Z-rerun creation falls outside]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:50:35Z-rerun creation falls outside]	local-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[1-2026-11-11T16:42:30Z-first attempt creation disagrees]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:25:47Z-rerun creation falls outside]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:50:35Z-rerun creation falls outside]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_authentic_bootstrap_archive_verifies_as_its_own_signature	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_authentic_canonical_proof_passes_with_offline_signature	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_bounded_command_rejects_overlarge_output_and_failure	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_cli_writes_dated_blocker_for_invalid_repo	local-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused	local-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_executing_bytes_are_compared_to_trusted_git_blob	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[-path0-private-public]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path20-aitm-ci-unexpected-a1-artifact name]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path21-True-artifact custody]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path22-999-artifact custody]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path23-sha256:1111111111111111111111111111111111111111111111111111111111111111-archive]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1-path11-2-selected attempt]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1-path12-in_progress-selected attempt]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path15-skipped-required job]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path16-cancelled-required job]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path17-2-required job]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path18-2020-01-01T00:00:00Z-required job]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path19-unknown-job-required job]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/workflows/ci.yml-path7-.github/workflows/lookalike.yml-canonical workflow]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[check-suites/115969504499-path13-lookalike-check suite]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[endpoint10-path10-999-canonical run]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[endpoint8-path8-value8-association]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[endpoint9-path9-999-canonical run]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[git/commits/0ab2aebd8e4ab78d93a1f010f84c5e811d714733-path14-value14-ordered]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[git/ref/heads/ci-proof/103-integration-path5-ffffffffffffffffffffffffffffffffffffffff-target]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[git/ref/pull/108/merge-path6-ffffffffffffffffffffffffffffffffffffffff-merge ref]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path1-109-PR identity]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path2-999-same-repository]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path3-trunk-target]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path4-ffffffffffffffffffffffffffffffffffffffff-fixture API]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_first_attempt_can_be_persisted_one_second_after_the_run	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_full_selection_keeps_the_product_floor	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_gate_controls_require_matching_reviewed_tree_and_keep_existing_jobs	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_incomplete_pagination_refuses_ambiguous_inventory	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_malformed_path_selection_holds	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_mapped_selection_does_not_apply_the_product_floor	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_final_attempt_artifact[duplicate]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_final_attempt_artifact[remove]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[duplicate]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[remove]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_newer_pending_run_cannot_fall_back_to_signed_pass	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:25:48Z]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:42:30Z]	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_rerun_start_cannot_predate_original_run	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_reviewed_additive_policy_requires_the_new_job	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_reviewed_candidate_binds_added_verifier_blob	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path0-aitm.ci-candidate/v1-schema]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path1-ffffffffffffffffffffffffffffffffffffffff-candidate head]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path10-skipped-lane]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path11-False-Python evidence]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path12-value12-product coverage]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path13-value13-helpers coverage]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path14-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-trusted base]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path15-0-child]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path16-other-Darwin]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path17-invalid-wheel]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path18-None-platform evidence]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path2-ffffffffffffffffffffffffffffffffffffffff-candidate base]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path3-ffffffffffffffffffffffffffffffffffffffff-candidate tested]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path4-ffffffffffffffffffffffffffffffffffffffff-candidate tree]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path5-42821747865-candidate run]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path6-2-candidate attempt]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path7-107-candidate pr]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path8-ffffffffffffffffffffffffffffffffffffffff-control]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path9-ffffffffffffffffffffffffffffffffffffffff-checkout]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change0-True]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change1-False]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change2-False]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change3-False]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change4-False]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_unchanged_candidate_recheck_detects_movement	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[-path0-private-public]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path20-aitm-ci-unexpected-a1-artifact name]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path21-True-artifact custody]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path22-999-artifact custody]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/artifacts?per_page=100-path23-sha256:1111111111111111111111111111111111111111111111111111111111111111-archive]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1-path11-2-selected attempt]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1-path12-in_progress-selected attempt]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path15-skipped-required job]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path16-cancelled-required job]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path17-2-required job]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path18-2020-01-01T00:00:00Z-required job]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/runs/42821747864/attempts/1/jobs?per_page=100-path19-unknown-job-required job]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[actions/workflows/ci.yml-path7-.github/workflows/lookalike.yml-canonical workflow]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[check-suites/115969504499-path13-lookalike-check suite]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[endpoint10-path10-999-canonical run]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[endpoint8-path8-value8-association]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[endpoint9-path9-999-canonical run]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[git/commits/0ab2aebd8e4ab78d93a1f010f84c5e811d714733-path14-value14-ordered]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[git/ref/heads/ci-proof/103-integration-path5-ffffffffffffffffffffffffffffffffffffffff-target]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[git/ref/pull/108/merge-path6-ffffffffffffffffffffffffffffffffffffffff-merge ref]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path1-109-PR identity]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path2-999-same-repository]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path3-trunk-target]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_fails_closed_on_one_bad_provider_field[pulls/108-path4-ffffffffffffffffffffffffffffffffffffffff-fixture API]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_first_attempt_can_be_persisted_one_second_after_the_run	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_full_selection_keeps_the_product_floor	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_gate_controls_require_matching_reviewed_tree_and_keep_existing_jobs	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_incomplete_pagination_refuses_ambiguous_inventory	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_malformed_path_selection_holds	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_mapped_selection_does_not_apply_the_product_floor	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_final_attempt_artifact[duplicate]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_final_attempt_artifact[remove]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[duplicate]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[remove]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_newer_pending_run_cannot_fall_back_to_signed_pass	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:25:48Z]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:42:30Z]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_rerun_start_cannot_predate_original_run	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_reviewed_additive_policy_requires_the_new_job	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_reviewed_candidate_binds_added_verifier_blob	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path0-aitm.ci-candidate/v1-schema]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path1-ffffffffffffffffffffffffffffffffffffffff-candidate head]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path10-skipped-lane]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path11-False-Python evidence]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path12-value12-product coverage]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path13-value13-helpers coverage]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path14-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-trusted base]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path15-0-child]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path16-other-Darwin]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path17-invalid-wheel]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path18-None-platform evidence]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path2-ffffffffffffffffffffffffffffffffffffffff-candidate base]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path3-ffffffffffffffffffffffffffffffffffffffff-candidate tested]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path4-ffffffffffffffffffffffffffffffffffffffff-candidate tree]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path5-42821747865-candidate run]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path6-2-candidate attempt]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path7-107-candidate pr]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path8-ffffffffffffffffffffffffffffffffffffffff-control]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_signed_payload_claims_do_not_override_trusted_evidence[path9-ffffffffffffffffffffffffffffffffffffffff-checkout]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change0-True]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change1-False]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change2-False]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change3-False]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_ubuntu_evidence_matches_the_pinned_runtime_and_runner[change4-False]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_unchanged_candidate_recheck_detects_movement	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_untracked_executable_cannot_impersonate_delivered_verifier	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_v2_receipt_requires_exact_selection_and_execution	local-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildConfigDigest]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildConfigURI]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildSignerDigest]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildSignerURI]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildTrigger]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[issuer]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[runInvocationURI]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[runnerEnvironment]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryDigest]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryIdentifier]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryRef]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryURI]	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryVisibilityAtSigning]	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_v2_receipt_requires_exact_selection_and_execution	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildConfigDigest]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildConfigURI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildSignerDigest]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildSignerURI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[buildTrigger]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[issuer]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[runInvocationURI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[runnerEnvironment]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryDigest]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryIdentifier]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryRef]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryURI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryVisibilityAtSigning]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_a_held_identity_can_still_expose_a_cross_story_conflict	local-integration	yes	yes
 tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_bad_legacy_format_leaves_v1_observations_available	local-integration	yes	yes
 tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_cross_story_overlap_holds_only_the_shared_time	local-integration	yes	yes
@@ -3193,3 +3193,9 @@ tools/ci/tests/test_github_transport.py::test_rest_rejects_gh_repository_placeho
 tools/ci/tests/test_github_transport.py::test_paginated_deadline_applies_across_requests	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_native_calls_keep_git_and_process_ownership_separate	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_bootstraps_only_exact_new_families	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_cli_binding_uses_current_token_precedence_and_keychain	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_evidence_rest_reads_repository_bound_pages_and_missing_resources	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[wrong-repository]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[changed-run-filter]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[skipped-page]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[duplicate-page]	fast-unit	yes	yes
