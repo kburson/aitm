@@ -1,6 +1,7 @@
 """Exercise the native filesystem adapter with real directory entries."""
 
 import os
+import stat
 import sys
 
 import pytest
@@ -145,3 +146,27 @@ def test_confined_reads_and_publication(tmp_path, monkeypatch):
 
     (root / "binding.json").write_bytes(payload)
     assert filesystem.list_binding_records(root) == ("binding.json",)
+
+    binding_state = root / "binding-state"
+    observed_syncs = []
+
+    def sync_binding(descriptor):
+        observed_syncs.append(stat.S_IFMT(os.fstat(descriptor).st_mode))
+        fsync(descriptor)
+
+    with monkeypatch.context() as context:
+        context.setattr(os, "fsync", sync_binding)
+        filesystem.replace_binding(binding_state, "binding.json", payload)
+        filesystem.replace_binding(binding_state, "binding.json", b"successor\n")
+    assert observed_syncs == [stat.S_IFREG, stat.S_IFDIR] * 2
+    assert filesystem.list_binding_records(binding_state) == ("binding.json",)
+    assert filesystem.read_stable(binding_state, "binding.json") == (
+        b"successor\n",
+        False,
+    )
+    assert (binding_state / "binding.json").stat().st_mode & 0o777 == 0o600
+    alias = root / "binding-alias"
+    alias.symlink_to(binding_state, target_is_directory=True)
+    with pytest.raises(OSError):
+        filesystem.replace_binding(alias, "binding.json", b"unexpected")
+    assert filesystem.read(binding_state, "binding.json") == b"successor\n"
