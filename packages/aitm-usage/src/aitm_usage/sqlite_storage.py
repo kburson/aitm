@@ -6,6 +6,19 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from typing import Protocol
+
+
+class SQLiteRows(Protocol):
+    def fetchone(self) -> tuple | None: ...
+
+    def fetchall(self) -> list[tuple]: ...
+
+    def __iter__(self) -> Iterator[tuple]: ...
+
+
+class SQLiteQueries(Protocol):
+    def execute(self, statement: str, /) -> SQLiteRows: ...
 
 
 class AccessMode(StrEnum):
@@ -101,41 +114,60 @@ class SQLiteStorage:
     @staticmethod
     @contextmanager
     def initialize_ledger(
-        connection: sqlite3.Connection, schema: str
+        connection: sqlite3.Connection, schema: str, *, checkpoint: bool = True
     ) -> Iterator[None]:
         with _map_errors():
             connection.execute("PRAGMA journal_mode=WAL")
             with connection:
                 connection.executescript("BEGIN IMMEDIATE;\n" + schema)
                 yield
-            connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            if checkpoint:
+                SQLiteStorage.checkpoint(connection)
+
+    @staticmethod
+    def checkpoint(connection: SQLiteQueries) -> bool:
+        return connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() == (
+            0,
+            0,
+            0,
+        )
+
+    @staticmethod
+    def copy_snapshot(source: sqlite3.Connection, destination: Path) -> None:
+        uri = f"{destination.absolute().as_uri()}?mode={AccessMode.EXISTING}"
+        with _map_errors(), closing(sqlite3.connect(uri, uri=True)) as copy:
+            source.backup(copy)
+
+    @staticmethod
+    def integrity_valid(connection: SQLiteQueries) -> bool:
+        return connection.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
 
     @staticmethod
     def rollback(connection: sqlite3.Connection) -> None:
         connection.rollback()
 
     @staticmethod
-    def schema_version(connection: sqlite3.Connection) -> int:
+    def schema_version(connection: SQLiteQueries) -> int:
         return connection.execute("PRAGMA user_version").fetchone()[0]
 
     @staticmethod
-    def set_schema_version(connection: sqlite3.Connection, version: int) -> None:
+    def set_schema_version(connection: SQLiteQueries, version: int) -> None:
         connection.execute(f"PRAGMA user_version = {version}")
 
     @staticmethod
-    def application_id(connection: sqlite3.Connection) -> int:
+    def application_id(connection: SQLiteQueries) -> int:
         return connection.execute("PRAGMA application_id").fetchone()[0]
 
     @staticmethod
-    def set_application_id(connection: sqlite3.Connection, application_id: int) -> None:
+    def set_application_id(connection: SQLiteQueries, application_id: int) -> None:
         connection.execute(f"PRAGMA application_id = {application_id}")
 
     @staticmethod
-    def is_wal(connection: sqlite3.Connection) -> bool:
+    def is_wal(connection: SQLiteQueries) -> bool:
         return connection.execute("PRAGMA journal_mode").fetchone() == ("wal",)
 
     @staticmethod
-    def foreign_keys_valid(connection: sqlite3.Connection) -> bool:
+    def foreign_keys_valid(connection: SQLiteQueries) -> bool:
         return connection.execute("PRAGMA foreign_key_check").fetchone() is None
 
 

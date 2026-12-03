@@ -122,7 +122,9 @@ class MonitorInboxFiles:
         assert path in self.files
         fd = self.identity(str(path)).identity[-1]
         self.descriptors[fd] = path
-        return nullcontext(SimpleNamespace(path=path, fd=fd, check=Mock()))
+        return nullcontext(
+            SimpleNamespace(path=path, fd=fd, check=Mock(), filesystem=None)
+        )
 
     def child(self, parent, name, *, create):
         path = parent.path / name

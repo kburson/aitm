@@ -5,13 +5,13 @@ import json
 import os
 import sqlite3
 from collections.abc import Callable, Iterator
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from .host_fs import HostFilesystemError
+from .host_fs import HostFilesystemError, PrivateFilesystem
 from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     DATABASE_NAME,
@@ -63,6 +63,7 @@ from .service import (
     _staged_anchor,
     load_registration,
 )
+from .sqlite_storage import LEDGER_SQLITE
 from .types import (
     CommandAcknowledgment,
     CommandReceipt,
@@ -130,19 +131,20 @@ def _require_outside(
 
 def _copy_file(directory: _PinnedPath, name: str, destination: Path) -> str:
     """Copy a private regular file by descriptor and hash the bytes copied."""
+    selected = _filesystem if directory.filesystem is None else directory.filesystem
     directory.check()
-    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory.fd)
-    with os.fdopen(fd, "rb") as source:
-        info = os.fstat(fd)
-        _private(info)
-        _check_acl(fd)
+    fd = selected.open_read_at(directory.fd, name)
+    with selected.reader(fd) as source:
+        info = selected.descriptor_info(fd)
+        _private(info, filesystem=selected)
+        _check_acl(fd, filesystem=selected)
         digest = hashlib.sha256()
-        with _create_file(destination) as output:
+        with _create_file(destination, filesystem=selected) as output:
             while chunk := source.read(1024 * 1024):
                 digest.update(chunk)
                 output.write(chunk)
-        current = os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
-        if not os.path.samestat(info, current) or (
+        current = selected.entry_info(directory.fd, name)
+        if _path_id(info) != _path_id(current) or (
             info.st_size,
             info.st_mtime_ns,
             info.st_ctime_ns,
@@ -153,21 +155,24 @@ def _copy_file(directory: _PinnedPath, name: str, destination: Path) -> str:
 
 
 @contextmanager
-def _create_file(path: Path):
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, "wb") as output:
-        _private(os.fstat(fd))
-        _check_acl(fd)
+def _create_file(path: Path, *, filesystem: PrivateFilesystem | None = None):
+    selected = _filesystem if filesystem is None else filesystem
+    try:
+        fd = selected.create_file(path)
+    except HostFilesystemError as exc:
+        raise LedgerError(str(exc)) from None
+    with selected.writer(fd) as output:
+        _private(selected.descriptor_info(fd), filesystem=selected)
+        _check_acl(fd, filesystem=selected)
         yield output
         output.flush()
-        _filesystem.sync(fd)
+        selected.sync(fd)
 
 
 def _copy_snapshot(reader: sqlite3.Connection, destination: Path) -> None:
     with _create_file(destination):
         pass
-    with closing(sqlite3.connect(destination)) as copy:
-        reader.backup(copy)
+    LEDGER_SQLITE.copy_snapshot(reader, destination)
 
 
 def _private_store(root: Path) -> Path:
@@ -185,11 +190,12 @@ def _candidate(root: Path, identity: LedgerIdentity) -> Ledger:
     with _connection(path, write=True) as conn:
         _validate_identity(conn, identity)
         sequence = _head(conn)
-        if conn.execute("PRAGMA integrity_check").fetchall() != [("ok",)] or (
-            conn.execute("PRAGMA foreign_key_check").fetchone() is not None
+        if not (
+            LEDGER_SQLITE.integrity_valid(conn)
+            and LEDGER_SQLITE.foreign_keys_valid(conn)
         ):
             raise BackupError("Invalid backup database integrity")
-        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
+        if not LEDGER_SQLITE.checkpoint(conn):
             raise BackupError("Unable to prepare clean restore sidecars")
     _state_files(root)
     _sync_directory(path.parent)
@@ -422,12 +428,13 @@ def _verify_bundle(
     ):
         raise BackupError("Unsupported restore schema")
     store = _private_store(staging)
+    selected = _filesystem
     with (
-        _pin_directory(_absolute(source)) as bundle,
+        _pin_directory(_absolute(source), filesystem=selected) as bundle,
         _private_child(bundle, STORE_NAME, create=False) as original,
         _pin_directory(staging) as staged,
     ):
-        if original is None or set(os.listdir(original.fd)) != {
+        if original is None or set(selected.list_entries(original.fd)) != {
             DATABASE_NAME,
             KEY_NAME,
         }:
@@ -443,11 +450,11 @@ def _verify_bundle(
         if len(names) > 1:
             top_level.add(ANCHORS_NAME)
             with _private_child(bundle, ANCHORS_NAME, create=False) as anchors:
-                if anchors is None or set(os.listdir(anchors.fd)) != {
+                if anchors is None or set(selected.list_entries(anchors.fd)) != {
                     Path(name).name for name in names if name != REGISTRATION_NAME
                 }:
                     raise BackupError("Unexpected backup anchor authority")
-        if set(os.listdir(bundle.fd)) != top_level:
+        if set(selected.list_entries(bundle.fd)) != top_level:
             raise BackupError("Unexpected backup bundle files")
         authority = _authority(bundle, names)
         manifest, receipt = _manifest(
@@ -456,12 +463,10 @@ def _verify_bundle(
         # Compare the complete authenticated manifest with the copied bytes.
         # Read by fd, with a bound derived from the expected manifest, so a
         # legitimate project with many accepted anchors can still be restored.
-        fd = os.open(
-            _MANIFEST, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=bundle.fd
-        )
-        with os.fdopen(fd, "rb") as stream:
-            _private(os.fstat(fd))
-            _check_acl(fd)
+        fd = selected.open_read_at(bundle.fd, _MANIFEST)
+        with selected.reader(fd) as stream:
+            _private(selected.descriptor_info(fd), filesystem=selected)
+            _check_acl(fd, filesystem=selected)
             if stream.read(len(manifest) + 1) != manifest:
                 raise BackupError("Backup manifest does not match its verified bytes")
         _write_authority(staged, authority)

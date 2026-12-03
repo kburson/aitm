@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 from aitm_core.models.verification import CapturedInputs
+from aitm_core.verification.process import ProcessLaunch as ProcessLaunch
 from aitm_core.verification.provision import PreparedEnvironment
 
 type Assurance = Literal["captured-export", "contained"]
@@ -26,13 +27,6 @@ class LaunchResources:
     environment: PreparedEnvironment
     scratch: Path
     command: str
-
-
-@dataclass(frozen=True, slots=True)
-class ProcessLaunch:
-    argv: tuple[str, ...]
-    cwd: Path
-    environment: dict[str, str]
 
 
 class LaneAdapter(Protocol):
