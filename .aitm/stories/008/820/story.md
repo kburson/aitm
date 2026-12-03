@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #657. Follow the [accepted design
 Share one bare file-transport fixture for real exact-lease publication and stale rejection on the same ref. Use the production literal transport to get the authoritative winning ref after rejection. Preserve receive-side connectivity and descendant accounting, stable node IDs, send/receive isolation and normal named/network behavior. Enforce fewer than ten launches for all phases in the calibrated observer and maintain the separate aggregate and platform requirements.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T12:44:10Z` and the exact landed tree.
