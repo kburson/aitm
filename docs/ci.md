@@ -342,3 +342,37 @@ The new transport uses POSIX subprocess pipes. Its tests use fixture
 responses or a local Python child. Existing GitHub clients still use their
 current entry points. Authenticated GitHub qualification and the trusted
 workflow cutover are separate stories.
+
+## Calibrate Linux Git process observation
+
+The Core Linux containment job runs its existing native tests unobserved,
+then calibrates a separate observer with the unchanged Bubblewrap capability
+probe. The calibration uses unprivileged, parent-launched strace. It follows
+process creation through the last traced exit and sees absolute Git execs
+even when a child discards its environment. A missing executable, a
+non-Git child and a Git child that outlives pytest are included in the
+calibration.
+
+On an exact clean Linux checkout with strace and the Core environment:
+
+```sh
+python -m tools.ci.linux_git_observer \
+  --git /usr/bin/git --source "$CANDIDATE_COMMIT" \
+  --witness linux-observer-calibration --calibrate --require-native \
+  --output /tmp/git-observer-calibration.json
+```
+
+The normalized `aitm.linux-git-processes/v1` receipt binds the checkout
+commit and tree, host, selected Git executable digest and version, and
+checkout object format. Start records contain the binary digest, phase,
+Git ancestry and process exit. Test node names are represented by their
+SHA-256 digest. Raw argv, environment and traces are discarded.
+
+For an explicitly scoped serial run, supply a stable witness identifier
+and pytest arguments after `--` in place of `--calibrate`. Add the absolute
+paths of its reviewed non-Git executables with `--non-git`. The observer
+refuses unknown images, incomplete or unattributed process trees,
+ambiguous phase boundaries and disagreement with pytest's exit. Use
+normal trusted operating-system binary paths. A refusal or an unavailable
+native probe leaves the requested run unqualified. This calibration
+neither changes the existing sandbox nor applies the cross-lane Git budget.
