@@ -58,6 +58,16 @@ class WorkspaceFilesystem(Protocol):
 
     def list_files(self, root: Path, prefix: str) -> tuple[str, ...]: ...
 
+    def has_entry(self, root: Path, path: str) -> bool: ...
+
+    def stage_claim(self, root: Path, path: str, data: bytes) -> None: ...
+
+    def finish_claim(
+        self, root: Path, path: str, completed: str, observed: bytes
+    ) -> None: ...
+
+    def list_binding_records(self, root: Path) -> tuple[str, ...]: ...
+
 
 class PosixWorkspaceFilesystem:
     @staticmethod
@@ -154,6 +164,25 @@ class PosixWorkspaceFilesystem:
             read = self._read_at(directory, name, stable=True)
             return read.data, bool(read.info.mode & stat.S_IXUSR)
 
+    @contextmanager
+    def _staged(self, parent: int, data: bytes, mode: int):
+        temporary = f".aitm-bind-{uuid4().hex}"
+        descriptor = os.open(
+            temporary,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            mode,
+            dir_fd=parent,
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            yield temporary
+        finally:
+            with suppress(FileNotFoundError):
+                os.unlink(temporary, dir_fd=parent)
+
     def materialize(
         self,
         root: Path,
@@ -166,18 +195,7 @@ class PosixWorkspaceFilesystem:
         if self.read(root, path) == data:
             return
         with self._parent(root, path, create=True) as (parent, name):
-            temporary = f".aitm-bind-{uuid4().hex}"
-            descriptor = os.open(
-                temporary,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                mode,
-                dir_fd=parent,
-            )
-            try:
-                with os.fdopen(descriptor, "wb") as stream:
-                    stream.write(data)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+            with self._staged(parent, data, mode) as temporary:
                 if observed is not None:
                     self._replace(root, parent, temporary, name, path, observed)
                 else:
@@ -194,9 +212,72 @@ class PosixWorkspaceFilesystem:
                         raise BindingConflict(
                             f"Existing workspace bytes differ at {path}."
                         ) from error
-            finally:
-                with suppress(FileNotFoundError):
-                    os.unlink(temporary, dir_fd=parent)
+
+    def has_entry(self, root: Path, path: str) -> bool:
+        try:
+            with self._parent(root, path) as (directory, name):
+                os.stat(name, dir_fd=directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+        return True
+
+    def stage_claim(self, root: Path, path: str, data: bytes) -> None:
+        self.materialize(root, path, data, 0o600)
+        with self._parent(root, path) as (parent, _):
+            os.fsync(parent)
+
+    def finish_claim(
+        self, root: Path, path: str, completed: str, observed: bytes
+    ) -> None:
+        """Publish the completed name before removing the pending name under lock."""
+        if self._path_parts(completed) != (completed,):
+            raise ValueError("Expected a completion filename.")
+        with self._parent(root, path) as (parent, pending):
+            if pending == completed:
+                raise ValueError("Expected distinct pending and completed names.")
+            self._check_claim(parent, pending, observed)
+            # Publish the observed bytes independently of the mutable pending name.
+            with self._staged(parent, observed, 0o600) as temporary:
+                self._verify_parent(root, path, parent)
+                try:
+                    os.link(
+                        temporary,
+                        completed,
+                        src_dir_fd=parent,
+                        dst_dir_fd=parent,
+                        follow_symlinks=False,
+                    )
+                except FileExistsError:
+                    pass
+            self._check_claim(parent, completed, observed)
+            # A restart may see both names if cleanup was interrupted.
+            os.fsync(parent)
+            self._check_claim(parent, pending, observed)
+            self._verify_parent(root, path, parent)
+            os.unlink(pending, dir_fd=parent)
+            os.fsync(parent)
+
+    def _check_claim(self, parent: int, name: str, expected: bytes) -> None:
+        try:
+            data = self._read_at(parent, name, stable=True).data
+        except (FileNotFoundError, NotRegularFile, ChangedFile) as error:
+            raise BindingConflict(f"Existing claim bytes differ at {name}.") from error
+        if data != expected:
+            raise BindingConflict(f"Existing claim bytes differ at {name}.")
+
+    def list_binding_records(self, root: Path) -> tuple[str, ...]:
+        try:
+            with self._parent(root, ".aitm-binding-scan") as (directory, _):
+                with os.scandir(directory) as entries:
+                    return tuple(
+                        sorted(
+                            entry.name
+                            for entry in entries
+                            if entry.name.endswith(".json")
+                        )
+                    )
+        except FileNotFoundError:
+            return ()
 
     def _verify_parent(self, root: Path, path: str, parent: int) -> None:
         try:
