@@ -327,6 +327,47 @@ which external behavior each adapter must qualify.
 
 ## GitHub read transport
 
+### GitHub REST qualification
+
+The dedicated qualification command is read-only. Run it outside PR CI
+only after the owner has approved a pre-provisioned private fixture
+repository and supplied a credential scoped to that repository. The
+command requires the exact digest of the approved manifest. It verifies
+the repository name and database ID first, and refuses AITM's production
+repository by either identifier.
+
+The `aitm.github-rest-fixtures/v1` manifest binds these identities.
+
+- `repository`, `repository_id`, and `gh_sha256`
+- `workflow_id`, `run_id`, `attempt`, `head_sha`, and the two `job_ids`
+  of an existing run attempt
+- `artifact_id` and `archive_sha256` for that run's bounded ZIP
+- `issue_number`, `issue_id`, and `issue_body_sha256` for an existing
+  open advisory issue, plus a distinct approved `missing_issue_number`
+
+Provide the approved token only through `AITM_REST_QUALIFICATION_TOKEN`.
+The command never falls back to an ambient token or GitHub CLI login.
+
+```sh
+python tools/ci/github_rest_qualification.py \
+  --scope "$APPROVED_SCOPE" --scope-sha256 "$APPROVED_SCOPE_SHA256" \
+  --gh "$APPROVED_ABSOLUTE_GH"
+```
+
+Retain the JSON receipt with the exact tool revision. The receipt omits
+credentials, response bodies, and archive contents. A successful
+authenticated read sequence reports `read_status: passed` and exits 2
+because overall REST qualification still requires an approved permission
+denial witness and a reversible advisory update.
+
+CI verifies conditional write, readback, and restore against a fake
+provider. GitHub does not document conditional PATCH for issue edits,
+so the command exposes no live write. The live rehearsal needs exclusive
+fixture ownership or a provider-supported conditional update and cleanup
+contract. [GitHub REST request guidance](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#use-conditional-requests-if-appropriate)
+
+### Transport behavior
+
 Repository tooling can construct `GhTransport` with an absolute `gh`
 executable, an owner/repository, an explicit token, and request limits.
 REST reads preserve response bytes. REST pagination follows continuation
