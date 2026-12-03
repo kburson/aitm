@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #652. Follow the [accepted design
 Allow the selected Usage pinned tree reader to reject a descendant of a verified cached non-tree entry without a new Git process. Preserve native pinned SHA, exact path bytes and file modes, cold traversal, missing inputs, deadline/byte limits and no working-copy changes. Verify symlink and regular file native evidence and deterministic cache/failure regressions.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:49:32Z` and the exact landed tree.
