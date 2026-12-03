@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 842
 title: "[External adapters G02 sync recovery follow-up] Route Core sync recovery ref reads through selected Git"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/842"
 parent: 695
 children: []
 blocking: [695]
 blocked-by: [831]
 created: "2026-12-03T13:15:09Z"
-updated: "2026-12-03T14:09:42Z"
+updated: "2026-12-03T14:13:26Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
