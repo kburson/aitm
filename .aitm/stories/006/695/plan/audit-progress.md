@@ -1,18 +1,18 @@
 # Integration and adapter audit progress
 
-Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `0f53cd414e5e09c09738f4e4863d331c7821cf94`.
+Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `0131e205003d2fb71efe11ba37cb8e4198090780`.
 
 | Guard family | Starting legacy entries | Remaining legacy entries | Net retired |
 | --- | ---: | ---: | ---: |
 | git | 169 | 111 | 58 |
-| gh | 16 | 2 | 14 |
-| http | 2 | 2 | 0 |
-| filesystem | 453 | 207 | 246 |
+| gh | 16 | 0 | 16 |
+| http | 2 | 0 | 2 |
+| filesystem | 453 | 206 | 247 |
 | sqlite | 9 | 4 | 5 |
-| process | 48 | 17 | 31 |
-| **Total** | **697** | **343** | **354** |
+| process | 48 | 15 | 33 |
+| **Total** | **697** | **336** | **361** |
 
-The remaining fingerprints span 85 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
+The remaining fingerprints span 84 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
 
 | Largest remaining source groups | Legacy fingerprints |
 | --- | ---: |
@@ -29,6 +29,6 @@ The remaining fingerprints span 85 tracked files. Static entries include repeate
 | `packages/aitm-core/src/aitm_core/store/sync.py` | 7 |
 | `packages/aitm-usage/src/aitm_usage/_isolated_qualification.py` | 7 |
 
-Backup custody and snapshot filesystem changes have landed. Export and the remaining typed adapter stories still have distinct delivery gates. Review the actual boundary ownership of the remaining rows against the accepted test and source indexes before filing further small stories. [External interface inventory](https://github.com/kburson/aitm/tree/trunk/docs/architecture/external-interfaces)
+Backup custody, snapshot filesystem, and typed GitHub verifier and release bootstrap changes have landed. The tracked legacy GitHub CLI and HTTP categories are empty. Scoped live GitHub qualification remains open, and the separate snapshot export implementation has its own delivery gates. Review the actual boundary ownership of the remaining rows against the accepted test and source indexes before filing further small stories. [External interface inventory](https://github.com/kburson/aitm/tree/trunk/docs/architecture/external-interfaces)
 
 The earlier signed Linux Core collection observed 1,818 unit and 28 integration tests, with a 1.52% integration share. The corresponding Usage gate observed 2,171 unit and 135 integration tests. The final matched verification and runtime-duration inventory remain pending. [Core run](https://github.com/kburson/aitm/actions/runs/47056731259) · [Usage run](https://github.com/kburson/aitm/actions/runs/47056730986)
