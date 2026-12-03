@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 784
 title: "[External adapters F09 follow-up] Route Usage installer runtime and receipt writes through the filesystem adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/784"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [661, 769]
 created: "2026-12-03T07:26:43Z"
-updated: "2026-12-03T07:39:57Z"
+updated: "2026-12-03T08:23:20Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -35,3 +35,5 @@ Route `_write_runtime_file`, launch agent definition write/replace/remove and in
 - [ ] Retire the exact direct calls in this scope and preserve existing operation behavior and refusal.
 - [ ] Exercise the native adapter with named fake successors for any moved policy assertions.
 - [ ] Independently review the exact signed candidate and verify landed trunk.
+
+[Independent source review](plan/source-review.md).
