@@ -23,10 +23,18 @@ LINK_PARAMETER = re.compile(r'\s*;\s*([\w-]+)\s*=\s*(?:"([^"]*)"|([^;\s,]+))')
 
 
 class GitHubTransportError(RuntimeError):
-    def __init__(self, kind: str, message: str, status: int | None = None):
+    def __init__(
+        self,
+        kind: str,
+        message: str,
+        status: int | None = None,
+        *,
+        returncode: int | None = None,
+    ):
         super().__init__(message)
         self.kind = kind
         self.status = status
+        self.returncode = returncode
 
 
 class ProcessOutput(NamedTuple):
@@ -111,7 +119,8 @@ def run_bounded(
 class Response(NamedTuple):
     headers: dict[str, str]
     body: bytes
-    returncode: int = 0
+    status: int
+    returncode: int
 
 
 def _response(output: ProcessOutput, *, parse_graphql_errors: bool = False) -> Response:
@@ -155,8 +164,15 @@ def _response(output: ProcessOutput, *, parse_graphql_errors: bool = False) -> R
     ):
         kind = "command"
     else:
-        return Response(headers, output.stdout[boundary.end() :], output.returncode)
-    raise GitHubTransportError(kind, f"GitHub {kind} failure (HTTP {status})", status)
+        return Response(
+            headers, output.stdout[boundary.end() :], status, output.returncode
+        )
+    raise GitHubTransportError(
+        kind,
+        f"GitHub {kind} failure (HTTP {status})",
+        status,
+        returncode=output.returncode,
+    )
 
 
 def _json(body: bytes) -> object:
@@ -394,7 +410,11 @@ class GhTransport:
         )
 
     def graphql(
-        self, query: str, variables: Mapping[str, object] | None = None
+        self,
+        query: str,
+        variables: Mapping[str, object] | None = None,
+        *,
+        limit: int | None = None,
     ) -> dict[str, object]:
         if not QUERY.match(query):
             raise GitHubTransportError("graphql", "expected a read-only GraphQL query")
@@ -405,7 +425,7 @@ class GhTransport:
             "POST",
             "graphql",
             time.monotonic() + self._timeout,
-            self._max_bytes,
+            self._max_bytes if limit is None else min(limit, self._max_bytes),
             payload.encode(),
         )
         document = _json(response.body)
