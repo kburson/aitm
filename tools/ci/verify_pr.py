@@ -365,6 +365,22 @@ class EvidenceGitHub(GitHub):
         require(positive(number), "invalid pull request number")
         return self.document(f"pulls/{number}")
 
+    def compare_commits(self, base: str, head: str) -> dict:
+        require(digest(base) and digest(head), "invalid comparison commit")
+        return self.document(f"compare/{base}...{head}")
+
+    def git_commit(self, sha: str) -> dict:
+        require(digest(sha), "invalid Git object identity")
+        return _commit_document(self.document(f"git/commits/{sha}"), sha)
+
+    def git_tree_entries(self, sha: str) -> dict[str, dict]:
+        require(digest(sha), "invalid Git object identity")
+        return _tree_document(self.document(f"git/trees/{sha}?recursive=1"), sha)
+
+    def git_blob(self, sha: str) -> bytes:
+        require(digest(sha), "invalid Git object identity")
+        return _blob_document(self.document(f"git/blobs/{sha}"), sha)
+
     def workflow_runs(
         self,
         workflow: int,
@@ -682,7 +698,10 @@ def verify_jobs(github, pull, selected, started, suite, required):
 
 
 def commit(github, sha):
-    node = github.document(f"git/commits/{sha}")
+    return _commit_document(github.document(f"git/commits/{sha}"), sha)
+
+
+def _commit_document(node, sha):
     require(
         node["sha"] == sha and digest(node["tree"]["sha"]),
         "raw commit identity disagrees",
@@ -691,7 +710,10 @@ def commit(github, sha):
 
 
 def tree_entries(github, tree):
-    document = github.document(f"git/trees/{tree}?recursive=1")
+    return _tree_document(github.document(f"git/trees/{tree}?recursive=1"), tree)
+
+
+def _tree_document(document, tree):
     require(
         document["sha"] == tree and document["truncated"] is False,
         "incomplete authenticated source tree",
@@ -733,7 +755,10 @@ def regular_blob(entries, path):
 
 
 def blob(github, identity):
-    data = github.document(f"git/blobs/{identity}")
+    return _blob_document(github.document(f"git/blobs/{identity}"), identity)
+
+
+def _blob_document(data, identity):
     require(
         data["encoding"] == "base64" and data["sha"] == identity,
         "GitHub blob identity disagrees",
