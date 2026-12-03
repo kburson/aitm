@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 799
 title: "[External adapters F07 controls follow-up] Route TIA verified control reads through the snapshot adapter"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/799"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [665]
 created: "2026-12-03T08:44:09Z"
-updated: "2026-12-03T08:44:09Z"
+updated: "2026-12-03T09:03:43Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}

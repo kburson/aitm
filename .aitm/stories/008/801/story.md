@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 801
 title: "[External adapters G07 ownership follow-up] Bind the bounded TIA Git runner to its adapter owner"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/801"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [654, 665]
 created: "2026-12-03T08:44:24Z"
-updated: "2026-12-03T08:44:24Z"
+updated: "2026-12-03T09:03:43Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
