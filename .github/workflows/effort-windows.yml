@@ -9,6 +9,9 @@ on:
       - 'packages/aitm-usage/uv.lock'
       - 'packages/aitm-usage/src/aitm_usage/effort/cli.py'
       - 'packages/aitm-usage/src/aitm_usage/effort/core_export.py'
+      - 'packages/aitm-usage/src/aitm_usage/effort/filesystem.py'
+      - 'packages/aitm-usage/src/aitm_usage/host_fs.py'
+      - 'packages/aitm-usage/src/aitm_usage/host_watch.py'
       - 'packages/aitm-usage/src/aitm_usage/effort/export.py'
       - 'packages/aitm-usage/src/aitm_usage/effort/pinned_amounts.py'
       - 'packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py'
@@ -18,6 +21,7 @@ on:
       - 'packages/aitm-usage/tests/test_effort_pinned_amounts.py'
       - 'packages/aitm-usage/tests/test_effort_pinned_report.py'
       - 'packages/aitm-usage/tests/test_effort_core_export.py'
+      - 'packages/aitm-usage/windows-tests/test_effort_ntfs.py'
   workflow_dispatch:
 
 permissions:
@@ -56,3 +60,5 @@ jobs:
             tests/test_effort_pinned_amounts.py::test_pinned_card_requires_expected_digest_and_canonical_bytes \
             tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process \
             tests/test_effort_core_export.py::test_core_export_cli_emits_exact_files_and_sanitizes_key_errors
+      - name: Qualify native NTFS with the installed wheel
+        run: uv run --no-sync python -m pytest -q -s windows-tests/test_effort_ntfs.py

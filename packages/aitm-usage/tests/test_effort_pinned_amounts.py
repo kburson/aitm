@@ -1,5 +1,4 @@
 from hashlib import sha256
-from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -78,9 +77,10 @@ class RateCard:
     def __init__(self, raw):
         self.raw = raw
 
-    def open(self, mode):
-        assert mode == "rb"
-        return BytesIO(self.raw)
+    def read_bounded(self, path, limit):
+        assert path == _CARD
+        assert limit == (2 << 20) + 1
+        return self.raw[:limit]
 
 
 def test_pinned_card_requires_expected_digest_and_canonical_bytes():
@@ -89,15 +89,17 @@ def test_pinned_card_requires_expected_digest_and_canonical_bytes():
     raw = _CARD.read_bytes()
     digest = sha256(raw).hexdigest()
     card = RateCard(raw)
-    rates = load_comparison_rates(card, digest)
+    rates = load_comparison_rates(_CARD, digest, filesystem=card)
     assert rates.sha256 == digest
     source = _CARD.with_name("2026-11-25-sol-standard-source.json")
     assert rates.source_sha256 == sha256(source.read_bytes()).hexdigest()
     with pytest.raises(ValueError):
-        load_comparison_rates(card, "1" * 64)
+        load_comparison_rates(_CARD, "1" * 64, filesystem=card)
     tampered = raw + b"\n"
     with pytest.raises(ValueError):
-        load_comparison_rates(RateCard(tampered), sha256(tampered).hexdigest())
+        load_comparison_rates(
+            _CARD, sha256(tampered).hexdigest(), filesystem=RateCard(tampered)
+        )
 
 
 def test_pinned_card_rejects_unsupported_tier_and_unqualified_provider():
@@ -108,7 +110,9 @@ def test_pinned_card_rejects_unsupported_tier_and_unqualified_provider():
         raw = original.replace(old, new)
         assert raw != original
         with pytest.raises(ValueError):
-            load_comparison_rates(RateCard(raw), sha256(raw).hexdigest())
+            load_comparison_rates(
+                _CARD, sha256(raw).hexdigest(), filesystem=RateCard(raw)
+            )
 
 
 @pytest.mark.parametrize(
