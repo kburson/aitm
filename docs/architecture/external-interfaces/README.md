@@ -62,6 +62,23 @@ The signer stays checkout-free. Scratch and validation commands grouped
 with runner mechanisms are candidates until their caller and authority are
 verified by the owning story.
 
+## Sync recovery receipt successors
+
+Story #764 uses the Core state filesystem for the named conflict export directory and
+the pending publication receipt. The adapter preserves sorted JSON, a trailing
+newline, exact conflict bodies, and the existing receipt names and retry order.
+
+- `test_c06.py::test_durable_state_writes_preserve_exact_bytes_and_surface_fsync_failure`
+  is the F02 native witness for exact read and replacement bytes. It also requires
+  exclusive recovery directory creation and receipt removal, covers both
+  missing-file modes, and checks that directory sync failures surface.
+- `test_sync_recovery.py` exercises the selected filesystem with fakes. It
+  verifies the conflict receipt bytes after exporting the bodies, legacy
+  pending records, stale binding refusal, readback after an interrupted pin,
+  and distinct preview, pending resolution, and verified resolution behavior.
+  The existing C22 and C74 workflow tests retain the exact local and shared
+  conflict body assertions.
+
 ## Collection reconciliation
 
 Fresh collection used macOS arm64 and Python 3.13.9. The local PATH Git
