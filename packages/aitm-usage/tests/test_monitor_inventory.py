@@ -245,10 +245,42 @@ def _run_inventory_audit(kind, tmp_path):
     return receipt
 
 
+def _descriptor_receipt(path, info):
+    return [os.fspath(path), info.st_dev, info.st_ino]
+
+
+def _record_snapshot_descriptors(patch):
+    opened = []
+    native_open = source_scan._open_snapshot
+
+    @contextmanager
+    def open_snapshot(path, **kwargs):
+        with native_open(path, **kwargs) as (stream, snapshot):
+            opened.append(_descriptor_receipt(path, os.fstat(stream.fileno())))
+            yield stream, snapshot
+
+    patch.setattr(source_scan, "_open_snapshot", open_snapshot)
+    patch.setattr(grok_source, "_open_snapshot", open_snapshot)
+    return opened
+
+
 def test_native_inventory_audits_selected_descriptor_and_sqlite_cursor(tmp_path):
     traces = _run_inventory_audit("native", tmp_path)
-    assert traces["selected-opens"] > 0
+    selected = tmp_path / f"transcripts-{LIVE.int}" / "desktop.jsonl"
+    parked = selected.with_name("parked.jsonl")
+    selected_receipt = _descriptor_receipt(selected, selected.stat())
+    selected_opens = [
+        row for row in traces["inventory-snapshots"] if row[0] == str(selected)
+    ]
+    assert selected_opens and all(row == selected_receipt for row in selected_opens)
+    parked_receipt = traces["parked-before-links"]
+    assert parked_receipt[0] == str(parked)
+    assert parked_receipt[1:] != selected_receipt[1:]
+    assert [row for row in traces["inventory-snapshots"] if row[0] == str(parked)] == [
+        parked_receipt
+    ]
     assert traces["linked-refusals"] == 2
+    assert all(row[0] != str(parked) for row in traces["linked-snapshots"])
     assert traces["persisted-sequence"] > 0
     assert traces["persisted-cursor"] > 0
 
@@ -263,20 +295,7 @@ def _native_audit(tmp_path):
         parked = native.paths[LIVE].with_name("parked.jsonl")
         copyfile(native.paths[COPY], parked)
         patch.setattr(source_scan, "time_ns", lambda: time_ns() + 3_000_000_000)
-        seen = []
-        observing = False
-
-        def audit(event, arguments):
-            if observing and event == "open":
-                path, _, flags = arguments
-                if (
-                    isinstance(path, (str, bytes))
-                    and not flags & os.O_DIRECTORY
-                    and os.fsdecode(path).endswith(".jsonl")
-                ):
-                    seen.append(Path(os.fsdecode(path)).name)
-
-        sys.addaudithook(audit)
+        snapshots = _record_snapshot_descriptors(patch)
         cache = _OriginCache()
         counts = {"pid": os.getpid(), "uid": os.geteuid()}
         with native.registry.writer() as writer:
@@ -284,21 +303,21 @@ def _native_audit(tmp_path):
             prepared = journal.prepare(LIVE, selected)
             journal.reserve_batch(prepared)
             assert journal.cursor_for(LIVE, selected) == prepared.progress
+            snapshots.clear()
             with writer._inventory_cycle(cache) as inventory:
-                observing = True
-                try:
-                    writer._native_delta(
-                        writer.view(),
-                        CaptureChange(A, LIVE, True),
-                        selected,
-                        None,
-                        inventory=inventory,
-                    )
-                finally:
-                    observing = False
-            counts["selected-opens"] = seen.count(native.paths[LIVE].name)
+                writer._native_delta(
+                    writer.view(),
+                    CaptureChange(A, LIVE, True),
+                    selected,
+                    None,
+                    inventory=inventory,
+                )
+            counts["inventory-snapshots"] = snapshots.copy()
+            counts["parked-before-links"] = _descriptor_receipt(parked, parked.stat())
+            counts["linked-snapshots"] = []
             counts["linked-refusals"] = 0
             for link in (Path.symlink_to, Path.hardlink_to):
+                snapshots.clear()
                 parked.unlink()
                 link(parked, native.paths[LIVE])
                 with (
@@ -313,6 +332,7 @@ def _native_audit(tmp_path):
                         inventory=inventory,
                     )
                 counts["linked-refusals"] += 1
+                counts["linked-snapshots"].extend(snapshots)
         with native.registry.writer() as reopened:
             journal = RoutingJournal(reopened, ScopeState(reopened))
             cursor = journal.cursor_for(LIVE, selected)
@@ -345,30 +365,21 @@ def _grok_audit(tmp_path):
             )
         witness_file = root / "origin-revision"
         witness_file.write_bytes(b"verified-origin-generation-1")
-        selected, parked = (
-            root / session / "updates.jsonl" for session in (SESSION, parked_id)
-        )
+        selected = root / SESSION / "updates.jsonl"
         patch.setattr(source_scan, "time_ns", lambda: time_ns() + 3_000_000_000)
         source_id = UUID(int=6)
         configuration = replace(
             native.roots[LIVE], path=root, cutoff=datetime(2026, 1, 1, tzinfo=UTC)
         )
-        seen = []
-        observing = False
-
-        def audit(event, arguments):
-            if observing and event == "open":
-                path, _, flags = arguments
-                if isinstance(path, (bytes, str)) and not flags & os.O_DIRECTORY:
-                    opened = os.fsdecode(path)
-                    if opened.endswith("updates.jsonl"):
-                        seen.append(opened)
+        snapshots = _record_snapshot_descriptors(patch)
+        origins = []
 
         def verify_origin(path):
             session = path.parent.name
             with path.open("rb") as stream:
                 if session.encode() not in stream.readline():
                     return None
+                origins.append(_descriptor_receipt(path, os.fstat(stream.fileno())))
             return GrokOrigin(
                 session_id=session,
                 system="Darwin",
@@ -393,7 +404,6 @@ def _grok_audit(tmp_path):
             for item in reader.discover(configuration)
             if item._source.path == selected
         )
-        sys.addaudithook(audit)
         cache = _OriginCache()
         counts = {"pid": os.getpid(), "uid": os.geteuid()}
         with native.registry.writer() as writer:
@@ -416,18 +426,13 @@ def _grok_audit(tmp_path):
                     staged = witness_file.with_name("next-origin-revision")
                     staged.write_bytes(b"verified-origin-generation-2")
                     staged.replace(witness_file)
-                seen.clear()
+                snapshots.clear()
+                origins.clear()
                 with writer._inventory_cycle(cache) as inventory:
-                    observing = True
-                    try:
-                        batch = state.read_source(
-                            source_id, locator, inventory=inventory
-                        )
-                    finally:
-                        observing = False
+                    batch = state.read_source(source_id, locator, inventory=inventory)
                 assert batch._locator._source.path == selected
-                counts[f"{phase}-parked"] = seen.count(str(parked))
-            counts["selected-native-opens"] = seen.count("updates.jsonl")
+                counts[f"{phase}-snapshots"] = snapshots.copy()
+                counts[f"{phase}-origins"] = origins.copy()
             counts["before-inode"] = before.st_ino
             counts["after-inode"] = witness_file.stat().st_ino
             counts["sideband-bytes"] = witness_file.read_bytes().decode()
@@ -438,8 +443,21 @@ def test_grok_inventory_audits_replaced_sideband_and_selected_descriptor(tmp_pat
     traces = _run_inventory_audit("grok", tmp_path)
     assert traces["before-inode"] != traces["after-inode"]
     assert traces["sideband-bytes"] == "verified-origin-generation-2"
-    assert traces["baseline-parked"] == traces["replaced-parked"] == 1
-    assert traces["selected-native-opens"] == 1
+    root = tmp_path / "grok"
+    selected = root / SESSION / "updates.jsonl"
+    (parked,) = (path for path in root.glob("*/updates.jsonl") if path != selected)
+    usage = selected.with_name("usage.json")
+    selected_receipt = _descriptor_receipt(selected, selected.stat())
+    parked_receipt = _descriptor_receipt(parked, parked.stat())
+    usage_receipt = _descriptor_receipt(usage, usage.stat())
+    assert selected_receipt[1:] != parked_receipt[1:]
+    for phase in ("baseline", "replaced"):
+        assert sorted(traces[f"{phase}-snapshots"]) == sorted(
+            [selected_receipt, usage_receipt]
+        )
+        assert [row for row in traces[f"{phase}-origins"] if row[0] == str(parked)] == [
+            parked_receipt
+        ]
 
 
 def test_grok_inventory_routes_selected_stream_and_refreshes_fake_sideband(
