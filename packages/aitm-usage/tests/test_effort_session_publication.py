@@ -6,6 +6,7 @@ import subprocess
 import sys
 import zlib
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Barrier
@@ -13,6 +14,7 @@ from uuid import UUID
 
 import pytest
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
+from publication_git_fixture import config_process
 from publication_git_fixture import publication_git as publication_git
 
 from aitm_usage.effort import session_publication as publication
@@ -24,6 +26,7 @@ from aitm_usage.types import Availability, TokenCounts, _encode
 PROJECT = UUID("526d9fbd-6e2d-4535-8dd1-2a5daa6d60e7")
 STORY = ".aitm/stories/004/457"
 PLANNING = "refs/heads/planning"
+ORIGIN_CONFIG = ("config", "--null", "--includes", "--get-regexp", r"^(remote|url)\.")
 
 
 def git(repo: Path, *args: str) -> str:
@@ -79,10 +82,11 @@ def receipt(identity="a" * 64, *, revision=1, story=457, marker="one", previous=
     "remote",
     [
         "/fixture/planning repo.git",
+        "file:///fixture/planning%20repo.git",
         "https://example.invalid/planning.git",
         "ssh://git@example.invalid/planning.git",
     ],
-    ids=["file", "https", "ssh"],
+    ids=["file", "file-uri", "https", "ssh"],
 )
 def test_receipt_adapter_uses_literal_remote_with_exact_lease(
     tmp_path, monkeypatch, remote
@@ -122,20 +126,23 @@ def test_receipt_adapter_uses_literal_remote_with_exact_lease(
         "--get-regexp",
         r"^url\..*\.(insteadof|pushinsteadof)$",
     )
+    inspection = (
+        [(ORIGIN_CONFIG, 0, b"remote.origin.url\n" + remote.encode() + b"\0")]
+        if remote.startswith("/")
+        else [
+            (origin, 0, remote.encode() + b"\n"),
+            (push_origin, 0, remote.encode() + b"\n"),
+            (rewrites, 1, b""),
+        ]
+    )
     commands = iter(
         [
-            (origin, 0, remote.encode() + b"\n"),
-            (push_origin, 0, remote.encode() + b"\n"),
-            (rewrites, 1, b""),
+            *inspection,
             (fetch, 0, b""),
             (resolve, 0, tip.encode() + b"\n"),
-            (origin, 0, remote.encode() + b"\n"),
-            (push_origin, 0, remote.encode() + b"\n"),
-            (rewrites, 1, b""),
+            *inspection,
             (push, 1, b""),
-            (origin, 0, remote.encode() + b"\n"),
-            (push_origin, 0, remote.encode() + b"\n"),
-            (rewrites, 1, b""),
+            *inspection,
             (fetch, 0, b""),
             (resolve, 0, candidate.encode() + b"\n"),
         ]
@@ -156,11 +163,129 @@ def test_receipt_adapter_uses_literal_remote_with_exact_lease(
         assert "GIT_DIR" not in env and "GIT_INDEX_FILE" not in env
         return subprocess.CompletedProcess(command, status, stdout, b"private stderr")
 
-    git = publication.GitReceiptPublisher(checkout, git_executable=executable, run=run)
+    def start(command, *, env, **kwargs):
+        return config_process(
+            run(command, env=env, input=None, capture_output=True, timeout=1)
+        )
+
+    git = publication.GitReceiptPublisher(
+        checkout, git_executable=executable, run=run, start_process=start
+    )
     assert git.fetch_tip(remote, fetch_ref) == tip
     git.push(remote, publication._StagedReceiptCommit(candidate, tip))
     assert git.fetch_tip(remote, fetch_ref) == candidate
     assert next(commands, None) is None
+
+
+@pytest.mark.parametrize(
+    ("snapshot", "resolved_push", "rewrite", "error"),
+    [
+        pytest.param(
+            b"remote.origin.pushurl\n/approved repo.git\0{url}",
+            b"",
+            b"",
+            None,
+            id="identical-push-first",
+        ),
+        pytest.param(
+            b"{url}{url}",
+            b"/approved repo.git\n/approved repo.git\n",
+            b"",
+            "does not match origin",
+            id="duplicate-route",
+        ),
+        pytest.param(
+            b"{url}remote.origin.pushurl\n/different.git\0",
+            b"/different.git\n",
+            b"",
+            "does not match origin",
+            id="different-push",
+        ),
+        pytest.param(
+            b"{url}url./different.git.insteadof\n/approved repo.git\0",
+            b"/approved repo.git\n",
+            b"url./different.git.insteadof\n/approved repo.git\0",
+            "rewrite",
+            id="applicable-rewrite",
+        ),
+        pytest.param(
+            b"{url}url./different.git.insteadof\n/other\0",
+            b"/approved repo.git\n",
+            b"url./different.git.insteadof\n/other\0",
+            None,
+            id="nonapplicable-rewrite-falls-back",
+        ),
+        pytest.param(
+            b"{url}remote.other.url\nhttps://example.invalid/elsewhere.git\0",
+            b"/approved repo.git\n",
+            b"",
+            None,
+            id="configured-network-falls-back",
+        ),
+        pytest.param(
+            b"{url}remote.origin.pushurl\n/approved repo.git",
+            b"/approved repo.git\n",
+            b"",
+            None,
+            id="truncated-snapshot-falls-back",
+        ),
+        pytest.param(
+            None, b"/approved repo.git\n", b"", None, id="failed-snapshot-falls-back"
+        ),
+    ],
+)
+def test_local_origin_shortcut_requires_a_complete_unambiguous_snapshot(
+    tmp_path, snapshot, resolved_push, rewrite, error
+):
+    remote = "/approved repo.git"
+    replies = (
+        [(ORIGIN_CONFIG, 2, b"")]
+        if snapshot is None
+        else [
+            (
+                ORIGIN_CONFIG,
+                0,
+                snapshot.replace(b"{url}", b"remote.origin.url\n/approved repo.git\0"),
+            )
+        ]
+    )
+    if resolved_push:
+        replies.extend(
+            [
+                (("remote", "get-url", "--all", "origin"), 0, remote.encode() + b"\n"),
+                (("remote", "get-url", "--push", "--all", "origin"), 0, resolved_push),
+            ]
+        )
+        if not error or error == "rewrite":
+            replies.append(
+                (
+                    (
+                        "config",
+                        "--null",
+                        "--get-regexp",
+                        r"^url\..*\.(insteadof|pushinsteadof)$",
+                    ),
+                    0 if rewrite else 1,
+                    rewrite,
+                )
+            )
+
+    def run(command, *, env, **kwargs):
+        args, code, output = replies.pop(0)
+        assert tuple(command[3:]) == args
+        assert env["GIT_ALLOW_PROTOCOL"] == ""
+        return subprocess.CompletedProcess(command, code, output, b"")
+
+    def start(command, *, env, **kwargs):
+        return config_process(run(command, env=env, **kwargs))
+
+    adapter = publication.GitReceiptPublisher(tmp_path, run=run, start_process=start)
+    if error:
+        with pytest.raises(publication.PublicationHold, match=error):
+            adapter.require_origin(remote)
+    else:
+        adapter.require_origin(remote)
+    assert not replies
 
 
 def test_receipt_adapter_refuses_rewriting_approved_literal(tmp_path):
@@ -184,6 +309,51 @@ def test_receipt_adapter_refuses_rewriting_approved_literal(tmp_path):
     adapter = publication.GitReceiptPublisher(tmp_path, run=run)
     with pytest.raises(publication.PublicationHold, match="rewrite"):
         adapter.push(remote, publication._StagedReceiptCommit("a" * 40, "b" * 40))
+    assert commands == ["remote", "remote", "config"]
+
+
+@pytest.mark.parametrize("failure", ["overflow", "read-error", "timeout"])
+def test_local_origin_capture_stops_at_the_expected_record_bound(
+    tmp_path, monkeypatch, failure
+):
+    remote = "/approved repo.git"
+    endpoint = remote.encode() + b"\0"
+    bound = len(b"remote.origin.url\n" + b"remote.origin.pushurl\n" + endpoint * 2)
+    large = b"remote.other.url\n/" + b"x" * 131072 + b"\0"
+    commands = []
+
+    if failure == "read-error":
+
+        def fail_read(*args):
+            raise OSError("pipe read failed")
+
+        monkeypatch.setattr(publication.os, "read", fail_read)
+    if failure == "timeout":
+        monkeypatch.setattr(publication, "select", lambda *args: ([], [], []))
+
+    @contextmanager
+    def start(command, **kwargs):
+        assert tuple(command[3:]) == ORIGIN_CONFIG
+        assert kwargs["bufsize"] == 0
+        result = subprocess.CompletedProcess(command, 0, large, b"")
+        with config_process(result) as child:
+            yield child
+            assert child.stdout.tell() == (bound + 1 if failure == "overflow" else 0)
+            assert child.returncode == -9
+
+    def run(command, **kwargs):
+        args = tuple(command[3:])
+        commands.append(args[0])
+        assert args != ORIGIN_CONFIG
+        return subprocess.CompletedProcess(
+            command,
+            int(args[0] == "config"),
+            remote.encode() + b"\n" if args[0] == "remote" else b"",
+            b"",
+        )
+
+    adapter = publication.GitReceiptPublisher(tmp_path, run=run, start_process=start)
+    adapter.require_origin(remote)
     assert commands == ["remote", "remote", "config"]
 
 
@@ -247,21 +417,22 @@ def test_native_receipt_git_leased_file_push(tmp_path):
     index.write_bytes(b"caller index sentinel")
     trace = tmp_path / "git-trace.jsonl"
 
+    def traced_env(env):
+        return env | {
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_ALLOW_PROTOCOL": "file" if env["GIT_ALLOW_PROTOCOL"] else "",
+            "GIT_TRACE2_EVENT": str(trace),
+        }
+
     def run(command, *, env, **kwargs):
-        return subprocess.run(
-            command,
-            env=env
-            | {
-                "GIT_CONFIG_NOSYSTEM": "1",
-                "GIT_CONFIG_GLOBAL": os.devnull,
-                "GIT_ALLOW_PROTOCOL": "file" if env["GIT_ALLOW_PROTOCOL"] else "",
-                "GIT_TRACE2_EVENT": str(trace),
-            },
-            **kwargs,
-        )
+        return subprocess.run(command, env=traced_env(env), **kwargs)
+
+    def start(command, *, env, **kwargs):
+        return subprocess.Popen(command, env=traced_env(env), **kwargs)
 
     adapter = publication.GitReceiptPublisher(
-        repository, git_executable=executable, run=run
+        repository, git_executable=executable, run=run, start_process=start
     )
     adapter.push(str(remote), publication._StagedReceiptCommit(candidate, parent))
     assert remote_ref.read_bytes() == candidate.encode() + b"\n"
@@ -273,6 +444,8 @@ def test_native_receipt_git_leased_file_push(tmp_path):
     events = [json.loads(line) for line in trace.read_bytes().splitlines()]
     starts = [event for event in events if event["event"] == "start"]
     assert 3 < len(starts) < 10
+    assert tuple(starts[0]["argv"][3:]) == ORIGIN_CONFIG
+    assert starts[1]["argv"][3] == "push"
     assert any("receive-pack" in event["argv"][0] for event in starts)
 
 
