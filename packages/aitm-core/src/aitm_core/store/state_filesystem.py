@@ -1,6 +1,7 @@
 """Own filesystem access for selected clone-state locks and durable records."""
 
 import os
+import stat
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
@@ -29,16 +30,45 @@ class StateFilesystem(Protocol):
 class PosixStateFilesystem:
     @contextmanager
     def lock(self, path: Path) -> Iterator[None]:
+        flock, exclusive = self._advisory_lock()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a+b") as lock:
+            flock(lock.fileno(), exclusive)
+            yield
+
+    @contextmanager
+    def lock_at(self, name: str, directory: int) -> Iterator[None]:
+        """Acquire the same advisory lock through a pinned parent."""
+        flock, exclusive = self._advisory_lock()
+        descriptor = os.open(
+            name,
+            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK,
+            0o600,
+            dir_fd=directory,
+        )
+        try:
+            opened = os.fstat(descriptor)
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                raise StateLockUnavailable(
+                    "Expected a private regular advisory lock file."
+                )
+            flock(descriptor, exclusive)
+            observed = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            if not os.path.samestat(opened, observed) or observed.st_nlink != 1:
+                raise StateLockUnavailable("The advisory lock file changed.")
+            yield
+        finally:
+            os.close(descriptor)
+
+    @staticmethod
+    def _advisory_lock():
         try:
             import fcntl
         except ImportError as error:
             raise StateLockUnavailable(
                 "POSIX advisory locking is unavailable."
             ) from error
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a+b") as lock:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-            yield
+        return fcntl.flock, fcntl.LOCK_EX
 
     def exists(self, path: Path) -> bool:
         return path.exists()
