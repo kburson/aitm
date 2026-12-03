@@ -9,9 +9,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from zipfile import ZipFile, ZipInfo
 
-import pytest
-
 import ci_recovery as recovery
+import pytest
 import verify_pr as verifier_module
 from github_transport import GhTransport, GitHubTransportError, ProcessOutput
 from path_map import GitTreeEntry
