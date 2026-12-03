@@ -4,7 +4,6 @@ import ctypes
 import errno
 import os
 import secrets
-import shutil
 import stat
 import sys
 from collections.abc import Iterator
@@ -328,8 +327,6 @@ class PrivateFilesystem:
         self, parent: int, *, prefix: str
     ) -> Iterator[tuple[str, os.stat_result]]:
         """Create and clean up a private scratch directory under a pinned parent."""
-        if not shutil.rmtree.avoids_symlink_attacks:
-            raise HostFilesystemError("Confined private staging cleanup is unavailable")
         name = prefix + secrets.token_hex(16)
         self.make_directory_at(parent, name)
         identity = self.entry_info(parent, name)
@@ -371,7 +368,9 @@ class PrivateFilesystem:
                         "Changed staging entry retained in quarantine"
                     )
                 raise HostFilesystemError("Private staging directory changed")
-            shutil.rmtree("entry", dir_fd=custody)
+            self._clear_staging_contents(staging)
+            self._require_staging_entry(custody, "entry", self.descriptor_info(staging))
+            self.remove_directory_at(custody, "entry")
         finally:
             # A retained entry is never removed as part of retiring the wrapper.
             try:
@@ -383,6 +382,33 @@ class PrivateFilesystem:
                     self.remove_directory_at(parent, quarantine)
             finally:
                 self.close(custody)
+
+    def _require_staging_entry(
+        self, directory: int, name: str, identity: os.stat_result
+    ) -> None:
+        if not os.path.samestat(identity, self.entry_info(directory, name)):
+            raise HostFilesystemError("Private staging directory changed")
+
+    def _clear_staging_contents(self, directory: int) -> None:
+        """Remove contents through the held directory, never through its path."""
+        entries = [
+            (name, self.entry_info(directory, name))
+            for name in self.list_entries(directory)
+        ]
+        for name, identity in entries:
+            if stat.S_ISDIR(identity.st_mode):
+                child = self._open_directory_at(directory, name)
+                try:
+                    if not os.path.samestat(identity, self.descriptor_info(child)):
+                        raise HostFilesystemError("Private staging directory changed")
+                    self._clear_staging_contents(child)
+                    self._require_staging_entry(directory, name, identity)
+                    self.remove_directory_at(directory, name)
+                finally:
+                    self.close(child)
+            else:
+                self._require_staging_entry(directory, name, identity)
+                self.unlink_entry_at(directory, name)
 
     @staticmethod
     def publish_directory(staging: Path, destination: Path) -> None:

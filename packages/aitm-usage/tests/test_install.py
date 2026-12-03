@@ -238,6 +238,42 @@ def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path, monke
         native.close(parent)
     assert not list(tmp_path.glob(".retiring-*"))
 
+    scratch = tmp_path / "retired-work"
+    scratch.mkdir(mode=0o700)
+    (scratch / "owned").mkdir(mode=0o700)
+    (scratch / "owned" / "discard").write_bytes(b"owned scratch bytes")
+    cleaned = native._clear_staging_contents
+    incoming = tmp_path / "incoming"
+    incoming.mkdir(mode=0o700)
+    (incoming / "keep").write_bytes(b"replacement bytes")
+    incoming_identity = incoming.stat()
+    staging = native.open_directory(scratch)
+    parent = native.open_directory(tmp_path)
+
+    def change_quarantine_entry(descriptor):
+        if descriptor == staging:
+            (quarantine,) = tmp_path.glob(".retiring-*")
+            quarantined = quarantine / "entry"
+            quarantined.rename(quarantine / "original")
+            incoming.rename(quarantined)
+        cleaned(descriptor)
+
+    try:
+        with monkeypatch.context() as selected:
+            selected.setattr(native, "_clear_staging_contents", change_quarantine_entry)
+            with pytest.raises(
+                host_fs.HostFilesystemError, match="staging directory changed"
+            ):
+                native._retire_staging_directory(parent, scratch.name, staging)
+    finally:
+        native.close(parent)
+        native.close(staging)
+
+    (quarantine,) = tmp_path.glob(".retiring-*")
+    assert not list((quarantine / "original").iterdir())
+    assert os.path.samestat(incoming_identity, (quarantine / "entry").stat())
+    assert (quarantine / "entry" / "keep").read_bytes() == b"replacement bytes"
+
     original = tmp_path / "original-manifest"
     manifest.rename(original)
     manifest.symlink_to(original)
