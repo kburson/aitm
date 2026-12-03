@@ -3222,3 +3222,4 @@ tools/ci/tests/test_ci_bootstrap.py::test_historical_blobs_bind_route_and_both_d
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates0]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates1]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_emits_its_full_format_for_an_opaque_path	fast-unit	yes	yes

@@ -49,7 +49,12 @@ class FakeGit:
 
     def entries(self, revision, *paths):
         return tuple(
-            GitTreeEntry(path.encode(), self.modes[revision, path], "blob", oid)
+            GitTreeEntry(
+                path.encode(errors="surrogateescape"),
+                self.modes[revision, path],
+                "blob",
+                oid,
+            )
             for path, oid in self.files[revision].items()
             if not paths or any(path == p or path.startswith(p + "/") for p in paths)
         )
@@ -103,6 +108,23 @@ def test_legacy_selector_gets_both_paths_of_a_rename():
     git.add(TESTED, "new.py", b"bytes")
     assert selection(ExactInputs(git, BASE, TESTED, HEAD), 24) == {
         "paths": ["new.py", "old.py"],
+    }
+
+
+def test_legacy_selector_emits_its_full_format_for_an_opaque_path():
+    git = FakeGit()
+    git.add(
+        BASE,
+        SELECTOR,
+        b"def select(paths, document):\n"
+        b'    return {"mode": "full" if not paths else "checks", '
+        b'"children": document["children"]}',
+    )
+    git.add(BASE, PATH_MAP, b'{"schema":"aitm.path-map/v1","children":{"fixture":[]}}')
+    git.add(TESTED, "opaque-\udcff.py", b"bytes")
+    assert selection(ExactInputs(git, BASE, TESTED, HEAD), 24) == {
+        "mode": "full",
+        "children": {"fixture": []},
     }
 
 

@@ -139,27 +139,33 @@ def selection(inputs, pull_number):
     if len(bundle) != 2:
         raise BootstrapError("trusted selector inputs are incomplete")
     document = json.loads(bundle[MAP_PATH])
-    before, after = (_entries(inputs, rev) for rev in (inputs.base, inputs.tested))
     name = "_aitm_exact_base_selector"
     module = ModuleType(name)
     sys.modules[name] = module
     try:
         exec(compile(bundle[SELECTOR_PATH], SELECTOR_PATH, "exec"), module.__dict__)
         if document.get("schema") == "aitm.path-map/v2":
+            before, after = (
+                _entries(inputs, rev) for rev in (inputs.base, inputs.tested)
+            )
             return module.select_candidate(
                 inputs.base, pull_number, before, after, document
             )
+        before, after = (
+            {entry.path: entry for entry in inputs.git.entries(rev)}
+            for rev in (inputs.base, inputs.tested)
+        )
         changes = sorted(
             path
             for path in before.keys() | after.keys()
             if before.get(path) != after.get(path)
         )
         if any(
-            not path.isascii() or any(ch in path for ch in '\r\n\t"\\')
+            not path.isascii() or any(ch in path for ch in b'\r\n\t"\\')
             for path in changes
         ):
-            return _full("base")
-        return module.select(changes, document)
+            return module.select([], document)
+        return module.select([path.decode("ascii") for path in changes], document)
     finally:
         del sys.modules[name]
 
