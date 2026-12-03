@@ -54,6 +54,23 @@ class PinnedEvidence:
                     raw = f"040000 tree {'0' * 40}\t{path}\0".encode()
                 else:
                     raw = b""
+            case "ls-tree", "-ztl", commit, "--", path:
+                assert commit == tree.commit
+                relative = PurePosixPath(path)
+                raw = b""
+                for candidate in (*reversed(relative.parents), relative):
+                    if candidate == PurePosixPath("."):
+                        continue
+                    name = candidate.as_posix()
+                    if name == path and name in snapshot:
+                        data = snapshot[name]
+                        oid = self.oid(data)
+                        mode = self.commit_modes[tree.commit].get(name, "100644")
+                        raw += f"{mode} blob {oid} {len(data)}\t{name}\0".encode()
+                    elif name not in snapshot and any(
+                        entry.startswith(name + "/") for entry in snapshot
+                    ):
+                        raw += f"040000 tree {'0' * 40} -\t{name}\0".encode()
             case "ls-tree", "-rz", "--name-only", commit, "--", prefix:
                 assert commit == tree.commit
                 raw = b"".join(

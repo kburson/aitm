@@ -3256,4 +3256,5 @@ tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provi
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refuse_recreation_and_read_only_mutation	local-integration	yes	yes
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback	local-integration	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage	local-integration	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_signer_uses_only_independently_pinned_custody_program	local-integration	yes	yes
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes
