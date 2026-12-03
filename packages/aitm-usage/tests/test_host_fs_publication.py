@@ -237,13 +237,31 @@ def test_publication_requires_leaf_names(monkeypatch, target):
     resolve_rename.assert_not_called()
 
 
+def test_native_installer_link_read_is_relative_and_no_follow(tmp_path):
+    target = tmp_path / "pinned interpreter"
+    target.write_bytes(b"interpreter fixture")
+    target.chmod(0o600)
+    link = tmp_path / "python"
+    link.symlink_to(target.name)
+    filesystem = host_fs.PrivateFilesystem()
+
+    with _pin_directory(tmp_path) as directory:
+        assert filesystem.entry_link_at(directory.fd, link.name) == target.name
+        with pytest.raises(OSError) as error:
+            filesystem.open_read_at(directory.fd, link.name)
+        assert error.value.errno == errno.ELOOP
+        assert not filesystem.is_executable(target)
+        target.chmod(0o700)
+        assert filesystem.is_executable(target)
+
+
 def test_scoped_receipt_operations_require_leaf_names_before_io(monkeypatch):
     def unexpected_io(*args, **kwargs):
         pytest.fail("unconfined entry reached native filesystem")
 
     operations = {
         operation: unexpected_io
-        for operation in ("open", "stat", "mkdir", "replace", "unlink")
+        for operation in ("open", "stat", "mkdir", "replace", "unlink", "readlink")
     }
     monkeypatch.setattr(host_fs, "os", SimpleNamespace(**operations))
     filesystem = host_fs.PrivateFilesystem()
@@ -252,6 +270,7 @@ def test_scoped_receipt_operations_require_leaf_names_before_io(monkeypatch):
             filesystem.open_read_at,
             filesystem.create_file_at,
             filesystem.entry_info,
+            filesystem.entry_link_at,
             filesystem.make_directory_at,
             filesystem.unlink_entry_at,
         ):
