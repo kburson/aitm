@@ -115,16 +115,31 @@ def queue(monkeypatch):
         assert ledger is _CANDIDATE
         return None, SimpleNamespace(configuration_ref=_CONFIG)
 
+    def list_acknowledgments(fd):
+        assert fd == acks.fd
+        return tuple(observations.stored[fd])
+
+    observations.list_acknowledgments = Mock(side_effect=list_acknowledgments)
+    observations.ack_fd = acks.fd
+    acks.filesystem = SimpleNamespace(list_entries=observations.list_acknowledgments)
     observe_anchor = Mock(return_value=object())
     monkeypatch.setattr(backup, "_staged_anchor", observe_anchor)
     monkeypatch.setattr(backup, "_authorized_config", authorized_config)
     monkeypatch.setattr(backup, "_private_child", child)
     monkeypatch.setattr(backup, "_read_publications", read_publications)
     monkeypatch.setattr(
-        backup, "_read_private", lambda pin, name: observations.stored[pin.fd][name]
+        backup, "_read_private", lambda pin, name: observations.stored[pin.fd].get(name)
     )
     monkeypatch.setattr(
-        backup, "os", SimpleNamespace(listdir=lambda fd: list(observations.stored[fd]))
+        backup,
+        "os",
+        SimpleNamespace(
+            listdir=Mock(
+                side_effect=AssertionError(
+                    "acknowledgments bypassed the pinned filesystem"
+                )
+            )
+        ),
     )
     monkeypatch.setattr(Ledger, "as_of", live_view)
     monkeypatch.setattr(Ledger, "command_receipt", read_receipt)
@@ -166,6 +181,7 @@ def test_empty_queue_without_ack_directory_does_not_compare_live_view(
     monkeypatch.setattr(Ledger, "as_of", observe)
     queue.check()
     observe.assert_not_called()
+    queue.list_acknowledgments.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -177,6 +193,7 @@ def test_empty_queue_without_ack_directory_does_not_compare_live_view(
         "noncanonical",
         "conflicting-digest",
         "malformed",
+        "listed-then-missing",
     ],
 )
 def test_acknowledgment_requires_exact_retained_receipt_bytes(queue, fault):
@@ -192,7 +209,11 @@ def test_acknowledgment_requires_exact_retained_receipt_bytes(queue, fault):
         raw = _ack(replace(receipt, digest=CommandDigest("sha256:" + "1" * 64)))
     elif fault == "malformed":
         raw = b"not a receipt"
-    queue.acks[name] = raw
+    if fault == "listed-then-missing":
+        queue.list_acknowledgments.side_effect = None
+        queue.list_acknowledgments.return_value = (name,)
+    else:
+        queue.acks[name] = raw
     expected = dict(queue.acks)
     queue.pending = replace(queue.pending, publications=())
 
@@ -202,6 +223,7 @@ def test_acknowledgment_requires_exact_retained_receipt_bytes(queue, fault):
         with pytest.raises(backup.BackupError, match="no exact backup receipt"):
             queue.check(_view(receipt))
     assert queue.acks == expected
+    queue.list_acknowledgments.assert_called_once_with(queue.ack_fd)
 
 
 @pytest.mark.parametrize(

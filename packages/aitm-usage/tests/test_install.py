@@ -471,6 +471,9 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
         acknowledgments.fd: {},
         anchors.fd: {},
     }
+    acknowledgments.filesystem = SimpleNamespace(
+        list_entries=lambda fd: tuple(files[fd])
+    )
 
     def child(parent, name, *, create):
         if name == scopes.INBOX_NAME:
@@ -516,9 +519,6 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
     monkeypatch.setattr(recovery, "_private_child", child)
     monkeypatch.setattr(recovery, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(recovery, "_swap_store", swap)
-    monkeypatch.setattr(
-        recovery, "os", SimpleNamespace(listdir=lambda fd: list(files[fd]))
-    )
     monkeypatch.setattr(
         scopes, "_filesystem", SimpleNamespace(list_entries=lambda fd: tuple(files[fd]))
     )
