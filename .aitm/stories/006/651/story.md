@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 651
 title: "[External adapters G04] Route review patch application through the Git adapter"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/651"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [648]
 created: "2026-12-02T14:36:47Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T03:41:06Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
