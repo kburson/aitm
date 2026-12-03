@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 657
 title: "[External adapters G11] Put Core leased push and exact readback behind the Git adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/657"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [649]
 created: "2026-12-02T14:36:51Z"
-updated: "2026-12-03T05:09:03Z"
+updated: "2026-12-03T05:40:23Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
