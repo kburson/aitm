@@ -97,6 +97,52 @@ def test_switch_restart_and_replay_keep_the_dispatch_story(session_api, tmp_path
     assert data["model"] is None and data["rate_inputs"] is None
 
 
+def test_native_session_store_reopens_exact_retained_callback(session_api, tmp_path):
+    database = tmp_path / "effort.db"
+    store, launch, turn = layout(session_api, database)
+    callback = '{"hook_event_name": "SubagentStop", "fixture": "exact native callback"}'
+    store.retain_codex_callback(SESSION, CHILD, callback)
+
+    reopened = session_api.SessionStore(database, PROJECT)
+    assert reopened.codex_callback(SESSION, CHILD) == callback.encode()
+    reopened.retain_codex_callback(SESSION, CHILD, callback)
+    with pytest.raises(EffortError, match="Conflicting Codex terminal callback"):
+        reopened.retain_codex_callback(SESSION, CHILD, "{}")
+    assert reopened.codex_callback(SESSION, CHILD) == callback.encode()
+
+    reopened.bind(SESSION, CHILD, launch, turn)
+    count = TokenCounts(input_tokens=1)
+    usage = UsageReceipt(
+        PROJECT,
+        CHILD,
+        turn,
+        "a" * 64,
+        STAMP,
+        1,
+        Availability.COMPLETE,
+        Outcome.COMPLETED,
+        TokenCounts(input_tokens=2),
+        scope=UsageScope.BOUNDED,
+    )
+    rates = session_api.RateEvidence("gpt-6.2-sol", (count, count))
+    assert reopened.accept(SESSION, usage, rates) is Disposition.INSERTED
+    fresh = session_api.SessionStore(database, PROJECT)
+    assert fresh.accept(SESSION, usage, rates) is Disposition.REPLAYED
+    (raw,) = fresh.public_receipts(SESSION)
+    public = session_api.validate_public_receipt(raw)
+    assert (
+        public["story"],
+        public["role"],
+        public["model"],
+        len(public["rate_inputs"]),
+    ) == (
+        457,
+        "worker",
+        "gpt-6.2-sol",
+        2,
+    )
+
+
 def test_revision_publication_whitelists_and_waits_for_predecessor(
     session_api, tmp_path
 ):

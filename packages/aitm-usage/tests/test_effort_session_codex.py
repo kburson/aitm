@@ -1,7 +1,10 @@
 import io
 import json
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 from uuid import UUID
 
 import pytest
@@ -130,12 +133,6 @@ def turn(
 
 def transcript_bytes(rows):
     return b"".join(json.dumps(row).encode() + b"\n" for row in rows)
-
-
-def save(tmp_path, *rows):
-    path = tmp_path / "exact.jsonl"
-    path.write_bytes(transcript_bytes(rows))
-    return path
 
 
 class MemoryTranscript:
@@ -331,39 +328,33 @@ def test_exact_child_parent_turn_is_available_before_completion():
         codex_child_parent_turn(**(args | {"turn_id": TURN}))
 
 
-def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(
-    tmp_path, monkeypatch
-):
-    import io
+def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(monkeypatch):
     import sys
-    from types import SimpleNamespace
 
+    from aitm_usage.effort import session_cli
     from aitm_usage.effort.cli import main
-    from aitm_usage.effort.session import SessionStore, validate_public_receipt
 
-    database = tmp_path / "effort.db"
+    root = Path("/fixture-rollouts")
+    database = root / "effort.db"
     project, session = UUID(int=31), UUID(int=32)
-    store = SessionStore(database, project)
-    remote = "https://example.invalid/aitm.git"
-    store.select(session, 457, remote)
-    args = [
-        "--database",
-        str(database),
-        "--project",
-        str(project),
-        "session-codex-hook",
-        str(session),
-        SESSION,
-        "configured",
-        str(tmp_path.resolve()),
-    ]
-    owner_path = save(
-        tmp_path,
+    owner_path, child_path = root / "owner.jsonl", root / "child.jsonl"
+
+    class Rollout(MemoryTranscript):
+        def __init__(self, path, *rows):
+            super().__init__(*rows)
+            self.path = path
+            self.available = True
+
+        def __str__(self):
+            return str(self.path)
+
+    owner_rollout = Rollout(
+        owner_path,
         metadata(root_source="agent_created_thread"),
         *turn(root=OTHER, trigger="app_tool_send_message"),
     )
-    child_path = tmp_path / "child.jsonl"
-    child_rows = [
+    child_rollout = Rollout(
+        child_path,
         metadata(CHILD, SESSION),
         metadata(root_source="agent_created_thread"),
         *turn(root=OTHER, trigger="app_tool_send_message"),
@@ -375,10 +366,77 @@ def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(
             trigger="app_tool_send_message",
             parent_turn=TURN,
         ),
-    ]
-    child_path.write_bytes(
-        b"".join(json.dumps(row).encode() + b"\n" for row in child_rows)
     )
+    paths = {str(owner_path): owner_rollout, str(child_path): child_rollout}
+
+    def resolve(rollout_root, path):
+        assert rollout_root == root
+        return paths[path]
+
+    monkeypatch.setattr(
+        session_cli,
+        "CODEX_CALLBACK_FILES",
+        SimpleNamespace(resolve=resolve, available=lambda path: path.available),
+    )
+
+    def reference(namespace, text):
+        digest = sha256(f"{namespace}:{text}".encode()).hexdigest()
+        return SourceRef(f"hmac-sha256:{'0' * 64}:{digest}")
+
+    selected = 457
+    enrollments, retained = {}, {}
+    expected_opens = []
+    attach = Mock()
+    accept = Mock()
+    bind = Mock()
+
+    def expect(run, attempt, role, launch, *, defer_story):
+        assert run == session and defer_story == (role is Role.WORKER)
+        story = None if defer_story else selected
+        enrollments[attempt] = Enrollment(project, session, attempt, role, story)
+
+    def expected(run, attempt):
+        assert run == session
+        return SimpleNamespace(enrollment=enrollments[attempt])
+
+    def attach_parent(run, child, parent):
+        attach(run, child, parent)
+        owner = enrollments[parent]
+        enrollments[child] = replace(
+            enrollments[child], story=owner.story, parent_attempt_id=owner.attempt_id
+        )
+
+    def retain(run, attempt, raw):
+        assert run == session
+        assert retained.setdefault(attempt, raw.encode()) == raw.encode()
+
+    def open_store(path, project_id):
+        assert (path, project_id) == (database, project)
+        adapter = SimpleNamespace(
+            reference=reference,
+            expect=expect,
+            expected=expected,
+            attach_parent=attach_parent,
+            retain_codex_callback=retain,
+            codex_callback=lambda run, attempt: retained[attempt],
+            bind=bind,
+            accept=accept,
+        )
+        expected_opens.append(adapter)
+        return adapter
+
+    monkeypatch.setattr(session_cli, "SessionStore", open_store)
+    args = [
+        "--database",
+        str(database),
+        "--project",
+        str(project),
+        "session-codex-hook",
+        str(session),
+        SESSION,
+        "configured",
+        str(root),
+    ]
 
     def hook(name, *, child=False, path=None):
         event = {
@@ -388,36 +446,43 @@ def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(
         }
         if child:
             event.update(agent_id=CHILD)
-        if path:
-            event["agent_transcript_path" if child else "transcript_path"] = str(
-                path.resolve()
-            )
+        if path is not None:
+            event["agent_transcript_path" if child else "transcript_path"] = str(path)
         monkeypatch.setattr(
             sys, "stdin", SimpleNamespace(buffer=io.BytesIO(json.dumps(event).encode()))
         )
         return main(args)
 
     assert hook("UserPromptSubmit") == 0
-    store.select(session, 458, remote)
+    selected = 458
     assert hook("SubagentStart", child=True) == 0
-    assert set(store.status(session).values()) == {"pending-binding"}
-    child_evidence = child_path.read_bytes()
-    child_path.unlink()
+    owner, child = enrollments
+    assert (enrollments[owner].story, enrollments[child].story) == (457, None)
+    child_rollout.available = False
     assert hook("SubagentStop", child=True, path=child_path) == 3
-    child_attempt = next(
-        attempt
-        for attempt in store.status(session)
-        if store.expected(session, attempt).enrollment.role is Role.WORKER
+    assert child in retained
+    accept.assert_not_called()
+    child_rollout.available = True
+    assert main(args + ["--retry", str(child)]) == 0
+    assert hook("Stop", path=owner_path) == 0
+    assert hook("Stop", path=owner_path) == 0
+    assert len(expected_opens) == 6
+    attach.assert_called_once_with(session, child, owner)
+    assert enrollments[child].story == 457
+    first, second, duplicate = [entry.args for entry in accept.call_args_list]
+    assert duplicate == second
+    assert [value[1].attempt_id for value in (first, second)] == [child, owner]
+    assert all(
+        value[2].model == MODEL and len(value[2].requests) == 2
+        for value in (first, second)
     )
-    child_path.write_bytes(child_evidence)
-    assert main(args + ["--retry", str(child_attempt)]) == 0
-    assert hook("Stop", path=owner_path) == 0
-    assert hook("Stop", path=owner_path) == 0
-    reopened = SessionStore(database, project)
-    rows = [
-        validate_public_receipt(payload)
-        for payload in reopened.public_receipts(session)
+    assert bind.call_args_list == [
+        call(
+            session,
+            child,
+            reference("launch", f"{SESSION}:{CHILD_TURN}:{CHILD}"),
+            first[1].turn,
+        ),
+        call(session, owner, reference("launch", f"{SESSION}:{TURN}:"), second[1].turn),
+        call(session, owner, reference("launch", f"{SESSION}:{TURN}:"), second[1].turn),
     ]
-    assert {row["role"] for row in rows} == {"orchestrator", "worker"}
-    assert {row["story"] for row in rows} == {457}
-    assert all(row["model"] == MODEL and len(row["rate_inputs"]) == 2 for row in rows)
