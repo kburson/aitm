@@ -15,11 +15,16 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from host_watch_cases import _next, _observed_watch, _root, _startup
-
 from aitm_usage import host_watch
-from aitm_usage.host_watch import WatchError, WatchKind, WatchRoot, WatchSet
+from aitm_usage.host_watch import (
+    WatchError,
+    WatchKind,
+    WatchPlatform,
+    WatchRoot,
+    WatchSet,
+)
 from aitm_usage.types import SourceRef
+from host_watch_cases import _next, _observed_watch, _root, _startup
 
 
 def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch):
@@ -34,7 +39,7 @@ def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch
     payload = root.path / "transcript.jsonl"
     payload.write_text("initial")
     roots = (root, lost_root, healthy_root, linked_root)
-    with WatchSet(roots) as watches:
+    with WatchSet(roots, backend=WatchPlatform(platform.system())) as watches:
         assert {item.key for item in watches.events(0) if item.reason == "startup"} == {
             item.key for item in roots
         }
@@ -279,7 +284,7 @@ if platform.system() == "Linux":
         watched.mkdir()
         root = _root(watched)
         target = root.path / "nested"
-        with WatchSet((root,)) as watches:
+        with WatchSet((root,), backend=WatchPlatform.LINUX) as watches:
             _startup(watches, root)
             target.mkdir()
             _next(watches, lambda item: item.reason == "enrollment")
@@ -309,7 +314,7 @@ if platform.system() == "Linux":
         assert 0 < maximum <= 65536
         root = _root(tmp_path)
         path = root.path / "churn"
-        with WatchSet((root,)) as watches:
+        with WatchSet((root,), backend=WatchPlatform.LINUX) as watches:
             _startup(watches, root)
             limit = monotonic() + 8
             for _ in range(maximum // 2 + 16):
@@ -483,7 +488,7 @@ if platform.system() == "Linux":
             assert {item.key for item in watches.events(1)} == {outer.key, child.key}
             backend = watches._linux
             assert backend is not None
-            descriptors = (backend.fd, *watches._wake_fds)
+            descriptors = (backend.fd, *watches._wake.fds)
         for fd in descriptors:
             with pytest.raises(OSError) as retired:
                 os.fstat(fd)

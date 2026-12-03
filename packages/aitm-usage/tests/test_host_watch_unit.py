@@ -9,11 +9,10 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from host_watch_cases import _observed_watch
-
 from aitm_usage import host_watch
 from aitm_usage.host_watch import WatchError, WatchEvent, WatchKind, WatchRoot, WatchSet
 from aitm_usage.types import SourceRef
+from host_watch_cases import _observed_watch
 
 
 def _linux_record(descriptor, flags, name=b""):
@@ -697,3 +696,22 @@ def test_closing_linux_watch_set_retires_backend_and_wake_handles(
     native.close.assert_called_once_with()
     os.write.assert_called_once_with(32, b"\0")
     assert [entry.args for entry in os.close.call_args_list] == [(31,), (32,)]
+
+
+def test_explicit_linux_backend_ignores_ambient_platform(
+    monkeypatch, watch_directories, linux_io
+):
+    from aitm_usage.host_watch import WatchPlatform
+
+    def ambient():
+        pytest.fail("explicit backend queried ambient platform")
+
+    monkeypatch.setattr(host_watch, "platform", SimpleNamespace(system=ambient))
+    native = SimpleNamespace(fd=-1, fallback=set(), drop=Mock(), close=Mock())
+    selected = Mock(return_value=native)
+    monkeypatch.setattr(host_watch, "_Linux", selected)
+    with WatchSet((_WATCH_ROOTS[0],), backend=WatchPlatform.LINUX) as watches:
+        assert watches.events(0)[0].reason == "startup"
+    selected.assert_called_once()
+    native.close.assert_called_once()
+    assert linux_io[1].close.call_count == 2
