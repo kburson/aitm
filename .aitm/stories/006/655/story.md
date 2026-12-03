@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 655
 title: "[External adapters G08] Route dashboard and board planning reads through Git adapters"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/655"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [645]
 created: "2026-12-02T14:36:49Z"
-updated: "2026-12-03T04:02:52Z"
+updated: "2026-12-03T04:11:16Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
