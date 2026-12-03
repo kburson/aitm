@@ -20,6 +20,6 @@ files: {"events":"events.jsonl","design":["design/external-interface-contracts.m
 
 SAR, SPR and cross-provider peer review accepted the same design bytes. The reviews carry declared session assurance. This coordination record owns planning and collection-level completion. Each implementation story has its own trunk PR.
 
-The plan defines 100 direct-to-trunk implementation stories. All carry the shared [collection label](https://github.com/kburson/aitm/issues?q=is%3Aissue+label%3Aexternal-interface-contracts), Project P2, and assignee `kburson`.
+The plan defines 102 direct-to-trunk implementation stories. All carry the shared [collection label](https://github.com/kburson/aitm/issues?q=is%3Aissue+label%3Aexternal-interface-contracts), Project P2, and assignee `kburson`.
 
 Rollout started with [inventory story #646](https://github.com/kburson/aitm/issues/646).
