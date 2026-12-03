@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 656
 title: "[External adapters G09] Provide a trusted CI Git adapter and switch read-only callers"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/656"
 parent: 642
 children: []
 blocking: [673, 688, 690, 694]
 blocked-by: [645]
 created: "2026-12-02T14:36:50Z"
-updated: "2026-12-03T03:45:05Z"
+updated: "2026-12-03T04:13:58Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: tools/ci/path_map.py, tools/ci/verify_pr.py, tools/ci/ci_fast
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
