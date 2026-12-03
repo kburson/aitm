@@ -26,3 +26,5 @@ Sub-issue of #695 within #642. Depends on #831. Follow the [accepted design](htt
 Route both retained recovery ref reads through one typed exact Git operation. Preserve revision identity, resolution errors and recovery authorization, and retain fake-backed retry/conflict workflows. Reuse the existing native exact ref witness when its operation matches.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T14:13:03Z` and the exact landed tree.
