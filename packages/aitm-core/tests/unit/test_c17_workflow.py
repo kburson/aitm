@@ -23,6 +23,9 @@ class MemoryWorkspaceFilesystem:
     def read(self, root, path):
         return self.files.get((root, path))
 
+    def has_entry(self, root, path):
+        return (root, path) in self.files
+
     def read_stable(self, root, path):
         if (root, path) not in self.files:
             raise FileNotFoundError(path)
