@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Bind the bounded TIA Git runner to its adapter owner
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/801)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/801)
 
 Part of #642. Blocks #695. Estimated active effort **1 hours**. Dependencies #654 #665. Deliver independently to `trunk`.
 

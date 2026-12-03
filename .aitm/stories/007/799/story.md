@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Route TIA verified control reads through the snapshot adapter
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/799)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/799)
 
 Part of #642. Blocks #695. Estimated active effort **2 hours**. Dependencies #665. Deliver independently to `trunk`.
 

@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Reduce the Core file-transport witness Git starts
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/802)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/802)
 
 Part of #642. Blocks #694. Estimated active effort **4 hours**. Dependencies #657 #781 #782. Deliver independently to `trunk`.
 

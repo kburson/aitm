@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Route TIA runtime workspace files through a selected adapter
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/798)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/798)
 
 Part of #642. Blocks #695. Estimated active effort **4 hours**. Dependencies #665. Deliver independently to `trunk`.
 

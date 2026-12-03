@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Share the pinned GitHub CLI release bootstrap
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/796)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/796)
 
 Part of #642. Blocks #695. Estimated active effort **4 hours**. Dependencies #674. Deliver independently to `trunk`.
 

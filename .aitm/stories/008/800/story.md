@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Route TIA local uv and pytest through typed process adapters
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/800)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/800)
 
 Part of #642. Blocks #695. Estimated active effort **3 hours**. Dependencies #688 #681. Deliver independently to `trunk`.
 

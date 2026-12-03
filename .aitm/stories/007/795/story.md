@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Retire the legacy trusted verifier GitHub client
 
-[Collection plan](../642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/795)
+[Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/795)
 
 Part of #642. Blocks #695. Estimated active effort **3 hours**. Dependencies #777. Deliver independently to `trunk`.
 
