@@ -305,3 +305,101 @@ def test_changed_image_during_drain_cannot_yield_observed_receipt(
     document = json.loads(receipt.read_bytes())
     assert document["status"] == "unqualified"
     assert "starts" not in document
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "valid",
+        "wrong-cwd",
+        "changed-cwd",
+        "fd-cwd",
+        "namespace",
+        "rename-path",
+        "shared-fs",
+        "shared-fds",
+        "wrong-relative",
+        "execveat",
+        "wrong-script",
+        "late-script",
+        "wrong-phase",
+        "missing-shell",
+    ],
+)
+def test_r02_scope_resolves_only_exact_relative_hook(tmp_path, mutation):
+    checkout = tmp_path / "test_hook_chain0" / "checkout"
+    hook = checkout / "custom hooks" / "pre-push"
+    hook.parent.mkdir(parents=True)
+    expected = b'#!/bin/sh\n# AITM Core managed hook v1\nexec /usr/bin/python3 -m aitm_core.setup.hooks pre-push "$0" "$@"\n'
+    hook.write_bytes(b"wrong script" if mutation == "wrong-script" else expected)
+    hook.chmod(0o700)
+    logs = tmp_path / "trace"
+    logs.mkdir()
+    offset = -1 if mutation == "late-script" else 1
+    before = (hook.stat().st_ctime_ns // 1_000_000_000) + offset
+    cwd = tmp_path if mutation == "wrong-cwd" else checkout
+    child = []
+    if mutation == "changed-cwd":
+        child.append(f'{before}.000007 chdir("{tmp_path}") = 0')
+    if mutation == "fd-cwd":
+        child.append(f"{before}.000007 fchdir(5) = 0")
+    if mutation == "namespace":
+        child.append(f"{before}.000007 unshare(CLONE_NEWNS) = 0")
+    if mutation == "rename-path":
+        child.append(f'{before}.000007 rename("{checkout}", "{checkout}.moved") = 0')
+    relative = (
+        "./custom hooks/pre-push"
+        if mutation == "wrong-relative"
+        else "custom hooks/pre-push"
+    )
+    executable = f'execve("{relative}", ["hook"], 0x0)'
+    if mutation == "execveat":
+        executable = f'execveat(5, "{relative}", ["hook"], 0x0, 0)'
+    child += [
+        f"{before}.000008 {executable} = 0",
+        f'{before}.000009 execve("/usr/bin/python3", ["python3"], 0x0) = 0',
+        f"{before}.000010 +++ exited with 17 +++",
+    ]
+    flags = {"shared-fs": "CLONE_FS|SIGCHLD", "shared-fds": "CLONE_FILES|SIGCHLD"}
+    parent = [
+        f'{before}.000004 chdir("{cwd}") = 0',
+        f'{before}.000005 execve("/usr/bin/git", ["git"], 0x0) = 0',
+        f"{before}.000006 clone(child_stack=NULL, flags={flags.get(mutation, 'SIGCHLD')}) = 12",
+        f"{before}.000011 +++ exited with 1 +++",
+    ]
+    controller = [
+        f'{before}.000001 execve("/usr/bin/python3", ["python3"], 0x0) = 0',
+        f"{before}.000003 vfork() = 11",
+        f"{before}.000012 +++ exited with 0 +++",
+    ]
+    for pid, lines in enumerate((controller, parent, child), 10):
+        (logs / f"process.{pid}").write_text("\n".join(lines) + "\n")
+    node = (
+        NODE
+        if mutation == "wrong-phase"
+        else sha256(linux_git_observer._R02_NODE.encode()).hexdigest()
+    )
+    ledger = PhaseLedger(10, (Phase(before * 1_000_000 + 2, "call", node),), 0)
+    allowed = (Path("/usr/bin/python3"),)
+    if mutation != "missing-shell":
+        allowed += (Path("/bin/sh"),)
+
+    def observe():
+        return observe_starts(
+            read_processes(logs, r02_fixture=True),
+            ledger,
+            (GIT,),
+            allowed,
+            r02_hook=hook,
+            r02_python=Path("/usr/bin/python3"),
+        )
+
+    if mutation == "valid":
+        result = observe()
+        assert len(result.starts) == 1
+        assert result.starts[0].phase == "call"
+        with pytest.raises(ObservationUnavailable):
+            read_processes(logs)
+    else:
+        with pytest.raises(ObservationUnavailable):
+            observe()
