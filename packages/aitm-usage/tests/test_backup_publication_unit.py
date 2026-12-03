@@ -493,7 +493,11 @@ def publication(private_root, monkeypatch, request):
     monkeypatch.setattr(recovery, "_candidate", candidate)
     monkeypatch.setattr(recovery, "load_registration", load_registration)
     monkeypatch.setattr(recovery, "_publish", publish_file)
-    monkeypatch.setattr(recovery, "publish_noreplace", move_snapshot)
+    monkeypatch.setattr(
+        recovery,
+        "_filesystem",
+        Mock(wraps=recovery._filesystem, publish_noreplace=move_snapshot),
+    )
     return result
 
 
@@ -601,8 +605,11 @@ def test_swap_store_syncs_both_parents_only_after_native_exchange(
         assert contents == {project: b"candidate", staging: b"current"}
         syncs.append(fd)
 
-    monkeypatch.setattr(recovery, "exchange_entries", exchange)
-    _observe_os(monkeypatch, fsync=fsync)
+    monkeypatch.setattr(
+        recovery,
+        "_filesystem",
+        Mock(wraps=recovery._filesystem, exchange_entries=exchange, sync=fsync),
+    )
     with (
         recovery._pin_directory(project) as live,
         recovery._pin_directory(staging) as staged,

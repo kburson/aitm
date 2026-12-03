@@ -39,16 +39,41 @@ def test_existing_destination_survives_noreplace(request, monkeypatch, directory
     destination.write_bytes(b"destination")
     source_before = source.stat()
     destination_before = destination.stat()
+    adapter = host_fs.PrivateFilesystem()
+    published = tmp_path / "published"
     with _pin_directory(tmp_path) as parent:
-        assert not host_fs.publish_noreplace(
+        assert not adapter.publish_noreplace(
             parent.fd, source.name, parent.fd, destination.name
         )
-        assert not scopes._publish(parent, destination.name, b"ignored")
-    assert set(tmp_path.iterdir()) == {source, destination}
-    assert os.path.samestat(source_before, source.stat())
+        assert adapter.publish_noreplace(
+            parent.fd, source.name, parent.fd, published.name
+        )
+    assert set(tmp_path.iterdir()) == {published, destination}
+    assert os.path.samestat(source_before, published.stat())
     assert os.path.samestat(destination_before, destination.stat())
-    assert source.read_bytes() == b"source"
+    assert published.read_bytes() == b"source"
     assert destination.read_bytes() == b"destination"
+
+
+@pytest.mark.skipif(sys.platform not in {"darwin", "linux"}, reason="POSIX exchange")
+def test_native_directory_exchange_preserves_exact_entries(tmp_path):
+    adapter = host_fs.PrivateFilesystem()
+    source, destination = tmp_path / "candidate", tmp_path / "live"
+    source.mkdir(mode=0o700)
+    destination.mkdir(mode=0o700)
+    (source / "identity").write_bytes(b"candidate\x00\n")
+    (destination / "identity").write_bytes(b"live\xff\n")
+    original = source.stat(), destination.stat()
+    parent = adapter.open_directory(tmp_path)
+    try:
+        adapter.exchange_entries(parent, source.name, parent, destination.name)
+        adapter.sync(parent)
+    finally:
+        adapter.close(parent)
+    assert os.path.samestat(original[0], destination.stat())
+    assert os.path.samestat(original[1], source.stat())
+    assert (source / "identity").read_bytes() == b"live\xff\n"
+    assert (destination / "identity").read_bytes() == b"candidate\x00\n"
 
 
 def test_directory_exchange_and_durability(monkeypatch):
@@ -77,13 +102,28 @@ def test_directory_exchange_and_durability(monkeypatch):
     resolve_rename = Mock(return_value=rename)
     fsync = Mock(side_effect=sync)
     monkeypatch.setattr(host_fs, "_native_rename", resolve_rename)
-    monkeypatch.setattr(backup, "os", SimpleNamespace(fsync=fsync))
+    monkeypatch.setattr(
+        backup, "_filesystem", Mock(wraps=backup._filesystem, sync=fsync)
+    )
 
     backup._swap_store(project, staged)
 
     symbol = "renameatx_np" if sys.platform == "darwin" else "renameat2"
     resolve_rename.assert_called_once_with(symbol)
     assert fsync.call_args_list == [call(staged.fd), call(project.fd)]
+
+
+def test_exchange_reports_failed_parent_sync(monkeypatch):
+    filesystem = Mock(spec=host_fs.PrivateFilesystem)
+    filesystem.sync.side_effect = OSError(errno.EIO, "directory fsync failed")
+    monkeypatch.setattr(backup, "_filesystem", filesystem)
+    project, staged = SimpleNamespace(fd=11), SimpleNamespace(fd=12)
+    with pytest.raises(OSError, match="directory fsync failed"):
+        backup._swap_store(project, staged)
+    filesystem.exchange_entries.assert_called_once_with(
+        staged.fd, "state", project.fd, "state"
+    )
+    filesystem.sync.assert_called_once_with(staged.fd)
 
 
 @pytest.mark.parametrize(
@@ -100,7 +140,9 @@ def test_unsupported_primitive_fails_without_replacement(monkeypatch, failure):
     # Any fallback through os.rename/os.replace must fail this test.
     monkeypatch.setattr(host_fs, "os", SimpleNamespace(fsencode=os.fsencode))
     fsync = Mock(side_effect=AssertionError("refused rename reached fsync"))
-    monkeypatch.setattr(backup, "os", SimpleNamespace(fsync=fsync))
+    monkeypatch.setattr(
+        backup, "_filesystem", Mock(wraps=backup._filesystem, sync=fsync)
+    )
     live = SimpleNamespace(fd=11)
     candidate = SimpleNamespace(fd=12)
     with pytest.raises(host_fs.HostFilesystemError, match="rename private entries"):

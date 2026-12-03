@@ -11,7 +11,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, exchange_entries, publish_noreplace
+from .host_fs import HostFilesystemError
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     DATABASE_NAME,
     DELIVERY_SCHEMA_VERSION,
@@ -159,7 +160,7 @@ def _create_file(path: Path):
         _check_acl(fd)
         yield output
         output.flush()
-        os.fsync(fd)
+        _filesystem.sync(fd)
 
 
 def _copy_snapshot(reader: sqlite3.Connection, destination: Path) -> None:
@@ -371,7 +372,7 @@ def backup(ledger: Ledger, destination: Path) -> BackupReceipt:
                     (store / f"{DATABASE_NAME}{suffix}").unlink()
                 (snapshot / LOCK_NAME).unlink()
                 with (store / DATABASE_NAME).open("rb") as database:
-                    os.fsync(database.fileno())
+                    _filesystem.sync(database.fileno())
                 _sync_directory(store)
                 data, receipt = _manifest(
                     candidate,
@@ -391,15 +392,15 @@ def backup(ledger: Ledger, destination: Path) -> BackupReceipt:
                 if staging.identities[-2] != _path_id(os.fstat(parent)):
                     raise BackupError("Backup destination parent changed")
                 try:
-                    published = publish_noreplace(
+                    published = _filesystem.publish_noreplace(
                         staging.fd, "snapshot", parent, destination.name
                     )
                 except HostFilesystemError:
                     raise BackupError("Unable to publish private backup") from None
                 if not published:
                     raise BackupError("Unable to publish private backup")
-                os.fsync(staging.fd)
-                os.fsync(parent)
+                _filesystem.sync(staging.fd)
+                _filesystem.sync(parent)
                 if (
                     _validated_path(destination, directory=True)[-1]
                     != staged.identities[-1]
@@ -580,11 +581,11 @@ def _validate_queue(
 
 def _swap_store(project: _PinnedPath, staged: _PinnedPath) -> None:
     try:
-        exchange_entries(staged.fd, STORE_NAME, project.fd, STORE_NAME)
+        _filesystem.exchange_entries(staged.fd, STORE_NAME, project.fd, STORE_NAME)
     except HostFilesystemError:
         raise BackupError("Unable to atomically replace the private store") from None
-    os.fsync(staged.fd)
-    os.fsync(project.fd)
+    _filesystem.sync(staged.fd)
+    _filesystem.sync(project.fd)
 
 
 def restore(
