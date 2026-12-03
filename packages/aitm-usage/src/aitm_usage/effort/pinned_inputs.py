@@ -51,6 +51,8 @@ class PinnedTree:
     ):
         if not _matches(commit, _FULL_COMMIT):
             raise EffortError("Expected a full immutable Git commit ID")
+        if git_executable is not None and not git_executable.is_absolute():
+            raise EffortError("Expected an absolute Git executable path")
         self.repository = repository
         self.commit = commit
         self._git_executable = (

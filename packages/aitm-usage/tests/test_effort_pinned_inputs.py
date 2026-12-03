@@ -241,6 +241,20 @@ def test_coverage_fork_and_cutoff_crossing_lineage_remain_explicit(pinned_eviden
     assert set(result.gaps) == {"coverage-conflict", "cutoff-lineage"}
 
 
+def test_pinned_git_refuses_relative_executable_before_launch(tmp_path):
+    def unexpected_launch(*_, **options):
+        del options
+        pytest.fail("Git launched before validating the selected executable")
+
+    with pytest.raises(EffortError, match="absolute Git executable path"):
+        pinned_inputs.PinnedTree(
+            tmp_path,
+            "1" * 40,
+            git_executable=Path("tools") / "git",
+            start_process=unexpected_launch,
+        )
+
+
 def test_pin_bounds_recursive_path_stream(monkeypatch):
     repo = PinnedEvidence(STORY, 457)
     add_receipt(repo)
