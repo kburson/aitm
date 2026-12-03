@@ -218,3 +218,46 @@ def test_configured_candidate_guard_retains_code_and_story_read():
         "exact-candidate-verification-current",
     )
     assert result.reads == (ReadExpectation(path=path, digest=sha256(raw).hexdigest()),)
+
+
+@pytest.mark.parametrize("assurance", ["fake", "replay"])
+def test_production_config_refuses_nonproduction_assurance(assurance):
+    from pydantic import ValidationError
+
+    from aitm_core.models.config import TestConfig
+
+    with pytest.raises(ValidationError, match="assurance"):
+        TestConfig.model_validate(
+            {
+                "command": "uv run python verify.py",
+                "inputs": [],
+                "assurance": assurance,
+                "prepare_network": "deny",
+            }
+        )
+
+
+def test_weaker_capability_never_reaches_workspace_or_process(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.verification import run
+
+    policy = SimpleNamespace(
+        config=SimpleNamespace(test=SimpleNamespace(assurance="contained"))
+    )
+    checked = SimpleNamespace(outcome=LocalOutcome.COMPLETED, policy=policy)
+    monkeypatch.setattr(run, "preflight_policy", lambda *a, **kw: checked)
+
+    def probe():
+        return SimpleNamespace(assurance="captured-export", reason="lower assurance")
+
+    def refuse(*args, **kwargs):
+        pytest.fail("weaker capability reached workspace or subprocess")
+
+    monkeypatch.setattr(run, "select_lane", lambda _: SimpleNamespace(probe=probe))
+    monkeypatch.setattr(run, "Workspace", refuse)
+    monkeypatch.setattr(run, "Popen", refuse)
+    result = run.run_verification(None, 16, "binding-1", 1, "test-session")
+    assert result.local == LocalOutcome.UNAVAILABLE
+    assert result.pending == ("lane-probe",)
