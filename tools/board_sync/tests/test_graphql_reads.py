@@ -146,3 +146,24 @@ class GraphQLReadsTests(TestCase):
         issues = github.issues({7, 8})
         assert issues == {7: Issue("I_7", True, "#8"), 8: Issue("I_8", False, None)}
         assert github.relationships(issues) == {(7, 8)}
+
+    def test_default_client_selects_bounded_transport_once(self):
+        from unittest.mock import Mock, patch
+
+        from tools.board_sync.blocked_by import GitHub
+
+        expected = "a" * 40
+        runner = Mock()
+        runner.graphql.return_value = {
+            "repository": {"ref": {"target": {"oid": expected}}}
+        }
+        with (
+            patch(
+                "tools.board_sync.blocked_by.GhTransport.from_cli", return_value=runner
+            ) as load,
+            patch("tools.board_sync.blocked_by.command", side_effect=AssertionError),
+        ):
+            github = GitHub("owner/board")
+            assert github.branch_head() == github.branch_head() == expected
+        load.assert_called_once_with("owner/board")
+        assert runner.graphql.call_count == 2

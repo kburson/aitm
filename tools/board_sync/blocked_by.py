@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from tools.board_sync.graphql_reads import BoardGraphQLReads, Query
+from tools.ci.github_transport import GhTransport
 
 REPOSITORY = "kburson/aitm"
 BRANCH = "refs/heads/planning"
@@ -206,38 +207,20 @@ class GitHub:
         self.repository = repository
         self.ref = ref
         self.field = field
-        self.repo_vars = dict(
-            zip(("owner", "name"), repository.split("/"), strict=True)
-        )
         self.last_write = None
+        self._read_client: GhTransport | None = None
         self.reads = BoardGraphQLReads(
-            self.repository, self.graphql if read_query is None else read_query
+            self.repository, self._read_graphql if read_query is None else read_query
         )
 
-    def graphql(
-        self, query: str, variables: dict | None = None, *, paginate: bool = False
-    ):
-        if paginate:
-            fields = [
-                part
-                for name, value in (variables or {}).items()
-                for part in ("-f", f"{name}={value}")
-            ]
-            data = json.loads(
-                command(
-                    "gh",
-                    "api",
-                    "graphql",
-                    "--paginate",
-                    "--slurp",
-                    "-f",
-                    f"query={query}",
-                    *fields,
-                )
-            )
-            if not data or any(page.get("errors") for page in data):
-                raise RuntimeError("GitHub returned incomplete pages")
-            return [page["data"] for page in data]
+    def _read_graphql(
+        self, query: str, variables: dict[str, object]
+    ) -> dict[str, object]:
+        if self._read_client is None:
+            self._read_client = GhTransport.from_cli(self.repository)
+        return self._read_client.graphql(query, variables)
+
+    def graphql(self, query: str, variables: dict | None = None):
         data = json.loads(
             command(
                 "gh",

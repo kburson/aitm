@@ -2229,6 +2229,7 @@ tools/board_sync/tests/test_blocked_by.py::PublicationTests::test_publish_same_v
 tools/board_sync/tests/test_blocked_by.py::PublicationTests::test_read_only_mode_and_no_writes_after_planning_commit_fails	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_absent_changed_or_incomplete_nested_connection_refuses	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_board_read_port_preserves_projection_and_edge_orientation	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_default_client_selects_bounded_transport_once	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_incomplete_outer_scan_refuses	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_missing_ref_refuses	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_nested_relationship_reads_use_exact_node_and_cursor	fast-unit	yes	yes
