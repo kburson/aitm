@@ -289,6 +289,18 @@ above the last verified run number. If that number cannot be established, requir
 scheduled run registered after the publisher was paused before initializing
 the replacement. Run the same reconciliation after restoring the binding.
 
+## Core workspace filesystem
+
+Core binds confined worktree reads, directory scans, and file publication to
+the selected `WorkspaceFilesystem`. The native implementation requires macOS
+or Linux and descriptor-relative filesystem operations. The Core integration
+suite exercises symlink refusal, destination preservation, and exact bytes
+on a real filesystem.
+
+Create-only publication never overwrites an existing destination. Replacement
+checks the observed bytes before an atomic rename. POSIX does not combine that
+check and rename into a compare-and-swap against unrelated writers.
+
 ## External call guard
 
 File checks scan tracked production Python, repository shell scripts and
