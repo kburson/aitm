@@ -136,3 +136,21 @@ def test_reconcile_rejects_missing_shard_and_wrong_tree(tmp_path):
     receipt.unlink()
     with pytest.raises(sweep.Refusal, match="missing"):
         core_shards.reconcile(plan, tmp_path, nodes, SOURCE)
+
+
+def test_linux_containment_is_assigned_once_and_requires_its_own_receipt(tmp_path):
+    witness = f"{ROOT}integration/test_c37.py::test_linux_containment"
+    nodes = collection() + [witness]
+    plan = core_shards.plan(nodes, SOURCE)
+    assert plan["lanes"]["linux-containment"] == {"pytest": [witness]}
+    assert all(
+        witness not in profile["pytest"]
+        for lane, profile in plan["lanes"].items()
+        if lane != "linux-containment"
+    )
+
+    write_shards(tmp_path, plan)
+    assert core_shards.reconcile(plan, tmp_path, nodes, SOURCE)["tested"] == len(nodes)
+    (tmp_path / "linux-containment" / "worker.json").unlink()
+    with pytest.raises(sweep.Refusal, match="missing worker seal: linux-containment"):
+        core_shards.reconcile(plan, tmp_path, nodes, SOURCE)
