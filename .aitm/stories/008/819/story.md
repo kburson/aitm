@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #777. Follow the [accepted design
 Use selected regular-file reads for replay workflow, Python gate and policy bytes. Preserve exact local/provider comparison and fail closed for incomplete or unsafe inputs. Keep replay policy in credentialless fake-backed tests and reuse native filesystem evidence.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T12:34:55Z` and the exact landed tree.
