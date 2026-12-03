@@ -84,7 +84,11 @@ def test_hook_install_policy_keeps_original_and_reuses_exact_wrapper():
 
     repo = SimpleNamespace(_git=lambda *_: str(directory).encode() + b"\n")
     files = SimpleNamespace(
-        lock=lock, snapshot=entries.get, publish=publish, backup=link
+        configured_hooks_directory=lambda path: path,
+        lock=lock,
+        snapshot=entries.get,
+        publish=publish,
+        backup=link,
     )
     result = hooks.install_hooks(repo, files=files)
     assert result == hooks.HookReport(directory, hooks.NAMES, ("pre-push",))

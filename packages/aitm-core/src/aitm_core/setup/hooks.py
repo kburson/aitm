@@ -79,7 +79,8 @@ def install_hooks(
     repo: Repository, *, files: ManagedFiles = MANAGED_FILES
 ) -> HookReport:
     """Keep core.hooksPath and every original hook, then activate an exact wrapper."""
-    directory = _hooks_directory(repo)
+    configured = _hooks_directory(repo)
+    directory = files.configured_hooks_directory(configured)
     with files.lock(directory / ".aitm-install.lock"):
         for name in NAMES:
             path = directory / name
@@ -115,7 +116,8 @@ def install_hooks(
 def inspect_hooks(
     repo: Repository, *, files: ManagedFiles = MANAGED_FILES
 ) -> HookReport:
-    directory = _hooks_directory(repo)
+    configured = _hooks_directory(repo)
+    directory = files.configured_hooks_directory(configured)
     installed, chained = [], []
     for name in NAMES:
         path = directory / name
@@ -128,7 +130,7 @@ def inspect_hooks(
             continue
         if original is not None and original.executable:
             chained.append(name)
-    return HookReport(directory, tuple(installed), tuple(chained))
+    return HookReport(configured, tuple(installed), tuple(chained))
 
 
 def ignore_proposal(content: bytes) -> bytes:

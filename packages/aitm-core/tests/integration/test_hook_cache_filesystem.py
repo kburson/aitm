@@ -15,7 +15,13 @@ from aitm_core.verification.cache_filesystem import PosixCacheFilesystem
 
 def test_hook_preserves_original_mode_and_refuses_a_replaced_endpoint(tmp_path):
     files = PosixManagedFiles()
-    target = tmp_path / "hooks" / "pre-push"
+    directory = tmp_path / "hooks"
+    directory.mkdir()
+    configured = tmp_path / "configured-hooks"
+    configured.symlink_to(directory, target_is_directory=True)
+    selected = files.configured_hooks_directory(configured)
+    assert selected == directory.resolve()
+    target = selected / "pre-push"
     backup = target.with_name(".pre-push.aitm-original")
     files.publish(target, b"original\n", 0o700, observed=None)
     previous = files.snapshot(target)

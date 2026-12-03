@@ -39,6 +39,8 @@ class ManagedEntry:
 
 
 class ManagedFiles(Protocol):
+    def configured_hooks_directory(self, path: Path) -> Path: ...
+
     def snapshot(self, path: Path) -> ManagedEntry | None: ...
 
     def publish(
@@ -64,6 +66,11 @@ class ManagedFiles(Protocol):
 
 class PosixManagedFiles(PosixWorkspaceFilesystem):
     """Share the workspace adapter's no-follow parent and path recheck."""
+
+    @staticmethod
+    def configured_hooks_directory(path: Path) -> Path:
+        """Resolve the directory explicitly selected by Git before confined IO."""
+        return path.resolve(strict=False)
 
     @staticmethod
     def _parts(path: Path) -> tuple[Path, str]:
