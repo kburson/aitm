@@ -1,6 +1,5 @@
 """Import only generation-bound authored data through Core's normal store service."""
 
-import os
 from dataclasses import dataclass, replace
 from json import loads
 from pathlib import Path, PurePosixPath
@@ -42,10 +41,7 @@ from aitm_core.store.reconcile import Resolution, reconcile
 from aitm_core.store.workspace import (
     BindingConflict,
     Workspace,
-    _materialize,
-    _parent,
     digest,
-    read_workspace,
 )
 
 CATEGORIES = {("workspace-sync", 1): OperationCategory.AUTHORED_SYNC}
@@ -125,31 +121,11 @@ def _diagnostics(
         prefix = str(PurePosixPath(binding.scope.document).parent)
     known = {entry.path for entry in binding.paths}
 
-    def visit(directory: int, relative: str):
-        with os.scandir(directory) as entries:
-            children = sorted(
-                (entry.name, entry.is_dir(follow_symlinks=False)) for entry in entries
-            )
-        for name, is_directory in children:
-            path = f"{relative}/{name}"
-            if is_directory:
-                child = os.open(
-                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory
-                )
-                try:
-                    yield from visit(child, path)
-                finally:
-                    os.close(child)
-            elif path not in known:
-                yield path
-
-    try:
-        with _parent(root, f"{prefix}/.aitm-scan") as (directory, _):
-            others = tuple(visit(directory, prefix))
-    except FileNotFoundError:
-        return ()
-    except OSError as error:
-        raise BindingConflict("Cannot inspect the contained authored scope.") from error
+    others = tuple(
+        path
+        for path in workspace.filesystem.list_files(root, prefix)
+        if path not in known
+    )
     valid = []
     evidence = []
     for path in others:
@@ -166,7 +142,7 @@ def _diagnostics(
     committed = workspace.repo.read_blobs(current.tree, others)
     for path in others:
         try:
-            actual = read_workspace(root, path)
+            actual = workspace.filesystem.read(root, path)
         except BindingConflict:
             actual = object()
         if actual != committed[path]:
@@ -186,7 +162,7 @@ def _recovery(
     for path, (local, shared) in versions.items():
         for label, data in (("local", local), ("shared", shared)):
             if data is not None:
-                _materialize(root, f"{label}/{path}", data)
+                workspace.filesystem.materialize(root, f"{label}/{path}", data)
         manifest[path] = {"local": digest(local), "shared": digest(shared)}
     _atomic_write(
         root / "receipt.json",
@@ -282,7 +258,8 @@ def _pin(workspace: Workspace, binding: Binding, paths: Iterable[str]) -> Bindin
             update={"digest": digest(data[item.path]), "revision": current.revision}
         )
         if item.path in paths
-        and read_workspace(Path(binding.worktree), item.path) == data[item.path]
+        and workspace.filesystem.read(Path(binding.worktree), item.path)
+        == data[item.path]
         else item
         for item in binding.paths
     )
@@ -504,7 +481,7 @@ def _sync(
     conflicts = {}
     writes = {}
     for path in paths:
-        local = read_workspace(root, path)
+        local = workspace.filesystem.read(root, path)
         if path in selected.deletions and local is not None:
             return SyncResult(
                 CommandResult(
@@ -649,7 +626,7 @@ def _unbind(
             return outcome
         remaining = Path(binding.worktree)
         if any(
-            digest(read_workspace(remaining, item.path)) != item.digest
+            digest(workspace.filesystem.read(remaining, item.path)) != item.digest
             for item in outcome.binding.paths
         ):
             return replace(
@@ -795,7 +772,7 @@ def _reconcile_sync(
             )
         writes = {}
         for path in sorted(paths):
-            content = read_workspace(Path(binding.worktree), path)
+            content = workspace.filesystem.read(Path(binding.worktree), path)
             if content is not None and path in selected.deletions:
                 raise BindingConflict(
                     f"Remove the workspace file before selecting its deletion at {path}."

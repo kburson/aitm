@@ -2,8 +2,7 @@
 
 import json
 import os
-import stat
-from contextlib import ExitStack, contextmanager, suppress
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -25,7 +24,7 @@ from aitm_core.models.binding import (
     allows_authored,
 )
 from aitm_core.models.common import LocalOutcome
-from aitm_core.models.operations import repository_path, story_event_path
+from aitm_core.models.operations import story_event_path
 from aitm_core.reviews.topology import Participant
 from aitm_core.services import preflight_policy
 from aitm_core.setup.journal import state_directory
@@ -38,11 +37,15 @@ from aitm_core.store.gate import (
     ref_gate,
 )
 from aitm_core.store.installation import Installation
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import validate_history
+from aitm_core.store.workspace_filesystem import BindingConflict as BindingConflict
+from aitm_core.store.workspace_filesystem import (
+    PosixWorkspaceFilesystem,
+    WorkspaceFilesystem,
+)
 
-
-class BindingConflict(ValueError):
-    """The binding is occupied, stale or tied to other worktree bytes."""
+_WORKSPACE_FILESYSTEM: WorkspaceFilesystem = PosixWorkspaceFilesystem()
 
 
 class AuthorityUnavailable(ValueError):
@@ -75,40 +78,12 @@ def digest(data: bytes | None) -> str | None:
     return sha256(data).hexdigest() if data is not None else None
 
 
-@contextmanager
-def _parent(root: Path, path: str, create: bool = False):
-    parts = PurePosixPath(repository_path(path)).parts
-    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
-    with ExitStack() as stack:
-        area = os.open(root, flags)
-        stack.callback(os.close, area)
-        for part in parts[:-1]:
-            if create:
-                try:
-                    os.mkdir(part, dir_fd=area)
-                except FileExistsError:
-                    pass
-            area = os.open(part, flags, dir_fd=area)
-            stack.callback(os.close, area)
-        yield area, parts[-1]
-
-
 def read_workspace(root: Path, path: str) -> bytes | None:
-    try:
-        with _parent(root, path) as (parent, name):
-            descriptor = os.open(
-                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
-            )
-            with os.fdopen(descriptor, "rb") as stream:
-                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
-                    raise BindingConflict(f"Expected a regular file at {path}.")
-                return stream.read()
-    except FileNotFoundError:
-        return None
-    except OSError as error:
-        raise BindingConflict(
-            f"Cannot read a contained regular file at {path}."
-        ) from error
+    return _WORKSPACE_FILESYSTEM.read(root, path)
+
+
+def read_stable_workspace(root: Path, path: str) -> tuple[bytes, bool]:
+    return _WORKSPACE_FILESYSTEM.read_stable(root, path)
 
 
 def _materialize(
@@ -119,48 +94,20 @@ def _materialize(
     *,
     observed: bytes | None = None,
 ) -> None:
-    if read_workspace(root, path) == data:
-        return
-    with _parent(root, path, create=True) as (parent, name):
-        temporary = f".aitm-bind-{uuid4().hex}"
-        fd = os.open(
-            temporary,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            mode,
-            dir_fd=parent,
-        )
-        try:
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(data)
-                stream.flush()
-                os.fsync(stream.fileno())
-            if observed is not None:
-                if read_workspace(root, path) != observed:
-                    raise BindingConflict(f"Existing workspace bytes differ at {path}.")
-                os.replace(temporary, name, src_dir_fd=parent, dst_dir_fd=parent)
-            else:
-                try:
-                    os.link(
-                        temporary,
-                        name,
-                        src_dir_fd=parent,
-                        dst_dir_fd=parent,
-                        follow_symlinks=False,
-                    )
-                except FileExistsError as error:
-                    raise BindingConflict(
-                        f"Existing workspace bytes differ at {path}."
-                    ) from error
-        finally:
-            with suppress(FileNotFoundError):
-                os.unlink(temporary, dir_fd=parent)
+    _WORKSPACE_FILESYSTEM.materialize(root, path, data, mode, observed=observed)
 
 
 class Workspace:
     """Binding authority stays in the Git common directory."""
 
-    def __init__(self, installation: Installation):
+    def __init__(
+        self,
+        installation: Installation,
+        *,
+        filesystem: WorkspaceFilesystem | None = None,
+    ):
         self.installation = installation
+        self.filesystem = _WORKSPACE_FILESYSTEM if filesystem is None else filesystem
         self.repo = installation.repository
         self.state = state_directory(self.repo) / "bindings"
 
@@ -177,14 +124,8 @@ class Workspace:
     def _record(self, scope: StoryRef | EntityRef) -> Path:
         return self.state / f"{self._key(scope)}.json"
 
-    @contextmanager
-    def lock(self):
-        import fcntl
-
-        self.state.mkdir(parents=True, exist_ok=True)
-        with (self.state / "authority.lock").open("a+b") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            yield
+    def lock(self) -> AbstractContextManager[None]:
+        return STATE_FILESYSTEM.lock(self.state / "authority.lock")
 
     def _claim_path(self, scope: StoryRef | EntityRef) -> Path:
         return self.state / "implementation-claims" / self._key(scope) / "pending.json"
@@ -230,7 +171,7 @@ class Workspace:
         root = Path(value.worktree)
         other = type(self.repo)(root, self.repo.ref)
         if other.identity != self.repo.identity or Workspace(
-            replace(self.installation, repository=other)
+            replace(self.installation, repository=other), filesystem=self.filesystem
         )._coordinates() != (value.worktree, value.git_directory):
             raise BindingConflict("The bound worktree identity cannot be verified.")
 
@@ -489,7 +430,7 @@ class Workspace:
             if request.purpose != BindingPurpose.EVIDENCE:
                 for path, data in blobs.items():
                     old = old_paths.get(path)
-                    local = read_workspace(Path(root), path)
+                    local = self.filesystem.read(Path(root), path)
                     # Keep an existing editor's unseen or unsynced bytes and
                     # their original per-file base when only the lease changes.
                     if (
@@ -500,7 +441,7 @@ class Workspace:
                         bases.append(old)
                         continue
                     if data is not None:
-                        _materialize(Path(root), path, data)
+                        self.filesystem.materialize(Path(root), path, data)
                     bases.append(
                         BoundPath(path=path, digest=digest(data), revision=tip.revision)
                     )
@@ -512,9 +453,12 @@ class Workspace:
                     )
                     content = self.repo.read_blobs(tip.tree, (preview,))[preview]
                     if content is not None and (
-                        not same_worktree or read_workspace(Path(root), preview) is None
+                        not same_worktree
+                        or self.filesystem.read(Path(root), preview) is None
                     ):
-                        _materialize(Path(root), preview, content, mode=0o444)
+                        self.filesystem.materialize(
+                            Path(root), preview, content, mode=0o444
+                        )
             if (
                 branch is not None
                 and request.branch_mode in {"create", "scrap"}
@@ -565,7 +509,7 @@ class Workspace:
         # Resolve the recorded identity and generation through require() before use.
         observation = value.model_dump(mode="json", exclude={"active", "identity"})
         observation.update(schema="aitm.binding-observation/v1", binding=value.identity)
-        current = read_workspace(root, path)
+        current = self.filesystem.read(root, path)
         if current is not None:
             try:
                 prior = json.loads(current)
@@ -583,7 +527,7 @@ class Workspace:
                     f"Unrecognized binding observation at {path}."
                 ) from error
         data = (json.dumps(observation, sort_keys=True) + "\n").encode()
-        _materialize(root, path, data, observed=current)
+        self.filesystem.materialize(root, path, data, observed=current)
 
     def _implementation_claim(
         self,
@@ -736,11 +680,11 @@ class Workspace:
             export.mkdir(parents=True, exist_ok=stable_id is not None)
             removed = []
             for selected in previous.paths:
-                data = read_workspace(root, selected.path)
+                data = self.filesystem.read(root, selected.path)
                 if data is None and selected.digest is not None:
                     removed.append(selected.path)
                 elif data is not None and digest(data) != selected.digest:
-                    _materialize(export, selected.path, data)
+                    self.filesystem.materialize(export, selected.path, data)
             _atomic_write(
                 export / "receipt.json",
                 {

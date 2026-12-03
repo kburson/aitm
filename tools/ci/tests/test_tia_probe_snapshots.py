@@ -136,13 +136,13 @@ def test_probe_refuses_history_that_becomes_shallow_during_observation(
     repo, monkeypatch
 ):
     _, parent, head = _history(repo)
-    original = snapshot._Git.require_blobs
+    original = snapshot.GitReader.require_blobs
 
     def capture(git_reader, *entries):
         original(git_reader, *entries)
         (repo.root / ".git/shallow").write_text(f"{head.commit}\n", encoding="ascii")
 
-    monkeypatch.setattr(snapshot._Git, "require_blobs", capture)
+    monkeypatch.setattr(snapshot.GitReader, "require_blobs", capture)
     with pytest.raises(SnapshotUncertain, match="shallow_history"):
         resolve(repo.root, ProbeRequest(_REPOSITORY, "head", parent))
 
@@ -153,7 +153,7 @@ def test_probe_refuses_changed_mutable_input_during_blob_verification(
 ):
     _, parent, head = _history(repo)
     updated = commit(repo, head.tree, head.commit, message="new head")
-    original = snapshot._Git.require_blobs
+    original = snapshot.GitReader.require_blobs
 
     def capture(git_reader, *entries):
         original(git_reader, *entries)
@@ -164,7 +164,7 @@ def test_probe_refuses_changed_mutable_input_during_blob_verification(
             (repo.root / "changed").write_bytes(b"new staged blob")
             repo.stage("changed")
 
-    monkeypatch.setattr(snapshot._Git, "require_blobs", capture)
+    monkeypatch.setattr(snapshot.GitReader, "require_blobs", capture)
     with pytest.raises(SnapshotUncertain, match="observation_drift"):
         resolve(repo.root, ProbeRequest(_REPOSITORY, kind, parent))
 

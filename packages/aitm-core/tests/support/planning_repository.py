@@ -68,6 +68,9 @@ class DiscardRepository:
         self.trees[tree] = files
         return tree
 
+    def is_ancestor(self, older, newer):
+        return self._oid(older) in self._lineage(self._oid(newer))
+
     def _oid(self, revision):
         assert len(revision) == self.oid_length and int(revision, 16) >= 0
         return revision
@@ -212,7 +215,7 @@ class DiscardRepository:
                     return absent()
                 return ok(self._tree(files).encode() + b"\n")
             case ("merge-base", "--is-ancestor", older, newer):
-                return ok() if older in self._lineage(newer) else absent()
+                return ok() if self.is_ancestor(older, newer) else absent()
             case ("merge-base", left, right):
                 other = set(self._lineage(right))
                 common = next(

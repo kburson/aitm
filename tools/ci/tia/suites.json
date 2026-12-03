@@ -167,6 +167,16 @@
       "suite": "integration",
       "isolation_group": "native-process-state"
     },
+    "packages/aitm-usage/tests/test_effort_store.py": {
+      "owner": "aitm-usage",
+      "suite": "integration",
+      "isolation_group": "local-sqlite-state"
+    },
+    "packages/aitm-usage/tests/test_sqlite_storage.py": {
+      "owner": "aitm-usage",
+      "suite": "integration",
+      "isolation_group": "local-sqlite-state"
+    },
     "packages/aitm-usage/tests/test_ledger.py": {
       "owner": "aitm-usage",
       "suite": "integration",
@@ -2053,6 +2063,21 @@
       "selector": "packages/aitm-usage/tests/test_grok.py::test_resume_and_snapshot_replay_count_two_distinct_turns",
       "suite": "unit",
       "isolation_group": "grok-policy"
+    },
+    {
+      "selector": "packages/aitm-usage/tests/test_effort_store.py::test_ingest_rolls_back_receipt_and_effective_projection_together",
+      "suite": "unit",
+      "isolation_group": "ledger-policy"
+    },
+    {
+      "selector": "packages/aitm-usage/tests/test_effort_store.py::test_parallel_local_writers_publish_one_observation",
+      "suite": "unit",
+      "isolation_group": "ledger-policy"
+    },
+    {
+      "selector": "packages/aitm-usage/tests/test_ledger.py::test_atomic_cursor_and_revisions",
+      "suite": "unit",
+      "isolation_group": "ledger-policy"
     },
     {
       "selector": "packages/aitm-usage/tests/test_ledger.py::test_cursor_replay_never_rewinds_current_provider_state",

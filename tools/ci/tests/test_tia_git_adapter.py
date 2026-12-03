@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 from tia import snapshot
+from tia_git_fixture import TiaRepository, guard_processes
 
 
-def test_native_tia_git_adapter_reads_one_seeded_endpoint(tmp_path, monkeypatch):
+def test_native_tia_git_adapter_reads_one_seeded_endpoint(tmp_path):
     search_path = "/usr/bin" if sys.platform == "darwin" else None
     git = shutil.which("git", path=search_path)
     assert git is not None
-    monkeypatch.setenv("PATH", str(Path(git).parent))
 
     metadata = tmp_path / ".git"
     objects = metadata / "objects"
@@ -43,12 +43,7 @@ def test_native_tia_git_adapter_reads_one_seeded_endpoint(tmp_path, monkeypatch)
     commit = seed("commit", f"tree {tree}\nparent {base}\n".encode() + authors)
     (metadata / "refs/heads/trunk").write_bytes(commit.encode() + b"\n")
 
-    try:
-        reader = snapshot._Git(tmp_path, "hosted")
-    except snapshot.SnapshotUncertain as error:
-        if error.reason != "unsupported_profile":
-            raise
-        pytest.skip("installed Git lacks the mandatory TIA offline profile")
+    reader = snapshot.GitReader(tmp_path, "hosted", executable=Path(git).absolute())
     assert reader.profile.object_format == "sha1"
     endpoint, parents = reader.commit(commit)
     assert endpoint == snapshot.GitEndpoint(commit, tree)
@@ -60,3 +55,52 @@ def test_native_tia_git_adapter_reads_one_seeded_endpoint(tmp_path, monkeypatch)
     assert reader.tree_changes(
         snapshot.GitEndpoint(base, old_tree), endpoint, (), entries
     ) == (snapshot.Change("A", None, entries[0]),)
+
+
+def test_tia_git_adapter_reads_raw_index_paths_through_selected_offline_runtime(
+    tmp_path, monkeypatch, request
+):
+    request.addfinalizer(guard_processes())
+    repo = TiaRepository(tmp_path, monkeypatch)
+    parent = repo.commit()
+    path = b"not-utf8-\xff\t\n"
+    repo.add_blob(path, b"staged\0bytes")
+    monkeypatch.setenv("GIT_DIR", "/fixture/untrusted")
+    monkeypatch.setenv("GIT_EXTERNAL_DIFF", "/fixture/untrusted-diff")
+
+    nested = repo.root / "nested"
+    nested.mkdir()
+
+    def discover(root, command, env, data=None):
+        if root == nested:
+            assert command[-1] in ("--version", "--show-toplevel")
+        else:
+            assert root == repo.root
+        return repo.run(repo.root, command, env, data)
+
+    monkeypatch.setattr(snapshot, "_run_git", discover)
+    reader = snapshot.GitReader(
+        nested, "local", executable=repo.executable, discover_root=True
+    )
+    assert reader.root == repo.root
+    assert reader.peel_commit(parent) == parent
+    assert reader.origin_url() == ""
+    head, _ = reader.commit(reader.head_oid())
+    (entry,) = entries = reader.index_entries()
+
+    assert head.commit == parent
+    assert entry.path == path
+    assert reader.read_blob(entry) == b"staged\0bytes"
+    assert reader.index_changes(head, (), entries, reject_intent=True) == (
+        snapshot.Change("A", None, entry),
+    )
+
+
+def test_tia_git_adapter_refuses_selected_runtime_without_offline_profile(
+    tmp_path, monkeypatch, request
+):
+    request.addfinalizer(guard_processes())
+    repo = TiaRepository(tmp_path, monkeypatch)
+
+    with pytest.raises(snapshot.SnapshotUncertain, match="unsupported_profile"):
+        snapshot.GitReader(repo.root, "local", executable=repo.legacy_executable)
