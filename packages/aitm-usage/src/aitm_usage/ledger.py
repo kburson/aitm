@@ -1,6 +1,5 @@
 """A private, project-bound SQLite history and per-source ingest checkpoints."""
 
-import fcntl
 import hashlib
 import hmac
 import os
@@ -14,10 +13,14 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, account_control_root, check_private_acl
+from .host_fs import (
+    HostFilesystemError,
+)
+from .host_fs import (
+    private_filesystem as _filesystem,
+)
 from .monitor_types import MonitorLedgerView, MonitorRevision
 from .relationships import relationship_decision
 from .types import (
@@ -146,13 +149,13 @@ def _private(info: os.stat_result, *, directory: bool = False) -> None:
             and stat.S_IMODE(info.st_mode) == 0o600
             and info.st_nlink == 1
         )
-    if not valid or info.st_uid != os.geteuid():
+    if not valid or info.st_uid != _filesystem.effective_uid():
         raise LedgerError("Unsafe private ledger path")
 
 
 def _check_acl(target: Path | int, *, ancestor: bool = False) -> None:
     try:
-        check_private_acl(target, ancestor=ancestor)
+        _filesystem.check_acl(target, ancestor=ancestor)
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 
@@ -170,7 +173,7 @@ def _path_id(info: os.stat_result) -> tuple[int, int]:
 
 def _path_exists(path: Path) -> bool:
     try:
-        path.lstat()
+        _filesystem.path_info(path)
     except FileNotFoundError:
         return False
     except OSError:
@@ -180,10 +183,10 @@ def _path_exists(path: Path) -> bool:
 
 def _check_path(path: Path, *, directory: bool = False) -> os.stat_result:
     try:
-        info = path.lstat()
+        info = _filesystem.path_info(path)
         _private(info, directory=directory)
         _check_acl(path)
-        if not os.path.samestat(info, path.lstat()):
+        if not os.path.samestat(info, _filesystem.path_info(path)):
             raise LedgerError("Private ledger path changed")
     except OSError:
         raise LedgerError("Private ledger path is unavailable") from None
@@ -197,17 +200,17 @@ def _validated_path(
     identities = []
     for ancestor in reversed(path.parents):
         try:
-            info = ancestor.lstat()
+            info = _filesystem.path_info(ancestor)
             # Root-owned sticky directories protect each trusted owner's child.
             sticky_system = info.st_uid == 0 and info.st_mode & stat.S_ISVTX
             if (
                 not stat.S_ISDIR(info.st_mode)
-                or info.st_uid not in (0, os.geteuid())
+                or info.st_uid not in (0, _filesystem.effective_uid())
                 or (info.st_mode & 0o022 and not sticky_system)
             ):
                 raise LedgerError("Unsafe private ledger ancestry")
             _check_acl(ancestor, ancestor=True)
-            if not os.path.samestat(info, ancestor.lstat()):
+            if not os.path.samestat(info, _filesystem.path_info(ancestor)):
                 raise LedgerError("Private ledger ancestor changed")
         except FileNotFoundError:
             if allow_missing:
@@ -233,7 +236,7 @@ def _ensure_private_directory(path: Path) -> None:
     if not _path_exists(path.parent):
         _ensure_private_directory(path.parent)
     try:
-        path.mkdir(mode=0o700)
+        _filesystem.make_directory(path)
     except FileExistsError:
         validate_private_path(path, directory=True)
     except OSError:
@@ -245,12 +248,8 @@ def _ensure_private_directory(path: Path) -> None:
 
 def _sync_directory(path: Path) -> None:
     try:
-        fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
-    except OSError:
+        _filesystem.sync_directory(path)
+    except (OSError, HostFilesystemError):
         raise LedgerError("Unable to synchronize private ledger directory") from None
 
 
@@ -263,7 +262,7 @@ class _PinnedPath:
 
     def check(self) -> None:
         try:
-            info = os.fstat(self.fd)
+            info = _filesystem.descriptor_info(self.fd)
             _private(info, directory=self.directory)
             _check_acl(self.fd)
         except OSError:
@@ -278,56 +277,47 @@ class _PinnedPath:
 def _pin_directory(path: Path) -> Iterator[_PinnedPath]:
     identities = _validated_path(path, directory=True)
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    except OSError:
+        fd = _filesystem.open_directory(path)
+    except (OSError, HostFilesystemError):
         raise LedgerError("Private ledger directory is unavailable") from None
     try:
         pin = _PinnedPath(path, fd, True, identities)
         pin.check()
         yield pin
     finally:
-        os.close(fd)
+        _filesystem.close(fd)
 
 
 @contextmanager
 def _lease(path: Path, *, create: bool = False) -> Iterator[_PinnedPath]:
     validate_private_path(path, allow_missing=create)
-    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
-    created = False
     try:
-        if create:
-            try:
-                fd = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o600)
-                created = True
-            except FileExistsError:
-                fd = os.open(path, flags)
-        else:
-            fd = os.open(path, flags)
-    except OSError:
+        fd, created = _filesystem.open_lease(path, create=create)
+    except (OSError, HostFilesystemError):
         raise LedgerError("Writer lease file is unavailable") from None
 
     try:
         pin = _PinnedPath(path, fd, False, _validated_path(path, directory=False))
         pin.check()
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _filesystem.lock_lease(fd)
         except BlockingIOError:
             raise WriterActive("writer-active") from None
         pin.check()
         if created:
             try:
-                os.fsync(fd)
+                _filesystem.sync(fd)
             except OSError:
                 raise LedgerError("Unable to synchronize writer lease") from None
             _sync_directory(path.parent)
         yield pin
     finally:
-        os.close(fd)
+        _filesystem.close(fd)
 
 
 def _control_root() -> Path:
     try:
-        return account_control_root(os.geteuid())
+        return _filesystem.account_control_root(_filesystem.effective_uid())
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 
@@ -392,11 +382,11 @@ def _database_path(root: Path) -> Path:
 
 def _read_key(root: Path, project_id: UUID, expected: tuple[int, int]) -> bytes:
     try:
-        fd = os.open(_key_path(root), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    except OSError:
+        fd = _filesystem.open_read(_key_path(root))
+    except (OSError, HostFilesystemError):
         raise LedgerError("Private pseudonym key is unavailable") from None
-    with os.fdopen(fd, "rb") as handle:
-        info = os.fstat(handle.fileno())
+    with _filesystem.reader(fd) as handle:
+        info = _filesystem.descriptor_info(handle.fileno())
         _private(info)
         _check_acl(fd)
         if _path_id(info) != expected:
@@ -528,25 +518,25 @@ def _read_snapshot(
 def _create_store(root: Path, project_id: UUID, pins: tuple[_PinnedPath, ...]) -> None:
     # Publish the initialized key, database and WAL sidecars in one rename.
     # A crash before that rename leaves no partial canonical ledger.
-    with TemporaryDirectory(prefix=".initializing-", dir=root) as name:
+    with _filesystem.staging_directory(root) as name:
         staging = Path(name)
         _check_path(staging, directory=True)
         key = secrets.token_bytes(KEY_SIZE)
         key_file = staging / KEY_NAME
-        key_fd = os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(key_fd, "wb") as handle:
-            os.fchmod(handle.fileno(), 0o600)
-            _private(os.fstat(handle.fileno()))
+        key_fd = _filesystem.create_file(key_file)
+        with _filesystem.writer(key_fd) as handle:
+            _filesystem.enforce_file_mode(handle.fileno())
+            _private(_filesystem.descriptor_info(handle.fileno()))
             _check_acl(handle.fileno())
             handle.write(project_id.bytes + key)
             handle.flush()
-            os.fsync(handle.fileno())
+            _filesystem.sync(handle.fileno())
         database = staging / DATABASE_NAME
-        fd = os.open(database, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        fd = _filesystem.create_file(database)
         try:
-            os.fchmod(fd, 0o600)
+            _filesystem.enforce_file_mode(fd)
         finally:
-            os.close(fd)
+            _filesystem.close(fd)
         with _connection(database, write=True) as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA)
@@ -563,7 +553,7 @@ def _create_store(root: Path, project_id: UUID, pins: tuple[_PinnedPath, ...]) -
         _sync_directory(staging)
         for pin in pins:
             pin.check()
-        staging.rename(root / STORE_NAME)
+        _filesystem.publish_directory(staging, root / STORE_NAME)
         _sync_directory(root)
 
 
