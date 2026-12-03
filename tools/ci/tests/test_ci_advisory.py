@@ -312,9 +312,11 @@ def live_replay(monkeypatch):
     product = ["src/aitm_usage/state.py"]
     documents = {f"git/commits/{SHA}": {"sha": SHA, "tree": {"sha": tree}}}
     entries = [{"path": f"packages/aitm-usage/{product[0]}"}]
-    root = Path(__file__).parents[3]
+    root = Path(__file__).resolve().parents[3]
+    local_controls = {}
     for path in (ci.WORKFLOW, "tools/ci/python_gate.py", "tools/ci/policy.json"):
         raw = (root / path).read_bytes()
+        local_controls[Path(path)] = raw
         oid = sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest()
         documents[f"git/blobs/{oid}"] = {
             "sha": oid,
@@ -388,7 +390,20 @@ def live_replay(monkeypatch):
     run_path = f"actions/workflows/{ci.WORKFLOW_ID}/runs"
     archive_path = "actions/artifacts/7/zip"
     routes = []
-    response_options = {"truncate": False}
+    response_options = {"truncate": False, "control_reads": []}
+
+    class Checkout:
+        def read_regular(self, checkout, relative):
+            assert checkout == root
+            response_options["control_reads"].append(relative)
+            if relative != Path("tools/ci/policy.json"):
+                return local_controls[relative]
+            value = response_options.get("local_policy", local_controls[relative])
+            if isinstance(value, OSError):
+                raise value
+            return value
+
+    monkeypatch.setattr(ci, "_FILESYSTEM", Checkout())
 
     def runner(argv, *, body, credentials, timeout, limit):
         assert argv[:-1] == (
@@ -457,7 +472,7 @@ def live_replay(monkeypatch):
 
 
 def test_live_advisory_replays_typed_rest(live_replay, capsys):
-    routes, _, archive_digest = live_replay
+    routes, options, archive_digest = live_replay
     assert ci.main(["--expect", "50", "2"]) == 0
     outcome = json.loads(capsys.readouterr().out)
     assert outcome["status"] == "green"
@@ -466,6 +481,33 @@ def test_live_advisory_replays_typed_rest(live_replay, capsys):
     assert outcome["artifact"]["policy_result"]["passed"]
     assert routes.count((f"actions/workflows/{ci.WORKFLOW_ID}/runs", "2")) == 2
     assert routes.count(("actions/artifacts/7/zip", None)) == 1
+    assert options["control_reads"] == [
+        Path(ci.WORKFLOW),
+        Path("tools/ci/python_gate.py"),
+        Path("tools/ci/policy.json"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("local_policy", "gap"),
+    [
+        pytest.param(
+            b"different bytes",
+            "trusted push control differs from checkout",
+            id="mismatch",
+        ),
+        pytest.param(
+            OSError("unsafe local file"), "invalid push artifact evidence", id="refusal"
+        ),
+    ],
+)
+def test_live_advisory_rejects_unverified_checkout(live_replay, local_policy, gap):
+    _, options, _ = live_replay
+    options["local_policy"] = local_policy
+    outcome = ci.observe_live(expected=(50, 2))
+    assert outcome["current_verified"] and outcome["status"] == "incomplete"
+    assert outcome["artifact"] is None
+    assert outcome["gaps"] == [gap]
 
 
 def test_live_incident_persists_typed_rest_provenance(live_replay, tmp_path, capsys):

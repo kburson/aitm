@@ -37,6 +37,17 @@ class FileCheckFilesystem:
 
     @contextmanager
     def _directory(self, root: Path, path: Path) -> Iterator[int]:
+        if not (
+            os.open in os.supports_dir_fd
+            and os.stat in os.supports_dir_fd
+            and os.stat in os.supports_follow_symlinks
+            and os.listdir in os.supports_fd
+            and all(
+                hasattr(os, flag)
+                for flag in ("O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK")
+            )
+        ):
+            raise OSError("confined tracked-file reads are unsupported on this host")
         with ExitStack() as cleanup:
             flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
             fd = os.open(root, flags)
