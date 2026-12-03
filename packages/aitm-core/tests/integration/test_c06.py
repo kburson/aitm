@@ -93,3 +93,29 @@ def test_durable_state_writes_preserve_exact_bytes_and_surface_fsync_failure(
     assert filesystem.read(proposal) == b"exact\n"
     assert symlink.readlink() == proposal and dangling.is_symlink()
     assert set(journal.parent.iterdir()) == entries
+
+    export = journal.parent / "sync-recovery" / "bound" / "known-operation"
+    filesystem.create_directory(export)
+    with pytest.raises(FileExistsError):
+        filesystem.create_directory(export)
+    retained = export / "receipt.json"
+    filesystem.replace(retained, b'{"operation": "legacy"}\n')
+    assert filesystem.read(retained) == b'{"operation": "legacy"}\n'
+    filesystem.remove(retained)
+    with pytest.raises(FileNotFoundError):
+        filesystem.read(retained)
+    with pytest.raises(FileNotFoundError):
+        filesystem.remove(retained)
+    filesystem.remove(retained, missing_ok=True)
+    filesystem.remove(export / "absent-parent" / "absent", missing_ok=True)
+
+    filesystem.replace(retained, b"retained")
+    uncertain = export.with_name("unconfirmed")
+    with monkeypatch.context() as fault:
+        fault.setattr(os, "fsync", fail)
+        with pytest.raises(OSError, match="injected fsync failure"):
+            filesystem.create_directory(uncertain)
+        with pytest.raises(OSError, match="injected fsync failure"):
+            filesystem.remove(retained)
+    assert uncertain.is_dir() and not list(uncertain.iterdir())
+    assert not retained.exists() and filesystem.read(receipt) == b"confirmed\x00\n"
