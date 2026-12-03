@@ -23,7 +23,7 @@ from .host_fs import (
 )
 from .monitor_types import MonitorLedgerView, MonitorRevision
 from .relationships import relationship_decision
-from .sqlite_storage import LEDGER_SQLITE, AccessMode
+from .sqlite_storage import LEDGER_SQLITE, AccessMode, SQLiteQueries
 from .types import (
     CommandDigest,
     CommandReceipt,
@@ -448,7 +448,7 @@ def _connection(
 
 
 def _schema_objects(
-    conn: sqlite3.Connection,
+    conn: SQLiteQueries,
 ) -> tuple[tuple[str, str, str, str | None], ...]:
     return tuple(
         conn.execute(

@@ -529,7 +529,12 @@ def test_genesis_is_private_and_retains_exact_identity_on_reopen(tmp_path):
         assert store.evidence == evidence
         assert _sequences(store) == []
         with store.transaction(write=True) as conn:
+            assert not hasattr(conn, "commit")
+            assert not hasattr(conn, "backup")
             conn.execute("INSERT INTO commits VALUES (1)")
+            rows = conn.execute("SELECT sequence FROM commits ORDER BY sequence")
+            assert not hasattr(rows, "connection")
+            assert list(rows) == [(1,)]
         directory = _directory(registry)
         files = tuple(sorted(directory.iterdir()))
         assert {path.name for path in files} == {
@@ -1006,7 +1011,7 @@ def test_live_handle_refuses_store_swap_and_rolls_back_staged_sequence(monkeypat
         LedgerError, match="Pinned routing journal storage changed"
     ) as error:
         with store.transaction(write=True) as conn:
-            assert conn is connection
+            assert isinstance(conn, journal.JournalTransaction)
             conn.execute("INSERT INTO commits VALUES (1)")
             memory.directory.identities = (*identities[:-1], (1, 999))
     assert connection.execute.call_args_list == [
@@ -1047,7 +1052,7 @@ def test_body_failure_rolls_back_private_transaction(monkeypatch):
 
     with pytest.raises(RuntimeError, match="injected body failure") as error:
         with store.transaction(write=True) as conn:
-            assert conn is connection
+            assert isinstance(conn, journal.JournalTransaction)
             conn.execute("INSERT INTO commits VALUES (1)")
             raise failure
 
