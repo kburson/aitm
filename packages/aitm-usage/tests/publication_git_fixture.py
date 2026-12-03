@@ -4,8 +4,10 @@ import hashlib
 import os
 import subprocess
 import sys
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryFile
 from threading import RLock
 from types import SimpleNamespace
 
@@ -16,6 +18,31 @@ from aitm_usage.effort import session_publication
 
 PLANNING = "refs/heads/planning"
 COMMIT_TIME = datetime(2026, 11, 25, 20, 1, tzinfo=UTC)
+
+
+@contextmanager
+def config_process(result):
+    with TemporaryFile() as stdout:
+        stdout.write(result.stdout)
+        stdout.seek(0)
+
+        class Process:
+            returncode = None
+
+            def wait(self, *, timeout):
+                assert timeout >= 0
+                self.returncode = result.returncode
+                return self.returncode
+
+            def poll(self):
+                return self.returncode
+
+            def kill(self):
+                self.returncode = -9
+
+        child = Process()
+        child.stdout = stdout
+        yield child
 
 
 def object_id(kind, data):
@@ -158,6 +185,14 @@ class PublicationGit:
 
     def _query(self, checkout, args, index, data):
         match args:
+            case ("config", "--null", "--includes", "--get-regexp", r"^(remote|url)\."):
+                return (
+                    b"remote.origin.url\n"
+                    + checkout.fetch_url.encode()
+                    + b"\0remote.origin.pushurl\n"
+                    + checkout.push_url.encode()
+                    + b"\0"
+                )
             case ("remote", "get-url", "--all", "origin"):
                 return checkout.fetch_url.encode() + b"\n"
             case ("remote", "get-url", "--push", "--all", "origin"):
@@ -360,6 +395,16 @@ class PublicationGit:
         assert env["GIT_NO_REPLACE_OBJECTS"] == "1" and env["GIT_ALLOW_PROTOCOL"] == ""
         return self._run(command, None, None)
 
+    def start_config(self, command, *, env, stdin, stdout, stderr, bufsize):
+        assert env["GIT_ALLOW_PROTOCOL"] == "" and env["GIT_NO_LAZY_FETCH"] == "1"
+        assert (stdin, stdout, stderr, bufsize) == (
+            subprocess.DEVNULL,
+            subprocess.PIPE,
+            subprocess.DEVNULL,
+            0,
+        )
+        return config_process(self._run(command, None, None))
+
 
 @pytest.fixture
 def publication_git(tmp_path, monkeypatch):
@@ -379,6 +424,9 @@ def publication_git(tmp_path, monkeypatch):
             "subprocess",
             SimpleNamespace(
                 run=fixture.run,
+                Popen=fixture.start_config,
+                PIPE=subprocess.PIPE,
+                DEVNULL=subprocess.DEVNULL,
                 TimeoutExpired=subprocess.TimeoutExpired,
                 CompletedProcess=subprocess.CompletedProcess,
             ),

@@ -45,7 +45,12 @@ from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import _direct_ref
 from aitm_core.store.git_backend import ValidationRejected
-from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
+from aitm_core.store.objects import (
+    GitCommandError,
+    NonDirectRef,
+    Repository,
+    UnknownTree,
+)
 from aitm_core.store.publication import Publisher, ReplayConflict
 from tests.support.c07 import DEFAULT, PLANNING, installation
 from tests.support.c20 import Issuer, plan_entry
@@ -159,6 +164,62 @@ def test_git_error_keeps_the_command_and_decoded_stderr(git_process):
 
     with pytest.raises(GitCommandError, match="git cat-file failed: bad object �"):
         repo._git("cat-file", "-t", AFTER)
+
+
+def test_policy_git_reads_the_exact_direct_ref_and_object_kind(git_process):
+    repo, calls, respond = git_process
+    respond(
+        (1, b"", b""),
+        (0, BEFORE.encode() + b"\n", b""),
+        (0, b"commit\n", b""),
+        (0, b"tag\n", b""),
+        (0, b"", b""),
+    )
+    assert repo.require_direct_ref(DEFAULT) == BEFORE
+    assert repo.is_commit(BEFORE)
+    assert not repo.is_commit(AFTER)
+    repo.validate_ref_name(PLANNING)
+    assert [argv[3:] for argv, _ in calls] == [
+        ("symbolic-ref", "-q", DEFAULT),
+        ("show-ref", "--verify", "--hash", DEFAULT),
+        ("cat-file", "-t", BEFORE),
+        ("cat-file", "-t", AFTER),
+        ("check-ref-format", PLANNING),
+    ]
+
+
+@pytest.mark.parametrize("status", [0, 128])
+def test_policy_git_refuses_unproven_direct_refs_before_readback(git_process, status):
+    repo, calls, respond = git_process
+    respond((status, b"", b""))
+    with pytest.raises(NonDirectRef):
+        repo.require_direct_ref("HEAD")
+    assert not calls
+    with pytest.raises(NonDirectRef):
+        repo.require_direct_ref(DEFAULT)
+    assert [argv[3:] for argv, _ in calls] == [("symbolic-ref", "-q", DEFAULT)]
+
+
+@pytest.mark.parametrize(
+    ("mode", "returned_path", "expected"),
+    [
+        (b"100644", b"committed.toml\0", True),
+        (b"100755", b"committed.toml\0", True),
+        (b"120000", b"committed.toml\0", False),
+        (b"100644", b"other.toml\0", False),
+        (b"100644", b"committed.toml", False),
+    ],
+)
+def test_policy_git_requires_the_literal_regular_tree_entry(
+    git_process, mode, returned_path, expected
+):
+    repo, calls, respond = git_process
+    entry = b" ".join((mode, b"blob", AFTER.encode())) + b"\t" + returned_path
+    respond((0, entry, b""))
+    assert repo.has_regular_blob(BEFORE, "committed.toml") is expected
+    assert [argv[3:] for argv, _ in calls] == [
+        ("--literal-pathspecs", "ls-tree", "-z", BEFORE, "--", "committed.toml")
+    ]
 
 
 @pytest.mark.parametrize(
