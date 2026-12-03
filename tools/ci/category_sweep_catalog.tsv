@@ -499,7 +499,7 @@ packages/aitm-usage/tests/test_effort_session.py::test_unknown_scope_and_open_ma
 packages/aitm-usage/tests/test_effort_session.py::test_supervised_launch_settles_automatically_and_will_not_repeat[False]	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_session.py::test_supervised_launch_settles_automatically_and_will_not_repeat[True]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session.py::test_late_scope_proof_redacts_historical_usage_without_losing_lineage	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_session_codex.py::test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_bound_owner_uses_request_evidence_and_counts_only_once	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_is_available_before_completion	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_codex.py::test_forked_child_discards_copied_parent_and_binds_exact_dispatch	fast-unit	yes	yes
@@ -1165,7 +1165,7 @@ packages/aitm-usage/tests/test_isolated_qualification.py::test_closed_resolver_c
 packages/aitm-usage/tests/test_isolated_qualification.py::test_currentness_preserves_cancellation	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_late_recheck_refusal_is_private_and_rolls_back[prepare]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_late_recheck_refusal_is_private_and_rolls_back[staged]	systems-integration	yes	yes
-packages/aitm-usage/tests/test_isolated_qualification.py::test_product_issuer_and_exclusion_consumers_have_fixed_entry_points	local-integration	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_product_issuer_and_exclusion_consumers_have_fixed_entry_points	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_reader_exceptions_fail_closed_and_fresh_writer_starts_closed[KeyError]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_reader_exceptions_fail_closed_and_fresh_writer_starts_closed[TypeError]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_revocation_is_terminal_and_writer_thread_is_private	fast-unit	yes	yes
@@ -3282,6 +3282,8 @@ tools/ci/tests/test_github_transport.py::test_sweep_original_attempt_distinguish
 tools/ci/tests/test_github_transport.py::test_sweep_original_attempt_distinguishes_missing_from_unexpected_replies[provider_reply6-hold]	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_original_attempt_distinguishes_missing_from_unexpected_replies[provider_reply7-hold]	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_refuses_wrong_repo_target_and_unconfirmed_update	fast-unit	yes	yes
+packages/aitm-usage/tests/test_client_runtime.py::test_native_client_launch_preserves_callback_stream_and_reaps	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_session.py::test_native_session_store_reopens_exact_retained_callback	local-integration	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_sends_only_the_existing_event_after_exact_identity	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_rejects_wrong_context_or_missing_explicit_token[GITHUB_ACTIONS-false]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_rejects_wrong_context_or_missing_explicit_token[GITHUB_EVENT_NAME-pull_request]	fast-unit	yes	yes
