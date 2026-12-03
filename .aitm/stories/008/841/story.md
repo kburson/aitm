@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 841
 title: "[External adapters F04 scheduled binding follow-up] Select the filesystem for the scheduled advisory binding"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/841"
 parent: 695
 children: []
 blocking: [695]
 blocked-by: [819]
 created: "2026-12-03T13:15:07Z"
-updated: "2026-12-03T14:05:30Z"
+updated: "2026-12-03T14:09:03Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
