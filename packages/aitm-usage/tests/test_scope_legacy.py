@@ -752,7 +752,7 @@ def _assert_invalid_adoption_policy(monkeypatch, capsys, invalid):
         ledger, "mark", provider=Provider.CLAUDE, write_input=inputs.__setitem__
     )
     project = SimpleNamespace(
-        path=ledger.root, identities=((1, 2),), check=Mock(), fd=19
+        path=ledger.root, identities=((1, 2),), check=Mock(), fd=19, filesystem=None
     )
     if invalid == "symlink":
         contents = None

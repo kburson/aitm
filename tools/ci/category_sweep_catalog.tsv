@@ -168,8 +168,8 @@ packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[public]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[replaced-inode]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[stable]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[regular]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[symlink]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[regular]	local-integration	yes	yes
+packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[symlink]	local-integration	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_closes_wrong_descriptor_and_preserves_destination[existing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_closes_wrong_descriptor_and_preserves_destination[missing-parent]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_closes_wrong_descriptor_and_preserves_destination[parent-replaced]	fast-unit	yes	yes
@@ -3341,3 +3341,5 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_lin
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_snapshot_prefix_reader_bounds_each_request_and_rejects_short_read	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes	local-integration	yes	yes
+packages/aitm-usage/tests/test_install.py::test_native_backup_bundle_bytes_and_symlink_refusal	local-integration	yes	yes
+packages/aitm-usage/tests/test_install.py::test_backup_verification_keeps_selected_descriptor_ownership	local-integration	yes	yes
