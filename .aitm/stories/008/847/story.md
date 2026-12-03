@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 847
 title: "[External adapters R10 coverage runtime follow-up] Route product shard coverage through the selected Python coverage adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/847"
 parent: 695
 children: []
 blocking: [695]
 blocked-by: [688]
 created: "2026-12-03T13:36:16Z"
-updated: "2026-12-03T14:19:19Z"
+updated: "2026-12-03T14:23:53Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
