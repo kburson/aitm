@@ -272,7 +272,12 @@ def test_landed_shared_controls_expire_the_consumer_audit(audit, control):
     assert result["paths"][0]["reason"] == "audited consumer scope changed"
 
 
-def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run():
+def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run(
+    monkeypatch, capsys
+):
+    import sys
+    from types import SimpleNamespace
+
     assert WORKFLOW.index("- name: Publish the full-suite stamp") > WORKFLOW.index(
         "Copy the bundle to the evidence directory"
     )
@@ -280,6 +285,38 @@ def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run(
         "\n      - ", 1
     )[0]
     assert "restore-stamp" in restore
+    assert "from tools.ci.path_map import TrustedGit" in restore
+    assert '"$RUNNER_TEMP/aitm-ci-bootstrap" "$BASE"' in restore
+    assert "git rev-parse" not in restore
+    program = restore.split("<<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+    program = "\n".join(
+        line.removeprefix("          ") for line in program.splitlines()
+    )
+    base, oid = "a" * 40, "b" * 40
+    entry = SimpleNamespace(
+        path=b".github/workflows/ci.yml", kind="blob", mode="100644", object_id=oid
+    )
+    calls = []
+
+    class FixtureGit:
+        def __init__(self, root):
+            assert root == Path.cwd()
+
+        def entries(self, revision, path, *, maximum):
+            calls.append((revision, path, maximum))
+            return (entry,)
+
+    monkeypatch.setattr(sys, "argv", ["-", "/runner/pinned-bootstrap", base])
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setitem(
+        sys.modules, "tools.ci.path_map", SimpleNamespace(TrustedGit=FixtureGit)
+    )
+    exec(program, {})
+    assert capsys.readouterr().out == oid + "\n"
+    assert calls == [(base, ".github/workflows/ci.yml", 4096)]
+    entry.mode = "120000"
+    with pytest.raises(SystemExit, match="regular blob"):
+        exec(program, {})
     assert (
         '"$STAMP_KEY" "$PR_NUMBER" "$BASE" "$GITHUB_BASE_REF" "$GITHUB_HEAD_REF" "$trusted_workflow"'
         in restore

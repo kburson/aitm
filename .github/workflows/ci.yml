@@ -280,7 +280,24 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
-          trusted_workflow=$(env -u GH_TOKEN git rev-parse "$BASE:.github/workflows/ci.yml")
+          trusted_workflow=$(
+            /usr/bin/env -u GH_TOKEN /usr/bin/python3 -I - "$RUNNER_TEMP/aitm-ci-bootstrap" "$BASE" <<'PY'
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, sys.argv[1])
+          from tools.ci.path_map import TrustedGit
+
+          workflow = ".github/workflows/ci.yml"
+          entries = TrustedGit(Path.cwd()).entries(sys.argv[2], workflow, maximum=4096)
+          if len(entries) != 1:
+              raise SystemExit("trusted base workflow is unavailable")
+          entry = entries[0]
+          if entry.path != workflow.encode("ascii") or entry.kind != "blob" or entry.mode not in {"100644", "100755"}:
+              raise SystemExit("trusted base workflow must be a regular blob")
+          print(entry.object_id)
+          PY
+          )
           restored=$(
             /usr/bin/python3 -I -c "$ACTIONS_CUSTODY_EXEC" \
               --transport-sha256 "$ACTIONS_TRANSPORT_SHA256" restore-stamp \
