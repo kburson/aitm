@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
 POLICY = "tools/ci/external_call_policy.json"
+CORE_SOURCE = "packages/aitm-core/src/aitm_core/"
 NATIVE_BOOTSTRAP_BASE = "be6d2b1d745c728f44737edd22a7be0ac17ccd35"
 NATIVE_BOOTSTRAP_DIGEST = (
     "66fd22bec72de56ab56a46f457bb5ab24f5f1153f998e2e9abf1a501ef0cdaa4"
@@ -381,6 +382,11 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
+def core_git_host_boundary(boundary):
+    path, _, family = boundary
+    return path.startswith(CORE_SOURCE) and family in {"gh", "http"}
+
+
 def read_policy(data):
     document = json.loads(data)
     if set(document) != {"legacy", "adapters", "runner"}:
@@ -394,6 +400,14 @@ def read_policy(data):
     runner = [Site(*row["site"]) for row in document["runner"]]
     if any(not row["reason"].strip() for row in document["runner"]):
         raise ValueError("runner permissions require an exact site and reason")
+    if any(core_git_host_boundary(row.boundary) for row in (*legacy, *runner)) or any(
+        core_git_host_boundary(boundary)
+        and not boundary[0].startswith(CORE_SOURCE + "providers/")
+        for boundary in adapters
+    ):
+        raise ValueError(
+            "Core Git host permission requires an exact provider adapter boundary"
+        )
     return legacy, adapters, runner
 
 

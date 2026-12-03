@@ -4,20 +4,16 @@ import json
 import os
 import subprocess
 import sys
-from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 
 from typer.testing import CliRunner
 
 from aitm_core.cli import doctor as doctor_cli
 from aitm_core.cli import setup
 from aitm_core.cli.app import build_cli
-from aitm_core.providers.githost import ProtectResult
 from aitm_core.services import ServicePorts
 from aitm_core.setup import init as bootstrap
 from aitm_core.setup.doctor import doctor
-from aitm_core.setup.init import _readiness
 from tests.integration.test_c11 import policy_inputs as policy_inputs
 from tests.support.c07 import DEFAULT
 from tests.support.c11 import RECORDS
@@ -196,27 +192,6 @@ def test_hook_chain(policy_inputs, tmp_path, monkeypatch, request):
     installation, _ = bootstrap._active_installation(repo.at_ref(RECORDS))
     missing_probe = doctor(installation, ServicePorts(lane_selection=None))
     assert "lane-probe" in missing_probe.pending
-    hosted = replace(
-        installation,
-        store=installation.store.model_copy(update={"planning_remote": "origin"}),
-    )
-
-    def protect(target, rules):
-        return ProtectResult(
-            target=target,
-            rules=rules,
-            status="manual",
-            instructions=("Disable force pushes on the planning ref.",),
-            settings_url="https://fixture.invalid/settings/branches",
-        )
-
-    _readiness(
-        hosted, ServicePorts(init_git_host=SimpleNamespace(protect_branch=protect))
-    )
-    manual = doctor(hosted)
-    assert "protection" in manual.pending
-    assert "https://fixture.invalid/settings/branches" in manual.evidence
-    assert any("manual" in line for line in manual.evidence)
 
     unrelated = HookRepository(tmp_path / "unrelated", hook_dir)
     unrelated.refs["refs/heads/main"] = unrelated.refs[DEFAULT]

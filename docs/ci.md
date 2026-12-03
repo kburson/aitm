@@ -342,3 +342,15 @@ The new transport uses POSIX subprocess pipes. Its tests use fixture
 responses or a local Python child. Existing GitHub clients still use their
 current entry points. Authenticated GitHub qualification and the trusted
 workflow cutover are separate stories.
+
+## Core Git host providers
+
+Installed extensions or injected Core ports supply Git host behavior. Core's
+provider tests cover declared selection, lazy factories, exact branch-protection
+requests, and managed capability qualification with local fakes. The installed
+extension fixture covers discovery and registration. Authenticated behavior of
+external extensions requires separate provider-specific evidence.
+
+For recognized direct `gh` and HTTP calls in Core, file checks accept ownership
+only at an exact symbol inside a provider adapter. The fake-backed workflow
+tests audit Python network events and child launches on the exercised paths.

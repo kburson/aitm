@@ -483,6 +483,43 @@ def test_external_guard_validates_policy_boundaries():
         read_policy("{}")
 
 
+def test_external_guard_only_allows_core_host_io_in_provider_adapters():
+    import json
+
+    from external_call_guard import python_sites, read_policy, violations
+
+    core = "packages/aitm-core/src/aitm_core/"
+    calls = (
+        (
+            "import urllib.request\ndef run(url):\n    return urllib.request.urlopen(url)\n",
+            "http",
+        ),
+        (
+            "import subprocess\ndef run():\n    return subprocess.run(['gh', 'api', 'user'])\n",
+            "gh",
+        ),
+    )
+    for source, family in calls:
+        (owned,) = python_sites(core + "providers/github.py", source)[-1:]
+        (unowned,) = python_sites(core + "setup/init.py", source)[-1:]
+        assert owned.family == unowned.family == family
+
+        def policy(adapters=(), legacy=(), runner=()):
+            return json.dumps(dict(adapters=adapters, legacy=legacy, runner=runner))
+
+        _, adapters, _ = read_policy(
+            policy(adapters=[{"boundary": owned.boundary, "reason": "chosen adapter"}])
+        )
+        assert violations([owned, unowned], [], adapters) == [unowned]
+        for permission in (
+            policy(adapters=[{"boundary": unowned.boundary, "reason": "workflow"}]),
+            policy(legacy=[unowned]),
+            policy(runner=[{"site": unowned, "reason": "workflow"}]),
+        ):
+            with pytest.raises(ValueError, match="Core Git host permission"):
+                read_policy(permission)
+
+
 def test_external_guard_tracks_raw_git_wrappers_and_argv_aliases():
     from external_call_guard import python_sites
 

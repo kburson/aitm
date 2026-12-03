@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from aitm_core.machine.kinds import AggregateEvidence
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
+    from aitm_core.providers.githost import BranchProtectionProvider
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
     from aitm_core.store.fetch import RefreshedViews
     from aitm_core.store.gate import Gate
@@ -94,7 +95,7 @@ class ServicePorts:
     init_hooks: object | None = None
     init_doctor: object | None = None
     init_provider: object | None = None
-    init_git_host: object | None = None
+    init_git_host: BranchProtectionProvider | None = None
     workflow_cutover: object | None = None
     action_retry: object | None = INSTALLED_PENDING_ACTIONS
     resident_actions: tuple[ActionAdapter, ...] = ()

@@ -3154,6 +3154,7 @@ tools/ci/tests/test_file_checks.py::test_external_guard_scopes_adapter_and_runne
 tools/ci/tests/test_file_checks.py::test_external_guard_baseline_may_only_shrink	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_scans_tracked_production_and_refuses_symlink	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_validates_policy_boundaries	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_only_allows_core_host_io_in_provider_adapters	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_tracks_raw_git_wrappers_and_argv_aliases	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_cli_refuses_stale_legacy_entries	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_workflow_keeps_step_identity	fast-unit	yes	yes
