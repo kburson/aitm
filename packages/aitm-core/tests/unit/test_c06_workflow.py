@@ -1,6 +1,7 @@
 """Exercise planning history and ref gates against seeded Git responses."""
 
 import json
+from contextlib import contextmanager
 from dataclasses import replace
 from hashlib import sha256
 
@@ -30,6 +31,7 @@ from aitm_core.store.gate import (
 )
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import Repository
+from aitm_core.store.state_filesystem import StateLockUnavailable
 from aitm_core.store.validation import (
     validate_history,
 )
@@ -303,3 +305,57 @@ def test_delivery_validation_uses_its_own_content_check(store, git_facts):
 
     assert checks == [(start, candidate)]
     assert repo.tip() == start
+
+
+def test_distinct_ref_purposes_share_the_clone_lock_and_check_under_it(
+    store, git_facts
+):
+    repo, _ = store
+    facts = git_facts.repositories[repo.root]
+    alternate = "refs/heads/candidate"
+    facts.refs[alternate] = repo.tip().revision
+    custody = []
+
+    class Filesystem:
+        held = False
+
+        @contextmanager
+        def lock(self, path):
+            assert not self.held
+            self.held = True
+            custody.append(("take", path))
+            try:
+                yield
+            finally:
+                custody.append(("release", path))
+                self.held = False
+
+        def exists(self, _path):
+            assert self.held
+            custody.append(("fence", None))
+            return False
+
+    filesystem = Filesystem()
+    lock = facts.common / "aitm" / "ref-mutation.lock"
+    for ref, purpose in (
+        (REF, RefMutationKind.PLANNING),
+        (alternate, RefMutationKind.DELIVERY),
+    ):
+        with ref_gate(repo, RefIdentity(ref), purpose, filesystem=filesystem) as gate:
+            assert filesystem.held
+            assert gate.before is not None and gate.before.revision == facts.refs[ref]
+    assert custody == [("take", lock), ("fence", None), ("release", lock)] * 2
+
+
+def test_no_advisory_lock_refuses_clone_mutation(store):
+    repo, _ = store
+
+    class Unavailable:
+        def lock(self, _path):
+            raise StateLockUnavailable("missing host primitive")
+
+    with pytest.raises(ValidationRejected, match="clone lock is unavailable"):
+        with ref_gate(
+            repo, RefIdentity(REF), RefMutationKind.PLANNING, filesystem=Unavailable()
+        ):
+            pytest.fail("must hold the clone lock before mutation")
