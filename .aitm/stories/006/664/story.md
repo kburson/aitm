@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/664"
 parent: 642
 children: []
 blocking: [695]
-blocked-by: [658, 661]
+blocked-by: [658, 661, 752]
 created: "2026-12-02T14:36:55Z"
 updated: "2026-12-03T05:52:29Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
