@@ -134,10 +134,14 @@ def transaction(monkeypatch):
         state.journal = data
         return True
 
-    def clear(name, *, dir_fd):
-        assert name == _JOURNAL_NAME and dir_fd == directory.fd
+    def clear(parent, name):
+        assert name == _JOURNAL_NAME and parent == directory.fd
         effects.append(("clear",))
         state.journal = None
+
+    def sync_clear(parent):
+        assert parent == directory.fd and state.journal is None
+        assert effects[-1] == ("clear",)
 
     def read_journal(actual_dir, name):
         assert actual_dir is directory and name == _JOURNAL_NAME
@@ -190,7 +194,7 @@ def transaction(monkeypatch):
         "_stopped_writer": fence,
         "verify_backup": verify,
         "_publish": publish,
-        "os": SimpleNamespace(unlink=clear, fsync=Mock()),
+        "_filesystem": SimpleNamespace(unlink_entry_at=clear, sync=sync_clear),
         "uuid4": lambda: _BACKUP,
         "_ensure_private_directory": Mock(),
         "backup": read_backup,
@@ -824,6 +828,7 @@ def prune_inputs(transaction, monkeypatch):
     monkeypatch.setattr(install, "_require_outside", outside)
     monkeypatch.setattr(install, "_wheel", wheel)
     monkeypatch.setattr(install, "shutil", SimpleNamespace(rmtree=remove))
+    monkeypatch.setattr(install, "os", SimpleNamespace(fsync=Mock()))
     return SimpleNamespace(
         transaction=case,
         directory=directory,
