@@ -429,19 +429,14 @@ def _write_runtime_file(
 ) -> None:
     mode = 0o700 if executable else 0o600
     with _open_parent(path) as parent:
-        fd = os.open(
-            path.name,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            mode,
-            dir_fd=parent,
-        )
-        with os.fdopen(fd, "wb") as file:
-            os.fchmod(fd, mode)
-            _check_acl(fd)
+        fd = _filesystem.create_file_at(parent, path.name, mode=mode)
+        with _filesystem.writer(fd) as file:
+            _filesystem.enforce_file_mode(fd, mode=mode)
+            _check_acl(fd, filesystem=_filesystem)
             file.write(contents)
             file.flush()
-            os.fsync(fd)
-        os.fsync(parent)
+            _filesystem.sync(fd)
+        _filesystem.sync(parent)
 
 
 def _inspect_surface(
@@ -740,30 +735,25 @@ class _Agent:
                 raise InstallError("Service registration changed during the operation")
             if data:
                 stage = f".usage-plist-{token_hex(16)}"
-                fd = os.open(
-                    stage,
-                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                    0o600,
-                    dir_fd=parent,
-                )
+                fd = _filesystem.create_file_at(parent, stage)
                 try:
-                    with os.fdopen(fd, "wb") as stream:
-                        _private(os.fstat(fd))
-                        _check_acl(fd)
+                    with _filesystem.writer(fd) as stream:
+                        _private(
+                            _filesystem.descriptor_info(fd), filesystem=_filesystem
+                        )
+                        _check_acl(fd, filesystem=_filesystem)
                         stream.write(data)
                         stream.flush()
-                        os.fsync(fd)
-                    os.replace(
-                        stage, self.plist.name, src_dir_fd=parent, dst_dir_fd=parent
-                    )
+                        _filesystem.sync(fd)
+                    _filesystem.replace_entry_at(parent, stage, self.plist.name)
                 finally:
                     try:
-                        os.unlink(stage, dir_fd=parent)
+                        _filesystem.unlink_entry_at(parent, stage)
                     except FileNotFoundError:
                         pass
             elif expected:
-                os.unlink(self.plist.name, dir_fd=parent)
-            os.fsync(parent)
+                _filesystem.unlink_entry_at(parent, self.plist.name)
+            _filesystem.sync(parent)
 
     def inspect(self, *owned: bytes) -> ServiceJob | None:
         job = self.supervisor.job(self.label)
@@ -958,8 +948,8 @@ def _record_name(agent: _Agent) -> str:
 
 def _clear_record(agent: _Agent, directory: _PinnedPath) -> None:
     directory.check()
-    os.unlink(_record_name(agent), dir_fd=directory.fd)
-    os.fsync(directory.fd)
+    _filesystem.unlink_entry_at(directory.fd, _record_name(agent))
+    _filesystem.sync(directory.fd)
 
 
 def _runtime_for(agent: _Agent, executable: Path) -> _Runtime:
