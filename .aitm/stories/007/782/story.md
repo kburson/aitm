@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 782
 title: "[External adapters C04 prerequisite] Qualify Linux observer coverage for real Git helpers"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/782"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [755]
 created: "2026-12-03T07:18:32Z"
-updated: "2026-12-03T07:37:03Z"
+updated: "2026-12-03T07:57:13Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -35,3 +35,5 @@ Extend the calibrated Linux process observer to attribute Git's real executable 
 - [ ] Show exact selected Git executable and helper identities, fixture phase and descendant counts, and a refusal on unclassified or conflicting images.
 - [ ] Reproduce the Linux Core observation and leased-push proof on the existing supported runner. Preserve the unchanged native Bubblewrap probe. Record measured counts even when they exceed the #694 policy. Do not increase or reinterpret that policy.
 - [ ] Use exact independent review, candidate CI and landed trunk verification.
+
+[Independent source review](plan/source-review.md).
