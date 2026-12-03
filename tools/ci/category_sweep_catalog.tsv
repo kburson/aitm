@@ -1617,7 +1617,7 @@ packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retain
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retains_only_committed_history[before-commit]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_settlement_can_follow_a_coverage_first_v6_upgrade	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_partial_batch_keeps_prior_across_reopen_until_whole_batch_settles	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_stale_expected_prior_and_replaced_incarnation_are_refused	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_terminal_receipt_without_following_usage_requires_exact_scope_event	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_unfinished_native_turn_cannot_reserve_without_a_cursor	fast-unit	yes	yes
@@ -2895,12 +2895,11 @@ tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[can
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[candidate.json\x00suffix]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[unexpected.json]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_symlink_and_overlarge_members	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_archive_rejects_tampered_subject_with_real_signature	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_archive_forwards_exact_subject_and_bundle_and_propagates_verifier_hold	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[1-2026-11-11T16:42:30Z-first attempt creation disagrees]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:25:47Z-rerun creation falls outside]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:50:35Z-rerun creation falls outside]	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_authentic_bootstrap_archive_verifies_as_its_own_signature	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_authentic_canonical_proof_passes_with_offline_signature	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_canonical_proof_projects_the_verified_evidence	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_bounded_command_rejects_overlarge_output_and_failure	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests	fast-unit	yes	yes
@@ -2943,6 +2942,14 @@ tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_job
 tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[remove]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_newer_pending_run_cannot_fall_back_to_signed_pass	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[timeout-trusted command timed out]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[byte-limit-trusted command output exceeds limit]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[command-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[missing-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[exit-trusted command failed]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[version-use pinned GitHub CLI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_uses_the_same_absolute_executable_after_path_changes	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:25:48Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:42:30Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_start_cannot_predate_original_run	fast-unit	yes	yes
@@ -3325,3 +3332,4 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_scoped_receipt_opera
 packages/aitm-usage/tests/test_scan.py::test_transcript_directory_adapter_keeps_descriptor_and_native_spelling	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_installer_read_uses_selected_filesystem_and_rechecks_identity	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_link_read_is_relative_and_no_follow	local-integration	yes	yes
+packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes

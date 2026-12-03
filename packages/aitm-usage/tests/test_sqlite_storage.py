@@ -79,3 +79,24 @@ def test_native_sqlite_modes_refuse_recreation_and_read_only_mutation(tmp_path):
             with EFFORT_SQLITE.transaction(connection, write=False):
                 connection.execute("SELECT name FROM sqlite_schema").fetchall()
     assert invalid.read_bytes() == content
+
+
+def test_native_sqlite_backup_uses_an_existing_private_destination(tmp_path):
+    from aitm_usage.sqlite_storage import EFFORT_SQLITE, AccessMode, SQLiteUnavailable
+
+    live = tmp_path / "live.sqlite"
+    target = tmp_path / "private snapshot.sqlite"
+    with EFFORT_SQLITE.open(live, AccessMode.CREATE) as writer:
+        with EFFORT_SQLITE.transaction(writer, write=True):
+            writer.execute("CREATE TABLE receipts (id INTEGER)")
+            writer.execute("INSERT INTO receipts VALUES (1)")
+    with EFFORT_SQLITE.open(live, AccessMode.READ_ONLY) as reader:
+        with EFFORT_SQLITE.transaction(reader, write=False):
+            assert reader.execute("SELECT id FROM receipts").fetchall() == [(1,)]
+            with pytest.raises(SQLiteUnavailable):
+                EFFORT_SQLITE.copy_snapshot(reader, target)
+            assert not target.exists()
+            target.touch(mode=0o600)
+            EFFORT_SQLITE.copy_snapshot(reader, target)
+    with EFFORT_SQLITE.open(target, AccessMode.READ_ONLY) as copy:
+        assert copy.execute("SELECT id FROM receipts").fetchall() == [(1,)]
