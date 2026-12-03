@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #779. Follow the [accepted design
 Route backup destination select/open, pinned parent identity, staging and exact publication synchronization through the selected private filesystem. Preserve the current verify helper, no-clobber promotion, retries, retention, private modes, sidecar cleanup and digest/readback. SQLite operations stay with the existing SQLite adapter. Reuse the native backup bundle witness and cover policy with fake filesystem failure cases.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T14:18:14Z` and the exact landed tree.
