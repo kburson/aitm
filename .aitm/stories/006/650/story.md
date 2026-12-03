@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 650
 title: "[External adapters G02] Move linked worktree and ref transactions into the Core adapter"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/650"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [648]
 created: "2026-12-02T14:36:46Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T03:39:27Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
