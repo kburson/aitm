@@ -121,10 +121,10 @@ class PosixWorkspaceFilesystem:
                     stream.write(data)
                     stream.flush()
                     os.fsync(stream.fileno())
-                self._verify_parent(root, path, parent)
                 if observed is not None:
-                    self._replace(parent, temporary, name, path, observed)
+                    self._replace(root, parent, temporary, name, path, observed)
                 else:
+                    self._verify_parent(root, path, parent)
                     try:
                         os.link(
                             temporary,
@@ -151,7 +151,13 @@ class PosixWorkspaceFilesystem:
             raise BindingConflict(f"Workspace parent changed at {path}.")
 
     def _replace(
-        self, parent: int, temporary: str, name: str, path: str, observed: bytes
+        self,
+        root: Path,
+        parent: int,
+        temporary: str,
+        name: str,
+        path: str,
+        observed: bytes,
     ) -> None:
         try:
             current, _ = self._read_at(parent, name, stable=True)
@@ -161,6 +167,7 @@ class PosixWorkspaceFilesystem:
             ) from error
         if current != observed:
             raise BindingConflict(f"Existing workspace bytes differ at {path}.")
+        self._verify_parent(root, path, parent)
         os.replace(temporary, name, src_dir_fd=parent, dst_dir_fd=parent)
 
     def _visit(self, directory: int, relative: str):
