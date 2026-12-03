@@ -102,21 +102,16 @@ class _RegistrationFiles:
         assert (path, private, limit) == (_PLIST, True, 65536)
         return self.files.get(path.name)
 
-    def open(self, name, flags, mode, *, dir_fd):
-        assert (name, flags, mode, dir_fd) == (
-            self.stage,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            0o600,
-            self.parent_fd,
-        )
+    def create_file_at(self, directory, name, *, mode=0o600):
+        assert (directory, name, mode) == (self.parent_fd, self.stage, 0o600)
         assert name not in self.files
         self.files[name] = b""
         self.operations.append("stage")
         return self.stage_fd
 
     @contextmanager
-    def fdopen(self, fd, mode):
-        assert (fd, mode) == (self.stage_fd, "wb")
+    def writer(self, fd):
+        assert fd == self.stage_fd
         with BytesIO() as stream:
 
             def flush():
@@ -129,30 +124,25 @@ class _RegistrationFiles:
                 self.files[self.stage] = stream.getvalue()
                 self.operations.append("close-stage")
 
-    def fstat(self, fd):
+    def descriptor_info(self, fd):
         assert fd == self.stage_fd
         return SimpleNamespace(st_mode=self.stage_mode, st_uid=os.geteuid(), st_nlink=1)
 
-    def fsync(self, fd):
+    def sync(self, fd):
         assert fd in (self.stage_fd, self.parent_fd)
         if fd == self.stage_fd:
             self.synced_stage_bytes.append(self.files[self.stage])
         self.operations.append("sync-stage" if fd == self.stage_fd else "sync-parent")
 
-    def replace(self, src, dst, *, src_dir_fd, dst_dir_fd):
-        assert (src, dst, src_dir_fd, dst_dir_fd) == (
-            self.stage,
-            _PLIST.name,
-            self.parent_fd,
-            self.parent_fd,
-        )
+    def replace_entry_at(self, directory, src, dst):
+        assert (directory, src, dst) == (self.parent_fd, self.stage, _PLIST.name)
         self.operations.append("replace")
         if self.reject_replace:
             raise OSError("staged registration could not be published")
         self.files[dst] = self.files.pop(src)
 
-    def unlink(self, name, *, dir_fd):
-        assert dir_fd == self.parent_fd and name in (self.stage, _PLIST.name)
+    def unlink_entry_at(self, directory, name):
+        assert directory == self.parent_fd and name in (self.stage, _PLIST.name)
         self.operations.append("remove-stage" if name == self.stage else "remove-plist")
         if name not in self.files:
             raise FileNotFoundError(name)
@@ -199,22 +189,7 @@ def registration_files(monkeypatch):
     monkeypatch.setattr(install, "_read_owned", files.read)
     monkeypatch.setattr(install, "_check_acl", check_acl)
     monkeypatch.setattr(install, "token_hex", stage_token)
-    monkeypatch.setattr(
-        install,
-        "os",
-        SimpleNamespace(
-            O_WRONLY=os.O_WRONLY,
-            O_CREAT=os.O_CREAT,
-            O_EXCL=os.O_EXCL,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=files.open,
-            fdopen=files.fdopen,
-            fstat=files.fstat,
-            fsync=files.fsync,
-            replace=files.replace,
-            unlink=files.unlink,
-        ),
-    )
+    monkeypatch.setattr(install, "_filesystem", files)
     return files
 
 

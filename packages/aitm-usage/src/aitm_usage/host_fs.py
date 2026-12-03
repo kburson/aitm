@@ -95,6 +95,12 @@ def _leaf_name(name: str) -> str:
     return name
 
 
+def _private_file_mode(mode: int) -> int:
+    if mode not in (0o600, 0o700):
+        raise ValueError("Private filesystem requires an owner-only file mode")
+    return mode
+
+
 class PrivateFilesystem:
     """Native ACL and descriptor operations for authorized private paths."""
 
@@ -198,11 +204,11 @@ class PrivateFilesystem:
             return self.create_file_at(parent, path.name)
 
     @staticmethod
-    def create_file_at(directory: int, name: str) -> int:
+    def create_file_at(directory: int, name: str, *, mode: int = 0o600) -> int:
         return os.open(
             _leaf_name(name),
             os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            0o600,
+            _private_file_mode(mode),
             dir_fd=directory,
         )
 
@@ -266,8 +272,8 @@ class PrivateFilesystem:
         return os.fdopen(fd, "wb")
 
     @staticmethod
-    def enforce_file_mode(fd: int) -> None:
-        os.fchmod(fd, 0o600)
+    def enforce_file_mode(fd: int, *, mode: int = 0o600) -> None:
+        os.fchmod(fd, _private_file_mode(mode))
 
     @staticmethod
     def close(fd: int) -> None:
