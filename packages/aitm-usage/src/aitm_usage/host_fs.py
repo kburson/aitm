@@ -2,12 +2,17 @@
 
 import ctypes
 import errno
+import fcntl
 import os
 import pwd
 import stat
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import BinaryIO
 
 _ACL_TYPE_EXTENDED = 0x100
 _ACL_EMPTY = b"!#acl 1\n"
@@ -86,33 +91,157 @@ def _check_linux_acl(target: Path | int) -> None:
             raise HostFilesystemError("Unsafe private ACL")
 
 
+class PrivateFilesystem:
+    """Native ACL and descriptor operations for authorized private paths."""
+
+    def __init__(self, *, platform: str | None = None) -> None:
+        self._platform = platform
+
+    @staticmethod
+    def effective_uid() -> int:
+        return os.geteuid()
+
+    def _host(self) -> str:
+        return sys.platform if self._platform is None else self._platform
+
+    def check_acl(self, target: Path | int, *, ancestor: bool = False) -> None:
+        host = self._host()
+        if host == "darwin":
+            _check_mac_acl(target, ancestor=ancestor)
+        elif host == "linux":
+            _check_linux_acl(target)
+        else:
+            raise HostFilesystemError("Private ACL validation is unavailable")
+
+    def account_control_root(self, uid: int) -> Path:
+        """Resolve the per-account writer guard independently of the environment."""
+        host = self._host()
+        if host == "darwin":
+            suffix = Path("Library", "Application Support")
+        elif host == "linux":
+            suffix = Path(".local", "state")
+        else:
+            raise HostFilesystemError(
+                "Unable to resolve private account control location"
+            )
+        try:
+            home = Path(pwd.getpwuid(uid).pw_dir)
+        except (KeyError, OSError):
+            raise HostFilesystemError(
+                "Unable to resolve private account control location"
+            ) from None
+        if not home.is_absolute():
+            raise HostFilesystemError(
+                "Unable to resolve private account control location"
+            )
+        return home / suffix / "aitm-usage-control"
+
+    @staticmethod
+    def path_info(path: Path) -> os.stat_result:
+        return path.lstat()
+
+    @staticmethod
+    def descriptor_info(fd: int) -> os.stat_result:
+        return os.fstat(fd)
+
+    def open_directory(self, path: Path) -> int:
+        if self._host() not in ("darwin", "linux"):
+            raise HostFilesystemError("Private filesystem is unavailable")
+        return os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+    @contextmanager
+    def _parent(self, path: Path) -> Iterator[int]:
+        """Pin the authorized parent while opening its single named entry."""
+        if path.name in ("", ".", "..") or ".." in path.parts:
+            raise HostFilesystemError("Private filesystem requires a canonical entry")
+        parent = self.open_directory(path.parent)
+        try:
+            yield parent
+        finally:
+            self.close(parent)
+
+    def open_read(self, path: Path) -> int:
+        with self._parent(path) as parent:
+            return os.open(
+                path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
+            )
+
+    def open_lease(self, path: Path, *, create: bool) -> tuple[int, bool]:
+        flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
+        with self._parent(path) as parent:
+            if create:
+                try:
+                    return os.open(
+                        path.name, flags | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent
+                    ), True
+                except FileExistsError:
+                    pass
+            return os.open(path.name, flags, dir_fd=parent), False
+
+    def create_file(self, path: Path) -> int:
+        with self._parent(path) as parent:
+            return os.open(
+                path.name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                0o600,
+                dir_fd=parent,
+            )
+
+    @staticmethod
+    def lock_lease(fd: int) -> None:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    @staticmethod
+    def reader(fd: int) -> BinaryIO:
+        return os.fdopen(fd, "rb")
+
+    @staticmethod
+    def writer(fd: int) -> BinaryIO:
+        return os.fdopen(fd, "wb")
+
+    @staticmethod
+    def enforce_file_mode(fd: int) -> None:
+        os.fchmod(fd, 0o600)
+
+    @staticmethod
+    def close(fd: int) -> None:
+        os.close(fd)
+
+    @staticmethod
+    def sync(fd: int) -> None:
+        os.fsync(fd)
+
+    def sync_directory(self, path: Path) -> None:
+        fd = self.open_directory(path)
+        try:
+            self.sync(fd)
+        finally:
+            self.close(fd)
+
+    @staticmethod
+    def make_directory(path: Path) -> None:
+        path.mkdir(mode=0o700)
+
+    @staticmethod
+    def staging_directory(root: Path) -> TemporaryDirectory[str]:
+        return TemporaryDirectory(prefix=".initializing-", dir=root)
+
+    @staticmethod
+    def publish_directory(staging: Path, destination: Path) -> None:
+        staging.rename(destination)
+
+
+private_filesystem = PrivateFilesystem()
+
+
 def check_private_acl(target: Path | int, *, ancestor: bool = False) -> None:
     """Check the ACL on a path without following its leaf, or on an open descriptor."""
-    if sys.platform == "darwin":
-        _check_mac_acl(target, ancestor=ancestor)
-    elif sys.platform == "linux":
-        _check_linux_acl(target)
-    else:
-        raise HostFilesystemError("Private ACL validation is unavailable")
+    private_filesystem.check_acl(target, ancestor=ancestor)
 
 
 def account_control_root(uid: int) -> Path:
     """Resolve the per-account writer guard independently of the environment."""
-    if sys.platform == "darwin":
-        suffix = Path("Library", "Application Support")
-    elif sys.platform == "linux":
-        suffix = Path(".local", "state")
-    else:
-        raise HostFilesystemError("Unable to resolve private account control location")
-    try:
-        home = Path(pwd.getpwuid(uid).pw_dir)
-    except (KeyError, OSError):
-        raise HostFilesystemError(
-            "Unable to resolve private account control location"
-        ) from None
-    if not home.is_absolute():
-        raise HostFilesystemError("Unable to resolve private account control location")
-    return home / suffix / "aitm-usage-control"
+    return private_filesystem.account_control_root(uid)
 
 
 @cache
