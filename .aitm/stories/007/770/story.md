@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 770
 title: "[External adapters H07 follow-up] Route signed CI candidate Git facts through the trusted adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/770"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [673, 677]
 created: "2026-12-03T06:56:30Z"
-updated: "2026-12-03T07:05:25Z"
+updated: "2026-12-03T07:39:33Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -31,3 +31,5 @@ Part of #642. C05 source reconciliation found the signed CI collector still perf
 - [ ] Route the collector's exact tested tree and six control blob identities through a typed selected TrustedGit operation. Bind the source to the required merge SHA, exact regular paths and approved trusted bootstrap authority.
 - [ ] Preserve the signed subject schema, control provenance, receipt and signer workflow, checkout and external permissions. Keep workflow policy as credentialless fixtures and use a bounded offline repository witness for the new contract only where needed.
 - [ ] Retire the exact seven owned shell Git fingerprints. Run focused, signed exact candidate and exact landed trunk verification.
+
+[Independent source review](plan/source-review.md).
