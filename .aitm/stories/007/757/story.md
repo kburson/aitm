@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 757
 title: "[External adapters R11 follow-up] Separate provider monitor policy from native custody proofs"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/757"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [689]
 created: "2026-12-03T06:30:36Z"
-updated: "2026-12-03T09:09:40Z"
+updated: "2026-12-03T09:13:32Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
