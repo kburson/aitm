@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 800
 title: "[External adapters R10 TIA follow-up] Route TIA local uv and pytest through typed process adapters"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/800"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [688, 681]
 created: "2026-12-03T08:44:17Z"
-updated: "2026-12-03T09:50:22Z"
+updated: "2026-12-03T09:50:57Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
