@@ -94,6 +94,10 @@ def resources(tmp_path):
     return capture, prepared, scratch
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux" and not os.getenv("AITM_REQUIRE_LINUX_CONTAINMENT"),
+    reason="requires actual Linux namespaces",
+)
 def test_linux_containment(tmp_path):
     lane = LinuxLane()
     require_bubblewrap(lane)
