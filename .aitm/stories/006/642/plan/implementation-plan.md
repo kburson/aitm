@@ -134,4 +134,4 @@ Use typed Python interfaces for Git, the native filesystem, GitHub, subprocesses
 
 Start with C01. C02 and C03 add enforcement before affected adapters migrate. Independent adapter stories may proceed as their own prerequisites land. Native Git and host qualification must fit the unchanged process and CI gates. H09 and H10 depend on separate live-target approval and readiness in addition to their GitHub dependency edges. Their incomplete evidence blocks C06 qualification, while unrelated migration stories may land on their verified scope.
 
-Total planned active effort is **189 hours** across **52 stories**. Review and queue waits are separate.
+Total planned active effort is **192 hours** across **53 stories**. Review and queue waits are separate.
