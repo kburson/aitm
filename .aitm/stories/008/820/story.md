@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 820
 title: "[External adapters G11 budget follow-up] Qualify the native Core leased file transport below ten Git starts"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/820"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [657]
 created: "2026-12-03T12:22:13Z"
-updated: "2026-12-03T12:39:57Z"
+updated: "2026-12-03T12:44:44Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
