@@ -3,10 +3,14 @@ import os
 import shutil
 import subprocess
 import sys
+from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from tia import local
+from tia.selection import EvidenceIdentity, Selection
 from tia.snapshot import LocalRequest, resolve
 from tia_local_fixture import LocalWorkflow
 
@@ -92,6 +96,137 @@ def _cli(workflow, base, flag, **injected):
         bypass_capabilities=True,
         env={**os.environ, "PYTHONPATH": _PYTHONPATH, **injected},
     )
+
+
+def test_collection_uses_the_same_verified_bytes_for_policy_and_control_digests(
+    monkeypatch,
+):
+    inputs = {
+        local._SUITES: b"suite declarations",
+        local._POLICY: b"policy declarations",
+        local._CONFIG: b"pytest configuration",
+        local._LOCK: b"locked dependencies",
+    }
+    source = SimpleNamespace(entries={_ACCOUNTING.encode(): ("100644", "fixture")})
+    receipt = {
+        "schema": "aitm.pytest-evidence/v1",
+        "collected": [_PARAM],
+        "deselected": [],
+        "reports": [],
+        "children": [],
+        "exit_code": 0,
+    }
+    invocation = local._Invocation(0, 0, json.dumps(receipt).encode(), "")
+    reads = []
+
+    def read_verified(copy, paths):
+        assert copy is source
+        paths = tuple(paths)
+        assert len(paths) == len(inputs) and set(paths) == set(inputs)
+        reads.append(paths)
+        return inputs
+
+    def policy(suite):
+        assert suite == local.SuitePolicy(
+            inputs[local._SUITES], inputs[local._POLICY], "full"
+        )
+        return SimpleNamespace(
+            workloads={"full": {"required_pairs": [("product-base", "portable")]}},
+            profiles={"product-base": {"targets": [_ACCOUNTING]}},
+        )
+
+    def classify(raw, suite):
+        (scope,) = json.loads(raw)["scopes"]
+        assert scope["controls"] == {
+            "configuration": sha256(inputs[local._CONFIG]).hexdigest(),
+            "lock": sha256(inputs[local._LOCK]).hexdigest(),
+            "policy": sha256(suite.ci103).hexdigest(),
+            "suites": sha256(suite.suites).hexdigest(),
+        }
+        assert scope["items"] == [{"nodeid": _PARAM, "disposition": "collected"}]
+        return json.dumps({"scopes": [scope], "obligations": scope["items"]}).encode()
+
+    def run_pytest(profile, targets, *, collect):
+        assert (profile, targets, collect) == ("product-base", (_ACCOUNTING,), True)
+        return invocation
+
+    runtime = SimpleNamespace(
+        source=source,
+        root=Path("/unobservable/runtime"),
+        observer_sha256="observer",
+        verify=lambda: None,
+        pytest=run_pytest,
+    )
+    monkeypatch.setattr(
+        local, "_FILESYSTEM", SimpleNamespace(read_verified=read_verified)
+    )
+    monkeypatch.setattr(local, "_prepare", lambda *args, **kwargs: runtime)
+    monkeypatch.setattr(local.t02, "_policy", policy)
+    monkeypatch.setattr(local, "classify", classify)
+    snapshot = SimpleNamespace(repository="fixture/checkout", digest="snapshot-digest")
+    result = local._collect(snapshot, Path("/unobservable/scratch"))
+    assert len(reads) == 1
+    assert result.expected.suite_policy.suites == inputs[local._SUITES]
+    assert result.expected.suite_policy.ci103 == inputs[local._POLICY]
+    assert result.expected.inventory_sha256 == sha256(result.raw).hexdigest()
+
+
+@pytest.mark.parametrize("refused", [False, True], ids=["verified", "refused"])
+def test_plan_uses_candidate_verified_edges_or_falls_back(monkeypatch, refused):
+    source = object()
+    edges = b"verified dependency edges"
+    before = object()
+    after = SimpleNamespace(changes=())
+    runtime = SimpleNamespace(
+        source=source, root=Path("/unobservable/runtime"), observer_sha256="observer"
+    )
+    expected = local.InventoryExpectation(
+        "inventory", local.SuitePolicy(b"suites", b"policy", "full"), ()
+    )
+    row = {
+        "provider": "pytest",
+        "owner": "aitm-usage",
+        "platform_scope": "portable",
+        "nodeid": _PARAM,
+    }
+    baseline = local._Collected(runtime, b"baseline", expected, (row,), {})
+    candidate = local._Collected(runtime, b"candidate", expected, (row,), {})
+    observed = []
+
+    def read_verified(copy, paths):
+        assert (copy, tuple(paths)) == (source, (local._EDGES,))
+        observed.append("read")
+        if refused:
+            raise local.Refusal("copy-drift: unverified dependency edges")
+        return {local._EDGES: edges}
+
+    def select(actual_before, actual_after, inventories, policy):
+        assert (actual_before, actual_after) == (before, after)
+        assert (inventories.before, inventories.after) == (b"baseline", b"candidate")
+        assert policy.manifest == edges
+        observed.append("select")
+        identity = EvidenceIdentity("snapshot", "inventory", "suites", "policy")
+        return Selection("selected", identity, identity, selected=(local._key(row),))
+
+    monkeypatch.setattr(local, "_snapshot_data", lambda *_: {})
+    monkeypatch.setattr(
+        local,
+        "_collect",
+        lambda snapshot, *_args, **_kw: baseline if snapshot is before else candidate,
+    )
+    monkeypatch.setattr(local, "select", select)
+    monkeypatch.setattr(
+        local, "_FILESYSTEM", SimpleNamespace(read_verified=read_verified)
+    )
+    plan, collected = local._plan(before, after, Path("/unobservable/scratch"))
+    assert collected is candidate and plan["selected"] == [row]
+    if refused:
+        assert plan["mode"] == "full"
+        assert plan["reasons"] == ["selector: copy-drift: unverified dependency edges"]
+        assert observed == ["read"]
+    else:
+        assert plan["mode"] == "selected"
+        assert observed == ["read", "select"]
 
 
 def test_local_dirty_snapshot_never_mints_hosted_proof(checkout):
@@ -193,12 +328,17 @@ def test_unsupported_capability_refuses_before_pytest(checkout, monkeypatch, cap
     workflow, base = checkout
     repo = workflow.root
     monkeypatch.chdir(repo)
-    monkeypatch.setattr(local.platform, "system", lambda: "Windows")
+    probe = Mock(side_effect=local.Refusal("capability: unsupported host"))
+    monkeypatch.setattr(local, "_FILESYSTEM", SimpleNamespace(probe_capabilities=probe))
+    plan = Mock(side_effect=AssertionError("unsupported capability reached collection"))
+    monkeypatch.setattr(local, "_plan", plan)
     assert local.main(["--base", base, "--run"]) == 2
     data = json.loads(capsys.readouterr().out)
     assert data["plan"]["mode"] == "unavailable"
-    assert any("capability" in reason for reason in data["plan"]["reasons"])
+    assert data["plan"]["reasons"] == ["capability: unsupported host"]
     assert data["result"]["executed"] == 0
+    probe.assert_called_once()
+    plan.assert_not_called()
 
 
 def test_missing_child_is_not_a_local_pass(checkout):
@@ -298,11 +438,19 @@ def test_native_fixtures_avoid_the_shared_temporary_ancestor(
 
 
 def test_portable_capability_probe_on_private_filesystem(tmp_path, monkeypatch):
-    monkeypatch.setattr(local.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(local, "__file__", str(tmp_path / "tools/ci/tia/local.py"))
+    _write(
+        tmp_path,
+        f"{_PRODUCT}/src/aitm_usage/host_fs.py",
+        "raise AssertionError('candidate Python ran in the planner')\n",
+    )
+    launch = Mock(side_effect=AssertionError("capability check started a process"))
+    monkeypatch.setattr(subprocess, "Popen", launch)
     probe_root = tmp_path / "private"
     probe_root.mkdir(mode=0o700)
-    local._capabilities(probe_root)
+    local._FILESYSTEM.probe_capabilities(probe_root)
     assert list(probe_root.iterdir()) == []
+    launch.assert_not_called()
 
 
 def test_stock_runner_accepts_only_the_exact_darwin_procfs_skip(monkeypatch):
@@ -343,17 +491,17 @@ def test_stock_runner_accepts_only_the_exact_darwin_procfs_skip(monkeypatch):
     assert local._profile_result(invocation, rows)["errors"]
 
 
-def test_capability_probe_does_not_execute_checkout_python(tmp_path, monkeypatch):
-    launcher = tmp_path / "tools/ci/tia/local.py"
-    monkeypatch.setattr(local, "__file__", str(launcher))
-    _write(
-        tmp_path,
-        f"{_PRODUCT}/src/aitm_usage/host_fs.py",
-        "raise AssertionError('candidate Python ran in the planner')\n",
-    )
-    private = tmp_path / "probe"
-    private.mkdir(mode=0o700)
+def test_capability_probe_does_not_execute_checkout_python(monkeypatch):
+    private = Path("/fixture/private")
+    probe = Mock()
+    command = Mock(side_effect=AssertionError("workflow started a process"))
+    monkeypatch.setattr(local, "_FILESYSTEM", SimpleNamespace(probe_capabilities=probe))
+    monkeypatch.setattr(local, "_capture", command)
+
     local._capabilities(private)
+
+    probe.assert_called_once_with(private)
+    command.assert_not_called()
 
 
 def test_profile_receipt_validation_imports_without_pythonpath():

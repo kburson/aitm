@@ -1,8 +1,12 @@
 """Native filesystem operations for exact TIA snapshots."""
 
+import ctypes
+import errno
 import os
+import platform
 import shutil
 import stat
+import tempfile
 from collections.abc import Iterable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
@@ -314,6 +318,79 @@ class _Source(Protocol):
 
 
 class SnapshotFilesystem:
+    def probe_capabilities(self, private: Path) -> None:
+        """Qualify private mode bits, no-follow and atomic no-replace on this host."""
+        host = platform.system()
+        _checked(host in {"Linux", "Darwin"}, "capability: unsupported host")
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        _checked(nofollow is not None, "capability: O_NOFOLLOW is unavailable")
+        with tempfile.TemporaryDirectory(dir=private) as directory:
+            probe = Path(directory)
+            fd = os.open(probe, os.O_RDONLY | os.O_DIRECTORY | nofollow)
+            try:
+                mode = os.fstat(fd)
+                _checked(
+                    mode.st_uid == os.geteuid() and stat.S_IMODE(mode.st_mode) == 0o700,
+                    "capability: private directory mode bits are unavailable",
+                )
+                source = os.open(
+                    "source",
+                    os.O_CREAT | os.O_EXCL | os.O_WRONLY | nofollow,
+                    0o600,
+                    dir_fd=fd,
+                )
+                try:
+                    _checked(
+                        stat.S_IMODE(os.fstat(source).st_mode) == 0o600,
+                        "capability: private file mode bits are unavailable",
+                    )
+                finally:
+                    os.close(source)
+                os.symlink("source", "link", dir_fd=fd)
+                try:
+                    opened = os.open("link", os.O_RDONLY | nofollow, dir_fd=fd)
+                except OSError as error:
+                    _checked(
+                        error.errno == errno.ELOOP,
+                        "capability: O_NOFOLLOW probe failed",
+                    )
+                else:
+                    os.close(opened)
+                    raise Refusal("capability: O_NOFOLLOW followed a symlink")
+                self._probe_exclusive_rename(probe, fd, host=host)
+            finally:
+                os.close(fd)
+
+    @staticmethod
+    def _probe_exclusive_rename(probe: Path, fd: int, *, host: str) -> None:
+        linux = host == "Linux"
+        symbol = "renameat2" if linux else "renameatx_np"
+        rename = getattr(ctypes.CDLL(None, use_errno=True), symbol, None)
+        _checked(rename is not None, "capability: exclusive rename is unavailable")
+        rename.argtypes = [
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_uint,
+        ]
+        rename.restype = ctypes.c_int
+        flags = 0x1 if linux else 0x4  # RENAME_NOREPLACE / RENAME_EXCL
+        (probe / "destination").write_bytes(b"existing")
+        _checked(
+            rename(fd, b"source", fd, b"destination", flags) == -1
+            and ctypes.get_errno() == errno.EEXIST
+            and (probe / "destination").read_bytes() == b"existing",
+            "capability: exclusive rename did not protect an existing destination",
+        )
+        (probe / "destination").unlink()
+        _checked(
+            rename(fd, b"source", fd, b"destination", flags) == 0
+            and not (probe / "source").exists()
+            and (probe / "destination").is_file(),
+            "capability: exclusive rename did not publish",
+        )
+
     @contextmanager
     def checked_tree(
         self,
@@ -327,6 +404,31 @@ class SnapshotFilesystem:
             yield _CheckedTree(root, fd, entry_limit, byte_limit)
         finally:
             os.close(fd)
+
+    def read_verified(self, copy: _Copy, paths: Iterable[str]) -> dict[str, bytes]:
+        """Read exact regular files from the bound materialized snapshot."""
+        data = {}
+        with self.checked_tree(copy.root) as tree:
+            _checked(
+                os.path.samestat(copy.identity, os.fstat(tree.fd)),
+                "copy-drift: materialized source root changed",
+            )
+            for path in paths:
+                raw = os.fsencode(path)
+                expected = copy.entries.get(raw)
+                _checked(
+                    expected is not None and expected[0] in {"100644", "100755"},
+                    "copy-drift: control path is not a regular snapshot entry",
+                )
+                actual = tree.read(raw)
+                _checked(
+                    actual is not None
+                    and (actual.mode, _digest(actual.data)) == expected,
+                    "copy-drift: materialized control changed",
+                )
+                data[path] = actual.data
+            tree.check_root()
+        return data
 
     def freeze(self, snapshot: _Source, root: Path) -> _Copy:
         directories = set()

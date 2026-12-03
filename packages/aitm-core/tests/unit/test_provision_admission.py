@@ -8,7 +8,6 @@ from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from hashlib import sha256
 from stat import S_IMODE
-from subprocess import CompletedProcess
 from types import SimpleNamespace
 from unittest.mock import Mock, call
 
@@ -19,7 +18,9 @@ from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.config import CommittedConfig
 from aitm_core.models.verification import CapturedInput, CapturedInputs, CaptureManifest
-from aitm_core.verification import provision
+from aitm_core.verification import provision, uv
+from aitm_core.verification.lanes import ProcessLaunch
+from aitm_core.verification.process import ProcessResult
 from tests.support.c07 import WORKFLOW, WORKFLOW_BYTES, installation, settings_at
 from tests.support.planning_repository import DiscardRepository
 
@@ -365,10 +366,12 @@ def discovered_tools(monkeypatch, tool_paths):
         assert binary == "uv"
         return str(installer_link)
 
-    def version(command, *, check, capture_output, text):
-        assert command == (str(installer), "--version")
-        assert check and capture_output and text
-        return CompletedProcess(command, 0, stdout=" uv 1.2.3\n", stderr="")
+    def version(launch, stdout, stderr):
+        assert launch.argv == (str(installer), "--version")
+        assert launch.cwd == stdout.parent == stderr.parent
+        assert launch.environment["HOME"] == str(launch.cwd)
+        stdout.write_bytes(b" uv 1.2.3\n")
+        return SimpleNamespace(finish=lambda: ProcessResult(0))
 
     @contextmanager
     def configure(abi):
@@ -377,8 +380,7 @@ def discovered_tools(monkeypatch, tool_paths):
             return abi
 
         with monkeypatch.context() as tools:
-            tools.setattr(provision.shutil, "which", which)
-            tools.setattr(provision.subprocess, "run", version)
+            tools.setattr(uv, "which", which)
             tools.setattr(provision.sys, "executable", str(python_link))
             tools.setattr(provision.sys, "version", "3.13.9 fixture")
             tools.setattr(
@@ -391,7 +393,7 @@ def discovered_tools(monkeypatch, tool_paths):
             tools.setattr(
                 provision.platform, "mac_ver", lambda: ("15.0", ("", "", ""), "arm64")
             )
-            yield
+            yield uv.NativeUvInstaller(version_process=SimpleNamespace(start=version))
 
     return configure
 
@@ -409,13 +411,13 @@ def discovered_tools(monkeypatch, tool_paths):
 def test_tools_pin_resolved_executables_content_and_platform(
     discovered_tools, tool_paths, abi, fingerprint
 ):
-    with discovered_tools(abi):
-        actual = provision._tools()
+    with discovered_tools(abi) as installer:
+        actual = provision._tools(installer=installer)
     assert actual == expected_tools(*tool_paths, fingerprint)
 
 
 def test_tools_refuse_missing_installed_uv(monkeypatch):
-    monkeypatch.setattr(provision.shutil, "which", lambda binary: None)
+    monkeypatch.setattr(uv, "which", lambda binary: None)
     with pytest.raises(
         provision.ProvisionUnavailable, match="installed uv tool is unavailable"
     ):
@@ -438,8 +440,8 @@ def test_identity_binds_the_exact_capture_policy_project_lock_and_tools(
     authority, captured, applicable, discovered_tools, tool_paths
 ):
     applicable(True)
-    with discovered_tools(None):
-        actual = provision._identify(*authority, captured)
+    with discovered_tools(None) as installer:
+        actual = provision._identify(*authority, captured, installer=installer)
     assert actual == provision.EnvironmentIdentity(
         capture=sha256(captured.manifest.content).hexdigest(),
         source=SOURCE,
@@ -493,12 +495,18 @@ def test_provision_and_validate_share_the_selected_filesystem(
         inventory=Mock(return_value=receipt.inventory_digest),
     )
     prepared = provision.PreparedEnvironment(directory, receipt)
-    with discovered_tools(None):
-        assert provision.provision(*authority, captured, filesystem=filesystem) == (
-            provision.EnvironmentResult("ready", prepared)
-        )
+    with discovered_tools(None) as selected_installer:
+        assert provision.provision(
+            *authority, captured, filesystem=filesystem, installer=selected_installer
+        ) == (provision.EnvironmentResult("ready", prepared))
         assert provision.validate_environment(
-            installed, binding, policy, captured, prepared, filesystem=filesystem
+            installed,
+            binding,
+            policy,
+            captured,
+            prepared,
+            filesystem=filesystem,
+            installer=selected_installer,
         ) == provision.EnvironmentResult("ready", prepared)
     assert filesystem.read.call_args_list == [call(lock_path)] * 4
     assert filesystem.hash_file.call_args_list == [call(installer), call(python)] * 4
@@ -511,9 +519,7 @@ def test_identity_refuses_stale_capture_before_examining_its_lock_or_tools(
     authority, captured, applicable, monkeypatch
 ):
     applicable(False)
-    monkeypatch.setattr(
-        provision, "_tools", lambda *, filesystem: pytest.fail("tools examined")
-    )
+    monkeypatch.setattr(provision, "_tools", lambda **_: pytest.fail("tools examined"))
     (captured.source_directory / "uv.lock").unlink()
     with pytest.raises(
         provision.ProvisionUnavailable, match="source, inputs or policy are stale"
@@ -550,40 +556,61 @@ def test_lock_refuses_a_symlink_without_entering_critical_section(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("offline", "flags", "returncode"),
+    ("offline", "outcome", "expected_error"),
     [
-        pytest.param(False, (), 0, id="online"),
-        pytest.param(True, ("--offline",), 0, id="offline"),
-        pytest.param(True, ("--offline",), 12, id="installer-failed"),
+        pytest.param(False, ProcessResult(0), None, id="online"),
+        pytest.param(True, ProcessResult(0), None, id="offline"),
+        pytest.param(True, ProcessResult(12), "exit 12", id="installer-failed"),
+        pytest.param(True, ProcessResult(0, "timeout"), "timeout", id="timeout"),
+        pytest.param(
+            True, ProcessResult(0, "output-limit"), "output-limit", id="output-limit"
+        ),
     ],
 )
 def test_sync_uses_only_the_pinned_command_and_isolated_environment(
-    tmp_path, captured, tool_paths, monkeypatch, offline, flags, returncode
+    tmp_path, captured, tool_paths, monkeypatch, offline, outcome, expected_error
 ):
     installer, python = tool_paths
-    tools = expected_tools(installer, python, "fixture-platform")
     environment = tmp_path / "candidate"
     scratch = tmp_path / "scratch"
+    scratch.mkdir()
     monkeypatch.setenv("UV_INDEX", "https://ambient.example.test/simple")
     monkeypatch.setenv("VIRTUAL_ENV", str(tmp_path / "ambient-env"))
     commands = []
 
-    def run(command, *, cwd, env, capture_output, check):
-        commands.append((command, cwd, env, capture_output, check))
-        return CompletedProcess(
-            command, returncode, stdout=b"", stderr=b"fixture diagnostic"
-        )
+    def start(launch, stdout, stderr):
+        assert stdout.parent == stderr.parent
+        assert stdout.parent.parent == scratch
+        commands.append(launch)
+        stderr.write_bytes(b"fixture diagnostic")
+        return SimpleNamespace(finish=lambda: outcome)
 
-    monkeypatch.setattr(provision.subprocess, "run", run)
-    if returncode:
+    adapter = uv.NativeUvInstaller(sync_process=SimpleNamespace(start=start))
+    if expected_error:
         with pytest.raises(
-            provision.ProvisionUnavailable, match="Locked uv provisioning failed"
-        ):
-            provision._sync(tools, captured, environment, scratch, offline=offline)
+            provision.ProvisionUnavailable,
+            match=f"Locked uv provisioning failed.*{expected_error}",
+        ) as caught:
+            adapter.prepare_locked(
+                installer,
+                python,
+                captured.source_directory,
+                environment,
+                scratch,
+                offline=offline,
+            )
+        assert "fixture diagnostic" not in str(caught.value)
     else:
-        provision._sync(tools, captured, environment, scratch, offline=offline)
+        adapter.prepare_locked(
+            installer,
+            python,
+            captured.source_directory,
+            environment,
+            scratch,
+            offline=offline,
+        )
     assert commands == [
-        (
+        ProcessLaunch(
             (
                 str(installer),
                 "--no-config",
@@ -597,7 +624,7 @@ def test_sync_uses_only_the_pinned_command_and_isolated_environment(
                 "copy",
                 "--python",
                 str(python),
-                *flags,
+                *(("--offline",) if offline else ()),
             ),
             captured.source_directory,
             {
@@ -608,7 +635,6 @@ def test_sync_uses_only_the_pinned_command_and_isolated_environment(
                 "UV_PROJECT_ENVIRONMENT": str(environment),
                 "UV_CACHE_DIR": str(scratch / "uv-cache"),
             },
-            True,
-            False,
         )
     ]
+    assert not list(scratch.iterdir())

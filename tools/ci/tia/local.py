@@ -1,8 +1,6 @@
 """Plan or run advisory test impact analysis against a local Git checkout."""
 
 import argparse
-import ctypes
-import errno
 import json
 import os
 import platform
@@ -79,75 +77,8 @@ def _request(base):
     )
 
 
-def _probe_exclusive_rename(probe, fd):
-    linux = sys.platform == "linux"
-    symbol = "renameat2" if linux else "renameatx_np"
-    rename = getattr(ctypes.CDLL(None, use_errno=True), symbol, None)
-    _checked(rename is not None, "capability: exclusive rename is unavailable")
-    rename.argtypes = [
-        ctypes.c_int,
-        ctypes.c_char_p,
-        ctypes.c_int,
-        ctypes.c_char_p,
-        ctypes.c_uint,
-    ]
-    rename.restype = ctypes.c_int
-    flags = 0x1 if linux else 0x4  # RENAME_NOREPLACE / RENAME_EXCL
-    (probe / "destination").write_bytes(b"existing")
-    _checked(
-        rename(fd, b"source", fd, b"destination", flags) == -1
-        and ctypes.get_errno() == errno.EEXIST
-        and (probe / "destination").read_bytes() == b"existing",
-        "capability: exclusive rename did not protect an existing destination",
-    )
-    (probe / "destination").unlink()
-    _checked(
-        rename(fd, b"source", fd, b"destination", flags) == 0
-        and not (probe / "source").exists()
-        and (probe / "destination").is_file(),
-        "capability: exclusive rename did not publish",
-    )
-
-
-def _capabilities(private):
-    _checked(platform.system() in {"Linux", "Darwin"}, "capability: unsupported host")
-    nofollow = getattr(os, "O_NOFOLLOW", None)
-    _checked(nofollow is not None, "capability: O_NOFOLLOW is unavailable")
-    with tempfile.TemporaryDirectory(dir=private) as directory:
-        probe = Path(directory)
-        fd = os.open(probe, os.O_RDONLY | os.O_DIRECTORY | nofollow)
-        try:
-            mode = os.fstat(fd)
-            _checked(
-                mode.st_uid == os.geteuid() and stat.S_IMODE(mode.st_mode) == 0o700,
-                "capability: private directory mode bits are unavailable",
-            )
-            source = os.open(
-                "source",
-                os.O_CREAT | os.O_EXCL | os.O_WRONLY | nofollow,
-                0o600,
-                dir_fd=fd,
-            )
-            try:
-                _checked(
-                    stat.S_IMODE(os.fstat(source).st_mode) == 0o600,
-                    "capability: private file mode bits are unavailable",
-                )
-            finally:
-                os.close(source)
-            os.symlink("source", "link", dir_fd=fd)
-            try:
-                opened = os.open("link", os.O_RDONLY | nofollow, dir_fd=fd)
-            except OSError as error:
-                _checked(
-                    error.errno == errno.ELOOP, "capability: O_NOFOLLOW probe failed"
-                )
-            else:
-                os.close(opened)
-                raise Refusal("capability: O_NOFOLLOW followed a symlink")
-            _probe_exclusive_rename(probe, fd)
-        finally:
-            os.close(fd)
+def _capabilities(private: Path) -> None:
+    _FILESYSTEM.probe_capabilities(private)
 
 
 def _freeze(snapshot, root):
@@ -369,25 +300,21 @@ class _Collected:
 
 def _collect(snapshot, directory, *, inspected_checkout=None):
     runtime = _prepare(snapshot, directory, inspected_checkout=inspected_checkout)
-    root = runtime.root
-    policy = SuitePolicy(
-        (root / _SUITES).read_bytes(), (root / _POLICY).read_bytes(), "full"
-    )
+    paths = {
+        "configuration": _CONFIG,
+        "lock": _LOCK,
+        "policy": _POLICY,
+        "suites": _SUITES,
+    }
+    contents = _FILESYSTEM.read_verified(runtime.source, paths.values())
+    policy = SuitePolicy(contents[_SUITES], contents[_POLICY], "full")
     rules = t02._policy(policy)
     binding = {
         "kind": _PROVENANCE,
         "repository": snapshot.repository,
         "snapshot": {"content_digest": snapshot.digest},
     }
-    controls = {
-        name: _digest((root / path).read_bytes())
-        for name, path in (
-            ("configuration", _CONFIG),
-            ("lock", _LOCK),
-            ("policy", _POLICY),
-            ("suites", _SUITES),
-        )
-    }
+    controls = {name: _digest(contents[path]) for name, path in paths.items()}
     scopes = []
     targets = {}
     for profile, platform_scope in sorted(rules.workloads["full"]["required_pairs"]):
@@ -571,6 +498,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
         baseline_observer_sha256=baseline.runtime.observer_sha256,
     )
     try:
+        edges = _FILESYSTEM.read_verified(candidate.runtime.source, (_EDGES,))[_EDGES]
         decision = select(
             before,
             after,
@@ -579,7 +507,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
                 baseline.expected,
                 candidate.expected,
                 _provider(candidate.targets),
-                (candidate.runtime.root / _EDGES).read_bytes(),
+                edges,
             ),
         )
         _checked(
