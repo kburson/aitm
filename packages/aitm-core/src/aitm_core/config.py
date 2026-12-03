@@ -10,7 +10,7 @@ from aitm_core.models.common import RefreshResult, StoreAnchor
 from aitm_core.models.config import BacklogIssuer, CommittedConfig, Routing
 from aitm_core.models.operations import repository_path
 from aitm_core.store.installation import Installation
-from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.objects import GitCommandError, NonDirectRef, Repository
 
 CONFIG_PATH = ".aitm.toml"
 
@@ -56,8 +56,7 @@ class PolicyChange:
 
 def _committed_file(repository: Repository, tree: str, path: str) -> CommittedFile:
     path = repository_path(path)
-    entry = repository._git("--literal-pathspecs", "ls-tree", "-z", tree, "--", path)
-    if not entry.startswith((b"100644 blob ", b"100755 blob ")):
+    if not repository.has_regular_blob(tree, path):
         raise PolicyUnavailable(f"policy commit lacks a regular file at {path}")
     content = repository.read_blobs(tree, (path,))[path]
     if content is None:
@@ -70,10 +69,10 @@ def _proposed_routing(installation: Installation, config: CommittedConfig) -> Ro
     repo = installation.repository
     root = repo._oid(settings.root_commit)
     target = f"refs/heads/{settings.branch}"
-    repo._git("check-ref-format", target)
-    repo._git("check-ref-format", f"refs/heads/{settings.trunk}")
+    repo.validate_ref_name(target)
+    repo.validate_ref_name(f"refs/heads/{settings.trunk}")
     if settings.remote is not None:
-        repo._git("check-ref-format", f"refs/remotes/{settings.remote}/HEAD")
+        repo.validate_ref_name(f"refs/remotes/{settings.remote}/HEAD")
     if settings.legacy_root is not None:
         repo._oid(settings.legacy_root.approved_tip)
         if settings.legacy_root.root_commit != root:
@@ -113,14 +112,10 @@ def resolve_policy(anchor: Installation, refresh: RefreshResult) -> PolicySnapsh
     repository = anchor.repository
     try:
         revision = repository._oid(revision)
-        symbolic = repository._run("symbolic-ref", "-q", target)
-        if symbolic.returncode != 1:
-            raise PolicyUnavailable("policy needs a direct anchored code-default ref")
-        tip = repository._git("show-ref", "--verify", "--hash", target)
-        tip_oid = repository._oid(tip.strip().decode("ascii"))
-        if repository._git("cat-file", "-t", revision).strip() != b"commit":
+        tip = repository.require_direct_ref(target)
+        if not repository.is_commit(revision):
             raise PolicyUnavailable("code-default observation does not name a commit")
-        if repository._run("merge-base", "--is-ancestor", revision, tip_oid).returncode:
+        if repository.is_ancestor(revision, tip) is not True:
             raise PolicyUnavailable(
                 "observation is outside anchored code-default history"
             )
@@ -132,6 +127,10 @@ def resolve_policy(anchor: Installation, refresh: RefreshResult) -> PolicySnapsh
         workflow = _committed_file(repository, snapshot.tree, config.workflow.file)
         proposed = _proposed_routing(anchor, config)
         routing = anchor.routing
+    except NonDirectRef:
+        raise PolicyUnavailable(
+            "policy needs a direct anchored code-default ref"
+        ) from None
     except PolicyUnavailable:
         raise
     except ValidationError as error:

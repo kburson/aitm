@@ -26,6 +26,17 @@ def seed_git_directory(root):
     return common, branches
 
 
+def _seed_linked_checkout(common: Path, linked: Path) -> None:
+    """Bind a fixture checkout to the common repository without launching Git."""
+    linked.mkdir()
+    metadata = common / "worktrees" / "linked"
+    metadata.mkdir(parents=True)
+    (linked / ".git").write_bytes(b"gitdir: " + fsencode(metadata) + b"\n")
+    (metadata / "commondir").write_bytes(b"../..\n")
+    (metadata / "gitdir").write_bytes(fsencode(linked / ".git") + b"\n")
+    (metadata / "HEAD").write_text(f"ref: {PLANNING}\n")
+
+
 def object_id(common, kind, body):
     payload = f"{kind} {len(body)}\0".encode() + body
     digest = sha1(payload).hexdigest()
@@ -63,14 +74,16 @@ def test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file(tmp_
 
     executable = which("git")
     assert executable is not None
+    linked = tmp_path.resolve() / "linked with spaces"
+    _seed_linked_checkout(common, linked)
     repo = Repository(
-        root, PLANNING, profile=GitRuntimeProfile(executable=Path(executable))
+        linked, PLANNING, profile=GitRuntimeProfile(executable=Path(executable))
     )
     assert repo.identity == f"{common.resolve()}:{PLANNING}"
     refs = GitRefAdapter(repo)
     target_ref = RefIdentity(PLANNING)
-    linked = tmp_path.resolve() / "linked with spaces"
-    repo._git("worktree", "add", "--quiet", str(linked), "records")
+    # Let native Git materialize the tracked file and the real worktree index.
+    repo._git("reset", "--hard", "--quiet", before)
     assert Worktree(linked, target_ref) in refs.worktrees()
     tracked = linked / "author.txt"
     assert tracked.read_bytes() == b"accepted bytes\n"
@@ -118,13 +131,7 @@ def test_git_read_adapter_returns_pinned_binary_bytes_and_missing_paths(
     (replacements / revision).write_text(f"{replacement}\n")
 
     linked = tmp_path / "linked with spaces"
-    linked.mkdir()
-    metadata = common / "worktrees" / "linked"
-    metadata.mkdir(parents=True)
-    (linked / ".git").write_bytes(b"gitdir: " + fsencode(metadata) + b"\n")
-    (metadata / "commondir").write_bytes(b"../..\n")
-    (metadata / "gitdir").write_bytes(fsencode(linked / ".git") + b"\n")
-    (metadata / "HEAD").write_text("ref: refs/heads/records\n")
+    _seed_linked_checkout(common, linked)
 
     monkeypatch.setenv("GIT_DIR", str(tmp_path / "ambient"))
     monkeypatch.setenv("GIT_WORK_TREE", str(tmp_path / "ambient-worktree"))

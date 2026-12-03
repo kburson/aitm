@@ -7,7 +7,7 @@ import json
 import os
 import sqlite3
 import stat
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 from io import BytesIO
 from pathlib import Path
@@ -44,10 +44,6 @@ _COMPETITOR = b"other publisher's bytes"
 _FILE_BYTES = b"x" * (1024 * 1024) + b"last chunk"
 
 
-def _observe_os(monkeypatch, **observations):
-    monkeypatch.setattr(recovery, "os", SimpleNamespace(**(vars(os) | observations)))
-
-
 def _write_private(path, contents):
     path.write_bytes(contents)
     path.chmod(0o600)
@@ -65,7 +61,7 @@ def private_root(tmp_path, monkeypatch):
     root.chmod(0o700)
     outer = {parent: (-1, index) for index, parent in enumerate(reversed(root.parents))}
 
-    def ancestry(path, *, directory, allow_missing=False):
+    def ancestry(path, *, directory, allow_missing=False, filesystem=None):
         assert path.is_relative_to(root), f"unexpected path outside test root: {path}"
         assert ".." not in path.parts
         identities = []
@@ -238,17 +234,20 @@ def test_publication_parent_closes_wrong_descriptor_and_preserves_destination(
         _write_private(destination / "marker", _COMPETITOR)
     opened = []
 
-    def open_parent(path, flags):
+    native = PrivateFilesystem()
+
+    def open_parent(path):
         assert path == parent
-        assert flags == os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         original = parent.with_name("original-parent")
         parent.rename(original)
         replacement.rename(parent)
-        fd = os.open(path, flags)
+        fd = native.open_directory(path)
         opened.append(fd)
         return fd
 
-    _observe_os(monkeypatch, open=open_parent)
+    monkeypatch.setattr(
+        recovery, "_filesystem", Mock(wraps=native, open_directory=open_parent)
+    )
     reason = "parent changed" if case == "parent-replaced" else "must be new"
     with recovery._pin_directory(store) as pin:
         with pytest.raises(recovery.BackupError, match=reason):
@@ -277,7 +276,11 @@ def test_publication_parent_refuses_destination_inside_live_store(
     def open_parent(*args, **kwargs):
         pytest.fail("overlapping destination reached parent open")
 
-    _observe_os(monkeypatch, open=open_parent)
+    monkeypatch.setattr(
+        recovery,
+        "_filesystem",
+        Mock(wraps=PrivateFilesystem(), open_directory=open_parent),
+    )
     with recovery._pin_directory(store) as pin:
         with pytest.raises(
             recovery.BackupError, match="overlaps a replaceable directory"
@@ -318,6 +321,7 @@ class _Publication:
     move_attempts: list[tuple[str, str]] = field(default_factory=list)
     observed_manifest: bytes | None = None
     manifest_conflict: bytes | None = None
+    filesystem: Mock | None = None
 
 
 def _fixture_manifest(*, with_anchor=False):
@@ -394,10 +398,12 @@ def publication(private_root, monkeypatch, request):
         return connection
 
     def reader(ledger):
-        assert ledger is live
+        assert ledger == live
+        assert ledger._read_filesystem is result.filesystem
         return nullcontext(_Reader())
 
-    def candidate(root, identity):
+    def candidate(root, identity, *, staged):
+        assert staged.filesystem is result.filesystem
         check_stage(root)
         assert identity == _IDENTITY
         database = root / recovery._DATABASE
@@ -416,30 +422,59 @@ def publication(private_root, monkeypatch, request):
         check_stage(ledger.root)
         assert (ledger.root / "registration.json").read_bytes() == _REGISTRATION
 
-    def publish_file(directory, name, contents):
-        if directory.path.name == recovery.ANCHORS_NAME:
-            check_stage(directory.path.parent)
+    native = recovery._filesystem
+    handles = {}
+    directories = {}
+
+    def issue(fd):
+        token = object()
+        handles[token] = fd
+        return token
+
+    def open_directory(path):
+        token = issue(native.open_directory(path))
+        directories[token] = path
+        return token
+
+    def close(token):
+        native.close(handles.pop(token))
+        directories.pop(token, None)
+
+    @contextmanager
+    def stream(token, opener):
+        try:
+            with opener(handles[token]) as file:
+                yield file
+        finally:
+            del handles[token]
+
+    def publish_entry(source_fd, source, target_fd, name):
+        if source == "snapshot":
+            return move_snapshot(handles[source_fd], source, handles[target_fd], name)
+        assert source_fd is target_fd
+        directory = directories[source_fd]
+        if directory.name == recovery.ANCHORS_NAME:
+            check_stage(directory.parent)
             assert case == "success-with-anchor"
             assert name in {Path(item).name for item, _ in _ANCHOR_BYTES}
         else:
-            check_stage(directory.path)
+            check_stage(directory)
             assert name in ("manifest.json", "registration.json")
-        target = directory.path / name
+        target = directory / name
         if name == "manifest.json":
-            result.observed_manifest = contents
+            result.observed_manifest = (directory / source).read_bytes()
             if case == "manifest-exists":
                 _write_private(target, _COMPETITOR)
-        try:
-            with target.open("xb") as output:
-                output.write(contents)
-        except FileExistsError:
+        published = native.publish_noreplace(
+            handles[source_fd], source, handles[target_fd], name
+        )
+        if not published:
             result.manifest_conflict = target.read_bytes()
             return False
-        target.chmod(0o600)
         if name == "manifest.json":
             changed_paths = {
-                "snapshot-changed": directory.path,
-                "store-changed": directory.path / recovery.STORE_NAME,
+                "snapshot-changed": directory,
+                "store-changed": directory / recovery.STORE_NAME,
             }
             if case in changed_paths:
                 changed_paths[case].chmod(0o755)
@@ -496,16 +531,18 @@ def publication(private_root, monkeypatch, request):
     if case == "overlap-at-recheck":
         validated_path = recovery._validated_path
 
-        def observe_ancestry(path, *, directory, allow_missing=False):
+        def observe_ancestry(path, *, directory, allow_missing=False, filesystem=None):
             if path == destination and result.observed_manifest is not None:
                 path = live_store / destination.name
             return validated_path(
-                path, directory=directory, allow_missing=allow_missing
+                path,
+                directory=directory,
+                allow_missing=allow_missing,
+                filesystem=filesystem,
             )
 
         monkeypatch.setattr(recovery, "_validated_path", observe_ancestry)
 
-    _observe_os(monkeypatch, fstat=parent_fstat)
     monkeypatch.setattr(
         sqlite_storage, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
     )
@@ -513,20 +550,44 @@ def publication(private_root, monkeypatch, request):
     monkeypatch.setattr(Ledger, "as_of", as_of)
     monkeypatch.setattr(recovery, "_candidate", candidate)
     monkeypatch.setattr(recovery, "load_registration", load_registration)
-    monkeypatch.setattr(recovery, "_publish", publish_file)
-    monkeypatch.setattr(
-        recovery,
-        "_filesystem",
-        Mock(wraps=recovery._filesystem, publish_noreplace=move_snapshot),
+    result.filesystem = Mock(
+        wraps=native,
+        open_directory=open_directory,
+        open_read=lambda path: issue(native.open_read(path)),
+        open_read_at=lambda fd, name: issue(native.open_read_at(handles[fd], name)),
+        create_file_at=lambda fd, name: issue(native.create_file_at(handles[fd], name)),
+        reader=lambda fd: stream(fd, native.reader),
+        writer=lambda fd: stream(fd, native.writer),
+        descriptor_info=lambda fd: parent_fstat(handles[fd]),
+        check_acl=lambda path, *, ancestor=False: native.check_acl(
+            handles.get(path, path), ancestor=ancestor
+        ),
+        enforce_file_mode=lambda fd: native.enforce_file_mode(handles[fd]),
+        close=close,
+        sync=lambda fd: native.sync(handles[fd]),
+        entry_info=lambda fd, name: native.entry_info(handles[fd], name),
+        make_directory_at=lambda fd, name: native.make_directory_at(handles[fd], name),
+        unlink_entry_at=lambda fd, name: native.unlink_entry_at(handles[fd], name),
+        staging_directory_at=lambda fd, *, prefix: native.staging_directory_at(
+            handles[fd], prefix=prefix
+        ),
+        publish_noreplace=publish_entry,
     )
-    return result
+    monkeypatch.setattr(recovery, "_filesystem", result.filesystem)
+    yield result
+    assert not handles
 
 
 @pytest.mark.parametrize(
     "publication", ["success", "success-with-anchor"], indirect=True
 )
-def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(publication):
-    receipt = recovery.backup(publication.live, publication.destination)
+def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(
+    publication, monkeypatch
+):
+    monkeypatch.setattr(recovery, "_filesystem", object())
+    receipt = recovery.backup(
+        publication.live, publication.destination, filesystem=publication.filesystem
+    )
 
     files, manifest = _fixture_manifest(
         with_anchor=publication.case == "success-with-anchor"
