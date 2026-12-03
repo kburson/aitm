@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 669
 title: "[External adapters H03] Route board issue and relationship reads through GraphQL operations"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/669"
 parent: 642
 children: []
 blocking: [670, 676]
 blocked-by: [667]
 created: "2026-12-02T14:36:58Z"
-updated: "2026-12-03T04:02:34Z"
+updated: "2026-12-03T04:21:21Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: tools/board_sync/blocked_by.py, tools/board_sync/local_sync.p
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
