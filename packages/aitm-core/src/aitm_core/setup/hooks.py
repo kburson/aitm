@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from errno import ENOEXEC
 from pathlib import Path
 from shlex import quote, split
+from typing import Protocol
 
 from aitm_core.models.common import LocalOutcome
 from aitm_core.setup.journal import state_directory
@@ -244,7 +245,37 @@ class GitHooks:
         )
 
 
-def _execute(hook: str, wrapper: Path, arguments: list[str]) -> int:
+class HookRunner(Protocol):
+    def run(self, original: Path, arguments: list[str], stdin: bytes | None) -> int: ...
+
+
+class NativeHookRunner:
+    """Run a chained hook with Git's arguments, environment and streams."""
+
+    def run(self, original: Path, arguments: list[str], stdin: bytes | None) -> int:
+        if not os.access(original, os.X_OK) or not original.is_file():
+            return 0
+        command = [str(original.absolute()), *arguments]
+        try:
+            return subprocess.run(command, input=stdin, check=False).returncode
+        except OSError as error:
+            if error.errno != ENOEXEC:
+                raise
+            return subprocess.run(
+                ["/bin/sh", *command], input=stdin, check=False
+            ).returncode
+
+
+_NATIVE_HOOKS = NativeHookRunner()
+
+
+def _execute(
+    hook: str,
+    wrapper: Path,
+    arguments: list[str],
+    *,
+    runner: HookRunner = _NATIVE_HOOKS,
+) -> int:
     from aitm_core.setup.init import _active_installation
 
     repo = Repository(Path.cwd(), "refs/heads/aitm-hook-probe")
@@ -253,20 +284,7 @@ def _execute(hook: str, wrapper: Path, arguments: list[str]) -> int:
     if descriptor.exists() or descriptor.is_symlink():
         installation, _ = _active_installation(repo)
         _guard(installation, hook, data)
-    original = _backup(wrapper)
-    if not os.access(original, os.X_OK) or not original.is_file():
-        return 0
-    # Keep real Git arguments, environment and stdin for foreign hooks.
-    command = [str(original.absolute()), *arguments]
-    supplied = data if hook == "pre-push" else None
-    try:
-        return subprocess.run(command, input=supplied, check=False).returncode
-    except OSError as error:
-        if error.errno != ENOEXEC:
-            raise
-        return subprocess.run(
-            ["/bin/sh", *command], input=supplied, check=False
-        ).returncode
+    return runner.run(_backup(wrapper), arguments, data if hook == "pre-push" else None)
 
 
 def main() -> int:
