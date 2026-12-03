@@ -198,17 +198,25 @@ class WindowsRuntimes:
         fmt = self.fact("rev-parse", "--show-object-format")
         width = {"sha1": 40, "sha256": 64}.get(fmt)
         version = self.fact("--version")
-        if (
-            commit != candidate
-            or not width
-            or not all(
-                re.fullmatch(r"[0-9a-f]+", oid) and len(oid) == width
-                for oid in (commit, tree)
+        if commit != candidate:
+            raise ObservationUnavailable(
+                "Windows checkout does not match the candidate"
             )
-            or not re.fullmatch(r"git version [0-9]+\.[A-Za-z0-9.() _-]+", version)
-            or self.fact("status", "--porcelain", "--untracked-files=no")
+        if not width or not all(
+            re.fullmatch(r"[0-9a-f]+", oid) and len(oid) == width
+            for oid in (commit, tree)
         ):
-            raise ObservationUnavailable("candidate or Git runtime identity disagrees")
+            raise ObservationUnavailable("unsupported Windows checkout object format")
+        if not re.fullmatch(r"git version [0-9]+\.[A-Za-z0-9.() _-]+", version):
+            raise ObservationUnavailable("invalid selected Windows Git version")
+        # Match Windows checkout conversion explicitly since fact() ignores
+        # system Git configuration. Git still checks each tracked worktree path.
+        if self.fact(
+            "-c", "core.autocrlf=true", "status", "--porcelain", "--untracked-files=no"
+        ):
+            raise ObservationUnavailable(
+                "tracked Windows checkout differs from the candidate"
+            )
         return {
             "commit": commit,
             "tree": tree,
