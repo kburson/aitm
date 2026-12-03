@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 676
 title: "[External adapters H10] Qualify authenticated GraphQL board operations"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/676"
 parent: 642
 children: []
 blocking: [696]
 blocked-by: [669, 670, 671]
 created: "2026-12-02T14:37:03Z"
-updated: "2026-12-03T06:54:41Z"
+updated: "2026-12-03T23:39:33Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
