@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 797
 title: "[External adapters F07 capability follow-up] Route TIA local filesystem capability probes through a selected adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/797"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [665]
 created: "2026-12-03T08:43:29Z"
-updated: "2026-12-03T09:15:21Z"
+updated: "2026-12-03T09:15:56Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
