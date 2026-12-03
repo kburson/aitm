@@ -452,8 +452,6 @@
     ["tools/ci/run_scheduled_shadow.sh", "<script>", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"],
     ["tools/ci/run_scheduled_shadow.sh", "<script>", "git", "d79b26df77b750a476cd5cea753ac574663a2289cd71b1166e98a63856b160af"],
     ["tools/ci/run_scheduled_shadow.sh", "<script>", "http", "36d9d4b9d25eca7d7a46f2e0a7913ffddee186eb6fcb051e0a2475795908bf14"],
-    ["tools/ci/scheduled_sweep_flag.py", "SweepGitHub.optional_attempt", "gh", "856b071adcf0e998d416f5c0f498a52d832e98e3a7af13058d63c041e4d9ca91"],
-    ["tools/ci/scheduled_sweep_flag.py", "SweepGitHub.optional_attempt", "process", "856b071adcf0e998d416f5c0f498a52d832e98e3a7af13058d63c041e4d9ca91"],
     ["tools/ci/scheduled_sweep_flag.py", "load_binding", "filesystem", "318df543de227b71a6730bc5865e7d42b3b1a7c6c1010055a880bb4a5780c402"],
     ["tools/ci/tia/local.py", "_Copy.verify", "filesystem", "a580c6453f299f4d00612184ba6b48904f5ea6ee0030c423e451eebfd79babe3"],
     ["tools/ci/tia/local.py", "_Copy.verify", "filesystem", "f35916bc21a833a57a0dd89398b2dab5479cd1f3ef04b46f456d03ce95b67eac"],
