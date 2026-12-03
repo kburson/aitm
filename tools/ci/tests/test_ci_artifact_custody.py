@@ -1,0 +1,249 @@
+"""Exercise Actions custody from credentialless, route-specific responses."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from ci_artifact_custody import (
+    ActionsReads,
+    Attempt,
+    CustodyError,
+    pinned_transport,
+    provider_timing,
+    restored_stamp,
+)
+
+REPOSITORY = 7
+RUN = 800
+ATTEMPT = Attempt(RUN, 2)
+BODY = b"fixture archive bytes"
+DIGEST = hashlib.sha256(BODY).hexdigest()
+ARTIFACT = {
+    "id": 42,
+    "workflow_run": {
+        "id": RUN,
+        "repository_id": REPOSITORY,
+        "head_repository_id": REPOSITORY,
+    },
+    "name": "aitm-ci-collector-a2",
+    "digest": f"sha256:{DIGEST}",
+    "expired": False,
+    "size_in_bytes": len(BODY),
+}
+
+
+class FixtureTransport:
+    def __init__(self, routes):
+        self.routes = routes
+        self.calls = []
+
+    def rest(self, route, *, max_body=None):
+        self.calls.append((route, max_body))
+        document = self.routes[route]
+        return (
+            document if isinstance(document, bytes) else json.dumps(document).encode()
+        )
+
+    def rest_pages(self, route, *, repository_id):
+        assert repository_id == REPOSITORY
+        self.calls.append((route, repository_id))
+        return self.routes[route]
+
+
+@pytest.mark.parametrize(
+    "substitution",
+    [
+        {"id": 43},
+        {"workflow_run": ARTIFACT["workflow_run"] | {"id": RUN - 1}},
+        {"workflow_run": ARTIFACT["workflow_run"] | {"repository_id": REPOSITORY + 1}},
+        {"name": "aitm-ci-collector-a1"},
+        {"digest": "sha256:" + "0" * 64},
+        {"expired": True},
+        {"size_in_bytes": 2**21 + 1},
+    ],
+)
+def test_collector_authority_refuses_substituted_provider_metadata(substitution):
+    transport = FixtureTransport({"actions/artifacts/42": ARTIFACT | substitution})
+    with pytest.raises(CustodyError):
+        ActionsReads(transport, REPOSITORY).authorize(ATTEMPT, "collector", 42, DIGEST)
+    assert transport.calls == [("actions/artifacts/42", None)]
+
+
+def test_archive_requires_exact_authorized_bytes_and_digest():
+    metadata = "actions/artifacts/42"
+    archive = f"{metadata}/zip"
+    transport = FixtureTransport({metadata: ARTIFACT, archive: BODY})
+    reads = ActionsReads(transport, REPOSITORY)
+    custody = reads.authorize(ATTEMPT, "collector", 42, f"sha256:{DIGEST}")
+    assert reads.archive(custody) == BODY
+    assert transport.calls == [(metadata, None), (archive, len(BODY))]
+    transport.routes[archive] = b"x" * len(BODY)
+    with pytest.raises(CustodyError, match="digest"):
+        reads.archive(custody)
+
+
+def test_attempt_timing_binds_attempt_jobs_and_keeps_rerun_queue_unknown():
+    run_route = f"actions/runs/{RUN}/attempts/2"
+    jobs_route = f"{run_route}/jobs?per_page=100"
+    job = {
+        "run_id": RUN,
+        "run_attempt": 2,
+        "name": "python",
+        "started_at": "2026-11-10T19:29:28Z",
+        "completed_at": "2026-11-10T19:30:28Z",
+    }
+    transport = FixtureTransport(
+        {
+            run_route: {"id": RUN, "run_attempt": 2},
+            jobs_route: ({"total_count": 1, "jobs": [job]},),
+        }
+    )
+    reads = ActionsReads(transport, REPOSITORY)
+    assert provider_timing(reads, ATTEMPT) == {"hosted_seconds": 60, "queue": None}
+    job["run_id"] = RUN + 1
+    with pytest.raises(CustodyError, match="job.*attempt"):
+        provider_timing(reads, ATTEMPT)
+    transport.routes[run_route]["id"] = RUN + 2
+    with pytest.raises(CustodyError, match="run.*attempt"):
+        provider_timing(reads, ATTEMPT)
+
+
+def test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr():
+    prior = RUN - 1
+    base, head, workflow = "d" * 40, "e" * 40, "f" * 40
+    key = f"pr-12-full-v2-{base}-" + "b" * 64 + "-" + "c" * 64
+    repo = {"id": REPOSITORY}
+    link = {
+        "number": 12,
+        "base": {"sha": base, "ref": "trunk", "repo": repo},
+        "head": {"ref": "codex/12", "repo": repo},
+    }
+    paths = {
+        f"actions/artifacts?name={key}&per_page=20": {
+            "artifacts": [
+                {
+                    "name": key,
+                    "expired": False,
+                    "workflow_run": {
+                        "id": prior,
+                        "repository_id": REPOSITORY,
+                        "head_repository_id": REPOSITORY,
+                    },
+                }
+            ]
+        },
+        f"actions/runs/{prior}": {
+            "id": prior,
+            "run_attempt": 1,
+            "path": ".github/workflows/ci.yml",
+            "event": "pull_request",
+            "status": "completed",
+            "conclusion": "success",
+            "head_sha": head,
+            "repository": repo,
+            "head_repository": repo,
+            "pull_requests": [link],
+        },
+        f"contents/.github/workflows/ci.yml?ref={head}": {"sha": workflow},
+        f"actions/runs/{prior}/attempts/1/jobs?per_page=100": (
+            {
+                "total_count": 2,
+                "jobs": [
+                    {
+                        "run_id": prior,
+                        "run_attempt": 1,
+                        "name": name,
+                        "conclusion": "success",
+                        "steps": [{"name": step, "conclusion": "success"}],
+                    }
+                    for name, step in (
+                        ("aitm-ci", "Publish the full-suite stamp"),
+                        ("python", "Run the full suite once for this selection"),
+                    )
+                ],
+            },
+        ),
+    }
+    reads = ActionsReads(FixtureTransport(paths), REPOSITORY)
+    inputs = dict(
+        key=key,
+        current_run=RUN,
+        pull=12,
+        base=base,
+        target="trunk",
+        branch="codex/12",
+        workflow=workflow,
+    )
+    assert restored_stamp(reads, **inputs) == Attempt(prior, 1)
+    paths[f"contents/.github/workflows/ci.yml?ref={head}"]["sha"] = "0" * 40
+    assert restored_stamp(reads, **inputs) is None
+
+
+def test_missing_or_substituted_sibling_pin_is_refused_before_loading(tmp_path):
+    path = tmp_path / "github_transport.py"
+    raw = b"selection = 'reviewed bytes'\n"
+    pin = hashlib.sha256(raw).hexdigest()
+    with pytest.raises(CustodyError, match="unavailable"):
+        pinned_transport(path, pin)
+    path.write_bytes(b"raise AssertionError('untrusted bytes executed')\n")
+    for wrong in ("", pin):
+        with pytest.raises(CustodyError, match="pin"):
+            pinned_transport(path, wrong)
+    path.write_bytes(raw)
+    assert pinned_transport(path, pin).selection == "reviewed bytes"
+
+
+def test_checkout_free_entry_loads_only_the_pinned_sibling(tmp_path, monkeypatch):
+    from ci_artifact_custody import __file__ as entry_path
+
+    package = tmp_path / "pinned"
+    package.mkdir()
+    entry = package / "ci_artifact_custody.py"
+    entry.write_bytes(Path(entry_path).read_bytes())
+    transport = package / "github_transport.py"
+    raw = f"""import json
+
+class GhTransport:
+    def __init__(self, executable, repository, token, *, repository_id):
+        assert executable == '/usr/bin/gh'
+        assert (repository, token, repository_id) == ('fixture/repository', 'fixture-token', {REPOSITORY})
+
+    def rest(self, route, *, max_body=None):
+        assert route == 'actions/artifacts/42'
+        return json.dumps({ARTIFACT!r}).encode()
+""".encode()
+    transport.write_bytes(raw)
+    pin = hashlib.sha256(raw).hexdigest()
+    (tmp_path / "github_transport.py").write_text(
+        "raise AssertionError('ambient sibling executed')"
+    )
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    child_env = os.environ | {
+        "GITHUB_REPOSITORY": "fixture/repository",
+        "GH_TOKEN": "fixture-token",
+        "GITHUB_REPOSITORY_ID": str(REPOSITORY),
+        "GITHUB_RUN_ID": str(RUN),
+        "GITHUB_RUN_ATTEMPT": "2",
+    }
+    command = (
+        sys.executable,
+        "-I",
+        str(entry),
+        "--transport-sha256",
+        pin,
+        "authorize",
+        "collector",
+        "42",
+        DIGEST,
+    )
+    result = subprocess.run(command, cwd=tmp_path, env=child_env, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {"id": 42, "digest": DIGEST, "size": len(BODY)}
+    transport.write_bytes(b"raise AssertionError('untrusted sibling executed')")
+    refused = subprocess.run(command, cwd=tmp_path, env=child_env, capture_output=True)
+    assert refused.returncode == 1 and not refused.stdout
+    assert b"custody could not be verified" in refused.stderr

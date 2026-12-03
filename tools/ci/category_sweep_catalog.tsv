@@ -3223,3 +3223,15 @@ tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_ev
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates1]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_emits_its_full_format_for_an_opaque_path	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution0]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution2]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution3]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution4]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution5]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution6]	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_archive_requires_exact_authorized_bytes_and_digest	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_attempt_timing_binds_attempt_jobs_and_keeps_rerun_queue_unknown	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_missing_or_substituted_sibling_pin_is_refused_before_loading	fast-unit	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_checkout_free_entry_loads_only_the_pinned_sibling	fast-unit	yes	yes
