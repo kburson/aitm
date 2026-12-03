@@ -2,7 +2,7 @@
 
 from copy import copy
 from hashlib import sha1
-from os import environ
+from os import environ, fsencode
 from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
@@ -55,8 +55,13 @@ class StoreGitFacts(RefreshRepository):
             assert index.parent.name.startswith("aitm-planning-index-")
             assert args[0] in {"read-tree", "update-index", "write-tree"}
         match args:
-            case ("rev-parse", "--show-object-format"):
-                return reply(b"sha1\n")
+            case (
+                "rev-parse",
+                "--show-object-format",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ):
+                return reply(b"sha1\n" + fsencode(self.common) + b"\n")
             case ("rev-parse", "--quiet", "--verify", spec) if spec.endswith("^{tree}"):
                 revision = spec.removesuffix("^{tree}")
                 if revision in self.available:
