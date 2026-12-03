@@ -706,19 +706,19 @@ def test_replaced_endpoint_is_refused_and_preserved(request, monkeypatch, replac
         lease.check.assert_called_once_with()
         return
 
-    wake = request.getfixturevalue("wake")
-    scheduler, resolver, _, now = wake
-    root = resolver.writer.root
-    endpoint = root / "wake.sock"
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as foreign:
-        with WakeIngress(scheduler, resolver).listen() as listener:
-            endpoint.unlink()
-            foreign.bind(str(endpoint))
-            endpoint.chmod(0o600)
-            replacement = endpoint.lstat()
-            assert not listener.serve_once()
-            assert resolver.calls == []
-        assert os.path.samestat(replacement, endpoint.lstat())
+    scheduler, resolver, now, listener, _, uid = request.getfixturevalue(
+        "native_listener_fixture"
+    )
+    replacement = os.stat_result((stat.S_IFSOCK | 0o600, 10, 1, 1, uid, 0, 0, 0, 0, 0))
+    monkeypatch.setattr(local_ipc, "_socket_entry", Mock(return_value=replacement))
+    unlink = Mock()
+    monkeypatch.setattr(local_ipc.os, "unlink", unlink, raising=False)
+    assert listener.receive() is None
+    local_ipc.NativeWakeTransport._retire(
+        listener.directory, scheduler.lease.check, listener.identity
+    )
+    unlink.assert_not_called()
+    assert resolver.calls == []
     assert scheduler.take_due(now[0], 1) == ()
 
 
