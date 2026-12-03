@@ -57,6 +57,8 @@ from .scopes import _publish, _read_private
 from .service import _read_status, load_registration, status_report
 from .supervisor import InstallError, ManagedProcess, ServiceJob, ServiceSupervisor
 from .types import Registration
+from .usage_launcher import ISOLATED_ENVIRONMENT as _ENVIRONMENT
+from .usage_launcher import USAGE_LAUNCHER
 
 _VERSIONS = "versions"
 _WHEELS = "wheels"
@@ -73,10 +75,6 @@ _WHEEL_LIMIT = 64 * 1024 * 1024
 _COMMAND_TIMEOUT = 120
 _STOP_TIMEOUT = 10
 _THREAD_ASSIGNMENT = ' ${CODEX_THREAD_ID+"CODEX_THREAD_ID=$CODEX_THREAD_ID"}'
-_ENVIRONMENT = {
-    "LC_ALL": "C",
-    "PATH": "/usr/bin:/bin",
-}
 _FAILURES = (
     LedgerError,
     OSError,
@@ -347,13 +345,7 @@ def _wheel(path: Path, expected: str | None, *, private: bool = False) -> _Wheel
 
 
 def _run_python(python: Path, *args: str) -> str:
-    result = subprocess.run(
-        [str(python), "-I", "-S", "-B", *args],
-        env=_ENVIRONMENT,
-        capture_output=True,
-        text=True,
-        timeout=_COMMAND_TIMEOUT,
-    )
+    result = USAGE_LAUNCHER.probe_python(python, args, _COMMAND_TIMEOUT)
     if result.returncode:
         raise InstallError("Pinned Python environment verification failed")
     return result.stdout
@@ -544,13 +536,7 @@ def _probe_runtime(
         or type(witness_capable) is not bool
     ):
         raise InstallError("Installed environment identity or schema is incompatible")
-    console = subprocess.run(
-        [str(executable), "--version"],
-        env=_ENVIRONMENT,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
+    console = USAGE_LAUNCHER.probe_console(executable, 10)
     if console.returncode or console.stdout.strip() != f"aitm-usage {wheel.version}":
         raise InstallError("Installed console reports an unexpected package version")
     return _Runtime(
