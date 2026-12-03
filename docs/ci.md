@@ -20,7 +20,7 @@ go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 
 To verify a hosted PR run, read the authenticated PR, workflow, latest attempt and jobs. Verify the attempt archive and signed subject against the ordinary PR merge ref. Compare the signed source and invocation with the live base and head, workflow and policy controls, and both raw line floors. The signed artifact contains sanitized evidence and creates a public GitHub attestation and Sigstore transparency record.
 
-The isolated Ubuntu base lane uses the delivered observer and policy from the exact target. It uses a private scratch directory under the sticky system temporary directory for custody fixtures and their pinned interpreter. The [hosted base qualification](https://github.com/kburson/aitm/actions/runs/43726916730) compares serial and parallel outcomes from the same source and runner image. On initial bootstrap it uses the independently reviewed and digest-pinned standalone blobs. The signer downloads only the exact collector archive, verifies the raw digest and allowed member, and signs the fixed evidence file without candidate checkout or executable input.
+The isolated Ubuntu base lane uses the delivered observer and policy from the exact target. It uses a private scratch directory under the sticky system temporary directory for custody fixtures and their pinned interpreter. The [hosted base qualification](https://github.com/kburson/aitm/actions/runs/43726916730) compares serial and parallel outcomes from the same source and runner image. On initial bootstrap it uses the independently reviewed and digest-pinned standalone blobs. The signer downloads only the exact collector archive, verifies the raw digest and allowed member, and signs the fixed evidence file without candidate checkout or executable input. The runner fetches the independently landed Actions custody program and transport without credentials and verifies both SHA-256 pins. Credentialed reads execute the checked program in isolated system Python. The pinned artifact download and attestation actions retain their existing permissions and validation rules.
 
 ## Platform lanes
 
@@ -339,9 +339,15 @@ refuses partial responses. Transport failures carry a typed kind and
 optional HTTP status.
 
 The new transport uses POSIX subprocess pipes. Its tests use fixture
-responses or a local Python child. Existing GitHub clients still use their
-current entry points. Authenticated GitHub qualification and the trusted
-workflow cutover are separate stories.
+responses or a local Python child. The live trunk advisory and incident
+intake share the typed REST client for protected-branch readback, Actions
+run attempts, jobs, checks, and bounded archive reads. Their policy
+checks bind the archive and its source to the exact branch and attempt.
+Credentialless transport replay exercises the same CLI entrypoints in CI.
+
+Recovery still uses the legacy read command when it authenticates a
+repair against protected planning. The PR verifier still invokes the
+pinned CLI for attestation verification.
 
 ## Core Git host providers
 
@@ -354,3 +360,57 @@ external extensions requires separate provider-specific evidence.
 For recognized direct `gh` and HTTP calls in Core, file checks accept ownership
 only at an exact symbol inside a provider adapter. The fake-backed workflow
 tests audit Python network events and child launches on the exercised paths.
+
+## Calibrate Linux Git process observation
+
+The Core Linux containment job runs its existing native tests unobserved,
+then calibrates a separate observer with the unchanged Bubblewrap capability
+probe. The calibration uses unprivileged, parent-launched strace. It follows
+process creation through the last traced exit and sees absolute Git execs
+even when a child discards its environment. A missing executable, a
+non-Git child and a Git child that outlives pytest are included in the
+calibration. The traced Bubblewrap probe runs its usual Python child. Git
+starts in this calibration use the host executable outside Bubblewrap.
+
+On an exact clean Linux checkout with strace 6.6 or newer and the Core
+environment:
+
+```sh
+python -m tools.ci.linux_git_observer \
+  --git /usr/bin/git --source "$CANDIDATE_COMMIT" \
+  --witness linux-observer-calibration --calibrate --require-native \
+  --output /tmp/git-observer-calibration.json
+```
+
+The normalized `aitm.linux-git-processes/v1` receipt binds the checkout
+commit and tree, host, selected Git executable digest and version, and
+checkout object format. Start records contain the binary digest, phase,
+Git ancestry and process exit. Test node names are represented by their
+SHA-256 digest. Raw argv, environment and traces are discarded.
+
+For an explicitly scoped serial run, supply a stable witness identifier
+and pytest arguments after `--` in place of `--calibrate`. Add the absolute
+paths of its reviewed non-Git executables with `--non-git`. The observer
+refuses unknown images, incomplete or unattributed process trees,
+ambiguous phase boundaries and disagreement with pytest's exit. Use
+trusted operating-system binary paths whose executable identity is consistent
+across the observed process tree. Each lane that mounts a different Git
+executable needs its own binary qualification. The observer allows up to 120
+seconds to drain by default. On timeout, the tracer and its tracees are killed
+and the receipt is unqualified. A refusal or an unavailable native probe also
+leaves the requested run unqualified.
+
+The same hosted Linux job publishes a separate `core-linux-git-file-transport`
+receipt for the four unchanged Core remote observation, private fetch, and
+leased-push witnesses. The observer selects the Git runtime before launching
+pytest. With `--file-transport-helpers`, it binds exact helper names in the
+selected runtime's Git exec directory to the selected image's SHA-256. A
+different helper image needs a reviewed path and digest via
+`--pin-git-helper PATH SHA256`. An explicit `--git-helper PATH` must share
+the selected image's device and inode. Git starts retain their observed
+executable path, fixture phase, and descendant attribution. The observer rechecks named paths, device/inode and digest
+after the trace drains. Unknown images and changed or conflicting
+identities keep the receipt unqualified. The receipt records actual counts
+without applying a budget.
+For signed helper suites that need them, explicitly request checkout import
+roots with `--import-root . --import-root tools/ci`.

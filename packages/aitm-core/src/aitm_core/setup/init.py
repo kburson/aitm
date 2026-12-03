@@ -3,7 +3,6 @@
 from dataclasses import dataclass, replace
 from json import dumps
 from json import loads as json_loads
-from os import fsdecode
 from pathlib import Path
 from textwrap import dedent
 from tomllib import loads
@@ -59,6 +58,7 @@ from aitm_core.store.gate import (
 )
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
+from aitm_core.store.remote import GitRemoteAdapter
 from aitm_core.store.validation import validate_history
 
 if TYPE_CHECKING:
@@ -345,9 +345,7 @@ def _check_history(repo: Repository, proposal: BootstrapProposal, tip: str) -> N
     report = validate_history(proposal.anchor, tip, repository=repo)
     if (
         report.outcome != LocalOutcome.COMPLETED
-        or repo._run(
-            "merge-base", "--is-ancestor", proposal.initial_tip, tip
-        ).returncode
+        or repo.is_ancestor(proposal.initial_tip, tip) is not True
     ):
         raise ValueError(
             report.reason or "Planning history differs from the retained bootstrap."
@@ -657,17 +655,7 @@ def _bootstrap_publish(
             if cached is not None and cached.valid_tip is not None:
                 return "A previously verified planning branch disappeared. Resolve continuity before publishing."
             # A branch-creation lease cannot overwrite an existing remote history.
-            endpoint = fsdecode(
-                repo._git("remote", "get-url", "--", remote).rstrip(b"\n")
-            )
-            repo._run(
-                "push",
-                "--porcelain",
-                f"--force-with-lease={repo.ref}:",
-                "--",
-                endpoint,
-                f"{proposal.initial_tip}:{repo.ref}",
-            )
+            GitRemoteAdapter(repo).push_with_lease(remote, proposal.initial_tip, None)
         else:
             _check_history(repo, proposal, tip)
     finally:

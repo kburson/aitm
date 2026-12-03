@@ -176,6 +176,32 @@ class PublicationGit:
                 self._fetch(checkout, self.tip)
                 checkout.refs[target] = self.tip
                 return b""
+            case (
+                "fetch",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--no-auto-maintenance",
+                "--no-recurse-submodules",
+                "--refmap=",
+                "--",
+                remote,
+                refspec,
+            ):
+                assert remote == checkout.fetch_url
+                return self._query(
+                    checkout,
+                    (
+                        "fetch",
+                        "--no-tags",
+                        "--no-write-fetch-head",
+                        "--no-auto-maintenance",
+                        "--refmap=",
+                        "origin",
+                        refspec,
+                    ),
+                    index,
+                    data,
+                )
             case ("rev-parse", "--verify", ref):
                 assert ref.endswith("^{commit}")
                 return checkout.refs[ref.removesuffix("^{commit}")].encode() + b"\n"
@@ -245,6 +271,28 @@ class PublicationGit:
                 candidate, ref = refspec.split(":")
                 assert ref == PLANNING
                 return b"" if self._push(checkout, candidate) else None
+            case (
+                "push",
+                "--porcelain",
+                "--no-follow-tags",
+                "--no-recurse-submodules",
+                lease,
+                "--",
+                remote,
+                refspec,
+            ):
+                assert remote == checkout.push_url
+                candidate, ref = refspec.split(":")
+                assert ref == PLANNING and lease.startswith(
+                    f"--force-with-lease={PLANNING}:"
+                )
+                expected = lease.split(":", 1)[1]
+                assert self.commits[candidate].parent == expected
+                return (
+                    b""
+                    if self.tip == expected and self._push(checkout, candidate)
+                    else None
+                )
             case ("cat-file", operation, oid):
                 assert oid in checkout.available
                 payload = (
@@ -262,6 +310,13 @@ class PublicationGit:
                     case "blob":
                         assert oid in self.blobs
                         return payload
+            case (
+                "config",
+                "--null",
+                "--get-regexp",
+                r"^url\..*\.(insteadof|pushinsteadof)$",
+            ):
+                return None
             case ("config", "--null", "--name-only", "--list"):
                 return b"remote.origin.url\0"
             case ("rev-parse", "--path-format=absolute", "--git-path", "objects"):
@@ -295,7 +350,9 @@ class PublicationGit:
         assert (
             env["GIT_NO_REPLACE_OBJECTS"] == "1" and env["GIT_TERMINAL_PROMPT"] == "0"
         )
-        assert env["GIT_ALLOW_PROTOCOL"] == "file:https:ssh"
+        assert env["GIT_ALLOW_PROTOCOL"] in {"", "file:https:ssh"}
+        if command[3] in {"fetch", "push"}:
+            assert env["GIT_ALLOW_PROTOCOL"] == "file:https:ssh"
         return self._run(command, env.get("GIT_INDEX_FILE"), input)
 
     def dashboard_run(self, command, *, env, capture_output, check):
