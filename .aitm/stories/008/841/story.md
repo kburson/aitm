@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 841
 title: "[External adapters F04 scheduled binding follow-up] Select the filesystem for the scheduled advisory binding"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/841"
 parent: 695
 children: []
 blocking: [695]
 blocked-by: [819]
 created: "2026-12-03T13:15:07Z"
-updated: "2026-12-03T14:01:38Z"
+updated: "2026-12-03T14:05:30Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -24,3 +24,5 @@ Sub-issue of #695 within #642. Depends on #819. Follow the [accepted design](htt
 **Delivery target** · One independently reviewed PR to `trunk`
 
 Read the existing checked-in issue-binding bytes through the selected regular-file adapter. Preserve schema, activation-floor and existing fail-closed handling. Reuse native regular-file custody and cover validation decisions with synthetic data. No live advisory probes.
+
+[Independent source review](plan/source-review.md).
