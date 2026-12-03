@@ -683,8 +683,8 @@ def _assert_item_refuses_observed_storage(metadata, monkeypatch, capsys, defect)
         def fileno(self):
             return self.descriptor
 
-    def open_key(descriptor, mode):
-        assert (descriptor.path, mode) == (ledger.key_path, "rb")
+    def open_key(descriptor):
+        assert descriptor.path == ledger.key_path
         return ObservedKey(descriptor)
 
     rows = _LedgerRows(ledger.identity, store.APPLICATION_ID, ())
@@ -703,7 +703,7 @@ def _assert_item_refuses_observed_storage(metadata, monkeypatch, capsys, defect)
     monkeypatch.setattr(cli, "version", lambda _: "0.1.0")
     monkeypatch.setattr(store, "_read_key", read_key)
     if defect == "key":
-        monkeypatch.setattr(store.os, "fdopen", open_key, raising=False)
+        monkeypatch.setattr(store._filesystem, "reader", open_key)
         monkeypatch.setattr(store, "_connection", observe_ledger)
         monkeypatch.setattr(store, "_supported_schema", lambda _: rows.schema)
         monkeypatch.setattr(store, "_validate_identity", validate_identity)

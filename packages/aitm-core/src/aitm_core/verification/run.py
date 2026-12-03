@@ -1,9 +1,9 @@
 """Run one exact captured candidate through durable execution admission."""
 
+from contextlib import ExitStack
 from hashlib import file_digest
 from json import dumps
 from pathlib import Path
-from subprocess import DEVNULL, Popen
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -25,6 +25,12 @@ from aitm_core.store.objects import GitCommandError
 from aitm_core.store.workspace import BindingConflict, Workspace
 from aitm_core.verification.capture import _discard, capture_inputs
 from aitm_core.verification.lanes import LaunchResources, select_lane
+from aitm_core.verification.process import (
+    NativeVerificationProcess,
+    ProcessCleanupUnconfirmed,
+    RunningVerification,
+    VerificationProcess,
+)
 from aitm_core.verification.provision import provision, validate_environment
 from aitm_core.verification.receipts import VerificationReceipt
 from aitm_core.verification.selection import resolve_test_selection
@@ -62,6 +68,7 @@ def run_verification(
     session: str,
     *,
     ports: ServicePorts = ServicePorts(),
+    process_runner: VerificationProcess | None = None,
 ) -> CommandResult:
     operation = uuid4().hex
 
@@ -71,6 +78,7 @@ def run_verification(
         )
 
     capture = None
+    cleanup_confirmed = True
     try:
         checked = preflight_policy(installation, ports=ports)
         policy = checked.policy
@@ -145,9 +153,13 @@ def run_verification(
             executor=EXECUTOR,
             candidate=capture.candidate,
         )
-        with TemporaryDirectory(prefix="aitm-verification-") as scratch:
+        with ExitStack() as resources:
+            scratch = TemporaryDirectory(prefix="aitm-verification-", delete=False)
+            resources.callback(lambda: scratch.cleanup() if cleanup_confirmed else None)
             launch = lane.command(
-                LaunchResources(capture, environment, Path(scratch), selection.command)
+                LaunchResources(
+                    capture, environment, Path(scratch.name), selection.command
+                )
             )
             service = AdmissionService(
                 installation, ports=ports, verify_capture=verify_capture
@@ -163,23 +175,27 @@ def run_verification(
             stdout = directory / "stdout.log"
             stderr = directory / "stderr.log"
             receipt_path = directory / "receipt.json"
+            running = None
 
             def start(_request):
-                with stdout.open("xb") as out, stderr.open("xb") as err:
-                    process = Popen(
-                        launch.argv,
-                        cwd=launch.cwd,
-                        env=launch.environment,
-                        stdin=DEVNULL,
-                        stdout=out,
-                        stderr=err,
-                        start_new_session=True,
-                    )
+                nonlocal running
+                runner = (
+                    process_runner
+                    if process_runner is not None
+                    else NativeVerificationProcess()
+                )
+                running = runner.start(launch, stdout, stderr)
+                finish = (
+                    running.finish
+                    if isinstance(running, RunningVerification)
+                    else running
+                )
 
                 def wait():
-                    code = process.wait()
+                    process = finish()
+                    code = process.returncode
                     verdict = "passed" if code == 0 else "failed"
-                    if not inputs_current():
+                    if process.failure is not None or not inputs_current():
                         verdict = "diagnostic"
                     receipt = VerificationReceipt(
                         request=request,
@@ -205,7 +221,20 @@ def run_verification(
 
                 return wait
 
-            executed = dispatch(service, admission, Executor(EXECUTOR, start))
+            try:
+                executed = dispatch(service, admission, Executor(EXECUTOR, start))
+            finally:
+                if isinstance(running, RunningVerification):
+                    cleanup_confirmed = False
+                    try:
+                        running.discard()
+                    except Exception as error:
+                        raise ProcessCleanupUnconfirmed(
+                            f"Preserved verification scratch at {scratch.name} and capture "
+                            f"at {capture.directory} because process cleanup could not be "
+                            f"confirmed. {error}"
+                        ) from error
+                    cleanup_confirmed = True
             return verification_command(
                 executed, receipt_path if receipt_path.is_file() else None
             )
@@ -214,5 +243,5 @@ def run_verification(
     except (OSError, ValueError, GitCommandError) as error:
         return result(LocalOutcome.UNAVAILABLE, str(error))
     finally:
-        if capture is not None:
+        if capture is not None and cleanup_confirmed:
             _discard(capture.directory)

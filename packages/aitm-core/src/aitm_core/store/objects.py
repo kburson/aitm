@@ -152,6 +152,13 @@ class Repository:
             raise ValueError("expected a full Git object identity")
         return value
 
+    def is_ancestor(self, older: str, newer: str) -> bool | None:
+        """Check exact commits, returning None when Git cannot decide."""
+        result = self._run(
+            "merge-base", "--is-ancestor", self._oid(older), self._oid(newer)
+        )
+        return {0: True, 1: False}.get(result.returncode)
+
     def tip(self) -> Snapshot:
         symbolic = self._run("symbolic-ref", "-q", self.ref)
         if symbolic.returncode == 0:

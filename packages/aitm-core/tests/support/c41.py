@@ -116,8 +116,16 @@ class DeliveryRepository(DiscardRepository):
         self.target_checked_out = True
 
     def _recover_checkout(self, data):
-        start, previous, observed, prepare, commit = data.decode("ascii").splitlines()
-        assert (start, prepare, commit) == ("start", "prepare", "commit")
+        start, old_option, previous, new_option, observed, prepare, commit = (
+            data.decode("ascii").splitlines()
+        )
+        assert (start, old_option, new_option, prepare, commit) == (
+            "start",
+            "option no-deref",
+            "option no-deref",
+            "prepare",
+            "commit",
+        )
         create_old, old_ref, old = previous.split(" ")
         create_new, observed_ref, new = observed.split(" ")
         prefix, _, suffix = old_ref.rpartition("/")

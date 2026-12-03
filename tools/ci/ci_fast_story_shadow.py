@@ -14,9 +14,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ci_advisory import REPO, REPOSITORY_ID, TARGET
+from path_map import TrustedGit
 from python_gate import _outcomes
 from verify_pr import (
-    GitHub,
+    EvidenceGitHub,
     blob,
     commit,
     digest,
@@ -162,7 +163,7 @@ def verify_live_subject(github, subject):
         "repository identity changed",
     )
     branch = github.document(f"branches/{TARGET}")
-    pull = github.document(f"pulls/{subject['pr']}")
+    pull = github.pull_request(subject["pr"])
     require(
         branch["protected"] is True
         and branch["commit"]["sha"] == subject["base"]
@@ -287,9 +288,10 @@ def execute(root, work, tested):
     for directory in ("source", "fixtures", "receipts", "home", "temp"):
         (work / directory).mkdir()
     candidate = work / "source"
-    with tarfile.open(fileobj=BytesIO(git(root, "archive", tested))) as archive:
+    reader = TrustedGit(root)
+    with tarfile.open(fileobj=BytesIO(reader.archive(tested))) as archive:
         archive.extractall(candidate, filter="data")
-    verify_checkout(candidate, git(root, "ls-tree", "-rz", "--full-tree", tested))
+    verify_checkout(candidate, reader.raw_tree(tested))
     before = source_digest(candidate)
     env = {
         name: os.environ[name]
@@ -366,8 +368,9 @@ def run(github, root, work, planning_commit):
     )
     subject = admission_from_planning(github, planning_commit)
     verify_live_subject(github, subject)
+    reader = TrustedGit(root)
     require(
-        git(root, "rev-parse", "HEAD").decode().strip() == subject["base"]
+        reader.head() == subject["base"]
         and os.environ.get("GITHUB_SHA") == subject["base"]
         and os.environ.get("GITHUB_WORKFLOW_SHA") == subject["base"],
         "controller checkout differs from current protected base",
@@ -375,14 +378,12 @@ def run(github, root, work, planning_commit):
     git(root, "fetch", "--no-tags", "origin", f"refs/pull/{subject['pr']}/merge")
     tested = subject["tested"]
     require(
-        git(root, "rev-parse", "FETCH_HEAD").decode().strip() == tested
-        and git(root, "show", "-s", "--format=%P", tested).decode().split()
-        == [subject["base"], subject["head"]]
-        and git(root, "rev-parse", f"{tested}^{{tree}}").decode().strip()
-        == subject["tree"],
+        reader.fetched_commit() == tested
+        and reader.parents(tested) == (subject["base"], subject["head"])
+        and reader.tree(tested) == subject["tree"],
         "synthetic tested commit disagrees with reviewed subject",
     )
-    raw = git(root, "diff", "--raw", "-z", "--no-renames", subject["base"], tested)
+    raw = reader.raw_diff(subject["base"], tested)
     changed = classify_diff(raw)
     result = execute(root, work, tested) if changed else None
     verify_live_subject(github, subject)
@@ -407,7 +408,7 @@ def main():
     parser.add_argument("receipt", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    decision = run(GitHub(REPO), root, args.work, args.admission)
+    decision = run(EvidenceGitHub(REPO), root, args.work, args.admission)
     args.receipt.write_text(json.dumps(decision, indent=2, sort_keys=True) + "\n")
     print(
         f"Fast story shadow for PR {decision['subject']['pr']} returned {decision['mode']}"

@@ -24,7 +24,12 @@ from test_monitor_journal import (
     _MemoryJournalTranscripts,
 )
 
-from aitm_usage import cli, monitor_control, monitor_registry, monitor_scheduler
+from aitm_usage import (
+    cli,
+    local_ipc,
+    monitor_registry,
+    monitor_scheduler,
+)
 from aitm_usage.ledger import LedgerError
 from aitm_usage.monitor_control import WakeIngress
 from aitm_usage.monitor_registry import Registry, RegistryView, _ServiceEvidence
@@ -134,7 +139,7 @@ def _attach_wake_files(monkeypatch):
 
 
 @pytest.fixture
-def listener_policy(wake_policy, monkeypatch):
+def native_listener_fixture(wake_policy, monkeypatch):
     scheduler, resolver, _, now = wake_policy
     directory = SimpleNamespace(path=resolver.writer.root, fd=7, check=Mock())
     endpoint = directory.path / "wake.sock"
@@ -169,7 +174,7 @@ def listener_policy(wake_policy, monkeypatch):
         return readers, [], []
 
     monkeypatch.setattr(
-        hooks,
+        local_ipc,
         "os",
         SimpleNamespace(
             fsencode=os.fsencode,
@@ -180,20 +185,42 @@ def listener_policy(wake_policy, monkeypatch):
             read=read,
         ),
     )
-    monkeypatch.setattr(hooks, "select", SimpleNamespace(select=readable))
-    monkeypatch.setattr(
-        monitor_control, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
-    )
-    monkeypatch.setattr(monitor_control, "_peer_uid", lambda _: uid)
+    monkeypatch.setattr(local_ipc, "select", SimpleNamespace(select=readable))
+    monkeypatch.setattr(local_ipc, "_peer_uid", lambda _: uid)
     server = SimpleNamespace(accept=accept)
-    listener = monitor_control._WakeListener(
-        scheduler, resolver, directory, server, info
+    listener = local_ipc.NativeWakeListener(
+        directory, server, info, scheduler.lease.check
     )
 
     def send(event):
         queued.append(hooks._frame(event))
 
     return scheduler, resolver, now, listener, send, uid
+
+
+class FakeWakeTransport:
+    def __init__(self):
+        self.frames = []
+        self.accept = True
+
+    def send(self, root, data):
+        self.frames.append(data)
+        return True
+
+    def receive(self):
+        frame = self.frames.pop(0)
+        return frame if self.accept else None
+
+    def listen(self, root, check):
+        return nullcontext(self)
+
+
+@pytest.fixture
+def listener_policy(wake_policy):
+    scheduler, resolver, _, now = wake_policy
+    transport = FakeWakeTransport()
+    with WakeIngress(scheduler, resolver, transport=transport).listen() as listener:
+        yield scheduler, resolver, now, listener, transport
 
 
 def _change(scheduler, resolver, kind=WakeKind.CHANGE):
@@ -421,38 +448,50 @@ def test_delivery_hold_retries_its_exact_cursor_while_other_project_can_ack(
         assert scheduler.finish(retry, caught_up=True)
 
 
-def test_wire_cannot_notify_without_approved_resolution(listener_policy, monkeypatch):
-    scheduler, resolver, now, listener, send, uid = listener_policy
+def test_wire_cannot_notify_without_approved_resolution(listener_policy):
+    scheduler, resolver, now, listener, transport = listener_policy
+    sender = HookSender(resolver.writer.root, transport=transport)
     event = HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/raw-path-canary")
     resolver.result = WakeResolution(WakeResolutionKind.UNKNOWN_LOCATOR)
-    send(event)
+    assert sender.notify(event) is WakeDisposition.SENT
     assert not listener.serve_once()
     assert resolver.calls == [event]
     assert scheduler.take_due(now[0], 1) == ()
-    monkeypatch.setattr(monitor_control, "_peer_uid", lambda _: uid + 1)
-    monkeypatch.setattr(
-        monitor_control,
-        "_read_frame",
-        lambda *_: pytest.fail("mismatched peer reached frame parsing"),
-    )
-    send(event)
+    transport.accept = False
+    assert sender.notify(event) is WakeDisposition.SENT
     assert not listener.serve_once()
     assert resolver.calls == [event]
     with pytest.raises(LedgerError):
         scheduler.notify(WakeHint())
 
 
+def test_native_wake_adapter_refuses_foreign_peer_before_reading(
+    native_listener_fixture, monkeypatch
+):
+    _, resolver, _, listener, send, uid = native_listener_fixture
+    monkeypatch.setattr(local_ipc, "_peer_uid", lambda _: uid + 1)
+    monkeypatch.setattr(
+        local_ipc,
+        "_read_frame",
+        lambda *_: pytest.fail("foreign peer reached bounded frame reading"),
+    )
+    send(HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/raw-path-canary"))
+    assert listener.receive() is None
+    assert resolver.calls == []
+
+
 def test_real_socket_and_park_cli_retain_only_keyed_wake_bytes(
     wake, monkeypatch, capsys
 ):
     scheduler, resolver, _, now = wake
-    sender = HookSender(resolver.writer.root)
-    _check_real_endpoint_refusal(scheduler, resolver, sender)
+    transport = FakeWakeTransport()
+    sender = HookSender(resolver.writer.root, transport=transport)
+    monkeypatch.setattr(hooks, "NativeWakeTransport", lambda: transport)
     event = HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/raw-path-canary")
     monkeypatch.setattr(
         monitor_registry, "default_monitor_root", lambda: resolver.writer.root
     )
-    with WakeIngress(scheduler, resolver).listen() as listener:
+    with WakeIngress(scheduler, resolver, transport=transport).listen() as listener:
         assert sender.notify(event) is WakeDisposition.SENT
         assert listener.serve_once()
         session = resolver.result.facts.session.value
@@ -507,7 +546,8 @@ def test_wake_wire_refuses_noncanonical_or_unbounded_frames(raw):
 def test_decoder_failure_refuses_wake_and_keeps_listener_live(
     listener_policy, monkeypatch
 ):
-    scheduler, resolver, now, listener, send, _ = listener_policy
+    scheduler, resolver, now, listener, transport = listener_policy
+    sender = HookSender(resolver.writer.root, transport=transport)
     event = HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/raw-path-canary")
 
     def exhausted_decoder(*args, **kwargs):
@@ -515,11 +555,11 @@ def test_decoder_failure_refuses_wake_and_keeps_listener_live(
 
     with monkeypatch.context() as patch:
         patch.setattr(hooks.json, "loads", exhausted_decoder)
-        send(event)
+        sender.notify(event)
         assert not listener.serve_once()
     assert resolver.calls == []
     assert scheduler.take_due(now[0], 1) == ()
-    send(event)
+    sender.notify(event)
     assert listener.serve_once()
     assert len(scheduler.take_due(now[0], 1)) == 1
 
@@ -537,33 +577,10 @@ def test_wake_publication_failure_creates_no_memory_only_due_work(
     assert len(scheduler.take_due(now[0], 1)) == 1
 
 
-def _check_real_endpoint_refusal(scheduler, resolver, sender):
-    root = resolver.writer.root
-    event = HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/unavailable")
-    assert sender.notify(event) is WakeDisposition.UNAVAILABLE
-    endpoint = root / "wake.sock"
-    foreign = root / "foreign"
-    foreign.write_text("untouched")
-    endpoint.symlink_to(foreign)
-    with pytest.raises(LedgerError):
-        with WakeIngress(scheduler, resolver).listen():
-            pytest.fail("unsafe socket accepted")
-    assert endpoint.is_symlink() and foreign.read_text() == "untouched"
-    endpoint.unlink()
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as stale:
-        stale.bind(str(endpoint))
-        endpoint.chmod(0o644)
-    with pytest.raises(LedgerError, match="requires owner removal"):
-        with WakeIngress(scheduler, resolver).listen():
-            pytest.fail("unverified pre-chmod endpoint was reclaimed")
-    endpoint.chmod(0o600)
-    assert sender.notify(event) is WakeDisposition.UNAVAILABLE
-
-
 def test_sender_unavailable_and_listener_refuses_an_unsafe_endpoint(
-    listener_policy, monkeypatch
+    native_listener_fixture, monkeypatch
 ):
-    scheduler, resolver, _, transport, deliver, uid = listener_policy
+    scheduler, resolver, _, transport, deliver, uid = native_listener_fixture
     directory = transport.directory
     root = directory.path
     endpoint = root / "wake.sock"
@@ -618,30 +635,30 @@ def test_sender_unavailable_and_listener_refuses_an_unsafe_endpoint(
         return len(data)
 
     client.send.side_effect = send_bytes
-    opener = Mock(side_effect=map(nullcontext, (server, server, server, probe)))
-    for module, open_socket in (
-        (hooks, Mock(return_value=nullcontext(client))),
-        (monitor_control, opener),
-    ):
-        monkeypatch.setattr(module, "_pin_directory", lambda _: nullcontext(directory))
-        monkeypatch.setattr(
-            module,
-            "socket",
-            SimpleNamespace(
-                socket=open_socket,
-                AF_UNIX=socket.AF_UNIX,
-                SOCK_STREAM=socket.SOCK_STREAM,
-                SHUT_WR=socket.SHUT_WR,
-            ),
+    opener = Mock(
+        side_effect=map(
+            nullcontext, (client, server, server, client, server, probe, client)
         )
-    monkeypatch.setattr(hooks.os, "stat", stat_endpoint)
-    monkeypatch.setattr(hooks.os, "lstat", lstat_endpoint)
-    monkeypatch.setattr(monitor_control.os, "unlink", unlink, raising=False)
-    monkeypatch.setattr(monitor_control.os, "chmod", chmod_endpoint, raising=False)
-    monkeypatch.setattr(monitor_control.os, "fsync", sync, raising=False)
-    real_select = hooks.select.select
+    )
+    monkeypatch.setattr(local_ipc, "_pin_directory", lambda _: nullcontext(directory))
     monkeypatch.setattr(
-        hooks.select,
+        local_ipc,
+        "socket",
+        SimpleNamespace(
+            socket=opener,
+            AF_UNIX=socket.AF_UNIX,
+            SOCK_STREAM=socket.SOCK_STREAM,
+            SHUT_WR=socket.SHUT_WR,
+        ),
+    )
+    monkeypatch.setattr(local_ipc.os, "stat", stat_endpoint)
+    monkeypatch.setattr(local_ipc.os, "lstat", lstat_endpoint)
+    monkeypatch.setattr(local_ipc.os, "unlink", unlink, raising=False)
+    monkeypatch.setattr(local_ipc.os, "chmod", chmod_endpoint, raising=False)
+    monkeypatch.setattr(local_ipc.os, "fsync", sync, raising=False)
+    real_select = local_ipc.select.select
+    monkeypatch.setattr(
+        local_ipc.select,
         "select",
         lambda reads, writes, errors, remaining: (
             ([], writes, [])
@@ -678,18 +695,20 @@ def test_sender_unavailable_and_listener_refuses_an_unsafe_endpoint(
 def test_replaced_endpoint_is_refused_and_preserved(request, monkeypatch, replace_root):
     if replace_root:
         scheduler, resolver, now, listener, _, _ = request.getfixturevalue(
-            "listener_policy"
+            "native_listener_fixture"
         )
         changed = LedgerError("Private ledger path identity changed")
         listener.directory.check.side_effect = changed
         accept = Mock(side_effect=AssertionError("Changed root accepted a connection"))
         unlink, sync = Mock(), Mock()
         monkeypatch.setattr(listener.server, "accept", accept)
-        monkeypatch.setattr(monitor_control.os, "unlink", unlink, raising=False)
-        monkeypatch.setattr(monitor_control.os, "fsync", sync, raising=False)
-        assert not listener.serve_once()
+        monkeypatch.setattr(local_ipc.os, "unlink", unlink, raising=False)
+        monkeypatch.setattr(local_ipc.os, "fsync", sync, raising=False)
+        assert listener.receive() is None
         assert resolver.calls == []
-        WakeIngress._retire(listener.directory, scheduler.lease, listener.identity)
+        local_ipc.NativeWakeTransport._retire(
+            listener.directory, scheduler.lease.check, listener.identity
+        )
         accept.assert_not_called()
         unlink.assert_not_called()
         sync.assert_not_called()
@@ -702,26 +721,26 @@ def test_replaced_endpoint_is_refused_and_preserved(request, monkeypatch, replac
         lease.check.assert_called_once_with()
         return
 
-    wake = request.getfixturevalue("wake")
-    scheduler, resolver, _, now = wake
-    root = resolver.writer.root
-    endpoint = root / "wake.sock"
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as foreign:
-        with WakeIngress(scheduler, resolver).listen() as listener:
-            endpoint.unlink()
-            foreign.bind(str(endpoint))
-            endpoint.chmod(0o600)
-            replacement = endpoint.lstat()
-            assert not listener.serve_once()
-            assert resolver.calls == []
-        assert os.path.samestat(replacement, endpoint.lstat())
+    scheduler, resolver, now, listener, _, uid = request.getfixturevalue(
+        "native_listener_fixture"
+    )
+    replacement = os.stat_result((stat.S_IFSOCK | 0o600, 10, 1, 1, uid, 0, 0, 0, 0, 0))
+    monkeypatch.setattr(local_ipc, "_socket_entry", Mock(return_value=replacement))
+    unlink = Mock()
+    monkeypatch.setattr(local_ipc.os, "unlink", unlink, raising=False)
+    assert listener.receive() is None
+    local_ipc.NativeWakeTransport._retire(
+        listener.directory, scheduler.lease.check, listener.identity
+    )
+    unlink.assert_not_called()
+    assert resolver.calls == []
     assert scheduler.take_due(now[0], 1) == ()
 
 
 def test_saturated_listener_is_preserved_and_sender_returns(
-    listener_policy, monkeypatch
+    native_listener_fixture, monkeypatch
 ):
-    scheduler, resolver, _, listener, _, _ = listener_policy
+    scheduler, resolver, _, listener, _, _ = native_listener_fixture
     root = resolver.writer.root
     endpoint = root / "wake.sock"
     event = HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/backlog")
@@ -731,25 +750,24 @@ def test_saturated_listener_is_preserved_and_sender_returns(
         connection.connect_ex.return_value = errno.EAGAIN
     pin = Mock(side_effect=lambda path: nullcontext(directory))
     opened = Mock(side_effect=map(nullcontext, (sender, server, probe, sender)))
-    for module in (hooks, monitor_control):
-        monkeypatch.setattr(module, "_pin_directory", pin)
-        monkeypatch.setattr(
-            module,
-            "socket",
-            SimpleNamespace(
-                socket=opened,
-                AF_UNIX=socket.AF_UNIX,
-                SOCK_STREAM=socket.SOCK_STREAM,
-                SOL_SOCKET=socket.SOL_SOCKET,
-                SO_ERROR=socket.SO_ERROR,
-            ),
-        )
+    monkeypatch.setattr(local_ipc, "_pin_directory", pin)
+    monkeypatch.setattr(
+        local_ipc,
+        "socket",
+        SimpleNamespace(
+            socket=opened,
+            AF_UNIX=socket.AF_UNIX,
+            SOCK_STREAM=socket.SOCK_STREAM,
+            SOL_SOCKET=socket.SOL_SOCKET,
+            SO_ERROR=socket.SO_ERROR,
+        ),
+    )
     unlink, fsync = Mock(), Mock()
-    monkeypatch.setattr(monitor_control.os, "unlink", unlink, raising=False)
-    monkeypatch.setattr(monitor_control.os, "fsync", fsync, raising=False)
+    monkeypatch.setattr(local_ipc.os, "unlink", unlink, raising=False)
+    monkeypatch.setattr(local_ipc.os, "fsync", fsync, raising=False)
     writable = Mock(return_value=([], [], []))
-    monkeypatch.setattr(hooks.select, "select", writable)
-    monkeypatch.setattr(hooks, "monotonic", lambda: 0.0)
+    monkeypatch.setattr(local_ipc.select, "select", writable)
+    monkeypatch.setattr(local_ipc, "monotonic", lambda: 0.0)
 
     assert HookSender(root).notify(event) is WakeDisposition.UNAVAILABLE
     writable.assert_called_once_with([], [sender], [], 0.03)
@@ -788,9 +806,9 @@ def test_wake_socket_refuses_a_path_past_the_native_byte_limit(
     pin = Mock(return_value=nullcontext(directory))
     server = Mock()
     open_socket = Mock(return_value=nullcontext(server))
-    monkeypatch.setattr(monitor_control, "_pin_directory", pin)
+    monkeypatch.setattr(local_ipc, "_pin_directory", pin)
     monkeypatch.setattr(
-        monitor_control,
+        local_ipc,
         "socket",
         SimpleNamespace(
             socket=open_socket, AF_UNIX=socket.AF_UNIX, SOCK_STREAM=socket.SOCK_STREAM

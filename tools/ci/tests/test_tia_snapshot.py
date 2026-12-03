@@ -188,7 +188,7 @@ def test_hosted_object_failures_and_raw_paths(repo):
     repo.replace(base, commit(repo, tested_tree))
     repo.replace(old, blob(repo, b"replacement bytes"))
 
-    reader = snapshot._Git(repo.root, "hosted")
+    reader = snapshot.GitReader(repo.root, "hosted")
     unpinned = tuple(arg for arg in reader.command if arg != "--no-replace-objects")
     expected = (
         (base, "commit", f"tree {tested_tree}\n".encode()),
@@ -520,7 +520,7 @@ def test_local_captures_bytes_regardless_of_cached_stat(repo):
     prior = file.stat()
     file.write_bytes(b"new")
     os.utime(file, ns=(prior.st_atime_ns, prior.st_mtime_ns))
-    reader = snapshot._Git(repo.root, "local")
+    reader = snapshot.GitReader(repo.root, "local")
     assert reader.run("status", "--porcelain") == b""
     before, after = local_pair(repo, local_request(base))
     assert before.read_content(b"tracked") == b"old"

@@ -2,7 +2,6 @@ import hashlib
 import json
 import os
 import plistlib
-import socket
 import sqlite3
 import stat
 import subprocess
@@ -16,7 +15,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import Mock
 from uuid import UUID
 from zipfile import ZipFile
 
@@ -2365,61 +2364,19 @@ def test_portable_supervisor_owner_refuses_a_reaped_child(monkeypatch):
         5302,
         datetime(2026, 11, 20, tzinfo=UTC),
     )
-    uid = 501
-    metadata = SimpleNamespace(
-        st_mode=stat.S_IFSOCK | 0o600, st_uid=uid, st_dev=1, st_ino=17
-    )
-
-    class ObservedEndpoint:
-        parent = directory
-
-        def __str__(self):
-            return str(endpoint)
-
-        def lstat(self):
-            return metadata
-
-    observed_endpoint = ObservedEndpoint()
+    payload = _encode(record, supervisor._Launch).encode()
     child = SimpleNamespace(poll=Mock(side_effect=(None, 0)))
-    pinned = SimpleNamespace(check=Mock())
-    buffer = bytearray()
-    peer = MagicMock()
-    peer.sendall.side_effect = buffer.extend
-    server = SimpleNamespace(accept=lambda: (peer, None))
 
-    def connect(address):
-        assert address == str(endpoint)
-        buffer.clear()
-        supervisor._respond(server, child, record)
+    def matches(address, expected):
+        assert address == endpoint
+        assert expected == payload
+        return supervisor._status_response(child, record) == expected
 
-    client = SimpleNamespace(
-        connect=connect,
-        settimeout=Mock(),
-        makefile=lambda _: BytesIO(bytes(buffer)),
-    )
-    socket_factory = Mock(return_value=nullcontext(client))
-    monkeypatch.setattr(
-        supervisor,
-        "socket",
-        SimpleNamespace(
-            AF_UNIX=socket.AF_UNIX,
-            SOCK_STREAM=socket.SOCK_STREAM,
-            socket=socket_factory,
-        ),
-    )
-    monkeypatch.setattr(
-        supervisor,
-        "os",
-        SimpleNamespace(geteuid=lambda: uid, path=os.path),
-    )
-    monkeypatch.setattr(
-        supervisor, "Path", {record.endpoint: observed_endpoint}.__getitem__
-    )
-    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(pinned))
-    monkeypatch.setattr(supervisor, "_check_acl", Mock())
-    monkeypatch.setattr(supervisor, "_peer_uid", lambda _: uid)
+    transport = Mock()
+    transport.status_matches.side_effect = matches
+    monkeypatch.setattr(supervisor, "_STATUS", transport)
 
     assert supervisor._confirms_live_child(record)
     assert not supervisor._confirms_live_child(record)
-    peer.sendall.assert_called_once_with(_encode(record, supervisor._Launch).encode())
+    assert transport.status_matches.call_count == 2
     assert child.poll.call_count == 2
