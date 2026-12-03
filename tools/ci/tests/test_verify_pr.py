@@ -13,7 +13,7 @@ import pytest
 
 import ci_recovery as recovery
 import verify_pr as verifier_module
-from github_transport import GhTransport, ProcessOutput
+from github_transport import GhTransport, GitHubTransportError, ProcessOutput
 from path_map import GitTreeEntry
 from verify_pr import (
     VERIFIER,
@@ -73,22 +73,13 @@ class FixtureGitHub(EvidenceGitHub):
         assert len(self.raw_archive) <= limit
         return self.raw_archive
 
-    def command(self, args, maximum):
-        if args[:2] == ["attestation", "verify"]:
-            args = [
-                *args,
-                "--custom-trusted-root",
-                str(FIXTURES / "public-trusted-root.jsonl"),
-            ]
-        return super().command(args, maximum)
-
-    def attestation(self, subject, bundle, ref, merge):
-        if self.verified is not None:
-            return self.verified
-        return super().attestation(subject, bundle, ref, merge)
+    def verify(self, subject, bundle, claim):
+        return self.verified
 
     def check(self, *, checkout=BASE, reviewed_tree=None):
-        return verify_pr(self, PR, TARGET, checkout, reviewed_tree=reviewed_tree)
+        return verify_pr(
+            self, PR, TARGET, checkout, reviewed_tree=reviewed_tree, attestor=self
+        )
 
 
 def rewritten_archive(entries):
@@ -140,11 +131,6 @@ def replace_policy(client, transform):
 @pytest.fixture
 def client(verified_signature):
     return FixtureGitHub(verified=verified_signature)
-
-
-@pytest.fixture
-def native_client():
-    return FixtureGitHub(verified=None)
 
 
 @pytest.fixture(scope="module")
@@ -213,8 +199,8 @@ def test_rerun_start_cannot_predate_original_run(client, attempt_records):
         read_attempt(client, pull, selected["workflow_id"], selected)
 
 
-def test_authentic_canonical_proof_passes_with_offline_signature(native_client):
-    result = native_client.check()
+def test_canonical_proof_projects_the_verified_evidence(client):
+    result = client.check()
     assert result["run_id"] == RUN
     assert result["run_attempt"] == 1
     assert result["head"] == HEAD
@@ -225,19 +211,112 @@ def test_authentic_canonical_proof_passes_with_offline_signature(native_client):
     assert result["verified_at"].endswith("+00:00")
 
 
-def test_authentic_bootstrap_archive_verifies_as_its_own_signature(native_client):
-    subject, bundle = read_evidence_archive(
-        (FIXTURES / "bootstrap-archive.zip").read_bytes()
+def test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject():
+    with ZipFile(FIXTURES / "bootstrap-archive.zip") as archive:
+        subject = archive.read("candidate.json")
+        bundle = archive.read("attestation.sigstore.json")
+    claim = verifier_module.AttestationClaim(
+        repository=REPO,
+        workflow=".github/workflows/ci.yml",
+        issuer="https://token.actions.githubusercontent.com",
+        predicate="https://slsa.dev/provenance/v1",
+        ref="refs/pull/107/merge",
+        digest="96ab651324a28198d58b8c75c8448d07763fa2a9",
     )
-    result = native_client.attestation(
-        subject,
-        bundle,
-        "refs/pull/107/merge",
-        "96ab651324a28198d58b8c75c8448d07763fa2a9",
+    adapter = verifier_module.GhAttestation(
+        trusted_root=FIXTURES / "public-trusted-root.jsonl",
     )
-    certificate = result[0]["verificationResult"]["signature"]["certificate"]
-    assert certificate["runInvocationURI"].endswith("/42819951099/attempts/1")
+    result = adapter.verify(subject, bundle, claim)
+    [verified] = result
+    certificate = verified["verificationResult"]["signature"]["certificate"]
+    assert certificate["runInvocationURI"] == (
+        f"https://github.com/{REPO}/actions/runs/42819951099/attempts/1"
+    )
     assert certificate["sourceRepositoryIdentifier"] == str(REPO_ID)
+    assert certificate["sourceRepositoryDigest"] == claim.digest
+
+    with pytest.raises(
+        Hold, match="signature verification failed with pinned GitHub CLI"
+    ):
+        adapter.verify(subject + b" ", bundle, claim)
+
+
+@pytest.fixture
+def pinned_gh_executable(tmp_path, monkeypatch):
+    selected = tmp_path / "gh"
+    selected.touch(mode=0o700)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    return selected
+
+
+def test_pinned_gh_uses_the_same_absolute_executable_after_path_changes(
+    pinned_gh_executable, monkeypatch, tmp_path
+):
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "gh").touch(mode=0o700)
+    launched = []
+
+    def run(argv, *, body, credentials, timeout, limit):
+        launched.append(argv)
+        if argv[-1] == "--version":
+            monkeypatch.setenv("PATH", str(other))
+            return ProcessOutput(0, f"gh version {verifier_module.GH_VERSION}".encode())
+        return ProcessOutput(0, b"[]")
+
+    monkeypatch.setattr(verifier_module, "run_github_cli", run)
+    claim = verifier_module.AttestationClaim(
+        REPO,
+        ".github/workflows/ci.yml",
+        verifier_module.ISSUER,
+        verifier_module.PREDICATE,
+        "refs/pull/108/merge",
+        MERGE,
+    )
+    assert verifier_module.GhAttestation().verify(b"subject", b"bundle", claim) == []
+    pinned = str(pinned_gh_executable.resolve())
+    assert launched[0] == (pinned, "--version")
+    assert launched[1][:3] == (pinned, "attestation", "verify")
+    assert len(launched) == 2
+
+
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        ("timeout", "trusted command timed out"),
+        ("byte-limit", "trusted command output exceeds limit"),
+        ("command", "trusted command could not complete"),
+        ("missing", "trusted command could not complete"),
+        ("exit", "trusted command failed"),
+        ("version", "use pinned GitHub CLI"),
+    ],
+)
+def test_pinned_gh_refuses_launch_or_version_failure(
+    monkeypatch, pinned_gh_executable, failure, reason
+):
+    def fail(argv, *, body, credentials, timeout, limit):
+        assert argv == (str(pinned_gh_executable.resolve()), "--version")
+        assert (body, timeout, limit) == (None, 90, 4096)
+        assert credentials is verifier_module.os.environ
+        if failure == "exit":
+            return ProcessOutput(1, b"")
+        if failure == "version":
+            return ProcessOutput(0, b"gh version 2.96.0")
+        raise GitHubTransportError(failure, "fixture failure")
+
+    monkeypatch.setattr(verifier_module, "run_github_cli", fail)
+    if failure == "missing":
+        pinned_gh_executable.unlink()
+    claim = verifier_module.AttestationClaim(
+        REPO,
+        ".github/workflows/ci.yml",
+        verifier_module.ISSUER,
+        verifier_module.PREDICATE,
+        "refs/pull/108/merge",
+        MERGE,
+    )
+    with pytest.raises(Hold, match=reason):
+        verifier_module.GhAttestation().verify(b"subject", b"bundle", claim)
 
 
 @pytest.mark.parametrize(
@@ -353,13 +432,13 @@ def test_unchanged_candidate_recheck_detects_movement(client, verified_signature
             client.documents[f"pulls/{number}"]["merge_commit_sha"] = "f" * 40
         return read(number)
 
-    def verify_then_move(subject, bundle, ref, merge):
+    def verify_then_move(subject, bundle, claim):
         nonlocal signed
         signed = True
         return verified_signature
 
     client.pull_request = move_on_second_read
-    client.attestation = verify_then_move
+    client.verify = verify_then_move
     with pytest.raises(Hold, match="merge ref"):
         client.check()
 
@@ -664,19 +743,35 @@ def test_reviewed_candidate_binds_added_verifier_blob(client, verified_signature
     assert client.check(reviewed_tree=tree_id)["controls"]["verifier"] == verifier_id
 
 
-def test_archive_rejects_tampered_subject_with_real_signature(native_client):
-    subject, bundle = read_evidence_archive(native_client.raw_archive)
+def test_archive_forwards_exact_subject_and_bundle_and_propagates_verifier_hold(client):
+    subject, bundle = read_evidence_archive(client.raw_archive)
+    changed = subject + b" "
     with_archive(
-        native_client,
+        client,
         rewritten_archive(
             [
-                ("candidate.json", subject + b" "),
+                ("candidate.json", changed),
                 ("attestation.sigstore.json", bundle),
             ]
         ),
     )
-    with pytest.raises(Hold, match="signature"):
-        native_client.check()
+
+    def reject(received_subject, received_bundle, claim):
+        assert received_subject == changed
+        assert received_bundle == bundle
+        assert claim == verifier_module.AttestationClaim(
+            repository=REPO,
+            workflow=".github/workflows/ci.yml",
+            issuer="https://token.actions.githubusercontent.com",
+            predicate="https://slsa.dev/provenance/v1",
+            ref="refs/pull/108/merge",
+            digest=MERGE,
+        )
+        raise Hold("fixture rejected signature")
+
+    client.verify = reject
+    with pytest.raises(Hold, match="fixture rejected signature"):
+        client.check()
 
 
 @pytest.mark.parametrize(

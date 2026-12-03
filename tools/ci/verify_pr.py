@@ -6,6 +6,7 @@ import json
 import os
 import re
 import select
+import shutil
 import stat
 import subprocess
 import time
@@ -16,9 +17,11 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Protocol
 from urllib.parse import quote, urlencode
 
 from github_transport import GhTransport, GitHubTransportError
+from github_transport import run_bounded as run_github_cli
 from path_map import (
     MAP_PATH,
     MAP_SCHEMA,
@@ -188,19 +191,85 @@ class GitHub:
         pages = decode_json(self.api(endpoint, paginate=True))
         return complete_pages(pages, key)
 
-    def attestation(self, subject, bundle, ref, merge):
-        version = self.command(["--version"], 4096).decode().splitlines()[0].split()
-        require(
-            version[:3] == ["gh", "version", GH_VERSION],
-            f"use pinned GitHub CLI {GH_VERSION}",
-        )
+
+@dataclass(frozen=True)
+class AttestationClaim:
+    repository: str
+    workflow: str
+    issuer: str
+    predicate: str
+    ref: str
+    digest: str
+
+
+class AttestationVerifier(Protocol):
+    def verify(
+        self, subject: bytes, bundle: bytes, claim: AttestationClaim
+    ) -> object: ...
+
+
+class GhAttestation:
+    """Verify exact subject and bundle bytes through the pinned GitHub CLI."""
+
+    def __init__(self, *, trusted_root: Path | None = None):
+        selected = shutil.which("gh")
+        require(selected is not None, "trusted command could not complete")
+        try:
+            self._executable = Path(selected).resolve(strict=True)
+        except OSError:
+            raise Hold("trusted command could not complete") from None
+        self._trusted_root = trusted_root
+
+    def _command(self, args, maximum, environment):
+        try:
+            output = run_github_cli(
+                (str(self._executable), *args),
+                body=None,
+                credentials=os.environ if environment is None else environment,
+                timeout=90,
+                limit=maximum,
+            )
+        except GitHubTransportError as exc:
+            reason = {
+                "timeout": "trusted command timed out",
+                "byte-limit": "trusted command output exceeds limit",
+            }.get(exc.kind, "trusted command could not complete")
+            raise Hold(reason) from None
+        require(output.returncode == 0, "trusted command failed")
+        return output.stdout
+
+    def verify(self, subject: bytes, bundle: bytes, claim: AttestationClaim) -> object:
         with TemporaryDirectory() as directory:
-            candidate = Path(directory) / "candidate.json"
-            attestation = candidate.with_name("attestation.sigstore.json")
+            root = Path(directory)
+            environment = None
+            options = []
+            if self._trusted_root is not None:
+                # The fixture uses the selected local root without ambient
+                # credentials, configuration or an internet proxy.
+                environment = {
+                    "PATH": os.environ.get("PATH", os.defpath),
+                    "HOME": directory,
+                    "GH_CONFIG_DIR": directory,
+                    "GH_PROMPT_DISABLED": "1",
+                    "GH_NO_UPDATE_NOTIFIER": "1",
+                    "GH_NO_EXTENSION_UPDATE_NOTIFIER": "1",
+                    "HTTPS_PROXY": "http://127.0.0.1:0",
+                    "HTTP_PROXY": "http://127.0.0.1:0",
+                }
+                options.extend(("--custom-trusted-root", str(self._trusted_root)))
+            lines = (
+                self._command(["--version"], 4096, environment).decode().splitlines()
+            )
+            require(
+                bool(lines) and lines[0].split()[:3] == ["gh", "version", GH_VERSION],
+                f"use pinned GitHub CLI {GH_VERSION}",
+            )
+            candidate = root / "candidate.json"
+            attestation = root / "attestation.sigstore.json"
             candidate.write_bytes(subject)
             attestation.write_bytes(bundle)
             try:
-                raw = self.command(
+                raw = self._command(
                     [
                         "attestation",
                         "verify",
@@ -208,26 +277,28 @@ class GitHub:
                         "--hostname",
                         "github.com",
                         "--repo",
-                        self.repo,
+                        claim.repository,
                         "--bundle",
                         str(attestation),
                         "--signer-workflow",
-                        f"{self.repo}/{WORKFLOW}",
+                        f"{claim.repository}/{claim.workflow}",
                         "--cert-oidc-issuer",
-                        ISSUER,
+                        claim.issuer,
                         "--predicate-type",
-                        PREDICATE,
+                        claim.predicate,
                         "--source-ref",
-                        ref,
+                        claim.ref,
                         "--source-digest",
-                        merge,
+                        claim.digest,
                         "--signer-digest",
-                        merge,
+                        claim.digest,
                         "--deny-self-hosted-runners",
                         "--format",
                         "json",
+                        *options,
                     ],
                     MAX_ARCHIVE,
+                    environment,
                 )
             except Hold:
                 raise Hold(
@@ -842,12 +913,15 @@ def attempt_archive(github, pull, selected, expected_selection=None):
     return final, subject, bundle
 
 
-def verify_certificate(github, pull, selected, started, subject, bundle):
+def verify_certificate(github, pull, selected, started, subject, bundle, attestor):
     invocation = (
         f"{github.url}/actions/runs/{selected['id']}/attempts/{selected['run_attempt']}"
     )
     workflow_uri = f"{github.url}/{WORKFLOW}@{pull.merge_ref}"
-    results = github.attestation(subject, bundle, pull.merge_ref, pull.merge)
+    claim = AttestationClaim(
+        github.repo, WORKFLOW, ISSUER, PREDICATE, pull.merge_ref, pull.merge
+    )
+    results = attestor.verify(subject, bundle, claim)
     require(
         isinstance(results, list) and len(results) == 1,
         "expected exactly one verified signature",
@@ -1093,7 +1167,15 @@ def report_evidence(
     return coverage
 
 
-def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
+def verify_pr(
+    github,
+    number,
+    target,
+    checkout,
+    *,
+    reviewed_tree=None,
+    attestor: AttestationVerifier | None = None,
+):
     """Return a dated receipt or raise Hold without changing GitHub state."""
     require(
         positive(number) and branch_name(target), "invalid PR number or declared target"
@@ -1130,7 +1212,13 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
             github, pull, selected, expected_selection
         )
         invocation, subject_digest = verify_certificate(
-            github, pull, selected, started, subject, bundle
+            github,
+            pull,
+            selected,
+            started,
+            subject,
+            bundle,
+            GhAttestation() if attestor is None else attestor,
         )
         coverage = report_evidence(
             subject,
