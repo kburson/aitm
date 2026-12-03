@@ -1,6 +1,13 @@
 import json
 import os
+import stat
 import sys
+import tarfile
+from dataclasses import replace
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo
 
 import pytest
 from github_transport import (
@@ -9,6 +16,8 @@ from github_transport import (
     ProcessOutput,
     run_bounded,
 )
+
+from tools.ci import gh_release
 
 REPOSITORY = "example/project"
 TOKEN = "test-credential"
@@ -574,3 +583,134 @@ def test_cli_binding_uses_current_token_precedence_and_keychain(monkeypatch):
         "saved-token",
     ]
     assert calls == [("/fixture/gh", "auth", "token", "--hostname", "github.com")]
+
+
+def release_archive(asset, executable, *, kind="regular"):
+    raw = BytesIO()
+    name = asset.member
+    if asset.name.endswith(".zip"):
+        with ZipFile(raw, "w") as archive:
+            if kind != "missing":
+                entry = ZipInfo(name)
+                entry.create_system = 3
+                mode = stat.S_IFLNK if kind == "link" else stat.S_IFREG
+                entry.external_attr = (mode | 0o755) << 16
+                archive.writestr(entry, executable)
+            archive.writestr("../outside", b"never materialize this member")
+    else:
+        with tarfile.open(fileobj=raw, mode="w:gz") as archive:
+            if kind != "missing":
+                entry = tarfile.TarInfo(name)
+                if kind == "link":
+                    entry.type = tarfile.SYMTYPE
+                    entry.linkname = "../outside"
+                    archive.addfile(entry)
+                else:
+                    entry.size = len(executable)
+                    entry.mode = 0o755
+                    archive.addfile(entry, BytesIO(executable))
+            entry = tarfile.TarInfo("../outside")
+            payload = b"never materialize this member"
+            entry.size = len(payload)
+            archive.addfile(entry, BytesIO(payload))
+    return raw.getvalue()
+
+
+def select_release(monkeypatch, key, body, *, match=True):
+    reviewed = gh_release._ASSETS[key]
+    digest = sha256(body).hexdigest() if match else reviewed.sha256
+    monkeypatch.setitem(gh_release._ASSETS, key, replace(reviewed, sha256=digest))
+    monkeypatch.setattr(gh_release.platform, "system", lambda: key[0])
+    monkeypatch.setattr(gh_release.platform, "machine", lambda: key[1])
+    return reviewed
+
+
+@pytest.mark.parametrize(
+    "key", [("Linux", "x86_64"), ("Darwin", "arm64")], ids=["linux", "darwin"]
+)
+def test_release_bootstrap_installs_only_exact_executable_and_probes_same_path(
+    tmp_path, monkeypatch, key
+):
+    executable = b"fixture executable bytes\x00\xff"
+    body = release_archive(gh_release._ASSETS[key], executable)
+    asset = select_release(monkeypatch, key, body)
+    monkeypatch.setenv("GITHUB_TOKEN", "ambient-fixture-token")
+    runner = Runner(
+        ProcessOutput(0, body),
+        ProcessOutput(0, b"gh version 2.97.0 (fixture)\n"),
+    )
+    result = gh_release.GhReleaseBootstrap(runner=runner).install(tmp_path)
+
+    assert result.is_absolute() and result.parent.parent == tmp_path.resolve()
+    assert result.name == "gh" and result.read_bytes() == executable
+    assert stat.S_IMODE(result.stat().st_mode) == 0o700
+    assert list(result.parent.iterdir()) == [result]
+    assert not (tmp_path / "outside").exists()
+    downloaded, version = runner.calls
+    download_argv, request_body, credentials, deadline, limit = downloaded
+    assert download_argv[0] == "/usr/bin/curl" and download_argv[1] == "--disable"
+    assert (
+        download_argv[-1]
+        == f"https://github.com/cli/cli/releases/download/v2.97.0/{asset.name}"
+    )
+    assert request_body is None and "GITHUB_TOKEN" not in credentials
+    assert deadline > 0 and len(body) <= limit
+    assert version[0] == (str(result), "--version")
+
+
+@pytest.mark.parametrize(
+    ("key", "fault", "reason"),
+    [
+        (("Linux", "x86_64"), "checksum", "checksum"),
+        (("Linux", "x86_64"), "link", "regular executable"),
+        (("Darwin", "arm64"), "link", "regular executable"),
+        (("Darwin", "arm64"), "missing", "one executable"),
+        (("Linux", "x86_64"), "truncated", "archive"),
+        (("Darwin", "arm64"), "truncated", "archive"),
+    ],
+    ids=[
+        "checksum",
+        "tar-link",
+        "zip-link",
+        "missing",
+        "tar-truncated",
+        "zip-truncated",
+    ],
+)
+def test_release_bootstrap_refuses_unverified_or_unsafe_archives(
+    tmp_path, monkeypatch, key, fault, reason
+):
+    asset = gh_release._ASSETS[key]
+    raw = release_archive(asset, b"release fixture", kind=fault)
+    if fault == "checksum":
+        raw = b"invalid archive that must never be parsed"
+    elif fault == "truncated":
+        raw = raw[:-8]
+    select_release(monkeypatch, key, raw, match=fault != "checksum")
+    runner = Runner(ProcessOutput(0, raw))
+    with pytest.raises(gh_release.ReleaseError, match=reason):
+        gh_release.GhReleaseBootstrap(runner=runner).install(tmp_path)
+    assert len(runner.calls) == 1
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_release_bootstrap_failed_version_never_leaves_install(tmp_path, monkeypatch):
+    key = ("Linux", "x86_64")
+    raw = release_archive(gh_release._ASSETS[key], b"release fixture")
+    select_release(monkeypatch, key, raw)
+    runner = Runner(ProcessOutput(0, raw), ProcessOutput(0, b"gh version 0.0.0\n"))
+    with pytest.raises(gh_release.ReleaseError, match="version"):
+        gh_release.GhReleaseBootstrap(runner=runner).install(tmp_path)
+    selected = Path(runner.calls[-1][0][0])
+    assert not selected.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_release_bootstrap_refuses_unsupported_host_without_a_download(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(gh_release.platform, "system", lambda: "Windows")
+    runner = Runner()
+    with pytest.raises(gh_release.ReleaseError, match="unsupported"):
+        gh_release.GhReleaseBootstrap(runner=runner).install(tmp_path)
+    assert not runner.calls

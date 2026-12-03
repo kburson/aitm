@@ -3335,3 +3335,13 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_lin
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_snapshot_prefix_reader_bounds_each_request_and_rejects_short_read	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes	local-integration	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_installs_only_exact_executable_and_probes_same_path[linux]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_installs_only_exact_executable_and_probes_same_path[darwin]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[checksum]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[tar-link]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[zip-link]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[missing]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[tar-truncated]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[zip-truncated]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_failed_version_never_leaves_install	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unsupported_host_without_a_download	fast-unit	yes	yes

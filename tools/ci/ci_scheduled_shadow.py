@@ -46,6 +46,8 @@ SCHEMA = "aitm.ci-scheduled-shadow/v1"
 CONTROLS = (
     WORKFLOW,
     "tools/ci/run_scheduled_shadow.sh",
+    "tools/ci/gh_release.py",
+    "tools/ci/github_transport.py",
     "tools/ci/ci_scheduled_shadow.py",
     "tools/ci/pytest_evidence.py",
     "tools/ci/policy.json",
