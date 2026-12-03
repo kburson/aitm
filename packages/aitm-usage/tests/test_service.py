@@ -387,6 +387,28 @@ def test_service_commands_and_coverage(collector_policy, monkeypatch):
     assert status["heartbeat"] is not None
     assert status["producer_mode"] == "one-shot"
     assert status["producer_pid"] == 123
+    heartbeat = datetime.fromisoformat(status["heartbeat"])
+    projected = Mock()
+    with monkeypatch.context() as status_command:
+        status_command.setattr(cli, "open_project", lambda _: ledger)
+        status_command.setattr(cli, "status_report", lambda *_: dict(status))
+        status_command.setattr(cli, "_print_result", projected)
+        status_command.setattr(
+            cli,
+            "datetime",
+            SimpleNamespace(
+                now=lambda _: heartbeat + timedelta(seconds=10),
+                fromisoformat=datetime.fromisoformat,
+            ),
+        )
+        assert (
+            cli._status_command(
+                SimpleNamespace(legacy_state_dir=ledger.root, json=True)
+            )
+            == 0
+        )
+    payload = projected.call_args.args[0]
+    assert (payload["producer_pid"], payload["heartbeat_age_seconds"]) == (123, 10)
     assert status["collector_version"] == "1.2.3"
     assert status["collector_interpreter_version"] == "3.13.9"
     assert not status["read_gap"]
