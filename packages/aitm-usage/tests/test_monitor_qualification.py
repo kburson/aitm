@@ -475,53 +475,76 @@ def test_old_capture_frontier_cannot_cross_a_profile_generation(approval_policy)
         "ambiguous-installation",
     ),
 )
-def test_unqualified_physical_custody_cannot_approve_or_read(
-    request, monkeypatch, mismatch
+def test_unqualified_physical_custody_cannot_approve_or_read(monkeypatch, mismatch):
+    from test_monitor_journal import LIVE
+
+    _assert_profile_mismatch_refuses_approval_and_read(monkeypatch, LIVE, mismatch)
+
+
+def test_native_qualification_refuses_swapped_directories_with_unchanged_sqlite(
+    previously_admitted, tmp_path
 ):
     from test_monitor_journal import LIVE
 
     from aitm_usage.monitor_journal import RoutingJournal
     from aitm_usage.monitor_scope import ScopeState
 
-    if mismatch != "replaced-approved-directory":
-        _assert_profile_mismatch_refuses_approval_and_read(monkeypatch, LIVE, mismatch)
-        return
-
-    previously_admitted = request.getfixturevalue("previously_admitted")
-    tmp_path = request.getfixturevalue("tmp_path")
     registry = previously_admitted.registry
+    locator = previously_admitted.locator()
+
+    def committed_rows(journal):
+        with journal._store.transaction() as connection:
+            return (
+                tuple(
+                    connection.execute("SELECT sequence FROM commits ORDER BY sequence")
+                ),
+                tuple(connection.execute("SELECT * FROM progress ORDER BY 1, 2")),
+                tuple(connection.execute("SELECT * FROM claims ORDER BY key")),
+            )
+
+    with registry.writer() as writer:
+        qualify(writer)
+        journal = RoutingJournal(writer, ScopeState(writer))
+        prepared = journal.prepare(LIVE, locator)
+        journal.reserve_batch(prepared)
+        saved = committed_rows(journal)
+        assert all(saved)
+        progress = journal.cursor_for(LIVE, locator)
+        assert progress == prepared.progress
+
     expired_root = _directory(str(registry.root), private=True)
-    prior_location = tmp_path / "previous-monitor"
-    registry.root.rename(prior_location)
-    copytree(prior_location, registry.root)
+    retired_control = tmp_path / "previous-monitor"
+    registry.root.rename(retired_control)
+    copytree(retired_control, registry.root)
+    assert (
+        _directory(str(registry.root), private=True).identity != expired_root.identity
+    )
 
     with registry.writer() as writer:
         qualify(writer)
         profile = writer._live_profile
+        journal = RoutingJournal(writer, ScopeState(writer))
         approved = next(s for s in writer.view().sources if s.source_id == LIVE)
-        locator = previously_admitted.locator()
-        state = ScopeState(writer)
-        journal = RoutingJournal(writer, state)
+        writer._require_live_source(approved)
         before = writer.view()
-        progress = journal.cursor_for(LIVE, locator)
 
-        def assert_refusal_preserves_state():
+        def assert_native_refusal_keeps_committed_rows():
             with pytest.raises(LedgerError, match="qualification"):
-                writer.approve_source(approved.approval)
-            with pytest.raises(LedgerError):
-                state.read_source(LIVE, locator)
+                writer._require_live_source(approved)
             assert writer.view() == before
             assert journal.cursor_for(LIVE, locator) == progress
+            assert committed_rows(journal) == saved
 
         writer._live_profile = replace(profile, root=expired_root)
-        assert_refusal_preserves_state()
+        assert_native_refusal_keeps_committed_rows()
 
         writer._live_profile = profile
         retained = Path(approved.directory.path)
         prior_location = retained.with_name("previous-installation")
         retained.rename(prior_location)
         copytree(prior_location, retained)
-        assert_refusal_preserves_state()
+        assert _directory(str(retained)).identity != approved.directory.identity
+        assert_native_refusal_keeps_committed_rows()
 
 
 def _assert_profile_mismatch_refuses_approval_and_read(
@@ -547,12 +570,15 @@ def _assert_profile_mismatch_refuses_approval_and_read(
     expected = writer._require_live_source(approved)
     assert expected.installation == installation
     initial = writer.view()
-    if mismatch == "replaced-profile-root":
+    if mismatch in {"replaced-profile-root", "replaced-approved-directory"}:
+        replaced = (
+            profile.root if mismatch == "replaced-profile-root" else approved.directory
+        )
         directory = monitor_registry._directory
 
         def observe_replacement(path, **kwargs):
             observed = directory(path, **kwargs)
-            if path == profile.root.path:
+            if path == replaced.path:
                 return replace(observed, identity=(1, 99))
             return observed
 

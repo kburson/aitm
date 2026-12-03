@@ -7,7 +7,7 @@ import stat
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
@@ -140,6 +140,111 @@ def _bundle_bytes(path):
         for entry in path.rglob("*")
         if entry.is_file()
     }
+
+
+def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
+    from aitm_usage.backup import BackupError, backup, verify_backup
+    from aitm_usage.ledger import DATABASE_NAME, STORE_NAME
+
+    _, ledger, _ = project
+    bundle = tmp_path / "backup"
+    receipt = backup(ledger, bundle)
+    manifest = bundle / "manifest.json"
+    manifest_bytes = manifest.read_bytes()
+    stored = json.loads(manifest_bytes)["files"]
+    assert receipt.manifest_sha256 == hashlib.sha256(manifest_bytes).hexdigest()
+    for name in (DATABASE_NAME, KEY_NAME):
+        relative = f"{STORE_NAME}/{name}"
+        path = bundle / relative
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert stored[relative] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert verify_backup(bundle, ledger) == receipt
+
+    original = tmp_path / "original-manifest"
+    manifest.rename(original)
+    manifest.symlink_to(original)
+    with pytest.raises(BackupError, match="^Invalid private recovery backup$"):
+        verify_backup(bundle, ledger)
+    assert manifest.is_symlink()
+    assert original.read_bytes() == manifest_bytes
+
+
+def test_backup_verification_keeps_selected_descriptor_ownership(
+    project, tmp_path, monkeypatch
+):
+    from aitm_usage import backup as recovery
+
+    registration, ledger, _ = project
+    _add_anchor(registration, ledger, tmp_path, 979)
+    bundle = tmp_path / "backup"
+    receipt = recovery.backup(ledger, bundle)
+
+    native = host_fs.private_filesystem
+    filesystem = Mock(spec=host_fs.PrivateFilesystem, wraps=native)
+    tokens = iter(range(-1, -200, -1))
+    handles = {}
+
+    def issue(fd):
+        token = next(tokens)
+        handles[token] = fd
+        return token
+
+    def owned(token):
+        assert token in handles, (
+            f"descriptor was not opened by the selected adapter: {token}"
+        )
+        return handles[token]
+
+    def close(token):
+        native.close(owned(token))
+        del handles[token]
+
+    @contextmanager
+    def stream(token, opener):
+        try:
+            with opener(owned(token)) as file:
+                yield file
+        finally:
+            del handles[token]
+
+    filesystem.open_directory.side_effect = lambda path: issue(
+        native.open_directory(path)
+    )
+    filesystem.close.side_effect = close
+    filesystem.open_read_at.side_effect = lambda token, name: issue(
+        native.open_read_at(owned(token), name)
+    )
+    filesystem.create_file.side_effect = lambda path: issue(native.create_file(path))
+    filesystem.reader.side_effect = lambda token: stream(token, native.reader)
+    filesystem.writer.side_effect = lambda token: stream(token, native.writer)
+    filesystem.check_acl.side_effect = lambda target, *, ancestor: native.check_acl(
+        owned(target) if isinstance(target, int) else target, ancestor=ancestor
+    )
+    for name in ("descriptor_info", "entry_info", "list_entries", "sync"):
+        operation = getattr(native, name)
+        getattr(filesystem, name).side_effect = (
+            lambda token, *args, operation=operation: operation(owned(token), *args)
+        )
+
+    monkeypatch.setattr(recovery, "_filesystem", filesystem)
+    assert recovery.verify_backup(bundle, ledger) == receipt
+
+    opened = {item.args[0] for item in filesystem.open_directory.call_args_list}
+    assert opened == {
+        bundle,
+        bundle / recovery.STORE_NAME,
+        bundle / service.ANCHORS_NAME,
+    }
+    read_names = {item.args[1] for item in filesystem.open_read_at.call_args_list}
+    assert read_names == {
+        "manifest.json",
+        service.REGISTRATION_NAME,
+        recovery.DATABASE_NAME,
+        KEY_NAME,
+        f"{UUID(int=979)}.json",
+        f"{UUID(int=979)}.2.attested",
+    }
+    assert handles == {}
 
 
 def test_fixed_snapshot_restores_exact_authority_key_and_export(
