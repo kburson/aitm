@@ -2268,6 +2268,15 @@ tools/board_sync/tests/test_local_sync.py::PublicationTests::test_reconciles_aga
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_replays_and_disjoint_changes_preserve_prior_result	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_single_includes_both_directions_while_batches_use_dependent_state	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_unselected_drift_is_not_propagated	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_cli_blocks_missing_qualification_token_before_transport	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_exact_mutation_readbacks_restore_all_known_fixture_state	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_foreign_branch_change_stops_cleanup_without_overwriting	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_manifest_rejects_unapproved_or_overbroad_coordinates	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_preflight_follows_exact_outer_cursor_and_ref_without_mutation	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_stale_mapping_or_missing_capability_stops_before_mutation	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unacknowledged_commit_is_not_adopted_as_a_cleanup_head	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unacknowledged_field_change_is_observed_and_restored	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unexpected_field_readback_stops_without_retrying_cleanup	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_archive_reader_requires_exact_members	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_artifact_digest_and_attempt_binding	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_authenticated_failure_survives_missing_job_and_artifact	fast-unit	yes	yes
