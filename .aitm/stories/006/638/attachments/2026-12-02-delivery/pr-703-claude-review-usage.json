@@ -1,0 +1,49 @@
+{
+  "scope": "Observed Claude receipts through delivery",
+  "implementation_reviews": [
+    {
+      "request": "claude-rereview-087384f3",
+      "duration_ms": 33965,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 28952,
+      "output_tokens": 3632,
+      "estimated_cost_usd": 0.304592
+    },
+    {
+      "request": "claude-review-303bde64-bundle",
+      "duration_ms": 60790,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 26533,
+      "output_tokens": 6396,
+      "estimated_cost_usd": 0.34052000000000004
+    },
+    {
+      "request": "claude-review-303bde64-publication",
+      "duration_ms": 64791,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 22650,
+      "output_tokens": 6595,
+      "estimated_cost_usd": 0.31343600000000005
+    },
+    {
+      "request": "claude-review-303bde64-restore",
+      "duration_ms": 61431,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 22240,
+      "output_tokens": 6616,
+      "estimated_cost_usd": 0.310576
+    }
+  ],
+  "pr_and_base_reviews": [
+    {
+      "request": "review-087384f3",
+      "duration_ms": 22324,
+      "cached_input_tokens": 658,
+      "new_input_tokens": 55384,
+      "output_tokens": 2302,
+      "estimated_cost_usd": 0.4892356
+    }
+  ],
+  "unrecorded_activity": "Unknown",
+  "verified_billing": "Unknown"
+}

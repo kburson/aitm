@@ -1,0 +1,34 @@
+{
+  "status": "pass",
+  "pr": 703,
+  "landed_commit": "63aac45d4e1c7a82dcd83183c1c75887c09f78e6",
+  "base": "c8b149af13129fd64a323fe0207e035627602fb2",
+  "head": "087384f317ddbe25d79dd7eb8b461017eed28672",
+  "tree": "8c66d583f8ce270d9f5d6202bb6ca91f110aca1e",
+  "tested": "f181a9347df89226c358fc6fe7f7924b1bf7504a",
+  "merged_at": "2026-12-03T00:44:41Z",
+  "trunk_checks": [
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-03T00:44:45Z",
+      "databaseId": 47005789825,
+      "event": "push",
+      "headBranch": "trunk",
+      "headSha": "63aac45d4e1c7a82dcd83183c1c75887c09f78e6",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/47005789825",
+      "workflowName": "CI"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-03T00:44:45Z",
+      "databaseId": 47005789633,
+      "event": "push",
+      "headBranch": "trunk",
+      "headSha": "63aac45d4e1c7a82dcd83183c1c75887c09f78e6",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/47005789633",
+      "workflowName": "Effort portability"
+    }
+  ]
+}
