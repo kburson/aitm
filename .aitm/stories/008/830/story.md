@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 830
 title: "[External adapters F04 warning sink ownership follow-up] Verify CI incident directory sink filesystem ownership"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/830"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [819]
 created: "2026-12-03T12:38:53Z"
-updated: "2026-12-03T13:30:11Z"
+updated: "2026-12-03T13:33:57Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
