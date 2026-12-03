@@ -1,6 +1,7 @@
 """Verify capture sequencing without a live worktree or repository."""
 
 from contextlib import contextmanager
+from dataclasses import replace
 from hashlib import sha256
 from stat import S_IMODE
 from types import SimpleNamespace
@@ -14,6 +15,7 @@ from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import StoreAnchor
 from aitm_core.models.verification import CapturedInput, CaptureManifest
 from aitm_core.verification import capture as unit
+from tests.support.bundle_filesystem import MemoryBundleFilesystem
 
 _ANCHOR = StoreAnchor(
     store_uuid="fixture-planning",
@@ -36,9 +38,9 @@ _INPUTS = ("fixtures/*.json", "src/*.py")
 @pytest.fixture
 def export_boundary(tmp_path, monkeypatch):
     root = tmp_path / "exports"
-    root.mkdir()
     explicit_root = tmp_path / "explicit-exports"
-    explicit_root.mkdir()
+    filesystem = MemoryBundleFilesystem(root)
+    filesystem.mkdir(explicit_root)
     worktree = tmp_path / "observed-worktree"
     binding = Binding(
         identity="fixture-binding",
@@ -115,8 +117,8 @@ def export_boundary(tmp_path, monkeypatch):
     outside = Mock()
     extra = Mock(side_effect=read_extra)
     discard = Mock(wraps=unit._discard)
-    stage = Mock(wraps=unit.mkdtemp)
-    real_discard = unit._discard
+    stage = Mock(wraps=filesystem.create_capture)
+    filesystem.create_capture = stage
     for name, value in {
         "_outside_worktrees": outside,
         "Workspace": Workspace,
@@ -124,35 +126,31 @@ def export_boundary(tmp_path, monkeypatch):
         "_tracked": tracked,
         "_extra_paths": extra_paths,
         "_read_extra": extra,
-        "gettempdir": lambda: str(root),
+        "BUNDLE_FILESYSTEM": filesystem,
         "_discard": discard,
-        "mkdtemp": stage,
     }.items():
         monkeypatch.setattr(unit, name, value)
 
-    try:
-        yield SimpleNamespace(
-            root=root,
-            explicit_root=explicit_root,
-            worktree=worktree,
-            binding=binding,
-            policy=policy,
-            state=state,
-            events=events,
-            outside=outside,
-            extra=extra,
-            observe_extra=read_extra,
-            discard=discard,
-            stage=stage,
-            installation=installation,
-            capture=lambda **kwargs: unit.capture_inputs(
-                installation, binding, policy, **kwargs
-            ),
-        )
-    finally:
-        for parent in (root, explicit_root):
-            for export in parent.iterdir():
-                real_discard(export)
+    return SimpleNamespace(
+        root=root,
+        explicit_root=explicit_root,
+        worktree=worktree,
+        binding=binding,
+        policy=policy,
+        state=state,
+        filesystem=filesystem,
+        lock=Workspace(installation).lock,
+        events=events,
+        outside=outside,
+        extra=extra,
+        observe_extra=read_extra,
+        discard=discard,
+        stage=stage,
+        installation=installation,
+        capture=lambda **kwargs: unit.capture_inputs(
+            installation, binding, policy, **kwargs
+        ),
+    )
 
 
 @pytest.mark.parametrize("parent", ["default", "explicit"])
@@ -196,18 +194,18 @@ def test_capture_exports_exact_sorted_private_bytes_and_manifest(
     )
 
     assert result.manifest == expected
-    assert (
-        result.directory.parent == expected_parent
-        and S_IMODE(result.directory.stat().st_mode) == 0o700
-    )
-    assert (result.directory / "manifest.json").read_bytes() == expected.content
-    assert S_IMODE((result.directory / "manifest.json").stat().st_mode) == 0o444
-    assert (result.source_directory / _TRACKED).read_bytes() == _TRACKED_BYTES
-    assert S_IMODE((result.source_directory / _TRACKED).stat().st_mode) == 0o555
-    assert (result.source_directory / _EXTRA).read_bytes() == _EXTRA_BYTES
-    assert S_IMODE((result.source_directory / _EXTRA).stat().st_mode) == 0o444
+    filesystem = case.filesystem
+    assert result.directory.parent == expected_parent
+    assert S_IMODE(filesystem.directories[result.directory].mode) == 0o700
+    for root, path, data, mode in (
+        (result.directory, "manifest.json", expected.content, 0o444),
+        (result.source_directory, _TRACKED, _TRACKED_BYTES, 0o555),
+        (result.source_directory, _EXTRA, _EXTRA_BYTES, 0o444),
+    ):
+        file = filesystem.files[root / path]
+        assert file.data == data and S_IMODE(file.info.mode) == mode
     assert all(
-        S_IMODE(path.stat().st_mode) == 0o555
+        S_IMODE(filesystem.directories[path].mode) == 0o555
         for path in (
             result.source_directory,
             result.source_directory / "src",
@@ -221,6 +219,31 @@ def test_capture_exports_exact_sorted_private_bytes_and_manifest(
     assert len(reads) == 3
     case.outside.assert_called_once_with(case.installation, expected_parent)
     case.discard.assert_not_called()
+
+
+def test_capture_reads_pinned_blobs_even_when_export_ignore_is_declared(
+    export_boundary, monkeypatch
+):
+    case = export_boundary
+    tracked = {
+        ".gitattributes": f"{_TRACKED} export-ignore\n".encode(),
+        _TRACKED: b"exact\x00\n",
+    }
+    monkeypatch.setattr(
+        unit, "_tracked", lambda *_: {".gitattributes": False, _TRACKED: True}
+    )
+
+    def read_blobs(tree, paths):
+        assert case.state.held and tree == _CURRENT.tree
+        assert paths == tuple(tracked)
+        return tracked
+
+    case.installation.repository.read_blobs = read_blobs
+    result = case.capture()
+    assert {
+        path: case.filesystem.files[result.source_directory / path].data
+        for path in tracked
+    } == tracked
 
 
 @pytest.mark.parametrize(
@@ -266,7 +289,8 @@ def test_capture_refuses_unqualified_destination_before_export(export_boundary, 
 
     case.stage.assert_not_called()
     case.discard.assert_not_called()
-    assert not list(case.root.iterdir())
+    with case.filesystem.open(case.root) as directory:
+        assert not directory.names()
 
 
 @pytest.mark.parametrize("change", ["extra-membership", "extra-bytes", "source"])
@@ -293,8 +317,52 @@ def test_capture_discards_export_when_input_observations_drift(export_boundary, 
     with pytest.raises(unit.CaptureUnavailable, match=expected):
         case.capture()
 
-    case.stage.assert_called_once_with(prefix="aitm-capture-", dir=case.root)
+    case.stage.assert_called_once_with(case.root)
     assert case.discard.call_count == 1
     (attempted,) = case.discard.call_args.args
     assert attempted.parent == case.root
-    assert not attempted.exists() and not list(case.root.iterdir())
+    assert attempted not in case.filesystem.directories
+    with case.filesystem.open(case.root) as directory:
+        assert not directory.names()
+
+
+@pytest.mark.parametrize(
+    "tamper",
+    ("directory", "hardlink", "forged-manifest", "changed-extra", "changed-source"),
+)
+def test_capture_refuses_tampered_bundle_or_drifted_inputs_on_fake_filesystem(
+    export_boundary, tamper
+):
+    case = export_boundary
+    filesystem = case.filesystem
+    exported = case.capture()
+    root = exported.source_directory
+
+    def applicable():
+        with case.lock():
+            return unit.capture_applicable(
+                case.installation, case.binding, case.policy, exported
+            )
+
+    assert applicable()
+    if tamper == "directory":
+        filesystem.mkdir(root / "unexpected", 0o555)
+    elif tamper == "hardlink":
+        path = root / _TRACKED
+        entry = filesystem.files[path]
+        filesystem.files[path] = replace(entry, info=replace(entry.info, links=2))
+    elif tamper == "forged-manifest":
+        forged = exported.manifest.model_copy(
+            update={"entries": exported.manifest.entries[:1]}
+        )
+        filesystem.discard(root / "src")
+        receipt = exported.directory / "manifest.json"
+        filesystem.files[receipt] = replace(
+            filesystem.files[receipt], data=forged.content
+        )
+        exported = replace(exported, manifest=forged)
+    elif tamper == "changed-extra":
+        case.state.data = b"mutated original input"
+    else:
+        case.state.source = _PRIOR
+    assert applicable() is False

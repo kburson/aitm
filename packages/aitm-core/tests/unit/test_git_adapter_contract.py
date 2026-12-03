@@ -447,14 +447,13 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
     endpoint = "/fixture/remote with spaces"
     candidate = "refs/aitm/candidates/planning-attempt"
     monkeypatch.setattr(fetch, "uuid4", lambda: SimpleNamespace(hex="attempt"))
-    replies = [(0, b"", b""), (0, b"", b""), (0, f"{endpoint}\n".encode(), b"")]
+    replies = [(0, f"{endpoint}\n".encode(), b"")]
     if not status:
         replies.extend(
             (
                 (0, f"{BEFORE}\t{PLANNING}\n".encode(), b""),
                 (0, b"", b""),
-                (1, b"", b""),
-                (0, BEFORE.encode() + b"\n", b""),
+                (0, f"{candidate}\0{BEFORE}\0\n".encode(), b""),
             )
         )
     else:
@@ -464,9 +463,7 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
     respond(*replies)
     result = fetch._fetch(repo, "origin", PLANNING, "planning")
     argv = [call[0][3:] for call in calls]
-    assert argv[:4] == [
-        ("check-ref-format", "refs/remotes/origin/HEAD"),
-        ("check-ref-format", PLANNING),
+    assert argv[:2] == [
         ("remote", "get-url", "--", "origin"),
         ("ls-remote", "--refs", "--exit-code", "--", endpoint, PLANNING),
     ]
@@ -479,12 +476,19 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
         assert result.observation.observed_commit is None
     else:
         assert result.observation.observed_commit == BEFORE and result.ref == candidate
-        assert argv[4][-3:] == ("--", endpoint, f"+{PLANNING}:{candidate}")
-        assert argv[-2:] == [
-            ("symbolic-ref", "-q", candidate),
-            ("rev-parse", "--verify", "--quiet", candidate),
-        ]
-    assert len(argv) == (7 if not status else 4)
+        assert argv[2][-3:] == ("--", endpoint, f"+{PLANNING}:{candidate}")
+        assert argv[3] == candidate_listing(candidate)
+    assert len(argv) == (4 if not status else 2)
+
+
+def candidate_listing(candidate):
+    return (
+        "for-each-ref",
+        "--count=1",
+        "--format=%(refname)%00%(objectname)%00%(symref)",
+        "--",
+        candidate,
+    )
 
 
 @pytest.mark.parametrize(
@@ -503,17 +507,36 @@ def test_typed_remote_observation_refuses_unusable_replies(
     repo, calls, respond = git_process
     endpoint = "/fixture/remote with spaces"
     respond(
-        (0, b"", b""),
-        (0, b"", b""),
         (0, f"{endpoint}\n".encode(), b""),
         (status, raw, b"untrusted stderr"),
     )
     assert GitRemoteAdapter(repo).observe_ref("origin", PLANNING) == disposition
-    assert [argv[3] for argv, _ in calls] == [
-        "check-ref-format",
-        "check-ref-format",
-        "remote",
-        "ls-remote",
+    assert [argv[3] for argv, _ in calls] == ["remote", "ls-remote"]
+
+
+def test_remote_observation_validates_distinct_ref_and_nontrivial_route(git_process):
+    from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    target, route, endpoint = (
+        "refs/heads/nondefault+ref",
+        "team/deployed+route",
+        "/fixture",
+    )
+    respond(
+        (0, b"", b""),
+        (0, b"", b""),
+        (0, f"{endpoint}\n".encode(), b""),
+        (0, f"{BEFORE}\t{target}\n".encode(), b""),
+    )
+    assert GitRemoteAdapter(repo).observe_ref(route, target) == ExactRemoteRef(
+        endpoint, target, BEFORE
+    )
+    assert [argv[3:] for argv, _ in calls] == [
+        ("check-ref-format", f"refs/remotes/{route}/HEAD"),
+        ("check-ref-format", target),
+        ("remote", "get-url", "--", route),
+        ("ls-remote", "--refs", "--exit-code", "--", endpoint, target),
     ]
 
 
@@ -523,7 +546,7 @@ def test_typed_fetch_refuses_a_moved_candidate_ref(git_process):
     repo, calls, respond = git_process
     endpoint = "/fixture/remote with spaces"
     candidate = "refs/aitm/candidates/planning-drift"
-    respond((0, b"", b""), (1, b"", b""), (0, AFTER.encode() + b"\n", b""))
+    respond((0, b"", b""), (0, f"{candidate}\0{AFTER}\0\n".encode(), b""))
     assert not GitRemoteAdapter(repo).fetch_candidate(
         ExactRemoteRef(endpoint, PLANNING, BEFORE), candidate
     )
@@ -543,9 +566,58 @@ def test_typed_fetch_refuses_a_moved_candidate_ref(git_process):
             endpoint,
             f"+{PLANNING}:{candidate}",
         ),
-        ("symbolic-ref", "-q", candidate),
-        ("rev-parse", "--verify", "--quiet", candidate),
+        candidate_listing(candidate),
     ]
+
+
+@pytest.mark.parametrize(
+    ("reply", "fallback", "error"),
+    [
+        ("{candidate}\0{oid}\0refs/heads/main\n", (), ValidationRejected),
+        ("{candidate}\0malformed\0\n", (), GitCommandError),
+        ("{candidate}\0{oid}\0\nextra\n", (), GitCommandError),
+        ("foreign\0{oid}\0\n", (), GitCommandError),
+        ("", ((0, b"refs/heads/gone\n", b""),), ValidationRejected),
+        ("", ((1, b"", b""), (1, b"", b"")), None),
+        ("{candidate}/child\0{oid}\0\n", ((1, b"", b""), (1, b"", b"")), None),
+    ],
+    ids=(
+        "symbolic",
+        "malformed-oid",
+        "multiple-rows",
+        "foreign-ref",
+        "dangling",
+        "missing",
+        "child-ref-only",
+    ),
+)
+def test_typed_fetch_refuses_uncertain_candidate_identity(
+    git_process, reply, fallback, error
+):
+    from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    candidate = "refs/aitm/candidates/planning-readback"
+    respond(
+        (0, b"", b""),
+        (0, reply.format(candidate=candidate, oid=BEFORE).encode(), b""),
+        *fallback,
+    )
+    endpoint = ExactRemoteRef("/fixture", PLANNING, BEFORE)
+    if error:
+        with pytest.raises(error):
+            GitRemoteAdapter(repo).fetch_candidate(endpoint, candidate)
+    else:
+        assert not GitRemoteAdapter(repo).fetch_candidate(endpoint, candidate)
+    observed = [argv[3:] for argv, _ in calls]
+    assert observed[1] == candidate_listing(candidate)
+    assert (
+        observed[2:]
+        == [
+            ("symbolic-ref", "-q", candidate),
+            ("rev-parse", "--verify", "--quiet", candidate),
+        ][: len(fallback)]
+    )
 
 
 @pytest.mark.parametrize("push_status", [0, 1])
