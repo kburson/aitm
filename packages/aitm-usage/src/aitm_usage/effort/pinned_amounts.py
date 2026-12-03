@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from ..pricing import _validate_rate
 from ..types import _unique_fields
 from .export import render_export
+from .filesystem import EffortFilesystem, select_effort_filesystem
 from .receipts import require_digest
 from .rollup import _union
 from .store import EffortError
@@ -62,12 +63,14 @@ def _day(raw: str) -> date:
     return date.fromisoformat(raw)
 
 
-def load_comparison_rates(path: Path, expected_sha256: str) -> ComparisonRates:
+def load_comparison_rates(
+    path: Path, expected_sha256: str, *, filesystem: EffortFilesystem | None = None
+) -> ComparisonRates:
     """Verify canonical rate-card bytes against the caller's reviewed digest."""
     try:
         require_digest(expected_sha256)
-        with path.open("rb") as stream:
-            raw = stream.read(_MAX_RATE_BYTES + 1)
+        fs = select_effort_filesystem() if filesystem is None else filesystem
+        raw = fs.read_bounded(path, _MAX_RATE_BYTES + 1)
         if len(raw) > _MAX_RATE_BYTES or sha256(raw).hexdigest() != expected_sha256:
             raise ValueError("Unexpected rate-card bytes")
         fields = json.loads(raw, object_pairs_hook=_unique_fields)
