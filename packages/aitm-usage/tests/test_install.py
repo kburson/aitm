@@ -411,9 +411,13 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
     monkeypatch.setattr(recovery, "_private_child", child)
     monkeypatch.setattr(recovery, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(recovery, "_swap_store", swap)
-    host = SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    monkeypatch.setattr(
+        recovery, "os", SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    )
+    monkeypatch.setattr(
+        scopes, "_filesystem", SimpleNamespace(list_entries=lambda fd: tuple(files[fd]))
+    )
     for module in (recovery, scopes):
-        monkeypatch.setattr(module, "os", host)
         monkeypatch.setattr(module, "_read_private", read_private)
 
     state = SimpleNamespace(
