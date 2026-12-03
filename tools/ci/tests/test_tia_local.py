@@ -6,6 +6,7 @@ import sys
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from tia import local
@@ -194,12 +195,17 @@ def test_unsupported_capability_refuses_before_pytest(checkout, monkeypatch, cap
     workflow, base = checkout
     repo = workflow.root
     monkeypatch.chdir(repo)
-    monkeypatch.setattr(local.platform, "system", lambda: "Windows")
+    probe = Mock(side_effect=local.Refusal("capability: unsupported host"))
+    monkeypatch.setattr(local, "_FILESYSTEM", SimpleNamespace(probe_capabilities=probe))
+    plan = Mock(side_effect=AssertionError("unsupported capability reached collection"))
+    monkeypatch.setattr(local, "_plan", plan)
     assert local.main(["--base", base, "--run"]) == 2
     data = json.loads(capsys.readouterr().out)
     assert data["plan"]["mode"] == "unavailable"
-    assert any("capability" in reason for reason in data["plan"]["reasons"])
+    assert data["plan"]["reasons"] == ["capability: unsupported host"]
     assert data["result"]["executed"] == 0
+    probe.assert_called_once()
+    plan.assert_not_called()
 
 
 def test_missing_child_is_not_a_local_pass(checkout):
@@ -333,7 +339,12 @@ def test_native_fixtures_avoid_the_shared_temporary_ancestor(
     private = tmp_path / "chosen-cache" / "private"
     seen = []
 
-    def scratch(root):
+    def scratch(root, *, prefix, checkout_error):
+        assert prefix == "aitm-tia-local-"
+        assert (
+            checkout_error
+            == "runtime: temporary directory must be outside the checkout"
+        )
         seen.append(root)
         return nullcontext(private)
 
@@ -359,11 +370,19 @@ def test_native_fixtures_avoid_the_shared_temporary_ancestor(
 
 
 def test_portable_capability_probe_on_private_filesystem(tmp_path, monkeypatch):
-    monkeypatch.setattr(local.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(local, "__file__", str(tmp_path / "tools/ci/tia/local.py"))
+    _write(
+        tmp_path,
+        f"{_PRODUCT}/src/aitm_usage/host_fs.py",
+        "raise AssertionError('candidate Python ran in the planner')\n",
+    )
+    launch = Mock(side_effect=AssertionError("capability check started a process"))
+    monkeypatch.setattr(subprocess, "Popen", launch)
     probe_root = tmp_path / "private"
     probe_root.mkdir(mode=0o700)
-    local._capabilities(probe_root)
+    local._FILESYSTEM.probe_capabilities(probe_root)
     assert list(probe_root.iterdir()) == []
+    launch.assert_not_called()
 
 
 def test_stock_runner_accepts_only_the_exact_darwin_procfs_skip(monkeypatch):
@@ -404,17 +423,17 @@ def test_stock_runner_accepts_only_the_exact_darwin_procfs_skip(monkeypatch):
     assert local._profile_result(invocation, rows)["errors"]
 
 
-def test_capability_probe_does_not_execute_checkout_python(tmp_path, monkeypatch):
-    launcher = tmp_path / "tools/ci/tia/local.py"
-    monkeypatch.setattr(local, "__file__", str(launcher))
-    _write(
-        tmp_path,
-        f"{_PRODUCT}/src/aitm_usage/host_fs.py",
-        "raise AssertionError('candidate Python ran in the planner')\n",
-    )
-    private = tmp_path / "probe"
-    private.mkdir(mode=0o700)
+def test_capability_probe_does_not_execute_checkout_python(monkeypatch):
+    private = Path("/fixture/private")
+    probe = Mock()
+    command = Mock(side_effect=AssertionError("workflow started a process"))
+    monkeypatch.setattr(local, "_FILESYSTEM", SimpleNamespace(probe_capabilities=probe))
+    monkeypatch.setattr(local, "_capture", command)
+
     local._capabilities(private)
+
+    probe.assert_called_once_with(private)
+    command.assert_not_called()
 
 
 def test_profile_receipt_validation_imports_without_pythonpath():

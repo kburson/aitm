@@ -2644,7 +2644,7 @@ tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_reads_raw_index_pat
 tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_refuses_selected_runtime_without_offline_profile	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_bad_base_ref_reports_unavailable	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_candidate_collection_that_mutates_copy_is_refused	systems-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	systems-integration	yes	yes
+tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_local_dirty_snapshot_never_mints_hosted_proof	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_missing_child_is_not_a_local_pass	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_native_fixtures_avoid_the_shared_temporary_ancestor	fast-unit	yes	yes

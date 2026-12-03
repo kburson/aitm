@@ -22,21 +22,30 @@ class InvocationFiles:
         return self.root / "receipt.json"
 
 
+_SCRATCH_OUTSIDE_CHECKOUT = "runtime: temporary directory must be outside the checkout"
+
+
 class RuntimeFilesystem:
     def __init__(self, snapshots: SnapshotFilesystem):
         self._snapshots = snapshots
 
     @contextmanager
-    def scratch(self, checkout: Path) -> Iterator[Path]:
+    def scratch(
+        self,
+        checkout: Path,
+        *,
+        prefix: str = "aitm-tia-local-",
+        checkout_error: str = _SCRATCH_OUTSIDE_CHECKOUT,
+    ) -> Iterator[Path]:
         # Keep unrelated activity in shared temporary storage away from the
         # ancestors used by native custody fixtures.
         cache = Path.home() / "Library/Caches"
         root = (cache if cache.is_dir() else Path(gettempdir())).resolve()
         _checked(
             not root.is_relative_to(checkout),
-            "runtime: temporary directory must be outside the checkout",
+            checkout_error,
         )
-        with TemporaryDirectory(prefix="aitm-tia-local-", dir=root) as path:
+        with TemporaryDirectory(prefix=prefix, dir=root) as path:
             yield Path(path)
 
     def create_runtime(self, directory: Path) -> None:
