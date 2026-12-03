@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -12,9 +13,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from uuid import uuid4
 
 from tools.board_sync.graphql_reads import BoardGraphQLReads, Query
 from tools.ci.github_transport import GhTransport
+from tools.ci.path_map import TrustedGit
 
 REPOSITORY = "kburson/aitm"
 BRANCH = "refs/heads/planning"
@@ -152,44 +155,70 @@ class PlanningGit:
         *,
         executable: Path | None = None,
         run: Callable[..., bytes] | None = None,
+        objects: TrustedGit | None = None,
     ):
         if executable is not None and not executable.is_absolute():
             raise ValueError("Expected an absolute planning Git executable")
         self._executable = "git" if executable is None else str(executable)
         self._run = command if run is None else run
+        self._objects = objects
 
     def _git(self, *args: str) -> str:
         return self._run(self._executable, *args).decode()
 
+    def _reader(self) -> TrustedGit:
+        if self._objects is None:
+            executable = shutil.which(self._executable)
+            if executable is None:
+                raise RuntimeError("Planning Git is unavailable")
+            self._objects = TrustedGit(
+                Path.cwd(), executable=Path(executable).resolve(strict=True)
+            )
+        return self._objects
+
     def fetch(self, remote: str, ref: str) -> str:
-        if remote.startswith("-"):
-            raise ValueError("Planning remote must be a Git remote name or URL")
+        if (
+            remote.startswith("-")
+            or not re.fullmatch(r"[A-Za-z0-9/_.-]+", ref)
+            or ref.startswith("-")
+        ):
+            raise ValueError("Planning remote and ref must be literal names")
         depth = (
             ("--depth=1",)
             if self._git("rev-parse", "--is-shallow-repository").strip() == "true"
             else ()
         )
-        self._git("fetch", "--no-tags", *depth, remote, ref)
-        pin = self._git("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
+        destination = f"refs/aitm/board-fetch/{uuid4().hex}"
+        try:
+            self._git(
+                "fetch",
+                "--no-tags",
+                "--no-write-fetch-head",
+                *depth,
+                remote,
+                f"{ref}:{destination}",
+            )
+            pin = self._reader().private_commit(destination)
+        finally:
+            self._git("update-ref", "-d", destination)
         if not re.fullmatch(r"[0-9a-f]{40}", pin):
             raise ValueError("Expected an exact planning commit")
         return pin
 
     def tree(self, pin: str, *paths: str) -> tuple[PlanningEntry, ...]:
-        listing = self._git("ls-tree", "-r", "-z", pin, "--", *paths)
-        entries = []
-        for entry in listing.rstrip("\0").split("\0"):
-            if not entry:
-                continue
-            metadata, path = entry.split("\t", 1)
-            mode, kind, blob = metadata.split()
-            entries.append(PlanningEntry(path, mode, kind, blob))
-        return tuple(entries)
+        return tuple(
+            PlanningEntry(entry.path.decode(), entry.mode, entry.kind, entry.object_id)
+            for entry in self._reader().entries(pin, *paths)
+        )
 
     def read(self, entry: PlanningEntry) -> str:
-        if entry.mode != "100644" or entry.kind != "blob":
+        if (
+            entry.mode != "100644"
+            or entry.kind != "blob"
+            or not re.fullmatch(r"[0-9a-f]{40}", entry.oid)
+        ):
             raise ValueError(f"Expected a regular file at {entry.path}")
-        return self._git("cat-file", "blob", entry.oid)
+        return self._reader().blob(entry.oid).decode()
 
 
 def read_planning_files(
