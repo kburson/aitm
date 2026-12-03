@@ -1,14 +1,17 @@
+import os
 import stat
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from subprocess import CompletedProcess
 from types import SimpleNamespace
 
 import pytest
 
-from aitm_core.reviews import portable
+from aitm_core.reviews import patches
 from aitm_core.reviews.patches import validate_patch
 from aitm_core.reviews.portable import ReviewError, reconstruct_bundle
+from aitm_core.store import objects
 from tests.support.bundle_filesystem import MemoryBundleFilesystem
 
 ARTIFACT = ".aitm/design/fixture.md"
@@ -69,10 +72,15 @@ def bundle(monkeypatch):
         fs.write(root, path, raw, mode=0o644)
 
     def apply(work, artifact, patch):
-        fs.files.pop(work / artifact, None)
-        fs.write(work, artifact, {CREATE: BASE, EDIT: FINAL}[patch], mode=0o644)
+        assert artifact == ARTIFACT and work != root
+        previous, revised = {CREATE: (None, BASE), EDIT: (BASE, FINAL)}[patch]
+        existing = fs.files.pop(work / artifact, None)
+        assert (existing.data if existing else None) == previous
+        fs.write(work, artifact, revised, mode=0o644)
 
-    monkeypatch.setattr(portable, "apply_patch", apply)
+    monkeypatch.setattr(
+        patches, "GitRuntime", lambda: SimpleNamespace(apply_patch=apply)
+    )
     return SimpleNamespace(
         fs=fs,
         root=root,
@@ -202,3 +210,33 @@ def test_refuses_a_symlink_as_bundle_root(bundle):
     bundle.fs.files[alias] = replace(entry, info=replace(entry.info, mode=stat.S_IFLNK))
     with pytest.raises(ReviewError, match="review directory"):
         reconstruct_bundle(f"{alias}/", filesystem=bundle.fs)
+
+
+def test_git_patch_adapter_sends_exact_bytes_in_an_isolated_environment(
+    tmp_path, monkeypatch
+):
+    selected = tmp_path / "chosen git"
+    workspace = tmp_path / "workspace"
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "other"))
+    monkeypatch.setenv("HOME", str(tmp_path / "ambient home"))
+    profile = objects.GitRuntimeProfile(
+        executable=selected, environment={"GIT_WORK_TREE": "/foreign"}
+    )
+
+    def run(argv, *, cwd, input, capture_output, check, env):
+        assert tuple(argv) == (str(selected), "apply", "--whitespace=nowarn", "--", "-")
+        assert cwd == workspace
+        assert input == EDIT
+        assert capture_output and not check
+        assert env == {
+            "PATH": os.environ.get("PATH", os.defpath),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CEILING_DIRECTORIES": str(workspace.parent),
+            "LC_ALL": "C",
+        }
+        return CompletedProcess(argv, 1, b"", b" rejected \xff\n")
+
+    monkeypatch.setattr(objects.subprocess, "run", run)
+    with pytest.raises(ValueError, match=f"Git apply rejected {ARTIFACT}: rejected �"):
+        objects.GitRuntime(profile).apply_patch(workspace, ARTIFACT, EDIT)

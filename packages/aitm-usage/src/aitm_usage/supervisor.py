@@ -6,7 +6,6 @@ import plistlib
 import pwd
 import re
 import signal
-import subprocess
 import sys
 import time
 from dataclasses import dataclass, replace
@@ -29,16 +28,10 @@ from .ledger import (
 from .local_ipc import NativeStatusTransport
 from .scopes import _publish, _read_private
 from .types import _decode, _encode
+from .usage_launcher import USAGE_LAUNCHER, LaunchedChild, UsageLauncher
 
 _STOP_WAIT = 8
 _INTERVAL = 0.1
-_ENVIRONMENT = {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
-_OWNER_ENTRY = """
-import sys
-sys.path.insert(0, sys.argv.pop(1))
-from aitm_usage.supervisor import _own_child
-_own_child(sys.argv[1], sys.argv[2], int(sys.argv[3]))
-"""
 
 
 class InstallError(LedgerError):
@@ -124,7 +117,8 @@ class ServiceSupervisor:
 
     activation_timeout = 120
 
-    def __init__(self, ledger):
+    def __init__(self, ledger, *, launcher: UsageLauncher = USAGE_LAUNCHER):
+        self._launcher = launcher
         self.label = f"org.aitm.usage.{ledger.identity.project_id}"
         self.plist_directory = (
             _guard_path(ledger.root, ledger.identity.project_id).parent / "services"
@@ -252,24 +246,7 @@ class ServiceSupervisor:
             )
             record.publish(directory, label)
             try:
-                subprocess.Popen(
-                    [
-                        sys.executable,
-                        "-I",
-                        "-c",
-                        _OWNER_ENTRY,
-                        str(Path(__file__).resolve().parents[1]),
-                        str(directory.path),
-                        label,
-                        str(lease.fd),
-                    ],
-                    env=_ENVIRONMENT,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    start_new_session=True,
-                    pass_fds=(lease.fd,),
-                )
+                self._launcher.start_owner(directory.path, label, lease.fd)
             except OSError:
                 _remove(directory, f"{label}.pid.json")
                 raise
@@ -312,13 +289,17 @@ def _confirms_live_child(record: _Launch) -> bool:
     )
 
 
-def _status_response(child, running: _Launch | None) -> bytes | None:
+def _status_response(
+    child: LaunchedChild | None, running: _Launch | None
+) -> bytes | None:
     if child is not None and child.poll() is None and running is not None:
         return _encode(running, _Launch).encode()
     return None
 
 
-def _own_child(path: str, label: str, lease_fd: int) -> None:
+def _own_child(
+    path: str, label: str, lease_fd: int, *, launcher: UsageLauncher = USAGE_LAUNCHER
+) -> None:
     directory_path = Path(path)
     lease_path = _owner_lease(directory_path, label)
     lease = _PinnedPath(
@@ -379,24 +360,15 @@ def _own_child(path: str, label: str, lease_fd: int) -> None:
                                     "Service registration changed before restart"
                                 )
                             started = datetime.now(UTC)
-                            child = subprocess.Popen(
-                                record.arguments,
-                                env=_ENVIRONMENT,
-                                stdin=subprocess.DEVNULL,
-                            )
+                            child = launcher.start_child(record.arguments)
                             running = replace(record, pid=child.pid, started=started)
                             running.publish(directory, label, replace_pending=True)
                         _STATUS.serve_status(
                             server, lambda: _status_response(child, running), _INTERVAL
                         )
         finally:
-            if child is not None and child.poll() is None:
-                child.terminate()
-                try:
-                    child.wait(timeout=4)
-                except subprocess.TimeoutExpired:
-                    child.kill()
-                    child.wait()
+            if child is not None:
+                launcher.stop_child(child, 4)
             lease.check()
             current = _Launch.read(directory, label)
             if current is None or current.incarnation != record.incarnation:

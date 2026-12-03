@@ -60,6 +60,10 @@ class WorkspaceFilesystem(Protocol):
 
 
 class PosixWorkspaceFilesystem:
+    @staticmethod
+    def _path_parts(path: str) -> tuple[str, ...]:
+        return PurePosixPath(repository_path(path)).parts
+
     @contextmanager
     def _open_root(self, root: Path):
         if sys.platform not in {"darwin", "linux"}:
@@ -71,22 +75,38 @@ class PosixWorkspaceFilesystem:
             os.close(descriptor)
 
     @contextmanager
-    def _directory_at(self, area: int, parts: tuple[str, ...], *, create: bool = False):
+    def _directory_at(
+        self,
+        area: int,
+        parts: tuple[str, ...],
+        *,
+        create: bool = False,
+        directory_mode: int = 0o777,
+    ):
         flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
         with ExitStack() as stack:
             for part in parts:
                 if create:
                     with suppress(FileExistsError):
-                        os.mkdir(part, dir_fd=area)
+                        os.mkdir(part, directory_mode, dir_fd=area)
                 area = os.open(part, flags, dir_fd=area)
                 stack.callback(os.close, area)
             yield area
 
     @contextmanager
-    def _parent(self, root: Path, path: str, *, create: bool = False):
-        parts = PurePosixPath(repository_path(path)).parts
+    def _parent(
+        self,
+        root: Path,
+        path: str,
+        *,
+        create: bool = False,
+        directory_mode: int = 0o777,
+    ):
+        parts = self._path_parts(path)
         with self._open_root(root) as area:
-            with self._directory_at(area, parts[:-1], create=create) as parent:
+            with self._directory_at(
+                area, parts[:-1], create=create, directory_mode=directory_mode
+            ) as parent:
                 yield parent, parts[-1]
 
     def _read_at(

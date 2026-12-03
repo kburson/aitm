@@ -4,10 +4,11 @@ import json
 from dataclasses import replace
 from hashlib import sha1
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from aitm_core.reviews import portable
+from aitm_core.reviews import patches
 from aitm_core.reviews.native import validate_bundle
 from aitm_core.reviews.policy import ReviewPolicy
 from aitm_core.reviews.portable import ReviewError
@@ -71,7 +72,9 @@ def test_native_mapping(monkeypatch, no_processes):
         filesystem.write(workspace, path, revised, mode=0o644)
         observed.add(patch)
 
-    monkeypatch.setattr(portable, "apply_patch", apply)
+    monkeypatch.setattr(
+        patches, "GitRuntime", lambda: SimpleNamespace(apply_patch=apply)
+    )
     native = root / "native"
     filesystem.mkdir(native)
     manifest_path = native / f"{REVIEW}-review-manifest.md"
