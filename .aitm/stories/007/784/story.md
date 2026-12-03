@@ -37,3 +37,5 @@ Route `_write_runtime_file`, launch agent definition write/replace/remove and in
 - [ ] Independently review the exact signed candidate and verify landed trunk.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:30:07Z` and the exact landed tree.
