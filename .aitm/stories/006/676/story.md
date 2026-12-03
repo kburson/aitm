@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 676
 title: "[External adapters H10] Qualify authenticated GraphQL board operations"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/676"
 parent: 642
 children: []
 blocking: [696]
 blocked-by: [669, 670, 671]
 created: "2026-12-02T14:37:03Z"
-updated: "2026-12-03T23:39:33Z"
+updated: "2026-12-03T23:41:47Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -46,3 +46,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 ## Qualification hold
 
 The [credentialless GraphQL preparation](https://github.com/kburson/aitm/pull/775) passed its fake-provider checks. Live qualification awaits approved pre-existing issue, project field and isolated nondefault branch fixtures, a scoped credential, exclusive fixture custody and approval to retain the probe and compensating branch history. No live qualification or fixture writes ran.
+
+[Independent source review](plan/source-review.md).
