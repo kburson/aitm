@@ -78,7 +78,7 @@ class TiaRepository:
         if keep_tool_path:
             paths.append(os.environ["PATH"])
         monkeypatch.setenv("PATH", os.pathsep.join(paths))
-        monkeypatch.setattr(git_module, "_run_git", self.run)
+        monkeypatch.setattr(git_module.GitReader, "_run_git", staticmethod(self.run))
         monkeypatch.setattr(git_module, "shutil", SimpleNamespace(which=self.which))
 
     def which(self, name, *, path):
