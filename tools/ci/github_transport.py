@@ -5,6 +5,7 @@ import math
 import os
 import re
 import select
+import shutil
 import subprocess
 import time
 from collections.abc import Mapping
@@ -12,7 +13,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryFile
 from typing import NamedTuple, Protocol
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 HOST = "github.com"
 API_HOST = f"api.{HOST}"
@@ -227,6 +228,47 @@ class GhTransport:
         self._max_bytes = max_bytes
         self._max_pages = max_pages
 
+    @classmethod
+    def from_cli(
+        cls,
+        repository: str,
+        *,
+        runner: Runner = run_bounded,
+        max_bytes: int = 16 * 1024 * 1024,
+    ) -> "GhTransport":
+        """Carry the current GitHub.com CLI authentication into bounded reads."""
+        command = shutil.which("gh")
+        if command is None:
+            raise GitHubTransportError("command", "GitHub CLI is unavailable")
+        executable = Path(command).absolute()
+        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        if not token:
+            output = run_bounded(
+                (str(executable), "auth", "token", "--hostname", HOST),
+                body=None,
+                credentials={**os.environ, "GH_HOST": HOST, "GH_PROMPT_DISABLED": "1"},
+                timeout=90,
+                limit=4096,
+            )
+            if output.returncode != 0:
+                raise GitHubTransportError(
+                    "authentication", "GitHub.com CLI credential is unavailable"
+                )
+            try:
+                token = output.stdout.decode("ascii").strip()
+            except UnicodeError:
+                raise GitHubTransportError(
+                    "authentication", "GitHub.com CLI credential is invalid"
+                ) from None
+        try:
+            return cls(
+                executable, repository, token, runner=runner, max_bytes=max_bytes
+            )
+        except ValueError:
+            raise GitHubTransportError(
+                "configuration", "invalid GitHub CLI configuration"
+            ) from None
+
     def _endpoint(self, endpoint: str) -> str:
         if endpoint:
             try:
@@ -283,25 +325,50 @@ class GhTransport:
             raise GitHubTransportError("byte-limit", "GitHub byte limit exceeded")
         return _response(output), len(output.stdout)
 
-    def rest(self, endpoint: str = "") -> bytes:
+    def rest(self, endpoint: str = "", *, max_body: int | None = None) -> bytes:
+        limit = self._max_bytes
+        if max_body is not None:
+            if max_body <= 0:
+                raise ValueError("invalid GitHub body limit")
+            # Bound the included HTTP headers as well as the binary body.
+            limit = min(limit, max_body + 65536)
         response, _ = self._request(
-            "GET",
-            self._endpoint(endpoint),
-            time.monotonic() + self._timeout,
-            self._max_bytes,
+            "GET", self._endpoint(endpoint), time.monotonic() + self._timeout, limit
         )
+        if max_body is not None and len(response.body) > max_body:
+            raise GitHubTransportError("byte-limit", "GitHub byte limit exceeded")
         return response.body
 
-    def rest_pages(self, endpoint: str = "") -> tuple[object, ...]:
+    def rest_pages(
+        self, endpoint: str = "", *, repository_id: int | None = None
+    ) -> tuple[object, ...]:
         path = self._endpoint(endpoint)
-        page_path = urlsplit(path).path
+        initial = urlsplit(path)
+        page_path = initial.path
         allowed_paths = {f"/{page_path}"}
-        if self._repository_id is not None:
+        if repository_id is None:
+            repository_id = self._repository_id
+        elif (
+            type(repository_id) is not int
+            or repository_id <= 0
+            or self._repository_id not in (None, repository_id)
+        ):
+            raise GitHubTransportError(
+                "pagination", "invalid GitHub pagination repository ID"
+            )
+        if repository_id is not None:
             suffix = page_path.removeprefix(self._endpoint(""))
-            allowed_paths.add(f"/repositories/{self._repository_id}{suffix}")
+            allowed_paths.add(f"/repositories/{repository_id}{suffix}")
+        filters, pages_requested = _pagination_query(initial.query)
+        if not pages_requested:
+            pages_requested = ["1"]
+        if len(pages_requested) != 1 or not re.fullmatch(
+            r"[1-9][0-9]{0,8}", pages_requested[0]
+        ):
+            raise GitHubTransportError("pagination", "invalid initial GitHub page")
+        page_number = int(pages_requested[0])
         deadline = time.monotonic() + self._timeout
         remaining = self._max_bytes
-        seen = {path}
         pages = []
         for _ in range(self._max_pages):
             response, size = self._request("GET", path, deadline, remaining)
@@ -310,8 +377,8 @@ class GhTransport:
             links = _next_links(response.headers.get("link", ""))
             if not links:
                 return tuple(pages)
-            path = _next_page(links, page_path, allowed_paths, seen)
-            seen.add(path)
+            page_number += 1
+            path = _next_page(links, page_path, allowed_paths, filters, page_number)
         raise GitHubTransportError(
             "pagination", "GitHub pagination page limit exceeded"
         )
@@ -365,8 +432,20 @@ def _next_links(header: str) -> list[str]:
     return links
 
 
+def _pagination_query(query: str) -> tuple[list[tuple[str, str]], list[str]]:
+    pairs = parse_qsl(query, keep_blank_values=True)
+    return (
+        sorted((key, value) for key, value in pairs if key != "page"),
+        [value for key, value in pairs if key == "page"],
+    )
+
+
 def _next_page(
-    links: list[str], path: str, allowed_paths: set[str], seen: set[str]
+    links: list[str],
+    path: str,
+    allowed_paths: set[str],
+    filters: list[tuple[str, str]],
+    page_number: int,
 ) -> str:
     if len(links) != 1 or _unsafe_reference(links[0]):
         raise GitHubTransportError("pagination", "invalid GitHub pagination link")
@@ -376,17 +455,15 @@ def _next_page(
         raise GitHubTransportError(
             "pagination", "invalid GitHub pagination link"
         ) from None
+    target_filters, target_pages = _pagination_query(target.query)
     if (
         target.scheme != "https"
         or target.netloc != API_HOST
         or target.path not in allowed_paths
+        or target_filters != filters
+        or target_pages != [str(page_number)]
     ):
         raise GitHubTransportError(
             "pagination", "GitHub pagination link changed target"
         )
-    result = path + (f"?{target.query}" if target.query else "")
-    if result in seen:
-        raise GitHubTransportError(
-            "pagination", "GitHub pagination link repeats a page"
-        )
-    return result
+    return f"{path}?{target.query}"
