@@ -7,7 +7,7 @@ state: "done"
 issue: "https://github.com/kburson/aitm/issues/779"
 parent: 642
 children: []
-blocking: [695]
+blocking: [695, 813]
 blocked-by: [666, 693]
 created: "2026-12-03T07:08:48Z"
 updated: "2026-12-03T08:59:44Z"
