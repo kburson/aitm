@@ -126,20 +126,18 @@ def test_compare_limit_cannot_narrow_the_suite(tmp_path, capsys):
 
 def test_workflow_uses_the_base_selector_and_cancels_a_superseded_run():
     assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in WORKFLOW
-    assert 'git show "$BASE:tools/ci/path_map.py"' in WORKFLOW
-    assert 'git show "$BASE:tools/ci/path_map.json"' in WORKFLOW
-    assert WORKFLOW.count('--base "$BASE" --candidate "$GITHUB_SHA"') == 2
+    assert "ref: ${{ env.CI_BOOTSTRAP_REVISION }}" in WORKFLOW
+    assert 'test "$CHECKED_OUT" = "$CI_BOOTSTRAP_REVISION"' in WORKFLOW
+    assert 'test "$BASE_CHECKED_OUT" = "$BASE"' in WORKFLOW
+    assert 'test "$CHECKED_OUT" = "$GITHUB_SHA"' in WORKFLOW
+    assert WORKFLOW.count('ci_bootstrap.py"') == 2
+    assert '--repository "$RUNNER_TEMP/aitm-ci-tested"' in WORKFLOW
+    assert '--base "$BASE" --head "$PR_HEAD"' in WORKFLOW
     assert WORKFLOW.index("Restore the full-suite stamp") < WORKFLOW.index(
         "Run parallel behavior suite and retain exact coverage"
     )
     assert "steps.full-once.outputs.hit != 'true'" in WORKFLOW
     assert "steps.qualify.outputs.cache_key" in WORKFLOW
-    diff = "git diff --name-only --no-renames --diff-filter=ACDMRTUXB"
-    assert WORKFLOW.count(diff) == 2
-    assert f'{diff} "$BASE" FETCH_HEAD' in WORKFLOW
-    assert f'{diff} "$BASE" HEAD' in WORKFLOW
-    assert "refs/pull/${PR_NUMBER}/merge" in WORKFLOW
-    assert 'test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"' in WORKFLOW
     assert "compare/${BASE}" not in WORKFLOW
 
 
@@ -354,7 +352,7 @@ def test_copied_base_selector_runs_in_isolated_python(tmp_path, monkeypatch):
     changed.write_text("tools/ci/path_map.py\n")
     monkeypatch.setenv("PYTHONPATH", str(candidate))
 
-    assert 'python3 -I "$out/base-path-map.py"' in WORKFLOW
+    assert WORKFLOW.count('python3 -I "$RUNNER_TEMP/aitm-ci-bootstrap/') == 2
     result = subprocess.run(
         [sys.executable, "-I", copied, "--map", policy, "--changed-from", changed],
         cwd=candidate,
