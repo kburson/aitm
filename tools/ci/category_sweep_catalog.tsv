@@ -2647,8 +2647,8 @@ tools/ci/tests/test_tia_local.py::test_candidate_collection_that_mutates_copy_is
 tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_local_dirty_snapshot_never_mints_hosted_proof	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_missing_child_is_not_a_local_pass	systems-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_native_fixtures_avoid_the_shared_temporary_ancestor	local-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_nested_pytest_cache_stays_outside_bound_source	systems-integration	yes	yes
+tools/ci/tests/test_tia_local.py::test_native_fixtures_avoid_the_shared_temporary_ancestor	fast-unit	yes	yes
+tools/ci/tests/test_tia_local.py::test_nested_pytest_cache_stays_outside_bound_source	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_portable_capability_probe_on_private_filesystem	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_profile_receipt_validation_imports_without_pythonpath	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_selected_run_reports_real_failure_and_plan_identity	systems-integration	yes	yes
@@ -3352,3 +3352,4 @@ packages/aitm-usage/tests/test_monitor_inventory.py::test_grok_inventory_routes_
 tools/ci/tests/test_tia_local.py::test_collection_uses_the_same_verified_bytes_for_policy_and_control_digests	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_plan_uses_candidate_verified_edges_or_falls_back[verified]	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_plan_uses_candidate_verified_edges_or_falls_back[refused]	fast-unit	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_runtime_workspace_binds_observer_cache_and_receipt	local-integration	yes	yes
