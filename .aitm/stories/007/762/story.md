@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 762
 title: "[External adapters H02 follow-up] Route live CI incident and advisory evidence through typed REST"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/762"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [668]
 created: "2026-12-03T06:41:23Z"
-updated: "2026-12-03T06:43:05Z"
+updated: "2026-12-03T06:49:15Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}

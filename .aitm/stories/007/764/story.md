@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 764
 title: "[External adapters F01 follow-up] Route Core sync recovery receipts through the filesystem adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/764"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [658, 659]
 created: "2026-12-03T06:41:46Z"
-updated: "2026-12-03T06:43:05Z"
+updated: "2026-12-03T06:49:15Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
