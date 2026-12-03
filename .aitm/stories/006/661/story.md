@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 661
 title: "[External adapters F05] Put Usage private paths and ACLs behind the host adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/661"
 parent: 642
 children: []
 blocking: [664, 666, 692]
 blocked-by: [647]
 created: "2026-12-02T14:36:53Z"
-updated: "2026-12-03T04:16:44Z"
+updated: "2026-12-03T04:29:57Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
