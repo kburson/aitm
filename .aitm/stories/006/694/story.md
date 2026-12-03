@@ -46,3 +46,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Later transport and macOS observer probes](plan/file-transport-follow-up.md). Linux helper accounting and Windows NTFS accounting are delivered. Grouped limits and complete macOS accounting remain open.
 
 [G11 landed budget evidence](plan/g11-budget-delivery.md). The calibrated Linux named witness passed at nine starts. Aggregate and complete Darwin accounting remain open.
+
+[Calibrated local Linux witness roster](plan/linux-roster-progress.md) records 74 observed starts across ten named receipts, the relative-hook observer refusal, and the macOS requirement.
