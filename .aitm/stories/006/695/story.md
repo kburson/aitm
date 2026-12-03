@@ -44,3 +44,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Guard and integration audit progress](plan/audit-progress.md). Final matched evidence and retirement of remaining entries are open.
 
 [Core Git residual source triage](plan/core-git-residual-triage.md) records confirmed workflow callers and existing adapter ownership.
+
+[Usage filesystem and SQLite residual triage](plan/usage-residual-triage.md) records observed ownership, candidate native witnesses, and the remaining scoped calls.
