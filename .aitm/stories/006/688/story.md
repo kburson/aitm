@@ -42,3 +42,5 @@ Primary locations: tools/ci/product_shards.py, tools/ci/core_shards.py, tools/ci
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:42:30Z` and the exact landed tree.
