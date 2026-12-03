@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 833
 title: "[External adapters G02 linked fixture follow-up] Reduce native Git linked-checkout fixture launches"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/833"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [650]
 created: "2026-12-03T12:53:45Z"
-updated: "2026-12-03T13:41:42Z"
+updated: "2026-12-03T13:45:27Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
