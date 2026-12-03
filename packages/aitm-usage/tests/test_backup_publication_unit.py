@@ -18,6 +18,7 @@ import pytest
 
 from aitm_usage import backup as recovery
 from aitm_usage import ledger as storage
+from aitm_usage import sqlite_storage
 from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
 from aitm_usage.types import LedgerView
 
@@ -363,7 +364,10 @@ def publication(private_root, monkeypatch, request):
         assert root.parent.parent == private_root
         assert root.parent.name.startswith(".usage-backup-")
 
-    def connect(path):
+    def connect(target, *, uri):
+        location, separator, query = target.partition("?")
+        assert uri and separator and query == "mode=rw"
+        path = Path.from_uri(location)
         check_stage(path.parent.parent)
         assert path.name == recovery.DATABASE_NAME
         if case == "sqlite-error":
@@ -486,14 +490,18 @@ def publication(private_root, monkeypatch, request):
 
     _observe_os(monkeypatch, fstat=parent_fstat)
     monkeypatch.setattr(
-        recovery, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
+        sqlite_storage, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
     )
     monkeypatch.setattr(Ledger, "reader", reader)
     monkeypatch.setattr(Ledger, "as_of", as_of)
     monkeypatch.setattr(recovery, "_candidate", candidate)
     monkeypatch.setattr(recovery, "load_registration", load_registration)
     monkeypatch.setattr(recovery, "_publish", publish_file)
-    monkeypatch.setattr(recovery, "publish_noreplace", move_snapshot)
+    monkeypatch.setattr(
+        recovery,
+        "_filesystem",
+        Mock(wraps=recovery._filesystem, publish_noreplace=move_snapshot),
+    )
     return result
 
 
@@ -601,18 +609,21 @@ def test_swap_store_syncs_both_parents_only_after_native_exchange(
         assert contents == {project: b"candidate", staging: b"current"}
         syncs.append(fd)
 
-    monkeypatch.setattr(recovery, "exchange_entries", exchange)
-    _observe_os(monkeypatch, fsync=fsync)
+    monkeypatch.setattr(
+        recovery,
+        "_filesystem",
+        Mock(wraps=recovery._filesystem, exchange_entries=exchange, sync=fsync),
+    )
     with (
         recovery._pin_directory(project) as live,
         recovery._pin_directory(staging) as staged,
     ):
         if native_error:
             with pytest.raises(recovery.BackupError, match="atomically replace"):
-                recovery._swap_store(live, staged)
+                recovery._swap_store(live, staged, ((1, 1), (1, 2)))
             assert contents == {project: b"current", staging: b"candidate"}
             assert syncs == []
         else:
-            recovery._swap_store(live, staged)
+            recovery._swap_store(live, staged, ((1, 1), (1, 2)))
             assert contents == {project: b"candidate", staging: b"current"}
             assert sorted(syncs) == sorted((staged.fd, live.fd))

@@ -3,6 +3,7 @@ from unittest.mock import Mock, call, patch
 
 from tools.board_sync import local_sync as sync
 from tools.board_sync.blocked_by import Issue
+from tools.board_sync.graphql_writes import MutationMismatch
 
 
 class ScopeTests(unittest.TestCase):
@@ -101,3 +102,59 @@ class PublicationTests(unittest.TestCase):
             github.write_blockers.call_args_list, [call("a", "#2"), call("a", None)]
         )
         github.commit_files.assert_called_once()
+
+    def test_existing_readback_reconciles_only_a_matching_field_after_refusal(self):
+        files = {
+            ".aitm/stories/000/1/story.md": "---\nid: 1\nstate: backlog\nblocked-by: [2]\n---\n",
+            ".aitm/stories/000/2/story.md": "---\nid: 2\nstate: backlog\nblocked-by: []\n---\n",
+            sync.BASELINE: '{"schema":"aitm.dependency-baseline/v1","edges":[[1,2]]}\n',
+        }
+        for value in ("#2", "#3"):
+            with self.subTest(value=value):
+                github = Mock(ref="refs/heads/planning")
+                github.branch_head.side_effect = ["base", "published", "published"]
+                github.issues.side_effect = [
+                    {1: Issue("a", True, None), 2: Issue("b", True, None)},
+                    {1: Issue("a", True, value)},
+                ]
+                github.relationships.return_value = {(1, 2)}
+                github.commit_files.return_value = "published"
+                failure = MutationMismatch("Unconfirmed field response")
+                github.write_blockers.side_effect = failure
+                with patch.object(
+                    sync.board, "read_planning_files", return_value=("base", files)
+                ):
+                    if value == "#2":
+                        self.assertEqual(
+                            sync.run(github, "origin", "open", None), {1: (2,), 2: ()}
+                        )
+                    else:
+                        with self.assertRaises(MutationMismatch) as raised:
+                            sync.run(github, "origin", "open", None)
+                        self.assertIs(raised.exception, failure)
+                github.write_blockers.assert_called_once_with("a", "#2")
+                self.assertEqual(
+                    github.issues.call_args_list, [call({1, 2}), call({1})]
+                )
+
+    def test_dependency_readback_mismatch_stops_planning_publication(self):
+        files = {
+            ".aitm/stories/000/1/story.md": "---\nid: 1\nstate: backlog\nblocked-by: [2]\n---\n",
+            ".aitm/stories/000/2/story.md": "---\nid: 2\nstate: backlog\nblocked-by: []\n---\n",
+            sync.BASELINE: '{"schema":"aitm.dependency-baseline/v1","edges":[]}\n',
+        }
+        github = Mock(ref="refs/heads/planning")
+        github.branch_head.return_value = "base"
+        github.issues.return_value = {
+            1: Issue("a", True, None),
+            2: Issue("b", True, None),
+        }
+        github.relationships.side_effect = [set(), set()]
+        with patch.object(
+            sync.board, "read_planning_files", return_value=("base", files)
+        ):
+            with self.assertRaisesRegex(RuntimeError, "relationships changed"):
+                sync.run(github, "origin", "open", None)
+        github.change_relationship.assert_called_once_with("a", "b", add=True)
+        github.commit_files.assert_not_called()
+        github.write_blockers.assert_not_called()

@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 import ci_advisory
-from verify_pr import GitHub, digest, positive, require, timestamp
+from verify_pr import digest, positive, require, timestamp
 
 SCHEMA = 1
 INITIAL = {"version": 0, "incident": None, "latest": None, "pending_sha": None}
@@ -223,7 +223,7 @@ class Store:
     def observe_live(self):
         require(self.provenance == "live", "live GitHub intake requires live store")
         with self.transaction() as db:
-            return self._observe(db, ci_advisory.observe(GitHub(ci_advisory.REPO)))
+            return self._observe(db, ci_advisory.observe_live())
 
     def _observe(self, db, decision):
         key = identity(decision, self.provenance)

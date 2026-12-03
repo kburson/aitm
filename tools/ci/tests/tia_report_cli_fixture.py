@@ -5,6 +5,8 @@ import runpy
 import subprocess
 import sys
 from contextlib import ExitStack
+from hashlib import sha256
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -81,7 +83,7 @@ class ReportCli:
             return
         raise AssertionError(f"Unexpected process for TIA report CLI: {event}")
 
-    def run(self, *argv, tracing=False):
+    def run(self, *argv, tracing=False, historical_selector=""):
         write_seeded_state(self.fixture, self.manifest, maximum=_MAX_MANIFEST)
         flags = ["-X", "importtime"] if tracing else []
         assert self.allowed is None
@@ -93,6 +95,7 @@ class ReportCli:
             *flags,
             str(Path(__file__).resolve()),
             str(self.manifest),
+            historical_selector,
             *argv,
         ]
         try:
@@ -120,6 +123,7 @@ if __name__ == "__main__":
     from tools.ci.tia import snapshot
 
     manifest = Path(sys.argv.pop(1)).resolve()
+    historical_selector = sys.argv.pop(1)
     fixture = read_seeded_state(manifest, maximum=_MAX_MANIFEST)
     assert sys.argv[1] == "--repo" and Path(sys.argv[2]).resolve() == fixture.root
     with ExitStack() as patches:
@@ -132,6 +136,16 @@ if __name__ == "__main__":
             ),
         )
         fixture.install(scopes, git_module=snapshot)
+        if historical_selector:
+            # Both historical anchors require the reviewed selector bytes.
+            # Leave the report's production digest and module checks in force.
+            path = fixture.root / "tools/ci/path_map.py"
+            assert sha256(path.read_bytes()).hexdigest() == historical_selector
+            spec = spec_from_file_location("tools.ci.path_map", path)
+            assert spec is not None and spec.loader is not None
+            selector = module_from_spec(spec)
+            patches.enter_context(patch.dict(sys.modules, {spec.name: selector}))
+            spec.loader.exec_module(selector)
         runpy.run_module(
             "tools.ci.tia.working_tree_report", run_name="__main__", alter_sys=True
         )

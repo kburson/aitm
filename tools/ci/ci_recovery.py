@@ -12,16 +12,13 @@ from secrets import token_hex
 import ci_advisory as intake
 from ci_incident import OWNER, Store, encode, identity, order
 from verify_pr import (
-    GitHub,
-    blob,
-    commit,
+    EvidenceGitHub,
     decode_json,
     digest,
     positive,
     regular_blob,
     require,
     timestamp,
-    tree_entries,
 )
 
 ACCEPTED = re.compile(rb"\*\*Verdict: ACCEPTED\.\*\*")
@@ -46,7 +43,9 @@ def operator(value):
     require(isinstance(value, str) and OWNER.fullmatch(value), "invalid operator")
 
 
-def verify_repair(github, plan_commit, receipt_path, receipt_digest, review_digest):
+def verify_repair(
+    github: EvidenceGitHub, plan_commit, receipt_path, receipt_digest, review_digest
+):
     """Authenticate delivery and independent review against protected planning."""
     match = PR_RECEIPT.fullmatch(receipt_path)
     require(
@@ -57,7 +56,7 @@ def verify_repair(github, plan_commit, receipt_path, receipt_digest, review_dige
         and digest(review_digest, 64),
         "invalid exact repair evidence identifiers",
     )
-    planning = github.document("branches/planning")
+    planning = github.branch("planning")
     current = planning["commit"]["sha"]
     require(
         planning["name"] == "planning"
@@ -66,15 +65,16 @@ def verify_repair(github, plan_commit, receipt_path, receipt_digest, review_dige
         "protected planning provenance unavailable",
     )
     if current != plan_commit:
-        compared = github.document(f"compare/{plan_commit}...{current}")
+        compared = github.compare_commits(plan_commit, current)
         require(
             compared["status"] == "ahead"
+            and compared["base_commit"]["sha"] == plan_commit
             and compared["merge_base_commit"]["sha"] == plan_commit,
             "repair receipt revision is absent from protected planning",
         )
-    tree = commit(github, plan_commit)["tree"]["sha"]
-    entries = tree_entries(github, tree)
-    raw = blob(github, regular_blob(entries, receipt_path))
+    tree = github.git_commit(plan_commit)["tree"]["sha"]
+    entries = github.git_tree_entries(tree)
+    raw = github.git_blob(regular_blob(entries, receipt_path))
     require(
         sha256(raw).hexdigest() == receipt_digest, "repair delivery digest disagrees"
     )
@@ -100,7 +100,7 @@ def verify_repair(github, plan_commit, receipt_path, receipt_digest, review_dige
     )
     plan_dir = receipt_path.rsplit("/", 1)[0]
     review_path = f"{plan_dir}/reviews/formal-review.md"
-    review = blob(github, regular_blob(entries, review_path))
+    review = github.git_blob(regular_blob(entries, review_path))
     require(
         sha256(review).hexdigest() == review_digest and ACCEPTED.search(review),
         "repair's independent review is missing or unaccepted",
@@ -116,14 +116,14 @@ def verify_repair(github, plan_commit, receipt_path, receipt_digest, review_dige
         "independent review does not bind the repair's exact PR and attempt",
     )
     verifier = decode_json(
-        blob(github, regular_blob(entries, f"{plan_dir}/premerge-verifier.json"))
+        github.git_blob(regular_blob(entries, f"{plan_dir}/premerge-verifier.json"))
     )
     require(
         verifier["status"] == "pass"
         and all(verifier[key] == delivery[key] for key in TUPLE),
         "trusted #103 premerge evidence disagrees with delivery",
     )
-    pull = github.document(f"pulls/{delivery['pr']}")
+    pull = github.pull_request(delivery["pr"])
     require(
         pull["number"] == delivery["pr"]
         and pull["merged"] is True
@@ -137,7 +137,7 @@ def verify_repair(github, plan_commit, receipt_path, receipt_digest, review_dige
         "nominated repair PR was not delivered at the reviewed identity",
     )
     for sha in (delivery["tested"], delivery["merge"]):
-        row = commit(github, sha)
+        row = github.git_commit(sha)
         require(
             [parent["sha"] for parent in row["parents"]]
             == [delivery["base"], delivery["head"]]
@@ -176,9 +176,7 @@ def confirm_infrastructure(store, version, actor, reason, *, now=None, live=Fals
     now = now or datetime.now(timezone.utc)
     held = False
     with store.transaction() as db:
-        outcome = (
-            store._observe(db, intake.observe(GitHub(intake.REPO))) if live else None
-        )
+        outcome = store._observe(db, intake.observe_live()) if live else None
         state = store._load(db)
         active = state["incident"]
         confirmed = bool(
@@ -340,17 +338,16 @@ def live_reconcile(store, version, evidence, *, actor=None, token=None):
     require(store.provenance == "live", "live recovery requires a live incident store")
     if actor:
         operator(actor)
-    github = GitHub(intake.REPO)
     with store.transaction() as db:
         observation = repair = None
         problem = None
         if evidence:
             try:
-                repair = verify_repair(github, *evidence)
+                repair = verify_repair(EvidenceGitHub(intake.REPO), *evidence)
             except (ValueError, KeyError, TypeError, OSError) as exc:
                 problem = str(exc)
         try:
-            observation = intake.observe(github)
+            observation = intake.observe_live()
         except (ValueError, KeyError, TypeError, OSError) as exc:
             problem = str(exc)
         result = _reconcile(
