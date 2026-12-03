@@ -300,25 +300,21 @@ class _Collected:
 
 def _collect(snapshot, directory, *, inspected_checkout=None):
     runtime = _prepare(snapshot, directory, inspected_checkout=inspected_checkout)
-    root = runtime.root
-    policy = SuitePolicy(
-        (root / _SUITES).read_bytes(), (root / _POLICY).read_bytes(), "full"
-    )
+    paths = {
+        "configuration": _CONFIG,
+        "lock": _LOCK,
+        "policy": _POLICY,
+        "suites": _SUITES,
+    }
+    contents = _FILESYSTEM.read_verified(runtime.source, paths.values())
+    policy = SuitePolicy(contents[_SUITES], contents[_POLICY], "full")
     rules = t02._policy(policy)
     binding = {
         "kind": _PROVENANCE,
         "repository": snapshot.repository,
         "snapshot": {"content_digest": snapshot.digest},
     }
-    controls = {
-        name: _digest((root / path).read_bytes())
-        for name, path in (
-            ("configuration", _CONFIG),
-            ("lock", _LOCK),
-            ("policy", _POLICY),
-            ("suites", _SUITES),
-        )
-    }
+    controls = {name: _digest(contents[path]) for name, path in paths.items()}
     scopes = []
     targets = {}
     for profile, platform_scope in sorted(rules.workloads["full"]["required_pairs"]):
@@ -502,6 +498,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
         baseline_observer_sha256=baseline.runtime.observer_sha256,
     )
     try:
+        edges = _FILESYSTEM.read_verified(candidate.runtime.source, (_EDGES,))[_EDGES]
         decision = select(
             before,
             after,
@@ -510,7 +507,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
                 baseline.expected,
                 candidate.expected,
                 _provider(candidate.targets),
-                (candidate.runtime.root / _EDGES).read_bytes(),
+                edges,
             ),
         )
         _checked(

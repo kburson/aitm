@@ -405,6 +405,31 @@ class SnapshotFilesystem:
         finally:
             os.close(fd)
 
+    def read_verified(self, copy: _Copy, paths: Iterable[str]) -> dict[str, bytes]:
+        """Read exact regular files from the bound materialized snapshot."""
+        data = {}
+        with self.checked_tree(copy.root) as tree:
+            _checked(
+                os.path.samestat(copy.identity, os.fstat(tree.fd)),
+                "copy-drift: materialized source root changed",
+            )
+            for path in paths:
+                raw = os.fsencode(path)
+                expected = copy.entries.get(raw)
+                _checked(
+                    expected is not None and expected[0] in {"100644", "100755"},
+                    "copy-drift: control path is not a regular snapshot entry",
+                )
+                actual = tree.read(raw)
+                _checked(
+                    actual is not None
+                    and (actual.mode, _digest(actual.data)) == expected,
+                    "copy-drift: materialized control changed",
+                )
+                data[path] = actual.data
+            tree.check_root()
+        return data
+
     def freeze(self, snapshot: _Source, root: Path) -> _Copy:
         directories = set()
         regular = set()
