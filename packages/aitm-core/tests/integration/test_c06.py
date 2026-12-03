@@ -1,28 +1,95 @@
-"""Exercise the clone-common advisory filesystem lock across two threads."""
+"""Exercise the Core state filesystem without a Git or workflow fixture."""
 
-from concurrent.futures import ThreadPoolExecutor
-from threading import Event
+import errno
+import os
+import subprocess
+import sys
 
-from aitm_core.store.gate import RefIdentity, RefMutationKind, ref_gate
-from tests.support.pickup import no_processes as no_processes
-from tests.support.store_git_facts import REF
-from tests.support.store_git_facts import git_facts as git_facts
-from tests.support.store_git_facts import store as store
+import pytest
+
+from aitm_core.store.state_filesystem import PosixStateFilesystem
+
+pytestmark = pytest.mark.skipif(
+    sys.platform not in {"darwin", "linux"}, reason="POSIX state filesystem"
+)
 
 
-def test_clone_lock_serializes_distinct_ref_purposes(store, git_facts):
-    repo, _ = store
-    entered = Event()
-    alternate = "refs/heads/candidate"
-    git_facts.repositories[repo.root].refs[alternate] = repo.tip().revision
+COMPETITOR = """
+import fcntl
+import sys
 
-    def other_target():
-        with ref_gate(repo, RefIdentity(alternate), RefMutationKind.DELIVERY):
-            entered.set()
+with open(sys.argv[1], 'a+b') as lock:
+    try:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('blocked')
+    else:
+        print('acquired')
+"""
 
-    with ThreadPoolExecutor(max_workers=1) as worker:
-        with ref_gate(repo, RefIdentity(REF), RefMutationKind.PLANNING):
-            result = worker.submit(other_target)
-            assert not entered.wait(0.1)
-        assert entered.wait(5)
-        result.result(timeout=5)
+
+def test_advisory_lock_refuses_competing_process_and_releases_on_failure(tmp_path):
+    filesystem = PosixStateFilesystem()
+    path = tmp_path / "clone-state" / "ref-mutation.lock"
+
+    def compete():
+        return subprocess.run(
+            [sys.executable, "-c", COMPETITOR, str(path)],
+            capture_output=True,
+            timeout=5,
+            check=True,
+        ).stdout
+
+    with pytest.raises(ValueError, match="leave guarded scope"):
+        with filesystem.lock(path):
+            assert compete() == b"blocked\n"
+            raise ValueError("leave guarded scope")
+    assert compete() == b"acquired\n"
+    assert filesystem.exists(path)
+
+
+def test_durable_state_writes_preserve_exact_bytes_and_surface_fsync_failure(
+    tmp_path, monkeypatch
+):
+    filesystem = PosixStateFilesystem()
+    journal = tmp_path / "state" / "journal"
+    filesystem.append(journal, b"one\x00\r\n")
+    filesystem.append(journal, b"two\xff\n")
+    assert filesystem.read(journal) == b"one\x00\r\ntwo\xff\n"
+
+    receipt = journal.with_name("receipt")
+    filesystem.replace(receipt, b"confirmed\x00\n")
+
+    def fail(_descriptor):
+        raise OSError(errno.EIO, "injected fsync failure")
+
+    with monkeypatch.context() as fault:
+        fault.setattr(os, "fsync", fail)
+        with pytest.raises(OSError, match="injected fsync failure"):
+            filesystem.replace(receipt, b"unconfirmed")
+        with pytest.raises(OSError, match="injected fsync failure"):
+            filesystem.append(journal, b"pending\n")
+    assert filesystem.read(receipt) == b"confirmed\x00\n"
+    assert filesystem.read(journal) == b"one\x00\r\ntwo\xff\npending\n"
+    assert set(journal.parent.iterdir()) == {journal, receipt}
+
+    proposal = journal.with_name("proposal")
+    filesystem.create(proposal, b"exact\n")
+    filesystem.create(proposal, b"exact\n")
+    assert filesystem.read(proposal) == b"exact\n"
+    directory = journal.with_name("directory")
+    directory.mkdir()
+    symlink = journal.with_name("symlink")
+    symlink.symlink_to(proposal)
+    dangling = journal.with_name("dangling")
+    dangling.symlink_to(journal.with_name("absent"))
+    entries = set(journal.parent.iterdir())
+    for foreign in (receipt, directory, symlink, dangling):
+        original = foreign.lstat()
+        with pytest.raises(FileExistsError):
+            filesystem.create(foreign, b"exact\n")
+        assert os.path.samestat(foreign.lstat(), original)
+    assert filesystem.read(receipt) == b"confirmed\x00\n"
+    assert filesystem.read(proposal) == b"exact\n"
+    assert symlink.readlink() == proposal and dangling.is_symlink()
+    assert set(journal.parent.iterdir()) == entries
