@@ -7,10 +7,10 @@ Dashboard native Git still verifies raw binary bytes, exact regular and symlink 
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Review | 1,621,888 | 6,562 | 3,686 | 0:01:33 turn elapsed | Codex turn `01a23bea-7cdc-7ae1-9f19-aed90eb7be9c` |
-| Implementation | 616,192 | 6,214 | 1,731 | 0:00:50 turn elapsed | Codex turn `01a23bec-4eec-7550-902f-70af191ccdbe` |
+| Review | 1,621,888 | 6,562 | 3,686 | 0:01:33 turn elapsed | Native turn receipt `11cfaeaf18dd6f44` |
+| Implementation | 616,192 | 6,214 | 1,731 | 0:00:50 turn elapsed | Native turn receipt `15f8d4efb4c6fbd7` |
 | **Measured subtotal** | **2,238,080 | 12,776 | 5,417** | 0:02:23 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 

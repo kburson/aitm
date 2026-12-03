@@ -7,10 +7,10 @@ Two legacy guard entries moved to the exact methods of the selected native Linux
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Review | 1,156,096 | 5,241 | 2,096 | 0:00:56 turn elapsed | Codex turn `01a23bea-a396-71f0-a654-0a43906efb89` |
-| Implementation | 735,744 | 5,669 | 1,342 | 0:00:38 turn elapsed | Codex turn `01a23beb-c7fe-73a0-bc7b-1e0a2139312c` |
+| Review | 1,156,096 | 5,241 | 2,096 | 0:00:56 turn elapsed | Native turn receipt `47003050b880c8b5` |
+| Implementation | 735,744 | 5,669 | 1,342 | 0:00:38 turn elapsed | Native turn receipt `2b620781ad05f26c` |
 | **Measured subtotal** | **1,891,840 | 10,910 | 3,438** | 0:01:35 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 

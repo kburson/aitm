@@ -7,9 +7,9 @@ The existing G07 witness keeps the selected runtime, exact pins and native objec
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Implementation | 2,585,600 | 18,103 | 6,596 | 0:02:51 turn elapsed | Codex turn `01a23bed-bb48-70f2-aa6f-0a0138fac966` |
+| Implementation | 2,585,600 | 18,103 | 6,596 | 0:02:51 turn elapsed | Native turn receipt `9641d1831b8d2440` |
 | **Measured subtotal** | **2,585,600 | 18,103 | 6,596** | 0:02:51 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 

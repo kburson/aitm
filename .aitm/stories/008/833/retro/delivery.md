@@ -7,10 +7,10 @@ The native G02 fixture selects and resets a real linked checkout, then keeps its
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Implementation | 1,499,776 | 6,205 | 3,481 | 0:01:49 turn elapsed | Codex turn `01a23bf8-8ad4-7d40-9a5b-f39c4aaa20bb` |
-| Review | 1,962,112 | 7,127 | 3,205 | 0:01:29 turn elapsed | Codex turn `01a23bfa-4f8c-7920-b161-32ef18ab6696` |
+| Implementation | 1,499,776 | 6,205 | 3,481 | 0:01:49 turn elapsed | Native turn receipt `04da6a347133430c` |
+| Review | 1,962,112 | 7,127 | 3,205 | 0:01:29 turn elapsed | Native turn receipt `6c83646ef01937c5` |
 | **Measured subtotal** | **3,461,888 | 13,332 | 6,686** | 0:03:19 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 

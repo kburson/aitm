@@ -7,9 +7,9 @@ The trusted CI witness uses canonical loose objects and a checksummed Git v2 ind
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Implementation | 1,355,264 | 12,071 | 4,472 | 0:02:06 turn elapsed | Codex turn `01a23bed-a0b3-7ed1-8f38-d3c683f95f0f` |
+| Implementation | 1,355,264 | 12,071 | 4,472 | 0:02:06 turn elapsed | Native turn receipt `3c28781194562b93` |
 | **Measured subtotal** | **1,355,264 | 12,071 | 4,472** | 0:02:06 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 

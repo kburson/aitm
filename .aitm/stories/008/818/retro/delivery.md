@@ -7,11 +7,11 @@ Legacy manifest and usage payload read through one selected filesystem. The port
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Implementation | 1,996,928 | 26,772 | 6,368 | 0:02:41 turn elapsed | Codex turn `01a23bd8-cf76-78e1-af47-54afb04a1a5f` |
-| Implementation | 896,896 | 6,451 | 1,948 | 0:00:54 turn elapsed | Codex turn `01a23bdd-0cd9-7163-bc4f-4932c28dbf1f` |
-| Review | 617,728 | 8,243 | 1,275 | 0:00:34 turn elapsed | Codex turn `01a23bdd-ffc7-7802-8d9d-e44160fc3cd3` |
+| Implementation | 1,996,928 | 26,772 | 6,368 | 0:02:41 turn elapsed | Native turn receipt `08b45bf7e362b407` |
+| Implementation | 896,896 | 6,451 | 1,948 | 0:00:54 turn elapsed | Native turn receipt `22fd2e573d412c84` |
+| Review | 617,728 | 8,243 | 1,275 | 0:00:34 turn elapsed | Native turn receipt `b00e6ea2a70e0808` |
 | **Measured subtotal** | **3,511,552 | 41,466 | 9,591** | 0:04:10 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 

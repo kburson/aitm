@@ -7,9 +7,9 @@ Ten legacy fingerprints are already in five concrete selected Repository Git met
 
 ## Agent Cost
 
-| Scope | Cached input | New input | Output | Actual engagement | Coverage |
+| Scope | Cached input | New input | Output | Turn elapsed | Coverage |
 | --- | ---: | ---: | ---: | --- | --- |
-| Implementation | 1,126,400 | 13,616 | 4,123 | 0:01:48 turn elapsed | Codex turn `01a23bea-9163-78d0-8b36-85c61d47d95b` |
+| Implementation | 1,126,400 | 13,616 | 4,123 | 0:01:48 turn elapsed | Native turn receipt `b0924375a55f53be` |
 | **Measured subtotal** | **1,126,400 | 13,616 | 4,123** | 0:01:48 summed turn elapsed | Dedicated turns only |
 | Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
 
