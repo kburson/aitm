@@ -167,3 +167,62 @@ class GraphQLReadsTests(TestCase):
             assert github.branch_head() == github.branch_head() == expected
         load.assert_called_once_with("owner/board")
         assert runner.graphql.call_count == 2
+
+    def test_pagination_does_not_accept_terminal_after_deadline_or_no_progress(self):
+        from unittest.mock import patch
+
+        first = repository_page([{"number": 7}], total=2, cursor="next", more=True)
+        final = repository_page([{"number": 8}], total=2)
+        for responses, ticks in (
+            ((repository_page([], total=0),), (0, 121)),
+            ((first, final), (0, 1, 121)),
+        ):
+            with self.subTest(ticks=ticks):
+                query = Query(*responses)
+                with (
+                    patch(
+                        "tools.board_sync.graphql_reads.monotonic", side_effect=ticks
+                    ),
+                    self.assertRaisesRegex(GraphQLReadError, "issue list"),
+                ):
+                    BoardGraphQLReads("owner/board", query).issue_rows()
+
+        for count, nodes in ((1, [{"number": 7}]), (2, [])):
+            with self.subTest(count=count, nodes=nodes):
+                query = Query(
+                    repository_page(nodes, total=count, cursor="next", more=True)
+                )
+                with self.assertRaisesRegex(GraphQLReadError, "issue list"):
+                    BoardGraphQLReads("owner/board", query).issue_rows()
+                assert len(query.calls) == 1
+
+    def test_incomplete_issue_field_or_node_is_not_a_cleared_field(self):
+        from tools.board_sync.blocked_by import GitHub
+
+        for node_id, continuation, rows in (
+            ("I_7", None, []),
+            (None, False, []),
+            ("I_7", False, [{"field": {"id": "selected"}, "value": None}]),
+        ):
+            with self.subTest(node_id=node_id, continuation=continuation, rows=rows):
+                query = Query(
+                    repository_page(
+                        [
+                            {
+                                "number": 7,
+                                "id": node_id,
+                                "state": "OPEN",
+                                "issueFieldValues": {
+                                    "pageInfo": {"hasNextPage": continuation},
+                                    "nodes": rows,
+                                },
+                            }
+                        ],
+                        total=1,
+                    )
+                )
+                github = GitHub("owner/board", field="selected", read_query=query)
+                with self.assertRaisesRegex(
+                    RuntimeError, "Incomplete state or issue field"
+                ):
+                    github.issues({7})

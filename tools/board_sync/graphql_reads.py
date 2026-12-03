@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from time import monotonic
 
-type Query = Callable[[str, dict[str, object]], dict[str, object]]
+Query = Callable[[str, dict[str, object]], dict[str, object]]
 
 ISSUES = """
 query($endCursor: String, $owner: String!, $name: String!) {
@@ -136,8 +136,9 @@ class BoardGraphQLReads:
             response = self._query(operation, {**self._repository, "endCursor": cursor})
             return response["repository"]["issues"]
 
+        deadline = monotonic() + 120
         try:
-            return self._collect(read(None), read)
+            return self._collect(read(None), read, deadline)
         except (KeyError, TypeError, ValueError) as error:
             raise GraphQLReadError(f"GitHub returned an incomplete {label}") from error
 
@@ -149,22 +150,21 @@ class BoardGraphQLReads:
             return node["blockedBy"]
 
         try:
-            return self._collect(first, read)
+            return self._collect(first, read, monotonic() + 120)
         except (KeyError, TypeError, ValueError) as error:
             raise GraphQLReadError(
                 "GitHub returned incomplete nested relationship data"
             ) from error
 
     @staticmethod
-    def _collect(first, read) -> tuple[dict, ...]:
-        deadline = monotonic() + 120
+    def _collect(first, read, deadline: float) -> tuple[dict, ...]:
         page = _Page.parse(first)
         total = page.total
         nodes = []
         cursors = set()
         for page_number in range(1, 101):
             nodes.extend(page.nodes)
-            if page.total != total or len(nodes) > total:
+            if page.total != total or len(nodes) > total or monotonic() >= deadline:
                 raise ValueError
             if page.cursor is None:
                 if (
@@ -173,7 +173,12 @@ class BoardGraphQLReads:
                 ):
                     raise ValueError
                 return tuple(nodes)
-            if page_number == 100 or page.cursor in cursors or monotonic() >= deadline:
+            if (
+                page_number == 100
+                or page.cursor in cursors
+                or not page.nodes
+                or len(nodes) == total
+            ):
                 raise ValueError
             cursors.add(page.cursor)
             page = _Page.parse(read(page.cursor))

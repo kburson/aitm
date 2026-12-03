@@ -245,24 +245,31 @@ class GitHub:
             number = issue["number"]
             if number not in required:
                 continue
-            field_values = issue["issueFieldValues"]
-            if (
-                issue["state"] not in {"OPEN", "CLOSED"}
-                or field_values["pageInfo"]["hasNextPage"]
-            ):
-                raise RuntimeError(
-                    f"Incomplete state or issue field read for #{number}"
-                )
-            values = [
-                field["value"]
-                for field in field_values["nodes"]
-                if (field.get("field") or {}).get("id") == self.field
-            ]
+            incomplete = f"Incomplete state or issue field read for #{number}"
+            try:
+                node_id, state = issue["id"], issue["state"]
+                field_values = issue["issueFieldValues"]
+                rows = field_values["nodes"]
+                if (
+                    not isinstance(node_id, str)
+                    or not node_id.strip()
+                    or state not in ("OPEN", "CLOSED")
+                    or field_values["pageInfo"]["hasNextPage"] is not False
+                    or not isinstance(rows, list)
+                ):
+                    raise RuntimeError(incomplete)
+                values = [
+                    field["value"]
+                    for field in rows
+                    if (field.get("field") or {}).get("id") == self.field
+                ]
+            except (KeyError, TypeError, AttributeError) as error:
+                raise RuntimeError(incomplete) from error
+            if any(not isinstance(value, str) for value in values):
+                raise RuntimeError(incomplete)
             if len(values) > 1:
                 raise RuntimeError(f"Ambiguous Blocked-By field on #{number}")
-            result[number] = Issue(
-                issue["id"], issue["state"] == "OPEN", next(iter(values), None)
-            )
+            result[number] = Issue(node_id, state == "OPEN", next(iter(values), None))
         if missing := required - result.keys():
             raise RuntimeError(
                 f"GitHub did not return planning issues {sorted(missing)}"
