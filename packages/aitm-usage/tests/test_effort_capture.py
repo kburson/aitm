@@ -209,13 +209,7 @@ def test_recovery_reads_only_up_to_evidence_limit():
     assert result.gap is effort_capture.CaptureGap.EVIDENCE_LIMIT
 
 
-@pytest.mark.parametrize(
-    ("descriptor", "stream", "other"),
-    [(1, "stdout", "stderr"), (2, "stderr", "stdout")],
-)
-def test_output_limit_returns_before_inherited_pipe_closes(
-    tmp_path, descriptor, stream, other
-):
+def assert_output_limit(tmp_path, descriptor, stream, other):
     marker = tmp_path / "descendant-finished"
     descendant = (
         "import time; from pathlib import Path; "
@@ -246,6 +240,14 @@ def test_output_limit_returns_before_inherited_pipe_closes(
                 await asyncio.sleep(0.01)
 
     asyncio.run(wait_for_fixture_descendant())
+
+
+def test_output_limit_returns_before_inherited_pipe_closes(tmp_path):
+    assert_output_limit(tmp_path, 1, "stdout", "stderr")
+
+
+def test_stderr_limit_returns_before_inherited_pipe_closes(tmp_path):
+    assert_output_limit(tmp_path, 2, "stderr", "stdout")
 
 
 def test_caller_cancellation_reaps_direct_child_before_return(tmp_path, monkeypatch):
