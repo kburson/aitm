@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 733
 title: "[External adapters H07 prerequisite] Land the pinned CI bootstrap entry point"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/733"
 parent: 642
 children: []
 blocking: [673]
 blocked-by: [656, 667]
 created: "2026-12-03T04:32:51Z"
-updated: "2026-12-03T04:39:47Z"
+updated: "2026-12-03T04:48:07Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -36,3 +36,5 @@ Provide an isolated entry point that resolves exact base and tested merge inputs
 - [ ] Cover missing, stale and substituted inputs with fakes and exercise exact Git object reads through the existing native contract.
 - [ ] Preserve selection and observer receipt formats. Prepare the isolated entry point for the pinned workflow used by #673.
 - [ ] Pass independent source review, signed exact-candidate CI and exact landed trunk validation.
+
+[Independent source review](plan/source-review.md).
