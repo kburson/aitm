@@ -11,6 +11,7 @@ from time import monotonic
 from xml.etree import ElementTree
 
 from tools.ci import category_sweep as sweep
+from tools.ci.coverage_runtime import CoverageRuntime
 from tools.ci.pytest_evidence import reconcile_workers
 from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
@@ -50,24 +51,25 @@ def merge_receipts(collected, lanes, receipts):
     return result
 
 
-def write_shard_coverage(raw_files, data_file, report):
+def write_shard_coverage(raw_files, data_file, report, *, runtime=None):
     """Report only this shard while keeping raw evidence for the union and children."""
-    env = dict(os.environ, COVERAGE_FILE=str(data_file))
-    coverage = [sys.executable, "-m", "coverage"]
-    subprocess.run(
-        [*coverage, "combine", "--quiet", "--keep", *map(str, raw_files)],
-        env=env,
-        check=True,
-    )
-    subprocess.run(
-        [*coverage, "json", "--quiet", "-o", str(report)], env=env, check=True
-    )
+    selected = CoverageRuntime() if runtime is None else runtime
+    selected.write_report(raw_files, data_file, report)
     totals = sweep.read(report)["totals"]
     return {key: totals[key] for key in ("covered_lines", "covered_branches")}
 
 
 def run(
-    output, root, fixtures, targets, workers, *, coverage, label, shard_coverage=False
+    output,
+    root,
+    fixtures,
+    targets,
+    workers,
+    *,
+    coverage,
+    label,
+    shard_coverage=False,
+    coverage_runtime: CoverageRuntime | None = None,
 ):
     started_run = monotonic()
     root = root.resolve()
@@ -190,6 +192,7 @@ def run(
                 raw_by_shard[lane],
                 observer / f".coverage-{lane}",
                 evidence / f"product-coverage-{lane}.json",
+                runtime=coverage_runtime,
             )
             timing.update(coverage_counts)
             print(
