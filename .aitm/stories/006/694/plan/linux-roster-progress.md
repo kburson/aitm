@@ -21,3 +21,7 @@ The ten observed receipts above contain 74 starts, counted once per listed witne
 The Darwin host is macOS 26.6.2. Apple’s documented descendant-scoped Endpoint Security observer requires macOS 27 and an Apple-granted client entitlement. No compatible entitled observer was available on this host. [Apple descendant-client documentation](https://developer.apple.com/documentation/endpointsecurity/es_new_descendants_client%28_%3A_%3A%29?changes=_4).
 
 On the same exact landed commit, the distro Git 2.43.0 calibrated observer ran 1,876 Core unit nodes, recording zero Git starts and zero failed execs across the complete observed command. Usage and tooling workflow-start verification remains separate.
+
+## Exact landed reductions
+
+The calibrated local arm64 observer on distro Git 2.43.0 measured G08 at five starts and G09 at six starts on landed `2153e03a411ca45c3916995caf3f50cba934f480`, with zero Git descendants in both. Native mode, binary/path and refusal assertions passed. The G07 native TIA observer measured seven starts and zero Git descendants on the exact landed `4cd48dc249a38c255efcb0adcaea960d5b6879e9` with selected Git 2.51.2. Each receipt uses the exact identified checkout and its own calibrated executable. These receipts supersede the individual older measurements for the corresponding operation.
