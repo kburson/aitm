@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 653
 title: "[External adapters G06] Route Usage receipt publication through typed Git operations"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/653"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [645]
 created: "2026-12-02T14:36:48Z"
-updated: "2026-12-03T03:16:16Z"
+updated: "2026-12-03T03:28:38Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
