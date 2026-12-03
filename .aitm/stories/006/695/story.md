@@ -42,3 +42,5 @@ Primary locations: tools/ci/category_sweep_catalog.tsv, tools/ci/core_integratio
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Guard and integration audit progress](plan/audit-progress.md). Final matched evidence and retirement of remaining entries are open.
+
+[Core Git residual source triage](plan/core-git-residual-triage.md) records confirmed workflow callers and existing adapter ownership.
