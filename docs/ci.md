@@ -35,7 +35,7 @@ requirements behind these checks and the supported package boundaries.
 Run the delivered verifier from a clean checkout of the current declared target with GitHub CLI 2.97.0.
 
 ```sh
-python tools/ci/verify_pr.py --repo kburson/aitm --pr 123 --target trunk --output /tmp/aitm-ci-readback.json
+python -E -s tools/ci/verify_pr.py --repo kburson/aitm --pr 123 --target trunk --output /tmp/aitm-ci-readback.json
 ```
 
 The verifier reads GitHub and writes the local result. For a reviewed gate-control change, pass `--reviewed-tree <tested-tree-sha>` from the existing source review. A stale run, incomplete attempt, invalid bundle or mismatched merge holds the result. The verifier does not change branch protection or merge the PR.
