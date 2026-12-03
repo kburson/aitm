@@ -3,7 +3,7 @@
 from contextlib import nullcontext
 from hashlib import sha256
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -13,6 +13,7 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 from aitm_core.services import ServicePorts
 from aitm_core.store import sync
 from aitm_core.store.continuity import ContinuityStatus
+from aitm_core.store.objects import GitCommandError
 from aitm_core.store.publication import PublicationResult, PublicationStatus
 from aitm_core.store.workspace import BindingConflict, Workspace
 
@@ -174,7 +175,10 @@ def reconciliation(selected_workspace, publication, monkeypatch):
 
     kept = SimpleNamespace(revision="retained", tree="kept-tree")
     shared = SimpleNamespace(revision="shared", tree="shared-tree")
-    workspace.repo._git = Mock(return_value=b"retained\n")
+    workspace.repo._git = Mock(
+        side_effect=AssertionError("recovery bypassed Git owner")
+    )
+    workspace.repo.read_exact_ref = Mock(return_value=kept.revision)
     workspace.repo.read_tree = {
         kept.revision: kept,
         shared.revision: shared,
@@ -202,7 +206,8 @@ def reconciliation(selected_workspace, publication, monkeypatch):
 def test_reconcile_preview_uses_legacy_receipt_before_export(reconciliation):
     workspace, binding, receipts = reconciliation
     pending = sync._receipt(workspace, binding)
-    receipts.content[pending] = OLD
+    legacy = OLD.replace(b"/old", b"/alias")
+    receipts.content[pending] = legacy
     preview = sync._reconcile_sync(
         workspace,
         binding,
@@ -214,14 +219,45 @@ def test_reconcile_preview_uses_legacy_receipt_before_export(reconciliation):
         ports=ServicePorts(),
     )
     assert preview.command.local == LocalOutcome.CONFLICT
-    workspace.repo._git.assert_called_with(
-        "show-ref", "--verify", "--hash", "refs/aitm/recovery/old"
-    )
+    assert workspace.repo.read_exact_ref.call_args_list == [
+        call("refs/aitm/recovery/alias"),
+        call("refs/aitm/recovery/old"),
+    ]
+    workspace.repo._git.assert_not_called()
     assert receipts.events[0] == ("read", pending)
-    assert receipts.content[pending] == OLD
+    assert receipts.content[pending] == legacy
     exported = workspace.state / "sync-recovery" / "binding" / "next-operation"
     assert preview.command.recovery == str(exported)
     assert receipts.events[-1] == ("replace", exported / "receipt.json")
+
+
+@pytest.mark.parametrize("retained", [None, "retained"], ids=["receipt", "explicit"])
+def test_reconcile_ref_read_failure_keeps_receipt_and_stops_export(
+    reconciliation, retained
+):
+    workspace, binding, receipts = reconciliation
+    pending = sync._receipt(workspace, binding)
+    receipts.content[pending] = OLD
+    failure = GitCommandError("show-ref", b"missing retained ref")
+    workspace.repo.read_exact_ref.side_effect = failure
+
+    with pytest.raises(GitCommandError) as raised:
+        sync._reconcile_sync(
+            workspace,
+            binding,
+            "saved",
+            retained,
+            "shared",
+            sync.PathSelection(),
+            False,
+            ports=ServicePorts(),
+        )
+
+    assert raised.value is failure
+    assert receipts.content[pending] == OLD
+    assert receipts.events == ([("read", pending)] if retained is None else [])
+    workspace.repo.read_exact_ref.assert_called_once_with("refs/aitm/recovery/old")
+    workspace.filesystem.materialize.assert_not_called()
 
 
 @pytest.mark.parametrize(

@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from uuid import UUID
 
-from .host_fs import HostFilesystemError
+from .host_fs import HostFilesystemError, PrivateFilesystem
 from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     ConflictError,
@@ -179,23 +179,27 @@ def _marker(command: InboxCommand) -> ScopeMarker | None:
 
 @contextmanager
 def _private_child(
-    parent: _PinnedPath, name: str, *, create: bool
+    parent: _PinnedPath,
+    name: str,
+    *,
+    create: bool,
+    filesystem: PrivateFilesystem | None = None,
 ) -> Iterator[_PinnedPath | None]:
-    """Open a child pin, preserving the parent's explicit read-side custody."""
+    """Open a child pin under the selected directory custody."""
     parent.check()
-    filesystem = None
+    if not create:
+        filesystem = parent.filesystem
+    selected = _filesystem if filesystem is None else filesystem
     if create:
         try:
-            _filesystem.make_directory_at(parent.fd, name)
+            selected.make_directory_at(parent.fd, name)
         except FileExistsError:
             pass
         except OSError:
             raise LedgerError("Unable to create private inbox directory") from None
         else:
-            _filesystem.sync(parent.fd)
+            selected.sync(parent.fd)
     else:
-        filesystem = parent.filesystem
-        selected = _filesystem if filesystem is None else filesystem
         try:
             selected.entry_info(parent.fd, name)
         except FileNotFoundError:
@@ -288,36 +292,41 @@ def _publish(
     *,
     replace_pending: bool = False,
     before_commit: Callable[[], None] | None = None,
+    filesystem: PrivateFilesystem | None = None,
 ) -> bool:
     """Publish fsynced bytes relative to a pinned private directory."""
     directory.check()
+    selected = _filesystem if filesystem is None else filesystem
     temporary = f".publishing-{secrets.token_hex(16)}"
-    fd = _filesystem.create_file_at(directory.fd, temporary)
+    fd = selected.create_file_at(directory.fd, temporary)
     try:
-        with _filesystem.writer(fd) as handle:
-            _filesystem.enforce_file_mode(fd)
-            _private(_filesystem.descriptor_info(fd))
-            _check_acl(fd)
+        with selected.writer(fd) as handle:
+            selected.enforce_file_mode(fd)
+            _private(selected.descriptor_info(fd), filesystem=filesystem)
+            _check_acl(fd, filesystem=filesystem)
             handle.write(data)
             handle.flush()
-            _filesystem.sync(fd)
+            selected.sync(fd)
         directory.check()
         if before_commit is not None:
             before_commit()
         if replace_pending:
-            _filesystem.replace_entry_at(directory.fd, temporary, name)
+            selected.replace_entry_at(directory.fd, temporary, name)
         else:
+            publish = (
+                publish_noreplace if filesystem is None else selected.publish_noreplace
+            )
             try:
-                if not publish_noreplace(directory.fd, temporary, directory.fd, name):
+                if not publish(directory.fd, temporary, directory.fd, name):
                     return False
             except HostFilesystemError:
                 raise LedgerError("Unable to publish private inbox file") from None
-        _filesystem.sync(directory.fd)
+        selected.sync(directory.fd)
         directory.check()
         return True
     finally:
         try:
-            _filesystem.unlink_entry_at(directory.fd, temporary)
+            selected.unlink_entry_at(directory.fd, temporary)
         except FileNotFoundError:
             pass
 

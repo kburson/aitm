@@ -262,10 +262,17 @@ def register_project(root: Path, config_path: Path) -> Registration:
         raise
 
 
+def _pin_registration_directory(ledger: Ledger):
+    filesystem = ledger._read_filesystem
+    if filesystem is None:
+        return _pin_directory(ledger.root)
+    return _pin_directory(ledger.root, filesystem=filesystem)
+
+
 def _authorized_config(
     ledger: Ledger, view: LedgerView
 ) -> tuple[_Config, ProjectRegistration]:
-    with _pin_directory(ledger.root) as project:
+    with _pin_registration_directory(ledger) as project:
         raw = _read_private(project, REGISTRATION_NAME)
     if raw is None:
         raise LedgerError("Project registration is unavailable")
@@ -310,7 +317,7 @@ def _anchor_revision(ledger: Ledger, payload: SourceAnchorCommand) -> Revision:
 
 def _staged_anchor(ledger: Ledger, payload: SourceAnchorCommand) -> Path | None:
     with (
-        _pin_directory(ledger.root) as project,
+        _pin_registration_directory(ledger) as project,
         _private_child(project, ANCHORS_NAME, create=False) as staged,
     ):
         raw = (
@@ -422,7 +429,7 @@ def _has_anchor_attestation(
 ) -> bool:
     name, expected = _anchor_attestation(ledger, command, effect, sequence)
     with (
-        _pin_directory(ledger.root) as project,
+        _pin_registration_directory(ledger) as project,
         _private_child(project, ANCHORS_NAME, create=False) as staged,
     ):
         return staged is not None and _read_private(staged, name) == expected

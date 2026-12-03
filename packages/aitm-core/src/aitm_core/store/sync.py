@@ -733,15 +733,12 @@ def _reconcile_sync(
                 )
             if not reference.startswith("refs/aitm/recovery/"):
                 raise BindingConflict("The retained recovery ref is not recognized.")
-            retained = (
-                repo._git("show-ref", "--verify", "--hash", reference).strip().decode()
-            )
+            retained = repo.read_exact_ref(reference)
         kept = repo.read_tree(retained)
         published = repo.read_tree(frontier.valid_tip)
         retained_ref = publisher._recovery_ref(kept.revision)
         if (
-            repo._git("show-ref", "--verify", "--hash", retained_ref).strip().decode()
-            != kept.revision
+            repo.read_exact_ref(retained_ref) != kept.revision
             or publisher.record(kept, original) is None
         ):
             raise BindingConflict(
