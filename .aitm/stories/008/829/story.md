@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 829
 title: "[External adapters F06 Linux watcher ownership follow-up] Verify selected Linux watcher filesystem ownership"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/829"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [663]
 created: "2026-12-03T12:38:51Z"
-updated: "2026-12-03T12:38:51Z"
+updated: "2026-12-03T13:21:32Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
