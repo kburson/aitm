@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 655
 title: "[External adapters G08] Route dashboard and board planning reads through Git adapters"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/655"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [645]
 created: "2026-12-02T14:36:49Z"
-updated: "2026-12-03T04:11:16Z"
+updated: "2026-12-03T07:22:45Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: tools/story_dashboard/evidence.py, tools/story_dashboard/snap
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
