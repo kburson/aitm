@@ -3174,6 +3174,7 @@ packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[size]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[mode]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pinned_git_refuses_relative_executable_before_launch	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pinned_git_refuses_only_verified_cached_non_tree_ancestors	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pinned_inputs_cutoff_and_window_edges	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_refuses_broken_lineage_and_inexact_commit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_timing_joins_require_registered_actor_and_wait_evidence[None]	fast-unit	yes	yes

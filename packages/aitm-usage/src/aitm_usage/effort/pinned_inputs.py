@@ -148,7 +148,13 @@ class PinnedTree:
         self._entries.update(entries)
         return self._entries.setdefault(path, None)
 
-    def _roots(self, relative: PurePosixPath, *, directory: bool = False) -> bool:
+    def _roots(
+        self,
+        relative: PurePosixPath,
+        *,
+        directory: bool = False,
+        cached_only: bool = False,
+    ) -> bool:
         parents = [*reversed(relative.parents)]
         if directory:
             parents.append(relative)
@@ -156,8 +162,12 @@ class PinnedTree:
             if parent == PurePosixPath("."):
                 continue
             # A traversal can omit a symlink, regular file, or gitlink in
-            # place of a directory. Query an omitted prefix explicitly.
-            found = self._entry(parent)
+            # place of a directory. Resolve omitted prefixes on a full check.
+            found = (
+                self._entries.get(parent.as_posix())
+                if cached_only
+                else self._entry(parent)
+            )
             if found is None:
                 return False
             if found[0] != b"040000" or found[2] is not None:
@@ -168,6 +178,9 @@ class PinnedTree:
         self, path: str, *, limit: int = MAX_INPUT_BLOB_BYTES, optional: bool = False
     ) -> bytes | None:
         relative = self._relative(path)
+        # Refuse a descendant of an already verified non-tree before querying it.
+        # A cache miss still requires the literal query and full prefix checks.
+        self._roots(relative, cached_only=True)
         entry = self._entry(relative)
         if not self._roots(relative) or entry is None:
             if optional:
