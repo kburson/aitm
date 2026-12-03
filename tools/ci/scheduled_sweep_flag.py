@@ -12,6 +12,7 @@ from time import monotonic
 from typing import Any
 from urllib.parse import urlencode
 
+from file_check_filesystem import FileCheckFilesystem
 from github_transport import GhTransport, GitHubTransportError, Runner, run_bounded
 from verify_pr import Hold, decode_json, digest, positive, require, timestamp
 
@@ -28,6 +29,7 @@ SCHEDULE_DEPLOYED = datetime(2026, 11, 20, 23, 8, 52, tzinfo=timezone.utc)
 SCHEMA = "aitm.scheduled-sweep-flag/v1"
 TITLE = "Scheduled category full sweep advisory"
 BINDING_PATH = Path(__file__).with_suffix(".json")
+_BINDING_FILESYSTEM = FileCheckFilesystem()
 BINDING_FIELDS = {
     "issue_number",
     "issue_id",
@@ -192,8 +194,9 @@ def parse_body(body):
     return record
 
 
-def load_binding():
-    binding = decode_json(BINDING_PATH.read_bytes())
+def load_binding(*, filesystem: FileCheckFilesystem = _BINDING_FILESYSTEM):
+    raw = filesystem.read_regular(BINDING_PATH.parent, Path(BINDING_PATH.name))
+    binding = decode_json(raw)
     require(
         isinstance(binding, dict)
         and set(binding) == BINDING_FIELDS
