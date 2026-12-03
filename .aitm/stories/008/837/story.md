@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #653. Follow the [accepted design
 Use one bounded selected Git configuration read for the simple exact local file route. Fast-path only when the complete relevant record set establishes one exact fetch URL, no distinct push URL and no rewrites. Use existing full route checks for ambiguous or configured network routes; keep refusal and retry behavior, uncached call-time authority, exact lease and successful native object transfer, existing readback tests and all descendant accounting.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:59:07Z` and the exact landed tree.
