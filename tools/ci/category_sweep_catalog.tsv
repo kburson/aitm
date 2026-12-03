@@ -3189,3 +3189,5 @@ tools/ci/tests/test_github_transport.py::test_bounded_process_stops_on_timeout_o
 tools/ci/tests/test_github_transport.py::test_pagination_understands_next_relation_with_other_parameters	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_rest_rejects_gh_repository_placeholders	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_paginated_deadline_applies_across_requests	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_native_calls_keep_git_and_process_ownership_separate	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_bootstraps_only_exact_new_families	fast-unit	yes	yes
