@@ -31,6 +31,8 @@ from .backup import (
     backup,
     verify_backup,
 )
+from .host_fs import HostFilesystemError
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     APPLICATION_ID,
     DELIVERY_SCHEMA_VERSION,
@@ -217,9 +219,12 @@ def _open_parent(path: Path) -> Iterator[int]:
     )
     if len(ancestry) != len(path.parents):
         raise InstallError("service or runtime ancestry is unavailable")
-    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        if _path_id(os.fstat(fd)) != ancestry[-1]:
+        fd = _filesystem.open_directory(path.parent)
+    except HostFilesystemError:
+        raise InstallError("service or runtime filesystem is unavailable") from None
+    try:
+        if _path_id(_filesystem.descriptor_info(fd)) != ancestry[-1]:
             raise InstallError("service or runtime ancestry changed")
         yield fd
         if ancestry != _validated_path(
@@ -229,33 +234,31 @@ def _open_parent(path: Path) -> Iterator[int]:
         ):
             raise InstallError("service or runtime ancestry changed")
     finally:
-        os.close(fd)
+        _filesystem.close(fd)
 
 
 def _read_owned(path: Path, *, private: bool, limit: int) -> bytes | None:
     with _open_parent(path) as parent:
         try:
-            fd = os.open(
-                path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=parent
-            )
+            fd = _filesystem.open_read_at(parent, path.name)
         except FileNotFoundError:
             return None
-        with os.fdopen(fd, "rb") as file:
-            info = os.fstat(fd)
+        with _filesystem.reader(fd) as file:
+            info = _filesystem.descriptor_info(fd)
             if private:
                 _private(info)
             elif (
                 not stat.S_ISREG(info.st_mode)
-                or info.st_uid not in {0, os.geteuid()}
+                or info.st_uid not in {0, _filesystem.effective_uid()}
                 or info.st_mode & 0o022
             ):
                 raise InstallError("Unsafe runtime input")
             _check_acl(fd)
             data = file.read(limit + 1)
-            current = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            current = _filesystem.entry_info(parent, path.name)
             if (
                 len(data) > limit
-                or not os.path.samestat(info, current)
+                or _path_id(info) != _path_id(current)
                 or info.st_mtime_ns != current.st_mtime_ns
                 or info.st_ctime_ns != current.st_ctime_ns
             ):
@@ -353,7 +356,7 @@ def _run_python(python: Path, *args: str) -> str:
 
 def _interpreter(python: Path) -> str:
     data = _read_owned(python, private=False, limit=_WHEEL_LIMIT)
-    if data is None or not os.access(python, os.X_OK):
+    if data is None or not _filesystem.is_executable(python):
         raise InstallError("Pinned Python interpreter is unavailable")
     version = _run_python(
         python,
@@ -465,14 +468,14 @@ def _inspect_surface(
     with _pin_directory(environment) as pinned:
         for directory, names in children.items():
             with _open_parent(directory / ".surface") as fd:
-                if set(os.listdir(fd)) != names:
+                if set(_filesystem.list_entries(fd)) != names:
                     raise InstallError("Unexpected installed runtime entry")
         with _open_parent(python) as parent:
-            info = os.stat(python.name, dir_fd=parent, follow_symlinks=False)
+            info = _filesystem.entry_info(parent, python.name)
             if (
                 not stat.S_ISLNK(info.st_mode)
-                or info.st_uid != os.geteuid()
-                or os.readlink(python.name, dir_fd=parent) != str(interpreter)
+                or info.st_uid != _filesystem.effective_uid()
+                or _filesystem.entry_link_at(parent, python.name) != str(interpreter)
             ):
                 raise InstallError(
                     "Runtime Python link is not the pinned base interpreter"
@@ -487,7 +490,7 @@ def _inspect_surface(
                 raise InstallError(
                     "Installed runtime bytes differ from the approved wheel or launcher"
                 )
-        if not os.access(executable, os.X_OK):
+        if not _filesystem.is_executable(executable):
             raise InstallError("Verified launcher is not executable")
         pinned.check()
     return site

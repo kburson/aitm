@@ -898,6 +898,7 @@ packages/aitm-usage/tests/test_install.py::test_fixed_snapshot_restores_exact_au
 packages/aitm-usage/tests/test_install.py::test_installed_console_ignores_environment_and_working_directory_hooks	systems-integration	yes	yes
 packages/aitm-usage/tests/test_install.py::test_installed_runtime_checks_interpreter_digest_before_any_execution	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_installed_runtime_detects_changed_launcher_on_disk	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_installer_read_uses_selected_filesystem_and_rechecks_identity	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues	systems-integration	yes	yes
 packages/aitm-usage/tests/test_install.py::test_launcher_verification_selects_exact_receipt_variant[False]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_launcher_verification_selects_exact_receipt_variant[True]	fast-unit	yes	yes
@@ -3318,3 +3319,4 @@ tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_r
 tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_retries[reply2-provider]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_workflow_uses_only_reviewed_checkout_and_step_token	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_scoped_receipt_operations_require_leaf_names_before_io	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_link_read_is_relative_and_no_follow	local-integration	yes	yes

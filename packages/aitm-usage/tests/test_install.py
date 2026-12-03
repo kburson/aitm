@@ -1497,7 +1497,9 @@ def test_unapproved_runtime_hook_never_executes(request, monkeypatch):
     invoke = Mock(side_effect=AssertionError("Unapproved runtime was probed"))
     monkeypatch.setattr(install, "_probe_runtime", probe)
     monkeypatch.setattr(install, "_open_parent", lambda path: nullcontext(path.parent))
-    monkeypatch.setattr(install, "os", SimpleNamespace(listdir=list_directory))
+    monkeypatch.setattr(
+        install, "_filesystem", SimpleNamespace(list_entries=list_directory)
+    )
     monkeypatch.setattr(install, "_run_python", invoke)
 
     with pytest.raises(
@@ -2112,6 +2114,60 @@ def test_launcher_verification_selects_exact_receipt_variant(runtime_receipt, le
     with pytest.raises(install.InstallError, match="unknown launcher"):
         install._read_runtime(case.ledger, case.directory)
     case.probe.assert_not_called()
+
+
+def test_installer_read_uses_selected_filesystem_and_rechecks_identity(monkeypatch):
+    path = Path("/virtual/installer/package.whl")
+    parent = 7
+    descriptor = 11
+    ancestry = ((2, 1), (2, 2), (2, 3))
+    metadata = SimpleNamespace(
+        st_mode=stat.S_IFREG | 0o644,
+        st_uid=19,
+        st_dev=2,
+        st_ino=4,
+        st_mtime_ns=100,
+        st_ctime_ns=200,
+    )
+    parent_info = SimpleNamespace(st_dev=2, st_ino=3)
+
+    def opened_info(fd):
+        return {parent: parent_info, descriptor: metadata}[fd]
+
+    filesystem = SimpleNamespace(
+        effective_uid=Mock(return_value=19),
+        open_directory=Mock(return_value=parent),
+        descriptor_info=Mock(side_effect=opened_info),
+        open_read_at=Mock(return_value=descriptor),
+        reader=Mock(side_effect=lambda _fd: BytesIO(b"wheel bytes")),
+        entry_info=Mock(return_value=metadata),
+        close=Mock(),
+    )
+    check_acl = Mock()
+    validated = Mock(return_value=ancestry)
+    monkeypatch.setattr(install, "_filesystem", filesystem, raising=False)
+    monkeypatch.setattr(install, "_validated_path", validated)
+    monkeypatch.setattr(install, "_check_acl", check_acl)
+
+    assert install._read_owned(path, private=False, limit=11) == b"wheel bytes"
+    filesystem.open_directory.assert_called_once_with(path.parent)
+    filesystem.open_read_at.assert_called_once_with(parent, path.name)
+    filesystem.reader.assert_called_once_with(descriptor)
+    filesystem.entry_info.assert_called_once_with(parent, path.name)
+    filesystem.close.assert_called_once_with(parent)
+    check_acl.assert_called_once_with(descriptor)
+    assert validated.call_count == 2
+
+    filesystem.entry_info.return_value = SimpleNamespace(
+        **{**vars(metadata), "st_ino": 5}
+    )
+    with pytest.raises(install.InstallError, match="Runtime input changed"):
+        install._read_owned(path, private=False, limit=11)
+    assert filesystem.close.call_count == 2
+
+    filesystem.open_read_at.side_effect = FileNotFoundError
+    assert install._read_owned(path, private=False, limit=11) is None
+    assert filesystem.close.call_count == 3
 
 
 def test_installed_runtime_checks_interpreter_digest_before_any_execution(
