@@ -276,11 +276,13 @@ def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run(
     assert WORKFLOW.index("- name: Publish the full-suite stamp") > WORKFLOW.index(
         "Copy the bundle to the evidence directory"
     )
-    assert "actions/artifacts?name=" in WORKFLOW
-    assert '.status == "completed" and .conclusion == "success"' in WORKFLOW
+    restore = WORKFLOW.split("- name: Restore the full-suite stamp", 1)[1].split(
+        "\n      - ", 1
+    )[0]
+    assert "restore-stamp" in restore
     assert (
-        "prior_workflow" in WORKFLOW
-        and '"$prior_workflow" == "$trusted_workflow"' in WORKFLOW
+        '"$STAMP_KEY" "$PR_NUMBER" "$BASE" "$GITHUB_BASE_REF" "$GITHUB_HEAD_REF" "$trusted_workflow"'
+        in restore
     )
 
 
