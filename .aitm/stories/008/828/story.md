@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 828
 title: "[External adapters G01 repository ownership follow-up] Verify exact selected Core Repository Git ownership"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/828"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [781]
 created: "2026-12-03T12:38:49Z"
-updated: "2026-12-03T13:18:54Z"
+updated: "2026-12-03T13:22:43Z"
 estimate: {"agent-hours": 1.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
