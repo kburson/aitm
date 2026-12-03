@@ -42,3 +42,5 @@ Primary locations: tools/ci/verify_pr.py, tools/ci/ci_scheduled_shadow.py, tools
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T04:03:02Z` and the exact landed tree.
