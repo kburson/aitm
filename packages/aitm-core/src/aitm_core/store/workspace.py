@@ -2,7 +2,7 @@
 
 import json
 import os
-from contextlib import contextmanager
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
@@ -37,6 +37,7 @@ from aitm_core.store.gate import (
     ref_gate,
 )
 from aitm_core.store.installation import Installation
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import validate_history
 from aitm_core.store.workspace_filesystem import BindingConflict as BindingConflict
 from aitm_core.store.workspace_filesystem import (
@@ -123,14 +124,8 @@ class Workspace:
     def _record(self, scope: StoryRef | EntityRef) -> Path:
         return self.state / f"{self._key(scope)}.json"
 
-    @contextmanager
-    def lock(self):
-        import fcntl
-
-        self.state.mkdir(parents=True, exist_ok=True)
-        with (self.state / "authority.lock").open("a+b") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            yield
+    def lock(self) -> AbstractContextManager[None]:
+        return STATE_FILESYSTEM.lock(self.state / "authority.lock")
 
     def _claim_path(self, scope: StoryRef | EntityRef) -> Path:
         return self.state / "implementation-claims" / self._key(scope) / "pending.json"
