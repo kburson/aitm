@@ -235,6 +235,9 @@ class _QueryRows(list):
     def fetchone(self):
         return self[0] if self else None
 
+    def fetchall(self):
+        return list(self)
+
 
 class _LedgerRows:
     """Adapt the ledger's SQL requests to observations of stored rows."""
@@ -451,15 +454,10 @@ def tamper(path):
         yield conn
 
 
-def test_atomic_cursor_and_revisions(tmp_path, monkeypatch):
-    assert find_spec("aitm_usage") is not None, (
-        "The standalone durable ledger is absent"
-    )
-    from aitm_usage import types
-    from aitm_usage.ledger import ConflictError, Ledger
+def test_atomic_cursor_and_revisions(ledger_rows, monkeypatch):
+    from aitm_usage.ledger import ConflictError
 
-    ledger = Ledger.initialize(tmp_path / "project", PROJECT)
-    _assert_real_private_creation_and_mode(ledger, types)
+    ledger, types, rows = ledger_rows
     secret_model = "sk-PRIVATE-CANARY"
     batch = _with_credential_shaped_metadata(
         sample_batch(ledger, types), "model", secret_model
@@ -469,9 +467,7 @@ def test_atomic_cursor_and_revisions(tmp_path, monkeypatch):
     assert ledger.as_of().sequence == 0
 
     def fail_checkpoint(conn, sequence, proposed, *args, **kwargs):
-        assert conn.execute(
-            "SELECT revision FROM revisions WHERE sequence = ?", (sequence,)
-        ).fetchall() == [(1,)]
+        assert [(row[1], row[2]) for row in conn.history[1]] == [(1, sequence)]
         raise sqlite3.IntegrityError("checkpoint fault")
 
     from aitm_usage import ledger as ledger_module
@@ -501,11 +497,6 @@ def test_atomic_cursor_and_revisions(tmp_path, monkeypatch):
     assert view.revisions[0].record.client_version == "unknown"
     assert view.checkpoints[0].provider.client_version == "unknown"
     reopened.validate_source_ref(batch.checkpoint.cursor.anchor_ref)
-    for path in reopened.root.rglob("*"):
-        if path.is_file():
-            payload = path.read_bytes()
-            assert CANARY.encode() not in payload, path.name
-            assert secret_model.encode() not in payload, path.name
     assert reopened.as_of(0).revisions == ()
     assert reopened.as_of(0).checkpoints == ()
 
@@ -518,17 +509,34 @@ def test_atomic_cursor_and_revisions(tmp_path, monkeypatch):
     assert reopened.as_of().checkpoints == (batch.checkpoint,)
 
     next_revision = replace(revision, revision=2, record=final)
-    before = durable_data(reopened)
+    before = rows.history
     with pytest.raises(ConflictError, match="Source checkpoint has changed"):
         reopened.apply(replace(batch, revisions=(next_revision,)))
     assert reopened.as_of().revisions == (revision,)
-    assert durable_data(reopened) == before
+    assert rows.history == before
     assert reopened.apply(types.LedgerBatch((next_revision,))) == 2
     assert reopened.as_of(1).current == (revision,)
     assert reopened.as_of(2).current == (next_revision,)
     assert reopened.as_of(2).revisions == (revision, next_revision)
-    _assert_native_key_change_refuses_writer(reopened, types, batch)
-    _assert_native_missing_constraints_refuses_store(reopened, types)
+
+
+def test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage(
+    state,
+):
+    ledger, types = state
+    _assert_real_private_creation_and_mode(ledger, types)
+    secret_model = "sk-PRIVATE-CANARY"
+    batch = _with_credential_shaped_metadata(
+        sample_batch(ledger, types), "model", secret_model
+    )
+    ledger.apply(batch)
+    for path in ledger.root.rglob("*"):
+        if path.is_file():
+            payload = path.read_bytes()
+            assert CANARY.encode() not in payload, path.name
+            assert secret_model.encode() not in payload, path.name
+    _assert_native_key_change_refuses_writer(ledger, types, batch)
+    _assert_native_missing_constraints_refuses_store(ledger, types)
 
 
 def test_cursor_replay_never_rewinds_current_provider_state(ledger_rows):
