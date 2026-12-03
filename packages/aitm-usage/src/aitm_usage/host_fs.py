@@ -2,9 +2,7 @@
 
 import ctypes
 import errno
-import fcntl
 import os
-import pwd
 import stat
 import sys
 from collections.abc import Iterator
@@ -99,7 +97,10 @@ class PrivateFilesystem:
 
     @staticmethod
     def effective_uid() -> int:
-        return os.geteuid()
+        effective_uid = getattr(os, "geteuid", None)
+        if effective_uid is None:
+            raise HostFilesystemError("Private filesystem is unavailable")
+        return effective_uid()
 
     def _host(self) -> str:
         return sys.platform if self._platform is None else self._platform
@@ -124,6 +125,8 @@ class PrivateFilesystem:
             raise HostFilesystemError(
                 "Unable to resolve private account control location"
             )
+        import pwd
+
         try:
             home = Path(pwd.getpwuid(uid).pw_dir)
         except (KeyError, OSError):
@@ -189,6 +192,12 @@ class PrivateFilesystem:
 
     @staticmethod
     def lock_lease(fd: int) -> None:
+        try:
+            import fcntl
+        except ImportError:
+            raise HostFilesystemError(
+                "Private filesystem locking is unavailable"
+            ) from None
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
     @staticmethod
