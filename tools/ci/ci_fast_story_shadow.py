@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 from ci_advisory import REPO, REPOSITORY_ID, TARGET
 from python_gate import _outcomes
 from verify_pr import (
-    GitHub,
+    EvidenceGitHub,
     blob,
     commit,
     digest,
@@ -162,7 +162,7 @@ def verify_live_subject(github, subject):
         "repository identity changed",
     )
     branch = github.document(f"branches/{TARGET}")
-    pull = github.document(f"pulls/{subject['pr']}")
+    pull = github.pull_request(subject["pr"])
     require(
         branch["protected"] is True
         and branch["commit"]["sha"] == subject["base"]
@@ -407,7 +407,7 @@ def main():
     parser.add_argument("receipt", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    decision = run(GitHub(REPO), root, args.work, args.admission)
+    decision = run(EvidenceGitHub(REPO), root, args.work, args.admission)
     args.receipt.write_text(json.dumps(decision, indent=2, sort_keys=True) + "\n")
     print(
         f"Fast story shadow for PR {decision['subject']['pr']} returned {decision['mode']}"
