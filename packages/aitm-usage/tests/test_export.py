@@ -751,6 +751,9 @@ def _assert_observed_destination_conflict(monkeypatch, card, *, competing=False)
     monkeypatch.setattr(export, "_pin_directory", Mock(return_value=nullcontext(pin)))
     monkeypatch.setattr(export, "_new_private_child", stage)
     monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, sync=sync)
+    )
+    monkeypatch.setattr(
         export,
         "os",
         SimpleNamespace(
@@ -761,7 +764,6 @@ def _assert_observed_destination_conflict(monkeypatch, card, *, competing=False)
             fstat=lambda fd: SimpleNamespace(st_dev=1, st_ino=2),
             stat=stat_destination,
             listdir=lambda fd: tuple(contents),
-            fsync=sync,
             unlink=remove,
             close=Mock(),
         ),
@@ -830,7 +832,9 @@ def _observe_competing_publication(
 
     publish = Mock(side_effect=compete)
     monkeypatch.setattr(export, "_write_snapshot", write)
-    monkeypatch.setattr(export, "publish_noreplace", publish)
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, publish_noreplace=publish)
+    )
     return Mock(side_effect=stage), Mock(side_effect=unlink), publish
 
 
@@ -851,7 +855,7 @@ def test_competing_destination_keeps_complete_atomic_visibility(
 
     destination = tmp_path / "destination"
     parent = tmp_path.stat()
-    real_publish = export.publish_noreplace
+    real_publish = export._filesystem.publish_noreplace
     real_fsync = os.fsync
     parent_syncs = []
 
@@ -884,7 +888,9 @@ def test_competing_destination_keeps_complete_atomic_visibility(
             parent_syncs.append(fd)
         real_fsync(fd)
 
-    monkeypatch.setattr(export, "publish_noreplace", race)
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, publish_noreplace=race)
+    )
     monkeypatch.setattr(os, "fsync", fsync)
     view = project.as_of()
     card = load_rate_card()
@@ -906,7 +912,7 @@ def test_replacing_outer_stage_during_rename_cannot_publish_substitute(
     receipt = export_as_of(view, card, reference)
     destination = tmp_path / "destination"
     displaced = tmp_path / "displaced-stage"
-    real_publish = export.publish_noreplace
+    real_publish = export._filesystem.publish_noreplace
 
     def race(src_fd, source, dst_fd, target):
         (outer,) = tmp_path.glob(".export-*")
@@ -915,7 +921,9 @@ def test_replacing_outer_stage_during_rename_cannot_publish_substitute(
         (outer / "competitor").write_text(CANARY)
         return real_publish(src_fd, source, dst_fd, target)
 
-    monkeypatch.setattr(export, "publish_noreplace", race)
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, publish_noreplace=race)
+    )
     try:
         result = export_as_of(view, card, destination)
     except export.ExportError:
@@ -1109,7 +1117,11 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
     monkeypatch.setattr(export, "_validated_path", Mock(return_value=ancestry))
     monkeypatch.setattr(export, "_new_private_child", new_private_child)
     monkeypatch.setattr(export, "_write_snapshot", write_snapshot)
-    monkeypatch.setattr(export, "publish_noreplace", publish_once)
+    monkeypatch.setattr(
+        export,
+        "_filesystem",
+        Mock(wraps=export._filesystem, publish_noreplace=publish_once, sync=sync),
+    )
     monkeypatch.setattr(
         export, "_pin_directory", Mock(return_value=nullcontext(existing))
     )
@@ -1125,7 +1137,6 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
             close=parent_close,
             fstat=lambda _: SimpleNamespace(st_dev=1, st_ino=2),
             stat=stat_destination,
-            fsync=sync,
         ),
     )
     view = LedgerView(PROJECT, 0, (), ())
