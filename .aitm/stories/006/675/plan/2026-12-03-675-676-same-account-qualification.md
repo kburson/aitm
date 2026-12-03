@@ -40,3 +40,5 @@ The existing session authenticated as `kburson` and read Project 24. Its observe
 The private sandbox and three synthetic issues are provisioned. Both preparation PRs were refreshed to the same current trunk base. GraphQL passed its live operation and cleanup checks again on the refreshed head. REST passed six authenticated reads on its refreshed head. The sandbox stays available for the remaining qualification and delivery checks. Its exact admin settings exposed the repository cleanup control.
 
 [Current REST evidence](rest-same-account-evidence.md) · [Current GraphQL evidence](../../676/plan/graphql-same-account-evidence.md)
+
+The REST operator diagnostics now verified both body-only mutation with exact restoration and an authenticated 403 under the sandbox repository's read-only policy. The releasable REST entry point still needs to incorporate and independently verify both checks.
