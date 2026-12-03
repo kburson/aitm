@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #781. Follow the [accepted design
 Register only installed Git calls already inside five named Repository adapter methods. Preserve selection and external behavior. Reuse the native pinned read witness and verify exact create, parent and origin behavior using a disposable native Git repository, separate from product policy.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:22:18Z` and the exact landed tree.
