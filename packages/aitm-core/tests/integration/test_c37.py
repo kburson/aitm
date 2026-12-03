@@ -11,7 +11,7 @@ import pytest
 from aitm_core.verification.lanes import select_lane
 from tests.integration.test_c11 import policy_inputs as policy_inputs
 from tests.integration.test_c34 import wheel_origin as wheel_origin
-from tests.integration.test_c35 import captured_authority as captured_authority
+from tests.support.c35 import captured_authority as captured_authority
 from tests.support.native_containment import (
     cli,
     qualify_bootstrap,
