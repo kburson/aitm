@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 763
 title: "[External adapters F01 follow-up] Route Core binding claim custody through the filesystem adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/763"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [658]
 created: "2026-12-03T06:41:46Z"
-updated: "2026-12-03T06:55:31Z"
+updated: "2026-12-03T10:14:56Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -31,3 +31,5 @@ Part of #642. The live C05 audit found direct claim and duplicate-claim state I/
 - [ ] Route claim reads, replacement and completion/removal in `_implementation_claim`, `_retry_implementation`, and `bind_purpose` through the selected filesystem adapter. Preserve concurrency, loser preservation, and pending/recovery format.
 - [ ] Reuse native filesystem custody proof where equivalent or add one focused contract for missing physical guarantees. Keep binding policy and handling of replay, duplicate claims and error decisions fake-backed.
 - [ ] Retire exact owned guard rows, run focused and signed CI, and verify the landed source.
+
+[Independent source review](plan/source-review.md).
