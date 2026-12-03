@@ -63,10 +63,7 @@ def local_remote(tmp_path, monkeypatch):
 
 
 def assert_bounded(trace, command):
-    events = [loads(line) for line in trace.read_bytes().splitlines()]
-    starts = [event["argv"] for event in events if event["event"] == "start"]
-    assert any(command in args[3:] for args in starts)
-    assert any("upload-pack" in args[0] for args in starts)
+    starts = git_starts(trace, command, "upload-pack")
     assert len(starts) < 10, starts
 
 
@@ -98,3 +95,40 @@ def test_native_remote_fetch_keeps_candidate_private(local_remote):
     assert (common / "index").read_bytes() == b"caller index"
     assert (common.parent / "author.txt").read_bytes() == b"caller worktree bytes"
     assert_bounded(trace, "fetch")
+
+
+def test_native_remote_publishes_with_exact_lease(local_remote):
+    adapter, common, remote, before, wanted, trace = local_remote
+    winner, _ = commit(common, b"published with lease\n", wanted)
+
+    # Receive-side housekeeping is outside the transfer and lease contract.
+    with (remote / "config").open("a") as config:
+        config.write("[receive]\nautogc = false\n")
+    assert adapter.push_literal(str(remote), winner, wanted) == "acknowledged"
+    assert (remote / PLANNING).read_text().strip() == winner
+    assert (remote / "refs/heads/unrelated").read_text().strip() == before
+    assert (common / PLANNING).read_text().strip() == before
+    starts = git_starts(trace, "push", "receive-pack")
+    assert len(starts) < 10, starts
+
+
+def test_native_remote_rejects_stale_lease_and_reads_exact_winner(local_remote):
+    adapter, common, remote, before, winner, trace = local_remote
+    stale, _ = commit(common, b"stale alternative\n", before)
+
+    assert adapter.push_with_lease("origin", stale, before) == "rejected"
+    assert adapter.readback(str(remote), PLANNING) == ExactRemoteRef(
+        str(remote), PLANNING, winner
+    )
+    assert (common / PLANNING).read_text().strip() == before
+    starts = git_starts(trace, "push", "receive-pack")
+    assert len(starts) < 10, starts
+    git_starts(trace, "ls-remote", "upload-pack")
+
+
+def git_starts(trace, command, transport):
+    events = [loads(line) for line in trace.read_bytes().splitlines()]
+    starts = [event["argv"] for event in events if event["event"] == "start"]
+    assert any(command in args[3:] for args in starts)
+    assert any(transport in args[0] for args in starts)
+    return starts

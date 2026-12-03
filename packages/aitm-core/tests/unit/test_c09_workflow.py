@@ -19,6 +19,7 @@ from aitm_core.models.operations import (
 from aitm_core.services import ServicePorts, preflight_policy
 from aitm_core.store.publication import Publisher
 from aitm_core.store.reconcile import Resolution, reconcile
+from aitm_core.store.remote import GitRemoteAdapter, LeasedPushStatus
 from tests.support.c09 import c09_writers as c09_writers
 from tests.unit.test_c15 import DESCRIPTION, EVENTS, graduated
 
@@ -248,3 +249,28 @@ def test_installed_describe_observes_a_lost_ack(description_writers, tmp_path, p
         retried = publisher.publish(result["operation_id"])
         assert retried.status == "published", retried
         assert repo.shared.revision == attempted
+
+
+def test_describe_keeps_an_ack_pending_without_the_exact_remote_update(
+    description_writers, tmp_path, monkeypatch
+):
+    primary, _ = description_writers({EVENTS: graduated()})
+    repo = primary.repo
+    original_shared = repo.shared.revision
+    attempts = []
+
+    def acknowledge_without_update(adapter, route, tip, expected):
+        assert adapter.repository is repo
+        attempts.append((route, tip, expected, len(repo.transport)))
+        return LeasedPushStatus.ACKNOWLEDGED
+
+    monkeypatch.setattr(GitRemoteAdapter, "push_with_lease", acknowledge_without_update)
+    result = loads(primary.invoke(tmp_path).stdout)
+
+    assert result["local"] == "completed"
+    assert result["publication"] == "pending"
+    [(route, tip, expected, index)] = attempts
+    assert route == primary.installation.store.planning_remote
+    assert (tip, expected) == (repo.tip().revision, original_shared)
+    assert ("observe", original_shared) in repo.transport[index:]
+    assert repo.shared.revision == original_shared
