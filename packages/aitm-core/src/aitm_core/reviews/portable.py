@@ -1,12 +1,10 @@
 """Read portable v0 evidence and reconstruct its exact document revisions."""
 
-import os
 import re
-import stat
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
@@ -15,6 +13,12 @@ from aitm_core.documents import DocumentError, _parse
 from aitm_core.models.evidence import ReviewLevel, UtcText
 from aitm_core.models.lifecycle import Commit, Positive, RepositoryPath, Text
 from aitm_core.reviews.patches import apply_patch, validate_patch
+from aitm_core.store.bundle_filesystem import (
+    BUNDLE_FILESYSTEM,
+    BundleFilesystem,
+    BundleReader,
+)
+from aitm_core.store.workspace_filesystem import ExecutableFile, NotRegularFile
 
 
 class ReviewError(ValueError):
@@ -113,24 +117,26 @@ class ReconstructedReview:
     originals: tuple[Original, ...]
 
 
-def _read_original(directory: int, name: str, originals: list[Original]) -> bytes:
+def _read_regular(directory: BundleReader, name: str) -> bytes:
     try:
-        fd = os.open(
-            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
-        )
-        with os.fdopen(fd, "rb") as stream:
-            mode = os.fstat(stream.fileno()).st_mode
-            if not stat.S_ISREG(mode) or mode & 0o111:
-                raise ReviewError(f"{name} must be a regular nonexecutable file")
-            raw = stream.read()
+        return directory.read(name, nonexecutable=True).data
+    except (ExecutableFile, NotRegularFile) as error:
+        raise ReviewError(f"{name} must be a regular nonexecutable file") from error
+
+
+def _read_original(
+    directory: BundleReader, name: str, originals: list[Original]
+) -> bytes:
+    try:
+        raw = _read_regular(directory, name)
     except OSError as error:
         raise ReviewError(f"cannot read review original {name}") from error
     originals.append(Original(name, raw))
     return raw
 
 
-def _check_inventory(directory: int, rounds: int) -> None:
-    for name in sorted(os.listdir(directory)):
+def _check_inventory(directory: BundleReader, rounds: int) -> None:
+    for name in directory.names():
         if match := _PATCH_NAME.fullmatch(name):
             index = int(match[1])
             if index > rounds or match[1] != f"{index:03d}":
@@ -150,7 +156,7 @@ def _parse_record[T: PortableIdentity](raw: bytes, model: type[T], name: str) ->
 
 
 def _response(
-    directory: int,
+    directory: BundleReader,
     manifest: PortableManifest,
     role: Literal["reviewer", "author"],
     index: int,
@@ -173,14 +179,20 @@ def _response(
 
 
 def _replay(
-    workspace: Path, artifact: str, index: int, patch: bytes, previous: bytes
+    filesystem: BundleFilesystem,
+    workspace: Path,
+    artifact: str,
+    index: int,
+    patch: bytes,
+    previous: bytes,
 ) -> bytes:
     try:
         validate_patch(patch, artifact, create=index == 0)
         if not patch:
             return previous
         apply_patch(workspace, artifact, patch)
-        return (workspace / artifact).read_bytes()
+        with filesystem.open(workspace) as directory:
+            return directory.read(artifact).data
     except (OSError, ValueError) as error:
         raise ReviewError(f"cannot replay patch-{index:03d}.diff: {error}") from error
 
@@ -190,47 +202,56 @@ def _match_digest(raw: bytes, expected: str, label: str) -> None:
         raise ReviewError(f"{label} digest mismatch")
 
 
-def reconstruct_bundle(folder: Path | str) -> ReconstructedReview:
-    """Verify a single portable review's byte chain and retain its originals."""
-    try:
-        directory = os.open(Path(folder), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    except OSError as error:
-        raise ReviewError("cannot open portable review directory") from error
+@contextmanager
+def _open_review(folder: Path | str, filesystem: BundleFilesystem):
+    with ExitStack() as stack:
+        try:
+            directory = stack.enter_context(filesystem.open(Path(folder)))
+        except OSError as error:
+            raise ReviewError("cannot open portable review directory") from error
+        yield directory
 
+
+def _reconstruct(
+    directory: BundleReader, filesystem: BundleFilesystem
+) -> ReconstructedReview:
     originals: list[Original] = []
     rounds: list[ReconstructedRound] = []
-    try:
-        name = "review-manifest.md"
-        manifest = _parse_record(
-            _read_original(directory, name, originals), PortableManifest, name
-        )
-        _check_inventory(directory, manifest.rounds)
-        artifact = manifest.artifact_path
-        with TemporaryDirectory(prefix="aitm-review-") as scratch:
-            workspace = Path(scratch).resolve()
-            base_patch = _read_original(directory, "patch-000.diff", originals)
-            base = _replay(workspace, artifact, 0, base_patch, b"")
-            _match_digest(base, manifest.base_digest, "base")
-            current = base
-            for index in range(1, manifest.rounds + 1):
-                reviewer = _response(directory, manifest, "reviewer", index, originals)
-                _match_digest(
-                    current, reviewer.artifact_digest, f"round {index} reviewer input"
-                )
-                author = _response(directory, manifest, "author", index, originals)
-                name = f"patch-{index:03d}.diff"
-                if author.patch != name or reviewer.patch is not None:
-                    raise ReviewError(f"round {index} has an invalid patch reference")
-                patch = _read_original(directory, name, originals)
-                output = _replay(workspace, artifact, index, patch, current)
-                _match_digest(
-                    output, author.artifact_digest, f"round {index} author output"
-                )
-                rounds.append(ReconstructedRound(reviewer, author, current, output))
-                current = output
-        _match_digest(current, manifest.final_digest, "final")
-        return ReconstructedReview(
-            manifest, base, current, tuple(rounds), tuple(originals)
-        )
-    finally:
-        os.close(directory)
+    name = "review-manifest.md"
+    manifest = _parse_record(
+        _read_original(directory, name, originals), PortableManifest, name
+    )
+    _check_inventory(directory, manifest.rounds)
+    artifact = manifest.artifact_path
+    with filesystem.review_scratch() as workspace:
+        base_patch = _read_original(directory, "patch-000.diff", originals)
+        base = _replay(filesystem, workspace, artifact, 0, base_patch, b"")
+        _match_digest(base, manifest.base_digest, "base")
+        current = base
+        for index in range(1, manifest.rounds + 1):
+            reviewer = _response(directory, manifest, "reviewer", index, originals)
+            _match_digest(
+                current, reviewer.artifact_digest, f"round {index} reviewer input"
+            )
+            author = _response(directory, manifest, "author", index, originals)
+            name = f"patch-{index:03d}.diff"
+            if author.patch != name or reviewer.patch is not None:
+                raise ReviewError(f"round {index} has an invalid patch reference")
+            patch = _read_original(directory, name, originals)
+            output = _replay(filesystem, workspace, artifact, index, patch, current)
+            _match_digest(
+                output, author.artifact_digest, f"round {index} author output"
+            )
+            rounds.append(ReconstructedRound(reviewer, author, current, output))
+            current = output
+    _match_digest(current, manifest.final_digest, "final")
+    return ReconstructedReview(manifest, base, current, tuple(rounds), tuple(originals))
+
+
+def reconstruct_bundle(
+    folder: Path | str, *, filesystem: BundleFilesystem | None = None
+) -> ReconstructedReview:
+    """Verify a single portable review's byte chain and retain its originals."""
+    selected = BUNDLE_FILESYSTEM if filesystem is None else filesystem
+    with _open_review(folder, selected) as directory:
+        return _reconstruct(directory, selected)
