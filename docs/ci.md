@@ -295,7 +295,8 @@ File checks scan tracked production Python, repository shell scripts and
 Makefile recipes, and GitHub Actions run blocks, including the planning
 relay template. The guard recognizes direct Git and GitHub CLI launches,
 common Python HTTP client calls, raw Git wrappers, and inline GitHub
-Script API calls. A Python finding is bound to its file, scope, family,
+Script API calls. It also detects recognizable Python native file operations,
+process launches, and SQLite connection calls. A Python finding is bound to its file, scope, family,
 and normalized call. A workflow finding is bound to its path, job, step,
 family, and logical line. The check counts repeated identical calls.
 
@@ -303,7 +304,9 @@ The checked-in policy separates adapter permissions, exact runner
 operations, and temporary legacy calls. Remove a legacy entry when its
 operation is retired. For a PR, the tested merge must satisfy its policy
 and the legacy entries must be a subset of the exact trusted base policy.
-The initial rollout uses the reviewed bootstrap base. Changes to the
+Native operations may share an invocation with a Git or HTTP finding. The
+one-time native rollout binds the added legacy multiset to the pristine
+trusted base and a fixed digest. Earlier families retain their shrink rule. Changes to the
 policy or check are CI control changes and require exact-tree review.
 
 This is a static regression check. Dynamic execution and receiver
