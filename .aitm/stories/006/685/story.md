@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 685
 title: "[External adapters R07] Route Usage capture through a bounded process adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/685"
 parent: 642
 children: []
 blocking: [686, 689, 695]
 blocked-by: [647]
 created: "2026-12-02T14:37:08Z"
-updated: "2026-12-03T05:23:18Z"
+updated: "2026-12-03T05:27:18Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
