@@ -7,7 +7,7 @@ import os
 import stat
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -38,8 +38,8 @@ from ..types import (
     normalize_client_version,
 )
 from .transcript_directory import transcript_directory as _directory_filesystem
+from .transcript_snapshot import transcript_snapshot as _snapshot_filesystem
 
-_FILE_FLAGS = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
 _SUPPORTED_CLIENTS = {
     Provider.CODEX: ClientVersion.CODEX_0_167_0_ALPHA_3_2,
     Provider.CLAUDE: ClientVersion.CLAUDE_2_1_318,
@@ -439,7 +439,7 @@ def _directory(
 
 
 def _regular_info(directory: int, name: str) -> os.stat_result:
-    return _single_regular_file(os.stat(name, dir_fd=directory, follow_symlinks=False))
+    return _single_regular_file(_directory_filesystem.entry_info(directory, name))
 
 
 def _single_regular_file(info: os.stat_result) -> os.stat_result:
@@ -465,14 +465,16 @@ def _reprobe(path: Path) -> _Snapshot:
 def _open_snapshot(
     path: Path, *, identity_prefix: tuple[_FileID, ...]
 ) -> Iterator[tuple[BinaryIO, _Snapshot]]:
-    with _directory(path.parent) as (directory, chain, ctimes):
-        info = _regular_info(directory, path.name)
-        identity = (*chain, _file_id(info))
-        if identity[: len(identity_prefix)] != identity_prefix:
-            raise _ChangedSource
-        fd = os.open(path.name, _FILE_FLAGS, dir_fd=directory)
-    with os.fdopen(fd, "rb") as stream:
-        opened = os.fstat(stream.fileno())
+    with ExitStack() as stream_scope:
+        with _directory(path.parent) as (directory, chain, ctimes):
+            info = _regular_info(directory, path.name)
+            identity = (*chain, _file_id(info))
+            if identity[: len(identity_prefix)] != identity_prefix:
+                raise _ChangedSource
+            stream = stream_scope.enter_context(
+                _snapshot_filesystem.open_file(directory, path.name)
+            )
+        opened = _snapshot_filesystem.descriptor_info(stream)
         snapshot = _Snapshot(identity, ctimes, opened)
         if (
             not stat.S_ISREG(opened.st_mode)
@@ -1514,7 +1516,9 @@ def _lines(
 def _prefix_chunks(stream: BinaryIO, size: int, *, offset: int = 0) -> Iterator[bytes]:
     while offset < size:
         # Read the descriptor directly so a buffered seek cannot reuse stale bytes.
-        raw = os.pread(stream.fileno(), min(_READ_CHUNK, size - offset), offset)
+        raw = _snapshot_filesystem.read_at(
+            stream, min(_READ_CHUNK, size - offset), offset
+        )
         if not raw:
             raise _ChangedSource
         yield raw
@@ -1539,7 +1543,7 @@ def _verify_snapshot(
     complete_size: int,
     prefix: str,
 ) -> None:
-    after = os.fstat(stream.fileno())
+    after = _snapshot_filesystem.descriptor_info(stream)
     if (
         _file_id(after) != snapshot.identity[-1]
         or after.st_nlink != 1
