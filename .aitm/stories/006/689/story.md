@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 689
 title: "[External adapters R11] Bind installed client callbacks to explicit qualification"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/689"
 parent: 642
 children: []
 blocking: [695, 696, 757]
 blocked-by: [685, 686, 687]
 created: "2026-12-02T14:37:11Z"
-updated: "2026-12-03T06:33:06Z"
+updated: "2026-12-03T06:39:42Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -42,3 +42,5 @@ Primary locations: packages/aitm-usage/src/aitm_usage/sources, packages/aitm-usa
 Live client checks require the approved client host and explicit credential isolation. Preserve fixture-only status where the supported live environment is unavailable.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
