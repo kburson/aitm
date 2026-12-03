@@ -278,7 +278,7 @@ class Publisher:
     def _push(self, tip: str, expected_shared: str) -> LeasedPushStatus:
         assert self.remote is not None
         repo = self.repository
-        if repo._run("merge-base", "--is-ancestor", expected_shared, tip).returncode:
+        if repo.is_ancestor(expected_shared, tip) is not True:
             raise ReplayConflict("publication must extend the observed shared tip")
         return GitRemoteAdapter(repo).push_with_lease(self.remote, tip, expected_shared)
 
@@ -360,9 +360,7 @@ class Publisher:
                     if self.record(local, operation) is None:
                         raise ReplayConflict("no matching local operation to publish")
                     candidate = local
-                    if repo._run(
-                        "merge-base", "--is-ancestor", shared_tip, local.revision
-                    ).returncode:
+                    if repo.is_ancestor(shared_tip, local.revision) is not True:
                         recovery = self._recovery_ref(local.revision)
                         candidate, recovery = self._replay(
                             target, local, published, observed.policy

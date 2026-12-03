@@ -183,6 +183,33 @@ def test_compare_and_swap_uses_exact_ref_and_distinguishes_failure(
     ]
 
 
+@pytest.mark.parametrize(
+    ("exit_status", "expected"), [(0, True), (1, False), (128, None)]
+)
+def test_repository_queries_only_exact_ancestry_and_distinguishes_missing_evidence(
+    git_process, exit_status, expected
+):
+    repo, calls, respond = git_process
+    respond((exit_status, b"", b""))
+
+    assert repo.is_ancestor(BEFORE, AFTER) is expected
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+    ]
+
+
+def test_publisher_refuses_unknown_ancestry_before_attempting_push(git_process):
+    repo, calls, respond = git_process
+    respond((128, b"", b"object unavailable"))
+
+    with pytest.raises(ReplayConflict, match="must extend the observed shared tip"):
+        publisher_for(repo)._push(AFTER, BEFORE)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+    ]
+
+
 def publisher_for(repo):
     store = SimpleNamespace(store_uuid="fixture", planning_remote="origin")
     return Publisher(SimpleNamespace(repository=repo, store=store))

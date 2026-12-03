@@ -345,9 +345,7 @@ def _check_history(repo: Repository, proposal: BootstrapProposal, tip: str) -> N
     report = validate_history(proposal.anchor, tip, repository=repo)
     if (
         report.outcome != LocalOutcome.COMPLETED
-        or repo._run(
-            "merge-base", "--is-ancestor", proposal.initial_tip, tip
-        ).returncode
+        or repo.is_ancestor(proposal.initial_tip, tip) is not True
     ):
         raise ValueError(
             report.reason or "Planning history differs from the retained bootstrap."
