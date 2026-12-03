@@ -24,7 +24,7 @@ from test_monitor_journal import journal_transcript_policy as journal_transcript
 from aitm_usage import backup, install, monitor_journal, service
 from aitm_usage import ledger as ledger_module
 from aitm_usage._monitor_journal_store import _DATABASE, _STORE
-from aitm_usage.ledger import Ledger, LedgerError, _connection
+from aitm_usage.ledger import Ledger, LedgerError, _connection, _pin_directory
 from aitm_usage.monitor_control import ControlInbox
 from aitm_usage.monitor_journal import (
     ClaimEvidence,
@@ -58,6 +58,7 @@ from aitm_usage.monitor_writer import ProjectDelivery
 from aitm_usage.sources.adapter import StreamCursor
 from aitm_usage.sources.grok import GrokAdapter
 from aitm_usage.sources.scan import checkout_anchor_reference
+from aitm_usage.sqlite_storage import LEDGER_SQLITE
 from aitm_usage.types import (
     Availability,
     BoundaryKind,
@@ -475,8 +476,16 @@ class _LegacyPendingClaim:
 
 
 def _save_test_journal_snapshot(journal, target):
-    with journal._store.transaction() as live, closing(sqlite3.connect(target)) as copy:
-        live.backup(copy)
+    store = journal._store
+    root = store._writer.root
+    target.touch(mode=0o600, exist_ok=False)
+    with (
+        _pin_directory(root) as root_pin,
+        _pin_directory(root / _STORE) as directory,
+        store._pinned_transaction(root_pin, directory, write=False) as live,
+    ):
+        store._current_version(live)
+        LEDGER_SQLITE.copy_snapshot(live, target)
 
 
 def _restore_test_journal_snapshot(registry, source):

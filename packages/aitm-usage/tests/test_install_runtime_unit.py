@@ -9,7 +9,7 @@ import shlex
 import stat
 from pathlib import Path
 from types import MappingProxyType, SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 from uuid import UUID
 from zipfile import ZipFile, ZipInfo
 
@@ -81,6 +81,7 @@ def _observe_installer_filesystem(monkeypatch, **operations):
     for name, operation in operations.items():
         setattr(filesystem, name, operation)
     monkeypatch.setattr(install, "_filesystem", filesystem)
+    return filesystem
 
 
 def _write_private(path, contents, mode=0o600):
@@ -710,10 +711,28 @@ def test_runtime_write_is_exact_private_durable_and_no_replace(
         synced.append((stat.S_IFMT(info.st_mode), info.st_ino))
         sync(descriptor)
 
-    _observe_installer_os(monkeypatch, fsync=fsync)
+    filesystem = _observe_installer_filesystem(monkeypatch)
+    filesystem.sync.side_effect = fsync
 
     install._write_runtime_file(path, contents, executable=executable)
 
+    parent, name = filesystem.create_file_at.call_args.args
+    fd = filesystem.writer.call_args.args[0]
+    assert name == path.name
+    write_operations = {"create_file_at", "writer", "enforce_file_mode", "sync"}
+    assert [
+        operation
+        for operation in filesystem.method_calls
+        if operation[0] in write_operations
+        or operation == call.check_acl(fd, ancestor=False)
+    ] == [
+        call.create_file_at(parent, name, mode=mode),
+        call.writer(fd),
+        call.enforce_file_mode(fd, mode=mode),
+        call.check_acl(fd, ancestor=False),
+        call.sync(fd),
+        call.sync(parent),
+    ]
     assert path.read_bytes() == contents
     assert stat.S_IMODE(path.stat().st_mode) == mode
     assert synced == [

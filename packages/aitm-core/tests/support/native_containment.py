@@ -199,15 +199,14 @@ def native_processes(tmp_path):
                     )
                     checks.append("verify")
             else:
-                assert binary == uv and argv == (uv, "--version") and cwd is None, argv
-        elif event == "os.posix_spawn":
-            binary, arguments, _env = args
-            assert os.fsdecode(binary) == uv
-            assert tuple(map(os.fsdecode, arguments)) == (uv, "--version")
+                assert binary == uv and argv == (uv, "--version"), argv
+                assert Path(cwd).name.startswith("aitm-uv-version-")
+                assert env is not None and env["HOME"] == env["TMPDIR"]
         elif event in {
             "os.exec",
             "os.fork",
             "os.forkpty",
+            "os.posix_spawn",
             "os.spawn",
             "os.system",
         }:
