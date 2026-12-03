@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 671
 title: "[External adapters H05] Route scheduled advisory reads and writes through GitHub operations"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/671"
 parent: 642
 children: []
 blocking: [675, 676, 678]
 blocked-by: [667]
 created: "2026-12-02T14:36:59Z"
-updated: "2026-12-03T03:50:17Z"
+updated: "2026-12-03T04:02:34Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
