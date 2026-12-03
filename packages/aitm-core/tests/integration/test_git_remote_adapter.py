@@ -1,0 +1,100 @@
+"""Exercise exact reference observation and private fetch over local Git transport."""
+
+import os
+from json import loads
+from pathlib import Path
+from shutil import which
+
+import pytest
+
+from aitm_core.store.objects import GitRuntimeProfile, Repository
+from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
+from tests.integration.test_c08_git_adapter import commit, seed_git_directory
+from tests.support.c07 import PLANNING
+
+
+@pytest.fixture
+def local_remote(tmp_path, monkeypatch):
+    executable = which("git")
+    assert executable is not None
+    root = tmp_path / "checkout"
+    common, branches = seed_git_directory(root)
+    remote = tmp_path / "bare remote.git"
+    remote_heads = remote / "refs/heads"
+    remote_heads.mkdir(parents=True)
+    (remote / "HEAD").write_text(f"ref: {PLANNING}\n")
+    (remote / "config").write_text("[core]\nrepositoryformatversion = 0\nbare = true\n")
+    before, _ = commit(common, b"retained local bytes\n")
+    assert commit(remote, b"retained local bytes\n")[0] == before
+    (branches / "trunk").write_text(f"{before}\n")
+    scoped = branches / PLANNING.removeprefix("refs/heads/")
+    scoped.write_text(f"{before}\n")
+    wanted, _ = commit(remote, b"exact remote bytes\n", before)
+    # Seed objects without Git setup launches to measure private ref isolation
+    # independently of pack transfer.
+    assert commit(common, b"exact remote bytes\n", before)[0] == wanted
+    tip = remote / PLANNING
+    tip.write_text(f"{wanted}\n")
+    (remote_heads / "unrelated").write_text(f"{before}\n")
+    (common / "config").write_text(
+        "[core]\nrepositoryformatversion = 0\nbare = false\n"
+        f'[remote "origin"]\nurl = "{remote}"\n'
+        "fetch = +refs/heads/*:refs/remotes/origin/*\n"
+    )
+    (common / "FETCH_HEAD").write_bytes(b"caller fetch head")
+    (common / "index").write_bytes(b"caller index")
+    (root / "author.txt").write_bytes(b"caller worktree bytes")
+
+    monkeypatch.delenv("GIT_CONFIG_PARAMETERS", raising=False)
+    trace = tmp_path / "git-trace.jsonl"
+    profile = GitRuntimeProfile(
+        executable=Path(executable).absolute(),
+        environment={
+            "GIT_ALLOW_PROTOCOL": "file",
+            "GIT_CONFIG_COUNT": "0",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_TRACE2_EVENT": str(trace),
+        },
+    )
+    adapter = GitRemoteAdapter(Repository(root, PLANNING, profile=profile))
+    return adapter, common, remote, before, wanted, trace
+
+
+def assert_bounded(trace, command):
+    events = [loads(line) for line in trace.read_bytes().splitlines()]
+    starts = [event["argv"] for event in events if event["event"] == "start"]
+    assert any(command in args[3:] for args in starts)
+    assert any("upload-pack" in args[0] for args in starts)
+    assert len(starts) < 10, starts
+
+
+def test_native_remote_observes_exact_ref_without_local_writes(local_remote):
+    adapter, common, remote, before, wanted, trace = local_remote
+
+    assert adapter.observe_ref("origin", PLANNING) == ExactRemoteRef(
+        str(remote), PLANNING, wanted
+    )
+    assert (common / PLANNING).read_text().strip() == before
+    assert not (common / "refs/aitm").exists()
+    assert not (common / "refs/remotes").exists()
+    assert (common / "FETCH_HEAD").read_bytes() == b"caller fetch head"
+    assert_bounded(trace, "ls-remote")
+
+
+def test_native_remote_fetch_keeps_candidate_private(local_remote):
+    adapter, common, remote, before, wanted, trace = local_remote
+    candidate = "refs/aitm/candidates/file-witness"
+
+    assert adapter.fetch_candidate(
+        ExactRemoteRef(str(remote), PLANNING, wanted), candidate
+    )
+    assert (common / candidate).read_text().strip() == wanted
+    assert (common / PLANNING).read_text().strip() == before
+    assert not (common / "refs/remotes").exists()
+    assert (common / "HEAD").read_text() == "ref: refs/heads/trunk\n"
+    assert (common / "FETCH_HEAD").read_bytes() == b"caller fetch head"
+    assert (common / "index").read_bytes() == b"caller index"
+    assert (common.parent / "author.txt").read_bytes() == b"caller worktree bytes"
+    assert_bounded(trace, "fetch")
