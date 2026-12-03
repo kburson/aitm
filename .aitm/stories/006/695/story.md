@@ -50,3 +50,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [CI incident test dispositions](plan/ci-incident-test-disposition.md) cover all 15 currently integrated nodes and their required native or fake successor.
 
 [Exact Linux Core duration sample](plan/core-linux-duration-sample.json) joins every stable integration node to the matching hosted duration and host outcome. This supplies a provisional input for the final matched refresh. [Hosted Core run](https://github.com/kburson/aitm/actions/runs/47111732568).
+
+[Tooling source triage](plan/tooling-residual-triage.md) locates direct CI and qualification calls. [CI runtime test dispositions](plan/tooling-test-dispositions.md) identify native process and filesystem contracts and fake-backed workflow assertions.
