@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 817
 title: "[External adapters F01 binding read follow-up] Route Core binding lookup and entity enumeration through selected filesystem"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/817"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [763]
 created: "2026-12-03T12:19:05Z"
-updated: "2026-12-03T12:19:05Z"
+updated: "2026-12-03T12:29:44Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
