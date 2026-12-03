@@ -1,106 +1,143 @@
-"""Qualify installed Linux containment, including unsupported runner behavior."""
+"""Qualify the real Bubblewrap adapter with synthetic source and runtime inputs."""
 
 import os
+import shlex
+import socket
 import sys
-from json import loads
 from pathlib import Path
-from urllib.parse import urlsplit
+from shutil import which
+from venv import EnvBuilder
 
 import pytest
 
-from aitm_core.verification.lanes import select_lane
-from tests.integration.test_c11 import policy_inputs as policy_inputs
-from tests.integration.test_c34 import wheel_origin as wheel_origin
-from tests.support.c35 import captured_authority as captured_authority
-from tests.support.native_containment import (
-    cli,
-    qualify_bootstrap,
-    stage_captured_source,
-    use_contained_policy,
+from aitm_core.models.attempts import SourceSnapshot
+from aitm_core.models.verification import CapturedInputs, CaptureManifest
+from aitm_core.verification.containment_linux import BUBBLEWRAP, NAMESPACES, LinuxLane
+from aitm_core.verification.lanes import LaunchResources
+from aitm_core.verification.process import NativeVerificationProcess, ProcessResult
+from aitm_core.verification.provision import (
+    EnvironmentIdentity,
+    EnvironmentReceipt,
+    PreparedEnvironment,
+    ProvisionTools,
 )
-from tests.support.native_containment import native_processes as native_processes
-from tests.unit.test_c32 import execution_boundary as execution_boundary
+
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures/linux_containment_probe.py"
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="requires actual Linux namespaces")
-def test_linux_containment(
-    native_processes,
-    captured_authority,
-    tmp_path,
-    wheel_origin,
-    policy_inputs,
-    monkeypatch,
-):
-    lock, checks = native_processes
-    authority = use_contained_policy(captured_authority)
-    root = authority.root
-    doctor = cli(root, "doctor")
-    capability = select_lane("contained").probe()
-    if capability.assurance is None:
-        assert not os.getenv("AITM_REQUIRE_LINUX_CONTAINMENT"), capability.reason
-        assert "lane-probe" in doctor["pending"], doctor["evidence"]
-        before = authority.repo.tip()
-        pending = cli(root, "test", *authority.args)
-        assert pending["local"] == "unavailable" and "lane-probe" in pending["pending"]
-        assert authority.repo.tip() == before
-        assert "verify" not in checks
+def require_bubblewrap(lane):
+    capability = lane.probe()
+    if capability.assurance == "contained":
         return
+    if os.getenv("AITM_REQUIRE_LINUX_CONTAINMENT"):
+        pytest.fail(capability.reason)
+    pytest.skip(capability.reason)
 
-    assert "lane-probe" not in doctor["pending"], doctor["evidence"]
-    assert any("Linux Bubblewrap qualified" in item for item in doctor["evidence"])
-    qualify_bootstrap(
-        tmp_path / "bootstrap", policy_inputs, "Linux Bubblewrap qualified", monkeypatch
+
+def resources(tmp_path):
+    source = tmp_path / "capture" / "source"
+    source.mkdir(parents=True)
+    (source / "probe.py").write_bytes(FIXTURE.read_bytes())
+    (source / "pyproject.toml").write_text(
+        '[project]\nname = "contained-fixture"\nversion = "0.0.1"\n'
     )
+    runtime = tmp_path / "runtime"
+    EnvBuilder(symlinks=True).create(runtime)
+    (runtime / "runtime.txt").write_bytes(b"prepared runtime")
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    revision = SourceSnapshot(commit="a" * 40, tree="b" * 40)
+    stamp = "c" * 64
+    capture = CapturedInputs(
+        source.parent,
+        CaptureManifest(
+            authority_store="fixture",
+            story=37,
+            attempt="fixture",
+            binding="fixture",
+            generation=1,
+            branch="refs/heads/fixture",
+            source=revision,
+            policy=revision,
+            policy_digest=stamp,
+            declarations=(),
+            output_roots=(),
+            entries=(),
+        ),
+    )
+    installer = which("uv")
+    assert installer is not None
+    prepared = PreparedEnvironment(
+        runtime,
+        EnvironmentReceipt(
+            identity=EnvironmentIdentity(
+                capture=stamp,
+                source=revision,
+                project_digest=stamp,
+                lock_digest=stamp,
+                policy=revision,
+                policy_digest=stamp,
+                tools=ProvisionTools(
+                    installer=str(Path(installer).resolve(strict=True)),
+                    installer_version="fixture",
+                    installer_digest=stamp,
+                    python=str(Path(sys.executable).resolve(strict=True)),
+                    python_version=sys.version.split()[0],
+                    python_digest=stamp,
+                    platform=sys.platform,
+                ),
+            ),
+            runtime="environment-fixture1",
+            inventory_digest=stamp,
+        ),
+    )
+    return capture, prepared, scratch
 
-    _, wheel_url, _ = wheel_origin
+
+def test_linux_containment(tmp_path):
+    lane = LinuxLane()
+    require_bubblewrap(lane)
+    tmp_path = tmp_path.resolve()
+    capture, prepared, scratch = resources(tmp_path)
     outside = tmp_path / "undeclared.txt"
-    outside.write_text("private to the fixture")
-    outer_namespaces = tuple(
-        os.readlink(f"/proc/self/ns/{name}") for name in ("user", "mnt", "net", "pid")
-    )
-    code = f"""\
-import errno
-import os
-import socket
-import subprocess
-import sys
-from pathlib import Path
-import fixture_dep
+    outside.write_bytes(b"synthetic outside file")
+    outer = tuple(os.readlink(f"/proc/self/ns/{name}") for name in NAMESPACES)
 
-assert fixture_dep.VALUE == 41
-outer = {outer_namespaces!r}
-inside = tuple(os.readlink("/proc/self/ns/" + name) for name in ("user", "mnt", "net", "pid"))
-assert all(first != second for first, second in zip(outer, inside))
-scratch = Path(os.environ["TMPDIR"])
-(scratch / "allowed").write_text("yes")
-outside = Path({str(outside)!r})
-assert not outside.exists()
-for path in (Path(__file__), Path(fixture_dep.__file__)):
-    try:
-        path.chmod(0o644)
-    except OSError as error:
-        assert error.errno == errno.EROFS, error
-    else:
-        raise AssertionError("source or dependency mount became writable")
-with socket.socket() as client:
-    client.settimeout(2)
-    assert client.connect_ex(("127.0.0.1", {urlsplit(wheel_url).port})) != 0
-assert subprocess.run(("/usr/bin/mount", "-o", "remount,rw", str(Path.cwd())), capture_output=True).returncode
-assert subprocess.run(("/usr/bin/unshare", "--user", "--map-root-user", "--", "/usr/bin/true"), capture_output=True).returncode
-check = "from pathlib import Path; assert not Path(" + repr(str(outside)) + ").exists()"
-subprocess.run((sys.executable, "-Bc", check), check=True)
-print("contained descendant")
-"""
-    source = stage_captured_source(authority, lock, wheel_url, code)
-    prepared = cli(root, "test", "prepare", *authority.args)
-    assert prepared["local"] == "completed", prepared["evidence"]
-    result = cli(root, "test", *authority.args)
-    assert result["local"] == "completed", result["evidence"]
-    path = Path(loads(result["evidence"][0])["receipt"])
-    receipt = loads(path.read_bytes())
-    assert receipt["proven_assurance"] == "contained"
-    assert receipt["source"] == source
-    assert checks.count("verify") == 1 and "probe" in checks
-    assert receipt["command"][0] == "/usr/bin/bwrap"
-    assert (path.parent / "stdout.log").read_bytes() == b"contained descendant\n"
-    assert outside.read_text() == "private to the fixture"
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        address = listener.getsockname()
+        with socket.create_connection(address, timeout=2), listener.accept()[0]:
+            pass
+
+        command = shlex.join(
+            (
+                "uv",
+                "run",
+                "python",
+                "probe.py",
+                "child",
+                str(prepared.directory),
+                str(outside),
+                str(scratch),
+                str(address[1]),
+                *outer,
+            )
+        )
+        launch = lane.command(LaunchResources(capture, prepared, scratch, command))
+        assert launch.argv[0] == str(BUBBLEWRAP)
+        stdout, stderr = tmp_path / "stdout.log", tmp_path / "stderr.log"
+        result = (
+            NativeVerificationProcess(timeout=20, stream_limit=32 * 1024)
+            .start(launch, stdout, stderr)
+            .finish()
+        )
+        assert result == ProcessResult(0), stderr.read_text()
+        listener.setblocking(False)
+        with pytest.raises(BlockingIOError):
+            listener.accept()
+
+    assert stdout.read_bytes() == b"contained child and descendant\n"
+    assert outside.read_bytes() == b"synthetic outside file"
+    assert (scratch / "child").read_text() == "confined"
+    assert (scratch / "descendant").read_text() == "confined"
