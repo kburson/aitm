@@ -205,7 +205,7 @@ def reject_before_export(monkeypatch):
     def forbid_export(*args, **kwargs):
         pytest.fail("Rejected admission allocated an export directory")
 
-    monkeypatch.setattr(capture, "mkdtemp", forbid_export)
+    monkeypatch.setattr(capture.BUNDLE_FILESYSTEM, "create_capture", forbid_export)
 
 
 @pytest.mark.parametrize("hosted", [False, True], ids=["local", "hosted"])

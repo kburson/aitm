@@ -41,7 +41,9 @@ def test_materialize_checks_parent_after_observing_replacement_bytes(monkeypatch
     def observe(*args, stable):
         assert stable
         order.append("observe")
-        return b"expected", False
+        return workspace_filesystem.FileContents(
+            b"expected", workspace_filesystem.FileInfo(0o100644, 1)
+        )
 
     monkeypatch.setattr(filesystem, "_read_at", observe)
     monkeypatch.setattr(filesystem, "_verify_parent", lambda *_: order.append("parent"))
