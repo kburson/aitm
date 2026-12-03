@@ -3041,6 +3041,14 @@ class _PairedClaimJournalRows(_ClaimJournalRows):
         self.version = 5
 
     def execute(self, sql, parameters=()):
+        if sql == "SELECT * FROM route_dispositions":
+            assert not parameters
+            return SimpleNamespace(
+                fetchall=lambda: [
+                    (command, hold, sequence, payload)
+                    for command, hold, sequence, _, payload in self.rows.values()
+                ]
+            )
         if sql in {
             "SELECT 1 FROM route_dispositions WHERE command IN (?,?,?,?)"
             " OR hold IN (?,?,?,?) LIMIT 1",
@@ -3798,24 +3806,32 @@ def _assert_pair_refuses_changed_prefix(monkeypatch, side, disproof):
 
 
 def test_pair_resumes_clean_next_turn_from_committed_prefix_after_restart(
-    journal_pair, tmp_path, monkeypatch, capsys
+    journal_pair_policy, monkeypatch
 ):
-    from test_monitor_scope import _sealed_disposition
+    from test_monitor_scope import _queue_policy_disposition
 
     from aitm_usage.monitor_journal import RoutingJournal
     from aitm_usage.monitor_scope import Disposition
 
-    case = journal_pair
+    case = journal_pair_policy
     change = _assert_pair_commit(case)
     historical = case.journal.as_of(change.sequence)
+    carriers = (case.owner, case.rival)
+    committed = tuple(
+        case.journal.cursor_for(carrier.source_id, carrier.locator())
+        for carrier in carriers
+    )
     journal = case.restart()
+    assert journal is not case.journal
+    assert journal._scopes is not case.journal._scopes
     with journal._store.transaction() as connection:
         assert connection.execute("PRAGMA user_version").fetchone() == (5,)
         assert connection.execute(
             "SELECT count(*) FROM progress WHERE sequence = ?", (change.sequence,)
         ).fetchone() == (2,)
-    for carrier in (case.owner, case.rival):
+    for carrier, cursor in zip(carriers, committed, strict=True):
         prior = journal.cursor_for(carrier.source_id, carrier.locator())
+        assert prior == cursor
         carrier.append()
         prepared = journal.prepare(carrier.source_id, carrier.locator())
         (new,) = prepared.candidates
@@ -3840,14 +3856,11 @@ def test_pair_resumes_clean_next_turn_from_committed_prefix_after_restart(
         carrier.receipt_ref(command_id),
         True,
     )
-    _, _, _, _, target, batch, _, _ = _sealed_disposition(
+    _, _, _, _, target, batch, _, _ = _queue_policy_disposition(
         carrier,
         journal._writer,
         state,
         command,
-        tmp_path,
-        monkeypatch,
-        capsys,
         source_id=carrier.source_id,
         grant_id=UUID(int=0xA21),
     )
@@ -3856,9 +3869,14 @@ def test_pair_resumes_clean_next_turn_from_committed_prefix_after_restart(
     disposition_journal = RoutingJournal(journal._writer, state)
     with disposition_journal._store.transaction() as connection:
         rows = connection.execute("SELECT * FROM route_dispositions").fetchall()
+    before_writes = len(disposition_journal._store.writes)
     _assert_disposition_final_recheck_rolls_back(
         monkeypatch, disposition_journal, state, proof
     )
+    assert disposition_journal._store.writes[before_writes:] == [
+        "INSERT OR IGNORE INTO commits VALUES (?)",
+        "INSERT INTO route_dispositions VALUES (?, ?, ?, ?)",
+    ]
     with disposition_journal._store.transaction() as connection:
         assert connection.execute("SELECT * FROM route_dispositions").fetchall() == rows
 
