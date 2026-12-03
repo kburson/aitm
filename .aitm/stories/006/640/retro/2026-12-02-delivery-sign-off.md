@@ -18,3 +18,12 @@ All 13 pre-merge checks and 1 exact-commit `trunk` push workflows passed. [Trust
 | **Observed Claude subtotal** | 5m 50.793s | 7,538 | 141,283 | 37,120 | $1.8741316 |
 
 New input includes cache creation. Output includes provider-reported reasoning. Unrecorded agent effort and verified billing remain unknown. [Observed review usage](../attachments/2026-12-02-delivery/pr-706-claude-review-usage.json)
+
+## Time measurements
+
+| Measurement | Agent-hours | Basis |
+| --- | ---: | --- |
+| Estimate | 1.5 | Retrospective estimate from the original plan. Audit and planning 0.25, test design and implementation 0.75, and verification, review and delivery 0.5. |
+| Actual | 0.3154 | Partial observed effort from story-specific Codex activity and Claude receipts. |
+
+Pinned source observations, bounded input reads, export staging and applicability with existing mock seams. The planning record had no original numeric estimate. Shared work that could not be attributed to one story, standalone CI waits, and unrecorded activity are excluded from Actual. [Timing evidence](../attachments/timing/2026-12-02-focused-coverage-time-backfill.json) · [Original plan](../plan/2026-12-02-unit-coverage-plan.md)

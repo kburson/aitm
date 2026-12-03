@@ -1,0 +1,167 @@
+{
+  "story": 641,
+  "pull_request": 704,
+  "unit": "agent-hours",
+  "recorded_at_utc": "2026-12-03T01:06:28.009767+00:00",
+  "estimate": {
+    "agent_hours": 1.25,
+    "classification": "retrospective scope estimate",
+    "original_recorded": false,
+    "plan": "../../plan/2026-12-02-unit-coverage-plan.md",
+    "basis": "A smaller target with projection, in-memory SQLite rollback, and atomic generation publication.",
+    "components": {
+      "audit_and_plan": 0.25,
+      "test_design_and_implementation": 0.5,
+      "focused_verification_review_and_delivery": 0.5
+    }
+  },
+  "actual": {
+    "agent_hours": 0.3407,
+    "elapsed_ms_total": 1226383,
+    "coverage": "Partial",
+    "basis": "Sum of attributable story-specific Codex coordinator intervals, completed native Codex subagent turns, and observed Claude provider durations. Concurrent work by distinct agents adds agent effort, not calendar duration.",
+    "exclusions": "Shared batch effort that cannot be attributed per story, standalone CI waits, unrecorded sessions or review attempts, billing, and time spent on this backfill."
+  },
+  "observations": [
+    {
+      "source": "codex_coordinator_native_boundaries",
+      "phase": "implementation",
+      "elapsed_ms": 345197,
+      "started_at_utc": "2026-12-02T22:50:57.999Z",
+      "ended_at_utc": "2026-12-02T22:56:43.196Z",
+      "source_record_sha256": [
+        "22c187e3eda43f2cd91ddf89b1d17016a40fb6c603b4772cb6878ea39a999dc3",
+        "11c7d69e47e5cf2a859a705b6a479a639f03b0b17a0f6278326fa5c91b611fe5"
+      ]
+    },
+    {
+      "source": "codex_coordinator_native_boundaries",
+      "phase": "review fixes",
+      "elapsed_ms": 51883,
+      "started_at_utc": "2026-12-02T23:19:12.818Z",
+      "ended_at_utc": "2026-12-02T23:20:04.701Z",
+      "source_record_sha256": [
+        "a2ae3c6e8d5565d83124a79aefd3adfdd7da6cc82e171ee023324e0b08cc6a1c",
+        "dfc08cf4eba888294980b546d40f39c056a62fffe1d92ea1b6682b2342945f69"
+      ]
+    },
+    {
+      "source": "codex_coordinator_native_boundaries",
+      "phase": "review follow-up",
+      "elapsed_ms": 1218,
+      "started_at_utc": "2026-12-02T23:22:30.837Z",
+      "ended_at_utc": "2026-12-02T23:22:32.055Z",
+      "source_record_sha256": [
+        "91cc015d8fb05878bdfb316387cf3dfb11909f50cbf5bbddd992a5f7059b4eab",
+        "ee60bc6628550fd4e587b283c4c0e7d898a5c248b7d7f865132410ed09b4de38"
+      ]
+    },
+    {
+      "source": "codex_subagent_native_turn",
+      "role": "index_store_641",
+      "phase": "implementation",
+      "started_at_utc": "2026-12-02T22:51:45.915Z",
+      "ended_at_utc": "2026-12-02T22:56:02.872Z",
+      "elapsed_ms": 256980,
+      "source_record_sha256": [
+        "6b442c9157daf94aa91a5b0a0f232e96471d00731bd8864dc4911bb7e6a8b826",
+        "0f966dd88b1ff63a41cd0bd2548a4bc007be7ddef3bc8fb19c1d4d077a09448b"
+      ]
+    },
+    {
+      "source": "codex_subagent_native_turn",
+      "role": "index_projection_641",
+      "phase": "implementation",
+      "started_at_utc": "2026-12-02T22:51:39.489Z",
+      "ended_at_utc": "2026-12-02T22:54:55.718Z",
+      "elapsed_ms": 196252,
+      "source_record_sha256": [
+        "d2ba9de47fde18833f222dc43804658b2a49d912483b20aeb615e60100ae9198",
+        "8cf7a3b25064634658c42552e66cfbdb9d5dac7b1c3e41fda555f12dccefeef9"
+      ]
+    },
+    {
+      "source": "codex_subagent_native_turn",
+      "role": "core_plan_review",
+      "phase": "implementation review",
+      "started_at_utc": "2026-12-02T22:51:02.278Z",
+      "ended_at_utc": "2026-12-02T22:51:27.919Z",
+      "elapsed_ms": 25641,
+      "source_record_sha256": [
+        "37a466e70f08636f503a32c9b686e97a76ec009f7ede2153d3a5a3b8e44871f2",
+        "f568455fd806478a08d8c29d2ccb8fde519dd330b2e32a2e93a6066909601825"
+      ]
+    },
+    {
+      "source": "codex_subagent_native_turn",
+      "role": "core_plan_review",
+      "phase": "implementation review",
+      "started_at_utc": "2026-12-02T22:51:33.427Z",
+      "ended_at_utc": "2026-12-02T22:51:42.234Z",
+      "elapsed_ms": 8807,
+      "source_record_sha256": [
+        "05226e2513bb5cf51146b581bdfb18694b1d8d44a2a685470015e16a98d4f543",
+        "ba22a820b5bcb3456a29d25ce35a5edd5eeebb39ef1bc9195bc128ba1358838c"
+      ]
+    },
+    {
+      "source": "codex_subagent_native_turn",
+      "role": "core_plan_review",
+      "phase": "implementation review",
+      "started_at_utc": "2026-12-02T22:53:04.367Z",
+      "ended_at_utc": "2026-12-02T22:53:24.630Z",
+      "elapsed_ms": 20263,
+      "source_record_sha256": [
+        "50fe288547df2fc5fd0d8585ba1ccc1b499219a06e05b8676c151415df7409e8",
+        "c6783650e8a895311f406f10f17c24f40ebd3b7f73ce50d019b9aff6d6489598"
+      ]
+    },
+    {
+      "source": "codex_subagent_native_turn",
+      "role": "core_plan_review",
+      "phase": "implementation review",
+      "started_at_utc": "2026-12-02T22:54:29.851Z",
+      "ended_at_utc": "2026-12-02T22:54:54.363Z",
+      "elapsed_ms": 24511,
+      "source_record_sha256": [
+        "060226b2894cdf5a6fb4ea062d10dc421571deaf215b9510966c931c884bbb0e",
+        "812849f3b5508f3a740a3bcbb0ffd95639661a9f781e748f8d243e48e5155173"
+      ]
+    },
+    {
+      "source": "claude_opus_5_5_provider_receipt",
+      "phase": "implementation review",
+      "request": "claude-rereview-2dd0a8ce-retry",
+      "elapsed_ms": 16609,
+      "evidence": "../2026-12-02-delivery/pr-704-claude-review-usage.json"
+    },
+    {
+      "source": "claude_opus_5_5_provider_receipt",
+      "phase": "implementation review",
+      "request": "claude-rereview-76580ca6",
+      "elapsed_ms": 66606,
+      "evidence": "../2026-12-02-delivery/pr-704-claude-review-usage.json"
+    },
+    {
+      "source": "claude_opus_5_5_provider_receipt",
+      "phase": "implementation review",
+      "request": "claude-review-b215c9a2",
+      "elapsed_ms": 172837,
+      "evidence": "../2026-12-02-delivery/pr-704-claude-review-usage.json"
+    },
+    {
+      "source": "claude_opus_5_5_provider_receipt",
+      "phase": "PR and base review",
+      "request": "pr-704-base-recheck",
+      "elapsed_ms": 13508,
+      "evidence": "../2026-12-02-delivery/pr-704-claude-review-usage.json"
+    },
+    {
+      "source": "claude_opus_5_5_provider_receipt",
+      "phase": "PR and base review",
+      "request": "review-2dd0a8ce",
+      "elapsed_ms": 26071,
+      "evidence": "../2026-12-02-delivery/pr-704-claude-review-usage.json"
+    }
+  ]
+}
