@@ -903,6 +903,10 @@ packages/aitm-usage/tests/test_install.py::test_portable_supervisor_holds_existi
 packages/aitm-usage/tests/test_install.py::test_portable_supervisor_owner_refuses_a_reaped_child	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_portable_supervisor_reaps_owned_service_across_controllers	systems-integration	yes	yes
 packages/aitm-usage/tests/test_install.py::test_portable_supervisor_refuses_stop_without_writer_exclusion	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_portable_supervisor_retries_transient_owned_pid_record[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_portable_supervisor_retries_transient_owned_pid_record[replaced]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_portable_supervisor_refuses_stale_pid_without_addressing_a_process	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_prune_preserves_nested_recovery_material	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_public_restore_refuses_a_loaded_job_before_store_swap	fast-unit	yes	yes
 packages/aitm-usage/tests/test_install.py::test_restore_fences_publication_until_atomic_swap	systems-integration	yes	yes
@@ -3235,6 +3239,10 @@ tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_ev
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_emits_its_full_format_for_an_opaque_path	fast-unit	yes	yes
 packages/aitm-usage/tests/test_local_ipc.py::test_local_wake_transport_reads_bounded_bytes_and_preserves_replacement	systems-integration	yes	yes
+packages/aitm-usage/tests/test_usage_launcher.py::test_probe_uses_the_owned_executable_and_isolated_mode	fast-unit	yes	yes
+packages/aitm-usage/tests/test_usage_launcher.py::test_owner_inherits_only_the_selected_lease_and_detaches	fast-unit	yes	yes
+packages/aitm-usage/tests/test_usage_launcher.py::test_child_stop_waits_and_escalates_only_when_needed	fast-unit	yes	yes
+packages/aitm-usage/tests/test_usage_launcher.py::test_unsupported_owner_host_refuses_before_process_start	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution0]	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution1]	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution2]	fast-unit	yes	yes
@@ -3261,3 +3269,4 @@ tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provi
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refuse_recreation_and_read_only_mutation	local-integration	yes	yes
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback	local-integration	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage	local-integration	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_signer_uses_only_independently_pinned_custody_program	local-integration	yes	yes
