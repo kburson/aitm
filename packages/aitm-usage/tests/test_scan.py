@@ -6,6 +6,7 @@ import shlex
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, call
@@ -286,7 +287,7 @@ def _assert_observed_leaf_symlink_refuses_native_read(files, registration, monke
         side_effect=AssertionError("opened substituted transcript payload")
     )
     monkeypatch.setattr(scanner._directory_filesystem, "open_child", open_child)
-    monkeypatch.setattr(scanner.os, "open", open_payload)
+    monkeypatch.setattr(scanner._snapshot_filesystem, "open_file", open_payload)
 
     _assert_escape_refused(scanner, registration, candidate)
     open_child.assert_called_once_with(files._identity(root), directory.name)
@@ -343,6 +344,80 @@ def test_transcript_directory_adapter_keeps_descriptor_and_native_spelling(monke
     assert native.open.call_count == 2
 
 
+def test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes(
+    tmp_path,
+):
+    scanner = _scanner()
+    path = tmp_path.resolve() / "snapshot.jsonl"
+    original = b"first\n\x00\xfflast\r\n"
+    path.write_bytes(original)
+    selected = scanner._probe(path)
+    adapter = scanner._snapshot_filesystem
+    with scanner._open_snapshot(path, identity_prefix=selected.identity) as (
+        stream,
+        witness,
+    ):
+        assert stream.readline() == b"first\n"
+        position = stream.tell()
+        assert adapter.read_at(stream, 4, position) == b"\x00\xffla"
+        assert stream.tell() == position
+        metadata = adapter.descriptor_info(stream)
+        assert (metadata.st_dev, metadata.st_ino) == selected.identity[-1][:2]
+        assert os.path.samestat(os.fstat(stream.fileno()), path.stat())
+        prefix = sha256(original).hexdigest()
+        assert scanner._hash_prefix(stream, len(original)) == prefix
+
+        with path.open("ab") as writer:
+            writer.write(b"later\n")
+        scanner._verify_snapshot(stream, path, witness, len(original), prefix)
+        assert adapter.read_at(stream, len(original), 0) == original
+
+        retained = path.with_suffix(".retained")
+        path.rename(retained)
+        path.write_bytes(original)
+        assert os.path.samestat(adapter.descriptor_info(stream), retained.stat())
+        with pytest.raises(scanner._ChangedSource):
+            scanner._verify_snapshot(stream, path, witness, len(original), prefix)
+    assert stream.closed
+
+    alias = path.with_suffix(".alias")
+    alias.symlink_to(path)
+    with scanner._directory(path.parent) as (directory, _, _):
+        with pytest.raises(OSError) as error:
+            adapter.open_file(directory, alias.name)
+        assert error.value.errno == errno.ELOOP
+
+    link = path.with_suffix(".hardlink")
+    link.hardlink_to(path)
+    with pytest.raises(scanner._ChangedSource):
+        with scanner._open_snapshot(path, identity_prefix=()):
+            pytest.fail("opened a multiply-linked transcript")
+
+
+def test_snapshot_prefix_reader_bounds_each_request_and_rejects_short_read(monkeypatch):
+    scanner = _scanner()
+    data = b"abcdefghij"
+    stream = object()
+    calls = []
+
+    def read_at(selected, length, offset):
+        assert selected is stream
+        calls.append((length, offset))
+        return data[offset : offset + length]
+
+    monkeypatch.setattr(scanner, "_READ_CHUNK", 4)
+    monkeypatch.setattr(
+        scanner, "_snapshot_filesystem", SimpleNamespace(read_at=read_at)
+    )
+
+    assert list(scanner._prefix_chunks(stream, 9, offset=1)) == [b"bcde", b"fghi"]
+    assert calls == [(4, 1), (4, 5)]
+    calls.clear()
+    with pytest.raises(scanner._ChangedSource):
+        list(scanner._prefix_chunks(stream, 12, offset=8))
+    assert calls == [(4, 8), (2, 10)]
+
+
 def test_root_symlink_is_never_implicitly_approved(request, monkeypatch):
     scanner = _scanner()
     open_directory = scanner._directory
@@ -376,11 +451,13 @@ def _observe_mutable_snapshot(monkeypatch, files, path, verify):
     host.install(monkeypatch)
     monkeypatch.setattr(scanner, "_verify_snapshot", verify)
 
-    def fstat(fd):
-        assert fd in files.descriptors
+    def descriptor_info(stream):
+        assert stream.fileno() in files.descriptors
         return host.info(path)
 
-    monkeypatch.setattr(scanner.os, "fstat", fstat)
+    monkeypatch.setattr(
+        scanner._snapshot_filesystem, "descriptor_info", descriptor_info, raising=False
+    )
 
     def write(data):
         files.contents[path] = data
