@@ -385,6 +385,12 @@ class TiaRepository:
                 return os.fsencode(self.root) + b"\n"
             case ("rev-parse", "--show-object-format"):
                 return b"sha1\n"
+            case ("rev-parse", "--verify", "--end-of-options", ref):
+                assert ref.endswith("^{commit}")
+                oid = ref.removesuffix("^{commit}")
+                return oid.encode() + b"\n" if oid in self.commits else None
+            case ("config", "--get", "remote.origin.url"):
+                return None
             case ("rev-parse", "--verify", "HEAD"):
                 return self.head.encode() + b"\n"
             case ("rev-parse", "--symbolic-full-name", "HEAD"):
@@ -448,7 +454,9 @@ class TiaRepository:
             ("cat-file", "--batch-check"),
         }
         output = self._query(args, env, data, replace_objects=not replacement_disabled)
-        return subprocess.CompletedProcess(command, 0, output, b"")
+        return subprocess.CompletedProcess(
+            command, int(output is None), output or b"", b""
+        )
 
 
 def guard_processes():
