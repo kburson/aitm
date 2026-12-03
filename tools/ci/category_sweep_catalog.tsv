@@ -1804,9 +1804,10 @@ packages/aitm-usage/tests/test_monitor_scheduler.py::test_due_turns_rotate_by_st
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_duplicate_and_missing_hooks_keep_idempotent_progress	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_full_project_does_not_starve_another_due_project	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_park_final_catchup_then_late_write_reopens	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_scheduler.py::test_real_socket_and_park_cli_retain_only_keyed_wake_bytes	systems-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_real_socket_and_park_cli_retain_only_keyed_wake_bytes	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_native_wake_adapter_refuses_foreign_peer_before_reading	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_replaced_endpoint_is_refused_and_preserved[root]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_scheduler.py::test_replaced_endpoint_is_refused_and_preserved[socket]	systems-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_replaced_endpoint_is_refused_and_preserved[socket]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_restart_recovers_pending_wake_without_its_old_lease	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_saturated_listener_is_preserved_and_sender_returns	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_sender_unavailable_and_listener_refuses_an_unsafe_endpoint	fast-unit	yes	yes
@@ -3232,3 +3233,4 @@ tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_ev
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates1]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_emits_its_full_format_for_an_opaque_path	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc.py::test_local_wake_transport_reads_bounded_bytes_and_preserves_replacement	systems-integration	yes	yes
