@@ -1,33 +1,33 @@
 # Integration and adapter audit progress
 
-Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `0131e205003d2fb71efe11ba37cb8e4198090780`.
+Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `f647a346d2cad1410caf1f3e970db4a76154e504`.
 
 | Guard family | Starting legacy entries | Remaining legacy entries | Net retired |
 | --- | ---: | ---: | ---: |
 | git | 169 | 111 | 58 |
 | gh | 16 | 0 | 16 |
 | http | 2 | 0 | 2 |
-| filesystem | 453 | 206 | 247 |
+| filesystem | 453 | 193 | 260 |
 | sqlite | 9 | 4 | 5 |
-| process | 48 | 15 | 33 |
-| **Total** | **697** | **336** | **361** |
+| process | 48 | 14 | 34 |
+| **Total** | **697** | **322** | **375** |
 
-The remaining fingerprints span 84 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
+The remaining fingerprints span 83 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
 
 | Largest remaining source groups | Legacy fingerprints |
 | --- | ---: |
 | `tools/ci/category_sweep.py` | 21 |
 | `packages/aitm-usage/src/aitm_usage/export.py` | 15 |
 | `tools/ci/ci_fast_story_shadow.py` | 15 |
-| `packages/aitm-core/src/aitm_core/store/workspace.py` | 14 |
 | `tools/qualification/isolated_grok_pilot.py` | 12 |
 | `tools/ci/ci_incident.py` | 11 |
 | `packages/aitm-core/src/aitm_core/store/objects.py` | 10 |
+| `packages/aitm-core/src/aitm_core/store/workspace.py` | 9 |
 | `tools/ci/product_shards.py` | 9 |
 | `packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py` | 8 |
 | `packages/aitm-usage/src/aitm_usage/backup.py` | 8 |
-| `packages/aitm-core/src/aitm_core/store/sync.py` | 7 |
 | `packages/aitm-usage/src/aitm_usage/_isolated_qualification.py` | 7 |
+| `packages/aitm-usage/src/aitm_usage/process_identity.py` | 7 |
 
 Backup custody, snapshot filesystem, and typed GitHub verifier and release bootstrap changes have landed. The tracked legacy GitHub CLI and HTTP categories are empty. Scoped live GitHub qualification remains open, and the separate snapshot export implementation has its own delivery gates. Review the actual boundary ownership of the remaining rows against the accepted test and source indexes before filing further small stories. [External interface inventory](https://github.com/kburson/aitm/tree/trunk/docs/architecture/external-interfaces)
 
