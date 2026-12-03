@@ -5,10 +5,8 @@ import base64
 import json
 import os
 import re
-import select
+import shutil
 import stat
-import subprocess
-import time
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -16,9 +14,11 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Protocol
 from urllib.parse import quote, urlencode
 
 from github_transport import GhTransport, GitHubTransportError
+from github_transport import run_bounded as run_github_cli
 from path_map import (
     MAP_PATH,
     MAP_SCHEMA,
@@ -113,94 +113,84 @@ def decode_json(raw):
     return json.loads(raw, object_pairs_hook=unique, parse_constant=nonfinite)
 
 
-def run_bounded(argv, maximum):
-    deadline = time.monotonic() + 90
-    data = bytearray()
-    try:
-        with subprocess.Popen(
-            argv,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        ) as process:
-            try:
-                while True:
-                    remaining = deadline - time.monotonic()
-                    require(
-                        remaining > 0
-                        and select.select([process.stdout], [], [], remaining)[0],
-                        "trusted command timed out",
-                    )
-                    chunk = os.read(
-                        process.stdout.fileno(), min(65536, maximum + 1 - len(data))
-                    )
-                    if not chunk:
-                        break
-                    data.extend(chunk)
-                    require(
-                        len(data) <= maximum, "trusted command output exceeds limit"
-                    )
-                require(
-                    process.wait(timeout=max(0, deadline - time.monotonic())) == 0,
-                    "trusted command failed",
-                )
-            finally:
-                if process.poll() is None:
-                    process.kill()
-    except (OSError, subprocess.TimeoutExpired):
-        raise Hold("trusted command could not complete") from None
-    return bytes(data)
+@dataclass(frozen=True)
+class AttestationClaim:
+    repository: str
+    workflow: str
+    issuer: str
+    predicate: str
+    ref: str
+    digest: str
 
 
-class GitHub:
-    def __init__(self, repo):
-        require(
-            isinstance(repo, str)
-            and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
-            and repo.split("/")[1] not in {".", ".."},
-            "invalid GitHub repository name",
-        )
-        self.repo = repo
-        self.url = f"https://github.com/{repo}"
+class AttestationVerifier(Protocol):
+    def verify(
+        self, subject: bytes, bundle: bytes, claim: AttestationClaim
+    ) -> object: ...
 
-    def command(self, args, maximum):
-        return run_bounded(["gh", *args], maximum)
 
-    def api(self, endpoint, *, paginate=False, limit=MAX_API):
-        path = f"repos/{self.repo}"
-        if endpoint:
-            path += "/" + endpoint
-        args = ["api", "--hostname", "github.com", "--method", "GET", path]
-        if paginate:
-            args.extend(("--paginate", "--slurp"))
+class GhAttestation:
+    """Verify exact subject and bundle bytes through the pinned GitHub CLI."""
+
+    def __init__(self, *, trusted_root: Path | None = None):
+        selected = shutil.which("gh")
+        require(selected is not None, "trusted command could not complete")
         try:
-            return self.command(args, limit)
-        except Hold as exc:
-            # Endpoint strings only contain validated repository identities and route components.
-            raise Hold(
-                f"GitHub read failed for {endpoint or 'repository'}: {exc}"
-            ) from None
+            self._executable = Path(selected).resolve(strict=True)
+        except OSError:
+            raise Hold("trusted command could not complete") from None
+        self._trusted_root = trusted_root
 
-    def document(self, endpoint):
-        return decode_json(self.api(endpoint))
+    def _command(self, args, maximum, environment):
+        try:
+            output = run_github_cli(
+                (str(self._executable), *args),
+                body=None,
+                credentials=os.environ if environment is None else environment,
+                timeout=90,
+                limit=maximum,
+            )
+        except GitHubTransportError as exc:
+            reason = {
+                "timeout": "trusted command timed out",
+                "byte-limit": "trusted command output exceeds limit",
+            }.get(exc.kind, "trusted command could not complete")
+            raise Hold(reason) from None
+        require(output.returncode == 0, "trusted command failed")
+        return output.stdout
 
-    def pages(self, endpoint, key):
-        pages = decode_json(self.api(endpoint, paginate=True))
-        return complete_pages(pages, key)
-
-    def attestation(self, subject, bundle, ref, merge):
-        version = self.command(["--version"], 4096).decode().splitlines()[0].split()
-        require(
-            version[:3] == ["gh", "version", GH_VERSION],
-            f"use pinned GitHub CLI {GH_VERSION}",
-        )
+    def verify(self, subject: bytes, bundle: bytes, claim: AttestationClaim) -> object:
         with TemporaryDirectory() as directory:
-            candidate = Path(directory) / "candidate.json"
-            attestation = candidate.with_name("attestation.sigstore.json")
+            root = Path(directory)
+            environment = None
+            options = []
+            if self._trusted_root is not None:
+                # The fixture uses the selected local root without ambient
+                # credentials, configuration or an internet proxy.
+                environment = {
+                    "PATH": os.environ.get("PATH", os.defpath),
+                    "HOME": directory,
+                    "GH_CONFIG_DIR": directory,
+                    "GH_PROMPT_DISABLED": "1",
+                    "GH_NO_UPDATE_NOTIFIER": "1",
+                    "GH_NO_EXTENSION_UPDATE_NOTIFIER": "1",
+                    "HTTPS_PROXY": "http://127.0.0.1:0",
+                    "HTTP_PROXY": "http://127.0.0.1:0",
+                }
+                options.extend(("--custom-trusted-root", str(self._trusted_root)))
+            lines = (
+                self._command(["--version"], 4096, environment).decode().splitlines()
+            )
+            require(
+                bool(lines) and lines[0].split()[:3] == ["gh", "version", GH_VERSION],
+                f"use pinned GitHub CLI {GH_VERSION}",
+            )
+            candidate = root / "candidate.json"
+            attestation = root / "attestation.sigstore.json"
             candidate.write_bytes(subject)
             attestation.write_bytes(bundle)
             try:
-                raw = self.command(
+                raw = self._command(
                     [
                         "attestation",
                         "verify",
@@ -208,26 +198,28 @@ class GitHub:
                         "--hostname",
                         "github.com",
                         "--repo",
-                        self.repo,
+                        claim.repository,
                         "--bundle",
                         str(attestation),
                         "--signer-workflow",
-                        f"{self.repo}/{WORKFLOW}",
+                        f"{claim.repository}/{claim.workflow}",
                         "--cert-oidc-issuer",
-                        ISSUER,
+                        claim.issuer,
                         "--predicate-type",
-                        PREDICATE,
+                        claim.predicate,
                         "--source-ref",
-                        ref,
+                        claim.ref,
                         "--source-digest",
-                        merge,
+                        claim.digest,
                         "--signer-digest",
-                        merge,
+                        claim.digest,
                         "--deny-self-hosted-runners",
                         "--format",
                         "json",
+                        *options,
                     ],
                     MAX_ARCHIVE,
+                    environment,
                 )
             except Hold:
                 raise Hold(
@@ -254,11 +246,18 @@ def complete_pages(pages, key):
     return entries
 
 
-class EvidenceGitHub(GitHub):
-    """REST resources used by PR, scheduled and fast-story evidence readers."""
+class EvidenceGitHub:
+    """REST resources used by CI evidence readers."""
 
     def __init__(self, repo: str, *, transport: GhTransport | None = None):
-        super().__init__(repo)
+        require(
+            isinstance(repo, str)
+            and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
+            and repo.split("/")[1] not in {".", ".."},
+            "invalid GitHub repository name",
+        )
+        self.repo = repo
+        self.url = f"https://github.com/{repo}"
         self._transport = transport
 
     def _client(self) -> GhTransport:
@@ -283,9 +282,44 @@ class EvidenceGitHub(GitHub):
             raise Hold(f"GitHub read failed for {endpoint}: {exc}") from None
         return complete_pages(pages, key)
 
+    def repository(self) -> dict:
+        return self.document("")
+
+    def branch(self, name: str) -> dict:
+        require(branch_name(name), "invalid GitHub branch name")
+        return self.document(f"branches/{quote(name, safe='')}")
+
     def pull_request(self, number: int) -> dict:
         require(positive(number), "invalid pull request number")
         return self.document(f"pulls/{number}")
+
+    def compare_commits(self, base: str, head: str) -> dict:
+        require(digest(base) and digest(head), "invalid comparison commit")
+        return self.document(f"compare/{base}...{head}")
+
+    def git_ref(self, ref: str) -> dict:
+        require(
+            isinstance(ref, str)
+            and ref.startswith("refs/")
+            and branch_name(ref.removeprefix("refs/")),
+            "invalid GitHub ref name",
+        )
+        return self.document("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
+
+    def ci_workflow(self) -> dict:
+        return self.document("actions/workflows/ci.yml")
+
+    def git_commit(self, sha: str) -> dict:
+        require(digest(sha), "invalid Git object identity")
+        return _commit_document(self.document(f"git/commits/{sha}"), sha)
+
+    def git_tree_entries(self, sha: str) -> dict[str, dict]:
+        require(digest(sha), "invalid Git object identity")
+        return _tree_document(self.document(f"git/trees/{sha}?recursive=1"), sha)
+
+    def git_blob(self, sha: str) -> bytes:
+        require(digest(sha), "invalid Git object identity")
+        return _blob_document(self.document(f"git/blobs/{sha}"), sha)
 
     def workflow_runs(
         self,
@@ -384,7 +418,7 @@ def branch_name(value):
 
 
 def check_ref(github, ref, sha, context):
-    document = github.document("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
+    document = github.git_ref(ref)
     require(
         document["ref"] == ref
         and document["object"]["sha"] == sha
@@ -394,7 +428,7 @@ def check_ref(github, ref, sha, context):
 
 
 def live_pull(github, number, target):
-    repository = github.document("")
+    repository = github.repository()
     require(
         repository["visibility"] == "public"
         and repository["full_name"] == github.repo
@@ -440,7 +474,7 @@ def live_pull(github, number, target):
 
 
 def canonical_workflow(github):
-    workflow = github.document("actions/workflows/ci.yml")
+    workflow = github.ci_workflow()
     require(
         workflow["path"] == WORKFLOW
         and workflow["state"] == "active"
@@ -604,7 +638,10 @@ def verify_jobs(github, pull, selected, started, suite, required):
 
 
 def commit(github, sha):
-    node = github.document(f"git/commits/{sha}")
+    return github.git_commit(sha)
+
+
+def _commit_document(node, sha):
     require(
         node["sha"] == sha and digest(node["tree"]["sha"]),
         "raw commit identity disagrees",
@@ -613,7 +650,10 @@ def commit(github, sha):
 
 
 def tree_entries(github, tree):
-    document = github.document(f"git/trees/{tree}?recursive=1")
+    return github.git_tree_entries(tree)
+
+
+def _tree_document(document, tree):
     require(
         document["sha"] == tree and document["truncated"] is False,
         "incomplete authenticated source tree",
@@ -655,7 +695,10 @@ def regular_blob(entries, path):
 
 
 def blob(github, identity):
-    data = github.document(f"git/blobs/{identity}")
+    return github.git_blob(identity)
+
+
+def _blob_document(data, identity):
     require(
         data["encoding"] == "base64" and data["sha"] == identity,
         "GitHub blob identity disagrees",
@@ -810,12 +853,15 @@ def attempt_archive(github, pull, selected, expected_selection=None):
     return final, subject, bundle
 
 
-def verify_certificate(github, pull, selected, started, subject, bundle):
+def verify_certificate(github, pull, selected, started, subject, bundle, attestor):
     invocation = (
         f"{github.url}/actions/runs/{selected['id']}/attempts/{selected['run_attempt']}"
     )
     workflow_uri = f"{github.url}/{WORKFLOW}@{pull.merge_ref}"
-    results = github.attestation(subject, bundle, pull.merge_ref, pull.merge)
+    claim = AttestationClaim(
+        github.repo, WORKFLOW, ISSUER, PREDICATE, pull.merge_ref, pull.merge
+    )
+    results = attestor.verify(subject, bundle, claim)
     require(
         isinstance(results, list) and len(results) == 1,
         "expected exactly one verified signature",
@@ -1061,7 +1107,15 @@ def report_evidence(
     return coverage
 
 
-def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
+def verify_pr(
+    github,
+    number,
+    target,
+    checkout,
+    *,
+    reviewed_tree=None,
+    attestor: AttestationVerifier | None = None,
+):
     """Return a dated receipt or raise Hold without changing GitHub state."""
     require(
         positive(number) and branch_name(target), "invalid PR number or declared target"
@@ -1098,7 +1152,13 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
             github, pull, selected, expected_selection
         )
         invocation, subject_digest = verify_certificate(
-            github, pull, selected, started, subject, bundle
+            github,
+            pull,
+            selected,
+            started,
+            subject,
+            bundle,
+            GhAttestation() if attestor is None else attestor,
         )
         coverage = report_evidence(
             subject,

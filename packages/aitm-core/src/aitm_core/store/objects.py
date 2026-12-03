@@ -34,25 +34,108 @@ class UnknownTree(ValueError):
     """The requested Git object does not identify a tree."""
 
 
+class NonDirectRef(ValueError):
+    """Git did not establish a direct, fully qualified local ref."""
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class GitRuntimeProfile:
-    """Selected Git executable and a snapshot of explicit environment overrides."""
+    """Selected Git executable, environment and explicitly bound local remotes.
+
+    The local route requires an explicit GIT_ALLOW_PROTOCOL grant for file.
+    Unselected routes use native Git's ordinary transport policy.
+    """
 
     executable: Path | None
     environment: tuple[tuple[str, str], ...] = field(repr=False)
+    file_remotes: tuple[tuple[str, Path], ...]
 
     def __init__(
         self,
         *,
         executable: Path | None = None,
         environment: Mapping[str, str] | None = None,
+        file_remotes: Mapping[str, Path] | None = None,
     ) -> None:
         if executable is not None and not executable.is_absolute():
             raise ValueError("selected Git executable must be an absolute path")
+        literal = tuple(sorted((file_remotes or {}).items()))
+        if any(
+            re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name) is None
+            or not path.is_absolute()
+            for name, path in literal
+        ):
+            raise ValueError("file remotes require simple names and absolute paths")
         object.__setattr__(self, "executable", executable)
+        object.__setattr__(self, "file_remotes", literal)
         object.__setattr__(
             self, "environment", tuple(sorted((environment or {}).items()))
         )
+
+
+@dataclass(frozen=True, slots=True)
+class GitRuntime:
+    """Run Core's Git operations through the selected native executable."""
+
+    profile: GitRuntimeProfile = GitRuntimeProfile()
+
+    def _launch(
+        self,
+        *args: str,
+        env: Mapping[str, str],
+        data: bytes | None = None,
+        cwd: Path | None = None,
+    ) -> subprocess.CompletedProcess[bytes]:
+        executable = self.profile.executable
+        location = {} if cwd is None else {"cwd": cwd}
+        return subprocess.run(
+            ("git" if executable is None else str(executable), *args),
+            input=data,
+            env=env,
+            capture_output=True,
+            check=False,
+            **location,
+        )
+
+    def run_in_repository(
+        self,
+        root: Path,
+        *args: str,
+        data: bytes | None = None,
+        index: Path | None = None,
+        protocol: str | None = None,
+    ) -> subprocess.CompletedProcess[bytes]:
+        env = dict(os.environ)
+        env.update(self.profile.environment)
+        for key in _REPOSITORY_ENV:
+            env.pop(key, None)
+        env["GIT_NO_REPLACE_OBJECTS"] = "1"
+        if index is not None:
+            env["GIT_INDEX_FILE"] = str(index)
+        if protocol is not None:
+            env["GIT_PROTOCOL"] = protocol
+        return self._launch("-C", str(root), *args, data=data, env=env)
+
+    def apply_patch(self, workspace: Path, artifact: str, raw: bytes) -> None:
+        """Apply validated bytes in private scratch without ambient Git settings."""
+        result = self._launch(
+            "apply",
+            "--whitespace=nowarn",
+            "--",
+            "-",
+            cwd=workspace,
+            data=raw,
+            env={
+                "PATH": os.environ.get("PATH", os.defpath),
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_CEILING_DIRECTORIES": str(workspace.parent),
+                "LC_ALL": "C",
+            },
+        )
+        if result.returncode:
+            detail = result.stderr.decode(errors="replace").strip()
+            raise ValueError(f"Git apply rejected {artifact}: {detail}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,37 +153,33 @@ class Repository:
         if not self.ref.startswith("refs/heads/"):
             raise ValueError("planning target must be a fully qualified local branch")
         self._git("check-ref-format", self.ref)
-        common = self._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-        object_format = self._git("rev-parse", "--show-object-format").strip()
+        discovery = self._git(
+            "rev-parse",
+            "--show-object-format",
+            "--path-format=absolute",
+            "--git-common-dir",
+        )
+        # The format is one line. The path can contain newlines of its own.
+        object_format, separator, common = discovery.partition(b"\n")
+        directory = Path(os.fsdecode(common.removesuffix(b"\n")))
+        if (
+            not separator
+            or not common.endswith(b"\n")
+            or b"\0" in common
+            or not directory.is_absolute()
+        ):
+            raise GitCommandError("rev-parse", b"invalid repository discovery result")
         lengths = {b"sha1": 40, b"sha256": 64}
         if object_format not in lengths:
             raise ValueError("unsupported Git object format")
         object.__setattr__(self, "oid_length", lengths[object_format])
-        directory = Path(os.fsdecode(common.removesuffix(b"\n"))).resolve()
-        object.__setattr__(self, "identity", f"{directory}:{self.ref}")
+        object.__setattr__(self, "identity", f"{directory.resolve()}:{self.ref}")
 
     def _run(
         self, *args: str, data: bytes | None = None, index: Path | None = None
     ) -> subprocess.CompletedProcess[bytes]:
-        env = dict(os.environ)
-        env.update(self.profile.environment)
-        for key in _REPOSITORY_ENV:
-            env.pop(key, None)
-        env["GIT_NO_REPLACE_OBJECTS"] = "1"
-        if index is not None:
-            env["GIT_INDEX_FILE"] = str(index)
-        executable = self.profile.executable
-        return subprocess.run(
-            (
-                "git" if executable is None else str(executable),
-                "-C",
-                str(self.root),
-                *args,
-            ),
-            input=data,
-            env=env,
-            capture_output=True,
-            check=False,
+        return GitRuntime(self.profile).run_in_repository(
+            self.root, *args, data=data, index=index
         )
 
     def _git(
@@ -115,6 +194,27 @@ class Repository:
         if re.fullmatch(rf"[0-9a-f]{{{self.oid_length}}}", value) is None:
             raise ValueError("expected a full Git object identity")
         return value
+
+    def validate_ref_name(self, name: str) -> None:
+        """Validate the proposed ref spelling with the selected Git binary."""
+        self._git("check-ref-format", name)
+
+    def read_exact_ref(self, name: str) -> str:
+        """Resolve an exact ref with Git's native symbolic-ref and error semantics."""
+        return self._git("show-ref", "--verify", "--hash", name).strip().decode()
+
+    def require_direct_ref(self, name: str) -> str:
+        """Resolve a literal ref without accepting symbolic or pseudo refs."""
+        if (
+            not name.startswith("refs/")
+            or self._run("symbolic-ref", "-q", name).returncode != 1
+        ):
+            raise NonDirectRef(name)
+        return self._oid(self.read_exact_ref(name))
+
+    def is_commit(self, revision: str) -> bool:
+        """Confirm the exact object is a commit without peeling other types."""
+        return self._git("cat-file", "-t", self._oid(revision)).strip() == b"commit"
 
     def is_ancestor(self, older: str, newer: str) -> bool | None:
         """Check exact commits, returning None when Git cannot decide."""
@@ -141,6 +241,22 @@ class Repository:
             raise GitCommandError("rev-parse", resolved.stderr)
         return Snapshot(
             self.identity, revision, self._oid(resolved.stdout.strip().decode("ascii"))
+        )
+
+    def has_regular_blob(self, tree: str, path: str) -> bool:
+        """Check that a literal path names a regular blob in the exact tree."""
+        name = repository_path(path)
+        entry = self._git(
+            "--literal-pathspecs", "ls-tree", "-z", self._oid(tree), "--", name
+        )
+        header, tab, observed = entry.partition(b"\t")
+        return (
+            bool(tab)
+            and observed == os.fsencode(name) + b"\0"
+            and re.fullmatch(
+                rb"100(?:644|755) blob [0-9a-f]{%d}" % self.oid_length, header
+            )
+            is not None
         )
 
     def read_blobs(self, tree: str, paths: Sequence[str]) -> Blobs:

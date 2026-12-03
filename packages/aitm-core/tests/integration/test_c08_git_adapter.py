@@ -1,6 +1,7 @@
 """Check installed Git's pinned read and linked-checkout contracts."""
 
 from hashlib import sha1
+from os import fsencode
 from pathlib import Path
 from shutil import which
 from zlib import compress
@@ -23,6 +24,17 @@ def seed_git_directory(root):
     )
 
     return common, branches
+
+
+def _seed_linked_checkout(common: Path, linked: Path) -> None:
+    """Bind a fixture checkout to the common repository without launching Git."""
+    linked.mkdir()
+    metadata = common / "worktrees" / "linked"
+    metadata.mkdir(parents=True)
+    (linked / ".git").write_bytes(b"gitdir: " + fsencode(metadata) + b"\n")
+    (metadata / "commondir").write_bytes(b"../..\n")
+    (metadata / "gitdir").write_bytes(fsencode(linked / ".git") + b"\n")
+    (metadata / "HEAD").write_text(f"ref: {PLANNING}\n")
 
 
 def object_id(common, kind, body):
@@ -51,7 +63,7 @@ def commit(common, content, parent=None):
 
 
 def test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file(tmp_path):
-    root = tmp_path / "repo"
+    root = tmp_path / "repo\nwith linked checkout"
     common, branches = seed_git_directory(root)
     before, _ = commit(common, b"accepted bytes\n")
     after, _ = commit(common, b"new shared bytes\n", before)
@@ -62,13 +74,16 @@ def test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file(tmp_
 
     executable = which("git")
     assert executable is not None
+    linked = tmp_path.resolve() / "linked with spaces"
+    _seed_linked_checkout(common, linked)
     repo = Repository(
-        root, PLANNING, profile=GitRuntimeProfile(executable=Path(executable))
+        linked, PLANNING, profile=GitRuntimeProfile(executable=Path(executable))
     )
+    assert repo.identity == f"{common.resolve()}:{PLANNING}"
     refs = GitRefAdapter(repo)
     target_ref = RefIdentity(PLANNING)
-    linked = tmp_path.resolve() / "linked with spaces"
-    repo._git("worktree", "add", "--quiet", str(linked), "records")
+    # Let native Git materialize the tracked file and the real worktree index.
+    repo._git("reset", "--hard", "--quiet", before)
     assert Worktree(linked, target_ref) in refs.worktrees()
     tracked = linked / "author.txt"
     assert tracked.read_bytes() == b"accepted bytes\n"
@@ -105,7 +120,7 @@ def test_git_read_adapter_returns_pinned_binary_bytes_and_missing_paths(
 ):
     executable = which("git")
     assert executable is not None
-    root = tmp_path / "repo"
+    root = tmp_path / "repo\nwith pinned bytes"
     common, branches = seed_git_directory(root)
     content = b"pinned\x00payload\n"
     revision, tree = commit(common, content)
@@ -115,12 +130,16 @@ def test_git_read_adapter_returns_pinned_binary_bytes_and_missing_paths(
     replacements.mkdir()
     (replacements / revision).write_text(f"{replacement}\n")
 
+    linked = tmp_path / "linked with spaces"
+    _seed_linked_checkout(common, linked)
+
     monkeypatch.setenv("GIT_DIR", str(tmp_path / "ambient"))
     monkeypatch.setenv("GIT_WORK_TREE", str(tmp_path / "ambient-worktree"))
     profile = GitRuntimeProfile(
         executable=Path(executable), environment={"GIT_NO_REPLACE_OBJECTS": "0"}
     )
-    repo = Repository(root, PLANNING, profile=profile)
+    repo = Repository(linked, PLANNING, profile=profile)
+    assert repo.identity == f"{common.resolve()}:{PLANNING}"
     snapshot = repo.tip()
 
     assert (snapshot.revision, snapshot.tree) == (revision, tree)

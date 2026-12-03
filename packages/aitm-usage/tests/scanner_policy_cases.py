@@ -18,6 +18,7 @@ import pytest
 
 from aitm_usage.ledger import Ledger, LedgerIdentity
 from aitm_usage.monitor_registry import _ServiceEvidence
+from aitm_usage.sources.transcript_directory import TranscriptDirectoryEntry
 from aitm_usage.types import (
     Eligibility,
     LedgerBatch,
@@ -64,9 +65,7 @@ class NativeTranscriptFiles:
         self._checkout_lookup = scanner._checkout_anchor
         self.checkout_paths = {self.checkout}
         monkeypatch.setattr(
-            scanner,
-            "os",
-            SimpleNamespace(**(vars(scanner.os) | {"pread": self._pread})),
+            scanner, "_snapshot_filesystem", SimpleNamespace(read_at=self.read_at)
         )
         monkeypatch.setattr(scanner, "_directory", self._directory)
         monkeypatch.setattr(scanner, "_transcripts", self._transcripts)
@@ -128,8 +127,8 @@ class NativeTranscriptFiles:
         finally:
             del self.descriptors[descriptor]
 
-    def _pread(self, descriptor, count, offset):
-        return self.descriptors[descriptor][offset : offset + count]
+    def read_at(self, stream, size, offset):
+        return self.descriptors[stream.fileno()][offset : offset + size]
 
     def _within_root(self, source):
         return (
@@ -224,29 +223,24 @@ class NativeDirectoryMetadata:
             )
             if child.parent == path
         ]
-        return nullcontext(iter(entries))
+        return nullcontext(TranscriptDirectoryEntry(entry) for entry in entries)
 
-    def open_directory(self, name, flags, *, dir_fd):
-        assert flags == scanner._DIRECTORY_FLAGS
-        path = self.descriptors[dir_fd] / name
+    def open_anchor(self, anchor):
+        return self.files._identity(Path(anchor))
+
+    def open_child(self, directory, name):
+        path = self.descriptors[directory] / name
         assert path in self.descriptors.values()
         return self.files._identity(path)
 
-    def open(self, name, flags, *, dir_fd):
-        if flags == scanner._DIRECTORY_FLAGS:
-            return self.open_directory(name, flags, dir_fd=dir_fd)
-        assert flags == scanner._FILE_FLAGS
-        path = self.descriptors[dir_fd] / name
+    @contextmanager
+    def open_file(self, directory, name):
+        path = self.descriptors[directory] / name
         if path in self.symlinks:
             raise OSError(errno.ELOOP, "Refused simulated symlink", path)
         descriptor = max(self.files.descriptors, default=0) + 1
         self.files.descriptors[descriptor] = self.files.contents[path]
         self._open_files[descriptor] = self.info(path)
-        return descriptor
-
-    @contextmanager
-    def fdopen(self, descriptor, mode):
-        assert mode == "rb"
         try:
             with _SnapshotBytes(
                 self.files.descriptors[descriptor], descriptor
@@ -256,9 +250,8 @@ class NativeDirectoryMetadata:
             del self.files.descriptors[descriptor]
             del self._open_files[descriptor]
 
-    def stat(self, name, *, dir_fd, follow_symlinks):
-        assert not follow_symlinks
-        path = self.descriptors[dir_fd] / name
+    def entry_info(self, directory, name):
+        path = self.descriptors[directory] / name
         if (
             path not in self.descriptors.values()
             and path not in self.files.contents
@@ -275,16 +268,30 @@ class NativeDirectoryMetadata:
         monkeypatch.setattr(scanner, "_directory", self.directory)
         monkeypatch.setattr(scanner, "_probe", self.snapshot)
         monkeypatch.setattr(scanner, "_reprobe", self.snapshot)
-        monkeypatch.setattr(scanner.os, "fstat", self.fstat)
-        monkeypatch.setattr(scanner.os, "scandir", self.scandir)
-        monkeypatch.setattr(scanner.os, "open", self.open_directory)
-        monkeypatch.setattr(scanner.os, "close", self.close)
-        monkeypatch.setattr(scanner.os, "stat", self.stat)
+        monkeypatch.setattr(
+            scanner,
+            "_directory_filesystem",
+            SimpleNamespace(
+                open_anchor=self.open_anchor,
+                open_child=self.open_child,
+                close=self.close,
+                descriptor_info=self.fstat,
+                entry_info=self.entry_info,
+                scan=self.scandir,
+            ),
+        )
         if native_file_reads:
             for name, operation in _NATIVE_FILE_READS.items():
                 monkeypatch.setattr(scanner, name, operation)
-            monkeypatch.setattr(scanner.os, "open", self.open)
-            monkeypatch.setattr(scanner.os, "fdopen", self.fdopen)
+            monkeypatch.setattr(
+                scanner,
+                "_snapshot_filesystem",
+                SimpleNamespace(
+                    open_file=self.open_file,
+                    descriptor_info=lambda stream: self.fstat(stream.fileno()),
+                    read_at=self.files.read_at,
+                ),
+            )
 
     def fstat(self, fd):
         if fd in self._open_files:

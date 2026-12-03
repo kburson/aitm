@@ -15,11 +15,19 @@ import tempfile
 import time
 from bisect import bisect_left
 from collections.abc import Callable
-from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 
+from .filesystem import (
+    SnapshotFilesystem,
+    SnapshotUncertain,
+    _check_path,
+    _CheckedTree,
+    _LocalFile,
+)
+
 _GIT_TIMEOUT = 30
+_FILESYSTEM = SnapshotFilesystem()
 _GIT_OUTPUT_LIMIT = 128 * 1024 * 1024
 _ENTRY_LIMIT = 200_000
 _WORKTREE_LIMIT = 256 * 1024 * 1024
@@ -52,15 +60,6 @@ _GIT_FLAGS = (
     "-c",
     "protocol.allow=never",
 )
-
-
-class SnapshotUncertain(Exception):
-    """An exact observation could not be established."""
-
-    def __init__(self, mode: str, reason: str):
-        self.mode = mode
-        self.reason = reason
-        super().__init__(f"{mode}: {reason}")
 
 
 @dataclass(frozen=True)
@@ -263,57 +262,6 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _check_path(path: bytes, mode: str) -> None:
-    if (
-        not isinstance(path, bytes)
-        or b"\0" in path
-        or any(part.lower() in (b"", b".", b"..", b".git") for part in path.split(b"/"))
-    ):
-        raise SnapshotUncertain(mode, "unsafe_path")
-
-
-def _run_git(repo, command, env, data=None):
-    """Drain both pipes within one timeout and output budget."""
-    with tempfile.TemporaryFile() as input_file:
-        if data is not None:
-            input_file.write(data)
-            input_file.seek(0)
-        with (
-            subprocess.Popen(
-                command,
-                cwd=repo,
-                env=env,
-                stdin=input_file if data is not None else subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            ) as process,
-            selectors.DefaultSelector() as selector,
-        ):
-            output = bytearray()
-            errors = bytearray()
-            selector.register(process.stdout, selectors.EVENT_READ, output)
-            selector.register(process.stderr, selectors.EVENT_READ, errors)
-            deadline = time.monotonic() + _GIT_TIMEOUT
-            try:
-                while selector.get_map():
-                    events = selector.select(max(0, deadline - time.monotonic()))
-                    if not events or time.monotonic() >= deadline:
-                        raise subprocess.TimeoutExpired(command, _GIT_TIMEOUT)
-                    for key, _ in events:
-                        chunk = os.read(key.fd, 65536)
-                        if not chunk:
-                            selector.unregister(key.fd)
-                            continue
-                        if len(output) + len(errors) + len(chunk) > _GIT_OUTPUT_LIMIT:
-                            raise OverflowError
-                        key.data.extend(chunk)
-                code = process.wait(timeout=max(0, deadline - time.monotonic()))
-            except BaseException:
-                process.kill()
-                raise
-        return subprocess.CompletedProcess(command, code, bytes(output), bytes(errors))
-
-
 class GitReader:
     """Read typed Git facts using one bounded, offline executable profile."""
 
@@ -344,19 +292,30 @@ class GitReader:
             LC_ALL="C",
         )
         version = self._resolve_git(executable)
-        raw_root = self.run("rev-parse", "--show-toplevel", failure="unreadable_input")
-        if not raw_root.endswith(b"\n"):
+        discovery = self.run(
+            "rev-parse",
+            "--show-object-format",
+            "--show-toplevel",
+            failure="unreadable_input",
+        )
+        # The format is one line. A root name can contain newlines of its own.
+        object_format, _, raw_root = discovery.partition(b"\n")
+        root_bytes = raw_root.removesuffix(b"\n")
+        if (
+            not raw_root.endswith(b"\n")
+            or b"\0" in root_bytes
+            or not os.path.isabs(root_bytes)
+        ):
             self.refuse("unsafe_path")
-        root = Path(os.fsdecode(os.path.realpath(raw_root[:-1])))
+        root = Path(os.fsdecode(os.path.realpath(root_bytes)))
         if discover_root and self.root.is_relative_to(root):
             self.root = root
         elif root != self.root:
             self.refuse("unsafe_path")
-        object_format = self.run("rev-parse", "--show-object-format")
-        if object_format not in (b"sha1\n", b"sha256\n"):
+        if object_format not in (b"sha1", b"sha256"):
             self.refuse("unsupported_profile")
         self.profile = GitProfile(
-            version[:-1].decode("ascii"), object_format[:-1].decode("ascii")
+            version[:-1].decode("ascii"), object_format.decode("ascii")
         )
         self.oid_size = hashlib.new(self.profile.object_format).digest_size
         self.oid_pattern = re.compile(rf"[0-9a-f]{{{self.oid_size * 2}}}")
@@ -389,6 +348,53 @@ class GitReader:
     def refuse(self, reason: str):
         raise SnapshotUncertain(self.mode, reason)
 
+    @staticmethod
+    def _run_git(repo, command, env, data=None):
+        """Drain both pipes within one timeout and output budget."""
+        with tempfile.TemporaryFile() as input_file:
+            if data is not None:
+                input_file.write(data)
+                input_file.seek(0)
+            with (
+                subprocess.Popen(
+                    command,
+                    cwd=repo,
+                    env=env,
+                    stdin=input_file if data is not None else subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                ) as process,
+                selectors.DefaultSelector() as selector,
+            ):
+                output = bytearray()
+                errors = bytearray()
+                selector.register(process.stdout, selectors.EVENT_READ, output)
+                selector.register(process.stderr, selectors.EVENT_READ, errors)
+                deadline = time.monotonic() + _GIT_TIMEOUT
+                try:
+                    while selector.get_map():
+                        events = selector.select(max(0, deadline - time.monotonic()))
+                        if not events or time.monotonic() >= deadline:
+                            raise subprocess.TimeoutExpired(command, _GIT_TIMEOUT)
+                        for key, _ in events:
+                            chunk = os.read(key.fd, 65536)
+                            if not chunk:
+                                selector.unregister(key.fd)
+                                continue
+                            if (
+                                len(output) + len(errors) + len(chunk)
+                                > _GIT_OUTPUT_LIMIT
+                            ):
+                                raise OverflowError
+                            key.data.extend(chunk)
+                    code = process.wait(timeout=max(0, deadline - time.monotonic()))
+                except BaseException:
+                    process.kill()
+                    raise
+            return subprocess.CompletedProcess(
+                command, code, bytes(output), bytes(errors)
+            )
+
     def run(
         self,
         *args: str,
@@ -397,7 +403,7 @@ class GitReader:
         absent_ok: bool = False,
     ) -> bytes:
         try:
-            result = _run_git(self.root, (*self.command, *args), self.env, data)
+            result = self._run_git(self.root, (*self.command, *args), self.env, data)
         except subprocess.TimeoutExpired:
             self.refuse("command_timeout")
         except OverflowError:
@@ -848,183 +854,6 @@ def _hosted(repo: Path, request: HostedRequest) -> tuple[Snapshot, Snapshot]:
     )
 
 
-def _witness(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
-@dataclass(frozen=True)
-class _LocalFile:
-    mode: str
-    data: bytes
-    witness: tuple[int, ...]
-
-
-class _CheckedTree:
-    """Read by exact directory-entry spelling beneath a pinned descriptor."""
-
-    def __init__(self, root: Path, fd: int):
-        self.root = root
-        self.fd = fd
-        self.names: dict[tuple[int, ...], frozenset[bytes]] = {}
-        self.accessed: dict[bytes, tuple[int, ...] | None] = {}
-
-    def check_root(self) -> None:
-        by_name = self.root.stat(follow_symlinks=False)
-        if not os.path.samestat(by_name, os.fstat(self.fd)):
-            raise SnapshotUncertain("local", "observation_drift")
-
-    def _names(self, directory: int) -> frozenset[bytes]:
-        witness = _witness(os.fstat(directory))
-        if witness not in self.names:
-            names = frozenset(map(os.fsencode, os.listdir(directory)))
-            if _witness(os.fstat(directory)) != witness:
-                raise SnapshotUncertain("local", "observation_drift")
-            if len(names) > _ENTRY_LIMIT:
-                raise SnapshotUncertain("local", "output_limit")
-            self.names[witness] = names
-        return self.names[witness]
-
-    def _stat(self, directory: int, name: bytes) -> os.stat_result | None:
-        exact = name in self._names(directory)
-        try:
-            info = os.stat(name, dir_fd=directory, follow_symlinks=False)
-        except FileNotFoundError:
-            if exact:
-                raise SnapshotUncertain("local", "observation_drift") from None
-            return None
-        if not exact:
-            raise SnapshotUncertain("local", "unsafe_path")
-        return info
-
-    @contextmanager
-    def _directory(self, path: bytes):
-        with ExitStack() as stack:
-            parent = self.fd
-            guards = []
-            prefix = b""
-            for name in path.split(b"/") if path else ():
-                prefix = prefix + b"/" + name if prefix else name
-                info = self._stat(parent, name)
-                if info is None:
-                    self._remember(prefix, None)
-                    parent = None
-                    break
-                witness = _witness(info)
-                self._remember(prefix, witness)
-                guards.append((parent, name, witness))
-                if stat.S_ISREG(info.st_mode):
-                    parent = None
-                    break
-                if not stat.S_ISDIR(info.st_mode):
-                    raise SnapshotUncertain("local", "unsafe_path")
-                child = os.open(
-                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent
-                )
-                stack.callback(os.close, child)
-                if _witness(os.fstat(child)) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-                parent = child
-            yield parent
-            for directory, name, witness in guards:
-                current = self._stat(directory, name)
-                if current is None or _witness(current) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-
-    def _remember(self, path: bytes, witness: tuple[int, ...] | None) -> None:
-        if path in self.accessed and self.accessed[path] != witness:
-            raise SnapshotUncertain("local", "observation_drift")
-        self.accessed[path] = witness
-
-    def read(self, path: bytes) -> _LocalFile | None:
-        _check_path(path, "local")
-        parent, _, name = path.rpartition(b"/")
-        with self._directory(parent) as directory:
-            if directory is None:
-                return None
-            info = self._stat(directory, name)
-            if info is None:
-                return None
-            witness = _witness(info)
-            if stat.S_ISLNK(info.st_mode):
-                data = os.readlink(name, dir_fd=directory)
-                mode = "120000"
-            elif stat.S_ISREG(info.st_mode):
-                mode = "100755" if info.st_mode & stat.S_IXUSR else "100644"
-                if info.st_size > _GIT_OUTPUT_LIMIT:
-                    raise SnapshotUncertain("local", "output_limit")
-                descriptor = os.open(
-                    name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
-                )
-                with os.fdopen(descriptor, "rb") as stream:
-                    if _witness(os.fstat(descriptor)) != witness:
-                        raise SnapshotUncertain("local", "observation_drift")
-                    data = stream.read(info.st_size + 1)
-                    if (
-                        len(data) != info.st_size
-                        or _witness(os.fstat(descriptor)) != witness
-                    ):
-                        raise SnapshotUncertain("local", "observation_drift")
-            elif stat.S_ISDIR(info.st_mode):
-                mode, data = "040000", b""
-                self._remember(path, witness)
-            else:
-                raise SnapshotUncertain("local", "unsupported_object")
-            current = self._stat(directory, name)
-            if current is None or _witness(current) != witness:
-                raise SnapshotUncertain("local", "observation_drift")
-            return _LocalFile(mode, data, witness)
-
-    def catalog(
-        self, pruned: set[bytes], covered: set[bytes]
-    ) -> tuple[tuple[bytes, tuple[int, ...]], ...]:
-        """Check membership and find every directory with consulted ignore rules."""
-        remaining = set(pruned)
-        visited = {}
-        pending = [b""]
-        total = 0
-        while pending:
-            path = pending.pop()
-            with self._directory(path) as directory:
-                if directory is None:
-                    raise SnapshotUncertain("local", "observation_drift")
-                witness = _witness(os.fstat(directory))
-                visited[path] = witness
-                for name in self._names(directory):
-                    if not path and name == b".git":
-                        continue
-                    child = path + b"/" + name if path else name
-                    _check_path(child, "local")
-                    info = self._stat(directory, name)
-                    if info is None:
-                        raise SnapshotUncertain("local", "observation_drift")
-                    total += 1
-                    if total > _ENTRY_LIMIT:
-                        raise SnapshotUncertain("local", "output_limit")
-                    if stat.S_ISDIR(info.st_mode):
-                        if child in pruned:
-                            remaining.remove(child)
-                        else:
-                            pending.append(child)
-                    elif child not in covered:
-                        if not (
-                            stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
-                        ):
-                            raise SnapshotUncertain("local", "unsupported_object")
-                        raise SnapshotUncertain("local", "observation_drift")
-                if _witness(os.fstat(directory)) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-        if remaining:
-            raise SnapshotUncertain("local", "observation_drift")
-        return tuple(sorted(visited.items()))
-
-
 @dataclass(frozen=True)
 class _LocalCapture:
     observation: LocalObservation
@@ -1220,10 +1049,9 @@ def _local(
     old_entries = git.tree_entries(baseline.tree)
     git.require_blobs(old_entries)
     try:
-        root = os.open(git.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        with ExitStack() as stack:
-            stack.callback(os.close, root)
-            worktree = _CheckedTree(git.root, root)
+        with _FILESYSTEM.checked_tree(
+            git.root, entry_limit=_ENTRY_LIMIT, byte_limit=_GIT_OUTPUT_LIMIT
+        ) as worktree:
             first = _observe_local(git, worktree, request)
             committed = git.tree_changes(
                 baseline, first.observation.head, old_entries, first.head_entries

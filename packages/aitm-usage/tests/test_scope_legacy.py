@@ -19,6 +19,7 @@ from test_ledger import _memory_ledger
 
 from aitm_usage import (
     cli,
+    host_fs,
     monitor_control,
     monitor_registry,
     scope_admission,
@@ -226,7 +227,7 @@ def _memory_legacy(monkeypatch, capsys, *, monitor_registered=None, claude_memo=
     monkeypatch.setattr(scopes, "_publication", publication)
     monkeypatch.setattr(scopes, "_read_private", read_private)
     monkeypatch.setattr(scopes, "_publish", publish)
-    monkeypatch.setattr(scopes, "os", SimpleNamespace(listdir=list_inbox))
+    monkeypatch.setattr(scopes, "_filesystem", SimpleNamespace(list_entries=list_inbox))
     if not claude_memo:
         monkeypatch.setattr(service, "remember_claude_session", unexpected_memo)
     if monitor is None:
@@ -751,7 +752,7 @@ def _assert_invalid_adoption_policy(monkeypatch, capsys, invalid):
         ledger, "mark", provider=Provider.CLAUDE, write_input=inputs.__setitem__
     )
     project = SimpleNamespace(
-        path=ledger.root, identities=((1, 2),), check=Mock(), fd=19
+        path=ledger.root, identities=((1, 2),), check=Mock(), fd=19, filesystem=None
     )
     if invalid == "symlink":
         contents = None
@@ -795,14 +796,9 @@ def _assert_invalid_adoption_policy(monkeypatch, capsys, invalid):
         flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
         opened = Mock(side_effect=OSError(errno.ELOOP, "observed linked adoption"))
         monkeypatch.setattr(
-            scopes,
+            host_fs,
             "os",
-            SimpleNamespace(
-                O_RDONLY=os.O_RDONLY,
-                O_NOFOLLOW=os.O_NOFOLLOW,
-                O_NONBLOCK=os.O_NONBLOCK,
-                open=opened,
-            ),
+            SimpleNamespace(**(vars(os) | {"open": opened})),
         )
     else:
         monkeypatch.setattr(scopes, "_read_private", read_adoption)

@@ -23,6 +23,9 @@ class MemoryWorkspaceFilesystem:
     def read(self, root, path):
         return self.files.get((root, path))
 
+    def has_entry(self, root, path):
+        return (root, path) in self.files
+
     def read_stable(self, root, path):
         if (root, path) not in self.files:
             raise FileNotFoundError(path)
@@ -42,6 +45,9 @@ class MemoryWorkspaceFilesystem:
                 if candidate == root and path.startswith(prefix + "/")
             )
         )
+
+    def replace_binding(self, root, name, data):
+        self.files[root, name] = data
 
 
 def test_sync_and_reconcile(publication_workspace, monkeypatch):

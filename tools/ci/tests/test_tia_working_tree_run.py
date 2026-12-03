@@ -171,7 +171,7 @@ def test_real_subprocess_reports_failure_and_runs_only_the_named_node(tmp_path):
     )
     (tmp_path / "venv").symlink_to(sys.prefix, target_is_directory=True)
     runtime = _Runtime(
-        _Copy(source, frozenset(directories), entries),
+        _Copy(source, source.lstat(), frozenset(directories), entries),
         tmp_path,
         observer,
         sha256(observer.read_bytes()).hexdigest(),
@@ -192,7 +192,7 @@ def test_real_subprocess_reports_failure_and_runs_only_the_named_node(tmp_path):
 
 
 @pytest.mark.parametrize("location", ["inspected", "frozen", "external"])
-def test_uv_cache_stays_outside_both_source_trees(tmp_path, monkeypatch, location):
+def test_uv_cache_stays_outside_both_source_trees(tmp_path, location):
     inspected = tmp_path / "target"
     runtime = tmp_path / "runtime"
     source = runtime / "source"
@@ -204,13 +204,10 @@ def test_uv_cache_stays_outside_both_source_trees(tmp_path, monkeypatch, locatio
     cache = cache_root[location] / "uv-cache"
     environment = {"XDG_CACHE_HOME": str(cache.parent)}
 
-    def query(args, *, cwd, env):
-        assert args == ["uv", "cache", "dir", "--no-config"]
-        assert cwd == source and env == environment
+    def query(root, *, environment):
+        assert root == source and environment == {"XDG_CACHE_HOME": str(cache.parent)}
         return SimpleNamespace(returncode=0, stdout=os.fsencode(str(cache) + "\n"))
 
-    monkeypatch.setattr(local, "_capture", query)
+    uv = SimpleNamespace(cache_directory=query)
     expected = cache if location == "external" else runtime / "uv-cache"
-    assert (
-        local._safe_uv_cache("uv", runtime, source, inspected, environment) == expected
-    )
+    assert local._safe_uv_cache(uv, runtime, source, inspected, environment) == expected

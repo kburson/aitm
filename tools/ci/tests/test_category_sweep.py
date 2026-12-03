@@ -3,12 +3,13 @@ import os
 import signal
 import sys
 from pathlib import Path
+from subprocess import CalledProcessError
 from types import SimpleNamespace
 
 import pytest
 
 from tools.ci import category_sweep as sweep
-from tools.ci import product_shards
+from tools.ci import coverage_runtime, product_shards
 
 UNIT = "packages/aitm-usage/tests/test_fixture.py::test_unit"
 SYSTEM = "packages/aitm-usage/tests/test_fixture.py::test_system"
@@ -75,6 +76,134 @@ def test_product_shard_receipt_preserves_phases_and_child_proofs():
         )
 
 
+def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
+    tmp_path, monkeypatch
+):
+    out, fixtures = tmp_path / "out", tmp_path / "fixtures"
+    (tmp_path / sweep.CATALOG).parent.mkdir(parents=True)
+    (tmp_path / sweep.CATALOG).write_text(
+        "nodeid\tcategory\tdarwin\tlinux\n"
+        f"{UNIT}\tfast-unit\tyes\tyes\n"
+        f"{SYSTEM}\tsystems-integration\tyes\tyes\n"
+    )
+    targets = [str(tmp_path / "packages/aitm-usage/tests")]
+    collected = [SYSTEM, UNIT]
+    launched = []
+    coverage_calls = []
+    prefix = tmp_path / ".product"
+    (tmp_path / ".product.prior").touch()
+    monkeypatch.setenv("COVERAGE_FILE", str(prefix))
+    expected_counts = {
+        "fast-unit": {"covered_lines": 2, "covered_branches": 1},
+        "systems-integration": {"covered_lines": 4, "covered_branches": 2},
+    }
+
+    class Coverage:
+        def write_report(self, raw_files, data_file, report):
+            lane = report.stem.removeprefix("product-coverage-")
+            assert raw_files == [tmp_path / f".product.{lane}"]
+            assert data_file == out / "observer" / f".coverage-{lane}"
+            assert report == out / "evidence" / f"product-coverage-{lane}.json"
+            report.write_bytes(
+                sweep.encoded(
+                    {"totals": {**expected_counts[lane], "num_statements": 6}}
+                )
+            )
+            coverage_calls.append(lane)
+
+    class Runtime:
+        def __init__(self, root, *, observer):
+            assert root == tmp_path and observer == "pytest_evidence"
+
+        def collect(self, selected, receipt, *, options):
+            assert selected == targets and options.workers == 0
+            receipt.write_bytes(
+                sweep.encoded(stock() | {"collected": collected, "reports": []})
+            )
+
+        def run(self, selected, receipt, *, environment, options):
+            assert selected == () and options.workers == 2
+            assert options.coverage
+            lane = receipt.parent.name
+            node = UNIT if lane == "fast-unit" else SYSTEM
+            assert options.selection_file.read_text() == f"{tmp_path / node}\n"
+            assert options.junit_prefix == lane and options.durations == 15
+            assert options.fixtures == fixtures / str(len(launched))
+            assert ("AITM_CI_SLOW_INTEGRATION_REPORT" in environment) == (
+                node == SYSTEM
+            )
+            observed = stock(node)
+            for filename, document in (
+                ("pytest.json", observed | {"collected": []}),
+                ("pytest-gw0.json", observed),
+                ("pytest-gw1.json", observed | {"reports": []}),
+            ):
+                receipt.with_name(filename).write_bytes(sweep.encoded(document))
+            options.junit.write_text(
+                f'<testsuites><testsuite name="{lane}"/></testsuites>'
+            )
+            (tmp_path / f".product.{lane}").touch()
+            launched.append(lane)
+
+    monkeypatch.setattr(product_shards, "PytestRuntime", Runtime)
+    product_shards.run(
+        out,
+        tmp_path,
+        fixtures,
+        targets,
+        2,
+        coverage=True,
+        label="fixture",
+        shard_coverage=True,
+        coverage_runtime=Coverage(),
+    )
+    assert launched == ["fast-unit", "systems-integration"]
+    combined = sweep.read(out / "evidence/pytest.json")
+    assert combined["collected"] == collected
+    assert combined["reports"] == stock(UNIT)["reports"] + stock(SYSTEM)["reports"]
+    assert coverage_calls == launched
+    for shard in sweep.read(out / "evidence/product-shards.json")["shards"]:
+        assert {key: shard[key] for key in ("covered_lines", "covered_branches")} == (
+            expected_counts[shard["category"]]
+        )
+        assert "num_statements" not in shard
+
+
+def test_coverage_runtime_binds_exact_arguments_and_stops_after_combine_failure(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("COVERAGE_FILE", "ambient data")
+    monkeypatch.setenv("COVERAGE_RCFILE", "ambient config")
+    runtime = coverage_runtime.CoverageRuntime(tmp_path / "selected Python")
+    raw_files = [Path("raw b"), Path("raw a")]
+    data_file, report = Path("shard data"), Path("report file")
+    prefix = [str(runtime.executable), "-m", "coverage"]
+    combine = [*prefix, "combine", "--quiet", "--keep", "raw b", "raw a"]
+    emit = [*prefix, "json", "--quiet", "-o", str(report)]
+    failure = CalledProcessError(7, combine)
+    calls = []
+    fail = False
+
+    def run(argv, *, env, check):
+        assert Path.cwd() == tmp_path
+        assert env == dict(os.environ, COVERAGE_FILE=str(data_file))
+        assert check is True
+        calls.append(argv)
+        if fail:
+            raise failure
+
+    monkeypatch.setattr(coverage_runtime, "subprocess", SimpleNamespace(run=run))
+    runtime.write_report(raw_files, data_file, report)
+    assert calls == [combine, emit]
+    calls.clear()
+    fail = True
+    with pytest.raises(CalledProcessError) as error:
+        runtime.write_report(raw_files, data_file, report)
+    assert error.value is failure
+    assert calls == [combine]
+
+
 def test_product_shard_coverage_keeps_originals_and_excludes_other_shards(
     tmp_path, monkeypatch
 ):
@@ -90,11 +219,14 @@ def test_product_shard_coverage_keeps_originals_and_excludes_other_shards(
         data.add_arcs({str(source): {(-1, 1), (1, line), (line, -1)}})
         data.write()
 
+    originals = (first.read_bytes(), other.read_bytes())
     report = tmp_path / "unit.json"
-    counts = product_shards.write_shard_coverage([first], tmp_path / ".unit", report)
-    assert counts == {"covered_lines": 2, "covered_branches": 1}
-    assert sweep.read(report)["files"]["example_module.py"]["executed_lines"] == [1, 2]
-    assert first.is_file() and other.is_file()
+    coverage_runtime.CoverageRuntime().write_report([first], tmp_path / ".unit", report)
+    result = sweep.read(report)
+    assert result["totals"]["covered_lines"] == 2
+    assert result["totals"]["covered_branches"] == 1
+    assert result["files"]["example_module.py"]["executed_lines"] == [1, 2]
+    assert (first.read_bytes(), other.read_bytes()) == originals
 
 
 @pytest.mark.parametrize("host", ["linux", "darwin"])
@@ -225,14 +357,12 @@ def test_worker_preserves_default_sigint_in_the_service_process(tmp_path):
     assert signal.getsignal(signal.SIGINT) != signal.SIG_IGN
 
 
-def test_supervisor_surfaces_real_pytest_failure(tmp_path):
-    case = tmp_path / "test_red.py"
-    case.write_text("def test_regression():\n    assert False\n")
+def test_supervisor_surfaces_real_child_failure(tmp_path):
     with pytest.raises(sweep.Refusal, match="failed"):
         sweep.supervise(
-            {tmp_path / "red.log": [sys.executable, "-m", "pytest", "-q", str(case)]},
+            {tmp_path / "red.log": [sys.executable, "-c", "raise SystemExit(1)"]},
             cwd=tmp_path,
-            environment={**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+            environment=dict(os.environ),
         )
 
 

@@ -3,6 +3,7 @@
 import ctypes
 import errno
 import os
+import secrets
 import stat
 import sys
 from collections.abc import Iterator
@@ -89,6 +90,18 @@ def _check_linux_acl(target: Path | int) -> None:
             raise HostFilesystemError("Unsafe private ACL")
 
 
+def _leaf_name(name: str) -> str:
+    if name in ("", ".", "..") or "/" in name or "\0" in name:
+        raise ValueError("Private filesystem requires a canonical entry name")
+    return name
+
+
+def _private_file_mode(mode: int) -> int:
+    if mode not in (0o600, 0o700):
+        raise ValueError("Private filesystem requires an owner-only file mode")
+    return mode
+
+
 class PrivateFilesystem:
     """Native ACL and descriptor operations for authorized private paths."""
 
@@ -165,9 +178,15 @@ class PrivateFilesystem:
 
     def open_read(self, path: Path) -> int:
         with self._parent(path) as parent:
-            return os.open(
-                path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
-            )
+            return self.open_read_at(parent, path.name)
+
+    @staticmethod
+    def open_read_at(directory: int, name: str) -> int:
+        return os.open(
+            _leaf_name(name),
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+            dir_fd=directory,
+        )
 
     def open_lease(self, path: Path, *, create: bool) -> tuple[int, bool]:
         flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -183,12 +202,70 @@ class PrivateFilesystem:
 
     def create_file(self, path: Path) -> int:
         with self._parent(path) as parent:
-            return os.open(
-                path.name,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                0o600,
-                dir_fd=parent,
-            )
+            return self.create_file_at(parent, path.name)
+
+    @staticmethod
+    def create_file_at(directory: int, name: str, *, mode: int = 0o600) -> int:
+        return os.open(
+            _leaf_name(name),
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            _private_file_mode(mode),
+            dir_fd=directory,
+        )
+
+    @staticmethod
+    def entry_info(directory: int, name: str) -> os.stat_result:
+        return os.stat(_leaf_name(name), dir_fd=directory, follow_symlinks=False)
+
+    @staticmethod
+    def entry_link_at(directory: int, name: str) -> str:
+        return os.readlink(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
+    def is_executable(path: Path) -> bool:
+        return os.access(path, os.X_OK)
+
+    @staticmethod
+    def make_directory_at(directory: int, name: str) -> None:
+        os.mkdir(_leaf_name(name), 0o700, dir_fd=directory)
+
+    @staticmethod
+    def replace_entry_at(directory: int, source: str, destination: str) -> None:
+        os.replace(
+            _leaf_name(source),
+            _leaf_name(destination),
+            src_dir_fd=directory,
+            dst_dir_fd=directory,
+        )
+
+    @staticmethod
+    def unlink_entry_at(directory: int, name: str) -> None:
+        os.unlink(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
+    def remove_directory_at(directory: int, name: str) -> None:
+        """Remove only an empty leaf directory from a pinned parent."""
+        os.rmdir(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
+    def list_entries(directory: int) -> tuple[str, ...]:
+        return tuple(os.listdir(directory))
+
+    @staticmethod
+    @contextmanager
+    def publication_lock(directory: int) -> Iterator[None]:
+        """Hold the blocking publication mutex on an already pinned directory."""
+        try:
+            import fcntl
+        except ImportError:
+            raise HostFilesystemError(
+                "Private filesystem locking is unavailable"
+            ) from None
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(directory, fcntl.LOCK_UN)
 
     @staticmethod
     def lock_lease(fd: int) -> None:
@@ -209,8 +286,8 @@ class PrivateFilesystem:
         return os.fdopen(fd, "wb")
 
     @staticmethod
-    def enforce_file_mode(fd: int) -> None:
-        os.fchmod(fd, 0o600)
+    def enforce_file_mode(fd: int, *, mode: int = 0o600) -> None:
+        os.fchmod(fd, _private_file_mode(mode))
 
     @staticmethod
     def close(fd: int) -> None:
@@ -236,6 +313,102 @@ class PrivateFilesystem:
         root: Path, *, prefix: str = ".initializing-", delete: bool = True
     ) -> TemporaryDirectory[str]:
         return TemporaryDirectory(prefix=prefix, dir=root, delete=delete)
+
+    @staticmethod
+    def _open_directory_at(parent: int, name: str) -> int:
+        return os.open(
+            _leaf_name(name),
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+            dir_fd=parent,
+        )
+
+    @contextmanager
+    def staging_directory_at(
+        self, parent: int, *, prefix: str
+    ) -> Iterator[tuple[str, os.stat_result]]:
+        """Create and clean up a private scratch directory under a pinned parent."""
+        name = prefix + secrets.token_hex(16)
+        self.make_directory_at(parent, name)
+        identity = self.entry_info(parent, name)
+        staging = self._open_directory_at(parent, name)
+        try:
+            if not os.path.samestat(identity, self.descriptor_info(staging)):
+                raise HostFilesystemError("Private staging directory changed")
+            try:
+                yield name, identity
+            finally:
+                self._retire_staging_directory(parent, name, staging)
+        finally:
+            self.close(staging)
+
+    def _retire_staging_directory(self, parent: int, name: str, staging: int) -> None:
+        """Check custody after detaching the entry into a private namespace."""
+        quarantine = ".retiring-" + secrets.token_hex(16)
+        self.make_directory_at(parent, quarantine)
+        identity = self.entry_info(parent, quarantine)
+        custody = self._open_directory_at(parent, quarantine)
+        owned = False
+        try:
+            observed = self.descriptor_info(custody)
+            if (
+                not os.path.samestat(identity, observed)
+                or observed.st_uid != self.effective_uid()
+                or stat.S_IMODE(observed.st_mode) != 0o700
+            ):
+                raise HostFilesystemError("Private staging quarantine changed")
+            self.check_acl(custody)
+            owned = True
+            if not self.publish_noreplace(parent, name, custody, "entry"):
+                raise HostFilesystemError("Private staging quarantine is occupied")
+            if not os.path.samestat(
+                self.descriptor_info(staging), self.entry_info(custody, "entry")
+            ):
+                if not self.publish_noreplace(custody, "entry", parent, name):
+                    raise HostFilesystemError(
+                        "Changed staging entry retained in quarantine"
+                    )
+                raise HostFilesystemError("Private staging directory changed")
+            self._clear_staging_contents(staging)
+            self._require_staging_entry(custody, "entry", self.descriptor_info(staging))
+            self.remove_directory_at(custody, "entry")
+        finally:
+            # A retained entry is never removed as part of retiring the wrapper.
+            try:
+                if (
+                    owned
+                    and not self.list_entries(custody)
+                    and os.path.samestat(identity, self.entry_info(parent, quarantine))
+                ):
+                    self.remove_directory_at(parent, quarantine)
+            finally:
+                self.close(custody)
+
+    def _require_staging_entry(
+        self, directory: int, name: str, identity: os.stat_result
+    ) -> None:
+        if not os.path.samestat(identity, self.entry_info(directory, name)):
+            raise HostFilesystemError("Private staging directory changed")
+
+    def _clear_staging_contents(self, directory: int) -> None:
+        """Remove contents through the held directory, never through its path."""
+        entries = [
+            (name, self.entry_info(directory, name))
+            for name in self.list_entries(directory)
+        ]
+        for name, identity in entries:
+            if stat.S_ISDIR(identity.st_mode):
+                child = self._open_directory_at(directory, name)
+                try:
+                    if not os.path.samestat(identity, self.descriptor_info(child)):
+                        raise HostFilesystemError("Private staging directory changed")
+                    self._clear_staging_contents(child)
+                    self._require_staging_entry(directory, name, identity)
+                    self.remove_directory_at(directory, name)
+                finally:
+                    self.close(child)
+            else:
+                self._require_staging_entry(directory, name, identity)
+                self.unlink_entry_at(directory, name)
 
     @staticmethod
     def publish_directory(staging: Path, destination: Path) -> None:

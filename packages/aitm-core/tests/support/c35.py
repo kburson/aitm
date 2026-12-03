@@ -15,6 +15,7 @@ from aitm_core.execution import admission
 from aitm_core.models.common import LocalOutcome, RefObservation, RefreshResult
 from aitm_core.models.operations import story_event_path
 from aitm_core.setup import doctor, init
+from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
 from aitm_core.verification import run
 from tests.support.c07 import WORKFLOW, WORKFLOW_BYTES, settings_at
@@ -175,6 +176,18 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
     monkeypatch.setattr(repo, "_git", git)
     monkeypatch.setattr(repo, "_run", git_status)
     monkeypatch.setattr(repo, "read_blobs", read_blobs, raising=False)
+    monkeypatch.setattr(repo, "oid_length", 40, raising=False)
+    for name in (
+        "validate_ref_name",
+        "read_exact_ref",
+        "require_direct_ref",
+        "is_commit",
+        "is_ancestor",
+        "has_regular_blob",
+    ):
+        monkeypatch.setattr(
+            repo, name, getattr(Repository, name).__get__(repo), raising=False
+        )
     monkeypatch.setattr(Workspace, "require", require)
     for module in (doctor_cli, init, test_cli, test_prepare):
         monkeypatch.setattr(module, "Repository", repository)

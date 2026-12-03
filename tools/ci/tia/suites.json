@@ -314,7 +314,7 @@
     },
     "tools/ci/tests/test_file_checks.py": {
       "owner": "ci-tools",
-      "suite": "integration",
+      "suite": "unit",
       "isolation_group": "ci-helper-serial"
     },
     "tools/ci/tests/test_path_map.py": {
@@ -344,6 +344,11 @@
     }
   },
   "overrides": [
+    {
+      "selector": "packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together",
+      "suite": "unit",
+      "isolation_group": "monitor_journal-policy"
+    },
     {
       "selector": "packages/aitm-usage/tests/test_activation_receipt.py::test_recovery_proves_exact_retained_bundle_and_fixed_parity",
       "suite": "unit",

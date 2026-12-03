@@ -1,10 +1,10 @@
-"""Exercise the packaging and boundary contracts from a child process."""
+"""Exercise installed wheel startup and entry-point loading outside the checkout."""
 
-import json
 import os
 import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -25,6 +25,7 @@ def invoke(*args, cwd, env=None):
 @pytest.fixture(scope="module")
 def installed(tmp_path_factory):
     work = tmp_path_factory.mktemp("wheel")
+    assert not work.resolve().is_relative_to(PACKAGE.parents[1])
     wheels = work / "wheels"
     environment = work / "venv"
     built = invoke("uv", "build", "--wheel", "--out-dir", wheels, PACKAGE, cwd=work)
@@ -73,13 +74,19 @@ def installed(tmp_path_factory):
     return work, bin_dir
 
 
+def installed_env(bin_dir):
+    env = {**os.environ, "PATH": os.fspath(bin_dir), "PYTHONNOUSERSITE": "1"}
+    env.pop("PYTHONHOME", None)
+    env.pop("PYTHONPATH", None)
+    return env
+
+
 def test_installed_entrypoint(installed):
     work, bin_dir = installed
-    env = {**os.environ, "PATH": os.fspath(bin_dir)}
-    env.pop("PYTHONPATH", None)
+    env = installed_env(bin_dir)
     help_run = invoke(bin_dir / "aitm", "--help", cwd=work, env=env)
     assert help_run.returncode == 0, help_run.stderr
-    assert "promote" in help_run.stdout and "decompose" in help_run.stdout
+    assert "AITM Core workflow commands." in help_run.stdout
     script = """
 import pathlib, subprocess, sys
 
@@ -102,67 +109,68 @@ assert not any(name.startswith("aitm_core.cli.") and name.rsplit(".",1)[-1] not 
     assert probe.returncode == 0, probe.stderr
 
 
-def test_result_schema_and_exit_codes(installed):
+def test_installed_extension_declaration(installed):
     work, bin_dir = installed
+    wheel = work / "fixture_extension-1.0.0-py3-none-any.whl"
+    metadata = "fixture_extension-1.0.0.dist-info"
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr(
+            "fixture_extension.py",
+            """
+from aitm_core.ext.api import Extension
+
+def unexpected_factory():
+    raise AssertionError("metadata discovery invoked the extension factory")
+
+def manifest():
+    return Extension(
+        name="fixture", namespace="fixture", version="1.0.0",
+        requires_core=">=0.1", cli_factory=unexpected_factory,
+    )
+""",
+        )
+        archive.writestr(
+            f"{metadata}/METADATA",
+            "Metadata-Version: 2.1\nName: fixture-extension\nVersion: 1.0.0\n",
+        )
+        archive.writestr(
+            f"{metadata}/WHEEL",
+            "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
+        )
+        archive.writestr(
+            f"{metadata}/entry_points.txt",
+            "[aitm.extensions]\nfixture = fixture_extension:manifest\n",
+        )
+        archive.writestr(f"{metadata}/RECORD", "")
+
+    installed_extension = invoke(
+        "uv",
+        "pip",
+        "install",
+        "--offline",
+        "--no-deps",
+        "--python",
+        bin_dir / "python",
+        wheel,
+        cwd=work,
+    )
+    assert installed_extension.returncode == 0, installed_extension.stderr
+
     script = """
-from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
-results = [
-    CommandResult(operation_id="op", local=local, publication=publication)
-    for local, publication in [
-        ("completed", "not-applicable"),
-        ("refused", "not-applicable"),
-        ("conflict", "not-applicable"),
-        ("integrity-error", "not-applicable"),
-        ("completed", "pending"),
-    ]
-]
-assert LocalOutcome.REFUSED == "refused"
-assert PublicationOutcome.PENDING == "pending"
-for expected, result in enumerate(results):
-    payload = result.model_dump_json()
-    assert CommandResult.model_validate_json(payload) == result
-    assert result.exit_code == expected
-    print(payload)
+import sys
+from pathlib import Path
+
+from aitm_core.ext.discovery import installed_declarations
+
+assert "fixture_extension" not in sys.modules
+declaration, = installed_declarations()
+assert declaration.name == "fixture"
+assert declaration.version == "1.0.0"
+assert callable(declaration.cli_factory)
+location = Path(sys.modules["fixture_extension"].__file__)
+assert location.is_relative_to(Path(sys.prefix))
 """
-    result = invoke(bin_dir / "python", "-I", "-c", script, cwd=work)
-    assert result.returncode == 0, result.stderr
-    payloads = [json.loads(line) for line in result.stdout.splitlines()]
-    assert payloads[0] == {
-        "schema": "aitm.command-result/v1",
-        "operation_id": "op",
-        "local": "completed",
-        "publication": "not-applicable",
-        "pending": [],
-        "evidence": [],
-        "recovery": None,
-    }
-    assert payloads[-1]["local"] == "completed"
-    assert payloads[-1]["publication"] == "pending"
-
-
-def test_missing_route_and_port_decline(installed):
-    work, bin_dir = installed
-    script = """
-import json
-from typer.testing import CliRunner
-from aitm_core.cli.app import build_cli
-from aitm_core.services import ServicePorts, UnavailablePort
-
-result = CliRunner().invoke(build_cli({("probe",): "aitm_core.cli.deliberately_unregistered"}),
-                            ["--json", "probe"])
-assert result.exit_code != 0
-assert json.loads(result.stdout)["local"] == "unavailable"
-ports = ServicePorts(aggregate_evidence=None)
-for name in ("policy_resolution", "policy_refresh", "validation_gate",
-             "write_authorization", "attempt_preflight", "init_hooks",
-             "action_retry", "lane_selection", "kind_requirements",
-             "aggregate_evidence", "story_exit_guards"):
-    try:
-        ports.require(name)
-    except UnavailablePort as error:
-        assert error.port == name
-    else:
-        raise AssertionError(f"{name} reported available")
-"""
-    result = invoke(bin_dir / "python", "-I", "-c", script, cwd=work)
-    assert result.returncode == 0, result.stderr
+    result = invoke(
+        bin_dir / "python", "-I", "-c", script, cwd=work, env=installed_env(bin_dir)
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

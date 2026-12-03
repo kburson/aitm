@@ -612,3 +612,22 @@ def test_publish_requires_actions_token_before_constructing_writable_store(
     assert flag.main(["publish"]) == 0
     assert factory_calls == [flag.REPO]
     assert "Scheduled sweep advisory: unchanged" in capsys.readouterr().out
+
+
+def test_binding_uses_selected_regular_filesystem(tmp_path, monkeypatch):
+    binding_path = tmp_path / "scheduled-sweep.json"
+    monkeypatch.setattr(flag, "BINDING_PATH", binding_path)
+
+    class BindingFilesystem:
+        bytes = json.dumps(BINDING).encode("utf-8")
+
+        def read_regular(self, root, path):
+            assert root == tmp_path
+            assert path == Path("scheduled-sweep.json")
+            return self.bytes
+
+    filesystem = BindingFilesystem()
+    assert flag.load_binding(filesystem=filesystem) == BINDING
+    filesystem.bytes = json.dumps({**BINDING, "activation_floor": 1}).encode("utf-8")
+    with pytest.raises(Hold, match="invalid advisory issue binding"):
+        flag.load_binding(filesystem=filesystem)

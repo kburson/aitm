@@ -378,7 +378,9 @@ jobs:
             tools/ci/tests/test_python_gate.py tools/ci/tests/test_pytest_evidence.py \
             tools/ci/tests/test_verify_pr.py tools/ci/tests/test_file_checks.py \
             tools/ci/tests/test_github_transport.py tools/ci/tests/test_ci_artifact_custody.py \
+            tools/ci/tests/test_ci_advisory.py \
             tools/ci/tests/test_path_map.py tools/ci/tests/test_tia_local.py \
+            tools/ci/tests/test_snapshot_filesystem_contract.py \
             tools/ci/tests/test_tia_git_adapter.py tools/ci/tests/test_category_sweep.py
           packages/aitm-usage/.venv/bin/python -m coverage combine
           packages/aitm-usage/.venv/bin/python -m coverage json -o "$out/evidence/helper-coverage.json"
@@ -550,6 +552,14 @@ jobs:
             python tools/ci/file_checks.py --root . \
               --markdownlint tools/ci/file-lint/node_modules/.bin/markdownlint-cli2 \
               --yamllint tools/ci/file-lint/.venv/bin/yamllint
+      - name: Qualify the locked linter executables
+        shell: bash
+        run: |
+          node --version
+          node -p '"markdownlint-cli2 " + require("./tools/ci/file-lint/node_modules/markdownlint-cli2/package.json").version'
+          tools/ci/file-lint/.venv/bin/python -c 'from importlib.metadata import version; print("yamllint", version("yamllint"))'
+          PYTHONPATH="$PWD/tools/ci" uv run --project packages/aitm-usage --locked --python "$PYTHON_VERSION" \
+            python -m pytest -q tools/ci/file-lint/tests/test_linter_contracts.py
 
   collect-evidence:
     if: always() && !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -587,10 +597,66 @@ jobs:
             /usr/bin/python3 -I -c "$ACTIONS_CUSTODY_EXEC" \
               --transport-sha256 "$ACTIONS_TRANSPORT_SHA256" timing > "$RUNNER_TEMP/aitm-provider-timing.json"
           fi
+      - name: Check out the independently pinned collector bootstrap
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: collector-bootstrap
+        with:
+          ref: ${{ env.CI_BOOTSTRAP_REVISION }}
+          path: .aitm-ci-bootstrap
+          persist-credentials: false
+      - name: Verify and stage the collector bootstrap
+        if: github.event_name == 'pull_request'
+        env:
+          CHECKED_OUT: ${{ steps.collector-bootstrap.outputs.commit }}
+        shell: bash
+        run: |
+          test "$CHECKED_OUT" = "$CI_BOOTSTRAP_REVISION"
+          mv .aitm-ci-bootstrap "$RUNNER_TEMP/aitm-ci-bootstrap"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Observe exact candidate Git facts with the pinned bootstrap
+        id: git-facts
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          facts=$(
+            /usr/bin/env -i /usr/bin/python3 -I -S - "$RUNNER_TEMP/aitm-ci-bootstrap" "$GITHUB_SHA" <<'PY'
+          import json
+          import runpy
+          import sys
+          from pathlib import Path
+
+          bootstrap = Path(sys.argv[1])
+          trusted_git = runpy.run_path(str(bootstrap / "tools/ci/path_map.py"))["TrustedGit"]
+          tested = sys.argv[2]
+          adapter = trusted_git(Path.cwd())
+          if adapter.head() != tested:
+              raise SystemExit("collector checkout disagrees with the tested commit")
+          paths = {
+              "policy": "tools/ci/policy.json",
+              "workflow": ".github/workflows/ci.yml",
+              "observer": "tools/ci/pytest_evidence.py",
+              "gate": "tools/ci/python_gate.py",
+              "lock": "packages/aitm-usage/uv.lock",
+              "verifier": "tools/ci/verify_pr.py",
+          }
+          names = {path.encode("ascii"): name for name, path in paths.items()}
+          objects = {}
+          for entry in adapter.entries(tested, *paths.values(), maximum=4096):
+              name = names.get(entry.path)
+              if name is None or name in objects or entry.kind != "blob" or entry.mode not in {"100644", "100755"}:
+                  raise SystemExit("collector requires each exact regular control blob")
+              objects[name] = entry.object_id
+          if objects.keys() != paths.keys():
+              raise SystemExit("collector control blobs are incomplete")
+          controls = {name: objects[name] for name in paths}
+          print(json.dumps({"tree": adapter.tree(tested), "controls": controls}, separators=(",", ":")))
+          PY
+          )
+          printf 'facts=%s\n' "$facts" >> "$GITHUB_OUTPUT"
       - name: Check every required dependency and its checkout
         id: custody
         env:
@@ -622,6 +688,7 @@ jobs:
       - name: Evaluate required evidence and assemble the candidate
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
+          GIT_FACTS: ${{ steps.git-facts.outputs.facts }}
           BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.number }}
@@ -674,13 +741,7 @@ jobs:
             jq -n --arg schema aitm.ci-candidate/v3 --argjson run "$GITHUB_RUN_ID" \
               --argjson attempt "$GITHUB_RUN_ATTEMPT" --argjson pr "$PR_NUMBER" \
               --arg head "$PR_HEAD" --arg base "$BASE" --arg tested "$GITHUB_SHA" \
-              --arg tree "$(git rev-parse 'HEAD^{tree}')" --argjson jobs "$JOB_RESULTS" \
-              --arg policy "$(git rev-parse HEAD:tools/ci/policy.json)" \
-              --arg workflow "$(git rev-parse HEAD:.github/workflows/ci.yml)" \
-              --arg observer "$(git rev-parse HEAD:tools/ci/pytest_evidence.py)" \
-              --arg gate "$(git rev-parse HEAD:tools/ci/python_gate.py)" \
-              --arg verifier "$(git rev-parse HEAD:tools/ci/verify_pr.py)" \
-              --arg lock "$(git rev-parse HEAD:packages/aitm-usage/uv.lock)" \
+              --argjson git_facts "$GIT_FACTS" --argjson jobs "$JOB_RESULTS" \
               --arg inventory "$(sha256sum "$input/pytest.json" | cut -d' ' -f1)" \
               --arg source_inventory "$(sha256sum "$input/product-inventory.json" | cut -d' ' -f1)" \
               --arg baseline "$(sha256sum "$baseline_file" | cut -d' ' -f1)" \
@@ -689,8 +750,8 @@ jobs:
               --slurpfile platform "$input/capability.json" --slurpfile base_identity "$out/base-identity.json" \
               --slurpfile product "$input/product-coverage.json" --slurpfile helpers "$input/helper-coverage.json" \
               --slurpfile selection "$input/selection.json" \
-              '{$schema,$run,$attempt,$pr,$head,$base,$tested,$tree,$inventory,$source_inventory,$baseline,
-                controls:{$policy,$workflow,$observer,$gate,$lock,$verifier},jobs:($jobs|map_values(.result)),
+              '{$schema,$run,$attempt,$pr,$head,$base,$tested,tree:$git_facts.tree,$inventory,$source_inventory,$baseline,
+                controls:$git_facts.controls,jobs:($jobs|map_values(.result)),
                 checkouts:(($jobs|map_values(.outputs.checkout))+{collector:$tested}),
                 full_once:($jobs.python.outputs["full-once"]=="success"),result:$result[0],children:$child[0].children,timings:($timings[0]+$provider_timing[0]),wheel:$wheel[0].digest,
                 platform:$platform[0],base_identity:$base_identity[0],selection:$selection[0],

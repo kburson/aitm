@@ -1,3 +1,7 @@
+import json
+from unittest.mock import Mock, call
+
+import ci_fast_story_shadow as shadow
 import pytest
 from ci_fast_story_shadow import classify_diff, phase_evidence, reviewed_tuple
 from verify_pr import Hold
@@ -53,6 +57,60 @@ def test_review_binds_all_exact_git_identities_and_digest():
     with pytest.raises(Hold, match="admission"):
         reviewed_tuple({**admission, "pr": True}, review)
 
+    raw = json.dumps(admission, indent=2).encode() + b"\n"
+    signature = b"exact detached signature\n"
+    data = {BASE: raw, HEAD: signature, TESTED: review}
+    github = Mock(
+        document=Mock(
+            return_value={
+                "protected": True,
+                "name": "planning",
+                "commit": {"sha": TREE},
+            }
+        ),
+        git_commit=Mock(return_value={"tree": {"sha": TREE}}),
+        git_tree_entries=Mock(
+            return_value={
+                f"{shadow.PLAN}/{name}": {"mode": "100644", "type": "blob", "sha": oid}
+                for name, oid in zip(
+                    (
+                        "shadow-admission.json",
+                        "shadow-admission.json.sig",
+                        "shadow-admission-review.md",
+                    ),
+                    data,
+                    strict=True,
+                )
+            }
+        ),
+        git_blob=Mock(side_effect=data.__getitem__),
+    )
+    verifier = Mock()
+    verifier.verify.return_value = True
+    assert shadow.admission_from_planning(
+        github, TREE, verifier=verifier
+    ) == reviewed_tuple(admission, review)
+    verifier.verify.assert_called_once_with(
+        raw,
+        signature,
+        principal=shadow.PRINCIPAL,
+        signer=shadow.SIGNER,
+        namespace=shadow.NAMESPACE,
+    )
+    assert github.git_blob.call_args_list == [call(BASE), call(HEAD), call(TESTED)]
+
+    github.git_blob.reset_mock()
+    verifier.verify.return_value = False
+    with pytest.raises(Hold, match="^independent admission signature is invalid$"):
+        shadow.admission_from_planning(github, TREE, verifier=verifier)
+    assert github.git_blob.call_args_list == [call(BASE), call(HEAD)]
+
+    unavailable = OSError("fixture signature verifier unavailable")
+    verifier.verify.side_effect = unavailable
+    with pytest.raises(OSError) as failure:
+        shadow.admission_from_planning(github, TREE, verifier=verifier)
+    assert failure.value is unavailable
+
 
 def test_exact_outcomes_require_all_phases_and_required_children():
     node = "x.py::test_x"
@@ -78,18 +136,14 @@ def test_exact_outcomes_require_all_phases_and_required_children():
         phase_evidence(document, [node, "x.py::test_missing"], ["cli-help"])
 
 
-def test_signature_must_bind_exact_manifest_and_designated_issuer(
-    tmp_path, monkeypatch
-):
+def test_signature_must_bind_exact_manifest_and_designated_issuer(tmp_path):
     import subprocess
-
-    import ci_fast_story_shadow as shadow
 
     key = tmp_path / "key"
     wrong = tmp_path / "wrong"
     for path in (key, wrong):
         subprocess.run(
-            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(path)],
+            ["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(path)],
             check=True,
         )
     raw = b'{"review_sha256":"accepted fixture"}\n'
@@ -97,7 +151,7 @@ def test_signature_must_bind_exact_manifest_and_designated_issuer(
     manifest.write_bytes(raw)
     subprocess.run(
         [
-            "ssh-keygen",
+            "/usr/bin/ssh-keygen",
             "-Y",
             "sign",
             "-f",
@@ -110,13 +164,22 @@ def test_signature_must_bind_exact_manifest_and_designated_issuer(
         capture_output=True,
     )
     signature = manifest.with_suffix(".sig").read_bytes()
-    monkeypatch.setattr(shadow, "SIGNER", key.with_suffix(".pub").read_text())
-    shadow.verify_admission_signature(raw, signature)
-    with pytest.raises(Hold, match="signature"):
-        shadow.verify_admission_signature(raw + b" ", signature)
-    monkeypatch.setattr(shadow, "SIGNER", wrong.with_suffix(".pub").read_text())
-    with pytest.raises(Hold, match="signature"):
-        shadow.verify_admission_signature(raw, signature)
+    verifier = shadow.NativeSSHSignatureVerifier()
+    authority = {
+        "principal": "fixture-issuer",
+        "signer": key.with_suffix(".pub").read_text(),
+        "namespace": "aitm-fast-story-admission",
+    }
+    assert verifier.verify(raw, signature, **authority) is True
+    assert verifier.verify(raw + b" ", signature, **authority) is False
+    assert (
+        verifier.verify(
+            raw,
+            signature,
+            **{**authority, "signer": wrong.with_suffix(".pub").read_text()},
+        )
+        is False
+    )
 
 
 def test_checkout_refuses_case_alias_or_wrong_content(tmp_path):

@@ -14,10 +14,15 @@ from pathlib import Path
 from time import monotonic, sleep
 from typing import BinaryIO, Literal, Protocol, runtime_checkable
 
-from aitm_core.verification.lanes import ProcessLaunch
-
 type ProcessFailure = Literal["timeout", "output-limit"]
 _CLEANUP_TIMEOUT = 5
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessLaunch:
+    argv: tuple[str, ...]
+    cwd: Path
+    environment: dict[str, str]
 
 
 @dataclass(frozen=True, slots=True)

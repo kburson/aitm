@@ -7,17 +7,20 @@ import json
 import os
 import sqlite3
 import stat
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 from uuid import UUID
 
 import pytest
 
 from aitm_usage import backup as recovery
 from aitm_usage import ledger as storage
+from aitm_usage import sqlite_storage
+from aitm_usage.host_fs import PrivateFilesystem
 from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
 from aitm_usage.types import LedgerView
 
@@ -41,10 +44,6 @@ _COMPETITOR = b"other publisher's bytes"
 _FILE_BYTES = b"x" * (1024 * 1024) + b"last chunk"
 
 
-def _observe_os(monkeypatch, **observations):
-    monkeypatch.setattr(recovery, "os", SimpleNamespace(**(vars(os) | observations)))
-
-
 def _write_private(path, contents):
     path.write_bytes(contents)
     path.chmod(0o600)
@@ -62,7 +61,7 @@ def private_root(tmp_path, monkeypatch):
     root.chmod(0o700)
     outer = {parent: (-1, index) for index, parent in enumerate(reversed(root.parents))}
 
-    def ancestry(path, *, directory, allow_missing=False):
+    def ancestry(path, *, directory, allow_missing=False, filesystem=None):
         assert path.is_relative_to(root), f"unexpected path outside test root: {path}"
         assert ".." not in path.parts
         identities = []
@@ -115,74 +114,89 @@ def test_backup_rejects_noncanonical_destination_before_opening_store(
 @pytest.mark.parametrize(
     "case", ["stable", "public", "replaced-inode", "changed-metadata"]
 )
-def test_copy_file_checks_descriptor_and_final_name(private_root, monkeypatch, case):
-    source_dir = private_root / "source"
-    source_dir.mkdir(mode=0o700)
-    source = source_dir / "key"
-    destination = private_root / "copy"
-    _write_private(source, _FILE_BYTES)
-    if case == "public":
-        source.chmod(0o644)
-    opened = []
-    original = source.stat()
+def test_copy_file_checks_descriptor_and_final_name(monkeypatch, case):
+    destination = Path("/fixture/copy")
+    filesystem = Mock(spec=PrivateFilesystem)
+    pin = SimpleNamespace(fd=20, check=Mock(), filesystem=filesystem)
+    events = []
+    source = BytesIO(_FILE_BYTES)
+    info = {
+        "st_dev": 5,
+        "st_ino": 7,
+        "st_mode": 0o100644 if case == "public" else 0o100600,
+        "st_uid": 101,
+        "st_nlink": 1,
+        "st_size": len(_FILE_BYTES),
+        "st_mtime_ns": 100,
+        "st_ctime_ns": 200,
+    }
 
-    def observe_open(path, flags, *args, **kwargs):
-        if path == source.name:
-            assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            assert kwargs == {"dir_fd": pin.fd}
-        else:
-            assert path == destination
-        fd = os.open(path, flags, *args, **kwargs)
-        opened.append(fd)
-        return fd
+    class Destination(BytesIO):
+        def flush(self):
+            events.append(("flush", self.getvalue()))
 
-    def stat_after_copy(name, *, dir_fd, follow_symlinks):
-        assert (name, dir_fd, follow_symlinks) == (source.name, pin.fd, False)
-        assert destination.read_bytes() == _FILE_BYTES
+        def close(self):
+            if not self.closed:
+                events.append("destination closed")
+            super().close()
+
+    output = Destination()
+    filesystem.open_read_at.return_value = 21
+    filesystem.create_file.return_value = 22
+    filesystem.effective_uid.return_value = 101
+    filesystem.reader.return_value = source
+    filesystem.writer.return_value = output
+    filesystem.descriptor_info.side_effect = {
+        21: SimpleNamespace(**info),
+        22: SimpleNamespace(st_mode=0o100600, st_uid=101, st_nlink=1),
+    }.__getitem__
+    filesystem.sync.side_effect = lambda fd: events.append(("sync", fd))
+
+    def entry_info(fd, name):
+        assert (fd, name) == (20, "key")
+        events.append("entry checked")
+        current = dict(info)
         if case == "replaced-inode":
-            source.rename(source.with_name("original"))
-            _write_private(source, _FILE_BYTES)
-        info = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
-        if case == "replaced-inode":
-            return SimpleNamespace(
-                st_dev=info.st_dev,
-                st_ino=info.st_ino,
-                st_size=original.st_size,
-                st_mtime_ns=original.st_mtime_ns,
-                st_ctime_ns=original.st_ctime_ns,
-            )
+            current["st_ino"] += 1
         if case == "changed-metadata":
-            return SimpleNamespace(
-                st_dev=info.st_dev,
-                st_ino=info.st_ino,
-                st_size=info.st_size,
-                st_mtime_ns=info.st_mtime_ns + 1,
-                st_ctime_ns=info.st_ctime_ns,
-            )
-        return info
+            current["st_mtime_ns"] += 1
+        return SimpleNamespace(**current)
 
-    _observe_os(monkeypatch, open=observe_open, stat=stat_after_copy)
-    with recovery._pin_directory(source_dir) as pin:
-        if case == "stable":
-            digest = recovery._copy_file(pin, source.name, destination)
-            assert digest == hashlib.sha256(_FILE_BYTES).hexdigest()
-            assert recovery._file_digest(destination) == digest
-        elif case == "public":
-            with pytest.raises(LedgerError, match="Unsafe private"):
-                recovery._copy_file(pin, source.name, destination)
-        else:
-            with pytest.raises(recovery.BackupError, match="changed during copy"):
-                recovery._copy_file(pin, source.name, destination)
-        for fd in opened:
-            _assert_closed(fd)
-    assert source.read_bytes() == _FILE_BYTES
-    if case == "public":
-        assert not destination.exists()
-        assert len(opened) == 1
+    filesystem.entry_info.side_effect = entry_info
+    unselected = Mock(spec=PrivateFilesystem)
+    monkeypatch.setattr(recovery, "_filesystem", unselected)
+
+    if case == "stable":
+        assert recovery._copy_file(pin, "key", destination) == (
+            hashlib.sha256(_FILE_BYTES).hexdigest()
+        )
+    elif case == "public":
+        with pytest.raises(LedgerError, match="Unsafe private"):
+            recovery._copy_file(pin, "key", destination)
     else:
-        assert destination.read_bytes() == _FILE_BYTES
-        assert stat.S_IMODE(destination.stat().st_mode) == 0o600
-        assert len(opened) == 2
+        with pytest.raises(recovery.BackupError, match="changed during copy"):
+            recovery._copy_file(pin, "key", destination)
+
+    filesystem.open_read_at.assert_called_once_with(20, "key")
+    assert source.closed
+    assert unselected.mock_calls == []
+    assert pin.check.call_count == (2 if case == "stable" else 1)
+    if case == "public":
+        filesystem.create_file.assert_not_called()
+        filesystem.check_acl.assert_not_called()
+        assert events == []
+    else:
+        filesystem.create_file.assert_called_once_with(destination)
+        assert filesystem.check_acl.call_args_list == [
+            call(21, ancestor=False),
+            call(22, ancestor=False),
+        ]
+        assert events == [
+            ("flush", _FILE_BYTES),
+            ("sync", 22),
+            "destination closed",
+            "entry checked",
+        ]
 
 
 @pytest.mark.parametrize("kind", ["regular", "symlink"])
@@ -220,17 +234,20 @@ def test_publication_parent_closes_wrong_descriptor_and_preserves_destination(
         _write_private(destination / "marker", _COMPETITOR)
     opened = []
 
-    def open_parent(path, flags):
+    native = PrivateFilesystem()
+
+    def open_parent(path):
         assert path == parent
-        assert flags == os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         original = parent.with_name("original-parent")
         parent.rename(original)
         replacement.rename(parent)
-        fd = os.open(path, flags)
+        fd = native.open_directory(path)
         opened.append(fd)
         return fd
 
-    _observe_os(monkeypatch, open=open_parent)
+    monkeypatch.setattr(
+        recovery, "_filesystem", Mock(wraps=native, open_directory=open_parent)
+    )
     reason = "parent changed" if case == "parent-replaced" else "must be new"
     with recovery._pin_directory(store) as pin:
         with pytest.raises(recovery.BackupError, match=reason):
@@ -259,7 +276,11 @@ def test_publication_parent_refuses_destination_inside_live_store(
     def open_parent(*args, **kwargs):
         pytest.fail("overlapping destination reached parent open")
 
-    _observe_os(monkeypatch, open=open_parent)
+    monkeypatch.setattr(
+        recovery,
+        "_filesystem",
+        Mock(wraps=PrivateFilesystem(), open_directory=open_parent),
+    )
     with recovery._pin_directory(store) as pin:
         with pytest.raises(
             recovery.BackupError, match="overlaps a replaceable directory"
@@ -300,6 +321,7 @@ class _Publication:
     move_attempts: list[tuple[str, str]] = field(default_factory=list)
     observed_manifest: bytes | None = None
     manifest_conflict: bytes | None = None
+    filesystem: Mock | None = None
 
 
 def _fixture_manifest(*, with_anchor=False):
@@ -363,7 +385,10 @@ def publication(private_root, monkeypatch, request):
         assert root.parent.parent == private_root
         assert root.parent.name.startswith(".usage-backup-")
 
-    def connect(path):
+    def connect(target, *, uri):
+        location, separator, query = target.partition("?")
+        assert uri and separator and query == "mode=rw"
+        path = Path.from_uri(location)
         check_stage(path.parent.parent)
         assert path.name == recovery.DATABASE_NAME
         if case == "sqlite-error":
@@ -373,10 +398,12 @@ def publication(private_root, monkeypatch, request):
         return connection
 
     def reader(ledger):
-        assert ledger is live
+        assert ledger == live
+        assert ledger._read_filesystem is result.filesystem
         return nullcontext(_Reader())
 
-    def candidate(root, identity):
+    def candidate(root, identity, *, staged):
+        assert staged.filesystem is result.filesystem
         check_stage(root)
         assert identity == _IDENTITY
         database = root / recovery._DATABASE
@@ -395,30 +422,59 @@ def publication(private_root, monkeypatch, request):
         check_stage(ledger.root)
         assert (ledger.root / "registration.json").read_bytes() == _REGISTRATION
 
-    def publish_file(directory, name, contents):
-        if directory.path.name == recovery.ANCHORS_NAME:
-            check_stage(directory.path.parent)
+    native = recovery._filesystem
+    handles = {}
+    directories = {}
+
+    def issue(fd):
+        token = object()
+        handles[token] = fd
+        return token
+
+    def open_directory(path):
+        token = issue(native.open_directory(path))
+        directories[token] = path
+        return token
+
+    def close(token):
+        native.close(handles.pop(token))
+        directories.pop(token, None)
+
+    @contextmanager
+    def stream(token, opener):
+        try:
+            with opener(handles[token]) as file:
+                yield file
+        finally:
+            del handles[token]
+
+    def publish_entry(source_fd, source, target_fd, name):
+        if source == "snapshot":
+            return move_snapshot(handles[source_fd], source, handles[target_fd], name)
+        assert source_fd is target_fd
+        directory = directories[source_fd]
+        if directory.name == recovery.ANCHORS_NAME:
+            check_stage(directory.parent)
             assert case == "success-with-anchor"
             assert name in {Path(item).name for item, _ in _ANCHOR_BYTES}
         else:
-            check_stage(directory.path)
+            check_stage(directory)
             assert name in ("manifest.json", "registration.json")
-        target = directory.path / name
+        target = directory / name
         if name == "manifest.json":
-            result.observed_manifest = contents
+            result.observed_manifest = (directory / source).read_bytes()
             if case == "manifest-exists":
                 _write_private(target, _COMPETITOR)
-        try:
-            with target.open("xb") as output:
-                output.write(contents)
-        except FileExistsError:
+        published = native.publish_noreplace(
+            handles[source_fd], source, handles[target_fd], name
+        )
+        if not published:
             result.manifest_conflict = target.read_bytes()
             return False
-        target.chmod(0o600)
         if name == "manifest.json":
             changed_paths = {
-                "snapshot-changed": directory.path,
-                "store-changed": directory.path / recovery.STORE_NAME,
+                "snapshot-changed": directory,
+                "store-changed": directory / recovery.STORE_NAME,
             }
             if case in changed_paths:
                 changed_paths[case].chmod(0o755)
@@ -475,37 +531,63 @@ def publication(private_root, monkeypatch, request):
     if case == "overlap-at-recheck":
         validated_path = recovery._validated_path
 
-        def observe_ancestry(path, *, directory, allow_missing=False):
+        def observe_ancestry(path, *, directory, allow_missing=False, filesystem=None):
             if path == destination and result.observed_manifest is not None:
                 path = live_store / destination.name
             return validated_path(
-                path, directory=directory, allow_missing=allow_missing
+                path,
+                directory=directory,
+                allow_missing=allow_missing,
+                filesystem=filesystem,
             )
 
         monkeypatch.setattr(recovery, "_validated_path", observe_ancestry)
 
-    _observe_os(monkeypatch, fstat=parent_fstat)
     monkeypatch.setattr(
-        recovery, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
+        sqlite_storage, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
     )
     monkeypatch.setattr(Ledger, "reader", reader)
     monkeypatch.setattr(Ledger, "as_of", as_of)
     monkeypatch.setattr(recovery, "_candidate", candidate)
     monkeypatch.setattr(recovery, "load_registration", load_registration)
-    monkeypatch.setattr(recovery, "_publish", publish_file)
-    monkeypatch.setattr(
-        recovery,
-        "_filesystem",
-        Mock(wraps=recovery._filesystem, publish_noreplace=move_snapshot),
+    result.filesystem = Mock(
+        wraps=native,
+        open_directory=open_directory,
+        open_read=lambda path: issue(native.open_read(path)),
+        open_read_at=lambda fd, name: issue(native.open_read_at(handles[fd], name)),
+        create_file_at=lambda fd, name: issue(native.create_file_at(handles[fd], name)),
+        reader=lambda fd: stream(fd, native.reader),
+        writer=lambda fd: stream(fd, native.writer),
+        descriptor_info=lambda fd: parent_fstat(handles[fd]),
+        check_acl=lambda path, *, ancestor=False: native.check_acl(
+            handles.get(path, path), ancestor=ancestor
+        ),
+        enforce_file_mode=lambda fd: native.enforce_file_mode(handles[fd]),
+        close=close,
+        sync=lambda fd: native.sync(handles[fd]),
+        entry_info=lambda fd, name: native.entry_info(handles[fd], name),
+        make_directory_at=lambda fd, name: native.make_directory_at(handles[fd], name),
+        unlink_entry_at=lambda fd, name: native.unlink_entry_at(handles[fd], name),
+        staging_directory_at=lambda fd, *, prefix: native.staging_directory_at(
+            handles[fd], prefix=prefix
+        ),
+        publish_noreplace=publish_entry,
     )
-    return result
+    monkeypatch.setattr(recovery, "_filesystem", result.filesystem)
+    yield result
+    assert not handles
 
 
 @pytest.mark.parametrize(
     "publication", ["success", "success-with-anchor"], indirect=True
 )
-def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(publication):
-    receipt = recovery.backup(publication.live, publication.destination)
+def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(
+    publication, monkeypatch
+):
+    monkeypatch.setattr(recovery, "_filesystem", object())
+    receipt = recovery.backup(
+        publication.live, publication.destination, filesystem=publication.filesystem
+    )
 
     files, manifest = _fixture_manifest(
         with_anchor=publication.case == "success-with-anchor"

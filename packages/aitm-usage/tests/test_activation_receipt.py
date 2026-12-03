@@ -192,7 +192,6 @@ def test_qualification_reads_owned_receipt_on_disk(monkeypatch, capsys):
     root = Path("/fixture/project")
     path = root / "actual-shaped.json"
     expected = json.dumps(_receipt()).encode()
-    original_os = install.os
     file_info = SimpleNamespace(
         st_dev=2,
         st_ino=8,
@@ -206,20 +205,16 @@ def test_qualification_reads_owned_receipt_on_disk(monkeypatch, capsys):
     reopen = Mock(return_value=file_info)
     check_acl = Mock()
     monkeypatch.setattr(install, "_open_parent", open_parent)
-    monkeypatch.setattr(install, "_check_acl", check_acl)
     monkeypatch.setattr(
         install,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            O_RDONLY=original_os.O_RDONLY,
-            O_NONBLOCK=original_os.O_NONBLOCK,
-            O_NOFOLLOW=original_os.O_NOFOLLOW,
-            open=open_file,
-            fdopen=lambda descriptor, mode: BytesIO(expected),
-            fstat=lambda descriptor: file_info,
-            geteuid=lambda: file_info.st_uid,
-            stat=reopen,
-            path=original_os.path,
+            open_read_at=open_file,
+            reader=lambda descriptor: BytesIO(expected),
+            descriptor_info=lambda descriptor: file_info,
+            effective_uid=lambda: file_info.st_uid,
+            entry_info=reopen,
+            check_acl=check_acl,
         ),
     )
     exists = Mock(return_value=False)
@@ -229,13 +224,9 @@ def test_qualification_reads_owned_receipt_on_disk(monkeypatch, capsys):
         {"status": "proof-required"},
     )
     open_parent.assert_called_once_with(path)
-    open_file.assert_called_once_with(
-        path.name,
-        original_os.O_RDONLY | original_os.O_NONBLOCK | original_os.O_NOFOLLOW,
-        dir_fd=7,
-    )
-    check_acl.assert_called_once_with(8)
-    reopen.assert_called_once_with(path.name, dir_fd=7, follow_symlinks=False)
+    open_file.assert_called_once_with(7, path.name)
+    check_acl.assert_called_once_with(8, ancestor=False)
+    reopen.assert_called_once_with(7, path.name)
     exists.assert_called_once_with(root / qualification.PROOF_NAME)
 
 
@@ -828,8 +819,6 @@ def _observe_export_snapshots(snapshots, monkeypatch):
     from io import BytesIO
     from types import SimpleNamespace
 
-    from aitm_usage import export
-
     folders = dict(enumerate(snapshots, 1))
     entries = {
         (parent, name): (index, snapshots[folder][name])
@@ -844,36 +833,29 @@ def _observe_export_snapshots(snapshots, monkeypatch):
             (stat.S_IFREG | 0o600, fd, 1, 1, os.geteuid(), 0, len(data), 0, 0, 0)
         )
 
-    def file_open(name, flags, *, dir_fd):
-        assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-        return entries[dir_fd, name][0]
+    def file_open(directory, name):
+        return entries[directory, name][0]
 
-    def file_stat(name, *, dir_fd, follow_symlinks):
-        assert not follow_symlinks
-        return file_status(entries[dir_fd, name][0])
+    def file_stat(directory, name):
+        return file_status(entries[directory, name][0])
 
+    filesystem = SimpleNamespace(
+        list_entries=lambda fd: tuple(snapshots[folders[fd]]),
+        open_read_at=file_open,
+        reader=lambda fd: BytesIO(by_descriptor[fd]),
+        descriptor_info=file_status,
+        entry_info=file_stat,
+        effective_uid=os.geteuid,
+        check_acl=lambda fd, *, ancestor: None,
+    )
     pins = {
-        folder: SimpleNamespace(fd=fd, identities=((1, fd),), check=Mock())
+        folder: SimpleNamespace(
+            fd=fd, identities=((1, fd),), check=Mock(), filesystem=filesystem
+        )
         for fd, folder in folders.items()
     }
     monkeypatch.setattr(
         qualification, "_pin_directory", lambda path: nullcontext(pins[path])
-    )
-    monkeypatch.setattr(export, "_check_acl", Mock())
-    monkeypatch.setattr(
-        export,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-            listdir=lambda fd: tuple(snapshots[folders[fd]]),
-            open=file_open,
-            fdopen=lambda fd, mode: BytesIO(by_descriptor[fd]),
-            fstat=file_status,
-            stat=file_stat,
-            path=os.path,
-        ),
     )
     return pins
 
