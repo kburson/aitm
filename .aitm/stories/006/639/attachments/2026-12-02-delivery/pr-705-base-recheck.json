@@ -1,0 +1,10 @@
+{
+  "pr": 705,
+  "issue": 639,
+  "base": "63aac45d4e1c7a82dcd83183c1c75887c09f78e6",
+  "head": "cf6ca26076dd4e9923d925a59c641ee90ef3a3fd",
+  "tested": "92524ccf81993296c973b4d4311a6cfdcbf9e164",
+  "tree": "c474ad2ec4f2a75bec40903152311e720c15a605",
+  "original_approved_head": "b5d9e325248bef3fa252cf3bd5f7983deee8d317",
+  "approved_diff_identical": true
+}
