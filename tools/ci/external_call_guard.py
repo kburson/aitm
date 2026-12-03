@@ -83,6 +83,7 @@ FILESYSTEM_CALLS = {
     "shutil.rmtree",
     "fcntl.flock",
     "io.open",
+    "builtins.open",
 }
 PATH_METHODS = {
     "read_text",
@@ -135,21 +136,23 @@ def shell_sites(path, symbol, source):
     return sites
 
 
-def native_family(node, called, bound):
+def native_family(node, called, bound, pathlib_receiver):
     method = node.func.attr if isinstance(node.func, ast.Attribute) else ""
     if bound and called in SQLITE_OPENERS:
         return "sqlite"
     if called in LAUNCH or method in {"subprocess_exec", "subprocess_shell"}:
         return "process"
     if (
-        bound
-        and called in FILESYSTEM_CALLS
-        or called == "open"
-        and not bound
+        (bound and called in FILESYSTEM_CALLS)
+        or (called == "open" and not bound)
         or method in PATH_METHODS
-        or method == "replace"
-        and len(node.args) == 1
-        and not node.keywords
+        or (method == "open" and pathlib_receiver)
+        or (
+            method == "replace"
+            and called != "dataclasses.replace"
+            and len(node.args) == 1
+            and not node.keywords
+        )
     ):
         return "filesystem"
     return None
@@ -205,7 +208,7 @@ class PythonScanner(ast.NodeVisitor):
         value = self.executable(expression)
         if isinstance(expression, ast.Call):
             factory = self.dotted(expression.func)
-            if factory in CLIENT_FACTORIES:
+            if factory in CLIENT_FACTORIES or factory == "pathlib.Path":
                 value = factory
         self.bindings[target.id] = ast.dump(expression, include_attributes=False)
         if value:
@@ -255,7 +258,9 @@ class PythonScanner(ast.NodeVisitor):
         while isinstance(receiver, ast.Attribute):
             receiver = receiver.value
         bound = isinstance(receiver, ast.Name) and receiver.id in self.names
-        if native := native_family(node, called, bound):
+        owner = node.func.value if isinstance(node.func, ast.Attribute) else None
+        path_type = self.dotted(owner.func if isinstance(owner, ast.Call) else owner)
+        if native := native_family(node, called, bound, path_type == "pathlib.Path"):
             self.sites.append(site(self.path, symbol, native, operation))
         if (
             bound

@@ -623,12 +623,20 @@ def test_external_guard_native_calls_keep_git_and_process_ownership_separate():
 from sqlite3 import connect as database
 import subprocess as commands
 from os import replace as publish
-from pathlib import Path
+from pathlib import Path as P
+from builtins import open as open_file
+import dataclasses as records
 def collect(receiver):
     database('state.sqlite')
     commands.run(['git', 'status'])
     commands.run(['sandbox-exec', 'scan'])
-    Path('state').write_bytes(b'fixed')
+    P('state').write_bytes(b'fixed')
+    P('state').open('wb')
+    state = P('state')
+    state.open('wb')
+    open_file('state', 'wb')
+    records.replace(receiver)
+    receiver.open('state')
     publish('temp', 'state')
     receiver.connect('local')
     'abc'.replace('a', 'b')
@@ -638,6 +646,9 @@ def collect(receiver):
         "process",
         "git",
         "process",
+        "filesystem",
+        "filesystem",
+        "filesystem",
         "filesystem",
         "filesystem",
     ]
