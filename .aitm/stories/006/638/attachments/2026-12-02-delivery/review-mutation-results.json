@@ -1,0 +1,42 @@
+[
+  {
+    "control": "allow-insecure-manifest-metadata",
+    "test": "packages/aitm-usage/tests/test_backup_bundle_unit.py::test_verification_refuses_nonprivate_manifest_before_reading[mode]",
+    "outcome": "caught"
+  },
+  {
+    "control": "ignore-manifest-acl",
+    "test": "packages/aitm-usage/tests/test_backup_bundle_unit.py::test_verification_refuses_nonprivate_manifest_before_reading[acl]",
+    "outcome": "caught"
+  },
+  {
+    "control": "skip-first-containment-check",
+    "test": "packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_refuses_destination_inside_live_store",
+    "outcome": "caught"
+  },
+  {
+    "control": "skip-final-containment-check",
+    "test": "packages/aitm-usage/tests/test_backup_publication_unit.py::test_backup_refusal_leaves_no_export_and_preserves_competing_bytes[overlap-at-recheck-overlaps a replaceable directory]",
+    "outcome": "caught"
+  },
+  {
+    "control": "ignore-source-inode",
+    "test": "packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[replaced-inode]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-unrecorded-pending-acknowledgment",
+    "test": "packages/aitm-usage/tests/test_backup_restore_unit.py::test_pending_ack_can_match_earlier_revision_only_for_same_retained_command[pending-never-recorded]",
+    "outcome": "caught"
+  },
+  {
+    "control": "skip-pending-replay-check",
+    "test": "packages/aitm-usage/tests/test_backup_restore_unit.py::test_retained_command_requires_equal_replay_view_unless_finalized[advanced-pending]",
+    "outcome": "caught"
+  },
+  {
+    "control": "read-authority-from-staged",
+    "test": "packages/aitm-usage/tests/test_backup_restore_unit.py::test_restore_checks_custody_under_publication_guard_and_returns_verified_receipt",
+    "outcome": "caught"
+  }
+]

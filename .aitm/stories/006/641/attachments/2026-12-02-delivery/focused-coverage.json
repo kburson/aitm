@@ -1,0 +1,85 @@
+{
+  "head": "2dd0a8ce0873c6e1aa42f49157cb4ff35113db15",
+  "tree": "b39d88921ed17e8d95060481788df73809aaa489",
+  "source": "packages/aitm-core/src/aitm_core/index/build.py",
+  "focused_test_ids": [
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[absent]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[bad-length]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[exact]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[extra-hex-digit]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[invalid-encoding]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[missing-generation-prefix]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[path-traversal]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[suffix-after-valid-name]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[uppercase]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_busy_index_does_not_start_a_recovery_generation",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_failed_recovery_build_never_switches_readers",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_generation_publication_replaces_only_the_pointer_and_cleans_stage[failed-replace]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_generation_publication_replaces_only_the_pointer_and_cleans_stage[replace]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_index_build_reuses_current_generation_on_success",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[corrupt]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[extended-corrupt]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[header]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[not-a-db]",
+    "packages/aitm-core/tests/unit/test_index_build_generation.py::test_index_refuses_snapshot_when_repository_lookup_differs",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_failed_projection_restores_previous_rows[malformed-event]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_failed_projection_restores_previous_rows[missing-blob]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_file_build_enables_wal_and_closes_connection[failed-build]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_file_build_enables_wal_and_closes_connection[successful-build]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_incremental_projection_removes_stale_owners[diff-unavailable]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_incremental_projection_removes_stale_owners[diff]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_incremental_projection_removes_stale_owners[stale-diff]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_initial_build_replaces_legacy_schema_and_projects_tree[newer-schema]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_initial_build_replaces_legacy_schema_and_projects_tree[older-schema]",
+    "packages/aitm-core/tests/unit/test_index_build_store.py::test_same_tree_reuses_index_without_repository_reads",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_authored_projects_the_body_and_title_fallbacks[empty-title-uses-file-stem]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_authored_projects_the_body_and_title_fallbacks[header-title-and-decoded-body]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_authored_projects_the_body_and_title_fallbacks[malformed-frontmatter-preserves-raw-body]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_authored_projects_the_body_and_title_fallbacks[non-string-title-uses-first-heading]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_changed_owners_accepts_an_empty_diff_as_no_changes",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_changed_owners_conservatively_rebuilds_without_a_trustworthy_diff[git-failed]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_changed_owners_conservatively_rebuilds_without_a_trustworthy_diff[invalid-prior-identity]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_changed_owners_conservatively_rebuilds_without_a_trustworthy_diff[unindexed]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_changed_owners_use_only_the_pinned_name_diff_including_removed_paths",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/drafts-old/draft.md-file/.aitm/drafts-old/draft.md]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/drafts/2026-11/session/draft.md-draft/.aitm/drafts/2026-11/session/draft.md]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/drafts/session/plan.md-file/.aitm/drafts/session/plan.md]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/ideas-old/todo.md-file/.aitm/ideas-old/todo.md]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/ideas/2026-11/caf\\xe9 notes.md-idea/.aitm/ideas/2026-11/caf\\xe9 notes.md]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/ideas/todo.txt-file/.aitm/ideas/todo.txt]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/stories-old/events.jsonl-file/.aitm/stories-old/events.jsonl]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/stories/002/234/attachments/notes.md-story/234]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[.aitm/stories/002/234/events.jsonl-story/234]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_owner_requires_the_exact_indexed_path_kind[README.md-file/README.md]",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_story_ignores_mistyped_payloads_grouped_as_outcomes",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_story_projects_lifecycle_description_relationships_and_all_outcome_lessons",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_story_without_description_or_evidence_projects_the_identity_and_empty_text",
+    "packages/aitm-core/tests/unit/test_index_projection.py::test_story_without_lifecycle_retains_opaque_event_evidence"
+  ],
+  "reports": {
+    "macos_arm64": {
+      "passed": 52,
+      "lines": [
+        166,
+        166
+      ],
+      "branch_exits": [
+        52,
+        52
+      ]
+    },
+    "linux_arm64": {
+      "passed": 52,
+      "lines": [
+        166,
+        166
+      ],
+      "branch_exits": [
+        52,
+        52
+      ]
+    }
+  },
+  "approval_model": "claude-opus-5-5",
+  "approval": "claude-rereview-2dd0a8ce.md"
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "control": "different-prepared-receipt",
+    "test": "packages/aitm-core/tests/unit/test_provision_workflow.py::test_validate_environment_rechecks_receipt_and_current_identity[different-receipt]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-mixed-validity-wheel-inventory",
+    "test": "packages/aitm-core/tests/unit/test_provision_admission.py::test_lock_rejects_a_later_wheel_without_a_hash[registry]",
+    "outcome": "caught"
+  },
+  {
+    "control": "relocate-copied-offline-cache",
+    "test": "packages/aitm-core/tests/unit/test_provision_workflow.py::test_offline_provision_requires_readable_exact_installer_cache[verified-explicit]",
+    "outcome": "caught"
+  }
+]

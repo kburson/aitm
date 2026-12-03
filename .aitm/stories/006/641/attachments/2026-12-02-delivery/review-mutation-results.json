@@ -1,0 +1,12 @@
+[
+  {
+    "control": "accept-prefix-match",
+    "test": "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[extra-hex-digit]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-missing-prefix",
+    "test": "packages/aitm-core/tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[missing-generation-prefix]",
+    "outcome": "caught"
+  }
+]

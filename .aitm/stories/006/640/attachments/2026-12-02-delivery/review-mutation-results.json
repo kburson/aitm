@@ -1,0 +1,32 @@
+[
+  {
+    "control": "accept-planning-purpose",
+    "test": "packages/aitm-core/tests/unit/test_capture_source.py::test_capture_holds_without_exact_implementation_binding[planning-purpose]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-missing-source",
+    "test": "packages/aitm-core/tests/unit/test_capture_source.py::test_capture_holds_without_exact_implementation_binding[missing-source]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-missing-branch",
+    "test": "packages/aitm-core/tests/unit/test_capture_source.py::test_capture_holds_without_exact_implementation_binding[missing-branch]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-missing-attempt",
+    "test": "packages/aitm-core/tests/unit/test_capture_source.py::test_capture_holds_without_exact_implementation_binding[missing-attempt]",
+    "outcome": "caught"
+  },
+  {
+    "control": "accept-aliased-ancestor",
+    "test": "packages/aitm-core/tests/unit/test_capture_applicability.py::test_export_rejects_aliased_directory",
+    "outcome": "caught"
+  },
+  {
+    "control": "ignore-before-read-metadata",
+    "test": "packages/aitm-core/tests/unit/test_capture_source.py::test_extra_read_qualifies_both_metadata_observations_and_closes_descriptors[open-file-changed]",
+    "outcome": "caught"
+  }
+]
