@@ -5,7 +5,6 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 from hashlib import sha256
 from json import dumps, loads
-from os import fsdecode
 
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.operations import Operation
@@ -20,6 +19,7 @@ from aitm_core.store.git_backend import (
 )
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
+from aitm_core.store.remote import GitRemoteAdapter, LeasedPushStatus
 
 
 class PublicationStatus(StrEnum):
@@ -275,24 +275,12 @@ class Publisher:
             )
         return current, original_ref
 
-    def _push(self, tip: str, expected_shared: str) -> None:
+    def _push(self, tip: str, expected_shared: str) -> LeasedPushStatus:
         assert self.remote is not None
         repo = self.repository
         if repo._run("merge-base", "--is-ancestor", expected_shared, tip).returncode:
             raise ReplayConflict("publication must extend the observed shared tip")
-        endpoint = fsdecode(
-            repo._git("remote", "get-url", "--", self.remote).removesuffix(b"\n")
-        )
-        # The lease binds the observed ref across the transport race. The checked
-        # ancestry above ensures every update admitted by the lease is a fast-forward.
-        repo._run(
-            "push",
-            "--porcelain",
-            f"--force-with-lease={repo.ref}:{expected_shared}",
-            "--",
-            endpoint,
-            f"{tip}:{repo.ref}",
-        )
+        return GitRemoteAdapter(repo).push_with_lease(self.remote, tip, expected_shared)
 
     def publish(self, operation_id: str) -> PublicationResult:
         if self.remote is None:
@@ -386,6 +374,8 @@ class Publisher:
                             raise ReplayConflict(
                                 "local planning moved during publication replay"
                             )
+                    # The next preflight verifies publication even when Git
+                    # acknowledges the push.
                     self._push(candidate.revision, shared_tip)
             return PublicationResult(
                 operation_id,
