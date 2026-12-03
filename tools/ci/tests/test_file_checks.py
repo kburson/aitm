@@ -1,10 +1,10 @@
-import os
-import shlex
+import subprocess
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
+import file_checks
 import pytest
-from file_checks_fixture import guard_processes, run_cli
 
 CI_DIR = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = CI_DIR.parents[1]
@@ -14,100 +14,68 @@ TOOL_MANIFEST = "tools/ci/file-lint/package.json"
 
 
 class Checkout:
-    def __init__(self, directory):
-        self.root = directory / "checkout"
-        self.root.mkdir()
-        (self.root / ".git").mkdir()
+    def __init__(self, root, capsys):
+        self.root = root
+        self.capsys = capsys
         self.tracked = set()
-        self.manifest = directory / "tracked-files.json"
-        self.tools = directory / "test tools"
-        self.tools.mkdir()
-        self.executable("markdownlint")
-        self.executable("yamllint")
+        self.files = {}
+        self.inventory_refusal = None
+        self.lint_calls = {}
+        self.lint_failures = {}
 
     def write(self, name, data, *, tracked=True):
-        path = self.root / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
+        path = Path(name)
+        self.files[path] = data.encode("utf-8") if isinstance(data, str) else data
         if tracked:
-            self.tracked.add(os.fsencode(name))
-        return path
+            self.tracked.add(path)
 
-    def executable(self, tool, exit_code=0):
-        path = self.tools / tool
-        path.write_text(
-            "#!/bin/sh\n"
-            f'printf "%s\\n" "$@" > {shlex.quote(str(self.tools / (tool + ".argv")))}\n'
-            f"find . -type f | LC_ALL=C sort > {shlex.quote(str(self.tools / (tool + '.files')))}\n"
-            f'echo "ran {tool}"\n'
-            f"exit {exit_code}\n",
-            encoding="utf-8",
-        )
-        path.chmod(0o755)
-        return path
+    def inventory(self):
+        if self.inventory_refusal:
+            raise ValueError(self.inventory_refusal)
+        return sorted(self.tracked)
 
-    def check(self, root=None):
-        markdown = self.tools / "markdownlint"
-        yaml = self.tools / "yamllint"
-        return run_cli(
-            CI_DIR / "file_checks.py",
-            self.manifest,
-            self.root,
-            self.tracked,
-            (markdown, yaml),
-            "--root",
-            root or self.root,
-            "--markdownlint",
-            markdown,
-            "--yamllint",
-            yaml,
-        )
+    def require_regular(self, path):
+        if path not in self.files:
+            raise OSError("expected a regular tracked file")
 
+    def read_tracked(self, path):
+        self.require_regular(path)
+        return self.files[path]
 
-@pytest.fixture
-def checkout(tmp_path, request):
-    request.addfinalizer(guard_processes())
-    return Checkout(tmp_path)
+    def markdown(self, files):
+        self.lint_calls["markdownlint"] = list(files)
+        return self.lint_failures.get("markdownlint")
 
+    def yaml(self, files):
+        self.lint_calls["yamllint"] = list(files)
+        return self.lint_failures.get("yamllint")
 
-@pytest.fixture
-def policy_checkout(tmp_path, monkeypatch, capsys):
-    """Run manifest and lane decisions with exact in-memory adapter responses."""
-    import file_checks
-
-    documents = {}
-
-    def write(name, data):
-        documents[Path(name)] = data.encode("utf-8") if isinstance(data, str) else data
-
-    def read(root, path):
-        assert root == tmp_path
-        return documents[path]
-
-    def no_linters(root, tool, command, files):
-        assert root == tmp_path
-        assert not files
-        return []
-
-    monkeypatch.setattr(file_checks, "tracked_files", lambda root: sorted(documents))
-    monkeypatch.setattr(file_checks, "_FILESYSTEM", SimpleNamespace(read_regular=read))
-    monkeypatch.setattr(file_checks, "lint", no_linters)
-
-    def check():
+    def check(self):
         result = file_checks.main(
             [
                 "--root",
-                str(tmp_path),
+                str(self.root),
                 "--markdownlint",
-                "markdownlint",
+                str(self.root / "markdownlint"),
                 "--yamllint",
-                "yamllint",
+                str(self.root / "yamllint"),
             ]
         )
-        output = capsys.readouterr()
+        output = self.capsys.readouterr()
         return SimpleNamespace(returncode=result, stdout=output.out, stderr=output.err)
 
-    return SimpleNamespace(write=write, check=check)
+
+@pytest.fixture
+def checkout(tmp_path, capsys, monkeypatch):
+    checkout = Checkout(tmp_path, capsys)
+
+    def reject_native_process(*args, **kwargs):
+        pytest.fail("file policy tried to start a native process")
+
+    monkeypatch.setattr(subprocess, "Popen", reject_native_process)
+    monkeypatch.setattr(file_checks, "TrackedCheckout", lambda root: checkout)
+    monkeypatch.setattr(file_checks, "LinterCli", lambda root, markdown, yaml: checkout)
+    return checkout
 
 
 def test_checks_only_tracked_files_and_reports_typescript_not_applicable(checkout):
@@ -137,25 +105,17 @@ def test_checks_only_tracked_files_and_reports_typescript_not_applicable(checkou
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "typescript: not applicable" in result.stdout.lower()
-    assert (checkout.tools / "markdownlint.argv").read_text().splitlines() == [
-        "--no-globs",
-        "--config",
-        str(checkout.root / "tools/ci/file-lint/.markdownlint-cli2.yaml"),
-        ":docs/reference [v1].MD",
-        ":docs/reference.markdown",
-    ]
-    assert (checkout.tools / "markdownlint.files").read_text().splitlines() == [
-        "./docs/reference [v1].MD",
-        "./docs/reference.markdown",
-    ]
-    assert (checkout.tools / "yamllint.argv").read_text().splitlines() == [
-        "--strict",
-        "--config-file",
-        "tools/ci/file-lint/yamllint.yaml",
-        "./-settings.yaml",
-        "./.github/workflows/ci.yml",
-        "./docs/.markdownlint.yaml",
-    ]
+    assert checkout.lint_calls == {
+        "markdownlint": [
+            Path("docs/reference [v1].MD"),
+            Path("docs/reference.markdown"),
+        ],
+        "yamllint": [
+            Path("-settings.yaml"),
+            Path(".github/workflows/ci.yml"),
+            Path("docs/.markdownlint.yaml"),
+        ],
+    }
 
 
 @pytest.mark.parametrize(
@@ -171,22 +131,22 @@ def test_checks_only_tracked_files_and_reports_typescript_not_applicable(checkou
     ],
 )
 def test_refuses_new_malformed_tracked_json_even_in_fixture_directory(
-    policy_checkout, data, reason
+    checkout, data, reason
 ):
     path = "tools/ci/tests/fixtures/verify-pr/new.json"
-    policy_checkout.write(path, data)
+    checkout.write(path, data)
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert path in result.stderr
     assert reason in result.stderr.lower()
 
 
-def test_tooling_manifest_still_requires_strict_json(policy_checkout):
-    policy_checkout.write(TOOL_MANIFEST, "{")
+def test_tooling_manifest_still_requires_strict_json(checkout):
+    checkout.write(TOOL_MANIFEST, "{")
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert TOOL_MANIFEST in result.stderr
@@ -206,33 +166,31 @@ def test_tooling_manifest_still_requires_strict_json(policy_checkout):
         ),
     ],
 )
-def test_refuses_json_that_disagrees_with_its_schema(
-    policy_checkout, name, value, reason
-):
-    policy_checkout.write(name, value)
+def test_refuses_json_that_disagrees_with_its_schema(checkout, name, value, reason):
+    checkout.write(name, value)
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert name in result.stderr
     assert reason in result.stderr.lower()
 
 
-def test_accepts_current_schema_documents(policy_checkout):
+def test_accepts_current_schema_documents(checkout):
     for name in ("tools/ci/policy.json", f"{RATE_DIR}/2026-11-09.json", RECEIPT):
-        policy_checkout.write(name, (SOURCE_ROOT / name).read_bytes())
+        checkout.write(name, (SOURCE_ROOT / name).read_bytes())
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_refuses_rate_card_version_that_disagrees_with_its_filename(policy_checkout):
+def test_refuses_rate_card_version_that_disagrees_with_its_filename(checkout):
     old = SOURCE_ROOT / RATE_DIR / "2026-11-09.json"
     path = f"{RATE_DIR}/2026-11-10.json"
-    policy_checkout.write(path, old.read_bytes())
+    checkout.write(path, old.read_bytes())
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert path in result.stderr
@@ -259,12 +217,10 @@ def test_refuses_rate_card_version_that_disagrees_with_its_filename(policy_check
         ),
     ],
 )
-def test_holds_for_product_typescript_without_a_required_lane(
-    policy_checkout, name, contents
-):
-    policy_checkout.write(name, contents)
+def test_holds_for_product_typescript_without_a_required_lane(checkout, name, contents):
+    checkout.write(name, contents)
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert "typescript: detected" in result.stderr.lower()
@@ -273,11 +229,11 @@ def test_holds_for_product_typescript_without_a_required_lane(
     assert "typescript: not applicable" not in result.stdout.lower()
 
 
-def test_reports_typescript_detection_even_when_config_json_is_invalid(policy_checkout):
+def test_reports_typescript_detection_even_when_config_json_is_invalid(checkout):
     path = "packages/web/tsconfig.json"
-    policy_checkout.write(path, "{")
+    checkout.write(path, "{")
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert "typescript: detected" in result.stderr.lower()
@@ -291,19 +247,20 @@ def test_reports_typescript_detection_even_when_config_json_is_invalid(policy_ch
 )
 def test_refuses_nonzero_linter_result_and_surfaces_diagnostics(checkout, tool, path):
     checkout.write(path, "data")
-    checkout.executable(tool, 17)
+    checkout.lint_failures[tool] = file_checks.LinterFailure(tool, exit_code=17)
 
     result = checkout.check()
 
     assert result.returncode == 1
-    assert f"ran {tool}" in result.stdout
     assert tool in result.stderr
     assert "17" in result.stderr
 
 
 def test_missing_linter_fails_when_files_are_applicable(checkout):
     checkout.write("docs/reference.md", "# Reference")
-    (checkout.tools / "markdownlint").unlink()
+    checkout.lint_failures["markdownlint"] = file_checks.LinterFailure(
+        "markdownlint", error="No such file or directory"
+    )
 
     result = checkout.check()
 
@@ -313,7 +270,8 @@ def test_missing_linter_fails_when_files_are_applicable(checkout):
 
 
 def test_missing_tracked_file_cannot_be_silently_skipped(checkout):
-    checkout.write("docs/reference.md", "# Reference").unlink()
+    path = Path("docs/reference.md")
+    checkout.tracked.add(path)
 
     result = checkout.check()
 
@@ -322,7 +280,7 @@ def test_missing_tracked_file_cannot_be_silently_skipped(checkout):
 
 
 def test_non_git_root_fails_closed(checkout):
-    (checkout.root / ".git").rename(checkout.root / ".not-git")
+    checkout.inventory_refusal = "trusted Git read failed"
 
     result = checkout.check()
 
@@ -332,12 +290,14 @@ def test_non_git_root_fails_closed(checkout):
 
 def test_git_subdirectory_cannot_narrow_tracked_scope(checkout):
     checkout.write("bad.json", "{")
-    subdirectory = checkout.write("nested/good.json", "{}").parent
+    checkout.write("nested/good.json", "{}")
+    checkout.inventory_refusal = "--root must be the Git repository root"
 
-    result = checkout.check(root=subdirectory)
+    result = checkout.check()
 
     assert result.returncode == 1
     assert "repository root" in result.stderr.lower()
+    assert checkout.lint_calls == {}
 
 
 @pytest.mark.parametrize(
@@ -353,17 +313,16 @@ def test_git_subdirectory_cannot_narrow_tracked_scope(checkout):
         "utf-32-be",
     ],
 )
-def test_yaml_file_wide_disable_cannot_skip_invalid_yaml(policy_checkout, encoding):
+def test_yaml_file_wide_disable_cannot_skip_invalid_yaml(checkout, encoding):
     path = ".github/workflows/broken.yaml"
-    policy_checkout.write(
-        path, "#  yamllint disable-file\r\nbroken: [\n".encode(encoding)
-    )
+    checkout.write(path, "#  yamllint disable-file\r\nbroken: [\n".encode(encoding))
 
-    result = policy_checkout.check()
+    result = checkout.check()
 
     assert result.returncode == 1
     assert path in result.stderr
     assert "disable-file" in result.stderr
+    assert checkout.lint_calls["yamllint"] == []
 
 
 def test_yaml_directive_shaped_block_content_is_left_to_yamllint(checkout):
@@ -375,7 +334,126 @@ def test_yaml_directive_shaped_block_content_is_left_to_yamllint(checkout):
     result = checkout.check()
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "ran yamllint" in result.stdout
+    assert checkout.lint_calls["yamllint"] == [Path("example.yaml")]
+
+
+def test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory(
+    tmp_path, monkeypatch
+):
+    root = tmp_path.resolve()
+    docs = Path("docs/reference [v1].MD")
+    workspace = root / "isolated"
+    binary = root / "tools" / "selected markdownlint"
+    calls = []
+    filesystem_calls = []
+
+    def require_regular(checkout, path):
+        filesystem_calls.append(("require", checkout, path))
+
+    def read_regular(checkout, path):
+        filesystem_calls.append(("read", checkout, path))
+        return b"exact contents"
+
+    def stage(checkout, paths):
+        filesystem_calls.append(("stage", checkout, list(paths)))
+        return nullcontext(workspace)
+
+    def launch(argv, *, cwd, check):
+        calls.append(argv)
+        assert cwd == workspace
+        assert check is False
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(
+        file_checks,
+        "_FILESYSTEM",
+        SimpleNamespace(
+            require_regular=require_regular,
+            read_regular=read_regular,
+            markdown_workspace=stage,
+        ),
+    )
+    monkeypatch.setattr(file_checks.subprocess, "run", launch)
+    checkout = file_checks.TrackedCheckout(root)
+    checkout.require_regular(docs)
+    assert checkout.read_tracked(docs) == b"exact contents"
+    lint = file_checks.LinterCli(root, binary, root / "unused")
+    assert lint.markdown([docs]) is None
+    assert filesystem_calls == [
+        ("require", root, docs),
+        ("read", root, docs),
+        ("stage", root, [docs]),
+    ]
+    assert calls == [
+        [
+            binary,
+            "--no-globs",
+            "--config",
+            root / "tools/ci/file-lint/.markdownlint-cli2.yaml",
+            ":docs/reference [v1].MD",
+        ]
+    ]
+
+
+def test_yaml_cli_pins_config_and_does_not_treat_a_path_as_an_option(
+    tmp_path, monkeypatch
+):
+    root = tmp_path.resolve()
+    binary = root / "tools" / "selected yamllint"
+
+    def launch(argv, *, cwd, check):
+        assert argv == [
+            binary,
+            "--strict",
+            "--config-file",
+            Path("tools/ci/file-lint/yamllint.yaml"),
+            "./-settings.yaml",
+        ]
+        assert cwd == root
+        assert check is False
+        return subprocess.CompletedProcess(argv, 17)
+
+    monkeypatch.setattr(file_checks.subprocess, "run", launch)
+    lint = file_checks.LinterCli(root, root / "unused", binary)
+    result = lint.yaml([Path("-settings.yaml")])
+    assert result == file_checks.LinterFailure("yamllint", exit_code=17)
+
+
+def test_linter_cli_skips_empty_selections_and_types_launch_failure(
+    tmp_path, monkeypatch
+):
+    root = tmp_path.resolve()
+    calls = []
+
+    def launch(argv, **kwargs):
+        calls.append(argv[0])
+        raise FileNotFoundError("selected tool missing")
+
+    monkeypatch.setattr(file_checks.subprocess, "run", launch)
+    binary = root / "yamllint"
+    lint = file_checks.LinterCli(root, root / "unused", binary)
+    assert lint.markdown([]) is None
+    assert lint.yaml([]) is None
+    assert lint.yaml([Path("example.yaml")]) == file_checks.LinterFailure(
+        "yamllint", error="selected tool missing"
+    )
+    assert calls == [binary]
+
+
+def test_linter_cli_reports_markdown_staging_errors(tmp_path, monkeypatch):
+    def refuse_workspace(root, paths):
+        raise PermissionError("temporary workspace unavailable")
+
+    monkeypatch.setattr(
+        file_checks, "_FILESYSTEM", SimpleNamespace(markdown_workspace=refuse_workspace)
+    )
+    root = tmp_path.resolve()
+    lint = file_checks.LinterCli(root, root / "unused", root / "unused")
+    result = lint.markdown([Path("example.md")])
+    assert (
+        str(result)
+        == "could not prepare tracked Markdown: temporary workspace unavailable"
+    )
 
 
 def test_external_guard_resolves_python_import_aliases():
