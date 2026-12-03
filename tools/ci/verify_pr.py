@@ -16,8 +16,9 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
+from github_transport import GhTransport, GitHubTransportError
 from path_map import (
     MAP_PATH,
     MAP_SCHEMA,
@@ -185,18 +186,7 @@ class GitHub:
 
     def pages(self, endpoint, key):
         pages = decode_json(self.api(endpoint, paginate=True))
-        require(isinstance(pages, list) and pages, f"missing {key} pages")
-        total = pages[0]["total_count"]
-        require(type(total) is int and total >= 0, f"invalid {key} count")
-        entries = []
-        for page in pages:
-            require(
-                page["total_count"] == total and isinstance(page[key], list),
-                f"inconsistent {key} pagination",
-            )
-            entries.extend(page[key])
-        require(len(entries) == total, f"incomplete {key} pagination")
-        return entries
+        return complete_pages(pages, key)
 
     def attestation(self, subject, bundle, ref, merge):
         version = self.command(["--version"], 4096).decode().splitlines()[0].split()
@@ -246,6 +236,125 @@ class GitHub:
         return decode_json(raw)
 
 
+def complete_pages(pages, key):
+    require(isinstance(pages, (list, tuple)) and pages, f"missing {key} pages")
+    require(isinstance(pages[0], dict), f"invalid {key} page")
+    total = pages[0].get("total_count")
+    require(type(total) is int and total >= 0, f"invalid {key} count")
+    entries = []
+    for page in pages:
+        require(
+            isinstance(page, dict)
+            and page.get("total_count") == total
+            and isinstance(page.get(key), list),
+            f"inconsistent {key} pagination",
+        )
+        entries.extend(page[key])
+    require(len(entries) == total, f"incomplete {key} pagination")
+    return entries
+
+
+class EvidenceGitHub(GitHub):
+    """REST resources used by PR, scheduled and fast-story evidence readers."""
+
+    def __init__(self, repo: str, *, transport: GhTransport | None = None):
+        super().__init__(repo)
+        self._transport = transport
+
+    def _client(self) -> GhTransport:
+        if self._transport is None:
+            self._transport = GhTransport.from_cli(self.repo, max_bytes=MAX_API)
+        return self._transport
+
+    def document(self, endpoint: str) -> dict:
+        try:
+            document = decode_json(self._client().rest(endpoint))
+        except GitHubTransportError as exc:
+            raise Hold(
+                f"GitHub read failed for {endpoint or 'repository'}: {exc}"
+            ) from None
+        require(isinstance(document, dict), "GitHub evidence is not an object")
+        return document
+
+    def _pages(self, endpoint: str, key: str, repository_id: int) -> list[dict]:
+        try:
+            pages = self._client().rest_pages(endpoint, repository_id=repository_id)
+        except GitHubTransportError as exc:
+            raise Hold(f"GitHub read failed for {endpoint}: {exc}") from None
+        return complete_pages(pages, key)
+
+    def pull_request(self, number: int) -> dict:
+        require(positive(number), "invalid pull request number")
+        return self.document(f"pulls/{number}")
+
+    def workflow_runs(
+        self,
+        workflow: int,
+        repository_id: int,
+        *,
+        event: str,
+        head_sha: str | None = None,
+        branch: str | None = None,
+        created: str | None = None,
+    ) -> list[dict]:
+        require(positive(workflow), "invalid workflow ID")
+        filters = {
+            "head_sha": head_sha,
+            "branch": branch,
+            "event": event,
+            "created": created,
+        }
+        query = urlencode(
+            {key: value for key, value in filters.items() if value is not None}
+        )
+        return self._pages(
+            f"actions/workflows/{workflow}/runs?{query}&per_page=100",
+            "workflow_runs",
+            repository_id,
+        )
+
+    def attempt(self, run: int, attempt: int) -> dict:
+        return self.document(self._attempt_path(run, attempt))
+
+    @staticmethod
+    def _attempt_path(run: int, attempt: int) -> str:
+        require(
+            positive(run) and positive(attempt), "invalid Actions run or attempt ID"
+        )
+        return f"actions/runs/{run}/attempts/{attempt}"
+
+    def attempt_jobs(self, run: int, attempt: int, repository_id: int) -> list[dict]:
+        route = self._attempt_path(run, attempt)
+        return self._pages(f"{route}/jobs?per_page=100", "jobs", repository_id)
+
+    def check_suite(self, suite: int) -> dict:
+        require(positive(suite), "invalid check suite ID")
+        return self.document(f"check-suites/{suite}")
+
+    def check_run(self, check: int) -> dict:
+        require(positive(check), "invalid check run ID")
+        return self.document(f"check-runs/{check}")
+
+    def run_artifacts(self, run: int, repository_id: int) -> list[dict]:
+        require(positive(run), "invalid Actions run ID")
+        return self._pages(
+            f"actions/runs/{run}/artifacts?per_page=100", "artifacts", repository_id
+        )
+
+    def artifact_archive(self, artifact: int, limit: int) -> bytes:
+        require(
+            positive(artifact) and positive(limit), "invalid artifact archive request"
+        )
+        try:
+            return self._client().rest(
+                f"actions/artifacts/{artifact}/zip", max_body=limit
+            )
+        except GitHubTransportError as exc:
+            raise Hold(
+                f"GitHub archive read failed for artifact {artifact}: {exc}"
+            ) from None
+
+
 @dataclass(frozen=True)
 class Pull:
     number: int
@@ -292,7 +401,7 @@ def live_pull(github, number, target):
         and positive(repository["id"]),
         "repository identity or public signing route unavailable",
     )
-    pr = github.document(f"pulls/{number}")
+    pr = github.pull_request(number)
     require(
         pr["number"] == number
         and pr["state"] == "open"
@@ -381,9 +490,8 @@ def matches_pull(run, pull):
 
 
 def newest_run(github, pull, workflow):
-    runs = github.pages(
-        f"actions/workflows/{workflow}/runs?head_sha={pull.head}&event=pull_request&per_page=100",
-        "workflow_runs",
+    runs = github.workflow_runs(
+        workflow, pull.repository_id, event="pull_request", head_sha=pull.head
     )
     # GitHub's filtered run search caps each query at 1,000 results.
     require(len(runs) < 1000, "canonical run search reached the provider limit")
@@ -408,7 +516,7 @@ def read_attempt(github, pull, workflow, selected):
     run, attempt = selected["id"], selected["run_attempt"]
     path = f"actions/runs/{run}/attempts/{attempt}"
     require(successful(selected), "selected attempt is not complete and successful")
-    record = github.document(path)
+    record = github.attempt(run, attempt)
     run_identity(record, pull, workflow)
     require(
         record["id"] == run
@@ -442,7 +550,7 @@ def read_attempt(github, pull, workflow, selected):
             <= timestamp(record["updated_at"]),
             "selected rerun creation falls outside the run and attempt update times",
         )
-    suite = github.document(f"check-suites/{selected['check_suite_id']}")
+    suite = github.check_suite(selected["check_suite_id"])
     require(
         suite["id"] == selected["check_suite_id"]
         and suite["app"]["slug"] == "github-actions"
@@ -454,8 +562,10 @@ def read_attempt(github, pull, workflow, selected):
     return path, started, suite
 
 
-def verify_jobs(github, pull, selected, path, started, suite, required):
-    jobs = github.pages(f"{path}/jobs?per_page=100", "jobs")
+def verify_jobs(github, pull, selected, started, suite, required):
+    jobs = github.attempt_jobs(
+        selected["id"], selected["run_attempt"], pull.repository_id
+    )
     names = [job["name"] for job in jobs]
     require(
         len(names) == len(required)
@@ -476,7 +586,7 @@ def verify_jobs(github, pull, selected, path, started, suite, required):
             and timestamp(job["started_at"]) >= started,
             f"required job {job['name']} is failed, stale or carried over",
         )
-        check = github.document(f"check-runs/{job_id}")
+        check = github.check_run(job_id)
         require(
             check["id"] == job_id
             and check["name"] == job["name"]
@@ -645,7 +755,7 @@ def read_evidence_archive(data):
 
 def attempt_archive(github, pull, selected, expected_selection=None):
     run, attempt = selected["id"], selected["run_attempt"]
-    artifacts = github.pages(f"actions/runs/{run}/artifacts?per_page=100", "artifacts")
+    artifacts = github.run_artifacts(run, pull.repository_id)
     require(
         len({item["id"] for item in artifacts})
         == len({item["name"] for item in artifacts})
@@ -690,7 +800,7 @@ def attempt_archive(github, pull, selected, expected_selection=None):
     require(
         final["size_in_bytes"] <= MAX_ARCHIVE, "evidence archive exceeds size limit"
     )
-    raw = github.api(f"actions/artifacts/{final['id']}/zip", limit=MAX_ARCHIVE)
+    raw = github.artifact_archive(final["id"], MAX_ARCHIVE)
     require(
         len(raw) == final["size_in_bytes"]
         and final["digest"] == "sha256:" + sha256(raw).hexdigest(),
@@ -966,7 +1076,7 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
         )
         workflow = canonical_workflow(github)
         selected = newest_run(github, pull, workflow)
-        path, started, suite = read_attempt(github, pull, workflow, selected)
+        _, started, suite = read_attempt(github, pull, workflow, selected)
         tested = commit(github, pull.merge)
         require(
             [entry["sha"] for entry in tested["parents"]] == [pull.base, pull.head],
@@ -980,7 +1090,6 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
             github,
             pull,
             selected,
-            path,
             started,
             suite,
             set(policy["pr_jobs"]) | FIXED_JOBS,
@@ -1075,7 +1184,7 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
-        github = GitHub(args.repo)
+        github = EvidenceGitHub(args.repo)
         executable = Path(__file__).absolute()
         checkout = checked_out_base(executable.parents[2], executable)
         receipt = verify_pr(

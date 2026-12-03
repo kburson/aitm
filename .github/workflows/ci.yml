@@ -393,7 +393,8 @@ jobs:
             tools/ci/tests/test_python_gate.py tools/ci/tests/test_pytest_evidence.py \
             tools/ci/tests/test_verify_pr.py tools/ci/tests/test_file_checks.py \
             tools/ci/tests/test_github_transport.py \
-            tools/ci/tests/test_path_map.py tools/ci/tests/test_tia_local.py tools/ci/tests/test_category_sweep.py
+            tools/ci/tests/test_path_map.py tools/ci/tests/test_tia_local.py \
+            tools/ci/tests/test_tia_git_adapter.py tools/ci/tests/test_category_sweep.py
           packages/aitm-usage/.venv/bin/python -m coverage combine
           packages/aitm-usage/.venv/bin/python -m coverage json -o "$out/evidence/helper-coverage.json"
           cache=cold
