@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 777
 title: "[External adapters H02 follow-up] Route CI repair evidence through typed REST"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/777"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [762, 668]
 created: "2026-12-03T07:08:41Z"
-updated: "2026-12-03T07:48:44Z"
+updated: "2026-12-03T07:55:09Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
