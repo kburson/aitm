@@ -499,9 +499,7 @@ def test_native_qualification_refuses_swapped_directories_with_unchanged_sqlite(
                     connection.execute("SELECT sequence FROM commits ORDER BY sequence")
                 ),
                 tuple(connection.execute("SELECT * FROM progress ORDER BY 1, 2")),
-                tuple(
-                    connection.execute("SELECT * FROM claims ORDER BY key")
-                ),
+                tuple(connection.execute("SELECT * FROM claims ORDER BY key")),
             )
 
     with registry.writer() as writer:
