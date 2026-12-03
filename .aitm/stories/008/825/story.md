@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 825
 title: "[External adapters G08 budget follow-up] Seed exact dashboard Git objects without setup launches"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/825"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [655]
 created: "2026-12-03T12:38:11Z"
-updated: "2026-12-03T12:59:33Z"
+updated: "2026-12-03T13:03:43Z"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
