@@ -347,6 +347,7 @@ def workflow():
 """
     sites = python_sites("packages/example/src/workflow.py", source)
     assert [(site.symbol, site.family) for site in sites] == [
+        ("workflow", "process"),
         ("workflow", "git"),
         ("workflow", "http"),
         ("workflow", "http"),
@@ -404,8 +405,11 @@ def test_external_guard_scopes_adapter_and_runner_permissions():
         "test/Pin",
         'test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"',
     )
-    assert violations(adapter + bootstrap, bootstrap, [adapter[0].boundary]) == []
-    assert violations(caller + changed, bootstrap, [adapter[0].boundary])
+    assert (
+        violations(adapter + bootstrap, bootstrap, [row.boundary for row in adapter])
+        == []
+    )
+    assert violations(caller + changed, bootstrap, [row.boundary for row in adapter])
 
 
 def test_external_guard_baseline_may_only_shrink(monkeypatch):
@@ -449,7 +453,7 @@ def test_external_guard_scans_tracked_production_and_refuses_symlink(tmp_path):
                 "docs/notes.md",
             ],
         )
-    ] == ["gh", "git"]
+    ] == ["process", "gh", "git"]
     with pytest.raises(ValueError, match="regular source"):
         project_sites(tmp_path, ["tools/pointer.py"])
 
@@ -495,6 +499,7 @@ def workflow(repo):
     client.get("https://api.github.com")
 """
     assert [row.family for row in python_sites("tools/workflow.py", code)] == [
+        "process",
         "git",
         "git",
         "http",
@@ -561,7 +566,10 @@ def test_external_guard_records_annotated_argv():
     code = (
         "import subprocess as proc\nargv: list[str] = ['git', 'status']\nproc.run(argv)"
     )
-    assert [row.family for row in python_sites("tools/workflow.py", code)] == ["git"]
+    assert [row.family for row in python_sites("tools/workflow.py", code)] == [
+        "process",
+        "git",
+    ]
 
 
 def test_external_guard_rejects_moved_make_recipe():
@@ -606,3 +614,57 @@ def workflow():
     transport.get("https://api.github.com")
 """
     assert len(python_sites("tools/workflow.py", source)) == 1
+
+
+def test_external_guard_native_calls_keep_git_and_process_ownership_separate():
+    from external_call_guard import python_sites
+
+    source = """\
+from sqlite3 import connect as database
+import subprocess as commands
+from os import replace as publish
+from pathlib import Path
+def collect(receiver):
+    database('state.sqlite')
+    commands.run(['git', 'status'])
+    commands.run(['sandbox-exec', 'scan'])
+    Path('state').write_bytes(b'fixed')
+    publish('temp', 'state')
+    receiver.connect('local')
+    'abc'.replace('a', 'b')
+"""
+    assert [row.family for row in python_sites("tools/operation.py", source)] == [
+        "sqlite",
+        "process",
+        "git",
+        "process",
+        "filesystem",
+        "filesystem",
+    ]
+
+
+def test_external_guard_bootstraps_only_exact_new_families(monkeypatch):
+    import json
+
+    import external_call_guard as guard
+
+    old = guard.python_sites(
+        "tools/workflow.py", "def f(repo):\n    repo._git('status')"
+    )
+    native = guard.python_sites(
+        "tools/native.py", "import sqlite3\nsqlite3.connect('facts')"
+    )
+    assert len(native) == 1
+    monkeypatch.setattr(guard, "NATIVE_BOOTSTRAP_DIGEST", guard.legacy_digest(native))
+    monkeypatch.setattr(
+        guard,
+        "git",
+        lambda *args: json.dumps({"legacy": old, "adapters": [], "runner": []}),
+    )
+    guard.check_base(old + native, guard.NATIVE_BOOTSTRAP_BASE)
+    with pytest.raises(ValueError, match="baseline"):
+        guard.check_base(old + native, "1" * 40)
+    with pytest.raises(ValueError, match="baseline"):
+        guard.check_base(old + native + native, guard.NATIVE_BOOTSTRAP_BASE)
+    with pytest.raises(ValueError, match="baseline"):
+        guard.check_base(old + old + native, guard.NATIVE_BOOTSTRAP_BASE)
