@@ -7,25 +7,22 @@ import os
 import platform
 import secrets
 import stat
-import subprocess
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from hashlib import file_digest, sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from threading import RLock, get_ident
 from time import monotonic
 from typing import BinaryIO
 from urllib.parse import quote
 
 from ._monitor_qualification import _InstallationProof, _LiveProfile, _LiveSourceTuple
+from .client_runtime import OWNER_PRINCIPAL, OWNER_PROOF
 from .ledger import LedgerError, _check_acl, _pin_directory
 from .monitor_registry import Registry, _directory
 from .scopes import _publish, _read_private
 
-_NAMESPACE = "aitm-isolated-owner-proposal-v1"
-_PRINCIPAL = "aitm-qualification-owner"
 _REVISION_FILE = "isolated-qualification.json"
 _GROK_DIGEST = "197c66a63e5ac46e07450b0ca21d141ce665050a412180f185dadfae1c7a5b2a"
 _MAX_VALIDITY = timedelta(minutes=10)
@@ -194,7 +191,7 @@ def _public_signer(public: bytes) -> bytes:
     fields = public.split()
     if len(fields) < 2 or fields[0] != b"ssh-ed25519" or not 60 <= len(fields[1]) <= 80:
         raise _refuse()
-    return _PRINCIPAL.encode() + b" " + fields[0] + b" " + fields[1] + b"\n"
+    return OWNER_PRINCIPAL.encode() + b" " + fields[0] + b" " + fields[1] + b"\n"
 
 
 class _Issuer:
@@ -272,44 +269,10 @@ class _Issuer:
         )
 
     def _verify_owner(self, payload: bytes, signature: bytes) -> None:
-        if len(signature) > 4096:
+        if not OWNER_PROOF.verify(
+            self._layout.control, self._owner, payload, signature
+        ):
             raise _refuse()
-        with TemporaryDirectory(dir=self._layout.control) as path:
-            signers = Path(path) / "allowed"
-            detached = Path(path) / "signature"
-            for location, content in ((signers, self._owner), (detached, signature)):
-                fd = os.open(
-                    location,
-                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                    0o600,
-                )
-                with os.fdopen(fd, "wb") as out:
-                    out.write(content)
-            result = subprocess.run(
-                [
-                    "/usr/bin/ssh-keygen",
-                    "-Y",
-                    "verify",
-                    "-f",
-                    str(signers),
-                    "-I",
-                    _PRINCIPAL,
-                    "-n",
-                    _NAMESPACE,
-                    "-s",
-                    str(detached),
-                ],
-                input=payload,
-                capture_output=True,
-                timeout=10,
-                check=False,
-            )
-            if (
-                result.returncode != 0
-                or signers.read_bytes() != self._owner
-                or detached.read_bytes() != signature
-            ):
-                raise _refuse()
 
     def _commit(
         self, payload: bytes, signature: bytes, allowed: tuple[str, ...]
