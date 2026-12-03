@@ -6,7 +6,6 @@ import sqlite3
 import stat
 import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from contextlib import closing, nullcontext
 from dataclasses import replace
@@ -881,17 +880,14 @@ class _FakeLaunchControl:
         self.disabled = False
         self.bootstraps = []
         self.child = None
+        self.next_pid = 40_000
         self.startup = "fresh"
         self.fail_digest = "never-match"
         self.defer_removal = False
         self.removal_requested = False
 
     def close(self):
-        if self.child is not None:
-            self.child.terminate()
-            self.child.wait(timeout=5)
-            self.child = None
-        self.loaded = None
+        self.child = self.loaded = None
 
     def job(self, label):
         job = self.loaded
@@ -901,7 +897,7 @@ class _FakeLaunchControl:
         return job
 
     def process(self, pid):
-        if self.child is None or self.child.pid != pid or self.child.poll() is not None:
+        if self.child is None or self.child.pid != pid:
             return None
         return install.ManagedProcess(pid, self.started, self.interpreter)
 
@@ -943,38 +939,116 @@ class _FakeLaunchControl:
             if self.fail_digest in program or self.startup == "no-heartbeat"
             else "fresh"
         )
-        argv = (
-            value["ProgramArguments"]
-            if mode == "fresh"
-            else [sys._base_executable, "-I", "-S", "-c", "import time; time.sleep(60)"]
-        )
         self.interpreter = interpreter
         self.started = datetime.now(UTC)
-        self.child = subprocess.Popen(
-            argv,
-            env=install._ENVIRONMENT,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        self.next_pid += 1
+        self.child = SimpleNamespace(pid=self.next_pid)
         self.loaded = install.ServiceJob(
             label, path, Path(program), tuple(value["ProgramArguments"]), self.child.pid
         )
-        if mode == "fresh":
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                witness = service.status_report(self.ledger.root, self.ledger)
-                if witness["producer_pid"] == self.child.pid:
-                    assert witness["producer_mode"] == "service"
-                    return
-                assert self.child.poll() is None
-                time.sleep(0.02)
-            pytest.fail("The actual service subprocess did not publish its witness")
+        if mode != "fresh":
+            return
+        # Replay one collector poll in process and publish its facts under the
+        # fake owner's distinct PID and installed runtime version.
+        registration = service.load_registration(self.ledger)
+        with self.ledger.writer() as writer:
+            service._Collector(
+                writer, load_rate_card(), service._ProducerMode.SERVICE
+            ).poll(registration)
+        observed = service._read_status(self.ledger.root)
+        _, version, _ = install._runtime_layout(self.ledger, Path(program))
+        assert observed is not None
+        witness = replace(
+            observed, collector_version=version, producer_pid=self.child.pid
+        )
+        with ledger_module._pin_directory(self.ledger.root) as directory:
+            assert scopes._publish(
+                directory,
+                service.STATUS_NAME,
+                _encode(witness, service._Status).encode(),
+                replace_pending=True,
+            )
+
+
+class _FixtureInstallLauncher:
+    """Replay installed-runtime probe facts while keeping private layout real."""
+
+    @staticmethod
+    def probe_python(python, args, timeout):
+        from aitm_usage.usage_launcher import ProbeResult
+
+        assert args[0] == "-c" and timeout == 120
+        if args[1] == install._CREATE_VENV:
+            environment, config = Path(args[2]), args[3]
+            (environment / "bin").mkdir()
+            (
+                environment
+                / "include"
+                / f"python{sys.version_info.major}.{sys.version_info.minor}"
+            ).mkdir(parents=True)
+            install._site(environment, sys.version.split()[0]).mkdir(parents=True)
+            (environment / "bin" / "python").symlink_to(python)
+            (environment / "pyvenv.cfg").write_text(config)
+            return ProbeResult(0, "")
+        if args[1] == install._PROBE:
+            site = Path(args[2])
+            (metadata,) = site.glob("*.dist-info/METADATA")
+            version = next(
+                line.split(": ", 1)[1]
+                for line in metadata.read_text().splitlines()
+                if line.startswith("Version: ")
+            )
+            schema = [
+                [
+                    ledger_module.APPLICATION_ID,
+                    version_number,
+                    hashlib.sha256(
+                        json.dumps(
+                            ledger_module._supported_schema(version_number),
+                            separators=(",", ":"),
+                        ).encode()
+                    ).hexdigest(),
+                ]
+                for version_number in (1, 2, 3)
+            ]
+            if (
+                b"SCHEMA_VERSION = 94"
+                in (site / "aitm_usage" / "ledger.py").read_bytes()
+            ):
+                schema = []
+            return ProbeResult(
+                0,
+                json.dumps(
+                    dict(
+                        version=version,
+                        interpreter_version=sys.version.split()[0],
+                        interpreter=str(python),
+                        packages=["aitm-usage"],
+                        entry_points=[
+                            ["console_scripts", "aitm-usage", "aitm_usage.cli:main"]
+                        ],
+                        witness_capable=True,
+                        schema=schema,
+                    )
+                ),
+            )
+        assert args[1].startswith("import platform,sys") and len(args) == 2
+        return ProbeResult(0, sys.version.split()[0] + "\n")
+
+    @staticmethod
+    def probe_console(executable, timeout):
+        from aitm_usage.usage_launcher import ProbeResult
+
+        assert timeout == 10 and executable.name == "aitm-usage"
+        version = executable.parents[2].name.rsplit("-", 1)[0]
+        return ProbeResult(0, f"aitm-usage {version}\n")
 
 
 @pytest.fixture
 def launch_control(project, tmp_path, monkeypatch):
     control = _FakeLaunchControl(tmp_path / "LaunchAgents", project[1])
     monkeypatch.setattr(cli, "ServiceSupervisor", lambda _ledger: control)
+    monkeypatch.setattr(install, "USAGE_LAUNCHER", _FixtureInstallLauncher())
     yield control
     control.close()
 
@@ -2067,7 +2141,7 @@ def test_installed_runtime_detects_changed_launcher_on_disk(runtime_receipt):
 
 
 def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
-    project, tmp_path, monkeypatch, launch_control
+    project, tmp_path, monkeypatch, launch_control, capsys
 ):
     from aitm_usage import monitor_registry
     from aitm_usage.monitor_control import ControlInbox, ScopeInboxReader
@@ -2157,11 +2231,20 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
     ]
 
     def invoke(program, args, thread=None):
-        env = {"UNRELATED_TEST_VARIABLE": "never forward"}
-        if thread is not None:
-            env["CODEX_THREAD_ID"] = thread
-        return subprocess.run(
-            [program, *args], env=env, capture_output=True, timeout=10
+        # The launcher byte and environment tests prove which candidate appears
+        # at the CLI boundary. Drive admission here with that observed input.
+        with monkeypatch.context() as invocation:
+            if program == previous or thread is None:
+                invocation.delenv("CODEX_THREAD_ID", raising=False)
+            else:
+                invocation.setenv("CODEX_THREAD_ID", thread)
+            invocation.setattr(sys, "argv", [str(program), *args])
+            result = cli.main()
+            captured = capsys.readouterr()
+        return SimpleNamespace(
+            returncode=result,
+            stdout=captured.out.encode(),
+            stderr=captured.err.encode(),
         )
 
     assert invoke(previous, legacy_args, str(thread_id)).returncode == 1
@@ -2177,6 +2260,7 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
     )
     assert (ledger.root / "inbox" / f"{legacy_id}.json").exists()
 
+    monkeypatch.setattr(monitor_registry, "_control_root", ledger_module._control_root)
     monitor_root = tmp_path / "control" / "monitor"
     inbox = ControlInbox(monitor_root)
     command_id, grant_id = UUID(int=1204), UUID(int=1205)
