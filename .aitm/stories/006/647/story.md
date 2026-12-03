@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 647
 title: "[External adapters C03] Guard native filesystem, SQLite and process ownership"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/647"
 parent: 642
 children: []
 blocking: [658, 661, 663, 665, 679, 685, 687, 688, 690, 691, 692, 695]
 blocked-by: [645]
 created: "2026-12-02T14:36:44Z"
-updated: "2026-12-03T03:18:28Z"
+updated: "2026-12-03T03:22:28Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
