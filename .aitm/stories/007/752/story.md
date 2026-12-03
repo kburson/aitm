@@ -33,3 +33,5 @@ Part of #642 and its accepted external-interface contract. The installed Windows
 - [ ] Preserve or name exact fake-backed successors for product-policy assertions. Run focused adapter validation, exact candidate Windows and signed CI, and verify on landed trunk.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T06:14:48Z` and the exact landed tree.
