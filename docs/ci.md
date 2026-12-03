@@ -349,6 +349,18 @@ Recovery still uses the legacy read command when it authenticates a
 repair against protected planning. The PR verifier still invokes the
 pinned CLI for attestation verification.
 
+## Core Git host providers
+
+Installed extensions or injected Core ports supply Git host behavior. Core's
+provider tests cover declared selection, lazy factories, exact branch-protection
+requests, and managed capability qualification with local fakes. The installed
+extension fixture covers discovery and registration. Authenticated behavior of
+external extensions requires separate provider-specific evidence.
+
+For recognized direct `gh` and HTTP calls in Core, file checks accept ownership
+only at an exact symbol inside a provider adapter. The fake-backed workflow
+tests audit Python network events and child launches on the exercised paths.
+
 ## Calibrate Linux Git process observation
 
 The Core Linux containment job runs its existing native tests unobserved,
