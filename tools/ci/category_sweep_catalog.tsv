@@ -813,6 +813,8 @@ packages/aitm-usage/tests/test_host_watch_unit.py::test_events_refuse_invalid_wa
 packages/aitm-usage/tests/test_host_watch_unit.py::test_events_refuse_invalid_wait_before_polling[nan]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_watch_unit.py::test_events_refuse_invalid_wait_before_polling[negative]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_watch_unit.py::test_events_refuse_invalid_wait_before_polling[string]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_watch_unit.py::test_explicit_linux_backend_ignores_ambient_platform	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_watch_unit.py::test_explicit_linux_backend_requires_wake_pipe	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_dispatch_enrolls_only_directory_or_root_changes[delete-self]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_dispatch_enrolls_only_directory_or_root_changes[directory-create]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_watch_unit.py::test_linux_dispatch_enrolls_only_directory_or_root_changes[directory-delete]	fast-unit	yes	yes
