@@ -52,8 +52,8 @@ def attach_scope_inbox_ledger(monkeypatch, ledger):
         entries[name] = contents
         return True
 
-    def unlink(name, *, dir_fd):
-        del states[dir_fd][name]
+    def unlink(directory, name):
+        del states[directory][name]
 
     monkeypatch.setattr(scopes, "_pin_directory", pin)
     monkeypatch.setattr(scopes, "_private_child", child)
@@ -62,9 +62,11 @@ def attach_scope_inbox_ledger(monkeypatch, ledger):
     monkeypatch.setattr(scopes, "_publish", publish)
     monkeypatch.setattr(
         scopes,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            listdir=lambda fd: tuple(states[fd]), unlink=unlink, fsync=Mock()
+            list_entries=lambda fd: tuple(states[fd]),
+            unlink_entry_at=unlink,
+            sync=Mock(),
         ),
     )
 
