@@ -1,0 +1,80 @@
+[
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006554319/job/143914680876",
+    "name": "aitm-ci",
+    "state": "SUCCESS",
+    "workflow": "CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006554319/job/143914558351",
+    "name": "collect-evidence",
+    "state": "SUCCESS",
+    "workflow": "CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913501963",
+    "name": "Core Python",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913261712",
+    "name": "Core tests (unit)",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913261673",
+    "name": "Core tests (git-3)",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913261701",
+    "name": "Core tests (git-4)",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913261637",
+    "name": "Core tests (git-1)",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913261654",
+    "name": "Core tests (git-2)",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006554319/job/143913128330",
+    "name": "quality",
+    "state": "SUCCESS",
+    "workflow": "CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006554319/job/143913128536",
+    "name": "python-base",
+    "state": "SUCCESS",
+    "workflow": "CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006554319/job/143913127926",
+    "name": "file-checks",
+    "state": "SUCCESS",
+    "workflow": "CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006554319/job/143913128644",
+    "name": "python",
+    "state": "SUCCESS",
+    "workflow": "CI"
+  },
+  {
+    "link": "https://github.com/kburson/aitm/actions/runs/47006552181/job/143913118022",
+    "name": "Core test plan",
+    "state": "SUCCESS",
+    "workflow": "Core CI"
+  }
+]
