@@ -38,3 +38,5 @@ Provide an isolated entry point that resolves exact base and tested merge inputs
 - [ ] Pass independent source review, signed exact-candidate CI and exact landed trunk validation.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T04:52:03Z` and the exact landed tree.
