@@ -33,3 +33,5 @@ Part of #642 and the accepted external-interface contract. A source audit after 
 - [ ] Identify any still-needed legacy verifier command usage separately. Run focused normalized results, signed candidate CI and exact landed trunk verification.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T07:48:15Z` and the exact landed tree.
