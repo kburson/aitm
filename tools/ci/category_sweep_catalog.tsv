@@ -2901,7 +2901,7 @@ tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_tim
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:50:35Z-rerun creation falls outside]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_canonical_proof_projects_the_verified_evidence	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_bounded_command_rejects_overlarge_output_and_failure	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_bounded_command_rejects_overlarge_output_and_failure	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_cli_writes_dated_blocker_for_invalid_repo	local-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_dirty_trusted_checkout_is_refused	local-integration	yes	yes
@@ -3341,3 +3341,6 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_lin
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_snapshot_prefix_reader_bounds_each_request_and_rejects_short_read	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes	local-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[unchanged]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[target-moved]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[merge-moved]	fast-unit	yes	yes
