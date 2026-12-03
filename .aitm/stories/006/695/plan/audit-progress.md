@@ -1,6 +1,6 @@
 # Integration and adapter audit progress
 
-Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `c51161f2c3c21b99e799a063553d75d6abdfa96c`.
+Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `3370e881572d0999424d18b89035d451bf480f35`.
 
 | Guard family | Starting legacy entries | Remaining legacy entries | Net retired |
 | --- | ---: | ---: | ---: |
@@ -8,9 +8,9 @@ Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c
 | gh | 16 | 0 | 16 |
 | http | 2 | 0 | 2 |
 | filesystem | 453 | 149 | 304 |
-| sqlite | 9 | 1 | 8 |
+| sqlite | 9 | 0 | 9 |
 | process | 48 | 13 | 35 |
-| **Total** | **697** | **258** | **439** |
+| **Total** | **697** | **257** | **440** |
 
 The remaining fingerprints span 73 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
 
@@ -31,4 +31,4 @@ The remaining fingerprints span 73 tracked files. Static entries include repeate
 
 The tracked legacy GitHub CLI and HTTP categories are empty. Continue against the [Core Git](core-git-residual-triage.md), [Usage storage](usage-residual-triage.md) and [CI tooling](tooling-residual-triage.md) source triage to distinguish confirmed direct callers from operations already owned by native adapters. The [exact CI incident](ci-incident-test-disposition.md) and [CI tooling test dispositions](tooling-test-dispositions.md) identify which assertions require native runtimes and which belong to fake-backed policy tests. [External interface inventory](https://github.com/kburson/aitm/tree/trunk/docs/architecture/external-interfaces)
 
-The exact signed #846 candidate observed 1,888 Core unit and 29 Core integration tests on Linux, or 1.51% integration. Usage observed 2,182 unit and 140 integration tests. Both 92% unit floors and the strict Core integration share remain in force. Final matched C05 verification and duration refresh are pending. [Core lane plan](https://github.com/kburson/aitm/actions/runs/47117118599/job/144290970410) · [Usage floor](https://github.com/kburson/aitm/actions/runs/47117119000/job/144290977697)
+The exact signed #853 candidate observed 1,888 Core unit and 29 Core integration tests on Linux, or 1.51% integration. Usage observed 2,195 unit and 140 integration tests. Both 92% unit floors and the strict Core integration share remain in force. Final matched C05 verification and duration refresh are pending. [Core lane plan](https://github.com/kburson/aitm/actions/runs/47121018907/job/144304736814) · [Usage floor](https://github.com/kburson/aitm/actions/runs/47121018706/job/144304737053)
