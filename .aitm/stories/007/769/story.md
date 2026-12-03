@@ -33,3 +33,5 @@ Part of #642. C05 source reconciliation identified remaining raw filesystem oper
 - [ ] Retire exact owned guard rows and run focused, signed candidate and landed trunk checks.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T07:31:43Z` and the exact landed tree.
