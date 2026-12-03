@@ -1,6 +1,6 @@
 """Resolve extension declarations against committed policy without loading effects."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from graphlib import CycleError, TopologicalSorter
@@ -20,6 +20,7 @@ from aitm_core.ext.api import (
     Placement,
     ProducerRef,
 )
+from aitm_core.providers.githost import GitHostProvider
 
 if TYPE_CHECKING:
     from aitm_core.ext.discovery import ExtensionRuntime
@@ -64,6 +65,21 @@ class Registry:
         return self._extensions.get(
             name, Resolution(RegistryStatus.MISSING, reason=f"{name} is not installed")
         )
+
+    def git_host_factory(self, name: str) -> Resolution[Callable[[], GitHostProvider]]:
+        """Resolve the selected extension's ordinary port without loading it."""
+        selected = self.extension_status(name)
+        if (
+            selected.status is not RegistryStatus.ENABLED
+            or selected.registration is None
+        ):
+            return Resolution(selected.status, reason=selected.reason)
+        factory = selected.registration.githost_factory
+        if factory is None:
+            return Resolution(
+                RegistryStatus.MISSING, reason="no registered githost_factory"
+            )
+        return Resolution(RegistryStatus.ENABLED, factory)
 
     def resolve(
         self,

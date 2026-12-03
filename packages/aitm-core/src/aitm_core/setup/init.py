@@ -536,16 +536,21 @@ def _init_provider_ports(
     ports: ServicePorts, providers: ProviderConfig, registry: "Registry"
 ) -> tuple[ServicePorts, dict[str, str]]:
     unavailable: dict[str, str] = {}
-    for slot, name, builtin, factory in (
-        ("init_provider", providers.backlog, "local", "backlog_factory"),
-        ("init_git_host", providers.githost, "none", "githost_factory"),
+    for slot, name, builtin in (
+        ("init_provider", providers.backlog, "local"),
+        ("init_git_host", providers.githost, "none"),
     ):
         if getattr(ports, slot) is not None or name == builtin:
             continue
-        selected = registry.extension_status(name)
-        build = getattr(selected.registration, factory, None)
+        if slot == "init_git_host":
+            host = registry.git_host_factory(name)
+            build = host.registration
+            reason = host.reason or "no registered githost_factory"
+        else:
+            selected = registry.extension_status(name)
+            build = getattr(selected.registration, "backlog_factory", None)
+            reason = selected.reason or "no registered backlog_factory"
         if build is None:
-            reason = selected.reason or f"no registered {factory}"
             unavailable[slot] = f"Required provider {name} is unavailable: {reason}."
             continue
         try:
