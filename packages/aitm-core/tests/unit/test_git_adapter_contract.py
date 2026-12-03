@@ -200,6 +200,22 @@ def test_policy_git_refuses_unproven_direct_refs_before_readback(git_process, st
     assert [argv[3:] for argv, _ in calls] == [("symbolic-ref", "-q", DEFAULT)]
 
 
+def test_git_exact_recovery_ref_preserves_native_resolution_and_error(git_process):
+    repo, calls, respond = git_process
+    alias = "refs/aitm/recovery/alias"
+    missing = "refs/aitm/recovery/missing"
+    respond((0, BEFORE.encode() + b"\n", b""), (128, b"", b"missing"))
+
+    assert repo.read_exact_ref(alias) == BEFORE
+    with pytest.raises(GitCommandError, match="git show-ref failed: missing"):
+        repo.read_exact_ref(missing)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("show-ref", "--verify", "--hash", alias),
+        ("show-ref", "--verify", "--hash", missing),
+    ]
+
+
 @pytest.mark.parametrize(
     ("mode", "returned_path", "expected"),
     [
