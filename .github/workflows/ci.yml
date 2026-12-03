@@ -565,6 +565,14 @@ jobs:
             python tools/ci/file_checks.py --root . \
               --markdownlint tools/ci/file-lint/node_modules/.bin/markdownlint-cli2 \
               --yamllint tools/ci/file-lint/.venv/bin/yamllint
+      - name: Qualify the locked linter executables
+        shell: bash
+        run: |
+          node --version
+          node -p '"markdownlint-cli2 " + require("./tools/ci/file-lint/node_modules/markdownlint-cli2/package.json").version'
+          tools/ci/file-lint/.venv/bin/python -c 'from importlib.metadata import version; print("yamllint", version("yamllint"))'
+          PYTHONPATH="$PWD/tools/ci" uv run --project packages/aitm-usage --locked --python "$PYTHON_VERSION" \
+            python -m pytest -q tools/ci/file-lint/tests/test_linter_contracts.py
 
   collect-evidence:
     if: always() && !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)

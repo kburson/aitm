@@ -304,7 +304,7 @@
     },
     "tools/ci/tests/test_file_checks.py": {
       "owner": "ci-tools",
-      "suite": "integration",
+      "suite": "unit",
       "isolation_group": "ci-helper-serial"
     },
     "tools/ci/tests/test_path_map.py": {
