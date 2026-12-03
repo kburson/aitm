@@ -37,7 +37,7 @@ from aitm_core.store.gate import (
     ref_gate,
 )
 from aitm_core.store.installation import Installation
-from aitm_core.store.state_filesystem import STATE_FILESYSTEM
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM, StateFilesystem
 from aitm_core.store.validation import validate_history
 from aitm_core.store.workspace_filesystem import BindingConflict as BindingConflict
 from aitm_core.store.workspace_filesystem import (
@@ -105,9 +105,13 @@ class Workspace:
         installation: Installation,
         *,
         filesystem: WorkspaceFilesystem | None = None,
+        sync_receipts: StateFilesystem | None = None,
     ):
         self.installation = installation
         self.filesystem = _WORKSPACE_FILESYSTEM if filesystem is None else filesystem
+        self.sync_receipts = (
+            STATE_FILESYSTEM if sync_receipts is None else sync_receipts
+        )
         self.repo = installation.repository
         self.state = state_directory(self.repo) / "bindings"
 

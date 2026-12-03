@@ -157,7 +157,7 @@ def _recovery(
     identity: str,
 ) -> Path:
     root = workspace.state / "sync-recovery" / binding.identity / identity
-    root.mkdir(parents=True, exist_ok=False)
+    workspace.sync_receipts.create_directory(root)
     manifest = {}
     for path, (local, shared) in versions.items():
         for label, data in (("local", local), ("shared", shared)):
@@ -171,6 +171,7 @@ def _recovery(
             "generation": binding.generation,
             "paths": manifest,
         },
+        filesystem=workspace.sync_receipts,
     )
     return root
 
@@ -338,9 +339,11 @@ def _retry_pending(
     workspace: Workspace, binding: Binding, ports: ServicePorts
 ) -> SyncResult | None:
     pending = _receipt(workspace, binding)
-    if not pending.exists():
+    try:
+        content = workspace.sync_receipts.read(pending)
+    except FileNotFoundError:
         return None
-    data = loads(pending.read_bytes())
+    data = loads(content)
     identity = data["operation"]
     publisher = Publisher(workspace.installation, _ports(binding, ports), CATEGORIES)
     operation = publisher.request(identity)
@@ -355,7 +358,9 @@ def _retry_pending(
             "recovery"
         ):
             _atomic_write(
-                pending, {"operation": identity, "recovery": result.recovery_ref}
+                pending,
+                {"operation": identity, "recovery": result.recovery_ref},
+                filesystem=workspace.sync_receipts,
             )
         return SyncResult(
             CommandResult(
@@ -373,7 +378,7 @@ def _retry_pending(
     updated = _pin(
         workspace, binding, (write.path for write in operation.change.writes)
     )
-    pending.unlink()
+    workspace.sync_receipts.remove(pending)
     return SyncResult(
         CommandResult(
             operation_id=identity,
@@ -557,6 +562,7 @@ def _sync(
         _atomic_write(
             _receipt(workspace, binding),
             {"operation": identity, "recovery": command.recovery},
+            filesystem=workspace.sync_receipts,
         )
         command = command.model_copy(
             update={"pending": (*command.pending, "publication")}
@@ -719,7 +725,7 @@ def _reconcile_sync(
                 "Reconciliation requires the current verified shared tip."
             )
         if retained is None:
-            intent = loads(_receipt(workspace, binding).read_bytes())
+            intent = loads(workspace.sync_receipts.read(_receipt(workspace, binding)))
             reference = intent.get("recovery")
             if intent.get("operation") != original_id or not isinstance(reference, str):
                 raise BindingConflict(
@@ -803,9 +809,12 @@ def _reconcile_sync(
             _atomic_write(
                 _receipt(workspace, binding),
                 {"operation": identity, "recovery": outcome.command.recovery},
+                filesystem=workspace.sync_receipts,
             )
         else:
-            _receipt(workspace, binding).unlink(missing_ok=True)
+            workspace.sync_receipts.remove(
+                _receipt(workspace, binding), missing_ok=True
+            )
             binding = _pin(workspace, binding, paths)
         return SyncResult(
             outcome.command,
