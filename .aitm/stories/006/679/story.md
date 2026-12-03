@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 679
 title: "[External adapters R01] Inject bounded Core child execution into the verification runner"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/679"
 parent: 642
 children: []
 blocking: [680, 681, 682, 683, 684]
 blocked-by: [647]
 created: "2026-12-02T14:37:04Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T03:22:59Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
