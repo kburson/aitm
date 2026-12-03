@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 652
 title: "[External adapters G05] Select the Git runtime for Usage pinned inputs"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/652"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [645]
 created: "2026-12-02T14:36:47Z"
-updated: "2026-12-03T03:15:57Z"
+updated: "2026-12-03T03:25:03Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py.
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
