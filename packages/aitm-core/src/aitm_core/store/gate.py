@@ -4,7 +4,6 @@ import json
 import os
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
 from pathlib import Path
@@ -15,18 +14,11 @@ from aitm_core.models.common import LocalOutcome
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.refs import GitRefAdapter, RefUpdate
+from aitm_core.store.refs import RefIdentity as RefIdentity
 from aitm_core.store.validation import ValidationReport
 
 COOPERATIVE_LIMIT = "The clone lock covers supported Core operations. External Git commands operate independently of it."
-
-
-@dataclass(frozen=True, slots=True)
-class RefIdentity:
-    name: str
-
-    def __post_init__(self) -> None:
-        if not self.name.startswith("refs/"):
-            raise ValueError("a fully qualified literal ref is required")
 
 
 class RefMutationKind(StrEnum):
@@ -39,25 +31,9 @@ type DeliveryCheck = Callable[[Snapshot, Snapshot], None]
 
 
 def _worktrees(repository: Repository, target: RefIdentity) -> tuple[str, ...]:
-    raw = repository._git("worktree", "list", "--porcelain", "-z")
-    branch = b"branch " + target.name.encode("utf-8")
-    locations = []
-    path = None
-    for field in raw.split(b"\0"):
-        if field.startswith(b"worktree "):
-            path = os.fsdecode(field.removeprefix(b"worktree "))
-        elif field == branch and path is not None:
-            locations.append(path)
-    return tuple(locations)
-
-
-def _target_revision(repository: Repository, target: RefIdentity) -> str | None:
-    observed = repository._run("rev-parse", "--quiet", "--verify", target.name)
-    if observed.returncode == 1:
-        return None
-    if observed.returncode:
-        raise GitCommandError("rev-parse", observed.stderr)
-    return repository._oid(observed.stdout.strip().decode("ascii"))
+    return tuple(
+        str(path) for path in GitRefAdapter(repository).checked_out_paths(target)
+    )
 
 
 def _receipt_path(state: Path, target: RefIdentity) -> Path:
@@ -91,7 +67,7 @@ class Gate:
         planning_validation: HistoryCheck | None,
         delivery_validation: DeliveryCheck | None,
     ) -> None:
-        self.repository = repository
+        self.refs = GitRefAdapter(repository)
         self.target = target
         self.purpose = RefMutationKind(purpose)
         self.fence = _receipt_path(state, target)
@@ -105,7 +81,7 @@ class Gate:
             raise ValidationRejected(
                 f"{self.target.name} is fenced pending explicit checkout reconciliation. {COOPERATIVE_LIMIT}"
             )
-        locations = _worktrees(self.repository, self.target)
+        locations = self.refs.checked_out_paths(self.target)
         if locations:
             raise ValidationRejected(
                 f"{self.target.name} is checked out. {COOPERATIVE_LIMIT}"
@@ -133,12 +109,12 @@ class Gate:
         self.assert_excluded()
 
     def postcheck(self) -> None:
-        locations = _worktrees(self.repository, self.target)
+        locations = self.refs.checked_out_paths(self.target)
         if not locations:
             return
         prefix = f"refs/aitm/recovery/checkout-{uuid4().hex}"
         old = self.before.revision if self.before else None
-        new = _target_revision(self.repository, self.target)
+        new = self.refs.revision(self.target)
         refs = {
             f"{prefix}/{label}": tip
             for label, tip in (("old", old), ("observed", new))
@@ -151,15 +127,15 @@ class Gate:
             "observed": new,
             "candidate": self.candidate.revision if self.candidate else None,
             "recovery_refs": list(refs),
-            "worktrees": list(locations),
+            "worktrees": [str(path) for path in locations],
         }
         _atomic_write(self.fence, receipt)
         if refs:
-            create = "".join(f"create {name} {rev}\n" for name, rev in refs.items())
-            self.repository._git(
-                "update-ref",
-                "--stdin",
-                data=f"start\n{create}prepare\ncommit\n".encode("ascii"),
+            self.refs.apply_transaction(
+                tuple(
+                    RefUpdate(RefIdentity(name), revision, None)
+                    for name, revision in refs.items()
+                )
             )
         raise ValidationRejected(
             f"An external checkout of {self.target.name} was observed. "
@@ -184,9 +160,7 @@ def ref_gate(
             "The clone lock is unavailable on this host."
         ) from error
 
-    repository._git("check-ref-format", target_ref.name)
-    common = repository._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    state = Path(os.fsdecode(common.removesuffix(b"\n"))) / "aitm"
+    state = GitRefAdapter(repository).common_directory(target_ref) / "aitm"
     state.mkdir(parents=True, exist_ok=True)
     with (state / "ref-mutation.lock").open("a+b") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
@@ -199,7 +173,7 @@ def ref_gate(
             delivery_validation,
         )
         gate.assert_excluded()
-        observed = _target_revision(repository, target_ref)
+        observed = gate.refs.revision(target_ref)
         if observed is not None:
             gate.before = repository.read_tree(observed)
         try:
