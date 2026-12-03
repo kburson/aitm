@@ -201,6 +201,15 @@ class DiscardRepository:
             ):
                 value = self._ref(ref)
                 return ok(value.encode() + b"\n") if value is not None else absent()
+            case (
+                "for-each-ref",
+                "--count=1",
+                "--format=%(refname)%00%(objectname)%00%(symref)",
+                "--",
+                ref,
+            ) if ref.startswith("refs/aitm/candidates/"):
+                value = self._ref(ref)
+                return ok(f"{ref}\0{value}\0\n".encode() if value is not None else b"")
             case ("rev-parse", coordinate) | ("rev-parse", "--verify", coordinate) if (
                 ":" in coordinate
             ):
