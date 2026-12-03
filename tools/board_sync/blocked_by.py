@@ -1,49 +1,29 @@
 """Project the planning dependency graph into the AITM Blocked-By issue field."""
 
 import argparse
-import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
+from uuid import uuid4
 
 from tools.board_sync.graphql_reads import BoardGraphQLReads, Query
+from tools.board_sync.graphql_writes import BoardGraphQLWrites, MutationMismatch
 from tools.ci.github_transport import GhTransport
+from tools.ci.path_map import TrustedGit
 
 REPOSITORY = "kburson/aitm"
 BRANCH = "refs/heads/planning"
 ISSUE_FIELD_ID = "IFT_kgDOAvni2w"
 PROJECTION = ".aitm/board/blocked-by.json"
 STORY_PATH = re.compile(r"\.aitm/stories/[0-9]{3}/([1-9][0-9]*)/story\.md")
-COMMIT = """
-mutation($input: CreateCommitOnBranchInput!) {
-  createCommitOnBranch(input: $input) { commit { oid } }
-}
-"""
-SET_FIELD = """
-mutation($issue: ID!, $field: ID!, $text: String!) {
-  setIssueFieldValue(input: {
-    issueId: $issue, issueFields: [{fieldId: $field, textValue: $text}]
-  }) {
-    issue { id }
-    issueFieldValues {
-      ... on IssueFieldTextValue { value field { ... on IssueFieldText { id } } }
-    }
-  }
-}
-"""
-CLEAR_FIELD = """
-mutation($issue: ID!, $field: ID!) {
-  deleteIssueFieldValue(input: {issueId: $issue, fieldId: $field}) {
-    issue { id }
-    success
-  }
-}
-"""
 
 
 @dataclass(frozen=True)
@@ -134,37 +114,101 @@ def command(*args: str, data: str | None = None) -> bytes:
     return result.stdout
 
 
-def git(*args: str) -> str:
-    return command("git", *args).decode()
+@dataclass(frozen=True, slots=True)
+class PlanningEntry:
+    path: str
+    mode: str
+    kind: str
+    oid: str
+
+
+class PlanningGit:
+    """Select the Git runtime, fetch an exact planning commit and read its blobs."""
+
+    def __init__(
+        self,
+        *,
+        executable: Path | None = None,
+        run: Callable[..., bytes] | None = None,
+        objects: TrustedGit | None = None,
+    ):
+        if executable is not None and not executable.is_absolute():
+            raise ValueError("Expected an absolute planning Git executable")
+        self._executable = "git" if executable is None else str(executable)
+        self._run = command if run is None else run
+        self._objects = objects
+
+    def _git(self, *args: str) -> str:
+        return self._run(self._executable, *args).decode()
+
+    def _reader(self) -> TrustedGit:
+        if self._objects is None:
+            executable = shutil.which(self._executable)
+            if executable is None:
+                raise RuntimeError("Planning Git is unavailable")
+            self._objects = TrustedGit(
+                Path.cwd(), executable=Path(executable).resolve(strict=True)
+            )
+        return self._objects
+
+    def fetch(self, remote: str, ref: str) -> str:
+        if remote.startswith("-") or not ref.startswith("refs/heads/"):
+            raise ValueError("Planning remote and ref must be literal names")
+        self._git("check-ref-format", ref)
+        depth = (
+            ("--depth=1",)
+            if self._git("rev-parse", "--is-shallow-repository").strip() == "true"
+            else ()
+        )
+        destination = f"refs/aitm/board-fetch/{uuid4().hex}"
+        try:
+            self._git(
+                "fetch",
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--refmap=",
+                *depth,
+                "--",
+                remote,
+                f"{ref}:{destination}",
+            )
+            pin = self._reader().private_commit(destination)
+        finally:
+            self._git("update-ref", "-d", destination)
+        if not re.fullmatch(r"[0-9a-f]{40}", pin):
+            raise ValueError("Expected an exact planning commit")
+        return pin
+
+    def tree(self, pin: str, *paths: str) -> tuple[PlanningEntry, ...]:
+        return tuple(
+            PlanningEntry(entry.path.decode(), entry.mode, entry.kind, entry.object_id)
+            for entry in self._reader().entries(pin, *paths)
+        )
+
+    def read(self, entry: PlanningEntry) -> str:
+        if (
+            entry.mode != "100644"
+            or entry.kind != "blob"
+            or not re.fullmatch(r"[0-9a-f]{40}", entry.oid)
+        ):
+            raise ValueError(f"Expected a regular file at {entry.path}")
+        return self._reader().blob(entry.oid).decode()
 
 
 def read_planning_files(
-    remote: str, ref: str, extra_paths: tuple[str, ...] = ()
+    remote: str,
+    ref: str,
+    extra_paths: tuple[str, ...] = (),
+    *,
+    git_reader: PlanningGit | None = None,
 ) -> tuple[str, dict[str, str]]:
-    if remote.startswith("-"):
-        raise ValueError("Planning remote must be a Git remote name or URL")
-    depth = (
-        ("--depth=1",)
-        if git("rev-parse", "--is-shallow-repository").strip() == "true"
-        else ()
-    )
-    git("fetch", "--no-tags", *depth, remote, ref)
-    head = git("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
-    listing = git(
-        "ls-tree", "-r", "-z", head, "--", ".aitm/stories", PROJECTION, *extra_paths
-    )
-    files = {}
-    for entry in listing.rstrip("\0").split("\0"):
-        if not entry:
-            continue
-        metadata, path = entry.split("\t", 1)
-        match = STORY_PATH.fullmatch(path)
-        if not match and path not in (PROJECTION, *extra_paths):
-            continue
-        mode, kind, blob = metadata.split()
-        if mode != "100644" or kind != "blob":
-            raise ValueError(f"Expected a regular file at {path}")
-        files[path] = git("cat-file", "blob", blob)
+    reader = PlanningGit() if git_reader is None else git_reader
+    head = reader.fetch(remote, ref)
+    files = {
+        entry.path: reader.read(entry)
+        for entry in reader.tree(head, ".aitm/stories", PROJECTION, *extra_paths)
+        if STORY_PATH.fullmatch(entry.path) or entry.path in (PROJECTION, *extra_paths)
+    }
     return head, files
 
 
@@ -199,6 +243,7 @@ class GitHub:
         field: str = ISSUE_FIELD_ID,
         *,
         read_query: Query | None = None,
+        write_operations: BoardGraphQLWrites | None = None,
     ) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
             raise ValueError("Expected a GitHub repository as OWNER/REPO")
@@ -209,6 +254,7 @@ class GitHub:
         self.field = field
         self.last_write = None
         self._read_client: GhTransport | None = None
+        self._write_client = write_operations
         self.reads = BoardGraphQLReads(
             self.repository, self._read_graphql if read_query is None else read_query
         )
@@ -220,20 +266,11 @@ class GitHub:
             self._read_client = GhTransport.from_cli(self.repository)
         return self._read_client.graphql(query, variables)
 
-    def graphql(self, query: str, variables: dict | None = None):
-        data = json.loads(
-            command(
-                "gh",
-                "api",
-                "graphql",
-                "--input",
-                "-",
-                data=json.dumps({"query": query, "variables": variables or {}}),
-            )
-        )
-        if data.get("errors"):
-            raise RuntimeError("GitHub returned a GraphQL error")
-        return data["data"]
+    @property
+    def writes(self) -> BoardGraphQLWrites:
+        if self._write_client is None:
+            self._write_client = BoardGraphQLWrites.from_cli(self.repository)
+        return self._write_client
 
     def branch_head(self) -> str:
         return self.reads.branch_head(self.ref)
@@ -277,26 +314,7 @@ class GitHub:
         return result
 
     def commit_files(self, head: str, files: dict[str, str], message: str) -> str:
-        payload = {
-            "branch": {
-                "repositoryNameWithOwner": self.repository,
-                "branchName": self.ref.removeprefix("refs/heads/"),
-            },
-            "expectedHeadOid": head,
-            "message": {"headline": message},
-            "fileChanges": {
-                "additions": [
-                    {
-                        "path": path,
-                        "contents": base64.b64encode(content.encode()).decode(),
-                    }
-                    for path, content in sorted(files.items())
-                ]
-            },
-        }
-        return self.graphql(COMMIT, {"input": payload})["createCommitOnBranch"][
-            "commit"
-        ]["oid"]
+        return self.writes.commit_files(self.ref, head, files, message).oid
 
     def commit_snapshot(self, head: str, content: str) -> str:
         return self.commit_files(
@@ -312,22 +330,15 @@ class GitHub:
 
     def write_blockers(self, issue: str, text: str | None) -> None:
         self.pace_write()
-        variables = {"issue": issue, "field": self.field}
-        if text is None:
-            result = self.graphql(CLEAR_FIELD, variables)["deleteIssueFieldValue"]
-            confirmed = result["success"] is True
-        else:
-            result = self.graphql(SET_FIELD, {**variables, "text": text})[
-                "setIssueFieldValue"
-            ]
-            confirmed = {"value": text, "field": {"id": self.field}} in result[
-                "issueFieldValues"
-            ]
+        try:
+            if text is None:
+                self.writes.clear_field(issue, self.field)
+            else:
+                self.writes.set_field(issue, self.field, text)
+        except MutationMismatch:
+            self.last_write = time.monotonic()
+            raise
         self.last_write = time.monotonic()
-        if not confirmed or result["issue"] != {"id": issue}:
-            raise RuntimeError(
-                f"GitHub did not confirm the Blocked-By update for {issue}"
-            )
 
 
 def projection_text(desired: dict[int, tuple[int, ...]]) -> str:
