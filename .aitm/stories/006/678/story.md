@@ -42,3 +42,5 @@ Primary locations: tools/board_sync/planning-relay.yml, .github/workflows/schedu
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T06:47:56Z` and the exact landed tree.
