@@ -19,6 +19,7 @@ from pathlib import Path
 from time import monotonic
 
 from . import inventory as t02
+from .filesystem import Refusal, SnapshotFilesystem, _checked, _Copy
 from .inventory import SuitePolicy, classify
 from .python_graph import ProviderPolicy, PytestScope
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
@@ -27,7 +28,6 @@ from .snapshot import (
     LocalRequest,
     SnapshotUncertain,
     WorktreeEndpoint,
-    _check_path,
     _local,
     resolve,
 )
@@ -43,10 +43,7 @@ _PLATFORM = "portable"
 _CAPABILITIES = ("private-mode-bits", "no-follow", "exclusive-rename")
 _SCHEMA = "aitm.tia-local/v1"
 _PROVENANCE = "local_advisory"
-
-
-class Refusal(Exception):
-    """An exact local observation could not be established."""
+_FILESYSTEM = SnapshotFilesystem()
 
 
 def _canonical(value):
@@ -55,11 +52,6 @@ def _canonical(value):
 
 def _digest(data):
     return sha256(data).hexdigest()
-
-
-def _checked(condition, detail):
-    if not condition:
-        raise Refusal(detail)
 
 
 def _capture(args, *, cwd, env=None):
@@ -158,110 +150,8 @@ def _capabilities(private):
             os.close(fd)
 
 
-def _link_destination(path, data, directories, files):
-    _checked(
-        bool(data) and b"\0" not in data and not data.startswith(b"/"),
-        "copy: unsupported symlink target",
-    )
-    parts = path.split(b"/")[:-1]
-    tokens = data.split(b"/")
-    for index, token in enumerate(tokens):
-        if token == b"..":
-            _checked(parts, "copy: symlink escapes the snapshot")
-            parts.pop()
-        elif token != b".":
-            _check_path(token, "local")
-            parts.append(token)
-        if parts and index < len(tokens) - 1:
-            _checked(
-                b"/".join(parts) in directories,
-                "copy: symlink traverses an unobserved directory",
-            )
-    _checked(b"/".join(parts) in files, "copy: symlink has no observed regular target")
-
-
-@dataclass(frozen=True)
-class _Copy:
-    root: Path
-    directories: frozenset[bytes]
-    entries: dict[bytes, tuple[str, str]]
-
-    def verify(self):
-        directories = set()
-        entries = {}
-        try:
-            _checked(
-                stat.S_ISDIR(self.root.lstat().st_mode),
-                "copy-drift: source root replaced",
-            )
-            for directory, children, files in os.walk(
-                self.root, followlinks=False, onerror=_walk_error
-            ):
-                parent = Path(directory)
-                if parent != self.root:
-                    directories.add(
-                        os.fsencode(parent.relative_to(self.root).as_posix())
-                    )
-                for name in (*children, *files):
-                    path = parent / name
-                    raw = os.fsencode(path.relative_to(self.root).as_posix())
-                    mode = path.lstat().st_mode
-                    if stat.S_ISDIR(mode):
-                        continue
-                    if stat.S_ISLNK(mode):
-                        entries[raw] = (
-                            "120000",
-                            _digest(os.fsencode(os.readlink(path))),
-                        )
-                    else:
-                        _checked(stat.S_ISREG(mode), "copy-drift: non-regular source")
-                        flag = "100755" if mode & stat.S_IXUSR else "100644"
-                        entries[raw] = (flag, _digest(path.read_bytes()))
-        except OSError as error:
-            raise Refusal("copy-drift: cannot read materialized source") from error
-        _checked(
-            directories == self.directories and entries == self.entries,
-            "copy-drift: materialized source changed",
-        )
-
-
-def _walk_error(error):
-    raise error
-
-
 def _freeze(snapshot, root):
-    root.mkdir()
-    directories = set()
-    regular = set()
-    entries = {}
-    links = []
-    for entry in snapshot.entries:
-        raw = entry.path
-        _check_path(raw, "local")
-        _checked(raw not in entries, "copy: duplicate source path")
-        path = root / raw.decode("utf-8")
-        data = snapshot.read_content(raw)
-        entries[raw] = (entry.mode, _digest(data))
-        parents = raw.split(b"/")[:-1]
-        directories.update(
-            b"/".join(parents[:index]) for index in range(1, len(parents) + 1)
-        )
-        if entry.mode == "120000":
-            links.append((raw, path, data))
-            continue
-        _checked(entry.mode in {"100644", "100755"}, "copy: unsupported source mode")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(data)
-        path.chmod(0o755 if entry.mode == "100755" else 0o644)
-        regular.add(raw)
-    for raw, path, data in links:
-        _link_destination(raw, data, directories, regular)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.symlink_to(os.fsdecode(data))
-    copy = _Copy(root, frozenset(directories), entries)
-    copy.verify()
-    return copy
+    return _FILESYSTEM.freeze(snapshot, root)
 
 
 def _env():

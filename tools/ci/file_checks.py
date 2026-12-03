@@ -5,17 +5,18 @@ import codecs
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from aitm_usage.pricing import RateCard
 from aitm_usage.qualification import decode_activation_receipt
+from file_check_filesystem import FileCheckFilesystem
 from path_map import TrustedGit
 from python_gate import _policy_error
 from verify_pr import decode_json
+
+_FILESYSTEM = FileCheckFilesystem()
 
 FILE_TOOLS = Path("tools/ci/file-lint")
 TOOL_MANIFEST = FILE_TOOLS / "package.json"
@@ -38,7 +39,7 @@ def tracked_files(root):
 
 
 def read_json(root, path):
-    raw = (root / path).read_bytes()
+    raw = _FILESYSTEM.read_regular(root, path)
     # Decode explicitly so the evidence parser cannot auto-detect UTF-16 or UTF-32.
     try:
         document = decode_json(raw.decode("utf-8"))
@@ -108,12 +109,7 @@ def lint_markdown(root, executable, files):
         return []
     try:
         # The CLI discovers local and nested configs even with --config.
-        with TemporaryDirectory(prefix="aitm-markdown-") as directory:
-            workspace = Path(directory)
-            for path in files:
-                copied = workspace / path
-                copied.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(root / path, copied)
+        with _FILESYSTEM.markdown_workspace(root, files) as workspace:
             return lint(
                 workspace,
                 "markdownlint",
@@ -129,8 +125,7 @@ def lint_markdown(root, executable, files):
         return [f"could not prepare tracked Markdown: {exc}"]
 
 
-def yaml_lint_disabled(path):
-    raw = path.read_bytes()
+def yaml_lint_disabled(raw):
     # Match yamllint's YAML encodings, including wide ASCII headers without a BOM.
     if raw.startswith((codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE)):
         encoding = "utf-32"
@@ -169,15 +164,12 @@ def check_files(root, markdownlint, yamllint):
 
         if suffix not in MARKDOWN_SUFFIXES | YAML_SUFFIXES | {".json"}:
             continue
-        full_path = root / path
-        if full_path.is_symlink() or not full_path.is_file():
-            failures.append(f"{path}: expected a regular tracked file")
-            continue
         try:
             if suffix in MARKDOWN_SUFFIXES:
+                _FILESYSTEM.require_regular(root, path)
                 markdown.append(path)
             elif suffix in YAML_SUFFIXES:
-                if yaml_lint_disabled(full_path):
+                if yaml_lint_disabled(_FILESYSTEM.read_regular(root, path)):
                     raise ValueError("yamllint disable-file would skip this file")
                 yaml.append(f"./{path}")
             elif typescript_manifest(path, read_json(root, path)):
