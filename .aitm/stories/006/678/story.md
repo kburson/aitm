@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 678
 title: "[External adapters H12] Route relay dispatch and advisory jobs through hosted adapters"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/678"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [667, 671]
 created: "2026-12-02T14:37:04Z"
-updated: "2026-12-03T06:32:59Z"
+updated: "2026-12-03T06:38:10Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
