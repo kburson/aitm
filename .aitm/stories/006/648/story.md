@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 648
 title: "[External adapters G01] Inject Git executable into Core repository reads"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/648"
 parent: 642
 children: []
 blocking: [649, 650, 651, 680]
 blocked-by: [645]
 created: "2026-12-02T14:36:45Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T03:09:58Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
