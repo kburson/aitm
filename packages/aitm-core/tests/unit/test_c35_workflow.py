@@ -2,6 +2,7 @@
 
 import stat
 import subprocess
+from contextlib import contextmanager
 from hashlib import sha256
 from json import loads
 from pathlib import Path
@@ -13,6 +14,7 @@ from typer.testing import CliRunner
 from aitm_core.cli import test_prepare
 from aitm_core.cli.app import build_cli
 from aitm_core.events import core_reducers, fold
+from aitm_core.execution import executor
 from aitm_core.models.operations import story_event_path
 from aitm_core.verification import receipts, run
 from aitm_core.verification.lanes import UnavailableLane
@@ -22,6 +24,11 @@ from tests.support.c35 import captured_authority as captured_authority
 from tests.unit.test_c32 import execution_boundary as execution_boundary
 
 VERIFY = b"print('captured dependency', 41)\n"
+
+
+@pytest.fixture
+def failed_process():
+    return ProcessResult(7)
 
 
 @pytest.fixture
@@ -39,6 +46,7 @@ def captured_processes(monkeypatch, tmp_path, failed_process):
         "verify.py",
     )
     exports = []
+    process_events = []
     prepared_sources = set()
     prepared = SimpleNamespace(
         directory=tmp_path / "runtime",
@@ -81,8 +89,10 @@ def captured_processes(monkeypatch, tmp_path, failed_process):
                 prepared.directory
             )
             exports.append(export.parent)
+            process_events.append("start")
 
             def finish():
+                process_events.append("finish")
                 stdout.write_bytes(b"captured dependency 41\n")
                 stderr.write_bytes(b"")
                 return (
@@ -91,7 +101,19 @@ def captured_processes(monkeypatch, tmp_path, failed_process):
                     else failed_process
                 )
 
-            return finish
+            class Running:
+                def __call__(self):
+                    return finish()
+
+                def finish(self):
+                    return finish()
+
+                def discard(self):
+                    assert export.exists()
+                    assert Path(launch.environment["TMPDIR"]).exists()
+                    process_events.append("discard")
+
+            return Running()
 
     def deny_process(*args, **kwargs):
         pytest.fail("captured workflow reached the installed process runtime")
@@ -101,7 +123,7 @@ def captured_processes(monkeypatch, tmp_path, failed_process):
     monkeypatch.setattr(run, "provision", use_prepared)
     monkeypatch.setattr(run, "validate_environment", validate)
     monkeypatch.setattr(run, "NativeVerificationProcess", Process)
-    return verify, exports
+    return verify, exports, process_events
 
 
 @pytest.mark.parametrize(
@@ -113,7 +135,7 @@ def test_captured_run(
     captured_authority, captured_processes, failed_process, monkeypatch
 ):
     _root, repo, request, install_tree, settings, policy = captured_authority
-    verify, exports = captured_processes
+    verify, exports, _ = captured_processes
     files = {
         "pyproject.toml": b'[project]\nname = "fixture"\n',
         "uv.lock": b"version = 1\n",
@@ -224,3 +246,55 @@ def test_captured_run(
         and event["data"]["phase"] == "started"
     ]
     assert len(starts) == 2
+
+
+def test_postlaunch_gate_failure_discards_before_removing_capture(
+    captured_authority, captured_processes, monkeypatch
+):
+    _, repo, request, install_tree, _, _ = captured_authority
+    _, exports, process_events = captured_processes
+    install_tree(
+        repo.branch,
+        "d" * 40,
+        {
+            "pyproject.toml": b'[project]\nname = "fixture"\n',
+            "uv.lock": b"version = 1\n",
+            "verify.py": VERIFY,
+        },
+    )
+    arguments = (
+        str(request.story),
+        "--binding",
+        request.binding,
+        "--generation",
+        str(request.generation),
+        "--session",
+        request.session,
+    )
+    app = build_cli()
+    cli = CliRunner()
+    prepared = cli.invoke(app, ["--json", "test", "prepare", *arguments])
+    assert loads(prepared.stdout)["local"] == "completed"
+
+    original_gate = executor.ref_gate
+
+    @contextmanager
+    def fail_after_launch(*args, **kwargs):
+        with original_gate(*args, **kwargs) as gate:
+            yield gate
+        assert process_events == ["start"]
+        raise OSError("verification ref postcheck failed")
+
+    monkeypatch.setattr(executor, "ref_gate", fail_after_launch)
+    observed = cli.invoke(app, ["--json", "test", *arguments])
+    output = loads(observed.stdout)
+    assert output["local"] == "unavailable"
+    assert output["evidence"] == ["verification ref postcheck failed"]
+    assert process_events == ["start", "discard"]
+    (exported,) = exports
+    assert not exported.exists()
+    path = story_event_path(request.story)
+    raw = repo.read_blobs(repo.tip().tree, (path,))[path]
+    attempts = fold(raw.splitlines(keepends=True), core_reducers()).domains["attempts"]
+    (history,) = attempts.attempts[request.attempt].executions.values()
+    assert history[-1].phase == "started"

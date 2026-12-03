@@ -3,13 +3,17 @@
 import os
 import sys
 from pathlib import Path
+from time import monotonic, sleep
 
 import pytest
 
 from aitm_core.verification.lanes import ProcessLaunch
 from aitm_core.verification.process import NativeVerificationProcess, ProcessResult
 
-pytestmark = pytest.mark.skipif(os.name != "posix", reason="POSIX process adapter")
+pytestmark = pytest.mark.skipif(
+    os.name != "posix" or not hasattr(os, "waitid") or not hasattr(os, "WNOWAIT"),
+    reason="POSIX process adapter needs waitid with WNOWAIT",
+)
 
 
 def test_native_process_preserves_cwd_environment_streams_and_exit(
@@ -32,7 +36,7 @@ def test_native_process_preserves_cwd_environment_streams_and_exit(
     )
     stdout, stderr = cwd / "stdout", cwd / "stderr"
 
-    result = NativeVerificationProcess().start(launch, stdout, stderr)()
+    result = NativeVerificationProcess().start(launch, stdout, stderr).finish()
 
     assert result == ProcessResult(7)
     assert stdout.read_bytes() == b"out\x00\xff"
@@ -52,11 +56,59 @@ def test_native_process_reaps_on_timeout_and_caps_output(
     launch = ProcessLaunch((sys.executable, "-c", child), tmp_path, {})
     stdout, stderr = tmp_path / "stdout", tmp_path / "stderr"
 
-    result = NativeVerificationProcess(timeout=timeout, stream_limit=4).start(
-        launch, stdout, stderr
-    )()
+    result = (
+        NativeVerificationProcess(timeout=timeout, stream_limit=4)
+        .start(launch, stdout, stderr)
+        .finish()
+    )
 
     assert result.failure == expected
     assert result.returncode != 0 or expected == "output-limit"
     assert stdout.read_bytes() == expected_stdout
     assert stderr.read_bytes() == b""
+
+
+@pytest.mark.parametrize("complete", [True, False], ids=["finish", "abandon"])
+def test_native_process_kills_descendant_after_leader_exits_and_pipes_close(
+    tmp_path, complete
+):
+    child = """
+import os, time
+from pathlib import Path
+
+if os.fork():
+    os._exit(0)
+os.close(1)
+os.close(2)
+Path('ready').touch()
+deadline = time.monotonic() + 5
+while time.monotonic() < deadline:
+    if Path('release').exists():
+        Path('survived').touch()
+        break
+    time.sleep(.01)
+os._exit(0)
+"""
+    launch = ProcessLaunch((sys.executable, "-c", child), tmp_path, {})
+    running = NativeVerificationProcess().start(
+        launch, tmp_path / "stdout", tmp_path / "stderr"
+    )
+
+    try:
+        ready = tmp_path / "ready"
+        deadline = monotonic() + 3
+        while not ready.exists() and monotonic() < deadline:
+            sleep(0.01)
+        assert ready.exists()
+        if complete:
+            assert running.finish() == ProcessResult(0)
+    finally:
+        running.discard()
+    running.discard()
+
+    (tmp_path / "release").touch()
+    marker = tmp_path / "survived"
+    deadline = monotonic() + 0.3
+    while not marker.exists() and monotonic() < deadline:
+        sleep(0.01)
+    assert not marker.exists()

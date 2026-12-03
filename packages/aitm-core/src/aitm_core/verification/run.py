@@ -26,6 +26,7 @@ from aitm_core.verification.capture import _discard, capture_inputs
 from aitm_core.verification.lanes import LaunchResources, select_lane
 from aitm_core.verification.process import (
     NativeVerificationProcess,
+    RunningVerification,
     VerificationProcess,
 )
 from aitm_core.verification.provision import provision, validate_environment
@@ -167,14 +168,21 @@ def run_verification(
             stdout = directory / "stdout.log"
             stderr = directory / "stderr.log"
             receipt_path = directory / "receipt.json"
+            running = None
 
             def start(_request):
+                nonlocal running
                 runner = (
                     process_runner
                     if process_runner is not None
                     else NativeVerificationProcess()
                 )
-                finish = runner.start(launch, stdout, stderr)
+                running = runner.start(launch, stdout, stderr)
+                finish = (
+                    running.finish
+                    if isinstance(running, RunningVerification)
+                    else running
+                )
 
                 def wait():
                     process = finish()
@@ -206,7 +214,11 @@ def run_verification(
 
                 return wait
 
-            executed = dispatch(service, admission, Executor(EXECUTOR, start))
+            try:
+                executed = dispatch(service, admission, Executor(EXECUTOR, start))
+            finally:
+                if isinstance(running, RunningVerification):
+                    running.discard()
             return verification_command(
                 executed, receipt_path if receipt_path.is_file() else None
             )
