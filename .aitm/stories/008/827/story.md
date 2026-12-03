@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 827
 title: "[External adapters G07 budget follow-up] Combine TIA native Git root and object-format discovery"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/827"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [801]
 created: "2026-12-03T12:38:15Z"
-updated: "2026-12-03T13:13:43Z"
+updated: "2026-12-03T13:18:16Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
