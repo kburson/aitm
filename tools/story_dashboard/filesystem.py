@@ -107,7 +107,7 @@ class DashboardFilesystem:
                 temp = self._stage(fd, data)
                 cleanup.callback(self._unlink, fd, temp)
                 staged[name] = temp
-                if len(artifacts) > 1 and originals[name] is not None:
+                if originals[name] is not None:
                     backup = self._temporary_name()
                     os.link(
                         name,
@@ -131,16 +131,31 @@ class DashboardFilesystem:
                     expected = os.stat(temp, dir_fd=fd, follow_symlinks=False)
                     os.replace(temp, name, src_dir_fd=fd, dst_dir_fd=fd)
                     published[name] = expected
-            except OSError:
-                # Restore only names still bound to the files this invocation published.
+                self._check_directory(fd, directory, authorize)
+            except Exception as publication_error:
+                rollback_error = None
                 for name, expected in reversed(published.items()):
-                    current = self._artifact(fd, name)
-                    if current is None or not os.path.samestat(expected, current):
-                        raise OSError(
-                            "could not restore an output changed during publication"
-                        )
-                    if name in backups:
-                        os.replace(backups[name], name, src_dir_fd=fd, dst_dir_fd=fd)
-                    else:
-                        self._unlink(fd, name)
+                    try:
+                        current = self._artifact(fd, name)
+                        if (
+                            current is None
+                            or not os.path.samestat(expected, current)
+                            or (current.st_size, current.st_mtime_ns)
+                            != (expected.st_size, expected.st_mtime_ns)
+                        ):
+                            raise OSError(
+                                "could not restore an output changed during publication"
+                            )
+                        if name in backups:
+                            os.replace(
+                                backups[name], name, src_dir_fd=fd, dst_dir_fd=fd
+                            )
+                        else:
+                            self._unlink(fd, name)
+                    except (OSError, ValueError) as error:
+                        rollback_error = error
+                if rollback_error is not None:
+                    raise OSError(
+                        f"dashboard publication rollback incomplete: {rollback_error}"
+                    ) from publication_error
                 raise

@@ -128,19 +128,28 @@ def test_dashboard_keeps_rename_bound_to_pinned_directory(tmp_path, monkeypatch)
     adapter = DashboardFilesystem()
     out = tmp_path / "output"
     moved = tmp_path / "moved"
-    other = tmp_path / "other"
-    other.mkdir()
+    adapter.publish(out, {"snapshot.json": b"prior"}, Path.resolve)
     replace = os.replace
+    moved_after_replace = False
 
-    def move_at_rename(*args, **kwargs):
-        out.rename(moved)
-        out.symlink_to(other, target_is_directory=True)
-        return replace(*args, **kwargs)
+    def move_after_rename(source, target, **kwargs):
+        nonlocal moved_after_replace
+        replace(source, target, **kwargs)
+        if not moved_after_replace:
+            moved_after_replace = True
+            out.rename(moved)
+            out.mkdir()
+            (out / "snapshot.json").write_bytes(b"replacement")
 
-    monkeypatch.setattr(os, "replace", move_at_rename)
-    adapter.publish(out, {"snapshot.json": b"new"}, Path.resolve)
-    assert (moved / "snapshot.json").read_bytes() == b"new"
-    assert not (other / "snapshot.json").exists()
+    monkeypatch.setattr(os, "replace", move_after_rename)
+    with pytest.raises(ValueError, match="directory changed"):
+        adapter.publish(out, {"snapshot.json": b"new"}, Path.resolve)
+    assert {item.name: item.read_bytes() for item in moved.iterdir()} == {
+        "snapshot.json": b"prior"
+    }
+    assert {item.name: item.read_bytes() for item in out.iterdir()} == {
+        "snapshot.json": b"replacement"
+    }
 
 
 def test_dashboard_restores_previous_set_if_second_rename_fails(tmp_path, monkeypatch):
