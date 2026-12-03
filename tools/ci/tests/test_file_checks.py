@@ -571,6 +571,7 @@ def test_external_guard_rejects_moved_make_recipe():
     after = make_sites("Makefile", "one:\n\ttrue\ntwo:\n\tgit status\n")
     assert before[0].symbol == "one"
     assert violations(after, before, [])
+    assert make_sites("Makefile", "one: ; git status") == before
 
 
 def test_external_guard_separates_duplicate_step_names(monkeypatch):
@@ -588,3 +589,20 @@ def test_external_guard_separates_duplicate_step_names(monkeypatch):
     before = workflow_sites(".github/workflows/example.yml", "")
     steps[0]["run"], steps[1]["run"] = steps[1]["run"], steps[0]["run"]
     assert violations(workflow_sites(".github/workflows/example.yml", ""), before, [])
+
+
+def test_external_guard_ignores_unbound_or_shadowed_http_module_names():
+    from external_call_guard import python_sites
+
+    source = """\
+import requests as transport
+
+def local(transport):
+    return transport.get("row")
+
+def workflow():
+    requests = {"a": 1}
+    requests.values()
+    transport.get("https://api.github.com")
+"""
+    assert len(python_sites("tools/workflow.py", source)) == 1

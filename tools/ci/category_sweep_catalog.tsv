@@ -3153,3 +3153,4 @@ tools/ci/tests/test_file_checks.py::test_external_guard_workflow_keeps_step_iden
 tools/ci/tests/test_file_checks.py::test_external_guard_records_annotated_argv	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_rejects_moved_make_recipe	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_separates_duplicate_step_names	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_ignores_unbound_or_shadowed_http_module_names	fast-unit	yes	yes

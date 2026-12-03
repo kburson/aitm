@@ -177,9 +177,17 @@ class PythonScanner(ast.NodeVisitor):
             )
         if isinstance(arg, ast.Name):
             operation += self.bindings.get(arg.id, "")
-        if called not in CLIENT_FACTORIES and any(
-            called == module or called.startswith(module + ".")
-            for module in HTTP_MODULES
+        receiver = node.func
+        while isinstance(receiver, ast.Attribute):
+            receiver = receiver.value
+        bound = isinstance(receiver, ast.Name) and receiver.id in self.names
+        if (
+            bound
+            and called not in CLIENT_FACTORIES
+            and any(
+                called == module or called.startswith(module + ".")
+                for module in HTTP_MODULES
+            )
         ):
             self.sites.append(site(self.path, symbol, "http", operation))
         elif called.rsplit(".", 1)[-1] in RAW_GIT:
@@ -242,7 +250,8 @@ def make_sites(path, source):
         elif match := re.match(r"^([^\s:#=][^:#=]*?):(?!=)", line):
             result.extend(shell_sites(path, symbol, "\n".join(lines)))
             symbol = match[1].strip()
-            lines = []
+            _, separator, recipe = line[match.end() :].partition(";")
+            lines = [recipe] if separator else []
     result.extend(shell_sites(path, symbol, "\n".join(lines)))
     return result
 
