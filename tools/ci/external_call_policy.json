@@ -281,7 +281,6 @@
     ["packages/aitm-core/src/aitm_core/verification/receipts.py", "VerificationReceipt.retain", "filesystem", "fdc9b8753e4ae875c19a0cf273282e230898388f9ed9fad500f8a8d3a07057df"],
     ["packages/aitm-core/src/aitm_core/verification/run.py", "run_verification", "filesystem", "632f5ef6c04f125b9220540fb45a5aa23fd190c55d7e7af5a2dc2a5b8aa8d7b9"],
     ["packages/aitm-core/src/aitm_core/verification/run.py", "run_verification", "filesystem", "cc3a43c25697817b2cf1b4c69aa8c0f7842fb0bfb8f344a826552a60bcd67484"],
-    ["packages/aitm-core/src/aitm_core/verification/run.py", "run_verification.start", "process", "af3b5f8e614656f483b412f4d8736f5a47975a0440714bb250f39d14c9a688c2"],
     ["packages/aitm-usage/src/aitm_usage/_isolated_qualification.py", "_Issuer._verify_owner", "filesystem", "2300ec1ad6b1ec9fd6175bc0acb17537ac18b0996fef6301f1f92ec109ee0163"],
     ["packages/aitm-usage/src/aitm_usage/_isolated_qualification.py", "_Issuer._verify_owner", "filesystem", "29ce228f41082cbaa17df7cfc1b445bb74814af0ef6770eb07f0e9f85cb10023"],
     ["packages/aitm-usage/src/aitm_usage/_isolated_qualification.py", "_Issuer._verify_owner", "filesystem", "7d5a49707e4801411e5fe8a1de3d149d1c0376c7c3932c2e08ccb839be03c0e4"],
@@ -698,7 +697,7 @@
     ["tools/story_dashboard/snapshot.py", "main", "filesystem", "55dce3e7e5375f4dd8e53f09d5f91e9d27a17ab936ff23f4102418d85d1d7f3e"],
     ["tools/story_dashboard/snapshot.py", "main", "filesystem", "7f8492ad27b11def9f8bffa8aea0180c657a9152ccc4f6a4269a7601584575c2"]
   ],
-  "adapters": [{"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."}, {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."}],
+  "adapters": [{"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."}, {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."}, {"boundary": ["packages/aitm-core/src/aitm_core/verification/process.py", "NativeVerificationProcess.start", "process"], "reason": "Core verification process adapter owns launching the selected executable and process group."}, {"boundary": ["packages/aitm-core/src/aitm_core/verification/process.py", "NativeVerificationProcess._capture", "filesystem"], "reason": "Core verification process adapter owns bounded reads from its two child pipes."}],
   "runner": [
     {"site": [".github/workflows/ci.yml", "collect-evidence/custody", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
     {"site": [".github/workflows/ci.yml", "file-checks/Check tracked files and external call policy", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},

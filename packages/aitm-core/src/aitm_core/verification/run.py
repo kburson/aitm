@@ -3,7 +3,6 @@
 from hashlib import file_digest
 from json import dumps
 from pathlib import Path
-from subprocess import DEVNULL, Popen
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -25,6 +24,10 @@ from aitm_core.store.objects import GitCommandError
 from aitm_core.store.workspace import BindingConflict, Workspace
 from aitm_core.verification.capture import _discard, capture_inputs
 from aitm_core.verification.lanes import LaunchResources, select_lane
+from aitm_core.verification.process import (
+    NativeVerificationProcess,
+    VerificationProcess,
+)
 from aitm_core.verification.provision import provision, validate_environment
 from aitm_core.verification.receipts import VerificationReceipt
 from aitm_core.verification.selection import resolve_test_selection
@@ -62,6 +65,7 @@ def run_verification(
     session: str,
     *,
     ports: ServicePorts = ServicePorts(),
+    process_runner: VerificationProcess | None = None,
 ) -> CommandResult:
     operation = uuid4().hex
 
@@ -165,21 +169,18 @@ def run_verification(
             receipt_path = directory / "receipt.json"
 
             def start(_request):
-                with stdout.open("xb") as out, stderr.open("xb") as err:
-                    process = Popen(
-                        launch.argv,
-                        cwd=launch.cwd,
-                        env=launch.environment,
-                        stdin=DEVNULL,
-                        stdout=out,
-                        stderr=err,
-                        start_new_session=True,
-                    )
+                runner = (
+                    process_runner
+                    if process_runner is not None
+                    else NativeVerificationProcess()
+                )
+                finish = runner.start(launch, stdout, stderr)
 
                 def wait():
-                    code = process.wait()
+                    process = finish()
+                    code = process.returncode
                     verdict = "passed" if code == 0 else "failed"
-                    if not inputs_current():
+                    if process.failure is not None or not inputs_current():
                         verdict = "diagnostic"
                     receipt = VerificationReceipt(
                         request=request,
