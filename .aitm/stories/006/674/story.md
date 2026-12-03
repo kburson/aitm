@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 674
 title: "[External adapters H08] Retain a focused pinned offline gh attestation check"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/674"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [667]
 created: "2026-12-02T14:37:01Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T04:47:10Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
