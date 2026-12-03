@@ -42,3 +42,5 @@ Primary locations: packages/aitm-core/src/aitm_core/store/gate.py, packages/aitm
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T05:14:16Z` and the exact landed tree.
