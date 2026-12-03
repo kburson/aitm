@@ -98,9 +98,36 @@ def test_confined_reads_and_publication(tmp_path, monkeypatch):
         filesystem.finish_claim(root, pending, "completed.json", b"changed")
     assert filesystem.read(root, completed) is None
 
+    # Replace the pending entry after observation at the publication boundary.
+    replacement = root / "replacement"
+    replacement.write_bytes(b"changed pending")
+    link = os.link
+
+    def switch_pending(source, target_name, **kwargs):
+        if target_name == "completed.json":
+            replacement.replace(root / pending)
+        return link(source, target_name, **kwargs)
+
+    with monkeypatch.context() as context:
+        context.setattr(os, "link", switch_pending)
+        with pytest.raises(BindingConflict, match="differ"):
+            filesystem.finish_claim(root, pending, "completed.json", payload)
+    assert (root / pending).read_bytes() == b"changed pending"
+    assert (root / completed).read_bytes() == payload
+    (root / pending).unlink()
+    filesystem.stage_claim(root, pending, payload)
+    filesystem.finish_claim(root, pending, "completed.json", payload)
+    assert filesystem.read(root, pending) is None
+    (root / completed).unlink()
+    filesystem.stage_claim(root, pending, payload)
+
     # Interrupt cleanup after publishing the completed name, then retry.
-    def interrupted_unlink(*args, **kwargs):
-        raise OSError("cleanup interrupted")
+    unlink = os.unlink
+
+    def interrupted_unlink(name, **kwargs):
+        if name == "pending.json":
+            raise OSError("cleanup interrupted")
+        unlink(name, **kwargs)
 
     with monkeypatch.context() as context:
         context.setattr(os, "unlink", interrupted_unlink)

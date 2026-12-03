@@ -32,6 +32,11 @@ class MemoryClaims(PosixWorkspaceFilesystem):
             return self.claims.get((root, path))
         return super().read(root, path)
 
+    def has_entry(self, root, path):
+        if path.startswith("implementation-claims/"):
+            return (root, path) in self.claims
+        return super().has_entry(root, path)
+
     def read_stable(self, root, path):
         if not path.startswith("implementation-claims/"):
             return super().read_stable(root, path)
@@ -103,8 +108,14 @@ def test_installed_recovery_replays_every_implementer(
     raw = filesystem.read(workspace.state, claim_path)
     assert raw == (dumps(loads(raw), sort_keys=True) + "\n").encode()
     assert binding_history.ImplementationClaim.model_validate_json(raw).prior == first
-    with pytest.raises(BindingConflict, match="awaits verification"):
-        workspace.lookup(first.scope)
+
+    def reject_read(*_args):
+        pytest.fail("lookup should check the pending name without reading its bytes")
+
+    with monkeypatch.context() as context:
+        context.setattr(filesystem, "read_stable", reject_read)
+        with pytest.raises(BindingConflict, match="awaits verification"):
+            workspace.lookup(first.scope)
 
     def lost_ack(*operation_args, **operation_kwargs):
         published = transact(*operation_args, **operation_kwargs)

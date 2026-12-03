@@ -41,6 +41,8 @@ class WorkspaceFilesystem(Protocol):
 
     def list_files(self, root: Path, prefix: str) -> tuple[str, ...]: ...
 
+    def has_entry(self, root: Path, path: str) -> bool: ...
+
     def stage_claim(self, root: Path, path: str, data: bytes) -> None: ...
 
     def finish_claim(
@@ -116,6 +118,25 @@ class PosixWorkspaceFilesystem:
         with self._parent(root, path) as (directory, name):
             return self._read_at(directory, name, stable=True)
 
+    @contextmanager
+    def _staged(self, parent: int, data: bytes, mode: int):
+        temporary = f".aitm-bind-{uuid4().hex}"
+        descriptor = os.open(
+            temporary,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            mode,
+            dir_fd=parent,
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            yield temporary
+        finally:
+            with suppress(FileNotFoundError):
+                os.unlink(temporary, dir_fd=parent)
+
     def materialize(
         self,
         root: Path,
@@ -128,18 +149,7 @@ class PosixWorkspaceFilesystem:
         if self.read(root, path) == data:
             return
         with self._parent(root, path, create=True) as (parent, name):
-            temporary = f".aitm-bind-{uuid4().hex}"
-            descriptor = os.open(
-                temporary,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                mode,
-                dir_fd=parent,
-            )
-            try:
-                with os.fdopen(descriptor, "wb") as stream:
-                    stream.write(data)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+            with self._staged(parent, data, mode) as temporary:
                 if observed is not None:
                     self._replace(root, parent, temporary, name, path, observed)
                 else:
@@ -156,9 +166,14 @@ class PosixWorkspaceFilesystem:
                         raise BindingConflict(
                             f"Existing workspace bytes differ at {path}."
                         ) from error
-            finally:
-                with suppress(FileNotFoundError):
-                    os.unlink(temporary, dir_fd=parent)
+
+    def has_entry(self, root: Path, path: str) -> bool:
+        try:
+            with self._parent(root, path) as (directory, name):
+                os.stat(name, dir_fd=directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+        return True
 
     def stage_claim(self, root: Path, path: str, data: bytes) -> None:
         self.materialize(root, path, data, 0o600)
@@ -175,17 +190,19 @@ class PosixWorkspaceFilesystem:
             if pending == completed:
                 raise ValueError("Expected distinct pending and completed names.")
             self._check_claim(parent, pending, observed)
-            self._verify_parent(root, path, parent)
-            try:
-                os.link(
-                    pending,
-                    completed,
-                    src_dir_fd=parent,
-                    dst_dir_fd=parent,
-                    follow_symlinks=False,
-                )
-            except FileExistsError:
-                pass
+            # Publish the observed bytes independently of the mutable pending name.
+            with self._staged(parent, observed, 0o600) as temporary:
+                self._verify_parent(root, path, parent)
+                try:
+                    os.link(
+                        temporary,
+                        completed,
+                        src_dir_fd=parent,
+                        dst_dir_fd=parent,
+                        follow_symlinks=False,
+                    )
+                except FileExistsError:
+                    pass
             self._check_claim(parent, completed, observed)
             # A restart may see both names if cleanup was interrupted.
             os.fsync(parent)

@@ -138,7 +138,7 @@ class Workspace:
 
     def lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
         path = self._claim_path(scope).relative_to(self.state).as_posix()
-        if self._read_binding_bytes(path) is not None:
+        if self.filesystem.has_entry(self.state, path):
             raise BindingConflict(
                 "An implementation binding handoff awaits verification."
             )
