@@ -1,9 +1,7 @@
 """Bind public native review provenance to C24 replay and C57 acceptance."""
 
 import json
-import os
 import re
-from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from hashlib import sha1, sha256
 from pathlib import Path
@@ -37,8 +35,14 @@ from aitm_core.reviews.portable import (
     ReconstructedReview,
     ReviewError,
     ReviewPath,
-    _read_original,
-    reconstruct_bundle,
+    _open_review,
+    _read_regular,
+    _reconstruct,
+)
+from aitm_core.store.bundle_filesystem import (
+    BUNDLE_FILESYSTEM,
+    BundleFilesystem,
+    BundleReader,
 )
 
 _REVIEW_ID = Annotated[str, Field(pattern=r"^review-[a-z0-9-]+$")]
@@ -340,18 +344,10 @@ def map_native(originals: tuple[Original, ...]) -> PortableFacts:
     )
 
 
-def _read_nested(root: Path, path: str) -> Original:
-    components = _PATH.validate_python(path, strict=True).split("/")
-    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+def _read_nested(directory: BundleReader, path: str) -> Original:
+    path = _PATH.validate_python(path, strict=True)
     try:
-        with ExitStack() as stack:
-            fd = os.open(root, flags)
-            stack.callback(os.close, fd)
-            for component in components[:-1]:
-                fd = os.open(component, flags, dir_fd=fd)
-                stack.callback(os.close, fd)
-            raw = _read_original(fd, components[-1], [])
-            return Original(path, raw)
+        return Original(path, _read_regular(directory, path))
     except OSError as error:
         raise ReviewError(f"unsafe or missing native source: {path}") from error
 
@@ -428,7 +424,7 @@ def _bind_turn(
 
 
 def _bind_bundle(
-    root: Path, record: ReconstructedReview, header: dict
+    directory: BundleReader, record: ReconstructedReview, header: dict
 ) -> tuple[ReconstructedReview, PortableFacts]:
     originals = {item.name: item for item in record.originals}
     turns = []
@@ -447,7 +443,7 @@ def _bind_bundle(
         header.get("native_review_id"), strict=True
     )
     path = str(Path(first).with_name(f"{review_id}-review-manifest.md"))
-    manifest = _read_nested(root, path)
+    manifest = _read_nested(directory, path)
     if header.get("native_manifest_digest", manifest.raw_digest) != manifest.raw_digest:
         raise ReviewError("native manifest hash mismatch")
     native_originals = {path: manifest}
@@ -456,7 +452,7 @@ def _bind_bundle(
             source = _PATH.validate_python(value["native_source"], strict=True)
             if source in native_originals:
                 raise ReviewError("ambiguous native response reference")
-            native_originals[source] = _read_nested(root, source)
+            native_originals[source] = _read_nested(directory, source)
     facts = map_native(tuple(native_originals.values()))
     if header.get("native_finalization_commit") is None:
         raise ReviewError("native bundle lacks a retained finalization reference")
@@ -512,21 +508,27 @@ def _bind_bundle(
     )
 
 
-def validate_bundle(folder: Path | str, policy: ReviewPolicy) -> ValidatedBundle:
+def validate_bundle(
+    folder: Path | str,
+    policy: ReviewPolicy,
+    *,
+    filesystem: BundleFilesystem | None = None,
+) -> ValidatedBundle:
     """Validate portable evidence and any claimed native origin without mutating originals."""
-    root = Path(folder)
-    record = reconstruct_bundle(root)
-    try:
-        manifest = next(
-            item for item in record.originals if item.name == "review-manifest.md"
-        )
-        claims = _parse(manifest.raw).header
-        native = None
-        if "native_review_id" in claims or claims.get("native_status") is not None:
-            record, native = _bind_bundle(root, record, claims)
-        validated = validate_review(record, policy)
-    except (DocumentError, ValidationError) as error:
-        raise ReviewError("invalid native source or timing provenance") from error
+    selected = BUNDLE_FILESYSTEM if filesystem is None else filesystem
+    with _open_review(folder, selected) as directory:
+        record = _reconstruct(directory, selected)
+        try:
+            manifest = next(
+                item for item in record.originals if item.name == "review-manifest.md"
+            )
+            claims = _parse(manifest.raw).header
+            native = None
+            if "native_review_id" in claims or claims.get("native_status") is not None:
+                record, native = _bind_bundle(directory, record, claims)
+            validated = validate_review(record, policy)
+        except (DocumentError, ValidationError) as error:
+            raise ReviewError("invalid native source or timing provenance") from error
     return ValidatedBundle(
         validated.record, validated.level, validated.assurance, native
     )
