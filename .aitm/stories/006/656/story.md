@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 656
 title: "[External adapters G09] Provide a trusted CI Git adapter and switch read-only callers"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/656"
 parent: 642
 children: []
 blocking: [673, 688, 690, 694]
 blocked-by: [645]
 created: "2026-12-02T14:36:50Z"
-updated: "2026-12-03T03:30:25Z"
+updated: "2026-12-03T03:45:05Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
