@@ -1,0 +1,615 @@
+"""Unit contracts for private backup file handling and publication."""
+
+import errno
+import hashlib
+import hmac
+import json
+import os
+import sqlite3
+import stat
+from contextlib import nullcontext
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import UUID
+
+import pytest
+
+from aitm_usage import backup as recovery
+from aitm_usage import ledger as storage
+from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
+from aitm_usage.types import LedgerView
+
+_PROJECT = UUID(int=638)
+_KEY = bytes(range(32))
+_SEQUENCE = 7
+_SCHEMA = 1
+_IDENTITY = LedgerIdentity(
+    _PROJECT, "sha256:" + hashlib.sha256(_KEY).hexdigest(), _SCHEMA
+)
+_REGISTRATION = b'{"registration":"private fixture"}\n'
+_ANCHOR_ID = UUID(int=37)
+_PROPOSAL = f"{recovery.ANCHORS_NAME}/{_ANCHOR_ID}.json"
+_ATTESTATION = f"{recovery.ANCHORS_NAME}/{_ANCHOR_ID}.3.attested"
+_ANCHOR_BYTES = (
+    (_PROPOSAL, b"private proposal"),
+    (_ATTESTATION, b"commit attestation"),
+)
+_SNAPSHOT = b"snapshot at sequence seven"
+_COMPETITOR = b"other publisher's bytes"
+_FILE_BYTES = b"x" * (1024 * 1024) + b"last chunk"
+
+
+def _observe_os(monkeypatch, **observations):
+    monkeypatch.setattr(recovery, "os", SimpleNamespace(**(vars(os) | observations)))
+
+
+def _write_private(path, contents):
+    path.write_bytes(contents)
+    path.chmod(0o600)
+
+
+def _assert_closed(fd):
+    with pytest.raises(OSError) as error:
+        os.fstat(fd)
+    assert error.value.errno == errno.EBADF
+
+
+@pytest.fixture
+def private_root(tmp_path, monkeypatch):
+    root = tmp_path.resolve()
+    root.chmod(0o700)
+    outer = {parent: (-1, index) for index, parent in enumerate(reversed(root.parents))}
+
+    def ancestry(path, *, directory, allow_missing=False):
+        assert path.is_relative_to(root), f"unexpected path outside test root: {path}"
+        assert ".." not in path.parts
+        identities = []
+        for item in (*reversed(path.parents), path):
+            if item in outer:
+                identities.append(outer[item])
+                continue
+            try:
+                info = item.lstat()
+            except FileNotFoundError:
+                if allow_missing:
+                    break
+                raise LedgerError("Pinned private test path disappeared") from None
+            storage._private(info, directory=item != path or directory)
+            identities.append((info.st_dev, info.st_ino))
+        return tuple(identities)
+
+    def acl(target, *, ancestor=False):
+        if isinstance(target, int):
+            os.fstat(target)
+        else:
+            assert target.is_relative_to(root), f"unexpected ACL path: {target}"
+
+    monkeypatch.setattr(storage, "_validated_path", ancestry)
+    monkeypatch.setattr(recovery, "_validated_path", ancestry)
+    monkeypatch.setattr(storage, "check_private_acl", acl)
+    return root
+
+
+@pytest.mark.parametrize(
+    "path",
+    [Path("relative"), Path("/project/../alias"), Path("/")],
+    ids=["relative", "parent-component", "root"],
+)
+def test_backup_rejects_noncanonical_destination_before_opening_store(
+    private_root, monkeypatch, path
+):
+    def unexpected_pin(path):
+        pytest.fail(f"invalid destination reached store pin: {path}")
+
+    monkeypatch.setattr(recovery, "_pin_directory", unexpected_pin)
+    live = Ledger(private_root / "live", _IDENTITY, _KEY)
+    with pytest.raises(recovery.BackupError, match="absolute canonical backup path"):
+        recovery.backup(live, path)
+    assert list(private_root.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "case", ["stable", "public", "replaced-inode", "changed-metadata"]
+)
+def test_copy_file_checks_descriptor_and_final_name(private_root, monkeypatch, case):
+    source_dir = private_root / "source"
+    source_dir.mkdir(mode=0o700)
+    source = source_dir / "key"
+    destination = private_root / "copy"
+    _write_private(source, _FILE_BYTES)
+    if case == "public":
+        source.chmod(0o644)
+    opened = []
+    original = source.stat()
+
+    def observe_open(path, flags, *args, **kwargs):
+        if path == source.name:
+            assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+            assert kwargs == {"dir_fd": pin.fd}
+        else:
+            assert path == destination
+        fd = os.open(path, flags, *args, **kwargs)
+        opened.append(fd)
+        return fd
+
+    def stat_after_copy(name, *, dir_fd, follow_symlinks):
+        assert (name, dir_fd, follow_symlinks) == (source.name, pin.fd, False)
+        assert destination.read_bytes() == _FILE_BYTES
+        if case == "replaced-inode":
+            source.rename(source.with_name("original"))
+            _write_private(source, _FILE_BYTES)
+        info = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+        if case == "replaced-inode":
+            return SimpleNamespace(
+                st_dev=info.st_dev,
+                st_ino=info.st_ino,
+                st_size=original.st_size,
+                st_mtime_ns=original.st_mtime_ns,
+                st_ctime_ns=original.st_ctime_ns,
+            )
+        if case == "changed-metadata":
+            return SimpleNamespace(
+                st_dev=info.st_dev,
+                st_ino=info.st_ino,
+                st_size=info.st_size,
+                st_mtime_ns=info.st_mtime_ns + 1,
+                st_ctime_ns=info.st_ctime_ns,
+            )
+        return info
+
+    _observe_os(monkeypatch, open=observe_open, stat=stat_after_copy)
+    with recovery._pin_directory(source_dir) as pin:
+        if case == "stable":
+            digest = recovery._copy_file(pin, source.name, destination)
+            assert digest == hashlib.sha256(_FILE_BYTES).hexdigest()
+            assert recovery._file_digest(destination) == digest
+        elif case == "public":
+            with pytest.raises(LedgerError, match="Unsafe private"):
+                recovery._copy_file(pin, source.name, destination)
+        else:
+            with pytest.raises(recovery.BackupError, match="changed during copy"):
+                recovery._copy_file(pin, source.name, destination)
+        for fd in opened:
+            _assert_closed(fd)
+    assert source.read_bytes() == _FILE_BYTES
+    if case == "public":
+        assert not destination.exists()
+        assert len(opened) == 1
+    else:
+        assert destination.read_bytes() == _FILE_BYTES
+        assert stat.S_IMODE(destination.stat().st_mode) == 0o600
+        assert len(opened) == 2
+
+
+@pytest.mark.parametrize("kind", ["regular", "symlink"])
+def test_create_file_never_replaces_existing_private_bytes(private_root, kind):
+    original = private_root / "original"
+    _write_private(original, _COMPETITOR)
+    target = original
+    if kind == "symlink":
+        target = private_root / "link"
+        target.symlink_to(original)
+    with pytest.raises(FileExistsError):
+        with recovery._create_file(target):
+            pytest.fail("existing entry was opened for output")
+    assert original.read_bytes() == _COMPETITOR
+    if kind == "symlink":
+        assert target.is_symlink()
+
+
+@pytest.mark.parametrize("case", ["existing", "missing-parent", "parent-replaced"])
+def test_publication_parent_closes_wrong_descriptor_and_preserves_destination(
+    private_root, monkeypatch, case
+):
+    store = private_root / "live-store"
+    store.mkdir(mode=0o700)
+    parent = private_root / "parent"
+    replacement = private_root / "replacement"
+    replacement.mkdir(mode=0o700)
+    marker = replacement / "marker"
+    _write_private(marker, _COMPETITOR)
+    destination = parent / "export"
+    if case != "missing-parent":
+        parent.mkdir(mode=0o700)
+    if case == "existing":
+        destination.mkdir(mode=0o700)
+        _write_private(destination / "marker", _COMPETITOR)
+    opened = []
+
+    def open_parent(path, flags):
+        assert path == parent
+        assert flags == os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        original = parent.with_name("original-parent")
+        parent.rename(original)
+        replacement.rename(parent)
+        fd = os.open(path, flags)
+        opened.append(fd)
+        return fd
+
+    _observe_os(monkeypatch, open=open_parent)
+    reason = "parent changed" if case == "parent-replaced" else "must be new"
+    with recovery._pin_directory(store) as pin:
+        with pytest.raises(recovery.BackupError, match=reason):
+            with recovery._publication_parent(destination, pin):
+                pytest.fail("unsafe parent yielded a descriptor")
+    if case == "parent-replaced":
+        (fd,) = opened
+        _assert_closed(fd)
+        marker = parent / "marker"
+    else:
+        assert not opened
+    assert marker.read_bytes() == _COMPETITOR
+    if case == "existing":
+        assert (destination / "marker").read_bytes() == _COMPETITOR
+    else:
+        assert not destination.exists()
+
+
+def test_publication_parent_refuses_destination_inside_live_store(
+    private_root, monkeypatch
+):
+    store = private_root / "live-store"
+    store.mkdir(mode=0o700)
+    destination = store / "export"
+
+    def open_parent(*args, **kwargs):
+        pytest.fail("overlapping destination reached parent open")
+
+    _observe_os(monkeypatch, open=open_parent)
+    with recovery._pin_directory(store) as pin:
+        with pytest.raises(
+            recovery.BackupError, match="overlaps a replaceable directory"
+        ):
+            with recovery._publication_parent(destination, pin):
+                pytest.fail("overlapping destination yielded a descriptor")
+
+    assert not destination.exists()
+
+
+@dataclass
+class _SnapshotConnection:
+    path: Path
+    closed: bool = False
+
+    def close(self):
+        self.closed = True
+
+
+class _Reader:
+    def execute(self, sql):
+        assert sql == "SELECT COALESCE(MAX(sequence), 0) FROM commits"
+        return SimpleNamespace(fetchone=lambda: (_SEQUENCE,))
+
+    def backup(self, copy):
+        assert not copy.closed
+        assert stat.S_IMODE(copy.path.stat().st_mode) == 0o600
+        assert copy.path.read_bytes() == b""
+        copy.path.write_bytes(_SNAPSHOT)
+
+
+@dataclass
+class _Publication:
+    live: Ledger
+    destination: Path
+    case: str
+    connections: list[_SnapshotConnection] = field(default_factory=list)
+    move_attempts: list[tuple[str, str]] = field(default_factory=list)
+    observed_manifest: bytes | None = None
+    manifest_conflict: bytes | None = None
+
+
+def _fixture_manifest(*, with_anchor=False):
+    files = {
+        "registration.json": _REGISTRATION,
+        "state/pseudonym.key": _PROJECT.bytes + _KEY,
+        "state/usage.sqlite3": _SNAPSHOT,
+    }
+    if with_anchor:
+        files.update(_ANCHOR_BYTES)
+    body = {
+        "format": "aitm-usage.backup/v1",
+        "project_id": str(_PROJECT),
+        "key_id": _IDENTITY.key_id,
+        "schema_version": _SCHEMA,
+        "sequence": _SEQUENCE,
+        "files": {
+            name: hashlib.sha256(data).hexdigest() for name, data in files.items()
+        },
+    }
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n"
+    digest = hmac.digest(
+        _KEY,
+        b"aitm-usage/source-ref/v1\0"
+        + _PROJECT.bytes
+        + b"collector-backup-manifest\0"
+        + canonical.encode(),
+        "sha256",
+    )
+    tag = hmac.digest(
+        _KEY, b"aitm-usage/source-proof/v1\0" + _PROJECT.bytes + digest, "sha256"
+    )
+    body["proof"] = f"hmac-sha256:{digest.hex()}:{tag.hex()}"
+    manifest = (json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    return files, manifest
+
+
+@pytest.fixture
+def publication(private_root, monkeypatch, request):
+    case = request.param
+    live = Ledger(private_root / "live", _IDENTITY, _KEY)
+    live.root.mkdir(mode=0o700)
+    live_store = live.database_path.parent
+    live_store.mkdir(mode=0o700)
+    _write_private(live.database_path, b"unmodified live database")
+    for suffix in ("-wal", "-shm"):
+        _write_private(live_store / (recovery.DATABASE_NAME + suffix), b"live-sidecar")
+    key = b"z" * 32 if case == "key-changed" else _KEY
+    _write_private(live_store / recovery.KEY_NAME, _PROJECT.bytes + key)
+    _write_private(live.root / recovery.REGISTRATION_NAME, _REGISTRATION)
+    if case == "success-with-anchor":
+        (live.root / recovery.ANCHORS_NAME).mkdir(mode=0o700)
+        for name, data in _ANCHOR_BYTES:
+            _write_private(live.root / name, data)
+    destination = private_root / "export"
+    result = _Publication(live, destination, case)
+    expected_parent = destination.parent.stat()
+
+    def check_stage(root):
+        assert root.name == "snapshot"
+        assert root.parent.parent == private_root
+        assert root.parent.name.startswith(".usage-backup-")
+
+    def connect(path):
+        check_stage(path.parent.parent)
+        assert path.name == recovery.DATABASE_NAME
+        if case == "sqlite-error":
+            raise sqlite3.OperationalError("snapshot connection is unavailable")
+        connection = _SnapshotConnection(path)
+        result.connections.append(connection)
+        return connection
+
+    def reader(ledger):
+        assert ledger is live
+        return nullcontext(_Reader())
+
+    def candidate(root, identity):
+        check_stage(root)
+        assert identity == _IDENTITY
+        database = root / recovery._DATABASE
+        assert database.read_bytes() == _SNAPSHOT
+        for suffix in ("-wal", "-shm"):
+            _write_private(database.with_suffix(".sqlite3" + suffix), b"staged-sidecar")
+        _write_private(root / recovery.LOCK_NAME, b"staged-lock")
+        return Ledger(root, identity, _KEY)
+
+    def as_of(ledger):
+        check_stage(ledger.root)
+        sequence = _SEQUENCE + (case == "cutoff-changed")
+        return LedgerView(_PROJECT, sequence, (), ())
+
+    def load_registration(ledger):
+        check_stage(ledger.root)
+        assert (ledger.root / "registration.json").read_bytes() == _REGISTRATION
+
+    def publish_file(directory, name, contents):
+        if directory.path.name == recovery.ANCHORS_NAME:
+            check_stage(directory.path.parent)
+            assert case == "success-with-anchor"
+            assert name in {Path(item).name for item, _ in _ANCHOR_BYTES}
+        else:
+            check_stage(directory.path)
+            assert name in ("manifest.json", "registration.json")
+        target = directory.path / name
+        if name == "manifest.json":
+            result.observed_manifest = contents
+            if case == "manifest-exists":
+                _write_private(target, _COMPETITOR)
+        try:
+            with target.open("xb") as output:
+                output.write(contents)
+        except FileExistsError:
+            result.manifest_conflict = target.read_bytes()
+            return False
+        target.chmod(0o600)
+        if name == "manifest.json":
+            changed_paths = {
+                "snapshot-changed": directory.path,
+                "store-changed": directory.path / recovery.STORE_NAME,
+            }
+            if case in changed_paths:
+                changed_paths[case].chmod(0o755)
+        return True
+
+    def move_snapshot(source_fd, source, parent, name):
+        result.move_attempts.append((source, name))
+        assert (source, name) == ("snapshot", destination.name)
+        assert os.path.samestat(os.fstat(parent), expected_parent)
+        (work,) = private_root.glob(".usage-backup-*")
+        assert os.path.samestat(os.fstat(source_fd), work.stat())
+        if case == "native-error":
+            raise recovery.HostFilesystemError("no supported native operation")
+        snapshot = work / source
+        assert (snapshot / "manifest.json").read_bytes() == result.observed_manifest
+        if case in ("competing-publication", "published-path-changed"):
+            destination.mkdir(mode=0o700)
+            _write_private(destination / "competitor", _COMPETITOR)
+            return case == "published-path-changed"
+        snapshot.rename(destination)
+        return True
+
+    def parent_fstat(fd):
+        info = os.fstat(fd)
+        if (
+            case == "parent-changed"
+            and result.observed_manifest is not None
+            and os.path.samestat(info, expected_parent)
+        ):
+            return live.root.stat()
+        return info
+
+    if case == "success-with-anchor":
+        # Anchor selection has its own tests. Keep authority copying and hashing real.
+        def authority_names(ledger, view):
+            check_stage(ledger.root)
+            assert view.sequence == _SEQUENCE
+            return (recovery.REGISTRATION_NAME, _PROPOSAL, _ATTESTATION)
+
+        monkeypatch.setattr(recovery, "_authority_names", authority_names)
+
+    if case == "staging-changed":
+        check_pin = storage._PinnedPath.check
+
+        def check(pin):
+            if result.observed_manifest is not None and pin.path.name.startswith(
+                ".usage-backup-"
+            ):
+                raise LedgerError("Staging pin changed")
+            check_pin(pin)
+
+        monkeypatch.setattr(storage._PinnedPath, "check", check)
+
+    if case == "overlap-at-recheck":
+        validated_path = recovery._validated_path
+
+        def observe_ancestry(path, *, directory, allow_missing=False):
+            if path == destination and result.observed_manifest is not None:
+                path = live_store / destination.name
+            return validated_path(
+                path, directory=directory, allow_missing=allow_missing
+            )
+
+        monkeypatch.setattr(recovery, "_validated_path", observe_ancestry)
+
+    _observe_os(monkeypatch, fstat=parent_fstat)
+    monkeypatch.setattr(
+        recovery, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
+    )
+    monkeypatch.setattr(Ledger, "reader", reader)
+    monkeypatch.setattr(Ledger, "as_of", as_of)
+    monkeypatch.setattr(recovery, "_candidate", candidate)
+    monkeypatch.setattr(recovery, "load_registration", load_registration)
+    monkeypatch.setattr(recovery, "_publish", publish_file)
+    monkeypatch.setattr(recovery, "publish_noreplace", move_snapshot)
+    return result
+
+
+@pytest.mark.parametrize(
+    "publication", ["success", "success-with-anchor"], indirect=True
+)
+def test_backup_publishes_exact_snapshot_authority_manifest_and_receipt(publication):
+    receipt = recovery.backup(publication.live, publication.destination)
+
+    files, manifest = _fixture_manifest(
+        with_anchor=publication.case == "success-with-anchor"
+    )
+    expected = {**files, "manifest.json": manifest}
+    assert {
+        str(path.relative_to(publication.destination)): path.read_bytes()
+        for path in publication.destination.rglob("*")
+        if path.is_file()
+    } == expected
+    assert receipt.as_dict() == {
+        "project_id": str(_PROJECT),
+        "key_id": _IDENTITY.key_id,
+        "schema_version": _SCHEMA,
+        "sequence": _SEQUENCE,
+        "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    (connection,) = publication.connections
+    assert connection.closed
+    assert publication.observed_manifest == manifest
+    assert publication.move_attempts == [("snapshot", "export")]
+    assert publication.live.database_path.read_bytes() == b"unmodified live database"
+    assert not list(publication.destination.parent.glob(".usage-backup-*"))
+
+
+@pytest.mark.parametrize(
+    ("publication", "message"),
+    [
+        ("key-changed", "pseudonym key changed"),
+        ("cutoff-changed", "snapshot cutoff changed"),
+        ("sqlite-error", "Invalid private backup source or destination"),
+        ("manifest-exists", "manifest staging already exists"),
+        ("staging-changed", "Invalid private backup source or destination"),
+        ("snapshot-changed", "Invalid private backup source or destination"),
+        ("store-changed", "Invalid private backup source or destination"),
+        ("parent-changed", "destination parent changed"),
+        ("overlap-at-recheck", "overlaps a replaceable directory"),
+        ("native-error", "Unable to publish private backup"),
+        ("competing-publication", "Unable to publish private backup"),
+        ("published-path-changed", "Published backup path changed"),
+    ],
+    indirect=["publication"],
+)
+def test_backup_refusal_leaves_no_export_and_preserves_competing_bytes(
+    publication, message
+):
+    with pytest.raises(recovery.BackupError, match=message):
+        recovery.backup(publication.live, publication.destination)
+
+    case = publication.case
+    assert not list(publication.destination.parent.glob(".usage-backup-*"))
+    assert publication.live.database_path.read_bytes() == b"unmodified live database"
+    assert (publication.live.root / "registration.json").read_bytes() == _REGISTRATION
+    if case in ("key-changed", "cutoff-changed", "sqlite-error"):
+        assert publication.observed_manifest is None
+    else:
+        assert publication.observed_manifest == _fixture_manifest()[1]
+    if case in ("key-changed", "sqlite-error"):
+        assert publication.connections == []
+    else:
+        (connection,) = publication.connections
+        assert connection.closed
+    if case == "manifest-exists":
+        assert publication.manifest_conflict == _COMPETITOR
+    if case in ("competing-publication", "published-path-changed"):
+        assert [path.name for path in publication.destination.iterdir()] == [
+            "competitor"
+        ]
+        assert (publication.destination / "competitor").read_bytes() == _COMPETITOR
+    else:
+        assert not publication.destination.exists()
+    if case in ("native-error", "competing-publication", "published-path-changed"):
+        assert publication.move_attempts == [("snapshot", "export")]
+    else:
+        assert publication.move_attempts == []
+
+
+@pytest.mark.parametrize("native_error", [False, True], ids=["succeeds", "refuses"])
+def test_swap_store_syncs_both_parents_only_after_native_exchange(
+    private_root, monkeypatch, native_error
+):
+    project = private_root / "project"
+    staging = private_root / "staging"
+    project.mkdir(mode=0o700)
+    staging.mkdir(mode=0o700)
+    contents = {project: b"current", staging: b"candidate"}
+    syncs = []
+
+    def exchange(from_fd, from_name, to_fd, to_name):
+        assert (from_fd, from_name) == (staged.fd, "state")
+        assert (to_fd, to_name) == (live.fd, "state")
+        if native_error:
+            raise recovery.HostFilesystemError("native exchange rejected")
+        contents[project], contents[staging] = contents[staging], contents[project]
+
+    def fsync(fd):
+        assert contents == {project: b"candidate", staging: b"current"}
+        syncs.append(fd)
+
+    monkeypatch.setattr(recovery, "exchange_entries", exchange)
+    _observe_os(monkeypatch, fsync=fsync)
+    with (
+        recovery._pin_directory(project) as live,
+        recovery._pin_directory(staging) as staged,
+    ):
+        if native_error:
+            with pytest.raises(recovery.BackupError, match="atomically replace"):
+                recovery._swap_store(live, staged)
+            assert contents == {project: b"current", staging: b"candidate"}
+            assert syncs == []
+        else:
+            recovery._swap_store(live, staged)
+            assert contents == {project: b"candidate", staging: b"current"}
+            assert sorted(syncs) == sorted((staged.fd, live.fd))
