@@ -160,6 +160,23 @@ def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
         assert stored[relative] == hashlib.sha256(path.read_bytes()).hexdigest()
     assert verify_backup(bundle, ledger) == receipt
 
+    occupied = tmp_path / "competing-backup"
+    native = host_fs.private_filesystem
+
+    def occupy_before_publish(source_fd, source, target_fd, target):
+        if source == "snapshot":
+            assert target == occupied.name
+            occupied.mkdir(mode=0o700)
+            (occupied / "winner").write_bytes(b"competing publisher")
+        return native.publish_noreplace(source_fd, source, target_fd, target)
+
+    filesystem = Mock(wraps=native, publish_noreplace=occupy_before_publish)
+    with pytest.raises(BackupError, match="^Unable to publish private backup$"):
+        backup(ledger, occupied, filesystem=filesystem)
+    assert set(occupied.iterdir()) == {occupied / "winner"}
+    assert (occupied / "winner").read_bytes() == b"competing publisher"
+    assert not list(tmp_path.glob(".usage-backup-*"))
+
     original = tmp_path / "original-manifest"
     manifest.rename(original)
     manifest.symlink_to(original)
@@ -1836,11 +1853,13 @@ def test_backup_refuses_output_inside_replaceable_store(
     stage = Mock(side_effect=AssertionError("contained output reached backup staging"))
     monkeypatch.setattr(recovery, "_pin_directory", pin)
     monkeypatch.setattr(recovery, "_validated_path", ancestry)
-    monkeypatch.setattr(recovery, "TemporaryDirectory", stage)
+    filesystem = Mock(wraps=host_fs.private_filesystem, staging_directory_at=stage)
     with pytest.raises(recovery.BackupError, match="overlaps"):
-        recovery.backup(ledger, directory)
-    pin.assert_called_once_with(store)
-    ancestry.assert_called_once_with(directory, directory=True, allow_missing=True)
+        recovery.backup(ledger, directory, filesystem=filesystem)
+    pin.assert_called_once_with(store, filesystem=filesystem)
+    ancestry.assert_called_once_with(
+        directory, directory=True, allow_missing=True, filesystem=filesystem
+    )
     stage.assert_not_called()
 
 
@@ -1874,9 +1893,9 @@ def test_backup_refuses_store_through_physical_path_alias(
     )
     stage = Mock(side_effect=AssertionError("aliased store reached backup staging"))
     monkeypatch.setattr(recovery, "_pin_directory", Mock(return_value=nullcontext(pin)))
-    monkeypatch.setattr(recovery, "TemporaryDirectory", stage)
+    filesystem = Mock(wraps=host_fs.private_filesystem, staging_directory_at=stage)
     with pytest.raises(recovery.BackupError, match="overlaps"):
-        recovery.backup(ledger, destination)
+        recovery.backup(ledger, destination, filesystem=filesystem)
     assert not destination.exists()
     stage.assert_not_called()
 

@@ -274,9 +274,10 @@ def _ensure_private_directory(path: Path) -> None:
         _sync_directory(path.parent)
 
 
-def _sync_directory(path: Path) -> None:
+def _sync_directory(path: Path, *, filesystem: PrivateFilesystem | None = None) -> None:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        _filesystem.sync_directory(path)
+        selected.sync_directory(path)
     except (OSError, HostFilesystemError):
         raise LedgerError("Unable to synchronize private ledger directory") from None
 
@@ -425,15 +426,22 @@ def _database_path(root: Path) -> Path:
     return root / STORE_NAME / DATABASE_NAME
 
 
-def _read_key(root: Path, project_id: UUID, expected: tuple[int, int]) -> bytes:
+def _read_key(
+    root: Path,
+    project_id: UUID,
+    expected: tuple[int, int],
+    *,
+    filesystem: PrivateFilesystem | None = None,
+) -> bytes:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        fd = _filesystem.open_read(_key_path(root))
+        fd = selected.open_read(_key_path(root))
     except (OSError, HostFilesystemError):
         raise LedgerError("Private pseudonym key is unavailable") from None
-    with _filesystem.reader(fd) as handle:
-        info = _filesystem.descriptor_info(handle.fileno())
-        _private(info)
-        _check_acl(fd)
+    with selected.reader(fd) as handle:
+        info = selected.descriptor_info(fd)
+        _private(info, filesystem=filesystem)
+        _check_acl(fd, filesystem=filesystem)
         if _path_id(info) != expected:
             raise LedgerError("Private pseudonym key changed")
         payload = handle.read(16 + KEY_SIZE + 1)
@@ -450,7 +458,9 @@ def _identity(
     )
 
 
-def _state_files(root: Path) -> tuple[tuple[int, int], ...]:
+def _state_files(
+    root: Path, *, filesystem: PrivateFilesystem | None = None
+) -> tuple[tuple[int, int], ...]:
     database = _database_path(root)
     files = (
         database,
@@ -458,7 +468,9 @@ def _state_files(root: Path) -> tuple[tuple[int, int], ...]:
         database.with_name(database.name + "-shm"),
         _key_path(root),
     )
-    return tuple(_path_id(_check_path(path)) for path in files)
+    if filesystem is None:
+        return tuple(_path_id(_check_path(path)) for path in files)
+    return tuple(_path_id(_check_path(path, filesystem=filesystem)) for path in files)
 
 
 def _validate_storage(root: Path, project_id: UUID) -> bytes:

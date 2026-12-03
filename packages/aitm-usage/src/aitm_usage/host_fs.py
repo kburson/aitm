@@ -3,6 +3,8 @@
 import ctypes
 import errno
 import os
+import secrets
+import shutil
 import stat
 import sys
 from collections.abc import Iterator
@@ -312,6 +314,24 @@ class PrivateFilesystem:
         root: Path, *, prefix: str = ".initializing-", delete: bool = True
     ) -> TemporaryDirectory[str]:
         return TemporaryDirectory(prefix=prefix, dir=root, delete=delete)
+
+    @contextmanager
+    def staging_directory_at(
+        self, parent: int, *, prefix: str
+    ) -> Iterator[tuple[str, os.stat_result]]:
+        """Create and clean up a private scratch directory under a pinned parent."""
+        if not shutil.rmtree.avoids_symlink_attacks:
+            raise HostFilesystemError("Confined private staging cleanup is unavailable")
+        name = prefix + secrets.token_hex(16)
+        self.make_directory_at(parent, name)
+        identity = self.entry_info(parent, name)
+        try:
+            yield name, identity
+        finally:
+            current = self.entry_info(parent, name)
+            if not os.path.samestat(identity, current):
+                raise HostFilesystemError("Private staging directory changed")
+            shutil.rmtree(name, dir_fd=parent)
 
     @staticmethod
     def publish_directory(staging: Path, destination: Path) -> None:
