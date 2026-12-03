@@ -48,9 +48,7 @@ def _node(repo, nodeid, label=None):
 def checkout(tmp_path, monkeypatch, request):
     repo = tmp_path / "work"
     repo.mkdir()
-    workflow = LocalWorkflow(
-        repo, tmp_path / "git-state.json", local, monkeypatch, request
-    )
+    workflow = LocalWorkflow(repo, tmp_path / "git-state.json", monkeypatch, request)
     for path in (
         "tools/ci/policy.json",
         "tools/ci/pytest_evidence.py",
