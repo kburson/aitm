@@ -12,8 +12,6 @@ from uuid import UUID
 import pytest
 
 from aitm_usage.effort import (
-    Disposition,
-    EffortStore,
     Enrollment,
     NativeTurn,
     Outcome,
@@ -61,62 +59,51 @@ class FixtureAdapter:
         return effort_capture.Observation(outcome, receipt)
 
 
-def launch(tmp_path, script, **kwargs):
+def launch(tmp_path, script, *, limits):
     return asyncio.run(
-        effort_capture.capture(
-            FixtureAdapter(),
-            enrollment=ENROLLMENT,
-            command=effort_capture.HarnessCommand(
-                (sys.executable, "-c", script), cwd=tmp_path
-            ),
-            **kwargs,
+        effort_capture.NativeProcessCapture().run(
+            effort_capture.HarnessCommand((sys.executable, "-c", script), cwd=tmp_path),
+            limits,
         )
     )
 
 
-@pytest.fixture
-def captured_process(monkeypatch):
-    def run(stdout, returncode=0, *, stderr=b"", limits=None, inherit_env=frozenset()):
-        options = {}
-        transport = Mock()
-        transport.get_returncode.return_value = returncode
-
-        async def read_process(loop, build_protocol, executable, **kwargs):
-            assert executable == sys.executable
-            options.update(kwargs)
-            pipes = build_protocol()
-            pipes.connection_made(transport)
-            pipes.pipe_data_received(1, stdout)
-            pipes.pipe_data_received(2, stderr)
-            pipes.connection_lost(None)
-            return transport, pipes
-
-        monkeypatch.setattr(asyncio.BaseEventLoop, "subprocess_exec", read_process)
-        result = asyncio.run(
-            effort_capture.capture(
-                FixtureAdapter(),
-                enrollment=ENROLLMENT,
-                command=effort_capture.HarnessCommand(
-                    (sys.executable,), Path("/fixture"), inherit_env
+def captured_process(
+    stdout=b"",
+    returncode=0,
+    *,
+    state=effort_capture.ProcessState.EXITED,
+    stderr=b"",
+    truncated_streams=frozenset(),
+):
+    class FixtureProcess:
+        async def run(self, command, limits):
+            return effort_capture.CapturedStreams(
+                effort_capture.ProcessStatus(
+                    state, returncode, effort_capture.DescendantState.UNKNOWN
                 ),
-                limits=limits or effort_capture.CaptureLimits(),
+                stdout,
+                stderr,
+                truncated_streams,
             )
-        )
-        transport.close.assert_called_once_with()
-        return result, options
 
-    return run
+    return asyncio.run(
+        effort_capture.capture(
+            FixtureAdapter(),
+            enrollment=ENROLLMENT,
+            command=effort_capture.HarnessCommand((sys.executable,), Path("/fixture")),
+            process=FixtureProcess(),
+        )
+    )
 
 
 @pytest.mark.parametrize(
     ("terminal", "returncode", "tokens"),
     [("interrupted", 0, 8), ("failed", 9, 12)],
 )
-def test_terminal_outcome_and_usage_survive_process_exit(
-    captured_process, terminal, returncode, tokens
-):
+def test_terminal_outcome_and_usage_survive_process_exit(terminal, returncode, tokens):
     line = json.dumps({"terminal": terminal, "tokens": tokens})
-    result, _ = captured_process(line.encode() + b"\n", returncode)
+    result = captured_process(line.encode() + b"\n", returncode)
 
     assert result.process.state is effort_capture.ProcessState.EXITED
     assert result.process.returncode == returncode
@@ -125,11 +112,12 @@ def test_terminal_outcome_and_usage_survive_process_exit(
     assert line not in repr(result)
 
 
-def test_stream_limit_preserves_prior_terminal_receipt(captured_process):
-    result, _ = captured_process(
+def test_stream_limit_preserves_prior_terminal_receipt():
+    result = captured_process(
         b'{"terminal":"failed","tokens":12}\n',
-        stderr=b"x" * 16384,
-        limits=effort_capture.CaptureLimits(stdout_bytes=128, stderr_bytes=64),
+        state=effort_capture.ProcessState.OUTPUT_LIMIT,
+        stderr=b"x" * 64,
+        truncated_streams=frozenset({2}),
     )
 
     assert result.process.state is effort_capture.ProcessState.OUTPUT_LIMIT
@@ -137,53 +125,60 @@ def test_stream_limit_preserves_prior_terminal_receipt(captured_process):
     assert result.observation.receipt.tokens.total_tokens == 12
 
 
-def test_timeout_is_independent_of_unobserved_terminal_outcome(tmp_path):
-    result = launch(
-        tmp_path,
-        "import time; time.sleep(10)",
-        limits=effort_capture.CaptureLimits(timeout_seconds=0.05),
+def test_timeout_is_independent_of_unobserved_terminal_outcome():
+    result = captured_process(
+        returncode=-9, state=effort_capture.ProcessState.TIMED_OUT
     )
 
-    assert result.process.state is effort_capture.ProcessState.TIMED_OUT
-    assert result.process.returncode is not None
-    assert result.process.descendants == "unknown"
     assert result.observation.outcome is Outcome.UNKNOWN
     assert result.observation.gap is effort_capture.CaptureGap.MISSING
 
 
-def test_configured_launch_inherits_only_selected_environment(
-    captured_process, monkeypatch
-):
+def test_configured_launch_inherits_only_selected_environment(monkeypatch):
     monkeypatch.setenv("AITM_FIXTURE_SIGN_IN", "fixture-profile")
     monkeypatch.setenv("AITM_FIXTURE_UNRELATED", "fixture-secret")
-    result, options = captured_process(
-        b'{"terminal":"completed","tokens":0}\n',
-        inherit_env=frozenset({"AITM_FIXTURE_SIGN_IN"}),
+    options = {}
+    transport = Mock()
+    transport.get_returncode.return_value = 0
+
+    async def read_process(loop, build_protocol, executable, **kwargs):
+        assert executable == sys.executable
+        options.update(kwargs)
+        pipes = build_protocol()
+        pipes.connection_made(transport)
+        pipes.connection_lost(None)
+        return transport, pipes
+
+    monkeypatch.setattr(asyncio.BaseEventLoop, "subprocess_exec", read_process)
+    result = asyncio.run(
+        effort_capture.NativeProcessCapture().run(
+            effort_capture.HarnessCommand(
+                (sys.executable,), Path("/fixture"), frozenset({"AITM_FIXTURE_SIGN_IN"})
+            ),
+            effort_capture.CaptureLimits(),
+        )
     )
+    transport.close.assert_called_once_with()
     assert options["cwd"] == Path("/fixture")
     assert options["env"]["AITM_FIXTURE_SIGN_IN"] == "fixture-profile"
     assert options["env"].get("HOME") == os.environ.get("HOME")
     assert "AITM_FIXTURE_UNRELATED" not in options["env"]
     assert result.process.returncode == 0
-    assert result.observation.outcome is Outcome.COMPLETED
 
 
-def test_exact_recovery_replays_live_observation(tmp_path):
-    line = '{"terminal":"completed","tokens":23}'
-    store = EffortStore(tmp_path / "effort.sqlite3", ENROLLMENT.project_id)
-    store.enroll(ENROLLMENT)
-    live = launch(tmp_path, f"print({line!r})").observation
-    assert store.ingest(live.receipt) is Disposition.INSERTED
+def test_exact_recovery_replays_live_observation():
+    line = b'{"terminal":"completed","tokens":23}'
+    live = captured_process(line + b"\n").observation
 
     recovered = effort_capture.recover(
         FixtureAdapter(),
         enrollment=ENROLLMENT,
         expected_turn=replace(TURN, surface="retained"),
-        evidence=BytesIO(line.encode()),
+        evidence=BytesIO(line),
     )
 
+    assert recovered.receipt == live.receipt
     assert recovered.receipt.observation_id == live.receipt.observation_id
-    assert store.ingest(recovered.receipt) is Disposition.REPLAYED
 
 
 @pytest.mark.parametrize("field", ["account", "session", "turn"])
@@ -232,7 +227,16 @@ def test_output_limit_returns_before_inherited_pipe_closes(tmp_path):
 
     assert result.process.state is effort_capture.ProcessState.OUTPUT_LIMIT
     assert not marker.exists()
-    assert result.process.descendants == "unknown"
+    assert result.process.descendants is effort_capture.DescendantState.UNKNOWN
+    assert len(result.stdout) == 64
+    assert result.truncated_streams == frozenset({1})
+
+    async def wait_for_fixture_descendant():
+        async with asyncio.timeout(3):
+            while not marker.exists():
+                await asyncio.sleep(0.01)
+
+    asyncio.run(wait_for_fixture_descendant())
 
 
 def test_caller_cancellation_reaps_direct_child_before_return(tmp_path, monkeypatch):
@@ -248,10 +252,8 @@ def test_caller_cancellation_reaps_direct_child_before_return(tmp_path, monkeypa
 
     async def exercise():
         task = asyncio.create_task(
-            effort_capture.capture(
-                FixtureAdapter(),
-                enrollment=ENROLLMENT,
-                command=effort_capture.HarnessCommand(
+            effort_capture.NativeProcessCapture().run(
+                effort_capture.HarnessCommand(
                     (
                         sys.executable,
                         "-c",
@@ -259,6 +261,7 @@ def test_caller_cancellation_reaps_direct_child_before_return(tmp_path, monkeypa
                     ),
                     cwd=tmp_path,
                 ),
+                effort_capture.CaptureLimits(),
             )
         )
         async with asyncio.timeout(3):
@@ -299,3 +302,19 @@ def test_recovery_rejects_wrong_harness_version():
     )
     assert result.gap is effort_capture.CaptureGap.UNEXPECTED_HARNESS
     assert result.receipt is None
+
+
+def test_native_capture_times_out_and_reaps_direct_child(tmp_path):
+    result = asyncio.run(
+        effort_capture.NativeProcessCapture().run(
+            effort_capture.HarnessCommand(
+                (sys.executable, "-c", "import time; time.sleep(10)"), tmp_path
+            ),
+            effort_capture.CaptureLimits(timeout_seconds=0.05),
+        )
+    )
+
+    assert result.process.state is effort_capture.ProcessState.TIMED_OUT
+    assert result.process.returncode is not None
+    assert result.process.descendants is effort_capture.DescendantState.UNKNOWN
+    assert result.stdout == result.stderr == b""
