@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 826
 title: "[External adapters G09 budget follow-up] Seed exact trusted CI tree and index without setup launches"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/826"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [656]
 created: "2026-12-03T12:38:13Z"
-updated: "2026-12-03T13:07:46Z"
+updated: "2026-12-03T13:11:21Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
