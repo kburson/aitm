@@ -2,11 +2,14 @@ import base64
 import gzip
 import json
 import sys
+from contextlib import nullcontext
 from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 from zipfile import ZipFile, ZipInfo
 
+import ci_recovery as recovery
 import pytest
 import verify_pr as verifier_module
 from github_transport import GhTransport, GitHubTransportError, ProcessOutput
@@ -14,6 +17,7 @@ from path_map import GitTreeEntry
 from verify_pr import (
     VERIFIER,
     EvidenceGitHub,
+    GitHub,
     Hold,
     checked_out_base,
     complete_pages,
@@ -1121,3 +1125,222 @@ def test_evidence_rest_refuses_changed_pagination_context(path):
     assert calls == [
         f"repos/{REPO}/actions/workflows/12/runs?event=schedule&per_page=100"
     ]
+
+
+REPAIR = "6" * 40
+REPAIR_WHEN = "2026-11-13T09:01:00Z"
+
+
+def repair_documents(repo):
+    plan, current = "1" * 40, "2" * 40
+    plan_tree = "3" * 40
+    delivery = {
+        "status": "accepted",
+        "target": recovery.intake.TARGET,
+        "repository": repo,
+        "repository_id": recovery.intake.REPOSITORY_ID,
+        "workflow_id": recovery.intake.WORKFLOW_ID,
+        "issue": 777,
+        "pr": 22,
+        "run_id": 31,
+        "run_attempt": 2,
+        "artifact_id": 41,
+        "archive_digest": "a" * 64,
+        "subject_digest": "b" * 64,
+        "base": "4" * 40,
+        "head": "5" * 40,
+        "tested": "7" * 40,
+        "tree": "8" * 40,
+        "reviewed_tree": "8" * 40,
+        "merge": REPAIR,
+        "review": "plan/reviews/formal-review.md",
+    }
+    directory = ".aitm/stories/007/777/plan"
+    receipt = f"{directory}/delivery.json"
+    review = (
+        "**Verdict: ACCEPTED.**\n"
+        + " ".join(delivery[k] for k in ("base", "head", "tested", "tree"))
+        + " [PR](/pull/22) [attempt](/actions/runs/31/attempts/2)"
+    ).encode()
+    delivery["review_sha256"] = sha256(review).hexdigest()
+    raw = json.dumps(delivery).encode()
+    verifier = {"status": "pass", **{key: delivery[key] for key in recovery.TUPLE}}
+    compare_route = f"compare/{plan}...{current}"
+    documents = {
+        "branches/planning": {
+            "name": "planning",
+            "protected": True,
+            "commit": {"sha": current},
+        },
+        compare_route: {
+            "status": "ahead",
+            "merge_base_commit": {"sha": plan},
+            "base_commit": {"sha": plan},
+        },
+        f"git/commits/{plan}": {"sha": plan, "tree": {"sha": plan_tree}},
+    }
+    tree_route = f"git/trees/{plan_tree}?recursive=1"
+    entries = []
+    documents[tree_route] = {"sha": plan_tree, "truncated": False, "tree": entries}
+    for path, payload in (
+        (receipt, raw),
+        (f"{directory}/reviews/formal-review.md", review),
+        (f"{directory}/premerge-verifier.json", json.dumps(verifier).encode()),
+    ):
+        identity = sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()
+        entries.append(
+            {"path": path, "mode": "100644", "type": "blob", "sha": identity}
+        )
+        documents[f"git/blobs/{identity}"] = {
+            "encoding": "base64",
+            "content": base64.encodebytes(payload).decode(),
+            "sha": identity,
+            "size": len(payload),
+        }
+    documents["pulls/22"] = {
+        "number": 22,
+        "merged": True,
+        "state": "closed",
+        "base": {"ref": delivery["target"], "repo": {"id": delivery["repository_id"]}},
+        "head": {"sha": delivery["head"], "repo": {"id": delivery["repository_id"]}},
+        "merge_commit_sha": REPAIR,
+        "merged_at": REPAIR_WHEN,
+    }
+    for identity in (delivery["tested"], REPAIR):
+        documents[f"git/commits/{identity}"] = {
+            "sha": identity,
+            "tree": {"sha": delivery["tree"]},
+            "parents": [{"sha": delivery["base"]}, {"sha": delivery["head"]}],
+        }
+    return documents, (
+        plan,
+        receipt,
+        sha256(raw).hexdigest(),
+        delivery["review_sha256"],
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        None,
+        "wrong-ancestry",
+        "wrong-compared-base",
+        "incomplete-tree",
+        "mismatched-merge",
+    ],
+    ids=[
+        "exact",
+        "wrong-ancestry",
+        "wrong-compared-base",
+        "incomplete-tree",
+        "mismatched-merge",
+    ],
+)
+def test_repair_authentication_rest_routes(monkeypatch, fault):
+    repo = "fixture-owner/fixture-repository"
+    monkeypatch.setattr(recovery.intake, "REPO", repo)
+    documents, evidence = repair_documents(repo)
+    routes = list(documents)
+    if fault in {"wrong-ancestry", "wrong-compared-base"}:
+        key = "merge_base_commit" if fault == "wrong-ancestry" else "base_commit"
+        documents[routes[1]][key]["sha"] = "9" * 40
+        expected_error = "absent from protected planning"
+        routes = routes[:2]
+    elif fault == "incomplete-tree":
+        documents[routes[3]]["truncated"] = True
+        expected_error = "incomplete authenticated source tree"
+        routes = routes[:4]
+    elif fault == "mismatched-merge":
+        documents[routes[-1]]["tree"]["sha"] = "9" * 40
+        expected_error = "differs from reviewed tree and parents"
+
+    calls = []
+
+    def runner(argv, *, body, **_options):
+        assert argv[:7] == (
+            "/fixture/gh",
+            "api",
+            "--hostname",
+            "github.com",
+            "--include",
+            "--method",
+            "GET",
+        )
+        assert body is None
+        prefix = f"repos/{repo}/"
+        assert argv[-1].startswith(prefix)
+        route = argv[-1].removeprefix(prefix)
+        calls.append(route)
+        return ProcessOutput(
+            0, b"HTTP/2 200\r\n\r\n" + json.dumps(documents[route]).encode()
+        )
+
+    transport = GhTransport("/fixture/gh", repo, "fixture-token", runner=runner)
+
+    def client(github):
+        assert github.repo == repo
+        return transport
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("repair evidence used the legacy CLI transport")
+
+    transaction = object()
+    observation = object()
+    store = SimpleNamespace(
+        provenance="live", transaction=lambda: nullcontext(transaction)
+    )
+
+    def reconcile(
+        actual_store, db, version, observed, repair, actor, token, *, evidence_ok
+    ):
+        assert (actual_store, db, version, observed) == (
+            store,
+            transaction,
+            1,
+            observation,
+        )
+        assert (actor, token, evidence_ok) == (None, None, fault is None)
+        return repair
+
+    monkeypatch.setattr(GitHub, "command", unexpected)
+    monkeypatch.setattr(EvidenceGitHub, "_client", client)
+    monkeypatch.setattr(recovery.intake, "observe_live", lambda: observation)
+    monkeypatch.setattr(recovery, "_reconcile", reconcile)
+    repair, problem = recovery.live_reconcile(store, 1, evidence)
+
+    if fault is None:
+        assert problem is None
+        assert repair == {
+            "pr": 22,
+            "sha": REPAIR,
+            "landed_at": REPAIR_WHEN,
+            "receipt": evidence[2],
+            "review": evidence[3],
+            "planning": evidence[0],
+            "head": "5" * 40,
+            "tree": "8" * 40,
+        }
+    else:
+        assert repair is None and expected_error in problem
+    assert calls == routes
+
+
+def test_repair_evidence_requires_exact_git_object_identifiers():
+    repo = "fixture-owner/fixture-repository"
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("invalid Git identifier reached REST transport")
+
+    client = EvidenceGitHub(
+        repo,
+        transport=GhTransport("/fixture/gh", repo, "fixture-token", runner=unexpected),
+    )
+    sha = "1" * 40
+    with pytest.raises(Hold, match="invalid comparison commit"):
+        client.compare_commits("planning", sha)
+    with pytest.raises(Hold, match="invalid comparison commit"):
+        client.compare_commits(sha, "trunk")
+    for read in (client.git_commit, client.git_tree_entries, client.git_blob):
+        with pytest.raises(Hold, match="invalid Git object"):
+            read(sha[:-1])
