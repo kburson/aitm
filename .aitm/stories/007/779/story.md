@@ -37,3 +37,5 @@ Move backup bundle readback, file copy, and exclusive file creation through the 
 - [ ] Independently review the exact candidate and verify hosted CI and the landed trunk revision.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:57:57Z` and the exact landed tree.

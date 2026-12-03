@@ -1,0 +1,1 @@
+Backup verification, native copies and exclusive file creation now keep their selected private filesystem with the file and directory handles. The minimal native backup and opaque-handle regression verify custody and link refusal. Policy tests remain fake-backed. Ten exact guard fingerprints retired.
