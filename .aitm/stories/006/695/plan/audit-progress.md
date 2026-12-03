@@ -1,18 +1,18 @@
 # Integration and adapter audit progress
 
-Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `185e179fb5b7d709dff195805b59569f73113042`.
+Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `486637e923db35f501806c4992f1db0c0b1b85c3`.
 
 | Guard family | Starting legacy entries | Remaining legacy entries | Net retired |
 | --- | ---: | ---: | ---: |
 | git | 169 | 111 | 58 |
 | gh | 16 | 0 | 16 |
 | http | 2 | 0 | 2 |
-| filesystem | 453 | 173 | 280 |
+| filesystem | 453 | 165 | 288 |
 | sqlite | 9 | 1 | 8 |
-| process | 48 | 14 | 34 |
-| **Total** | **697** | **299** | **398** |
+| process | 48 | 13 | 35 |
+| **Total** | **697** | **290** | **407** |
 
-The remaining fingerprints span 80 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
+The remaining fingerprints span 78 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
 
 | Largest remaining source groups | Legacy fingerprints |
 | --- | ---: |
@@ -24,11 +24,11 @@ The remaining fingerprints span 80 tracked files. Static entries include repeate
 | `packages/aitm-core/src/aitm_core/store/workspace.py` | 9 |
 | `tools/ci/product_shards.py` | 9 |
 | `packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py` | 8 |
-| `packages/aitm-usage/src/aitm_usage/backup.py` | 8 |
 | `packages/aitm-usage/src/aitm_usage/_isolated_qualification.py` | 7 |
-| `packages/aitm-usage/src/aitm_usage/process_identity.py` | 7 |
+| `packages/aitm-usage/src/aitm_usage/backup.py` | 7 |
 | `packages/aitm-core/src/aitm_core/config.py` | 6 |
+| `packages/aitm-core/src/aitm_core/delivery/trees.py` | 6 |
 
-Backup custody, snapshot filesystem, and typed GitHub verifier and release bootstrap changes have landed. The tracked legacy GitHub CLI and HTTP categories are empty. The Usage snapshot export now also keeps descriptor and authority operations under its selected filesystem. Scoped live GitHub qualification remains open. Review the actual boundary ownership of the remaining rows against the accepted test and source indexes before filing further small stories. [External interface inventory](https://github.com/kburson/aitm/tree/trunk/docs/architecture/external-interfaces)
+Backup custody, snapshot filesystem, and typed GitHub verifier and release bootstrap changes have landed. The tracked legacy GitHub CLI and HTTP categories are empty. The Usage snapshot export now also keeps descriptor and authority operations under its selected filesystem. The selected watcher, linter, process-observer and restore queue boundaries have also landed. Scoped live GitHub qualification remains open. Continue against the [Core Git](core-git-residual-triage.md) and [Usage storage](usage-residual-triage.md) source triage to separate confirmed direct callers from entries already owned by native adapters. [External interface inventory](https://github.com/kburson/aitm/tree/trunk/docs/architecture/external-interfaces)
 
-The exact signed #682 tree observed 1,867 Core unit and 29 Core integration tests on Linux (1.53% integration). Usage observed 2,180 unit and 141 integration tests. Both 92% unit floors and the strict Core integration share remain unchanged. Final matched C05 verification and duration refresh are pending. [Core lane plan](https://github.com/kburson/aitm/actions/runs/47087741830) · [Usage floor](https://github.com/kburson/aitm/actions/runs/47087741711)
+The exact signed #813 tree observed 1,867 Core unit and 29 Core integration tests on Linux (1.53% integration). Usage observed 2,182 unit and 140 integration tests. Both 92% unit floors and the strict Core integration share remain unchanged. Final matched C05 verification and duration refresh are pending. [Core lane plan](https://github.com/kburson/aitm/actions/runs/47090930012/job/144199349048) · [Usage floor](https://github.com/kburson/aitm/actions/runs/47090929693/job/144199348372)
