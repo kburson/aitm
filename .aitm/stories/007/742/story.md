@@ -38,3 +38,5 @@ Land an independently pinnable entry point for typed Actions artifact metadata a
 - [ ] Pass independent review, exact signed candidate checks and exact landed trunk validation.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T05:44:37Z` and the exact landed tree.
