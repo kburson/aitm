@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 645
 title: "[External adapters C02] Guard new raw Git and GitHub call sites"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/645"
 parent: 642
 children: []
 blocking: [647, 648, 652, 653, 654, 655, 656, 667, 672]
 blocked-by: [646]
 created: "2026-12-02T14:36:44Z"
-updated: "2026-12-03T03:01:27Z"
+updated: "2026-12-03T03:07:01Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
