@@ -24,6 +24,7 @@ from aitm_usage.types import Availability, TokenCounts, _encode
 PROJECT = UUID("526d9fbd-6e2d-4535-8dd1-2a5daa6d60e7")
 STORY = ".aitm/stories/004/457"
 PLANNING = "refs/heads/planning"
+ORIGIN_CONFIG = ("config", "--null", "--includes", "--get-regexp", r"^(remote|url)\.")
 
 
 def git(repo: Path, *args: str) -> str:
@@ -79,10 +80,11 @@ def receipt(identity="a" * 64, *, revision=1, story=457, marker="one", previous=
     "remote",
     [
         "/fixture/planning repo.git",
+        "file:///fixture/planning%20repo.git",
         "https://example.invalid/planning.git",
         "ssh://git@example.invalid/planning.git",
     ],
-    ids=["file", "https", "ssh"],
+    ids=["file", "file-uri", "https", "ssh"],
 )
 def test_receipt_adapter_uses_literal_remote_with_exact_lease(
     tmp_path, monkeypatch, remote
@@ -122,20 +124,23 @@ def test_receipt_adapter_uses_literal_remote_with_exact_lease(
         "--get-regexp",
         r"^url\..*\.(insteadof|pushinsteadof)$",
     )
+    inspection = (
+        [(ORIGIN_CONFIG, 0, b"remote.origin.url\n" + remote.encode() + b"\0")]
+        if remote.startswith("/")
+        else [
+            (origin, 0, remote.encode() + b"\n"),
+            (push_origin, 0, remote.encode() + b"\n"),
+            (rewrites, 1, b""),
+        ]
+    )
     commands = iter(
         [
-            (origin, 0, remote.encode() + b"\n"),
-            (push_origin, 0, remote.encode() + b"\n"),
-            (rewrites, 1, b""),
+            *inspection,
             (fetch, 0, b""),
             (resolve, 0, tip.encode() + b"\n"),
-            (origin, 0, remote.encode() + b"\n"),
-            (push_origin, 0, remote.encode() + b"\n"),
-            (rewrites, 1, b""),
+            *inspection,
             (push, 1, b""),
-            (origin, 0, remote.encode() + b"\n"),
-            (push_origin, 0, remote.encode() + b"\n"),
-            (rewrites, 1, b""),
+            *inspection,
             (fetch, 0, b""),
             (resolve, 0, candidate.encode() + b"\n"),
         ]
@@ -161,6 +166,114 @@ def test_receipt_adapter_uses_literal_remote_with_exact_lease(
     git.push(remote, publication._StagedReceiptCommit(candidate, tip))
     assert git.fetch_tip(remote, fetch_ref) == candidate
     assert next(commands, None) is None
+
+
+@pytest.mark.parametrize(
+    ("snapshot", "resolved_push", "rewrite", "error"),
+    [
+        pytest.param(
+            b"remote.origin.pushurl\n/approved repo.git\0{url}",
+            b"",
+            b"",
+            None,
+            id="identical-push-first",
+        ),
+        pytest.param(
+            b"{url}{url}",
+            b"/approved repo.git\n/approved repo.git\n",
+            b"",
+            "does not match origin",
+            id="duplicate-route",
+        ),
+        pytest.param(
+            b"{url}remote.origin.pushurl\n/different.git\0",
+            b"/different.git\n",
+            b"",
+            "does not match origin",
+            id="different-push",
+        ),
+        pytest.param(
+            b"{url}url./different.git.insteadof\n/approved repo.git\0",
+            b"/approved repo.git\n",
+            b"url./different.git.insteadof\n/approved repo.git\0",
+            "rewrite",
+            id="applicable-rewrite",
+        ),
+        pytest.param(
+            b"{url}url./different.git.insteadof\n/other\0",
+            b"/approved repo.git\n",
+            b"url./different.git.insteadof\n/other\0",
+            None,
+            id="nonapplicable-rewrite-falls-back",
+        ),
+        pytest.param(
+            b"{url}remote.other.url\nhttps://example.invalid/elsewhere.git\0",
+            b"/approved repo.git\n",
+            b"",
+            None,
+            id="configured-network-falls-back",
+        ),
+        pytest.param(
+            b"{url}remote.origin.pushurl\n/approved repo.git",
+            b"/approved repo.git\n",
+            b"",
+            None,
+            id="truncated-snapshot-falls-back",
+        ),
+        pytest.param(
+            None, b"/approved repo.git\n", b"", None, id="failed-snapshot-falls-back"
+        ),
+    ],
+)
+def test_local_origin_shortcut_requires_a_complete_unambiguous_snapshot(
+    tmp_path, snapshot, resolved_push, rewrite, error
+):
+    remote = "/approved repo.git"
+    replies = (
+        [(ORIGIN_CONFIG, 2, b"")]
+        if snapshot is None
+        else [
+            (
+                ORIGIN_CONFIG,
+                0,
+                snapshot.replace(b"{url}", b"remote.origin.url\n/approved repo.git\0"),
+            )
+        ]
+    )
+    if resolved_push:
+        replies.extend(
+            [
+                (("remote", "get-url", "--all", "origin"), 0, remote.encode() + b"\n"),
+                (("remote", "get-url", "--push", "--all", "origin"), 0, resolved_push),
+            ]
+        )
+        if not error or error == "rewrite":
+            replies.append(
+                (
+                    (
+                        "config",
+                        "--null",
+                        "--get-regexp",
+                        r"^url\..*\.(insteadof|pushinsteadof)$",
+                    ),
+                    0 if rewrite else 1,
+                    rewrite,
+                )
+            )
+
+    def run(command, *, env, **kwargs):
+        args, code, output = replies.pop(0)
+        assert tuple(command[3:]) == args
+        assert env["GIT_ALLOW_PROTOCOL"] == ""
+        return subprocess.CompletedProcess(command, code, output, b"")
+
+    adapter = publication.GitReceiptPublisher(tmp_path, run=run)
+    if error:
+        with pytest.raises(publication.PublicationHold, match=error):
+            adapter.require_origin(remote)
+    else:
+        adapter.require_origin(remote)
+    assert not replies
 
 
 def test_receipt_adapter_refuses_rewriting_approved_literal(tmp_path):
@@ -273,6 +386,8 @@ def test_native_receipt_git_leased_file_push(tmp_path):
     events = [json.loads(line) for line in trace.read_bytes().splitlines()]
     starts = [event for event in events if event["event"] == "start"]
     assert 3 < len(starts) < 10
+    assert tuple(starts[0]["argv"][3:]) == ORIGIN_CONFIG
+    assert starts[1]["argv"][3] == "push"
     assert any("receive-pack" in event["argv"][0] for event in starts)
 
 

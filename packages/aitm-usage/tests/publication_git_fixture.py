@@ -158,6 +158,14 @@ class PublicationGit:
 
     def _query(self, checkout, args, index, data):
         match args:
+            case ("config", "--null", "--includes", "--get-regexp", r"^(remote|url)\."):
+                return (
+                    b"remote.origin.url\n"
+                    + checkout.fetch_url.encode()
+                    + b"\0remote.origin.pushurl\n"
+                    + checkout.push_url.encode()
+                    + b"\0"
+                )
             case ("remote", "get-url", "--all", "origin"):
                 return checkout.fetch_url.encode() + b"\n"
             case ("remote", "get-url", "--push", "--all", "origin"):

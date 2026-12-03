@@ -114,6 +114,8 @@ class GitReceiptPublisher:
         return result.stdout
 
     def require_origin(self, remote: str) -> None:
+        if self._is_exact_local_origin(remote):
+            return
         fetch = self._read("remote", "get-url", "--all", "origin").splitlines()
         push = self._read("remote", "get-url", "--push", "--all", "origin").splitlines()
         endpoint = remote.encode()
@@ -136,6 +138,33 @@ class GitReceiptPublisher:
                 raise PublicationHold(
                     "Git configuration would rewrite the approved planning endpoint"
                 )
+
+    def _is_exact_local_origin(self, remote: str) -> bool:
+        path = Path(remote)
+        if (
+            not path.is_absolute()
+            or not path.name
+            or not remote.startswith("/")
+            or remote.startswith("//")
+            or path.as_posix() != remote
+            or ".." in path.parts
+            or any(character in remote for character in "\0\r\n:\\")
+        ):
+            return False
+
+        # Inspect effective configuration, including includes. Any other remote
+        # setting or URL rewrite falls back to Git's full route resolution.
+        config = self._run(
+            "config", "--null", "--includes", "--get-regexp", r"^(remote|url)\."
+        )
+        endpoint = remote.encode() + b"\0"
+        fetch = b"remote.origin.url\n" + endpoint
+        push = b"remote.origin.pushurl\n" + endpoint
+        return config.returncode == 0 and config.stdout in (
+            fetch,
+            fetch + push,
+            push + fetch,
+        )
 
     def fetch_tip(self, remote: str, fetch_ref: str) -> str | None:
         self.require_origin(remote)
