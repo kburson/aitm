@@ -315,8 +315,11 @@ which external behavior each adapter must qualify.
 Repository tooling can construct `GhTransport` with an absolute `gh`
 executable, an owner/repository, an explicit token, and request limits.
 REST reads preserve response bytes. REST pagination follows continuation
-links on the same GitHub API host and repository path within one deadline,
-page limit, and byte limit. GraphQL sends query variables in a JSON body and
+links on the same GitHub API host and repository resource within one deadline,
+page limit, and byte limit. Supply `repository_id` from trusted configuration
+when GitHub returns numeric repository links. It must identify the configured
+owner/repository. Requests continue through the original owner/repository path.
+GraphQL sends query variables in a JSON body and
 refuses partial responses. Transport failures carry a typed kind and
 optional HTTP status.
 

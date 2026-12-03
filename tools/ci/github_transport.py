@@ -184,6 +184,7 @@ class GhTransport:
         repository: str,
         token: str,
         *,
+        repository_id: int | None = None,
         runner: Runner = run_bounded,
         timeout: float = 90,
         max_bytes: int = 16 * 1024 * 1024,
@@ -196,6 +197,10 @@ class GhTransport:
             "..",
         }:
             raise ValueError("invalid GitHub repository")
+        if repository_id is not None and (
+            type(repository_id) is not int or repository_id <= 0
+        ):
+            raise ValueError("invalid GitHub repository ID")
         if (
             not token
             or _unsafe_reference(token)
@@ -211,6 +216,7 @@ class GhTransport:
             raise ValueError("invalid GitHub transport limits")
         self._executable = os.fspath(executable)
         self._repository = repository
+        self._repository_id = repository_id
         self._credentials = {
             "GH_HOST": HOST,
             "GH_PROMPT_DISABLED": "1",
@@ -289,6 +295,10 @@ class GhTransport:
     def rest_pages(self, endpoint: str = "") -> tuple[object, ...]:
         path = self._endpoint(endpoint)
         page_path = urlsplit(path).path
+        allowed_paths = {f"/{page_path}"}
+        if self._repository_id is not None:
+            suffix = page_path.removeprefix(self._endpoint(""))
+            allowed_paths.add(f"/repositories/{self._repository_id}{suffix}")
         deadline = time.monotonic() + self._timeout
         remaining = self._max_bytes
         seen = {path}
@@ -300,7 +310,7 @@ class GhTransport:
             links = _next_links(response.headers.get("link", ""))
             if not links:
                 return tuple(pages)
-            path = _next_page(links, page_path, seen)
+            path = _next_page(links, page_path, allowed_paths, seen)
             seen.add(path)
         raise GitHubTransportError(
             "pagination", "GitHub pagination page limit exceeded"
@@ -355,7 +365,9 @@ def _next_links(header: str) -> list[str]:
     return links
 
 
-def _next_page(links: list[str], path: str, seen: set[str]) -> str:
+def _next_page(
+    links: list[str], path: str, allowed_paths: set[str], seen: set[str]
+) -> str:
     if len(links) != 1 or _unsafe_reference(links[0]):
         raise GitHubTransportError("pagination", "invalid GitHub pagination link")
     try:
@@ -367,7 +379,7 @@ def _next_page(links: list[str], path: str, seen: set[str]) -> str:
     if (
         target.scheme != "https"
         or target.netloc != API_HOST
-        or target.path != f"/{path}"
+        or target.path not in allowed_paths
     ):
         raise GitHubTransportError(
             "pagination", "GitHub pagination link changed target"

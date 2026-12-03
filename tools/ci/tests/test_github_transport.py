@@ -86,6 +86,45 @@ def test_rest_pages_keep_path_and_reduce_byte_budget():
     assert 0 < runner.calls[1][-1] < runner.calls[0][-1]
 
 
+def test_rest_pages_accept_pinned_numeric_link_on_original_path():
+    first = response(
+        b"[1]",
+        headers=(
+            (
+                "Link",
+                '<https://api.github.com/repositories/1300192/issues?page=2>; rel="next"',
+            ),
+        ),
+    )
+    runner = Runner(first, response(b"[2]"))
+    client = transport(runner, repository_id=1300192, max_bytes=1000, max_pages=2)
+    assert client.rest_pages("issues?page=1") == ([1], [2])
+    assert [call[0][-1] for call in runner.calls] == [
+        "repos/example/project/issues?page=1",
+        "repos/example/project/issues?page=2",
+    ]
+    assert runner.calls[1][-1] == 1000 - len(first.stdout)
+
+
+@pytest.mark.parametrize(
+    ("repository_id", "target"),
+    [
+        (None, "https://api.github.com/repositories/1300192/issues?page=2"),
+        (14, "https://api.github.com/repositories/1300192/issues?page=2"),
+        (1300192, "https://api.github.com/repositories/1300192/pulls?page=2"),
+        (1300192, "https://foreign.invalid/repositories/1300192/issues?page=2"),
+        (1300192, "https://api.github.com/repositories/1300192/issues?page=1"),
+    ],
+    ids=["missing-pin", "wrong-pin", "different-resource", "foreign-host", "loop"],
+)
+def test_rest_pages_refuse_unbound_numeric_link(repository_id, target):
+    runner = Runner(response(headers=(("Link", f'<{target}>; rel="next"'),)))
+    limits = {"repository_id": repository_id} if repository_id is not None else {}
+    with pytest.raises(GitHubTransportError, match="pagination"):
+        transport(runner, **limits).rest_pages("issues?page=1")
+    assert len(runner.calls) == 1
+
+
 @pytest.mark.parametrize(
     "target",
     [
