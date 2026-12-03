@@ -2346,8 +2346,8 @@ tools/ci/tests/test_ci_scheduled_shadow.py::test_timely_active_run_past_slot_gra
 tools/ci/tests/test_ci_scheduled_shadow.py::test_unregistered_job_can_still_be_pending	fast-unit	yes	yes
 tools/ci/tests/test_cli_evidence.py::test_usage_console_help	systems-integration	yes	yes
 tools/ci/tests/test_file_checks.py::test_accepts_current_schema_documents	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_checks_only_tracked_files_and_reports_typescript_not_applicable	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_git_subdirectory_cannot_narrow_tracked_scope	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_checks_only_tracked_files_and_reports_typescript_not_applicable	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_git_subdirectory_cannot_narrow_tracked_scope	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""devDependencies"": {""typescript"": ""5""}}]"	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""main"": ""./src/index.ts""}]"	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""module"": ""./src/index.tsx""}]"	fast-unit	yes	yes
@@ -2360,9 +2360,9 @@ tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_
 tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/tsconfig.build.json-{}]	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/tsconfig.json-{}]	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[tools/ci/file-lint/unrelated/package.json-{""peerDependencies"": {""typescript"": ""*""}}]"	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_missing_linter_fails_when_files_are_applicable	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_missing_tracked_file_cannot_be_silently_skipped	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_non_git_root_fails_closed	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_missing_linter_fails_when_files_are_applicable	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_missing_tracked_file_cannot_be_silently_skipped	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_non_git_root_fails_closed	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[data/copied-policy.json-{""schema"": ""aitm.ci-policy/v1""}-policy]"	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[data/copied-receipt.json-{""schema"": ""aitm-usage-activation/v1""}-activation receipt]"	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[packages/aitm-usage/src/aitm_usage/rates/2026-11-09.json-{}-rate card]	fast-unit	yes	yes
@@ -2375,12 +2375,12 @@ tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_sc
 "tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": Infinity}-nonfinite]"	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": [NaN]}-nonfinite]"	fast-unit	yes	yes
 "tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""nested"": {""a"": 1, ""a"": 2}}-duplicate]"	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_refuses_nonzero_linter_result_and_surfaces_diagnostics[markdownlint-doc.md]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_refuses_nonzero_linter_result_and_surfaces_diagnostics[yamllint-.github/workflows/broken.yaml]	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_refuses_nonzero_linter_result_and_surfaces_diagnostics[markdownlint-doc.md]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_refuses_nonzero_linter_result_and_surfaces_diagnostics[yamllint-.github/workflows/broken.yaml]	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_refuses_rate_card_version_that_disagrees_with_its_filename	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_reports_typescript_detection_even_when_config_json_is_invalid	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_tooling_manifest_still_requires_strict_json	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_directive_shaped_block_content_is_left_to_yamllint	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_directive_shaped_block_content_is_left_to_yamllint	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16-be]	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16-le]	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16]	fast-unit	yes	yes
@@ -3373,4 +3373,8 @@ tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverifi
 tools/ci/tests/test_github_transport.py::test_release_bootstrap_failed_version_never_leaves_install	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unsupported_host_without_a_download	fast-unit	yes	yes
 packages/aitm-usage/tests/test_export.py::test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesystem	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_linter_cli_reports_markdown_staging_errors	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_linter_cli_skips_empty_selections_and_types_launch_failure	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_cli_pins_config_and_does_not_treat_a_path_as_an_option	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_restore_unit.py::test_acknowledgment_requires_exact_retained_receipt_bytes[listed-then-missing]	fast-unit	yes	yes
