@@ -8,5 +8,10 @@ Nine legacy fingerprints moved to the three concrete DirectorySink filesystem me
 ## Agent Cost
 
 | Scope | Cached input | New input | Output | Actual engagement | Coverage |
-| --- | --- | --- | --- | --- | --- |
-| Implementation, review and delivery | Unknown | Unknown | Unknown | Unknown | Delivery receipts are linked above. |
+| --- | ---: | ---: | ---: | --- | --- |
+| Implementation | 1,597,568 | 10,965 | 2,094 | 0:01:03 turn elapsed | Codex turn `01a23bea-b751-7281-843b-f54d8855acc6` |
+| Review | 593,152 | 1,578 | 1,155 | 0:00:29 turn elapsed | Codex turn `01a23bec-0b89-7d41-a38d-e390ed61f9ed` |
+| **Measured subtotal** | **2,190,720 | 12,543 | 3,249** | 0:01:32 summed turn elapsed | Dedicated turns only |
+| Additional review, coordination and delivery | Unknown | Unknown | Unknown | Unknown | Partial attribution across shared turns |
+
+Original session counts reconcile per-model usage records with the dedicated turn totals. Elapsed time includes worktree commands and local test waits.
