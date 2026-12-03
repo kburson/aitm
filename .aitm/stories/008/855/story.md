@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 855
 title: "[External adapters C05 catalog integrity follow-up] Reconcile scheduled advisory catalog with typed adapter witnesses"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/855"
 parent: 695
 children: []
 blocking: [695]
 blocked-by: [671]
 created: "2026-12-03T14:02:28Z"
-updated: "2026-12-03T14:30:04Z"
+updated: "2026-12-03T14:34:54Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
