@@ -4,19 +4,25 @@ from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from test_effort_trail import PROJECT, effort_snapshot, evidence, ref
 
 from aitm_usage.effort import Attribution, EffortStore, Role
 
 
-class ExportDirectory:
-    """Fixed in-memory export bytes with a read-only filesystem-shaped API."""
+class ExportFilesystem:
+    """Fixed in-memory export bytes addressed by exact input paths."""
 
-    def __init__(self, files):
-        self.files = files
+    def __init__(self, directory, files):
+        self.files = {directory / name: content for name, content in files.items()}
+        self.requests = []
 
-    def __truediv__(self, name):
-        return SimpleNamespace(read_bytes=lambda: self.files[name])
+    def load_bytes(self, path):
+        self.requests.append(path)
+        try:
+            return self.files[path]
+        except KeyError:
+            raise FileNotFoundError(path) from None
 
 
 def test_report_scopes_attempts_and_exports_deterministically(monkeypatch, capsys):
@@ -150,7 +156,16 @@ def test_legacy_export_preserves_identity_and_blocks_combined_total():
         "usage.jsonl": data,
     }
 
-    legacy = read_legacy(ExportDirectory(files), PROJECT)
+    directory = Path("approved-export")
+    filesystem = ExportFilesystem(directory, files)
+    legacy = read_legacy(directory, PROJECT, filesystem=filesystem)
+    assert filesystem.requests == [
+        directory / "manifest.json",
+        directory / "usage.jsonl",
+    ]
+    incomplete = ExportFilesystem(directory, {"manifest.json": files["manifest.json"]})
+    with pytest.raises(FileNotFoundError):
+        read_legacy(directory, PROJECT, filesystem=incomplete)
     report = build_report(snapshot, RollupTarget(PROJECT, story=443), legacy=legacy)
     assert report["total"]["observed_tokens"] == 10
     assert report["combined_coverage"] == "unresolved-overlap"
