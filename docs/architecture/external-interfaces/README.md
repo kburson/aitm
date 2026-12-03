@@ -90,6 +90,24 @@ verified by the owning story.
   the installer cache identity across the change from allow to deny while
   environment receipts remain policy-bound.
 
+## Scheduled sweep advisory test successors
+
+Story #855 reconciles the catalog with the fake-backed tests introduced in
+story #671 at `b4badc0f9`. The retired cases covered body-only issue updates
+and cached attempt status handling.
+
+| Retired case in `test_scheduled_sweep_flag.py` | Executable successor in `test_github_transport.py` |
+| --- | --- |
+| `test_patch_only_sends_body_through_the_existing_github_client` | `test_sweep_issue_update_replays_only_the_bound_body_and_reads_it_back` asserts the exact bound issue endpoint, body-only PATCH, reply limit, and readback. |
+| `test_cached_attempt_lookup_distinguishes_missing_from_unavailable` with HTTP 200 | `test_sweep_original_attempt_distinguishes_missing_from_unexpected_replies[provider_reply0-expected0]` returns the decoded attempt from the exact attempt endpoint. |
+| Same cached attempt case with HTTP 404 | `test_sweep_original_attempt_distinguishes_missing_from_unexpected_replies[provider_reply1-None]` treats the failed HTTP 404 response as an absent attempt. |
+| Same cached attempt case with HTTP 403 | `test_sweep_original_attempt_distinguishes_missing_from_unexpected_replies[provider_reply4-hold]` preserves the hold for an unavailable attempt. |
+
+`test_publish_requires_actions_token_before_constructing_writable_store`
+also enters the catalog as a fast unit test. It uses fake credentials and a
+fake provider to verify refusal with only `GITHUB_TOKEN`, then verifies
+construction of the bound writable store when `GH_TOKEN` is supplied.
+
 ## Sync recovery receipt successors
 
 Story #764 uses the Core state filesystem for the named conflict export directory and

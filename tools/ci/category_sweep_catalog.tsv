@@ -3117,7 +3117,6 @@ tools/ci/tests/test_scheduled_sweep_flag.py::test_ambiguous_write_readback_and_r
 tools/ci/tests/test_scheduled_sweep_flag.py::test_changed_store_before_patch_never_overwrites	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_body_strict_json_round_trip_and_canonical_link	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_issue_identity_bound_and_editor_retained_as_metadata	fast-unit	yes	yes
-tools/ci/tests/test_scheduled_sweep_flag.py::test_patch_only_sends_body_through_the_existing_github_client	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_capped_history_subdivides_and_deduplicates_boundary	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_same_count_paging_rejects_duplicate_run_identity	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_missing_history_preserves_existing_but_cannot_initialize	fast-unit	yes	yes
@@ -3125,9 +3124,6 @@ tools/ci/tests/test_scheduled_sweep_flag.py::test_equal_result_after_ambiguous_p
 tools/ci/tests/test_scheduled_sweep_flag.py::test_replacement_binding_cannot_bootstrap_from_pre_recovery_result	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_unverified_newer_candidate_preserves_existing_clear_over_older_failure	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_baseline_cannot_be_reinterpreted_as_a_failure	fast-unit	yes	yes
-"tools/ci/tests/test_scheduled_sweep_flag.py::test_cached_attempt_lookup_distinguishes_missing_from_unavailable[200-{""id"": 42}-expected0]"	fast-unit	yes	yes
-"tools/ci/tests/test_scheduled_sweep_flag.py::test_cached_attempt_lookup_distinguishes_missing_from_unavailable[404-{""message"": ""Not Found""}-None]"	fast-unit	yes	yes
-"tools/ci/tests/test_scheduled_sweep_flag.py::test_cached_attempt_lookup_distinguishes_missing_from_unavailable[403-{""message"": ""Forbidden""}-hold]"	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_check_authenticates_linked_attempt_without_writing[active-failure]	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_check_authenticates_linked_attempt_without_writing[clear-success]	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_check_reports_unavailable_without_writing[uninitialized-uninitialized]	fast-unit	yes	yes
@@ -3398,3 +3394,4 @@ tools/ci/tests/test_file_checks.py::test_linter_cli_skips_empty_selections_and_t
 tools/ci/tests/test_file_checks.py::test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_yaml_cli_pins_config_and_does_not_treat_a_path_as_an_option	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_restore_unit.py::test_acknowledgment_requires_exact_retained_receipt_bytes[listed-then-missing]	fast-unit	yes	yes
+tools/ci/tests/test_scheduled_sweep_flag.py::test_publish_requires_actions_token_before_constructing_writable_store	fast-unit	yes	yes
