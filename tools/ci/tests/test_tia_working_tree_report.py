@@ -364,6 +364,7 @@ def test_help_is_human_readable():
 def test_cli_startup_leaves_a_fresh_tooling_checkout_unchanged(tmp_path):
     for path in (
         "tools/ci/path_map.py",
+        "tools/ci/tia/filesystem.py",
         "tools/ci/tia/snapshot.py",
         "tools/ci/tia/working_tree_report.py",
     ):

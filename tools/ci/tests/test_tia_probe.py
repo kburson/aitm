@@ -115,10 +115,10 @@ def test_probe_worker_uses_private_temporary_directories(tmp_path, monkeypatch):
         monkeypatch.setenv(key, str(inspected))
 
     def freeze(snapshot, root):
-        observer = root / local._OBSERVER
-        observer.parent.mkdir(parents=True)
-        observer.write_bytes(b"")
-        return local._Copy(root, root.lstat(), frozenset(), {})
+        observer = SimpleNamespace(path=os.fsencode(local._OBSERVER), mode="100644")
+        return local._FILESYSTEM.freeze(
+            SimpleNamespace(entries=(observer,), read_content=lambda path: b""), root
+        )
 
     runtime_dir = tmp_path / "runtime"
 
