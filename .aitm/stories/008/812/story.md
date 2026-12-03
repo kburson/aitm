@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 812
 title: "[External adapters R11 process ownership follow-up] Register native Usage process identity under its adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/812"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [689]
 created: "2026-12-03T10:32:34Z"
-updated: "2026-12-03T10:54:58Z"
+updated: "2026-12-03T10:55:32Z"
 estimate: {"agent-hours": 1.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
