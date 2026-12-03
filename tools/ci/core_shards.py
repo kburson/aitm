@@ -18,7 +18,7 @@ CONTAINMENT_NODE = f"{floor.CORE_TESTS}/integration/test_c37.py::test_linux_cont
 DURATIONS_PATH = Path(__file__).with_name("core_integration_durations.json")
 DURATION_SCHEMA = "aitm.core-integration-timings/v1"
 UNMEASURED_MS = 4_000
-# C01's module-scoped fixture builds two installed environments once.
+# C01's wheel witnesses share one installed environment.
 SHARED_SETUP = {"packages/aitm-core/tests/integration/test_c01.py"}
 
 
