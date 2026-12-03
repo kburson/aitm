@@ -8,7 +8,6 @@ from datetime import UTC, datetime
 from difflib import unified_diff
 from pathlib import Path
 from subprocess import CompletedProcess
-from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -139,8 +138,8 @@ class ReviewRepository(DiscardRepository):
                 return super()._run(*args, data=data)
 
 
-class PatchProcess:
-    """Map exact patch stdin to an independent expected before and after image."""
+class PatchReplay:
+    """Map exact patch bytes to an independent expected before and after image."""
 
     def __init__(self, root):
         self.root = root
@@ -152,26 +151,17 @@ class PatchProcess:
         expected = (path, previous, revised)
         assert self.expected.setdefault(raw_patch, expected) == expected
 
-    def run(self, argv, *, cwd, input, capture_output, check, env):
-        assert argv == ["git", "apply", "--whitespace=nowarn", "--", "-"]
-        assert capture_output is True and check is False
-        assert isinstance(cwd, Path) and cwd.resolve() == cwd and cwd.is_dir()
-        assert cwd.name.startswith("aitm-review-")
-        assert cwd != self.root and not (cwd / ".git").exists()
-        assert env == {
-            "PATH": os.environ.get("PATH", os.defpath),
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CEILING_DIRECTORIES": str(cwd.parent),
-            "LC_ALL": "C",
-        }
-        path, previous, revised = self.expected[input]
-        target = cwd / path
+    def apply_patch(self, workspace: Path, artifact: str, raw: bytes) -> None:
+        assert workspace.resolve() == workspace and workspace.is_dir()
+        assert workspace.name.startswith("aitm-review-")
+        assert workspace != self.root and not (workspace / ".git").exists()
+        path, previous, revised = self.expected[raw]
+        assert artifact == path
+        target = workspace / artifact
         assert (target.read_bytes() if target.is_file() else None) == previous
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(revised)
-        self.observed.add(input)
-        return CompletedProcess(argv, 0, b"", b"")
+        self.observed.add(raw)
 
 
 @dataclass
@@ -183,7 +173,7 @@ class DocumentReview:
     anchor: Path
     mapping: Path
     scratch: Path
-    process: PatchProcess
+    replay: PatchReplay
 
     @property
     def options(self):
@@ -207,11 +197,9 @@ class DocumentReview:
     def bundle(self, name, path, level, base, final):
         folder = self.scratch / name
         _review(folder, path, level, base, final)
-        self.process.register(
-            (folder / "patch-000.diff").read_bytes(), path, None, base
-        )
+        self.replay.register((folder / "patch-000.diff").read_bytes(), path, None, base)
         if base != final:
-            self.process.register(
+            self.replay.register(
                 (folder / "patch-001.diff").read_bytes(), path, base, final
             )
         return folder
@@ -220,7 +208,7 @@ class DocumentReview:
 @pytest.fixture(name="document_review")
 def document_review(tmp_path, monkeypatch):
     active = True
-    process = None
+    replay = None
 
     def guard(event, _args):
         if active and event in {
@@ -237,13 +225,13 @@ def document_review(tmp_path, monkeypatch):
     sys.addaudithook(guard)
 
     def setup(plan):
-        nonlocal process
+        nonlocal replay
         root = tmp_path / "workspace"
         root.mkdir()
         repo = ReviewRepository(
             root, {EVENTS: graduated(), PLAN: plan, DESIGN: DESIGN_BYTES}
         )
-        process = PatchProcess(root)
+        replay = PatchReplay(root)
         anchor = installation(repo, repo.genesis.revision)
         anchor = replace(
             anchor, store=anchor.store.model_copy(update={"planning_remote": REMOTE})
@@ -304,7 +292,7 @@ def document_review(tmp_path, monkeypatch):
             return anchor
 
         monkeypatch.setattr(fetch, "refresh_refs", refresh)
-        monkeypatch.setattr(patches, "subprocess", SimpleNamespace(run=process.run))
+        monkeypatch.setattr(patches, "GitRuntime", lambda: replay)
         monkeypatch.setattr(review_turns, "Repository", select_repo)
         monkeypatch.setattr(review_turns, "load_installation", load_installation)
         monkeypatch.setattr(review_import, "Repository", select_repo)
@@ -352,10 +340,10 @@ def document_review(tmp_path, monkeypatch):
             anchor_file,
             mapping,
             tmp_path,
-            process,
+            replay,
         )
 
     yield setup
     active = False
-    if process is not None:
-        assert process.observed == set(process.expected)
+    if replay is not None:
+        assert replay.observed == set(replay.expected)
