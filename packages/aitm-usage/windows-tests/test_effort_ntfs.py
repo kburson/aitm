@@ -13,13 +13,14 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
+from dulwich.index import commit_tree
+from dulwich.objects import Blob, Commit
+from dulwich.repo import Repo
+
 from aitm_usage.effort.filesystem import select_effort_filesystem
 from aitm_usage.effort.pinned_report import canonical, report_path, validate_envelope
 from aitm_usage.host_fs import HostFilesystemError, private_filesystem
 from aitm_usage.host_watch import WatchError, WatchSet
-from dulwich.index import commit_tree
-from dulwich.objects import Blob, Commit
-from dulwich.repo import Repo
 
 
 def _ntfs_root(path: Path) -> Path:
