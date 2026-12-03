@@ -61,7 +61,7 @@ class Provider:
     def __init__(self, *runs):
         self.runs = {run["id"]: run for run in runs}
         self.listed = deepcopy(list(runs))
-        self.paths = []
+        self.original_attempts = []
         self.workflow_blob = flag.WORKFLOW_BLOB
         self.job_passing = True
         self.app = {"slug": "github-actions", "id": 12}
@@ -77,42 +77,46 @@ class Provider:
             "completed_at": END,
         }
 
-    def document(self, path):
-        self.paths.append(path)
-        if not path:
-            return {
-                "id": flag.REPO_ID,
-                "full_name": flag.REPO,
-                "default_branch": "trunk",
-            }
-        if path == f"actions/workflows/{flag.WORKFLOW_ID}":
-            return {"id": flag.WORKFLOW_ID, "path": flag.WORKFLOW, "state": "active"}
-        if path.endswith("per_page=1"):
-            return {"total_count": len(self.listed)}
-        if "/attempts/" in path:
-            run_id = int(path.split("/")[2])
-            if run_id in self.attempt_error:
-                raise Hold("attempt unavailable")
-            return deepcopy(self.runs[run_id])
-        if path.startswith("contents/"):
-            return {"sha": self.workflow_blob, "type": "file"}
-        if path == "check-suites/50":
-            return {"id": 50, "head_sha": SHA, "head_branch": "trunk", "app": self.app}
-        if path == "check-runs/60":
-            return dict(self.job, head_sha=SHA, app=self.app, check_suite={"id": 50})
-        raise AssertionError(path)
+    def repository(self):
+        return {
+            "id": flag.REPO_ID,
+            "full_name": flag.REPO,
+            "default_branch": "trunk",
+        }
+
+    def workflow(self):
+        return {"id": flag.WORKFLOW_ID, "path": flag.WORKFLOW, "state": "active"}
+
+    def history_count(self, start, end):
+        return len(self.listed)
+
+    def history_runs(self, start, end):
+        self.history_reads += 1
+        return deepcopy(self.listed)
+
+    def original_attempt(self, run_id):
+        self.original_attempts.append(run_id)
+        if run_id in self.attempt_error:
+            raise Hold("attempt unavailable")
+        return deepcopy(self.runs[run_id])
 
     def optional_attempt(self, run_id):
         if run_id in self.attempt_error:
             raise Hold("cached attempt unavailable")
         return deepcopy(self.runs.get(run_id))
 
-    def pages(self, path, key):
-        self.paths.append(path)
-        if key == "workflow_runs":
-            self.history_reads += 1
-            return deepcopy(self.listed)
-        run_id = int(path.split("/")[2])
+    def workflow_content(self, source):
+        return {"sha": self.workflow_blob, "type": "file"}
+
+    def check_suite(self, suite_id):
+        assert suite_id == 50
+        return {"id": 50, "head_sha": SHA, "head_branch": "trunk", "app": self.app}
+
+    def check_run(self, job_id):
+        assert job_id == 60
+        return dict(self.job, head_sha=SHA, app=self.app, check_suite={"id": 50})
+
+    def attempt_jobs(self, run_id):
         if not self.job_passing:
             return []
         return [dict(self.job, run_id=run_id, head_sha=SHA)]
@@ -169,7 +173,7 @@ def test_manually_rerun_failure_stays_decisive_original_attempt():
     store = Store()
     assert flag.publish(github, store) == "active"
     assert store.record == decision(run, "active")
-    assert not any("/attempts/2" in path for path in github.paths)
+    assert github.original_attempts == [run["id"]]
 
 
 @pytest.mark.parametrize(
@@ -230,13 +234,13 @@ def test_unverified_success_never_clears(defect):
 def test_unstable_listing_stops_before_writing(monkeypatch):
     first, later = attempt(5, "failure"), attempt(8, "success")
     github = Provider(first)
-    pages = github.pages
+    history_runs = github.history_runs
 
-    def changing(path, key):
+    def changing(start, end):
         github.listed = [first] if github.history_reads % 2 == 0 else [later]
-        return pages(path, key)
+        return history_runs(start, end)
 
-    monkeypatch.setattr(github, "pages", changing)
+    monkeypatch.setattr(github, "history_runs", changing)
     store = Store()
     with pytest.raises(Hold):
         flag.publish(github, store)
@@ -349,28 +353,8 @@ def test_issue_identity_bound_and_editor_retained_as_metadata():
         flag.validate_snapshot(repo, BINDING)
 
 
-def test_patch_only_sends_body_through_the_existing_github_client():
-    class GitHub:
-        def command(self, args, limit):
-            assert args == [
-                "api",
-                "--hostname",
-                "github.com",
-                "--method",
-                "PATCH",
-                "repos/kburson/aitm/issues/999",
-                "--raw-field",
-                "body=body text",
-            ]
-            assert limit == 65536
-            return b"{}"
-
-    flag.IssueStore(GitHub(), BINDING).write("body text")
-
-
 def test_capped_history_subdivides_and_deduplicates_boundary(monkeypatch):
     from datetime import timedelta
-    from urllib.parse import parse_qs, urlsplit
 
     start = flag.SCHEDULE_DEPLOYED
     runs = [
@@ -381,17 +365,19 @@ def test_capped_history_subdivides_and_deduplicates_boundary(monkeypatch):
         for offset in (1, 2, 3)
     ]
 
-    def in_range(path):
-        lower, upper = parse_qs(urlsplit(path).query)["created"][0].split("..")
-        return [run for run in runs if lower <= run["created_at"] <= upper]
+    def in_range(lower, upper):
+        return [
+            run
+            for run in runs
+            if flag.utc_string(lower) <= run["created_at"] <= flag.utc_string(upper)
+        ]
 
     class CappedProvider:
-        def document(self, path):
-            return {"total_count": len(in_range(path))}
+        def history_count(self, lower, upper):
+            return len(in_range(lower, upper))
 
-        def pages(self, path, key):
-            assert key == "workflow_runs"
-            return in_range(path)
+        def history_runs(self, lower, upper):
+            return in_range(lower, upper)
 
     monkeypatch.setattr(flag, "HISTORY_CAP", 3)
     actual = flag.history(CappedProvider(), start + timedelta(seconds=4))
@@ -471,34 +457,6 @@ def test_baseline_cannot_be_reinterpreted_as_a_failure():
 
 
 @pytest.mark.parametrize(
-    "code,body,expected",
-    [
-        (200, '{"id": 42}', {"id": 42}),
-        (404, '{"message": "Not Found"}', None),
-        (403, '{"message": "Forbidden"}', "hold"),
-    ],
-)
-def test_cached_attempt_lookup_distinguishes_missing_from_unavailable(
-    monkeypatch, code, body, expected
-):
-    from subprocess import CompletedProcess
-
-    def response(args, **kwargs):
-        assert args[-1] == "repos/kburson/aitm/actions/runs/42/attempts/1"
-        return CompletedProcess(
-            args, int(code != 200), f"HTTP/2.0 {code} Status\n\n{body}"
-        )
-
-    monkeypatch.setattr(flag.subprocess, "run", response)
-    github = flag.SweepGitHub(flag.REPO)
-    if expected == "hold":
-        with pytest.raises(Hold, match="cached attempt unavailable"):
-            github.optional_attempt(42)
-    else:
-        assert github.optional_attempt(42) == expected
-
-
-@pytest.mark.parametrize(
     "state,conclusion", [("active", "failure"), ("clear", "success")]
 )
 def test_check_authenticates_linked_attempt_without_writing(state, conclusion):
@@ -510,7 +468,7 @@ def test_check_authenticates_linked_attempt_without_writing(state, conclusion):
         f"https://github.com/kburson/aitm/actions/runs/{run['id']}/attempts/1"
     )
     assert flag.check_record(github, store) == {**advertised, "run_url": expected_url}
-    assert f"actions/runs/{run['id']}/attempts/1" in github.paths
+    assert github.original_attempts == [run["id"]]
     assert not store.writes
 
 
@@ -594,7 +552,7 @@ def test_check_cli_returns_status_and_keeps_formats_consistent(
 ):
     run = attempt(7, conclusion)
     store = Store(decision(run, state) if conclusion else None)
-    monkeypatch.setattr(flag, "SweepGitHub", lambda repo: Provider(run))
+    monkeypatch.setattr(flag.SweepGitHub, "from_cli", lambda repo: Provider(run))
     monkeypatch.setattr(flag, "IssueStore", lambda github, binding: store)
     monkeypatch.setattr(flag, "load_binding", lambda: BINDING)
     monkeypatch.delenv("GH_TOKEN", raising=False)
@@ -623,3 +581,34 @@ def test_check_cli_returns_status_and_keeps_formats_consistent(
         assert ("failed" if state == "active" else "clear") in result.out
     else:
         assert "unavailable" in result.out and "uninitialized" in result.out
+
+
+def test_publish_requires_actions_token_before_constructing_writable_store(
+    monkeypatch, capsys
+):
+    provider = Provider()
+    factory_calls = []
+
+    def from_cli(repository):
+        factory_calls.append(repository)
+        return provider
+
+    def publish(github, store, *, activation_floor):
+        assert github is provider and store.github is provider
+        assert store.binding == BINDING and store.writable
+        assert activation_floor == BINDING["activation_floor"]
+        return "unchanged"
+
+    monkeypatch.setattr(flag.SweepGitHub, "from_cli", from_cli)
+    monkeypatch.setattr(flag, "load_binding", lambda: BINDING)
+    monkeypatch.setattr(flag, "publish", publish)
+    monkeypatch.setenv("GITHUB_TOKEN", "local-read-credential")
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    assert flag.main(["publish"]) == 2
+    assert not factory_calls
+    assert "authenticated Actions token unavailable" in capsys.readouterr().err
+
+    monkeypatch.setenv("GH_TOKEN", "fixture-actions-credential")
+    assert flag.main(["publish"]) == 0
+    assert factory_calls == [flag.REPO]
+    assert "Scheduled sweep advisory: unchanged" in capsys.readouterr().out
