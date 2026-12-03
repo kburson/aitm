@@ -6,6 +6,7 @@ import runpy
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 _MAX_MANIFEST_BYTES = 64 * 1024
@@ -63,26 +64,22 @@ class FileCheckProcesses:
         self.native_run = subprocess.run
 
     def run(self, argv, **kwargs):
-        if argv[0] != "git":
-            assert str(argv[0]) in self.linters
-            return self.native_run(argv, **kwargs)
-        root = kwargs["cwd"]
-        assert kwargs == {"cwd": root, "check": True, "stdout": subprocess.PIPE}
+        assert str(argv[0]) in self.linters
+        return self.native_run(argv, **kwargs)
+
+    def inventory(self, root):
+        from path_map import TrustedGitError
+
         assert root.is_relative_to(self.root)
 
-        match tuple(argv[1:]):
-            case ("rev-parse", "--is-inside-work-tree", "--show-prefix"):
-                if not (self.root / ".git").is_dir():
-                    raise subprocess.CalledProcessError(128, argv)
-                relative = root.relative_to(self.root)
-                prefix = b"" if root == self.root else os.fsencode(relative) + b"/"
-                output = b"true\n" + prefix + b"\n"
-            case ("ls-files", "-z", "--cached"):
-                assert root == self.root and (self.root / ".git").is_dir()
-                output = b"".join(name + b"\0" for name in self.tracked)
-            case other:
-                raise AssertionError(f"Unexpected file-check Git arguments: {other!r}")
-        return subprocess.CompletedProcess(argv, 0, output, b"")
+        def tracked_paths():
+            if not (self.root / ".git").is_dir():
+                raise TrustedGitError("trusted Git read failed")
+            if root != self.root:
+                raise TrustedGitError("--root must be the Git repository root")
+            return self.tracked
+
+        return SimpleNamespace(tracked_paths=tracked_paths)
 
 
 if __name__ == "__main__":
@@ -92,5 +89,8 @@ if __name__ == "__main__":
     assert source.name == "file_checks.py"
     sys.path.insert(0, str(source.parent))
     runner = FileCheckProcesses(manifest)
-    with patch.object(subprocess, "run", runner.run):
+    with (
+        patch.object(subprocess, "run", runner.run),
+        patch("path_map.TrustedGit", runner.inventory),
+    ):
         runpy.run_path(str(source), run_name="__main__")

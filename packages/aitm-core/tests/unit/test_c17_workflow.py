@@ -1,10 +1,12 @@
-"""Exercise installed scoped sync against seeded Git transport."""
+"""Exercise installed scoped sync against fake Git and workspace ports."""
 
 import json
 from pathlib import Path
 
 from aitm_core.services import ServicePorts
+from aitm_core.store import workspace as workspace_store
 from aitm_core.store.publication import Publisher
+from aitm_core.store.workspace import BindingConflict
 from tests.support.workspace_publication import (
     workspace_publication as workspace_publication,
 )
@@ -14,7 +16,37 @@ PLAN = ".aitm/stories/000/16/plan/current.md"
 ATTACHMENT = ".aitm/stories/000/16/attachments/note.txt"
 
 
-def test_sync_and_reconcile(publication_workspace):
+class MemoryWorkspaceFilesystem:
+    def __init__(self):
+        self.files = {}
+
+    def read(self, root, path):
+        return self.files.get((root, path))
+
+    def read_stable(self, root, path):
+        if (root, path) not in self.files:
+            raise FileNotFoundError(path)
+        return self.files[root, path], False
+
+    def materialize(self, root, path, data, mode=0o644, *, observed=None):
+        current = self.read(root, path)
+        if current != data and current != observed:
+            raise BindingConflict(f"Existing workspace bytes differ at {path}.")
+        self.files[root, path] = data
+
+    def list_files(self, root, prefix):
+        return tuple(
+            sorted(
+                path
+                for candidate, path in self.files
+                if candidate == root and path.startswith(prefix + "/")
+            )
+        )
+
+
+def test_sync_and_reconcile(publication_workspace, monkeypatch):
+    filesystem = MemoryWorkspaceFilesystem()
+    monkeypatch.setattr(workspace_store, "_WORKSPACE_FILESYSTEM", filesystem)
     workspace = publication_workspace(
         {
             EVENTS: graduated(),
@@ -30,6 +62,7 @@ def test_sync_and_reconcile(publication_workspace):
     assert bound["local"] == "completed", bound
     lease = json.loads(bound["evidence"][0])
     assert {item["path"] for item in lease["paths"]} == {PLAN, ATTACHMENT}
+    assert filesystem.read(local, PLAN) == b"Shared plan\n"
     options = (
         "16",
         "--binding",
@@ -39,10 +72,10 @@ def test_sync_and_reconcile(publication_workspace):
         "--session",
         "writer",
     )
-    path = local / PLAN
-    path.write_bytes(b"First authored edit\n")
-    generated = local / ".aitm/stories/000/16/story.md"
-    generated.write_bytes(b"Scratch generated edit\n")
+    filesystem.files[local, PLAN] = b"First authored edit\n"
+    filesystem.files[local, ".aitm/stories/000/16/story.md"] = (
+        b"Scratch generated edit\n"
+    )
     refused = cli(local, "sync", *options, "--path", EVENTS)
     assert refused["local"] == "integrity-error", refused
     result = cli(local, "sync", *options, "--push", "--path", PLAN)
@@ -54,7 +87,7 @@ def test_sync_and_reconcile(publication_workspace):
         ATTACHMENT: b"Original attachment\n",
     }
 
-    (local / ATTACHMENT).unlink()
+    del filesystem.files[local, ATTACHMENT]
     failed = cli(local, "unbind", *options)
     assert failed["local"] == "refused", failed
     deleted = cli(local, "sync", *options, "--delete", ATTACHMENT)
@@ -70,7 +103,7 @@ def test_sync_and_reconcile(publication_workspace):
 
     repo.before_send = advance_rival
     prior_pushes = len(repo.pushes)
-    path.write_bytes(b"Local competing plan\n")
+    filesystem.files[local, PLAN] = b"Local competing plan\n"
     contested = cli(local, "sync", *options, "--push", "--path", PLAN)
     assert contested["publication"] == "pending", contested
     assert contested["recovery"]
@@ -91,8 +124,8 @@ def test_sync_and_reconcile(publication_workspace):
     inspect = cli(local, "sync", *options, "--reconcile", contested["operation_id"])
     assert inspect["local"] == "conflict", inspect
     copies = Path(inspect["recovery"])
-    assert (copies / "local" / PLAN).read_bytes() == b"Local competing plan\n"
-    assert (copies / "shared" / PLAN).read_bytes() == b"Rival plan\n"
+    assert filesystem.read(copies, f"local/{PLAN}") == b"Local competing plan\n"
+    assert filesystem.read(copies, f"shared/{PLAN}") == b"Rival plan\n"
 
     refused_deletion = cli(
         local, "sync", *options, *reconcile_args, "--delete", PLAN, "--resolve"
@@ -100,7 +133,7 @@ def test_sync_and_reconcile(publication_workspace):
     assert refused_deletion["local"] == "conflict", refused_deletion
     assert repo.shared == remote_tip
 
-    path.write_bytes(b"Explicit merged plan\n")
+    filesystem.files[local, PLAN] = b"Explicit merged plan\n"
     repo.lost_ack = True
     start = len(repo.transport)
     resolved = cli(local, "sync", *options, *reconcile_args, "--resolve")
@@ -123,21 +156,22 @@ def test_sync_and_reconcile(publication_workspace):
     )
 
     repo.advance_shared(PLAN, b"New shared plan\n")
-    path.write_bytes(b"Changes based on prior plan\n")
+    filesystem.files[local, PLAN] = b"Changes based on prior plan\n"
     stale_base = cli(local, "unbind", *options)
     assert stale_base["local"] == "conflict", stale_base
     retained_bodies = Path(stale_base["recovery"])
     assert (
-        retained_bodies / "local" / PLAN
-    ).read_bytes() == b"Changes based on prior plan\n"
-    assert (retained_bodies / "shared" / PLAN).read_bytes() == b"New shared plan\n"
-    path.write_bytes(b"New shared plan\n")
+        filesystem.read(retained_bodies, f"local/{PLAN}")
+        == b"Changes based on prior plan\n"
+    )
+    assert filesystem.read(retained_bodies, f"shared/{PLAN}") == b"New shared plan\n"
+    filesystem.files[local, PLAN] = b"New shared plan\n"
     assert cli(local, "sync", *options)["local"] == "completed"
 
     from aitm_core.cli.sync import handle
 
     writes = len(repo.pushes)
-    path.write_bytes(b"One more edit\n")
+    filesystem.files[local, PLAN] = b"One more edit\n"
     applied = handle(
         ("sync",),
         (*options, "--push", "--path", PLAN),

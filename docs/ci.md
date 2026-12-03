@@ -35,7 +35,7 @@ requirements behind these checks and the supported package boundaries.
 Run the delivered verifier from a clean checkout of the current declared target with GitHub CLI 2.97.0.
 
 ```sh
-python tools/ci/verify_pr.py --repo kburson/aitm --pr 123 --target trunk --output /tmp/aitm-ci-readback.json
+python -E -s tools/ci/verify_pr.py --repo kburson/aitm --pr 123 --target trunk --output /tmp/aitm-ci-readback.json
 ```
 
 The verifier reads GitHub and writes the local result. For a reviewed gate-control change, pass `--reviewed-tree <tested-tree-sha>` from the existing source review. A stale run, incomplete attempt, invalid bundle or mismatched merge holds the result. The verifier does not change branch protection or merge the PR.
@@ -288,6 +288,18 @@ through a reviewed replacement binding. Set its `activation_floor` at or
 above the last verified run number. If that number cannot be established, require a verified
 scheduled run registered after the publisher was paused before initializing
 the replacement. Run the same reconciliation after restoring the binding.
+
+## Core workspace filesystem
+
+Core binds confined worktree reads, directory scans, and file publication to
+the selected `WorkspaceFilesystem`. The native implementation requires macOS
+or Linux and descriptor-relative filesystem operations. The Core integration
+suite exercises symlink refusal, destination preservation, and exact bytes
+on a real filesystem.
+
+Create-only publication never overwrites an existing destination. Replacement
+checks the observed bytes before an atomic rename. POSIX does not combine that
+check and rename into a compare-and-swap against unrelated writers.
 
 ## External call guard
 

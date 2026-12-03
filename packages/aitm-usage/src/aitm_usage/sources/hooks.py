@@ -1,11 +1,6 @@
 """Bounded, best-effort wake messages for the private local monitor."""
 
-import errno
 import json
-import os
-import select
-import socket
-import stat
 import sys
 from dataclasses import dataclass
 from enum import StrEnum
@@ -13,16 +8,17 @@ from pathlib import Path
 from time import monotonic
 
 from .. import monitor_registry
-from ..ledger import LedgerError, _pin_directory, _PinnedPath
+from ..local_ipc import (
+    _FRAME_BYTES,
+    _SOCKET_SECONDS,
+    NativeWakeTransport,
+    WakeTransport,
+    _read_frame,
+)
 from ..monitor_types import MonitorProvider
 from ..types import SourceRef
 
-_SOCKET = "wake.sock"
-_ADDRESS_BYTES = 103
-_FRAME_BYTES = 2048
 _LOCATOR_BYTES = 1024
-_SOCKET_SECONDS = 0.03
-_PENDING = {errno.EINPROGRESS, errno.EALREADY, errno.EAGAIN, errno.EWOULDBLOCK}
 
 
 class WakeKind(StrEnum):
@@ -97,89 +93,25 @@ def _parse_frame(raw: bytes) -> HookEvent:
         raise ValueError("Invalid wake frame") from None
 
 
-def _endpoint(directory: _PinnedPath) -> str:
-    address = str(directory.path / _SOCKET)
-    if len(os.fsencode(address)) > _ADDRESS_BYTES:
-        raise LedgerError("Private wake socket address is too long")
-    return address
-
-
-def _socket_entry(directory: _PinnedPath) -> os.stat_result:
-    directory.check()
-    info = os.stat(_SOCKET, dir_fd=directory.fd, follow_symlinks=False)
-    if (
-        not stat.S_ISSOCK(info.st_mode)
-        or info.st_uid != os.geteuid()
-        or not os.path.samestat(info, os.lstat(_endpoint(directory)))
-    ):
-        raise LedgerError("Private wake socket identity is unavailable")
-    return info
-
-
-def _read_frame(fd: int, deadline: float) -> bytes:
-    data = bytearray()
-    while (remaining := deadline - monotonic()) > 0:
-        if not select.select([fd], [], [], remaining)[0]:
-            break
-        try:
-            part = os.read(fd, _FRAME_BYTES + 1 - len(data))
-        except BlockingIOError:
-            continue
-        if not part:
-            return bytes(data)
-        data.extend(part)
-        if len(data) > _FRAME_BYTES:
-            raise ValueError("Wake frame is too large")
-    raise ValueError("Wake frame deadline expired")
-
-
 class HookSender:
     """Send a bounded wake without waiting for processing or provider output."""
 
-    def __init__(self, root: Path | None = None) -> None:
+    def __init__(
+        self, root: Path | None = None, *, transport: WakeTransport | None = None
+    ) -> None:
         self._root = monitor_registry.default_monitor_root() if root is None else root
+        self._transport = NativeWakeTransport() if transport is None else transport
 
     def notify(self, event: HookEvent) -> WakeDisposition:
         try:
             data = _frame(event)
-            with (
-                _pin_directory(self._root) as directory,
-                socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection,
-            ):
-                info = _socket_entry(directory)
-                if stat.S_IMODE(info.st_mode) != 0o600:
-                    return WakeDisposition.UNAVAILABLE
-                deadline = monotonic() + _SOCKET_SECONDS
-                connection.setblocking(False)
-                result = connection.connect_ex(_endpoint(directory))
-                if result in _PENDING:
-                    if not self._writable(connection, deadline):
-                        return WakeDisposition.UNAVAILABLE
-                    result = connection.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
-                if result or not os.path.samestat(info, _socket_entry(directory)):
-                    return WakeDisposition.UNAVAILABLE
-                pending = memoryview(data)
-                while pending:
-                    if not self._writable(connection, deadline):
-                        return WakeDisposition.UNAVAILABLE
-                    try:
-                        sent = connection.send(pending)
-                    except BlockingIOError:
-                        continue
-                    if sent == 0:
-                        return WakeDisposition.UNAVAILABLE
-                    pending = pending[sent:]
-                if monotonic() > deadline:
-                    return WakeDisposition.UNAVAILABLE
-                connection.shutdown(socket.SHUT_WR)
-                return WakeDisposition.SENT
-        except (LedgerError, OSError, ValueError):
+        except ValueError:
             return WakeDisposition.UNAVAILABLE
-
-    @staticmethod
-    def _writable(connection: socket.socket, deadline: float) -> bool:
-        remaining = deadline - monotonic()
-        return remaining > 0 and bool(select.select([], [connection], [], remaining)[1])
+        return (
+            WakeDisposition.SENT
+            if self._transport.send(self._root, data)
+            else WakeDisposition.UNAVAILABLE
+        )
 
 
 def main() -> int:
