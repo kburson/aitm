@@ -5,8 +5,10 @@ from pathlib import Path
 from shutil import which
 from zlib import compress
 
-from aitm_core.store.gate import RefIdentity, _worktrees
-from aitm_core.store.objects import GitRuntimeProfile, Repository
+import pytest
+
+from aitm_core.store.objects import GitCommandError, GitRuntimeProfile, Repository
+from aitm_core.store.refs import GitRefAdapter, RefIdentity, RefUpdate, Worktree
 from tests.support.c07 import PLANNING
 
 
@@ -53,31 +55,46 @@ def test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file(tmp_
     common, branches = seed_git_directory(root)
     before, _ = commit(common, b"accepted bytes\n")
     after, _ = commit(common, b"new shared bytes\n", before)
+    stale, _ = commit(common, b"stale alternative\n", before)
     (branches / "trunk").write_text(f"{before}\n")
     target = branches / "records"
     target.write_text(f"{before}\n")
 
-    repo = Repository(root, PLANNING)
-    linked = tmp_path / "linked"
+    executable = which("git")
+    assert executable is not None
+    repo = Repository(
+        root, PLANNING, profile=GitRuntimeProfile(executable=Path(executable))
+    )
+    refs = GitRefAdapter(repo)
+    target_ref = RefIdentity(PLANNING)
+    linked = tmp_path.resolve() / "linked with spaces"
     repo._git("worktree", "add", "--quiet", str(linked), "records")
-    assert _worktrees(repo, RefIdentity(PLANNING)) == (str(linked),)
+    assert Worktree(linked, target_ref) in refs.worktrees()
     tracked = linked / "author.txt"
     assert tracked.read_bytes() == b"accepted bytes\n"
     tracked.write_bytes(b"unsynced author edit\n")
-    index = common / "worktrees" / linked.name / "index"
+    git_directory = (linked / ".git").read_text().removeprefix("gitdir: ").rstrip("\n")
+    index = linked / git_directory / "index"
     staged = index.read_bytes()
     assert staged.startswith(b"DIRC")
     assert target.read_text().strip() == before
 
-    repo._git(
-        "update-ref",
-        "--stdin",
-        data=(
-            f"start\noption no-deref\nupdate {PLANNING} {after} {before}\n"
-            "prepare\ncommit\n"
-        ).encode(),
+    saved = RefIdentity("refs/aitm/recovery/saved")
+    refs.apply_transaction(
+        (RefUpdate(target_ref, after, before), RefUpdate(saved, before, None))
     )
 
+    assert target.read_text().strip() == after
+    assert (common / saved.name).read_text().strip() == before
+    assert index.read_bytes() == staged
+    assert tracked.read_bytes() == b"unsynced author edit\n"
+
+    uncommitted = RefIdentity("refs/aitm/recovery/uncommitted")
+    with pytest.raises(GitCommandError, match="update-ref"):
+        refs.apply_transaction(
+            (RefUpdate(uncommitted, stale, None), RefUpdate(target_ref, stale, before))
+        )
+    assert not (common / uncommitted.name).exists()
     assert target.read_text().strip() == after
     assert index.read_bytes() == staged
     assert tracked.read_bytes() == b"unsynced author edit\n"
