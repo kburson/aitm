@@ -1,4 +1,4 @@
-"""Bounded, read-only GitHub transport for repository tooling."""
+"""Bounded GitHub transport with explicit repository operations."""
 
 import json
 import math
@@ -17,16 +17,28 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 HOST = "github.com"
 API_HOST = f"api.{HOST}"
+PLANNING_RELAY_REPOSITORY = "kburson/aitm"
+PLANNING_RELAY_REPOSITORY_ID = 1450406435
+PLANNING_RELAY_REF = "refs/heads/planning"
+_PLANNING_RELAY_EVENT = b'{"event_type":"aitm-planning-dependencies-changed"}'
 REPOSITORY = re.compile(r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+")
 QUERY = re.compile(r"(?:\s|#[^\n]*(?:\n|$))*(?:query\b|\{)")
 LINK_PARAMETER = re.compile(r'\s*;\s*([\w-]+)\s*=\s*(?:"([^"]*)"|([^;\s,]+))')
 
 
 class GitHubTransportError(RuntimeError):
-    def __init__(self, kind: str, message: str, status: int | None = None):
+    def __init__(
+        self,
+        kind: str,
+        message: str,
+        status: int | None = None,
+        *,
+        returncode: int | None = None,
+    ):
         super().__init__(message)
         self.kind = kind
         self.status = status
+        self.returncode = returncode
 
 
 class ProcessOutput(NamedTuple):
@@ -111,9 +123,11 @@ def run_bounded(
 class Response(NamedTuple):
     headers: dict[str, str]
     body: bytes
+    status: int
+    returncode: int
 
 
-def _response(output: ProcessOutput) -> Response:
+def _response(output: ProcessOutput, *, parse_graphql_errors: bool = False) -> Response:
     boundary = re.search(rb"\r?\n\r?\n", output.stdout)
     lines = (
         output.stdout[: boundary.start()].decode("latin-1").splitlines()
@@ -149,11 +163,20 @@ def _response(output: ProcessOutput) -> Response:
         kind = {401: "authentication", 403: "authorization", 404: "not-found"}[status]
     elif not 200 <= status < 300:
         kind = "provider"
-    elif output.returncode:
+    elif output.returncode and not (
+        parse_graphql_errors and status == 200 and output.returncode == 1
+    ):
         kind = "command"
     else:
-        return Response(headers, output.stdout[boundary.end() :])
-    raise GitHubTransportError(kind, f"GitHub {kind} failure (HTTP {status})", status)
+        return Response(
+            headers, output.stdout[boundary.end() :], status, output.returncode
+        )
+    raise GitHubTransportError(
+        kind,
+        f"GitHub {kind} failure (HTTP {status})",
+        status,
+        returncode=output.returncode,
+    )
 
 
 def _json(body: bytes) -> object:
@@ -296,7 +319,11 @@ class GhTransport:
         deadline: float,
         limit: int,
         body: bytes | None = None,
+        *,
+        parse_graphql_errors: bool = False,
     ) -> tuple[Response, int]:
+        if parse_graphql_errors and (method != "POST" or endpoint != "graphql"):
+            raise ValueError("Only GraphQL can return a structured command error")
         timeout = deadline - time.monotonic()
         if timeout <= 0:
             raise GitHubTransportError("timeout", "GitHub command timed out")
@@ -323,7 +350,10 @@ class GhTransport:
         )
         if len(output.stdout) > limit:
             raise GitHubTransportError("byte-limit", "GitHub byte limit exceeded")
-        return _response(output), len(output.stdout)
+        return (
+            _response(output, parse_graphql_errors=parse_graphql_errors),
+            len(output.stdout),
+        )
 
     def rest(self, endpoint: str = "", *, max_body: int | None = None) -> bytes:
         limit = self._max_bytes
@@ -383,8 +413,48 @@ class GhTransport:
             "pagination", "GitHub pagination page limit exceeded"
         )
 
+    def dispatch_planning_relay(self, source_ref: str) -> None:
+        """Send only the planning push notification after checking the target ID."""
+        if (
+            self._repository != PLANNING_RELAY_REPOSITORY
+            or self._repository_id != PLANNING_RELAY_REPOSITORY_ID
+            or source_ref != PLANNING_RELAY_REF
+        ):
+            raise GitHubTransportError("configuration", "invalid planning relay target")
+        deadline = time.monotonic() + self._timeout
+        identity, used = self._request(
+            "GET", self._endpoint(""), deadline, self._max_bytes
+        )
+        target = _json(identity.body)
+        if (
+            identity.status != 200
+            or not isinstance(target, dict)
+            or type(target.get("id")) is not int
+            or target["id"] != self._repository_id
+            or target.get("full_name") != self._repository
+        ):
+            raise GitHubTransportError(
+                "invalid-response", "planning relay repository identity disagrees"
+            )
+        receipt, _ = self._request(
+            "POST",
+            self._endpoint("dispatches"),
+            deadline,
+            self._max_bytes - used,
+            _PLANNING_RELAY_EVENT,
+        )
+        if receipt.status != 204 or receipt.body:
+            raise GitHubTransportError(
+                "invalid-response",
+                "planning relay dispatch did not return an empty HTTP 204",
+            )
+
     def graphql(
-        self, query: str, variables: Mapping[str, object] | None = None
+        self,
+        query: str,
+        variables: Mapping[str, object] | None = None,
+        *,
+        limit: int | None = None,
     ) -> dict[str, object]:
         if not QUERY.match(query):
             raise GitHubTransportError("graphql", "expected a read-only GraphQL query")
@@ -395,7 +465,7 @@ class GhTransport:
             "POST",
             "graphql",
             time.monotonic() + self._timeout,
-            self._max_bytes,
+            self._max_bytes if limit is None else min(limit, self._max_bytes),
             payload.encode(),
         )
         document = _json(response.body)

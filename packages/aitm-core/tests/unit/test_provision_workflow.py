@@ -1,5 +1,6 @@
 """Decisions about reusing, staging, and publishing a verified environment."""
 
+import json
 from contextlib import contextmanager
 from dataclasses import replace
 from subprocess import CalledProcessError
@@ -70,8 +71,11 @@ def workflow(tmp_path, monkeypatch):
     staged = prepared_directory.parent
     installer_marker = cache / "installer" / ("9" * 64 + ".json")
     events = []
+    directories = set()
+    blobs = {}
 
-    def identify(owner, checkout, resolved_policy, observed_inputs):
+    def identify(owner, checkout, resolved_policy, observed_inputs, *, filesystem):
+        assert filesystem is selected_filesystem
         assert (owner, checkout, resolved_policy, observed_inputs) == (
             installation,
             binding,
@@ -93,66 +97,84 @@ def workflow(tmp_path, monkeypatch):
         finally:
             state.guarded = False
 
-    def read_back(actual_cache, identity):
+    def read_back(actual_cache, identity, *, filesystem):
         assert state.guarded and (actual_cache, identity) == (cache, _IDENTITY)
         return state.cached
 
-    def stage(*, prefix, dir):
-        assert state.guarded and prefix == "environment-" and dir == cache / "runtime"
-        staged.mkdir(mode=0o700)
-        return str(staged)
+    def stage(directory):
+        assert state.guarded and directory == cache / "runtime"
+        directories.add(staged)
+        return staged
 
-    def sync(tools, observed_inputs, environment, scratch, *, offline):
+    @contextmanager
+    def scratch(directory):
+        assert directory == staged
+        temporary = staged / "scratch"
+        directories.add(temporary)
+        try:
+            yield temporary
+        finally:
+            directories.difference_update(
+                {path for path in directories if path.is_relative_to(temporary)}
+            )
+            for path in [path for path in blobs if path.is_relative_to(temporary)]:
+                del blobs[path]
+
+    def sync(tools, observed_inputs, environment, temporary, *, offline):
         assert state.guarded
         assert (tools, observed_inputs, environment) == (
             _TOOLS,
             inputs,
             prepared_directory,
         )
-        assert scratch.parent == staged and scratch.is_dir()
+        assert temporary.parent == staged and temporary in directories
         events.append(("sync", offline))
-        environment.mkdir()
-        (environment / "installed").write_bytes(b"isolated fixture")
+        directories.add(environment)
+        blobs[environment / "installed"] = b"isolated fixture"
         if offline:
-            assert (scratch / "uv-cache" / "wheel").read_bytes() == b"installer cache"
+            assert blobs[temporary / "uv-cache" / "wheel"] == b"installer cache"
         if state.installer:
-            (scratch / "uv-cache").mkdir()
-            (scratch / "uv-cache" / "wheel").write_bytes(b"installer cache")
+            directories.add(temporary / "uv-cache")
+            blobs[temporary / "uv-cache" / "wheel"] = b"installer cache"
 
     def seal(path):
-        assert path == prepared_directory and (path / "installed").is_file()
+        assert path == prepared_directory and path / "installed" in blobs
         events.append(("seal", path))
 
-    def inventory(path, tools):
-        assert (path, tools) == (prepared_directory, _TOOLS)
-        assert (path / "installed").read_bytes() == b"isolated fixture"
+    def inventory(path, python):
+        assert (path, python) == (prepared_directory, _TOOLS.python)
+        assert blobs[path / "installed"] == b"isolated fixture"
         events.append(("inventory", path))
         return _INVENTORY
 
     def relocate(path, destination):
         assert destination == staged / "installer-cache"
-        assert (path / "wheel").read_bytes() == b"installer cache"
-        path.rename(destination)
+        assert blobs[path / "wheel"] == b"installer cache"
+        directories.add(destination)
+        blobs[destination / "wheel"] = blobs.pop(path / "wheel")
 
     def installer_inventory(path):
         assert path == staged / "installer-cache"
-        assert (path / "wheel").read_bytes() == b"installer cache"
+        assert blobs[path / "wheel"] == b"installer cache"
         return _INSTALLER_INVENTORY
 
-    def publish(path, document):
+    def publish(path, content):
         assert state.guarded and path in (marker, installer_marker)
-        events.append(("publish", path, document))
-        write_receipt(path, document)
+        events.append(("publish", path, content))
+        write_receipt(path, content)
 
-    def write_receipt(path, document):
+    def write_receipt(path, content):
         assert path in (marker, installer_marker)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(unit.rfc8785.dumps(document))
+        blobs[path] = content
 
     def discard(path):
         assert path == staged
         events.append(("discard", path))
-        unit.shutil.rmtree(path)
+        directories.difference_update(
+            {directory for directory in directories if directory.is_relative_to(path)}
+        )
+        for name in [name for name in blobs if name.is_relative_to(path)]:
+            del blobs[name]
 
     identify_spy = Mock(side_effect=identify)
     cached_spy = Mock(side_effect=read_back)
@@ -162,22 +184,30 @@ def workflow(tmp_path, monkeypatch):
     for name, value in {
         "_identify": identify_spy,
         "state_directory": state_directory,
-        "_lock": lock,
         "_cached": cached_spy,
         "_installer_marker": Mock(return_value=installer_marker),
-        "mkdtemp": stage,
         "_sync": sync_spy,
         "_copy_installer": copy,
-        "_seal": seal,
-        "_inventory": Mock(side_effect=inventory),
-        "_relocate_installer": Mock(side_effect=relocate),
-        "_installer_inventory": Mock(side_effect=installer_inventory),
-        "_atomic_write": publish_spy,
-        "_discard": discard,
     }.items():
         monkeypatch.setattr(unit, name, value)
+    selected_filesystem = SimpleNamespace(
+        lock=lock,
+        stage_runtime=stage,
+        scratch=scratch,
+        is_directory=directories.__contains__,
+        receipt_exists=blobs.__contains__,
+        seal=seal,
+        inventory=Mock(side_effect=inventory),
+        relocate_installer=Mock(side_effect=relocate),
+        installer_inventory=Mock(side_effect=installer_inventory),
+        publish_receipt=publish_spy,
+        discard=discard,
+    )
     return SimpleNamespace(
         state=state,
+        filesystem=selected_filesystem,
+        blobs=blobs,
+        directories=directories,
         staged=staged,
         marker=marker,
         installer_marker=installer_marker,
@@ -195,10 +225,20 @@ def workflow(tmp_path, monkeypatch):
         installation=installation,
         binding=binding,
         provision=lambda **kwargs: unit.provision(
-            installation, binding, policy, inputs, **kwargs
+            installation,
+            binding,
+            policy,
+            inputs,
+            filesystem=selected_filesystem,
+            **kwargs,
         ),
         validate=lambda prepared: unit.validate_environment(
-            installation, binding, policy, inputs, prepared
+            installation,
+            binding,
+            policy,
+            inputs,
+            prepared,
+            filesystem=selected_filesystem,
         ),
     )
 
@@ -221,17 +261,28 @@ def test_provision_reuses_exact_cache_without_staging_or_sync(workflow):
 
     case.sync.assert_not_called()
     case.copy.assert_not_called()
-    assert not case.staged.exists()
-    assert not case.marker.exists()
+    assert case.staged not in case.directories
+    assert case.marker not in case.blobs
 
 
-def test_provision_refuses_cache_hit_if_capture_changes_during_readback(workflow):
+@pytest.mark.parametrize("changed", ("capture", "tool"))
+def test_provision_refuses_cache_hit_if_identity_changes_during_readback(
+    workflow, changed
+):
     case = workflow
     case.state.cached = _prepared(case)
 
-    def stale_read(*args):
-        result = case.inside_readback(*args)
-        case.state.identity = _CHANGED
+    def stale_read(*args, **kwargs):
+        result = case.inside_readback(*args, **kwargs)
+        case.state.identity = (
+            _CHANGED
+            if changed == "capture"
+            else _IDENTITY.model_copy(
+                update={
+                    "tools": _TOOLS.model_copy(update={"installer_digest": "f" * 64})
+                }
+            )
+        )
         return result
 
     case.cached.side_effect = stale_read
@@ -243,7 +294,7 @@ def test_provision_refuses_cache_hit_if_capture_changes_during_readback(workflow
         and "changed during cache readback" in result.reason
     )
     case.sync.assert_not_called()
-    assert not case.marker.exists()
+    assert case.marker not in case.blobs
 
 
 @pytest.mark.parametrize("source", ["policy", "explicit"])
@@ -255,14 +306,13 @@ def test_offline_provision_requires_readable_exact_installer_cache(
     if source == "policy":
         case.policy.config.test.prepare_network = "deny"
     if artifact != "absent":
-        case.installer_marker.parent.mkdir(parents=True)
-        case.installer_marker.write_text("pinned installer marker")
+        case.blobs[case.installer_marker] = b"pinned installer marker"
 
-        def copy_installer(_cache, _marker, destination):
+        def copy_installer(_cache, _marker, destination, *, filesystem):
             if artifact == "corrupt":
                 return False
-            destination.mkdir()
-            (destination / "wheel").write_bytes(b"installer cache")
+            case.directories.add(destination)
+            case.blobs[destination / "wheel"] = b"installer cache"
             return True
 
         case.copy.side_effect = copy_installer
@@ -272,17 +322,17 @@ def test_offline_provision_requires_readable_exact_installer_cache(
     if artifact == "verified":
         assert result == unit.EnvironmentResult("ready", _prepared(case))
         assert case.events[0] == ("sync", True)
-        assert case.marker.is_file()
-        unit._relocate_installer.assert_not_called()
-        unit._installer_inventory.assert_not_called()
+        assert case.marker in case.blobs
+        case.filesystem.relocate_installer.assert_not_called()
+        case.filesystem.installer_inventory.assert_not_called()
         assert [entry.args[0] for entry in case.publish.call_args_list] == [case.marker]
-        assert case.installer_marker.read_text() == "pinned installer marker"
+        assert case.blobs[case.installer_marker] == b"pinned installer marker"
     else:
         assert result.status == "unavailable"
         expected = "unavailable offline" if artifact == "absent" else "failed readback"
         assert expected in result.reason
         case.sync.assert_not_called()
-        assert not case.staged.exists() and not case.marker.exists()
+        assert case.staged not in case.directories and case.marker not in case.blobs
     if artifact == "absent":
         case.copy.assert_not_called()
     else:
@@ -297,7 +347,7 @@ def test_offline_provision_requires_readable_exact_installer_cache(
 def test_provision_discards_unaccepted_stage_without_publishing(workflow, changed):
     case = workflow
 
-    def before_sync(*_):
+    def before_sync(*_, **__):
         case.state.identity = _CHANGED
         return True
 
@@ -306,11 +356,10 @@ def test_provision_discards_unaccepted_stage_without_publishing(workflow, change
         return _INVENTORY
 
     if changed == "before-sync":
-        case.installer_marker.parent.mkdir(parents=True)
-        case.installer_marker.write_text("installed")
+        case.blobs[case.installer_marker] = b"installed"
         case.copy.side_effect = before_sync
     elif changed == "after-inventory":
-        unit._inventory.side_effect = after_inventory
+        case.filesystem.inventory.side_effect = after_inventory
     else:
         case.sync.side_effect = unit.ProvisionUnavailable("locked installer refused")
 
@@ -326,7 +375,7 @@ def test_provision_discards_unaccepted_stage_without_publishing(workflow, change
         case.sync.assert_not_called()
     assert case.events[-1] == ("discard", case.staged)
     case.publish.assert_not_called()
-    assert not case.staged.exists() and not case.marker.exists()
+    assert case.staged not in case.directories and case.marker not in case.blobs
 
 
 @pytest.mark.parametrize(
@@ -339,9 +388,13 @@ def test_online_provision_publishes_required_receipt_and_keeps_optional_cache_se
     case = workflow
     case.state.installer = cache_mode != "absent"
     if cache_mode == "relocate-refused":
-        unit._relocate_installer.side_effect = ValueError("cache cannot be relocated")
+        case.filesystem.relocate_installer.side_effect = ValueError(
+            "cache cannot be relocated"
+        )
     elif cache_mode == "inventory-refused":
-        unit._installer_inventory.side_effect = OSError("cache cannot be verified")
+        case.filesystem.installer_inventory.side_effect = OSError(
+            "cache cannot be verified"
+        )
     elif cache_mode == "publish-refused":
 
         def publish(path, document):
@@ -355,13 +408,13 @@ def test_online_provision_publishes_required_receipt_and_keeps_optional_cache_se
 
     assert result == unit.EnvironmentResult("ready", _prepared(case))
     assert (
-        unit.EnvironmentReceipt.model_validate_json(case.marker.read_bytes())
+        unit.EnvironmentReceipt.model_validate_json(case.blobs[case.marker])
         == result.prepared.receipt
     )
-    assert case.publish.call_args_list[0].args[1]["schema"] == (
+    assert json.loads(case.publish.call_args_list[0].args[1])["schema"] == (
         "aitm.prepared-environment/v1"
     )
-    assert (case.prepared_directory / "installed").read_bytes() == b"isolated fixture"
+    assert case.blobs[case.prepared_directory / "installed"] == b"isolated fixture"
     assert case.events[:3] == [
         ("sync", False),
         ("seal", case.prepared_directory),
@@ -375,7 +428,7 @@ def test_online_provision_publishes_required_receipt_and_keeps_optional_cache_se
     )
     if cache_mode == "accepted":
         retained = unit.InstallerCacheReceipt.model_validate_json(
-            case.installer_marker.read_bytes()
+            case.blobs[case.installer_marker]
         )
         assert (
             retained.fingerprint,
@@ -389,11 +442,12 @@ def test_online_provision_publishes_required_receipt_and_keeps_optional_cache_se
             _INSTALLER_INVENTORY,
         )
     else:
-        assert not case.installer_marker.exists()
+        assert case.installer_marker not in case.blobs
 
 
 def test_failed_environment_receipt_write_discards_stage(workflow):
     case = workflow
+    case.state.installer = True
     case.publish.side_effect = OSError("environment receipt unwritable")
 
     result = case.provision()
@@ -401,8 +455,10 @@ def test_failed_environment_receipt_write_discards_stage(workflow):
     assert result == unit.EnvironmentResult(
         "unavailable", reason="environment receipt unwritable"
     )
+    assert [call.args[0] for call in case.publish.call_args_list] == [case.marker]
+    assert case.installer_marker not in case.blobs
     assert case.events[-1] == ("discard", case.staged)
-    assert not case.staged.exists() and not case.marker.exists()
+    assert case.staged not in case.directories and case.marker not in case.blobs
 
 
 @pytest.mark.parametrize(
@@ -419,7 +475,7 @@ def test_validate_environment_rechecks_receipt_and_current_identity(workflow, st
     case = workflow
     expected = _prepared(case)
 
-    def observed(cache, identity):
+    def observed(cache, identity, *, filesystem):
         assert (cache, identity) == (case.marker.parents[1], _IDENTITY)
         if state == "identity-drift":
             case.state.identity = _CHANGED
@@ -466,4 +522,40 @@ def test_external_observation_failure_reports_unavailable_or_stale(workflow, fai
         "stale", reason=str(error)
     )
     case.sync.assert_not_called()
+    case.publish.assert_not_called()
+
+
+def test_unconfirmed_receipt_publication_preserves_the_referenced_runtime(workflow):
+    case = workflow
+
+    def interrupted(path, content):
+        case.write_receipt(path, content)
+        raise unit.PublicationUnconfirmed("receipt directory sync failed")
+
+    case.publish.side_effect = interrupted
+    assert case.provision() == unit.EnvironmentResult(
+        "unavailable", reason="receipt directory sync failed"
+    )
+    receipt = unit.EnvironmentReceipt.model_validate_json(case.blobs[case.marker])
+    assert receipt.runtime == case.staged.name
+    assert case.staged in case.directories
+    assert ("discard", case.staged) not in case.events
+
+
+def test_stage_cleanup_refusal_keeps_the_unavailable_outcome(workflow):
+    case = workflow
+    case.sync.side_effect = OSError("fixture installer failed")
+    case.filesystem.discard = Mock(
+        side_effect=unit.ProvisionUnavailable("The cache scratch path changed.")
+    )
+
+    result = case.provision()
+
+    assert result.status == "unavailable" and result.prepared is None
+    assert "fixture installer failed" in result.reason
+    assert (
+        "Cache cleanup could not be confirmed: The cache scratch path changed."
+        in result.reason
+    )
+    assert case.staged in case.directories
     case.publish.assert_not_called()

@@ -28,6 +28,7 @@ from .receipts import (
     UsageReceipt,
     UsageScope,
 )
+from .store import EffortError
 
 _BUILD = "0.171.0-alpha.13.2"
 _HOOKS = frozenset(
@@ -64,6 +65,28 @@ def _model(value: object) -> str | None:
     ):
         raise _Invalid()
     return value
+
+
+class CodexCallbackFiles:
+    """Observe one callback transcript relative to its authorized rollout root."""
+
+    @staticmethod
+    def resolve(rollout_root: Path, transcript: str) -> Path:
+        root = rollout_root.resolve(strict=True)
+        path = Path(transcript)
+        safe = path.resolve()
+        if safe != path or not safe.is_relative_to(root):
+            raise EffortError(
+                "Codex callback path is outside its authorized rollout root"
+            )
+        return safe
+
+    @staticmethod
+    def available(path: Path) -> bool:
+        return path.is_file()
+
+
+CODEX_CALLBACK_FILES = CodexCallbackFiles()
 
 
 def parse_codex_hook(raw: bytes) -> CodexHook:

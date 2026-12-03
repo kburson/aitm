@@ -2,9 +2,7 @@
 
 import ctypes
 import errno
-import fcntl
 import os
-import pwd
 import stat
 import sys
 from collections.abc import Iterator
@@ -99,7 +97,10 @@ class PrivateFilesystem:
 
     @staticmethod
     def effective_uid() -> int:
-        return os.geteuid()
+        effective_uid = getattr(os, "geteuid", None)
+        if effective_uid is None:
+            raise HostFilesystemError("Private filesystem is unavailable")
+        return effective_uid()
 
     def _host(self) -> str:
         return sys.platform if self._platform is None else self._platform
@@ -124,6 +125,8 @@ class PrivateFilesystem:
             raise HostFilesystemError(
                 "Unable to resolve private account control location"
             )
+        import pwd
+
         try:
             home = Path(pwd.getpwuid(uid).pw_dir)
         except (KeyError, OSError):
@@ -189,6 +192,12 @@ class PrivateFilesystem:
 
     @staticmethod
     def lock_lease(fd: int) -> None:
+        try:
+            import fcntl
+        except ImportError:
+            raise HostFilesystemError(
+                "Private filesystem locking is unavailable"
+            ) from None
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
     @staticmethod
@@ -223,12 +232,53 @@ class PrivateFilesystem:
         path.mkdir(mode=0o700)
 
     @staticmethod
-    def staging_directory(root: Path) -> TemporaryDirectory[str]:
-        return TemporaryDirectory(prefix=".initializing-", dir=root)
+    def staging_directory(
+        root: Path, *, prefix: str = ".initializing-", delete: bool = True
+    ) -> TemporaryDirectory[str]:
+        return TemporaryDirectory(prefix=prefix, dir=root, delete=delete)
 
     @staticmethod
     def publish_directory(staging: Path, destination: Path) -> None:
         staging.rename(destination)
+
+    def _rename_entries(
+        self, src_dir: int, src: str, dst_dir: int, dst: str, *, exchange: bool
+    ) -> bool:
+        for name in (src, dst):
+            if name in ("", ".", "..") or "/" in name or "\0" in name:
+                raise HostFilesystemError(
+                    "Atomic filesystem rename requires entry names"
+                )
+        if self._host() == "darwin":
+            rename = _native_rename("renameatx_np")
+            flags = 0x2 if exchange else 0x4  # RENAME_SWAP / RENAME_EXCL
+        elif self._host() == "linux":
+            rename = _native_rename("renameat2")
+            flags = 0x2 if exchange else 0x1  # RENAME_EXCHANGE / RENAME_NOREPLACE
+        else:
+            raise HostFilesystemError("Atomic filesystem rename is unavailable")
+        source, destination = os.fsencode(src), os.fsencode(dst)
+        ctypes.set_errno(0)
+        if rename(src_dir, source, dst_dir, destination, flags) == 0:
+            return True
+        if not exchange and ctypes.get_errno() == errno.EEXIST:
+            return False
+        raise HostFilesystemError("Unable to rename private entries atomically")
+
+    def publish_noreplace(self, src_dir: int, src: str, dst_dir: int, dst: str) -> bool:
+        """Move an exact directory entry and retain an existing destination."""
+        return self._rename_entries(src_dir, src, dst_dir, dst, exchange=False)
+
+    def exchange_entries(self, src_dir: int, src: str, dst_dir: int, dst: str) -> None:
+        """Swap exact entries. The caller owns the surrounding durability policy."""
+        self._rename_entries(src_dir, src, dst_dir, dst, exchange=True)
+
+    @staticmethod
+    def directory_entry_identity(parent: int, name: str) -> tuple[int, int]:
+        info = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISDIR(info.st_mode):
+            raise HostFilesystemError("Expected a private directory entry")
+        return info.st_dev, info.st_ino
 
 
 private_filesystem = PrivateFilesystem()
@@ -261,34 +311,11 @@ def _native_rename(symbol: str):
     return rename
 
 
-def _rename_entries(
-    src_dir: int, src: str, dst_dir: int, dst: str, *, exchange: bool
-) -> bool:
-    for name in (src, dst):
-        if name in ("", ".", "..") or "/" in name or "\0" in name:
-            raise HostFilesystemError("Atomic filesystem rename requires entry names")
-    if sys.platform == "darwin":
-        rename = _native_rename("renameatx_np")
-        flags = 0x2 if exchange else 0x4  # RENAME_SWAP / RENAME_EXCL
-    elif sys.platform == "linux":
-        rename = _native_rename("renameat2")
-        flags = 0x2 if exchange else 0x1  # RENAME_EXCHANGE / RENAME_NOREPLACE
-    else:
-        raise HostFilesystemError("Atomic filesystem rename is unavailable")
-    source, destination = os.fsencode(src), os.fsencode(dst)
-    ctypes.set_errno(0)
-    if rename(src_dir, source, dst_dir, destination, flags) == 0:
-        return True
-    if not exchange and ctypes.get_errno() == errno.EEXIST:
-        return False
-    raise HostFilesystemError("Unable to rename private entries atomically")
-
-
 def publish_noreplace(src_dir: int, src: str, dst_dir: int, dst: str) -> bool:
     """Move an entry atomically, returning False only for an existing destination."""
-    return _rename_entries(src_dir, src, dst_dir, dst, exchange=False)
+    return private_filesystem.publish_noreplace(src_dir, src, dst_dir, dst)
 
 
 def exchange_entries(src_dir: int, src: str, dst_dir: int, dst: str) -> None:
     """Swap two entries atomically or raise. Callers sync the affected parents."""
-    _rename_entries(src_dir, src, dst_dir, dst, exchange=True)
+    private_filesystem.exchange_entries(src_dir, src, dst_dir, dst)

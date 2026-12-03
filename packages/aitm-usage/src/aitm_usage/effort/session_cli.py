@@ -6,10 +6,12 @@ from argparse import Namespace, _SubParsersAction
 from pathlib import Path
 from uuid import UUID
 
+from ..client_runtime import CALLBACK_INPUT, CallbackTooLarge
 from ..types import _decode, _unique_fields
 from .receipts import NativeTurn, ReviewBinding, Role, UsageReceipt
 from .session import RateEvidence, SessionStore, validate_public_receipt
 from .session_codex import (
+    CODEX_CALLBACK_FILES,
     codex_child_parent_turn,
     parse_codex_hook,
     recover_codex_desktop,
@@ -144,11 +146,14 @@ def _read_batch(path: Path, store: SessionStore, story: int):
 
 
 def _codex_hook(args: Namespace, store: SessionStore) -> int:
-    raw = (
-        sys.stdin.buffer.read((1 << 20) + 1)
-        if args.retry is None
-        else store.codex_callback(args.session, args.retry)
-    )
+    try:
+        raw = (
+            CALLBACK_INPUT.read(sys.stdin.buffer, 1 << 20)
+            if args.retry is None
+            else store.codex_callback(args.session, args.retry)
+        )
+    except CallbackTooLarge:
+        raise ValueError("Invalid Codex lifecycle callback") from None
     event = parse_codex_hook(raw)
     if event.session_id != args.thread:
         return 0
@@ -175,11 +180,7 @@ def _codex_hook(args: Namespace, store: SessionStore) -> int:
     expected = store.expected(args.session, attempt)
     if not event.transcript_path:
         return 3
-    root = args.rollout_root.resolve(strict=True)
-    path = Path(event.transcript_path)
-    safe = path.resolve()
-    if safe != path or not safe.is_relative_to(root):
-        raise EffortError("Codex callback path is outside its authorized rollout root")
+    safe = CODEX_CALLBACK_FILES.resolve(args.rollout_root, event.transcript_path)
     retained = {
         "hook_event_name": event.event,
         "session_id": event.session_id,
@@ -190,7 +191,7 @@ def _codex_hook(args: Namespace, store: SessionStore) -> int:
     store.retain_codex_callback(
         args.session, attempt, json.dumps(retained, sort_keys=True)
     )
-    if not safe.is_file():
+    if not CODEX_CALLBACK_FILES.available(safe):
         return 3
     parent_turn = None
     enrollment = expected.enrollment
