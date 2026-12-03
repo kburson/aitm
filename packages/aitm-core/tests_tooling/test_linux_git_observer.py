@@ -125,6 +125,8 @@ def test_observer_deadline_refuses_to_qualify_an_undrained_tree(tmp_path, monkey
         raise subprocess.TimeoutExpired(argv, 3)
 
     monkeypatch.setattr(subprocess, "run", times_out)
-    observer = GitProcessObserver(tmp_path, Path("/usr/bin/true"), Path("/usr/bin/true"))
+    observer = GitProcessObserver(
+        tmp_path, Path("/usr/bin/true"), Path("/usr/bin/true")
+    )
     with pytest.raises(ObservationUnavailable, match="did not drain within 3 seconds"):
         observer.trace(["test_never_exits.py"], GIT, [], False, 3)
