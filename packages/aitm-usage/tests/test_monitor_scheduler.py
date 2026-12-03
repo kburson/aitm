@@ -465,6 +465,21 @@ def test_wire_cannot_notify_without_approved_resolution(listener_policy):
         scheduler.notify(WakeHint())
 
 
+def test_native_wake_adapter_refuses_foreign_peer_before_reading(
+    native_listener_fixture, monkeypatch
+):
+    _, resolver, _, listener, send, uid = native_listener_fixture
+    monkeypatch.setattr(local_ipc, "_peer_uid", lambda _: uid + 1)
+    monkeypatch.setattr(
+        local_ipc,
+        "_read_frame",
+        lambda *_: pytest.fail("foreign peer reached bounded frame reading"),
+    )
+    send(HookEvent(WakeKind.CHANGE, MonitorProvider.CODEX, "/raw-path-canary"))
+    assert listener.receive() is None
+    assert resolver.calls == []
+
+
 def test_real_socket_and_park_cli_retain_only_keyed_wake_bytes(
     wake, monkeypatch, capsys
 ):
