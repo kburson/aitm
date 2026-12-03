@@ -199,6 +199,10 @@ class Repository:
         """Validate the proposed ref spelling with the selected Git binary."""
         self._git("check-ref-format", name)
 
+    def read_exact_ref(self, name: str) -> str:
+        """Resolve an exact ref with Git's native symbolic-ref and error semantics."""
+        return self._git("show-ref", "--verify", "--hash", name).strip().decode()
+
     def require_direct_ref(self, name: str) -> str:
         """Resolve a literal ref without accepting symbolic or pseudo refs."""
         if (
@@ -206,8 +210,7 @@ class Repository:
             or self._run("symbolic-ref", "-q", name).returncode != 1
         ):
             raise NonDirectRef(name)
-        revision = self._git("show-ref", "--verify", "--hash", name)
-        return self._oid(revision.strip().decode("ascii"))
+        return self._oid(self.read_exact_ref(name))
 
     def is_commit(self, revision: str) -> bool:
         """Confirm the exact object is a commit without peeling other types."""

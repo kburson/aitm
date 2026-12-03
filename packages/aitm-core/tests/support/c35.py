@@ -179,6 +179,7 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
     monkeypatch.setattr(repo, "oid_length", 40, raising=False)
     for name in (
         "validate_ref_name",
+        "read_exact_ref",
         "require_direct_ref",
         "is_commit",
         "is_ancestor",
