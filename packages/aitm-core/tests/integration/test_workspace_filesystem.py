@@ -79,3 +79,42 @@ def test_confined_reads_and_publication(tmp_path, monkeypatch):
     assert target.read_bytes() == b"outside"
     assert (root / "moved" / "item").read_bytes() == payload
     assert not tuple((root / "moved").glob(".aitm-bind-*"))
+
+    pending = "claims/scope/pending.json"
+    completed = "claims/scope/completed.json"
+    filesystem.stage_claim(root, pending, payload)
+    assert filesystem.read(root, pending) == payload
+    assert (root / pending).stat().st_mode & 0o777 == 0o600
+
+    # A completion from another operation wins without removing the pending claim.
+    filesystem.materialize(root, completed, b"other")
+    with pytest.raises(BindingConflict, match="differ"):
+        filesystem.finish_claim(root, pending, "completed.json", payload)
+    assert (root / completed).read_bytes() == b"other"
+    assert (root / pending).read_bytes() == payload
+    (root / completed).unlink()
+
+    with pytest.raises(BindingConflict, match="differ"):
+        filesystem.finish_claim(root, pending, "completed.json", b"changed")
+    assert filesystem.read(root, completed) is None
+
+    # Interrupt cleanup after publishing the completed name, then retry.
+    def interrupted_unlink(*args, **kwargs):
+        raise OSError("cleanup interrupted")
+
+    with monkeypatch.context() as context:
+        context.setattr(os, "unlink", interrupted_unlink)
+        with pytest.raises(OSError, match="cleanup interrupted"):
+            filesystem.finish_claim(root, pending, "completed.json", payload)
+    assert (root / pending).read_bytes() == (root / completed).read_bytes() == payload
+    filesystem.finish_claim(root, pending, "completed.json", payload)
+    assert filesystem.read(root, pending) is None
+    assert (root / completed).read_bytes() == payload
+
+    filesystem.stage_claim(root, pending, payload)
+    filesystem.finish_claim(root, pending, "fresh.json", payload)
+    assert filesystem.read(root, pending) is None
+    assert filesystem.read(root, "claims/scope/fresh.json") == payload
+
+    (root / "binding.json").write_bytes(payload)
+    assert filesystem.list_binding_records(root) == ("binding.json",)

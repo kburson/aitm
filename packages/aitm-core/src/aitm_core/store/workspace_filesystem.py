@@ -41,6 +41,14 @@ class WorkspaceFilesystem(Protocol):
 
     def list_files(self, root: Path, prefix: str) -> tuple[str, ...]: ...
 
+    def stage_claim(self, root: Path, path: str, data: bytes) -> None: ...
+
+    def finish_claim(
+        self, root: Path, path: str, completed: str, observed: bytes
+    ) -> None: ...
+
+    def list_binding_records(self, root: Path) -> tuple[str, ...]: ...
+
 
 class PosixWorkspaceFilesystem:
     @staticmethod
@@ -151,6 +159,62 @@ class PosixWorkspaceFilesystem:
             finally:
                 with suppress(FileNotFoundError):
                     os.unlink(temporary, dir_fd=parent)
+
+    def stage_claim(self, root: Path, path: str, data: bytes) -> None:
+        self.materialize(root, path, data, 0o600)
+        with self._parent(root, path) as (parent, _):
+            os.fsync(parent)
+
+    def finish_claim(
+        self, root: Path, path: str, completed: str, observed: bytes
+    ) -> None:
+        """Publish the completed name before removing the pending name under lock."""
+        if self._path_parts(completed) != (completed,):
+            raise ValueError("Expected a completion filename.")
+        with self._parent(root, path) as (parent, pending):
+            if pending == completed:
+                raise ValueError("Expected distinct pending and completed names.")
+            self._check_claim(parent, pending, observed)
+            self._verify_parent(root, path, parent)
+            try:
+                os.link(
+                    pending,
+                    completed,
+                    src_dir_fd=parent,
+                    dst_dir_fd=parent,
+                    follow_symlinks=False,
+                )
+            except FileExistsError:
+                pass
+            self._check_claim(parent, completed, observed)
+            # A restart may see both names if cleanup was interrupted.
+            os.fsync(parent)
+            self._check_claim(parent, pending, observed)
+            self._verify_parent(root, path, parent)
+            os.unlink(pending, dir_fd=parent)
+            os.fsync(parent)
+
+    def _check_claim(self, parent: int, name: str, expected: bytes) -> None:
+        try:
+            data, _ = self._read_at(parent, name, stable=True)
+        except (FileNotFoundError, NotRegularFile, ChangedFile) as error:
+            raise BindingConflict(f"Existing claim bytes differ at {name}.") from error
+        if data != expected:
+            raise BindingConflict(f"Existing claim bytes differ at {name}.")
+
+    def list_binding_records(self, root: Path) -> tuple[str, ...]:
+        try:
+            with self._parent(root, ".aitm-binding-scan") as (directory, _):
+                with os.scandir(directory) as entries:
+                    return tuple(
+                        sorted(
+                            entry.name
+                            for entry in entries
+                            if entry.name.endswith(".json")
+                        )
+                    )
+        except FileNotFoundError:
+            return ()
 
     def _verify_parent(self, root: Path, path: str, parent: int) -> None:
         try:
