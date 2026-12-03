@@ -32,6 +32,7 @@ from aitm_core.store.gate import (
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import (
     ForwardRepairVerifier,
     ValidationReport,
@@ -315,6 +316,7 @@ class _ContinuityStore:
         self.installation = policy.installation
         self.repository = self.installation.repository
         self.store = self.installation.store
+        self.filesystem = STATE_FILESYSTEM
         self.route = sha256(
             "\0".join(
                 (
@@ -416,7 +418,7 @@ class _ContinuityStore:
         checkpoint = _direct_ref(repository, self.checkpoint_ref)
         valid = _direct_ref(repository, self.valid_ref)
         try:
-            payload = self.journal.read_bytes()
+            payload = self.filesystem.read(self.journal)
         except FileNotFoundError:
             if marker is not None or checkpoint is not None or valid is not None:
                 raise ValueError(
@@ -515,18 +517,7 @@ class _ContinuityStore:
             raise ValueError(
                 "continuity journal marker does not identify its exact bytes"
             )
-        self.journal.parent.mkdir(parents=True, exist_ok=True)
-        new = not self.journal.exists()
-        with self.journal.open("ab") as writer:
-            writer.write(raw)
-            writer.flush()
-            os.fsync(writer.fileno())
-        if new:
-            directory = os.open(self.journal.parent, os.O_RDONLY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+        self.filesystem.append(self.journal, raw)
         return marker
 
     def publish(
@@ -750,7 +741,7 @@ def cached_refs(policy: RefreshPolicy) -> RefreshedViews:
         current = state.read()
         persisted = current.accepted
         target = RefIdentity(state.store.planning_ref)
-        if _receipt_path(state.state, target).exists():
+        if state.filesystem.exists(_receipt_path(state.state, target)):
             raise ValidationRejected(
                 "planning ref is fenced pending explicit checkout reconciliation"
             )

@@ -3,18 +3,22 @@
 import json
 import os
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from aitm_core.models.common import LocalOutcome
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import (
+    STATE_FILESYSTEM,
+    StateFilesystem,
+    StateLockUnavailable,
+)
 from aitm_core.store.validation import ValidationReport
 
 COOPERATIVE_LIMIT = "The clone lock covers supported Core operations. External Git commands operate independently of it."
@@ -68,17 +72,11 @@ def _receipt_path(state: Path, target: RefIdentity) -> Path:
     )
 
 
-def _atomic_write(path: Path, value: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(
-        "w", dir=path.parent, encoding="utf-8", delete=False
-    ) as temp:
-        temporary = Path(temp.name)
-        json.dump(value, temp, sort_keys=True)
-        temp.write("\n")
-        temp.flush()
-        os.fsync(temp.fileno())
-    os.replace(temporary, path)
+def _atomic_write(
+    path: Path, value: dict, *, filesystem: StateFilesystem | None = None
+) -> None:
+    selected = STATE_FILESYSTEM if filesystem is None else filesystem
+    selected.replace(path, (json.dumps(value, sort_keys=True) + "\n").encode())
 
 
 class Gate:
@@ -90,6 +88,7 @@ class Gate:
         state: Path,
         planning_validation: HistoryCheck | None,
         delivery_validation: DeliveryCheck | None,
+        filesystem: StateFilesystem,
     ) -> None:
         self.repository = repository
         self.target = target
@@ -97,11 +96,12 @@ class Gate:
         self.fence = _receipt_path(state, target)
         self.planning_validation = planning_validation
         self.delivery_validation = delivery_validation
+        self.filesystem = filesystem
         self.before: Snapshot | None = None
         self.candidate: Snapshot | None = None
 
     def assert_excluded(self) -> None:
-        if self.fence.exists():
+        if self.filesystem.exists(self.fence):
             raise ValidationRejected(
                 f"{self.target.name} is fenced pending explicit checkout reconciliation. {COOPERATIVE_LIMIT}"
             )
@@ -153,7 +153,7 @@ class Gate:
             "recovery_refs": list(refs),
             "worktrees": list(locations),
         }
-        _atomic_write(self.fence, receipt)
+        _atomic_write(self.fence, receipt, filesystem=self.filesystem)
         if refs:
             create = "".join(f"create {name} {rev}\n" for name, rev in refs.items())
             self.repository._git(
@@ -175,21 +175,20 @@ def ref_gate(
     *,
     planning_validation: HistoryCheck | None = None,
     delivery_validation: DeliveryCheck | None = None,
+    filesystem: StateFilesystem | None = None,
 ) -> Iterator[Gate]:
     """Hold a clone-common lock across the caller's supported ref operation."""
-    try:
-        import fcntl
-    except ImportError as error:
-        raise ValidationRejected(
-            "The clone lock is unavailable on this host."
-        ) from error
-
     repository._git("check-ref-format", target_ref.name)
     common = repository._git("rev-parse", "--path-format=absolute", "--git-common-dir")
     state = Path(os.fsdecode(common.removesuffix(b"\n"))) / "aitm"
-    state.mkdir(parents=True, exist_ok=True)
-    with (state / "ref-mutation.lock").open("a+b") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+    selected = STATE_FILESYSTEM if filesystem is None else filesystem
+    with ExitStack() as stack:
+        try:
+            stack.enter_context(selected.lock(state / "ref-mutation.lock"))
+        except StateLockUnavailable as error:
+            raise ValidationRejected(
+                "The clone lock is unavailable on this host."
+            ) from error
         gate = Gate(
             repository,
             target_ref,
@@ -197,6 +196,7 @@ def ref_gate(
             state,
             planning_validation,
             delivery_validation,
+            selected,
         )
         gate.assert_excluded()
         observed = _target_revision(repository, target_ref)
