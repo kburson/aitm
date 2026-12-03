@@ -314,8 +314,17 @@ def _run_git(repo, command, env, data=None):
         return subprocess.CompletedProcess(command, code, bytes(output), bytes(errors))
 
 
-class _Git:
-    def __init__(self, repo: Path, mode: str):
+class GitReader:
+    """Read typed Git facts using one bounded, offline executable profile."""
+
+    def __init__(
+        self,
+        repo: Path,
+        mode: str,
+        *,
+        executable: Path | None = None,
+        discover_root: bool = False,
+    ):
         self.mode = mode
         try:
             self.root = repo.resolve(strict=True)
@@ -334,11 +343,14 @@ class _Git:
             GIT_TERMINAL_PROMPT="0",
             LC_ALL="C",
         )
-        version = self._resolve_git()
-        root = self.run("rev-parse", "--show-toplevel", failure="unreadable_input")
-        if not root.endswith(b"\n") or os.path.realpath(root[:-1]) != os.fsencode(
-            self.root
-        ):
+        version = self._resolve_git(executable)
+        raw_root = self.run("rev-parse", "--show-toplevel", failure="unreadable_input")
+        if not raw_root.endswith(b"\n"):
+            self.refuse("unsafe_path")
+        root = Path(os.fsdecode(os.path.realpath(raw_root[:-1])))
+        if discover_root and self.root.is_relative_to(root):
+            self.root = root
+        elif root != self.root:
             self.refuse("unsafe_path")
         object_format = self.run("rev-parse", "--show-object-format")
         if object_format not in (b"sha1\n", b"sha256\n"):
@@ -349,13 +361,21 @@ class _Git:
         self.oid_size = hashlib.new(self.profile.object_format).digest_size
         self.oid_pattern = re.compile(rf"[0-9a-f]{{{self.oid_size * 2}}}")
 
-    def _resolve_git(self) -> bytes:
-        # A PATH entry can contain Git without the mandatory offline controls.
-        for directory in dict.fromkeys(os.get_exec_path()):
-            executable = shutil.which("git", path=directory or ".")
-            if executable is None:
+    def _resolve_git(self, executable: Path | None) -> bytes:
+        if executable is not None:
+            if not executable.is_absolute():
+                self.refuse("unsupported_profile")
+            candidates = (executable,)
+        else:
+            # Some PATH entries contain Git without the mandatory offline controls.
+            candidates = (
+                shutil.which("git", path=directory or ".")
+                for directory in dict.fromkeys(os.get_exec_path())
+            )
+        for candidate in candidates:
+            if candidate is None:
                 continue
-            self.command = (os.path.abspath(executable), *_GIT_FLAGS)
+            self.command = (os.path.abspath(candidate), *_GIT_FLAGS)
             try:
                 version = self.run("--version", failure="unsupported_profile")
             except SnapshotUncertain as error:
@@ -370,7 +390,11 @@ class _Git:
         raise SnapshotUncertain(self.mode, reason)
 
     def run(
-        self, *args: str, data: bytes | None = None, failure: str = "command_failure"
+        self,
+        *args: str,
+        data: bytes | None = None,
+        failure: str = "command_failure",
+        absent_ok: bool = False,
     ) -> bytes:
         try:
             result = _run_git(self.root, (*self.command, *args), self.env, data)
@@ -381,6 +405,12 @@ class _Git:
         except OSError:
             self.refuse(failure)
         if result.returncode:
+            if (
+                absent_ok
+                and result.returncode == 1
+                and not (result.stdout or result.stderr)
+            ):
+                return b""
             self.refuse(failure)
         if result.stderr:
             if b"rename detection" in result.stderr.lower():
@@ -594,6 +624,124 @@ class _Git:
         )
         return self.changes(data, before, after)
 
+    def peel_commit(self, reference: str) -> str:
+        raw = self.run(
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            reference + "^{commit}",
+            failure="missing_object",
+        )
+        if not raw.endswith(b"\n"):
+            self.refuse("malformed_data")
+        return self.oid(self.text(raw[:-1]))
+
+    def origin_url(self) -> str:
+        return (
+            self.run("config", "--get", "remote.origin.url", absent_ok=True)
+            .decode("utf-8", errors="replace")
+            .strip()
+        )
+
+    def head_ref(self) -> bytes:
+        ref = self.run("rev-parse", "--symbolic-full-name", "HEAD")
+        if not ref.endswith(b"\n") or not ref[:-1] or b"\n" in ref[:-1]:
+            self.refuse("malformed_data")
+        return ref
+
+    def index_changes(
+        self,
+        base: GitEndpoint,
+        before: tuple[Entry, ...],
+        after: tuple[Entry, ...],
+        *,
+        reject_intent: bool = False,
+    ) -> tuple[Change, ...]:
+        def diff(flag):
+            return self.run(
+                "diff-index", "--cached", flag, "-r", *_DIFF_FLAGS, base.tree
+            )
+
+        visible = diff("--ita-visible-in-index")
+        if reject_intent and visible != diff("--ita-invisible-in-index"):
+            self.refuse("intent_to_add")
+        return self.changes(visible, before, after)
+
+    def head_oid(self) -> str:
+        result = self.run("rev-parse", "--verify", "HEAD", failure="missing_object")
+        if not result.endswith(b"\n"):
+            self.refuse("malformed_data")
+        return self.oid(self.text(result[:-1]))
+
+    def index_entries(self) -> tuple[Entry, ...]:
+        result = {}
+        for record in self.nul_records(self.run("ls-files", "--stage", "-z")):
+            header, separator, path = record.partition(b"\t")
+            if not separator or len(header.split(b" ")) != 3:
+                self.refuse("malformed_data")
+            mode, oid, stage = map(self.text, header.split(b" "))
+            _check_path(path, self.mode)
+            if stage in ("1", "2", "3"):
+                self.refuse("unmerged_index")
+            if stage != "0" or path in result:
+                self.refuse("malformed_data")
+            if mode not in _BLOB_MODES:
+                self.refuse("unsupported_object")
+            result[path] = Entry(path, mode, self.oid(oid))
+        return tuple(result[path] for path in sorted(result))
+
+    def membership(self) -> tuple[set[bytes], set[bytes], set[bytes]]:
+        options = ("ls-files", "--others", "--exclude-per-directory=.gitignore", "-z")
+        untracked_records = self.nul_records(self.run(*options))
+        ignored_records = self.nul_records(
+            self.run(*options, "--ignored", "--directory")
+        )
+        untracked, ignored, ignored_dirs = set(), set(), set()
+        for record in untracked_records:
+            if record.endswith(b"/"):
+                self.refuse("unsupported_object")
+            _check_path(record, self.mode)
+            if record in untracked:
+                self.refuse("malformed_data")
+            untracked.add(record)
+        for record in ignored_records:
+            directory = record.endswith(b"/")
+            path = record[:-1] if directory else record
+            _check_path(path, self.mode)
+            target = ignored_dirs if directory else ignored
+            if path in target:
+                self.refuse("malformed_data")
+            target.add(path)
+        if untracked & (ignored | ignored_dirs) or ignored & ignored_dirs:
+            self.refuse("malformed_data")
+        return untracked, ignored, ignored_dirs
+
+    def merge_base(self, parent: str, head: str) -> GitEndpoint:
+        if self.run("rev-parse", "--is-shallow-repository") != b"false\n":
+            self.refuse("shallow_history")
+        # Ignore grafts when computing the divergence from native Git commits.
+        self.env["GIT_GRAFT_FILE"] = os.devnull
+        try:
+            bases = self.run(
+                "-c",
+                "advice.graftFileDeprecated=false",
+                "merge-base",
+                "--all",
+                parent,
+                head,
+                failure="missing_merge_base",
+            )
+        finally:
+            del self.env["GIT_GRAFT_FILE"]
+        if not bases.endswith(b"\n"):
+            self.refuse("malformed_data")
+        candidates = tuple(
+            self.oid(self.text(line)) for line in bases[:-1].split(b"\n")
+        )
+        if len(candidates) != 1:
+            self.refuse("ambiguous_merge_base")
+        return self.commit(candidates[0])[0]
+
 
 def _modified(old_mode: str, new_mode: str) -> str:
     return "M" if old_mode[:3] == new_mode[:3] else "T"
@@ -658,7 +806,7 @@ def _hosted(repo: Path, request: HostedRequest) -> tuple[Snapshot, Snapshot]:
         raise SnapshotUncertain("hosted", "identity_mismatch")
     if is_pr and not request.pr_head:
         raise SnapshotUncertain("hosted", "missing_authority")
-    git = _Git(repo, "hosted")
+    git = GitReader(repo, "hosted")
     baseline, _ = git.commit(git.oid(request.base_commit, "identity_mismatch"))
     tested, parents = git.commit(git.oid(request.tested_commit, "identity_mismatch"))
     if tested.tree != request.tested_tree or (
@@ -886,24 +1034,6 @@ class _LocalCapture:
     contents: dict[bytes, _LocalFile] = field(compare=False)
 
 
-def _index(git: _Git) -> tuple[Entry, ...]:
-    result = {}
-    for record in git.nul_records(git.run("ls-files", "--stage", "-z")):
-        header, separator, path = record.partition(b"\t")
-        if not separator or len(header.split(b" ")) != 3:
-            git.refuse("malformed_data")
-        mode, oid, stage = map(git.text, header.split(b" "))
-        _check_path(path, git.mode)
-        if stage in ("1", "2", "3"):
-            git.refuse("unmerged_index")
-        if stage != "0" or path in result:
-            git.refuse("malformed_data")
-        if mode not in _BLOB_MODES:
-            git.refuse("unsupported_object")
-        result[path] = Entry(path, mode, git.oid(oid))
-    return tuple(result[path] for path in sorted(result))
-
-
 def _ancestors(paths: set[bytes]) -> set[bytes]:
     result = set()
     for path in paths:
@@ -912,31 +1042,6 @@ def _ancestors(paths: set[bytes]) -> set[bytes]:
             result.add(parent)
             parent = parent.rpartition(b"/")[0]
     return result
-
-
-def _membership(git: _Git) -> tuple[set[bytes], set[bytes], set[bytes]]:
-    options = ("ls-files", "--others", "--exclude-per-directory=.gitignore", "-z")
-    untracked_records = git.nul_records(git.run(*options))
-    ignored_records = git.nul_records(git.run(*options, "--ignored", "--directory"))
-    untracked, ignored, ignored_dirs = set(), set(), set()
-    for record in untracked_records:
-        if record.endswith(b"/"):
-            git.refuse("unsupported_object")
-        _check_path(record, git.mode)
-        if record in untracked:
-            git.refuse("malformed_data")
-        untracked.add(record)
-    for record in ignored_records:
-        directory = record.endswith(b"/")
-        path = record[:-1] if directory else record
-        _check_path(path, git.mode)
-        target = ignored_dirs if directory else ignored
-        if path in target:
-            git.refuse("malformed_data")
-        target.add(path)
-    if untracked & (ignored | ignored_dirs) or ignored & ignored_dirs:
-        git.refuse("malformed_data")
-    return untracked, ignored, ignored_dirs
 
 
 def _link_target(
@@ -961,34 +1066,18 @@ def _link_target(
 
 
 def _observe_local(
-    git: _Git, worktree: _CheckedTree, request: LocalRequest
+    git: GitReader, worktree: _CheckedTree, request: LocalRequest
 ) -> _LocalCapture:
     worktree.names.clear()
     worktree.accessed.clear()
     worktree.check_root()
-    head_id = git.run("rev-parse", "--verify", "HEAD", failure="missing_object")
-    if not head_id.endswith(b"\n"):
-        git.refuse("malformed_data")
-    head, _ = git.commit(git.oid(git.text(head_id[:-1])))
-    head_ref = git.run("rev-parse", "--symbolic-full-name", "HEAD")
-    if not head_ref.endswith(b"\n") or not head_ref[:-1] or b"\n" in head_ref[:-1]:
-        git.refuse("malformed_data")
+    head, _ = git.commit(git.head_oid())
+    head_ref = git.head_ref()
     head_entries = git.tree_entries(head.tree)
-    index = _index(git)
+    index = git.index_entries()
     git.require_blobs(head_entries, index)
-    staged = git.changes(
-        git.run(
-            "diff-index",
-            "--cached",
-            "--ita-visible-in-index",
-            "-r",
-            *_DIFF_FLAGS,
-            head.tree,
-        ),
-        head_entries,
-        index,
-    )
-    untracked, ignored, ignored_dirs = _membership(git)
+    staged = git.index_changes(head, head_entries, index)
+    untracked, ignored, ignored_dirs = git.membership()
     tracked = {entry.path for entry in (*head_entries, *index)}
     covered = tracked | untracked | ignored
     pruned = ignored_dirs - _ancestors(covered | ignored_dirs)
@@ -1083,7 +1172,7 @@ def _rename_origins(*layers: tuple[Change, ...]) -> dict[bytes, bytes]:
 
 
 def _effective_changes(
-    git: _Git,
+    git: GitReader,
     original: tuple[Entry, ...],
     captured: _LocalCapture,
     origins: dict[bytes, bytes] | None = None,
@@ -1109,7 +1198,9 @@ def _effective_changes(
     return _sorted_changes(result)
 
 
-def _local(repo: Path, request: LocalRequest) -> tuple[Snapshot, Snapshot]:
+def _local(
+    repo: Path, request: LocalRequest, *, reader: GitReader | None = None
+) -> tuple[Snapshot, Snapshot]:
     if not request.base_commit:
         raise SnapshotUncertain("local", "missing_baseline")
     if not request.repository:
@@ -1124,7 +1215,7 @@ def _local(repo: Path, request: LocalRequest) -> tuple[Snapshot, Snapshot]:
         _check_path(path, "local")
     if len(set(request.relevant_ignored)) != len(request.relevant_ignored):
         raise SnapshotUncertain("local", "unsafe_path")
-    git = _Git(repo, "local")
+    git = GitReader(repo, "local") if reader is None else reader
     baseline, _ = git.commit(git.oid(request.base_commit, "identity_mismatch"))
     old_entries = git.tree_entries(baseline.tree)
     git.require_blobs(old_entries)
@@ -1184,50 +1275,6 @@ def _local(repo: Path, request: LocalRequest) -> tuple[Snapshot, Snapshot]:
     )
 
 
-def _probe_head(git: _Git) -> str:
-    result = git.run("rev-parse", "--verify", "HEAD", failure="missing_object")
-    if not result.endswith(b"\n"):
-        git.refuse("malformed_data")
-    return git.oid(git.text(result[:-1]))
-
-
-def _probe_merge_base(git: _Git, parent: str, head: str) -> GitEndpoint:
-    if git.run("rev-parse", "--is-shallow-repository") != b"false\n":
-        git.refuse("shallow_history")
-    # Ignore grafts when computing the divergence from native Git commits.
-    git.env["GIT_GRAFT_FILE"] = os.devnull
-    try:
-        bases = git.run(
-            "-c",
-            "advice.graftFileDeprecated=false",
-            "merge-base",
-            "--all",
-            parent,
-            head,
-            failure="missing_merge_base",
-        )
-    finally:
-        del git.env["GIT_GRAFT_FILE"]
-    if not bases.endswith(b"\n"):
-        git.refuse("malformed_data")
-    candidates = tuple(git.oid(git.text(line)) for line in bases[:-1].split(b"\n"))
-    if len(candidates) != 1:
-        git.refuse("ambiguous_merge_base")
-    return git.commit(candidates[0])[0]
-
-
-def _probe_index(git: _Git, base: GitEndpoint, old: tuple[Entry, ...]):
-    entries = _index(git)
-
-    def diff(flag):
-        return git.run("diff-index", "--cached", flag, "-r", *_DIFF_FLAGS, base.tree)
-
-    visible = diff("--ita-visible-in-index")
-    if visible != diff("--ita-invisible-in-index"):
-        git.refuse("intent_to_add")
-    return entries, git.changes(visible, old, entries)
-
-
 def _probe(repo: Path, request: ProbeRequest) -> tuple[Snapshot, Snapshot]:
     kind = request.input_kind
     pr_values = (request.pr_head, request.tested_commit, request.tested_tree)
@@ -1243,15 +1290,15 @@ def _probe(repo: Path, request: ProbeRequest) -> tuple[Snapshot, Snapshot]:
     ):
         raise SnapshotUncertain("local", "identity_mismatch")
 
-    git = _Git(repo, "local")
+    git = GitReader(repo, "local")
     parent, _ = git.commit(git.oid(request.parent_commit, "identity_mismatch"))
     head_oid = (
         git.oid(request.pr_head, "identity_mismatch")
         if kind == "pr"
-        else _probe_head(git)
+        else git.head_oid()
     )
     head, _ = git.commit(head_oid)
-    divergence = _probe_merge_base(git, parent.commit, head.commit)
+    divergence = git.merge_base(parent.commit, head.commit)
 
     base = parent if kind == "pr" else divergence
     old = git.tree_entries(base.tree)
@@ -1271,18 +1318,24 @@ def _probe(repo: Path, request: ProbeRequest) -> tuple[Snapshot, Snapshot]:
     elif kind == "head":
         endpoint = head
     else:
-        entries, changes = _probe_index(git, base, old)
+        entries = git.index_entries()
+        changes = git.index_changes(base, old, entries, reject_intent=True)
         endpoint = IndexEndpoint(_sha256(_canonical({"entries": entries})))
 
     if kind != "index":
         entries = git.tree_entries(endpoint.tree) if endpoint.tree != base.tree else old
         changes = git.tree_changes(base, endpoint, old, entries)
     git.require_blobs(old, entries)
-    if kind == "index" and _probe_index(git, base, old) != (entries, changes):
+    if kind == "index":
+        refreshed = git.index_entries()
+        if (
+            refreshed,
+            git.index_changes(base, old, refreshed, reject_intent=True),
+        ) != (entries, changes):
+            git.refuse("observation_drift")
+    if kind != "pr" and git.head_oid() != head_oid:
         git.refuse("observation_drift")
-    if kind != "pr" and _probe_head(git) != head_oid:
-        git.refuse("observation_drift")
-    if _probe_merge_base(git, parent.commit, head_oid) != divergence:
+    if git.merge_base(parent.commit, head_oid) != divergence:
         git.refuse("observation_drift")
 
     agreement = None
