@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 849
 title: "[External adapters R10 signature runtime follow-up] Select the native SSH signature verifier for CI shadow admission"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/849"
 parent: 695
 children: []
 blocking: [695]
 blocked-by: [688]
 created: "2026-12-03T13:38:20Z"
-updated: "2026-12-03T13:38:20Z"
+updated: "2026-12-03T14:20:09Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
