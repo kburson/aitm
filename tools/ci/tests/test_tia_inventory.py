@@ -46,10 +46,17 @@ _REQUIRED = {
     _PRODUCT + "test_install.py::test_restore_fences_publication_until_atomic_swap",
     _PRODUCT + "test_ledger.py::test_atomic_cursor_and_revisions",
     _PRODUCT
+    + "test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage",
+    _PRODUCT
+    + "test_sqlite_storage.py::test_native_sqlite_modes_refuse_recreation_and_read_only_mutation",
+    _PRODUCT
+    + "test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback",
+    _PRODUCT
     + "test_ledger.py::test_writer_refusal_read_snapshot_and_release_on_process_exit",
 }
 _PRICING = _PRODUCT + "test_grok_pricing.py::"
 _UNIT = {
+    _PRODUCT + "test_ledger.py::test_atomic_cursor_and_revisions",
     _PRICING + "test_grok_rate_classes_do_not_use_claude_defaults",
     _PRICING + "test_unknown_grok_rate_and_provider_ticks_remain_separate",
     _PRICING + "test_grok_card_rejects_unproven_rate_classes_and_models",
