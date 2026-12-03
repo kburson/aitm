@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 674
 title: "[External adapters H08] Retain a focused pinned offline gh attestation check"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/674"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [667]
 created: "2026-12-02T14:37:01Z"
-updated: "2026-12-03T04:52:53Z"
+updated: "2026-12-03T08:17:23Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: tools/ci/verify_pr.py, tools/ci/tests/test_verify_pr.py, tool
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
