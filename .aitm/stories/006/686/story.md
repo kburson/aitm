@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 686
 title: "[External adapters R09] Separate Usage launcher and service host qualification"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/686"
 parent: 642
 children: []
 blocking: [689, 695]
 blocked-by: [685, 687]
 created: "2026-12-02T14:37:09Z"
-updated: "2026-12-03T05:37:17Z"
+updated: "2026-12-03T05:56:28Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
