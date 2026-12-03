@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 834
 title: "[External adapters G05 cached prefix follow-up] Avoid redundant Git probes beneath verified non-directory entries"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/834"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [652]
 created: "2026-12-03T12:53:47Z"
-updated: "2026-12-03T12:53:47Z"
+updated: "2026-12-03T13:42:31Z"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
