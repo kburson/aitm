@@ -2284,6 +2284,9 @@ tools/ci/tests/test_ci_advisory.py::test_empty_run_observation_reverifies_live_s
 tools/ci/tests/test_ci_advisory.py::test_exact_attempt_endpoint_change_prevents_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_jobs_without_artifact_is_incomplete	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_requires_exact_current_attempt	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_refuses_incomplete_typed_pagination	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_replays_typed_rest	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_incident_persists_typed_rest_provenance	local-integration	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_malformed_sibling_keeps_red	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_moving_trunk_invalidates_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_pending_does_not_look_like_green	fast-unit	yes	yes
@@ -3288,6 +3291,7 @@ packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refus
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback	local-integration	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage	local-integration	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_signer_uses_only_independently_pinned_custody_program	local-integration	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_binds_the_exact_control_facts_from_the_pinned_adapter	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_issue_read_refuses_partial_graphql_and_check_has_no_writer	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_issue_update_replays_only_the_bound_body_and_reads_it_back	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_named_reads_pin_workflow_history_jobs_and_checks	fast-unit	yes	yes
@@ -3319,3 +3323,5 @@ tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_r
 tools/ci/tests/test_planning_relay.py::test_relay_workflow_uses_only_reviewed_checkout_and_step_token	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_scoped_receipt_operations_require_leaf_names_before_io	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_transcript_directory_adapter_keeps_descriptor_and_native_spelling	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_installer_read_uses_selected_filesystem_and_rechecks_identity	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_link_read_is_relative_and_no_follow	local-integration	yes	yes

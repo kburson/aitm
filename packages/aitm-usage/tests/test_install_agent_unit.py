@@ -1,6 +1,5 @@
 """Unit tests for the installer's registration and process evidence."""
 
-import os
 import plistlib
 from collections import deque
 from contextlib import contextmanager
@@ -126,7 +125,17 @@ class _RegistrationFiles:
 
     def descriptor_info(self, fd):
         assert fd == self.stage_fd
-        return SimpleNamespace(st_mode=self.stage_mode, st_uid=os.geteuid(), st_nlink=1)
+        return SimpleNamespace(
+            st_mode=self.stage_mode, st_uid=self.effective_uid(), st_nlink=1
+        )
+
+    @staticmethod
+    def effective_uid():
+        return 19
+
+    def check_acl(self, fd, *, ancestor):
+        assert fd == self.stage_fd and ancestor is False
+        self.operations.append("check-stage-acl")
 
     def sync(self, fd):
         assert fd in (self.stage_fd, self.parent_fd)
@@ -174,10 +183,6 @@ def forbid_external_io(monkeypatch):
 def registration_files(monkeypatch):
     files = _RegistrationFiles()
 
-    def check_acl(fd):
-        assert fd == files.stage_fd
-        files.operations.append("check-stage-acl")
-
     def stage_token(size):
         assert size == 16
         return "e" * 32
@@ -187,7 +192,6 @@ def registration_files(monkeypatch):
     monkeypatch.setattr(install, "_ensure_private_directory", files.create_directory)
     monkeypatch.setattr(install, "_open_parent", files.open_parent)
     monkeypatch.setattr(install, "_read_owned", files.read)
-    monkeypatch.setattr(install, "_check_acl", check_acl)
     monkeypatch.setattr(install, "token_hex", stage_token)
     monkeypatch.setattr(install, "_filesystem", files)
     return files

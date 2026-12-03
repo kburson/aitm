@@ -217,6 +217,14 @@ class PrivateFilesystem:
         return os.stat(_leaf_name(name), dir_fd=directory, follow_symlinks=False)
 
     @staticmethod
+    def entry_link_at(directory: int, name: str) -> str:
+        return os.readlink(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
+    def is_executable(path: Path) -> bool:
+        return os.access(path, os.X_OK)
+
+    @staticmethod
     def make_directory_at(directory: int, name: str) -> None:
         os.mkdir(_leaf_name(name), 0o700, dir_fd=directory)
 
