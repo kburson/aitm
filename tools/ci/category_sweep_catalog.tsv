@@ -1472,6 +1472,7 @@ packages/aitm-usage/tests/test_monitor_grok_enrollment.py::test_wrong_terminal_a
 packages/aitm-usage/tests/test_monitor_inventory.py::test_cache_renews_through_same_authority_and_rejects_closed_or_foreign_writer	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_current_catalog_matches_legacy_locator_fields_and_skips_parked_open	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_existing_journal_entry_uses_only_explicit_inventory_cycle	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_inventory.py::test_grok_inventory_audits_active_route_and_sideband_renewal	systems-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_incomplete_or_ambiguous_catalog_refuses_selected_stream[denied]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_incomplete_or_ambiguous_catalog_refuses_selected_stream[duplicate]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_incomplete_or_ambiguous_catalog_refuses_selected_stream[hardlink]	fast-unit	yes	yes
@@ -1480,6 +1481,7 @@ packages/aitm-usage/tests/test_monitor_inventory.py::test_incomplete_or_ambiguou
 packages/aitm-usage/tests/test_monitor_inventory.py::test_inventory_rechecks_root_identity_even_without_existing_registry_match	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_metadata_inventory_rejects_changed_sibling_before_return_and_same_cycle_retry	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_midcycle_key_identity_change_refuses_existing_writer_cache	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_audits_actual_selected_route	systems-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_previously_cached_origin_reauthenticates_if_clock_is_racy_or_future[-1]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_previously_cached_origin_reauthenticates_if_clock_is_racy_or_future[1000000]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_replaced_approved_root_never_reuses_a_warm_origin	fast-unit	yes	yes
@@ -3331,8 +3333,8 @@ packages/aitm-usage/tests/test_scan.py::test_transcript_directory_adapter_keeps_
 packages/aitm-usage/tests/test_install.py::test_installer_read_uses_selected_filesystem_and_rechecks_identity	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_link_read_is_relative_and_no_follow	local-integration	yes	yes
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes
-packages/aitm-usage/tests/test_monitor_inventory.py::test_grok_inventory_audits_replaced_sideband_and_selected_descriptor	systems-integration	yes	yes
-packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_audits_selected_descriptor_and_sqlite_cursor	systems-integration	yes	yes
+packages/aitm-usage/tests/test_scan.py::test_snapshot_prefix_reader_bounds_each_request_and_rejects_short_read	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scan.py::test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_rejects_raced_membership_and_replaced_inode	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_qualification.py::test_native_qualification_refuses_swapped_directories_with_unchanged_sqlite	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_grok_inventory_routes_selected_stream_and_refreshes_fake_sideband	fast-unit	yes	yes

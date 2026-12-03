@@ -265,7 +265,7 @@ def _record_snapshot_descriptors(patch):
     return opened
 
 
-def test_native_inventory_audits_selected_descriptor_and_sqlite_cursor(tmp_path):
+def test_native_inventory_audits_actual_selected_route(tmp_path):
     traces = _run_inventory_audit("native", tmp_path)
     selected = tmp_path / f"transcripts-{LIVE.int}" / "desktop.jsonl"
     parked = selected.with_name("parked.jsonl")
@@ -440,7 +440,7 @@ def _grok_audit(tmp_path):
         print(json.dumps(counts))
 
 
-def test_grok_inventory_audits_replaced_sideband_and_selected_descriptor(tmp_path):
+def test_grok_inventory_audits_active_route_and_sideband_renewal(tmp_path):
     traces = _run_inventory_audit("grok", tmp_path)
     assert traces["before-inode"] != traces["after-inode"]
     assert traces["sideband-bytes"] == "verified-origin-generation-2"
