@@ -612,6 +612,7 @@ def main(argv=None):
         default=[],
     )
     parser.add_argument("--file-transport-helpers", action="store_true")
+    parser.add_argument("--max-git-starts", type=int)
     parser.add_argument(
         "--import-root", choices=_IMPORT_ROOTS, action="append", default=[]
     )
@@ -623,6 +624,8 @@ def main(argv=None):
         parser.error("source must be an exact commit ID")
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", args.witness):
         parser.error("witness must be a stable identifier")
+    if args.max_git_starts is not None and (args.calibrate or args.max_git_starts < 0):
+        parser.error("the witness limit must be nonnegative and applies only to tests")
     if args.timeout <= 0:
         parser.error("timeout must be positive")
     pytest_args = (
@@ -712,6 +715,11 @@ def main(argv=None):
                 "source or executable changed during measurement"
             )
         receipt.update(asdict(observation))
+        if (
+            args.max_git_starts is not None
+            and len(observation.starts) > args.max_git_starts
+        ):
+            raise ObservationUnavailable("Git starts exceed the witness limit")
         receipt["status"] = "calibrated" if args.calibrate else "observed"
         if args.require_native:
             receipt["native_containment"] = "passed"
