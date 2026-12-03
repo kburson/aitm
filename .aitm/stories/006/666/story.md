@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 666
 title: "[External adapters F09] Qualify Usage atomic backup and export publication"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/666"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [661]
 created: "2026-12-02T14:36:56Z"
-updated: "2026-12-03T05:22:45Z"
+updated: "2026-12-03T05:27:03Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
