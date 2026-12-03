@@ -44,16 +44,23 @@ class PinnedEvidence:
             case "rev-parse", "--verify", revision:
                 assert revision == f"{tree.commit}^{{commit}}"
                 raw = tree.commit.encode() + b"\n"
-            case "ls-tree", "-z", commit, "--", path:
+            case "ls-tree", "-ztl", commit, "--", path:
                 assert commit == tree.commit
-                if path in snapshot:
-                    blob = self.oid(snapshot[path])
-                    mode = self.commit_modes[tree.commit].get(path, "100644")
-                    raw = f"{mode} blob {blob}\t{path}\0".encode()
-                elif any(name.startswith(path + "/") for name in snapshot):
-                    raw = f"040000 tree {'0' * 40}\t{path}\0".encode()
-                else:
-                    raw = b""
+                relative = PurePosixPath(path)
+                raw = b""
+                for candidate in (*reversed(relative.parents), relative):
+                    if candidate == PurePosixPath("."):
+                        continue
+                    name = candidate.as_posix()
+                    if name == path and name in snapshot:
+                        data = snapshot[name]
+                        oid = self.oid(data)
+                        mode = self.commit_modes[tree.commit].get(name, "100644")
+                        raw += f"{mode} blob {oid} {len(data)}\t{name}\0".encode()
+                    elif name not in snapshot and any(
+                        entry.startswith(name + "/") for entry in snapshot
+                    ):
+                        raw += f"040000 tree {'0' * 40} -\t{name}\0".encode()
             case "ls-tree", "-rz", "--name-only", commit, "--", prefix:
                 assert commit == tree.commit
                 raw = b"".join(
@@ -61,12 +68,11 @@ class PinnedEvidence:
                     for name in sorted(snapshot)
                     if PurePosixPath(prefix) in PurePosixPath(name).parents
                 )
-            case "cat-file", mode, object_id:
+            case "cat-file", "blob", object_id:
                 (blob,) = {
                     value for value in snapshot.values() if self.oid(value) == object_id
                 }
-                assert mode in {"-s", "blob"}
-                raw = f"{len(blob)}\n".encode() if mode == "-s" else blob
+                raw = blob
             case _:
                 raise AssertionError(f"Unexpected Git read: {args!r}")
         assert len(raw) <= limit, operation
