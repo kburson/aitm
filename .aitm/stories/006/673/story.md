@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 673
 title: "[External adapters H07] Migrate trusted CI base and bootstrap requests"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/673"
 parent: 642
 children: []
 blocking: [675, 677]
 blocked-by: [656, 667, 733]
 created: "2026-12-02T14:37:01Z"
-updated: "2026-12-03T04:26:11Z"
+updated: "2026-12-03T04:53:53Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
