@@ -1,27 +1,25 @@
 """Plan or run advisory test impact analysis against a local Git checkout."""
 
 import argparse
-import ctypes
-import errno
 import json
 import os
 import platform
 import re
-import shutil
-import stat
-import subprocess
 import sys
-import tempfile
 from collections import Counter
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
+from tools.ci.pytest_launcher import PytestRuntime
+
 from . import inventory as t02
 from .filesystem import Refusal, SnapshotFilesystem, _checked, _Copy
 from .inventory import SuitePolicy, classify
+from .process import UvRuntime
 from .python_graph import ProviderPolicy, PytestScope
+from .runtime_filesystem import _SCRATCH_OUTSIDE_CHECKOUT, RuntimeFilesystem
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
 from .snapshot import (
     GitReader,
@@ -44,6 +42,7 @@ _CAPABILITIES = ("private-mode-bits", "no-follow", "exclusive-rename")
 _SCHEMA = "aitm.tia-local/v1"
 _PROVENANCE = "local_advisory"
 _FILESYSTEM = SnapshotFilesystem()
+_RUNTIME_FILESYSTEM = RuntimeFilesystem(_FILESYSTEM)
 
 
 def _canonical(value):
@@ -52,10 +51,6 @@ def _canonical(value):
 
 def _digest(data):
     return sha256(data).hexdigest()
-
-
-def _capture(args, *, cwd, env=None):
-    return subprocess.run(args, cwd=cwd, env=env, capture_output=True, check=False)
 
 
 def _request(base):
@@ -79,75 +74,8 @@ def _request(base):
     )
 
 
-def _probe_exclusive_rename(probe, fd):
-    linux = sys.platform == "linux"
-    symbol = "renameat2" if linux else "renameatx_np"
-    rename = getattr(ctypes.CDLL(None, use_errno=True), symbol, None)
-    _checked(rename is not None, "capability: exclusive rename is unavailable")
-    rename.argtypes = [
-        ctypes.c_int,
-        ctypes.c_char_p,
-        ctypes.c_int,
-        ctypes.c_char_p,
-        ctypes.c_uint,
-    ]
-    rename.restype = ctypes.c_int
-    flags = 0x1 if linux else 0x4  # RENAME_NOREPLACE / RENAME_EXCL
-    (probe / "destination").write_bytes(b"existing")
-    _checked(
-        rename(fd, b"source", fd, b"destination", flags) == -1
-        and ctypes.get_errno() == errno.EEXIST
-        and (probe / "destination").read_bytes() == b"existing",
-        "capability: exclusive rename did not protect an existing destination",
-    )
-    (probe / "destination").unlink()
-    _checked(
-        rename(fd, b"source", fd, b"destination", flags) == 0
-        and not (probe / "source").exists()
-        and (probe / "destination").is_file(),
-        "capability: exclusive rename did not publish",
-    )
-
-
-def _capabilities(private):
-    _checked(platform.system() in {"Linux", "Darwin"}, "capability: unsupported host")
-    nofollow = getattr(os, "O_NOFOLLOW", None)
-    _checked(nofollow is not None, "capability: O_NOFOLLOW is unavailable")
-    with tempfile.TemporaryDirectory(dir=private) as directory:
-        probe = Path(directory)
-        fd = os.open(probe, os.O_RDONLY | os.O_DIRECTORY | nofollow)
-        try:
-            mode = os.fstat(fd)
-            _checked(
-                mode.st_uid == os.geteuid() and stat.S_IMODE(mode.st_mode) == 0o700,
-                "capability: private directory mode bits are unavailable",
-            )
-            source = os.open(
-                "source",
-                os.O_CREAT | os.O_EXCL | os.O_WRONLY | nofollow,
-                0o600,
-                dir_fd=fd,
-            )
-            try:
-                _checked(
-                    stat.S_IMODE(os.fstat(source).st_mode) == 0o600,
-                    "capability: private file mode bits are unavailable",
-                )
-            finally:
-                os.close(source)
-            os.symlink("source", "link", dir_fd=fd)
-            try:
-                opened = os.open("link", os.O_RDONLY | nofollow, dir_fd=fd)
-            except OSError as error:
-                _checked(
-                    error.errno == errno.ELOOP, "capability: O_NOFOLLOW probe failed"
-                )
-            else:
-                os.close(opened)
-                raise Refusal("capability: O_NOFOLLOW followed a symlink")
-            _probe_exclusive_rename(probe, fd)
-        finally:
-            os.close(fd)
+def _capabilities(private: Path) -> None:
+    _FILESYSTEM.probe_capabilities(private)
 
 
 def _freeze(snapshot, root):
@@ -163,6 +91,17 @@ def _env():
     }
 
 
+def _scratch_workspace(
+    checkout: Path,
+    *,
+    prefix: str = "aitm-tia-local-",
+    checkout_error: str = _SCRATCH_OUTSIDE_CHECKOUT,
+):
+    return _RUNTIME_FILESYSTEM.scratch(
+        checkout, prefix=prefix, checkout_error=checkout_error
+    )
+
+
 def _temp_environment(directory):
     return dict.fromkeys(("TMPDIR", "TMP", "TEMP"), str(directory))
 
@@ -174,6 +113,9 @@ class _Runtime:
     observer: Path
     observer_sha256: str
     private_temp: bool = False
+    filesystem: RuntimeFilesystem = field(
+        default_factory=lambda: _RUNTIME_FILESYSTEM, kw_only=True
+    )
 
     @property
     def root(self):
@@ -181,20 +123,17 @@ class _Runtime:
 
     def verify(self):
         self.source.verify()
-        try:
-            intact = (
-                stat.S_ISREG(self.observer.lstat().st_mode)
-                and _digest(self.observer.read_bytes()) == self.observer_sha256
-            )
-        except OSError:
-            intact = False
-        _checked(intact, "copy-drift: bound pytest observer changed")
+        raw = self.filesystem.observer_bytes(self.directory, self.observer)
+        _checked(
+            raw is not None and _digest(raw) == self.observer_sha256,
+            "copy-drift: bound pytest observer changed",
+        )
 
     def pytest(self, profile, targets, *, collect):
         self.verify()
-        task = self.directory / ("collect-" if collect else "run-") / profile
-        task.mkdir(parents=True)
-        receipt = task / "receipt.json"
+        files = self.filesystem.start_invocation(
+            self.directory, profile, collect=collect, private_temp=self.private_temp
+        )
         env = _env() | {
             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
@@ -208,46 +147,28 @@ class _Runtime:
                     ),
                 )
             ),
-            "AITM_CI_PYTEST_EVIDENCE": str(receipt),
         }
-        if self.private_temp:
-            private = task / "temp"
-            private.mkdir(mode=0o700)
-            env.update(_temp_environment(private))
+        if files.private is not None:
+            env.update(_temp_environment(files.private))
         if not collect:
             env["AITM_CI_CHILD_EVIDENCE"] = "1"
-        args = [
-            self.directory / "venv/bin/python",
-            "-P",
-            "-m",
-            "pytest",
-            "-q",
-            "-p",
-            "pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "-c",
-            self.root / _CONFIG,
-            "-o",
-            "addopts=",
-            "--rootdir",
+        launcher = PytestRuntime(
             self.root,
-            "--confcutdir",
-            self.root,
-            "--basetemp",
-            task / "fixtures",
-        ]
-        if collect:
-            args.append("--collect-only")
+            observer="pytest_evidence",
+            config=self.root / _CONFIG,
+            cwd=self.root,
+            executable=self.directory / "venv/bin/python",
+        )
         started = monotonic()
-        process = _capture([*args, "--", *targets], cwd=self.root, env=env)
+        process = launcher.run_snapshot(
+            targets,
+            files.receipt,
+            fixtures=files.root / "fixtures",
+            environment=env,
+            collect=collect,
+        )
         elapsed = round(monotonic() - started, 3)
-        try:
-            raw = (
-                receipt.read_bytes() if stat.S_ISREG(receipt.lstat().st_mode) else None
-            )
-        except OSError:
-            raw = None
+        raw = self.filesystem.read_receipt(files)
         diagnostic = (process.stdout + process.stderr).decode(errors="replace").strip()
         return _Invocation(process.returncode, elapsed, raw, diagnostic)
 
@@ -286,47 +207,34 @@ class _Invocation:
         return evidence
 
 
-def _safe_uv_cache(uv, directory, source, inspected_checkout, env):
-    query = _capture([uv, "cache", "dir", "--no-config"], cwd=source, env=env)
+def _safe_uv_cache(uv: UvRuntime, directory, source, inspected_checkout, env):
+    query = uv.cache_directory(source, environment=env)
     cache = Path(os.fsdecode(query.stdout.removesuffix(b"\n")))
     _checked(
         query.returncode == 0 and cache.is_absolute(), "runtime: cannot locate uv cache"
     )
-    cache = cache.resolve()
-    if cache.is_relative_to(inspected_checkout) or cache.is_relative_to(source):
-        return directory / "uv-cache"
-    return cache
+    return _RUNTIME_FILESYSTEM.uv_cache_directory(
+        cache, directory, source, inspected_checkout
+    )
 
 
 def _prepare(snapshot, directory, *, inspected_checkout=None):
-    directory.mkdir()
+    filesystem = _RUNTIME_FILESYSTEM
+    runtime_directory = filesystem.create_runtime(directory)
     copy = _freeze(snapshot, directory / "source")
-    # A helper can launch its own pytest, whose built-in cache is independent
-    # of our outer invocation. Keep that cache in runner scratch and seal the
-    # link alongside the captured files. Preserve any existing source entry.
-    entries = dict(copy.entries)
-    for name, source in (("repo", copy.root), ("product", copy.root / _PRODUCT)):
-        cache = source / ".pytest_cache"
-        if source.is_dir() and not os.path.lexists(cache):
-            scratch = directory / f"pytest-cache-{name}"
-            scratch.mkdir()
-            destination = os.path.relpath(scratch, source)
-            cache.symlink_to(destination, target_is_directory=True)
-            path = os.fsencode(cache.relative_to(copy.root).as_posix())
-            entries[path] = ("120000", _digest(os.fsencode(destination)))
-    copy = replace(copy, entries=entries)
-    raw = (copy.root / _OBSERVER).read_bytes()
-    observer = directory / "observer" / "pytest_evidence.py"
-    observer.parent.mkdir()
-    observer.write_bytes(raw)
+    # Nested pytest invocations keep their cache outside the captured source.
+    entries = filesystem.link_pytest_caches(copy.root, directory, Path(_PRODUCT))
+    copy = replace(copy, entries={**copy.entries, **entries})
+    observer, raw = filesystem.stage_observer(copy, _OBSERVER, runtime_directory)
     runtime = _Runtime(
         copy,
         directory,
         observer,
         _digest(raw),
         private_temp=inspected_checkout is not None,
+        filesystem=filesystem,
     )
-    uv = shutil.which("uv")
+    uv = UvRuntime.installed()
     _checked(uv is not None, "runtime: uv is required")
     env = _env() | {"UV_PROJECT_ENVIRONMENT": str(directory / "venv")}
     if inspected_checkout is not None:
@@ -335,19 +243,8 @@ def _prepare(snapshot, directory, *, inspected_checkout=None):
             _safe_uv_cache(uv, directory, copy.root, inspected_checkout, env)
         )
         env["UV_PYTHON_DOWNLOADS"] = "never"
-    install = _capture(
-        [
-            uv,
-            "sync",
-            "--no-config",
-            "--locked",
-            "--python",
-            "3.13.9",
-            "--project",
-            copy.root / _PRODUCT,
-        ],
-        cwd=copy.root,
-        env=env,
+    install = uv.prepare_locked(
+        copy.root, copy.root / _PRODUCT, "3.13.9", environment=env
     )
     runtime.verify()
     _checked(
@@ -369,25 +266,21 @@ class _Collected:
 
 def _collect(snapshot, directory, *, inspected_checkout=None):
     runtime = _prepare(snapshot, directory, inspected_checkout=inspected_checkout)
-    root = runtime.root
-    policy = SuitePolicy(
-        (root / _SUITES).read_bytes(), (root / _POLICY).read_bytes(), "full"
-    )
+    paths = {
+        "configuration": _CONFIG,
+        "lock": _LOCK,
+        "policy": _POLICY,
+        "suites": _SUITES,
+    }
+    contents = _FILESYSTEM.read_verified(runtime.source, paths.values())
+    policy = SuitePolicy(contents[_SUITES], contents[_POLICY], "full")
     rules = t02._policy(policy)
     binding = {
         "kind": _PROVENANCE,
         "repository": snapshot.repository,
         "snapshot": {"content_digest": snapshot.digest},
     }
-    controls = {
-        name: _digest((root / path).read_bytes())
-        for name, path in (
-            ("configuration", _CONFIG),
-            ("lock", _LOCK),
-            ("policy", _POLICY),
-            ("suites", _SUITES),
-        )
-    }
+    controls = {name: _digest(contents[path]) for name, path in paths.items()}
     scopes = []
     targets = {}
     for profile, platform_scope in sorted(rules.workloads["full"]["required_pairs"]):
@@ -571,6 +464,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
         baseline_observer_sha256=baseline.runtime.observer_sha256,
     )
     try:
+        edges = _FILESYSTEM.read_verified(candidate.runtime.source, (_EDGES,))[_EDGES]
         decision = select(
             before,
             after,
@@ -579,7 +473,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
                 baseline.expected,
                 candidate.expected,
                 _provider(candidate.targets),
-                (candidate.runtime.root / _EDGES).read_bytes(),
+                edges,
             ),
         )
         _checked(
@@ -788,18 +682,6 @@ def _emit(plan, result):
             print(error, file=sys.stderr)
 
 
-def _scratch_root(repo):
-    # Keep unrelated activity in the shared temp directory from changing
-    # an ancestor of native custody fixtures during observation.
-    cache = Path.home() / "Library/Caches"
-    root = (cache if cache.is_dir() else Path(tempfile.gettempdir())).resolve()
-    _checked(
-        not root.is_relative_to(repo),
-        "runtime: temporary directory must be outside the checkout",
-    )
-    return root
-
-
 def main(argv=None):
     """Use an explicit Git base to inspect, then optionally run, local obligations."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -819,11 +701,7 @@ def main(argv=None):
         repo = reader.root
         before, after = _local(repo, request, reader=reader)
         identity = (before.digest, after.digest)
-        temp_root = _scratch_root(repo)
-        with tempfile.TemporaryDirectory(
-            prefix="aitm-tia-local-", dir=temp_root
-        ) as path:
-            private = Path(path)
+        with _scratch_workspace(repo) as private:
             _capabilities(private)
             plan, candidate = _plan(before, after, private)
             if args.run:

@@ -45,7 +45,7 @@ and must resolve ambiguity before allowlisting any symbol.
 | Git transport | #631's bare-file experiment is reference evidence. Production fetch and lease witnesses still need a typed-call proof. File remotes give zero HTTPS or SSH qualification. | [Fetch #649](https://github.com/kburson/aitm/issues/649), [lease #657](https://github.com/kburson/aitm/issues/657), [Usage publication #653](https://github.com/kburson/aitm/issues/653) |
 | Filesystem and watch | Existing macOS ACL/watch, Linux-only inotify and atomic publication cases have separate host requirements. C06 currently contends across threads. Core export mixes filesystem byte/mode evidence and manifest behavior. Windows evidence is portable package and exact byte output. | [Core locking #659](https://github.com/kburson/aitm/issues/659), [capture #660](https://github.com/kburson/aitm/issues/660), [ACL #661](https://github.com/kburson/aitm/issues/661), [watch #663](https://github.com/kburson/aitm/issues/663), [portable Windows #664](https://github.com/kburson/aitm/issues/664) |
 | REST and GraphQL | Board tests mock GitHub. Most verifier tests replay API documents. Offline attestation uses a separate signed fixture. Current Actions requests are operational evidence for the paths exercised. Dedicated authenticated REST and GraphQL target evidence is open. | [Transport #667](https://github.com/kburson/aitm/issues/667), [attestation #674](https://github.com/kburson/aitm/issues/674), [REST #675](https://github.com/kburson/aitm/issues/675), [GraphQL #676](https://github.com/kburson/aitm/issues/676) |
-| Hooks, processes, uv and packaging | C12 directly launches a generated hook with seeded Git facts. It leaves real Git callback semantics open. C34/C35 use uv and a loopback origin. Keep the actual child, installed wheel and entry-point checks separately from AITM result and policy tests. | [Process #679](https://github.com/kburson/aitm/issues/679), [hooks #680](https://github.com/kburson/aitm/issues/680), [uv #681](https://github.com/kburson/aitm/issues/681), [packaging #682](https://github.com/kburson/aitm/issues/682) |
+| Hooks, processes, uv and packaging | C12 directly launches a generated hook with seeded Git facts. It leaves real Git callback semantics open. C34 qualifies the installed uv adapter with a hash-locked loopback wheel and an offline rebuild. C35 verification policy uses fake runtimes. Retain the actual child, installed wheel and entry-point checks for their named contracts. | [Process #679](https://github.com/kburson/aitm/issues/679), [hooks #680](https://github.com/kburson/aitm/issues/680), [uv #681](https://github.com/kburson/aitm/issues/681), [packaging #682](https://github.com/kburson/aitm/issues/682) |
 | Containment, IPC, clients | C36 is native macOS. C37 has a capability-refusal path, so a required Linux witness must report actual Bubblewrap use. Usage wire tests exercise Unix sockets. Saved provider events do not qualify live client behavior. | [macOS #683](https://github.com/kburson/aitm/issues/683), [Linux #684](https://github.com/kburson/aitm/issues/684), [IPC #687](https://github.com/kburson/aitm/issues/687), [clients #689](https://github.com/kburson/aitm/issues/689) |
 | SQLite | C18 currently mixes WAL replacement and busy/corrupt database behavior with index fallback policy. Usage ledger and journals retain actual migration and rollback evidence. | [Core index #691](https://github.com/kburson/aitm/issues/691), [ledger #692](https://github.com/kburson/aitm/issues/692), [journal migrations #693](https://github.com/kburson/aitm/issues/693) |
 
@@ -61,6 +61,51 @@ planning relay remain AITM-owned calls. #673, #677 and #678 own their cutover.
 The signer stays checkout-free. Scratch and validation commands grouped
 with runner mechanisms are candidates until their caller and authority are
 verified by the owning story.
+
+## C34 uv successor assertions
+
+- `test_c34.py::test_uv_locked_prepare_and_offline_rebuild` is the native
+  contract. The lock bootstrap has a separate cache, the first installation
+  must request the wheel from loopback, and the second starts with an empty
+  target and the populated installer cache. The origin remains live and counts
+  HEAD and GET during the rebuild and an empty-cache refusal. Both environments
+  import the exact fixture value, and no source or worktree .venv is created.
+  This qualifies the installed uv and Python on the observed host and local
+  wheel endpoint. The renamed node uses the shard planner's unmeasured weight.
+- `test_provision_workflow.py::test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence`
+  preserves policy denial and explicit offline retry evidence, the exact JSON
+  receipt fields, and separation from an unadopted shared planning update.
+- `test_provision_workflow.py::test_offline_provision_requires_readable_exact_installer_cache`
+  preserves denied and explicitly offline cache decisions, corruption refusal,
+  and the current environment receipt after verified reuse. The exact cache
+  hit avoids staging or another uv run in
+  `test_provision_reuses_exact_cache_without_staging_or_sync`.
+- `test_provision_workflow.py::test_provision_discards_unaccepted_stage_without_publishing`
+  preserves cleanup and the absence of a published receipt after a partial
+  installer failure. `test_validate_environment_rechecks_receipt_and_current_identity`
+  covers changes to the uv tool, lock and policy identities. The on-disk
+  dependency inventory differs after modified bytes in
+  `test_provision_storage.py::test_cached_refuses_stale_or_invalid_readback`.
+  `test_installer_marker_binds_artifact_inputs_across_policy_changes` preserves
+  the installer cache identity across the change from allow to deny while
+  environment receipts remain policy-bound.
+
+## Sync recovery receipt successors
+
+Story #764 uses the Core state filesystem for the named conflict export directory and
+the pending publication receipt. The adapter preserves sorted JSON, a trailing
+newline, exact conflict bodies, and the existing receipt names and retry order.
+
+- `test_c06.py::test_durable_state_writes_preserve_exact_bytes_and_surface_fsync_failure`
+  is the F02 native witness for exact read and replacement bytes. It also requires
+  exclusive recovery directory creation and receipt removal, covers both
+  missing-file modes, and checks that directory sync failures surface.
+- `test_sync_recovery.py` exercises the selected filesystem with fakes. It
+  verifies the conflict receipt bytes after exporting the bodies, legacy
+  pending records, stale binding refusal, readback after an interrupted pin,
+  and distinct preview, pending resolution, and verified resolution behavior.
+  The existing C22 and C74 workflow tests retain the exact local and shared
+  conflict body assertions.
 
 ## Collection reconciliation
 

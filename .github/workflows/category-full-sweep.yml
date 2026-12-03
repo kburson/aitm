@@ -70,29 +70,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cli=$(mktemp -d "$RUNNER_TEMP/category-gh.XXXXXX")
-          cd "$cli"
-          case "$(uname -s):$(uname -m)" in
-            Linux:x86_64)
-              archive=gh_2.97.0_linux_amd64.tar.gz
-              hash=a2c9b8497e1f85b1ad0dfcb78b5a622e098801b8e461e459e88e1ee12f018112
-              directory=gh_2.97.0_linux_amd64
-              ;;
-            Darwin:arm64)
-              archive=gh_2.97.0_macOS_arm64.zip
-              hash=a58b8fd77b417a38f47a0b54d1370c59b0fcdb324ccc9ca002b0998f7c4c999e
-              directory=gh_2.97.0_macOS_arm64
-              ;;
-            *) exit 1 ;;
-          esac
-          curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/cli/cli/releases/download/v2.97.0/$archive" -o "$archive"
-          printf '%s  %s\n' "$hash" "$archive" | shasum -a 256 -c -
-          case "$archive" in
-            *.tar.gz) tar -xzf "$archive" ;;
-            *.zip) unzip -q "$archive" ;;
-          esac
-          printf '%s/bin\n' "$cli/$directory" >> "$GITHUB_PATH"
+          gh_path=$(python -m tools.ci.gh_release --scratch "$RUNNER_TEMP")
+          printf '%s\n' "${gh_path%/*}" >> "$GITHUB_PATH"
       - name: Run the assigned category
         shell: bash
         env:

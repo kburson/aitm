@@ -24,6 +24,11 @@ def test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement(tmp_pat
     target = tmp_path / "target"
     adapter = SnapshotFilesystem()
     copy = adapter.freeze(source, target)
+    assert adapter.read_verified(copy, ("directory/tool",)) == {"directory/tool": body}
+    with pytest.raises(Refusal, match="regular"):
+        adapter.read_verified(copy, ("links/tool",))
+    with pytest.raises(Refusal, match="regular"):
+        adapter.read_verified(copy, ("directory/absent",))
     with adapter.checked_tree(target) as tree:
         assert (
             tree.read(b"directory/tool").data,
@@ -34,14 +39,30 @@ def test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement(tmp_pat
     materialized = target / "directory/tool"
     materialized.write_bytes(b"changed")
     with pytest.raises(Refusal, match="changed"):
+        adapter.read_verified(copy, ("directory/tool",))
+    with pytest.raises(Refusal, match="changed"):
         copy.verify()
     materialized.write_bytes(body)
+    materialized.chmod(0o644)
+    with pytest.raises(Refusal, match="changed"):
+        adapter.read_verified(copy, ("directory/tool",))
+    materialized.unlink()
+    (target / "substitute").write_bytes(body)
+    materialized.symlink_to("../substitute")
+    with pytest.raises(Refusal, match="changed"):
+        adapter.read_verified(copy, ("directory/tool",))
+    materialized.unlink()
+    (target / "substitute").unlink()
+    materialized.write_bytes(body)
+    materialized.chmod(0o755)
     (target / "extra").touch()
     with pytest.raises(Refusal, match="changed"):
         copy.verify()
     (target / "extra").unlink()
     target.rename(tmp_path / "retired")
     adapter.freeze(source, target)
+    with pytest.raises(Refusal, match="root changed"):
+        adapter.read_verified(copy, ("directory/tool",))
     with pytest.raises(Refusal, match="changed"):
         copy.verify()
     with adapter.checked_tree(target) as tree:
@@ -190,3 +211,124 @@ def test_file_check_sandbox_copies_only_regular_confined_sources(tmp_path):
             pytest.fail("sandbox published a file through an aliased directory")
     with pytest.raises(OSError):
         fs.read_regular(root, Path("../outside/doc.md"))
+
+
+def test_tia_runtime_workspace_binds_observer_cache_and_receipt(tmp_path, monkeypatch):
+    from tia.runtime_filesystem import RuntimeFilesystem
+
+    cache = tmp_path / "home" / "Library" / "Caches"
+    cache.mkdir(parents=True)
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+    snapshots = SnapshotFilesystem()
+    filesystem = RuntimeFilesystem(snapshots)
+
+    with filesystem.scratch(checkout) as scratch:
+        assert scratch.parent == cache.resolve()
+        assert scratch.stat().st_mode & 0o777 == 0o700
+        directory = scratch / "runtime"
+        runtime = filesystem.create_runtime(directory)
+        source = directory / "source"
+        product = Path("packages/fixture")
+        retained = source / product / ".pytest_cache"
+        observer_path = "tools/ci/pytest_evidence.py"
+        source_file = source / observer_path
+        raw = b"observer\r\n"
+        contents = {
+            os.fsencode(observer_path): raw,
+            os.fsencode(retained.relative_to(source)): b"existing snapshot entry",
+            b"packages/other/fixture.py": b"",
+        }
+        copy = snapshots.freeze(
+            SimpleNamespace(
+                entries=[
+                    SimpleNamespace(path=path, mode="100644") for path in contents
+                ],
+                read_content=contents.__getitem__,
+            ),
+            source,
+        )
+
+        source_file.write_bytes(b"replacement observer")
+        with pytest.raises(Refusal, match="changed"):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert not (directory / "observer").exists()
+        source_file.write_bytes(raw)
+        source_file.chmod(0o755)
+        with pytest.raises(Refusal, match="changed"):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert not (directory / "observer").exists()
+        source_file.chmod(0o644)
+        moved_source = source.with_name("moved-source")
+        source.rename(moved_source)
+        source_file.parent.mkdir(parents=True)
+        source_file.write_bytes(raw)
+        with pytest.raises(Refusal, match="source root changed"):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert not (directory / "observer").exists()
+        source_file.unlink()
+        source_file.parent.rmdir()
+        source_file.parent.parent.rmdir()
+        source.rmdir()
+        moved_source.rename(source)
+
+        entries = filesystem.link_pytest_caches(source, directory, product)
+        assert set(entries) == {b".pytest_cache"}
+        link = source / ".pytest_cache"
+        assert link.is_symlink() and link.resolve() == directory / "pytest-cache-repo"
+        (link / "nodeids").write_bytes(b"nested pytest cache")
+        assert (link.resolve() / "nodeids").read_bytes() == b"nested pytest cache"
+        assert retained.read_bytes() == b"existing snapshot entry"
+        other = Path("packages/other")
+        entries = filesystem.link_pytest_caches(source, directory, other)
+        assert set(entries) == {b"packages/other/.pytest_cache"}
+        product_cache = source / other / ".pytest_cache"
+        assert product_cache.is_symlink()
+        assert product_cache.resolve() == directory / "pytest-cache-product"
+        (product_cache / "nodeids").write_bytes(b"product cache bytes")
+        assert (
+            directory / "pytest-cache-product/nodeids"
+        ).read_bytes() == b"product cache bytes"
+
+        destination = scratch / "staging-check"
+        bound_destination = filesystem.create_runtime(destination)
+        parked = destination.with_name("parked")
+        destination.rename(parked)
+        destination.mkdir()
+        with pytest.raises(Refusal, match="runtime directory changed"):
+            filesystem.stage_observer(copy, observer_path, bound_destination)
+        assert list(destination.iterdir()) == []
+        assert list(parked.iterdir()) == []
+
+        observer, staged = filesystem.stage_observer(copy, observer_path, runtime)
+        with pytest.raises(FileExistsError):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert staged == filesystem.observer_bytes(directory, observer) == raw
+        observer.unlink()
+        observer.symlink_to(source_file)
+        assert filesystem.observer_bytes(directory, observer) is None
+
+        invocation = filesystem.start_invocation(
+            directory, "selected", collect=False, private_temp=True
+        )
+        assert invocation.private.parent == invocation.root
+        assert invocation.private.stat().st_mode & 0o777 == 0o700
+        assert filesystem.read_receipt(invocation) is None
+        receipt = b'{"receipt":"fixture"}\r\n'
+        invocation.receipt.write_bytes(receipt)
+        assert filesystem.read_receipt(invocation) == receipt
+        invocation.receipt.unlink()
+        invocation.receipt.symlink_to(source_file)
+        assert filesystem.read_receipt(invocation) is None
+
+        moved = invocation.root.with_name("moved")
+        invocation.root.rename(moved)
+        invocation.root.mkdir()
+        invocation.receipt.write_bytes(receipt)
+        assert filesystem.read_receipt(invocation) is None
+    assert not scratch.exists()
+
+    with pytest.raises(Refusal, match="outside the checkout"):
+        with filesystem.scratch(cache.parent):
+            pytest.fail("allocated private scratch inside the inspected checkout")

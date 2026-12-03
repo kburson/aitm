@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -36,7 +37,6 @@ from aitm_core.rules.trips import _append, current_attempt
 from aitm_core.services import ServicePorts, mutate, preflight_policy
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import Freshness, _direct_ref, _is_ancestor
-from aitm_core.store.gate import _atomic_write
 from aitm_core.store.publication import PublicationStatus, Publisher
 from aitm_core.store.workspace import AuthorityUnavailable, BindingConflict
 
@@ -309,7 +309,7 @@ def complete_claim(workspace: Workspace, claim: ImplementationClaim) -> Binding:
     return binding
 
 
-def retain_claim(path: Path, claim: ImplementationClaim) -> None:
+def claim_bytes(claim: ImplementationClaim) -> bytes:
     # The operation consists of UTF-8 event envelopes and an intent object.
     # Preserve those exact bytes through the local claim's JSON decoding.
     wire = claim.model_dump(mode="json")
@@ -319,4 +319,4 @@ def retain_claim(path: Path, claim: ImplementationClaim) -> None:
         wire["operation"]["change"]["events"], operation.change.events, strict=True
     ):
         row["records"] = tuple(raw.decode() for raw in append.records)
-    _atomic_write(path, wire)
+    return (json.dumps(wire, sort_keys=True) + "\n").encode()
