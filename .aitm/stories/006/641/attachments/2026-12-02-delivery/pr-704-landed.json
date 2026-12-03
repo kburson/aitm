@@ -1,0 +1,23 @@
+{
+  "status": "pass",
+  "pr": 704,
+  "landed_commit": "410df038e4917c2220e3b3cce5340b2956e938f1",
+  "base": "acf80ccf7cf90d836b8184d9e9e9ee1aa73bdc7f",
+  "head": "02dbb876ce60d98bfaeea5cda5b32115bfcca935",
+  "tree": "7757651e21e8f93caf4de3751766b59f322d93c8",
+  "tested": "df9980a5ec5831d1b6d32fd6fb98063eb94f960e",
+  "merged_at": "2026-12-03T00:59:57Z",
+  "trunk_checks": [
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-03T01:00:00Z",
+      "databaseId": 47007836814,
+      "event": "push",
+      "headBranch": "trunk",
+      "headSha": "410df038e4917c2220e3b3cce5340b2956e938f1",
+      "status": "completed",
+      "url": "https://github.com/kburson/aitm/actions/runs/47007836814",
+      "workflowName": "CI"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "Observed Claude receipts through delivery",
+  "implementation_reviews": [
+    {
+      "request": "claude-rereview-2dd0a8ce-retry",
+      "duration_ms": 16609,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 12433,
+      "output_tokens": 1698,
+      "estimated_cost_usd": 0.13376
+    },
+    {
+      "request": "claude-rereview-76580ca6",
+      "duration_ms": 66606,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 29049,
+      "output_tokens": 7193,
+      "estimated_cost_usd": 0.37658800000000003
+    },
+    {
+      "request": "claude-review-b215c9a2",
+      "duration_ms": 172837,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 22181,
+      "output_tokens": 20282,
+      "estimated_cost_usd": 0.583424
+    }
+  ],
+  "pr_and_base_reviews": [
+    {
+      "request": "pr-704-base-recheck",
+      "duration_ms": 13508,
+      "cached_input_tokens": 1720,
+      "new_input_tokens": 17478,
+      "output_tokens": 1266,
+      "estimated_cost_usd": 0.16548
+    },
+    {
+      "request": "review-2dd0a8ce",
+      "duration_ms": 26071,
+      "cached_input_tokens": 658,
+      "new_input_tokens": 22296,
+      "output_tokens": 2726,
+      "estimated_cost_usd": 0.2330116
+    }
+  ],
+  "unrecorded_activity": "Unknown",
+  "verified_billing": "Unknown"
+}
