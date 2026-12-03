@@ -1,6 +1,6 @@
 import pytest
 from tools.ci.linux_git_observer import ObservationUnavailable, Phase, PhaseLedger
-from tools.ci.windows_git_observer import Exit, Image, Spawn, normalize
+from tools.ci.windows_git_observer import Exit, Image, Spawn, WindowsRuntimes, normalize
 
 PYTHON = Image(r"C:\Python\python.exe", "1" * 64)
 GIT = Image(r"C:\Git\mingw64\bin\git.exe", "2" * 64)
@@ -77,3 +77,18 @@ def test_selected_windows_git_helper_and_late_descendant_preserve_origin_phase()
 def test_incomplete_windows_observation_refuses(edit):
     with pytest.raises(ObservationUnavailable):
         normalize(edit(events()), 10, LEDGER, (GIT, HELPER), (PYTHON,))
+
+
+def test_windows_git_wrapper_pins_installed_engine(tmp_path):
+    wrapper = tmp_path / "cmd" / "git.exe"
+    legacy = tmp_path / "mingw64" / "bin" / "git.exe"
+    ucrt = tmp_path / "ucrt64" / "bin" / "git.exe"
+    for path in (wrapper, legacy):
+        path.parent.mkdir(parents=True)
+        path.touch()
+    assert WindowsRuntimes.engine(wrapper) == legacy.resolve()
+
+    ucrt.parent.mkdir(parents=True)
+    ucrt.touch()
+    assert WindowsRuntimes.engine(wrapper) == ucrt.resolve()
+    assert WindowsRuntimes.engine(legacy) == legacy.resolve()

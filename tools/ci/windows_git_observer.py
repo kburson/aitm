@@ -128,17 +128,11 @@ class WindowsRuntimes:
                 "an absolute Windows Git executable is required"
             )
         self.root = root
-        self.git = selected.resolve(strict=True)
+        self.git = self.engine(selected)
         if self.git.is_relative_to(root):
             raise ObservationUnavailable(
                 "Windows Git image must be outside the checkout"
             )
-        # Git for Windows' cmd wrapper may spawn another Git image. Select its
-        # installed engine explicitly for the optional observed lane.
-        if self.git.parent.name.casefold() in {"cmd", "bin"}:
-            engine = self.git.parent.parent / "mingw64" / "bin" / "git.exe"
-            if engine.is_file():
-                self.git = engine
         self.environment = {
             key.upper(): value
             for key, value in os.environ.items()
@@ -158,6 +152,22 @@ class WindowsRuntimes:
                 Path(os.environ["COMSPEC"]),
             )
         )
+
+    @staticmethod
+    def engine(selected):
+        selected = selected.resolve(strict=True)
+        prefix = selected.parent.parent
+        layouts = ("ucrt64", "mingw64")
+        if (
+            selected.parent.name.casefold() in {"cmd", "bin"}
+            and prefix.name.casefold() not in layouts
+        ):
+            # Pin the actual Git engine for the optional observed lane.
+            for layout in layouts:
+                engine = prefix / layout / "bin" / "git.exe"
+                if engine.is_file():
+                    return engine.resolve(strict=True)
+        return selected
 
     @staticmethod
     def installed_git(root):
