@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 778
 title: "[External adapters F05 follow-up] Route Usage transcript snapshot reads through the filesystem adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/778"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [772]
 created: "2026-12-03T07:08:45Z"
-updated: "2026-12-03T07:52:40Z"
+updated: "2026-12-03T08:33:54Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -35,3 +35,5 @@ Move exact transcript snapshot open, descriptor metadata, positional reads, and 
 - [ ] Retire the exact legacy calls in this scope and preserve existing caller and refusal behavior.
 - [ ] Demonstrate the external operation through the production adapter, with named fake successors for any moved workflow assertions.
 - [ ] Independently review the exact candidate and verify hosted CI and the landed trunk revision.
+
+[Independent source review](plan/source-review.md).
