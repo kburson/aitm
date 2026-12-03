@@ -11,7 +11,15 @@ class EffortFilesystem(Protocol):
     def read_bounded(self, path: Path, limit: int) -> bytes: ...
 
 
+class LegacyExportFilesystem(Protocol):
+    def load_bytes(self, path: Path) -> bytes: ...
+
+
 class PortableEffortFilesystem:
+    def load_bytes(self, path: Path) -> bytes:
+        """Read a caller-approved file with ordinary host path semantics."""
+        return path.read_bytes()
+
     def read_bounded(self, path: Path, limit: int) -> bytes:
         with path.open("rb") as stream:
             return stream.read(limit)
