@@ -2,12 +2,10 @@ import hashlib
 import json
 import os
 import plistlib
-import socket
 import sqlite3
 import stat
 import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from contextlib import closing, nullcontext
 from dataclasses import replace
@@ -16,7 +14,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import Mock
 from uuid import UUID
 from zipfile import ZipFile
 
@@ -407,17 +405,19 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
     monkeypatch.setattr(Ledger, "open", staticmethod(open_ledger))
     monkeypatch.setattr(recovery, "project_guard", lambda *_: nullcontext(Mock()))
     monkeypatch.setattr(recovery, "_lease", lambda _: nullcontext(Mock()))
-    monkeypatch.setattr(
-        recovery, "TemporaryDirectory", lambda **_: nullcontext(staging)
-    )
+    monkeypatch.setattr(recovery, "_restore_staging", lambda _: nullcontext(staging))
     monkeypatch.setattr(recovery, "_verify_bundle", verify_bundle)
     monkeypatch.setattr(recovery, "_state_files", store_files)
     monkeypatch.setattr(recovery, "_private_child", child)
     monkeypatch.setattr(recovery, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(recovery, "_swap_store", swap)
-    host = SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    monkeypatch.setattr(
+        recovery, "os", SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    )
+    monkeypatch.setattr(
+        scopes, "_filesystem", SimpleNamespace(list_entries=lambda fd: tuple(files[fd]))
+    )
     for module in (recovery, scopes):
-        monkeypatch.setattr(module, "os", host)
         monkeypatch.setattr(module, "_read_private", read_private)
 
     state = SimpleNamespace(
@@ -663,7 +663,7 @@ def test_restore_fences_publication_until_atomic_swap(project, tmp_path, monkeyp
     inbox_path = ledger.root / "inbox"
     original_publication = scopes._publication
 
-    def swap(project_pin, staged_pin):
+    def swap(project_pin, staged_pin, original_identities):
         live_directory = project_pin.path / recovery.STORE_NAME
         staged_directory = staged_pin.path / recovery.STORE_NAME
         live_before = live_directory.stat()
@@ -679,8 +679,8 @@ def test_restore_fences_publication_until_atomic_swap(project, tmp_path, monkeyp
         staged.set()
         assert proceed.wait(5)
         with monkeypatch.context() as observed:
-            observed.setattr(recovery, "os", SimpleNamespace(fsync=fsync))
-            original(project_pin, staged_pin)
+            observed.setattr(recovery._filesystem, "sync", fsync)
+            original(project_pin, staged_pin, original_identities)
         assert synced == [staged_pin.fd, project_pin.fd]
 
     def publication(inbox):
@@ -882,17 +882,14 @@ class _FakeLaunchControl:
         self.disabled = False
         self.bootstraps = []
         self.child = None
+        self.next_pid = 40_000
         self.startup = "fresh"
         self.fail_digest = "never-match"
         self.defer_removal = False
         self.removal_requested = False
 
     def close(self):
-        if self.child is not None:
-            self.child.terminate()
-            self.child.wait(timeout=5)
-            self.child = None
-        self.loaded = None
+        self.child = self.loaded = None
 
     def job(self, label):
         job = self.loaded
@@ -902,7 +899,7 @@ class _FakeLaunchControl:
         return job
 
     def process(self, pid):
-        if self.child is None or self.child.pid != pid or self.child.poll() is not None:
+        if self.child is None or self.child.pid != pid:
             return None
         return install.ManagedProcess(pid, self.started, self.interpreter)
 
@@ -944,38 +941,116 @@ class _FakeLaunchControl:
             if self.fail_digest in program or self.startup == "no-heartbeat"
             else "fresh"
         )
-        argv = (
-            value["ProgramArguments"]
-            if mode == "fresh"
-            else [sys._base_executable, "-I", "-S", "-c", "import time; time.sleep(60)"]
-        )
         self.interpreter = interpreter
         self.started = datetime.now(UTC)
-        self.child = subprocess.Popen(
-            argv,
-            env=install._ENVIRONMENT,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        self.next_pid += 1
+        self.child = SimpleNamespace(pid=self.next_pid)
         self.loaded = install.ServiceJob(
             label, path, Path(program), tuple(value["ProgramArguments"]), self.child.pid
         )
-        if mode == "fresh":
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                witness = service.status_report(self.ledger.root, self.ledger)
-                if witness["producer_pid"] == self.child.pid:
-                    assert witness["producer_mode"] == "service"
-                    return
-                assert self.child.poll() is None
-                time.sleep(0.02)
-            pytest.fail("The actual service subprocess did not publish its witness")
+        if mode != "fresh":
+            return
+        # Replay one collector poll in process and publish its facts under the
+        # fake owner's distinct PID and installed runtime version.
+        registration = service.load_registration(self.ledger)
+        with self.ledger.writer() as writer:
+            service._Collector(
+                writer, load_rate_card(), service._ProducerMode.SERVICE
+            ).poll(registration)
+        observed = service._read_status(self.ledger.root)
+        _, version, _ = install._runtime_layout(self.ledger, Path(program))
+        assert observed is not None
+        witness = replace(
+            observed, collector_version=version, producer_pid=self.child.pid
+        )
+        with ledger_module._pin_directory(self.ledger.root) as directory:
+            assert scopes._publish(
+                directory,
+                service.STATUS_NAME,
+                _encode(witness, service._Status).encode(),
+                replace_pending=True,
+            )
+
+
+class _FixtureInstallLauncher:
+    """Replay installed-runtime probe facts while keeping private layout real."""
+
+    @staticmethod
+    def probe_python(python, args, timeout):
+        from aitm_usage.usage_launcher import ProbeResult
+
+        assert args[0] == "-c" and timeout == 120
+        if args[1] == install._CREATE_VENV:
+            environment, config = Path(args[2]), args[3]
+            (environment / "bin").mkdir()
+            (
+                environment
+                / "include"
+                / f"python{sys.version_info.major}.{sys.version_info.minor}"
+            ).mkdir(parents=True)
+            install._site(environment, sys.version.split()[0]).mkdir(parents=True)
+            (environment / "bin" / "python").symlink_to(python)
+            (environment / "pyvenv.cfg").write_text(config)
+            return ProbeResult(0, "")
+        if args[1] == install._PROBE:
+            site = Path(args[2])
+            (metadata,) = site.glob("*.dist-info/METADATA")
+            version = next(
+                line.split(": ", 1)[1]
+                for line in metadata.read_text().splitlines()
+                if line.startswith("Version: ")
+            )
+            schema = [
+                [
+                    ledger_module.APPLICATION_ID,
+                    version_number,
+                    hashlib.sha256(
+                        json.dumps(
+                            ledger_module._supported_schema(version_number),
+                            separators=(",", ":"),
+                        ).encode()
+                    ).hexdigest(),
+                ]
+                for version_number in (1, 2, 3)
+            ]
+            if (
+                b"SCHEMA_VERSION = 94"
+                in (site / "aitm_usage" / "ledger.py").read_bytes()
+            ):
+                schema = []
+            return ProbeResult(
+                0,
+                json.dumps(
+                    dict(
+                        version=version,
+                        interpreter_version=sys.version.split()[0],
+                        interpreter=str(python),
+                        packages=["aitm-usage"],
+                        entry_points=[
+                            ["console_scripts", "aitm-usage", "aitm_usage.cli:main"]
+                        ],
+                        witness_capable=True,
+                        schema=schema,
+                    )
+                ),
+            )
+        assert args[1].startswith("import platform,sys") and len(args) == 2
+        return ProbeResult(0, sys.version.split()[0] + "\n")
+
+    @staticmethod
+    def probe_console(executable, timeout):
+        from aitm_usage.usage_launcher import ProbeResult
+
+        assert timeout == 10 and executable.name == "aitm-usage"
+        version = executable.parents[2].name.rsplit("-", 1)[0]
+        return ProbeResult(0, f"aitm-usage {version}\n")
 
 
 @pytest.fixture
 def launch_control(project, tmp_path, monkeypatch):
     control = _FakeLaunchControl(tmp_path / "LaunchAgents", project[1])
     monkeypatch.setattr(cli, "ServiceSupervisor", lambda _ledger: control)
+    monkeypatch.setattr(install, "USAGE_LAUNCHER", _FixtureInstallLauncher())
     yield control
     control.close()
 
@@ -1739,7 +1814,7 @@ def test_restore_preserves_backup_inside_replaceable_store(
     monkeypatch.setattr(install, "ServiceSupervisor", Mock(return_value=control))
     monkeypatch.setattr(recovery, "project_guard", lambda *_: nullcontext(object()))
     monkeypatch.setattr(recovery, "_lease", lambda *_: nullcontext(object()))
-    monkeypatch.setattr(recovery, "TemporaryDirectory", lambda **_: nullcontext(staged))
+    monkeypatch.setattr(recovery, "_restore_staging", lambda _: nullcontext(staged))
     monkeypatch.setattr(recovery, "_verify_bundle", verify)
     monkeypatch.setattr(recovery, "_swap_store", swap)
 
@@ -2068,7 +2143,7 @@ def test_installed_runtime_detects_changed_launcher_on_disk(runtime_receipt):
 
 
 def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
-    project, tmp_path, monkeypatch, launch_control
+    project, tmp_path, monkeypatch, launch_control, capsys
 ):
     from aitm_usage import monitor_registry
     from aitm_usage.monitor_control import ControlInbox, ScopeInboxReader
@@ -2158,11 +2233,20 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
     ]
 
     def invoke(program, args, thread=None):
-        env = {"UNRELATED_TEST_VARIABLE": "never forward"}
-        if thread is not None:
-            env["CODEX_THREAD_ID"] = thread
-        return subprocess.run(
-            [program, *args], env=env, capture_output=True, timeout=10
+        # The launcher byte and environment tests prove which candidate appears
+        # at the CLI boundary. Drive admission here with that observed input.
+        with monkeypatch.context() as invocation:
+            if program == previous or thread is None:
+                invocation.delenv("CODEX_THREAD_ID", raising=False)
+            else:
+                invocation.setenv("CODEX_THREAD_ID", thread)
+            invocation.setattr(sys, "argv", [str(program), *args])
+            result = cli.main()
+            captured = capsys.readouterr()
+        return SimpleNamespace(
+            returncode=result,
+            stdout=captured.out.encode(),
+            stderr=captured.err.encode(),
         )
 
     assert invoke(previous, legacy_args, str(thread_id)).returncode == 1
@@ -2178,6 +2262,7 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
     )
     assert (ledger.root / "inbox" / f"{legacy_id}.json").exists()
 
+    monkeypatch.setattr(monitor_registry, "_control_root", ledger_module._control_root)
     monitor_root = tmp_path / "control" / "monitor"
     inbox = ControlInbox(monitor_root)
     command_id, grant_id = UUID(int=1204), UUID(int=1205)
@@ -2222,16 +2307,29 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
 def test_portable_supervisor_reaps_owned_service_across_controllers(
     project, tmp_path, monkeypatch
 ):
-    from aitm_usage import supervisor as managed_service
-    from aitm_usage.ledger import LedgerError, _pin_directory
-    from aitm_usage.scopes import _publish
     from aitm_usage.supervisor import ServiceSupervisor
+    from aitm_usage.usage_launcher import NativeUsageLauncher
 
-    _, ledger, command = project
+    class ObservedLauncher(NativeUsageLauncher):
+        owner = None
+
+        def start_owner(self, directory, label, lease):
+            self.owner = super().start_owner(directory, label, lease)
+            return self.owner
+
+    _, ledger, _ = project
     wheel, digest = _wheel(tmp_path, "supervised")
-    supervisor = ServiceSupervisor(ledger)
+    launcher = ObservedLauncher()
+    monkeypatch.setattr(
+        ServiceSupervisor,
+        "_legacy_registration",
+        lambda _: tmp_path / "disposable-legacy.plist",
+    )
+    supervisor = ServiceSupervisor(ledger, launcher=launcher)
     interpreter = Path(sys._base_executable).resolve(strict=True)
-    label = f"org.aitm.usage.{ledger.identity.project_id}"
+    label = supervisor.label
+    pid_record = supervisor.plist_directory / f"{label}.pid.json"
+    registration = supervisor.plist_directory / f"{label}.plist"
 
     try:
         receipt = install.install_wheel(
@@ -2247,64 +2345,95 @@ def test_portable_supervisor_reaps_owned_service_across_controllers(
         job = observer.job(label)
         assert job.pid == receipt.producer_pid
         assert observer.process(job.pid).executable == interpreter
-        pid_record = supervisor.plist_directory / f"{label}.pid.json"
-        assert pid_record.stat().st_mode & 0o777 == 0o600
-        saved = pid_record.read_bytes()
-        assert (ledger.root / service.STATUS_NAME).stat().st_mode & 0o777 == 0o600
-
-        with _pin_directory(supervisor.plist_directory) as directory:
-            _publish(directory, f"{label}.stop", b"previous-incarnation")
-        assert observer.process(job.pid) is not None
-
-        for transient in (None, LedgerError("record replaced while reading")):
-            read = managed_service._read_private
-            calls = []
-
-            def read_during_transition(directory, name):
-                if name == pid_record.name and not calls:
-                    calls.append(name)
-                    if transient is not None:
-                        raise transient
-                    return None
-                return read(directory, name)
-
-            with monkeypatch.context() as patch:
-                patch.setattr(managed_service, "_read_private", read_during_transition)
-                assert observer.job(label) == job
-                assert calls == [pid_record.name]
+        assert stat.S_IMODE(registration.stat().st_mode) == 0o600
+        assert stat.S_IMODE(pid_record.stat().st_mode) == 0o600
+        assert stat.S_IMODE((ledger.root / service.STATUS_NAME).stat().st_mode) == 0o600
     finally:
-        assert install.stop_agent(ledger, ServiceSupervisor(ledger)).status == "stopped"
+        try:
+            stopped = install.stop_agent(
+                ledger, ServiceSupervisor(ledger), uninstall=True
+            )
+            assert stopped.status == "uninstalled"
+        finally:
+            if launcher.owner is not None:
+                try:
+                    assert launcher.owner.wait(timeout=5) == 0
+                finally:
+                    launcher.stop_child(launcher.owner, 2)
 
-    assert not pid_record.exists()
+    assert not registration.exists() and not pid_record.exists()
     assert observer.job(label) is None
-    assert observer.is_disabled(label)
     with pytest.raises(ProcessLookupError):
         os.kill(job.pid, 0)
 
-    try:
-        restarted = command("service", "start")
-        assert restarted["status"] == "started"
-        status = command("status")
-        assert status["producer_pid"] == restarted["producer_pid"]
-        assert status["heartbeat_age_seconds"] >= 0
-        assert command("service", "start")["status"] == "already-active"
-    finally:
-        assert command("service", "stop")["status"] == "stopped"
 
-    unrelated = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
-    try:
-        stale = json.loads(saved)
-        stale["pid"] = unrelated.pid
-        raw = json.dumps(stale, sort_keys=True, separators=(",", ":")).encode()
-        pid_record.write_bytes(raw)
-        pid_record.chmod(0o600)
-        with pytest.raises(install.InstallError, match="stale"):
-            install.stop_agent(ledger, ServiceSupervisor(ledger))
-        assert pid_record.read_bytes() == raw
-        assert unrelated.poll() is None
-    finally:
-        unrelated.terminate()
-        unrelated.wait(timeout=5)
+@pytest.mark.parametrize("transient", ["missing", "replaced"])
+def test_portable_supervisor_retries_transient_owned_pid_record(monkeypatch, transient):
+    from aitm_usage import supervisor
+
+    label = "org.aitm.usage.fixture"
+    controller = supervisor.ServiceSupervisor.__new__(supervisor.ServiceSupervisor)
+    controller.label = label
+    controller.plist_directory = Path("/fixture/services")
+    monkeypatch.setattr(controller, "_legacy_registration", lambda: None)
+    monkeypatch.setattr(supervisor, "_path_exists", lambda _: True)
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(object()))
+    monkeypatch.setattr(
+        supervisor, "_lease", Mock(side_effect=supervisor.WriterActive())
+    )
+    record = supervisor._Launch(
+        "a" * 32,
+        ("/fixture/aitm-usage", "service", "run", "--project", "/fixture"),
+        "/fixture/python",
+        pid=41,
+        started=datetime.now(UTC),
+    )
+    first = (
+        None
+        if transient == "missing"
+        else supervisor.LedgerError("PID record replaced")
+    )
+    read = Mock(side_effect=(first, record))
+    sleep = Mock()
+    monkeypatch.setattr(supervisor._Launch, "read", read)
+    monkeypatch.setattr(supervisor.time, "sleep", sleep)
+
+    assert controller.job(label).pid == 41
+    assert read.call_count == 2
+    sleep.assert_called_once_with(supervisor._INTERVAL)
+
+
+def test_portable_supervisor_refuses_stale_pid_without_addressing_a_process(
+    monkeypatch,
+):
+    from aitm_usage import supervisor
+
+    fake_launcher = Mock()
+    ledger = SimpleNamespace(
+        root=Path("/fixture"), identity=SimpleNamespace(project_id=PROJECT)
+    )
+    monkeypatch.setattr(
+        supervisor, "_guard_path", lambda *_: Path("/fixture/writer.lock")
+    )
+    controller = supervisor.ServiceSupervisor(ledger, launcher=fake_launcher)
+    monkeypatch.setattr(controller, "_legacy_registration", lambda: None)
+    monkeypatch.setattr(supervisor, "_path_exists", lambda _: True)
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(object()))
+    monkeypatch.setattr(supervisor, "_lease", lambda _lease: nullcontext())
+    stale = supervisor._Launch(
+        "a" * 32,
+        ("/fixture/aitm-usage", "service", "run", "--project", "/fixture"),
+        "/fixture/python",
+        pid=41,
+        started=datetime.now(UTC),
+    )
+    monkeypatch.setattr(supervisor._Launch, "read", Mock(return_value=stale))
+    publish_stop = Mock()
+    monkeypatch.setattr(supervisor, "_publish", publish_stop)
+    with pytest.raises(supervisor.InstallError, match="PID record is stale"):
+        controller.bootout(controller.label)
+    publish_stop.assert_not_called()
+    assert not fake_launcher.mock_calls
 
 
 def test_portable_supervisor_holds_existing_legacy_registration(
@@ -2365,61 +2494,85 @@ def test_portable_supervisor_owner_refuses_a_reaped_child(monkeypatch):
         5302,
         datetime(2026, 11, 20, tzinfo=UTC),
     )
-    uid = 501
-    metadata = SimpleNamespace(
-        st_mode=stat.S_IFSOCK | 0o600, st_uid=uid, st_dev=1, st_ino=17
-    )
-
-    class ObservedEndpoint:
-        parent = directory
-
-        def __str__(self):
-            return str(endpoint)
-
-        def lstat(self):
-            return metadata
-
-    observed_endpoint = ObservedEndpoint()
+    payload = _encode(record, supervisor._Launch).encode()
     child = SimpleNamespace(poll=Mock(side_effect=(None, 0)))
-    pinned = SimpleNamespace(check=Mock())
-    buffer = bytearray()
-    peer = MagicMock()
-    peer.sendall.side_effect = buffer.extend
-    server = SimpleNamespace(accept=lambda: (peer, None))
 
-    def connect(address):
-        assert address == str(endpoint)
-        buffer.clear()
-        supervisor._respond(server, child, record)
+    def matches(address, expected):
+        assert address == endpoint
+        assert expected == payload
+        return supervisor._status_response(child, record) == expected
 
-    client = SimpleNamespace(
-        connect=connect,
-        settimeout=Mock(),
-        makefile=lambda _: BytesIO(bytes(buffer)),
-    )
-    socket_factory = Mock(return_value=nullcontext(client))
-    monkeypatch.setattr(
-        supervisor,
-        "socket",
-        SimpleNamespace(
-            AF_UNIX=socket.AF_UNIX,
-            SOCK_STREAM=socket.SOCK_STREAM,
-            socket=socket_factory,
-        ),
-    )
-    monkeypatch.setattr(
-        supervisor,
-        "os",
-        SimpleNamespace(geteuid=lambda: uid, path=os.path),
-    )
-    monkeypatch.setattr(
-        supervisor, "Path", {record.endpoint: observed_endpoint}.__getitem__
-    )
-    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(pinned))
-    monkeypatch.setattr(supervisor, "_check_acl", Mock())
-    monkeypatch.setattr(supervisor, "_peer_uid", lambda _: uid)
+    transport = Mock()
+    transport.status_matches.side_effect = matches
+    monkeypatch.setattr(supervisor, "_STATUS", transport)
 
     assert supervisor._confirms_live_child(record)
     assert not supervisor._confirms_live_child(record)
-    peer.sendall.assert_called_once_with(_encode(record, supervisor._Launch).encode())
+    assert transport.status_matches.call_count == 2
     assert child.poll.call_count == 2
+
+
+def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
+    monkeypatch,
+):
+    from aitm_usage import supervisor
+
+    root, label, lease_fd = Path("/fixture/services"), "org.aitm.usage.fixture", 12
+    pinned = SimpleNamespace(fd=13, check=Mock())
+    lease = SimpleNamespace(check=Mock())
+    arguments = (
+        "/fixture/aitm-usage",
+        "--project",
+        "/fixture/project",
+        "service",
+        "run",
+    )
+    record = supervisor._Launch("a" * 32, arguments, "/fixture/python")
+    registration = plistlib.dumps({"ProgramArguments": arguments})
+    stop_tokens = iter((b"prior-incarnation", record.incarnation.encode()))
+
+    def read_private(_directory, name):
+        if name.endswith(".plist"):
+            return registration
+        if name.endswith(".stop"):
+            return next(stop_tokens)
+        assert name.endswith(".disabled")
+        return None
+
+    status = Mock()
+    status.status_listener.return_value = nullcontext(object())
+    launcher = Mock()
+    launcher.start_child.return_value = SimpleNamespace(
+        pid=42, poll=Mock(return_value=None)
+    )
+    retire = Mock()
+    monkeypatch.setattr(supervisor, "_validated_path", Mock())
+    monkeypatch.setattr(supervisor, "_PinnedPath", Mock(return_value=lease))
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda *_: nullcontext(pinned))
+    monkeypatch.setattr(supervisor, "_read_private", read_private)
+    monkeypatch.setattr(
+        supervisor, "fcntl", SimpleNamespace(flock=Mock(), LOCK_EX=2, LOCK_NB=4)
+    )
+    monkeypatch.setattr(supervisor, "os", SimpleNamespace(set_inheritable=Mock()))
+    monkeypatch.setattr(
+        supervisor, "signal", SimpleNamespace(signal=Mock(), SIGINT=2, SIGTERM=15)
+    )
+    monkeypatch.setattr(
+        supervisor, "TemporaryDirectory", lambda **_: nullcontext("/fixture/scratch")
+    )
+    monkeypatch.setattr(supervisor._Launch, "read", Mock(return_value=record))
+    publish = Mock()
+    monkeypatch.setattr(supervisor._Launch, "publish", publish)
+    monkeypatch.setattr(supervisor, "_STATUS", status)
+    monkeypatch.setattr(supervisor, "_remove", retire)
+
+    supervisor._own_child(str(root), label, lease_fd, launcher=launcher)
+
+    launcher.start_child.assert_called_once_with(arguments)
+    launcher.stop_child.assert_called_once_with(launcher.start_child.return_value, 4)
+    status.serve_status.assert_called_once()
+    publish.assert_called_once_with(pinned, label, replace_pending=True)
+    assert [call.args for call in retire.call_args_list] == [
+        (pinned, f"{label}.stop"),
+        (pinned, f"{label}.pid.json"),
+    ]

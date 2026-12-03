@@ -24,6 +24,8 @@ from path_map import (
     MAP_SCHEMA,
     SELECTION_SCHEMA,
     SELECTOR_PATH,
+    TrustedGit,
+    TrustedGitError,
     select_candidate,
 )
 from python_gate import (
@@ -253,7 +255,7 @@ def complete_pages(pages, key):
 
 
 class EvidenceGitHub(GitHub):
-    """REST resources used by PR, scheduled and fast-story evidence readers."""
+    """REST resources used by CI evidence readers."""
 
     def __init__(self, repo: str, *, transport: GhTransport | None = None):
         super().__init__(repo)
@@ -280,6 +282,13 @@ class EvidenceGitHub(GitHub):
         except GitHubTransportError as exc:
             raise Hold(f"GitHub read failed for {endpoint}: {exc}") from None
         return complete_pages(pages, key)
+
+    def repository(self) -> dict:
+        return self.document("")
+
+    def branch(self, name: str) -> dict:
+        require(branch_name(name), "invalid GitHub branch name")
+        return self.document(f"branches/{quote(name, safe='')}")
 
     def pull_request(self, number: int) -> dict:
         require(positive(number), "invalid pull request number")
@@ -1147,45 +1156,26 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
 
 
 def checked_out_base(root, executable):
-    git = ["git", "--no-optional-locks", "-C", str(root)]
-    require(
-        not run_bounded(
-            [*git, "status", "--porcelain", "--untracked-files=no"], MAX_MEMBER
-        ),
-        "use a clean trusted target checkout",
-    )
-    head = run_bounded([*git, "rev-parse", "HEAD"], 4096).decode().strip()
-    require(digest(head), "trusted checkout has an invalid HEAD")
-    entry = (
-        run_bounded(
-            [
-                *git,
-                "ls-tree",
-                "--format=%(objectmode) %(objectname)",
-                head,
-                "--",
-                VERIFIER,
-            ],
-            4096,
+    try:
+        git = TrustedGit(root)
+        require(not git.status(), "use a clean trusted target checkout")
+        head = git.head()
+        entries = git.entries(head, VERIFIER, maximum=4096)
+        require(
+            executable == root / VERIFIER
+            and not executable.is_symlink()
+            and len(entries) == 1
+            and entries[0].path == VERIFIER.encode()
+            and entries[0].mode in {"100644", "100755"}
+            and entries[0].kind == "blob",
+            "run the delivered verifier from the trusted checkout",
         )
-        .decode()
-        .split()
-    )
-    require(
-        executable == root / VERIFIER
-        and not executable.is_symlink()
-        and len(entry) == 2
-        and entry[0] in {"100644", "100755"}
-        and digest(entry[1]),
-        "run the delivered verifier from the trusted checkout",
-    )
-    actual = run_bounded(
-        [*git, "hash-object", "--no-filters", "--", str(executable)], 4096
-    )
-    require(
-        actual.decode().strip() == entry[1],
-        "executing verifier bytes disagree with trusted HEAD",
-    )
+        require(
+            git.hash_file(executable) == entries[0].object_id,
+            "executing verifier bytes disagree with trusted HEAD",
+        )
+    except TrustedGitError as error:
+        raise Hold(str(error)) from None
     return head
 
 

@@ -16,8 +16,11 @@ from pathlib import Path
 from threading import Condition, Event, Lock, Thread
 from time import monotonic
 
-from .sources.scan import _directory
 from .types import SourceRef
+
+_HAS_POSIX_WATCH = os.name == "posix"
+if _HAS_POSIX_WATCH:
+    from .sources.scan import _directory
 
 _DARWIN_RECHECK = 0x20 | 0x40 | 0x80
 _DARWIN_RESCAN = 0x01 | 0x02 | 0x04 | 0x08
@@ -503,6 +506,8 @@ class WatchSet:
         fallback_interval: float = 1.0,
         backend: WatchPlatform | None = None,
     ) -> None:
+        if not _HAS_POSIX_WATCH:
+            raise WatchError("Native watch platform is unsupported")
         limits = (
             (max_events, 256),
             (max_directories_per_root, 1024),

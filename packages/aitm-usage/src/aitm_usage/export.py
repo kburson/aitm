@@ -12,7 +12,8 @@ from pathlib import Path
 from secrets import token_hex
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, publish_noreplace
+from .host_fs import HostFilesystemError
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     LedgerError,
     _check_acl,
@@ -222,8 +223,8 @@ def _write_snapshot(directory: _PinnedPath, files: dict[str, bytes]) -> None:
             os.fchmod(fd, 0o600)
             handle.write(data)
             handle.flush()
-            os.fsync(fd)
-    os.fsync(directory.fd)
+            _filesystem.sync(fd)
+    _filesystem.sync(directory.fd)
     _check_snapshot(directory, files)
 
 
@@ -239,7 +240,7 @@ def _check_replay(
         _check_snapshot(existing, files)
         # A prior publisher may have linked the complete snapshot but failed
         # to durably commit the destination directory entry.
-        os.fsync(parent_fd)
+        _filesystem.sync(parent_fd)
         existing.check()
 
 
@@ -278,7 +279,7 @@ def _publish_staged(
             # A replacement of the outer staging name cannot substitute the
             # completed source entry in this pinned, private directory.
             try:
-                published = publish_noreplace(
+                published = _filesystem.publish_noreplace(
                     container.fd, source.name, parent_fd, destination.name
                 )
             except HostFilesystemError:
@@ -286,8 +287,8 @@ def _publish_staged(
             if not published:
                 _check_replay(parent_fd, destination, ancestry, files)
             else:
-                os.fsync(container.fd)
-                os.fsync(parent_fd)
+                _filesystem.sync(container.fd)
+                _filesystem.sync(parent_fd)
                 if _validated_path(destination, directory=True) != (
                     *ancestry,
                     staged.identities[-1],

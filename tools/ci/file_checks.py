@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 
 from aitm_usage.pricing import RateCard
 from aitm_usage.qualification import decode_activation_receipt
+from path_map import TrustedGit
 from python_gate import _policy_error
 from verify_pr import decode_json
 
@@ -33,21 +34,7 @@ DEPENDENCY_FIELDS = (
 
 
 def tracked_files(root):
-    location = subprocess.run(
-        ["git", "rev-parse", "--is-inside-work-tree", "--show-prefix"],
-        cwd=root,
-        check=True,
-        stdout=subprocess.PIPE,
-    )
-    if location.stdout != b"true\n\n":
-        raise ValueError("--root must be the Git repository root")
-    result = subprocess.run(
-        ["git", "ls-files", "-z", "--cached"],
-        cwd=root,
-        check=True,
-        stdout=subprocess.PIPE,
-    )
-    return [Path(os.fsdecode(name)) for name in result.stdout.split(b"\0") if name]
+    return [Path(os.fsdecode(name)) for name in TrustedGit(root).tracked_paths()]
 
 
 def read_json(root, path):

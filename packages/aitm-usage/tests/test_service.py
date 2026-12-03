@@ -222,8 +222,8 @@ def anchor_policy(collector_policy, monkeypatch, capsys):
         entries[name] = data
         return True
 
-    def unlink(name, *, dir_fd):
-        del files[dir_fd][name]
+    def unlink(directory, name):
+        del files[directory][name]
 
     class ObservedDirectory:
         def __init__(self, path):
@@ -250,9 +250,11 @@ def anchor_policy(collector_policy, monkeypatch, capsys):
     monkeypatch.setattr(scopes, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(
         scopes,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            listdir=lambda fd: tuple(files[fd]), unlink=unlink, fsync=Mock()
+            list_entries=lambda fd: tuple(files[fd]),
+            unlink_entry_at=unlink,
+            sync=Mock(),
         ),
     )
     monkeypatch.setattr(service, "drain_inbox", scopes.drain_inbox)
@@ -387,6 +389,28 @@ def test_service_commands_and_coverage(collector_policy, monkeypatch):
     assert status["heartbeat"] is not None
     assert status["producer_mode"] == "one-shot"
     assert status["producer_pid"] == 123
+    heartbeat = datetime.fromisoformat(status["heartbeat"])
+    projected = Mock()
+    with monkeypatch.context() as status_command:
+        status_command.setattr(cli, "open_project", lambda _: ledger)
+        status_command.setattr(cli, "status_report", lambda *_: dict(status))
+        status_command.setattr(cli, "_print_result", projected)
+        status_command.setattr(
+            cli,
+            "datetime",
+            SimpleNamespace(
+                now=lambda _: heartbeat + timedelta(seconds=10),
+                fromisoformat=datetime.fromisoformat,
+            ),
+        )
+        assert (
+            cli._status_command(
+                SimpleNamespace(legacy_state_dir=ledger.root, json=True)
+            )
+            == 0
+        )
+    payload = projected.call_args.args[0]
+    assert (payload["producer_pid"], payload["heartbeat_age_seconds"]) == (123, 10)
     assert status["collector_version"] == "1.2.3"
     assert status["collector_interpreter_version"] == "3.13.9"
     assert not status["read_gap"]
@@ -1216,7 +1240,9 @@ def test_unstaged_typed_anchor_command_cannot_enroll(collector_policy, monkeypat
     monkeypatch.setattr(scopes, "_read_private", lambda _, name: queued_bytes.get(name))
     monkeypatch.setattr(scopes, "_publish", publish)
     monkeypatch.setattr(
-        scopes, "os", SimpleNamespace(listdir=lambda _: tuple(queued_bytes))
+        scopes,
+        "_filesystem",
+        SimpleNamespace(list_entries=lambda _: tuple(queued_bytes)),
     )
     monkeypatch.setattr(
         ledger_module.Ledger,

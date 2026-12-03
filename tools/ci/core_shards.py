@@ -13,6 +13,8 @@ from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
 
 SHARDS = tuple(f"git-{index}" for index in range(1, 5))
+LINUX_CONTAINMENT = "linux-containment"
+CONTAINMENT_NODE = f"{floor.CORE_TESTS}/integration/test_c37.py::test_linux_containment"
 DURATIONS_PATH = Path(__file__).with_name("core_integration_durations.json")
 DURATION_SCHEMA = "aitm.core-integration-timings/v1"
 UNMEASURED_MS = 4_000
@@ -78,10 +80,13 @@ def read_durations(path):
 def assign(nodes, weights, *, shards=SHARDS):
     categories = floor.core_categories(nodes)
     unit = []
+    containment = []
     groups = defaultdict(list)
     for node, category in zip(nodes, categories, strict=True):
         if category == "fast-unit":
             unit.append(node)
+        elif node == CONTAINMENT_NODE:
+            containment.append(node)
         else:
             module = node.partition("::")[0]
             groups[module if module in SHARED_SETUP else node].append(node)
@@ -96,10 +101,13 @@ def assign(nodes, weights, *, shards=SHARDS):
         lanes[lane].extend(groups[group])
         loads[lane] += weight(group)
     sweep.require(bool(unit) and all(lanes.values()), "empty Core test shard")
-    return {
+    assignment = {
         "unit": sorted(unit),
         **{lane: sorted(nodes) for lane, nodes in lanes.items()},
     }
+    if containment:
+        assignment[LINUX_CONTAINMENT] = containment
+    return assignment
 
 
 def plan(nodes, source):
@@ -201,7 +209,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("plan", "run", "reconcile"))
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--lane", choices=("unit", *SHARDS))
+    parser.add_argument("--lane", choices=("unit", *SHARDS, LINUX_CONTAINMENT))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.mode == "run" and (args.lane is None or args.output is None):
