@@ -33,3 +33,5 @@ Part of #642. The live C05 audit found direct claim and duplicate-claim state I/
 - [ ] Retire exact owned guard rows, run focused and signed CI, and verify the landed source.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T10:18:06Z` and the exact landed tree.
