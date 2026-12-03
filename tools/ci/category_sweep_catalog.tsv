@@ -511,9 +511,14 @@ packages/aitm-usage/tests/test_effort_session_codex.py::test_refuses_unsound_usa
 packages/aitm-usage/tests/test_effort_session_codex.py::test_subagent_start_and_stop_expose_the_same_child_path	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_concurrent_writers_keep_both_disjoint_receipts	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_conflict_does_not_push_new_files_in_same_batch	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_native_receipt_git_leased_file_push	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_observation_cannot_move_to_another_story_in_later_revision	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_policy_refusal_retains_remote_and_bounds_pushes	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_publishes_once_without_touching_worktree	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_receipt_adapter_refuses_rewriting_approved_literal	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_receipt_adapter_uses_literal_remote_with_exact_lease[file]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_receipt_adapter_uses_literal_remote_with_exact_lease[https]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_receipt_adapter_uses_literal_remote_with_exact_lease[ssh]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_recovers_remote_acceptance_after_lost_push_ack	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_refuses_mismatched_identity_project_and_remote	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_refuses_missing_story_and_symlinked_tree	fast-unit	yes	yes
