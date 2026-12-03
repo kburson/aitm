@@ -97,6 +97,10 @@ class PrivateFilesystem:
     def __init__(self, *, platform: str | None = None) -> None:
         self._platform = platform
 
+    @staticmethod
+    def effective_uid() -> int:
+        return os.geteuid()
+
     def _host(self) -> str:
         return sys.platform if self._platform is None else self._platform
 

@@ -709,6 +709,7 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitiv
 packages/aitm-usage/tests/test_host_fs_publication.py::test_unsupported_primitive_fails_without_replacement[95]	fast-unit	no	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_darwin_acl_reader_refuses_a_grant[empty]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_darwin_acl_reader_refuses_a_grant[grant]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_security.py::test_ledger_uses_one_adapter_for_account_uid_and_acl	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[None]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[relative/home]	fast-unit	yes	yes

@@ -35,9 +35,9 @@ def private_path_metadata(monkeypatch):
                 mode, inode = stat.S_IFDIR | 0o700, directories[str(self)]
             return os.stat_result((mode, inode, 1, 1, uid, 0, 0, 0, 0, 0))
 
-    monkeypatch.setattr(
-        ledger, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
-    )
+    filesystem = Mock(wraps=ledger._filesystem)
+    filesystem.effective_uid.return_value = uid
+    monkeypatch.setattr(ledger, "_filesystem", filesystem)
     return ObservedPath("/fixture")
 
 
@@ -290,3 +290,29 @@ if sys.platform == "linux":
         os.setxattr(parent, DEFAULT_ACL, NAMED_ACL, follow_symlinks=False)
         with pytest.raises(host_fs.HostFilesystemError, match="Unsafe private ACL"):
             adapter.check_acl(parent, ancestor=True)
+
+
+def test_ledger_uses_one_adapter_for_account_uid_and_acl(
+    private_path_metadata, monkeypatch
+):
+    root = private_path_metadata / "project"
+    account = private_path_metadata / "account"
+    filesystem = Mock(wraps=ledger._filesystem)
+    filesystem.effective_uid.return_value = root.lstat().st_uid + 1
+    filesystem.account_control_root.return_value = account
+    filesystem.check_acl.side_effect = host_fs.HostFilesystemError(
+        "selected ACL refusal"
+    )
+    monkeypatch.setattr(ledger, "_filesystem", filesystem)
+
+    with pytest.raises(ledger.LedgerError, match="Unsafe private ledger path"):
+        ledger._private(root.lstat(), directory=True)
+    filesystem.check_acl.assert_not_called()
+    filesystem.effective_uid.return_value = root.lstat().st_uid
+
+    assert ledger._control_root() == account
+    filesystem.account_control_root.assert_called_once_with(root.lstat().st_uid)
+    with pytest.raises(ledger.LedgerError, match="selected ACL refusal"):
+        ledger.validate_private_path(root, directory=True)
+    assert filesystem.effective_uid.call_count >= 2
+    filesystem.check_acl.assert_called_once_with(root.parents[-1], ancestor=True)

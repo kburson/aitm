@@ -17,8 +17,6 @@ from uuid import UUID
 
 from .host_fs import (
     HostFilesystemError,
-    account_control_root,
-    check_private_acl,
 )
 from .host_fs import (
     private_filesystem as _filesystem,
@@ -151,13 +149,13 @@ def _private(info: os.stat_result, *, directory: bool = False) -> None:
             and stat.S_IMODE(info.st_mode) == 0o600
             and info.st_nlink == 1
         )
-    if not valid or info.st_uid != os.geteuid():
+    if not valid or info.st_uid != _filesystem.effective_uid():
         raise LedgerError("Unsafe private ledger path")
 
 
 def _check_acl(target: Path | int, *, ancestor: bool = False) -> None:
     try:
-        check_private_acl(target, ancestor=ancestor)
+        _filesystem.check_acl(target, ancestor=ancestor)
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 
@@ -207,7 +205,7 @@ def _validated_path(
             sticky_system = info.st_uid == 0 and info.st_mode & stat.S_ISVTX
             if (
                 not stat.S_ISDIR(info.st_mode)
-                or info.st_uid not in (0, os.geteuid())
+                or info.st_uid not in (0, _filesystem.effective_uid())
                 or (info.st_mode & 0o022 and not sticky_system)
             ):
                 raise LedgerError("Unsafe private ledger ancestry")
@@ -319,7 +317,7 @@ def _lease(path: Path, *, create: bool = False) -> Iterator[_PinnedPath]:
 
 def _control_root() -> Path:
     try:
-        return account_control_root(os.geteuid())
+        return _filesystem.account_control_root(_filesystem.effective_uid())
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 

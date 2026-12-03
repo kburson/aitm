@@ -11,6 +11,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
@@ -87,7 +88,9 @@ def private_root(tmp_path, monkeypatch):
 
     monkeypatch.setattr(storage, "_validated_path", ancestry)
     monkeypatch.setattr(recovery, "_validated_path", ancestry)
-    monkeypatch.setattr(storage, "check_private_acl", acl)
+    filesystem = Mock(wraps=storage._filesystem)
+    filesystem.check_acl = acl
+    monkeypatch.setattr(storage, "_filesystem", filesystem)
     return root
 
 

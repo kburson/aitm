@@ -35,6 +35,11 @@ def test_native_grant_is_refused(tmp_path, directory):
         with pytest.raises(OSError) as denied:
             adapter.open_read(alias)
         assert denied.value.errno == errno.ELOOP
+        alias_parent = tmp_path / "alias-parent"
+        alias_parent.symlink_to(tmp_path, target_is_directory=True)
+        with pytest.raises(OSError) as denied:
+            adapter.open_read(alias_parent / private.name)
+        assert denied.value.errno in {errno.ELOOP, errno.ENOTDIR}
         with os.fdopen(adapter.open_read(private), "rb") as handle:
             assert handle.read() == b"private bytes"
             adapter.check_acl(handle.fileno())

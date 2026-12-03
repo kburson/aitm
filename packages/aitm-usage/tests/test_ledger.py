@@ -156,10 +156,9 @@ def ledger_path_metadata(modules, monkeypatch):
     def unexpected_connection(*args, **kwargs):
         pytest.fail("Unsafe ledger path reached SQLite")
 
-    monkeypatch.setattr(
-        ledger_module, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
-    )
     filesystem = Mock(wraps=ledger_module._filesystem)
+    filesystem.effective_uid.return_value = uid
+    filesystem.check_acl.return_value = None
     filesystem.open_directory.side_effect = open_descriptor
     filesystem.open_read.side_effect = open_descriptor
     filesystem.open_lease.side_effect = open_lease
@@ -167,9 +166,6 @@ def ledger_path_metadata(modules, monkeypatch):
     filesystem.close.side_effect = lambda _: None
     monkeypatch.setattr(ledger_module, "_filesystem", filesystem)
     filesystem.lock_lease.side_effect = lambda _: None
-    monkeypatch.setattr(
-        ledger_module, "check_private_acl", lambda *args, **kwargs: None
-    )
     monkeypatch.setattr(ledger_module, "_connection", unexpected_connection)
 
     base = ObservedPath("/fixture")
@@ -1227,7 +1223,9 @@ def test_inherited_macos_grant_refused_before_private_creation(
     root = paths.base / "grant" / "project"
     parent = root.parent if destination == "project" else paths.control.parent.parent
     paths.add_directory(parent)
-    monkeypatch.setattr(ledger_module, "check_private_acl", host_fs.check_private_acl)
+    monkeypatch.setattr(
+        ledger_module._filesystem, "check_acl", host_fs.check_private_acl
+    )
     if sys.platform == "linux":
 
         def getxattr(path, name, *, follow_symlinks):
@@ -1260,7 +1258,9 @@ def test_real_mac_default_ancestry_allows_standard_deny_delete(
     ledger_module, _ = modules
     base = ledger_path_metadata.base / "private"
     ledger_path_metadata.add_directory(base)
-    monkeypatch.setattr(ledger_module, "check_private_acl", host_fs.check_private_acl)
+    monkeypatch.setattr(
+        ledger_module._filesystem, "check_acl", host_fs.check_private_acl
+    )
     mac_acl_text(
         base,
         b"!#acl 1\ngroup:ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C:everyone:12:deny:delete\n",
