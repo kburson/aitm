@@ -538,6 +538,7 @@ jobs:
         id: source
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -547,12 +548,17 @@ jobs:
           version: ${{ env.UV_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: false
-      - name: Check tracked Markdown, YAML and JSON
+      - name: Check tracked files and external call policy
+        env:
+          GUARD_BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm ci --prefix tools/ci/file-lint --ignore-scripts --no-audit --no-fund
           uv sync --project tools/ci/file-lint --locked --python "$PYTHON_VERSION"
+          guard_args=()
+          if [[ -n "$GUARD_BASE" ]]; then guard_args=(--base "$GUARD_BASE"); fi
+          tools/ci/file-lint/.venv/bin/python tools/ci/external_call_guard.py "${guard_args[@]}"
           uv run --project packages/aitm-usage --locked --no-dev --python "$PYTHON_VERSION" \
             python tools/ci/file_checks.py --root . \
               --markdownlint tools/ci/file-lint/node_modules/.bin/markdownlint-cli2 \
