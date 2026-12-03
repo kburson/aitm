@@ -115,7 +115,7 @@ def test_probe_worker_uses_private_temporary_directories(tmp_path, monkeypatch):
         observer = root / local._OBSERVER
         observer.parent.mkdir(parents=True)
         observer.write_bytes(b"")
-        return local._Copy(root, frozenset(), {})
+        return local._Copy(root, root.lstat(), frozenset(), {})
 
     def capture(args, *, cwd, env):
         if list(args[1:3]) == ["cache", "dir"]:
