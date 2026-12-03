@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #801. Follow the [accepted design
 Consolidate root and object-format discovery into one selected Git invocation while retaining the independent version handshake, pin validation, exact path bytes, unsupported-runtime refusal, empty and malformed output handling and the existing native TIA witness. Preserve root names with embedded or trailing newlines.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:18:04Z` and the exact landed tree.
