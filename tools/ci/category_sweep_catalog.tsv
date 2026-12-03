@@ -562,14 +562,14 @@ packages/aitm-usage/tests/test_effort_store.py::test_cross_project_and_cross_att
 packages/aitm-usage/tests/test_effort_store.py::test_different_agent_can_continue_same_story_with_fresh_session	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_exact_recovery_can_refine_unknown_scope_and_keep_usage	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_existing_foreign_database_is_never_adopted_or_modified	local-integration	yes	yes
-packages/aitm-usage/tests/test_effort_store.py::test_ingest_rolls_back_receipt_and_effective_projection_together	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_store.py::test_ingest_rolls_back_receipt_and_effective_projection_together	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_intervals_compare_actual_time_across_repeated_local_hour	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_late_receipt_keeps_original_story_after_same_session_switch	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_missing_scope_does_not_bind_to_enrolled_story	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_mixed_turn_never_inherits_story_or_accepts_late_link	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_new_turn_without_new_attempt_is_a_conflict	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_out_of_order_refinement_waits_for_exact_lineage	local-integration	yes	yes
-packages/aitm-usage/tests/test_effort_store.py::test_parallel_local_writers_publish_one_observation	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_store.py::test_parallel_local_writers_publish_one_observation	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_pending_collision_cannot_suppress_revision_with_valid_predecessor	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_pending_evidence_for_another_turn_moves_to_conflict_on_binding	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_store.py::test_refinement_cannot_erase_observed_counts	fast-unit	yes	yes
@@ -1179,7 +1179,7 @@ packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_bef
 packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_before_private_creation[equal-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_before_private_creation[state-inside-control-existing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_apfs_firmlink_overlap_refused_before_private_creation[state-inside-control-missing]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_ledger.py::test_atomic_cursor_and_revisions	local-integration	yes	yes
+packages/aitm-usage/tests/test_ledger.py::test_atomic_cursor_and_revisions	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_authenticated_refusal_for_nested_pseudonyms[fabricated]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_authenticated_refusal_for_nested_pseudonyms[foreign-key]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_authenticated_refusal_for_nested_pseudonyms[foreign-project]	fast-unit	yes	yes
@@ -3261,3 +3261,6 @@ tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provi
 tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-run-id-float]	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-attempt-bool]	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_timing_refuses_noninteger_provider_identity[job-attempt-float]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refuse_recreation_and_read_only_mutation	local-integration	yes	yes
+packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback	local-integration	yes	yes
+packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage	local-integration	yes	yes
