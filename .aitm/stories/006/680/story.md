@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 680
 title: "[External adapters R02] Qualify real Git hook invocation and chaining"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/680"
 parent: 642
 children: []
 blocking: [694, 695]
 blocked-by: [648, 662, 679]
 created: "2026-12-02T14:37:05Z"
-updated: "2026-12-03T06:56:03Z"
+updated: "2026-12-03T07:04:39Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
