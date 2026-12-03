@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 769
 title: "[External adapters F09 follow-up] Route Usage scope receipt custody through the filesystem adapter"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/769"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [661, 666]
 created: "2026-12-03T06:52:50Z"
-updated: "2026-12-03T06:52:50Z"
+updated: "2026-12-03T06:53:25Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
