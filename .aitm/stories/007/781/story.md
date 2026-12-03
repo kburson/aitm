@@ -37,3 +37,5 @@ The selected Core Git adapter launches separate subprocesses to resolve common d
 - [ ] Independently review and verify signed candidate, native gates and exact trunk.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:12:14Z` and the exact landed tree.
