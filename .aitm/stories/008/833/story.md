@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #650. Follow the [accepted design
 Use canonical existing linked-worktree admindir metadata to seed the same real Git witness. Select the actual linked checkout, perform a real reset to materialize index and tracked bytes, and retain native worktree listing, atomic success and stale refusal, and exact index and dirty worktree invariants. Compare direct launch counts on the selected runtime and record the calibrated lane when available.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:45:07Z` and the exact landed tree.
