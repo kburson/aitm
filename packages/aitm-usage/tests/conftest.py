@@ -36,8 +36,9 @@ def grant_extra_acl(monkeypatch):
     import os
     import sys
     from pathlib import Path
+    from unittest.mock import Mock
 
-    from aitm_usage import host_fs
+    from aitm_usage import host_fs, ledger
 
     def grant(path, attribute):
         if sys.platform == "linux":
@@ -75,7 +76,9 @@ def grant_extra_acl(monkeypatch):
                 check_private_acl(target, ancestor=ancestor)
 
         monkeypatch.setattr(os, "getxattr", read_acl, raising=False)
-        monkeypatch.setattr("aitm_usage.ledger.check_private_acl", check)
+        filesystem = Mock(wraps=ledger._filesystem)
+        filesystem.check_acl = check
+        monkeypatch.setattr(ledger, "_filesystem", filesystem)
 
     return grant
 

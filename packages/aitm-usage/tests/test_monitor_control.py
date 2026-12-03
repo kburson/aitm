@@ -169,10 +169,10 @@ def test_project_cli_rejects_unsafe_or_untyped_owner_config(
                 return ObservedConfig(ledger._project_path(path))
 
             monkeypatch.setattr(monitor_control, "_project_path", observed_path)
-            monkeypatch.setattr(
-                ledger, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
-            )
-            monkeypatch.setattr(ledger, "check_private_acl", Mock())
+            filesystem = Mock(wraps=ledger._filesystem)
+            filesystem.effective_uid.return_value = uid
+            filesystem.check_acl.return_value = None
+            monkeypatch.setattr(ledger, "_filesystem", filesystem)
         else:
             monkeypatch.setattr(monitor_control, "_project_path", lambda path: path)
             monkeypatch.setattr(
