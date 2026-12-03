@@ -3,6 +3,7 @@
 import os
 import stat
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -13,8 +14,22 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_bundle_confines_reads_and_seals_independent_exact_mode_copies(tmp_path):
+def test_bundle_confines_reads_and_seals_independent_exact_mode_copies(
+    tmp_path, monkeypatch
+):
     fs = PosixBundleFilesystem()
+    mkdir = Path.mkdir
+
+    def refuse_source(path, *args, **kwargs):
+        if path.name == "source":
+            raise PermissionError("injected source creation failure")
+        return mkdir(path, *args, **kwargs)
+
+    with monkeypatch.context() as failed_stage:
+        failed_stage.setattr(Path, "mkdir", refuse_source)
+        with pytest.raises(PermissionError, match="injected source creation failure"):
+            fs.create_capture(tmp_path)
+    assert not list(tmp_path.iterdir())
     checkout = tmp_path / "checkout"
     checkout.mkdir()
     original = checkout / "file"
@@ -72,3 +87,72 @@ def test_bundle_confines_reads_and_seals_independent_exact_mode_copies(tmp_path)
     finally:
         fs.discard(directory)
     assert not directory.exists()
+
+
+@pytest.mark.parametrize("changed", ["root", "parent", "during-removal"])
+def test_bundle_discard_refuses_changed_directory_without_touching_replacement(
+    tmp_path, monkeypatch, changed
+):
+    import shutil
+    from types import SimpleNamespace
+
+    from aitm_core.store import bundle_filesystem
+
+    filesystem = PosixBundleFilesystem()
+    parent = tmp_path / "live-parent"
+    parent.mkdir()
+    directory = filesystem.create_capture(parent)
+    filesystem.write(directory / "source", "retained.txt", b"owned", mode=0o444)
+    filesystem.seal(directory / "source")
+    pinned = directory.stat()
+
+    standby = tmp_path / "standby"
+    replacement = standby / directory.name
+    replacement.mkdir(parents=True)
+    canary = replacement / "unrelated.txt"
+    canary.write_bytes(b"preserve replacement")
+    original_mode = replacement.stat().st_mode
+    moved = False
+
+    def substitute_directory():
+        nonlocal moved
+        if moved:
+            return
+        moved = True
+        retired = tmp_path / "retired"
+        if changed == "parent":
+            parent.rename(retired)
+            standby.rename(parent)
+        else:
+            directory.rename(retired)
+            replacement.rename(directory)
+
+    def move_after_chmod(descriptor, mode):
+        os.fchmod(descriptor, mode)
+        if changed != "during-removal" and os.path.samestat(
+            os.fstat(descriptor), pinned
+        ):
+            substitute_directory()
+
+    def move_after_unlink(name, *, dir_fd):
+        os.unlink(name, dir_fd=dir_fd)
+        if changed == "during-removal":
+            substitute_directory()
+
+    def refuse_path_cleanup(*args, **kwargs):
+        pytest.fail("discard attempted an unpinned pathname cleanup")
+
+    native = SimpleNamespace(
+        **(vars(os) | {"fchmod": move_after_chmod, "unlink": move_after_unlink})
+    )
+    with monkeypatch.context() as inject:
+        inject.setattr(bundle_filesystem, "os", native)
+        inject.setattr(shutil, "rmtree", refuse_path_cleanup)
+        with pytest.raises(OSError, match="Bundle directory changed"):
+            filesystem.discard(directory)
+
+    assert moved
+    assert (directory / canary.name).read_bytes() == b"preserve replacement"
+    assert directory.stat().st_mode == original_mode
+    if changed == "during-removal":
+        assert not list((tmp_path / "retired").iterdir())

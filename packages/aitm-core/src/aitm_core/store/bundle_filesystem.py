@@ -1,7 +1,6 @@
 """Confined reads and independently owned filesystem bundles."""
 
 import os
-import shutil
 import stat
 from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
@@ -11,6 +10,8 @@ from typing import Protocol
 
 from aitm_core.models.operations import repository_path
 from aitm_core.store.workspace_filesystem import (
+    BindingConflict,
+    ChangedFile,
     FileContents,
     FileInfo,
     PosixWorkspaceFilesystem,
@@ -101,10 +102,54 @@ class PosixBundleFilesystem(PosixWorkspaceFilesystem):
         with self._open_root(root) as directory:
             self._chmod_directories(directory, 0o555)
 
+    @staticmethod
+    def _require_entry(directory: int, name: str, observed: os.stat_result) -> None:
+        try:
+            current = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        except FileNotFoundError as error:
+            raise ChangedFile(f"Bundle directory changed at {name}.") from error
+        if not os.path.samestat(current, observed):
+            raise ChangedFile(f"Bundle directory changed at {name}.")
+
+    def _remove_contents(self, directory: int) -> None:
+        with os.scandir(directory) as entries:
+            children = [
+                (entry.name, entry.stat(follow_symlinks=False)) for entry in entries
+            ]
+        for name, observed in children:
+            if stat.S_ISDIR(observed.st_mode):
+                with self._directory_at(directory, (name,)) as child:
+                    if not os.path.samestat(os.fstat(child), observed):
+                        raise ChangedFile(f"Bundle directory changed at {name}.")
+                    os.fchmod(child, 0o700)
+                    self._require_entry(directory, name, observed)
+                    self._remove_contents(child)
+                    self._require_entry(directory, name, observed)
+                    os.rmdir(name, dir_fd=directory)
+            else:
+                self._require_entry(directory, name, observed)
+                os.unlink(name, dir_fd=directory)
+
+    def _require_discard_root(
+        self, root: Path, parent: int, observed: os.stat_result
+    ) -> None:
+        try:
+            self._verify_parent(root.parent, root.name, parent)
+        except BindingConflict as error:
+            raise ChangedFile(f"Bundle directory changed at {root}.") from error
+        self._require_entry(parent, root.name, observed)
+
     def discard(self, root: Path) -> None:
-        with self._open_root(root) as directory:
-            self._chmod_directories(directory, 0o700)
-        shutil.rmtree(root)
+        with self._open_root(root.parent) as parent:
+            with self._directory_at(parent, (root.name,)) as directory:
+                observed = os.fstat(directory)
+                self._require_discard_root(root, parent, observed)
+                os.fchmod(directory, 0o700)
+                self._require_discard_root(root, parent, observed)
+                self._remove_contents(directory)
+                self._require_discard_root(root, parent, observed)
+                # Only the final empty-directory removal uses the checked name.
+                os.rmdir(root.name, dir_fd=parent)
 
     @contextmanager
     def review_scratch(self, *, prefix: str = "aitm-review-") -> Iterator[Path]:
