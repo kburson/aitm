@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 782
 title: "[External adapters C04 prerequisite] Qualify Linux observer coverage for real Git helpers"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/782"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [755]
 created: "2026-12-03T07:18:32Z"
-updated: "2026-12-03T07:19:18Z"
+updated: "2026-12-03T07:37:03Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
