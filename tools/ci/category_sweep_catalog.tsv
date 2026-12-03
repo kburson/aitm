@@ -2908,6 +2908,11 @@ tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_job
 tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[remove]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_newer_pending_run_cannot_fall_back_to_signed_pass	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[timeout-trusted command timed out]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[byte-limit-trusted command output exceeds limit]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[command-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[exit-trusted command failed]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[version-use pinned GitHub CLI]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:25:48Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:42:30Z]	fast-unit	yes	yes

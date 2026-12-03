@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZipInfo
 
 import pytest
 import verify_pr as verifier_module
-from github_transport import GhTransport, ProcessOutput
+from github_transport import GhTransport, GitHubTransportError, ProcessOutput
 from path_map import GitTreeEntry
 from verify_pr import (
     VERIFIER,
@@ -224,7 +224,9 @@ def test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject():
     result = adapter.verify(subject, bundle, claim)
     [verified] = result
     certificate = verified["verificationResult"]["signature"]["certificate"]
-    assert certificate["runInvocationURI"].endswith("/42819951099/attempts/1")
+    assert certificate["runInvocationURI"] == (
+        f"https://github.com/{REPO}/actions/runs/42819951099/attempts/1"
+    )
     assert certificate["sourceRepositoryIdentifier"] == str(REPO_ID)
     assert certificate["sourceRepositoryDigest"] == claim.digest
 
@@ -232,6 +234,40 @@ def test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject():
         Hold, match="signature verification failed with pinned GitHub CLI"
     ):
         adapter.verify(subject + b" ", bundle, claim)
+
+
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        ("timeout", "trusted command timed out"),
+        ("byte-limit", "trusted command output exceeds limit"),
+        ("command", "trusted command could not complete"),
+        ("exit", "trusted command failed"),
+        ("version", "use pinned GitHub CLI"),
+    ],
+)
+def test_pinned_gh_refuses_launch_or_version_failure(monkeypatch, failure, reason):
+    def fail(argv, *, body, credentials, timeout, limit):
+        assert argv == ("gh", "--version")
+        assert (body, timeout, limit) == (None, 90, 4096)
+        assert credentials is verifier_module.os.environ
+        if failure == "exit":
+            return ProcessOutput(1, b"")
+        if failure == "version":
+            return ProcessOutput(0, b"gh version 2.96.0")
+        raise GitHubTransportError(failure, "fixture failure")
+
+    monkeypatch.setattr(verifier_module, "run_github_cli", fail)
+    claim = verifier_module.AttestationClaim(
+        REPO,
+        ".github/workflows/ci.yml",
+        verifier_module.ISSUER,
+        verifier_module.PREDICATE,
+        "refs/pull/108/merge",
+        MERGE,
+    )
+    with pytest.raises(Hold, match=reason):
+        verifier_module.GhAttestation().verify(b"subject", b"bundle", claim)
 
 
 @pytest.mark.parametrize(
