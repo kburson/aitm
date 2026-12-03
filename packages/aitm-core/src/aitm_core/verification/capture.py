@@ -18,7 +18,8 @@ from aitm_core.models.verification import CapturedInput, CapturedInputs, Capture
 from aitm_core.store.fetch import _direct_ref, _is_ancestor
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
-from aitm_core.store.workspace import Workspace, _parent, read_workspace
+from aitm_core.store.workspace import Workspace, read_stable_workspace, read_workspace
+from aitm_core.store.workspace_filesystem import ChangedFile, NotRegularFile
 
 
 class CaptureUnavailable(ValueError):
@@ -174,36 +175,13 @@ def _extra_paths(installation: Installation, declarations: tuple[str, ...]) -> s
     return selected
 
 
-def _fingerprint(row: os.stat_result) -> tuple:
-    return (
-        row.st_dev,
-        row.st_ino,
-        row.st_mode,
-        row.st_size,
-        row.st_mtime_ns,
-        row.st_ctime_ns,
-    )
-
-
 def _read_extra(root: Path, path: str) -> tuple[bytes, bool]:
     try:
-        with _parent(root, path) as (parent, name):
-            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            fd = os.open(name, flags, dir_fd=parent)
-            with os.fdopen(fd, "rb") as stream:
-                before = os.fstat(stream.fileno())
-                if not stat.S_ISREG(before.st_mode):
-                    raise CaptureUnavailable(
-                        f"Expected a regular extra file at {path}."
-                    )
-                data = stream.read()
-                after = os.fstat(stream.fileno())
-                current = os.stat(name, dir_fd=parent, follow_symlinks=False)
-                if _fingerprint(before) != _fingerprint(after) or _fingerprint(
-                    after
-                ) != _fingerprint(current):
-                    raise CaptureUnavailable(f"Declared extra input changed at {path}.")
-                return data, bool(before.st_mode & stat.S_IXUSR)
+        return read_stable_workspace(root, path)
+    except NotRegularFile as error:
+        raise CaptureUnavailable(f"Expected a regular extra file at {path}.") from error
+    except ChangedFile as error:
+        raise CaptureUnavailable(f"Declared extra input changed at {path}.") from error
     except OSError as error:
         raise CaptureUnavailable(
             f"Cannot read a contained regular extra file at {path}."
