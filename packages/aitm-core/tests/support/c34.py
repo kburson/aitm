@@ -1,8 +1,15 @@
-"""Seed captured-worktree facts while the real installer runs."""
+"""Seed captured worktree and committed policy without a Git child."""
 
+from dataclasses import replace
+from json import dumps
 from os import fsencode
 from subprocess import CompletedProcess
 
+from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.setup import init
+from aitm_core.store.workspace import Workspace
+from tests.integration.test_c08 import CODE_REMOTE, PLANNING_REMOTE, configured_settings
+from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, installation
 from tests.support.c08 import RefreshRepository
 
 
@@ -85,3 +92,49 @@ class CapturedRepository(RefreshRepository):
                 return response(status=int(not clean))
             case _:
                 return super()._run(*args, data=data)
+
+
+def seed_capture_authority(root, *, declared=()):
+    repo = CapturedRepository(root)
+    genesis = repo.genesis.revision
+    settings = configured_settings(genesis)
+    if declared:
+        settings = settings.replace("inputs = []", f"inputs = {dumps(declared)}")
+    code = repo.create_commit(
+        repo.tip_at(DEFAULT),
+        {".aitm.toml": settings.encode(), WORKFLOW: WORKFLOW_BYTES},
+        "Captured verification policy",
+    )
+    repo.refs[DEFAULT] = code.revision
+    repo.anchor_remote(CODE_REMOTE, DEFAULT)
+    repo.anchor_remote(PLANNING_REMOTE, PLANNING)
+    repo.head = "refs/heads/verification"
+    repo.refs[repo.head] = repo.parents[code.revision]
+    repo.checkouts[repo.root] = repo.head
+    current = installation(repo, genesis)
+    anchor = replace(
+        current,
+        store=current.store.model_copy(update={"planning_remote": PLANNING_REMOTE}),
+        code_remote=CODE_REMOTE,
+        code_remote_ref=DEFAULT,
+    )
+    init._record_installation(anchor, code.revision)
+    baseline = repo.tip()
+    source = repo.tip_at(repo.head)
+    binding = Binding(
+        identity="c34-provisioning",
+        generation=1,
+        anchor=anchor.store,
+        scope=StoryRef(story=16),
+        purpose="implementation",
+        session="writer",
+        attempt="c34-attempt",
+        branch=repo.head,
+        worktree=str(repo.root),
+        git_directory=str(repo.common),
+        planning={"commit": baseline.revision, "tree": baseline.tree},
+        source={"commit": source.revision, "tree": source.tree},
+        paths=(),
+    )
+    Workspace(anchor).persist(binding)
+    return anchor, binding

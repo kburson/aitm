@@ -78,7 +78,7 @@ def test_tia_git_adapter_reads_raw_index_paths_through_selected_offline_runtime(
             assert root == repo.root
         return repo.run(repo.root, command, env, data)
 
-    monkeypatch.setattr(snapshot, "_run_git", discover)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(discover))
     reader = snapshot.GitReader(
         nested, "local", executable=repo.executable, discover_root=True
     )

@@ -262,48 +262,6 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _run_git(repo, command, env, data=None):
-    """Drain both pipes within one timeout and output budget."""
-    with tempfile.TemporaryFile() as input_file:
-        if data is not None:
-            input_file.write(data)
-            input_file.seek(0)
-        with (
-            subprocess.Popen(
-                command,
-                cwd=repo,
-                env=env,
-                stdin=input_file if data is not None else subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            ) as process,
-            selectors.DefaultSelector() as selector,
-        ):
-            output = bytearray()
-            errors = bytearray()
-            selector.register(process.stdout, selectors.EVENT_READ, output)
-            selector.register(process.stderr, selectors.EVENT_READ, errors)
-            deadline = time.monotonic() + _GIT_TIMEOUT
-            try:
-                while selector.get_map():
-                    events = selector.select(max(0, deadline - time.monotonic()))
-                    if not events or time.monotonic() >= deadline:
-                        raise subprocess.TimeoutExpired(command, _GIT_TIMEOUT)
-                    for key, _ in events:
-                        chunk = os.read(key.fd, 65536)
-                        if not chunk:
-                            selector.unregister(key.fd)
-                            continue
-                        if len(output) + len(errors) + len(chunk) > _GIT_OUTPUT_LIMIT:
-                            raise OverflowError
-                        key.data.extend(chunk)
-                code = process.wait(timeout=max(0, deadline - time.monotonic()))
-            except BaseException:
-                process.kill()
-                raise
-        return subprocess.CompletedProcess(command, code, bytes(output), bytes(errors))
-
-
 class GitReader:
     """Read typed Git facts using one bounded, offline executable profile."""
 
@@ -379,6 +337,53 @@ class GitReader:
     def refuse(self, reason: str):
         raise SnapshotUncertain(self.mode, reason)
 
+    @staticmethod
+    def _run_git(repo, command, env, data=None):
+        """Drain both pipes within one timeout and output budget."""
+        with tempfile.TemporaryFile() as input_file:
+            if data is not None:
+                input_file.write(data)
+                input_file.seek(0)
+            with (
+                subprocess.Popen(
+                    command,
+                    cwd=repo,
+                    env=env,
+                    stdin=input_file if data is not None else subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                ) as process,
+                selectors.DefaultSelector() as selector,
+            ):
+                output = bytearray()
+                errors = bytearray()
+                selector.register(process.stdout, selectors.EVENT_READ, output)
+                selector.register(process.stderr, selectors.EVENT_READ, errors)
+                deadline = time.monotonic() + _GIT_TIMEOUT
+                try:
+                    while selector.get_map():
+                        events = selector.select(max(0, deadline - time.monotonic()))
+                        if not events or time.monotonic() >= deadline:
+                            raise subprocess.TimeoutExpired(command, _GIT_TIMEOUT)
+                        for key, _ in events:
+                            chunk = os.read(key.fd, 65536)
+                            if not chunk:
+                                selector.unregister(key.fd)
+                                continue
+                            if (
+                                len(output) + len(errors) + len(chunk)
+                                > _GIT_OUTPUT_LIMIT
+                            ):
+                                raise OverflowError
+                            key.data.extend(chunk)
+                    code = process.wait(timeout=max(0, deadline - time.monotonic()))
+                except BaseException:
+                    process.kill()
+                    raise
+            return subprocess.CompletedProcess(
+                command, code, bytes(output), bytes(errors)
+            )
+
     def run(
         self,
         *args: str,
@@ -387,7 +392,7 @@ class GitReader:
         absent_ok: bool = False,
     ) -> bytes:
         try:
-            result = _run_git(self.root, (*self.command, *args), self.env, data)
+            result = self._run_git(self.root, (*self.command, *args), self.env, data)
         except subprocess.TimeoutExpired:
             self.refuse("command_timeout")
         except OverflowError:

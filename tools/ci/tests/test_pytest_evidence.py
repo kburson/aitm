@@ -3,6 +3,7 @@ import os
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -218,3 +219,73 @@ def test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence(
         (tmp_path / filename).write_text(json.dumps(evidence), encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         reconcile_workers(tmp_path / "evidence.json", 2)
+
+
+@pytest.mark.parametrize("collect", [True, False], ids=["collection", "execution"])
+def test_snapshot_pytest_launch_keeps_exact_command_and_cooperative_receipt(
+    monkeypatch, tmp_path, collect
+):
+    python = tmp_path / "env/bin/python"
+    root = tmp_path / "captured source"
+    config = root / "project/pyproject.toml"
+    receipt = tmp_path / "receipt.json"
+    fixtures = tmp_path / "fixtures"
+    environment = {
+        "PYTHONPATH": "/fixture/observer",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    }
+    if not collect:
+        environment["AITM_CI_CHILD_EVIDENCE"] = "1"
+    target = "-literal::test_case"
+    observed = subprocess.CompletedProcess([], 7, b"stdout", b"stderr")
+    process = Mock(return_value=observed)
+    monkeypatch.setattr(subprocess, "run", process)
+    launcher = PytestRuntime(
+        root, observer="pytest_evidence", cwd=root, config=config, executable=python
+    )
+
+    assert (
+        launcher.run_snapshot(
+            (target,),
+            receipt,
+            fixtures=fixtures,
+            collect=collect,
+            environment=environment,
+        )
+        is observed
+    )
+
+    process.assert_called_once_with(
+        [
+            str(python),
+            "-P",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "pytest_evidence",
+            "-p",
+            "no:cacheprovider",
+            "-c",
+            str(config),
+            "-o",
+            "addopts=",
+            "--rootdir",
+            str(root),
+            "--confcutdir",
+            str(root),
+            "--basetemp",
+            str(fixtures),
+            *(("--collect-only",) if collect else ()),
+            "--",
+            target,
+        ],
+        cwd=root,
+        env=environment | {"AITM_CI_PYTEST_EVIDENCE": str(receipt)},
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=False,
+        check=False,
+        timeout=None,
+    )
+    assert "AITM_CI_PYTEST_EVIDENCE" not in environment

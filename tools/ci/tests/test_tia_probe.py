@@ -2,6 +2,9 @@
 
 import json
 import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 from tia_git_fixture import TiaRepository, guard_processes
@@ -112,25 +115,89 @@ def test_probe_worker_uses_private_temporary_directories(tmp_path, monkeypatch):
         monkeypatch.setenv(key, str(inspected))
 
     def freeze(snapshot, root):
-        observer = root / local._OBSERVER
-        observer.parent.mkdir(parents=True)
-        observer.write_bytes(b"")
-        return local._Copy(root, root.lstat(), frozenset(), {})
+        observer = SimpleNamespace(path=os.fsencode(local._OBSERVER), mode="100644")
+        return local._FILESYSTEM.freeze(
+            SimpleNamespace(entries=(observer,), read_content=lambda path: b""), root
+        )
 
-    def capture(args, *, cwd, env):
-        if list(args[1:3]) == ["cache", "dir"]:
-            return subprocess.CompletedProcess(
-                args, 0, os.fsencode(inspected) + b"\n", b""
-            )
-        if "-m" in args:
-            for key in keys:
-                assert env[key] == str(tmp_path / "runtime/collect-/product-cli/temp")
-        return subprocess.CompletedProcess(args, 0, b"", b"")
+    runtime_dir = tmp_path / "runtime"
 
+    def cache_directory(source, *, environment):
+        assert source == runtime_dir / "source"
+        assert all(environment[key] == str(runtime_dir) for key in keys)
+        return subprocess.CompletedProcess([], 0, os.fsencode(inspected) + b"\n", b"")
+
+    def prepare_locked(source, project, python, *, environment):
+        assert project == source / "packages/aitm-usage" and python == "3.13.9"
+        assert environment["UV_CACHE_DIR"] == str(runtime_dir / "uv-cache")
+        assert environment["UV_PROJECT_ENVIRONMENT"] == str(runtime_dir / "venv")
+        assert environment["UV_PYTHON_DOWNLOADS"] == "never"
+        return subprocess.CompletedProcess([], 0, b"", b"")
+
+    def run_snapshot(self, targets, receipt, *, fixtures, collect, environment):
+        task = runtime_dir / "collect-/product-cli"
+        assert self.cwd == runtime_dir / "source"
+        assert self.executable == runtime_dir / "venv/bin/python"
+        assert (targets, receipt, fixtures, collect) == (
+            ("product",),
+            task / "receipt.json",
+            task / "fixtures",
+            True,
+        )
+        assert all(environment[key] == str(task / "temp") for key in keys)
+        assert "AITM_CI_CHILD_EVIDENCE" not in environment
+        return subprocess.CompletedProcess([], 0, b"", b"")
+
+    uv = SimpleNamespace(cache_directory=cache_directory, prepare_locked=prepare_locked)
+    monkeypatch.setattr(local.UvRuntime, "installed", lambda: uv)
+    monkeypatch.setattr(local.PytestRuntime, "run_snapshot", run_snapshot)
     monkeypatch.setattr(local, "_freeze", freeze)
-    monkeypatch.setattr(local, "_capture", capture)
     monkeypatch.setattr(local._Runtime, "verify", lambda self: None)
     runtime = local._prepare(
         object(), tmp_path / "runtime", inspected_checkout=inspected
     )
     runtime.pytest("product-cli", ("product",), collect=True)
+
+
+def test_tia_uv_operations_keep_selected_program_and_locked_project(
+    monkeypatch, tmp_path
+):
+    executable = Path("/fixture/tools/uv")
+    source = tmp_path / "frozen source"
+    project = source / "packages/aitm-usage"
+    env = {"UV_PROJECT_ENVIRONMENT": str(tmp_path / "venv")}
+    cache = subprocess.CompletedProcess([], 0, b"/fixture/cache\n", b"")
+    failure = subprocess.CompletedProcess([], 6, b"", b"fixture error")
+    launched = Mock(side_effect=[cache, failure])
+    monkeypatch.setattr(subprocess, "run", launched)
+    selected = local.UvRuntime(executable)
+
+    assert selected.cache_directory(source, environment=env) is cache
+    assert (
+        selected.prepare_locked(source, project, "3.13.9", environment=env) is failure
+    )
+    assert launched.call_args_list == [
+        call(
+            [str(executable), "cache", "dir", "--no-config"],
+            cwd=source,
+            env=env,
+            capture_output=True,
+            check=False,
+        ),
+        call(
+            [
+                str(executable),
+                "sync",
+                "--no-config",
+                "--locked",
+                "--python",
+                "3.13.9",
+                "--project",
+                str(project),
+            ],
+            cwd=source,
+            env=env,
+            capture_output=True,
+            check=False,
+        ),
+    ]

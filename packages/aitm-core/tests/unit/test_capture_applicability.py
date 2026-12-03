@@ -309,20 +309,18 @@ def test_export_rejects_aliased_directory(current, exported, tmp_path):
     assert current.exported(aliased) is False
 
 
-def test_export_rejects_non_directory_observed_after_receipt_stat(
+def test_export_rejects_non_directory_observed_after_resolution(
     current, exported, monkeypatch, tmp_path
 ):
-    # A replacement can change the directory entry after the receipt was looked up.
     replacement = tmp_path / "replacement"
     replacement.touch()
-    original_lstat = Path.lstat
+    open_bundle = capture.BUNDLE_FILESYSTEM.open
 
-    def lstat(path):
-        return original_lstat(replacement if path == exported.directory else path)
+    def open_replacement(path):
+        return open_bundle(replacement if path == exported.directory else path)
 
-    with monkeypatch.context() as filesystem:
-        filesystem.setattr(Path, "lstat", lstat)
-        assert current.exported(exported) is False
+    monkeypatch.setattr(capture.BUNDLE_FILESYSTEM, "open", open_replacement)
+    assert current.exported(exported) is False
 
 
 def test_export_rejects_nonprivate_export_directory(current, exported):
@@ -438,30 +436,47 @@ def test_export_rejects_file_replaced_between_stat_and_read(
             target.write_bytes(TRACKED_BYTES)
             target.chmod(0o555)
 
-    read_workspace = capture.read_workspace
+    open_bundle = capture.BUNDLE_FILESYSTEM.open
 
-    def replace_then_read(actual_root, path):
-        if (actual_root, path) == (root, TRACKED_PATH):
-            with writable(target.parent):
-                target.unlink()
-                if observed_entry == "symlink":
-                    replacement.rename(target)
-        return read_workspace(actual_root, path)
+    @contextmanager
+    def open_then_replace(actual_root):
+        with open_bundle(actual_root) as bundle:
+            if actual_root != root:
+                yield bundle
+                return
 
-    monkeypatch.setattr(capture, "read_workspace", replace_then_read)
+            def inventory():
+                before = bundle.inventory()
+                with writable(target.parent):
+                    target.unlink()
+                    if observed_entry == "symlink":
+                        replacement.rename(target)
+                return before
+
+            yield SimpleNamespace(
+                info=bundle.info, inventory=inventory, read=bundle.read
+            )
+
+    monkeypatch.setattr(capture.BUNDLE_FILESYSTEM, "open", open_then_replace)
     assert current.exported(exported) is False
 
 
 def test_export_rejects_walk_error(current, exported, monkeypatch):
-    scandir = os.scandir
+    open_bundle = capture.BUNDLE_FILESYSTEM.open
 
-    def blocked(path):
-        if Path(path) == exported.source_directory:
-            raise PermissionError("cannot list the source directory")
-        return scandir(path)
+    @contextmanager
+    def open_unreadable(path):
+        with open_bundle(path) as bundle:
+            if path != exported.source_directory:
+                yield bundle
+                return
 
-    with monkeypatch.context() as context:
-        context.setattr(os, "scandir", blocked)
-        with pytest.raises(PermissionError, match="cannot list the source directory"):
-            capture._check_export(exported)
-        assert current.exported(exported) is False
+            def blocked():
+                raise PermissionError("cannot list the source directory")
+
+            yield SimpleNamespace(info=bundle.info, inventory=blocked)
+
+    monkeypatch.setattr(capture.BUNDLE_FILESYSTEM, "open", open_unreadable)
+    with pytest.raises(PermissionError, match="cannot list the source directory"):
+        capture._check_export(exported)
+    assert current.exported(exported) is False
