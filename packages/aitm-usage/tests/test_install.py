@@ -22,10 +22,10 @@ import pytest
 from test_ledger import _memory_ledger
 
 import aitm_usage
-from aitm_usage import cli, install, scopes, service
+from aitm_usage import cli, host_fs, install, scopes, service
 from aitm_usage import ledger as ledger_module
 from aitm_usage.export import export_as_of
-from aitm_usage.ledger import KEY_NAME, Ledger, LedgerIdentity
+from aitm_usage.ledger import KEY_NAME, Ledger, LedgerError, LedgerIdentity
 from aitm_usage.pricing import load_rate_card
 from aitm_usage.types import (
     CommandAcknowledgment,
@@ -411,9 +411,13 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
     monkeypatch.setattr(recovery, "_private_child", child)
     monkeypatch.setattr(recovery, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(recovery, "_swap_store", swap)
-    host = SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    monkeypatch.setattr(
+        recovery, "os", SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    )
+    monkeypatch.setattr(
+        scopes, "_filesystem", SimpleNamespace(list_entries=lambda fd: tuple(files[fd]))
+    )
     for module in (recovery, scopes):
-        monkeypatch.setattr(module, "os", host)
         monkeypatch.setattr(module, "_read_private", read_private)
 
     state = SimpleNamespace(
@@ -1493,7 +1497,9 @@ def test_unapproved_runtime_hook_never_executes(request, monkeypatch):
     invoke = Mock(side_effect=AssertionError("Unapproved runtime was probed"))
     monkeypatch.setattr(install, "_probe_runtime", probe)
     monkeypatch.setattr(install, "_open_parent", lambda path: nullcontext(path.parent))
-    monkeypatch.setattr(install, "os", SimpleNamespace(listdir=list_directory))
+    monkeypatch.setattr(
+        install, "_filesystem", SimpleNamespace(list_entries=list_directory)
+    )
     monkeypatch.setattr(install, "_run_python", invoke)
 
     with pytest.raises(
@@ -2108,6 +2114,91 @@ def test_launcher_verification_selects_exact_receipt_variant(runtime_receipt, le
     with pytest.raises(install.InstallError, match="unknown launcher"):
         install._read_runtime(case.ledger, case.directory)
     case.probe.assert_not_called()
+
+
+def test_installer_read_uses_selected_filesystem_and_rechecks_identity(monkeypatch):
+    path = Path("/virtual/installer/package.whl")
+    parent = 7
+    descriptor = 11
+    parents = {
+        ancestor: SimpleNamespace(
+            st_mode=stat.S_IFDIR | 0o755, st_uid=0, st_dev=2, st_ino=index
+        )
+        for index, ancestor in enumerate(reversed(path.parents), start=1)
+    }
+    metadata = SimpleNamespace(
+        st_mode=stat.S_IFREG | 0o600,
+        st_uid=19,
+        st_nlink=1,
+        st_dev=2,
+        st_ino=4,
+        st_mtime_ns=100,
+        st_ctime_ns=200,
+    )
+
+    def path_info(candidate):
+        if candidate not in parents:
+            raise FileNotFoundError(candidate)
+        return parents[candidate]
+
+    def opened_info(fd):
+        return {parent: parents[path.parent], descriptor: metadata}[fd]
+
+    def refuse_file_acl(target, *, ancestor=False):
+        if target == descriptor:
+            raise host_fs.HostFilesystemError("Unsafe installer fixture ACL")
+
+    filesystem = SimpleNamespace(
+        effective_uid=Mock(return_value=19),
+        path_info=Mock(side_effect=path_info),
+        open_directory=Mock(return_value=parent),
+        descriptor_info=Mock(side_effect=opened_info),
+        open_read_at=Mock(return_value=descriptor),
+        reader=Mock(side_effect=lambda _fd: BytesIO(b"wheel bytes")),
+        entry_info=Mock(return_value=metadata),
+        check_acl=Mock(),
+        close=Mock(),
+    )
+    monkeypatch.setattr(install, "_filesystem", filesystem)
+
+    assert install._read_owned(path, private=True, limit=11) == b"wheel bytes"
+    filesystem.open_directory.assert_called_once_with(path.parent)
+    filesystem.open_read_at.assert_called_once_with(parent, path.name)
+    filesystem.reader.assert_called_once_with(descriptor)
+    filesystem.entry_info.assert_called_once_with(parent, path.name)
+    filesystem.close.assert_called_once_with(parent)
+    for ancestor in parents:
+        filesystem.path_info.assert_any_call(ancestor)
+        filesystem.check_acl.assert_any_call(ancestor, ancestor=True)
+    filesystem.check_acl.assert_any_call(descriptor, ancestor=False)
+
+    filesystem.effective_uid.return_value = 20
+    with pytest.raises(LedgerError, match="Unsafe private ledger path"):
+        install._read_owned(path, private=True, limit=11)
+    filesystem.effective_uid.return_value = 19
+
+    filesystem.check_acl.side_effect = refuse_file_acl
+    with pytest.raises(LedgerError, match="Unsafe installer fixture ACL"):
+        install._read_owned(path, private=True, limit=11)
+    filesystem.check_acl.side_effect = None
+
+    filesystem.entry_info.return_value = SimpleNamespace(
+        **{**vars(metadata), "st_ino": 5}
+    )
+    with pytest.raises(install.InstallError, match="Runtime input changed"):
+        install._read_owned(path, private=True, limit=11)
+
+    filesystem.open_read_at.side_effect = FileNotFoundError
+    assert install._read_owned(path, private=True, limit=11) is None
+    assert filesystem.close.call_count == 5
+
+    parents[path.parent].st_mode = stat.S_IFDIR | 0o700
+    parents[path.parent].st_uid = 19
+    with install._pin_directory(path.parent, filesystem=filesystem) as pin:
+        assert pin.fd == parent
+        filesystem.check_acl.assert_any_call(parent, ancestor=False)
+        filesystem.path_info.assert_any_call(path.parent)
+    assert filesystem.close.call_count == 6
 
 
 def test_installed_runtime_checks_interpreter_digest_before_any_execution(

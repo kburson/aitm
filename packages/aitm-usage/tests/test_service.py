@@ -222,8 +222,8 @@ def anchor_policy(collector_policy, monkeypatch, capsys):
         entries[name] = data
         return True
 
-    def unlink(name, *, dir_fd):
-        del files[dir_fd][name]
+    def unlink(directory, name):
+        del files[directory][name]
 
     class ObservedDirectory:
         def __init__(self, path):
@@ -250,9 +250,11 @@ def anchor_policy(collector_policy, monkeypatch, capsys):
     monkeypatch.setattr(scopes, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(
         scopes,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            listdir=lambda fd: tuple(files[fd]), unlink=unlink, fsync=Mock()
+            list_entries=lambda fd: tuple(files[fd]),
+            unlink_entry_at=unlink,
+            sync=Mock(),
         ),
     )
     monkeypatch.setattr(service, "drain_inbox", scopes.drain_inbox)
@@ -1238,7 +1240,9 @@ def test_unstaged_typed_anchor_command_cannot_enroll(collector_policy, monkeypat
     monkeypatch.setattr(scopes, "_read_private", lambda _, name: queued_bytes.get(name))
     monkeypatch.setattr(scopes, "_publish", publish)
     monkeypatch.setattr(
-        scopes, "os", SimpleNamespace(listdir=lambda _: tuple(queued_bytes))
+        scopes,
+        "_filesystem",
+        SimpleNamespace(list_entries=lambda _: tuple(queued_bytes)),
     )
     monkeypatch.setattr(
         ledger_module.Ledger,

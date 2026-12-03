@@ -5,6 +5,7 @@ import json
 import os
 import platform
 import re
+import stat
 import subprocess
 import sys
 from dataclasses import asdict, dataclass
@@ -20,6 +21,8 @@ _MAX_TRACE_BYTES = 32 << 20
 _TRACE_TIMEOUT = 120
 _SYSCALLS = "execve,execveat,clone,clone3,fork,vfork"
 _GIT_NAMES = {"git", "git.exe"}
+_FILE_TRANSPORT_HELPERS = ("git", "git-upload-pack", "git-receive-pack")
+_IMPORT_ROOTS = (".", "tools/ci")
 _STAMP = re.compile(r"^(\d+)\.(\d{6}) (.+)$")
 _CALL = re.compile(r"^(execve(?:at)?|clone3?|v?fork)\(.*\)\s+=\s+(-?\d+)(?:\s|$)")
 _TRACER_PID = re.compile(r"^/\* ([1-9][0-9]*) in strace's PID NS \*/$")
@@ -37,6 +40,18 @@ class GitBinary:
     path: Path
     version: str
     sha256: str
+    device: int
+    inode: int
+
+
+@dataclass(frozen=True)
+class GitHelper:
+    path: Path
+    resolved: Path
+    sha256: str
+    device: int
+    inode: int
+    approval: str
 
 
 @dataclass(frozen=True)
@@ -82,6 +97,7 @@ class Start:
     node: str | None
     git_descendant: bool
     exit: str
+    executable: str
 
 
 @dataclass(frozen=True)
@@ -253,23 +269,37 @@ def _phase_for(ledger, origin):
     return phase
 
 
+def _git_image_name(path: Path) -> bool:
+    return path.name in _GIT_NAMES or path.name.startswith("git-")
+
+
 def observe_starts(
     processes: dict[int, Process],
     ledger: PhaseLedger,
     binaries: tuple[GitBinary, ...],
     non_git: tuple[Path, ...] = (Path("/usr/bin/python3"), Path("/usr/bin/env")),
+    *,
+    helpers: tuple[GitHelper, ...] = (),
 ) -> Observation:
     parents = _parents(processes, ledger.pid)
     if processes[ledger.pid].exit != f"exit:{ledger.exit_code}":
         raise ObservationUnavailable("pytest and trace exit disagree")
     selected = {binary.path.resolve(): binary.sha256 for binary in binaries}
+    for helper in helpers:
+        digest = selected.setdefault(helper.resolved, helper.sha256)
+        if digest != helper.sha256 or helper.path.resolve() != helper.resolved:
+            raise ObservationUnavailable("Git executable identities conflict")
     allowed = {path.resolve() for path in non_git}
+    if allowed & selected.keys():
+        raise ObservationUnavailable("Git and non-Git executable identities conflict")
     images = {}
     for pid, process in processes.items():
         for entry in process.execs:
             path = entry.path.resolve()
             if path not in selected and (
-                path not in allowed or entry.path.name in _GIT_NAMES
+                path not in allowed
+                or _git_image_name(entry.path)
+                or _git_image_name(path)
             ):
                 raise ObservationUnavailable("unclassified executable image")
             images[entry.path] = selected.get(path)
@@ -306,7 +336,15 @@ def observe_starts(
             starts.append(
                 (
                     entry.micros,
-                    Start(pid, binary, phase.name, phase.node, git_descendant, status),
+                    Start(
+                        pid,
+                        binary,
+                        phase.name,
+                        phase.node,
+                        git_descendant,
+                        status,
+                        str(entry.path),
+                    ),
                 )
             )
     return Observation(
@@ -324,6 +362,7 @@ class GitProcessObserver:
 
     def __init__(self, checkout: Path, git: Path, tracer: Path):
         self.checkout = checkout.resolve(strict=True)
+        self.git_path = git
         self.git = git.resolve(strict=True)
         self.tracer = tracer.resolve(strict=True)
         if not all(
@@ -348,13 +387,72 @@ class GitProcessObserver:
         )
         return result.stdout.decode("ascii").strip()
 
+    @staticmethod
+    def _executable_stamp(path: Path) -> tuple[os.stat_result, str]:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        with os.fdopen(descriptor, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or not info.st_mode & 0o111:
+                raise ObservationUnavailable("Git image is not a regular executable")
+            return info, file_digest(stream, "sha256").hexdigest()
+
     def binary(self) -> GitBinary:
-        with self.git.open("rb") as stream:
-            digest = file_digest(stream, "sha256").hexdigest()
+        if self.git_path.resolve(strict=True) != self.git:
+            raise ObservationUnavailable("selected Git path changed during measurement")
+        info, digest = self._executable_stamp(self.git)
         version = self.git_fact("--version")
         if not re.fullmatch(r"git version [0-9]+\.[A-Za-z0-9.() _-]+", version):
             raise ObservationUnavailable("invalid Git version")
-        return GitBinary(self.git, version, digest)
+        return GitBinary(self.git, version, digest, info.st_dev, info.st_ino)
+
+    def file_transport_helpers(self) -> tuple[Path, ...]:
+        directory = Path(self.git_fact("--exec-path"))
+        if not directory.is_absolute() or ".." in directory.parts:
+            raise ObservationUnavailable("invalid selected Git helper directory")
+        return tuple(directory / helper for helper in _FILE_TRANSPORT_HELPERS)
+
+    def helper_images(
+        self,
+        binary: GitBinary,
+        aliases: tuple[Path, ...],
+        pins: tuple[tuple[Path, str], ...],
+    ) -> tuple[GitHelper, ...]:
+        selected_identity = (binary.device, binary.inode)
+        declarations = tuple((path, None) for path in aliases) + pins
+        if len({path for path, _ in declarations}) != len(declarations):
+            raise ObservationUnavailable("Git helper declarations conflict")
+        helpers = []
+        for path, pin in declarations:
+            if (
+                not path.is_absolute()
+                or ".." in path.parts
+                or not _git_image_name(path)
+            ):
+                raise ObservationUnavailable("invalid absolute Git helper path")
+            if pin is not None and re.fullmatch(r"[0-9a-f]{64}", pin) is None:
+                raise ObservationUnavailable("invalid Git helper digest pin")
+            resolved = path.resolve(strict=True)
+            info, digest = self._executable_stamp(resolved)
+            if pin is None and (
+                (info.st_dev, info.st_ino) != selected_identity
+                or digest != binary.sha256
+            ):
+                raise ObservationUnavailable(
+                    "Git helper and selected image identities differ"
+                )
+            if pin is not None and digest != pin:
+                raise ObservationUnavailable("Git helper digest disagrees with its pin")
+            helpers.append(
+                GitHelper(
+                    path,
+                    resolved,
+                    digest,
+                    info.st_dev,
+                    info.st_ino,
+                    "selected-image" if pin is None else "digest-pin",
+                )
+            )
+        return tuple(helpers)
 
     def identity(self, expected):
         commit, tree = self.git_fact("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
@@ -374,7 +472,19 @@ class GitProcessObserver:
             )
         return dict(commit=commit, tree=tree, object_format=fmt)
 
-    def trace(self, pytest_args, binary, allowed, native, timeout) -> Observation:
+    def _trace_environment(self, binary, import_roots):
+        if any(name not in _IMPORT_ROOTS for name in import_roots):
+            raise ObservationUnavailable("invalid checkout import root")
+        roots = []
+        for name in import_roots:
+            root = self.checkout / name
+            if (
+                root.resolve(strict=True) != root
+                or not root.is_dir()
+                or os.pathsep in str(root)
+            ):
+                raise ObservationUnavailable("invalid checkout import root")
+            roots.append(str(root))
         environment = {
             key: value
             for key, value in os.environ.items()
@@ -383,13 +493,29 @@ class GitProcessObserver:
                 "HOME",
                 "LANG",
                 "LC_ALL",
-                "PATH",
                 "TMPDIR",
                 "TZ",
                 "VIRTUAL_ENV",
                 "XDG_CACHE_HOME",
             }
         }
+        environment["PATH"] = f"{binary.path.parent}{os.pathsep}{os.defpath}"
+        if roots:
+            environment["PYTHONPATH"] = os.pathsep.join(roots)
+        return environment
+
+    def trace(
+        self,
+        pytest_args,
+        binary,
+        allowed,
+        native,
+        timeout,
+        *,
+        helpers=(),
+        import_roots=(),
+    ) -> Observation:
+        environment = self._trace_environment(binary, import_roots)
         with TemporaryDirectory(prefix="aitm-git-observer-") as directory:
             scratch = Path(directory)
             ledger_path = scratch / "phases.json"
@@ -445,6 +571,7 @@ class GitProcessObserver:
                 ledger,
                 (binary,),
                 (Path(sys.executable), *allowed),
+                helpers=helpers,
             )
 
     @staticmethod
@@ -476,6 +603,18 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=_TRACE_TIMEOUT)
     parser.add_argument("--non-git", type=Path, action="append", default=[])
+    parser.add_argument("--git-helper", type=Path, action="append", default=[])
+    parser.add_argument(
+        "--pin-git-helper",
+        nargs=2,
+        metavar=("PATH", "SHA256"),
+        action="append",
+        default=[],
+    )
+    parser.add_argument("--file-transport-helpers", action="store_true")
+    parser.add_argument(
+        "--import-root", choices=_IMPORT_ROOTS, action="append", default=[]
+    )
     parser.add_argument("--calibrate", action="store_true")
     parser.add_argument("--require-native", action="store_true")
     parser.add_argument("pytest_args", nargs=argparse.REMAINDER)
@@ -514,23 +653,61 @@ def main(argv=None):
         observer = GitProcessObserver(Path.cwd(), args.git, args.strace)
         identity = observer.identity(args.source)
         binary = observer.binary()
+        pins = tuple((Path(path), digest) for path, digest in args.pin_git_helper)
+        transport = (
+            observer.file_transport_helpers() if args.file_transport_helpers else ()
+        )
+        pinned_paths = {path for path, _ in pins}
+        pins += tuple(
+            (path, binary.sha256) for path in transport if path not in pinned_paths
+        )
+        aliases = tuple(args.git_helper)
         receipt.update(
             source=identity,
             git=dict(
-                path=str(binary.path), version=binary.version, sha256=binary.sha256
+                path=str(binary.path),
+                declared_path=str(observer.git_path),
+                version=binary.version,
+                sha256=binary.sha256,
+                device=binary.device,
+                inode=binary.inode,
             ),
+            import_roots=args.import_root,
             native_containment="required" if args.require_native else "not-requested",
         )
+        helpers = observer.helper_images(binary, aliases, pins)
+        receipt["git_helpers"] = [
+            {
+                **asdict(helper),
+                "path": str(helper.path),
+                "resolved": str(helper.resolved),
+            }
+            for helper in helpers
+        ]
         allowed = args.non_git
         if args.calibrate:
             pytest_args = ["-q", "tools/ci/tests/fixtures/git_observer_calibration.py"]
             allowed = [*allowed, Path("/usr/bin/env"), Path("/usr/bin/bwrap")]
         observation = observer.trace(
-            pytest_args, binary, allowed, args.require_native, args.timeout
+            pytest_args,
+            binary,
+            allowed,
+            args.require_native,
+            args.timeout,
+            helpers=helpers,
+            import_roots=args.import_root,
         )
         if args.calibrate:
             _require_calibration(observation)
-        if observer.identity(args.source) != identity or observer.binary() != binary:
+        if (
+            observer.identity(args.source) != identity
+            or observer.binary() != binary
+            or (
+                args.file_transport_helpers
+                and observer.file_transport_helpers() != transport
+            )
+            or observer.helper_images(binary, aliases, pins) != helpers
+        ):
             raise ObservationUnavailable(
                 "source or executable changed during measurement"
             )
