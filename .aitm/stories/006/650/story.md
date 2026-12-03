@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 650
 title: "[External adapters G02] Move linked worktree and ref transactions into the Core adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/650"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [648]
 created: "2026-12-02T14:36:46Z"
-updated: "2026-12-03T03:56:20Z"
+updated: "2026-12-03T04:29:34Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-core/src/aitm_core/store/gate.py, packages/aitm
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
