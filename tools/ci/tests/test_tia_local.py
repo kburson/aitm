@@ -3,11 +3,12 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from tia import local
-from tia.snapshot import LocalRequest, resolve
 from tia_local_fixture import LocalWorkflow
 
 _SOURCE = Path(__file__).resolve().parents[3]
@@ -250,51 +251,111 @@ def test_candidate_collection_that_mutates_copy_is_refused(checkout):
     assert (repo / _SAMPLE).read_text() == "VALUE = 1\n"
 
 
-def test_nested_pytest_cache_stays_outside_bound_source(checkout, tmp_path):
-    workflow, base = checkout
-    repo = workflow.root
-    helper = "tools/ci/tests/test_python_gate.py"
-    _write(
-        repo,
-        helper,
-        "import subprocess, sys\n\n"
-        "def test_nested_pytest():\n"
-        f"    subprocess.run([sys.executable, '-m', 'pytest', '-q', {_ACCOUNTING!r}], check=True)\n",
+def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
+    directory = tmp_path / "runtime"
+    source = directory / "source"
+    observer = directory / "observer" / "pytest_evidence.py"
+    task = directory / "run-" / "ci-helpers"
+    task_files = SimpleNamespace(
+        root=task, receipt=task / "receipt.json", private=task / "temp"
     )
-    _, after = resolve(repo, LocalRequest("local/checkout", "local-effective", base))
-    runtime = local._prepare(after, tmp_path / "nested-run")
-    result = runtime.pytest("ci-helpers", (helper,), collect=False)
-    assert result.returncode == 0, result.diagnostic
-    runtime.verify()
-    cache = runtime.root / _PRODUCT / ".pytest_cache"
-    assert (cache / "v/cache/nodeids").is_file()
-    assert not cache.resolve().is_relative_to(runtime.root)
+    raw = b"observer\r\n"
+    cache_paths = {b".pytest_cache": ("120000", "cache-link-digest")}
+    reported_cache = directory / "reported-cache"
+    checkout = tmp_path / "application"
+    filesystem_calls = []
+
+    def record(name, result=None):
+        def observe(*args, **options):
+            filesystem_calls.append((name, args, options))
+            return result
+
+        return observe
+
+    filesystem = SimpleNamespace(
+        create_runtime=record("create"),
+        link_pytest_caches=record("caches", cache_paths),
+        stage_observer=record("stage", (observer, raw)),
+        uv_cache_directory=record("uv-cache", directory / "uv-cache"),
+        observer_bytes=record("observer", raw),
+        start_invocation=record("task", task_files),
+        read_receipt=record("receipt", b'{"collected":["node"]}'),
+    )
+    copy = local._Copy(source, None, frozenset(), {})
+    monkeypatch.setattr(local._Copy, "verify", lambda self: None)
+    monkeypatch.setattr(local, "_freeze", lambda snapshot, root: copy)
+    monkeypatch.setattr(local, "_RUNTIME_FILESYSTEM", filesystem, raising=False)
+    monkeypatch.setattr(local.shutil, "which", lambda name: "/fixture/uv")
+    launches = []
+
+    def capture(argv, *, cwd, env):
+        launches.append((argv, cwd, env))
+        stdout = (
+            os.fsencode(reported_cache) + b"\n"
+            if argv[1:3] == ["cache", "dir"]
+            else b""
+        )
+        return subprocess.CompletedProcess(argv, 0, stdout, b"")
+
+    monkeypatch.setattr(local, "_capture", capture)
+    runtime = local._prepare(object(), directory, inspected_checkout=checkout)
+    assert runtime.source.entries == cache_paths
+    invocation = runtime.pytest("ci-helpers", ("tests/test_policy.py",), collect=False)
+    assert invocation.raw == b'{"collected":["node"]}'
+    assert filesystem_calls == [
+        ("create", (directory,), {}),
+        ("caches", (source, directory, Path(_PRODUCT)), {}),
+        ("stage", (source, Path("tools/ci/pytest_evidence.py"), directory), {}),
+        ("uv-cache", (reported_cache, directory, source, checkout), {}),
+        ("observer", (directory, observer), {}),
+        ("observer", (directory, observer), {}),
+        ("task", (directory, "ci-helpers"), {"collect": False, "private_temp": True}),
+        ("receipt", (task_files,), {}),
+    ]
+    assert launches[2][1] == source
+    assert launches[2][2]["AITM_CI_PYTEST_EVIDENCE"] == str(task_files.receipt)
+    assert launches[2][2]["TMPDIR"] == str(task_files.private)
+    assert not directory.exists()
+
+    def refuse(*args, **options):
+        raise PermissionError("could not allocate private task")
+
+    filesystem.start_invocation = refuse
+    with pytest.raises(PermissionError, match="private task"):
+        runtime.pytest("ci-helpers", ("tests/test_policy.py",), collect=False)
+    assert len(launches) == 3
 
 
 def test_native_fixtures_avoid_the_shared_temporary_ancestor(
-    checkout, tmp_path, monkeypatch, capsys
+    tmp_path, monkeypatch, capsys
 ):
-    workflow, base = checkout
-    repo = workflow.root
-    cache = tmp_path / "home/Library/Caches"
-    cache.mkdir(parents=True)
-    shared = tmp_path / "shared"
-    shared.mkdir()
-    monkeypatch.chdir(repo)
-    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setattr(local.tempfile, "tempdir", str(shared))
-    observed = []
+    checkout = tmp_path / "application"
+    private = tmp_path / "chosen-cache" / "private"
+    seen = []
 
-    def inspect(before, after, private):
-        observed.append(private)
+    def scratch(root):
+        seen.append(root)
+        return nullcontext(private)
+
+    snapshot = SimpleNamespace(digest="same")
+    monkeypatch.setattr(
+        local, "_request", lambda base: (SimpleNamespace(root=checkout), object())
+    )
+    monkeypatch.setattr(local, "_local", lambda *args, **kwargs: (snapshot, snapshot))
+    monkeypatch.setattr(
+        local, "_RUNTIME_FILESYSTEM", SimpleNamespace(scratch=scratch), raising=False
+    )
+    monkeypatch.setattr(local, "_capabilities", lambda root: seen.append(root))
+    monkeypatch.setattr(local, "_recheck", lambda *args: None)
+
+    def inspect(before, after, root):
+        seen.append(root)
         return local._unavailable("fixture stops after allocating scratch"), None
 
-    monkeypatch.setattr(local, "_capabilities", lambda _: None)
     monkeypatch.setattr(local, "_plan", inspect)
-    assert local.main(["--base", base, "--plan"]) == 2
+    assert local.main(["--base", "chosen", "--plan"]) == 2
     assert json.loads(capsys.readouterr().out)["plan"]["provenance"] == "local_advisory"
-    assert len(observed) == 1 and observed[0].parent == cache.resolve()
-    assert not observed[0].exists()
+    assert seen == [checkout, private, private]
 
 
 def test_portable_capability_probe_on_private_filesystem(tmp_path, monkeypatch):

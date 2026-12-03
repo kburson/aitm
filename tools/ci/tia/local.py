@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic
@@ -22,6 +22,7 @@ from . import inventory as t02
 from .filesystem import Refusal, SnapshotFilesystem, _checked, _Copy
 from .inventory import SuitePolicy, classify
 from .python_graph import ProviderPolicy, PytestScope
+from .runtime_filesystem import RuntimeFilesystem
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
 from .snapshot import (
     GitReader,
@@ -44,6 +45,7 @@ _CAPABILITIES = ("private-mode-bits", "no-follow", "exclusive-rename")
 _SCHEMA = "aitm.tia-local/v1"
 _PROVENANCE = "local_advisory"
 _FILESYSTEM = SnapshotFilesystem()
+_RUNTIME_FILESYSTEM = RuntimeFilesystem(_FILESYSTEM)
 
 
 def _canonical(value):
@@ -174,6 +176,9 @@ class _Runtime:
     observer: Path
     observer_sha256: str
     private_temp: bool = False
+    filesystem: RuntimeFilesystem = field(
+        default_factory=lambda: _RUNTIME_FILESYSTEM, kw_only=True
+    )
 
     @property
     def root(self):
@@ -181,20 +186,17 @@ class _Runtime:
 
     def verify(self):
         self.source.verify()
-        try:
-            intact = (
-                stat.S_ISREG(self.observer.lstat().st_mode)
-                and _digest(self.observer.read_bytes()) == self.observer_sha256
-            )
-        except OSError:
-            intact = False
-        _checked(intact, "copy-drift: bound pytest observer changed")
+        raw = self.filesystem.observer_bytes(self.directory, self.observer)
+        _checked(
+            raw is not None and _digest(raw) == self.observer_sha256,
+            "copy-drift: bound pytest observer changed",
+        )
 
     def pytest(self, profile, targets, *, collect):
         self.verify()
-        task = self.directory / ("collect-" if collect else "run-") / profile
-        task.mkdir(parents=True)
-        receipt = task / "receipt.json"
+        files = self.filesystem.start_invocation(
+            self.directory, profile, collect=collect, private_temp=self.private_temp
+        )
         env = _env() | {
             "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
@@ -208,12 +210,10 @@ class _Runtime:
                     ),
                 )
             ),
-            "AITM_CI_PYTEST_EVIDENCE": str(receipt),
+            "AITM_CI_PYTEST_EVIDENCE": str(files.receipt),
         }
-        if self.private_temp:
-            private = task / "temp"
-            private.mkdir(mode=0o700)
-            env.update(_temp_environment(private))
+        if files.private is not None:
+            env.update(_temp_environment(files.private))
         if not collect:
             env["AITM_CI_CHILD_EVIDENCE"] = "1"
         args = [
@@ -235,19 +235,14 @@ class _Runtime:
             "--confcutdir",
             self.root,
             "--basetemp",
-            task / "fixtures",
+            files.root / "fixtures",
         ]
         if collect:
             args.append("--collect-only")
         started = monotonic()
         process = _capture([*args, "--", *targets], cwd=self.root, env=env)
         elapsed = round(monotonic() - started, 3)
-        try:
-            raw = (
-                receipt.read_bytes() if stat.S_ISREG(receipt.lstat().st_mode) else None
-            )
-        except OSError:
-            raw = None
+        raw = self.filesystem.read_receipt(files)
         diagnostic = (process.stdout + process.stderr).decode(errors="replace").strip()
         return _Invocation(process.returncode, elapsed, raw, diagnostic)
 
@@ -292,39 +287,26 @@ def _safe_uv_cache(uv, directory, source, inspected_checkout, env):
     _checked(
         query.returncode == 0 and cache.is_absolute(), "runtime: cannot locate uv cache"
     )
-    cache = cache.resolve()
-    if cache.is_relative_to(inspected_checkout) or cache.is_relative_to(source):
-        return directory / "uv-cache"
-    return cache
+    return _RUNTIME_FILESYSTEM.uv_cache_directory(
+        cache, directory, source, inspected_checkout
+    )
 
 
 def _prepare(snapshot, directory, *, inspected_checkout=None):
-    directory.mkdir()
+    filesystem = _RUNTIME_FILESYSTEM
+    filesystem.create_runtime(directory)
     copy = _freeze(snapshot, directory / "source")
-    # A helper can launch its own pytest, whose built-in cache is independent
-    # of our outer invocation. Keep that cache in runner scratch and seal the
-    # link alongside the captured files. Preserve any existing source entry.
-    entries = dict(copy.entries)
-    for name, source in (("repo", copy.root), ("product", copy.root / _PRODUCT)):
-        cache = source / ".pytest_cache"
-        if source.is_dir() and not os.path.lexists(cache):
-            scratch = directory / f"pytest-cache-{name}"
-            scratch.mkdir()
-            destination = os.path.relpath(scratch, source)
-            cache.symlink_to(destination, target_is_directory=True)
-            path = os.fsencode(cache.relative_to(copy.root).as_posix())
-            entries[path] = ("120000", _digest(os.fsencode(destination)))
-    copy = replace(copy, entries=entries)
-    raw = (copy.root / _OBSERVER).read_bytes()
-    observer = directory / "observer" / "pytest_evidence.py"
-    observer.parent.mkdir()
-    observer.write_bytes(raw)
+    # Nested pytest invocations keep their cache outside the captured source.
+    entries = filesystem.link_pytest_caches(copy.root, directory, Path(_PRODUCT))
+    copy = replace(copy, entries={**copy.entries, **entries})
+    observer, raw = filesystem.stage_observer(copy.root, Path(_OBSERVER), directory)
     runtime = _Runtime(
         copy,
         directory,
         observer,
         _digest(raw),
         private_temp=inspected_checkout is not None,
+        filesystem=filesystem,
     )
     uv = shutil.which("uv")
     _checked(uv is not None, "runtime: uv is required")
@@ -788,18 +770,6 @@ def _emit(plan, result):
             print(error, file=sys.stderr)
 
 
-def _scratch_root(repo):
-    # Keep unrelated activity in the shared temp directory from changing
-    # an ancestor of native custody fixtures during observation.
-    cache = Path.home() / "Library/Caches"
-    root = (cache if cache.is_dir() else Path(tempfile.gettempdir())).resolve()
-    _checked(
-        not root.is_relative_to(repo),
-        "runtime: temporary directory must be outside the checkout",
-    )
-    return root
-
-
 def main(argv=None):
     """Use an explicit Git base to inspect, then optionally run, local obligations."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -819,11 +789,7 @@ def main(argv=None):
         repo = reader.root
         before, after = _local(repo, request, reader=reader)
         identity = (before.digest, after.digest)
-        temp_root = _scratch_root(repo)
-        with tempfile.TemporaryDirectory(
-            prefix="aitm-tia-local-", dir=temp_root
-        ) as path:
-            private = Path(path)
+        with _RUNTIME_FILESYSTEM.scratch(repo) as private:
             _capabilities(private)
             plan, candidate = _plan(before, after, private)
             if args.run:

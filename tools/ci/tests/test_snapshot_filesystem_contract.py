@@ -190,3 +190,67 @@ def test_file_check_sandbox_copies_only_regular_confined_sources(tmp_path):
             pytest.fail("sandbox published a file through an aliased directory")
     with pytest.raises(OSError):
         fs.read_regular(root, Path("../outside/doc.md"))
+
+
+def test_tia_runtime_workspace_binds_observer_cache_and_receipt(tmp_path, monkeypatch):
+    from tia.runtime_filesystem import RuntimeFilesystem
+
+    cache = tmp_path / "home" / "Library" / "Caches"
+    cache.mkdir(parents=True)
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+    filesystem = RuntimeFilesystem(SnapshotFilesystem())
+
+    with filesystem.scratch(checkout) as scratch:
+        assert scratch.parent == cache.resolve()
+        assert scratch.stat().st_mode & 0o777 == 0o700
+        directory = scratch / "runtime"
+        filesystem.create_runtime(directory)
+        source = directory / "source"
+        product = Path("packages/fixture")
+        (source / product).mkdir(parents=True)
+        retained = source / product / ".pytest_cache"
+        retained.write_bytes(b"existing snapshot entry")
+        observer_path = Path("tools/ci/pytest_evidence.py")
+        source_file = source / observer_path
+        source_file.parent.mkdir(parents=True)
+        raw = b"observer\r\n"
+        source_file.write_bytes(raw)
+
+        entries = filesystem.link_pytest_caches(source, directory, product)
+        assert set(entries) == {b".pytest_cache"}
+        link = source / ".pytest_cache"
+        assert link.is_symlink() and link.resolve() == directory / "pytest-cache-repo"
+        (link / "nodeids").write_bytes(b"nested pytest cache")
+        assert (link.resolve() / "nodeids").read_bytes() == b"nested pytest cache"
+        assert retained.read_bytes() == b"existing snapshot entry"
+        observer, staged = filesystem.stage_observer(source, observer_path, directory)
+        assert staged == filesystem.observer_bytes(directory, observer) == raw
+        observer.unlink()
+        observer.symlink_to(source_file)
+        assert filesystem.observer_bytes(directory, observer) is None
+
+        invocation = filesystem.start_invocation(
+            directory, "selected", collect=False, private_temp=True
+        )
+        assert invocation.private.parent == invocation.root
+        assert invocation.private.stat().st_mode & 0o777 == 0o700
+        assert filesystem.read_receipt(invocation) is None
+        receipt = b'{"receipt":"fixture"}\r\n'
+        invocation.receipt.write_bytes(receipt)
+        assert filesystem.read_receipt(invocation) == receipt
+        invocation.receipt.unlink()
+        invocation.receipt.symlink_to(source_file)
+        assert filesystem.read_receipt(invocation) is None
+
+        moved = invocation.root.with_name("moved")
+        invocation.root.rename(moved)
+        invocation.root.mkdir()
+        invocation.receipt.write_bytes(receipt)
+        assert filesystem.read_receipt(invocation) is None
+    assert not scratch.exists()
+
+    with pytest.raises(Refusal, match="outside the checkout"):
+        with filesystem.scratch(cache.parent):
+            pytest.fail("allocated private scratch inside the inspected checkout")
