@@ -11,7 +11,11 @@ from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
 POLICY = "tools/ci/external_call_policy.json"
-BOOTSTRAP = "410df038e4917c2220e3b3cce5340b2956e938f1"
+NATIVE_BOOTSTRAP_BASE = "be6d2b1d745c728f44737edd22a7be0ac17ccd35"
+NATIVE_BOOTSTRAP_DIGEST = (
+    "66fd22bec72de56ab56a46f457bb5ab24f5f1153f998e2e9abf1a501ef0cdaa4"
+)
+NATIVE_FAMILIES = {"filesystem", "process", "sqlite"}
 LAUNCH = {
     "subprocess.run",
     "subprocess.Popen",
@@ -42,6 +46,57 @@ CLIENT_FACTORIES = {
 }
 RAW_GIT = {"_git", "_run_git", "git_bytes", "git_text"}
 CONTINUATION = re.compile(r"\\\r?\n[ \t]*")
+
+FILESYSTEM_CALLS = {
+    "os.open",
+    "os.read",
+    "os.write",
+    "os.link",
+    "os.symlink",
+    "os.readlink",
+    "os.stat",
+    "os.lstat",
+    "os.fstat",
+    "os.scandir",
+    "os.listdir",
+    "os.fsync",
+    "os.fdatasync",
+    "os.mkdir",
+    "os.makedirs",
+    "os.chmod",
+    "os.chown",
+    "os.fchmod",
+    "os.fchown",
+    "os.unlink",
+    "os.remove",
+    "os.rmdir",
+    "os.rename",
+    "os.replace",
+    "os.getxattr",
+    "os.listxattr",
+    "os.setxattr",
+    "shutil.copy",
+    "shutil.copy2",
+    "shutil.copyfile",
+    "shutil.copytree",
+    "shutil.move",
+    "shutil.rmtree",
+    "fcntl.flock",
+    "io.open",
+    "builtins.open",
+}
+PATH_METHODS = {
+    "read_text",
+    "read_bytes",
+    "write_text",
+    "write_bytes",
+    "unlink",
+    "mkdir",
+    "rmdir",
+    "symlink_to",
+    "hardlink_to",
+}
+SQLITE_OPENERS = {"sqlite3.connect", "sqlite3.dbapi2.connect"}
 
 
 class Site(NamedTuple):
@@ -79,6 +134,28 @@ def shell_sites(path, symbol, source):
         for _ in INLINE_API.finditer(line):
             sites.append(site(path, symbol, "http", line))
     return sites
+
+
+def native_family(node, called, bound, pathlib_receiver):
+    method = node.func.attr if isinstance(node.func, ast.Attribute) else ""
+    if bound and called in SQLITE_OPENERS:
+        return "sqlite"
+    if called in LAUNCH or method in {"subprocess_exec", "subprocess_shell"}:
+        return "process"
+    if (
+        (bound and called in FILESYSTEM_CALLS)
+        or (called == "open" and not bound)
+        or method in PATH_METHODS
+        or (method == "open" and pathlib_receiver)
+        or (
+            method == "replace"
+            and called != "dataclasses.replace"
+            and len(node.args) == 1
+            and not node.keywords
+        )
+    ):
+        return "filesystem"
+    return None
 
 
 class PythonScanner(ast.NodeVisitor):
@@ -131,7 +208,7 @@ class PythonScanner(ast.NodeVisitor):
         value = self.executable(expression)
         if isinstance(expression, ast.Call):
             factory = self.dotted(expression.func)
-            if factory in CLIENT_FACTORIES:
+            if factory in CLIENT_FACTORIES or factory == "pathlib.Path":
                 value = factory
         self.bindings[target.id] = ast.dump(expression, include_attributes=False)
         if value:
@@ -181,6 +258,10 @@ class PythonScanner(ast.NodeVisitor):
         while isinstance(receiver, ast.Attribute):
             receiver = receiver.value
         bound = isinstance(receiver, ast.Name) and receiver.id in self.names
+        owner = node.func.value if isinstance(node.func, ast.Attribute) else None
+        path_type = self.dotted(owner.func if isinstance(owner, ast.Call) else owner)
+        if native := native_family(node, called, bound, path_type == "pathlib.Path"):
+            self.sites.append(site(self.path, symbol, native, operation))
         if (
             bound
             and called not in CLIENT_FACTORIES
@@ -316,13 +397,23 @@ def read_policy(data):
     return legacy, adapters, runner
 
 
+def legacy_digest(sites):
+    return hashlib.sha256(
+        json.dumps(sorted(sites), separators=(",", ":")).encode()
+    ).hexdigest()
+
+
 def check_base(current, base):
     if not re.fullmatch(r"[0-9a-f]{40}", base):
         raise ValueError("external call policy requires an exact trusted base")
-    # Only the independently reviewed rollout base may lack the policy.
-    if base == BOOTSTRAP:
-        return
     previous, _, _ = read_policy(git("show", f"{base}:{POLICY}"))
+    if base == NATIVE_BOOTSTRAP_BASE:
+        native = [row for row in current if row.family in NATIVE_FAMILIES]
+        if legacy_digest(native) != NATIVE_BOOTSTRAP_DIGEST:
+            raise ValueError(
+                "native legacy baseline differs from its exact rollout inventory"
+            )
+        current = [row for row in current if row.family not in NATIVE_FAMILIES]
     if not Counter(current) <= Counter(previous):
         raise ValueError("external call legacy baseline may only shrink")
 

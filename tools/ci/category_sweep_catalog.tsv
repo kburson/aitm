@@ -3156,3 +3156,5 @@ tools/ci/tests/test_file_checks.py::test_external_guard_records_annotated_argv	f
 tools/ci/tests/test_file_checks.py::test_external_guard_rejects_moved_make_recipe	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_separates_duplicate_step_names	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_ignores_unbound_or_shadowed_http_module_names	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_native_calls_keep_git_and_process_ownership_separate	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_bootstraps_only_exact_new_families	fast-unit	yes	yes
