@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 772
 title: "[External adapters F05 follow-up] Route Usage transcript directory discovery through the filesystem adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/772"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [661]
 created: "2026-12-03T07:00:17Z"
-updated: "2026-12-03T07:00:51Z"
+updated: "2026-12-03T07:07:52Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
