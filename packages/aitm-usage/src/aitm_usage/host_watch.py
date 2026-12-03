@@ -144,7 +144,10 @@ class _LinuxWakePipe:
     """Own the self-pipe and readiness polling for the native inotify backend."""
 
     def __init__(self) -> None:
-        self.fds = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            self.fds = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
+        except AttributeError as error:
+            raise WatchError("Linux watcher wake pipe is unavailable") from error
 
     def wait(self, native_fd: int, timeout: float) -> bool:
         waiter = select.poll()

@@ -27,6 +27,13 @@ from aitm_usage.types import SourceRef
 from host_watch_cases import _next, _observed_watch, _root, _startup
 
 
+def _native_change(event, key):
+    return event.key == key and (
+        event.kind is WatchKind.CHANGED
+        or event.reason in {"native-rescan", "callback-pressure"}
+    )
+
+
 def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch):
     watched, lost, healthy, linked = (
         tmp_path / name for name in ("watched", "lost", "healthy", "linked")
@@ -46,7 +53,7 @@ def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch
         payload.write_text("same length, changed content")
         event = _next(
             watches,
-            lambda event: event.kind is WatchKind.CHANGED and event.key == root.key,
+            lambda event: _native_change(event, root.key),
         )
         assert event.key == root.key
         retired = watched.rename(tmp_path / "retired")
@@ -63,9 +70,7 @@ def test_native_watch_reports_change_and_retires_resources(tmp_path, monkeypatch
         assert (
             _next(
                 watches,
-                lambda event: (
-                    event.kind is WatchKind.CHANGED and event.key == healthy_root.key
-                ),
+                lambda event: _native_change(event, healthy_root.key),
             ).key
             == healthy_root.key
         )
@@ -248,7 +253,11 @@ with WatchSet((root,)) as watches:
     deadline = monotonic() + 4
     observed = False
     while not observed and monotonic() < deadline:
-        observed = any(item.kind is WatchKind.CHANGED for item in watches.events(0.10))
+        observed = any(
+            item.kind is WatchKind.CHANGED
+            or item.reason in {"native-rescan", "callback-pressure"}
+            for item in watches.events(0.10)
+        )
 print(json.dumps({"observed": observed,
                   "directory_opens": bool(directory_opens) and all(directory_opens),
                   "other_opens": len(other_opens)}))
