@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 796
 title: "[External adapters H08 bootstrap follow-up] Share the pinned GitHub CLI release bootstrap"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/796"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [674]
 created: "2026-12-03T08:43:22Z"
-updated: "2026-12-03T08:43:22Z"
+updated: "2026-12-03T08:45:05Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
