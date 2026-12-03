@@ -3058,6 +3058,7 @@ tools/story_dashboard/tests/test_usage.py::UsageSelection::test_select_one_regis
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_selector_identity_includes_every_dimension	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_supersession_requires_one_same_scope_chronological_chain	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_usage_and_graph_gaps_do_not_inherit_timing_coverage	local-integration	yes	yes
+tools/ci/tests/test_category_sweep.py::test_coverage_runtime_binds_exact_arguments_and_stops_after_combine_failure	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_partition_preserves_collection_order_and_empty_categories	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_inventory_drift_or_duplicate_refuses	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shards_assign_exact_selection_and_keep_cli_separate	fast-unit	yes	yes
