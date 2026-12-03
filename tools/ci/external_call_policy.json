@@ -342,7 +342,6 @@
     ["packages/aitm-usage/src/aitm_usage/supervisor.py", "_own_child", "filesystem", "aa118d66b179fddafc9ce638fc296917115ad767d45ce984422acbf112956a2f"],
     ["packages/aitm-usage/src/aitm_usage/supervisor.py", "_remove", "filesystem", "0393beeadf45a80402631df01bffbfd45052f22a8df9352aac675bc7e220a75e"],
     ["packages/aitm-usage/src/aitm_usage/supervisor.py", "_remove", "filesystem", "61dd5ed28aad6c8a671a158ff09cd2647ac4e92308a011e4305b0a1ecc445a54"],
-    ["tools/board_sync/blocked_by.py", "GitHub.graphql", "gh", "931194a244c5333a8ed63f944d97a774b8c91b134b94ef5748117e5f7a2b0b8e"],
     ["tools/board_sync/blocked_by.py", "command", "process", "d4db4dacef76cc67905139127bb10fa30316adeb713c1dbcb58859590db6c9c5"],
     ["tools/board_sync/blocked_by.py", "git", "git", "7f3258bf1c659c3c0b57f34399f9703acc37cef13da431b34031bdafdec0b9eb"],
     ["tools/ci/category_sweep.py", "collect_profiles", "filesystem", "3a711689b15f01cc5450f2b93931ce807b5437312886afe42941c9a14ab6079d"],
