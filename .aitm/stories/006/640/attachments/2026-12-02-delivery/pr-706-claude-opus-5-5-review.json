@@ -1,0 +1,14 @@
+{
+  "base": "c8b149af13129fd64a323fe0207e035627602fb2",
+  "changed_files": 3,
+  "head": "c8f8dda87db797838467f76326de7d8be23c0000",
+  "number": 706,
+  "state": "open",
+  "tested_merge": "9851fe88604b13a35aeb5ae718965b82fd514053",
+  "title": "[#640] Strengthen capture.py unit tests",
+  "model": "claude-opus-5-5",
+  "reviewed_tree": "82cd18f208137292832d3b15ebd3960738f2a01d",
+  "github_diff_sha256": "e582db53846b134ab1deaf06c659c84f32c51ae0543190b7784faacbf1c041a9",
+  "verdict": "approve",
+  "required_changes": []
+}

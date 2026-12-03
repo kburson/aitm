@@ -1,0 +1,14 @@
+{
+  "base": "c8b149af13129fd64a323fe0207e035627602fb2",
+  "changed_files": 3,
+  "head": "2dd0a8ce0873c6e1aa42f49157cb4ff35113db15",
+  "number": 704,
+  "state": "open",
+  "tested_merge": "37f82a4e037c7668760f834d4fdb16fd5400ec6f",
+  "title": "[#641] Strengthen build.py unit tests",
+  "model": "claude-opus-5-5",
+  "reviewed_tree": "b39d88921ed17e8d95060481788df73809aaa489",
+  "github_diff_sha256": "7cec3d4713924f3dfcb2531bef10f70b9d9797516fc829326e39e71b06dd42e4",
+  "verdict": "approve",
+  "required_changes": []
+}

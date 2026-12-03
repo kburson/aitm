@@ -1,0 +1,14 @@
+{
+  "base": "c8b149af13129fd64a323fe0207e035627602fb2",
+  "changed_files": 3,
+  "head": "b5d9e325248bef3fa252cf3bd5f7983deee8d317",
+  "number": 705,
+  "state": "open",
+  "tested_merge": "bff271341955c116868dd47369d82830e564e2bc",
+  "title": "[#639] Strengthen provision.py unit tests",
+  "model": "claude-opus-5-5",
+  "reviewed_tree": "9fcc135f741eb7f07a89490a9381aab04c2c9217",
+  "github_diff_sha256": "8c566758a3017481ee46d2ec4000dbe465bf9a9736ab1645342ee43d9576094e",
+  "verdict": "approve",
+  "required_changes": []
+}
