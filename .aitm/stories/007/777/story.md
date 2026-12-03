@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 777
 title: "[External adapters H02 follow-up] Route CI repair evidence through typed REST"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/777"
 parent: 642
 children: []
 blocking: [695, 795]
 blocked-by: [762, 668]
 created: "2026-12-03T07:08:41Z"
-updated: "2026-12-03T07:55:09Z"
+updated: "2026-12-03T08:46:00Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -35,3 +35,5 @@ Replace legacy endpoint strings used to authenticate a nominated repair with the
 - [ ] Retire the exact legacy calls in this scope and preserve existing caller and refusal behavior.
 - [ ] Demonstrate the external operation through the production adapter, with named fake successors for any moved workflow assertions.
 - [ ] Independently review the exact candidate and verify hosted CI and the landed trunk revision.
+
+[Independent source review](plan/source-review.md).
