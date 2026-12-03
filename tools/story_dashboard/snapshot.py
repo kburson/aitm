@@ -5,17 +5,18 @@ import hashlib
 import json
 import os
 import re
-import secrets
 import subprocess
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from .attribution import resolve_timing
 from .evidence import STATES, TOKEN, Event, Gap, PlanningTree, read_tree
+from .filesystem import DashboardFilesystem
 from .timing import DurationMeasure, StoryTiming, project_timing
 from .usage import ReportSelector, UsageMeasure, select_usage
+
+_FILESYSTEM = DashboardFilesystem()
 
 Snapshot = dict[str, Any]
 SCHEMA = "aitm.story-dashboard/v1"
@@ -372,13 +373,7 @@ def external_output_path(
     path: Path, repo: Path | None = None, *, git: GitCheckoutDiscovery | None = None
 ) -> Path:
     """Resolve an operator destination and reject paths in any Git checkout."""
-    target = path.expanduser().resolve()
-    ancestry = (target, *target.parents)
-    for parent in ancestry:
-        marker = parent / ".git"
-        if marker.exists() or marker.is_symlink():
-            raise ValueError("output must be outside any Git worktree")
-    ancestor = next(parent for parent in ancestry if parent.is_dir())
+    target, ancestor = _FILESYSTEM.external_anchor(path)
     reader = GitCheckoutDiscovery() if git is None else git
     if reader.inside_repo(ancestor):
         raise ValueError(
@@ -391,41 +386,14 @@ def external_output_path(
     return target
 
 
-@contextmanager
-def _output_directory(directory: Path, repo: Path | None = None):
-    fd = os.open(directory, os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        if external_output_path(directory, repo) != directory or not os.path.samestat(
-            os.fstat(fd), directory.stat(follow_symlinks=False)
-        ):
-            raise ValueError("output directory changed during validation")
-        yield fd
-    finally:
-        os.close(fd)
-
-
-def _replace_output(directory: int, name: str, data: bytes) -> None:
-    temp = f".story-dashboard-{secrets.token_hex(16)}.tmp"
-    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
-    try:
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temp, name, src_dir_fd=directory, dst_dir_fd=directory)
-    finally:
-        try:
-            os.unlink(temp, dir_fd=directory)
-        except FileNotFoundError:
-            pass
-
-
 def atomic_write(destination: Path, data: bytes) -> None:
     """Atomically replace a verified external output in its existing directory."""
-    external_output_path(destination)
-    directory = external_output_path(destination.parent)
-    with _output_directory(directory) as fd:
-        _replace_output(fd, destination.name, data)
+    _FILESYSTEM.publish(
+        destination.parent,
+        {destination.name: data},
+        external_output_path,
+        create_directory=False,
+    )
 
 
 def _unique_object(items: list[tuple[str, Any]]) -> dict:
@@ -450,30 +418,20 @@ def main(argv: list[str] | None = None) -> int:
         if args.usage_report is not None:
             selector = ReportSelector.from_dict(
                 json.loads(
-                    args.usage_report.read_text(encoding="utf-8"),
+                    _FILESYSTEM.load_utf8(args.usage_report),
                     object_pairs_hook=_unique_object,
                 )
             )
         tree = read_tree(args.repo, args.commit, datetime.fromisoformat(args.as_of))
-        directory = external_output_path(args.output, args.repo)
-        snapshot_path, validation_path = (
-            directory / "snapshot.json",
-            directory / "validation.json",
-        )
-        for artifact in (snapshot_path, validation_path):
-            external_output_path(artifact, args.repo)
-            if artifact.exists() and not artifact.is_file():
-                raise ValueError("snapshot and validation destinations must be files")
         snapshot, validation = _build(tree, selector)
         payload = _canonical(snapshot)
         validation["snapshot_sha256"] = hashlib.sha256(payload).hexdigest()
         report = _canonical(validation)
-        directory.mkdir(parents=True, exist_ok=True)
-        with _output_directory(directory, args.repo) as fd:
-            for artifact in (snapshot_path, validation_path):
-                external_output_path(artifact, args.repo)
-            _replace_output(fd, snapshot_path.name, payload)
-            _replace_output(fd, validation_path.name, report)
+        _FILESYSTEM.publish(
+            args.output,
+            {"snapshot.json": payload, "validation.json": report},
+            lambda path: external_output_path(path, args.repo),
+        )
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     return 0
