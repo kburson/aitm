@@ -24,6 +24,17 @@ and exercises those checks with the installed wheel on Windows Server 2025.
 The private POSIX ACL, writer custody, and watch guarantees remain platform
 specific.
 
+The Windows wheel job observes a separate run of the unchanged NTFS
+tests. The observer launches its own Python process tree with Windows
+debug events and matches executable paths and hashes from loaded image
+handles. It records the selected Git engine, fixture phases, child exits, and
+late descendants. A calibration child calls absolute Git with an environment
+that omits Git trace settings. The calibration checks that a refused launch
+produces no image event and that a separate non-Git process is visible.
+Missing image identity, an incomplete lifetime, or inconsistent phase
+evidence leaves the receipt unqualified. The job uses the same Windows
+host and permissions for both NTFS runs.
+
 ## When to run a platform job
 
 The macOS and Windows workflows run on PRs that touch the implementation or

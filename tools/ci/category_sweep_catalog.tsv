@@ -1617,7 +1617,7 @@ packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retain
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retains_only_committed_history[before-commit]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_settlement_can_follow_a_coverage_first_v6_upgrade	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_partial_batch_keeps_prior_across_reopen_until_whole_batch_settles	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_stale_expected_prior_and_replaced_incarnation_are_refused	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_terminal_receipt_without_following_usage_requires_exact_scope_event	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_unfinished_native_turn_cannot_reserve_without_a_cursor	fast-unit	yes	yes
@@ -2273,6 +2273,8 @@ tools/board_sync/tests/test_local_sync.py::PublicationTests::test_reconciles_aga
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_replays_and_disjoint_changes_preserve_prior_result	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_single_includes_both_directions_while_batches_use_dependent_state	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_unselected_drift_is_not_propagated	fast-unit	yes	yes
+tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_reads_exact_fetched_planning_and_regular_blobs	fast-unit	yes	yes
+tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_selected_nonregular_mode_refuses_before_blob_read	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_archive_reader_requires_exact_members	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_artifact_digest_and_attempt_binding	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_authenticated_failure_survives_missing_job_and_artifact	fast-unit	yes	yes
@@ -2282,6 +2284,9 @@ tools/ci/tests/test_ci_advisory.py::test_empty_run_observation_reverifies_live_s
 tools/ci/tests/test_ci_advisory.py::test_exact_attempt_endpoint_change_prevents_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_jobs_without_artifact_is_incomplete	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_requires_exact_current_attempt	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_refuses_incomplete_typed_pagination	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_replays_typed_rest	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_incident_persists_typed_rest_provenance	local-integration	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_malformed_sibling_keeps_red	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_moving_trunk_invalidates_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_pending_does_not_look_like_green	fast-unit	yes	yes
@@ -2891,12 +2896,11 @@ tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[can
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[candidate.json\x00suffix]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[unexpected.json]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_symlink_and_overlarge_members	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_archive_rejects_tampered_subject_with_real_signature	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_archive_forwards_exact_subject_and_bundle_and_propagates_verifier_hold	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[1-2026-11-11T16:42:30Z-first attempt creation disagrees]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:25:47Z-rerun creation falls outside]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:50:35Z-rerun creation falls outside]	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_authentic_bootstrap_archive_verifies_as_its_own_signature	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_authentic_canonical_proof_passes_with_offline_signature	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_canonical_proof_projects_the_verified_evidence	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_bounded_command_rejects_overlarge_output_and_failure	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests	fast-unit	yes	yes
@@ -2939,6 +2943,14 @@ tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_job
 tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[remove]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_newer_pending_run_cannot_fall_back_to_signed_pass	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[timeout-trusted command timed out]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[byte-limit-trusted command output exceeds limit]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[command-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[missing-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[exit-trusted command failed]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[version-use pinned GitHub CLI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_uses_the_same_absolute_executable_after_path_changes	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:25:48Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:42:30Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_start_cannot_predate_original_run	fast-unit	yes	yes
@@ -2984,27 +2996,28 @@ tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_ho
 tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryRef]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryURI]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_wrong_cryptographically_verified_claim_holds[sourceRepositoryVisibilityAtSigning]	fast-unit	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_a_held_identity_can_still_expose_a_cross_story_conflict	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_bad_legacy_format_leaves_v1_observations_available	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_cross_story_overlap_holds_only_the_shared_time	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_legacy_admission_and_overlap_preserve_unaffected_direct_evidence	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_multiple_overlaps_leave_each_unaffected_fragment	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_pending_checkpoint_and_incomplete_evidence	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_replay_cannot_revive_an_identity_held_for_supersession	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_stable_observation_and_seed_overlap	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_unavailable_boundary_gets_a_gap_but_one_ended_boundary_remains_valid	local-integration	yes	yes
-tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_unsupported_supersession_holds_only_bound_target	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_ancestry_cycles_and_dependency_are_not_edges	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_excessively_nested_header_values_are_scoped_gaps	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_future_receipt_evidence_held	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_legacy_core_headers_and_direct_validator	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_legacy_seed_is_the_single_registered_exception	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_observation_must_not_occur_after_its_own_recording	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_offline_git_pins_and_regular_bounded_blobs	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_pinned_tree_and_receipt_registration	local-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_prospective_replay_cannot_revive_a_held_registration	systems-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_unsupported_envelopes_cannot_register_receipts	systems-integration	yes	yes
-tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_usage_schema_and_prospective_validation	systems-integration	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_a_held_identity_can_still_expose_a_cross_story_conflict	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_bad_legacy_format_leaves_v1_observations_available	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_cross_story_overlap_holds_only_the_shared_time	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_legacy_admission_and_overlap_preserve_unaffected_direct_evidence	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_multiple_overlaps_leave_each_unaffected_fragment	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_pending_checkpoint_and_incomplete_evidence	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_replay_cannot_revive_an_identity_held_for_supersession	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_stable_observation_and_seed_overlap	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_unavailable_boundary_gets_a_gap_but_one_ended_boundary_remains_valid	fast-unit	yes	yes
+tools/story_dashboard/tests/test_attribution.py::TimingAttribution::test_unsupported_supersession_holds_only_bound_target	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_ancestry_cycles_and_dependency_are_not_edges	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_excessively_nested_header_values_are_scoped_gaps	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_future_receipt_evidence_held	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_legacy_core_headers_and_direct_validator	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_legacy_seed_is_the_single_registered_exception	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_observation_must_not_occur_after_its_own_recording	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_offline_git_pins_and_regular_bounded_blobs	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_pinned_tree_and_receipt_registration	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_prospective_replay_cannot_revive_a_held_registration	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_unsupported_envelopes_cannot_register_receipts	fast-unit	yes	yes
+tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_usage_schema_and_prospective_validation	fast-unit	yes	yes
+tools/story_dashboard/tests/test_git_adapter.py::NativeDashboardGitTests::test_selected_runtime_reads_exact_path_mode_and_bytes	systems-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	systems-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_invalid_used_fields_fail_before_generating_html	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_malformed_detail_values_cannot_crash_a_disclosure	local-integration	yes	yes
@@ -3285,6 +3298,7 @@ packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refus
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback	local-integration	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage	local-integration	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_signer_uses_only_independently_pinned_custody_program	local-integration	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_binds_the_exact_control_facts_from_the_pinned_adapter	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_issue_read_refuses_partial_graphql_and_check_has_no_writer	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_issue_update_replays_only_the_bound_body_and_reads_it_back	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_named_reads_pin_workflow_history_jobs_and_checks	fast-unit	yes	yes
@@ -3314,3 +3328,8 @@ tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_r
 tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_retries[reply1-invalid-response]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_retries[reply2-provider]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_workflow_uses_only_reviewed_checkout_and_step_token	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_scoped_receipt_operations_require_leaf_names_before_io	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scan.py::test_transcript_directory_adapter_keeps_descriptor_and_native_spelling	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_installer_read_uses_selected_filesystem_and_rechecks_identity	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_link_read_is_relative_and_no_follow	local-integration	yes	yes
+packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes

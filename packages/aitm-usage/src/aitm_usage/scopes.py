@@ -1,8 +1,6 @@
 """Private command publication and source-ordered scope projection."""
 
-import fcntl
 import hmac
-import os
 import secrets
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager, nullcontext
@@ -10,12 +8,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, publish_noreplace
+from .host_fs import HostFilesystemError
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     ConflictError,
     Ledger,
     LedgerError,
     _check_acl,
+    _path_id,
     _pin_directory,
     _PinnedPath,
     _private,
@@ -184,16 +184,16 @@ def _private_child(
     parent.check()
     if create:
         try:
-            os.mkdir(name, 0o700, dir_fd=parent.fd)
+            _filesystem.make_directory_at(parent.fd, name)
         except FileExistsError:
             pass
         except OSError:
             raise LedgerError("Unable to create private inbox directory") from None
         else:
-            os.fsync(parent.fd)
+            _filesystem.sync(parent.fd)
     else:
         try:
-            os.stat(name, dir_fd=parent.fd, follow_symlinks=False)
+            _filesystem.entry_info(parent.fd, name)
         except FileNotFoundError:
             yield None
             return
@@ -206,29 +206,24 @@ def _private_child(
 def _publication(inbox: _PinnedPath) -> Iterator[None]:
     """Serialize publication with retirement, independently of the ledger lease."""
     inbox.check()
-    fcntl.flock(inbox.fd, fcntl.LOCK_EX)
-    try:
+    with _filesystem.publication_lock(inbox.fd):
         inbox.check()
         yield
         inbox.check()
-    finally:
-        fcntl.flock(inbox.fd, fcntl.LOCK_UN)
 
 
 def _read_private(directory: _PinnedPath, name: str) -> bytes | None:
     try:
-        fd = os.open(
-            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory.fd
-        )
+        fd = _filesystem.open_read_at(directory.fd, name)
     except FileNotFoundError:
         return None
-    with os.fdopen(fd, "rb") as handle:
-        info = os.fstat(fd)
+    with _filesystem.reader(fd) as handle:
+        info = _filesystem.descriptor_info(fd)
         _private(info)
         _check_acl(fd)
         data = handle.read(MAX_COMMAND_BYTES + 1)
-        if len(data) > MAX_COMMAND_BYTES or not os.path.samestat(
-            info, os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
+        if len(data) > MAX_COMMAND_BYTES or _path_id(info) != _path_id(
+            _filesystem.entry_info(directory.fd, name)
         ):
             raise LedgerError("Invalid private inbox file")
         directory.check()
@@ -271,6 +266,10 @@ def read_monitor_adoption(
         raise ScopeUnavailable("unavailable") from None
 
 
+def publish_noreplace(src_dir: int, src: str, dst_dir: int, dst: str) -> bool:
+    return _filesystem.publish_noreplace(src_dir, src, dst_dir, dst)
+
+
 def _publish(
     directory: _PinnedPath,
     name: str,
@@ -282,39 +281,32 @@ def _publish(
     """Publish fsynced bytes relative to a pinned private directory."""
     directory.check()
     temporary = f".publishing-{secrets.token_hex(16)}"
-    fd = os.open(
-        temporary,
-        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-        0o600,
-        dir_fd=directory.fd,
-    )
+    fd = _filesystem.create_file_at(directory.fd, temporary)
     try:
-        with os.fdopen(fd, "wb") as handle:
-            os.fchmod(fd, 0o600)
-            _private(os.fstat(fd))
+        with _filesystem.writer(fd) as handle:
+            _filesystem.enforce_file_mode(fd)
+            _private(_filesystem.descriptor_info(fd))
             _check_acl(fd)
             handle.write(data)
             handle.flush()
-            os.fsync(fd)
+            _filesystem.sync(fd)
         directory.check()
         if before_commit is not None:
             before_commit()
         if replace_pending:
-            os.replace(
-                temporary, name, src_dir_fd=directory.fd, dst_dir_fd=directory.fd
-            )
+            _filesystem.replace_entry_at(directory.fd, temporary, name)
         else:
             try:
                 if not publish_noreplace(directory.fd, temporary, directory.fd, name):
                     return False
             except HostFilesystemError:
                 raise LedgerError("Unable to publish private inbox file") from None
-        os.fsync(directory.fd)
+        _filesystem.sync(directory.fd)
         directory.check()
         return True
     finally:
         try:
-            os.unlink(temporary, dir_fd=directory.fd)
+            _filesystem.unlink_entry_at(directory.fd, temporary)
         except FileNotFoundError:
             pass
 
@@ -480,8 +472,8 @@ def _acknowledge(
             ):
                 raise ConflictError("Inbox acknowledgment path changed")
         if final:
-            os.unlink(name, dir_fd=inbox.fd)
-            os.fsync(inbox.fd)
+            _filesystem.unlink_entry_at(inbox.fd, name)
+            _filesystem.sync(inbox.fd)
 
 
 def _read_publications(inbox: _PinnedPath, ledger: Ledger) -> _InboxSnapshot:
@@ -490,7 +482,7 @@ def _read_publications(inbox: _PinnedPath, ledger: Ledger) -> _InboxSnapshot:
     invalid = 0
     halted = False
     orders = set()
-    for name in os.listdir(inbox.fd):
+    for name in _filesystem.list_entries(inbox.fd):
         if name.startswith(".") or not name.endswith(".json"):
             continue
         publication = None

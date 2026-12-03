@@ -89,6 +89,12 @@ def _check_linux_acl(target: Path | int) -> None:
             raise HostFilesystemError("Unsafe private ACL")
 
 
+def _leaf_name(name: str) -> str:
+    if name in ("", ".", "..") or "/" in name or "\0" in name:
+        raise ValueError("Private filesystem requires a canonical entry name")
+    return name
+
+
 class PrivateFilesystem:
     """Native ACL and descriptor operations for authorized private paths."""
 
@@ -165,9 +171,15 @@ class PrivateFilesystem:
 
     def open_read(self, path: Path) -> int:
         with self._parent(path) as parent:
-            return os.open(
-                path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
-            )
+            return self.open_read_at(parent, path.name)
+
+    @staticmethod
+    def open_read_at(directory: int, name: str) -> int:
+        return os.open(
+            _leaf_name(name),
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+            dir_fd=directory,
+        )
 
     def open_lease(self, path: Path, *, create: bool) -> tuple[int, bool]:
         flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -183,12 +195,65 @@ class PrivateFilesystem:
 
     def create_file(self, path: Path) -> int:
         with self._parent(path) as parent:
-            return os.open(
-                path.name,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                0o600,
-                dir_fd=parent,
-            )
+            return self.create_file_at(parent, path.name)
+
+    @staticmethod
+    def create_file_at(directory: int, name: str) -> int:
+        return os.open(
+            _leaf_name(name),
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            0o600,
+            dir_fd=directory,
+        )
+
+    @staticmethod
+    def entry_info(directory: int, name: str) -> os.stat_result:
+        return os.stat(_leaf_name(name), dir_fd=directory, follow_symlinks=False)
+
+    @staticmethod
+    def entry_link_at(directory: int, name: str) -> str:
+        return os.readlink(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
+    def is_executable(path: Path) -> bool:
+        return os.access(path, os.X_OK)
+
+    @staticmethod
+    def make_directory_at(directory: int, name: str) -> None:
+        os.mkdir(_leaf_name(name), 0o700, dir_fd=directory)
+
+    @staticmethod
+    def replace_entry_at(directory: int, source: str, destination: str) -> None:
+        os.replace(
+            _leaf_name(source),
+            _leaf_name(destination),
+            src_dir_fd=directory,
+            dst_dir_fd=directory,
+        )
+
+    @staticmethod
+    def unlink_entry_at(directory: int, name: str) -> None:
+        os.unlink(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
+    def list_entries(directory: int) -> tuple[str, ...]:
+        return tuple(os.listdir(directory))
+
+    @staticmethod
+    @contextmanager
+    def publication_lock(directory: int) -> Iterator[None]:
+        """Hold the blocking publication mutex on an already pinned directory."""
+        try:
+            import fcntl
+        except ImportError:
+            raise HostFilesystemError(
+                "Private filesystem locking is unavailable"
+            ) from None
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(directory, fcntl.LOCK_UN)
 
     @staticmethod
     def lock_lease(fd: int) -> None:

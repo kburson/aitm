@@ -237,6 +237,51 @@ def test_publication_requires_leaf_names(monkeypatch, target):
     resolve_rename.assert_not_called()
 
 
+def test_native_installer_link_read_is_relative_and_no_follow(tmp_path):
+    target = tmp_path / "pinned interpreter"
+    target.write_bytes(b"interpreter fixture")
+    target.chmod(0o600)
+    link = tmp_path / "python"
+    link.symlink_to(target.name)
+    filesystem = host_fs.PrivateFilesystem()
+
+    with _pin_directory(tmp_path) as directory:
+        assert filesystem.entry_link_at(directory.fd, link.name) == target.name
+        with pytest.raises(OSError) as error:
+            filesystem.open_read_at(directory.fd, link.name)
+        assert error.value.errno == errno.ELOOP
+        assert not filesystem.is_executable(target)
+        target.chmod(0o700)
+        assert filesystem.is_executable(target)
+
+
+def test_scoped_receipt_operations_require_leaf_names_before_io(monkeypatch):
+    def unexpected_io(*args, **kwargs):
+        pytest.fail("unconfined entry reached native filesystem")
+
+    operations = {
+        operation: unexpected_io
+        for operation in ("open", "stat", "mkdir", "replace", "unlink", "readlink")
+    }
+    monkeypatch.setattr(host_fs, "os", SimpleNamespace(**operations))
+    filesystem = host_fs.PrivateFilesystem()
+    for name in ("", ".", "..", "/foreign", "child/entry", "foo\0bar"):
+        for operation in (
+            filesystem.open_read_at,
+            filesystem.create_file_at,
+            filesystem.entry_info,
+            filesystem.entry_link_at,
+            filesystem.make_directory_at,
+            filesystem.unlink_entry_at,
+        ):
+            with pytest.raises(ValueError, match="entry name"):
+                operation(11, name)
+        with pytest.raises(ValueError, match="entry name"):
+            filesystem.replace_entry_at(11, "staged", name)
+        with pytest.raises(ValueError, match="entry name"):
+            filesystem.replace_entry_at(11, name, "destination")
+
+
 def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatch):
     def refused(*args):
         ctypes.set_errno(errno.EACCES)
@@ -251,19 +296,20 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     monkeypatch.setattr(scopes, "_private", Mock())
     monkeypatch.setattr(scopes, "_check_acl", Mock())
     monkeypatch.setattr(
-        scopes,
+        host_fs,
         "os",
         SimpleNamespace(
-            O_WRONLY=os.O_WRONLY,
-            O_CREAT=os.O_CREAT,
-            O_EXCL=os.O_EXCL,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_stage,
-            fdopen=Mock(return_value=nullcontext(file)),
-            fchmod=Mock(),
-            fstat=Mock(),
-            fsync=Mock(),
-            unlink=unlink,
+            **(
+                vars(os)
+                | dict(
+                    open=open_stage,
+                    fdopen=Mock(return_value=nullcontext(file)),
+                    fchmod=Mock(),
+                    fstat=Mock(),
+                    fsync=Mock(),
+                    unlink=unlink,
+                )
+            )
         ),
     )
     with pytest.raises(LedgerError, match="Unable to publish private inbox file"):
