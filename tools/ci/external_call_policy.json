@@ -343,7 +343,6 @@
     ["tools/board_sync/blocked_by.py", "GitHub.graphql", "gh", "931194a244c5333a8ed63f944d97a774b8c91b134b94ef5748117e5f7a2b0b8e"],
     ["tools/board_sync/blocked_by.py", "command", "process", "d4db4dacef76cc67905139127bb10fa30316adeb713c1dbcb58859590db6c9c5"],
     ["tools/board_sync/blocked_by.py", "git", "git", "7f3258bf1c659c3c0b57f34399f9703acc37cef13da431b34031bdafdec0b9eb"],
-    ["tools/board_sync/planning-relay.yml", "dispatch/Dispatch to the default branch", "gh", "67e5e07a249293321a834592e11016cb5f19aeaf486c8923e13611fe9b0142fc"],
     ["tools/ci/category_sweep.py", "collect_profiles", "filesystem", "3a711689b15f01cc5450f2b93931ce807b5437312886afe42941c9a14ab6079d"],
     ["tools/ci/category_sweep.py", "git", "git", "385bdeffa66cf80c55c78c1b21a71517cb5456e8ef808aa0f0ae1f9fef99f5dc"],
     ["tools/ci/category_sweep.py", "git", "process", "385bdeffa66cf80c55c78c1b21a71517cb5456e8ef808aa0f0ae1f9fef99f5dc"],
