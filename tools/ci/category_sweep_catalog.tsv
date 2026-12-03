@@ -1484,7 +1484,7 @@ packages/aitm-usage/tests/test_monitor_inventory.py::test_midcycle_key_identity_
 packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_audits_actual_selected_route	systems-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_previously_cached_origin_reauthenticates_if_clock_is_racy_or_future[-1]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_previously_cached_origin_reauthenticates_if_clock_is_racy_or_future[1000000]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_inventory.py::test_replaced_approved_root_never_reuses_a_warm_origin	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_inventory.py::test_replaced_approved_root_never_reuses_a_warm_origin	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_superseded_directory_witness_holds_catalog_without_staging[during-walk]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_superseded_directory_witness_holds_catalog_without_staging[nested-revalidation]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_superseded_directory_witness_holds_catalog_without_staging[root-revalidation]	fast-unit	yes	yes
@@ -1742,7 +1742,7 @@ packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physic
 packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physical_custody_cannot_approve_or_read[foreign-installation-directory]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physical_custody_cannot_approve_or_read[foreign-profile-root]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physical_custody_cannot_approve_or_read[missing-installation]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physical_custody_cannot_approve_or_read[replaced-approved-directory]	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physical_custody_cannot_approve_or_read[replaced-approved-directory]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_qualification.py::test_unqualified_physical_custody_cannot_approve_or_read[replaced-profile-root]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_claude_coverage_gap_cannot_escape_before_recovery_fsync	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_fence_refuses_an_unwitnessed_older_candidate[False]	fast-unit	yes	yes
@@ -3346,6 +3346,9 @@ tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_restores_pre
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_stages_exact_files_and_refuses_alias_and_partial_output	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_file_check_sandbox_copies_only_regular_confined_sources	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_rejects_raced_membership_and_replaced_inode	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_qualification.py::test_native_qualification_refuses_swapped_directories_with_unchanged_sqlite	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_inventory.py::test_grok_inventory_routes_selected_stream_and_refreshes_fake_sideband	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[unchanged]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[target-moved]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[merge-moved]	fast-unit	yes	yes
