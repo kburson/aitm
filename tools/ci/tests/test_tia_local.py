@@ -425,10 +425,13 @@ def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
     monkeypatch.setattr(local._Copy, "verify", lambda self: None)
     monkeypatch.setattr(local, "_freeze", lambda snapshot, root: copy)
     monkeypatch.setattr(local, "_RUNTIME_FILESYSTEM", filesystem, raising=False)
-    monkeypatch.setattr(local.shutil, "which", lambda name: "/fixture/uv")
+    monkeypatch.setattr(
+        local.UvRuntime, "installed", lambda: local.UvRuntime(Path("/fixture/uv"))
+    )
     launches = []
 
-    def capture(argv, *, cwd, env):
+    def capture(argv, *, cwd, env, **options):
+        assert options["check"] is False
         launches.append((argv, cwd, env))
         stdout = (
             os.fsencode(reported_cache) + b"\n"
@@ -437,7 +440,7 @@ def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
         )
         return subprocess.CompletedProcess(argv, 0, stdout, b"")
 
-    monkeypatch.setattr(local, "_capture", capture)
+    monkeypatch.setattr(subprocess, "run", capture)
     runtime = local._prepare(object(), directory, inspected_checkout=checkout)
     assert runtime.source.entries == cache_paths
     invocation = runtime.pytest("ci-helpers", ("tests/test_policy.py",), collect=False)
@@ -456,6 +459,7 @@ def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
         ("task", (directory, "ci-helpers"), {"collect": False, "private_temp": True}),
         ("receipt", (task_files,), {}),
     ]
+    assert filesystem_calls[-1][1][0] is task_files
     assert launches[2][1] == source
     assert launches[2][2]["AITM_CI_PYTEST_EVIDENCE"] == str(task_files.receipt)
     assert launches[2][2]["TMPDIR"] == str(task_files.private)
@@ -574,7 +578,8 @@ def test_capability_probe_does_not_execute_checkout_python(monkeypatch):
     probe = Mock()
     command = Mock(side_effect=AssertionError("workflow started a process"))
     monkeypatch.setattr(local, "_FILESYSTEM", SimpleNamespace(probe_capabilities=probe))
-    monkeypatch.setattr(local, "_capture", command)
+    monkeypatch.setattr(local.UvRuntime, "installed", command)
+    monkeypatch.setattr(local.PytestRuntime, "run_snapshot", command)
 
     local._capabilities(private)
 
