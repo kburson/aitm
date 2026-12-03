@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 667
 title: "[External adapters H01] Provide bounded GitHub REST and GraphQL transport"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/667"
 parent: 642
 children: []
 blocking: [668, 669, 671, 673, 674, 678]
 blocked-by: [645]
 created: "2026-12-02T14:36:57Z"
-updated: "2026-12-03T03:15:57Z"
+updated: "2026-12-03T03:38:43Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: tools/ci/verify_pr.py, tools/board_sync/blocked_by.py, tools/
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
