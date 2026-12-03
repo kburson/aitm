@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 819
 title: "[External adapters H02 replay controls follow-up] Read trusted CI replay controls through selected filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/819"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [777]
 created: "2026-12-03T12:19:08Z"
-updated: "2026-12-03T12:30:12Z"
+updated: "2026-12-03T12:35:09Z"
 estimate: {"agent-hours": 2.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
