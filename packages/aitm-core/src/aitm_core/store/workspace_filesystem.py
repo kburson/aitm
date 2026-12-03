@@ -44,7 +44,14 @@ class WorkspaceFilesystem(Protocol):
 
 class PosixWorkspaceFilesystem:
     @contextmanager
-    def _parent(self, root: Path, path: str, *, create: bool = False):
+    def _parent(
+        self,
+        root: Path,
+        path: str,
+        *,
+        create: bool = False,
+        directory_mode: int = 0o777,
+    ):
         if sys.platform not in {"darwin", "linux"}:
             raise OSError(errno.ENOTSUP, "Confined workspace IO is unavailable")
         parts = PurePosixPath(repository_path(path)).parts
@@ -55,7 +62,7 @@ class PosixWorkspaceFilesystem:
             for part in parts[:-1]:
                 if create:
                     with suppress(FileExistsError):
-                        os.mkdir(part, dir_fd=area)
+                        os.mkdir(part, directory_mode, dir_fd=area)
                 area = os.open(part, flags, dir_fd=area)
                 stack.callback(os.close, area)
             yield area, parts[-1]

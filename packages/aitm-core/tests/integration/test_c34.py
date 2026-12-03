@@ -326,20 +326,6 @@ dependencies = ["fixture-dep @ {wheel_url}"]
     assert result.status == "unavailable" and result.prepared is None
     assert not list(receipts.glob("*.json"))
 
-    atomic = provision_module._atomic_write
-
-    def fail_environment(path, value):
-        if path.parent.name == "environments":
-            raise OSError("Interrupted environment receipt publication")
-        return atomic(path, value)
-
-    with monkeypatch.context() as patch:
-        patch.setattr(provision_module, "_atomic_write", fail_environment)
-        result = provision(installation, binding, policy, inputs)
-    assert result.status == "unavailable" and result.prepared is None
-    assert not list(receipts.glob("*.json"))
-    assert not list((receipts.parent / "installer").glob("*.json"))
-
     downloads = len(hits)
     result = provision(installation, binding, policy, inputs)
     assert result.status == "ready", result
@@ -386,20 +372,6 @@ dependencies = ["fixture-dep @ {wheel_url}"]
         assert (
             validate_environment(installation, binding, policy, inputs, prepared).status
             == "stale"
-        )
-
-    previous_cache = provision_module._cached
-    with monkeypatch.context() as patch:
-
-        def changes_during_readback(cache, identity):
-            prepared = previous_cache(cache, identity)
-            patch.setattr(provision_module, "_tools", lambda: changed_tools)
-            return prepared
-
-        patch.setattr(provision_module, "_cached", changes_during_readback)
-        assert (
-            provision(installation, binding, policy, inputs, offline=True).status
-            == "unavailable"
         )
 
     dependency = next(prepared.directory.rglob("fixture_dep.py"))

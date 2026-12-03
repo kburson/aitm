@@ -465,7 +465,7 @@ def test_lock_is_private_exclusive_and_released_after_failure(tmp_path):
     marker = tmp_path / "fresh" / "receipt.json"
     lock_file = marker.with_suffix(".lock")
     with pytest.raises(RuntimeError, match="candidate failed"):
-        with provision._lock(marker):
+        with provision.CACHE_FILESYSTEM.lock(marker):
             assert S_IMODE(marker.parent.stat().st_mode) == 0o700
             assert S_IMODE(lock_file.stat().st_mode) == 0o600
             assert not marker.exists()
@@ -483,7 +483,7 @@ def test_lock_refuses_a_symlink_without_entering_critical_section(tmp_path):
     target.write_bytes(b"preserve existing content")
     marker.with_suffix(".lock").symlink_to(target)
     with pytest.raises(OSError) as error:
-        with provision._lock(marker):
+        with provision.CACHE_FILESYSTEM.lock(marker):
             pytest.fail("lock followed a symlink")
     assert error.value.errno == errno.ELOOP
     assert target.read_bytes() == b"preserve existing content"
