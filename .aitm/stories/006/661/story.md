@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 661
 title: "[External adapters F05] Put Usage private paths and ACLs behind the host adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/661"
 parent: 642
 children: []
 blocking: [664, 666, 692]
 blocked-by: [647]
 created: "2026-12-02T14:36:53Z"
-updated: "2026-12-03T04:29:57Z"
+updated: "2026-12-03T05:17:12Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-usage/src/aitm_usage/host_fs.py, packages/aitm-
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
