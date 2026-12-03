@@ -322,6 +322,209 @@ def test_rest_rejects_gh_repository_placeholders():
     assert runner.calls == []
 
 
+def test_sweep_issue_update_replays_only_the_bound_body_and_reads_it_back():
+    import scheduled_sweep_flag as sweep
+
+    binding = {"issue_number": 999, "issue_id": 1000, "activation_floor": sweep.FLOOR}
+    initial = sweep.render_body(None)
+    record = {
+        "schema": sweep.SCHEMA,
+        "state": "active",
+        "run": {
+            "repository_id": sweep.REPO_ID,
+            "workflow_id": sweep.WORKFLOW_ID,
+            "run_id": 42,
+            "run_number": 5,
+            "run_attempt": 1,
+            "head_sha": "a" * 40,
+            "conclusion": "failure",
+            "result_at": "2026-11-21T04:07:11Z",
+        },
+    }
+    revised = sweep.render_body(record)
+
+    def issue(body):
+        return response(
+            json.dumps(
+                {
+                    "data": {
+                        "repository": {
+                            "nameWithOwner": sweep.REPO,
+                            "databaseId": sweep.REPO_ID,
+                            "issue": {
+                                "number": 999,
+                                "databaseId": 1000,
+                                "state": "OPEN",
+                                "title": sweep.TITLE,
+                                "body": body,
+                                "lastEditedAt": None,
+                                "editor": {"__typename": "Bot", "databaseId": 222},
+                            },
+                        }
+                    }
+                }
+            ).encode()
+        )
+
+    github_responses = Runner(issue(initial), response(b"{}"), issue(revised))
+    github = sweep.SweepGitHub(
+        "/fixture/gh", sweep.REPO, TOKEN, runner=github_responses
+    )
+    store = sweep.IssueStore(github, binding, writable=True)
+    assert store.read() == sweep.Snapshot(initial, None, 222, None)
+    store.write(revised)
+    assert store.read() == sweep.Snapshot(revised, None, 222, record)
+
+    assert [(argv[6], argv[7:]) for argv, *_ in github_responses.calls] == [
+        ("POST", ("--input", "-", "--", "graphql")),
+        ("PATCH", ("--input", "-", "--", "repos/kburson/aitm/issues/999")),
+        ("POST", ("--input", "-", "--", "graphql")),
+    ]
+    payloads = [json.loads(body) for _, body, *_ in github_responses.calls]
+    assert payloads == [
+        {"query": sweep.ISSUE_QUERY, "variables": {"number": 999}},
+        {"body": revised},
+        {"query": sweep.ISSUE_QUERY, "variables": {"number": 999}},
+    ]
+    assert all(reply[-1] == 65536 for reply in github_responses.calls)
+
+
+@pytest.mark.parametrize(
+    ("provider_reply", "expected"),
+    [
+        (response(b'{"id":42}'), {"id": 42}),
+        (response(status=404, returncode=1), None),
+        (response(status=404), "hold"),
+        (response(b"{}" * 32768, status=404, returncode=1), "hold"),
+        (response(status=403, returncode=1), "hold"),
+        (response(b'{"id":42}', status=201), "hold"),
+        (response(b"[]"), "hold"),
+        (ProcessOutput(1, b"not an HTTP reply"), "hold"),
+    ],
+)
+def test_sweep_original_attempt_distinguishes_missing_from_unexpected_replies(
+    provider_reply, expected
+):
+    import scheduled_sweep_flag as sweep
+
+    runner = Runner(provider_reply)
+    github = sweep.SweepGitHub("/fixture/gh", sweep.REPO, TOKEN, runner=runner)
+    if expected == "hold":
+        with pytest.raises(sweep.Hold, match="cached attempt unavailable"):
+            github.optional_attempt(42)
+    else:
+        assert github.optional_attempt(42) == expected
+
+    [(argv, body, credentials, timeout, limit)] = runner.calls
+    assert argv == (
+        "/fixture/gh",
+        "api",
+        "--hostname",
+        "github.com",
+        "--include",
+        "--method",
+        "GET",
+        "--",
+        "repos/kburson/aitm/actions/runs/42/attempts/1",
+    )
+    assert body is None
+    assert credentials["GH_TOKEN"] == TOKEN and TOKEN not in argv
+    assert 0 < timeout <= 30 and limit == 65536
+
+
+def test_sweep_issue_read_refuses_partial_graphql_and_check_has_no_writer():
+    import scheduled_sweep_flag as sweep
+
+    runner = Runner(response(b'{"data":{},"errors":[{"message":"partial"}]}'))
+    github = sweep.SweepGitHub("/fixture/gh", sweep.REPO, TOKEN, runner=runner)
+    store = sweep.IssueStore(github, {"issue_number": 999})
+    with pytest.raises(sweep.Hold, match="advisory issue query failed"):
+        store.read()
+    with pytest.raises(sweep.Hold, match="advisory write is unavailable"):
+        store.write("body")
+    assert len(runner.calls) == 1
+
+
+def test_sweep_named_reads_pin_workflow_history_jobs_and_checks():
+    import scheduled_sweep_flag as sweep
+
+    start = sweep.utc_timestamp("2026-11-21T04:00:00Z")
+    end = sweep.utc_timestamp("2026-11-21T05:00:00Z")
+    routes = (
+        "actions/workflows/425235652/runs"
+        "?event=schedule&branch=trunk"
+        "&created=2026-11-21T04%3A00%3A00Z..2026-11-21T05%3A00%3A00Z"
+    )
+    history_page = f"{routes}&per_page=100"
+    contents = f"contents/.github/workflows/category-full-sweep.yml?ref={'a' * 40}"
+    runner = Runner(
+        response(b'{"id":1450406435}'),
+        response(b'{"id":425235652}'),
+        response(b'{"total_count":2}'),
+        response(
+            b'{"total_count":2,"workflow_runs":[{"id":41}]}',
+            headers=(
+                (
+                    "Link",
+                    f'<https://api.github.com/repositories/1450406435/{history_page}&page=2>; rel="next"',
+                ),
+            ),
+        ),
+        response(b'{"total_count":2,"workflow_runs":[{"id":42}]}'),
+        response(b'{"id":42}'),
+        response(b'{"type":"file"}'),
+        response(b'{"total_count":1,"jobs":[{"id":50}]}'),
+        response(b'{"id":16}'),
+        response(b'{"id":50}'),
+    )
+    github = sweep.SweepGitHub("/fixture/gh", sweep.REPO, TOKEN, runner=runner)
+    assert github.repository() == {"id": 1450406435}
+    assert github.workflow() == {"id": 425235652}
+    assert github.history_count(start, end) == 2
+    assert github.history_runs(start, end) == [{"id": 41}, {"id": 42}]
+    assert github.original_attempt(42) == {"id": 42}
+    assert github.workflow_content("a" * 40) == {"type": "file"}
+    assert github.attempt_jobs(42) == [{"id": 50}]
+    assert github.check_suite(16) == {"id": 16}
+    assert github.check_run(50) == {"id": 50}
+
+    assert [call[0][-1] for call in runner.calls] == [
+        "repos/kburson/aitm",
+        *[
+            f"repos/kburson/aitm/{endpoint}"
+            for endpoint in (
+                "actions/workflows/425235652",
+                f"{routes}&per_page=1",
+                history_page,
+                f"{history_page}&page=2",
+                "actions/runs/42/attempts/1",
+                contents,
+                "actions/runs/42/attempts/1/jobs?per_page=100",
+                "check-suites/16",
+                "check-runs/50",
+            )
+        ],
+    ]
+    assert all(
+        call[0][6:8] == ("GET", "--") and call[1] is None for call in runner.calls
+    )
+
+
+def test_sweep_refuses_wrong_repo_target_and_unconfirmed_update():
+    import scheduled_sweep_flag as sweep
+
+    runner = Runner(response(b'{"message":"private"}', status=503, returncode=1))
+    with pytest.raises(sweep.Hold, match="repository binding disagrees"):
+        sweep.SweepGitHub("/fixture/gh", REPOSITORY, TOKEN, runner=runner)
+    assert not runner.calls
+
+    github = sweep.SweepGitHub("/fixture/gh", sweep.REPO, TOKEN, runner=runner)
+    with pytest.raises(sweep.Hold, match="update could not be confirmed") as error:
+        github.update_issue_body(999, "revised")
+    assert "private" not in str(error.value)
+    assert len(runner.calls) == 1
+
+
 def test_paginated_deadline_applies_across_requests(monkeypatch):
     clock = iter((10, 11, 21))
     monkeypatch.setattr("github_transport.time.monotonic", lambda: next(clock))

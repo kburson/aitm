@@ -416,8 +416,12 @@ def restore_boundary(monkeypatch):
         assert pin is pins[_ROOT] and names == tuple(authority)
         return stored.authority
 
-    def public_swap(project, staged):
+    def public_swap(project, staged, original):
         assert (project, staged) == (pins[_ROOT], pins[_STAGING])
+        assert original == (
+            pins[_ROOT / backup.STORE_NAME].identities[-1],
+            pins[_STAGING / backup.STORE_NAME].identities[-1],
+        )
         assert held == {"project", "writer", "publication"}, (
             "swap escaped a restore guard"
         )
@@ -434,7 +438,7 @@ def restore_boundary(monkeypatch):
         "_lease": writer_lease,
         "_pin_directory": lambda path: nullcontext(pins[path]),
         "_require_outside": outside,
-        "TemporaryDirectory": lambda **_: nullcontext(str(_STAGING)),
+        "_restore_staging": lambda root: nullcontext(_STAGING),
         "_state_files": lambda path: stored.files[path],
         "_verify_bundle": verify_bundle,
         "_authority": read_authority,
