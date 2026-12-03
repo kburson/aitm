@@ -2343,50 +2343,50 @@ tools/ci/tests/test_ci_scheduled_shadow.py::test_scheduled_shadow_warning_and_ex
 tools/ci/tests/test_ci_scheduled_shadow.py::test_timely_active_run_past_slot_grace_remains_pending	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_unregistered_job_can_still_be_pending	fast-unit	yes	yes
 tools/ci/tests/test_cli_evidence.py::test_usage_console_help	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_accepts_current_schema_documents	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_accepts_current_schema_documents	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_checks_only_tracked_files_and_reports_typescript_not_applicable	systems-integration	yes	yes
 tools/ci/tests/test_file_checks.py::test_git_subdirectory_cannot_narrow_tracked_scope	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""devDependencies"": {""typescript"": ""5""}}]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""main"": ""./src/index.ts""}]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""module"": ""./src/index.tsx""}]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""scripts"": {""typecheck"": ""tsc --noEmit""}}]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""typings"": ""dist/index.d.ts""}]"	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.cts-export const answer = 42;]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.mts-export const answer = 42;]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.ts-export const answer = 42;]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.tsx-export const answer = 42;]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/tsconfig.build.json-{}]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/tsconfig.json-{}]	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[tools/ci/file-lint/unrelated/package.json-{""peerDependencies"": {""typescript"": ""*""}}]"	systems-integration	yes	yes
+"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""devDependencies"": {""typescript"": ""5""}}]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""main"": ""./src/index.ts""}]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""module"": ""./src/index.tsx""}]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""scripts"": {""typecheck"": ""tsc --noEmit""}}]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/package.json-{""typings"": ""dist/index.d.ts""}]"	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.cts-export const answer = 42;]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.mts-export const answer = 42;]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.ts-export const answer = 42;]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/src/index.tsx-export const answer = 42;]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/tsconfig.build.json-{}]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[packages/web/tsconfig.json-{}]	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_holds_for_product_typescript_without_a_required_lane[tools/ci/file-lint/unrelated/package.json-{""peerDependencies"": {""typescript"": ""*""}}]"	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_missing_linter_fails_when_files_are_applicable	systems-integration	yes	yes
 tools/ci/tests/test_file_checks.py::test_missing_tracked_file_cannot_be_silently_skipped	systems-integration	yes	yes
 tools/ci/tests/test_file_checks.py::test_non_git_root_fails_closed	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[data/copied-policy.json-{""schema"": ""aitm.ci-policy/v1""}-policy]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[data/copied-receipt.json-{""schema"": ""aitm-usage-activation/v1""}-activation receipt]"	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[packages/aitm-usage/src/aitm_usage/rates/2026-11-09.json-{}-rate card]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[packages/aitm-usage/tests/fixtures/activation/receipt.json-{}-activation receipt]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[tools/ci/policy.json-{}-policy]	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[\xff\xfe{\x00""\x00a\x00""\x00:\x00 \x001\x00}\x00-utf-8]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": ""\xff""}-utf-8]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": -Infinity}-nonfinite]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": 1,}-invalid json]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": Infinity}-nonfinite]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": [NaN]}-nonfinite]"	systems-integration	yes	yes
-"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""nested"": {""a"": 1, ""a"": 2}}-duplicate]"	systems-integration	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[data/copied-policy.json-{""schema"": ""aitm.ci-policy/v1""}-policy]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[data/copied-receipt.json-{""schema"": ""aitm-usage-activation/v1""}-activation receipt]"	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[packages/aitm-usage/src/aitm_usage/rates/2026-11-09.json-{}-rate card]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[packages/aitm-usage/tests/fixtures/activation/receipt.json-{}-activation receipt]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_refuses_json_that_disagrees_with_its_schema[tools/ci/policy.json-{}-policy]	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[\xff\xfe{\x00""\x00a\x00""\x00:\x00 \x001\x00}\x00-utf-8]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": ""\xff""}-utf-8]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": -Infinity}-nonfinite]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": 1,}-invalid json]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": Infinity}-nonfinite]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""a"": [NaN]}-nonfinite]"	fast-unit	yes	yes
+"tools/ci/tests/test_file_checks.py::test_refuses_new_malformed_tracked_json_even_in_fixture_directory[{""nested"": {""a"": 1, ""a"": 2}}-duplicate]"	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_refuses_nonzero_linter_result_and_surfaces_diagnostics[markdownlint-doc.md]	systems-integration	yes	yes
 tools/ci/tests/test_file_checks.py::test_refuses_nonzero_linter_result_and_surfaces_diagnostics[yamllint-.github/workflows/broken.yaml]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_refuses_rate_card_version_that_disagrees_with_its_filename	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_reports_typescript_detection_even_when_config_json_is_invalid	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_tooling_manifest_still_requires_strict_json	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_refuses_rate_card_version_that_disagrees_with_its_filename	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_reports_typescript_detection_even_when_config_json_is_invalid	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_tooling_manifest_still_requires_strict_json	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_yaml_directive_shaped_block_content_is_left_to_yamllint	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16-be]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16-le]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-32-be]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-32-le]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-32]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-8-sig]	systems-integration	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-8]	systems-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16-be]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16-le]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-16]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-32-be]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-32-le]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-32]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-8-sig]	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-8]	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_cache_key_is_exact_and_rejects_unsafe_values	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_changed_consumers_and_moves_force_full	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_compare_limit_cannot_narrow_the_suite	local-integration	yes	yes
@@ -2645,8 +2645,6 @@ tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_refuses_selected_ru
 tools/ci/tests/test_tia_local.py::test_bad_base_ref_reports_unavailable	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_candidate_collection_that_mutates_copy_is_refused	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	systems-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_copy_recreates_a_relative_symlink_in_its_own_directory	local-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_frozen_copy_rejects_changed_bytes_and_added_inputs	local-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_local_dirty_snapshot_never_mints_hosted_proof	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_missing_child_is_not_a_local_pass	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_native_fixtures_avoid_the_shared_temporary_ancestor	local-integration	yes	yes
@@ -3017,18 +3015,17 @@ tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_prospective_
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_unsupported_envelopes_cannot_register_receipts	fast-unit	yes	yes
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_usage_schema_and_prospective_validation	fast-unit	yes	yes
 tools/story_dashboard/tests/test_git_adapter.py::NativeDashboardGitTests::test_selected_runtime_reads_exact_path_mode_and_bytes	systems-integration	yes	yes
-tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	systems-integration	yes	yes
+tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_invalid_used_fields_fail_before_generating_html	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_malformed_detail_values_cannot_crash_a_disclosure	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_offline_render_and_escaped_evidence	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_unknown_nested_fields_cannot_copy_private_exports_to_html	local-integration	yes	yes
-tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_atomic_output_stays_bound_to_checked_directory	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_bad_pin_and_duplicate_usage_selector_keys_fail_before_output	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_commit_source_links_are_canonical	fast-unit	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_estimate_basis_comes_from_its_exact_event	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_only_eligible_events_advance_progress	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_output_rejects_worktrees_and_artifact_symlinks	systems-integration	yes	yes
-tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_rebuild_seed_snapshot_byte_for_byte	systems-integration	yes	yes
+tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_rebuild_seed_snapshot_byte_for_byte	fast-unit	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_selected_usage_keeps_exact_decimal_and_independent_cutoff	systems-integration	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_backlog_and_ready_for_plan_can_have_all_phase_age	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_calibration_requires_exact_estimate_scope_and_complete_actual	fast-unit	yes	yes
@@ -3343,4 +3340,10 @@ packages/aitm-usage/tests/test_scan.py::test_snapshot_prefix_reader_bounds_each_
 packages/aitm-usage/tests/test_scan.py::test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes	local-integration	yes	yes
 packages/aitm-usage/tests/test_install.py::test_native_backup_bundle_bytes_and_symlink_refusal	local-integration	yes	yes
 packages/aitm-usage/tests/test_install.py::test_backup_verification_keeps_selected_descriptor_ownership	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_keeps_rename_bound_to_pinned_directory	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_refuses_directory_replaced_after_staging	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_restores_previous_set_if_second_rename_fails	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_stages_exact_files_and_refuses_alias_and_partial_output	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_file_check_sandbox_copies_only_regular_confined_sources	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement	local-integration	yes	yes
 packages/aitm-usage/tests/test_export.py::test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesystem	fast-unit	yes	yes
