@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 688
 title: "[External adapters R10] Narrow pytest and xdist launcher contracts"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/688"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [647, 656]
 created: "2026-12-02T14:37:10Z"
-updated: "2026-12-03T04:43:38Z"
+updated: "2026-12-03T04:52:53Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
