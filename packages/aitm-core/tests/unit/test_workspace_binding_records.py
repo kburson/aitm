@@ -1,5 +1,6 @@
 """Keep binding lookup policy on the selected workspace filesystem."""
 
+from json import dumps
 from types import SimpleNamespace
 from unittest.mock import Mock, call
 
@@ -7,6 +8,7 @@ import pytest
 
 from aitm_core.models.binding import Binding, EntityRef, StoryRef
 from aitm_core.models.common import StoreAnchor
+from aitm_core.store import workspace as workspace_store
 from aitm_core.store.workspace import BindingConflict, Workspace
 from aitm_core.store.workspace_filesystem import WorkspaceFilesystem
 
@@ -107,3 +109,39 @@ def test_entity_scope_uses_selected_records_and_requires_exact_receipt(selected)
     filesystem.read_stable.side_effect = FileNotFoundError
     with pytest.raises(FileNotFoundError):
         workspace.entity_scope(record.scope.identity, record.identity)
+
+
+def test_persist_lookup_and_listing_share_selected_binding_bytes(selected, monkeypatch):
+    workspace, filesystem, record = selected
+    records = {}
+
+    def read(root, name):
+        return records[root, name], False
+
+    filesystem.replace_binding = Mock(
+        side_effect=lambda root, name, data: records.__setitem__((root, name), data)
+    )
+    filesystem.read_stable.side_effect = read
+    filesystem.list_binding_records.side_effect = lambda root: tuple(
+        name for directory, name in records if directory == root
+    )
+    monkeypatch.setattr(
+        workspace_store,
+        "_atomic_write",
+        Mock(side_effect=AssertionError("binding persist bypassed its selected port")),
+    )
+
+    workspace.persist(record)
+    expected = (dumps(record.model_dump(mode="json"), sort_keys=True) + "\n").encode()
+    filesystem.replace_binding.assert_called_once_with(
+        workspace.state, workspace._record(record.scope).name, expected
+    )
+    assert workspace.lookup(record.scope) == record
+    assert (
+        workspace.entity_scope(record.scope.identity, record.identity) == record.scope
+    )
+
+    successor = record.model_copy(update={"generation": 2})
+    workspace.persist(successor)
+    assert len(records) == 1
+    assert workspace.lookup(record.scope) == successor

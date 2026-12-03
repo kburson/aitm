@@ -33,6 +33,7 @@ from aitm_core.store.gate import (
     RefIdentity,
     RefMutationKind,
     _atomic_write,
+    _state_record_bytes,
     _worktrees,
     ref_gate,
 )
@@ -217,7 +218,11 @@ class Workspace:
         return value
 
     def persist(self, binding: Binding) -> None:
-        _atomic_write(self._record(binding.scope), binding.model_dump(mode="json"))
+        self.filesystem.replace_binding(
+            self.state,
+            self._record(binding.scope).name,
+            _state_record_bytes(binding.model_dump(mode="json")),
+        )
 
     def _branch_claim(self, request: BindRequest, previous: Binding | None) -> str:
         assert request.branch is not None and request.source is not None

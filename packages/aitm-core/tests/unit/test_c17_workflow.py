@@ -46,8 +46,8 @@ class MemoryWorkspaceFilesystem:
             )
         )
 
-    def replace(self, path, data):
-        self.files[path.parent, path.name] = data
+    def replace_binding(self, root, name, data):
+        self.files[root, name] = data
 
 
 def test_sync_and_reconcile(publication_workspace, monkeypatch):
@@ -61,16 +61,6 @@ def test_sync_and_reconcile(publication_workspace, monkeypatch):
         }
     )
     repo, installation, cli = workspace.repo, workspace.installation, workspace.cli
-    binding_state = workspace_store.state_directory(repo) / "bindings"
-    atomic_write = workspace_store._atomic_write
-
-    def retain_local_state(path, value):
-        if path.parent == binding_state:
-            atomic_write(path, value, filesystem=filesystem)
-        else:
-            atomic_write(path, value)
-
-    monkeypatch.setattr(workspace_store, "_atomic_write", retain_local_state)
     local = repo.root
     bound = cli(
         local, "bind", "16", "--session", "writer", "--path", PLAN, "--path", ATTACHMENT
