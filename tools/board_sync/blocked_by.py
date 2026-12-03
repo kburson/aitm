@@ -8,8 +8,10 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 
 REPOSITORY = "kburson/aitm"
 BRANCH = "refs/heads/planning"
@@ -160,37 +162,76 @@ def command(*args: str, data: str | None = None) -> bytes:
     return result.stdout
 
 
-def git(*args: str) -> str:
-    return command("git", *args).decode()
+@dataclass(frozen=True, slots=True)
+class PlanningEntry:
+    path: str
+    mode: str
+    kind: str
+    oid: str
+
+
+class PlanningGit:
+    """Select the Git runtime, fetch an exact planning commit and read its blobs."""
+
+    def __init__(
+        self,
+        *,
+        executable: Path | None = None,
+        run: Callable[..., bytes] | None = None,
+    ):
+        if executable is not None and not executable.is_absolute():
+            raise ValueError("Expected an absolute planning Git executable")
+        self._executable = "git" if executable is None else str(executable)
+        self._run = command if run is None else run
+
+    def _git(self, *args: str) -> str:
+        return self._run(self._executable, *args).decode()
+
+    def fetch(self, remote: str, ref: str) -> str:
+        if remote.startswith("-"):
+            raise ValueError("Planning remote must be a Git remote name or URL")
+        depth = (
+            ("--depth=1",)
+            if self._git("rev-parse", "--is-shallow-repository").strip() == "true"
+            else ()
+        )
+        self._git("fetch", "--no-tags", *depth, remote, ref)
+        pin = self._git("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
+        if not re.fullmatch(r"[0-9a-f]{40}", pin):
+            raise ValueError("Expected an exact planning commit")
+        return pin
+
+    def tree(self, pin: str, *paths: str) -> tuple[PlanningEntry, ...]:
+        listing = self._git("ls-tree", "-r", "-z", pin, "--", *paths)
+        entries = []
+        for entry in listing.rstrip("\0").split("\0"):
+            if not entry:
+                continue
+            metadata, path = entry.split("\t", 1)
+            mode, kind, blob = metadata.split()
+            entries.append(PlanningEntry(path, mode, kind, blob))
+        return tuple(entries)
+
+    def read(self, entry: PlanningEntry) -> str:
+        if entry.mode != "100644" or entry.kind != "blob":
+            raise ValueError(f"Expected a regular file at {entry.path}")
+        return self._git("cat-file", "blob", entry.oid)
 
 
 def read_planning_files(
-    remote: str, ref: str, extra_paths: tuple[str, ...] = ()
+    remote: str,
+    ref: str,
+    extra_paths: tuple[str, ...] = (),
+    *,
+    git_reader: PlanningGit | None = None,
 ) -> tuple[str, dict[str, str]]:
-    if remote.startswith("-"):
-        raise ValueError("Planning remote must be a Git remote name or URL")
-    depth = (
-        ("--depth=1",)
-        if git("rev-parse", "--is-shallow-repository").strip() == "true"
-        else ()
-    )
-    git("fetch", "--no-tags", *depth, remote, ref)
-    head = git("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip()
-    listing = git(
-        "ls-tree", "-r", "-z", head, "--", ".aitm/stories", PROJECTION, *extra_paths
-    )
-    files = {}
-    for entry in listing.rstrip("\0").split("\0"):
-        if not entry:
-            continue
-        metadata, path = entry.split("\t", 1)
-        match = STORY_PATH.fullmatch(path)
-        if not match and path not in (PROJECTION, *extra_paths):
-            continue
-        mode, kind, blob = metadata.split()
-        if mode != "100644" or kind != "blob":
-            raise ValueError(f"Expected a regular file at {path}")
-        files[path] = git("cat-file", "blob", blob)
+    reader = PlanningGit() if git_reader is None else git_reader
+    head = reader.fetch(remote, ref)
+    files = {
+        entry.path: reader.read(entry)
+        for entry in reader.tree(head, ".aitm/stories", PROJECTION, *extra_paths)
+        if STORY_PATH.fullmatch(entry.path) or entry.path in (PROJECTION, *extra_paths)
+    }
     return head, files
 
 
