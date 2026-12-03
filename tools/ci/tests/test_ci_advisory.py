@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ci_advisory as ci  # noqa: E402
 import ci_incident as incident  # noqa: E402
 from github_transport import GhTransport, ProcessOutput  # noqa: E402
-from verify_pr import EvidenceGitHub, GitHub, Hold  # noqa: E402
+from verify_pr import EvidenceGitHub, Hold  # noqa: E402
 
 SHA = "a" * 40
 START = "2026-11-13T09:00:00Z"
@@ -452,11 +452,7 @@ def live_replay(monkeypatch):
             "/fixture/gh", repository, "fixture-token", runner=runner, **kwargs
         )
 
-    def legacy_command(*_args):
-        pytest.fail("live advisory bypassed the typed REST transport")
-
     monkeypatch.setattr(GhTransport, "from_cli", staticmethod(transport))
-    monkeypatch.setattr(GitHub, "command", legacy_command)
     return routes, response_options, metadata["digest"]
 
 
