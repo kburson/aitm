@@ -35,9 +35,9 @@ def private_path_metadata(monkeypatch):
                 mode, inode = stat.S_IFDIR | 0o700, directories[str(self)]
             return os.stat_result((mode, inode, 1, 1, uid, 0, 0, 0, 0, 0))
 
-    monkeypatch.setattr(
-        ledger, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
-    )
+    filesystem = Mock(wraps=ledger._filesystem)
+    filesystem.effective_uid.return_value = uid
+    monkeypatch.setattr(ledger, "_filesystem", filesystem)
     return ObservedPath("/fixture")
 
 
@@ -121,26 +121,18 @@ def test_linux_pinned_directory_refuses_acl_on_its_descriptor(
     open_directory = Mock(return_value=11)
     descriptor_info = Mock(return_value=identity)
     close_directory = Mock()
-    monkeypatch.setattr(
-        ledger,
-        "os",
-        SimpleNamespace(
-            **vars(ledger.os),
-            O_RDONLY=os.O_RDONLY,
-            O_DIRECTORY=os.O_DIRECTORY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_directory,
-            fstat=descriptor_info,
-            close=close_directory,
-        ),
-    )
+    filesystem = Mock(wraps=ledger._filesystem)
+    filesystem.open_directory = open_directory
+    filesystem.descriptor_info = descriptor_info
+    filesystem.close = close_directory
+    monkeypatch.setattr(ledger, "_filesystem", filesystem)
 
     descriptor_lookups = []
 
     def getxattr(target, attribute, *, follow_symlinks=True):
         if isinstance(target, int):
             assert follow_symlinks
-            assert os.path.samestat(ledger.os.fstat(target), identity)
+            assert os.path.samestat(filesystem.descriptor_info(target), identity)
             descriptor_lookups.append(attribute)
             if attribute == name:
                 return NAMED_ACL
@@ -157,9 +149,7 @@ def test_linux_pinned_directory_refuses_acl_on_its_descriptor(
             pytest.fail("admitted a directory with an ACL on its descriptor")
     expected = [ACCESS_ACL] if name == ACCESS_ACL else [ACCESS_ACL, DEFAULT_ACL]
     assert descriptor_lookups == expected
-    open_directory.assert_called_once_with(
-        directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-    )
+    open_directory.assert_called_once_with(directory)
     close_directory.assert_called_once_with(11)
 
 
@@ -252,3 +242,77 @@ def test_linux_guard_refuses_unknown_or_nonabsolute_account_home(monkeypatch, ho
     monkeypatch.setattr(pwd, "getpwuid", getpwuid)
     with pytest.raises(ledger.LedgerError, match="Unable to resolve private account"):
         ledger._control_root()
+
+
+def test_private_filesystem_explicitly_refuses_unsupported_host(monkeypatch):
+    root = Path("/fixture")
+    adapter = host_fs.PrivateFilesystem(platform="freebsd")
+    native_open = Mock(side_effect=AssertionError("unsupported host reached open"))
+    monkeypatch.setattr(host_fs.os, "open", native_open)
+    with pytest.raises(host_fs.HostFilesystemError, match="Private ACL validation"):
+        adapter.check_acl(root)
+    with pytest.raises(host_fs.HostFilesystemError, match="Private filesystem"):
+        adapter.open_read(root / "key")
+    native_open.assert_not_called()
+
+
+if sys.platform == "linux":
+
+    def test_linux_native_private_acl_and_confined_read(tmp_path):
+        adapter = host_fs.PrivateFilesystem(platform="linux")
+        parent = tmp_path / "private"
+        parent.mkdir(mode=0o700)
+        key = parent / "key"
+        key.touch(mode=0o600)
+        key.write_bytes(b"private bytes")
+        alias = parent / "link"
+        alias.symlink_to(key)
+        with pytest.raises(OSError) as denied:
+            adapter.open_read(alias)
+        assert denied.value.errno == errno.ELOOP
+        alias_directory = tmp_path / "alias"
+        alias_directory.symlink_to(parent, target_is_directory=True)
+        with pytest.raises(OSError) as denied:
+            adapter.open_read(alias_directory / key.name)
+        assert denied.value.errno in {errno.ELOOP, errno.ENOTDIR}
+        with os.fdopen(adapter.open_read(key), "rb") as handle:
+            assert handle.read() == b"private bytes"
+            adapter.check_acl(handle.fileno())
+            # A zero ACL mask keeps the mode private while retaining a named entry.
+            masked_access = bytes.fromhex(
+                "02000000 01000600ffffffff 02000400fdff0000 04000000ffffffff"
+                " 10000000ffffffff 20000000ffffffff"
+            )
+            os.setxattr(key, ACCESS_ACL, masked_access, follow_symlinks=False)
+            assert stat.S_IMODE(key.stat().st_mode) == 0o600
+            with pytest.raises(host_fs.HostFilesystemError, match="Unsafe private ACL"):
+                adapter.check_acl(handle.fileno())
+        os.setxattr(parent, DEFAULT_ACL, NAMED_ACL, follow_symlinks=False)
+        with pytest.raises(host_fs.HostFilesystemError, match="Unsafe private ACL"):
+            adapter.check_acl(parent, ancestor=True)
+
+
+def test_ledger_uses_one_adapter_for_account_uid_and_acl(
+    private_path_metadata, monkeypatch
+):
+    root = private_path_metadata / "project"
+    account = private_path_metadata / "account"
+    filesystem = Mock(wraps=ledger._filesystem)
+    filesystem.effective_uid.return_value = root.lstat().st_uid + 1
+    filesystem.account_control_root.return_value = account
+    filesystem.check_acl.side_effect = host_fs.HostFilesystemError(
+        "selected ACL refusal"
+    )
+    monkeypatch.setattr(ledger, "_filesystem", filesystem)
+
+    with pytest.raises(ledger.LedgerError, match="Unsafe private ledger path"):
+        ledger._private(root.lstat(), directory=True)
+    filesystem.check_acl.assert_not_called()
+    filesystem.effective_uid.return_value = root.lstat().st_uid
+
+    assert ledger._control_root() == account
+    filesystem.account_control_root.assert_called_once_with(root.lstat().st_uid)
+    with pytest.raises(ledger.LedgerError, match="selected ACL refusal"):
+        ledger.validate_private_path(root, directory=True)
+    assert filesystem.effective_uid.call_count >= 2
+    filesystem.check_acl.assert_called_once_with(root.parents[-1], ancestor=True)
