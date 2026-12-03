@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 659
 title: "[External adapters F02] Move Core lock and journal IO behind the filesystem adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/659"
 parent: 642
 children: []
 blocking: [662, 695]
 blocked-by: [658]
 created: "2026-12-02T14:36:51Z"
-updated: "2026-12-03T05:10:33Z"
+updated: "2026-12-03T05:14:48Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
