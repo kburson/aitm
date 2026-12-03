@@ -324,38 +324,65 @@ def _git_env() -> dict[str, str]:
     }
 
 
-def external_output_path(path: Path, repo: Path | None = None) -> Path:
+class GitCheckoutDiscovery:
+    """Inspect checkout coordinates locally without acquiring objects."""
+
+    def __init__(self, executable: Path | None = None):
+        if executable is not None and not executable.is_absolute():
+            raise ValueError("Expected an absolute dashboard Git executable")
+        self._executable = "git" if executable is None else str(executable)
+
+    def inside_repo(self, ancestor: Path) -> bool:
+        discovered = subprocess.run(
+            [
+                self._executable,
+                "-C",
+                str(ancestor),
+                "rev-parse",
+                "--is-inside-work-tree",
+                "--is-bare-repository",
+            ],
+            env=_git_env(),
+            capture_output=True,
+            check=False,
+        )
+        return discovered.returncode == 0 and b"true" in discovered.stdout.splitlines()
+
+    def linked_worktrees(self, repo: Path) -> tuple[Path, ...]:
+        raw = subprocess.check_output(
+            [
+                self._executable,
+                "-C",
+                str(repo),
+                "worktree",
+                "list",
+                "--porcelain",
+                "-z",
+            ],
+            env=_git_env(),
+            stderr=subprocess.PIPE,
+        )
+        return tuple(
+            Path(os.fsdecode(line.removeprefix(b"worktree "))).resolve()
+            for line in raw.split(b"\0")
+            if line.startswith(b"worktree ")
+        )
+
+
+def external_output_path(
+    path: Path, repo: Path | None = None, *, git: GitCheckoutDiscovery | None = None
+) -> Path:
     """Resolve an operator destination and reject paths in any Git checkout."""
     target, ancestor = _FILESYSTEM.external_anchor(path)
-    environment = _git_env()
-    discovered = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(ancestor),
-            "rev-parse",
-            "--is-inside-work-tree",
-            "--is-bare-repository",
-        ],
-        env=environment,
-        capture_output=True,
-        check=False,
-    )
-    if discovered.returncode == 0 and b"true" in discovered.stdout.splitlines():
+    reader = GitCheckoutDiscovery() if git is None else git
+    if reader.inside_repo(ancestor):
         raise ValueError(
             "output must be outside any Git worktree or repository storage"
         )
-    if repo is not None:
-        linked = subprocess.check_output(
-            ["git", "-C", str(repo), "worktree", "list", "--porcelain", "-z"],
-            env=environment,
-            stderr=subprocess.PIPE,
-        )
-        for line in linked.split(b"\0"):
-            if line.startswith(b"worktree "):
-                root = Path(os.fsdecode(line.removeprefix(b"worktree "))).resolve()
-                if target.is_relative_to(root):
-                    raise ValueError("output must be outside any linked Git worktree")
+    if repo is not None and any(
+        target.is_relative_to(root) for root in reader.linked_worktrees(repo)
+    ):
+        raise ValueError("output must be outside any linked Git worktree")
     return target
 
 
