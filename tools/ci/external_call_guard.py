@@ -175,6 +175,11 @@ class PythonScanner(ast.NodeVisitor):
             return f"{root}.{expression.attr}" if root else ""
         return ""
 
+    def is_bound(self, expression):
+        while isinstance(expression, ast.Attribute):
+            expression = expression.value
+        return isinstance(expression, ast.Name) and expression.id in self.names
+
     def visit_Import(self, node):
         for name in node.names:
             self.names[name.asname or name.name.split(".")[0]] = (
@@ -255,15 +260,17 @@ class PythonScanner(ast.NodeVisitor):
             )
         if isinstance(arg, ast.Name):
             operation += self.bindings.get(arg.id, "")
-        receiver = node.func
-        while isinstance(receiver, ast.Attribute):
-            receiver = receiver.value
-        bound = isinstance(receiver, ast.Name) and receiver.id in self.names
+        bound = self.is_bound(node.func)
         owner = node.func.value if isinstance(node.func, ast.Attribute) else None
         path_type = self.dotted(owner.func if isinstance(owner, ast.Call) else owner)
         if native := native_family(node, called, bound, path_type == "pathlib.Path"):
             self.sites.append(site(self.path, symbol, native, operation))
-        if (
+        inline_http_client = (
+            isinstance(owner, ast.Call)
+            and self.is_bound(owner.func)
+            and path_type in CLIENT_FACTORIES
+        )
+        if inline_http_client or (
             bound
             and called not in CLIENT_FACTORIES
             and any(
