@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 784
 title: "[External adapters F09 follow-up] Route Usage installer runtime and receipt writes through the filesystem adapter"
 kind: "story"
-state: "backlog"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/784"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [661, 769]
 created: "2026-12-03T07:26:43Z"
-updated: "2026-12-03T07:26:43Z"
+updated: "2026-12-03T07:39:57Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
