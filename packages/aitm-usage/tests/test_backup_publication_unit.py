@@ -616,10 +616,10 @@ def test_swap_store_syncs_both_parents_only_after_native_exchange(
     ):
         if native_error:
             with pytest.raises(recovery.BackupError, match="atomically replace"):
-                recovery._swap_store(live, staged)
+                recovery._swap_store(live, staged, ((1, 1), (1, 2)))
             assert contents == {project: b"current", staging: b"candidate"}
             assert syncs == []
         else:
-            recovery._swap_store(live, staged)
+            recovery._swap_store(live, staged, ((1, 1), (1, 2)))
             assert contents == {project: b"candidate", staging: b"current"}
             assert sorted(syncs) == sorted((staged.fd, live.fd))

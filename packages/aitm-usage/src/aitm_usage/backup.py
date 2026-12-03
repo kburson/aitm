@@ -579,13 +579,68 @@ def _validate_queue(
                     )
 
 
-def _swap_store(project: _PinnedPath, staged: _PinnedPath) -> None:
+class _RestoreRecoveryRequired(BackupError):
+    """The staging directory may still hold the previous live store."""
+
+
+@contextmanager
+def _restore_staging(root: Path) -> Iterator[Path]:
+    temporary = _filesystem.staging_directory(
+        root, prefix=".usage-restore-", delete=False
+    )
+    retain = False
     try:
+        with temporary as directory:
+            yield Path(directory)
+    except _RestoreRecoveryRequired:
+        retain = True
+        raise
+    finally:
+        if not retain:
+            temporary.cleanup()
+
+
+def _swap_store(
+    project: _PinnedPath,
+    staged: _PinnedPath,
+    original: tuple[tuple[int, int], tuple[int, int]],
+) -> None:
+    def exchange() -> None:
         _filesystem.exchange_entries(staged.fd, STORE_NAME, project.fd, STORE_NAME)
+
+    def sync_parents() -> None:
+        _filesystem.sync(staged.fd)
+        _filesystem.sync(project.fd)
+
+    def observed() -> tuple[tuple[int, int], tuple[int, int]]:
+        return (
+            _filesystem.directory_entry_identity(project.fd, STORE_NAME),
+            _filesystem.directory_entry_identity(staged.fd, STORE_NAME),
+        )
+
+    try:
+        exchange()
     except HostFilesystemError:
         raise BackupError("Unable to atomically replace the private store") from None
-    _filesystem.sync(staged.fd)
-    _filesystem.sync(project.fd)
+    try:
+        sync_parents()
+    except OSError as publication_error:
+        try:
+            project.check()
+            staged.check()
+            if observed() != (original[1], original[0]):
+                raise BackupError("Private restore store entries changed")
+            exchange()
+            if observed() != original:
+                raise BackupError("Private restore store identities were not restored")
+            sync_parents()
+        except (LedgerError, HostFilesystemError, OSError) as rollback_error:
+            raise _RestoreRecoveryRequired(
+                f"Restore rollback is unconfirmed. Recovery files retained in {staged.path.name}."
+            ) from rollback_error
+        raise BackupError(
+            "Private restore publication failed. The previous store was restored."
+        ) from publication_error
 
 
 def restore(
@@ -628,8 +683,8 @@ def _restore_stopped(
             _pin_directory(root) as project,
             _pin_directory(root / STORE_NAME) as live_store,
             _pin_directory(_absolute(source)) as bundle,
-            TemporaryDirectory(prefix=".usage-restore-", dir=root) as directory,
-            _pin_directory(Path(directory)) as staged,
+            _restore_staging(root) as directory,
+            _pin_directory(directory) as staged,
         ):
             verify_stopped()
             _require_outside(live_store, bundle.path)
@@ -670,7 +725,11 @@ def _restore_stopped(
                     ):
                         raise BackupError("Private restore store files changed")
                     _require_outside(live_store, bundle.path)
-                    _swap_store(project, staged)
+                    _swap_store(
+                        project,
+                        staged,
+                        (live_store.identities[-1], staged_store.identities[-1]),
+                    )
             return RestoreReceipt(
                 receipt.project_id,
                 receipt.key_id,

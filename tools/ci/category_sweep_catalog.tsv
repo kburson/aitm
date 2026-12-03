@@ -692,7 +692,9 @@ packages/aitm-usage/tests/test_grok_scope_receipts.py::test_rotation_between_bin
 packages/aitm-usage/tests/test_grok_scope_receipts.py::test_source_approval_profile_and_command_witness_do_not_transfer	fast-unit	yes	yes
 packages/aitm-usage/tests/test_grok_scope_receipts.py::test_wrong_pilot_receipt_or_rewritten_verified_event_cannot_apply_scope	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_directory_exchange_and_durability	fast-unit	yes	yes
-packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync[restored]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync[exchange-fails]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync[sync-fails]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_existing_destination_survives_noreplace[directory]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_existing_destination_survives_noreplace[file]	systems-integration	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_native_directory_exchange_preserves_exact_entries	systems-integration	yes	yes

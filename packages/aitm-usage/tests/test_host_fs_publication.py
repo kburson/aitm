@@ -106,24 +106,55 @@ def test_directory_exchange_and_durability(monkeypatch):
         backup, "_filesystem", Mock(wraps=backup._filesystem, sync=fsync)
     )
 
-    backup._swap_store(project, staged)
+    backup._swap_store(project, staged, ((1, 1), (1, 2)))
 
     symbol = "renameatx_np" if sys.platform == "darwin" else "renameat2"
     resolve_rename.assert_called_once_with(symbol)
     assert fsync.call_args_list == [call(staged.fd), call(project.fd)]
 
 
-def test_exchange_reports_failed_parent_sync(monkeypatch):
-    filesystem = Mock(spec=host_fs.PrivateFilesystem)
-    filesystem.sync.side_effect = OSError(errno.EIO, "directory fsync failed")
-    monkeypatch.setattr(backup, "_filesystem", filesystem)
-    project, staged = SimpleNamespace(fd=11), SimpleNamespace(fd=12)
-    with pytest.raises(OSError, match="directory fsync failed"):
-        backup._swap_store(project, staged)
-    filesystem.exchange_entries.assert_called_once_with(
-        staged.fd, "state", project.fd, "state"
+@pytest.mark.parametrize("rollback", ["restored", "exchange-fails", "sync-fails"])
+def test_exchange_reports_failed_parent_sync(tmp_path, monkeypatch, rollback):
+    original = ((1, 1), (1, 2))
+    project = SimpleNamespace(fd=11, check=Mock())
+    entries = {11: original[0], 12: original[1]}
+    exchanges = []
+    failure = OSError(errno.EIO, "directory fsync failed")
+    filesystem = Mock(wraps=host_fs.PrivateFilesystem())
+    filesystem.sync.side_effect = (
+        [failure, failure] if rollback == "sync-fails" else [failure, None, None]
     )
-    filesystem.sync.assert_called_once_with(staged.fd)
+
+    def exchange(source, src_name, destination, dst_name):
+        assert (source, src_name, destination, dst_name) == (12, "state", 11, "state")
+        exchanges.append((source, destination))
+        if len(exchanges) > 1 and rollback == "exchange-fails":
+            raise host_fs.HostFilesystemError("exchange unavailable")
+        entries[source], entries[destination] = entries[destination], entries[source]
+        stage.joinpath("retained").write_bytes(
+            b"prior" if entries[source] == original[0] else b"candidate"
+        )
+
+    filesystem.exchange_entries.side_effect = exchange
+    filesystem.directory_entry_identity.side_effect = lambda fd, name: entries[fd]
+    monkeypatch.setattr(backup, "_filesystem", filesystem)
+    with pytest.raises(
+        backup.BackupError, match="previous store was restored|retained"
+    ):
+        with backup._restore_staging(tmp_path) as stage:
+            staged = SimpleNamespace(fd=12, path=stage, check=Mock())
+            backup._swap_store(project, staged, original)
+
+    assert len(exchanges) == 2
+    if rollback == "exchange-fails":
+        assert (entries[11], entries[12]) == original[::-1]
+        assert stage.joinpath("retained").read_bytes() == b"prior"
+    else:
+        assert (entries[11], entries[12]) == original
+        if rollback == "restored":
+            assert not stage.exists()
+        else:
+            assert stage.joinpath("retained").read_bytes() == b"candidate"
 
 
 @pytest.mark.parametrize(
@@ -148,7 +179,7 @@ def test_unsupported_primitive_fails_without_replacement(monkeypatch, failure):
     with pytest.raises(host_fs.HostFilesystemError, match="rename private entries"):
         host_fs.publish_noreplace(candidate.fd, "state", live.fd, "state")
     with pytest.raises(backup.BackupError, match="replace the private store"):
-        backup._swap_store(live, candidate)
+        backup._swap_store(live, candidate, ((1, 1), (1, 2)))
     assert rename.call_args_list == [
         call(
             candidate.fd,
@@ -224,6 +255,16 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     file.write.assert_called_once_with(b"new")
     unlink.assert_called_once_with(staging, dir_fd=parent.fd)
 
+    def occupied(*args):
+        ctypes.set_errno(errno.EEXIST)
+        return -1
+
+    rename.side_effect = occupied
+    unlink.reset_mock()
+    assert scopes._publish(parent, "inbox-entry", b"new") is False
+    unlink.assert_called_once_with(open_stage.call_args.args[0], dir_fd=parent.fd)
+    rename.side_effect = refused
+
     container = SimpleNamespace(
         fd=13, path=parent.path / ".export", identities=((1, 1), (1, 2))
     )
@@ -244,4 +285,4 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     )
     write_snapshot.assert_called_once_with(staged, files)
     unlink.assert_called_once_with("manifest.json", dir_fd=staged.fd)
-    assert rename.call_count == 2
+    assert rename.call_count == 3

@@ -223,8 +223,10 @@ class PrivateFilesystem:
         path.mkdir(mode=0o700)
 
     @staticmethod
-    def staging_directory(root: Path) -> TemporaryDirectory[str]:
-        return TemporaryDirectory(prefix=".initializing-", dir=root)
+    def staging_directory(
+        root: Path, *, prefix: str = ".initializing-", delete: bool = True
+    ) -> TemporaryDirectory[str]:
+        return TemporaryDirectory(prefix=prefix, dir=root, delete=delete)
 
     @staticmethod
     def publish_directory(staging: Path, destination: Path) -> None:
@@ -261,6 +263,13 @@ class PrivateFilesystem:
     def exchange_entries(self, src_dir: int, src: str, dst_dir: int, dst: str) -> None:
         """Swap exact entries. The caller owns the surrounding durability policy."""
         self._rename_entries(src_dir, src, dst_dir, dst, exchange=True)
+
+    @staticmethod
+    def directory_entry_identity(parent: int, name: str) -> tuple[int, int]:
+        info = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISDIR(info.st_mode):
+            raise HostFilesystemError("Expected a private directory entry")
+        return info.st_dev, info.st_ino
 
 
 private_filesystem = PrivateFilesystem()
