@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #655. Follow the [accepted design
 Use canonical local loose Git objects to seed the existing native dashboard witness. Preserve selected-runtime identity, exact nested regular bytes and mode, symbolic file refusal, and real checkout discovery. Account for all native starts and retire only redundant fixture Git initialization, add and commit calls.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:03:11Z` and the exact landed tree.
