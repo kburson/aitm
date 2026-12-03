@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #819. Follow the [accepted design
 Register exact calls owned by selected DirectorySink for private warning publication and acknowledgment. Preserve the native on-disk retry and public-directory refusal checks. Leave CLI replay reading and SQLite transaction migration in their separate adapter work.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:33:31Z` and the exact landed tree.
