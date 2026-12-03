@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #663. Follow the [accepted design
 Register the exact two Linux native enrollment and event-drain filesystem operations behind WatchSet. Reuse existing moved-directory and native overflow witnesses. Preserve watcher behavior and cross-platform evidence scope.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:28:20Z` and the exact landed tree.
