@@ -14,3 +14,9 @@ verifier. It omits unrelated response fields. Each endpoint exercised by the
 paginated transport has a list of page documents. The pinned public trusted
 root is used only for offline fixture verification. Production resolves
 trusted roots independently through the pinned GitHub CLI.
+
+`verified-claims.json` retains the certificate claims, statement subject and
+timestamps consumed from the pinned GitHub CLI 2.97.0 verification of the
+PR #108 fixture. Verifier policy tests inject those facts through the
+attestation fake. The offline signature tests separately verify the signed
+archives and reject a modified subject with the real CLI.

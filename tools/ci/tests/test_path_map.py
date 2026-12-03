@@ -284,3 +284,81 @@ def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run(
         "prior_workflow" in WORKFLOW
         and '"$prior_workflow" == "$trusted_workflow"' in WORKFLOW
     )
+
+
+def test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime(
+    tmp_path, monkeypatch
+):
+    import os
+    import subprocess
+    from hashlib import sha1
+
+    from path_map import TrustedGit
+
+    repo = tmp_path / "checkout"
+    repo.mkdir()
+    git = ["/usr/bin/git", "-c", "maintenance.auto=false"]
+    env = {
+        "PATH": os.defpath,
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": "Fixture",
+        "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+        "GIT_COMMITTER_NAME": "Fixture",
+        "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+    }
+    name = os.fsencode("tracked-é.txt")
+    subprocess.run([*git, "init", "-q"], cwd=repo, env=env, check=True)
+    (repo / os.fsdecode(name)).write_bytes(b"exact\x00bytes\n")
+    subprocess.run(
+        [*git, "add", "--", os.fsdecode(name)], cwd=repo, env=env, check=True
+    )
+    subprocess.run([*git, "commit", "-qm", "fixture"], cwd=repo, env=env, check=True)
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+    shadow = candidate / "git"
+    shadow.write_text("#!/bin/sh\nexit 99\n")
+    shadow.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{candidate}{os.pathsep}{os.defpath}")
+    monkeypatch.setenv("PYTHONPATH", str(candidate))
+    monkeypatch.setenv("GIT_DIR", str(candidate))
+
+    adapter = TrustedGit(repo)
+    commit = adapter.head()
+    tree = adapter.tree(commit)
+    (entry,) = adapter.entries(commit)
+    blob = sha1(b"blob 12\0exact\x00bytes\n").digest()
+    tree_bytes = b"100644 " + name + b"\0" + blob
+    assert tree == sha1(f"tree {len(tree_bytes)}\0".encode() + tree_bytes).hexdigest()
+    assert entry.path == name and entry.mode == "100644" and entry.kind == "blob"
+    assert adapter.blob(entry.object_id) == b"exact\x00bytes\n"
+    assert adapter.tracked_paths() == (name,)
+
+
+def test_copied_base_selector_runs_in_isolated_python(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    import sys
+
+    base = tmp_path / "trusted-base"
+    base.mkdir()
+    raw = Path(__file__).resolve().parents[1]
+    copied = base / "selector.py"
+    policy = base / "path_map.json"
+    shutil.copyfile(raw / "path_map.py", copied)
+    shutil.copyfile(raw / "path_map.json", policy)
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+    (candidate / "json.py").write_text("raise RuntimeError('unexpected import')\n")
+    changed = base / "changed"
+    changed.write_text("tools/ci/path_map.py\n")
+    monkeypatch.setenv("PYTHONPATH", str(candidate))
+
+    assert 'python3 -I "$out/base-path-map.py"' in WORKFLOW
+    result = subprocess.run(
+        [sys.executable, "-I", copied, "--map", policy, "--changed-from", changed],
+        cwd=candidate,
+        check=True,
+        capture_output=True,
+    )
+    assert json.loads(result.stdout)["schema"] == "aitm.path-selection/v2"

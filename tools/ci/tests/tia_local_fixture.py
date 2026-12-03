@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 from contextlib import ExitStack
@@ -23,42 +22,6 @@ def reject_git(event, args):
             raise AssertionError(f"Unexpected Git launch during TIA local: {event}")
     if event == "os.system":
         raise AssertionError("Unexpected shell launch during TIA local")
-
-
-def _patch_requests(git, local, monkeypatch):
-    real_capture = local._capture
-
-    def which(name):
-        if name == "git":
-            return str(git.executable)
-        assert name == "uv"
-        return shutil.which(name)
-
-    def capture(args, *, cwd, env=None):
-        if args[0] != str(git.executable):
-            return real_capture(args, cwd=cwd, env=env)
-        assert cwd == git.root and args[1:3] == ["-C", cwd]
-        assert env["GIT_CONFIG_GLOBAL"] == os.devnull
-        assert env["GIT_CONFIG_NOSYSTEM"] == env["GIT_ATTR_NOSYSTEM"] == "1"
-        assert env["GIT_TERMINAL_PROMPT"] == "0"
-        assert set(env).isdisjoint({"GIT_DIR", "GIT_WORK_TREE", "GIT_EXTERNAL_DIFF"})
-        match tuple(args[3:]):
-            case ("rev-parse", "--show-toplevel"):
-                result = os.fsencode(git.root) + b"\n"
-            case ("rev-parse", "--verify", "--end-of-options", ref):
-                assert ref.endswith("^{commit}")
-                oid = ref.removesuffix("^{commit}")
-                result = oid.encode() + b"\n" if oid in git.commits else None
-            case ("config", "--get", "remote.origin.url"):
-                result = None
-            case other:
-                raise AssertionError(f"Unexpected TIA local Git arguments: {other!r}")
-        if result is None:
-            return subprocess.CompletedProcess(args, 1, b"", b"fixture unavailable")
-        return subprocess.CompletedProcess(args, 0, result, b"")
-
-    monkeypatch.setattr(local, "shutil", SimpleNamespace(which=which))
-    monkeypatch.setattr(local, "_capture", capture)
 
 
 def _paths(rows):
@@ -121,19 +84,17 @@ def _restore_state(manifest, monkeypatch):
     repo = read_seeded_state(manifest)
     assert repo.root == Path.cwd()
     repo.install(monkeypatch, git_module=snapshot, keep_tool_path=True)
-    _patch_requests(repo, local, monkeypatch)
     return local
 
 
 class LocalWorkflow:
-    def __init__(self, root, manifest, local, monkeypatch, request):
+    def __init__(self, root, manifest, monkeypatch, request):
         self.active = True
         self.manifest = manifest
         request.addfinalizer(self.finish)
         sys.addaudithook(self.audit)
         self.git = TiaRepository(root, monkeypatch, keep_tool_path=True)
         self.root = self.git.root
-        _patch_requests(self.git, local, monkeypatch)
 
     def audit(self, event, args):
         if self.active:
