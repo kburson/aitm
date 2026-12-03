@@ -215,7 +215,10 @@ def _absolute(path: Path) -> None:
 def _open_parent(path: Path) -> Iterator[int]:
     _absolute(path)
     ancestry = _validated_path(
-        path.with_name(".usage-parent-validation"), directory=False, allow_missing=True
+        path.with_name(".usage-parent-validation"),
+        directory=False,
+        allow_missing=True,
+        filesystem=_filesystem,
     )
     if len(ancestry) != len(path.parents):
         raise InstallError("service or runtime ancestry is unavailable")
@@ -231,6 +234,7 @@ def _open_parent(path: Path) -> Iterator[int]:
             path.with_name(".usage-parent-validation"),
             directory=False,
             allow_missing=True,
+            filesystem=_filesystem,
         ):
             raise InstallError("service or runtime ancestry changed")
     finally:
@@ -246,14 +250,14 @@ def _read_owned(path: Path, *, private: bool, limit: int) -> bytes | None:
         with _filesystem.reader(fd) as file:
             info = _filesystem.descriptor_info(fd)
             if private:
-                _private(info)
+                _private(info, filesystem=_filesystem)
             elif (
                 not stat.S_ISREG(info.st_mode)
                 or info.st_uid not in {0, _filesystem.effective_uid()}
                 or info.st_mode & 0o022
             ):
                 raise InstallError("Unsafe runtime input")
-            _check_acl(fd)
+            _check_acl(fd, filesystem=_filesystem)
             data = file.read(limit + 1)
             current = _filesystem.entry_info(parent, path.name)
             if (
@@ -465,7 +469,7 @@ def _inspect_surface(
     for entry in (*contents, python, *directories):
         if entry != environment:
             children[entry.parent].add(entry.name)
-    with _pin_directory(environment) as pinned:
+    with _pin_directory(environment, filesystem=_filesystem) as pinned:
         for directory, names in children.items():
             with _open_parent(directory / ".surface") as fd:
                 if set(_filesystem.list_entries(fd)) != names:

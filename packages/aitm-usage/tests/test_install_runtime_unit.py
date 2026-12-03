@@ -312,10 +312,16 @@ def test_runtime_input_closes_parent_when_ancestry_changes(
     filesystem = install._filesystem
     validation_calls = []
 
-    def validate_ancestry(target, *, directory, allow_missing):
+    def validate_ancestry(target, *, directory, allow_missing, filesystem):
         assert target == path.with_name(".usage-parent-validation")
         assert not directory and allow_missing
-        observed = validate(target, directory=directory, allow_missing=allow_missing)
+        assert filesystem is install._filesystem
+        observed = validate(
+            target,
+            directory=directory,
+            allow_missing=allow_missing,
+            filesystem=filesystem,
+        )
         validation_calls.append(target)
         if len(validation_calls) == (1 if phase == "opening" else 2):
             device, inode = observed[-1]
