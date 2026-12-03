@@ -183,21 +183,62 @@ def test_compare_and_swap_uses_exact_ref_and_distinguishes_failure(
     ]
 
 
+@pytest.mark.parametrize(
+    ("exit_status", "expected"), [(0, True), (1, False), (128, None)]
+)
+def test_repository_queries_only_exact_ancestry_and_distinguishes_missing_evidence(
+    git_process, exit_status, expected
+):
+    repo, calls, respond = git_process
+    respond((exit_status, b"", b""))
+
+    assert repo.is_ancestor(BEFORE, AFTER) is expected
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+    ]
+
+
+def test_publisher_refuses_unknown_ancestry_before_attempting_push(git_process):
+    repo, calls, respond = git_process
+    respond((128, b"", b"object unavailable"))
+
+    with pytest.raises(ReplayConflict, match="must extend the observed shared tip"):
+        publisher_for(repo)._push(AFTER, BEFORE)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
+    ]
+
+
 def publisher_for(repo):
     store = SimpleNamespace(store_uuid="fixture", planning_remote="origin")
     return Publisher(SimpleNamespace(repository=repo, store=store))
 
 
-def test_publisher_uses_a_literal_remote_endpoint_and_exact_lease(git_process):
+@pytest.mark.parametrize(
+    ("exit_status", "flag", "destination", "expected"),
+    [
+        (0, " ", PLANNING, "acknowledged"),
+        (0, "=", PLANNING, "acknowledged"),
+        (0, "*", PLANNING, "acknowledged"),
+        (1, "!", PLANNING, "rejected"),
+        (1, "", PLANNING, "unconfirmed"),
+        (0, " ", DEFAULT, "unconfirmed"),
+        (0, "!", PLANNING, "unconfirmed"),
+    ],
+)
+def test_push_decodes_only_the_selected_ref_status(
+    git_process, exit_status, flag, destination, expected
+):
+    from aitm_core.store.remote import GitRemoteAdapter
+
     repo, calls, respond = git_process
-    publisher = publisher_for(repo)
     endpoint = "/fixture/remote with spaces\nand-newline"
-    respond((0, b"", b""), (0, (endpoint + "\n").encode(), b""), (1, b"", b"stale"))
+    output = f"{flag}\t{AFTER}:{destination}\tstatus text\n".encode() if flag else b""
+    respond((0, (endpoint + "\n").encode(), b""), (exit_status, output, b""))
 
-    publisher._push(AFTER, BEFORE)
-
+    assert GitRemoteAdapter(repo).push_with_lease("origin", AFTER, BEFORE) == expected
     assert [argv[3:] for argv, _ in calls] == [
-        ("merge-base", "--is-ancestor", BEFORE, AFTER),
         ("remote", "get-url", "--", "origin"),
         (
             "push",
@@ -207,6 +248,43 @@ def test_publisher_uses_a_literal_remote_endpoint_and_exact_lease(git_process):
             endpoint,
             f"{AFTER}:{PLANNING}",
         ),
+    ]
+
+
+def test_push_creation_lease_preserves_the_absent_expected_ref(git_process):
+    from aitm_core.store.remote import GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    respond((0, b"/fixture/remote\n", b""), (0, b"", b""))
+
+    assert (
+        GitRemoteAdapter(repo).push_with_lease("origin", AFTER, None) == "unconfirmed"
+    )
+    assert calls[-1][0][5] == f"--force-with-lease={PLANNING}:"
+
+
+def test_publisher_delegates_checked_ancestry_to_the_typed_push(
+    git_process, monkeypatch
+):
+    repo, calls, respond = git_process
+    publisher = publisher_for(repo)
+    pushes = []
+
+    class FakeRemote:
+        def __init__(self, repository):
+            assert repository is repo
+
+        def push_with_lease(self, route, tip, expected):
+            pushes.append((route, tip, expected))
+            return "rejected"
+
+    monkeypatch.setattr(publication, "GitRemoteAdapter", FakeRemote)
+    respond((0, b"", b""))
+
+    assert publisher._push(AFTER, BEFORE) == "rejected"
+    assert pushes == [("origin", AFTER, BEFORE)]
+    assert [argv[3:] for argv, _ in calls] == [
+        ("merge-base", "--is-ancestor", BEFORE, AFTER),
     ]
 
 
