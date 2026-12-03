@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 691
 title: "[External adapters D01] Put Core index storage behind a SQLite adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/691"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [647]
 created: "2026-12-02T14:37:12Z"
-updated: "2026-12-03T03:27:52Z"
+updated: "2026-12-03T03:35:34Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
