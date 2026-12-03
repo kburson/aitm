@@ -46,6 +46,7 @@ from aitm_usage.sources import grok as grok_source
 from aitm_usage.sources.adapter import ProviderAdapter
 from aitm_usage.sources.grok import GrokAdapter, GrokOrigin
 from aitm_usage.sources.scan import _InventoryUnavailable, _OriginCache
+from aitm_usage.sources.transcript_directory import TranscriptDirectoryEntry
 
 source_scan = import_module("aitm_usage.sources.scan")
 _REVALIDATE_CATALOG = source_scan._revalidate_catalog
@@ -657,11 +658,14 @@ def _assert_inventory_policy_refuses(request, monkeypatch, fault):
             assert fd == descriptor
             if fault == "denied":
                 raise PermissionError("injected inventory enumeration failure")
-            return nullcontext(iter(entries))
+            return nullcontext(TranscriptDirectoryEntry(entry) for entry in entries)
 
         monkeypatch.setattr(source_scan, "_complete_catalog", walk_catalog)
-        monkeypatch.setattr(source_scan.os, "scandir", scan_directory)
-        monkeypatch.setattr(source_scan.os, "fstat", lambda fd: root_info)
+        monkeypatch.setattr(
+            source_scan,
+            "_directory_filesystem",
+            SimpleNamespace(scan=scan_directory, descriptor_info=lambda fd: root_info),
+        )
         if fault == "limit":
             monkeypatch.setattr(source_scan, "_INVENTORY_MAX_ENTRIES", 1)
         opened = Mock(
@@ -889,10 +893,14 @@ def test_superseded_directory_witness_holds_catalog_without_staging(
             with tree.scandir(fd) as entries:
                 yield entries
             if tree.descriptors[fd] == changed:
-                monkeypatch.setattr(source_scan.os, "scandir", tree.scandir)
+                monkeypatch.setattr(
+                    source_scan._directory_filesystem, "scan", tree.scandir
+                )
                 change_directory()
 
-        monkeypatch.setattr(source_scan.os, "scandir", change_after_scan)
+        monkeypatch.setattr(
+            source_scan._directory_filesystem, "scan", change_after_scan
+        )
     else:
 
         def revalidate(catalog):
