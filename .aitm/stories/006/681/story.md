@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 681
 title: "[External adapters R03] Retain one real locked uv prepare and offline reuse contract"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/681"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [662, 679]
 created: "2026-12-02T14:37:06Z"
-updated: "2026-12-03T06:26:50Z"
+updated: "2026-12-03T06:36:13Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
