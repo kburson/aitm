@@ -228,6 +228,11 @@ class PrivateFilesystem:
         os.unlink(_leaf_name(name), dir_fd=directory)
 
     @staticmethod
+    def remove_directory_at(directory: int, name: str) -> None:
+        """Remove only an empty leaf directory from a pinned parent."""
+        os.rmdir(_leaf_name(name), dir_fd=directory)
+
+    @staticmethod
     def list_entries(directory: int) -> tuple[str, ...]:
         return tuple(os.listdir(directory))
 

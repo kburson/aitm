@@ -668,7 +668,9 @@ def test_refuses_unsafe_or_different_destination(
         assert parent.stat() == target.lstat()
         before = dict(metadata.entries)
         open_parent = Mock(side_effect=AssertionError("Linked export ancestor opened"))
-        monkeypatch.setattr(export, "os", SimpleNamespace(open=open_parent))
+        monkeypatch.setattr(
+            export, "_filesystem", SimpleNamespace(open_directory=open_parent)
+        )
         with pytest.raises(ExportError, match="Invalid export snapshot or destination"):
             export_as_of(
                 LedgerView(PROJECT, 0, (), ()), reference_rates, parent / "child"
@@ -690,14 +692,11 @@ def test_refuses_unsafe_or_different_destination(
         stage = Mock(side_effect=AssertionError("Linked destination reached staging"))
         monkeypatch.setattr(
             export,
-            "os",
+            "_filesystem",
             SimpleNamespace(
-                O_RDONLY=os.O_RDONLY,
-                O_DIRECTORY=os.O_DIRECTORY,
-                O_NOFOLLOW=os.O_NOFOLLOW,
-                open=open_parent,
-                fstat=lambda fd: parent_info,
-                stat=lambda name, *, dir_fd, follow_symlinks: destination.lstat(),
+                open_directory=open_parent,
+                descriptor_info=lambda fd: parent_info,
+                entry_info=lambda directory, name: destination.lstat(),
                 close=close_parent,
             ),
         )
@@ -751,38 +750,30 @@ def _assert_observed_destination_conflict(monkeypatch, card, *, competing=False)
     monkeypatch.setattr(export, "_pin_directory", Mock(return_value=nullcontext(pin)))
     monkeypatch.setattr(export, "_new_private_child", stage)
     monkeypatch.setattr(
-        export, "_filesystem", Mock(wraps=export._filesystem, sync=sync)
-    )
-    monkeypatch.setattr(
         export,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_DIRECTORY=os.O_DIRECTORY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_parent,
-            fstat=lambda fd: SimpleNamespace(st_dev=1, st_ino=2),
-            stat=stat_destination,
-            listdir=lambda fd: tuple(contents),
-            unlink=remove,
+        "_filesystem",
+        Mock(
+            wraps=export._filesystem,
+            sync=sync,
+            open_directory=open_parent,
+            descriptor_info=lambda fd: SimpleNamespace(st_dev=1, st_ino=2),
+            entry_info=stat_destination,
+            list_entries=lambda fd: tuple(contents),
+            unlink_entry_at=remove,
             close=Mock(),
         ),
     )
     with pytest.raises(export.ExportError, match="Conflicting export destination"):
         export.export_as_of(LedgerView(PROJECT, 0, (), ()), card, destination)
-    open_parent.assert_called_once_with(
-        destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-    )
-    stat_destination.assert_called_once_with(
-        destination.name, dir_fd=9, follow_symlinks=False
-    )
+    open_parent.assert_called_once_with(destination.parent)
+    stat_destination.assert_called_once_with(9, destination.name)
     export._pin_directory.assert_called_once_with(destination)
     if competing:
         publish.assert_called_once_with(15, "snapshot", 9, destination.name)
         assert stage.call_count == 2
         assert remove.call_args_list == [
-            call("usage.jsonl", dir_fd=16),
-            call("manifest.json", dir_fd=16),
+            call(16, "usage.jsonl"),
+            call(16, "manifest.json"),
         ]
     else:
         stage.assert_not_called()
@@ -826,8 +817,8 @@ def _observe_competing_publication(
         contents["unrelated"] = CANARY.encode()
         return False
 
-    def unlink(name, *, dir_fd):
-        assert dir_fd == staged.fd and name not in contents
+    def unlink(directory, name):
+        assert directory == staged.fd and name not in contents
         del written[name]
 
     publish = Mock(side_effect=compete)
@@ -1048,6 +1039,49 @@ def test_receiver_rejects_non_string_datetime_and_draft_uuid(
     )
 
 
+def test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesystem(
+    monkeypatch,
+):
+    from aitm_usage import export
+
+    directory = SimpleNamespace(fd=11, check=Mock())
+    name = "usage.jsonl"
+    payload = b'{"count":1}\n'
+    original = SimpleNamespace(st_dev=1, st_ino=7, st_size=len(payload))
+    changed = SimpleNamespace(st_dev=1, st_ino=8, st_size=len(payload))
+    file = SimpleNamespace(read=Mock(return_value=payload))
+    filesystem = SimpleNamespace(
+        list_entries=Mock(return_value=(name,)),
+        open_read_at=Mock(return_value=22),
+        reader=Mock(return_value=nullcontext(file)),
+        descriptor_info=Mock(return_value=original),
+        entry_info=Mock(return_value=original),
+    )
+    private = Mock()
+    acl = Mock()
+    monkeypatch.setattr(export, "_filesystem", filesystem)
+    monkeypatch.setattr(export, "_private", private)
+    monkeypatch.setattr(export, "_check_acl", acl)
+    export._check_snapshot(directory, {name: payload})
+    assert filesystem.list_entries.call_args_list == [call(11), call(11)]
+    filesystem.open_read_at.assert_called_once_with(11, name)
+    filesystem.reader.assert_called_once_with(22)
+    filesystem.entry_info.assert_called_once_with(11, name)
+    file.read.assert_called_once_with(len(payload) + 1)
+    private.assert_called_once_with(original)
+    acl.assert_called_once_with(22)
+    directory.check.assert_called_once_with()
+
+    filesystem.entry_info.return_value = changed
+    with pytest.raises(export.ExportError, match="Conflicting export destination"):
+        export._check_snapshot(directory, {name: payload})
+    filesystem.entry_info.return_value = original
+    file.read.return_value = payload.replace(b"1", b"2")
+    with pytest.raises(export.ExportError, match="Conflicting export destination"):
+        export._check_snapshot(directory, {name: payload})
+    directory.check.assert_called_once_with()
+
+
 def test_exact_replay_resyncs_parent_after_interrupted_publication(
     monkeypatch, reference_rates
 ):
@@ -1097,8 +1131,8 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
         staged_files.clear()
         return True
 
-    def stat_destination(name, *, dir_fd, follow_symlinks):
-        assert (name, dir_fd, follow_symlinks) == (destination.name, 9, False)
+    def stat_destination(directory, name):
+        assert (directory, name) == (9, destination.name)
         if not published_files:
             raise FileNotFoundError(name)
         return SimpleNamespace(st_dev=1, st_ino=4)
@@ -1120,25 +1154,20 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
     monkeypatch.setattr(
         export,
         "_filesystem",
-        Mock(wraps=export._filesystem, publish_noreplace=publish_once, sync=sync),
+        Mock(
+            wraps=export._filesystem,
+            publish_noreplace=publish_once,
+            sync=sync,
+            open_directory=parent_open,
+            close=parent_close,
+            descriptor_info=lambda _: SimpleNamespace(st_dev=1, st_ino=2),
+            entry_info=stat_destination,
+        ),
     )
     monkeypatch.setattr(
         export, "_pin_directory", Mock(return_value=nullcontext(existing))
     )
     monkeypatch.setattr(export, "_check_snapshot", verify)
-    monkeypatch.setattr(
-        export,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_DIRECTORY=os.O_DIRECTORY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=parent_open,
-            close=parent_close,
-            fstat=lambda _: SimpleNamespace(st_dev=1, st_ino=2),
-            stat=stat_destination,
-        ),
-    )
     view = LedgerView(PROJECT, 0, (), ())
     with pytest.raises(
         export.ExportError, match="Invalid export snapshot or destination"

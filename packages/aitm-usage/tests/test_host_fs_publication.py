@@ -318,7 +318,9 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     monkeypatch.setattr(export, "_new_private_child", private_child)
     monkeypatch.setattr(export, "_write_snapshot", write_snapshot)
     unlink.reset_mock()
-    monkeypatch.setattr(export, "os", SimpleNamespace(unlink=unlink))
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, unlink_entry_at=unlink)
+    )
     files = {"manifest.json": b"data"}
     with pytest.raises(export.ExportError, match="Unable to publish export snapshot"):
         export._publish_staged(
@@ -328,5 +330,5 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
         container.fd, container.path / "snapshot", container.identities
     )
     write_snapshot.assert_called_once_with(staged, files)
-    unlink.assert_called_once_with("manifest.json", dir_fd=staged.fd)
+    unlink.assert_called_once_with(staged.fd, "manifest.json")
     assert rename.call_count == 3
