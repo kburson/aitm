@@ -3,7 +3,7 @@
 import os
 import re
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from io import BytesIO
 from pathlib import Path
@@ -34,12 +34,36 @@ class UnknownTree(ValueError):
     """The requested Git object does not identify a tree."""
 
 
+@dataclass(frozen=True, slots=True, init=False)
+class GitRuntimeProfile:
+    """Selected Git executable and a snapshot of explicit environment overrides."""
+
+    executable: Path | None
+    environment: tuple[tuple[str, str], ...] = field(repr=False)
+
+    def __init__(
+        self,
+        *,
+        executable: Path | None = None,
+        environment: Mapping[str, str] | None = None,
+    ) -> None:
+        if executable is not None and not executable.is_absolute():
+            raise ValueError("selected Git executable must be an absolute path")
+        object.__setattr__(self, "executable", executable)
+        object.__setattr__(
+            self, "environment", tuple(sorted((environment or {}).items()))
+        )
+
+
 @dataclass(frozen=True, slots=True)
 class Repository:
     root: Path
     ref: str
     identity: str = field(init=False)
     oid_length: int = field(init=False)
+    profile: GitRuntimeProfile = field(
+        default=GitRuntimeProfile(), kw_only=True, compare=False, repr=False
+    )
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "root", self.root.resolve())
@@ -58,16 +82,21 @@ class Repository:
     def _run(
         self, *args: str, data: bytes | None = None, index: Path | None = None
     ) -> subprocess.CompletedProcess[bytes]:
-        env = {
-            key: value
-            for key, value in os.environ.items()
-            if key not in _REPOSITORY_ENV
-        }
+        env = dict(os.environ)
+        env.update(self.profile.environment)
+        for key in _REPOSITORY_ENV:
+            env.pop(key, None)
         env["GIT_NO_REPLACE_OBJECTS"] = "1"
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
+        executable = self.profile.executable
         return subprocess.run(
-            ("git", "-C", str(self.root), *args),
+            (
+                "git" if executable is None else str(executable),
+                "-C",
+                str(self.root),
+                *args,
+            ),
             input=data,
             env=env,
             capture_output=True,
