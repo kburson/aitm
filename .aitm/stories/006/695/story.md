@@ -46,3 +46,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Core Git residual source triage](plan/core-git-residual-triage.md) records confirmed workflow callers and existing adapter ownership.
 
 [Usage filesystem and SQLite residual triage](plan/usage-residual-triage.md) records observed ownership, candidate native witnesses, and the remaining scoped calls.
+
+[CI incident test dispositions](plan/ci-incident-test-disposition.md) cover all 15 currently integrated nodes and their required native or fake successor.
