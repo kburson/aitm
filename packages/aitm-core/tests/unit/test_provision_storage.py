@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from hashlib import sha256
 from pathlib import Path
 from stat import S_IMODE
-from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -105,7 +105,7 @@ def test_walk_refuses_a_symlink_root(tmp_path: Path, artifact: Path) -> None:
     alias.symlink_to(artifact, target_is_directory=True)
 
     with pytest.raises(storage.ProvisionUnavailable, match="not a real directory"):
-        storage._installer_inventory(alias)
+        storage.CACHE_FILESYSTEM.installer_inventory(alias)
 
 
 def test_walk_propagates_directory_read_failure(
@@ -122,7 +122,7 @@ def test_walk_propagates_directory_read_failure(
     with monkeypatch.context() as filesystem:
         filesystem.setattr(os, "walk", unreadable)
         with pytest.raises(PermissionError, match="fixture directory is unreadable"):
-            storage._installer_inventory(artifact)
+            storage.CACHE_FILESYSTEM.installer_inventory(artifact)
 
 
 def test_seal_records_exact_modes_bytes_and_permitted_symlinks(
@@ -131,13 +131,13 @@ def test_seal_records_exact_modes_bytes_and_permitted_symlinks(
     python = Path(identity.tools.python)
     python.chmod(0o640)
 
-    storage._seal(environment)
+    storage.CACHE_FILESYSTEM.seal(environment)
 
     assert S_IMODE(environment.stat().st_mode) == 0o555
     assert S_IMODE(python.stat().st_mode) == 0o640
-    assert storage._inventory(environment, identity.tools) == _environment_digest(
-        str(python)
-    )
+    assert storage.CACHE_FILESYSTEM.inventory(
+        environment, identity.tools.python
+    ) == _environment_digest(str(python))
 
 
 @pytest.mark.parametrize(
@@ -159,10 +159,10 @@ def test_inventory_refuses_an_unqualified_link(
     else:
         (environment / "bin/python").unlink()
         (environment / "bin/python").symlink_to(environment / "bin/runner")
-    storage._seal(environment)
+    storage.CACHE_FILESYSTEM.seal(environment)
 
     with pytest.raises(storage.ProvisionUnavailable, match="unqualified link"):
-        storage._inventory(environment, identity.tools)
+        storage.CACHE_FILESYSTEM.inventory(environment, identity.tools.python)
 
 
 @pytest.mark.parametrize("relative", ("lib", "lib/settings"))
@@ -175,22 +175,22 @@ def test_inventory_refuses_writable_entries(
     relative: str,
     write_bit: int,
 ) -> None:
-    storage._seal(environment)
+    storage.CACHE_FILESYSTEM.seal(environment)
     path = environment / relative
     path.chmod(S_IMODE(path.stat().st_mode) | write_bit)
 
     with pytest.raises(storage.ProvisionUnavailable, match="mutable or unsupported"):
-        storage._inventory(environment, identity.tools)
+        storage.CACHE_FILESYSTEM.inventory(environment, identity.tools.python)
 
 
 def test_inventory_refuses_a_read_only_hardlink(
     environment: Path, identity: storage.EnvironmentIdentity, tmp_path: Path
 ) -> None:
-    storage._seal(environment)
+    storage.CACHE_FILESYSTEM.seal(environment)
     os.link(environment / "lib/settings", tmp_path / "second-name")
 
     with pytest.raises(storage.ProvisionUnavailable, match="mutable or unsupported"):
-        storage._inventory(environment, identity.tools)
+        storage.CACHE_FILESYSTEM.inventory(environment, identity.tools.python)
 
 
 @pytest.mark.parametrize("missing", (".", "pyvenv.cfg", "bin/python"))
@@ -199,12 +199,12 @@ def test_inventory_refuses_incomplete_environment(
 ) -> None:
     if missing != ".":
         (environment / missing).unlink()
-    storage._seal(environment)
+    storage.CACHE_FILESYSTEM.seal(environment)
     if missing == ".":
         environment.chmod(0o755)
 
     with pytest.raises(storage.ProvisionUnavailable, match="environment is incomplete"):
-        storage._inventory(environment, identity.tools)
+        storage.CACHE_FILESYSTEM.inventory(environment, identity.tools.python)
 
 
 def test_seal_refuses_a_hardlink_without_changing_its_original(
@@ -216,7 +216,7 @@ def test_seal_refuses_a_hardlink_without_changing_its_original(
     os.link(original, environment / "lib/shared")
 
     with pytest.raises(storage.ProvisionUnavailable, match="linked dependency"):
-        storage._seal(environment)
+        storage.CACHE_FILESYSTEM.seal(environment)
 
     assert original.read_bytes() == b"shared bytes"
     assert S_IMODE(original.stat().st_mode) == 0o640
@@ -300,14 +300,14 @@ def test_installer_inventory_refuses_nonportable_links(
     (artifact / "bad-link").symlink_to(target)
 
     with pytest.raises(storage.ProvisionUnavailable, match="escapes its artifact"):
-        storage._installer_inventory(artifact)
+        storage.CACHE_FILESYSTEM.installer_inventory(artifact)
 
 
 def test_installer_inventory_refuses_a_hardlink(artifact: Path) -> None:
     os.link(artifact / "wheels/fixture.whl", artifact / "second-name")
 
     with pytest.raises(storage.ProvisionUnavailable, match="cannot be copied safely"):
-        storage._installer_inventory(artifact)
+        storage.CACHE_FILESYSTEM.installer_inventory(artifact)
 
 
 def test_relocation_rewrites_installer_links_to_the_moved_artifact(
@@ -318,12 +318,12 @@ def test_relocation_rewrites_installer_links_to_the_moved_artifact(
     link.symlink_to(artifact / "wheels/fixture.whl")
     moved = tmp_path / "moved"
 
-    storage._relocate_installer(artifact, moved)
+    storage.CACHE_FILESYSTEM.relocate_installer(artifact, moved)
 
     assert not artifact.exists()
     assert (moved / "alias.whl").readlink() == Path("wheels/fixture.whl")
     assert (moved / "alias.whl").read_bytes() == b"wheel fixture"
-    assert storage._installer_inventory(moved) == _artifact_digest()
+    assert storage.CACHE_FILESYSTEM.installer_inventory(moved) == _artifact_digest()
 
 
 def test_relocation_refuses_to_publish_artifact_with_an_external_link(
@@ -335,7 +335,7 @@ def test_relocation_refuses_to_publish_artifact_with_an_external_link(
     moved = tmp_path / "moved"
 
     with pytest.raises(storage.ProvisionUnavailable, match="escapes its artifact"):
-        storage._relocate_installer(artifact, moved)
+        storage.CACHE_FILESYSTEM.relocate_installer(artifact, moved)
 
     assert not moved.exists()
     assert (artifact / "external").resolve(strict=True) == outside.resolve()
@@ -352,7 +352,7 @@ def test_read_receipt_refuses_a_nonprivate_name(tmp_path: Path, kind: str) -> No
         os.link(original, path)
 
     with pytest.raises(storage.ProvisionUnavailable, match="private regular file"):
-        storage._read_receipt(path)
+        storage.CACHE_FILESYSTEM.read_receipt(path)
 
 
 def _alias_runtime(entry: Path) -> None:
@@ -411,10 +411,17 @@ def test_copy_installer_preserves_verified_bytes_modes_and_links(
     marker, _ = installer_receipt
     destination = tmp_path / "copied"
 
-    assert storage._copy_installer(cache, marker, destination) is True
+    assert (
+        storage._copy_installer(
+            cache, marker, destination, filesystem=storage.CACHE_FILESYSTEM
+        )
+        is True
+    )
 
-    assert storage._installer_inventory(destination) == _artifact_digest()
-    assert storage._installer_inventory(artifact) == _artifact_digest()
+    assert (
+        storage.CACHE_FILESYSTEM.installer_inventory(destination) == _artifact_digest()
+    )
+    assert storage.CACHE_FILESYSTEM.installer_inventory(artifact) == _artifact_digest()
     assert (destination / "alias.whl").readlink() == Path("wheels/fixture.whl")
     assert (destination / "alias.whl").read_bytes() == b"wheel fixture"
 
@@ -459,7 +466,12 @@ def test_copy_installer_refuses_an_unadmitted_source(
     else:
         marker.unlink()
 
-    assert storage._copy_installer(cache, marker, destination) is False
+    assert (
+        storage._copy_installer(
+            cache, marker, destination, filesystem=storage.CACHE_FILESYSTEM
+        )
+        is False
+    )
     assert not destination.exists()
     assert (artifact / "wheels/fixture.whl").read_bytes() == b"wheel fixture"
 
@@ -470,29 +482,30 @@ def test_copy_installer_cleans_a_failed_destination(
     artifact: Path,
     receipts: tuple[Path, Path, storage.EnvironmentReceipt],
     installer_receipt: tuple[Path, storage.InstallerCacheReceipt],
-    monkeypatch: pytest.MonkeyPatch,
     failure: str,
 ) -> None:
     cache, _, _ = receipts
     marker, _ = installer_receipt
     destination = tmp_path / "copied"
-    original_copytree = storage.shutil.copytree
+    native = storage.CACHE_FILESYSTEM
 
-    def faulty_copy(source, target, *, symlinks):
+    def faulty_copy(source, target):
         if failure == "partial-copy":
             target.mkdir()
             (target / "partial.whl").write_bytes(b"partial copy")
             raise OSError("copy failed after creating destination")
-        result = original_copytree(source, target, symlinks=symlinks)
+        native.copy_installer(source, target)
         (target / "wheels/fixture.whl").write_bytes(b"damaged copy")
-        return result
 
-    with monkeypatch.context() as filesystem:
-        filesystem.setattr(storage, "shutil", SimpleNamespace(copytree=faulty_copy))
-        assert storage._copy_installer(cache, marker, destination) is False
+    filesystem = Mock(wraps=native)
+    filesystem.copy_installer.side_effect = faulty_copy
+    assert (
+        storage._copy_installer(cache, marker, destination, filesystem=filesystem)
+        is False
+    )
 
     assert not destination.exists()
-    assert storage._installer_inventory(artifact) == _artifact_digest()
+    assert storage.CACHE_FILESYSTEM.installer_inventory(artifact) == _artifact_digest()
 
 
 def test_cached_returns_the_exact_prepared_environment(
@@ -501,7 +514,7 @@ def test_cached_returns_the_exact_prepared_environment(
     receipts: tuple[Path, Path, storage.EnvironmentReceipt],
 ) -> None:
     cache, _, receipt = receipts
-    storage._seal(environment)
+    storage.CACHE_FILESYSTEM.seal(environment)
 
     assert storage._cached(cache, identity) == storage.PreparedEnvironment(
         environment, receipt
@@ -525,7 +538,7 @@ def test_cached_refuses_stale_or_invalid_readback(
         (environment / "lib/settings").write_bytes(b"changed package")
     else:
         path.write_bytes(b"broken receipt")
-    storage._seal(environment.resolve())
+    storage.CACHE_FILESYSTEM.seal(environment.resolve())
 
     assert storage._cached(cache, identity) is None
     assert path.exists()
