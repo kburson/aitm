@@ -3,9 +3,11 @@
 import hashlib
 import json
 import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
+from textwrap import dedent
 
 import pytest
 from ci_artifact_custody import (
@@ -226,7 +228,8 @@ def test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr():
             },
         ),
     }
-    reads = ActionsReads(FixtureTransport(paths), REPOSITORY)
+    transport = FixtureTransport(paths)
+    reads = ActionsReads(transport, REPOSITORY)
     inputs = dict(
         key=key,
         current_run=RUN,
@@ -237,7 +240,14 @@ def test_restore_stamp_rejects_a_substituted_workflow_and_finds_the_same_pr():
         workflow=workflow,
     )
     assert restored_stamp(reads, **inputs) == Attempt(prior, 1)
+    assert transport.calls[0] == (f"actions/artifacts?name={key}&per_page=20", None)
     run = paths[f"actions/runs/{prior}"]
+    run["status"] = "in_progress"
+    assert restored_stamp(reads, **inputs) is None
+    run["status"] = "completed"
+    run["conclusion"] = "failure"
+    assert restored_stamp(reads, **inputs) is None
+    run["conclusion"] = "success"
     for invalid in (True, 1.0):
         run["run_attempt"] = invalid
         assert restored_stamp(reads, **inputs) is None
@@ -313,3 +323,95 @@ class GhTransport:
     refused = subprocess.run(command, cwd=tmp_path, env=child_env, capture_output=True)
     assert refused.returncode == 1 and not refused.stdout
     assert b"custody could not be verified" in refused.stderr
+
+
+def test_signer_uses_only_independently_pinned_custody_program(tmp_path):
+    workflow = Path(__file__).resolve().parents[3] / ".github/workflows/ci.yml"
+    source = workflow.read_text(encoding="utf-8")
+    signer = source.split("\n  aitm-ci:\n", 1)[1]
+    stage = source.split("      - &stage_actions_custody\n", 1)[1].split(
+        "\n      - ", 1
+    )[0]
+    launcher = source.split("  ACTIONS_CUSTODY_EXEC: |\n", 1)[1].split("\n\njobs:", 1)[
+        0
+    ]
+    authorize = signer.split("        id: authorize\n", 1)[1].split("\n      - ", 1)[0]
+    command = dedent(authorize.split("        run: |\n", 1)[1])
+    assert '/usr/bin/python3 -I -c "$ACTIONS_CUSTODY_EXEC"' in command
+    command = command.replace("/usr/bin/python3", shlex.quote(sys.executable), 1)
+
+    assert "actions/checkout@" not in signer
+    assert "      - *stage_actions_custody" in signer
+    assert "GH_TOKEN" not in stage
+    assert "https://raw.githubusercontent.com/kburson/aitm/" in stage
+    assert "/usr/bin/sha256sum --check" in stage
+    assert (
+        "    permissions:\n"
+        "      actions: read\n"
+        "      contents: read\n"
+        "      id-token: write\n"
+        "      attestations: write\n" in signer
+    )
+    assert "artifact-ids: ${{ steps.authorize.outputs.id }}" in signer
+    assert "skip-decompress: true" in signer
+    assert "digest-mismatch: error" in signer
+
+    entry = tmp_path / "ci_artifact_custody.py"
+    raw = Path(__file__).resolve().parents[1].joinpath(entry.name).read_bytes()
+    entry.write_bytes(raw)
+    transport = tmp_path / "github_transport.py"
+    sibling = f"""import json
+
+class GhTransport:
+    def __init__(self, executable, repository, token, *, repository_id):
+        assert (executable, repository, token, repository_id) == (
+            '/usr/bin/gh', 'fixture/repository', 'fixture-token', {REPOSITORY}
+        )
+
+    def rest(self, route, *, max_body=None):
+        assert route == 'actions/artifacts/42'
+        return json.dumps({ARTIFACT!r}).encode()
+""".encode()
+    transport.write_bytes(sibling)
+    output = tmp_path / "outputs"
+    env = os.environ | {
+        "ACTIONS_CUSTODY_DIR": str(tmp_path),
+        "ACTIONS_CUSTODY_EXEC": dedent(launcher),
+        "ACTIONS_CUSTODY_SHA256": hashlib.sha256(raw).hexdigest(),
+        "ACTIONS_TRANSPORT_SHA256": hashlib.sha256(sibling).hexdigest(),
+        "COLLECTOR_ID": "42",
+        "COLLECTOR_DIGEST": DIGEST,
+        "GITHUB_OUTPUT": str(output),
+        "GITHUB_REPOSITORY": "fixture/repository",
+        "GH_TOKEN": "fixture-token",
+        "GITHUB_REPOSITORY_ID": str(REPOSITORY),
+        "GITHUB_RUN_ID": str(RUN),
+        "GITHUB_RUN_ATTEMPT": "2",
+    }
+    command = ("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", command)
+
+    def invoke():
+        return subprocess.run(
+            command, env=env, cwd=tmp_path, capture_output=True, timeout=10
+        )
+
+    result = invoke()
+    assert result.returncode == 0, result.stderr
+    expected = f"id=42\ndigest={DIGEST}\n"
+    assert output.read_text() == expected
+    transport.unlink()
+    refused = invoke()
+    assert refused.returncode != 0
+    assert b"custody could not be verified" in refused.stderr
+    assert output.read_text() == expected
+    entry.write_bytes(b"raise AssertionError('substituted entry executed')\n")
+    refused = invoke()
+    assert refused.returncode != 0
+    assert b"trusted Actions custody pin disagrees" in refused.stderr
+    assert output.read_text() == expected
+    entry.write_bytes(raw)
+    env.pop("ACTIONS_CUSTODY_SHA256")
+    refused = invoke()
+    assert refused.returncode != 0
+    assert b"trusted Actions custody pin disagrees" in refused.stderr
+    assert output.read_text() == expected
