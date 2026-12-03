@@ -3,16 +3,25 @@
 import json
 from contextlib import contextmanager
 from dataclasses import replace
+from pathlib import Path
 from subprocess import CalledProcessError
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from typer.testing import CliRunner
 
+from aitm_core.cli import test_prepare
+from aitm_core.cli.app import build_cli
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.verification import CapturedInputs, CaptureManifest
+from aitm_core.services import preflight_policy
+from aitm_core.setup import init
 from aitm_core.store.objects import GitCommandError
 from aitm_core.verification import provision as unit
+from tests.integration.test_c08 import PLANNING_REMOTE
+from tests.support.c07 import PLANNING
+from tests.support.c34 import seed_capture_authority
 
 _SOURCE = SourceSnapshot(commit="a" * 40, tree="b" * 40)
 _TOOLS = unit.ProvisionTools(
@@ -74,7 +83,10 @@ def workflow(tmp_path, monkeypatch):
     directories = set()
     blobs = {}
 
-    def identify(owner, checkout, resolved_policy, observed_inputs, *, filesystem):
+    def identify(
+        owner, checkout, resolved_policy, observed_inputs, *, filesystem, installer
+    ):
+        assert installer is selected_installer
         assert filesystem is selected_filesystem
         assert (owner, checkout, resolved_policy, observed_inputs) == (
             installation,
@@ -120,11 +132,12 @@ def workflow(tmp_path, monkeypatch):
             for path in [path for path in blobs if path.is_relative_to(temporary)]:
                 del blobs[path]
 
-    def sync(tools, observed_inputs, environment, temporary, *, offline):
+    def sync(installer, python, project, environment, temporary, *, offline):
         assert state.guarded
-        assert (tools, observed_inputs, environment) == (
-            _TOOLS,
-            inputs,
+        assert (installer, python, project, environment) == (
+            Path(_TOOLS.installer),
+            Path(_TOOLS.python),
+            inputs.source_directory,
             prepared_directory,
         )
         assert temporary.parent == staged and temporary in directories
@@ -186,10 +199,10 @@ def workflow(tmp_path, monkeypatch):
         "state_directory": state_directory,
         "_cached": cached_spy,
         "_installer_marker": Mock(return_value=installer_marker),
-        "_sync": sync_spy,
         "_copy_installer": copy,
     }.items():
         monkeypatch.setattr(unit, name, value)
+    selected_installer = SimpleNamespace(prepare_locked=sync_spy)
     selected_filesystem = SimpleNamespace(
         lock=lock,
         stage_runtime=stage,
@@ -230,6 +243,7 @@ def workflow(tmp_path, monkeypatch):
             policy,
             inputs,
             filesystem=selected_filesystem,
+            installer=selected_installer,
             **kwargs,
         ),
         validate=lambda prepared: unit.validate_environment(
@@ -239,6 +253,7 @@ def workflow(tmp_path, monkeypatch):
             inputs,
             prepared,
             filesystem=selected_filesystem,
+            installer=selected_installer,
         ),
     )
 
@@ -361,7 +376,16 @@ def test_provision_discards_unaccepted_stage_without_publishing(workflow, change
     elif changed == "after-inventory":
         case.filesystem.inventory.side_effect = after_inventory
     else:
-        case.sync.side_effect = unit.ProvisionUnavailable("locked installer refused")
+
+        def interrupted(
+            _installer, _python, _project, environment, _scratch, *, offline
+        ):
+            assert not offline
+            case.directories.add(environment)
+            case.blobs[environment / "partial.txt"] = b"incomplete install"
+            raise unit.ProvisionUnavailable("locked installer refused")
+
+        case.sync.side_effect = interrupted
 
     result = case.provision(offline=changed == "before-sync")
 
@@ -376,6 +400,7 @@ def test_provision_discards_unaccepted_stage_without_publishing(workflow, change
     assert case.events[-1] == ("discard", case.staged)
     case.publish.assert_not_called()
     assert case.staged not in case.directories and case.marker not in case.blobs
+    assert case.prepared_directory / "partial.txt" not in case.blobs
 
 
 @pytest.mark.parametrize(
@@ -467,7 +492,9 @@ def test_failed_environment_receipt_write_discards_stage(workflow):
         "exact",
         "missing-receipt",
         "different-receipt",
-        "identity-drift",
+        "lock-drift",
+        "policy-drift",
+        "tool-drift",
         "observation-error",
     ],
 )
@@ -477,8 +504,18 @@ def test_validate_environment_rechecks_receipt_and_current_identity(workflow, st
 
     def observed(cache, identity, *, filesystem):
         assert (cache, identity) == (case.marker.parents[1], _IDENTITY)
-        if state == "identity-drift":
-            case.state.identity = _CHANGED
+        if state == "lock-drift":
+            case.state.identity = identity.model_copy(update={"lock_digest": "a" * 64})
+        if state == "policy-drift":
+            case.state.identity = identity.model_copy(
+                update={"policy_digest": "b" * 64}
+            )
+        if state == "tool-drift":
+            case.state.identity = identity.model_copy(
+                update={
+                    "tools": _TOOLS.model_copy(update={"installer_digest": "c" * 64})
+                }
+            )
         if state == "observation-error":
             raise OSError("observation lost")
         if state == "different-receipt":
@@ -559,3 +596,92 @@ def test_stage_cleanup_refusal_keeps_the_unavailable_outcome(workflow):
     )
     assert case.staged in case.directories
     case.publish.assert_not_called()
+
+
+def test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence(
+    tmp_path, monkeypatch
+):
+    root = tmp_path / "worktree"
+    installation, binding = seed_capture_authority(root)
+    repo = installation.repository
+    project = root / "pyproject.toml"
+    project.write_text('[project]\nname = "fixture"\n')
+    repo.land_source({project.name: project.read_bytes()})
+    current = preflight_policy(installation)
+    assert current.policy is not None
+    assert current.policy.config.test.prepare_network == "deny"
+
+    def repository(path, ref):
+        assert path == root and ref in {PLANNING, "refs/heads/aitm-prepare-probe"}
+        return repo
+
+    monkeypatch.setattr(init, "Repository", repository)
+    monkeypatch.setattr(test_prepare, "Repository", repository)
+    monkeypatch.chdir(root)
+    planning = repo.tip()
+    pending = repo.publish(
+        PLANNING_REMOTE, PLANNING, {".aitm/README.md": b"Concurrent planning bytes.\n"}
+    )
+    receipt = unit.EnvironmentReceipt(
+        identity=_IDENTITY, runtime=_RUNTIME_NAME, inventory_digest=_INVENTORY
+    )
+    prepared = unit.PreparedEnvironment(tmp_path / "prepared", receipt)
+    responses = iter(
+        [
+            (
+                False,
+                unit.EnvironmentResult("unavailable", reason="network policy denied"),
+            ),
+            (
+                True,
+                unit.EnvironmentResult("unavailable", reason="installer cache absent"),
+            ),
+            (True, unit.EnvironmentResult("ready", prepared)),
+        ]
+    )
+
+    def provision(owner, selected, policy, capture, *, offline):
+        expected_offline, response = next(responses)
+        assert owner == installation and selected.identity == binding.identity
+        assert policy.config.test.prepare_network == "deny"
+        assert (
+            capture.source_directory / project.name
+        ).read_bytes() == project.read_bytes()
+        assert offline is expected_offline
+        return response
+
+    monkeypatch.setattr(test_prepare, "provision", provision)
+    arguments = (
+        "test",
+        "prepare",
+        str(binding.scope.story),
+        "--binding",
+        binding.identity,
+        "--generation",
+        str(binding.generation),
+        "--session",
+        binding.session,
+    )
+
+    def cli(expected_exit, *args):
+        result = CliRunner().invoke(build_cli(), ["--json", *arguments, *args])
+        assert result.exit_code == expected_exit, (result.stdout, result.exception)
+        assert repo.tip() == planning
+        assert repo.remotes[repo.routes[PLANNING_REMOTE]][PLANNING] == pending
+        return json.loads(result.stdout)
+
+    denied = cli(5)
+    assert denied["local"] == "unavailable"
+    assert any("aitm test prepare 16" in line for line in denied["evidence"])
+    assert any("network policy denied" in line for line in denied["evidence"])
+    offline = cli(5, "--offline")
+    assert offline["local"] == "unavailable"
+    assert any("--offline" in line for line in offline["evidence"])
+    assert any("installer cache absent" in line for line in offline["evidence"])
+    ready = cli(0, "--offline")
+    assert ready["local"] == "completed"
+    assert json.loads(ready["evidence"][0]) == {
+        "environment": str(prepared.directory),
+        "identity": receipt.identity.digest,
+        "inventory": receipt.inventory_digest,
+    }

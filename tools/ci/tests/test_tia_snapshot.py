@@ -275,7 +275,7 @@ def test_hosted_refuses_invalid_diff_output(repo, monkeypatch, damage, reason):
         [(b"one", "100644", "blob", content), (b"two", "100644", "blob", content)],
     )
     request = hosted_request(base, commit(repo, tested_tree), tested_tree)
-    run = snapshot._run_git
+    run = snapshot.GitReader._run_git
 
     def damage_diff(repo, command, env, data=None):
         result = run(repo, command, env, data)
@@ -298,7 +298,7 @@ def test_hosted_refuses_invalid_diff_output(repo, monkeypatch, damage, reason):
             result.stderr = b"warning: exhaustive rename detection was skipped due to too many files.\n"
         return result
 
-    monkeypatch.setattr(snapshot, "_run_git", damage_diff)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(damage_diff))
     assert_refusal(repo, request, reason)
 
 
@@ -307,7 +307,7 @@ def test_hosted_unsupported_offline_profile_refuses(repo, monkeypatch):
     base = commit(repo, base_tree)
     repo.write_metadata("config", b'[remote "origin"]\n    promisor = true\n')
     request = hosted_request(base, base, base_tree)
-    run = snapshot._run_git
+    run = snapshot.GitReader._run_git
 
     def refuse_offline(repo, command, env, data=None):
         if "--no-lazy-fetch" in command:
@@ -317,7 +317,7 @@ def test_hosted_unsupported_offline_profile_refuses(repo, monkeypatch):
         assert not any(name in command for name in ("cat-file", "ls-tree", "diff-tree"))
         return run(repo, command, env, data)
 
-    monkeypatch.setattr(snapshot, "_run_git", refuse_offline)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(refuse_offline))
     assert_refusal(repo, request, "unsupported_profile")
 
 
@@ -693,7 +693,7 @@ def test_hosted_refuses_diff_records_that_misstate_change(repo, monkeypatch, dam
     request = hosted_request(
         commit(repo, base_tree), commit(repo, tested_tree), tested_tree
     )
-    run = snapshot._run_git
+    run = snapshot.GitReader._run_git
 
     def damage_diff(repo, command, env, data=None):
         result = run(repo, command, env, data)
@@ -708,7 +708,7 @@ def test_hosted_refuses_diff_records_that_misstate_change(repo, monkeypatch, dam
                 ).encode()
         return result
 
-    monkeypatch.setattr(snapshot, "_run_git", damage_diff)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(damage_diff))
     assert_refusal(repo, request, "malformed_data")
 
 
