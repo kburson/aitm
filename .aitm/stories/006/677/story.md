@@ -42,3 +42,5 @@ Primary locations: .github/workflows/ci.yml, tools/ci/verify_pr.py.
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T06:09:31Z` and the exact landed tree.
