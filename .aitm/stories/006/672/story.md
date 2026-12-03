@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 672
 title: "[External adapters H06] Bind in-repo Git host implementations to the provider port"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/672"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [645]
 created: "2026-12-02T14:37:00Z"
-updated: "2026-12-03T10:29:54Z"
+updated: "2026-12-03T10:33:53Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
