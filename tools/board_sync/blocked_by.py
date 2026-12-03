@@ -11,40 +11,13 @@ import time
 from dataclasses import dataclass
 from functools import cache
 
+from tools.board_sync.graphql_reads import BoardGraphQLReads, Query
+
 REPOSITORY = "kburson/aitm"
 BRANCH = "refs/heads/planning"
 ISSUE_FIELD_ID = "IFT_kgDOAvni2w"
 PROJECTION = ".aitm/board/blocked-by.json"
 STORY_PATH = re.compile(r"\.aitm/stories/[0-9]{3}/([1-9][0-9]*)/story\.md")
-ISSUES = """
-query($endCursor: String, $owner: String!, $name: String!) {
-  repository(owner: $owner, name: $name) {
-    issues(first: 75, after: $endCursor) {
-      totalCount
-      pageInfo { endCursor hasNextPage }
-      nodes {
-        id number state
-        issueFieldValues(first: 50) {
-          pageInfo { hasNextPage }
-          nodes {
-            ... on IssueFieldTextValue {
-              value
-              field { ... on IssueFieldText { id } }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-"""
-HEAD = """
-query($owner: String!, $name: String!, $ref: String!) {
-  repository(owner: $owner, name: $name) {
-    ref(qualifiedName: $ref) { target { oid } }
-  }
-}
-"""
 COMMIT = """
 mutation($input: CreateCommitOnBranchInput!) {
   createCommitOnBranch(input: $input) { commit { oid } }
@@ -223,6 +196,8 @@ class GitHub:
         repository: str = REPOSITORY,
         ref: str = BRANCH,
         field: str = ISSUE_FIELD_ID,
+        *,
+        read_query: Query | None = None,
     ) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
             raise ValueError("Expected a GitHub repository as OWNER/REPO")
@@ -235,6 +210,9 @@ class GitHub:
             zip(("owner", "name"), repository.split("/"), strict=True)
         )
         self.last_write = None
+        self.reads = BoardGraphQLReads(
+            self.repository, self.graphql if read_query is None else read_query
+        )
 
     def graphql(
         self, query: str, variables: dict | None = None, *, paginate: bool = False
@@ -275,23 +253,10 @@ class GitHub:
         return data["data"]
 
     def branch_head(self) -> str:
-        return self.graphql(HEAD, {**self.repo_vars, "ref": self.ref})["repository"][
-            "ref"
-        ]["target"]["oid"]
+        return self.reads.branch_head(self.ref)
 
     def issues(self, required: set[int]) -> dict[int, Issue]:
-        pages = [
-            page["repository"]["issues"]
-            for page in self.graphql(ISSUES, self.repo_vars, paginate=True)
-        ]
-        nodes = [issue for page in pages for issue in page["nodes"]]
-        counts = {page["totalCount"] for page in pages}
-        if (
-            pages[-1]["pageInfo"]["hasNextPage"]
-            or counts != {len(nodes)}
-            or len({issue["number"] for issue in nodes}) != len(nodes)
-        ):
-            raise RuntimeError("GitHub returned an incomplete issue list")
+        nodes = self.reads.issue_rows()
         result = {}
         for issue in nodes:
             number = issue["number"]
