@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 688
 title: "[External adapters R10] Narrow pytest and xdist launcher contracts"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/688"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [647, 656]
 created: "2026-12-02T14:37:10Z"
-updated: "2026-12-03T04:52:53Z"
+updated: "2026-12-03T08:38:51Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: tools/ci/product_shards.py, tools/ci/core_shards.py, tools/ci
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
