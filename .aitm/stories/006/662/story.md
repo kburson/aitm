@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 662
 title: "[External adapters F04] Route Core hook installation and cache files through the filesystem adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/662"
 parent: 642
 children: []
 blocking: [680, 681, 695]
 blocked-by: [658, 659]
 created: "2026-12-02T14:36:53Z"
-updated: "2026-12-03T06:22:03Z"
+updated: "2026-12-03T06:26:20Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
