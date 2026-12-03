@@ -13,7 +13,7 @@ from tests.integration.test_c08_git_adapter import commit, seed_git_directory
 from tests.support.c07 import PLANNING
 
 
-def _seed_local_remote(tmp_path, *, profile_environment):
+def _seed_local_remote(tmp_path, *, profile_environment, literal=False):
     executable = which("git")
     assert executable is not None
     root = tmp_path / "checkout"
@@ -47,6 +47,7 @@ def _seed_local_remote(tmp_path, *, profile_environment):
     trace = tmp_path / "git-trace.jsonl"
     profile = GitRuntimeProfile(
         executable=Path(executable).absolute(),
+        file_remotes={"origin": remote} if literal else None,
         environment={
             "GIT_ALLOW_PROTOCOL": "file",
             "GIT_CONFIG_COUNT": "0",
@@ -57,14 +58,47 @@ def _seed_local_remote(tmp_path, *, profile_environment):
             **profile_environment,
         },
     )
-    adapter = GitRemoteAdapter(Repository(root, PLANNING, profile=profile))
+    adapter = (
+        GitRemoteAdapter.for_literal_checkout(
+            root, PLANNING, oid_length=40, profile=profile
+        )
+        if literal
+        else GitRemoteAdapter(Repository(root, PLANNING, profile=profile))
+    )
     return adapter, common, remote, before, wanted, trace
 
 
-@pytest.fixture
-def local_remote(tmp_path, monkeypatch):
-    monkeypatch.delenv("GIT_CONFIG_PARAMETERS", raising=False)
-    return _seed_local_remote(tmp_path, profile_environment={})
+@pytest.fixture(scope="module")
+def g11_remote(tmp_path_factory):
+    adapter, common, remote, before, expected, trace = _seed_local_remote(
+        tmp_path_factory.mktemp("g11-remote"),
+        profile_environment={"GIT_CONFIG_PARAMETERS": ""},
+        literal=True,
+    )
+    candidate, _ = commit(common, b"published with lease\n", expected)
+    stale, _ = commit(common, b"stale alternative\n", expected)
+    with (remote / "config").open("a") as config:
+        config.write("[receive]\nautogc = false\n")
+
+    # Either node can run independently. A full G11 run shares the actual
+    # successful publication and charges it to the same named witness.
+    # A configured URL may be rewritten; literal Path selection must keep
+    # both Git processes bound to the selected endpoint.
+    redirect = remote.with_name("misdirected.git")
+    with (common / "config").open("a") as config:
+        config.write(f'[url "{redirect}"]\n')
+        config.write(f"	insteadOf = {remote}\n")
+        config.write(f"	pushInsteadOf = {remote.as_uri()}\n")
+    status = adapter.push_with_lease("origin", candidate, expected)
+    assert status == "acknowledged"
+    assert (remote / PLANNING).read_text().strip() == candidate
+    yield adapter, common, remote, before, expected, candidate, stale, trace
+    starts = [
+        event["argv"]
+        for line in trace.read_bytes().splitlines()
+        if (event := loads(line))["event"] == "start"
+    ]
+    assert len(starts) < 10, starts
 
 
 @pytest.fixture(scope="module")
@@ -124,33 +158,29 @@ def test_native_remote_fetch_keeps_candidate_private(g03_remote):
     git_starts(trace, "fetch", "upload-pack")
 
 
-def test_native_remote_publishes_with_exact_lease(local_remote):
-    adapter, common, remote, before, wanted, trace = local_remote
-    winner, _ = commit(common, b"published with lease\n", wanted)
-
-    # Receive-side housekeeping is outside the transfer and lease contract.
-    with (remote / "config").open("a") as config:
-        config.write("[receive]\nautogc = false\n")
-    assert adapter.push_literal(str(remote), winner, wanted) == "acknowledged"
+def test_native_remote_publishes_with_exact_lease(g11_remote):
+    _, common, remote, before, _, winner, _, trace = g11_remote
     assert (remote / PLANNING).read_text().strip() == winner
     assert (remote / "refs/heads/unrelated").read_text().strip() == before
     assert (common / PLANNING).read_text().strip() == before
-    starts = git_starts(trace, "push", "receive-pack")
-    assert len(starts) < 10, starts
+    git_starts(trace, "push", "receive-pack")
 
 
-def test_native_remote_rejects_stale_lease_and_reads_exact_winner(local_remote):
-    adapter, common, remote, before, winner, trace = local_remote
-    stale, _ = commit(common, b"stale alternative\n", before)
+def test_native_remote_rejects_stale_lease_and_reads_exact_winner(g11_remote):
+    adapter, common, remote, before, expected, winner, stale, trace = g11_remote
 
-    assert adapter.push_with_lease("origin", stale, before) == "rejected"
-    assert adapter.readback(str(remote), PLANNING) == ExactRemoteRef(
-        str(remote), PLANNING, winner
+    assert adapter.push_with_lease("origin", stale, expected) == "rejected"
+    assert adapter.observe_ref("origin", PLANNING) == ExactRemoteRef(
+        remote, PLANNING, winner
     )
     assert (common / PLANNING).read_text().strip() == before
+    assert (remote / "refs/heads/unrelated").read_text().strip() == before
+    assert (common / "HEAD").read_text() == "ref: refs/heads/trunk\n"
+    assert (common / "FETCH_HEAD").read_bytes() == b"caller fetch head"
+    assert (common / "index").read_bytes() == b"caller index"
+    assert (common.parent / "author.txt").read_bytes() == b"caller worktree bytes"
     starts = git_starts(trace, "push", "receive-pack")
-    assert len(starts) < 10, starts
-    git_starts(trace, "ls-remote", "upload-pack")
+    assert any("upload-pack" in args[3:] for args in starts)
 
 
 def git_starts(trace, command, transport):

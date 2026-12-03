@@ -1,5 +1,9 @@
 import json
+import os
+from hashlib import sha1
 from pathlib import Path
+from struct import pack
+from zlib import compress
 
 import pytest
 from path_map import (
@@ -323,34 +327,59 @@ def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run(
     )
 
 
+def _seed_trusted_git_checkout(repo: Path, name: bytes, content: bytes) -> None:
+    """Seed a single-file SHA-1 checkout and a checksum-valid Git v2 index."""
+    metadata = repo / ".git"
+    objects = metadata / "objects"
+    objects.mkdir(parents=True)
+    refs = metadata / "refs" / "heads"
+    refs.mkdir(parents=True)
+    (metadata / "HEAD").write_bytes(b"ref: refs/heads/trunk\n")
+    (metadata / "config").write_bytes(
+        b"[core]\nrepositoryformatversion = 0\nbare = false\n"
+    )
+
+    def write_object(kind: bytes, body: bytes) -> bytes:
+        raw = kind + b" " + str(len(body)).encode("ascii") + b"\0" + body
+        oid = sha1(raw)
+        location = objects / oid.hexdigest()[:2] / oid.hexdigest()[2:]
+        location.parent.mkdir(exist_ok=True)
+        location.write_bytes(compress(raw))
+        return oid.digest()
+
+    blob = write_object(b"blob", content)
+    tree = write_object(b"tree", b"100644 " + name + b"\0" + blob)
+    identity = b"Fixture <fixture@example.invalid> 1700000000 +0000"
+    commit = write_object(
+        b"commit",
+        b"tree "
+        + tree.hex().encode("ascii")
+        + b"\nauthor "
+        + identity
+        + b"\ncommitter "
+        + identity
+        + b"\n\nfixture\n",
+    )
+    (refs / "trunk").write_bytes(commit.hex().encode("ascii") + b"\n")
+    (repo / os.fsdecode(name)).write_bytes(content)
+
+    # Index stat fields are unset. Git reads this stage-zero entry by its mode,
+    # size, object ID and name length. NULs terminate and align the entry.
+    stat_fields = (0, 0, 0, 0, 0, 0, 0o100644, 0, 0, len(content))
+    entry = pack(">10I20sH", *stat_fields, blob, len(name)) + name
+    padding = b"\0" * (8 - len(entry) % 8)
+    index = pack(">4sII", b"DIRC", 2, 1) + entry + padding
+    (metadata / "index").write_bytes(index + sha1(index).digest())
+
+
 def test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime(
     tmp_path, monkeypatch
 ):
-    import os
-    import subprocess
-    from hashlib import sha1
-
     from path_map import TrustedGit
 
     repo = tmp_path / "checkout"
-    repo.mkdir()
-    git = ["/usr/bin/git", "-c", "maintenance.auto=false"]
-    env = {
-        "PATH": os.defpath,
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "Fixture",
-        "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
-        "GIT_COMMITTER_NAME": "Fixture",
-        "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
-    }
     name = os.fsencode("tracked-é.txt")
-    subprocess.run([*git, "init", "-q"], cwd=repo, env=env, check=True)
-    (repo / os.fsdecode(name)).write_bytes(b"exact\x00bytes\n")
-    subprocess.run(
-        [*git, "add", "--", os.fsdecode(name)], cwd=repo, env=env, check=True
-    )
-    subprocess.run([*git, "commit", "-qm", "fixture"], cwd=repo, env=env, check=True)
+    _seed_trusted_git_checkout(repo, name, b"exact\x00bytes\n")
     candidate = tmp_path / "candidate"
     candidate.mkdir()
     shadow = candidate / "git"

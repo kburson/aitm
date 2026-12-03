@@ -36,20 +36,34 @@ class UnknownTree(ValueError):
 
 @dataclass(frozen=True, slots=True, init=False)
 class GitRuntimeProfile:
-    """Selected Git executable and a snapshot of explicit environment overrides."""
+    """Selected Git executable, environment and explicitly bound local remotes.
+
+    The local route requires an explicit GIT_ALLOW_PROTOCOL grant for file.
+    Unselected routes use native Git's ordinary transport policy.
+    """
 
     executable: Path | None
     environment: tuple[tuple[str, str], ...] = field(repr=False)
+    file_remotes: tuple[tuple[str, Path], ...]
 
     def __init__(
         self,
         *,
         executable: Path | None = None,
         environment: Mapping[str, str] | None = None,
+        file_remotes: Mapping[str, Path] | None = None,
     ) -> None:
         if executable is not None and not executable.is_absolute():
             raise ValueError("selected Git executable must be an absolute path")
+        literal = tuple(sorted((file_remotes or {}).items()))
+        if any(
+            re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name) is None
+            or not path.is_absolute()
+            for name, path in literal
+        ):
+            raise ValueError("file remotes require simple names and absolute paths")
         object.__setattr__(self, "executable", executable)
+        object.__setattr__(self, "file_remotes", literal)
         object.__setattr__(
             self, "environment", tuple(sorted((environment or {}).items()))
         )
@@ -78,6 +92,25 @@ class GitRuntime:
             check=False,
             **location,
         )
+
+    def run_in_repository(
+        self,
+        root: Path,
+        *args: str,
+        data: bytes | None = None,
+        index: Path | None = None,
+        protocol: str | None = None,
+    ) -> subprocess.CompletedProcess[bytes]:
+        env = dict(os.environ)
+        env.update(self.profile.environment)
+        for key in _REPOSITORY_ENV:
+            env.pop(key, None)
+        env["GIT_NO_REPLACE_OBJECTS"] = "1"
+        if index is not None:
+            env["GIT_INDEX_FILE"] = str(index)
+        if protocol is not None:
+            env["GIT_PROTOCOL"] = protocol
+        return self._launch("-C", str(root), *args, data=data, env=env)
 
     def apply_patch(self, workspace: Path, artifact: str, raw: bytes) -> None:
         """Apply validated bytes in private scratch without ambient Git settings."""
@@ -141,15 +174,8 @@ class Repository:
     def _run(
         self, *args: str, data: bytes | None = None, index: Path | None = None
     ) -> subprocess.CompletedProcess[bytes]:
-        env = dict(os.environ)
-        env.update(self.profile.environment)
-        for key in _REPOSITORY_ENV:
-            env.pop(key, None)
-        env["GIT_NO_REPLACE_OBJECTS"] = "1"
-        if index is not None:
-            env["GIT_INDEX_FILE"] = str(index)
-        return GitRuntime(self.profile)._launch(
-            "-C", str(self.root), *args, data=data, env=env
+        return GitRuntime(self.profile).run_in_repository(
+            self.root, *args, data=data, index=index
         )
 
     def _git(

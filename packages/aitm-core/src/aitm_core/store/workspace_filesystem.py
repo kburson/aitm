@@ -68,6 +68,8 @@ class WorkspaceFilesystem(Protocol):
 
     def list_binding_records(self, root: Path) -> tuple[str, ...]: ...
 
+    def replace_binding(self, root: Path, name: str, data: bytes) -> None: ...
+
 
 class PosixWorkspaceFilesystem:
     @staticmethod
@@ -278,6 +280,17 @@ class PosixWorkspaceFilesystem:
                     )
         except FileNotFoundError:
             return ()
+
+    def replace_binding(self, root: Path, name: str, data: bytes) -> None:
+        """Durably publish the selected binding record under its pinned root."""
+        if self._path_parts(name) != (name,):
+            raise ValueError("Expected a binding record filename.")
+        root.mkdir(parents=True, exist_ok=True)
+        with self._parent(root, name) as (parent, leaf):
+            with self._staged(parent, data, 0o600) as temporary:
+                self._verify_parent(root, name, parent)
+                os.replace(temporary, leaf, src_dir_fd=parent, dst_dir_fd=parent)
+                os.fsync(parent)
 
     def _verify_parent(self, root: Path, path: str, parent: int) -> None:
         try:

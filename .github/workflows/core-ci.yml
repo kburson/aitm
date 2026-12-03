@@ -139,21 +139,29 @@ jobs:
             python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
             --witness linux-observer-calibration --calibrate --require-native \
             --output "$RUNNER_TEMP/git-observer-calibration.json"
-      - name: Observe real Core file-transport Git helpers
+      - name: Enforce the named G03 file-transport Git budget
         run: |
           uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
             python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
-            --witness G03-G11-file-transport --file-transport-helpers --non-git /bin/sh \
-            --output "$RUNNER_TEMP/git-observer-file-transport.json" -- -q --rootdir . \
+            --witness G03-file-transport --file-transport-helpers --non-git /bin/sh \
+            --max-git-starts 9 --output "$RUNNER_TEMP/git-observer-g03.json" -- -q --rootdir . \
             packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_observes_exact_ref_without_local_writes \
-            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private
+      - name: Enforce the named G11 leased file-transport Git budget
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness G11-leased-file-transport --file-transport-helpers --non-git /bin/sh \
+            --max-git-starts 9 --output "$RUNNER_TEMP/git-observer-g11.json" -- -q --rootdir . \
             packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_publishes_with_exact_lease \
             packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_rejects_stale_lease_and_reads_exact_winner
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: core-linux-git-file-transport
-          path: ${{ runner.temp }}/git-observer-file-transport.json
+          path: |
+            ${{ runner.temp }}/git-observer-g03.json
+            ${{ runner.temp }}/git-observer-g11.json
           if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
