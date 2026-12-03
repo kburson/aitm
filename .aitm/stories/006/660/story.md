@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 660
 title: "[External adapters F03] Isolate Core capture and review file access"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/660"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [658]
 created: "2026-12-02T14:36:52Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T04:18:24Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
