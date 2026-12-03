@@ -338,12 +338,7 @@
     ["packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py", "prepare_report_registration", "git", "4d1c49c1a624993911c09cf53f22a3704e53d072f4cf9aff8bb360501c5c5483"],
     ["packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py", "publish_pinned_report", "git", "4d1c49c1a624993911c09cf53f22a3704e53d072f4cf9aff8bb360501c5c5483"],
     ["packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py", "publish_pinned_report", "git", "ca434d4909c9143a66a59bf9bf313fc85d7178473bdd3fd3c2281e36516e2981"],
-    ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "_git", "git", "37f64ee968f124eb0f0acc7b550c9db655829dae5dafb99ce26d153c35ae5042"],
-    ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "_git", "process", "37f64ee968f124eb0f0acc7b550c9db655829dae5dafb99ce26d153c35ae5042"],
     ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "_read", "git", "ed823ee8dee07d7346d79642735312d29b42c241898b7e5cf15013634405181a"],
-    ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "publish_receipts", "git", "4814a4871f9e17a1d5ede6eacdd00c627f5a30a5ff0ecfb9f9df8f6495db7c8d"],
-    ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "publish_receipts", "git", "4d1c49c1a624993911c09cf53f22a3704e53d072f4cf9aff8bb360501c5c5483"],
-    ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "publish_receipts", "git", "c5e18d1cff2dc73ba45a0d1f4cac8d1fae9c3a6fad1b12bc005a08b501ec6470"],
     ["packages/aitm-usage/src/aitm_usage/effort/store.py", "EffortStore._transaction", "sqlite", "14a7fd887559f3a3fc051ada7820ad34cfce6f96202aaab2ea6faffa0f8547a0"],
     ["packages/aitm-usage/src/aitm_usage/export.py", "_check_replay", "filesystem", "1429109d33b092c5f136fd79c538c29700c0987c2142588b2b7f4b5afe5c53bf"],
     ["packages/aitm-usage/src/aitm_usage/export.py", "_check_snapshot", "filesystem", "46545ee830a8dde6ddcf093de408f202db501cd087932e7e75f06a7fdc4750f7"],
@@ -698,7 +693,12 @@
     ["tools/story_dashboard/snapshot.py", "main", "filesystem", "55dce3e7e5375f4dd8e53f09d5f91e9d27a17ab936ff23f4102418d85d1d7f3e"],
     ["tools/story_dashboard/snapshot.py", "main", "filesystem", "7f8492ad27b11def9f8bffa8aea0180c657a9152ccc4f6a4269a7601584575c2"]
   ],
-  "adapters": [{"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."}, {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."}],
+  "adapters": [
+    {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."},
+    {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."},
+    {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "GitReceiptPublisher._run", "git"], "reason": "Usage receipt publication owns the selected Git runtime and bounded transport launch."},
+    {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/session_publication.py", "GitReceiptPublisher._run", "process"], "reason": "Usage receipt publication owns the selected Git runtime and bounded transport launch."}
+  ],
   "runner": [
     {"site": [".github/workflows/ci.yml", "collect-evidence/custody", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
     {"site": [".github/workflows/ci.yml", "file-checks/Check tracked files and external call policy", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
