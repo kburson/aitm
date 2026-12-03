@@ -26,3 +26,5 @@ Sub-issue of #695 within #642. Depends on #688. Follow the [accepted design](htt
 Delegate coverage combine and JSON reporting to a selected Python coverage CLI adapter. Preserve exact selected raw inputs, --keep, separate COVERAGE_FILE custody, failures and output counts. Keep the existing native test ID as the direct adapter witness with its real shard selection and source evidence. Keep shard partition and totals interpretation fake-backed.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T14:23:36Z` and the exact landed tree.
