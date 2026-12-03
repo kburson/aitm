@@ -1476,7 +1476,7 @@ def test_receiver_checks_reconciled_observation_after_reopen(
 
 
 def test_portable_report_reads_fixed_export_bytes(export_evidence, reference_rates):
-    from test_effort_report import ExportDirectory
+    from test_effort_report import ExportFilesystem
     from test_effort_trail import effort_snapshot
 
     from aitm_usage import export
@@ -1508,9 +1508,10 @@ def test_portable_report_reads_fixed_export_bytes(export_evidence, reference_rat
     )
     _, files = export._render(view, reference_rates)
     manifest, usage = files["manifest.json"], files["usage.jsonl"]
-    directory = ExportDirectory(files)
+    directory = Path("approved-export")
+    filesystem = ExportFilesystem(directory, files)
     project_id = UUID(json.loads(manifest)["project_id"])
-    snapshot = read_legacy(directory, project_id)
+    snapshot = read_legacy(directory, project_id, filesystem=filesystem)
     assert snapshot.cutoff == view.sequence
     assert [row.source for row in snapshot.rows] == [
         json.loads(line)["source"] for line in usage.splitlines()
@@ -1552,11 +1553,13 @@ def test_portable_report_reads_fixed_export_bytes(export_evidence, reference_rat
     assert legacy["rate_basis"] == reference_rates.basis.identifier
     assert report["attempts"][0]["observation_id"] == turn.identity
     assert report["combined_coverage"] == "unresolved-overlap"
-    assert (directory / "manifest.json").read_bytes() == manifest
-    assert (directory / "usage.jsonl").read_bytes() == usage
+    assert filesystem.files[directory / "manifest.json"] == manifest
+    assert filesystem.files[directory / "usage.jsonl"] == usage
 
+    filesystem.requests.clear()
     with pytest.raises(EffortError):
-        read_legacy(directory, UUID(int=0))
-    files["usage.jsonl"] = usage + b"\n"
+        read_legacy(directory, UUID(int=0), filesystem=filesystem)
+    assert filesystem.requests == [directory / "manifest.json"]
+    filesystem.files[directory / "usage.jsonl"] = usage + b"\n"
     with pytest.raises(EffortError):
-        read_legacy(directory, project_id)
+        read_legacy(directory, project_id, filesystem=filesystem)
