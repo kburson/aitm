@@ -3,7 +3,6 @@
 import hashlib
 import hmac
 import json
-import os
 import sqlite3
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field, replace
@@ -15,6 +14,7 @@ from uuid import UUID
 import pytest
 
 from aitm_usage import backup, service
+from aitm_usage.host_fs import HostFilesystemError
 from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
 from aitm_usage.types import (
     CommandDigest,
@@ -324,8 +324,10 @@ class BundleStorage:
     manifest_metadata: dict[str, int] = field(default_factory=dict)
     manifest_acl_refused: bool = False
 
-    def pin(self, path):
+    def pin(self, path, *, filesystem=None):
         assert path in self.directories
+        if filesystem is not None:
+            assert filesystem is self and path == SOURCE
         if path not in self.descriptors:
             self.descriptors.append(path)
         return nullcontext(Directory(path, self))
@@ -350,13 +352,13 @@ class BundleStorage:
         self.directories.add(STAGED_STORE)
         return STAGED_STORE
 
-    def listdir(self, fd):
+    def list_entries(self, fd):
         path = self.descriptors[fd - 10]
-        return [
+        return tuple(
             item.name
             for item in self.files.keys() | self.directories
             if item.parent == path
-        ]
+        )
 
     def copy(self, directory, name, destination):
         assert directory.path == SOURCE_STORE and destination == STAGED_STORE / name
@@ -383,14 +385,13 @@ class BundleStorage:
         self.files[path] = value
         return True
 
-    def open_manifest(self, name, flags, *, dir_fd):
+    def open_read_at(self, dir_fd, name):
         assert name == MANIFEST.name and self.descriptors[dir_fd - 10] == SOURCE
-        assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
         self.reads.append(MANIFEST)
         return 71
 
-    def manifest_stream(self, fd, mode):
-        assert (fd, mode) == (71, "rb")
+    def reader(self, fd):
+        assert fd == 71
         storage = self
 
         class ObservedStream(BytesIO):
@@ -400,15 +401,19 @@ class BundleStorage:
 
         return ObservedStream(self.files[MANIFEST])
 
-    def manifest_stat(self, fd):
+    @staticmethod
+    def effective_uid():
+        return 101
+
+    def descriptor_info(self, fd):
         assert fd == 71
-        metadata = {"st_mode": 0o100600, "st_nlink": 1, "st_uid": os.geteuid()}
+        metadata = {"st_mode": 0o100600, "st_nlink": 1, "st_uid": self.effective_uid()}
         return SimpleNamespace(**(metadata | self.manifest_metadata))
 
-    def check_manifest_acl(self, fd):
-        assert fd == 71
+    def check_acl(self, fd, *, ancestor):
+        assert fd == 71 and not ancestor
         if self.manifest_acl_refused:
-            raise LedgerError("Fixture manifest ACL denied")
+            raise HostFilesystemError("Fixture manifest ACL denied")
 
     def execute(self, sql, parameters):
         assert "JOIN commits" in sql and "r.sequence <= ?" in sql
@@ -538,21 +543,7 @@ def bundle_storage(monkeypatch, bundle_material):
     monkeypatch.setattr(backup, "_candidate", open_candidate)
     monkeypatch.setattr(backup, "_copy_file", fs.copy)
     monkeypatch.setattr(backup, "_publish", fs.publish)
-    monkeypatch.setattr(backup, "_check_acl", fs.check_manifest_acl)
-    # Limit the OS double to directory listing and the manifest descriptor API.
-    monkeypatch.setattr(
-        backup,
-        "os",
-        SimpleNamespace(
-            listdir=fs.listdir,
-            open=fs.open_manifest,
-            fdopen=fs.manifest_stream,
-            fstat=fs.manifest_stat,
-            O_RDONLY=os.O_RDONLY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-        ),
-    )
+    monkeypatch.setattr(backup, "_filesystem", fs)
     for module in (backup, service):
         monkeypatch.setattr(module, "_pin_directory", fs.pin)
         monkeypatch.setattr(module, "_private_child", fs.child)
@@ -799,7 +790,7 @@ def test_verification_normalizes_unreadable_manifest(
     def unreadable(*args, **kwargs):
         raise failure("private filename and details")
 
-    monkeypatch.setattr(backup.os, "open", unreadable)
+    monkeypatch.setattr(bundle_storage, "open_read_at", unreadable)
 
     with pytest.raises(
         backup.BackupError, match="^Invalid private recovery backup$"
@@ -821,7 +812,7 @@ def test_verification_refuses_nonprivate_manifest_before_reading(bundle_storage,
     elif fault == "hardlink":
         fs.manifest_metadata["st_nlink"] = 2
     elif fault == "owner":
-        fs.manifest_metadata["st_uid"] = os.geteuid() + 1
+        fs.manifest_metadata["st_uid"] = fs.effective_uid() + 1
     else:
         fs.manifest_acl_refused = True
 
