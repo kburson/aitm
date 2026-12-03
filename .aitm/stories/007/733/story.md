@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 733
 title: "[External adapters H07 prerequisite] Land the pinned CI bootstrap entry point"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/733"
 parent: 642
 children: []
 blocking: [673]
 blocked-by: [656, 667]
 created: "2026-12-03T04:32:51Z"
-updated: "2026-12-03T04:34:27Z"
+updated: "2026-12-03T04:39:47Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
