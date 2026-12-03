@@ -26,3 +26,5 @@ Part of #642 and required for #694. Depends on #656. Follow the [accepted design
 Use independently validated canonical local Git objects and a checksummed index fixture in the existing trusted native witness. Preserve exact tree, binary path bytes, tracked inputs, spoof refusals and digest verification. Keep selected production Git reads untouched and account for all native starts.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T13:11:04Z` and the exact landed tree.
