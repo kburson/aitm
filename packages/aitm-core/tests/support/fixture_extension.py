@@ -1,4 +1,4 @@
-"""A wheel-declared extension with independent command and init effects."""
+"""A fake extension module that records command and provider effects."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from aitm_core.ext.api import CapabilitySlot, Extension, InitStepRegistration
 from aitm_core.providers.backlog import BacklogObservation
 
 
-def command():
+def command(effects):
     app = typer.Typer()
 
     @app.callback()
@@ -83,7 +83,7 @@ def command():
         assert owned.command.local == "completed", owned.reason
         assert denied.command.local == "refused", denied.reason
         assert denied.snapshot == owned.snapshot
-        Path("extension-command.marker").touch()
+        effects[Path.cwd()].append("command")
         typer.echo(
             "installed extension command accepted its owned write and refused the Core path"
         )
@@ -92,23 +92,23 @@ def command():
 
 
 class Setup:
+    def __init__(self, effects):
+        self._effects = effects
+
     def initialize(self, installation):
-        (installation.repository.root / "extension-init.marker").touch()
+        self._effects[installation.repository.root].append("initialize-extension")
         return ("installed extension initialized",)
 
 
 class Provider:
     name = "fixture"
 
-    def __init__(self):
-        with Path("extension-backlog.marker").open("a") as marker:
-            marker.write("factory\n")
+    def __init__(self, effects):
+        self._effects = effects
+        effects[Path.cwd()].append("backlog-factory")
 
     def initialize(self, installation):
-        with (installation.repository.root / "extension-backlog.marker").open(
-            "a"
-        ) as marker:
-            marker.write("initialize\n")
+        self._effects[installation.repository.root].append("backlog-initialize")
         return ("installed backlog provider initialized",)
 
     def observe_issue(self, issue):
@@ -118,15 +118,14 @@ class Provider:
 class GitHost:
     name = "fixture"
 
-    def __init__(self):
-        with Path("extension-host.marker").open("a") as marker:
-            marker.write("factory\n")
+    def __init__(self, effects):
+        effects[Path.cwd()].append("host-factory")
 
     def protect_branch(self, *_):
         raise AssertionError("local initialization cannot protect a remote branch")
 
 
-def manifest():
+def manifest(effects):
     return Extension(
         name="fixture",
         version="1.0.0",
@@ -141,8 +140,12 @@ def manifest():
                 placements=("onExit",),
             ),
         ),
-        cli_factory=command,
-        backlog_factory=Provider,
-        githost_factory=GitHost,
-        init_steps=(InitStepRegistration(id="fixture.init", version=1, factory=Setup),),
+        cli_factory=lambda: command(effects),
+        backlog_factory=lambda: Provider(effects),
+        githost_factory=lambda: GitHost(effects),
+        init_steps=(
+            InitStepRegistration(
+                id="fixture.init", version=1, factory=lambda: Setup(effects)
+            ),
+        ),
     )
