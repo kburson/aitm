@@ -206,10 +206,7 @@ class GitRemoteAdapter:
         if not endpoint.is_absolute():
             raise ValueError("a literal absolute Git endpoint is required")
         source = self.repository
-        allowed = dict(source.profile.environment).get(
-            "GIT_ALLOW_PROTOCOL", os.environ.get("GIT_ALLOW_PROTOCOL")
-        )
-        if allowed is not None and "file" not in allowed.split(":"):
+        if not self._allows_selected_file():
             return RemoteRefFailure.UNAVAILABLE
         ref = os.fsencode(target)
         object_format = (
@@ -240,6 +237,14 @@ class GitRemoteAdapter:
         if revision is None:
             return RemoteRefFailure.MISSING
         return ExactRemoteRef(endpoint, target, revision)
+
+    def _allows_selected_file(self) -> bool:
+        # An explicit allowlist is Git's own complete protocol policy. A
+        # literal server call cannot infer the client's ambient Git config.
+        allowed = dict(self.repository.profile.environment).get(
+            "GIT_ALLOW_PROTOCOL", ""
+        )
+        return "file" in allowed.split(":")
 
     def _selected_file_remote(self, route: str | Path) -> Path | None:
         if isinstance(route, Path):
@@ -314,6 +319,8 @@ class GitRemoteAdapter:
         ref = repository.ref
         tip = repository._oid(tip)
         lease = "" if expected is None else repository._oid(expected)
+        if isinstance(endpoint, Path) and not self._allows_selected_file():
+            return LeasedPushStatus.UNCONFIRMED
         options, route = _literal_route(endpoint)
         result = repository._run(
             *options,
@@ -341,6 +348,8 @@ class GitRemoteAdapter:
         if not _CANDIDATE.fullmatch(candidate_ref):
             raise ValueError("expected a private refresh candidate ref")
         revision = repository._oid(observation.revision)
+        if isinstance(observation.endpoint, Path) and not self._allows_selected_file():
+            return False
         options, route = _literal_route(observation.endpoint)
         fetched = repository._run(
             *options,

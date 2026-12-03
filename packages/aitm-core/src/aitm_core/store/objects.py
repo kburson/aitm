@@ -36,7 +36,11 @@ class UnknownTree(ValueError):
 
 @dataclass(frozen=True, slots=True, init=False)
 class GitRuntimeProfile:
-    """Selected Git executable and a snapshot of explicit environment overrides."""
+    """Selected Git executable, environment and explicitly bound local remotes.
+
+    The local route requires an explicit GIT_ALLOW_PROTOCOL grant for file.
+    Unselected routes use native Git's ordinary transport policy.
+    """
 
     executable: Path | None
     environment: tuple[tuple[str, str], ...] = field(repr=False)
