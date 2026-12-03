@@ -304,7 +304,8 @@ class JournalRows:
         return self._cursor.fetchall()
 
     def __iter__(self) -> Iterator[tuple]:
-        return iter(self._cursor)
+        for row in self._cursor:
+            yield row
 
 
 @dataclass(frozen=True, slots=True)

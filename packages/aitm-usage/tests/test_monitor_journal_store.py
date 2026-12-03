@@ -534,7 +534,9 @@ def test_genesis_is_private_and_retains_exact_identity_on_reopen(tmp_path):
             conn.execute("INSERT INTO commits VALUES (1)")
             rows = conn.execute("SELECT sequence FROM commits ORDER BY sequence")
             assert not hasattr(rows, "connection")
-            assert list(rows) == [(1,)]
+            iterator = iter(rows)
+            assert not hasattr(iterator, "connection")
+            assert list(iterator) == [(1,)]
         directory = _directory(registry)
         files = tuple(sorted(directory.iterdir()))
         assert {path.name for path in files} == {
