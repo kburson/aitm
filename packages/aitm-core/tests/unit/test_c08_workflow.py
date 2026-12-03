@@ -14,6 +14,7 @@ from aitm_core.cli import planning
 from aitm_core.cli.app import build_cli
 from aitm_core.config import resolve_policy
 from aitm_core.models.common import LocalOutcome
+from aitm_core.store import fetch
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import Freshness, RefreshPolicy, cached_refs, refresh_refs
 from aitm_core.store.validation import ValidationReport
@@ -252,6 +253,44 @@ def test_published_invalid_descendant_is_retained_as_checkpoint_without_moving_w
 
 class Interrupted(RuntimeError):
     pass
+
+
+def test_durable_append_failure_fences_before_writer_publication(topology, monkeypatch):
+    class Journal:
+        payload = None
+        fail = False
+
+        def exists(self, _path):
+            return False
+
+        def read(self, _path):
+            if self.payload is None:
+                raise FileNotFoundError
+            return self.payload
+
+        def append(self, _path, content):
+            self.payload = (self.payload or b"") + content
+            if self.fail:
+                raise OSError("injected journal fsync failure")
+
+    journal = Journal()
+    monkeypatch.setattr(fetch, "STATE_FILESYSTEM", journal)
+    previous = topology.advance_planning()
+    assert refresh_refs(topology.policy).planning.observed_commit == previous
+    earlier = journal.payload
+    advanced = topology.advance_planning(content=b"fresh bytes")
+    journal.fail = True
+
+    result = refresh_refs(topology.policy)
+
+    assert result.shared.fences_shared
+    assert result.shared.valid_tip == previous
+    assert "injected journal fsync failure" in result.shared.reason
+    assert result.candidate.observed_commit == advanced
+    assert topology.writer() == previous
+    assert topology.repo.refs[result.recovery_ref] == advanced
+    assert earlier and journal.payload.startswith(earlier)
+    assert len(journal.payload.splitlines()) == len(earlier.splitlines()) + 1
 
 
 @pytest.mark.parametrize("after_cas", [False, True])

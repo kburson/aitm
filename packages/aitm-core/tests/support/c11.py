@@ -112,12 +112,13 @@ class BootstrapRepository(DiscardRepository):
         pending = dict(self.refs)
         lines = iter(updates)
         for line in lines:
-            if line == "option no-deref":
-                action, ref, *values, expected = next(lines).split()
-                assert self.refs.get(ref, ZERO) == expected
+            literal = line == "option no-deref"
+            action, ref, *values = (next(lines) if literal else line).split()
+            if action == "create":
+                assert ref not in self.refs
             else:
-                action, ref, *values = line.split()
-                assert action == "create" and ref not in self.refs
+                assert literal
+                assert self.refs.get(ref, ZERO) == values.pop()
             match action, values:
                 case "verify", []:
                     continue
