@@ -193,6 +193,12 @@ def test_dashboard_restores_previous_set_if_second_rename_fails(tmp_path, monkey
     assert {item.name: item.read_bytes() for item in out.iterdir()} == original
 
 
+def test_file_check_refuses_missing_descriptor_relative_reads(monkeypatch):
+    monkeypatch.setattr(os, "supports_dir_fd", set())
+    with pytest.raises(OSError, match="confined tracked-file reads are unsupported"):
+        FileCheckFilesystem().read_regular(Path("unused-checkout"), Path("doc.md"))
+
+
 def test_file_check_sandbox_copies_only_regular_confined_sources(tmp_path):
     root = tmp_path / "source"
     root.mkdir()
@@ -201,7 +207,11 @@ def test_file_check_sandbox_copies_only_regular_confined_sources(tmp_path):
     outside.mkdir()
     (outside / "doc.md").write_bytes(b"outside")
     (root / "alias").symlink_to(outside)
+    (root / "linked.md").symlink_to(root / "doc.md")
     fs = FileCheckFilesystem()
+    assert fs.read_regular(root, Path("doc.md")) == b"exact\r\n"
+    with pytest.raises(OSError):
+        fs.read_regular(root, Path("linked.md"))
     with fs.markdown_workspace(root, [Path("doc.md")]) as workspace:
         assert (workspace / "doc.md").read_bytes() == b"exact\r\n"
         assert workspace != root

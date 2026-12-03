@@ -2287,6 +2287,8 @@ tools/ci/tests/test_ci_advisory.py::test_exact_attempt_endpoint_change_prevents_
 tools/ci/tests/test_ci_advisory.py::test_green_jobs_without_artifact_is_incomplete	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_green_requires_exact_current_attempt	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_live_advisory_refuses_incomplete_typed_pagination	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_rejects_unverified_checkout[mismatch]	fast-unit	yes	yes
+tools/ci/tests/test_ci_advisory.py::test_live_advisory_rejects_unverified_checkout[refusal]	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_live_advisory_replays_typed_rest	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_live_incident_persists_typed_rest_provenance	local-integration	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_malformed_sibling_keeps_red	fast-unit	yes	yes
@@ -3347,6 +3349,7 @@ tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_keeps_rename
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_refuses_directory_replaced_after_staging	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_restores_previous_set_if_second_rename_fails	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_stages_exact_files_and_refuses_alias_and_partial_output	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_file_check_refuses_missing_descriptor_relative_reads	fast-unit	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_file_check_sandbox_copies_only_regular_confined_sources	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_inventory.py::test_native_inventory_rejects_raced_membership_and_replaced_inode	local-integration	yes	yes
