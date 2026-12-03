@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/839"
 parent: 642
 children: []
 blocking: [695]
-blocked-by: [830]
+blocked-by: [691]
 created: "2026-12-03T13:04:08Z"
 updated: "2026-12-03T13:04:08Z"
 estimate: {"agent-hours": 2.5, "size": "S"}
@@ -18,7 +18,7 @@ files: {"events": "events.jsonl"}
 
 # Select an SQLite transaction adapter for CI incidents
 
-Part of #642 and required for #695. Depends on #830. Follow the [accepted design](https://github.com/kburson/aitm/pull/644).
+Part of #642 and required for #695. Depends on #691. Follow the [accepted design](https://github.com/kburson/aitm/pull/644).
 
 **Estimate** · 2.5 active hours
 **Delivery target** · One independently reviewed PR to `trunk`
