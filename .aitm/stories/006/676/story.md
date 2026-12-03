@@ -48,3 +48,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 The [credentialless GraphQL preparation](https://github.com/kburson/aitm/pull/775) passed its fake-provider checks. Live qualification awaits approved pre-existing issue, project field and isolated nondefault branch fixtures, a scoped credential, exclusive fixture custody and approval to retain the probe and compensating branch history. No live qualification or fixture writes ran.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T23:45:20Z` and the exact landed tree.
