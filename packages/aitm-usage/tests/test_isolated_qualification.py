@@ -1,4 +1,3 @@
-import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from aitm_usage.monitor_scope import ScopeState
 @pytest.fixture
 def installed(tmp_path, monkeypatch):
     from aitm_usage import _isolated_qualification as pilot
+    from aitm_usage.client_runtime import OWNER_PROOF
 
     monkeypatch.setattr(
         "aitm_usage.ledger._control_root", lambda: tmp_path / "writer-guards"
@@ -35,11 +35,7 @@ def installed(tmp_path, monkeypatch):
         "codex", "codex-desktop-macos", "Darwin", "arm64", "0.167.0-alpha.3.2", 1
     )
     key = tmp_path / "control" / "owner"
-    subprocess.run(
-        ["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
-        check=True,
-        capture_output=True,
-    )
+    OWNER_PROOF.create_key(key)
     layout = pilot._PilotLayout.create(
         tmp_path / "control",
         tmp_path / "provider",
@@ -49,20 +45,7 @@ def installed(tmp_path, monkeypatch):
     )
 
     def sign(payload):
-        return subprocess.run(
-            [
-                "/usr/bin/ssh-keygen",
-                "-Y",
-                "sign",
-                "-n",
-                "aitm-isolated-owner-proposal-v1",
-                "-f",
-                str(key),
-            ],
-            input=payload,
-            check=True,
-            capture_output=True,
-        ).stdout
+        return OWNER_PROOF.sign(key, payload)
 
     from hashlib import sha256
 
@@ -191,9 +174,11 @@ def installed_policy(monkeypatch):
     def sign(payload):
         return sha256(b"fixture external signature\0" + payload).digest()
 
-    def verify_owner(_issuer, payload, signature):
-        if sign(payload) != signature:
-            raise LedgerError("Fixture verifier refused the proposal signature")
+    def verify_owner(control, owner, payload, signature):
+        assert control == layout.control and owner.startswith(
+            b"aitm-qualification-owner "
+        )
+        return sign(payload) == signature
 
     monkeypatch.setattr(
         Path, "lstat", lambda path: image_info if path == image.path else lstat(path)
@@ -205,7 +190,7 @@ def installed_policy(monkeypatch):
     monkeypatch.setattr(pilot, "_pin_directory", files.pin)
     monkeypatch.setattr(pilot, "_read_private", files.read)
     monkeypatch.setattr(pilot, "_publish", publish)
-    monkeypatch.setattr(pilot._Issuer, "_verify_owner", verify_owner)
+    monkeypatch.setattr(pilot, "OWNER_PROOF", SimpleNamespace(verify=verify_owner))
 
     class JournalRows(_ClaimJournalRows):
         def execute(self, sql, parameters=()):
@@ -431,12 +416,14 @@ def test_late_recheck_refusal_is_private_and_rolls_back(request, monkeypatch, ph
 
 def test_product_issuer_and_exclusion_consumers_have_fixed_entry_points():
     import ast
+    import runpy
     import tomllib
 
     repo = Path(__file__).resolve().parents[3]
     package = repo / "packages" / "aitm-usage"
     runner = repo / "tools" / "qualification" / "isolated_grok_pilot.py"
     issuer = package / "src" / "aitm_usage" / "_isolated_qualification.py"
+    assert callable(runpy.run_path(str(runner))["main"])
     private_symbols = {
         "_isolated_qualification",
         "_install_isolated_profile",

@@ -6,9 +6,6 @@ import plistlib
 import pwd
 import re
 import signal
-import socket
-import stat
-import subprocess
 import sys
 import time
 from dataclasses import dataclass, replace
@@ -20,7 +17,6 @@ from tempfile import TemporaryDirectory
 from .ledger import (
     LedgerError,
     WriterActive,
-    _check_acl,
     _ensure_private_directory,
     _guard_path,
     _lease,
@@ -29,19 +25,13 @@ from .ledger import (
     _PinnedPath,
     _validated_path,
 )
-from .monitor_control import _peer_uid
+from .local_ipc import NativeStatusTransport
 from .scopes import _publish, _read_private
 from .types import _decode, _encode
+from .usage_launcher import USAGE_LAUNCHER, LaunchedChild, UsageLauncher
 
 _STOP_WAIT = 8
 _INTERVAL = 0.1
-_ENVIRONMENT = {"LC_ALL": "C", "PATH": "/usr/bin:/bin"}
-_OWNER_ENTRY = """
-import sys
-sys.path.insert(0, sys.argv.pop(1))
-from aitm_usage.supervisor import _own_child
-_own_child(sys.argv[1], sys.argv[2], int(sys.argv[3]))
-"""
 
 
 class InstallError(LedgerError):
@@ -127,7 +117,8 @@ class ServiceSupervisor:
 
     activation_timeout = 120
 
-    def __init__(self, ledger):
+    def __init__(self, ledger, *, launcher: UsageLauncher = USAGE_LAUNCHER):
+        self._launcher = launcher
         self.label = f"org.aitm.usage.{ledger.identity.project_id}"
         self.plist_directory = (
             _guard_path(ledger.root, ledger.identity.project_id).parent / "services"
@@ -255,24 +246,7 @@ class ServiceSupervisor:
             )
             record.publish(directory, label)
             try:
-                subprocess.Popen(
-                    [
-                        sys.executable,
-                        "-I",
-                        "-c",
-                        _OWNER_ENTRY,
-                        str(Path(__file__).resolve().parents[1]),
-                        str(directory.path),
-                        label,
-                        str(lease.fd),
-                    ],
-                    env=_ENVIRONMENT,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    start_new_session=True,
-                    pass_fds=(lease.fd,),
-                )
+                self._launcher.start_owner(directory.path, label, lease.fd)
             except OSError:
                 _remove(directory, f"{label}.pid.json")
                 raise
@@ -305,51 +279,27 @@ class ServiceSupervisor:
                     time.sleep(_INTERVAL)
 
 
+_STATUS = NativeStatusTransport()
+
+
 def _confirms_live_child(record: _Launch) -> bool:
     assert record.endpoint is not None
-    endpoint = Path(record.endpoint)
-    try:
-        with (
-            _pin_directory(endpoint.parent) as directory,
-            socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection,
-        ):
-            expected = endpoint.lstat()
-            if (
-                not stat.S_ISSOCK(expected.st_mode)
-                or stat.S_IMODE(expected.st_mode) != 0o600
-                or expected.st_uid != os.geteuid()
-            ):
-                return False
-            _check_acl(endpoint)
-            connection.settimeout(1)
-            connection.connect(str(endpoint))
-            if _peer_uid(connection) != os.geteuid():
-                return False
-            payload = _encode(record, _Launch).encode()
-            with connection.makefile("rb") as response:
-                observed = response.read(len(payload) + 1)
-            directory.check()
-            return observed == payload and os.path.samestat(expected, endpoint.lstat())
-    except (LedgerError, OSError):
-        return False
+    return _STATUS.status_matches(
+        Path(record.endpoint), _encode(record, _Launch).encode()
+    )
 
 
-def _respond(server: socket.socket, child, running: _Launch | None) -> None:
-    try:
-        connection, _ = server.accept()
-    except TimeoutError:
-        return
-    with connection:
-        try:
-            connection.settimeout(_INTERVAL)
-            if _peer_uid(connection) == os.geteuid() and child is not None:
-                if child.poll() is None and running is not None:
-                    connection.sendall(_encode(running, _Launch).encode())
-        except (LedgerError, OSError):
-            pass
+def _status_response(
+    child: LaunchedChild | None, running: _Launch | None
+) -> bytes | None:
+    if child is not None and child.poll() is None and running is not None:
+        return _encode(running, _Launch).encode()
+    return None
 
 
-def _own_child(path: str, label: str, lease_fd: int) -> None:
+def _own_child(
+    path: str, label: str, lease_fd: int, *, launcher: UsageLauncher = USAGE_LAUNCHER
+) -> None:
     directory_path = Path(path)
     lease_path = _owner_lease(directory_path, label)
     lease = _PinnedPath(
@@ -383,51 +333,42 @@ def _own_child(path: str, label: str, lease_fd: int) -> None:
         child = None
         running = None
         try:
-            with (
-                TemporaryDirectory(
-                    prefix="aitm-owner-", dir=Path("/tmp").resolve()
-                ) as scratch,
-                socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server,
-            ):
+            with TemporaryDirectory(
+                prefix="aitm-owner-", dir=Path("/tmp").resolve()
+            ) as scratch:
                 endpoint = Path(scratch, "owner")
-                server.bind(str(endpoint))
-                endpoint.chmod(0o600)
-                server.listen(4)
-                server.settimeout(_INTERVAL)
-                record = replace(record, endpoint=str(endpoint))
-                while (
-                    not stopping and _read_private(directory, stop_name) != stop_token
-                ):
-                    lease.check()
-                    if child is not None and child.poll() is not None:
-                        child = None
-                        running = None
-                        record.publish(directory, label, replace_pending=True)
-                        time.sleep(0.4)
-                        continue
-                    if (
-                        child is None
-                        and _read_private(directory, f"{label}.disabled") is None
+                stack = _STATUS.status_listener(endpoint, _INTERVAL)
+                with stack as server:
+                    record = replace(record, endpoint=str(endpoint))
+                    while (
+                        not stopping
+                        and _read_private(directory, stop_name) != stop_token
                     ):
-                        if _read_private(directory, name) != registration:
-                            raise InstallError(
-                                "Service registration changed before restart"
-                            )
-                        started = datetime.now(UTC)
-                        child = subprocess.Popen(
-                            record.arguments, env=_ENVIRONMENT, stdin=subprocess.DEVNULL
+                        lease.check()
+                        if child is not None and child.poll() is not None:
+                            child = None
+                            running = None
+                            record.publish(directory, label, replace_pending=True)
+                            time.sleep(0.4)
+                            continue
+                        if (
+                            child is None
+                            and _read_private(directory, f"{label}.disabled") is None
+                        ):
+                            if _read_private(directory, name) != registration:
+                                raise InstallError(
+                                    "Service registration changed before restart"
+                                )
+                            started = datetime.now(UTC)
+                            child = launcher.start_child(record.arguments)
+                            running = replace(record, pid=child.pid, started=started)
+                            running.publish(directory, label, replace_pending=True)
+                        _STATUS.serve_status(
+                            server, lambda: _status_response(child, running), _INTERVAL
                         )
-                        running = replace(record, pid=child.pid, started=started)
-                        running.publish(directory, label, replace_pending=True)
-                    _respond(server, child, running)
         finally:
-            if child is not None and child.poll() is None:
-                child.terminate()
-                try:
-                    child.wait(timeout=4)
-                except subprocess.TimeoutExpired:
-                    child.kill()
-                    child.wait()
+            if child is not None:
+                launcher.stop_child(child, 4)
             lease.check()
             current = _Launch.read(directory, label)
             if current is None or current.incarnation != record.incarnation:

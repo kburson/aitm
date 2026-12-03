@@ -169,10 +169,10 @@ def test_project_cli_rejects_unsafe_or_untyped_owner_config(
                 return ObservedConfig(ledger._project_path(path))
 
             monkeypatch.setattr(monitor_control, "_project_path", observed_path)
-            monkeypatch.setattr(
-                ledger, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
-            )
-            monkeypatch.setattr(ledger, "check_private_acl", Mock())
+            filesystem = Mock(wraps=ledger._filesystem)
+            filesystem.effective_uid.return_value = uid
+            filesystem.check_acl.return_value = None
+            monkeypatch.setattr(ledger, "_filesystem", filesystem)
         else:
             monkeypatch.setattr(monitor_control, "_project_path", lambda path: path)
             monkeypatch.setattr(
@@ -494,7 +494,7 @@ def test_retirement_refuses_changed_publication_bytes(inbox_policy):
 
 
 def test_status_fails_closed_when_queued_file_is_substituted(inbox_policy, monkeypatch):
-    from aitm_usage import scopes
+    from aitm_usage import host_fs, scopes
     from aitm_usage.ledger import LedgerError
 
     monitor = inbox_policy.inbox
@@ -510,17 +510,18 @@ def test_status_fails_closed_when_queued_file_is_substituted(inbox_policy, monke
     read_name = Mock(return_value=info)
     monkeypatch.setattr(scopes, "_check_acl", Mock())
     monkeypatch.setattr(
-        scopes,
+        host_fs,
         "os",
         SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-            path=os.path,
-            open=open_file,
-            fdopen=open_stream,
-            fstat=Mock(return_value=info),
-            stat=read_name,
+            **(
+                vars(os)
+                | dict(
+                    open=open_file,
+                    fdopen=open_stream,
+                    fstat=Mock(return_value=info),
+                    stat=read_name,
+                )
+            )
         ),
     )
     monkeypatch.setattr(monitor_control, "_read_private", scopes._read_private)

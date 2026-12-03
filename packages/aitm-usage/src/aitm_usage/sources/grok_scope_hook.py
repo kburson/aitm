@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import process_identity
+from ..client_runtime import CALLBACK_INPUT
 from ..monitor_registry import default_monitor_root
 from ..scope_admission import _grok_image_ref, _grok_process_ref, bind_grok_prompt
 from ..types import SourceRef, _unique_fields
@@ -65,9 +66,7 @@ def main() -> int:
         if len(sys.argv) != 2:
             return 0
         selector = SourceRef(sys.argv[1])
-        data = sys.stdin.buffer.read(_MAX_HOOK_BYTES + 1)
-        if len(data) > _MAX_HOOK_BYTES:
-            return 0
+        data = CALLBACK_INPUT.read(sys.stdin.buffer, _MAX_HOOK_BYTES)
         row = json.loads(data, object_pairs_hook=_unique_fields)
         if type(row) is not dict:
             return 0
