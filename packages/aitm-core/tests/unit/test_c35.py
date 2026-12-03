@@ -257,7 +257,7 @@ def test_weaker_capability_never_reaches_workspace_or_process(monkeypatch):
 
     monkeypatch.setattr(run, "select_lane", lambda _: SimpleNamespace(probe=probe))
     monkeypatch.setattr(run, "Workspace", refuse)
-    monkeypatch.setattr(run, "Popen", refuse)
+    monkeypatch.setattr(run, "NativeVerificationProcess", refuse)
     result = run.run_verification(None, 16, "binding-1", 1, "test-session")
     assert result.local == LocalOutcome.UNAVAILABLE
     assert result.pending == ("lane-probe",)
