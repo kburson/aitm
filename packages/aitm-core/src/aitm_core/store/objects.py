@@ -56,6 +56,52 @@ class GitRuntimeProfile:
 
 
 @dataclass(frozen=True, slots=True)
+class GitRuntime:
+    """Run Core's Git operations through the selected native executable."""
+
+    profile: GitRuntimeProfile = GitRuntimeProfile()
+
+    def _launch(
+        self,
+        *args: str,
+        env: Mapping[str, str],
+        data: bytes | None = None,
+        cwd: Path | None = None,
+    ) -> subprocess.CompletedProcess[bytes]:
+        executable = self.profile.executable
+        location = {} if cwd is None else {"cwd": cwd}
+        return subprocess.run(
+            ("git" if executable is None else str(executable), *args),
+            input=data,
+            env=env,
+            capture_output=True,
+            check=False,
+            **location,
+        )
+
+    def apply_patch(self, workspace: Path, artifact: str, raw: bytes) -> None:
+        """Apply validated bytes in private scratch without ambient Git settings."""
+        result = self._launch(
+            "apply",
+            "--whitespace=nowarn",
+            "--",
+            "-",
+            cwd=workspace,
+            data=raw,
+            env={
+                "PATH": os.environ.get("PATH", os.defpath),
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_CEILING_DIRECTORIES": str(workspace.parent),
+                "LC_ALL": "C",
+            },
+        )
+        if result.returncode:
+            detail = result.stderr.decode(errors="replace").strip()
+            raise ValueError(f"Git apply rejected {artifact}: {detail}")
+
+
+@dataclass(frozen=True, slots=True)
 class Repository:
     root: Path
     ref: str
@@ -89,18 +135,8 @@ class Repository:
         env["GIT_NO_REPLACE_OBJECTS"] = "1"
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
-        executable = self.profile.executable
-        return subprocess.run(
-            (
-                "git" if executable is None else str(executable),
-                "-C",
-                str(self.root),
-                *args,
-            ),
-            input=data,
-            env=env,
-            capture_output=True,
-            check=False,
+        return GitRuntime(self.profile)._launch(
+            "-C", str(self.root), *args, data=data, env=env
         )
 
     def _git(

@@ -1,8 +1,7 @@
-"""Replay C24 patches and check native input/output provenance from exact patch process responses."""
+"""Replay C24 patches and check native input/output provenance from a deterministic patch adapter."""
 
 import json
 from hashlib import sha1
-from types import SimpleNamespace
 
 import pytest
 
@@ -11,7 +10,7 @@ from aitm_core.reviews.native import validate_bundle
 from aitm_core.reviews.policy import ReviewPolicy
 from aitm_core.reviews.portable import ReviewError
 from aitm_core.reviews.topology import IdentityBinding, IdentityMapping, Participant
-from tests.support.c26 import PatchProcess
+from tests.support.c26 import PatchReplay
 from tests.support.pickup import no_processes as no_processes
 from tests.unit.test_c24 import (
     ARTIFACT,
@@ -54,10 +53,10 @@ def _inject(path, extra, body=""):
 
 def test_native_mapping(tmp_path, monkeypatch, no_processes):
     root = write_bundle(tmp_path / "bundle")
-    apply = PatchProcess(root)
+    apply = PatchReplay(root)
     apply.register(CREATE, ARTIFACT, None, BASE)
     apply.register(EDIT, ARTIFACT, BASE, FINAL)
-    monkeypatch.setattr(patches, "subprocess", SimpleNamespace(run=apply.run))
+    monkeypatch.setattr(patches, "GitRuntime", lambda: apply)
     native = root / "native"
     native.mkdir()
     manifest_path = native / f"{REVIEW}-review-manifest.md"
