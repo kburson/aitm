@@ -17,12 +17,17 @@ from typing import BinaryIO, Literal, Protocol, runtime_checkable
 from aitm_core.verification.lanes import ProcessLaunch
 
 type ProcessFailure = Literal["timeout", "output-limit"]
+_CLEANUP_TIMEOUT = 5
 
 
 @dataclass(frozen=True, slots=True)
 class ProcessResult:
     returncode: int
     failure: ProcessFailure | None = None
+
+
+class ProcessCleanupUnconfirmed(OSError):
+    """The native process group could not be verified as quiescent."""
 
 
 @runtime_checkable
@@ -77,6 +82,41 @@ def _darwin_group_empty(group: int) -> bool:
     return True
 
 
+def _linux_group_empty(group: int, deadline: float) -> bool:
+    proc = Path("/proc")
+    if (proc / "self").readlink() != Path(str(os.getpid())):
+        raise OSError(
+            "The proc filesystem does not represent the current PID namespace."
+        )
+    with os.scandir(proc) as entries:
+        for entry in entries:
+            if monotonic() >= deadline:
+                return False
+            if not entry.name.isascii() or not entry.name.isdecimal():
+                continue
+            try:
+                if os.getpgid(int(entry.name)) != group:
+                    continue
+                status = (Path(entry.path) / "stat").read_bytes()
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            fields = status.rpartition(b") ")[2].split()
+            if len(fields) < 18 or not fields[2].isdigit() or not fields[17].isdigit():
+                raise OSError("Could not read verification process group membership.")
+            # An exited thread-group leader can still have live threads.
+            if int(fields[2]) == group and (
+                fields[0] not in {b"Z", b"X"} or int(fields[17]) > 1
+            ):
+                return False
+    return True
+
+
+def _group_empty(group: int, deadline: float) -> bool:
+    if sys.platform == "darwin":
+        return _darwin_group_empty(group)
+    return _linux_group_empty(group, deadline)
+
+
 class NativeVerificationProcess:
     """Start under the admission lock and collect streams after its release."""
 
@@ -90,12 +130,12 @@ class NativeVerificationProcess:
         self, launch: ProcessLaunch, stdout: Path, stderr: Path
     ) -> RunningVerification:
         if (
-            os.name != "posix"
+            sys.platform not in {"darwin", "linux"}
             or not hasattr(os, "waitid")
             or not hasattr(os, "WNOWAIT")
         ):
             raise OSError(
-                "The bounded verification process requires POSIX pipes and waitid."
+                "The bounded verification process requires macOS or Linux with waitid."
             )
         if not launch.argv or not Path(launch.argv[0]).is_absolute():
             raise ValueError("Verification requires an explicitly selected executable.")
@@ -136,6 +176,7 @@ class _RunningProcess:
         self._deadline = deadline
         self._stream_limit = stream_limit
         self._closed = False
+        self._cleanup_failure: str | None = None
 
     def finish(self) -> ProcessResult:
         if self._closed:
@@ -156,31 +197,46 @@ class _RunningProcess:
             sleep(min(0.01, remaining))
         return True
 
-    def _signal_group(self) -> None:
+    def _quiesce(self, deadline: float) -> None:
         pid = self._process.pid
         # Do not address a group if we have lost the waitable leader.
         _exited(pid)
+        denied = None
         try:
             os.killpg(pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
-        except PermissionError:
-            if sys.platform != "darwin" or not _darwin_group_empty(pid):
-                self._process.kill()
-                raise
+        except PermissionError as error:
+            denied = error
+        while True:
+            # Reaping the leader before this check would let the group ID be reused.
+            if _exited(pid) and _group_empty(pid, deadline):
+                return
+            if denied is not None:
+                raise denied
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise TimeoutError(
+                    "Verification process group did not stop within 5 seconds."
+                )
+            sleep(min(0.01, remaining))
 
     def discard(self) -> None:
+        if self._cleanup_failure is not None:
+            raise ProcessCleanupUnconfirmed(self._cleanup_failure)
         if self._closed:
             return
+        deadline = monotonic() + _CLEANUP_TIMEOUT
+        try:
+            with self._resources:
+                self._quiesce(deadline)
+                self._process.wait(timeout=max(0, deadline - monotonic()))
+        except (OSError, subprocess.TimeoutExpired) as error:
+            self._cleanup_failure = (
+                f"Verification process cleanup could not be confirmed. {error}"
+            )
+            raise ProcessCleanupUnconfirmed(self._cleanup_failure) from error
         self._closed = True
-        with self._resources:
-            try:
-                self._signal_group()
-            finally:
-                try:
-                    self._process.wait(timeout=5)
-                except subprocess.TimeoutExpired as error:
-                    raise OSError("Could not reap the verification child.") from error
 
     def _capture(self) -> ProcessFailure | None:
         streams = (self._process.stdout, self._process.stderr)

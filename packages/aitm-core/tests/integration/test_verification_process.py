@@ -2,6 +2,7 @@
 
 import os
 import sys
+from contextlib import suppress
 from pathlib import Path
 from time import monotonic, sleep
 
@@ -80,7 +81,8 @@ if os.fork():
     os._exit(0)
 os.close(1)
 os.close(2)
-Path('ready').touch()
+Path('starting').write_text(f'{os.getpid()} {os.getpgrp()}')
+Path('starting').replace('ready')
 deadline = time.monotonic() + 5
 while time.monotonic() < deadline:
     if Path('release').exists():
@@ -100,11 +102,21 @@ os._exit(0)
         while not ready.exists() and monotonic() < deadline:
             sleep(0.01)
         assert ready.exists()
+        pid, group = map(int, ready.read_text().split())
         if complete:
             assert running.finish() == ProcessResult(0)
     finally:
         running.discard()
     running.discard()
+
+    with suppress(FileNotFoundError, ProcessLookupError):
+        if os.getpgid(pid) == group:
+            assert sys.platform == "linux"
+            statuses = Path(f"/proc/{pid}/status").read_text().splitlines()
+            assert any(
+                line.startswith("State:") and line.split()[1] in {"Z", "X"}
+                for line in statuses
+            )
 
     (tmp_path / "release").touch()
     marker = tmp_path / "survived"

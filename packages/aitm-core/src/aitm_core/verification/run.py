@@ -1,5 +1,6 @@
 """Run one exact captured candidate through durable execution admission."""
 
+from contextlib import ExitStack
 from hashlib import file_digest
 from json import dumps
 from pathlib import Path
@@ -26,6 +27,7 @@ from aitm_core.verification.capture import _discard, capture_inputs
 from aitm_core.verification.lanes import LaunchResources, select_lane
 from aitm_core.verification.process import (
     NativeVerificationProcess,
+    ProcessCleanupUnconfirmed,
     RunningVerification,
     VerificationProcess,
 )
@@ -76,6 +78,7 @@ def run_verification(
         )
 
     capture = None
+    cleanup_confirmed = True
     try:
         checked = preflight_policy(installation, ports=ports)
         policy = checked.policy
@@ -150,9 +153,13 @@ def run_verification(
             executor=EXECUTOR,
             candidate=capture.candidate,
         )
-        with TemporaryDirectory(prefix="aitm-verification-") as scratch:
+        with ExitStack() as resources:
+            scratch = TemporaryDirectory(prefix="aitm-verification-", delete=False)
+            resources.callback(lambda: scratch.cleanup() if cleanup_confirmed else None)
             launch = lane.command(
-                LaunchResources(capture, environment, Path(scratch), selection.command)
+                LaunchResources(
+                    capture, environment, Path(scratch.name), selection.command
+                )
             )
             service = AdmissionService(
                 installation, ports=ports, verify_capture=verify_capture
@@ -218,7 +225,16 @@ def run_verification(
                 executed = dispatch(service, admission, Executor(EXECUTOR, start))
             finally:
                 if isinstance(running, RunningVerification):
-                    running.discard()
+                    cleanup_confirmed = False
+                    try:
+                        running.discard()
+                    except Exception as error:
+                        raise ProcessCleanupUnconfirmed(
+                            f"Preserved verification scratch at {scratch.name} and capture "
+                            f"at {capture.directory} because process cleanup could not be "
+                            f"confirmed. {error}"
+                        ) from error
+                    cleanup_confirmed = True
             return verification_command(
                 executed, receipt_path if receipt_path.is_file() else None
             )
@@ -227,5 +243,5 @@ def run_verification(
     except (OSError, ValueError, GitCommandError) as error:
         return result(LocalOutcome.UNAVAILABLE, str(error))
     finally:
-        if capture is not None:
+        if capture is not None and cleanup_confirmed:
             _discard(capture.directory)

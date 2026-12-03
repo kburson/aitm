@@ -699,6 +699,7 @@
     {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."},
     {"boundary": ["packages/aitm-core/src/aitm_core/verification/process.py", "NativeVerificationProcess.start", "process"], "reason": "Core verification process adapter owns launching the selected executable and process group."},
     {"boundary": ["packages/aitm-core/src/aitm_core/verification/process.py", "_RunningProcess._capture", "filesystem"], "reason": "Core verification process adapter owns bounded reads from its two child pipes."},
+    {"boundary": ["packages/aitm-core/src/aitm_core/verification/process.py", "_linux_group_empty", "filesystem"], "reason": "Core verification process adapter reads procfs to confirm that the pinned Linux group has no live members."},
     {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read", "git"], "reason": "Usage PinnedTree selects and owns the offline Git invocation for exact immutable evidence reads."},
     {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read", "process"], "reason": "Usage PinnedTree owns the bounded child process for those Git reads."},
     {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read.read_pipe", "filesystem"], "reason": "Usage PinnedTree reads only its child pipe, bounded to the allowed reply size."}

@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from hashlib import sha256
 from json import loads
 from pathlib import Path
+from shutil import rmtree
 from types import SimpleNamespace
 
 import pytest
@@ -248,8 +249,9 @@ def test_captured_run(
     assert len(starts) == 2
 
 
-def test_postlaunch_gate_failure_discards_before_removing_capture(
-    captured_authority, captured_processes, monkeypatch
+@pytest.mark.parametrize("cleanup_denied", [False, True], ids=["confirmed", "denied"])
+def test_postlaunch_gate_failure_preserves_or_releases_files_by_process_custody(
+    captured_authority, captured_processes, monkeypatch, cleanup_denied
 ):
     _, repo, request, install_tree, _, _ = captured_authority
     _, exports, process_events = captured_processes
@@ -277,6 +279,24 @@ def test_postlaunch_gate_failure_discards_before_removing_capture(
     assert loads(prepared.stdout)["local"] == "completed"
 
     original_gate = executor.ref_gate
+    scratch = []
+
+    if cleanup_denied:
+        process = run.NativeVerificationProcess
+
+        class DeniedCleanup(process):
+            def start(self, launch, stdout, stderr):
+                running = super().start(launch, stdout, stderr)
+                scratch.append(Path(launch.environment["TMPDIR"]))
+
+                def deny():
+                    assert scratch[0].exists() and exports[0].exists()
+                    process_events.append("discard-denied")
+                    raise OSError("test group still live")
+
+                return SimpleNamespace(finish=running.finish, discard=deny)
+
+        monkeypatch.setattr(run, "NativeVerificationProcess", DeniedCleanup)
 
     @contextmanager
     def fail_after_launch(*args, **kwargs):
@@ -289,10 +309,23 @@ def test_postlaunch_gate_failure_discards_before_removing_capture(
     observed = cli.invoke(app, ["--json", "test", *arguments])
     output = loads(observed.stdout)
     assert output["local"] == "unavailable"
-    assert output["evidence"] == ["verification ref postcheck failed"]
-    assert process_events == ["start", "discard"]
     (exported,) = exports
-    assert not exported.exists()
+    if cleanup_denied:
+        try:
+            assert process_events == ["start", "discard-denied"]
+            assert exported.is_dir() and scratch[0].is_dir()
+            (diagnostic,) = output["evidence"]
+            assert "test group still live" in diagnostic
+            assert str(exported) in diagnostic and str(scratch[0]) in diagnostic
+        finally:
+            if exported.is_dir():
+                run._discard(exported)
+            if scratch[0].is_dir():
+                rmtree(scratch[0])
+    else:
+        assert output["evidence"] == ["verification ref postcheck failed"]
+        assert process_events == ["start", "discard"]
+        assert not exported.exists()
     path = story_event_path(request.story)
     raw = repo.read_blobs(repo.tip().tree, (path,))[path]
     attempts = fold(raw.splitlines(keepends=True), core_reducers()).domains["attempts"]
