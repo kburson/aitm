@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 666
 title: "[External adapters F09] Qualify Usage atomic backup and export publication"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/666"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [661]
 created: "2026-12-02T14:36:56Z"
-updated: "2026-12-03T05:27:03Z"
+updated: "2026-12-03T06:34:32Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-usage/src/aitm_usage/host_fs.py, packages/aitm-
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
