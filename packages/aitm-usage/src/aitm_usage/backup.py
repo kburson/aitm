@@ -515,7 +515,10 @@ def _validate_queue(
     }
     with _private_child(inbox, ACKS_NAME, create=False) as acknowledgments:
         if acknowledgments is not None:
-            for name in os.listdir(acknowledgments.fd):
+            selected = acknowledgments.filesystem
+            if selected is None:
+                selected = _filesystem
+            for name in selected.list_entries(acknowledgments.fd):
                 if name.startswith(".publishing-"):
                     continue
                 raw = _read_private(acknowledgments, name)

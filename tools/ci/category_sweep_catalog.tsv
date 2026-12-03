@@ -3371,3 +3371,4 @@ tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverifi
 tools/ci/tests/test_github_transport.py::test_release_bootstrap_failed_version_never_leaves_install	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unsupported_host_without_a_download	fast-unit	yes	yes
 packages/aitm-usage/tests/test_export.py::test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesystem	fast-unit	yes	yes
+packages/aitm-usage/tests/test_backup_restore_unit.py::test_acknowledgment_requires_exact_retained_receipt_bytes[listed-then-missing]	fast-unit	yes	yes
