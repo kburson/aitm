@@ -33,3 +33,5 @@ Part of #642. This is the bounded test-custody follow-up to #689. The four curre
 - [ ] Move route selection, eligibility counts, TTL/identity decisions and refusal policy to named fake-backed successors. Preserve category and material evidence until the exact replacements pass. Run credentialless local/native and exact hosted evidence by lane. Live provider qualification still requires its separately approved isolation.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T09:13:10Z` and the exact landed tree.
