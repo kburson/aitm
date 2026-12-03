@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 649
 title: "[External adapters G03] Move Core exact remote observation and fetch into typed operations"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/649"
 parent: 642
 children: []
 blocking: [657, 694]
 blocked-by: [648]
 created: "2026-12-02T14:36:46Z"
-updated: "2026-12-03T03:33:58Z"
+updated: "2026-12-03T03:41:43Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
