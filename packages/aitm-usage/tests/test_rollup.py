@@ -389,8 +389,8 @@ def relationship_transport_policy(monkeypatch, capsys):
         files[name] = data
         return True
 
-    def unlink(name, *, dir_fd):
-        del directories[dir_fd][name]
+    def unlink(directory, name):
+        del directories[directory][name]
 
     monkeypatch.setattr(
         scopes, "_pin_directory", lambda path: nullcontext(descriptors["project"])
@@ -405,9 +405,11 @@ def relationship_transport_policy(monkeypatch, capsys):
     monkeypatch.setattr(scopes, "_publish", publish)
     monkeypatch.setattr(
         scopes,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            listdir=lambda fd: tuple(directories[fd]), unlink=unlink, fsync=Mock()
+            list_entries=lambda fd: tuple(directories[fd]),
+            unlink_entry_at=unlink,
+            sync=Mock(),
         ),
     )
     monkeypatch.setattr(cli, "open_project", lambda path: open_ledger(path, PROJECT))
@@ -1401,22 +1403,24 @@ def test_relationship_snapshot_releases_mutex_and_preserves_order_after_restart(
     with Ledger.open(project.root, PROJECT).writer() as writer:
         fifth = _command(ItemParent(UUID(int=100), PROJECT, CHILD, EPIC))
         last_name = _publication_path(writer, fourth.command_id).name
-        unlink = os.unlink
+        unlink = scopes._filesystem.unlink_entry_at
         submitted.clear()
         publisher_started.clear()
         publisher_locked.clear()
 
-        def publish_during_last_retirement(name, *, dir_fd=None):
+        def publish_during_last_retirement(directory, name):
             if current_thread() is owner and name == last_name:
                 assert owner_locked.is_set()
                 submitted.append(pool.submit(enqueue_command, writer.root, fifth))
                 assert publisher_started.wait(timeout=5)
                 assert not publisher_locked.is_set()
-            return unlink(name, dir_fd=dir_fd)
+            return unlink(directory, name)
 
         with ThreadPoolExecutor(max_workers=1) as pool, monkeypatch.context() as patch:
             patch.setattr(scopes, "_publication", observe_lock)
-            patch.setattr(scopes.os, "unlink", publish_during_last_retirement)
+            patch.setattr(
+                scopes._filesystem, "unlink_entry_at", publish_during_last_retirement
+            )
             restart = drain_inbox(writer, ()).receipts
             assert submitted[0].result(timeout=5) is None
         assert [r.command for r in restart] == [second, third, fourth]
@@ -1502,7 +1506,7 @@ def _drain_invalid_relationship_transport(monkeypatch, defect):
     )
     monkeypatch.setattr(scopes, "_publication", lambda directory: nullcontext())
     listing = Mock(return_value=tuple(publications))
-    monkeypatch.setattr(scopes, "os", SimpleNamespace(listdir=listing))
+    monkeypatch.setattr(scopes, "_filesystem", SimpleNamespace(list_entries=listing))
     monkeypatch.setattr(
         scopes, "_read_private", lambda directory, name: publications[name]
     )
