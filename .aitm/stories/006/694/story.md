@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 694
 title: "[External adapters C04] Qualify the Git version matrix and suite process budgets"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/694"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781]
 created: "2026-12-02T14:37:14Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T07:17:22Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
