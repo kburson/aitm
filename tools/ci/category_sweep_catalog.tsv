@@ -2594,6 +2594,9 @@ tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[unkno
 tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[unsafe-path-collection]	fast-unit	yes	yes
 tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[unterminated-parameter-collection]	fast-unit	yes	yes
 tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[wrong-skip-reason-collection]	fast-unit	yes	yes
+tools/ci/tests/test_tia_git_adapter.py::test_native_tia_git_adapter_reads_one_seeded_endpoint	systems-integration	yes	yes
+tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_reads_raw_index_paths_through_selected_offline_runtime	fast-unit	yes	yes
+tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_refuses_selected_runtime_without_offline_profile	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_bad_base_ref_reports_unavailable	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_candidate_collection_that_mutates_copy_is_refused	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	systems-integration	yes	yes

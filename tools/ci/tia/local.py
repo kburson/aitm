@@ -23,10 +23,12 @@ from .inventory import SuitePolicy, classify
 from .python_graph import ProviderPolicy, PytestScope
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
 from .snapshot import (
+    GitReader,
     LocalRequest,
     SnapshotUncertain,
     WorktreeEndpoint,
     _check_path,
+    _local,
     resolve,
 )
 
@@ -64,46 +66,23 @@ def _capture(args, *, cwd, env=None):
     return subprocess.run(args, cwd=cwd, env=env, capture_output=True, check=False)
 
 
-def _git(cwd, *args):
-    env = {
-        name: value for name, value in os.environ.items() if not name.startswith("GIT_")
-    }
-    env.update(
-        GIT_CONFIG_NOSYSTEM="1",
-        GIT_CONFIG_GLOBAL=os.devnull,
-        GIT_ATTR_NOSYSTEM="1",
-        GIT_TERMINAL_PROMPT="0",
-    )
-    executable = shutil.which("git")
-    _checked(executable is not None, "repository: Git is unavailable on PATH")
-    return _capture([os.path.abspath(executable), "-C", cwd, *args], cwd=cwd, env=env)
-
-
 def _request(base):
-    cwd = Path.cwd()
-    root = _git(cwd, "rev-parse", "--show-toplevel")
-    _checked(
-        root.returncode == 0 and root.stdout.endswith(b"\n"),
-        "repository: Git checkout required",
-    )
-    repo = Path(os.fsdecode(root.stdout[:-1])).resolve()
-    resolved = _git(
-        repo, "rev-parse", "--verify", "--end-of-options", base + "^{commit}"
-    )
-    oid = resolved.stdout.decode("ascii", errors="replace").strip()
-    _checked(
-        resolved.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid),
-        "base-ref: cannot resolve a commit",
-    )
-    remote = _git(repo, "config", "--get", "remote.origin.url")
-    url = remote.stdout.decode("utf-8", errors="replace").strip()
+    try:
+        reader = GitReader(Path.cwd(), "local", discover_root=True)
+    except SnapshotUncertain as error:
+        raise Refusal(f"repository: {error.reason}") from error
+    try:
+        oid = reader.peel_commit(base)
+    except SnapshotUncertain as error:
+        raise Refusal("base-ref: cannot resolve a commit") from error
+    url = reader.origin_url()
     github = re.fullmatch(
         r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
         r"([\w.-]+/[\w.-]+?)(?:\.git)?/?",
         url,
         re.ASCII,
     )
-    return repo, LocalRequest(
+    return reader, LocalRequest(
         github[1] if github else "local/checkout", "local-effective", oid
     )
 
@@ -946,8 +925,9 @@ def main(argv=None):
     repo, request, identity, candidate = None, None, (), None
     plan, result = None, None
     try:
-        repo, request = _request(args.base)
-        before, after = resolve(repo, request)
+        reader, request = _request(args.base)
+        repo = reader.root
+        before, after = _local(repo, request, reader=reader)
         identity = (before.digest, after.digest)
         temp_root = _scratch_root(repo)
         with tempfile.TemporaryDirectory(
