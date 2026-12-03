@@ -44,6 +44,16 @@ class PinnedEvidence:
             case "rev-parse", "--verify", revision:
                 assert revision == f"{tree.commit}^{{commit}}"
                 raw = tree.commit.encode() + b"\n"
+            case "ls-tree", "-z", commit, "--", path:
+                assert commit == tree.commit
+                if path in snapshot:
+                    blob = self.oid(snapshot[path])
+                    mode = self.commit_modes[tree.commit].get(path, "100644")
+                    raw = f"{mode} blob {blob}\t{path}\0".encode()
+                elif any(name.startswith(path + "/") for name in snapshot):
+                    raw = f"040000 tree {'0' * 40}\t{path}\0".encode()
+                else:
+                    raw = b""
             case "ls-tree", "-ztl", commit, "--", path:
                 assert commit == tree.commit
                 relative = PurePosixPath(path)
@@ -68,11 +78,12 @@ class PinnedEvidence:
                     for name in sorted(snapshot)
                     if PurePosixPath(prefix) in PurePosixPath(name).parents
                 )
-            case "cat-file", "blob", object_id:
+            case "cat-file", mode, object_id:
                 (blob,) = {
                     value for value in snapshot.values() if self.oid(value) == object_id
                 }
-                raw = blob
+                assert mode in {"-s", "blob"}
+                raw = f"{len(blob)}\n".encode() if mode == "-s" else blob
             case _:
                 raise AssertionError(f"Unexpected Git read: {args!r}")
         assert len(raw) <= limit, operation
