@@ -37,3 +37,5 @@ Route `_open_parent`, `_read_owned`, `_inspect_surface`, and executable checks f
 - [ ] Independently review the exact signed candidate and verify landed trunk.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:07:13Z` and the exact landed tree.
