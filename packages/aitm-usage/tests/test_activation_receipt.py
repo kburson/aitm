@@ -819,8 +819,6 @@ def _observe_export_snapshots(snapshots, monkeypatch):
     from io import BytesIO
     from types import SimpleNamespace
 
-    from aitm_usage import export
-
     folders = dict(enumerate(snapshots, 1))
     entries = {
         (parent, name): (index, snapshots[folder][name])
@@ -835,36 +833,29 @@ def _observe_export_snapshots(snapshots, monkeypatch):
             (stat.S_IFREG | 0o600, fd, 1, 1, os.geteuid(), 0, len(data), 0, 0, 0)
         )
 
-    def file_open(name, flags, *, dir_fd):
-        assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-        return entries[dir_fd, name][0]
+    def file_open(directory, name):
+        return entries[directory, name][0]
 
-    def file_stat(name, *, dir_fd, follow_symlinks):
-        assert not follow_symlinks
-        return file_status(entries[dir_fd, name][0])
+    def file_stat(directory, name):
+        return file_status(entries[directory, name][0])
 
+    filesystem = SimpleNamespace(
+        list_entries=lambda fd: tuple(snapshots[folders[fd]]),
+        open_read_at=file_open,
+        reader=lambda fd: BytesIO(by_descriptor[fd]),
+        descriptor_info=file_status,
+        entry_info=file_stat,
+        effective_uid=os.geteuid,
+        check_acl=lambda fd, *, ancestor: None,
+    )
     pins = {
-        folder: SimpleNamespace(fd=fd, identities=((1, fd),), check=Mock())
+        folder: SimpleNamespace(
+            fd=fd, identities=((1, fd),), check=Mock(), filesystem=filesystem
+        )
         for fd, folder in folders.items()
     }
     monkeypatch.setattr(
         qualification, "_pin_directory", lambda path: nullcontext(pins[path])
-    )
-    monkeypatch.setattr(export, "_check_acl", Mock())
-    monkeypatch.setattr(
-        export,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-            listdir=lambda fd: tuple(snapshots[folders[fd]]),
-            open=file_open,
-            fdopen=lambda fd, mode: BytesIO(by_descriptor[fd]),
-            fstat=file_status,
-            stat=file_stat,
-            path=os.path,
-        ),
     )
     return pins
 

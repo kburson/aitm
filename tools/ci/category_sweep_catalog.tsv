@@ -3360,3 +3360,14 @@ tools/ci/tests/test_tia_probe.py::test_tia_uv_operations_keep_selected_program_a
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[unchanged]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[target-moved]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[merge-moved]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_installs_only_exact_executable_and_probes_same_path[linux]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_installs_only_exact_executable_and_probes_same_path[darwin]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[checksum]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[tar-link]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[zip-link]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[missing]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[tar-truncated]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unverified_or_unsafe_archives[zip-truncated]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_failed_version_never_leaves_install	fast-unit	yes	yes
+tools/ci/tests/test_github_transport.py::test_release_bootstrap_refuses_unsupported_host_without_a_download	fast-unit	yes	yes
+packages/aitm-usage/tests/test_export.py::test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesystem	fast-unit	yes	yes

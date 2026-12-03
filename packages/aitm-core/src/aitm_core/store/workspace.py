@@ -37,7 +37,7 @@ from aitm_core.store.gate import (
     ref_gate,
 )
 from aitm_core.store.installation import Installation
-from aitm_core.store.state_filesystem import STATE_FILESYSTEM
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM, StateFilesystem
 from aitm_core.store.validation import validate_history
 from aitm_core.store.workspace_filesystem import BindingConflict as BindingConflict
 from aitm_core.store.workspace_filesystem import (
@@ -105,9 +105,13 @@ class Workspace:
         installation: Installation,
         *,
         filesystem: WorkspaceFilesystem | None = None,
+        sync_receipts: StateFilesystem | None = None,
     ):
         self.installation = installation
         self.filesystem = _WORKSPACE_FILESYSTEM if filesystem is None else filesystem
+        self.sync_receipts = (
+            STATE_FILESYSTEM if sync_receipts is None else sync_receipts
+        )
         self.repo = installation.repository
         self.state = state_directory(self.repo) / "bindings"
 
@@ -130,8 +134,15 @@ class Workspace:
     def _claim_path(self, scope: StoryRef | EntityRef) -> Path:
         return self.state / "implementation-claims" / self._key(scope) / "pending.json"
 
+    def _read_binding_bytes(self, path: str) -> bytes | None:
+        try:
+            return self.filesystem.read_stable(self.state, path)[0]
+        except FileNotFoundError:
+            return None
+
     def lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
-        if self._claim_path(scope).exists():
+        path = self._claim_path(scope).relative_to(self.state).as_posix()
+        if self.filesystem.has_entry(self.state, path):
             raise BindingConflict(
                 "An implementation binding handoff awaits verification."
             )
@@ -537,9 +548,9 @@ class Workspace:
         identity: str,
     ) -> tuple[Binding, Path | None]:
         from aitm_core.store.binding_history import (
+            claim_bytes,
             complete_claim,
             prepare_claim,
-            retain_claim,
         )
 
         checked = preflight_policy(self.installation)
@@ -550,10 +561,11 @@ class Workspace:
             )
         candidate = self._claim(request, previous, stage=True)
         claim = prepare_claim(self, request, candidate, previous, identity, export)
-        path = self._claim_path(request.scope)
-        retain_claim(path, claim)
+        path = self._claim_path(request.scope).relative_to(self.state).as_posix()
+        raw = claim_bytes(claim)
+        self.filesystem.stage_claim(self.state, path, raw)
         binding = complete_claim(self, claim)
-        path.replace(path.with_name(f"{identity}.json"))
+        self.filesystem.finish_claim(self.state, path, f"{identity}.json", raw)
         return binding, export
 
     def _retry_implementation(
@@ -565,11 +577,12 @@ class Workspace:
             complete_claim,
         )
 
-        path = self._claim_path(request.scope)
+        path = self._claim_path(request.scope).relative_to(self.state)
         identity = claim_identity(self, request, prior)
-        completed = path.with_name(f"{identity}.json")
-        if path.exists():
-            claim = ImplementationClaim.model_validate_json(path.read_bytes())
+        completed = f"{identity}.json"
+        raw = self._read_binding_bytes(path.as_posix())
+        if raw is not None:
+            claim = ImplementationClaim.model_validate_json(raw)
             if claim.operation.operation_id != identity:
                 raise BindingConflict(
                     "A different implementation handoff awaits verification."
@@ -579,9 +592,12 @@ class Workspace:
                     "The staged implementation lease has different custody."
                 )
             binding = complete_claim(self, claim)
-            path.replace(completed)
-        elif completed.exists() and prior is not None:
-            claim = ImplementationClaim.model_validate_json(completed.read_bytes())
+            self.filesystem.finish_claim(self.state, path.as_posix(), completed, raw)
+        elif prior is not None:
+            raw = self._read_binding_bytes(path.with_name(completed).as_posix())
+            if raw is None:
+                return None
+            claim = ImplementationClaim.model_validate_json(raw)
             binding = self._lookup(request.scope)
             if binding != claim.binding:
                 raise BindingConflict(
@@ -619,8 +635,9 @@ class Workspace:
                     f"Binding held by {previous.session} at generation {previous.generation}."
                 )
             if isinstance(request.scope, EntityRef):
-                for path in self.state.glob("*.json"):
-                    existing = Binding.model_validate_json(path.read_bytes())
+                for path in self.filesystem.list_binding_records(self.state):
+                    raw, _ = self.filesystem.read_stable(self.state, path)
+                    existing = Binding.model_validate_json(raw)
                     if (
                         existing.active
                         and existing.anchor == self.installation.store
