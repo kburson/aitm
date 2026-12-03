@@ -633,9 +633,6 @@
     ["tools/ci/tia/local.py", "_probe_exclusive_rename", "filesystem", "895b3231c899c3d028d74505139d5d1508df29736f895d66bee0686a1cdd858b"],
     ["tools/ci/tia/local.py", "_probe_exclusive_rename", "filesystem", "9c9660779346e89cf4e029bbef27287e96feebebaf6c410e4725931bb005904a"],
     ["tools/ci/tia/local.py", "_probe_exclusive_rename", "filesystem", "ee87ecfbb45bca5dc5499f423e8fa7ac8d8663e540b85a283537c875c932c0e5"],
-    ["tools/ci/tia/local.py", "_request", "git", "6947ee048fc4aa1957b9615be0035b4482330162b6e04d180dbebecae55d4b38"],
-    ["tools/ci/tia/local.py", "_request", "git", "8056cc1246b5c4d6a596bfc568a0e5b003f526b3f7d1d9d405f492489dba2655"],
-    ["tools/ci/tia/local.py", "_request", "git", "8a826d5f8258bbc015318d8f04a5a14d460d9802b0c6af03ddb8189e9705287c"],
     ["tools/ci/tia/snapshot.py", "_CheckedTree._directory", "filesystem", "190a40fcb5cc75e023b9b59efb718c4af0d6ef405467020972aa5d5f80a1b811"],
     ["tools/ci/tia/snapshot.py", "_CheckedTree._directory", "filesystem", "a150042a38800fcd43fb1d6fe6ba5a11286d4efe3ba0e2dea6db0c57f77dfadd"],
     ["tools/ci/tia/snapshot.py", "_CheckedTree._names", "filesystem", "c65ee41a8e21bd7892678aa9acb314a4ff1d85477ce4001afd3022325bb14ecb"],
@@ -649,7 +646,6 @@
     ["tools/ci/tia/snapshot.py", "_CheckedTree.read", "filesystem", "ba9e3a3587b0a19a3262a81d539ff91d58bf981e714bbaa6f42d6f21cc39b3a2"],
     ["tools/ci/tia/snapshot.py", "_CheckedTree.read", "filesystem", "ba9e3a3587b0a19a3262a81d539ff91d58bf981e714bbaa6f42d6f21cc39b3a2"],
     ["tools/ci/tia/snapshot.py", "_CheckedTree.read", "filesystem", "f9fcf873093ebfb4fca49aeba6423bbc88fd924bfc9191fa91c8b757ca7ba4ac"],
-    ["tools/ci/tia/snapshot.py", "_Git.run", "git", "5642fd7305569e8905c5b61b5f6eb5b6ce9a879538a880a0770037501ccb5146"],
     ["tools/ci/tia/snapshot.py", "_local", "filesystem", "f770783b021faba5f03acddad36fa632361ab37902337d584c7484060c614325"],
     ["tools/ci/tia/snapshot.py", "_run_git", "filesystem", "549e1a441e168bc9c8839a83ff70b3d0a8635787ed3772e2fee5aac31b0de0ab"],
     ["tools/ci/tia/snapshot.py", "_run_git", "process", "3b9c24697f190410a2d5780019119d442889c4d40f6759072d072ec40ba3a4d0"],
@@ -698,7 +694,7 @@
     ["tools/story_dashboard/snapshot.py", "main", "filesystem", "55dce3e7e5375f4dd8e53f09d5f91e9d27a17ab936ff23f4102418d85d1d7f3e"],
     ["tools/story_dashboard/snapshot.py", "main", "filesystem", "7f8492ad27b11def9f8bffa8aea0180c657a9152ccc4f6a4269a7601584575c2"]
   ],
-  "adapters": [{"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."}, {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."}],
+  "adapters": [{"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."}, {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "process"], "reason": "Concrete Core repository adapter owns its process launch as well as the Git invocation."}, {"boundary": ["tools/ci/tia/snapshot.py", "GitReader.run", "git"], "reason": "The TIA Git reader owns the bounded, offline invocation for its typed observations."}],
   "runner": [
     {"site": [".github/workflows/ci.yml", "collect-evidence/custody", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
     {"site": [".github/workflows/ci.yml", "file-checks/Check tracked files and external call policy", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
