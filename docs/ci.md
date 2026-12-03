@@ -351,9 +351,11 @@ probe. The calibration uses unprivileged, parent-launched strace. It follows
 process creation through the last traced exit and sees absolute Git execs
 even when a child discards its environment. A missing executable, a
 non-Git child and a Git child that outlives pytest are included in the
-calibration.
+calibration. The traced Bubblewrap probe runs its usual Python child. Git
+starts in this calibration use the host executable outside Bubblewrap.
 
-On an exact clean Linux checkout with strace and the Core environment:
+On an exact clean Linux checkout with strace 6.6 or newer and the Core
+environment:
 
 ```sh
 python -m tools.ci.linux_git_observer \
@@ -373,6 +375,9 @@ and pytest arguments after `--` in place of `--calibrate`. Add the absolute
 paths of its reviewed non-Git executables with `--non-git`. The observer
 refuses unknown images, incomplete or unattributed process trees,
 ambiguous phase boundaries and disagreement with pytest's exit. Use
-normal trusted operating-system binary paths. A refusal or an unavailable
-native probe leaves the requested run unqualified. This calibration
-neither changes the existing sandbox nor applies the cross-lane Git budget.
+trusted operating-system binary paths whose executable identity is consistent
+across the observed process tree. Each lane that mounts a different Git
+executable needs its own binary qualification. The observer allows up to 120
+seconds to drain by default. On timeout, the tracer and its tracees are killed
+and the receipt is unqualified. A refusal or an unavailable native probe also
+leaves the requested run unqualified.

@@ -1,8 +1,10 @@
+import subprocess
 from pathlib import Path
 
 import pytest
 from tools.ci.linux_git_observer import (
     GitBinary,
+    GitProcessObserver,
     ObservationUnavailable,
     Phase,
     PhaseLedger,
@@ -35,7 +37,7 @@ def test_git_only_counts_successful_selected_images_and_binds_late_children(tmp_
         p11="""
 11.000002 execve("/usr/bin/env", ["env"], 0x0) = 0
 12.000010 execve("/usr/bin/git", ["private argument"], 0x0) = 0
-12.000011 clone(child_stack=NULL, flags=SIGCHLD) = 12
+12.000011 clone(child_stack=NULL, flags=SIGCHLD) = 2 /* 12 in strace's PID NS */
 12.000020 +++ exited with 4 +++
 """,
         p12="""
@@ -114,3 +116,15 @@ def test_exec_on_an_unattributed_process_refuses(tmp_path):
     )
     with pytest.raises(ObservationUnavailable, match="unattributed"):
         observe_starts(processes, PhaseLedger(10, (), 0), (GIT,))
+
+
+def test_observer_deadline_refuses_to_qualify_an_undrained_tree(tmp_path, monkeypatch):
+    def times_out(argv, **kwargs):
+        assert "--kill-on-exit" in argv
+        assert kwargs["timeout"] == 3
+        raise subprocess.TimeoutExpired(argv, 3)
+
+    monkeypatch.setattr(subprocess, "run", times_out)
+    observer = GitProcessObserver(tmp_path, Path("/usr/bin/true"), Path("/usr/bin/true"))
+    with pytest.raises(ObservationUnavailable, match="did not drain within 3 seconds"):
+        observer.trace(["test_never_exits.py"], GIT, [], False, 3)

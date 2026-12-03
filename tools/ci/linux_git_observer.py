@@ -17,10 +17,12 @@ PHASE_LEDGER = "AITM_GIT_OBSERVER_PHASE_LEDGER"
 SELECTED_GIT = "AITM_GIT_OBSERVER_CALIBRATION_BINARY"
 NATIVE = "AITM_GIT_OBSERVER_NATIVE"
 _MAX_TRACE_BYTES = 32 << 20
+_TRACE_TIMEOUT = 120
 _SYSCALLS = "execve,execveat,clone,clone3,fork,vfork"
 _GIT_NAMES = {"git", "git.exe"}
 _STAMP = re.compile(r"^(\d+)\.(\d{6}) (.+)$")
 _CALL = re.compile(r"^(execve(?:at)?|clone3?|v?fork)\(.*\)\s+=\s+(-?\d+)(?:\s|$)")
+_TRACER_PID = re.compile(r"^/\* ([1-9][0-9]*) in strace's PID NS \*/$")
 _PATH = re.compile(r'^execve\(("(?:[^"\\]|\\.)*"),')
 _EXIT = re.compile(r"\+\+\+ (?:exited with (\d+)|killed by (SIG[A-Z0-9]+)) \+\+\+")
 _PHASES = {"collection", "between-tests", "setup", "call", "teardown", "drain"}
@@ -153,6 +155,12 @@ def _process(data: str) -> Process:
             else:
                 failures += 1
         elif result > 0:
+            suffix = event[match.end() :].strip()
+            if suffix:
+                translated = _TRACER_PID.fullmatch(suffix)
+                if not translated:
+                    raise ObservationUnavailable("unknown process namespace identity")
+                result = int(translated[1])
             forks.append(Fork(micros, result, "CLONE_THREAD" in event))
     if terminal is None or unfinished:
         raise ObservationUnavailable("trace ended before process drain")
@@ -366,7 +374,7 @@ class GitProcessObserver:
             )
         return dict(commit=commit, tree=tree, object_format=fmt)
 
-    def trace(self, pytest_args, binary, allowed, native) -> Observation:
+    def trace(self, pytest_args, binary, allowed, native, timeout) -> Observation:
         environment = {
             key: value
             for key, value in os.environ.items()
@@ -389,33 +397,42 @@ class GitProcessObserver:
             environment[SELECTED_GIT] = str(binary.path)
             if native:
                 environment[NATIVE] = "1"
-            result = subprocess.run(
-                (
-                    str(self.tracer),
-                    "-ff",
-                    "-ttt",
-                    "-q",
-                    "-s",
-                    "4096",
-                    "-e",
-                    f"trace={_SYSCALLS}",
-                    "-o",
-                    str(scratch / "process"),
-                    "--",
-                    sys.executable,
-                    "-m",
-                    "pytest",
-                    "-p",
-                    "no:cacheprovider",
-                    "-p",
-                    "tools.ci.linux_git_phases",
-                    *pytest_args,
-                ),
-                cwd=self.checkout,
-                env=environment,
-                stderr=subprocess.PIPE,
-                check=False,
-            )
+            try:
+                result = subprocess.run(
+                    (
+                        str(self.tracer),
+                        "--kill-on-exit",
+                        "--decode-pids=pidns",
+                        "-ff",
+                        "-ttt",
+                        "-q",
+                        "-s",
+                        "4096",
+                        "-e",
+                        f"trace={_SYSCALLS}",
+                        "-o",
+                        str(scratch / "process"),
+                        "--",
+                        sys.executable,
+                        "-m",
+                        "pytest",
+                        "-p",
+                        "no:cacheprovider",
+                        "-p",
+                        "tools.ci.linux_git_phases",
+                        *pytest_args,
+                    ),
+                    cwd=self.checkout,
+                    env=environment,
+                    stderr=subprocess.PIPE,
+                    check=False,
+                    timeout=timeout,
+                )
+            except subprocess.TimeoutExpired:
+                # Killing the tracer also kills its tracees, including new sessions.
+                raise ObservationUnavailable(
+                    f"process tree did not drain within {timeout} seconds"
+                ) from None
             if result.returncode or b"strace:" in result.stderr:
                 raise ObservationUnavailable(
                     f"traced command failed with exit {result.returncode}"
@@ -457,6 +474,7 @@ def main(argv=None):
     parser.add_argument("--source", required=True)
     parser.add_argument("--witness", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--timeout", type=int, default=_TRACE_TIMEOUT)
     parser.add_argument("--non-git", type=Path, action="append", default=[])
     parser.add_argument("--calibrate", action="store_true")
     parser.add_argument("--require-native", action="store_true")
@@ -466,6 +484,8 @@ def main(argv=None):
         parser.error("source must be an exact commit ID")
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", args.witness):
         parser.error("witness must be a stable identifier")
+    if args.timeout <= 0:
+        parser.error("timeout must be positive")
     pytest_args = (
         args.pytest_args[1:] if args.pytest_args[:1] == ["--"] else args.pytest_args
     )
@@ -505,7 +525,9 @@ def main(argv=None):
         if args.calibrate:
             pytest_args = ["-q", "tools/ci/tests/fixtures/git_observer_calibration.py"]
             allowed = [*allowed, Path("/usr/bin/env"), Path("/usr/bin/bwrap")]
-        observation = observer.trace(pytest_args, binary, allowed, args.require_native)
+        observation = observer.trace(
+            pytest_args, binary, allowed, args.require_native, args.timeout
+        )
         if args.calibrate:
             _require_calibration(observation)
         if observer.identity(args.source) != identity or observer.binary() != binary:
