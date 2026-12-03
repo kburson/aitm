@@ -22,6 +22,10 @@ class StateFilesystem(Protocol):
 
     def replace(self, path: Path, content: bytes) -> None: ...
 
+    def create_directory(self, path: Path) -> None: ...
+
+    def remove(self, path: Path, *, missing_ok: bool = False) -> None: ...
+
     def append(self, path: Path, content: bytes) -> None: ...
 
     def create(self, path: Path, content: bytes) -> None: ...
@@ -99,6 +103,21 @@ class PosixStateFilesystem:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self._stage(path, content) as temporary:
             os.replace(temporary, path)
+        self._sync_directory(path.parent)
+
+    def create_directory(self, path: Path) -> None:
+        """Reserve the named recovery directory without reusing an old export."""
+        path.mkdir(parents=True, exist_ok=False)
+        self._sync_directory(path.parent)
+
+    def remove(self, path: Path, *, missing_ok: bool = False) -> None:
+        """Retire an acknowledged record and sync its containing directory."""
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            if missing_ok:
+                return
+            raise
         self._sync_directory(path.parent)
 
     def append(self, path: Path, content: bytes) -> None:

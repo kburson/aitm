@@ -11,9 +11,10 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 import python_gate
+from file_check_filesystem import FileCheckFilesystem
 from verify_pr import (
     WORKFLOW,
-    GitHub,
+    EvidenceGitHub,
     Hold,
     blob,
     canonical_workflow,
@@ -27,6 +28,8 @@ from verify_pr import (
     timestamp,
     tree_entries,
 )
+
+_FILESYSTEM = FileCheckFilesystem()
 
 REPO = "kburson/aitm"
 REPOSITORY_ID = 1450406435
@@ -70,7 +73,7 @@ EVIDENCE_ERRORS = (ValueError, KeyError, TypeError, OSError)
 
 
 def live_target(github):
-    repo = github.document("")
+    repo = github.repository()
     require(
         repo["id"] == REPOSITORY_ID and repo["full_name"] == REPO,
         "canonical repository identity disagrees",
@@ -78,7 +81,7 @@ def live_target(github):
     require(
         canonical_workflow(github) == WORKFLOW_ID, "canonical workflow ID disagrees"
     )
-    branch = github.document(f"branches/{TARGET}")
+    branch = github.branch(TARGET)
     sha = branch["commit"]["sha"]
     require(
         branch["name"] == TARGET and branch["protected"] is True and digest(sha),
@@ -123,9 +126,8 @@ def run_fields(run):
 
 
 def latest_run(github, sha):
-    runs = github.pages(
-        f"actions/workflows/{WORKFLOW_ID}/runs?branch={TARGET}&event=push&head_sha={sha}&per_page=100",
-        "workflow_runs",
+    runs = github.workflow_runs(
+        WORKFLOW_ID, REPOSITORY_ID, branch=TARGET, event="push", head_sha=sha
     )
     require(len(runs) < 1000, "canonical run search reached the provider limit")
     for run in runs:
@@ -136,7 +138,7 @@ def latest_run(github, sha):
 
 
 def check_suite(github, run):
-    suite = github.document(f"check-suites/{run['check_suite_id']}")
+    suite = github.check_suite(run["check_suite_id"])
     require(
         suite["id"] == run["check_suite_id"]
         and suite["head_sha"] == run["head_sha"]
@@ -165,7 +167,7 @@ def authenticate_job(github, job, run, suite, id_counts):
             >= timestamp(run["run_started_at"]),
             "attempt job timestamps disagree",
         )
-    check = github.document(f"check-runs/{job_id}")
+    check = github.check_run(job_id)
     require(
         check["check_suite"]["id"] == suite["id"]
         and check["app"] == suite["app"]
@@ -174,8 +176,8 @@ def authenticate_job(github, job, run, suite, id_counts):
     )
 
 
-def check_jobs(github, route, run, suite, gaps, failures):
-    listed = github.pages(f"{route}/jobs?per_page=100", "jobs")
+def check_jobs(github, run, suite, gaps, failures):
+    listed = github.attempt_jobs(run["id"], run["run_attempt"], REPOSITORY_ID)
     valid = [
         job
         for job in listed
@@ -247,7 +249,7 @@ def replay_policy(github, sha, docs):
         controls[path] = regular_blob(entries, path)
         raw = blob(github, controls[path])
         require(
-            raw == (root / path).read_bytes(),
+            raw == _FILESYSTEM.read_regular(root, Path(path)),
             "trusted push control differs from checkout",
         )
         if path.endswith("policy.json"):
@@ -283,9 +285,7 @@ def replay_policy(github, sha, docs):
 
 def verify_push_artifact(github, run, jobs):
     name = f"aitm-ci-python-a{run['run_attempt']}"
-    artifacts = github.pages(
-        f"actions/runs/{run['id']}/artifacts?per_page=100", "artifacts"
-    )
+    artifacts = github.run_artifacts(run["id"], REPOSITORY_ID)
     matches = [item for item in artifacts if item["name"] == name]
     require(
         len(matches) == 1, "missing or duplicate Python artifact for current attempt"
@@ -307,7 +307,7 @@ def verify_push_artifact(github, run, jobs):
         >= timestamp(jobs["python"]["started_at"]),
         "current attempt Python artifact custody disagrees",
     )
-    raw = github.api(f"actions/artifacts/{item['id']}/zip", limit=MAX_ARCHIVE)
+    raw = github.artifact_archive(item["id"], MAX_ARCHIVE)
     require(
         len(raw) == size and item["digest"] == "sha256:" + sha256(raw).hexdigest(),
         "push archive digest or size disagrees",
@@ -357,11 +357,10 @@ def observe(github, *, expected=None, shadow=False):
         outcome["status"] = "stale"
         gaps.append("requested run or attempt is no longer current")
         return outcome
-    route = f"actions/runs/{identity[0]}/attempts/{identity[1]}"
-    attempt = github.document(route)
+    attempt = github.attempt(*identity)
     validate_attempt(attempt, run)
     suite = check_suite(github, run)
-    jobs = check_jobs(github, route, run, suite, gaps, failures)
+    jobs = check_jobs(github, run, suite, gaps, failures)
     outcome["jobs"] = {name: job["id"] for name, job in jobs.items()}
     if successful(attempt) and successful(suite) and not gaps:
         try:
@@ -380,7 +379,7 @@ def observe(github, *, expected=None, shadow=False):
         current = latest_run(github, sha) if same_target else None
         same_attempt = current is not None and run_fields(current) == run_fields(run)
         if same_attempt:
-            final_attempt = github.document(route)
+            final_attempt = github.attempt(*identity)
             run_identity(final_attempt, sha)
             same_attempt = run_fields(final_attempt) == run_fields(attempt)
             if same_attempt:
@@ -401,6 +400,10 @@ def observe(github, *, expected=None, shadow=False):
     return outcome
 
 
+def observe_live(*, expected=None):
+    return observe(EvidenceGitHub(REPO), expected=expected)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expect", metavar=("RUN", "ATTEMPT"), type=int, nargs=2)
@@ -408,9 +411,7 @@ def main(argv=None):
     if args.expect and not all(map(positive, args.expect)):
         parser.error("run and attempt must be positive")
     try:
-        result = observe(
-            GitHub(REPO), expected=tuple(args.expect) if args.expect else None
-        )
+        result = observe_live(expected=tuple(args.expect) if args.expect else None)
     except Hold as exc:
         print(f"advisory intake unavailable: {exc}", file=sys.stderr)
         return 2

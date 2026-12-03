@@ -22,6 +22,9 @@ MODULE = "packages/aitm-usage/tests/test_grok_scope_receipts.py"
 ANCHOR = "8799c5a445dd4b51d499132e9a314b64796ae918"
 SUPERVISOR_ANCHOR = "4ae28dba1493c2171bd8097e58195198c4001a51"
 INVENTORY_SHA = "812bc918dd9da7b413786454906d2ec8f486b5624bc8d1deecf9d546928d48e6"
+HISTORICAL_SELECTOR_SHA = (
+    "39bbbe45018fec922a304ae8fcf50bc452f5f28e2c6acc19870adaa0319c03ed"
+)
 TOOL_FILES = (
     "tools/ci/tia/working_tree_report.py",
     "tools/ci/tia/working_tree_obligations.json",
@@ -361,6 +364,7 @@ def test_help_is_human_readable():
 def test_cli_startup_leaves_a_fresh_tooling_checkout_unchanged(tmp_path):
     for path in (
         "tools/ci/path_map.py",
+        "tools/ci/tia/filesystem.py",
         "tools/ci/tia/snapshot.py",
         "tools/ci/tia/working_tree_report.py",
     ):
@@ -389,7 +393,14 @@ def test_exact_cli_on_production_anchor(historical_cli):
     append(target, b"\n# Scratch-only local selection probe for #352.\n")
     before = reader.run("status", "--porcelain").decode().strip()
     body = (target / SOURCE).read_bytes()
-    child = historical_cli.run(*args)
+    if (
+        sha256(Path(path_map.__file__).read_bytes()).hexdigest()
+        != HISTORICAL_SELECTOR_SHA
+    ):
+        child = historical_cli.run(*args)
+        assert child.returncode == 2
+        unavailable(json.loads(child.stdout), "selector-unavailable")
+    child = historical_cli.run(*args, historical_selector=HISTORICAL_SELECTOR_SHA)
     assert child.returncode == 0, child.stderr
     result = json.loads(child.stdout)
     assert result["mode"] == "pinned-mapped-obligations"
@@ -397,7 +408,9 @@ def test_exact_cli_on_production_anchor(historical_cli):
     assert len(result["node_ids"]) == 30
     assert all(node.startswith(MODULE + "::") for node in result["node_ids"])
     assert result["authority"]["anchor_commit"] == ANCHOR
-    trace = historical_cli.run(*args, tracing=True)
+    trace = historical_cli.run(
+        *args, tracing=True, historical_selector=HISTORICAL_SELECTOR_SHA
+    )
     assert trace.returncode == 0 and json.loads(trace.stdout) == result
     assert_report_imports(trace)
     assert reader.run("rev-parse", "--verify", "HEAD").decode().strip() == ANCHOR
@@ -414,7 +427,13 @@ def test_exact_cli_qualifies_post_supervisor_anchor(historical_cli):
     seed_history(fixture, (ANCHOR, SUPERVISOR_ANCHOR), anchor)
 
     append(target, b"\n# Requalification probe.\n")
-    child = historical_cli.run("--repo", str(target), "--base", anchor)
+    child = historical_cli.run(
+        "--repo",
+        str(target),
+        "--base",
+        anchor,
+        historical_selector=HISTORICAL_SELECTOR_SHA,
+    )
     assert child.returncode == 0, child.stdout
     result = json.loads(child.stdout)
     assert result["authority"]["anchor_commit"] == anchor

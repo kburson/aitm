@@ -4,13 +4,13 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
 SHARDS = tuple(f"git-{index}" for index in range(1, 5))
 LINUX_CONTAINMENT = "linux-containment"
@@ -18,8 +18,12 @@ CONTAINMENT_NODE = f"{floor.CORE_TESTS}/integration/test_c37.py::test_linux_cont
 DURATIONS_PATH = Path(__file__).with_name("core_integration_durations.json")
 DURATION_SCHEMA = "aitm.core-integration-timings/v1"
 UNMEASURED_MS = 4_000
-# C01's module-scoped fixture builds two installed environments once.
-SHARED_SETUP = {"packages/aitm-core/tests/integration/test_c01.py"}
+# C01 shares an installed wheel environment. The G03 and G11 pairs share
+# their transport fixtures, which are counted once per named witness.
+SHARED_SETUP = {
+    "packages/aitm-core/tests/integration/test_c01.py",
+    "packages/aitm-core/tests/integration/test_git_remote_adapter.py",
+}
 
 
 def unique_fields(pairs):
@@ -172,34 +176,28 @@ def run_lane(root, observed, lane, output, source):
     arguments = directory / "nodes.txt"
     arguments.write_text("".join(f"{node}\n" for node in nodes), encoding="utf-8")
     receipt = directory / "pytest.json"
-    environment = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt))
-    environment.pop("PYTEST_ADDOPTS", None)
+    environment = dict(os.environ)
     environment.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
     if lane != "unit":
         environment["AITM_CI_SLOW_INTEGRATION_REPORT"] = str(
             directory / "slow-integration.json"
         )
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "-p",
-            "tools.ci.pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "--rootdir",
-            str(root),
-            "-c",
-            str(root / "packages/aitm-core/pyproject.toml"),
-            "-v",
-            "--durations=0",
-            f"--junitxml={directory / 'junit.xml'}",
-            f"@{arguments}",
-        ],
+    runtime = PytestRuntime(
+        root,
+        config=root / "packages/aitm-core/pyproject.toml",
         cwd=root,
-        env=environment,
-        check=True,
+        clear_addopts=True,
+    )
+    runtime.run(
+        (),
+        receipt,
+        environment=environment,
+        options=PytestOptions(
+            verbose=True,
+            durations=0,
+            junit=directory / "junit.xml",
+            selection_file=arguments,
+        ),
     )
     sweep.validate(sweep.read(receipt), set(nodes), sys.platform)
     sweep.seal(observed, lane, directory)

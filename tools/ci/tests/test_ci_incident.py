@@ -1,6 +1,9 @@
+import sqlite3
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -28,6 +31,59 @@ def decision(sequence=3, attempt=1, status="red", failures=None, verified=True):
         else failures or [],
         "gaps": [] if verified else ["readback unavailable"],
     }
+
+
+def test_incident_store_uses_selected_sqlite_transactions(monkeypatch, tmp_path):
+    database = tmp_path / "incidents.db"
+    connection = Mock()
+    connection.execute.return_value.fetchone.return_value = (incident.SCHEMA, "shadow")
+    calls = []
+
+    class Transactions:
+        @contextmanager
+        def transaction(self, path):
+            calls.append(path)
+            yield connection
+
+    def unexpected_connect(*args, **kwargs):
+        pytest.fail("Store bypassed the selected SQLite transaction adapter")
+
+    monkeypatch.setattr(sqlite3, "connect", unexpected_connect)
+    store = incident.Store(database, "shadow", transactions=Transactions())
+    with store.transaction() as opened:
+        assert opened is connection
+    assert calls == [database, database]
+    assert not database.exists()
+
+
+def test_native_incident_sqlite_transaction_commit_busy_and_rollback(tmp_path):
+    database = tmp_path / "incidents.db"
+    selected = incident.IncidentSQLite()
+    with selected.transaction(database) as writer:
+        assert writer.execute("PRAGMA synchronous").fetchone() == (2,)
+        assert writer.execute("PRAGMA busy_timeout").fetchone() == (15000,)
+        writer.execute("CREATE TABLE evidence (value TEXT NOT NULL)")
+        writer.execute("INSERT INTO evidence VALUES ('durable')")
+        with pytest.raises(sqlite3.OperationalError) as busy:
+            with incident.IncidentSQLite(busy_timeout=0).transaction(database):
+                pytest.fail("a competing writer acquired an immediate transaction")
+        assert busy.value.sqlite_errorcode == sqlite3.SQLITE_BUSY
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        writer.execute("SELECT 1")
+
+    class Interrupted(BaseException):
+        pass
+
+    with pytest.raises(Interrupted):
+        with selected.transaction(database) as interrupted:
+            interrupted.execute("INSERT INTO evidence VALUES ('rolled back')")
+            raise Interrupted
+    with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+        interrupted.execute("SELECT 1")
+    with selected.transaction(database) as reopened:
+        assert reopened.execute("SELECT value FROM evidence").fetchall() == [
+            ("durable",)
+        ]
 
 
 def test_readback_failure_is_retained_until_confirmed(tmp_path):

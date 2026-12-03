@@ -47,11 +47,15 @@ def _receipt_path(state: Path, target: RefIdentity) -> Path:
     )
 
 
+def _state_record_bytes(value: dict) -> bytes:
+    return (json.dumps(value, sort_keys=True) + "\n").encode()
+
+
 def _atomic_write(
     path: Path, value: dict, *, filesystem: StateFilesystem | None = None
 ) -> None:
     selected = STATE_FILESYSTEM if filesystem is None else filesystem
-    selected.replace(path, (json.dumps(value, sort_keys=True) + "\n").encode())
+    selected.replace(path, _state_record_bytes(value))
 
 
 class Gate:

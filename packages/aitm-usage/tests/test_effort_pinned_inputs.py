@@ -333,6 +333,43 @@ def test_pin_bounds_recursive_path_stream(monkeypatch):
     assert killed == [listing]
 
 
+def test_pinned_git_refuses_only_verified_cached_non_tree_ancestors(monkeypatch):
+    repo = PinnedEvidence("reports", 457)
+    repo.write("reports/link", b"document.bin", mode="120000")
+    repo.write("reports/document.bin", b"exact file")
+    repo.write("reports/cold/leaf.bin", b"exact descendant")
+    commit = repo.pin()
+    calls = []
+
+    def read(tree, *args, **kwargs):
+        calls.append(args)
+        return repo.response(tree, *args, **kwargs)
+
+    monkeypatch.setattr(pinned_inputs.PinnedTree, "_read", read)
+    pinned = pinned_inputs.PinnedTree(repo.path, commit)
+    with pytest.raises(EffortError, match="normal pinned evidence directory"):
+        pinned.read("reports/link/first", optional=True)
+    assert calls[1:] == [
+        ("ls-tree", "-ztl", commit, "--", "reports/link/first"),
+        ("ls-tree", "-ztl", commit, "--", "reports/link"),
+    ]
+
+    assert pinned.read("reports/document.bin") == b"exact file"
+    calls.clear()
+    for descendant in ("reports/link/second", "reports/document.bin/child"):
+        with pytest.raises(EffortError, match="normal pinned evidence directory"):
+            pinned.read(descendant, optional=True)
+    assert calls == []
+
+    assert pinned.read("reports/cold/leaf.bin") == b"exact descendant"
+    assert calls[0] == ("ls-tree", "-ztl", commit, "--", "reports/cold/leaf.bin")
+
+    assert pinned.read("reports/absent", optional=True) is None
+    calls.clear()
+    assert pinned.read("reports/absent/leaf.bin", optional=True) is None
+    assert calls == [("ls-tree", "-ztl", commit, "--", "reports/absent/leaf.bin")]
+
+
 def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
     search_path = "/usr/bin" if sys.platform == "darwin" else None
     git = shutil.which("git", path=search_path)
@@ -403,6 +440,8 @@ def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
     )
     assert pinned.read(path) == exact
     assert pinned.read("reports/missing.bin", optional=True) is None
+    with pytest.raises(EffortError, match="normal pinned evidence file"):
+        pinned.read("reports/linked", optional=True)
     with pytest.raises(EffortError, match="normal pinned evidence directory"):
         pinned.read("reports/linked/child", optional=True)
     with pytest.raises(EffortError, match="normal pinned evidence directory"):
@@ -411,15 +450,13 @@ def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
         pinned.read(path, limit=len(exact) - 1)
     assert working.read_bytes() == b"uncommitted workspace bytes"
     events = [json.loads(line) for line in trace.read_bytes().splitlines()]
-    starts = [event["argv"][3] for event in events if event["event"] == "start"]
+    starts = [event["argv"][3:] for event in events if event["event"] == "start"]
     assert starts == [
-        "rev-parse",
-        "ls-tree",
-        "cat-file",
-        "ls-tree",
-        "ls-tree",
-        "ls-tree",
-        "ls-tree",
+        ["rev-parse", "--verify", f"{commit}^{{commit}}"],
+        ["ls-tree", "-ztl", commit, "--", path],
+        ["cat-file", "blob", blob],
+        ["ls-tree", "-ztl", commit, "--", "reports/missing.bin"],
+        ["ls-tree", "-ztl", commit, "--", "reports/linked"],
     ]
     assert not any(event["event"] == "child_start" for event in events)
 

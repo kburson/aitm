@@ -1,10 +1,12 @@
 """Integration coverage for the native TIA Git process adapter."""
 
+import os
 import shutil
 import sys
 import zlib
 from hashlib import sha1
 from pathlib import Path
+from subprocess import CompletedProcess
 
 import pytest
 from tia import snapshot
@@ -16,7 +18,8 @@ def test_native_tia_git_adapter_reads_one_seeded_endpoint(tmp_path):
     git = shutil.which("git", path=search_path)
     assert git is not None
 
-    metadata = tmp_path / ".git"
+    root = tmp_path / "checkout\nwith trailing newline\n"
+    metadata = root / ".git"
     objects = metadata / "objects"
     objects.mkdir(parents=True)
     (metadata / "refs/heads").mkdir(parents=True)
@@ -43,7 +46,8 @@ def test_native_tia_git_adapter_reads_one_seeded_endpoint(tmp_path):
     commit = seed("commit", f"tree {tree}\nparent {base}\n".encode() + authors)
     (metadata / "refs/heads/trunk").write_bytes(commit.encode() + b"\n")
 
-    reader = snapshot.GitReader(tmp_path, "hosted", executable=Path(git).absolute())
+    reader = snapshot.GitReader(root, "hosted", executable=Path(git).absolute())
+    assert reader.root == root.resolve()
     assert reader.profile.object_format == "sha1"
     endpoint, parents = reader.commit(commit)
     assert endpoint == snapshot.GitEndpoint(commit, tree)
@@ -70,18 +74,23 @@ def test_tia_git_adapter_reads_raw_index_paths_through_selected_offline_runtime(
 
     nested = repo.root / "nested"
     nested.mkdir()
+    discovery = ("rev-parse", "--show-object-format", "--show-toplevel")
+    startup = []
 
     def discover(root, command, env, data=None):
         if root == nested:
-            assert command[-1] in ("--version", "--show-toplevel")
+            operation = command[-1:] if command[-1] == "--version" else command[-3:]
+            assert operation in (("--version",), discovery)
+            startup.append(operation)
         else:
             assert root == repo.root
         return repo.run(repo.root, command, env, data)
 
-    monkeypatch.setattr(snapshot, "_run_git", discover)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(discover))
     reader = snapshot.GitReader(
         nested, "local", executable=repo.executable, discover_root=True
     )
+    assert startup == [("--version",), discovery]
     assert reader.root == repo.root
     assert reader.peel_commit(parent) == parent
     assert reader.origin_url() == ""
@@ -104,3 +113,22 @@ def test_tia_git_adapter_refuses_selected_runtime_without_offline_profile(
 
     with pytest.raises(snapshot.SnapshotUncertain, match="unsupported_profile"):
         snapshot.GitReader(repo.root, "local", executable=repo.legacy_executable)
+
+    def run(root, command, env, data=None):
+        if command[-1] == "--version":
+            return repo.run(root, command, env, data)
+        assert command[-3:] == ("rev-parse", "--show-object-format", "--show-toplevel")
+        return CompletedProcess(command, 0, reply, b"")
+
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(run))
+    root_bytes = os.fsencode(repo.root)
+    for reply, reason in (
+        (b"", "unsafe_path"),
+        (b"sha1\n\n", "unsafe_path"),
+        (b"sha1\nrelative\n", "unsafe_path"),
+        (b"sha1\n/invalid\0path\n", "unsafe_path"),
+        (b"sha1\n" + root_bytes, "unsafe_path"),
+        (b"sha512\n" + root_bytes + b"\n", "unsupported_profile"),
+    ):
+        with pytest.raises(snapshot.SnapshotUncertain, match=reason):
+            snapshot.GitReader(repo.root, "local", executable=repo.executable)

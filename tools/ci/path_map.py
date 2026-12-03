@@ -230,6 +230,11 @@ class TrustedGit:
     def fetched_commit(self) -> str:
         return self._oid("rev-parse", "FETCH_HEAD")
 
+    def private_commit(self, ref: str) -> str:
+        if re.fullmatch(r"refs/aitm/board-fetch/[0-9a-f]{32}", ref) is None:
+            raise TrustedGitError("expected a private planning fetch ref")
+        return self._oid("rev-parse", "--verify", f"{ref}^{{commit}}")
+
     def tree(self, revision: str) -> str:
         return self._oid("rev-parse", f"{self._exact(revision)}^{{tree}}")
 

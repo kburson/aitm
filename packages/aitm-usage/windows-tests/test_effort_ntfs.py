@@ -17,7 +17,10 @@ from dulwich.index import commit_tree
 from dulwich.objects import Blob, Commit
 from dulwich.repo import Repo
 
-from aitm_usage.effort.filesystem import select_effort_filesystem
+from aitm_usage.effort.filesystem import (
+    PortableEffortFilesystem,
+    select_effort_filesystem,
+)
 from aitm_usage.effort.pinned_report import canonical, report_path, validate_envelope
 from aitm_usage.host_fs import HostFilesystemError, private_filesystem
 from aitm_usage.host_watch import WatchError, WatchSet
@@ -63,6 +66,14 @@ def test_ntfs_reads_exact_inputs_and_refuses_native_custody(tmp_path):
     filesystem = select_effort_filesystem()
     assert filesystem.read_bounded(exact, len(body) + 1) == body
     assert filesystem.read_bounded(exact, 6) == b"prefix"
+
+    legacy_filesystem = PortableEffortFilesystem()
+    assert legacy_filesystem.load_bytes(exact) == body
+    missing = inputs / "usage.jsonl"
+    with pytest.raises(FileNotFoundError) as error:
+        legacy_filesystem.load_bytes(missing)
+    assert error.value.filename == str(missing)
+
     aliases = (inputs / "ratecard.json", root / "effortfiles" / exact.name)
     for alias in aliases:
         assert alias.is_file(), (

@@ -380,9 +380,27 @@ refuses partial responses. Transport failures carry a typed kind and
 optional HTTP status.
 
 The new transport uses POSIX subprocess pipes. Its tests use fixture
-responses or a local Python child. Existing GitHub clients still use their
-current entry points. Authenticated GitHub qualification and the trusted
-workflow cutover are separate stories.
+responses or a local Python child. The live trunk advisory and incident
+intake share the typed REST client for protected-branch readback, Actions
+run attempts, jobs, checks, and bounded archive reads. Their policy
+checks bind the archive and its source to the exact branch and attempt.
+Credentialless transport replay exercises the same CLI entrypoints in CI.
+
+Recovery still uses the legacy read command when it authenticates a
+repair against protected planning. The PR verifier still invokes the
+pinned CLI for attestation verification.
+
+## Core Git host providers
+
+Installed extensions or injected Core ports supply Git host behavior. Core's
+provider tests cover declared selection, lazy factories, exact branch-protection
+requests, and managed capability qualification with local fakes. The installed
+extension fixture covers discovery and registration. Authenticated behavior of
+external extensions requires separate provider-specific evidence.
+
+For recognized direct `gh` and HTTP calls in Core, file checks accept ownership
+only at an exact symbol inside a provider adapter. The fake-backed workflow
+tests audit Python network events and child launches on the exercised paths.
 
 ## Calibrate Linux Git process observation
 
@@ -422,3 +440,18 @@ executable needs its own binary qualification. The observer allows up to 120
 seconds to drain by default. On timeout, the tracer and its tracees are killed
 and the receipt is unqualified. A refusal or an unavailable native probe also
 leaves the requested run unqualified.
+
+The same hosted Linux job publishes a separate `core-linux-git-file-transport`
+receipt for the four unchanged Core remote observation, private fetch, and
+leased-push witnesses. The observer selects the Git runtime before launching
+pytest. With `--file-transport-helpers`, it binds exact helper names in the
+selected runtime's Git exec directory to the selected image's SHA-256. A
+different helper image needs a reviewed path and digest via
+`--pin-git-helper PATH SHA256`. An explicit `--git-helper PATH` must share
+the selected image's device and inode. Git starts retain their observed
+executable path, fixture phase, and descendant attribution. The observer rechecks named paths, device/inode and digest
+after the trace drains. Unknown images and changed or conflicting
+identities keep the receipt unqualified. The receipt records actual counts
+without applying a budget.
+For signed helper suites that need them, explicitly request checkout import
+roots with `--import-root . --import-root tools/ci`.

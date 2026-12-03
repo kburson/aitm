@@ -45,7 +45,12 @@ from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import _direct_ref
 from aitm_core.store.git_backend import ValidationRejected
-from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
+from aitm_core.store.objects import (
+    GitCommandError,
+    NonDirectRef,
+    Repository,
+    UnknownTree,
+)
 from aitm_core.store.publication import Publisher, ReplayConflict
 from tests.support.c07 import DEFAULT, PLANNING, installation
 from tests.support.c20 import Issuer, plan_entry
@@ -58,7 +63,7 @@ AFTER = "b" * 40
 @pytest.fixture
 def git_process(tmp_path, monkeypatch):
     calls = []
-    replies = iter(((0, b"", b""), (0, b"/fixture/git\n", b""), (0, b"sha1\n", b"")))
+    replies = iter(((0, b"", b""), (0, b"sha1\n/fixture/git\n", b"")))
 
     def run(argv, **kwargs):
         options = dict(kwargs)
@@ -120,8 +125,7 @@ def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
     overrides["GIT_CONFIG_GLOBAL"] = str(root / "mutated-config")
     respond(
         (0, b"", b""),
-        (0, b"/fixture/git\n", b""),
-        (0, b"sha1\n", b""),
+        (0, b"sha1\n/fixture/git\n", b""),
         (0, AFTER.encode() + b"\n", b""),
     )
     repo = Repository(root, PLANNING, profile=profile)
@@ -132,8 +136,12 @@ def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
         (str(executable), "-C", str(repo.root), *args)
         for args in (
             ("check-ref-format", PLANNING),
-            ("rev-parse", "--path-format=absolute", "--git-common-dir"),
-            ("rev-parse", "--show-object-format"),
+            (
+                "rev-parse",
+                "--show-object-format",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ),
             ("rev-parse", "--quiet", "--verify", f"{BEFORE}^{{tree}}"),
         )
     ]
@@ -156,6 +164,78 @@ def test_git_error_keeps_the_command_and_decoded_stderr(git_process):
 
     with pytest.raises(GitCommandError, match="git cat-file failed: bad object �"):
         repo._git("cat-file", "-t", AFTER)
+
+
+def test_policy_git_reads_the_exact_direct_ref_and_object_kind(git_process):
+    repo, calls, respond = git_process
+    respond(
+        (1, b"", b""),
+        (0, BEFORE.encode() + b"\n", b""),
+        (0, b"commit\n", b""),
+        (0, b"tag\n", b""),
+        (0, b"", b""),
+    )
+    assert repo.require_direct_ref(DEFAULT) == BEFORE
+    assert repo.is_commit(BEFORE)
+    assert not repo.is_commit(AFTER)
+    repo.validate_ref_name(PLANNING)
+    assert [argv[3:] for argv, _ in calls] == [
+        ("symbolic-ref", "-q", DEFAULT),
+        ("show-ref", "--verify", "--hash", DEFAULT),
+        ("cat-file", "-t", BEFORE),
+        ("cat-file", "-t", AFTER),
+        ("check-ref-format", PLANNING),
+    ]
+
+
+@pytest.mark.parametrize("status", [0, 128])
+def test_policy_git_refuses_unproven_direct_refs_before_readback(git_process, status):
+    repo, calls, respond = git_process
+    respond((status, b"", b""))
+    with pytest.raises(NonDirectRef):
+        repo.require_direct_ref("HEAD")
+    assert not calls
+    with pytest.raises(NonDirectRef):
+        repo.require_direct_ref(DEFAULT)
+    assert [argv[3:] for argv, _ in calls] == [("symbolic-ref", "-q", DEFAULT)]
+
+
+def test_git_exact_recovery_ref_preserves_native_resolution_and_error(git_process):
+    repo, calls, respond = git_process
+    alias = "refs/aitm/recovery/alias"
+    missing = "refs/aitm/recovery/missing"
+    respond((0, BEFORE.encode() + b"\n", b""), (128, b"", b"missing"))
+
+    assert repo.read_exact_ref(alias) == BEFORE
+    with pytest.raises(GitCommandError, match="git show-ref failed: missing"):
+        repo.read_exact_ref(missing)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("show-ref", "--verify", "--hash", alias),
+        ("show-ref", "--verify", "--hash", missing),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("mode", "returned_path", "expected"),
+    [
+        (b"100644", b"committed.toml\0", True),
+        (b"100755", b"committed.toml\0", True),
+        (b"120000", b"committed.toml\0", False),
+        (b"100644", b"other.toml\0", False),
+        (b"100644", b"committed.toml", False),
+    ],
+)
+def test_policy_git_requires_the_literal_regular_tree_entry(
+    git_process, mode, returned_path, expected
+):
+    repo, calls, respond = git_process
+    entry = b" ".join((mode, b"blob", AFTER.encode())) + b"\t" + returned_path
+    respond((0, entry, b""))
+    assert repo.has_regular_blob(BEFORE, "committed.toml") is expected
+    assert [argv[3:] for argv, _ in calls] == [
+        ("--literal-pathspecs", "ls-tree", "-z", BEFORE, "--", "committed.toml")
+    ]
 
 
 @pytest.mark.parametrize(
@@ -444,14 +524,13 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
     endpoint = "/fixture/remote with spaces"
     candidate = "refs/aitm/candidates/planning-attempt"
     monkeypatch.setattr(fetch, "uuid4", lambda: SimpleNamespace(hex="attempt"))
-    replies = [(0, b"", b""), (0, b"", b""), (0, f"{endpoint}\n".encode(), b"")]
+    replies = [(0, f"{endpoint}\n".encode(), b"")]
     if not status:
         replies.extend(
             (
                 (0, f"{BEFORE}\t{PLANNING}\n".encode(), b""),
                 (0, b"", b""),
-                (1, b"", b""),
-                (0, BEFORE.encode() + b"\n", b""),
+                (0, f"{candidate}\0{BEFORE}\0\n".encode(), b""),
             )
         )
     else:
@@ -461,9 +540,7 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
     respond(*replies)
     result = fetch._fetch(repo, "origin", PLANNING, "planning")
     argv = [call[0][3:] for call in calls]
-    assert argv[:4] == [
-        ("check-ref-format", "refs/remotes/origin/HEAD"),
-        ("check-ref-format", PLANNING),
+    assert argv[:2] == [
         ("remote", "get-url", "--", "origin"),
         ("ls-remote", "--refs", "--exit-code", "--", endpoint, PLANNING),
     ]
@@ -476,12 +553,19 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
         assert result.observation.observed_commit is None
     else:
         assert result.observation.observed_commit == BEFORE and result.ref == candidate
-        assert argv[4][-3:] == ("--", endpoint, f"+{PLANNING}:{candidate}")
-        assert argv[-2:] == [
-            ("symbolic-ref", "-q", candidate),
-            ("rev-parse", "--verify", "--quiet", candidate),
-        ]
-    assert len(argv) == (7 if not status else 4)
+        assert argv[2][-3:] == ("--", endpoint, f"+{PLANNING}:{candidate}")
+        assert argv[3] == candidate_listing(candidate)
+    assert len(argv) == (4 if not status else 2)
+
+
+def candidate_listing(candidate):
+    return (
+        "for-each-ref",
+        "--count=1",
+        "--format=%(refname)%00%(objectname)%00%(symref)",
+        "--",
+        candidate,
+    )
 
 
 @pytest.mark.parametrize(
@@ -500,17 +584,36 @@ def test_typed_remote_observation_refuses_unusable_replies(
     repo, calls, respond = git_process
     endpoint = "/fixture/remote with spaces"
     respond(
-        (0, b"", b""),
-        (0, b"", b""),
         (0, f"{endpoint}\n".encode(), b""),
         (status, raw, b"untrusted stderr"),
     )
     assert GitRemoteAdapter(repo).observe_ref("origin", PLANNING) == disposition
-    assert [argv[3] for argv, _ in calls] == [
-        "check-ref-format",
-        "check-ref-format",
-        "remote",
-        "ls-remote",
+    assert [argv[3] for argv, _ in calls] == ["remote", "ls-remote"]
+
+
+def test_remote_observation_validates_distinct_ref_and_nontrivial_route(git_process):
+    from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    target, route, endpoint = (
+        "refs/heads/nondefault+ref",
+        "team/deployed+route",
+        "/fixture",
+    )
+    respond(
+        (0, b"", b""),
+        (0, b"", b""),
+        (0, f"{endpoint}\n".encode(), b""),
+        (0, f"{BEFORE}\t{target}\n".encode(), b""),
+    )
+    assert GitRemoteAdapter(repo).observe_ref(route, target) == ExactRemoteRef(
+        endpoint, target, BEFORE
+    )
+    assert [argv[3:] for argv, _ in calls] == [
+        ("check-ref-format", f"refs/remotes/{route}/HEAD"),
+        ("check-ref-format", target),
+        ("remote", "get-url", "--", route),
+        ("ls-remote", "--refs", "--exit-code", "--", endpoint, target),
     ]
 
 
@@ -520,7 +623,7 @@ def test_typed_fetch_refuses_a_moved_candidate_ref(git_process):
     repo, calls, respond = git_process
     endpoint = "/fixture/remote with spaces"
     candidate = "refs/aitm/candidates/planning-drift"
-    respond((0, b"", b""), (1, b"", b""), (0, AFTER.encode() + b"\n", b""))
+    respond((0, b"", b""), (0, f"{candidate}\0{AFTER}\0\n".encode(), b""))
     assert not GitRemoteAdapter(repo).fetch_candidate(
         ExactRemoteRef(endpoint, PLANNING, BEFORE), candidate
     )
@@ -540,9 +643,58 @@ def test_typed_fetch_refuses_a_moved_candidate_ref(git_process):
             endpoint,
             f"+{PLANNING}:{candidate}",
         ),
-        ("symbolic-ref", "-q", candidate),
-        ("rev-parse", "--verify", "--quiet", candidate),
+        candidate_listing(candidate),
     ]
+
+
+@pytest.mark.parametrize(
+    ("reply", "fallback", "error"),
+    [
+        ("{candidate}\0{oid}\0refs/heads/main\n", (), ValidationRejected),
+        ("{candidate}\0malformed\0\n", (), GitCommandError),
+        ("{candidate}\0{oid}\0\nextra\n", (), GitCommandError),
+        ("foreign\0{oid}\0\n", (), GitCommandError),
+        ("", ((0, b"refs/heads/gone\n", b""),), ValidationRejected),
+        ("", ((1, b"", b""), (1, b"", b"")), None),
+        ("{candidate}/child\0{oid}\0\n", ((1, b"", b""), (1, b"", b"")), None),
+    ],
+    ids=(
+        "symbolic",
+        "malformed-oid",
+        "multiple-rows",
+        "foreign-ref",
+        "dangling",
+        "missing",
+        "child-ref-only",
+    ),
+)
+def test_typed_fetch_refuses_uncertain_candidate_identity(
+    git_process, reply, fallback, error
+):
+    from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    candidate = "refs/aitm/candidates/planning-readback"
+    respond(
+        (0, b"", b""),
+        (0, reply.format(candidate=candidate, oid=BEFORE).encode(), b""),
+        *fallback,
+    )
+    endpoint = ExactRemoteRef("/fixture", PLANNING, BEFORE)
+    if error:
+        with pytest.raises(error):
+            GitRemoteAdapter(repo).fetch_candidate(endpoint, candidate)
+    else:
+        assert not GitRemoteAdapter(repo).fetch_candidate(endpoint, candidate)
+    observed = [argv[3:] for argv, _ in calls]
+    assert observed[1] == candidate_listing(candidate)
+    assert (
+        observed[2:]
+        == [
+            ("symbolic-ref", "-q", candidate),
+            ("rev-parse", "--verify", "--quiet", candidate),
+        ][: len(fallback)]
+    )
 
 
 @pytest.mark.parametrize("push_status", [0, 1])
