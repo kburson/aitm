@@ -24,6 +24,11 @@ def test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement(tmp_pat
     target = tmp_path / "target"
     adapter = SnapshotFilesystem()
     copy = adapter.freeze(source, target)
+    assert adapter.read_verified(copy, ("directory/tool",)) == {"directory/tool": body}
+    with pytest.raises(Refusal, match="regular"):
+        adapter.read_verified(copy, ("links/tool",))
+    with pytest.raises(Refusal, match="regular"):
+        adapter.read_verified(copy, ("directory/absent",))
     with adapter.checked_tree(target) as tree:
         assert (
             tree.read(b"directory/tool").data,
@@ -34,14 +39,30 @@ def test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement(tmp_pat
     materialized = target / "directory/tool"
     materialized.write_bytes(b"changed")
     with pytest.raises(Refusal, match="changed"):
+        adapter.read_verified(copy, ("directory/tool",))
+    with pytest.raises(Refusal, match="changed"):
         copy.verify()
     materialized.write_bytes(body)
+    materialized.chmod(0o644)
+    with pytest.raises(Refusal, match="changed"):
+        adapter.read_verified(copy, ("directory/tool",))
+    materialized.unlink()
+    (target / "substitute").write_bytes(body)
+    materialized.symlink_to("../substitute")
+    with pytest.raises(Refusal, match="changed"):
+        adapter.read_verified(copy, ("directory/tool",))
+    materialized.unlink()
+    (target / "substitute").unlink()
+    materialized.write_bytes(body)
+    materialized.chmod(0o755)
     (target / "extra").touch()
     with pytest.raises(Refusal, match="changed"):
         copy.verify()
     (target / "extra").unlink()
     target.rename(tmp_path / "retired")
     adapter.freeze(source, target)
+    with pytest.raises(Refusal, match="root changed"):
+        adapter.read_verified(copy, ("directory/tool",))
     with pytest.raises(Refusal, match="changed"):
         copy.verify()
     with adapter.checked_tree(target) as tree:
