@@ -104,7 +104,7 @@ jobs:
       - name: Install the Ubuntu Bubblewrap package
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y bubblewrap apparmor-profiles
+          sudo apt-get install --no-install-recommends -y bubblewrap apparmor-profiles strace
           if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
              [[ $(< /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
             sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
@@ -133,6 +133,34 @@ jobs:
           uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
             python -m tools.ci.core_shards run "$RUNNER_TEMP/core-plan.json" \
             --lane linux-containment --output "$RUNNER_TEMP/core-shards"
+      - name: Calibrate Git start observation without changing containment
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness linux-observer-calibration --calibrate --require-native \
+            --output "$RUNNER_TEMP/git-observer-calibration.json"
+      - name: Observe real Core file-transport Git helpers
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness G03-G11-file-transport --file-transport-helpers --non-git /bin/sh \
+            --output "$RUNNER_TEMP/git-observer-file-transport.json" -- -q --rootdir . \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_observes_exact_ref_without_local_writes \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_publishes_with_exact_lease \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_rejects_stale_lease_and_reads_exact_winner
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: core-linux-git-file-transport
+          path: ${{ runner.temp }}/git-observer-file-transport.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: core-linux-git-observer-calibration
+          path: ${{ runner.temp }}/git-observer-calibration.json
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-result-linux-containment

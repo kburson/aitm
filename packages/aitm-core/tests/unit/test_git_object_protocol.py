@@ -28,10 +28,10 @@ def repository_at(monkeypatch, format_=b"sha1"):
             ("check-ref-format", REF): b"",
             (
                 "rev-parse",
+                "--show-object-format",
                 "--path-format=absolute",
                 "--git-common-dir",
-            ): b"/fixture/.git\n",
-            ("rev-parse", "--show-object-format"): format_ + b"\n",
+            ): format_ + b"\n/fixture/.git\n",
         }[args]
 
     with monkeypatch.context() as patches:
@@ -64,6 +64,51 @@ def test_repository_uses_its_own_object_format(
 def test_repository_refuses_an_unrecognized_object_format(monkeypatch):
     with pytest.raises(ValueError, match="unsupported Git object format"):
         repository_at(monkeypatch, b"fixture")
+
+
+def test_repository_metadata_preserves_common_path_bytes(tmp_path, monkeypatch):
+    common = tmp_path / "common\ndirectory\n"
+    physical = tmp_path / "physical repository"
+    physical.mkdir()
+    common.symlink_to(physical, target_is_directory=True)
+
+    def git(_repository, *args):
+        if args == ("check-ref-format", REF):
+            return b""
+        assert args == (
+            "rev-parse",
+            "--show-object-format",
+            "--path-format=absolute",
+            "--git-common-dir",
+        )
+        return b"sha256\n" + os.fsencode(common) + b"\n"
+
+    monkeypatch.setattr(Repository, "_git", git)
+    repository = Repository(tmp_path, REF)
+    assert repository.identity == f"{physical.resolve()}:{REF}"
+    assert repository.oid_length == 64
+
+
+@pytest.mark.parametrize(
+    "raw",
+    (
+        pytest.param(b"sha1", id="no-separator"),
+        pytest.param(b"sha1\n/fixture/.git", id="no-terminator"),
+        pytest.param(b"sha1\n\n", id="empty-directory"),
+        pytest.param(b"sha1\nrelative/.git\n", id="relative-directory"),
+        pytest.param(b"sha1\n/fixture/\0.git\n", id="nul-byte"),
+    ),
+)
+def test_repository_refuses_malformed_discovery_output(tmp_path, monkeypatch, raw):
+    def git(_repository, *args):
+        if args == ("check-ref-format", REF):
+            return b""
+        assert args[0] == "rev-parse"
+        return raw
+
+    monkeypatch.setattr(Repository, "_git", git)
+    with pytest.raises(GitCommandError, match="invalid repository discovery result"):
+        Repository(tmp_path, REF)
 
 
 def test_repository_refuses_an_explicit_tag_as_the_planning_target(monkeypatch):

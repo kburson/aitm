@@ -8,7 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 from uuid import UUID
 
 import pytest
@@ -281,13 +281,16 @@ def _assert_observed_leaf_symlink_refuses_native_read(files, registration, monke
     files.contents[outside] = files.contents.pop(path)
     files.identities[outside] = files.identities.pop(path)
     host.symlinks[path] = outside
-    open_native = Mock(wraps=host.open)
-    monkeypatch.setattr(scanner.os, "open", open_native)
+    open_child = Mock(wraps=host.open_child)
+    open_payload = Mock(
+        side_effect=AssertionError("opened substituted transcript payload")
+    )
+    monkeypatch.setattr(scanner._directory_filesystem, "open_child", open_child)
+    monkeypatch.setattr(scanner.os, "open", open_payload)
 
     _assert_escape_refused(scanner, registration, candidate)
-    open_native.assert_called_once_with(
-        directory.name, scanner._DIRECTORY_FLAGS, dir_fd=files._identity(root)
-    )
+    open_child.assert_called_once_with(files._identity(root), directory.name)
+    open_payload.assert_not_called()
     assert files.contents[outside] == contents
 
 
@@ -298,6 +301,46 @@ def _assert_escape_refused(scanner, registration, candidate):
     assert scan.cursor is None
     assert _codes(scan) == {DiagnosticCode.SOURCE_REPLACED}
     assert "rollout-secret" not in repr(scan)
+
+
+def test_transcript_directory_adapter_keeps_descriptor_and_native_spelling(monkeypatch):
+    from aitm_usage.sources import transcript_directory as backend
+
+    name = "Mixed Case\\line\n\udcff.jsonl"
+    raw_entry = SimpleNamespace(
+        name=name,
+        stat=Mock(),
+        is_dir=Mock(return_value=False),
+        is_file=Mock(return_value=True),
+    )
+    native = SimpleNamespace(
+        **(
+            vars(os)
+            | {
+                "open": Mock(side_effect=(11, 12)),
+                "scandir": Mock(return_value=nullcontext(iter((raw_entry,)))),
+                "stat": Mock(),
+            }
+        )
+    )
+    monkeypatch.setattr(backend, "os", native)
+    directory = backend.PosixTranscriptDirectory()
+    assert directory.open_anchor("/") == 11
+    assert directory.open_child(11, name) == 12
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    assert native.open.mock_calls == [call("/", flags), call(name, flags, dir_fd=11)]
+    with directory.scan(11) as entries:
+        (entry,) = entries
+        assert entry.name == name and not entry.is_directory() and entry.is_file()
+        assert entry.info() is raw_entry.stat.return_value
+    raw_entry.is_dir.assert_called_once_with(follow_symlinks=False)
+    raw_entry.is_file.assert_called_once_with(follow_symlinks=False)
+    raw_entry.stat.assert_called_once_with(follow_symlinks=False)
+    assert directory.entry_info(11, name) is native.stat.return_value
+    native.stat.assert_called_once_with(name, dir_fd=11, follow_symlinks=False)
+    with pytest.raises(OSError, match="directory entry name"):
+        directory.open_child(11, "nested/entry")
+    assert native.open.call_count == 2
 
 
 def test_root_symlink_is_never_implicitly_approved(request, monkeypatch):
@@ -313,20 +356,18 @@ def test_root_symlink_is_never_implicitly_approved(request, monkeypatch):
     host.install(monkeypatch)
     host.symlinks[root] = outside
 
-    def open_observed(name, flags, *, dir_fd=None):
-        assert flags == scanner._DIRECTORY_FLAGS and flags & os.O_NOFOLLOW
-        path = Path(name) if dir_fd is None else host.descriptors[dir_fd] / name
+    def open_observed(directory, name):
+        path = host.descriptors[directory] / name
         if path in host.symlinks:
             raise OSError(errno.ELOOP, "Refused observed symlink", path)
         return files._identity(path)
 
     opened = Mock(wraps=open_observed)
     monkeypatch.setattr(scanner, "_directory", open_directory)
-    monkeypatch.setattr(scanner.os, "open", opened)
+    monkeypatch.setattr(scanner._directory_filesystem, "open_child", opened)
 
     assert tuple(scanner.discover(registration)) == ()
-    assert opened.call_args.args == (root.name, scanner._DIRECTORY_FLAGS)
-    assert opened.call_args.kwargs == {"dir_fd": files._identity(root.parent)}
+    assert opened.call_args.args == (files._identity(root.parent), root.name)
 
 
 def _observe_mutable_snapshot(monkeypatch, files, path, verify):
@@ -2284,7 +2325,7 @@ def test_capture_locator_presence_rechecks_earlier_directory_after_rename(
             host.versions[earlier] += 1
             raced = True
 
-    monkeypatch.setattr(scanner.os, "scandir", move_earlier_after_walk)
+    monkeypatch.setattr(scanner._directory_filesystem, "scan", move_earlier_after_walk)
     with pytest.raises(OSError):
         scanner._capture_locator_presence(
             root, files.evidence, source.locator_ref, source.incarnation_ref
@@ -2311,7 +2352,7 @@ def test_capture_locator_presence_fails_closed_on_unreadable_directory(
             raise PermissionError("Observed unreadable native directory")
         return host.scandir(fd)
 
-    monkeypatch.setattr(scanner.os, "scandir", scandir)
+    monkeypatch.setattr(scanner._directory_filesystem, "scan", scandir)
     with pytest.raises(PermissionError, match="Observed unreadable native directory"):
         scanner._capture_locator_presence(
             root, files.evidence, source.locator_ref, source.incarnation_ref

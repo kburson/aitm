@@ -17,6 +17,7 @@ from uuid import UUID
 
 from .host_fs import (
     HostFilesystemError,
+    PrivateFilesystem,
 )
 from .host_fs import (
     private_filesystem as _filesystem,
@@ -141,7 +142,13 @@ class LedgerIdentity:
     schema_version: int = SCHEMA_VERSION
 
 
-def _private(info: os.stat_result, *, directory: bool = False) -> None:
+def _private(
+    info: os.stat_result,
+    *,
+    directory: bool = False,
+    filesystem: PrivateFilesystem | None = None,
+) -> None:
+    selected = _filesystem if filesystem is None else filesystem
     if directory:
         valid = stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700
     else:
@@ -150,13 +157,19 @@ def _private(info: os.stat_result, *, directory: bool = False) -> None:
             and stat.S_IMODE(info.st_mode) == 0o600
             and info.st_nlink == 1
         )
-    if not valid or info.st_uid != _filesystem.effective_uid():
+    if not valid or info.st_uid != selected.effective_uid():
         raise LedgerError("Unsafe private ledger path")
 
 
-def _check_acl(target: Path | int, *, ancestor: bool = False) -> None:
+def _check_acl(
+    target: Path | int,
+    *,
+    ancestor: bool = False,
+    filesystem: PrivateFilesystem | None = None,
+) -> None:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        _filesystem.check_acl(target, ancestor=ancestor)
+        selected.check_acl(target, ancestor=ancestor)
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 
@@ -172,9 +185,10 @@ def _path_id(info: os.stat_result) -> tuple[int, int]:
     return info.st_dev, info.st_ino
 
 
-def _path_exists(path: Path) -> bool:
+def _path_exists(path: Path, *, filesystem: PrivateFilesystem | None = None) -> bool:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        _filesystem.path_info(path)
+        selected.path_info(path)
     except FileNotFoundError:
         return False
     except OSError:
@@ -182,12 +196,18 @@ def _path_exists(path: Path) -> bool:
     return True
 
 
-def _check_path(path: Path, *, directory: bool = False) -> os.stat_result:
+def _check_path(
+    path: Path,
+    *,
+    directory: bool = False,
+    filesystem: PrivateFilesystem | None = None,
+) -> os.stat_result:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        info = _filesystem.path_info(path)
-        _private(info, directory=directory)
-        _check_acl(path)
-        if not os.path.samestat(info, _filesystem.path_info(path)):
+        info = selected.path_info(path)
+        _private(info, directory=directory, filesystem=filesystem)
+        _check_acl(path, filesystem=filesystem)
+        if not os.path.samestat(info, selected.path_info(path)):
             raise LedgerError("Private ledger path changed")
     except OSError:
         raise LedgerError("Private ledger path is unavailable") from None
@@ -195,23 +215,28 @@ def _check_path(path: Path, *, directory: bool = False) -> os.stat_result:
 
 
 def _validated_path(
-    path: Path, *, directory: bool, allow_missing: bool = False
+    path: Path,
+    *,
+    directory: bool,
+    allow_missing: bool = False,
+    filesystem: PrivateFilesystem | None = None,
 ) -> tuple[tuple[int, int], ...]:
+    selected = _filesystem if filesystem is None else filesystem
     path = _project_path(path)
     identities = []
     for ancestor in reversed(path.parents):
         try:
-            info = _filesystem.path_info(ancestor)
+            info = selected.path_info(ancestor)
             # Root-owned sticky directories protect each trusted owner's child.
             sticky_system = info.st_uid == 0 and info.st_mode & stat.S_ISVTX
             if (
                 not stat.S_ISDIR(info.st_mode)
-                or info.st_uid not in (0, _filesystem.effective_uid())
+                or info.st_uid not in (0, selected.effective_uid())
                 or (info.st_mode & 0o022 and not sticky_system)
             ):
                 raise LedgerError("Unsafe private ledger ancestry")
-            _check_acl(ancestor, ancestor=True)
-            if not os.path.samestat(info, _filesystem.path_info(ancestor)):
+            _check_acl(ancestor, ancestor=True, filesystem=filesystem)
+            if not os.path.samestat(info, selected.path_info(ancestor)):
                 raise LedgerError("Private ledger ancestor changed")
         except FileNotFoundError:
             if allow_missing:
@@ -220,8 +245,10 @@ def _validated_path(
         except OSError:
             raise LedgerError("Private ledger ancestry is unavailable") from None
         identities.append(_path_id(info))
-    if not allow_missing or _path_exists(path):
-        identities.append(_path_id(_check_path(path, directory=directory)))
+    if not allow_missing or _path_exists(path, filesystem=filesystem):
+        identities.append(
+            _path_id(_check_path(path, directory=directory, filesystem=filesystem))
+        )
     return tuple(identities)
 
 
@@ -260,33 +287,50 @@ class _PinnedPath:
     fd: int
     directory: bool
     identities: tuple[tuple[int, int], ...]
+    filesystem: PrivateFilesystem | None = field(
+        default=None, compare=False, repr=False
+    )
 
     def check(self) -> None:
+        selected = _filesystem if self.filesystem is None else self.filesystem
         try:
-            info = _filesystem.descriptor_info(self.fd)
-            _private(info, directory=self.directory)
-            _check_acl(self.fd)
+            info = selected.descriptor_info(self.fd)
+            _private(info, directory=self.directory, filesystem=self.filesystem)
+            _check_acl(self.fd, filesystem=self.filesystem)
         except OSError:
             raise LedgerError("Private ledger descriptor is unavailable") from None
-        if self.identities[-1] != _path_id(info) or self.identities != _validated_path(
-            self.path, directory=self.directory
-        ):
+        if self.identities[-1] != _path_id(info):
+            raise LedgerError("Pinned private ledger path changed")
+        if self.filesystem is None:
+            current = _validated_path(self.path, directory=self.directory)
+        else:
+            current = _validated_path(
+                self.path, directory=self.directory, filesystem=self.filesystem
+            )
+        if self.identities != current:
             raise LedgerError("Pinned private ledger path changed")
 
 
 @contextmanager
-def _pin_directory(path: Path) -> Iterator[_PinnedPath]:
-    identities = _validated_path(path, directory=True)
+def _pin_directory(
+    path: Path, *, filesystem: PrivateFilesystem | None = None
+) -> Iterator[_PinnedPath]:
+    if filesystem is None:
+        selected = _filesystem
+        identities = _validated_path(path, directory=True)
+    else:
+        selected = filesystem
+        identities = _validated_path(path, directory=True, filesystem=selected)
     try:
-        fd = _filesystem.open_directory(path)
+        fd = selected.open_directory(path)
     except (OSError, HostFilesystemError):
         raise LedgerError("Private ledger directory is unavailable") from None
     try:
-        pin = _PinnedPath(path, fd, True, identities)
+        pin = _PinnedPath(path, fd, True, identities, filesystem)
         pin.check()
         yield pin
     finally:
-        _filesystem.close(fd)
+        selected.close(fd)
 
 
 @contextmanager
