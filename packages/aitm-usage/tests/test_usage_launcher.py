@@ -2,7 +2,10 @@
 
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock
+
+import pytest
 
 from aitm_usage import usage_launcher
 
@@ -62,3 +65,14 @@ def test_child_stop_waits_and_escalates_only_when_needed():
         "kill",
         "wait",
     ]
+
+
+def test_unsupported_owner_host_refuses_before_process_start(monkeypatch):
+    monkeypatch.setattr(usage_launcher, "os", SimpleNamespace(name="nt"))
+    popen = Mock()
+    monkeypatch.setattr(usage_launcher.subprocess, "Popen", popen)
+    with pytest.raises(OSError, match="requires POSIX descriptor inheritance"):
+        usage_launcher.NativeUsageLauncher().start_owner(
+            Path("/fixture/private"), "fixture.label", 41
+        )
+    popen.assert_not_called()

@@ -3237,6 +3237,7 @@ packages/aitm-usage/tests/test_local_ipc.py::test_local_wake_transport_reads_bou
 packages/aitm-usage/tests/test_usage_launcher.py::test_probe_uses_the_owned_executable_and_isolated_mode	fast-unit	yes	yes
 packages/aitm-usage/tests/test_usage_launcher.py::test_owner_inherits_only_the_selected_lease_and_detaches	fast-unit	yes	yes
 packages/aitm-usage/tests/test_usage_launcher.py::test_child_stop_waits_and_escalates_only_when_needed	fast-unit	yes	yes
+packages/aitm-usage/tests/test_usage_launcher.py::test_unsupported_owner_host_refuses_before_process_start	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution0]	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution1]	fast-unit	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_collector_authority_refuses_substituted_provider_metadata[substitution2]	fast-unit	yes	yes

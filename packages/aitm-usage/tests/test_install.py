@@ -19,8 +19,10 @@ from unittest.mock import Mock
 from uuid import UUID
 from zipfile import ZipFile
 
-import aitm_usage
 import pytest
+from test_ledger import _memory_ledger
+
+import aitm_usage
 from aitm_usage import cli, install, scopes, service
 from aitm_usage import ledger as ledger_module
 from aitm_usage.export import export_as_of
@@ -44,7 +46,6 @@ from aitm_usage.types import (
     _decode,
     _encode,
 )
-from test_ledger import _memory_ledger
 
 PROJECT = UUID(int=940)
 CUTOFF = "2026-11-09T16:00:00+00:00"
@@ -979,8 +980,6 @@ def launch_control(project, tmp_path, monkeypatch):
 
 
 def test_owned_launchagent_and_recoverable_upgrade(project, tmp_path, launch_control):
-    from aitm_usage import qualification
-    from aitm_usage.backup import BackupReceipt, backup
     from test_activation_receipt import (
         _assert_running_qualification,
         _collector_for_lifecycle,
@@ -989,6 +988,9 @@ def test_owned_launchagent_and_recoverable_upgrade(project, tmp_path, launch_con
     )
     from test_export import _observation
     from test_service import _fixtures
+
+    from aitm_usage import qualification
+    from aitm_usage.backup import BackupReceipt, backup
 
     registration, ledger, command = project
     _fixtures(registration.source_roots[0], registration.checkout_anchors[0])
