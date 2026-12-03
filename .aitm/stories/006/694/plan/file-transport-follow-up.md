@@ -12,3 +12,17 @@ The exact #781 hosted Linux candidate used the calibrated #782 observer, selecte
 These are disposable local Trace2 diagnostics. The literal-endpoint trial saves three launches by omitting native configured-route and ref validation for that trial. It cannot replace the current combined proof unless the required named-route assertions have a separate equivalent native path. Seeding the winning object on the receiver did not remove the actual pack-related processes. Better fixture sharing alone leaves the leased-push proof over its limit. No threshold or production behavior changed.
 
 [Targeted macOS observer probe](apple-observer-probe.md).
+
+## Independent G11 lower bound on the installed Apple Git profile
+
+The hosted Linux #781 receipt splits the fifteen starts into eight for success and seven for stale rejection and authoritative readback. The G11 witness and Git adapter source remained byte-identical through trunk `8f9660850e00c44b30b9c7358117c5e64f036921`. [Hosted calibrated evidence](https://github.com/kburson/aitm/actions/runs/47063111426)
+
+Apple Git 2.54.0 observed twelve starts with one fixture and literal routes, including a receiver with the winning object already loose or advertised. Packed receive and no-thin diagnostics also measured twelve. Even if the two fixture starts and named route lookup could be eliminated, the ten call starts remain:
+
+| Operation | Git starts |
+| --- | ---: |
+| Actual successful update, including receive-pack and its native helpers | 6 |
+| Rejected stale update of the same ref | 2 |
+| Separate authoritative readback after rejection | 2 |
+
+The existing production transport and tested native host exceed the strict fewer-than-ten limit. A qualifying redesign must preserve the actual update, stale rejection of the same ref and post-rejection authoritative readback. The budget, complete macOS observer and combined-lane qualification remain open.
