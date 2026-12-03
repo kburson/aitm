@@ -4,13 +4,13 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
 SHARDS = tuple(f"git-{index}" for index in range(1, 5))
 LINUX_CONTAINMENT = "linux-containment"
@@ -172,34 +172,28 @@ def run_lane(root, observed, lane, output, source):
     arguments = directory / "nodes.txt"
     arguments.write_text("".join(f"{node}\n" for node in nodes), encoding="utf-8")
     receipt = directory / "pytest.json"
-    environment = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt))
-    environment.pop("PYTEST_ADDOPTS", None)
+    environment = dict(os.environ)
     environment.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
     if lane != "unit":
         environment["AITM_CI_SLOW_INTEGRATION_REPORT"] = str(
             directory / "slow-integration.json"
         )
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "-p",
-            "tools.ci.pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "--rootdir",
-            str(root),
-            "-c",
-            str(root / "packages/aitm-core/pyproject.toml"),
-            "-v",
-            "--durations=0",
-            f"--junitxml={directory / 'junit.xml'}",
-            f"@{arguments}",
-        ],
+    runtime = PytestRuntime(
+        root,
+        config=root / "packages/aitm-core/pyproject.toml",
         cwd=root,
-        env=environment,
-        check=True,
+        clear_addopts=True,
+    )
+    runtime.run(
+        (),
+        receipt,
+        environment=environment,
+        options=PytestOptions(
+            verbose=True,
+            durations=0,
+            junit=directory / "junit.xml",
+            selection_file=arguments,
+        ),
     )
     sweep.validate(sweep.read(receipt), set(nodes), sys.platform)
     sweep.seal(observed, lane, directory)
