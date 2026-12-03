@@ -15,12 +15,14 @@ from aitm_core.verification.cache_filesystem import PosixCacheFilesystem
 
 def test_hook_preserves_original_mode_and_refuses_a_replaced_endpoint(tmp_path):
     files = PosixManagedFiles()
-    directory = tmp_path / "hooks"
+    directory = tmp_path / "native\\hooks\r\n"
     directory.mkdir()
     configured = tmp_path / "configured-hooks"
     configured.symlink_to(directory, target_is_directory=True)
     selected = files.configured_hooks_directory(configured)
     assert selected == directory.resolve()
+    with pytest.raises(ValueError, match="relative file path"):
+        files.snapshot(selected / ".." / "outside")
     target = selected / "pre-push"
     backup = target.with_name(".pre-push.aitm-original")
     files.publish(target, b"original\n", 0o700, observed=None)
@@ -53,7 +55,7 @@ def test_receipt_publication_syncs_bytes_and_directory_before_return(
     tmp_path, monkeypatch
 ):
     files = PosixCacheFilesystem()
-    receipt = tmp_path / "cache" / "receipt.json"
+    receipt = tmp_path / "native\\cache\r\n" / "receipt.json"
     calls = []
     sync = os.fsync
 

@@ -4,7 +4,7 @@ import os
 import stat
 from contextlib import AbstractContextManager, contextmanager, suppress
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Protocol
 from uuid import uuid4
 
@@ -78,6 +78,19 @@ class PosixManagedFiles(PosixWorkspaceFilesystem):
             raise ValueError("Managed file path must be absolute.")
         root = Path(path.anchor)
         return root, path.relative_to(root).as_posix()
+
+    @staticmethod
+    def _path_parts(path: str) -> tuple[str, ...]:
+        relative = PurePosixPath(path)
+        if (
+            not relative.parts
+            or relative.is_absolute()
+            or relative.as_posix() != path
+            or ".." in relative.parts
+            or "\0" in path
+        ):
+            raise ValueError("Expected a normalized managed relative file path.")
+        return relative.parts
 
     @contextmanager
     def lock(self, path: Path, *, private: bool = False):

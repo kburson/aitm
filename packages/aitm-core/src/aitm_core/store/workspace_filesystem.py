@@ -43,6 +43,10 @@ class WorkspaceFilesystem(Protocol):
 
 
 class PosixWorkspaceFilesystem:
+    @staticmethod
+    def _path_parts(path: str) -> tuple[str, ...]:
+        return PurePosixPath(repository_path(path)).parts
+
     @contextmanager
     def _parent(
         self,
@@ -54,7 +58,7 @@ class PosixWorkspaceFilesystem:
     ):
         if sys.platform not in {"darwin", "linux"}:
             raise OSError(errno.ENOTSUP, "Confined workspace IO is unavailable")
-        parts = PurePosixPath(repository_path(path)).parts
+        parts = self._path_parts(path)
         flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
         with ExitStack() as stack:
             area = os.open(root, flags)

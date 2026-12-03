@@ -88,7 +88,7 @@ class EnvironmentResult:
     reason: str | None = None
 
 
-def _tools() -> ProvisionTools:
+def _tools(*, filesystem: CacheFilesystem = CACHE_FILESYSTEM) -> ProvisionTools:
     selected = shutil.which("uv")
     if selected is None:
         raise ProvisionUnavailable("The installed uv tool is unavailable.")
@@ -103,10 +103,10 @@ def _tools() -> ProvisionTools:
     return ProvisionTools(
         installer=str(installer),
         installer_version=version,
-        installer_digest=CACHE_FILESYSTEM.hash_file(installer),
+        installer_digest=filesystem.hash_file(installer),
         python=str(python),
         python_version=sys.version,
-        python_digest=CACHE_FILESYSTEM.hash_file(python),
+        python_digest=filesystem.hash_file(python),
         platform="|".join(
             (
                 sysconfig.get_platform(),
@@ -118,13 +118,13 @@ def _tools() -> ProvisionTools:
     )
 
 
-def _lock_inputs(inputs: CapturedInputs) -> tuple[str, str]:
+def _lock_inputs(
+    inputs: CapturedInputs, *, filesystem: CacheFilesystem = CACHE_FILESYSTEM
+) -> tuple[str, str]:
     entries = {row.path: row.digest for row in inputs.manifest.entries}
     if "pyproject.toml" not in entries or "uv.lock" not in entries:
         raise ProvisionUnavailable("The capture requires pyproject.toml and uv.lock.")
-    lock = tomllib.loads(
-        CACHE_FILESYSTEM.read(inputs.source_directory / "uv.lock").decode()
-    )
+    lock = tomllib.loads(filesystem.read(inputs.source_directory / "uv.lock").decode())
     packages = lock.get("package")
     if lock.get("version") != 1 or not isinstance(packages, list) or not packages:
         raise ProvisionUnavailable(
@@ -190,10 +190,12 @@ def _identify(
     binding: Binding,
     policy: PolicySnapshot,
     inputs: CapturedInputs,
+    *,
+    filesystem: CacheFilesystem = CACHE_FILESYSTEM,
 ) -> EnvironmentIdentity:
     if not capture_applicable(installation, binding, policy, inputs):
         raise ProvisionUnavailable("The captured source, inputs or policy are stale.")
-    project, lock = _lock_inputs(inputs)
+    project, lock = _lock_inputs(inputs, filesystem=filesystem)
     return EnvironmentIdentity(
         capture=inputs.manifest.digest,
         source=inputs.manifest.source,
@@ -201,7 +203,7 @@ def _identify(
         lock_digest=lock,
         policy=inputs.manifest.policy,
         policy_digest=policy.source.digest,
-        tools=_tools(),
+        tools=_tools(filesystem=filesystem),
     )
 
 
@@ -350,10 +352,13 @@ def validate_environment(
 ) -> EnvironmentResult:
     """Check the exact published receipt and current copied inventory."""
     try:
-        identity = _identify(installation, binding, policy, inputs)
+        identity = _identify(
+            installation, binding, policy, inputs, filesystem=filesystem
+        )
         if (
             _cached(_cache(installation), identity, filesystem=filesystem) == prepared
-            and _identify(installation, binding, policy, inputs) == identity
+            and _identify(installation, binding, policy, inputs, filesystem=filesystem)
+            == identity
         ):
             return EnvironmentResult("ready", prepared)
     except (OSError, ValueError, GitCommandError, subprocess.SubprocessError) as error:
@@ -375,12 +380,17 @@ def provision(
     """Reuse verified cache or run a permitted isolated locked installation."""
     staged = None
     try:
-        identity = _identify(installation, binding, policy, inputs)
+        identity = _identify(
+            installation, binding, policy, inputs, filesystem=filesystem
+        )
         cache = _cache(installation)
         marker = _receipt_path(cache, identity)
         with filesystem.lock(marker):
             cached = _cached(cache, identity, filesystem=filesystem)
-            if _identify(installation, binding, policy, inputs) != identity:
+            if (
+                _identify(installation, binding, policy, inputs, filesystem=filesystem)
+                != identity
+            ):
                 raise ProvisionUnavailable(
                     "The capture or tools changed during cache readback."
                 )
@@ -402,7 +412,12 @@ def provision(
                     raise ProvisionUnavailable(
                         "The exact locked installer cache failed readback."
                     )
-                if _identify(installation, binding, policy, inputs) != identity:
+                if (
+                    _identify(
+                        installation, binding, policy, inputs, filesystem=filesystem
+                    )
+                    != identity
+                ):
                     raise ProvisionUnavailable(
                         "The capture or tools changed before installation."
                     )
@@ -434,7 +449,10 @@ def provision(
                 except (OSError, ValueError):
                     # A verified environment may exist even when the tool cache cannot be retained.
                     installer_receipt = None
-            if _identify(installation, binding, policy, inputs) != identity:
+            if (
+                _identify(installation, binding, policy, inputs, filesystem=filesystem)
+                != identity
+            ):
                 raise ProvisionUnavailable(
                     "The capture or tools changed during provisioning."
                 )

@@ -4,11 +4,13 @@ import errno
 import fcntl
 import os
 import tomllib
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from hashlib import sha256
 from stat import S_IMODE
 from subprocess import CompletedProcess
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -449,11 +451,69 @@ def test_identity_binds_the_exact_capture_policy_project_lock_and_tools(
     )
 
 
+def test_provision_and_validate_share_the_selected_filesystem(
+    authority, captured, applicable, discovered_tools, tool_paths, tmp_path, monkeypatch
+):
+    applicable(True)
+    installed, binding, policy = authority
+    cache = tmp_path / "cache"
+    monkeypatch.setattr(provision, "_cache", lambda owner: cache)
+    monkeypatch.setattr(provision, "CACHE_FILESYSTEM", Mock(spec_set=[]))
+    lock_path = captured.source_directory / "uv.lock"
+    lock_path.unlink()
+    installer, python = tool_paths
+    hashes = {installer: "6" * 64, python: "7" * 64}
+    identity = provision.EnvironmentIdentity(
+        capture=captured.manifest.digest,
+        source=SOURCE,
+        project_digest=PROJECT_DIGEST,
+        lock_digest=LOCK_DIGEST,
+        policy=POLICY,
+        policy_digest=policy.source.digest,
+        tools=expected_tools(
+            *tool_paths, "fixture-platform||fixture-libc 1.0|15.0"
+        ).model_copy(
+            update={
+                "installer_digest": hashes[installer],
+                "python_digest": hashes[python],
+            }
+        ),
+    )
+    receipt = provision.EnvironmentReceipt(
+        identity=identity, runtime="environment-cached_01", inventory_digest="8" * 64
+    )
+    marker = cache / "environments" / f"{identity.digest}.json"
+    directory = cache / "runtime" / receipt.runtime / "environment"
+    filesystem = SimpleNamespace(
+        read=Mock(return_value=COMPLETE_LOCK.encode()),
+        hash_file=Mock(side_effect=hashes.__getitem__),
+        lock=Mock(return_value=nullcontext()),
+        read_receipt=Mock(return_value=receipt.model_dump_json(by_alias=True).encode()),
+        is_canonical=Mock(return_value=True),
+        inventory=Mock(return_value=receipt.inventory_digest),
+    )
+    prepared = provision.PreparedEnvironment(directory, receipt)
+    with discovered_tools(None):
+        assert provision.provision(*authority, captured, filesystem=filesystem) == (
+            provision.EnvironmentResult("ready", prepared)
+        )
+        assert provision.validate_environment(
+            installed, binding, policy, captured, prepared, filesystem=filesystem
+        ) == provision.EnvironmentResult("ready", prepared)
+    assert filesystem.read.call_args_list == [call(lock_path)] * 4
+    assert filesystem.hash_file.call_args_list == [call(installer), call(python)] * 4
+    assert filesystem.read_receipt.call_args_list == [call(marker)] * 2
+    filesystem.lock.assert_called_once_with(marker)
+    assert filesystem.inventory.call_args_list == [call(directory, str(python))] * 2
+
+
 def test_identity_refuses_stale_capture_before_examining_its_lock_or_tools(
     authority, captured, applicable, monkeypatch
 ):
     applicable(False)
-    monkeypatch.setattr(provision, "_tools", lambda: pytest.fail("tools examined"))
+    monkeypatch.setattr(
+        provision, "_tools", lambda *, filesystem: pytest.fail("tools examined")
+    )
     (captured.source_directory / "uv.lock").unlink()
     with pytest.raises(
         provision.ProvisionUnavailable, match="source, inputs or policy are stale"

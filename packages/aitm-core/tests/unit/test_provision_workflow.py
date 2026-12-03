@@ -74,7 +74,8 @@ def workflow(tmp_path, monkeypatch):
     directories = set()
     blobs = {}
 
-    def identify(owner, checkout, resolved_policy, observed_inputs):
+    def identify(owner, checkout, resolved_policy, observed_inputs, *, filesystem):
+        assert filesystem is selected_filesystem
         assert (owner, checkout, resolved_policy, observed_inputs) == (
             installation,
             binding,
@@ -189,7 +190,7 @@ def workflow(tmp_path, monkeypatch):
         "_copy_installer": copy,
     }.items():
         monkeypatch.setattr(unit, name, value)
-    filesystem = SimpleNamespace(
+    selected_filesystem = SimpleNamespace(
         lock=lock,
         stage_runtime=stage,
         scratch=scratch,
@@ -204,7 +205,7 @@ def workflow(tmp_path, monkeypatch):
     )
     return SimpleNamespace(
         state=state,
-        filesystem=filesystem,
+        filesystem=selected_filesystem,
         blobs=blobs,
         directories=directories,
         staged=staged,
@@ -224,10 +225,20 @@ def workflow(tmp_path, monkeypatch):
         installation=installation,
         binding=binding,
         provision=lambda **kwargs: unit.provision(
-            installation, binding, policy, inputs, filesystem=filesystem, **kwargs
+            installation,
+            binding,
+            policy,
+            inputs,
+            filesystem=selected_filesystem,
+            **kwargs,
         ),
         validate=lambda prepared: unit.validate_environment(
-            installation, binding, policy, inputs, prepared, filesystem=filesystem
+            installation,
+            binding,
+            policy,
+            inputs,
+            prepared,
+            filesystem=selected_filesystem,
         ),
     )
 

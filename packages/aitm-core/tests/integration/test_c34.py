@@ -367,7 +367,7 @@ dependencies = ["fixture-dep @ {wheel_url}"]
         patch.setattr(
             provision_module,
             "_tools",
-            lambda: changed_tools,
+            lambda *, filesystem: changed_tools,
         )
         assert (
             validate_environment(installation, binding, policy, inputs, prepared).status
