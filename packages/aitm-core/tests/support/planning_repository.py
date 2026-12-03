@@ -6,7 +6,7 @@ from json import dumps
 from subprocess import CompletedProcess
 
 from aitm_core.store.backend import Snapshot
-from aitm_core.store.objects import GitCommandError, UnknownTree
+from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
 from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, settings_at
 
 REMOTE = "fixture"
@@ -22,6 +22,11 @@ class DiscardRepository:
 
     ref = PLANNING
     oid_length = 40
+    validate_ref_name = Repository.validate_ref_name
+    read_exact_ref = Repository.read_exact_ref
+    require_direct_ref = Repository.require_direct_ref
+    is_commit = Repository.is_commit
+    has_regular_blob = Repository.has_regular_blob
 
     def __init__(self, directory, files):
         self.directory = directory

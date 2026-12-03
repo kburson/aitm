@@ -46,6 +46,9 @@ class MemoryWorkspaceFilesystem:
             )
         )
 
+    def replace_binding(self, root, name, data):
+        self.files[root, name] = data
+
 
 def test_sync_and_reconcile(publication_workspace, monkeypatch):
     filesystem = MemoryWorkspaceFilesystem()
