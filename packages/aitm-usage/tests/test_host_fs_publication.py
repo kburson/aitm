@@ -157,6 +157,23 @@ def test_exchange_reports_failed_parent_sync(tmp_path, monkeypatch, rollback):
             assert stage.joinpath("retained").read_bytes() == b"candidate"
 
 
+def test_interrupted_exchange_retains_private_restore_stage(tmp_path, monkeypatch):
+    filesystem = Mock(wraps=host_fs.PrivateFilesystem())
+    filesystem.exchange_entries.return_value = None
+    filesystem.sync.side_effect = KeyboardInterrupt
+    monkeypatch.setattr(backup, "_filesystem", filesystem)
+    with pytest.raises(KeyboardInterrupt):
+        with backup._restore_staging(tmp_path) as stage:
+            (stage / "retained").write_bytes(b"recoverable prior bytes")
+            backup._swap_store(
+                SimpleNamespace(fd=11),
+                SimpleNamespace(fd=12, path=stage),
+                ((1, 1), (1, 2)),
+            )
+    assert (stage / "retained").read_bytes() == b"recoverable prior bytes"
+    filesystem.exchange_entries.assert_called_once()
+
+
 @pytest.mark.parametrize(
     "failure", [errno.ENOTSUP, errno.ENOSYS, errno.EINVAL, errno.EACCES]
 )

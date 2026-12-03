@@ -695,6 +695,7 @@ packages/aitm-usage/tests/test_host_fs_publication.py::test_directory_exchange_a
 packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync[restored]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync[exchange-fails]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_exchange_reports_failed_parent_sync[sync-fails]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_interrupted_exchange_retains_private_restore_stage	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_existing_destination_survives_noreplace[directory]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_existing_destination_survives_noreplace[file]	systems-integration	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_native_directory_exchange_preserves_exact_entries	systems-integration	yes	yes

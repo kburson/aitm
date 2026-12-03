@@ -592,7 +592,7 @@ def _restore_staging(root: Path) -> Iterator[Path]:
     try:
         with temporary as directory:
             yield Path(directory)
-    except _RestoreRecoveryRequired:
+    except (_RestoreRecoveryRequired, KeyboardInterrupt, SystemExit):
         retain = True
         raise
     finally:
