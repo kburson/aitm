@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 779
 title: "[External adapters F09 follow-up] Route Usage backup bundle bytes through the filesystem adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/779"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [666, 693]
 created: "2026-12-03T07:08:48Z"
-updated: "2026-12-03T08:54:33Z"
+updated: "2026-12-03T08:59:44Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
