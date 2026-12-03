@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 798
 title: "[External adapters F07 workspace follow-up] Route TIA runtime workspace files through a selected adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/798"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [665, 799]
 created: "2026-12-03T08:44:03Z"
-updated: "2026-12-03T09:40:02Z"
+updated: "2026-12-03T09:43:55Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
