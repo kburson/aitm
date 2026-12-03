@@ -1,0 +1,1 @@
+{"v":0,"ts":"2026-12-03T08:44:17Z","story":800,"type":"core.story.graduated","actor":{"kind":"agent","harness":"codex","on-behalf-of":"kburson"},"provenance":{"route":"manual-bootstrap","runtime_transition":false,"implementation_clock":false},"data":{"kind":"story","native_parent":642,"source":"source-verified residuals from C04 and C05","delivery_target":"trunk"}}

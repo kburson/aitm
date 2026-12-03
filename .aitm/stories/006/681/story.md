@@ -7,7 +7,7 @@ state: "test"
 issue: "https://github.com/kburson/aitm/issues/681"
 parent: 642
 children: []
-blocking: [695]
+blocking: [695, 800]
 blocked-by: [662, 679]
 created: "2026-12-02T14:37:06Z"
 updated: "2026-12-03T06:36:13Z"
