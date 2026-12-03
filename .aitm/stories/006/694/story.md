@@ -40,3 +40,5 @@ Primary locations: .github/workflows/core-ci.yml, tools/ci, docs/platform-requir
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Git witness and process-budget audit](plan/witness-roster.md). The grouped file-transport witnesses and aggregate exceed the accepted limits. Full platform accounting and remediation remain open.

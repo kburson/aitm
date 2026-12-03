@@ -1,0 +1,87 @@
+{
+  "source-observation.MU6vP4": {
+    "commands": {
+      "cat-file": 1,
+      "check-ref-format": 2,
+      "reset": 1,
+      "rev-parse": 6,
+      "symbolic-ref": 1,
+      "update-ref": 2,
+      "worktree": 2
+    },
+    "starts": 15,
+    "versions": [
+      "2.54.0 (Apple Git-157)"
+    ]
+  },
+  "test_hook_chain0": {
+    "commands": {
+      "check-ref-format": 1,
+      "push": 1,
+      "receive-pack": 1,
+      "rev-parse": 3
+    },
+    "starts": 6,
+    "versions": [
+      "2.54.0 (Apple Git-157)"
+    ]
+  },
+  "test_native_remote_fetch_keeps0": {
+    "commands": {
+      "check-ref-format": 1,
+      "fetch": 1,
+      "rev-list": 1,
+      "rev-parse": 3,
+      "symbolic-ref": 1,
+      "upload-pack": 1
+    },
+    "starts": 8,
+    "versions": [
+      "2.54.0 (Apple Git-157)"
+    ]
+  },
+  "test_native_remote_observes_ex0": {
+    "commands": {
+      "check-ref-format": 3,
+      "ls-remote": 1,
+      "remote": 1,
+      "rev-parse": 2,
+      "upload-pack": 1
+    },
+    "starts": 8,
+    "versions": [
+      "2.54.0 (Apple Git-157)"
+    ]
+  },
+  "test_native_remote_publishes_w0": {
+    "commands": {
+      "check-ref-format": 1,
+      "for-each-ref": 1,
+      "pack-objects": 1,
+      "push": 1,
+      "receive-pack": 1,
+      "rev-list": 1,
+      "rev-parse": 2,
+      "unpack-objects": 1
+    },
+    "starts": 9,
+    "versions": [
+      "2.54.0 (Apple Git-157)"
+    ]
+  },
+  "test_native_remote_rejects_sta0": {
+    "commands": {
+      "check-ref-format": 1,
+      "ls-remote": 1,
+      "push": 1,
+      "receive-pack": 1,
+      "remote": 1,
+      "rev-parse": 2,
+      "upload-pack": 1
+    },
+    "starts": 8,
+    "versions": [
+      "2.54.0 (Apple Git-157)"
+    ]
+  }
+}

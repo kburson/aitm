@@ -1,0 +1,16 @@
+{
+  "ambient_trace_created": false,
+  "pytest_exit": 0,
+  "started_git_calls": [
+    {
+      "ambient_trace_in_child": false,
+      "command": "apply",
+      "executable": "git"
+    },
+    {
+      "ambient_trace_in_child": false,
+      "command": "apply",
+      "executable": "git"
+    }
+  ]
+}
