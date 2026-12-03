@@ -9,7 +9,7 @@ import sqlite3
 import stat
 import unicodedata
 from collections.abc import Iterator
-from contextlib import closing, contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
@@ -23,6 +23,7 @@ from .host_fs import (
 )
 from .monitor_types import MonitorLedgerView, MonitorRevision
 from .relationships import relationship_decision
+from .sqlite_storage import LEDGER_SQLITE, AccessMode
 from .types import (
     CommandDigest,
     CommandReceipt,
@@ -439,20 +440,11 @@ class _WritePaths:
             raise LedgerError("Pinned private ledger files changed")
 
 
-@contextmanager
-def _connection(database: Path, *, write: bool) -> Iterator[sqlite3.Connection]:
-    # Retain WAL/SHM across connection closes. A mode=ro opener otherwise
-    # may need to create sidecars the next time it reads an idle WAL database.
-    mode = "rw" if write else "ro"
-    with closing(
-        sqlite3.connect(f"{database.as_uri()}?mode={mode}", uri=True, timeout=1)
-    ) as conn:
-        conn.setconfig(sqlite3.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, True)
-        conn.setconfig(sqlite3.SQLITE_DBCONFIG_TRUSTED_SCHEMA, False)
-        if write:
-            conn.execute("PRAGMA foreign_keys=ON")
-            conn.execute("PRAGMA synchronous=FULL")
-        yield conn
+def _connection(
+    database: Path, *, write: bool
+) -> AbstractContextManager[sqlite3.Connection]:
+    mode = AccessMode.EXISTING if write else AccessMode.READ_ONLY
+    return LEDGER_SQLITE.open(database, mode)
 
 
 def _schema_objects(
@@ -475,7 +467,7 @@ def _supported_schema(
     version: int = SCHEMA_VERSION,
 ) -> tuple[tuple[str, str, str, str | None], ...]:
     _require_schema_version(version)
-    with closing(sqlite3.connect(":memory:")) as conn:
+    with LEDGER_SQLITE.memory() as conn:
         conn.executescript(_SCHEMA)
         if version >= MONITOR_SCHEMA_VERSION:
             for statement in _MONITOR_SCHEMA:
@@ -487,11 +479,11 @@ def _supported_schema(
 
 def _validate_identity(conn: sqlite3.Connection, identity: LedgerIdentity) -> None:
     _require_schema_version(identity.schema_version)
-    if conn.execute("PRAGMA user_version").fetchone() != (identity.schema_version,):
+    if LEDGER_SQLITE.schema_version(conn) != identity.schema_version:
         raise LedgerError("Unsupported ledger schema")
-    if conn.execute("PRAGMA application_id").fetchone() != (APPLICATION_ID,):
+    if LEDGER_SQLITE.application_id(conn) != APPLICATION_ID:
         raise LedgerError("Unrecognized ledger application")
-    if conn.execute("PRAGMA journal_mode").fetchone() != ("wal",):
+    if not LEDGER_SQLITE.is_wal(conn):
         raise LedgerError("Ledger requires WAL")
     if _schema_objects(conn) != _supported_schema(identity.schema_version):
         raise LedgerError("Invalid ledger table schema")
@@ -507,9 +499,11 @@ def _read_snapshot(
     root: Path, project_id: UUID
 ) -> Iterator[tuple[sqlite3.Connection, LedgerIdentity, bytes]]:
     key = _validate_storage(root, project_id)
-    with _connection(_database_path(root), write=False) as conn, conn:
-        conn.execute("BEGIN")
-        version = conn.execute("PRAGMA user_version").fetchone()[0]
+    with (
+        _connection(_database_path(root), write=False) as conn,
+        LEDGER_SQLITE.transaction(conn, write=False),
+    ):
+        version = LEDGER_SQLITE.schema_version(conn)
         identity = _identity(project_id, key, version)
         _validate_identity(conn, identity)
         yield conn, identity, key
@@ -537,17 +531,16 @@ def _create_store(root: Path, project_id: UUID, pins: tuple[_PinnedPath, ...]) -
             _filesystem.enforce_file_mode(fd)
         finally:
             _filesystem.close(fd)
-        with _connection(database, write=True) as conn:
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA)
-            conn.execute(f"PRAGMA application_id = {APPLICATION_ID}")
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        with (
+            _connection(database, write=True) as conn,
+            LEDGER_SQLITE.initialize_ledger(conn, _SCHEMA),
+        ):
+            LEDGER_SQLITE.set_application_id(conn, APPLICATION_ID)
+            LEDGER_SQLITE.set_schema_version(conn, SCHEMA_VERSION)
             conn.execute(
                 "INSERT INTO identity VALUES (1, ?, ?)",
                 (str(project_id), _identity(project_id, key).key_id),
             )
-            conn.commit()
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         for suffix in ("", "-wal", "-shm"):
             _check_path(database.with_name(database.name + suffix))
         _sync_directory(staging)
@@ -958,8 +951,7 @@ class Ledger:
         key = _read_key(self.root, self.identity.project_id, paths.files[-1])
         if not hmac.compare_digest(key, self._key):
             raise LedgerError("Ledger identity changed")
-        with conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with LEDGER_SQLITE.transaction(conn, write=True):
             _validate_identity(conn, self.identity)
             yield conn
 
@@ -975,7 +967,7 @@ class Ledger:
             if revisions_changed or checkpoint_changed:
                 self.require_writer()
                 return sequence
-            conn.rollback()
+            LEDGER_SQLITE.rollback(conn)
             return head
 
     def upgrade_monitor_schema(self, expected_sequence: int) -> LedgerIdentity:
@@ -992,7 +984,7 @@ class Ledger:
                 return self.identity
             for statement in _MONITOR_SCHEMA:
                 conn.execute(statement)
-            conn.execute(f"PRAGMA user_version = {MONITOR_SCHEMA_VERSION}")
+            LEDGER_SQLITE.set_schema_version(conn, MONITOR_SCHEMA_VERSION)
             identity = replace(self.identity, schema_version=MONITOR_SCHEMA_VERSION)
             _validate_identity(conn, identity)
             self.require_writer()
@@ -1012,10 +1004,10 @@ class Ledger:
                 return self.identity
             if self.identity.schema_version != MONITOR_SCHEMA_VERSION:
                 raise LedgerError("Delivery upgrade requires monitor ledger schema")
-            if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            if not LEDGER_SQLITE.foreign_keys_valid(conn):
                 raise LedgerError("Invalid project delivery foreign keys")
             conn.execute(_DELIVERY_SCHEMA)
-            conn.execute(f"PRAGMA user_version = {DELIVERY_SCHEMA_VERSION}")
+            LEDGER_SQLITE.set_schema_version(conn, DELIVERY_SCHEMA_VERSION)
             identity = replace(self.identity, schema_version=DELIVERY_SCHEMA_VERSION)
             _validate_identity(conn, identity)
             self.require_writer()
@@ -1162,7 +1154,7 @@ class Ledger:
                 "INSERT INTO monitor_delivery_receipts(key,revision,sequence,payload,seal) VALUES (?,?,?,?,?)",
                 (row.key.value, row.revision, sequence, raw, seal),
             )
-            if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            if not LEDGER_SQLITE.foreign_keys_valid(conn):
                 raise LedgerError("Invalid project delivery foreign keys")
             self.require_writer()
             return receipt
