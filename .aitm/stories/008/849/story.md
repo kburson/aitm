@@ -26,3 +26,5 @@ Sub-issue of #695 within #642. Depends on #688. Follow the [accepted design](htt
 Route the exact detached SSH signature verification and its private staging through the selected adapter. Preserve the trusted principal, signer and namespace, exact payload and signature bytes, and fail-closed AITM decision. Reuse the existing native signature test for the adapter and fake the admission policy at its verification boundary.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T14:26:43Z` and the exact landed tree.
