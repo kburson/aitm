@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 836
 title: "[External adapters R02 process observer follow-up] Calibrate Linux accounting for the native configured hook"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/836"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [782]
 created: "2026-12-03T13:01:23Z"
-updated: "2026-12-03T13:51:03Z"
+updated: "2026-12-03T13:54:41Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
