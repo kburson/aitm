@@ -37,3 +37,5 @@ Calibrate a Windows observer scoped to the process tree that it launches for the
 - [ ] Verify independently reviewed signed candidate and its exact landed Windows run.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T07:53:27Z` and the exact landed tree.
