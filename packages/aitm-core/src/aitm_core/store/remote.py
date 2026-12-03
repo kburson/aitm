@@ -9,6 +9,7 @@ from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
 
 _CANDIDATE = re.compile(r"refs/aitm/candidates/[A-Za-z0-9][A-Za-z0-9-]*")
+_SIMPLE_ROUTE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 
 
 class RemoteRefFailure(StrEnum):
@@ -45,14 +46,53 @@ def read_direct_ref(repository: Repository, name: str) -> str | None:
     return repository._oid(result.stdout.strip().decode("ascii"))
 
 
+def _read_fetched_candidate(repository: Repository, name: str) -> str | None:
+    result = repository._run(
+        "for-each-ref",
+        "--count=1",
+        "--format=%(refname)%00%(objectname)%00%(symref)",
+        "--",
+        name,
+    )
+    if result.returncode:
+        raise GitCommandError("for-each-ref", result.stderr)
+    if not result.stdout:
+        # A dangling symbolic ref may be omitted by enumeration.
+        return read_direct_ref(repository, name)
+    try:
+        record = result.stdout.removesuffix(b"\n")
+        if not result.stdout.endswith(b"\n") or b"\n" in record:
+            raise ValueError
+        ref, oid, symbolic = record.split(b"\0")
+        revision = repository._oid(oid.decode("ascii"))
+    except ValueError as error:
+        raise GitCommandError(
+            "for-each-ref", b"invalid exact ref observation"
+        ) from error
+    expected = name.encode("ascii")
+    if ref == expected:
+        if symbolic:
+            raise ValidationRejected(f"refresh ref must be direct: {name}")
+        return revision
+    if ref.startswith(expected + b"/"):
+        # A pattern can match a child when the exact ref does not exist.
+        return read_direct_ref(repository, name)
+    raise GitCommandError("for-each-ref", b"invalid exact ref observation")
+
+
 @dataclass(frozen=True, slots=True)
 class GitRemoteAdapter:
     repository: Repository
 
     def observe_ref(self, route: str, target: str) -> ExactRemoteRef | RemoteRefFailure:
         repository = self.repository
-        repository._git("check-ref-format", f"refs/remotes/{route}/HEAD")
-        repository._git("check-ref-format", target)
+        # This restricted alphabet always forms a valid single ref component.
+        if not _SIMPLE_ROUTE.fullmatch(route):
+            repository._git("check-ref-format", f"refs/remotes/{route}/HEAD")
+        if (
+            target != repository.ref
+        ):  # Repository already validated its branch with Git.
+            repository._git("check-ref-format", target)
         endpoint = repository._run("remote", "get-url", "--", route)
         if endpoint.returncode:
             return RemoteRefFailure.ROUTE_UNAVAILABLE
@@ -139,7 +179,7 @@ class GitRemoteAdapter:
         )
         return (
             not fetched.returncode
-            and read_direct_ref(repository, candidate_ref) == revision
+            and _read_fetched_candidate(repository, candidate_ref) == revision
         )
 
     def release_candidate(self, candidate_ref: str) -> None:
