@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 677
 title: "[External adapters H11] Migrate artifact custody and checkout-free signer API requests"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/677"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [668, 673, 742]
 created: "2026-12-02T14:37:03Z"
-updated: "2026-12-03T06:05:19Z"
+updated: "2026-12-03T06:10:01Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
