@@ -511,6 +511,9 @@ packages/aitm-usage/tests/test_effort_session_codex.py::test_refuses_unsound_usa
 packages/aitm-usage/tests/test_effort_session_codex.py::test_subagent_start_and_stop_expose_the_same_child_path	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_concurrent_writers_keep_both_disjoint_receipts	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_conflict_does_not_push_new_files_in_same_batch	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_capture_stops_at_the_expected_record_bound[overflow]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_capture_stops_at_the_expected_record_bound[read-error]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_capture_stops_at_the_expected_record_bound[timeout]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_shortcut_requires_a_complete_unambiguous_snapshot[applicable-rewrite]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_shortcut_requires_a_complete_unambiguous_snapshot[configured-network-falls-back]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_shortcut_requires_a_complete_unambiguous_snapshot[different-push]	fast-unit	yes	yes

@@ -8,6 +8,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
+from select import select
+from time import monotonic
 from uuid import UUID, uuid4
 
 _PLANNING = "refs/heads/planning"
@@ -66,6 +68,7 @@ class GitReceiptPublisher:
         *,
         git_executable: Path | None = None,
         run: Callable[..., subprocess.CompletedProcess[bytes]] | None = None,
+        start_process: Callable[..., subprocess.Popen[bytes]] | None = None,
     ) -> None:
         if git_executable is not None and not git_executable.is_absolute():
             raise PublicationHold("Expected an absolute Git executable path")
@@ -74,14 +77,14 @@ class GitReceiptPublisher:
             str(git_executable) if git_executable is not None else "git"
         )
         self._run_command = run
+        self._start_process = start_process
 
-    def _run(
+    def _launch_inputs(
         self,
         *args: str,
-        index: Path | None = None,
-        data: bytes | None = None,
-        transport: bool = False,
-    ) -> subprocess.CompletedProcess[bytes]:
+        index: Path | None,
+        transport: bool,
+    ) -> tuple[list[str], dict[str, str]]:
         env = {
             key: value
             for key, value in os.environ.items()
@@ -97,6 +100,16 @@ class GitReceiptPublisher:
         if index is not None:
             env["GIT_INDEX_FILE"] = str(index)
         command = [self._git_executable, "-C", str(self.repository), *args]
+        return command, env
+
+    def _run(
+        self,
+        *args: str,
+        index: Path | None = None,
+        data: bytes | None = None,
+        transport: bool = False,
+    ) -> subprocess.CompletedProcess[bytes]:
+        command, env = self._launch_inputs(*args, index=index, transport=transport)
         options = dict(env=env, input=data, capture_output=True, timeout=_GIT_TIMEOUT)
         try:
             if self._run_command is None:
@@ -154,17 +167,66 @@ class GitReceiptPublisher:
 
         # Inspect effective configuration, including includes. Any other remote
         # setting or URL rewrite falls back to Git's full route resolution.
-        config = self._run(
-            "config", "--null", "--includes", "--get-regexp", r"^(remote|url)\."
-        )
         endpoint = remote.encode() + b"\0"
         fetch = b"remote.origin.url\n" + endpoint
         push = b"remote.origin.pushurl\n" + endpoint
-        return config.returncode == 0 and config.stdout in (
+        return self._read_origin_config(len(fetch) + len(push)) in (
             fetch,
             fetch + push,
             push + fetch,
         )
+
+    def _read_origin_config(self, maximum: int) -> bytes | None:
+        """Capture a complete config reply inside the one admissible size bound."""
+        start = self._start_process
+        if start is None:
+            if self._run_command is not None:
+                # An older injected runner still owns all launches.
+                return None
+            start = subprocess.Popen
+        command, env = self._launch_inputs(
+            "config",
+            "--null",
+            "--includes",
+            "--get-regexp",
+            r"^(remote|url)\.",
+            index=None,
+            transport=False,
+        )
+        deadline = monotonic() + _GIT_TIMEOUT
+        output = bytearray()
+        try:
+            with start(
+                command,
+                env=env,
+                bufsize=0,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            ) as child:
+                try:
+                    while len(output) <= maximum:
+                        remaining = deadline - monotonic()
+                        if (
+                            remaining <= 0
+                            or not select([child.stdout], [], [], remaining)[0]
+                        ):
+                            return None
+                        chunk = os.read(
+                            child.stdout.fileno(), maximum + 1 - len(output)
+                        )
+                        if not chunk:
+                            remaining = deadline - monotonic()
+                            if remaining > 0 and child.wait(timeout=remaining) == 0:
+                                return bytes(output)
+                            return None
+                        output.extend(chunk)
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            return None
+        return None
 
     def fetch_tip(self, remote: str, fetch_ref: str) -> str | None:
         self.require_origin(remote)

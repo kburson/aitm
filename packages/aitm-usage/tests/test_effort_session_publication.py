@@ -6,6 +6,7 @@ import subprocess
 import sys
 import zlib
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Barrier
@@ -13,6 +14,7 @@ from uuid import UUID
 
 import pytest
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
+from publication_git_fixture import config_process
 from publication_git_fixture import publication_git as publication_git
 
 from aitm_usage.effort import session_publication as publication
@@ -161,7 +163,14 @@ def test_receipt_adapter_uses_literal_remote_with_exact_lease(
         assert "GIT_DIR" not in env and "GIT_INDEX_FILE" not in env
         return subprocess.CompletedProcess(command, status, stdout, b"private stderr")
 
-    git = publication.GitReceiptPublisher(checkout, git_executable=executable, run=run)
+    def start(command, *, env, **kwargs):
+        return config_process(
+            run(command, env=env, input=None, capture_output=True, timeout=1)
+        )
+
+    git = publication.GitReceiptPublisher(
+        checkout, git_executable=executable, run=run, start_process=start
+    )
     assert git.fetch_tip(remote, fetch_ref) == tip
     git.push(remote, publication._StagedReceiptCommit(candidate, tip))
     assert git.fetch_tip(remote, fetch_ref) == candidate
@@ -267,7 +276,10 @@ def test_local_origin_shortcut_requires_a_complete_unambiguous_snapshot(
         assert env["GIT_ALLOW_PROTOCOL"] == ""
         return subprocess.CompletedProcess(command, code, output, b"")
 
-    adapter = publication.GitReceiptPublisher(tmp_path, run=run)
+    def start(command, *, env, **kwargs):
+        return config_process(run(command, env=env, **kwargs))
+
+    adapter = publication.GitReceiptPublisher(tmp_path, run=run, start_process=start)
     if error:
         with pytest.raises(publication.PublicationHold, match=error):
             adapter.require_origin(remote)
@@ -297,6 +309,51 @@ def test_receipt_adapter_refuses_rewriting_approved_literal(tmp_path):
     adapter = publication.GitReceiptPublisher(tmp_path, run=run)
     with pytest.raises(publication.PublicationHold, match="rewrite"):
         adapter.push(remote, publication._StagedReceiptCommit("a" * 40, "b" * 40))
+    assert commands == ["remote", "remote", "config"]
+
+
+@pytest.mark.parametrize("failure", ["overflow", "read-error", "timeout"])
+def test_local_origin_capture_stops_at_the_expected_record_bound(
+    tmp_path, monkeypatch, failure
+):
+    remote = "/approved repo.git"
+    endpoint = remote.encode() + b"\0"
+    bound = len(b"remote.origin.url\n" + b"remote.origin.pushurl\n" + endpoint * 2)
+    large = b"remote.other.url\n/" + b"x" * 131072 + b"\0"
+    commands = []
+
+    if failure == "read-error":
+
+        def fail_read(*args):
+            raise OSError("pipe read failed")
+
+        monkeypatch.setattr(publication.os, "read", fail_read)
+    if failure == "timeout":
+        monkeypatch.setattr(publication, "select", lambda *args: ([], [], []))
+
+    @contextmanager
+    def start(command, **kwargs):
+        assert tuple(command[3:]) == ORIGIN_CONFIG
+        assert kwargs["bufsize"] == 0
+        result = subprocess.CompletedProcess(command, 0, large, b"")
+        with config_process(result) as child:
+            yield child
+            assert child.stdout.tell() == (bound + 1 if failure == "overflow" else 0)
+            assert child.returncode == -9
+
+    def run(command, **kwargs):
+        args = tuple(command[3:])
+        commands.append(args[0])
+        assert args != ORIGIN_CONFIG
+        return subprocess.CompletedProcess(
+            command,
+            int(args[0] == "config"),
+            remote.encode() + b"\n" if args[0] == "remote" else b"",
+            b"",
+        )
+
+    adapter = publication.GitReceiptPublisher(tmp_path, run=run, start_process=start)
+    adapter.require_origin(remote)
     assert commands == ["remote", "remote", "config"]
 
 
@@ -360,21 +417,22 @@ def test_native_receipt_git_leased_file_push(tmp_path):
     index.write_bytes(b"caller index sentinel")
     trace = tmp_path / "git-trace.jsonl"
 
+    def traced_env(env):
+        return env | {
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_ALLOW_PROTOCOL": "file" if env["GIT_ALLOW_PROTOCOL"] else "",
+            "GIT_TRACE2_EVENT": str(trace),
+        }
+
     def run(command, *, env, **kwargs):
-        return subprocess.run(
-            command,
-            env=env
-            | {
-                "GIT_CONFIG_NOSYSTEM": "1",
-                "GIT_CONFIG_GLOBAL": os.devnull,
-                "GIT_ALLOW_PROTOCOL": "file" if env["GIT_ALLOW_PROTOCOL"] else "",
-                "GIT_TRACE2_EVENT": str(trace),
-            },
-            **kwargs,
-        )
+        return subprocess.run(command, env=traced_env(env), **kwargs)
+
+    def start(command, *, env, **kwargs):
+        return subprocess.Popen(command, env=traced_env(env), **kwargs)
 
     adapter = publication.GitReceiptPublisher(
-        repository, git_executable=executable, run=run
+        repository, git_executable=executable, run=run, start_process=start
     )
     adapter.push(str(remote), publication._StagedReceiptCommit(candidate, parent))
     assert remote_ref.read_bytes() == candidate.encode() + b"\n"
