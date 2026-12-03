@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 837
 title: "[External adapters G06 literal route budget follow-up] Reduce redundant Git probes for Usage leased file publication"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/837"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [653]
 created: "2026-12-03T13:02:16Z"
-updated: "2026-12-03T13:55:25Z"
+updated: "2026-12-03T13:59:28Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
