@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 752
 title: "[External adapters C04 prerequisite] Bring the installed Windows effort witness within the Git process budget"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/752"
 parent: 642
 children: []
 blocking: [664, 694]
 blocked-by: [652]
 created: "2026-12-03T05:54:56Z"
-updated: "2026-12-03T06:01:16Z"
+updated: "2026-12-03T06:10:51Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -31,3 +31,5 @@ Part of #642 and its accepted external-interface contract. The installed Windows
 - [ ] Reduce actual Git work in the production pinned-read adapter. Preserve exact immutable bytes, path and parent modes, object size limits, offline operation, and unaffected callers.
 - [ ] Keep the installed NTFS witness's existing report build/open assertions and native failure checks. Count invocation, setup, teardown and all Git descendants together. Require fewer than 10 Git starts for the complete witness.
 - [ ] Preserve or name exact fake-backed successors for product-policy assertions. Run focused adapter validation, exact candidate Windows and signed CI, and verify on landed trunk.
+
+[Independent source review](plan/source-review.md).
