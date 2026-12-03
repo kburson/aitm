@@ -3346,3 +3346,6 @@ tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_restores_pre
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_stages_exact_files_and_refuses_alias_and_partial_output	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_file_check_sandbox_copies_only_regular_confined_sources	local-integration	yes	yes
 tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement	local-integration	yes	yes
+tools/ci/tests/test_tia_local.py::test_collection_uses_the_same_verified_bytes_for_policy_and_control_digests	fast-unit	yes	yes
+tools/ci/tests/test_tia_local.py::test_plan_uses_candidate_verified_edges_or_falls_back[verified]	fast-unit	yes	yes
+tools/ci/tests/test_tia_local.py::test_plan_uses_candidate_verified_edges_or_falls_back[refused]	fast-unit	yes	yes
