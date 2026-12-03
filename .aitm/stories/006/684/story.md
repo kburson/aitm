@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 684
 title: "[External adapters R06] Qualify the Bubblewrap lane adapter directly"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/684"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [679]
 created: "2026-12-02T14:37:08Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T04:16:05Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
