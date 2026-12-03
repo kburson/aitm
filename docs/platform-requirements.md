@@ -5,16 +5,24 @@ package ships one pure-Python wheel. Building a report, reopening an immutable
 artifact, exporting a Core fixture, and parsing saved provider records use
 standard Python, SQLite where needed, and Git. Ubuntu runs the default signed
 PR gate and the installed-wheel effort suite. This covers portable report and
-export logic. The focused Windows lane checks Windows checkout and CLI bytes.
+export logic. The focused Windows lane checks local NTFS inputs and exact redirected bytes from the installed effort command.
 
 ## Native requirements and their checks
 
 | User requirement | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Notice local transcript changes without scanning every payload. Recover safely when a watched directory disappears or events are dropped. | The monitor listens through inotify. The Linux suite exercises the watcher and recovery. | The monitor uses FSEvents and the native event loop. The focused macOS workflow exercises real events, dropped-event recovery, and callback teardown. | The portable effort commands are supported by fixtures. The native monitor has no Windows watcher. |
-| Keep private state and writer custody safe when a directory or file changes. | Check Linux ACLs, use the account state directory, and publish with `renameat2`. | Check Darwin ACLs, use the account Application Support directory, and publish with `renameatx_np`. The focused macOS workflow checks the ACL and atomic rename paths on the host. | The native monitor's ACL and atomic-publication safeguards are unavailable on Windows. The portable effort CLI uses its separate storage and export boundary. |
+| Notice local transcript changes without scanning every payload. Recover safely when a watched directory disappears or events are dropped. | The monitor listens through inotify. The Linux suite exercises the watcher and recovery. | The monitor uses FSEvents and the native event loop. The focused macOS workflow exercises real events, dropped-event recovery, and callback teardown. | The portable effort commands are supported by fixtures. The native watch adapter returns an unsupported-platform error. |
+| Keep private state and writer custody safe when a directory or file changes. | Check Linux ACLs, use the account state directory, and publish with `renameat2`. | Check Darwin ACLs, use the account Application Support directory, and publish with `renameatx_np`. The focused macOS workflow checks the ACL and atomic rename paths on the host. | The private filesystem adapter refuses ACL validation and confined opens. The portable effort CLI uses separate read-only inputs and binary output. |
 | Capture claims about real Codex Desktop turn and child callbacks. | Parse saved hook payloads and retained transcripts in shared fixtures. | Verify actual callback delivery, shutdown, and recovery in the supported Desktop host when those integrations change. Use an app-enabled environment for that check. | Parse the same saved payloads and transcripts. A live Desktop claim needs evidence from the target client and host. |
-| Reopen and export byte-identical results after installation or Git checkout. | The installed effort suite checks canonical bytes and digests. | The same wheel and shared fixtures apply. | Git checkout can convert LF to CRLF, and text stdout can alter line endings. The focused Windows job verifies a pinned rate-card digest and both report and Core export bytes through fresh CLI processes. |
+| Reopen and export byte-identical results after installation or Git checkout. | The installed effort suite checks canonical bytes and digests. | The same wheel and shared fixtures apply. | Git checkout can convert LF to CRLF, and text stdout can alter line endings. The Windows job verifies the pinned rate-card digest and Core export bytes. The installed command builds and reopens a report on NTFS, writing canonical JSON and text with exact LF bytes. |
+
+On Windows the pinned effort command requires exact directory and file spelling
+for local rate cards and scope keys. It checks regular-file identity, rejects
+reparse points and alternate data stream paths, and reads bytes within the same
+limits as on POSIX. The Windows lane requires a case-insensitive NTFS volume
+and exercises those checks with the installed wheel on Windows Server 2025.
+The private POSIX ACL, writer custody, and watch guarantees remain platform
+specific.
 
 ## When to run a platform job
 
