@@ -420,8 +420,10 @@ packages/aitm-usage/tests/test_codex.py::test_verified_child_epoch_authenticates
 packages/aitm-usage/tests/test_codex.py::test_warm_scanner_frontier_keeps_provisional_first_request_output	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_caller_cancellation_reaps_direct_child_before_return	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_configured_launch_inherits_only_selected_environment	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_capture.py::test_exact_recovery_replays_live_observation	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_exact_recovery_replays_live_observation	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_native_capture_times_out_and_reaps_direct_child	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_output_limit_returns_before_inherited_pipe_closes	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_stderr_limit_returns_before_inherited_pipe_closes	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_reads_only_up_to_evidence_limit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_evidence_for_another_native_turn[account]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_evidence_for_another_native_turn[session]	fast-unit	yes	yes
@@ -431,7 +433,7 @@ packages/aitm-usage/tests/test_effort_capture.py::test_recovery_rejects_wrong_ha
 packages/aitm-usage/tests/test_effort_capture.py::test_stream_limit_preserves_prior_terminal_receipt	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_terminal_outcome_and_usage_survive_process_exit[failed-9-12]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_capture.py::test_terminal_outcome_and_usage_survive_process_exit[interrupted-0-8]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_capture.py::test_timeout_is_independent_of_unobserved_terminal_outcome	systems-integration	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_timeout_is_independent_of_unobserved_terminal_outcome	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_armed_adapter_refuses_another_attempt_in_the_same_project	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_cancelled_result_cannot_conflict_with_retained_completion	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude.py::test_cancelled_result_with_no_retained_request_keeps_only_live_numbers	fast-unit	yes	yes
@@ -1798,9 +1800,10 @@ packages/aitm-usage/tests/test_monitor_scheduler.py::test_due_turns_rotate_by_st
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_duplicate_and_missing_hooks_keep_idempotent_progress	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_full_project_does_not_starve_another_due_project	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_park_final_catchup_then_late_write_reopens	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_scheduler.py::test_real_socket_and_park_cli_retain_only_keyed_wake_bytes	systems-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_real_socket_and_park_cli_retain_only_keyed_wake_bytes	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_native_wake_adapter_refuses_foreign_peer_before_reading	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_replaced_endpoint_is_refused_and_preserved[root]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_scheduler.py::test_replaced_endpoint_is_refused_and_preserved[socket]	systems-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_replaced_endpoint_is_refused_and_preserved[socket]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_restart_recovers_pending_wake_without_its_old_lease	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_saturated_listener_is_preserved_and_sender_returns	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_sender_unavailable_and_listener_refuses_an_unsafe_endpoint	fast-unit	yes	yes
@@ -3227,3 +3230,4 @@ tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_ev
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates1]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
 tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_emits_its_full_format_for_an_opaque_path	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc.py::test_local_wake_transport_reads_bounded_bytes_and_preserves_replacement	systems-integration	yes	yes
