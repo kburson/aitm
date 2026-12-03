@@ -236,19 +236,61 @@ def test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject():
         adapter.verify(subject + b" ", bundle, claim)
 
 
+@pytest.fixture
+def pinned_gh_executable(tmp_path, monkeypatch):
+    selected = tmp_path / "gh"
+    selected.touch(mode=0o700)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    return selected
+
+
+def test_pinned_gh_uses_the_same_absolute_executable_after_path_changes(
+    pinned_gh_executable, monkeypatch, tmp_path
+):
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "gh").touch(mode=0o700)
+    launched = []
+
+    def run(argv, *, body, credentials, timeout, limit):
+        launched.append(argv)
+        if argv[-1] == "--version":
+            monkeypatch.setenv("PATH", str(other))
+            return ProcessOutput(0, f"gh version {verifier_module.GH_VERSION}".encode())
+        return ProcessOutput(0, b"[]")
+
+    monkeypatch.setattr(verifier_module, "run_github_cli", run)
+    claim = verifier_module.AttestationClaim(
+        REPO,
+        ".github/workflows/ci.yml",
+        verifier_module.ISSUER,
+        verifier_module.PREDICATE,
+        "refs/pull/108/merge",
+        MERGE,
+    )
+    assert verifier_module.GhAttestation().verify(b"subject", b"bundle", claim) == []
+    pinned = str(pinned_gh_executable.resolve())
+    assert launched[0] == (pinned, "--version")
+    assert launched[1][:3] == (pinned, "attestation", "verify")
+    assert len(launched) == 2
+
+
 @pytest.mark.parametrize(
     ("failure", "reason"),
     [
         ("timeout", "trusted command timed out"),
         ("byte-limit", "trusted command output exceeds limit"),
         ("command", "trusted command could not complete"),
+        ("missing", "trusted command could not complete"),
         ("exit", "trusted command failed"),
         ("version", "use pinned GitHub CLI"),
     ],
 )
-def test_pinned_gh_refuses_launch_or_version_failure(monkeypatch, failure, reason):
+def test_pinned_gh_refuses_launch_or_version_failure(
+    monkeypatch, pinned_gh_executable, failure, reason
+):
     def fail(argv, *, body, credentials, timeout, limit):
-        assert argv == ("gh", "--version")
+        assert argv == (str(pinned_gh_executable.resolve()), "--version")
         assert (body, timeout, limit) == (None, 90, 4096)
         assert credentials is verifier_module.os.environ
         if failure == "exit":
@@ -258,6 +300,8 @@ def test_pinned_gh_refuses_launch_or_version_failure(monkeypatch, failure, reaso
         raise GitHubTransportError(failure, "fixture failure")
 
     monkeypatch.setattr(verifier_module, "run_github_cli", fail)
+    if failure == "missing":
+        pinned_gh_executable.unlink()
     claim = verifier_module.AttestationClaim(
         REPO,
         ".github/workflows/ci.yml",

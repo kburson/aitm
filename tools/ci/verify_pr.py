@@ -6,6 +6,7 @@ import json
 import os
 import re
 import select
+import shutil
 import stat
 import subprocess
 import time
@@ -211,12 +212,18 @@ class GhAttestation:
     """Verify exact subject and bundle bytes through the pinned GitHub CLI."""
 
     def __init__(self, *, trusted_root: Path | None = None):
+        selected = shutil.which("gh")
+        require(selected is not None, "trusted command could not complete")
+        try:
+            self._executable = Path(selected).resolve(strict=True)
+        except OSError:
+            raise Hold("trusted command could not complete") from None
         self._trusted_root = trusted_root
 
     def _command(self, args, maximum, environment):
         try:
             output = run_github_cli(
-                ("gh", *args),
+                (str(self._executable), *args),
                 body=None,
                 credentials=os.environ if environment is None else environment,
                 timeout=90,
