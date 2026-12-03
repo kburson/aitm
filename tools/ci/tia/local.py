@@ -5,8 +5,6 @@ import json
 import os
 import platform
 import re
-import shutil
-import subprocess
 import sys
 from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
@@ -14,9 +12,12 @@ from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 
+from tools.ci.pytest_launcher import PytestRuntime
+
 from . import inventory as t02
 from .filesystem import Refusal, SnapshotFilesystem, _checked, _Copy
 from .inventory import SuitePolicy, classify
+from .process import UvRuntime
 from .python_graph import ProviderPolicy, PytestScope
 from .runtime_filesystem import _SCRATCH_OUTSIDE_CHECKOUT, RuntimeFilesystem
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
@@ -50,10 +51,6 @@ def _canonical(value):
 
 def _digest(data):
     return sha256(data).hexdigest()
-
-
-def _capture(args, *, cwd, env=None):
-    return subprocess.run(args, cwd=cwd, env=env, capture_output=True, check=False)
 
 
 def _request(base):
@@ -150,37 +147,26 @@ class _Runtime:
                     ),
                 )
             ),
-            "AITM_CI_PYTEST_EVIDENCE": str(files.receipt),
         }
         if files.private is not None:
             env.update(_temp_environment(files.private))
         if not collect:
             env["AITM_CI_CHILD_EVIDENCE"] = "1"
-        args = [
-            self.directory / "venv/bin/python",
-            "-P",
-            "-m",
-            "pytest",
-            "-q",
-            "-p",
-            "pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "-c",
-            self.root / _CONFIG,
-            "-o",
-            "addopts=",
-            "--rootdir",
+        launcher = PytestRuntime(
             self.root,
-            "--confcutdir",
-            self.root,
-            "--basetemp",
-            files.root / "fixtures",
-        ]
-        if collect:
-            args.append("--collect-only")
+            observer="pytest_evidence",
+            config=self.root / _CONFIG,
+            cwd=self.root,
+            executable=self.directory / "venv/bin/python",
+        )
         started = monotonic()
-        process = _capture([*args, "--", *targets], cwd=self.root, env=env)
+        process = launcher.run_snapshot(
+            targets,
+            files.receipt,
+            fixtures=files.root / "fixtures",
+            environment=env,
+            collect=collect,
+        )
         elapsed = round(monotonic() - started, 3)
         raw = self.filesystem.read_receipt(files)
         diagnostic = (process.stdout + process.stderr).decode(errors="replace").strip()
@@ -221,8 +207,8 @@ class _Invocation:
         return evidence
 
 
-def _safe_uv_cache(uv, directory, source, inspected_checkout, env):
-    query = _capture([uv, "cache", "dir", "--no-config"], cwd=source, env=env)
+def _safe_uv_cache(uv: UvRuntime, directory, source, inspected_checkout, env):
+    query = uv.cache_directory(source, environment=env)
     cache = Path(os.fsdecode(query.stdout.removesuffix(b"\n")))
     _checked(
         query.returncode == 0 and cache.is_absolute(), "runtime: cannot locate uv cache"
@@ -248,7 +234,7 @@ def _prepare(snapshot, directory, *, inspected_checkout=None):
         private_temp=inspected_checkout is not None,
         filesystem=filesystem,
     )
-    uv = shutil.which("uv")
+    uv = UvRuntime.installed()
     _checked(uv is not None, "runtime: uv is required")
     env = _env() | {"UV_PROJECT_ENVIRONMENT": str(directory / "venv")}
     if inspected_checkout is not None:
@@ -257,19 +243,8 @@ def _prepare(snapshot, directory, *, inspected_checkout=None):
             _safe_uv_cache(uv, directory, copy.root, inspected_checkout, env)
         )
         env["UV_PYTHON_DOWNLOADS"] = "never"
-    install = _capture(
-        [
-            uv,
-            "sync",
-            "--no-config",
-            "--locked",
-            "--python",
-            "3.13.9",
-            "--project",
-            copy.root / _PRODUCT,
-        ],
-        cwd=copy.root,
-        env=env,
+    install = uv.prepare_locked(
+        copy.root, copy.root / _PRODUCT, "3.13.9", environment=env
     )
     runtime.verify()
     _checked(
