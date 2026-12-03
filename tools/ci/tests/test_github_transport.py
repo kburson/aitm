@@ -634,7 +634,16 @@ def test_release_bootstrap_installs_only_exact_executable_and_probes_same_path(
     executable = b"fixture executable bytes\x00\xff"
     body = release_archive(gh_release._ASSETS[key], executable)
     asset = select_release(monkeypatch, key, body)
-    monkeypatch.setenv("GITHUB_TOKEN", "ambient-fixture-token")
+    for key in (
+        "GH_TOKEN",
+        "GITHUB_TOKEN",
+        "GH_CONFIG_DIR",
+        "HOME",
+        "XDG_STATE_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME",
+    ):
+        monkeypatch.setenv(key, "ambient-fixture")
     runner = Runner(
         ProcessOutput(0, body),
         ProcessOutput(0, b"gh version 2.97.0 (fixture)\n"),
@@ -653,9 +662,16 @@ def test_release_bootstrap_installs_only_exact_executable_and_probes_same_path(
         download_argv[-1]
         == f"https://github.com/cli/cli/releases/download/v2.97.0/{asset.name}"
     )
-    assert request_body is None and "GITHUB_TOKEN" not in credentials
+    assert request_body is None and credentials == {"PATH": os.defpath}
     assert deadline > 0 and len(body) <= limit
     assert version[0] == (str(result), "--version")
+    assert version[2] == {
+        "PATH": os.defpath,
+        "HOME": str(result.parent),
+        "XDG_STATE_HOME": str(result.parent / "state"),
+        "XDG_CACHE_HOME": str(result.parent / "cache"),
+        "XDG_CONFIG_HOME": str(result.parent / "config"),
+    }
 
 
 @pytest.mark.parametrize(

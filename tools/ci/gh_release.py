@@ -103,12 +103,27 @@ class GhReleaseBootstrap:
     def __init__(self, *, runner: Runner = run_bounded):
         self._runner = runner
 
-    def _call(self, argv: tuple[str, ...], operation: str, limit: int) -> bytes:
+    def _call(
+        self,
+        argv: tuple[str, ...],
+        operation: str,
+        limit: int,
+        *,
+        private_home: Path | None = None,
+    ) -> bytes:
+        environment = {"PATH": os.defpath}
+        if private_home is not None:
+            environment.update(
+                HOME=str(private_home),
+                XDG_STATE_HOME=str(private_home / "state"),
+                XDG_CACHE_HOME=str(private_home / "cache"),
+                XDG_CONFIG_HOME=str(private_home / "config"),
+            )
         try:
             result = self._runner(
                 argv,
                 body=None,
-                credentials={"PATH": os.defpath},
+                credentials=environment,
                 timeout=90,
                 limit=limit,
             )
@@ -156,7 +171,12 @@ class GhReleaseBootstrap:
             with executable.open("xb") as stream:
                 stream.write(payload)
             executable.chmod(0o700)
-            version = self._call((str(executable), "--version"), "version probe", 4096)
+            version = self._call(
+                (str(executable), "--version"),
+                "version probe",
+                4096,
+                private_home=directory,
+            )
             if version.split(None, 3)[:3] != [b"gh", b"version", _VERSION.encode()]:
                 raise ReleaseError("GitHub CLI version does not match the reviewed pin")
         except BaseException:
