@@ -142,6 +142,33 @@ def _bundle_bytes(path):
     }
 
 
+def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
+    from aitm_usage.backup import BackupError, backup, verify_backup
+    from aitm_usage.ledger import DATABASE_NAME, STORE_NAME
+
+    _, ledger, _ = project
+    bundle = tmp_path / "backup"
+    receipt = backup(ledger, bundle)
+    manifest = bundle / "manifest.json"
+    manifest_bytes = manifest.read_bytes()
+    stored = json.loads(manifest_bytes)["files"]
+    assert receipt.manifest_sha256 == hashlib.sha256(manifest_bytes).hexdigest()
+    for name in (DATABASE_NAME, KEY_NAME):
+        relative = f"{STORE_NAME}/{name}"
+        path = bundle / relative
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert stored[relative] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert verify_backup(bundle, ledger) == receipt
+
+    original = tmp_path / "original-manifest"
+    manifest.rename(original)
+    manifest.symlink_to(original)
+    with pytest.raises(BackupError, match="^Invalid private recovery backup$"):
+        verify_backup(bundle, ledger)
+    assert manifest.is_symlink()
+    assert original.read_bytes() == manifest_bytes
+
+
 def test_fixed_snapshot_restores_exact_authority_key_and_export(
     project, tmp_path, monkeypatch
 ):
