@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 832
 title: "[External adapters F09 backup publication follow-up] Route Usage backup publication through the selected filesystem"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/832"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [779]
 created: "2026-12-03T12:47:36Z"
-updated: "2026-12-03T12:47:36Z"
+updated: "2026-12-03T14:10:30Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
