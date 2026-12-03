@@ -504,8 +504,11 @@ class _Blob:
 
 
 class _Git:
-    def __init__(self, repo):
+    def __init__(self, repo: Path, *, executable: Path | None = None):
         self.repo = repo.resolve(strict=True)
+        if executable is not None and not executable.is_absolute():
+            raise ValueError("Expected an absolute dashboard Git executable")
+        self.executable = "git" if executable is None else str(executable)
         self.env = {
             key: val for key, val in os.environ.items() if not key.startswith("GIT_")
         }
@@ -543,7 +546,7 @@ class _Git:
 
     def run(self, *args):
         result = subprocess.run(
-            ["git", "-C", str(self.repo), *args],
+            [self.executable, "-C", str(self.repo), *args],
             env=self.env,
             capture_output=True,
             check=False,
@@ -553,6 +556,17 @@ class _Git:
             f"Git could not read {args[0]} from the supplied repository",
         )
         return result.stdout
+
+    def commit_bytes(self, pin: str) -> bytes:
+        _check(
+            self.run("cat-file", "-t", pin) == b"commit\n",
+            "expected a direct commit object",
+        )
+        _check(
+            int(self.run("cat-file", "-s", pin)) <= MAX_BLOB,
+            "commit exceeds byte limit",
+        )
+        return self.run("cat-file", "commit", pin)
 
     def tree(self, pin):
         result = {}
@@ -962,22 +976,17 @@ def _registered(git, blobs, events, as_of, gaps):
     )
 
 
-def read_tree(repo: Path, commit: str, as_of: datetime) -> PlanningTree:
+def read_tree(
+    repo: Path, commit: str, as_of: datetime, *, git_executable: Path | None = None
+) -> PlanningTree:
     """Read only eligible story evidence from a full pinned Git commit."""
     _check(_pattern(commit, SHA1), "expected a full lowercase 40-hex commit")
     _check(
         isinstance(as_of, datetime) and as_of.utcoffset() == UTC.utcoffset(as_of),
         "expected a UTC cutoff",
     )
-    git = _Git(repo)
-    _check(
-        git.run("cat-file", "-t", commit) == b"commit\n",
-        "expected a direct commit object",
-    )
-    _check(
-        int(git.run("cat-file", "-s", commit)) <= MAX_BLOB, "commit exceeds byte limit"
-    )
-    raw = git.run("cat-file", "commit", commit)
+    git = _Git(repo, executable=git_executable)
+    raw = git.commit_bytes(commit)
     header = raw.split(b"\n\n", 1)[0]
     match = re.search(rb"^committer [^\n]+ ([0-9]+) [+-][0-9]{4}$", header, re.M)
     _check(match, "invalid commit timestamp")
