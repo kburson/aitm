@@ -18,6 +18,7 @@ import pytest
 
 from aitm_usage import backup as recovery
 from aitm_usage import ledger as storage
+from aitm_usage import sqlite_storage
 from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
 from aitm_usage.types import LedgerView
 
@@ -363,7 +364,10 @@ def publication(private_root, monkeypatch, request):
         assert root.parent.parent == private_root
         assert root.parent.name.startswith(".usage-backup-")
 
-    def connect(path):
+    def connect(target, *, uri):
+        location, separator, query = target.partition("?")
+        assert uri and separator and query == "mode=rw"
+        path = Path.from_uri(location)
         check_stage(path.parent.parent)
         assert path.name == recovery.DATABASE_NAME
         if case == "sqlite-error":
@@ -486,7 +490,7 @@ def publication(private_root, monkeypatch, request):
 
     _observe_os(monkeypatch, fstat=parent_fstat)
     monkeypatch.setattr(
-        recovery, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
+        sqlite_storage, "sqlite3", SimpleNamespace(connect=connect, Error=sqlite3.Error)
     )
     monkeypatch.setattr(Ledger, "reader", reader)
     monkeypatch.setattr(Ledger, "as_of", as_of)
