@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 781
 title: "[External adapters C04 prerequisite] Reduce repeated Core Git repository discovery"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/781"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [648, 650]
 created: "2026-12-03T07:13:44Z"
-updated: "2026-12-03T07:30:06Z"
+updated: "2026-12-03T08:08:10Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -35,3 +35,5 @@ The selected Core Git adapter launches separate subprocesses to resolve common d
 - [ ] Retain explicit selected Git and linked-worktree and object-format support. Preserve failure behavior and validate malformed replies without launching Git in workflow tests.
 - [ ] Observe the prior and new Git process count across existing native fixture phases and descendants, without splitting or dropping assertions.
 - [ ] Independently review and verify signed candidate, native gates and exact trunk.
+
+[Independent source review](plan/source-review.md).
