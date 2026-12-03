@@ -329,3 +329,227 @@ def test_yaml_directive_shaped_block_content_is_left_to_yamllint(checkout):
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "ran yamllint" in result.stdout
+
+
+def test_external_guard_resolves_python_import_aliases():
+    from external_call_guard import python_sites
+
+    source = """\
+from subprocess import run as invoke
+from urllib.request import urlopen as open_url
+import requests as transport
+
+def workflow():
+    invoke(['/usr/bin/git', 'status'])
+    open_url('https://api.github.com/repos/example/project')
+    transport.get('https://api.github.com')
+    print('git status')
+"""
+    sites = python_sites("packages/example/src/workflow.py", source)
+    assert [(site.symbol, site.family) for site in sites] == [
+        ("workflow", "git"),
+        ("workflow", "http"),
+        ("workflow", "http"),
+    ]
+
+
+def test_external_guard_records_nested_and_flag_led_shell_calls():
+    from external_call_guard import shell_sites
+
+    sites = shell_sites(
+        ".github/workflows/example.yml",
+        "publish/Read",
+        'echo "$(command gh --hostname github.com api graphql)"\n'
+        'curl --fail \\\n  "https://api.github.com/repos/example/project"\n'
+        "# git status\n",
+    )
+    assert [(site.symbol, site.family) for site in sites] == [
+        ("publish/Read", "gh"),
+        ("publish/Read", "http"),
+    ]
+
+
+def test_external_guard_rejects_moved_and_repeated_calls():
+    from external_call_guard import python_sites, violations
+
+    before = python_sites(
+        "tools/workflow.py", "from subprocess import run\nrun(['git','status'])"
+    )
+    moved = python_sites(
+        "tools/copied.py", "from subprocess import run\nrun(['git','status'])"
+    )
+    assert violations(before, before, []) == []
+    assert violations(before + before, before, [])
+    assert violations(moved, before, [])
+
+
+def test_external_guard_scopes_adapter_and_runner_permissions():
+    from external_call_guard import python_sites, shell_sites, violations
+
+    adapter = python_sites(
+        "tools/git_adapter.py",
+        "import subprocess\ndef read():\n    subprocess.run(['git','status'])",
+    )
+    caller = python_sites(
+        "tools/git_adapter.py",
+        "import subprocess\ndef workflow():\n    subprocess.run(['git','status'])",
+    )
+    bootstrap = shell_sites(
+        ".github/workflows/ci.yml",
+        "test/Pin",
+        'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"',
+    )
+    changed = shell_sites(
+        ".github/workflows/ci.yml",
+        "test/Pin",
+        'test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"',
+    )
+    assert violations(adapter + bootstrap, bootstrap, [adapter[0].boundary]) == []
+    assert violations(caller + changed, bootstrap, [adapter[0].boundary])
+
+
+def test_external_guard_baseline_may_only_shrink(monkeypatch):
+    import json
+
+    import external_call_guard as guard
+
+    first = guard.python_sites(
+        "tools/workflow.py", "import subprocess\nsubprocess.run(['git','status'])"
+    )
+    unexpected = guard.python_sites(
+        "tools/workflow.py", "import subprocess\nsubprocess.run(['git','push'])"
+    )
+    policy = {"legacy": first, "adapters": [], "runner": []}
+    monkeypatch.setattr(guard, "git", lambda *args: json.dumps(policy))
+    guard.check_base([], "1" * 40)
+    guard.check_base(first, "1" * 40)
+    with pytest.raises(ValueError, match="only shrink"):
+        guard.check_base(first + unexpected, "1" * 40)
+    with pytest.raises(ValueError, match="exact trusted base"):
+        guard.check_base(first, "trunk")
+
+
+def test_external_guard_scans_tracked_production_and_refuses_symlink(tmp_path):
+    from external_call_guard import project_sites
+
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/run.py").write_text(
+        "import subprocess as sp\nsp.run(['gh','api'])"
+    )
+    (tmp_path / "tools/run.sh").write_text("result=$(git status)")
+    (tmp_path / "tools/pointer.py").symlink_to("run.py")
+    assert [
+        row.family
+        for row in project_sites(
+            tmp_path,
+            [
+                "tools/run.py",
+                "tools/run.sh",
+                "tools/tests/test_fixture.py",
+                "docs/notes.md",
+            ],
+        )
+    ] == ["gh", "git"]
+    with pytest.raises(ValueError, match="regular source"):
+        project_sites(tmp_path, ["tools/pointer.py"])
+
+
+def test_external_guard_validates_policy_boundaries():
+    import json
+
+    from external_call_guard import read_policy
+
+    def policy(boundary, reason):
+        return json.dumps(
+            {
+                "legacy": [],
+                "adapters": [{"boundary": boundary, "reason": reason}],
+                "runner": [],
+            }
+        )
+
+    assert read_policy(
+        policy(["tools/git.py", "Adapter.run", "git"], "typed adapter")
+    ) == ([], {("tools/git.py", "Adapter.run", "git")}, [])
+    with pytest.raises(ValueError, match="exact boundary"):
+        read_policy(policy(["tools/git.py"], "too broad"))
+    with pytest.raises(ValueError, match="reason"):
+        read_policy(policy(["tools/git.py", "Adapter.run", "git"], ""))
+    with pytest.raises(ValueError, match="keys"):
+        read_policy("{}")
+
+
+def test_external_guard_tracks_raw_git_wrappers_and_argv_aliases():
+    from external_call_guard import python_sites
+
+    code = """\
+import subprocess as process
+import httpx as transport
+
+def workflow(repo):
+    client = transport.Client()
+    argv = ["git", "status"]
+    launch = process.run
+    launch(argv)
+    repo._git("fetch", "origin")
+    client.get("https://api.github.com")
+"""
+    assert [row.family for row in python_sites("tools/workflow.py", code)] == [
+        "git",
+        "git",
+        "http",
+    ]
+
+
+def test_external_guard_cli_refuses_stale_legacy_entries(tmp_path, monkeypatch, capsys):
+    import json
+    import sys
+
+    import external_call_guard as guard
+
+    path = "tools/workflow.py"
+    source = "import subprocess\nsubprocess.run(['git','status'])"
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "tools/ci").mkdir(parents=True)
+    (tmp_path / path).write_text(source)
+    (tmp_path / guard.POLICY).write_text(
+        json.dumps(
+            {"legacy": guard.python_sites(path, source), "adapters": [], "runner": []}
+        )
+    )
+    monkeypatch.setattr(guard, "git", lambda *args: path.encode() + b"\0")
+    monkeypatch.setattr(sys, "argv", ["external_call_guard"])
+    assert guard.main() is False
+    (tmp_path / path).write_text("")
+    assert guard.main() is True
+    assert "retire stale legacy git entry" in capsys.readouterr().out
+
+
+def test_external_guard_workflow_keeps_step_identity(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from external_call_guard import workflow_sites
+
+    workflow = {
+        "jobs": {
+            "one": {
+                "steps": [
+                    {"id": "read", "run": 'tip="$(git rev-parse HEAD)"'},
+                    {
+                        "name": "lookup",
+                        "uses": "actions/github-script@pin",
+                        "with": {"script": "github.rest.issues.get({})"},
+                    },
+                ]
+            }
+        }
+    }
+    monkeypatch.setitem(
+        sys.modules, "yaml", SimpleNamespace(safe_load=lambda _: workflow)
+    )
+    sites = workflow_sites(".github/workflows/sample.yml", "input")
+    assert [(row.symbol, row.family) for row in sites] == [
+        ("one/read", "git"),
+        ("one/lookup", "http"),
+    ]

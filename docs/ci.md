@@ -288,3 +288,24 @@ through a reviewed replacement binding. Set its `activation_floor` at or
 above the last verified run number. If that number cannot be established, require a verified
 scheduled run registered after the publisher was paused before initializing
 the replacement. Run the same reconciliation after restoring the binding.
+
+## External call guard
+
+File checks scan tracked production Python, repository shell scripts and
+Makefile recipes, and GitHub Actions run blocks, including the planning
+relay template. The guard recognizes direct Git and GitHub CLI launches,
+common Python HTTP client calls, raw Git wrappers, and inline GitHub
+Script API calls. A Python finding is bound to its file, scope, family,
+and normalized call. A workflow finding is bound to its path, job, step,
+family, and logical line. The check counts repeated identical calls.
+
+The checked-in policy separates adapter permissions, exact runner
+operations, and temporary legacy calls. Remove a legacy entry when its
+operation is retired. For a PR, the tested merge must satisfy its policy
+and the legacy entries must be a subset of the exact trusted base policy.
+The initial rollout uses the reviewed bootstrap base. Changes to the
+policy or check are CI control changes and require exact-tree review.
+
+This is a static regression check. Dynamic execution and receiver
+resolution remain review obligations. The operation inventory describes
+which external behavior each adapter must qualify.

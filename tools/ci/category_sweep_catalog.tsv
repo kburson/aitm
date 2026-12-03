@@ -3140,3 +3140,13 @@ packages/aitm-usage/tests/test_effort_pinned_report.py::test_publisher_refuses_r
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_refuses_corrupt_artifact_and_scope_mismatch	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_rejects_report_path_with_special_mode	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_report.py::test_validation_rejects_noncanonical_bytes_and_external_paths	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_resolves_python_import_aliases	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_records_nested_and_flag_led_shell_calls	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_rejects_moved_and_repeated_calls	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_scopes_adapter_and_runner_permissions	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_baseline_may_only_shrink	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_scans_tracked_production_and_refuses_symlink	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_validates_policy_boundaries	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_tracks_raw_git_wrappers_and_argv_aliases	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_cli_refuses_stale_legacy_entries	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_workflow_keeps_step_identity	fast-unit	yes	yes
