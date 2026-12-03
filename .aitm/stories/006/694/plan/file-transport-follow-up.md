@@ -26,3 +26,7 @@ Apple Git 2.54.0 observed twelve starts with one fixture and literal routes, inc
 | Separate authoritative readback after rejection | 2 |
 
 The existing production transport and tested native host exceed the strict fewer-than-ten limit. A qualifying redesign must preserve the actual update, stale rejection of the same ref and post-rejection authoritative readback. The budget, complete macOS observer and combined-lane qualification remain open.
+
+## G03 delivered
+
+[#802](https://github.com/kburson/aitm/issues/802) passed on calibrated Linux using Git 2.56.1 and preserved both named native witnesses. The accepted and landed tree `68458175c0a50bcdace5e8439b52cf70144e51fc` records nine starts across two setup and seven call starts. Three call starts are native Git descendants. G11 kept its fifteen starts in the same four-node receipt. The matching trunk merge `cc76d1de285e24a383e44d1132ff14b0ca4723e3` passed trunk CI. G11, aggregate accounting and full macOS observation remain open. [Calibrated candidate Core run](https://github.com/kburson/aitm/actions/runs/47071815597) · [Exact trunk CI](https://github.com/kburson/aitm/actions/runs/47072650759)
