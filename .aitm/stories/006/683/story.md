@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 683
 title: "[External adapters R05] Qualify the macOS sandbox lane adapter directly"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/683"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [679]
 created: "2026-12-02T14:37:07Z"
-updated: "2026-12-03T04:11:23Z"
+updated: "2026-12-03T04:17:36Z"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
