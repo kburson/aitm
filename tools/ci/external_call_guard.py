@@ -117,20 +117,27 @@ class PythonScanner(ast.NodeVisitor):
 
     def visit_Assign(self, node):
         self.generic_visit(node)
-        value = self.executable(node.value)
-        if isinstance(node.value, ast.Call):
-            factory = self.dotted(node.value.func)
+        for target in node.targets:
+            self.bind(target, node.value)
+
+    def visit_AnnAssign(self, node):
+        self.generic_visit(node)
+        if node.value is not None:
+            self.bind(node.target, node.value)
+
+    def bind(self, target, expression):
+        if not isinstance(target, ast.Name):
+            return
+        value = self.executable(expression)
+        if isinstance(expression, ast.Call):
+            factory = self.dotted(expression.func)
             if factory in CLIENT_FACTORIES:
                 value = factory
-        for target in node.targets:
-            if isinstance(target, ast.Name):
-                self.bindings[target.id] = ast.dump(
-                    node.value, include_attributes=False
-                )
-                if value:
-                    self.names[target.id] = value
-                else:
-                    self.names.pop(target.id, None)
+        self.bindings[target.id] = ast.dump(expression, include_attributes=False)
+        if value:
+            self.names[target.id] = value
+        else:
+            self.names.pop(target.id, None)
 
     def visit_FunctionDef(self, node):
         self.scope.append(node.name)
@@ -205,8 +212,16 @@ def workflow_sites(path, source):
     document = yaml.safe_load(source) or {}
     result = []
     for job, config in document.get("jobs", {}).items():
-        for index, step in enumerate(config.get("steps", ()), 1):
-            symbol = f"{job}/{step.get('id') or step.get('name') or index}"
+        steps = config.get("steps", ())
+        labels = [
+            str(step.get("id") or step.get("name") or index)
+            for index, step in enumerate(steps, 1)
+        ]
+        counts = Counter(labels)
+        for index, (label, step) in enumerate(zip(labels, steps, strict=True), 1):
+            symbol = f"{job}/{label}"
+            if counts[label] > 1:
+                symbol += f"/step-{index}"
             result.extend(shell_sites(path, symbol, step.get("run", "")))
             if str(step.get("uses", "")).startswith("actions/github-script@"):
                 result.extend(
@@ -214,6 +229,21 @@ def workflow_sites(path, source):
                         path, symbol, (step.get("with") or {}).get("script", "")
                     )
                 )
+    return result
+
+
+def make_sites(path, source):
+    symbol = "<makefile>"
+    lines = []
+    result = []
+    for line in source.splitlines():
+        if line.startswith("\t"):
+            lines.append(line)
+        elif match := re.match(r"^([^\s:#=][^:#=]*?):(?!=)", line):
+            result.extend(shell_sites(path, symbol, "\n".join(lines)))
+            symbol = match[1].strip()
+            lines = []
+    result.extend(shell_sites(path, symbol, "\n".join(lines)))
     return result
 
 
@@ -237,7 +267,9 @@ def project_sites(root, paths):
             or path == "tools/board_sync/planning-relay.yml"
         ):
             scan = workflow_sites
-        elif suffix == ".sh" or path == "Makefile":
+        elif path == "Makefile":
+            scan = make_sites
+        elif suffix == ".sh":
             if {"tests", "fixtures", "native-tests"} & set(parts):
                 continue
             scan = script_sites

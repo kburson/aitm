@@ -553,3 +553,38 @@ def test_external_guard_workflow_keeps_step_identity(monkeypatch):
         ("one/read", "git"),
         ("one/lookup", "http"),
     ]
+
+
+def test_external_guard_records_annotated_argv():
+    from external_call_guard import python_sites
+
+    code = (
+        "import subprocess as proc\nargv: list[str] = ['git', 'status']\nproc.run(argv)"
+    )
+    assert [row.family for row in python_sites("tools/workflow.py", code)] == ["git"]
+
+
+def test_external_guard_rejects_moved_make_recipe():
+    from external_call_guard import make_sites, violations
+
+    before = make_sites("Makefile", "one:\n\tgit status\ntwo:\n\ttrue\n")
+    after = make_sites("Makefile", "one:\n\ttrue\ntwo:\n\tgit status\n")
+    assert before[0].symbol == "one"
+    assert violations(after, before, [])
+
+
+def test_external_guard_separates_duplicate_step_names(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from external_call_guard import violations, workflow_sites
+
+    steps = [{"name": "Check", "run": "git status"}, {"name": "Check", "run": "true"}]
+    monkeypatch.setitem(
+        sys.modules,
+        "yaml",
+        SimpleNamespace(safe_load=lambda _: {"jobs": {"test": {"steps": steps}}}),
+    )
+    before = workflow_sites(".github/workflows/example.yml", "")
+    steps[0]["run"], steps[1]["run"] = steps[1]["run"], steps[0]["run"]
+    assert violations(workflow_sites(".github/workflows/example.yml", ""), before, [])

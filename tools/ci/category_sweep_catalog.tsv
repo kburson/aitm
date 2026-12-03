@@ -3150,3 +3150,6 @@ tools/ci/tests/test_file_checks.py::test_external_guard_validates_policy_boundar
 tools/ci/tests/test_file_checks.py::test_external_guard_tracks_raw_git_wrappers_and_argv_aliases	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_cli_refuses_stale_legacy_entries	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_workflow_keeps_step_identity	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_records_annotated_argv	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_rejects_moved_make_recipe	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_separates_duplicate_step_names	fast-unit	yes	yes
