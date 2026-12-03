@@ -11,16 +11,18 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .evidence import COVERAGES, STATES, UTC_STAMP
+from .filesystem import DashboardFilesystem
 from .snapshot import (
     GITHUB,
     REPOSITORY,
     SCHEMA,
     Snapshot,
-    atomic_write,
     evidence_link,
     external_output_path,
 )
 from .usage import ReportSelector
+
+_FILESYSTEM = DashboardFilesystem()
 
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -318,7 +320,7 @@ def render(snapshot: Snapshot) -> str:
         sort_keys=True,
         separators=(",", ":"),
     ).replace("<", "\\u003c")
-    template = _TEMPLATE.read_text(encoding="utf-8")
+    template = _FILESYSTEM.load_utf8(_TEMPLATE)
     return (
         template.replace("@@SCRIPT_HASH@@", _inline_hash(template, "script"), 1)
         .replace("@@STYLE_HASH@@", _inline_hash(template, "style"), 1)
@@ -341,16 +343,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
-        source = args.snapshot.expanduser().resolve()
-        target = external_output_path(args.output)
-        if source == target or (target.exists() and target.samefile(source)):
-            raise ValueError("dashboard output cannot replace its input snapshot")
+        source, target = _FILESYSTEM.render_paths(
+            args.snapshot, args.output, external_output_path
+        )
         data = json.loads(
-            source.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+            _FILESYSTEM.load_utf8(source), object_pairs_hook=_unique_object
         )
         html = render(data)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        atomic_write(target, html.encode("utf-8"))
+        _FILESYSTEM.publish(
+            target.parent, {target.name: html.encode("utf-8")}, external_output_path
+        )
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     return 0

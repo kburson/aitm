@@ -1,8 +1,6 @@
 """Plan or run advisory test impact analysis against a local Git checkout."""
 
 import argparse
-import ctypes
-import errno
 import json
 import os
 import platform
@@ -19,6 +17,7 @@ from pathlib import Path
 from time import monotonic
 
 from . import inventory as t02
+from .filesystem import Refusal, SnapshotFilesystem, _checked, _Copy
 from .inventory import SuitePolicy, classify
 from .python_graph import ProviderPolicy, PytestScope
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
@@ -27,7 +26,6 @@ from .snapshot import (
     LocalRequest,
     SnapshotUncertain,
     WorktreeEndpoint,
-    _check_path,
     _local,
     resolve,
 )
@@ -43,10 +41,7 @@ _PLATFORM = "portable"
 _CAPABILITIES = ("private-mode-bits", "no-follow", "exclusive-rename")
 _SCHEMA = "aitm.tia-local/v1"
 _PROVENANCE = "local_advisory"
-
-
-class Refusal(Exception):
-    """An exact local observation could not be established."""
+_FILESYSTEM = SnapshotFilesystem()
 
 
 def _canonical(value):
@@ -55,11 +50,6 @@ def _canonical(value):
 
 def _digest(data):
     return sha256(data).hexdigest()
-
-
-def _checked(condition, detail):
-    if not condition:
-        raise Refusal(detail)
 
 
 def _capture(args, *, cwd, env=None):
@@ -87,181 +77,12 @@ def _request(base):
     )
 
 
-def _probe_exclusive_rename(probe, fd):
-    linux = sys.platform == "linux"
-    symbol = "renameat2" if linux else "renameatx_np"
-    rename = getattr(ctypes.CDLL(None, use_errno=True), symbol, None)
-    _checked(rename is not None, "capability: exclusive rename is unavailable")
-    rename.argtypes = [
-        ctypes.c_int,
-        ctypes.c_char_p,
-        ctypes.c_int,
-        ctypes.c_char_p,
-        ctypes.c_uint,
-    ]
-    rename.restype = ctypes.c_int
-    flags = 0x1 if linux else 0x4  # RENAME_NOREPLACE / RENAME_EXCL
-    (probe / "destination").write_bytes(b"existing")
-    _checked(
-        rename(fd, b"source", fd, b"destination", flags) == -1
-        and ctypes.get_errno() == errno.EEXIST
-        and (probe / "destination").read_bytes() == b"existing",
-        "capability: exclusive rename did not protect an existing destination",
-    )
-    (probe / "destination").unlink()
-    _checked(
-        rename(fd, b"source", fd, b"destination", flags) == 0
-        and not (probe / "source").exists()
-        and (probe / "destination").is_file(),
-        "capability: exclusive rename did not publish",
-    )
-
-
-def _capabilities(private):
-    _checked(platform.system() in {"Linux", "Darwin"}, "capability: unsupported host")
-    nofollow = getattr(os, "O_NOFOLLOW", None)
-    _checked(nofollow is not None, "capability: O_NOFOLLOW is unavailable")
-    with tempfile.TemporaryDirectory(dir=private) as directory:
-        probe = Path(directory)
-        fd = os.open(probe, os.O_RDONLY | os.O_DIRECTORY | nofollow)
-        try:
-            mode = os.fstat(fd)
-            _checked(
-                mode.st_uid == os.geteuid() and stat.S_IMODE(mode.st_mode) == 0o700,
-                "capability: private directory mode bits are unavailable",
-            )
-            source = os.open(
-                "source",
-                os.O_CREAT | os.O_EXCL | os.O_WRONLY | nofollow,
-                0o600,
-                dir_fd=fd,
-            )
-            try:
-                _checked(
-                    stat.S_IMODE(os.fstat(source).st_mode) == 0o600,
-                    "capability: private file mode bits are unavailable",
-                )
-            finally:
-                os.close(source)
-            os.symlink("source", "link", dir_fd=fd)
-            try:
-                opened = os.open("link", os.O_RDONLY | nofollow, dir_fd=fd)
-            except OSError as error:
-                _checked(
-                    error.errno == errno.ELOOP, "capability: O_NOFOLLOW probe failed"
-                )
-            else:
-                os.close(opened)
-                raise Refusal("capability: O_NOFOLLOW followed a symlink")
-            _probe_exclusive_rename(probe, fd)
-        finally:
-            os.close(fd)
-
-
-def _link_destination(path, data, directories, files):
-    _checked(
-        bool(data) and b"\0" not in data and not data.startswith(b"/"),
-        "copy: unsupported symlink target",
-    )
-    parts = path.split(b"/")[:-1]
-    tokens = data.split(b"/")
-    for index, token in enumerate(tokens):
-        if token == b"..":
-            _checked(parts, "copy: symlink escapes the snapshot")
-            parts.pop()
-        elif token != b".":
-            _check_path(token, "local")
-            parts.append(token)
-        if parts and index < len(tokens) - 1:
-            _checked(
-                b"/".join(parts) in directories,
-                "copy: symlink traverses an unobserved directory",
-            )
-    _checked(b"/".join(parts) in files, "copy: symlink has no observed regular target")
-
-
-@dataclass(frozen=True)
-class _Copy:
-    root: Path
-    directories: frozenset[bytes]
-    entries: dict[bytes, tuple[str, str]]
-
-    def verify(self):
-        directories = set()
-        entries = {}
-        try:
-            _checked(
-                stat.S_ISDIR(self.root.lstat().st_mode),
-                "copy-drift: source root replaced",
-            )
-            for directory, children, files in os.walk(
-                self.root, followlinks=False, onerror=_walk_error
-            ):
-                parent = Path(directory)
-                if parent != self.root:
-                    directories.add(
-                        os.fsencode(parent.relative_to(self.root).as_posix())
-                    )
-                for name in (*children, *files):
-                    path = parent / name
-                    raw = os.fsencode(path.relative_to(self.root).as_posix())
-                    mode = path.lstat().st_mode
-                    if stat.S_ISDIR(mode):
-                        continue
-                    if stat.S_ISLNK(mode):
-                        entries[raw] = (
-                            "120000",
-                            _digest(os.fsencode(os.readlink(path))),
-                        )
-                    else:
-                        _checked(stat.S_ISREG(mode), "copy-drift: non-regular source")
-                        flag = "100755" if mode & stat.S_IXUSR else "100644"
-                        entries[raw] = (flag, _digest(path.read_bytes()))
-        except OSError as error:
-            raise Refusal("copy-drift: cannot read materialized source") from error
-        _checked(
-            directories == self.directories and entries == self.entries,
-            "copy-drift: materialized source changed",
-        )
-
-
-def _walk_error(error):
-    raise error
+def _capabilities(private: Path) -> None:
+    _FILESYSTEM.probe_capabilities(private)
 
 
 def _freeze(snapshot, root):
-    root.mkdir()
-    directories = set()
-    regular = set()
-    entries = {}
-    links = []
-    for entry in snapshot.entries:
-        raw = entry.path
-        _check_path(raw, "local")
-        _checked(raw not in entries, "copy: duplicate source path")
-        path = root / raw.decode("utf-8")
-        data = snapshot.read_content(raw)
-        entries[raw] = (entry.mode, _digest(data))
-        parents = raw.split(b"/")[:-1]
-        directories.update(
-            b"/".join(parents[:index]) for index in range(1, len(parents) + 1)
-        )
-        if entry.mode == "120000":
-            links.append((raw, path, data))
-            continue
-        _checked(entry.mode in {"100644", "100755"}, "copy: unsupported source mode")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(data)
-        path.chmod(0o755 if entry.mode == "100755" else 0o644)
-        regular.add(raw)
-    for raw, path, data in links:
-        _link_destination(raw, data, directories, regular)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.symlink_to(os.fsdecode(data))
-    copy = _Copy(root, frozenset(directories), entries)
-    copy.verify()
-    return copy
+    return _FILESYSTEM.freeze(snapshot, root)
 
 
 def _env():
@@ -479,25 +300,21 @@ class _Collected:
 
 def _collect(snapshot, directory, *, inspected_checkout=None):
     runtime = _prepare(snapshot, directory, inspected_checkout=inspected_checkout)
-    root = runtime.root
-    policy = SuitePolicy(
-        (root / _SUITES).read_bytes(), (root / _POLICY).read_bytes(), "full"
-    )
+    paths = {
+        "configuration": _CONFIG,
+        "lock": _LOCK,
+        "policy": _POLICY,
+        "suites": _SUITES,
+    }
+    contents = _FILESYSTEM.read_verified(runtime.source, paths.values())
+    policy = SuitePolicy(contents[_SUITES], contents[_POLICY], "full")
     rules = t02._policy(policy)
     binding = {
         "kind": _PROVENANCE,
         "repository": snapshot.repository,
         "snapshot": {"content_digest": snapshot.digest},
     }
-    controls = {
-        name: _digest((root / path).read_bytes())
-        for name, path in (
-            ("configuration", _CONFIG),
-            ("lock", _LOCK),
-            ("policy", _POLICY),
-            ("suites", _SUITES),
-        )
-    }
+    controls = {name: _digest(contents[path]) for name, path in paths.items()}
     scopes = []
     targets = {}
     for profile, platform_scope in sorted(rules.workloads["full"]["required_pairs"]):
@@ -681,6 +498,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
         baseline_observer_sha256=baseline.runtime.observer_sha256,
     )
     try:
+        edges = _FILESYSTEM.read_verified(candidate.runtime.source, (_EDGES,))[_EDGES]
         decision = select(
             before,
             after,
@@ -689,7 +507,7 @@ def _plan(before, after, private, *, inspected_checkout=None):
                 baseline.expected,
                 candidate.expected,
                 _provider(candidate.targets),
-                (candidate.runtime.root / _EDGES).read_bytes(),
+                edges,
             ),
         )
         _checked(
