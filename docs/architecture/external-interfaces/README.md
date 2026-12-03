@@ -92,9 +92,9 @@ verified by the owning story.
 
 ## Scheduled sweep advisory test successors
 
-Story #855 reconciles the catalog with the fake-backed tests introduced by
-#671 in `b4badc0f9`. The retired cases covered body-only issue updates and
-cached attempt status handling.
+Story #855 reconciles the catalog with the fake-backed tests introduced in
+story #671 at `b4badc0f9`. The retired cases covered body-only issue updates
+and cached attempt status handling.
 
 | Retired case in `test_scheduled_sweep_flag.py` | Executable successor in `test_github_transport.py` |
 | --- | --- |
