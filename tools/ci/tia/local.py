@@ -18,7 +18,7 @@ from . import inventory as t02
 from .filesystem import Refusal, SnapshotFilesystem, _checked, _Copy
 from .inventory import SuitePolicy, classify
 from .python_graph import ProviderPolicy, PytestScope
-from .runtime_filesystem import RuntimeFilesystem, _SCRATCH_OUTSIDE_CHECKOUT
+from .runtime_filesystem import _SCRATCH_OUTSIDE_CHECKOUT, RuntimeFilesystem
 from .selection import InventoryExpectation, InventoryPair, SelectionPolicy, select
 from .snapshot import (
     GitReader,
