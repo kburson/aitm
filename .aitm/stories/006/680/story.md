@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 680
 title: "[External adapters R02] Qualify real Git hook invocation and chaining"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/680"
 parent: 642
 children: []
 blocking: [694, 695]
 blocked-by: [648, 662, 679]
 created: "2026-12-02T14:37:05Z"
-updated: "2026-12-03T06:36:13Z"
+updated: "2026-12-03T06:56:03Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-core/src/aitm_core/setup/hooks.py, packages/ait
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
