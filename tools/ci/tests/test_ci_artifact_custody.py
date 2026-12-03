@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import runpy
 import shlex
 import subprocess
 import sys
@@ -18,6 +19,8 @@ from ci_artifact_custody import (
     provider_timing,
     restored_stamp,
 )
+
+from tools.ci import path_map
 
 REPOSITORY = 7
 RUN = 800
@@ -415,3 +418,112 @@ class GhTransport:
     assert refused.returncode != 0
     assert b"trusted Actions custody pin disagrees" in refused.stderr
     assert output.read_text() == expected
+
+
+def test_collector_binds_the_exact_control_facts_from_the_pinned_adapter(
+    tmp_path, monkeypatch, capsys
+):
+    checkout = Path(__file__).resolve().parents[3]
+    workflow = checkout.joinpath(".github/workflows/ci.yml").read_text(encoding="utf-8")
+    collector = workflow.split("\n  collect-evidence:\n", 1)[1].split(
+        "\n  aitm-ci:\n", 1
+    )[0]
+    step = collector.split("        id: git-facts\n", 1)[1].split("\n      - ", 1)[0]
+    assert (
+        collector.index("id: collector-bootstrap")
+        < collector.index('test "$CHECKED_OUT" = "$CI_BOOTSTRAP_REVISION"')
+        < collector.index("ref: ${{ github.sha }}")
+        < collector.index("        id: git-facts")
+        < collector.index("        id: custody")
+    )
+    staging = collector.split(
+        "      - name: Check out the independently pinned collector bootstrap", 1
+    )[1].split("        id: git-facts", 1)[0]
+    assert staging.count("if: github.event_name == 'pull_request'") == 2
+    assert "ref: ${{ env.CI_BOOTSTRAP_REVISION }}" in staging
+    assert "persist-credentials: false" in staging
+    assert "if: github.event_name == 'pull_request'" in step
+    assert (
+        '/usr/bin/env -i /usr/bin/python3 -I -S - "$RUNNER_TEMP/aitm-ci-bootstrap" "$GITHUB_SHA"'
+        in step
+    )
+    script = dedent(step.split("<<'PY'\n", 1)[1].split("\n          PY\n", 1)[0])
+
+    tested = "a" * 40
+    tree = "b" * 40
+    controls = {
+        "policy": "tools/ci/policy.json",
+        "workflow": ".github/workflows/ci.yml",
+        "observer": "tools/ci/pytest_evidence.py",
+        "gate": "tools/ci/python_gate.py",
+        "verifier": "tools/ci/verify_pr.py",
+        "lock": "packages/aitm-usage/uv.lock",
+    }
+    object_ids = dict(
+        zip(
+            controls,
+            ("c" * 40, "d" * 40, "e" * 40, "f" * 40, "1" * 40, "2" * 40),
+            strict=True,
+        )
+    )
+    entries = tuple(
+        path_map.GitTreeEntry(
+            path.encode(),
+            "100755" if name == "verifier" else "100644",
+            "blob",
+            object_ids[name],
+        )
+        for name, path in controls.items()
+    )
+    current = tested
+    observed = entries
+
+    class Git:
+        def __init__(self, root):
+            assert root == tmp_path
+
+        def head(self):
+            return current
+
+        def tree(self, revision):
+            assert revision == tested
+            return tree
+
+        def entries(self, revision, *paths, maximum):
+            assert revision == tested
+            assert set(paths) == set(controls.values())
+            assert maximum == 4096
+            return observed
+
+    def load_trusted_module(location):
+        assert location == "/independent/bootstrap/tools/ci/path_map.py"
+        return {"TrustedGit": Git}
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(runpy, "run_path", load_trusted_module)
+    monkeypatch.setattr(sys, "argv", ["-", "/independent/bootstrap", tested])
+
+    def run():
+        exec(compile(script, "ci.yml:git-facts", "exec"), {})
+        return json.loads(capsys.readouterr().out)
+
+    assert run() == {"tree": tree, "controls": object_ids}
+    current = "c" * 40
+    with pytest.raises(SystemExit, match="checkout"):
+        run()
+    current = tested
+    unsafe = (
+        path_map.GitTreeEntry(entries[0].path, "120000", "blob", entries[0].object_id),
+        path_map.GitTreeEntry(
+            entries[0].path, "160000", "commit", entries[0].object_id
+        ),
+        path_map.GitTreeEntry(
+            entries[0].path + b"/child", "100644", "blob", entries[0].object_id
+        ),
+        entries[1],
+    )
+    for alternative in (*((entry, *entries[1:]) for entry in unsafe), entries[1:]):
+        observed = alternative
+        with pytest.raises(SystemExit, match="control"):
+            run()
+        assert capsys.readouterr().out == ""

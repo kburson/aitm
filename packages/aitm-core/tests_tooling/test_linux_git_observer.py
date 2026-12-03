@@ -1,10 +1,17 @@
+import json
+import os
 import subprocess
+import sys
+from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from tools.ci import linux_git_observer
 from tools.ci.linux_git_observer import (
     GitBinary,
     GitProcessObserver,
+    Observation,
     ObservationUnavailable,
     Phase,
     PhaseLedger,
@@ -12,7 +19,7 @@ from tools.ci.linux_git_observer import (
     read_processes,
 )
 
-GIT = GitBinary(Path("/usr/bin/git"), "git version 2.test", "a" * 64)
+GIT = GitBinary(Path("/usr/bin/git"), "git version 2.test", "a" * 64, 1, 1)
 NODE = "b" * 64
 
 
@@ -130,3 +137,171 @@ def test_observer_deadline_refuses_to_qualify_an_undrained_tree(tmp_path, monkey
     )
     with pytest.raises(ObservationUnavailable, match="did not drain within 3 seconds"):
         observer.trace(["test_never_exits.py"], GIT, [], False, 3)
+
+
+def test_selected_hardlink_and_independently_pinned_helper_count_as_git(tmp_path):
+    binary_path = tmp_path / "git"
+    binary_path.write_bytes(b"fixture selected image")
+    binary_path.chmod(0o700)
+    alias = tmp_path / "git-receive-pack"
+    alias.hardlink_to(binary_path)
+    separate = tmp_path / "git-upload-pack"
+    separate.write_bytes(b"fixture distinct image")
+    separate.chmod(0o700)
+    selected_digest = sha256(binary_path.read_bytes()).hexdigest()
+    separate_digest = sha256(separate.read_bytes()).hexdigest()
+    primary_info = binary_path.stat()
+    binary = GitBinary(
+        binary_path,
+        "git version 2.fixture",
+        selected_digest,
+        primary_info.st_dev,
+        primary_info.st_ino,
+    )
+    observer = GitProcessObserver(tmp_path, binary_path, Path("/usr/bin/true"))
+    helpers = observer.helper_images(binary, (alias,), ((separate, separate_digest),))
+
+    processes = traces(
+        tmp_path,
+        p10="""
+10.000000 execve("/usr/bin/python3", ["python3"], 0x0) = 0
+10.000005 vfork() = 11
+11.000000 +++ exited with 0 +++
+""",
+        p11=f"""
+10.000006 execve("{alias}", ["fixture"], 0x0) = 0
+10.000007 vfork() = 12
+10.000010 +++ exited with 0 +++
+""",
+        p12=f"""
+10.000008 execve("{separate}", ["fixture"], 0x0) = 0
+10.000009 +++ exited with 0 +++
+""",
+    )
+    ledger = PhaseLedger(10, (Phase(10_000_001, "setup", NODE),), 0)
+    assert [
+        (start.executable, start.binary, start.phase, start.git_descendant)
+        for start in observe_starts(
+            processes, ledger, (binary,), helpers=helpers
+        ).starts
+    ] == [
+        (str(alias), selected_digest, "setup", False),
+        (str(separate), separate_digest, "setup", True),
+    ]
+    with pytest.raises(ObservationUnavailable, match="unclassified"):
+        observe_starts(processes, ledger, (binary,))
+    with pytest.raises(ObservationUnavailable, match="conflict"):
+        observe_starts(processes, ledger, (binary,), (separate,), helpers=helpers)
+    with pytest.raises(ObservationUnavailable, match="identities"):
+        observer.helper_images(binary, (separate,), ())
+    with pytest.raises(ObservationUnavailable, match="digest"):
+        observer.helper_images(binary, (), ((separate, selected_digest),))
+    separate.write_bytes(binary_path.read_bytes())
+    with pytest.raises(ObservationUnavailable, match="identities"):
+        observer.helper_images(binary, (separate,), ())
+    (copy,) = observer.helper_images(binary, (), ((separate, selected_digest),))
+    assert copy.inode != helpers[0].inode
+    assert copy.sha256 == helpers[0].sha256
+
+
+def test_trace_uses_only_selected_runtime_and_explicit_checkout_import_roots(
+    tmp_path, monkeypatch
+):
+    (tmp_path / "tools/ci").mkdir(parents=True)
+    monkeypatch.setenv("PYTHONPATH", "/untrusted/site")
+    monkeypatch.setenv("PATH", "/untrusted/bin")
+
+    def times_out(argv, **kwargs):
+        environment = kwargs["env"]
+        assert environment["PYTHONPATH"].split(os.pathsep) == [
+            str(tmp_path),
+            str(tmp_path / "tools/ci"),
+        ]
+        assert environment["PATH"].split(os.pathsep)[0] == str(GIT.path.parent)
+        assert "/untrusted" not in repr(environment)
+        raise subprocess.TimeoutExpired(argv, 1)
+
+    monkeypatch.setattr(subprocess, "run", times_out)
+    observer = GitProcessObserver(
+        tmp_path, Path("/usr/bin/true"), Path("/usr/bin/true")
+    )
+    with pytest.raises(ObservationUnavailable, match="did not drain"):
+        observer.trace([], GIT, (), False, 1, import_roots=(".", "tools/ci"))
+    with pytest.raises(ObservationUnavailable, match="checkout import"):
+        observer.trace([], GIT, (), False, 1, import_roots=("../",))
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ("selected-rebind", "selected-alias-rebind", "helper-rebind", "helper-bytes"),
+)
+def test_changed_image_during_drain_cannot_yield_observed_receipt(
+    tmp_path, monkeypatch, mutation
+):
+    def executable(path, data):
+        path.write_bytes(data)
+        path.chmod(0o700)
+        return path
+
+    primary = executable(tmp_path / "git", b"selected Git")
+    alias = tmp_path / "selected-git"
+    alias.symlink_to(primary)
+    helper = executable(tmp_path / "git-upload-pack", b"pinned helper")
+    pin = sha256(helper.read_bytes()).hexdigest()
+    replacement = tmp_path / "replacement"
+    drained = False
+
+    def trace(self, *_args, **_kwargs):
+        nonlocal drained
+        drained = True
+        if mutation == "selected-rebind":
+            executable(replacement, primary.read_bytes()).replace(primary)
+        elif mutation == "selected-alias-rebind":
+            executable(replacement, primary.read_bytes())
+            alias.unlink()
+            alias.symlink_to(replacement)
+        elif mutation == "helper-rebind":
+            executable(replacement, helper.read_bytes()).replace(helper)
+        else:
+            helper.write_bytes(b"changed helper")
+        return Observation((), 0, 1)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        linux_git_observer, "sys", SimpleNamespace(platform="linux", stderr=sys.stderr)
+    )
+    monkeypatch.setattr(linux_git_observer.os, "geteuid", lambda: 1001)
+    monkeypatch.setattr(
+        GitProcessObserver, "git_fact", lambda *_: "git version 2.fixture"
+    )
+    monkeypatch.setattr(
+        GitProcessObserver, "identity", lambda _, commit: {"commit": commit}
+    )
+    monkeypatch.setattr(GitProcessObserver, "trace", trace)
+    receipt = tmp_path / "receipt.json"
+    assert (
+        linux_git_observer.main(
+            [
+                "--git",
+                str(alias),
+                "--strace",
+                "/usr/bin/true",
+                "--source",
+                "a" * 40,
+                "--pin-git-helper",
+                str(helper),
+                pin,
+                "--witness",
+                "changed-image-fixture",
+                "--output",
+                str(receipt),
+                "--",
+                "test_fixture.py",
+            ]
+        )
+        == 2
+    )
+    assert drained
+    document = json.loads(receipt.read_bytes())
+    assert document["status"] == "unqualified"
+    assert "starts" not in document

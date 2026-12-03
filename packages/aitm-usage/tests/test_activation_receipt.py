@@ -192,7 +192,6 @@ def test_qualification_reads_owned_receipt_on_disk(monkeypatch, capsys):
     root = Path("/fixture/project")
     path = root / "actual-shaped.json"
     expected = json.dumps(_receipt()).encode()
-    original_os = install.os
     file_info = SimpleNamespace(
         st_dev=2,
         st_ino=8,
@@ -206,20 +205,16 @@ def test_qualification_reads_owned_receipt_on_disk(monkeypatch, capsys):
     reopen = Mock(return_value=file_info)
     check_acl = Mock()
     monkeypatch.setattr(install, "_open_parent", open_parent)
-    monkeypatch.setattr(install, "_check_acl", check_acl)
     monkeypatch.setattr(
         install,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            O_RDONLY=original_os.O_RDONLY,
-            O_NONBLOCK=original_os.O_NONBLOCK,
-            O_NOFOLLOW=original_os.O_NOFOLLOW,
-            open=open_file,
-            fdopen=lambda descriptor, mode: BytesIO(expected),
-            fstat=lambda descriptor: file_info,
-            geteuid=lambda: file_info.st_uid,
-            stat=reopen,
-            path=original_os.path,
+            open_read_at=open_file,
+            reader=lambda descriptor: BytesIO(expected),
+            descriptor_info=lambda descriptor: file_info,
+            effective_uid=lambda: file_info.st_uid,
+            entry_info=reopen,
+            check_acl=check_acl,
         ),
     )
     exists = Mock(return_value=False)
@@ -229,13 +224,9 @@ def test_qualification_reads_owned_receipt_on_disk(monkeypatch, capsys):
         {"status": "proof-required"},
     )
     open_parent.assert_called_once_with(path)
-    open_file.assert_called_once_with(
-        path.name,
-        original_os.O_RDONLY | original_os.O_NONBLOCK | original_os.O_NOFOLLOW,
-        dir_fd=7,
-    )
-    check_acl.assert_called_once_with(8)
-    reopen.assert_called_once_with(path.name, dir_fd=7, follow_symlinks=False)
+    open_file.assert_called_once_with(7, path.name)
+    check_acl.assert_called_once_with(8, ancestor=False)
+    reopen.assert_called_once_with(7, path.name)
     exists.assert_called_once_with(root / qualification.PROOF_NAME)
 
 
