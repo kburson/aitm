@@ -3213,3 +3213,13 @@ tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[changed-run-filter]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[skipped-page]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[duplicate-page]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_exact_inputs_require_checkout_merge_and_ordered_event_parents	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_selector_uses_exact_base_code_and_map_with_tested_git_data	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_gets_both_paths_of_a_rename	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_partial_or_substituted_pinned_base_objects_fail_closed	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_product_inventory_uses_exact_commit_paths	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_historical_blobs_bind_route_and_both_digest_forms	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates0]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_invocation_refuses_partial_or_cross_event_identity[coordinates2]	fast-unit	yes	yes
+tools/ci/tests/test_ci_bootstrap.py::test_legacy_selector_emits_its_full_format_for_an_opaque_path	fast-unit	yes	yes
