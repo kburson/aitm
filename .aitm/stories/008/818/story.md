@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #780. Follow the [accepted design
 Route the approved legacy export manifest and Usage payload reads through a selected exact-byte filesystem. Preserve byte and error handling, side effects, shape checks and digest validation. Reuse native byte custody evidence with fake-backed export policy.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T12:50:55Z` and the exact landed tree.
