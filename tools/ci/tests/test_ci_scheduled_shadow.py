@@ -3,7 +3,7 @@ from datetime import datetime
 
 import ci_scheduled_shadow as shadow
 import pytest
-from verify_pr import Hold
+from verify_pr import EvidenceGitHub, Hold
 
 SHA = "a" * 40
 START = "2026-11-14T03:48:00Z"
@@ -38,8 +38,9 @@ JOB = {
 APP = {"id": 15368, "slug": "github-actions"}
 
 
-class Provider:
+class Provider(EvidenceGitHub):
     def __init__(self):
+        super().__init__(shadow.REPO)
         self.run = deepcopy(RUN)
         self.job = deepcopy(JOB)
         self.branch = SHA
@@ -71,7 +72,8 @@ class Provider:
             return {**self.job, "check_suite": {"id": 55}, "app": APP}
         raise AssertionError(endpoint)
 
-    def pages(self, _, key):
+    def _pages(self, _, key, repository_id):
+        assert repository_id == shadow.REPO_ID
         return {
             "workflow_runs": [self.run],
             "jobs": [self.job],
@@ -221,26 +223,18 @@ def test_older_run_on_previous_sha_does_not_hide_missed_slot():
 def test_unregistered_job_can_still_be_pending(monkeypatch):
     provider = Provider()
     provider.run.update(status="queued", conclusion=None)
-    pages = provider.pages
-    monkeypatch.setattr(
-        provider,
-        "pages",
-        lambda endpoint, key: [] if key == "jobs" else pages(endpoint, key),
-    )
+    monkeypatch.setattr(provider, "attempt_jobs", lambda *_identity: [])
     assert observe(provider)["status"] == "pending"
 
 
 def test_canonical_creation_drift_during_readback_prevents_green(monkeypatch):
     provider = Provider()
-    pages = provider.pages
     reads = iter(("2026-11-14T03:48:00Z", "2026-11-14T03:49:00Z"))
 
-    def drift(endpoint, key):
-        if key == "workflow_runs":
-            return [{**provider.run, "created_at": next(reads)}]
-        return pages(endpoint, key)
+    def drift(_workflow, _repo, **_filters):
+        return [{**provider.run, "created_at": next(reads)}]
 
-    monkeypatch.setattr(provider, "pages", drift)
+    monkeypatch.setattr(provider, "workflow_runs", drift)
     monkeypatch.setattr(shadow, "verify_artifact", lambda *args: {"id": 3})
     assert observe(provider)["status"] == "stale"
 

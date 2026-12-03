@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from aitm_core.verification import containment_linux
-from aitm_core.verification.containment_linux import linux_profile, probe_linux
+from aitm_core.verification.containment_linux import LinuxLane, linux_profile
 
 
 def profile(
@@ -69,6 +69,50 @@ def test_profile_refuses_ambiguous_or_overlapping_mounts(inputs, scratch, tools)
 def test_missing_helper_never_qualifies(monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(containment_linux.os, "access", lambda *_: False)
-    result = probe_linux()
+    result = LinuxLane().probe()
     assert result.assurance is None
     assert "missing" in result.reason
+
+
+def test_selected_helper_probes_through_bounded_process_port(tmp_path, monkeypatch):
+    from aitm_core.verification.process import ProcessResult
+
+    helper = tmp_path / "selected-bwrap"
+    helper.touch(mode=0o700)
+    monkeypatch.setattr(sys, "platform", "linux")
+    actual = containment_linux.os.readlink
+
+    def readlink(path, *args, **kwargs):
+        if str(path).startswith("/proc/self/ns/"):
+            return f"{Path(path).name}:[1]"
+        return actual(path, *args, **kwargs)
+
+    monkeypatch.setattr(containment_linux.os, "readlink", readlink)
+    launches = []
+
+    class Process:
+        def __init__(self, *, timeout, stream_limit):
+            assert timeout == 10
+            assert stream_limit > 0
+
+        def start(self, launch, stdout, stderr):
+            launches.append(launch)
+            proof = Path(launch.argv[-6])
+            assert proof.parent == launch.cwd
+            assert not stdout.is_relative_to(launch.cwd)
+            assert not stderr.is_relative_to(launch.cwd)
+
+            class Running:
+                def finish(self):
+                    proof.write_text("sandbox-active")
+                    return ProcessResult(0)
+
+            return Running()
+
+    monkeypatch.setattr(containment_linux, "NativeVerificationProcess", Process)
+    capability = containment_linux.LinuxLane(helper).probe()
+
+    assert capability.assurance == "contained"
+    assert len(launches) == 1
+    assert launches[0].argv[0] == str(helper)
+    assert launches[0].environment["HOME"] == str(launches[0].cwd)

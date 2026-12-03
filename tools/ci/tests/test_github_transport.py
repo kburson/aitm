@@ -338,3 +338,36 @@ def test_paginated_deadline_applies_across_requests(monkeypatch):
     with pytest.raises(GitHubTransportError, match="timed out"):
         transport(runner, timeout=10).rest_pages("issues")
     assert len(runner.calls) == 1
+
+
+def test_cli_binding_uses_current_token_precedence_and_keychain(monkeypatch):
+    import github_transport as module
+
+    monkeypatch.setattr(
+        module.shutil, "which", lambda executable: "/fixture/" + executable
+    )
+    monkeypatch.setenv("GH_HOST", "foreign.invalid")
+    monkeypatch.setenv("GH_TOKEN", "first-token")
+    monkeypatch.setenv("GITHUB_TOKEN", "second-token")
+    calls = []
+
+    def saved_token(argv, *, body, credentials, timeout, limit):
+        calls.append(argv)
+        assert body is None and timeout <= 90 and limit <= 4096
+        assert credentials["GH_HOST"] == "github.com"
+        assert credentials["GH_PROMPT_DISABLED"] == "1"
+        return ProcessOutput(0, b"saved-token\n")
+
+    monkeypatch.setattr(module, "run_bounded", saved_token)
+    runner = Runner(response(), response(), response())
+    GhTransport.from_cli(REPOSITORY, runner=runner).rest()
+    monkeypatch.delenv("GH_TOKEN")
+    GhTransport.from_cli(REPOSITORY, runner=runner).rest()
+    monkeypatch.delenv("GITHUB_TOKEN")
+    GhTransport.from_cli(REPOSITORY, runner=runner).rest()
+    assert [call[2]["GH_TOKEN"] for call in runner.calls] == [
+        "first-token",
+        "second-token",
+        "saved-token",
+    ]
+    assert calls == [("/fixture/gh", "auth", "token", "--hostname", "github.com")]

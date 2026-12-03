@@ -18,6 +18,7 @@ from aitm_core.models.binding import Binding, EntityRef, StoryRef
 from aitm_core.models.common import RefObservation, RefreshResult
 from aitm_core.models.config import CommittedConfig
 from aitm_core.models.verification import CapturedInput, CaptureManifest
+from aitm_core.store import workspace_filesystem
 from aitm_core.store.backend import Snapshot
 from aitm_core.verification import capture
 from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, settings_at
@@ -549,10 +550,10 @@ def test_extra_read_qualifies_both_metadata_observations_and_closes_descriptors(
     parents = []
     streams = []
 
-    def open_leaf(name, flags, *, dir_fd):
-        assert name == "sample.bin"
-        assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-        parents.append(dir_fd)
+    def open_path(name, flags, *, dir_fd=None):
+        if name == "sample.bin":
+            assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+            parents.append(dir_fd)
         return os.open(name, flags, dir_fd=dir_fd)
 
     def fdopen(descriptor, mode):
@@ -586,12 +587,14 @@ def test_extra_read_qualifies_both_metadata_observations_and_closes_descriptors(
         O_RDONLY=os.O_RDONLY,
         O_NOFOLLOW=os.O_NOFOLLOW,
         O_NONBLOCK=os.O_NONBLOCK,
-        open=open_leaf,
+        O_DIRECTORY=os.O_DIRECTORY,
+        open=open_path,
+        close=os.close,
         fdopen=fdopen,
         fstat=fstat,
         stat=stat_entry,
     )
-    monkeypatch.setattr(capture, "os", descriptor_api)
+    monkeypatch.setattr(workspace_filesystem, "os", descriptor_api)
 
     if observation == "stable":
         assert capture._read_extra(tmp_path, "fixtures/sample.bin") == (b"data", False)
