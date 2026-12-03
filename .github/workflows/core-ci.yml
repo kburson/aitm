@@ -144,7 +144,7 @@ jobs:
           uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
             python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
             --witness G03-G11-file-transport --file-transport-helpers --non-git /bin/sh \
-            --output "$RUNNER_TEMP/git-observer-file-transport.json" -- -q \
+            --output "$RUNNER_TEMP/git-observer-file-transport.json" -- -q --rootdir . \
             packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_observes_exact_ref_without_local_writes \
             packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private \
             packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_publishes_with_exact_lease \
