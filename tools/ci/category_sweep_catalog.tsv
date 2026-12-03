@@ -2355,6 +2355,7 @@ tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_inva
 tools/ci/tests/test_path_map.py::test_cache_key_is_exact_and_rejects_unsafe_values	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_changed_consumers_and_moves_force_full	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_compare_limit_cannot_narrow_the_suite	local-integration	yes	yes
+tools/ci/tests/test_path_map.py::test_copied_base_selector_runs_in_isolated_python	systems-integration	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-checks-False-True]	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-checks-True-False]	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-full-False-False]	fast-unit	yes	yes
@@ -2370,6 +2371,7 @@ tools/ci/tests/test_path_map.py::test_maintained_map_falls_back_for_unqualified_
 tools/ci/tests/test_path_map.py::test_qualified_fixture_and_source_are_explained	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_selection_explanation_is_ordered_and_key_tracks_selection	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run	fast-unit	yes	yes
+tools/ci/tests/test_path_map.py::test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime	systems-integration	yes	yes
 tools/ci/tests/test_path_map.py::test_unknown_path_forces_full_and_known_docs_preserve_selection	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_workflow_uses_the_base_selector_and_cancels_a_superseded_run	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_base_records_actual_phase_outcomes_and_deselection	systems-integration	yes	yes
