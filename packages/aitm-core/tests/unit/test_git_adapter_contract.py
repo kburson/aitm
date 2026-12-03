@@ -406,6 +406,67 @@ def test_fetch_classifies_exact_remote_exit_and_controls_ref_writes(
     assert len(argv) == (7 if not status else 4)
 
 
+@pytest.mark.parametrize(
+    ("status", "raw", "disposition"),
+    [
+        (2, b"", "missing"),
+        (128, b"", "unavailable"),
+        (0, b"wrong refs/heads/records\n", "invalid"),
+    ],
+)
+def test_typed_remote_observation_refuses_unusable_replies(
+    git_process, status, raw, disposition
+):
+    from aitm_core.store.remote import GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    endpoint = "/fixture/remote with spaces"
+    respond(
+        (0, b"", b""),
+        (0, b"", b""),
+        (0, f"{endpoint}\n".encode(), b""),
+        (status, raw, b"untrusted stderr"),
+    )
+    assert GitRemoteAdapter(repo).observe_ref("origin", PLANNING) == disposition
+    assert [argv[3] for argv, _ in calls] == [
+        "check-ref-format",
+        "check-ref-format",
+        "remote",
+        "ls-remote",
+    ]
+
+
+def test_typed_fetch_refuses_a_moved_candidate_ref(git_process):
+    from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    endpoint = "/fixture/remote with spaces"
+    candidate = "refs/aitm/candidates/planning-drift"
+    respond((0, b"", b""), (1, b"", b""), (0, AFTER.encode() + b"\n", b""))
+    assert not GitRemoteAdapter(repo).fetch_candidate(
+        ExactRemoteRef(endpoint, PLANNING, BEFORE), candidate
+    )
+    assert [argv[3:] for argv, _ in calls] == [
+        (
+            "-c",
+            "fetch.prune=false",
+            "-c",
+            "fetch.pruneTags=false",
+            "fetch",
+            "--no-tags",
+            "--no-recurse-submodules",
+            "--no-write-fetch-head",
+            "--no-auto-maintenance",
+            "--refmap=",
+            "--",
+            endpoint,
+            f"+{PLANNING}:{candidate}",
+        ),
+        ("symbolic-ref", "-q", candidate),
+        ("rev-parse", "--verify", "--quiet", candidate),
+    ]
+
+
 @pytest.mark.parametrize("push_status", [0, 1])
 def test_adapter_publication_uses_readback_after_push(
     git_process, push_status, monkeypatch
