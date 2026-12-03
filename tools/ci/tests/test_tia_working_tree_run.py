@@ -171,7 +171,7 @@ def test_real_subprocess_reports_failure_and_runs_only_the_named_node(tmp_path):
     )
     (tmp_path / "venv").symlink_to(sys.prefix, target_is_directory=True)
     runtime = _Runtime(
-        _Copy(source, frozenset(directories), entries),
+        _Copy(source, source.lstat(), frozenset(directories), entries),
         tmp_path,
         observer,
         sha256(observer.read_bytes()).hexdigest(),
