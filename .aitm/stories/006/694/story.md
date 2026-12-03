@@ -50,3 +50,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Calibrated local Linux witness roster](plan/linux-roster-progress.md) records 74 observed starts across ten named receipts, the relative-hook observer refusal, and the macOS requirement.
 
 [Calibrated hosted R02](plan/r02-hosted-observation.md) measured five Git starts. [Matched-source lane evidence](plan/latest-witness-matrix.md) recorded at least 123 combined starts against the limit of 100.
+
+[Exact landed Linux workflow observation](plan/workflow-zero-proof.md) measured zero Git starts across 4,880 workflow tests.
