@@ -5,7 +5,7 @@ import json
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
@@ -232,7 +232,7 @@ def _candidate(
             raise BackupError("Unable to prepare clean restore sidecars")
     _state_files(root, **options)
     _sync_directory(path.parent, **options)
-    candidate = Ledger.open(root, identity.project_id)
+    candidate = Ledger.open(root, identity.project_id, **options)
     if candidate.identity != identity:
         raise BackupError("Backup project or key identity mismatch")
     if identity.schema_version >= MONITOR_SCHEMA_VERSION:
@@ -420,7 +420,9 @@ def backup(
     ledger: Ledger, destination: Path, *, filesystem: PrivateFilesystem | None = None
 ) -> BackupReceipt:
     """Publish one complete, lease-free snapshot and its exact private authority."""
-    selected = _filesystem if filesystem is None else filesystem
+    selected = ledger._read_filesystem if filesystem is None else filesystem
+    if selected is None:
+        selected = _filesystem
     try:
         destination = _absolute(destination)
         with (
@@ -446,7 +448,8 @@ def backup(
                 _stage_child(staged, STORE_NAME, selected) as store,
             ):
                 snapshot = staged.path
-                with ledger.reader() as reader:
+                source = replace(ledger, _read_filesystem=selected)
+                with source.reader() as reader:
                     sequence = _head(reader)
                     key = _read_key(
                         ledger.root,

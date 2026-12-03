@@ -67,7 +67,11 @@ def _lifecycle_cli(root, monkeypatch, capsys):
 
 @pytest.fixture
 def project(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr("aitm_usage.ledger._control_root", lambda: tmp_path / "control")
+    monkeypatch.setattr(
+        host_fs.private_filesystem,
+        "account_control_root",
+        lambda _: tmp_path / "control",
+    )
     root = tmp_path / "project state"
     sources, checkout = tmp_path / "sources", tmp_path / "checkout"
     sources.mkdir()
@@ -142,13 +146,50 @@ def _bundle_bytes(path):
     }
 
 
-def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
+def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path, monkeypatch):
+    from aitm_usage import backup as recovery
     from aitm_usage.backup import BackupError, backup, verify_backup
     from aitm_usage.ledger import DATABASE_NAME, STORE_NAME
 
-    _, ledger, _ = project
+    registration, ledger, _ = project
+    command = _add_anchor(registration, ledger, tmp_path, 980)
     bundle = tmp_path / "backup"
-    receipt = backup(ledger, bundle)
+    native = host_fs.private_filesystem
+    directories = {}
+    reads = []
+
+    def open_directory(path):
+        fd = native.open_directory(path)
+        directories[fd] = path
+        return fd
+
+    def open_read_at(directory, name):
+        reads.append((directories[directory], name))
+        return native.open_read_at(directory, name)
+
+    filesystem = Mock(
+        wraps=native,
+        account_control_root=Mock(return_value=tmp_path / "control"),
+        open_directory=open_directory,
+        open_read_at=open_read_at,
+    )
+    with monkeypatch.context() as selected:
+        selected.setattr(recovery, "_filesystem", object())
+        selected.setattr(ledger_module, "_filesystem", object())
+        selected.setattr(scopes, "_filesystem", object())
+        receipt = backup(ledger, bundle, filesystem=filesystem)
+
+    staged_reads = {
+        name
+        for path, name in reads
+        if path.name == "snapshot" or path.parent.name == "snapshot"
+    }
+    assert {
+        service.REGISTRATION_NAME,
+        f"{command.command_id}.json",
+        f"{command.command_id}.2.attested",
+    } <= staged_reads
+    assert filesystem.account_control_root.called
     manifest = bundle / "manifest.json"
     manifest_bytes = manifest.read_bytes()
     stored = json.loads(manifest_bytes)["files"]
@@ -161,7 +202,6 @@ def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
     assert verify_backup(bundle, ledger) == receipt
 
     occupied = tmp_path / "competing-backup"
-    native = host_fs.private_filesystem
 
     def occupy_before_publish(source_fd, source, target_fd, target):
         if source == "snapshot":
@@ -176,6 +216,27 @@ def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
     assert set(occupied.iterdir()) == {occupied / "winner"}
     assert (occupied / "winner").read_bytes() == b"competing publisher"
     assert not list(tmp_path.glob(".usage-backup-*"))
+
+    unrelated = tmp_path / "unrelated-data"
+    unrelated.mkdir(mode=0o700)
+    (unrelated / "keep").write_bytes(b"unrelated bytes")
+    alias = tmp_path / "unrelated-link"
+    alias.symlink_to(unrelated, target_is_directory=True)
+    parent = native.open_directory(tmp_path)
+    staging = native.open_directory(bundle)
+    try:
+        for entry in (unrelated, alias):
+            identity = entry.lstat()
+            with pytest.raises(
+                host_fs.HostFilesystemError, match="staging directory changed"
+            ):
+                native._retire_staging_directory(parent, entry.name, staging)
+            assert os.path.samestat(identity, entry.lstat())
+            assert (unrelated / "keep").read_bytes() == b"unrelated bytes"
+    finally:
+        native.close(staging)
+        native.close(parent)
+    assert not list(tmp_path.glob(".retiring-*"))
 
     original = tmp_path / "original-manifest"
     manifest.rename(original)
@@ -933,7 +994,7 @@ def test_backup_and_restore_reject_inherited_acl(project, tmp_path, grant_extra_
     with pytest.raises(
         BackupError, match="Invalid private backup source or destination"
     ):
-        backup(ledger, target)
+        backup(ledger, target, filesystem=ledger_module._filesystem)
     assert not target.exists()
 
     bundle = tmp_path / "backup"

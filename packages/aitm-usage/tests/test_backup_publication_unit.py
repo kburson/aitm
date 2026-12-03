@@ -398,7 +398,8 @@ def publication(private_root, monkeypatch, request):
         return connection
 
     def reader(ledger):
-        assert ledger is live
+        assert ledger == live
+        assert ledger._read_filesystem is result.filesystem
         return nullcontext(_Reader())
 
     def candidate(root, identity, *, staged):

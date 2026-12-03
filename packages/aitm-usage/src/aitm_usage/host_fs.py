@@ -315,6 +315,14 @@ class PrivateFilesystem:
     ) -> TemporaryDirectory[str]:
         return TemporaryDirectory(prefix=prefix, dir=root, delete=delete)
 
+    @staticmethod
+    def _open_directory_at(parent: int, name: str) -> int:
+        return os.open(
+            _leaf_name(name),
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+            dir_fd=parent,
+        )
+
     @contextmanager
     def staging_directory_at(
         self, parent: int, *, prefix: str
@@ -325,13 +333,56 @@ class PrivateFilesystem:
         name = prefix + secrets.token_hex(16)
         self.make_directory_at(parent, name)
         identity = self.entry_info(parent, name)
+        staging = self._open_directory_at(parent, name)
         try:
-            yield name, identity
-        finally:
-            current = self.entry_info(parent, name)
-            if not os.path.samestat(identity, current):
+            if not os.path.samestat(identity, self.descriptor_info(staging)):
                 raise HostFilesystemError("Private staging directory changed")
-            shutil.rmtree(name, dir_fd=parent)
+            try:
+                yield name, identity
+            finally:
+                self._retire_staging_directory(parent, name, staging)
+        finally:
+            self.close(staging)
+
+    def _retire_staging_directory(self, parent: int, name: str, staging: int) -> None:
+        """Check custody after detaching the entry into a private namespace."""
+        quarantine = ".retiring-" + secrets.token_hex(16)
+        self.make_directory_at(parent, quarantine)
+        identity = self.entry_info(parent, quarantine)
+        custody = self._open_directory_at(parent, quarantine)
+        owned = False
+        try:
+            observed = self.descriptor_info(custody)
+            if (
+                not os.path.samestat(identity, observed)
+                or observed.st_uid != self.effective_uid()
+                or stat.S_IMODE(observed.st_mode) != 0o700
+            ):
+                raise HostFilesystemError("Private staging quarantine changed")
+            self.check_acl(custody)
+            owned = True
+            if not self.publish_noreplace(parent, name, custody, "entry"):
+                raise HostFilesystemError("Private staging quarantine is occupied")
+            if not os.path.samestat(
+                self.descriptor_info(staging), self.entry_info(custody, "entry")
+            ):
+                if not self.publish_noreplace(custody, "entry", parent, name):
+                    raise HostFilesystemError(
+                        "Changed staging entry retained in quarantine"
+                    )
+                raise HostFilesystemError("Private staging directory changed")
+            shutil.rmtree("entry", dir_fd=custody)
+        finally:
+            # A retained entry is never removed as part of retiring the wrapper.
+            try:
+                if (
+                    owned
+                    and not self.list_entries(custody)
+                    and os.path.samestat(identity, self.entry_info(parent, quarantine))
+                ):
+                    self.remove_directory_at(parent, quarantine)
+            finally:
+                self.close(custody)
 
     @staticmethod
     def publish_directory(staging: Path, destination: Path) -> None:
