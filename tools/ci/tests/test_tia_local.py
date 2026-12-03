@@ -363,7 +363,8 @@ def test_capability_probe_does_not_execute_checkout_python(monkeypatch):
     probe = Mock()
     command = Mock(side_effect=AssertionError("workflow started a process"))
     monkeypatch.setattr(local, "_FILESYSTEM", SimpleNamespace(probe_capabilities=probe))
-    monkeypatch.setattr(local, "_capture", command)
+    monkeypatch.setattr(local.UvRuntime, "installed", command)
+    monkeypatch.setattr(local.PytestRuntime, "run_snapshot", command)
 
     local._capabilities(private)
 
