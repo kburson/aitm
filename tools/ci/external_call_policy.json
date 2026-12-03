@@ -702,7 +702,9 @@
     {"boundary": ["packages/aitm-core/src/aitm_core/verification/process.py", "_linux_group_empty", "filesystem"], "reason": "Core verification process adapter reads procfs to confirm that the pinned Linux group has no live members."},
     {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read", "git"], "reason": "Usage PinnedTree selects and owns the offline Git invocation for exact immutable evidence reads."},
     {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read", "process"], "reason": "Usage PinnedTree owns the bounded child process for those Git reads."},
-    {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read.read_pipe", "filesystem"], "reason": "Usage PinnedTree reads only its child pipe, bounded to the allowed reply size."}
+    {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read.read_pipe", "filesystem"], "reason": "Usage PinnedTree reads only its child pipe, bounded to the allowed reply size."},
+    {"boundary": ["tools/ci/github_transport.py", "run_bounded", "filesystem"], "reason": "GitHub transport owns bounded reads from the selected CLI child's output pipe."},
+    {"boundary": ["tools/ci/github_transport.py", "run_bounded", "process"], "reason": "GitHub transport owns launching the selected CLI binary with explicit credentials and limits."}
   ],
   "runner": [
     {"site": [".github/workflows/ci.yml", "collect-evidence/custody", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
