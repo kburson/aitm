@@ -109,10 +109,7 @@ class _Journal:
 
 
 def _is_ancestor(repository: Repository, old: str, new: str) -> bool | None:
-    result = repository._run(
-        "merge-base", "--is-ancestor", repository._oid(old), repository._oid(new)
-    )
-    return {0: True, 1: False}.get(result.returncode)
+    return Repository.is_ancestor(repository, old, new)
 
 
 def _fetch(repository: Repository, route: str, target: str, lane: str) -> _Fetched:

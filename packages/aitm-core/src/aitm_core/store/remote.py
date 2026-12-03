@@ -1,4 +1,4 @@
-"""Observe exact Git remote refs and fetch into disposable candidate refs."""
+"""Observe exact remote refs, fetch private candidates, and push with a lease."""
 
 import os
 import re
@@ -16,6 +16,12 @@ class RemoteRefFailure(StrEnum):
     MISSING = "missing"
     UNAVAILABLE = "unavailable"
     INVALID = "invalid"
+
+
+class LeasedPushStatus(StrEnum):
+    ACKNOWLEDGED = "acknowledged"
+    REJECTED = "rejected"
+    UNCONFIRMED = "unconfirmed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,9 +61,11 @@ class GitRemoteAdapter:
             delimiter in raw_url for delimiter in (b"\0", b"\n", b"\r")
         ):
             return RemoteRefFailure.ROUTE_UNAVAILABLE
-        url = os.fsdecode(raw_url)
-        observation = repository._run(
-            "ls-remote", "--refs", "--exit-code", "--", url, target
+        return self.readback(os.fsdecode(raw_url), target)
+
+    def readback(self, endpoint: str, target: str) -> ExactRemoteRef | RemoteRefFailure:
+        observation = self.repository._run(
+            "ls-remote", "--refs", "--exit-code", "--", endpoint, target
         )
         if observation.returncode == 2:
             return RemoteRefFailure.MISSING
@@ -68,10 +76,46 @@ class GitRemoteAdapter:
             revision, witnessed_ref = line.split("\t")
             if witnessed_ref != target:
                 return RemoteRefFailure.INVALID
-            repository._oid(revision)
+            self.repository._oid(revision)
         except ValueError:
             return RemoteRefFailure.INVALID
-        return ExactRemoteRef(url, target, revision)
+        return ExactRemoteRef(endpoint, target, revision)
+
+    def push_with_lease(
+        self, route: str, tip: str, expected: str | None
+    ) -> LeasedPushStatus:
+        endpoint = os.fsdecode(
+            self.repository._git("remote", "get-url", "--", route).removesuffix(b"\n")
+        )
+        return self.push_literal(endpoint, tip, expected)
+
+    def push_literal(
+        self, endpoint: str, tip: str, expected: str | None
+    ) -> LeasedPushStatus:
+        """Attempt one exact branch update. Only readback confirms publication."""
+        repository = self.repository
+        ref = repository.ref
+        tip = repository._oid(tip)
+        lease = "" if expected is None else repository._oid(expected)
+        result = repository._run(
+            "push",
+            "--porcelain",
+            f"--force-with-lease={ref}:{lease}",
+            "--",
+            endpoint,
+            f"{tip}:{ref}",
+        )
+        target = os.fsencode(ref)
+        statuses = []
+        for line in result.stdout.splitlines():
+            fields = line.split(b"\t", 2)
+            if len(fields) == 3 and fields[1].partition(b":")[2] == target:
+                statuses.append(fields[0])
+        if result.returncode == 0 and statuses in ([b" "], [b"="], [b"*"]):
+            return LeasedPushStatus.ACKNOWLEDGED
+        if result.returncode != 0 and statuses == [b"!"]:
+            return LeasedPushStatus.REJECTED
+        return LeasedPushStatus.UNCONFIRMED
 
     def fetch_candidate(self, observation: ExactRemoteRef, candidate_ref: str) -> bool:
         repository = self.repository
