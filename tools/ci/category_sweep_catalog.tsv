@@ -3291,6 +3291,7 @@ packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refus
 packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback	local-integration	yes	yes
 packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage	local-integration	yes	yes
 tools/ci/tests/test_ci_artifact_custody.py::test_signer_uses_only_independently_pinned_custody_program	local-integration	yes	yes
+tools/ci/tests/test_ci_artifact_custody.py::test_collector_binds_the_exact_control_facts_from_the_pinned_adapter	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_issue_read_refuses_partial_graphql_and_check_has_no_writer	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_issue_update_replays_only_the_bound_body_and_reads_it_back	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_sweep_named_reads_pin_workflow_history_jobs_and_checks	fast-unit	yes	yes
