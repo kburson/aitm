@@ -37,3 +37,5 @@ Move exact transcript snapshot open, descriptor metadata, positional reads, and 
 - [ ] Independently review the exact candidate and verify hosted CI and the landed trunk revision.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:38:40Z` and the exact landed tree.
