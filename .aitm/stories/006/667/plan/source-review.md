@@ -10,6 +10,6 @@ The first review requested support for GitHub's documented numeric repository co
 
 The current tree integrates the landed Usage Git adapter and retains all existing policy boundaries. The only new external ownership is the bounded GitHub runner's exact filesystem/process scope. The delivery agent accepts the exact reviewed control tree under standing delegation, subject to the signed CI and trusted verifier. Live API proof belongs to the approved fixture stories.
 
-[Candidate CI](https://github.com/kburson/aitm/actions/runs/47028627117) · [Core CI](https://github.com/kburson/aitm/actions/runs/47028627112) · [Pagination documentation](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api)
+[Candidate CI](https://github.com/kburson/aitm/actions/runs/47028627112) · [Core CI](https://github.com/kburson/aitm/actions/runs/47028627117) · [Pagination documentation](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api)
 
 Tested merge `3c32b865905c78860586c869aa37d9e83252ebf1`.
