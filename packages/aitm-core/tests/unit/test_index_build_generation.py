@@ -3,12 +3,13 @@
 import sqlite3
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import ANY, Mock
 from uuid import UUID
 
 import pytest
 
-from aitm_core.index import build as unit
+from aitm_core.index import build
+from aitm_core.index import storage as unit
 from aitm_core.store.backend import Snapshot
 
 _SNAPSHOT = Snapshot(store="fixture", revision="a" * 40, tree="b" * 40)
@@ -33,7 +34,7 @@ def generations(tmp_path, monkeypatch):
     monkeypatch.setattr(unit, "uuid4", lambda: _NEXT_GENERATION)
 
     def build_index():
-        return unit.index_snapshot(_SNAPSHOT, repository=repo, database=database)
+        return build.index_snapshot(_SNAPSHOT, repository=repo, database=database)
 
     return SimpleNamespace(
         parent=parent,
@@ -131,27 +132,31 @@ def test_index_refuses_snapshot_when_repository_lookup_differs(
 ):
     case = generations
     case.repo.read_tree.return_value = replace(_SNAPSHOT, tree="d" * 40)
-    build = Mock(side_effect=AssertionError("unqualified snapshot reached build"))
-    monkeypatch.setattr(unit, "_build_file", build)
+    build_file = Mock(side_effect=AssertionError("unqualified snapshot reached build"))
+    monkeypatch.setattr(unit.SQLITE_INDEX, "_build_file", build_file)
 
     with pytest.raises(ValueError, match="does not name the pinned repository tree"):
         case.run()
 
     case.repo.read_tree.assert_called_once_with(_SNAPSHOT.revision)
-    build.assert_not_called()
+    build_file.assert_not_called()
     assert not case.parent.exists()
 
 
 def test_index_build_reuses_current_generation_on_success(generations, monkeypatch):
     case = generations
     _existing_index(case)
-    build = Mock()
-    monkeypatch.setattr(unit, "_build_file", build)
+    build_file = Mock()
+    monkeypatch.setattr(unit.SQLITE_INDEX, "_build_file", build_file)
 
     result = case.run()
 
-    assert result == unit.IndexView(_SNAPSHOT, case.repo, case.previous)
-    build.assert_called_once_with(result)
+    assert result == build.IndexView(_SNAPSHOT, case.repo, case.previous)
+    build_file.assert_called_once_with(
+        case.previous,
+        _SNAPSHOT.tree,
+        ANY,
+    )
     assert unit.active_index(case.database) == case.previous
     assert case.pointer.read_bytes() == (case.previous.name + "\n").encode("ascii")
     assert case.previous.read_bytes() == b"previous generation"
@@ -167,7 +172,7 @@ def test_index_recovery_builds_new_generation_before_swapping_pointer(
     case = generations
     _existing_index(case)
     issues = {
-        "header": unit.DamagedIndex("bad header"),
+        "header": unit.IndexStorageError("corrupt", "bad header"),
         "corrupt": _sqlite_error(sqlite3.SQLITE_CORRUPT, "corrupt"),
         "extended-corrupt": _sqlite_error(
             sqlite3.SQLITE_CORRUPT | (1 << 8), "extended corrupt"
@@ -176,18 +181,24 @@ def test_index_recovery_builds_new_generation_before_swapping_pointer(
     }
     attempted = []
 
-    def build(view):
+    def build_file(database, tree, project):
         assert unit.active_index(case.database) == case.previous, (
             "generation switched before build succeeded"
         )
-        assert (view.snapshot, view.repository) == (_SNAPSHOT, case.repo)
-        attempted.append(view.database)
-        if view.database == case.previous:
-            raise issues[failure]
-        assert view.database == case.candidate
-        view.database.write_bytes(b"rebuilt projection")
+        assert tree == _SNAPSHOT.tree
+        assert project.__self__ == build.IndexView(_SNAPSHOT, case.repo, case.database)
+        attempted.append(database)
+        if database == case.previous:
+            issue = issues[failure]
+            raise (
+                unit._error(issue)
+                if isinstance(issue, sqlite3.DatabaseError)
+                else issue
+            )
+        assert database == case.candidate
+        database.write_bytes(b"rebuilt projection")
 
-    monkeypatch.setattr(unit, "_build_file", build)
+    monkeypatch.setattr(unit.SQLITE_INDEX, "_build_file", build_file)
 
     result = case.run()
 
@@ -201,15 +212,22 @@ def test_index_recovery_builds_new_generation_before_swapping_pointer(
 def test_busy_index_does_not_start_a_recovery_generation(generations, monkeypatch):
     case = generations
     _existing_index(case)
-    busy = _sqlite_error(sqlite3.SQLITE_BUSY, "another writer holds the index")
-    build = Mock(side_effect=busy)
-    monkeypatch.setattr(unit, "_build_file", build)
+    busy = unit._error(
+        _sqlite_error(sqlite3.SQLITE_BUSY, "another writer holds the index")
+    )
+    build_file = Mock(side_effect=busy)
+    monkeypatch.setattr(unit.SQLITE_INDEX, "_build_file", build_file)
 
-    with pytest.raises(sqlite3.DatabaseError) as error:
+    with pytest.raises(unit.IndexStorageError) as error:
         case.run()
 
     assert error.value is busy
-    build.assert_called_once_with(unit.IndexView(_SNAPSHOT, case.repo, case.previous))
+    assert error.value.kind == "busy"
+    build_file.assert_called_once_with(
+        case.previous,
+        _SNAPSHOT.tree,
+        ANY,
+    )
     assert unit.active_index(case.database) == case.previous
     assert case.pointer.read_bytes() == (case.previous.name + "\n").encode("ascii")
     assert case.previous.read_bytes() == b"previous generation"
@@ -222,15 +240,15 @@ def test_failed_recovery_build_never_switches_readers(generations, monkeypatch):
     failure = OSError("cannot write candidate database")
     attempted = []
 
-    def build(view):
-        attempted.append(view.database)
-        if view.database == case.previous:
-            raise unit.DamagedIndex("bad header")
-        assert view.database == case.candidate
-        view.database.write_bytes(b"partial projection")
+    def build_file(database, tree, project):
+        attempted.append(database)
+        if database == case.previous:
+            raise unit.IndexStorageError("corrupt", "bad header")
+        assert database == case.candidate
+        database.write_bytes(b"partial projection")
         raise failure
 
-    monkeypatch.setattr(unit, "_build_file", build)
+    monkeypatch.setattr(unit.SQLITE_INDEX, "_build_file", build_file)
     with pytest.raises(OSError) as error:
         case.run()
 
