@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 693
 title: "[External adapters D03] Keep real SQLite journal compatibility and rebuild proofs"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/693"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [692]
 created: "2026-12-02T14:37:14Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T05:52:02Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
