@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 839
 title: "[External adapters D01 incident SQLite follow-up] Select an SQLite transaction adapter for CI incidents"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/839"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [691]
 created: "2026-12-03T13:04:08Z"
-updated: "2026-12-03T13:04:08Z"
+updated: "2026-12-03T13:56:12Z"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
