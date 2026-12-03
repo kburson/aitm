@@ -3318,3 +3318,4 @@ tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_r
 tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_retries[reply1-invalid-response]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_retries[reply2-provider]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_workflow_uses_only_reviewed_checkout_and_step_token	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_scoped_receipt_operations_require_leaf_names_before_io	fast-unit	yes	yes
