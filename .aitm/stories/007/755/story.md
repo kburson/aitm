@@ -34,3 +34,5 @@ Part of #642 and its accepted external-interface contract. The #627 historical G
 - [ ] Keep lane selection, aggregate budget enforcement and macOS/Windows observation qualification in #694. Run exact-candidate CI and verify the landed source.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T07:04:58Z` and the exact landed tree.
