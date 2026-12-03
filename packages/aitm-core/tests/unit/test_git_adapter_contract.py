@@ -2,6 +2,7 @@
 
 from contextlib import nullcontext
 from hashlib import sha256
+from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
 
@@ -100,6 +101,53 @@ def test_git_launch_binds_repository_input_and_selected_index(git_process, monke
     assert env["GIT_INDEX_FILE"] == str(index)
     assert env["GIT_NO_REPLACE_OBJECTS"] == "1"
     assert env["GIT_TRACE2_EVENT"] == "/fixture/trace"
+
+
+def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
+    git_process, monkeypatch
+):
+    default_repo, calls, respond = git_process
+    root = default_repo.root
+    executable = root / "git builds" / "git"
+    overrides = {
+        "GIT_CONFIG_GLOBAL": str(root / "selected-config"),
+        "GIT_DIR": str(root / "profile-repo"),
+        "GIT_NO_REPLACE_OBJECTS": "0",
+    }
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(root / "ambient-config"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(root / "ambient-worktree"))
+    profile = objects.GitRuntimeProfile(executable=executable, environment=overrides)
+    overrides["GIT_CONFIG_GLOBAL"] = str(root / "mutated-config")
+    respond(
+        (0, b"", b""),
+        (0, b"/fixture/git\n", b""),
+        (0, b"sha1\n", b""),
+        (0, AFTER.encode() + b"\n", b""),
+    )
+    repo = Repository(root, PLANNING, profile=profile)
+    monkeypatch.setenv("GIT_TRACE2_EVENT", str(root / "trace.jsonl"))
+
+    assert repo.read_tree(BEFORE) == Snapshot(repo.identity, BEFORE, AFTER)
+    assert [argv for argv, _ in calls] == [
+        (str(executable), "-C", str(repo.root), *args)
+        for args in (
+            ("check-ref-format", PLANNING),
+            ("rev-parse", "--path-format=absolute", "--git-common-dir"),
+            ("rev-parse", "--show-object-format"),
+            ("rev-parse", "--quiet", "--verify", f"{BEFORE}^{{tree}}"),
+        )
+    ]
+    for _, options in calls:
+        env = options["env"]
+        assert env["GIT_CONFIG_GLOBAL"] == str(root / "selected-config")
+        assert env["GIT_NO_REPLACE_OBJECTS"] == "1"
+        assert {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"}.isdisjoint(env)
+    assert calls[-1][1]["env"]["GIT_TRACE2_EVENT"] == str(root / "trace.jsonl")
+
+
+def test_git_runtime_profile_requires_an_absolute_selected_binary():
+    with pytest.raises(ValueError, match="absolute"):
+        objects.GitRuntimeProfile(executable=Path("custom/git"))
 
 
 def test_git_error_keeps_the_command_and_decoded_stderr(git_process):
