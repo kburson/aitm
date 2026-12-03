@@ -116,14 +116,27 @@ class Repository:
         if not self.ref.startswith("refs/heads/"):
             raise ValueError("planning target must be a fully qualified local branch")
         self._git("check-ref-format", self.ref)
-        common = self._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-        object_format = self._git("rev-parse", "--show-object-format").strip()
+        discovery = self._git(
+            "rev-parse",
+            "--show-object-format",
+            "--path-format=absolute",
+            "--git-common-dir",
+        )
+        # The format is one line. The path can contain newlines of its own.
+        object_format, separator, common = discovery.partition(b"\n")
+        directory = Path(os.fsdecode(common.removesuffix(b"\n")))
+        if (
+            not separator
+            or not common.endswith(b"\n")
+            or b"\0" in common
+            or not directory.is_absolute()
+        ):
+            raise GitCommandError("rev-parse", b"invalid repository discovery result")
         lengths = {b"sha1": 40, b"sha256": 64}
         if object_format not in lengths:
             raise ValueError("unsupported Git object format")
         object.__setattr__(self, "oid_length", lengths[object_format])
-        directory = Path(os.fsdecode(common.removesuffix(b"\n"))).resolve()
-        object.__setattr__(self, "identity", f"{directory}:{self.ref}")
+        object.__setattr__(self, "identity", f"{directory.resolve()}:{self.ref}")
 
     def _run(
         self, *args: str, data: bytes | None = None, index: Path | None = None

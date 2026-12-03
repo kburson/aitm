@@ -1290,9 +1290,10 @@ def test_changed_same_owner_usage_is_held_without_advancing_prior_cursor(
         assert journal.cursor_for(COPY, native.locator(COPY)) == copy.progress
 
 
-def test_reservation_and_cursor_commit_together(native, monkeypatch):
+def test_reservation_and_cursor_commit_together(journal_transcript_policy, monkeypatch):
     from aitm_usage.monitor_journal import RoutingJournal
 
+    native = journal_transcript_policy
     locator = native.locator()
     with native.registry.writer() as writer:
         journal = RoutingJournal(writer, ScopeState(writer))

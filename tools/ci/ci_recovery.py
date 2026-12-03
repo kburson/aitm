@@ -176,9 +176,7 @@ def confirm_infrastructure(store, version, actor, reason, *, now=None, live=Fals
     now = now or datetime.now(timezone.utc)
     held = False
     with store.transaction() as db:
-        outcome = (
-            store._observe(db, intake.observe(GitHub(intake.REPO))) if live else None
-        )
+        outcome = store._observe(db, intake.observe_live()) if live else None
         state = store._load(db)
         active = state["incident"]
         confirmed = bool(
@@ -340,17 +338,16 @@ def live_reconcile(store, version, evidence, *, actor=None, token=None):
     require(store.provenance == "live", "live recovery requires a live incident store")
     if actor:
         operator(actor)
-    github = GitHub(intake.REPO)
     with store.transaction() as db:
         observation = repair = None
         problem = None
         if evidence:
             try:
-                repair = verify_repair(github, *evidence)
+                repair = verify_repair(GitHub(intake.REPO), *evidence)
             except (ValueError, KeyError, TypeError, OSError) as exc:
                 problem = str(exc)
         try:
-            observation = intake.observe(github)
+            observation = intake.observe_live()
         except (ValueError, KeyError, TypeError, OSError) as exc:
             problem = str(exc)
         result = _reconcile(
