@@ -181,7 +181,9 @@ def _marker(command: InboxCommand) -> ScopeMarker | None:
 def _private_child(
     parent: _PinnedPath, name: str, *, create: bool
 ) -> Iterator[_PinnedPath | None]:
+    """Open a child pin, preserving the parent's explicit read-side custody."""
     parent.check()
+    filesystem = None
     if create:
         try:
             _filesystem.make_directory_at(parent.fd, name)
@@ -192,12 +194,19 @@ def _private_child(
         else:
             _filesystem.sync(parent.fd)
     else:
+        filesystem = parent.filesystem
+        selected = _filesystem if filesystem is None else filesystem
         try:
-            _filesystem.entry_info(parent.fd, name)
+            selected.entry_info(parent.fd, name)
         except FileNotFoundError:
             yield None
             return
-    with _pin_directory(parent.path / name) as child:
+    path = parent.path / name
+    with (
+        _pin_directory(path)
+        if filesystem is None
+        else _pin_directory(path, filesystem=filesystem)
+    ) as child:
         parent.check()
         yield child
 
@@ -213,17 +222,19 @@ def _publication(inbox: _PinnedPath) -> Iterator[None]:
 
 
 def _read_private(directory: _PinnedPath, name: str) -> bytes | None:
+    filesystem = directory.filesystem
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        fd = _filesystem.open_read_at(directory.fd, name)
+        fd = selected.open_read_at(directory.fd, name)
     except FileNotFoundError:
         return None
-    with _filesystem.reader(fd) as handle:
-        info = _filesystem.descriptor_info(fd)
-        _private(info)
-        _check_acl(fd)
+    with selected.reader(fd) as handle:
+        info = selected.descriptor_info(fd)
+        _private(info, filesystem=filesystem)
+        _check_acl(fd, filesystem=filesystem)
         data = handle.read(MAX_COMMAND_BYTES + 1)
         if len(data) > MAX_COMMAND_BYTES or _path_id(info) != _path_id(
-            _filesystem.entry_info(directory.fd, name)
+            selected.entry_info(directory.fd, name)
         ):
             raise LedgerError("Invalid private inbox file")
         directory.check()

@@ -9,9 +9,10 @@ import sqlite3
 import stat
 from contextlib import nullcontext
 from dataclasses import dataclass, field
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 from uuid import UUID
 
 import pytest
@@ -19,6 +20,7 @@ import pytest
 from aitm_usage import backup as recovery
 from aitm_usage import ledger as storage
 from aitm_usage import sqlite_storage
+from aitm_usage.host_fs import PrivateFilesystem
 from aitm_usage.ledger import Ledger, LedgerError, LedgerIdentity
 from aitm_usage.types import LedgerView
 
@@ -116,74 +118,89 @@ def test_backup_rejects_noncanonical_destination_before_opening_store(
 @pytest.mark.parametrize(
     "case", ["stable", "public", "replaced-inode", "changed-metadata"]
 )
-def test_copy_file_checks_descriptor_and_final_name(private_root, monkeypatch, case):
-    source_dir = private_root / "source"
-    source_dir.mkdir(mode=0o700)
-    source = source_dir / "key"
-    destination = private_root / "copy"
-    _write_private(source, _FILE_BYTES)
-    if case == "public":
-        source.chmod(0o644)
-    opened = []
-    original = source.stat()
+def test_copy_file_checks_descriptor_and_final_name(monkeypatch, case):
+    destination = Path("/fixture/copy")
+    filesystem = Mock(spec=PrivateFilesystem)
+    pin = SimpleNamespace(fd=20, check=Mock(), filesystem=filesystem)
+    events = []
+    source = BytesIO(_FILE_BYTES)
+    info = {
+        "st_dev": 5,
+        "st_ino": 7,
+        "st_mode": 0o100644 if case == "public" else 0o100600,
+        "st_uid": 101,
+        "st_nlink": 1,
+        "st_size": len(_FILE_BYTES),
+        "st_mtime_ns": 100,
+        "st_ctime_ns": 200,
+    }
 
-    def observe_open(path, flags, *args, **kwargs):
-        if path == source.name:
-            assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            assert kwargs == {"dir_fd": pin.fd}
-        else:
-            assert path == destination
-        fd = os.open(path, flags, *args, **kwargs)
-        opened.append(fd)
-        return fd
+    class Destination(BytesIO):
+        def flush(self):
+            events.append(("flush", self.getvalue()))
 
-    def stat_after_copy(name, *, dir_fd, follow_symlinks):
-        assert (name, dir_fd, follow_symlinks) == (source.name, pin.fd, False)
-        assert destination.read_bytes() == _FILE_BYTES
+        def close(self):
+            if not self.closed:
+                events.append("destination closed")
+            super().close()
+
+    output = Destination()
+    filesystem.open_read_at.return_value = 21
+    filesystem.create_file.return_value = 22
+    filesystem.effective_uid.return_value = 101
+    filesystem.reader.return_value = source
+    filesystem.writer.return_value = output
+    filesystem.descriptor_info.side_effect = {
+        21: SimpleNamespace(**info),
+        22: SimpleNamespace(st_mode=0o100600, st_uid=101, st_nlink=1),
+    }.__getitem__
+    filesystem.sync.side_effect = lambda fd: events.append(("sync", fd))
+
+    def entry_info(fd, name):
+        assert (fd, name) == (20, "key")
+        events.append("entry checked")
+        current = dict(info)
         if case == "replaced-inode":
-            source.rename(source.with_name("original"))
-            _write_private(source, _FILE_BYTES)
-        info = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
-        if case == "replaced-inode":
-            return SimpleNamespace(
-                st_dev=info.st_dev,
-                st_ino=info.st_ino,
-                st_size=original.st_size,
-                st_mtime_ns=original.st_mtime_ns,
-                st_ctime_ns=original.st_ctime_ns,
-            )
+            current["st_ino"] += 1
         if case == "changed-metadata":
-            return SimpleNamespace(
-                st_dev=info.st_dev,
-                st_ino=info.st_ino,
-                st_size=info.st_size,
-                st_mtime_ns=info.st_mtime_ns + 1,
-                st_ctime_ns=info.st_ctime_ns,
-            )
-        return info
+            current["st_mtime_ns"] += 1
+        return SimpleNamespace(**current)
 
-    _observe_os(monkeypatch, open=observe_open, stat=stat_after_copy)
-    with recovery._pin_directory(source_dir) as pin:
-        if case == "stable":
-            digest = recovery._copy_file(pin, source.name, destination)
-            assert digest == hashlib.sha256(_FILE_BYTES).hexdigest()
-            assert recovery._file_digest(destination) == digest
-        elif case == "public":
-            with pytest.raises(LedgerError, match="Unsafe private"):
-                recovery._copy_file(pin, source.name, destination)
-        else:
-            with pytest.raises(recovery.BackupError, match="changed during copy"):
-                recovery._copy_file(pin, source.name, destination)
-        for fd in opened:
-            _assert_closed(fd)
-    assert source.read_bytes() == _FILE_BYTES
-    if case == "public":
-        assert not destination.exists()
-        assert len(opened) == 1
+    filesystem.entry_info.side_effect = entry_info
+    unselected = Mock(spec=PrivateFilesystem)
+    monkeypatch.setattr(recovery, "_filesystem", unselected)
+
+    if case == "stable":
+        assert recovery._copy_file(pin, "key", destination) == (
+            hashlib.sha256(_FILE_BYTES).hexdigest()
+        )
+    elif case == "public":
+        with pytest.raises(LedgerError, match="Unsafe private"):
+            recovery._copy_file(pin, "key", destination)
     else:
-        assert destination.read_bytes() == _FILE_BYTES
-        assert stat.S_IMODE(destination.stat().st_mode) == 0o600
-        assert len(opened) == 2
+        with pytest.raises(recovery.BackupError, match="changed during copy"):
+            recovery._copy_file(pin, "key", destination)
+
+    filesystem.open_read_at.assert_called_once_with(20, "key")
+    assert source.closed
+    assert unselected.mock_calls == []
+    assert pin.check.call_count == (2 if case == "stable" else 1)
+    if case == "public":
+        filesystem.create_file.assert_not_called()
+        filesystem.check_acl.assert_not_called()
+        assert events == []
+    else:
+        filesystem.create_file.assert_called_once_with(destination)
+        assert filesystem.check_acl.call_args_list == [
+            call(21, ancestor=False),
+            call(22, ancestor=False),
+        ]
+        assert events == [
+            ("flush", _FILE_BYTES),
+            ("sync", 22),
+            "destination closed",
+            "entry checked",
+        ]
 
 
 @pytest.mark.parametrize("kind", ["regular", "symlink"])
