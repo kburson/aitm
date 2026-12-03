@@ -11,6 +11,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 import python_gate
+from file_check_filesystem import FileCheckFilesystem
 from verify_pr import (
     WORKFLOW,
     EvidenceGitHub,
@@ -27,6 +28,8 @@ from verify_pr import (
     timestamp,
     tree_entries,
 )
+
+_FILESYSTEM = FileCheckFilesystem()
 
 REPO = "kburson/aitm"
 REPOSITORY_ID = 1450406435
@@ -246,7 +249,7 @@ def replay_policy(github, sha, docs):
         controls[path] = regular_blob(entries, path)
         raw = blob(github, controls[path])
         require(
-            raw == (root / path).read_bytes(),
+            raw == _FILESYSTEM.read_regular(root, Path(path)),
             "trusted push control differs from checkout",
         )
         if path.endswith("policy.json"):
