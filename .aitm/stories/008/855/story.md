@@ -26,3 +26,5 @@ Sub-issue of #695 within #642. Depends on #671. Follow the [accepted design](htt
 Remove obsolete catalog-only test IDs superseded by typed scheduled advisory fixtures. Bind each old assertion to its existing stable successor. Compare full CI, board and dashboard collection with Linux and Darwin catalog eligibility, fixing any exact omissions in this same scheduled-advisory slice. Preserve all behavioral assertions and existing Native categories. Rerun the calibrated zero-Git tooling workflow selection. No live credentials or network test calls.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T14:34:35Z` and the exact landed tree.
