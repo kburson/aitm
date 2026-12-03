@@ -34,10 +34,12 @@ class Checkout:
             raise ValueError(self.inventory_refusal)
         return sorted(self.tracked)
 
-    def is_regular(self, path):
-        return path in self.files
+    def require_regular(self, path):
+        if path not in self.files:
+            raise OSError("expected a regular tracked file")
 
     def read_tracked(self, path):
+        self.require_regular(path)
         return self.files[path]
 
     def markdown(self, files):
@@ -343,8 +345,18 @@ def test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory(
     workspace = root / "isolated"
     binary = root / "tools" / "selected markdownlint"
     calls = []
-    copies = []
-    directories = []
+    filesystem_calls = []
+
+    def require_regular(checkout, path):
+        filesystem_calls.append(("require", checkout, path))
+
+    def read_regular(checkout, path):
+        filesystem_calls.append(("read", checkout, path))
+        return b"exact contents"
+
+    def stage(checkout, paths):
+        filesystem_calls.append(("stage", checkout, list(paths)))
+        return nullcontext(workspace)
 
     def launch(argv, *, cwd, check):
         calls.append(argv)
@@ -353,17 +365,25 @@ def test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory(
         return subprocess.CompletedProcess(argv, 0)
 
     monkeypatch.setattr(
-        file_checks, "TemporaryDirectory", lambda **_: nullcontext(workspace)
-    )
-    monkeypatch.setattr(Path, "mkdir", lambda self, **_: directories.append(self))
-    monkeypatch.setattr(
-        file_checks.shutil, "copyfile", lambda src, dst: copies.append((src, dst))
+        file_checks,
+        "_FILESYSTEM",
+        SimpleNamespace(
+            require_regular=require_regular,
+            read_regular=read_regular,
+            markdown_workspace=stage,
+        ),
     )
     monkeypatch.setattr(file_checks.subprocess, "run", launch)
+    checkout = file_checks.TrackedCheckout(root)
+    checkout.require_regular(docs)
+    assert checkout.read_tracked(docs) == b"exact contents"
     lint = file_checks.LinterCli(root, binary, root / "unused")
     assert lint.markdown([docs]) is None
-    assert directories == [workspace / "docs"]
-    assert copies == [(root / docs, workspace / docs)]
+    assert filesystem_calls == [
+        ("require", root, docs),
+        ("read", root, docs),
+        ("stage", root, [docs]),
+    ]
     assert calls == [
         [
             binary,
@@ -421,10 +441,12 @@ def test_linter_cli_skips_empty_selections_and_types_launch_failure(
 
 
 def test_linter_cli_reports_markdown_staging_errors(tmp_path, monkeypatch):
-    def refuse_workspace(**kwargs):
+    def refuse_workspace(root, paths):
         raise PermissionError("temporary workspace unavailable")
 
-    monkeypatch.setattr(file_checks, "TemporaryDirectory", refuse_workspace)
+    monkeypatch.setattr(
+        file_checks, "_FILESYSTEM", SimpleNamespace(markdown_workspace=refuse_workspace)
+    )
     root = tmp_path.resolve()
     lint = file_checks.LinterCli(root, root / "unused", root / "unused")
     result = lint.markdown([Path("example.md")])

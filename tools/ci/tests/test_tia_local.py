@@ -94,30 +94,6 @@ def _cli(workflow, base, flag, **injected):
     )
 
 
-def test_frozen_copy_rejects_changed_bytes_and_added_inputs(checkout, tmp_path):
-    workflow, base = checkout
-    repo = workflow.root
-    (repo / _SAMPLE).write_text("VALUE = 2\n")
-    workflow.git.stage(_SAMPLE)
-    (repo / _SAMPLE).write_text("VALUE = 3\n")
-    _write(repo, "guide-é.md", "untracked\n")
-    before, after = resolve(
-        repo, LocalRequest("local/checkout", "local-effective", base)
-    )
-    old = local._freeze(before, tmp_path / "old")
-    new = local._freeze(after, tmp_path / "new")
-    assert (old.root / _SAMPLE).read_text() == "VALUE = 1\n"
-    assert (new.root / _SAMPLE).read_text() == "VALUE = 3\n"
-    assert (new.root / "guide-é.md").read_text() == "untracked\n"
-    (new.root / _SAMPLE).write_text("VALUE = 4\n")
-    with pytest.raises(local.Refusal, match="copy-drift"):
-        new.verify()
-    (new.root / _SAMPLE).write_text("VALUE = 3\n")
-    _write(new.root, "unexpected.py", "")
-    with pytest.raises(local.Refusal, match="copy-drift"):
-        new.verify()
-
-
 def test_local_dirty_snapshot_never_mints_hosted_proof(checkout):
     workflow, base = checkout
     repo = workflow.root
@@ -253,18 +229,6 @@ def test_bad_base_ref_reports_unavailable(checkout):
     )
     assert observed.returncode == 2
     assert json.loads(observed.stdout)["plan"]["mode"] == "unavailable"
-
-
-def test_copy_recreates_a_relative_symlink_in_its_own_directory(checkout, tmp_path):
-    workflow, base = checkout
-    repo = workflow.root
-    links = repo / "links"
-    links.mkdir()
-    (links / "sample").symlink_to("../" + _SAMPLE)
-    _, after = resolve(repo, LocalRequest("local/checkout", "local-effective", base))
-    frozen = local._freeze(after, tmp_path / "frozen-link")
-    assert (frozen.root / "links/sample").is_symlink()
-    assert (frozen.root / "links/sample").read_text() == "VALUE = 1\n"
 
 
 def test_candidate_collection_that_mutates_copy_is_refused(checkout):

@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 
 from tools.ci import category_sweep as sweep
 from tools.ci.pytest_evidence import reconcile_workers
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
 
 def partition(collected, catalog):
@@ -83,24 +84,11 @@ def run(
     observer.mkdir(parents=True, exist_ok=True)
     evidence.mkdir(parents=True, exist_ok=True)
     fixtures.mkdir(parents=True, exist_ok=True)
-    pytest = [
-        "-m",
-        "pytest",
-        "-p",
-        "pytest_evidence",
-        "--rootdir",
-        str(root),
-        "-q",
-        "-p",
-        "no:cacheprovider",
-    ]
+    runtime = PytestRuntime(root, observer="pytest_evidence")
     collection_path = observer / "collection.json"
     started = monotonic()
-    subprocess.run(
-        [sys.executable, *pytest, "--collect-only", *targets],
-        env=dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(collection_path)),
-        check=True,
-        stdout=subprocess.DEVNULL,
+    runtime.collect(
+        targets, collection_path, options=PytestOptions(stdout=subprocess.DEVNULL)
     )
     collection_seconds = round(monotonic() - started, 3)
     collection = sweep.read(collection_path)
@@ -120,9 +108,6 @@ def run(
         raw_glob = f"{prefix.name}.*"
         previous_raw = set(prefix.parent.glob(raw_glob))
     junit = ElementTree.Element("testsuites")
-    invocation = (
-        [sys.executable, "-m", "coverage", "run"] if coverage else [sys.executable]
-    )
     for index, (lane, nodes) in enumerate(lanes.items()):
         folder = observer / lane
         folder.mkdir()
@@ -132,29 +117,25 @@ def run(
         node_file.write_text(
             "".join(f"{root / node}\n" for node in nodes), encoding="utf-8"
         )
-        env = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt_path))
+        env = dict(os.environ)
         env.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
         if lane in {"local-integration", "systems-integration"}:
             env["AITM_CI_SLOW_INTEGRATION_REPORT"] = str(evidence / f"slow-{lane}.json")
         print(f"Running product shard {lane} ({len(nodes)} tests)", flush=True)
         started = monotonic()
-        subprocess.run(
-            [
-                *invocation,
-                *pytest,
-                "-n",
-                str(workers),
-                "--dist",
-                "worksteal",
-                "--basetemp",
-                str(fixtures / str(index)),
-                f"--junitxml={junit_path}",
-                f"--junit-prefix={lane}",
-                "--durations=15",
-                f"@{node_file}",
-            ],
-            env=env,
-            check=True,
+        runtime.run(
+            (),
+            receipt_path,
+            environment=env,
+            options=PytestOptions(
+                workers=workers,
+                coverage=coverage,
+                fixtures=fixtures / str(index),
+                junit=junit_path,
+                junit_prefix=lane,
+                durations=15,
+                selection_file=node_file,
+            ),
         )
         seconds = round(monotonic() - started, 3)
         if shard_coverage:

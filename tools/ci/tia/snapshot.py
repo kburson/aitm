@@ -15,11 +15,19 @@ import tempfile
 import time
 from bisect import bisect_left
 from collections.abc import Callable
-from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 
+from .filesystem import (
+    SnapshotFilesystem,
+    SnapshotUncertain,
+    _check_path,
+    _CheckedTree,
+    _LocalFile,
+)
+
 _GIT_TIMEOUT = 30
+_FILESYSTEM = SnapshotFilesystem()
 _GIT_OUTPUT_LIMIT = 128 * 1024 * 1024
 _ENTRY_LIMIT = 200_000
 _WORKTREE_LIMIT = 256 * 1024 * 1024
@@ -52,15 +60,6 @@ _GIT_FLAGS = (
     "-c",
     "protocol.allow=never",
 )
-
-
-class SnapshotUncertain(Exception):
-    """An exact observation could not be established."""
-
-    def __init__(self, mode: str, reason: str):
-        self.mode = mode
-        self.reason = reason
-        super().__init__(f"{mode}: {reason}")
 
 
 @dataclass(frozen=True)
@@ -261,15 +260,6 @@ def _canonical(record: dict) -> bytes:
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def _check_path(path: bytes, mode: str) -> None:
-    if (
-        not isinstance(path, bytes)
-        or b"\0" in path
-        or any(part.lower() in (b"", b".", b"..", b".git") for part in path.split(b"/"))
-    ):
-        raise SnapshotUncertain(mode, "unsafe_path")
 
 
 def _run_git(repo, command, env, data=None):
@@ -848,183 +838,6 @@ def _hosted(repo: Path, request: HostedRequest) -> tuple[Snapshot, Snapshot]:
     )
 
 
-def _witness(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
-@dataclass(frozen=True)
-class _LocalFile:
-    mode: str
-    data: bytes
-    witness: tuple[int, ...]
-
-
-class _CheckedTree:
-    """Read by exact directory-entry spelling beneath a pinned descriptor."""
-
-    def __init__(self, root: Path, fd: int):
-        self.root = root
-        self.fd = fd
-        self.names: dict[tuple[int, ...], frozenset[bytes]] = {}
-        self.accessed: dict[bytes, tuple[int, ...] | None] = {}
-
-    def check_root(self) -> None:
-        by_name = self.root.stat(follow_symlinks=False)
-        if not os.path.samestat(by_name, os.fstat(self.fd)):
-            raise SnapshotUncertain("local", "observation_drift")
-
-    def _names(self, directory: int) -> frozenset[bytes]:
-        witness = _witness(os.fstat(directory))
-        if witness not in self.names:
-            names = frozenset(map(os.fsencode, os.listdir(directory)))
-            if _witness(os.fstat(directory)) != witness:
-                raise SnapshotUncertain("local", "observation_drift")
-            if len(names) > _ENTRY_LIMIT:
-                raise SnapshotUncertain("local", "output_limit")
-            self.names[witness] = names
-        return self.names[witness]
-
-    def _stat(self, directory: int, name: bytes) -> os.stat_result | None:
-        exact = name in self._names(directory)
-        try:
-            info = os.stat(name, dir_fd=directory, follow_symlinks=False)
-        except FileNotFoundError:
-            if exact:
-                raise SnapshotUncertain("local", "observation_drift") from None
-            return None
-        if not exact:
-            raise SnapshotUncertain("local", "unsafe_path")
-        return info
-
-    @contextmanager
-    def _directory(self, path: bytes):
-        with ExitStack() as stack:
-            parent = self.fd
-            guards = []
-            prefix = b""
-            for name in path.split(b"/") if path else ():
-                prefix = prefix + b"/" + name if prefix else name
-                info = self._stat(parent, name)
-                if info is None:
-                    self._remember(prefix, None)
-                    parent = None
-                    break
-                witness = _witness(info)
-                self._remember(prefix, witness)
-                guards.append((parent, name, witness))
-                if stat.S_ISREG(info.st_mode):
-                    parent = None
-                    break
-                if not stat.S_ISDIR(info.st_mode):
-                    raise SnapshotUncertain("local", "unsafe_path")
-                child = os.open(
-                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent
-                )
-                stack.callback(os.close, child)
-                if _witness(os.fstat(child)) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-                parent = child
-            yield parent
-            for directory, name, witness in guards:
-                current = self._stat(directory, name)
-                if current is None or _witness(current) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-
-    def _remember(self, path: bytes, witness: tuple[int, ...] | None) -> None:
-        if path in self.accessed and self.accessed[path] != witness:
-            raise SnapshotUncertain("local", "observation_drift")
-        self.accessed[path] = witness
-
-    def read(self, path: bytes) -> _LocalFile | None:
-        _check_path(path, "local")
-        parent, _, name = path.rpartition(b"/")
-        with self._directory(parent) as directory:
-            if directory is None:
-                return None
-            info = self._stat(directory, name)
-            if info is None:
-                return None
-            witness = _witness(info)
-            if stat.S_ISLNK(info.st_mode):
-                data = os.readlink(name, dir_fd=directory)
-                mode = "120000"
-            elif stat.S_ISREG(info.st_mode):
-                mode = "100755" if info.st_mode & stat.S_IXUSR else "100644"
-                if info.st_size > _GIT_OUTPUT_LIMIT:
-                    raise SnapshotUncertain("local", "output_limit")
-                descriptor = os.open(
-                    name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
-                )
-                with os.fdopen(descriptor, "rb") as stream:
-                    if _witness(os.fstat(descriptor)) != witness:
-                        raise SnapshotUncertain("local", "observation_drift")
-                    data = stream.read(info.st_size + 1)
-                    if (
-                        len(data) != info.st_size
-                        or _witness(os.fstat(descriptor)) != witness
-                    ):
-                        raise SnapshotUncertain("local", "observation_drift")
-            elif stat.S_ISDIR(info.st_mode):
-                mode, data = "040000", b""
-                self._remember(path, witness)
-            else:
-                raise SnapshotUncertain("local", "unsupported_object")
-            current = self._stat(directory, name)
-            if current is None or _witness(current) != witness:
-                raise SnapshotUncertain("local", "observation_drift")
-            return _LocalFile(mode, data, witness)
-
-    def catalog(
-        self, pruned: set[bytes], covered: set[bytes]
-    ) -> tuple[tuple[bytes, tuple[int, ...]], ...]:
-        """Check membership and find every directory with consulted ignore rules."""
-        remaining = set(pruned)
-        visited = {}
-        pending = [b""]
-        total = 0
-        while pending:
-            path = pending.pop()
-            with self._directory(path) as directory:
-                if directory is None:
-                    raise SnapshotUncertain("local", "observation_drift")
-                witness = _witness(os.fstat(directory))
-                visited[path] = witness
-                for name in self._names(directory):
-                    if not path and name == b".git":
-                        continue
-                    child = path + b"/" + name if path else name
-                    _check_path(child, "local")
-                    info = self._stat(directory, name)
-                    if info is None:
-                        raise SnapshotUncertain("local", "observation_drift")
-                    total += 1
-                    if total > _ENTRY_LIMIT:
-                        raise SnapshotUncertain("local", "output_limit")
-                    if stat.S_ISDIR(info.st_mode):
-                        if child in pruned:
-                            remaining.remove(child)
-                        else:
-                            pending.append(child)
-                    elif child not in covered:
-                        if not (
-                            stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
-                        ):
-                            raise SnapshotUncertain("local", "unsupported_object")
-                        raise SnapshotUncertain("local", "observation_drift")
-                if _witness(os.fstat(directory)) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-        if remaining:
-            raise SnapshotUncertain("local", "observation_drift")
-        return tuple(sorted(visited.items()))
-
-
 @dataclass(frozen=True)
 class _LocalCapture:
     observation: LocalObservation
@@ -1220,10 +1033,9 @@ def _local(
     old_entries = git.tree_entries(baseline.tree)
     git.require_blobs(old_entries)
     try:
-        root = os.open(git.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        with ExitStack() as stack:
-            stack.callback(os.close, root)
-            worktree = _CheckedTree(git.root, root)
+        with _FILESYSTEM.checked_tree(
+            git.root, entry_limit=_ENTRY_LIMIT, byte_limit=_GIT_OUTPUT_LIMIT
+        ) as worktree:
             first = _observe_local(git, worktree, request)
             committed = git.tree_changes(
                 baseline, first.observation.head, old_entries, first.head_entries

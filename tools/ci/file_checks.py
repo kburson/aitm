@@ -5,20 +5,21 @@ import codecs
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Protocol
 
 from aitm_usage.pricing import RateCard
 from aitm_usage.qualification import decode_activation_receipt
+from file_check_filesystem import FileCheckFilesystem
 from path_map import TrustedGit
 from python_gate import _policy_error
 from verify_pr import decode_json
+
+_FILESYSTEM = FileCheckFilesystem()
 
 FILE_TOOLS = Path("tools/ci/file-lint")
 TOOL_MANIFEST = FILE_TOOLS / "package.json"
@@ -39,7 +40,7 @@ DEPENDENCY_FIELDS = (
 class FileCheckInputs(Protocol):
     def inventory(self) -> Sequence[Path]: ...
 
-    def is_regular(self, path: Path) -> bool: ...
+    def require_regular(self, path: Path) -> None: ...
 
     def read_tracked(self, path: Path) -> bytes: ...
 
@@ -53,12 +54,11 @@ class TrackedCheckout:
             Path(os.fsdecode(name)) for name in TrustedGit(self.root).tracked_paths()
         ]
 
-    def is_regular(self, path: Path) -> bool:
-        path = self.root / path
-        return not path.is_symlink() and path.is_file()
+    def require_regular(self, path: Path) -> None:
+        _FILESYSTEM.require_regular(self.root, path)
 
     def read_tracked(self, path: Path) -> bytes:
-        return (self.root / path).read_bytes()
+        return _FILESYSTEM.read_regular(self.root, path)
 
 
 def read_json(raw: bytes, path: Path):
@@ -156,12 +156,7 @@ class LinterCli:
             return None
         try:
             # The CLI discovers local and nested configs even with --config.
-            with TemporaryDirectory(prefix="aitm-markdown-") as directory:
-                workspace = Path(directory)
-                for path in files:
-                    copied = workspace / path
-                    copied.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(self.root / path, copied)
+            with _FILESYSTEM.markdown_workspace(self.root, files) as workspace:
                 return self._run(
                     workspace,
                     "markdownlint",
@@ -233,11 +228,9 @@ def check_files(inputs: FileCheckInputs, linters: FileLinters) -> list[str]:
 
         if suffix not in MARKDOWN_SUFFIXES | YAML_SUFFIXES | {".json"}:
             continue
-        if not inputs.is_regular(path):
-            failures.append(f"{path}: expected a regular tracked file")
-            continue
         try:
             if suffix in MARKDOWN_SUFFIXES:
+                inputs.require_regular(path)
                 markdown.append(path)
             elif suffix in YAML_SUFFIXES:
                 if yaml_lint_disabled(inputs.read_tracked(path)):

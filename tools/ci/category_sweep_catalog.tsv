@@ -168,8 +168,8 @@ packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[public]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[replaced-inode]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_copy_file_checks_descriptor_and_final_name[stable]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[regular]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[symlink]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[regular]	local-integration	yes	yes
+packages/aitm-usage/tests/test_backup_publication_unit.py::test_create_file_never_replaces_existing_private_bytes[symlink]	local-integration	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_closes_wrong_descriptor_and_preserves_destination[existing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_closes_wrong_descriptor_and_preserves_destination[missing-parent]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_backup_publication_unit.py::test_publication_parent_closes_wrong_descriptor_and_preserves_destination[parent-replaced]	fast-unit	yes	yes
@@ -1617,7 +1617,7 @@ packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retain
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_revocation_retains_only_committed_history[before-commit]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_paired_settlement_can_follow_a_coverage_first_v6_upgrade	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_partial_batch_keeps_prior_across_reopen_until_whole_batch_settles	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together	local-integration	yes	yes
+packages/aitm-usage/tests/test_monitor_journal.py::test_reservation_and_cursor_commit_together	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_stale_expected_prior_and_replaced_incarnation_are_refused	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_terminal_receipt_without_following_usage_requires_exact_scope_event	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal.py::test_unfinished_native_turn_cannot_reserve_without_a_cursor	fast-unit	yes	yes
@@ -2410,16 +2410,15 @@ tools/ci/tests/test_path_map.py::test_trusted_git_reads_exact_bytes_and_ignores_
 tools/ci/tests/test_path_map.py::test_unknown_path_forces_full_and_known_docs_preserve_selection	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_workflow_uses_the_base_selector_and_cancels_a_superseded_run	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_base_records_actual_phase_outcomes_and_deselection	systems-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_candidate_records_both_normally_exiting_subprocesses[parallel]	systems-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_candidate_records_both_normally_exiting_subprocesses[serial]	systems-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[collection-worker inventory]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[controller-controller evidence]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[deselection-worker inventory]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[extra-worker receipts]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[failed-worker inventory]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[missing-worker receipts]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[phase-phase reports]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_retains_duplicate_real_phase_reports	systems-integration	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[collection-worker inventory]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[controller-controller evidence]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[deselection-worker inventory]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[extra-worker receipts]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[failed-worker inventory]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[missing-worker receipts]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[phase-phase reports]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_observer_retains_duplicate_phase_reports	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_xdist_records_worker_inventory_phases_and_actual_child_exits	systems-integration	yes	yes
 tools/ci/tests/test_python_gate.py::test_an_omitted_product_module_cannot_raise_coverage	fast-unit	yes	yes
 tools/ci/tests/test_python_gate.py::test_baseline_cannot_borrow_candidates_skip_allowance	fast-unit	yes	yes
 tools/ci/tests/test_python_gate.py::test_checks_selection_accepts_an_empty_product_suite	fast-unit	yes	yes
@@ -2646,8 +2645,6 @@ tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_refuses_selected_ru
 tools/ci/tests/test_tia_local.py::test_bad_base_ref_reports_unavailable	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_candidate_collection_that_mutates_copy_is_refused	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	systems-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_copy_recreates_a_relative_symlink_in_its_own_directory	local-integration	yes	yes
-tools/ci/tests/test_tia_local.py::test_frozen_copy_rejects_changed_bytes_and_added_inputs	local-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_local_dirty_snapshot_never_mints_hosted_proof	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_missing_child_is_not_a_local_pass	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_native_fixtures_avoid_the_shared_temporary_ancestor	local-integration	yes	yes
@@ -2896,12 +2893,11 @@ tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[can
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[candidate.json\x00suffix]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_nonexact_member_names[unexpected.json]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_archive_rejects_symlink_and_overlarge_members	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_archive_rejects_tampered_subject_with_real_signature	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_archive_forwards_exact_subject_and_bundle_and_propagates_verifier_hold	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[1-2026-11-11T16:42:30Z-first attempt creation disagrees]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:25:47Z-rerun creation falls outside]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_attempt_rejects_inconsistent_creation_time[3-2026-11-11T16:50:35Z-rerun creation falls outside]	fast-unit	yes	yes
-tools/ci/tests/test_verify_pr.py::test_authentic_bootstrap_archive_verifies_as_its_own_signature	systems-integration	yes	yes
-tools/ci/tests/test_verify_pr.py::test_authentic_canonical_proof_passes_with_offline_signature	systems-integration	yes	yes
+tools/ci/tests/test_verify_pr.py::test_canonical_proof_projects_the_verified_evidence	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_both_unrounded_coverage_floors_accept_exactly_ninety	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_bounded_command_rejects_overlarge_output_and_failure	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_checks_selection_accepts_no_product_tests	fast-unit	yes	yes
@@ -2944,6 +2940,14 @@ tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_job
 tools/ci/tests/test_verify_pr.py::test_missing_or_duplicate_required_attempt_jobs[remove]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_newer_pending_run_cannot_fall_back_to_signed_pass	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_older_run_in_second_page_does_not_replace_current	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[timeout-trusted command timed out]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[byte-limit-trusted command output exceeds limit]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[command-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[missing-trusted command could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[exit-trusted command failed]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_refuses_launch_or_version_failure[version-use pinned GitHub CLI]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_uses_the_same_absolute_executable_after_path_changes	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject	systems-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:25:48Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_accepts_original_or_attempt_creation_time[2026-11-11T16:42:30Z]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_rerun_start_cannot_predate_original_run	fast-unit	yes	yes
@@ -3011,18 +3015,17 @@ tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_prospective_
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_unsupported_envelopes_cannot_register_receipts	fast-unit	yes	yes
 tools/story_dashboard/tests/test_evidence.py::PlanningFixture::test_usage_schema_and_prospective_validation	fast-unit	yes	yes
 tools/story_dashboard/tests/test_git_adapter.py::NativeDashboardGitTests::test_selected_runtime_reads_exact_path_mode_and_bytes	systems-integration	yes	yes
-tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	systems-integration	yes	yes
+tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_invalid_used_fields_fail_before_generating_html	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_malformed_detail_values_cannot_crash_a_disclosure	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_offline_render_and_escaped_evidence	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_unknown_nested_fields_cannot_copy_private_exports_to_html	local-integration	yes	yes
-tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_atomic_output_stays_bound_to_checked_directory	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_bad_pin_and_duplicate_usage_selector_keys_fail_before_output	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_commit_source_links_are_canonical	fast-unit	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_estimate_basis_comes_from_its_exact_event	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_only_eligible_events_advance_progress	systems-integration	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_output_rejects_worktrees_and_artifact_symlinks	systems-integration	yes	yes
-tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_rebuild_seed_snapshot_byte_for_byte	systems-integration	yes	yes
+tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_rebuild_seed_snapshot_byte_for_byte	fast-unit	yes	yes
 tools/story_dashboard/tests/test_snapshot.py::SnapshotFixture::test_selected_usage_keeps_exact_decimal_and_independent_cutoff	systems-integration	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_backlog_and_ready_for_plan_can_have_all_phase_age	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_calibration_requires_exact_estimate_scope_and_complete_actual	fast-unit	yes	yes
@@ -3054,13 +3057,14 @@ tools/story_dashboard/tests/test_usage.py::UsageSelection::test_usage_and_graph_
 tools/ci/tests/test_category_sweep.py::test_partition_preserves_collection_order_and_empty_categories	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_inventory_drift_or_duplicate_refuses	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shards_assign_exact_selection_and_keep_cli_separate	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_product_uses_typed_pytest_and_keeps_exact_shard_receipts	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shard_receipt_preserves_phases_and_child_proofs	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shard_coverage_keeps_originals_and_excludes_other_shards	local-integration	yes	yes
 tools/ci/tests/test_category_sweep.py::test_failed_and_missing_pytest_reports_refuse	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_unexpected_skip_refuses_even_with_pytest_exit_zero	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_reconciliation_requires_exact_worker_and_run_binding	local-integration	yes	yes
 tools/ci/tests/test_category_sweep.py::test_worker_preserves_default_sigint_in_the_service_process	systems-integration	yes	yes
-tools/ci/tests/test_category_sweep.py::test_supervisor_surfaces_real_pytest_failure	systems-integration	yes	yes
+tools/ci/tests/test_category_sweep.py::test_supervisor_surfaces_real_child_failure	systems-integration	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_hosted_assignment_covers_exact_union_and_runs_native_on_darwin	fast-unit	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_hosted_reconciliation_refuses_missing_or_unexpected_artifacts	local-integration	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_attempt_is_included_in_worker_plan_binding	fast-unit	yes	yes
@@ -3243,12 +3247,14 @@ tools/ci/tests/test_github_transport.py::test_rest_rejects_gh_repository_placeho
 tools/ci/tests/test_github_transport.py::test_paginated_deadline_applies_across_requests	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_native_calls_keep_git_and_process_ownership_separate	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_bootstraps_only_exact_new_families	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_linter_cli_reports_markdown_staging_errors	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_linter_cli_skips_empty_selections_and_types_launch_failure	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_yaml_cli_pins_config_and_does_not_treat_a_path_as_an_option	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_cli_binding_uses_current_token_precedence_and_keychain	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_reads_repository_bound_pages_and_missing_resources	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_repair_authentication_rest_routes[exact]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_repair_authentication_rest_routes[wrong-ancestry]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_repair_authentication_rest_routes[wrong-compared-base]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_repair_authentication_rest_routes[incomplete-tree]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_repair_authentication_rest_routes[mismatched-merge]	fast-unit	yes	yes
+tools/ci/tests/test_verify_pr.py::test_repair_evidence_requires_exact_git_object_identifiers	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[wrong-repository]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[changed-run-filter]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_refuses_changed_pagination_context[skipped-page]	fast-unit	yes	yes
@@ -3327,3 +3333,20 @@ tools/ci/tests/test_planning_relay.py::test_relay_requires_empty_204_and_never_r
 tools/ci/tests/test_planning_relay.py::test_relay_workflow_uses_only_reviewed_checkout_and_step_token	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_publication.py::test_scoped_receipt_operations_require_leaf_names_before_io	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scan.py::test_transcript_directory_adapter_keeps_descriptor_and_native_spelling	fast-unit	yes	yes
+packages/aitm-usage/tests/test_install.py::test_installer_read_uses_selected_filesystem_and_rechecks_identity	fast-unit	yes	yes
+packages/aitm-usage/tests/test_host_fs_publication.py::test_native_installer_link_read_is_relative_and_no_follow	local-integration	yes	yes
+packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_backup_uses_an_existing_private_destination	local-integration	yes	yes
+packages/aitm-usage/tests/test_scan.py::test_snapshot_prefix_reader_bounds_each_request_and_rejects_short_read	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scan.py::test_transcript_snapshot_keeps_physical_identity_and_exact_positional_bytes	local-integration	yes	yes
+packages/aitm-usage/tests/test_install.py::test_native_backup_bundle_bytes_and_symlink_refusal	local-integration	yes	yes
+packages/aitm-usage/tests/test_install.py::test_backup_verification_keeps_selected_descriptor_ownership	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_keeps_rename_bound_to_pinned_directory	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_refuses_directory_replaced_after_staging	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_restores_previous_set_if_second_rename_fails	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_dashboard_stages_exact_files_and_refuses_alias_and_partial_output	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_file_check_sandbox_copies_only_regular_confined_sources	local-integration	yes	yes
+tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_snapshot_preserves_exact_bytes_and_refuses_root_replacement	local-integration	yes	yes
+tools/ci/tests/test_file_checks.py::test_linter_cli_reports_markdown_staging_errors	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_linter_cli_skips_empty_selections_and_types_launch_failure	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_markdown_cli_passes_only_literal_paths_in_an_isolated_directory	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_yaml_cli_pins_config_and_does_not_treat_a_path_as_an_option	fast-unit	yes	yes

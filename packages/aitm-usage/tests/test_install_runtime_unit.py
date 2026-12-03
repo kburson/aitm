@@ -9,6 +9,7 @@ import shlex
 import stat
 from pathlib import Path
 from types import MappingProxyType, SimpleNamespace
+from unittest.mock import Mock, call
 from uuid import UUID
 from zipfile import ZipFile, ZipInfo
 
@@ -73,6 +74,14 @@ def approved_wheel_bytes():
 def _observe_installer_os(monkeypatch, **observations):
     """Intercept only install.py's OS calls, leaving other modules on real os."""
     monkeypatch.setattr(install, "os", SimpleNamespace(**(vars(os) | observations)))
+
+
+def _observe_installer_filesystem(monkeypatch, **operations):
+    filesystem = Mock(wraps=install._filesystem)
+    for name, operation in operations.items():
+        setattr(filesystem, name, operation)
+    monkeypatch.setattr(install, "_filesystem", filesystem)
+    return filesystem
 
 
 def _write_private(path, contents, mode=0o600):
@@ -279,7 +288,7 @@ def test_runtime_input_refuses_noncanonical_path_before_validating_ancestry(
 
 def test_runtime_input_refuses_missing_ancestry_before_open(tmp_path, monkeypatch):
     path = tmp_path.resolve() / "missing" / "python"
-    _observe_installer_os(monkeypatch, open=_unexpected)
+    _observe_installer_filesystem(monkeypatch, open_directory=_unexpected)
 
     with pytest.raises(
         install.InstallError, match="^service or runtime ancestry is unavailable$"
@@ -301,30 +310,39 @@ def test_runtime_input_closes_parent_when_ancestry_changes(
     _write_private(path, _BASE_BYTES)
     validate = install._validated_path
     opened = []
-    original_open = os.open
+    filesystem = install._filesystem
     validation_calls = []
 
-    def validate_ancestry(target, *, directory, allow_missing):
+    def validate_ancestry(target, *, directory, allow_missing, filesystem):
         assert target == path.with_name(".usage-parent-validation")
         assert not directory and allow_missing
-        observed = validate(target, directory=directory, allow_missing=allow_missing)
+        assert filesystem is install._filesystem
+        observed = validate(
+            target,
+            directory=directory,
+            allow_missing=allow_missing,
+            filesystem=filesystem,
+        )
         validation_calls.append(target)
         if len(validation_calls) == (1 if phase == "opening" else 2):
             device, inode = observed[-1]
             return (*observed[:-1], (device, inode + 1))
         return observed
 
-    def open_file(target, flags, *args, **kwargs):
-        if target == path.parent:
-            assert flags == os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-            opened.append(original_open(target, flags, *args, **kwargs))
-            return opened[-1]
+    def open_directory(target):
+        assert target == path.parent
+        opened.append(filesystem.open_directory(target))
+        return opened[-1]
+
+    def open_entry(parent, name):
         assert phase == "recheck"
-        assert target == path.name and kwargs["dir_fd"] == opened[0]
-        return original_open(target, flags, *args, **kwargs)
+        assert name == path.name and parent == opened[0]
+        return filesystem.open_read_at(parent, name)
 
     monkeypatch.setattr(install, "_validated_path", validate_ancestry)
-    _observe_installer_os(monkeypatch, open=open_file)
+    _observe_installer_filesystem(
+        monkeypatch, open_directory=open_directory, open_read_at=open_entry
+    )
 
     with pytest.raises(
         install.InstallError, match="^service or runtime ancestry changed$"
@@ -341,22 +359,19 @@ def test_runtime_input_closes_leaf_after_size_or_custody_failure(
 ):
     path = tmp_path.resolve() / "python"
     _write_private(path, _BASE_BYTES)
-    real_open, real_stat = os.open, os.stat
+    filesystem = install._filesystem
     opened = []
 
-    def open_file(target, flags, *args, **kwargs):
-        descriptor = real_open(target, flags, *args, **kwargs)
-        if target == path.name:
-            assert flags == os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
-            assert os.fstat(kwargs["dir_fd"]).st_ino == path.parent.stat().st_ino
-            opened.append(descriptor)
+    def open_entry(parent, name):
+        assert name == path.name
+        assert os.fstat(parent).st_ino == path.parent.stat().st_ino
+        descriptor = filesystem.open_read_at(parent, name)
+        opened.append(descriptor)
         return descriptor
 
-    def stat_entry(target, *args, **kwargs):
-        observed = real_stat(target, *args, **kwargs)
-        if target != path.name or kwargs.get("dir_fd") is None:
-            return observed
-        assert kwargs["follow_symlinks"] is False
+    def stat_entry(parent, name):
+        assert name == path.name
+        observed = filesystem.entry_info(parent, name)
         fields = {
             "st_dev": observed.st_dev,
             "st_ino": observed.st_ino,
@@ -370,7 +385,9 @@ def test_runtime_input_closes_leaf_after_size_or_custody_failure(
             fields[field] += 1
         return SimpleNamespace(**fields)
 
-    _observe_installer_os(monkeypatch, open=open_file, stat=stat_entry)
+    _observe_installer_filesystem(
+        monkeypatch, open_read_at=open_entry, entry_info=stat_entry
+    )
     limit = len(_BASE_BYTES) - (change == "size")
 
     with pytest.raises(
@@ -399,7 +416,7 @@ def test_runtime_input_rejects_unsafe_nonprivate_file(tmp_path, monkeypatch, uns
                 )
             return found
 
-        _observe_installer_os(monkeypatch, fstat=fstat)
+        _observe_installer_filesystem(monkeypatch, descriptor_info=fstat)
     else:
         path.chmod(0o620 if unsafe == "group-write" else 0o602)
 
@@ -646,18 +663,17 @@ def test_runtime_surface_requires_exact_tree_links_and_bytes(
             paths.python.unlink()
             paths.python.symlink_to(paths.base.with_name("different-python"))
         else:
-            original = os.stat
+            original = install._filesystem.entry_info
 
-            def stat_entry(target, *args, **kwargs):
-                found = original(target, *args, **kwargs)
-                if target == "python" and kwargs.get("dir_fd") is not None:
-                    assert kwargs["follow_symlinks"] is False
+            def stat_entry(parent, name):
+                found = original(parent, name)
+                if name == "python":
                     return SimpleNamespace(
                         st_mode=found.st_mode, st_uid=os.geteuid() + 1
                     )
                 return found
 
-            _observe_installer_os(monkeypatch, stat=stat_entry)
+            _observe_installer_filesystem(monkeypatch, entry_info=stat_entry)
     elif change == "mode":
         paths.executable.chmod(0o600)
         message = "Verified launcher is not executable"
@@ -695,10 +711,28 @@ def test_runtime_write_is_exact_private_durable_and_no_replace(
         synced.append((stat.S_IFMT(info.st_mode), info.st_ino))
         sync(descriptor)
 
-    _observe_installer_os(monkeypatch, fsync=fsync)
+    filesystem = _observe_installer_filesystem(monkeypatch)
+    filesystem.sync.side_effect = fsync
 
     install._write_runtime_file(path, contents, executable=executable)
 
+    parent, name = filesystem.create_file_at.call_args.args
+    fd = filesystem.writer.call_args.args[0]
+    assert name == path.name
+    write_operations = {"create_file_at", "writer", "enforce_file_mode", "sync"}
+    assert [
+        operation
+        for operation in filesystem.method_calls
+        if operation[0] in write_operations
+        or operation == call.check_acl(fd, ancestor=False)
+    ] == [
+        call.create_file_at(parent, name, mode=mode),
+        call.writer(fd),
+        call.enforce_file_mode(fd, mode=mode),
+        call.check_acl(fd, ancestor=False),
+        call.sync(fd),
+        call.sync(parent),
+    ]
     assert path.read_bytes() == contents
     assert stat.S_IMODE(path.stat().st_mode) == mode
     assert synced == [
