@@ -358,7 +358,14 @@ def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
     exact = b"\x00\xfffirst\r\nsecond\n"
     path = "reports/[draft].bin"
     blob = seed(b"blob", exact)
-    subtree = seed(b"tree", b"100644 [draft].bin\0" + bytes.fromhex(blob))
+    symlink = seed(b"blob", b"[draft].bin")
+    subtree = seed(
+        b"tree",
+        b"100644 [draft].bin\0"
+        + bytes.fromhex(blob)
+        + b"120000 linked\0"
+        + bytes.fromhex(symlink),
+    )
     tree = seed(b"tree", b"40000 reports\0" + bytes.fromhex(subtree))
     fixture = b"Fixture <fixture@example.invalid> 1795622400 +0000"
     commit = seed(
@@ -396,15 +403,22 @@ def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
     )
     assert pinned.read(path) == exact
     assert pinned.read("reports/missing.bin", optional=True) is None
+    with pytest.raises(EffortError, match="normal pinned evidence directory"):
+        pinned.read("reports/linked/child", optional=True)
+    with pytest.raises(EffortError, match="normal pinned evidence directory"):
+        pinned.read(f"{path}/child", optional=True)
+    with pytest.raises(EffortError, match="exceeds read limits"):
+        pinned.read(path, limit=len(exact) - 1)
     assert working.read_bytes() == b"uncommitted workspace bytes"
     events = [json.loads(line) for line in trace.read_bytes().splitlines()]
     starts = [event["argv"][3] for event in events if event["event"] == "start"]
     assert starts == [
         "rev-parse",
         "ls-tree",
+        "cat-file",
         "ls-tree",
-        "cat-file",
-        "cat-file",
+        "ls-tree",
+        "ls-tree",
         "ls-tree",
     ]
     assert not any(event["event"] == "child_start" for event in events)
