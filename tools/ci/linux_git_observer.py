@@ -40,6 +40,8 @@ class GitBinary:
     path: Path
     version: str
     sha256: str
+    device: int
+    inode: int
 
 
 @dataclass(frozen=True)
@@ -360,6 +362,7 @@ class GitProcessObserver:
 
     def __init__(self, checkout: Path, git: Path, tracer: Path):
         self.checkout = checkout.resolve(strict=True)
+        self.git_path = git
         self.git = git.resolve(strict=True)
         self.tracer = tracer.resolve(strict=True)
         if not all(
@@ -384,13 +387,23 @@ class GitProcessObserver:
         )
         return result.stdout.decode("ascii").strip()
 
+    @staticmethod
+    def _executable_stamp(path: Path) -> tuple[os.stat_result, str]:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        with os.fdopen(descriptor, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or not info.st_mode & 0o111:
+                raise ObservationUnavailable("Git image is not a regular executable")
+            return info, file_digest(stream, "sha256").hexdigest()
+
     def binary(self) -> GitBinary:
-        with self.git.open("rb") as stream:
-            digest = file_digest(stream, "sha256").hexdigest()
+        if self.git_path.resolve(strict=True) != self.git:
+            raise ObservationUnavailable("selected Git path changed during measurement")
+        info, digest = self._executable_stamp(self.git)
         version = self.git_fact("--version")
         if not re.fullmatch(r"git version [0-9]+\.[A-Za-z0-9.() _-]+", version):
             raise ObservationUnavailable("invalid Git version")
-        return GitBinary(self.git, version, digest)
+        return GitBinary(self.git, version, digest, info.st_dev, info.st_ino)
 
     def file_transport_helpers(self) -> tuple[Path, ...]:
         directory = Path(self.git_fact("--exec-path"))
@@ -404,7 +417,7 @@ class GitProcessObserver:
         aliases: tuple[Path, ...],
         pins: tuple[tuple[Path, str], ...],
     ) -> tuple[GitHelper, ...]:
-        selected = self.git.stat()
+        selected_identity = (binary.device, binary.inode)
         declarations = tuple((path, None) for path in aliases) + pins
         if len({path for path, _ in declarations}) != len(declarations):
             raise ObservationUnavailable("Git helper declarations conflict")
@@ -419,16 +432,10 @@ class GitProcessObserver:
             if pin is not None and re.fullmatch(r"[0-9a-f]{64}", pin) is None:
                 raise ObservationUnavailable("invalid Git helper digest pin")
             resolved = path.resolve(strict=True)
-            descriptor = os.open(resolved, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
-            with os.fdopen(descriptor, "rb") as stream:
-                info = os.fstat(stream.fileno())
-                if not stat.S_ISREG(info.st_mode) or not info.st_mode & 0o111:
-                    raise ObservationUnavailable(
-                        "Git helper is not a regular executable"
-                    )
-                digest = file_digest(stream, "sha256").hexdigest()
+            info, digest = self._executable_stamp(resolved)
             if pin is None and (
-                not os.path.samestat(selected, info) or digest != binary.sha256
+                (info.st_dev, info.st_ino) != selected_identity
+                or digest != binary.sha256
             ):
                 raise ObservationUnavailable(
                     "Git helper and selected image identities differ"
@@ -658,7 +665,12 @@ def main(argv=None):
         receipt.update(
             source=identity,
             git=dict(
-                path=str(binary.path), version=binary.version, sha256=binary.sha256
+                path=str(binary.path),
+                declared_path=str(observer.git_path),
+                version=binary.version,
+                sha256=binary.sha256,
+                device=binary.device,
+                inode=binary.inode,
             ),
             import_roots=args.import_root,
             native_containment="required" if args.require_native else "not-requested",

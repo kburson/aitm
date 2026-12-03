@@ -391,7 +391,8 @@ different helper image needs a reviewed path and digest via
 `--pin-git-helper PATH SHA256`. An explicit `--git-helper PATH` must share
 the selected image's device and inode. Git starts
 retain their observed executable path, fixture phase, and descendant
-attribution. Unknown images and conflicting declarations keep the receipt
-unqualified. The receipt records actual counts without applying a budget.
+attribution. The observer rechecks named paths, device/inode and digest
+after the trace drains. Unknown images and changed or conflicting
+identities keep the receipt unqualified. The receipt records actual counts without applying a budget.
 For signed helper suites that need them, explicitly request checkout import
 roots with `--import-root . --import-root tools/ci`.

@@ -1,12 +1,17 @@
+import json
 import os
 import subprocess
+import sys
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from tools.ci import linux_git_observer
 from tools.ci.linux_git_observer import (
     GitBinary,
     GitProcessObserver,
+    Observation,
     ObservationUnavailable,
     Phase,
     PhaseLedger,
@@ -14,7 +19,7 @@ from tools.ci.linux_git_observer import (
     read_processes,
 )
 
-GIT = GitBinary(Path("/usr/bin/git"), "git version 2.test", "a" * 64)
+GIT = GitBinary(Path("/usr/bin/git"), "git version 2.test", "a" * 64, 1, 1)
 NODE = "b" * 64
 
 
@@ -145,7 +150,14 @@ def test_selected_hardlink_and_independently_pinned_helper_count_as_git(tmp_path
     separate.chmod(0o700)
     selected_digest = sha256(binary_path.read_bytes()).hexdigest()
     separate_digest = sha256(separate.read_bytes()).hexdigest()
-    binary = GitBinary(binary_path, "git version 2.fixture", selected_digest)
+    primary_info = binary_path.stat()
+    binary = GitBinary(
+        binary_path,
+        "git version 2.fixture",
+        selected_digest,
+        primary_info.st_dev,
+        primary_info.st_ino,
+    )
     observer = GitProcessObserver(tmp_path, binary_path, Path("/usr/bin/true"))
     helpers = observer.helper_images(binary, (alias,), ((separate, separate_digest),))
 
@@ -217,3 +229,79 @@ def test_trace_uses_only_selected_runtime_and_explicit_checkout_import_roots(
         observer.trace([], GIT, (), False, 1, import_roots=(".", "tools/ci"))
     with pytest.raises(ObservationUnavailable, match="checkout import"):
         observer.trace([], GIT, (), False, 1, import_roots=("../",))
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ("selected-rebind", "selected-alias-rebind", "helper-rebind", "helper-bytes"),
+)
+def test_changed_image_during_drain_cannot_yield_observed_receipt(
+    tmp_path, monkeypatch, mutation
+):
+    def executable(path, data):
+        path.write_bytes(data)
+        path.chmod(0o700)
+        return path
+
+    primary = executable(tmp_path / "git", b"selected Git")
+    alias = tmp_path / "selected-git"
+    alias.symlink_to(primary)
+    helper = executable(tmp_path / "git-upload-pack", b"pinned helper")
+    pin = sha256(helper.read_bytes()).hexdigest()
+    replacement = tmp_path / "replacement"
+    drained = False
+
+    def trace(self, *_args, **_kwargs):
+        nonlocal drained
+        drained = True
+        if mutation == "selected-rebind":
+            executable(replacement, primary.read_bytes()).replace(primary)
+        elif mutation == "selected-alias-rebind":
+            executable(replacement, primary.read_bytes())
+            alias.unlink()
+            alias.symlink_to(replacement)
+        elif mutation == "helper-rebind":
+            executable(replacement, helper.read_bytes()).replace(helper)
+        else:
+            helper.write_bytes(b"changed helper")
+        return Observation((), 0, 1)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        linux_git_observer, "sys", SimpleNamespace(platform="linux", stderr=sys.stderr)
+    )
+    monkeypatch.setattr(linux_git_observer.os, "geteuid", lambda: 1001)
+    monkeypatch.setattr(
+        GitProcessObserver, "git_fact", lambda *_: "git version 2.fixture"
+    )
+    monkeypatch.setattr(
+        GitProcessObserver, "identity", lambda _, commit: {"commit": commit}
+    )
+    monkeypatch.setattr(GitProcessObserver, "trace", trace)
+    receipt = tmp_path / "receipt.json"
+    assert (
+        linux_git_observer.main(
+            [
+                "--git",
+                str(alias),
+                "--strace",
+                "/usr/bin/true",
+                "--source",
+                "a" * 40,
+                "--pin-git-helper",
+                str(helper),
+                pin,
+                "--witness",
+                "changed-image-fixture",
+                "--output",
+                str(receipt),
+                "--",
+                "test_fixture.py",
+            ]
+        )
+        == 2
+    )
+    assert drained
+    document = json.loads(receipt.read_bytes())
+    assert document["status"] == "unqualified"
+    assert "starts" not in document
