@@ -9,10 +9,11 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from host_watch_cases import _observed_watch
+
 from aitm_usage import host_watch
 from aitm_usage.host_watch import WatchError, WatchEvent, WatchKind, WatchRoot, WatchSet
 from aitm_usage.types import SourceRef
-from host_watch_cases import _observed_watch
 
 
 def _linux_record(descriptor, flags, name=b""):

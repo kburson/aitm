@@ -15,6 +15,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from host_watch_cases import _next, _observed_watch, _root, _startup
+
 from aitm_usage import host_watch
 from aitm_usage.host_watch import (
     WatchError,
@@ -24,7 +26,6 @@ from aitm_usage.host_watch import (
     WatchSet,
 )
 from aitm_usage.types import SourceRef
-from host_watch_cases import _next, _observed_watch, _root, _startup
 
 
 def _native_change(event, key):
