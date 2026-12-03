@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 664
 title: "[External adapters F08] Qualify planned portable filesystem behavior on Windows"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/664"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [658, 661]
 created: "2026-12-02T14:36:55Z"
-updated: "2026-12-02T14:39:48Z"
+updated: "2026-12-03T05:22:45Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
