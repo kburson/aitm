@@ -33,3 +33,5 @@ Part of #642. C05 source reconciliation found the signed CI collector still perf
 - [ ] Retire the exact seven owned shell Git fingerprints. Run focused, signed exact candidate and exact landed trunk verification.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T07:43:20Z` and the exact landed tree.
