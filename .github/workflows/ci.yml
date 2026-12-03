@@ -63,11 +63,11 @@ jobs:
             git fetch --no-tags --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
             test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
             if [[ "$(jq -r .schema tools/ci/path_map.json)" == aitm.path-map/v2 ]]; then
-              python3 tools/ci/path_map.py --map tools/ci/path_map.json \
+              python3 -I tools/ci/path_map.py --map tools/ci/path_map.json \
                 --base "$BASE" --candidate "$GITHUB_SHA" --pull-number "$PR_NUMBER" > "$out/evidence/selection.json"
             else
               git diff --name-only --no-renames --diff-filter=ACDMRTUXB "$BASE" FETCH_HEAD > "$out/changed.txt"
-              python3 tools/ci/path_map.py --map tools/ci/path_map.json --changed-from "$out/changed.txt" > "$out/evidence/selection.json"
+              python3 -I tools/ci/path_map.py --map tools/ci/path_map.json --changed-from "$out/changed.txt" > "$out/evidence/selection.json"
             fi
             mode=$(jq -er .mode "$out/evidence/selection.json")
             if [[ "$mode" != full ]]; then
@@ -258,11 +258,11 @@ jobs:
             git show "$BASE:tools/ci/path_map.py" > "$out/base-path-map.py"
             git show "$BASE:tools/ci/path_map.json" > "$out/base-path-map.json"
             if [[ "$(jq -r .schema "$out/base-path-map.json")" == aitm.path-map/v2 ]]; then
-              python3 "$out/base-path-map.py" --map "$out/base-path-map.json" \
+              python3 -I "$out/base-path-map.py" --map "$out/base-path-map.json" \
                 --base "$BASE" --candidate "$GITHUB_SHA" --pull-number "$PR_NUMBER" > "$selection"
             else
               git diff --name-only --no-renames --diff-filter=ACDMRTUXB "$BASE" HEAD > "$out/changed.txt"
-              python3 "$out/base-path-map.py" --map "$out/base-path-map.json" --changed-from "$out/changed.txt" > "$selection"
+              python3 -I "$out/base-path-map.py" --map "$out/base-path-map.json" --changed-from "$out/changed.txt" > "$selection"
             fi
           else
             python3 - "$selection" <<'PY'
@@ -393,7 +393,8 @@ jobs:
             tools/ci/tests/test_python_gate.py tools/ci/tests/test_pytest_evidence.py \
             tools/ci/tests/test_verify_pr.py tools/ci/tests/test_file_checks.py \
             tools/ci/tests/test_github_transport.py \
-            tools/ci/tests/test_path_map.py tools/ci/tests/test_tia_local.py tools/ci/tests/test_category_sweep.py
+            tools/ci/tests/test_path_map.py tools/ci/tests/test_tia_local.py \
+            tools/ci/tests/test_tia_git_adapter.py tools/ci/tests/test_category_sweep.py
           packages/aitm-usage/.venv/bin/python -m coverage combine
           packages/aitm-usage/.venv/bin/python -m coverage json -o "$out/evidence/helper-coverage.json"
           cache=cold

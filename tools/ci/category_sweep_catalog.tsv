@@ -2227,6 +2227,15 @@ tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_reads_dependenc
 tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_refuses_a_cycle_or_a_missing_prerequisite	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::PublicationTests::test_publish_same_values_on_both_surfaces_and_skip_equal_values	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::PublicationTests::test_read_only_mode_and_no_writes_after_planning_commit_fails	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_absent_changed_or_incomplete_nested_connection_refuses	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_board_read_port_preserves_projection_and_edge_orientation	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_default_client_selects_bounded_transport_once	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_incomplete_issue_field_or_node_is_not_a_cleared_field	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_incomplete_outer_scan_refuses	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_missing_ref_refuses	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_nested_relationship_reads_use_exact_node_and_cursor	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_pagination_does_not_accept_terminal_after_deadline_or_no_progress	fast-unit	yes	yes
+tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_ref_and_both_issue_selections_request_exact_variables	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::FileTests::test_baseline_requires_agreement_to_bootstrap	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::FileTests::test_planning_first_edit_repairs_reverse_index	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::FileTests::test_updates_only_frontmatter_and_preserves_body_bytes	fast-unit	yes	yes
@@ -2346,6 +2355,7 @@ tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_inva
 tools/ci/tests/test_path_map.py::test_cache_key_is_exact_and_rejects_unsafe_values	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_changed_consumers_and_moves_force_full	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_compare_limit_cannot_narrow_the_suite	local-integration	yes	yes
+tools/ci/tests/test_path_map.py::test_copied_base_selector_runs_in_isolated_python	systems-integration	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-checks-False-True]	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-checks-True-False]	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-full-False-False]	fast-unit	yes	yes
@@ -2361,6 +2371,7 @@ tools/ci/tests/test_path_map.py::test_maintained_map_falls_back_for_unqualified_
 tools/ci/tests/test_path_map.py::test_qualified_fixture_and_source_are_explained	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_selection_explanation_is_ordered_and_key_tracks_selection	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run	fast-unit	yes	yes
+tools/ci/tests/test_path_map.py::test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime	systems-integration	yes	yes
 tools/ci/tests/test_path_map.py::test_unknown_path_forces_full_and_known_docs_preserve_selection	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_workflow_uses_the_base_selector_and_cancels_a_superseded_run	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_base_records_actual_phase_outcomes_and_deselection	systems-integration	yes	yes
@@ -2594,6 +2605,9 @@ tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[unkno
 tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[unsafe-path-collection]	fast-unit	yes	yes
 tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[unterminated-parameter-collection]	fast-unit	yes	yes
 tools/ci/tests/test_tia_inventory.py::test_unclassified_or_duplicate_fails[wrong-skip-reason-collection]	fast-unit	yes	yes
+tools/ci/tests/test_tia_git_adapter.py::test_native_tia_git_adapter_reads_one_seeded_endpoint	systems-integration	yes	yes
+tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_reads_raw_index_paths_through_selected_offline_runtime	fast-unit	yes	yes
+tools/ci/tests/test_tia_git_adapter.py::test_tia_git_adapter_refuses_selected_runtime_without_offline_profile	fast-unit	yes	yes
 tools/ci/tests/test_tia_local.py::test_bad_base_ref_reports_unavailable	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_candidate_collection_that_mutates_copy_is_refused	systems-integration	yes	yes
 tools/ci/tests/test_tia_local.py::test_capability_probe_does_not_execute_checkout_python	systems-integration	yes	yes

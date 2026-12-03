@@ -11,40 +11,14 @@ import time
 from dataclasses import dataclass
 from functools import cache
 
+from tools.board_sync.graphql_reads import BoardGraphQLReads, Query
+from tools.ci.github_transport import GhTransport
+
 REPOSITORY = "kburson/aitm"
 BRANCH = "refs/heads/planning"
 ISSUE_FIELD_ID = "IFT_kgDOAvni2w"
 PROJECTION = ".aitm/board/blocked-by.json"
 STORY_PATH = re.compile(r"\.aitm/stories/[0-9]{3}/([1-9][0-9]*)/story\.md")
-ISSUES = """
-query($endCursor: String, $owner: String!, $name: String!) {
-  repository(owner: $owner, name: $name) {
-    issues(first: 75, after: $endCursor) {
-      totalCount
-      pageInfo { endCursor hasNextPage }
-      nodes {
-        id number state
-        issueFieldValues(first: 50) {
-          pageInfo { hasNextPage }
-          nodes {
-            ... on IssueFieldTextValue {
-              value
-              field { ... on IssueFieldText { id } }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-"""
-HEAD = """
-query($owner: String!, $name: String!, $ref: String!) {
-  repository(owner: $owner, name: $name) {
-    ref(qualifiedName: $ref) { target { oid } }
-  }
-}
-"""
 COMMIT = """
 mutation($input: CreateCommitOnBranchInput!) {
   createCommitOnBranch(input: $input) { commit { oid } }
@@ -223,6 +197,8 @@ class GitHub:
         repository: str = REPOSITORY,
         ref: str = BRANCH,
         field: str = ISSUE_FIELD_ID,
+        *,
+        read_query: Query | None = None,
     ) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
             raise ValueError("Expected a GitHub repository as OWNER/REPO")
@@ -231,35 +207,20 @@ class GitHub:
         self.repository = repository
         self.ref = ref
         self.field = field
-        self.repo_vars = dict(
-            zip(("owner", "name"), repository.split("/"), strict=True)
-        )
         self.last_write = None
+        self._read_client: GhTransport | None = None
+        self.reads = BoardGraphQLReads(
+            self.repository, self._read_graphql if read_query is None else read_query
+        )
 
-    def graphql(
-        self, query: str, variables: dict | None = None, *, paginate: bool = False
-    ):
-        if paginate:
-            fields = [
-                part
-                for name, value in (variables or {}).items()
-                for part in ("-f", f"{name}={value}")
-            ]
-            data = json.loads(
-                command(
-                    "gh",
-                    "api",
-                    "graphql",
-                    "--paginate",
-                    "--slurp",
-                    "-f",
-                    f"query={query}",
-                    *fields,
-                )
-            )
-            if not data or any(page.get("errors") for page in data):
-                raise RuntimeError("GitHub returned incomplete pages")
-            return [page["data"] for page in data]
+    def _read_graphql(
+        self, query: str, variables: dict[str, object]
+    ) -> dict[str, object]:
+        if self._read_client is None:
+            self._read_client = GhTransport.from_cli(self.repository)
+        return self._read_client.graphql(query, variables)
+
+    def graphql(self, query: str, variables: dict | None = None):
         data = json.loads(
             command(
                 "gh",
@@ -275,46 +236,40 @@ class GitHub:
         return data["data"]
 
     def branch_head(self) -> str:
-        return self.graphql(HEAD, {**self.repo_vars, "ref": self.ref})["repository"][
-            "ref"
-        ]["target"]["oid"]
+        return self.reads.branch_head(self.ref)
 
     def issues(self, required: set[int]) -> dict[int, Issue]:
-        pages = [
-            page["repository"]["issues"]
-            for page in self.graphql(ISSUES, self.repo_vars, paginate=True)
-        ]
-        nodes = [issue for page in pages for issue in page["nodes"]]
-        counts = {page["totalCount"] for page in pages}
-        if (
-            pages[-1]["pageInfo"]["hasNextPage"]
-            or counts != {len(nodes)}
-            or len({issue["number"] for issue in nodes}) != len(nodes)
-        ):
-            raise RuntimeError("GitHub returned an incomplete issue list")
+        nodes = self.reads.issue_rows()
         result = {}
         for issue in nodes:
             number = issue["number"]
             if number not in required:
                 continue
-            field_values = issue["issueFieldValues"]
-            if (
-                issue["state"] not in {"OPEN", "CLOSED"}
-                or field_values["pageInfo"]["hasNextPage"]
-            ):
-                raise RuntimeError(
-                    f"Incomplete state or issue field read for #{number}"
-                )
-            values = [
-                field["value"]
-                for field in field_values["nodes"]
-                if (field.get("field") or {}).get("id") == self.field
-            ]
+            incomplete = f"Incomplete state or issue field read for #{number}"
+            try:
+                node_id, state = issue["id"], issue["state"]
+                field_values = issue["issueFieldValues"]
+                rows = field_values["nodes"]
+                if (
+                    not isinstance(node_id, str)
+                    or not node_id.strip()
+                    or state not in ("OPEN", "CLOSED")
+                    or field_values["pageInfo"]["hasNextPage"] is not False
+                    or not isinstance(rows, list)
+                ):
+                    raise RuntimeError(incomplete)
+                values = [
+                    field["value"]
+                    for field in rows
+                    if (field.get("field") or {}).get("id") == self.field
+                ]
+            except (KeyError, TypeError, AttributeError) as error:
+                raise RuntimeError(incomplete) from error
+            if any(not isinstance(value, str) for value in values):
+                raise RuntimeError(incomplete)
             if len(values) > 1:
                 raise RuntimeError(f"Ambiguous Blocked-By field on #{number}")
-            result[number] = Issue(
-                issue["id"], issue["state"] == "OPEN", next(iter(values), None)
-            )
+            result[number] = Issue(node_id, state == "OPEN", next(iter(values), None))
         if missing := required - result.keys():
             raise RuntimeError(
                 f"GitHub did not return planning issues {sorted(missing)}"
