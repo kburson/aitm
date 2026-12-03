@@ -3144,6 +3144,7 @@ tools/ci/tests/test_scheduled_sweep_flag.py::test_check_cli_returns_status_and_k
 tools/ci/tests/test_scheduled_sweep_flag.py::test_check_cli_returns_status_and_keeps_formats_consistent[clear-success-True]	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_check_cli_returns_status_and_keeps_formats_consistent[unavailable-None-False]	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_check_cli_returns_status_and_keeps_formats_consistent[unavailable-None-True]	fast-unit	yes	yes
+tools/ci/tests/test_scheduled_sweep_flag.py::test_binding_uses_selected_regular_filesystem	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_amounts.py::test_cache_creation_is_counted_exactly_once_across_provider_dialects	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_amounts.py::test_context_threshold_applies_to_full_request[272000-0.54481]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_amounts.py::test_context_threshold_applies_to_full_request[272001-1.089124]	fast-unit	yes	yes
