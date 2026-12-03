@@ -145,6 +145,20 @@ class CaptureResult:
     observation: Observation
 
 
+@dataclass(frozen=True, slots=True)
+class CapturedStreams:
+    process: ProcessStatus
+    stdout: bytes = field(default=b"", repr=False)
+    stderr: bytes = field(default=b"", repr=False)
+    truncated_streams: frozenset[int] = frozenset()
+
+
+class ProcessCapture(Protocol):
+    async def run(
+        self, command: HarnessCommand, limits: CaptureLimits
+    ) -> CapturedStreams: ...
+
+
 class _BoundedPipes(asyncio.SubprocessProtocol):
     def __init__(self, limits: CaptureLimits) -> None:
         self.done = asyncio.Event()
@@ -191,72 +205,85 @@ def _checked_observation(
     return observation
 
 
+class NativeProcessCapture:
+    """Own the direct child, bounded pipe reads and reaping."""
+
+    async def run(
+        self, command: HarnessCommand, limits: CaptureLimits
+    ) -> CapturedStreams:
+        env = {
+            key: os.environ[key]
+            for key in _DEFAULT_ENV | command.inherit_env
+            if key in os.environ
+        }
+        loop = asyncio.get_running_loop()
+        pipes = _BoundedPipes(limits)
+        try:
+            transport, _ = await loop.subprocess_exec(
+                lambda: pipes,
+                *command.argv,
+                stdin=subprocess.DEVNULL,
+                cwd=command.cwd,
+                env=env,
+            )
+        except OSError:
+            return CapturedStreams(
+                ProcessStatus(
+                    ProcessState.LAUNCH_FAILED, None, DescendantState.NOT_STARTED
+                )
+            )
+
+        state = ProcessState.EXITED
+        try:
+            async with asyncio.timeout(limits.timeout_seconds):
+                await pipes.stop.wait()
+        except TimeoutError:
+            state = ProcessState.TIMED_OUT
+        finally:
+            # A descendant can retain the write handles after the owned process exits.
+            # Close those reads and reap the directly launched process on cancellation too.
+            transport.close()
+            if not pipes.done.is_set():
+                try:
+                    await asyncio.wait_for(
+                        pipes.done.wait(), timeout=_REAP_TIMEOUT_SECONDS
+                    )
+                except TimeoutError:
+                    pass
+
+        if pipes.truncated_streams:
+            state = ProcessState.OUTPUT_LIMIT
+
+        return CapturedStreams(
+            ProcessStatus(state, transport.get_returncode(), DescendantState.UNKNOWN),
+            bytes(pipes.buffers[1]),
+            bytes(pipes.buffers[2]),
+            frozenset(pipes.truncated_streams),
+        )
+
+
 async def capture(
     adapter: CaptureAdapter,
     *,
     enrollment: Enrollment,
     command: HarnessCommand,
     limits: CaptureLimits = CaptureLimits(),
+    process: ProcessCapture | None = None,
 ) -> CaptureResult:
-    """Run one configured harness in its normal sign-in and sandbox context.
+    """Run the configured harness and derive outcomes only from provider evidence.
 
     Timeout or overflow closes the pipes and stops the directly launched
-    process. This interface does not verify or terminate descendants.
-
-    The adapter derives terminal outcome solely from provider evidence. Raw bytes
-    stay in memory and are passed only to the adapter.
+    process. Its descendants remain unverified.
     """
-    env = {
-        key: os.environ[key]
-        for key in _DEFAULT_ENV | command.inherit_env
-        if key in os.environ
-    }
-    loop = asyncio.get_running_loop()
-    pipes = _BoundedPipes(limits)
-    try:
-        transport, _ = await loop.subprocess_exec(
-            lambda: pipes,
-            *command.argv,
-            stdin=subprocess.DEVNULL,
-            cwd=command.cwd,
-            env=env,
-        )
-    except OSError:
-        return CaptureResult(
-            ProcessStatus(
-                ProcessState.LAUNCH_FAILED, None, DescendantState.NOT_STARTED
-            ),
-            Observation(gap=CaptureGap.MISSING),
-        )
-
-    state = ProcessState.EXITED
-    try:
-        async with asyncio.timeout(limits.timeout_seconds):
-            await pipes.stop.wait()
-    except TimeoutError:
-        state = ProcessState.TIMED_OUT
-    finally:
-        # A descendant can retain the write handles after the owned process exits.
-        # Close those reads and reap the directly launched process on cancellation too.
-        transport.close()
-        if not pipes.done.is_set():
-            try:
-                await asyncio.wait_for(pipes.done.wait(), timeout=_REAP_TIMEOUT_SECONDS)
-            except TimeoutError:
-                pass
-
-    if pipes.truncated_streams:
-        state = ProcessState.OUTPUT_LIMIT
-
+    runner = NativeProcessCapture() if process is None else process
+    streams = await runner.run(command, limits)
+    if streams.process.state is ProcessState.LAUNCH_FAILED:
+        return CaptureResult(streams.process, Observation(gap=CaptureGap.MISSING))
     event = CaptureEvent(
-        enrollment,
-        bytes(pipes.buffers[1]),
-        bytes(pipes.buffers[2]),
-        frozenset(pipes.truncated_streams),
+        enrollment, streams.stdout, streams.stderr, streams.truncated_streams
     )
     return CaptureResult(
-        ProcessStatus(state, transport.get_returncode(), DescendantState.UNKNOWN),
-        _checked_observation(adapter.observe(event), enrollment),
+        streams.process, _checked_observation(adapter.observe(event), enrollment)
     )
 
 
