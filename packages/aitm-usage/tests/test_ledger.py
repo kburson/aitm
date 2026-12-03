@@ -144,38 +144,29 @@ def ledger_path_metadata(modules, monkeypatch):
             (stat.S_IFMT(info.st_mode) | mode, *info[1:])
         )
 
-    def open_descriptor(path, flags, *_):
-        assert not flags & os.O_CREAT, f"Ledger attempted to create {path}"
-        if str(path) in links and flags & os.O_NOFOLLOW:
+    def open_descriptor(path):
+        if str(path) in links:
             raise OSError(errno.ELOOP, "Test path was opened without following links")
         return SimpleNamespace(path=path, status=path.stat())
+
+    def open_lease(path, *, create):
+        assert not create, f"Ledger attempted to create {path}"
+        return open_descriptor(path), False
 
     def unexpected_connection(*args, **kwargs):
         pytest.fail("Unsafe ledger path reached SQLite")
 
     monkeypatch.setattr(
-        ledger_module,
-        "os",
-        SimpleNamespace(
-            path=os.path,
-            geteuid=lambda: uid,
-            open=open_descriptor,
-            fstat=lambda descriptor: descriptor.status,
-            close=lambda _: None,
-            O_RDONLY=os.O_RDONLY,
-            O_RDWR=os.O_RDWR,
-            O_DIRECTORY=os.O_DIRECTORY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-            O_CREAT=os.O_CREAT,
-            O_EXCL=os.O_EXCL,
-        ),
+        ledger_module, "os", SimpleNamespace(path=os.path, geteuid=lambda: uid)
     )
-    monkeypatch.setattr(
-        ledger_module,
-        "fcntl",
-        SimpleNamespace(LOCK_EX=1, LOCK_NB=2, flock=lambda *_: None),
-    )
+    filesystem = Mock(wraps=ledger_module._filesystem)
+    filesystem.open_directory.side_effect = open_descriptor
+    filesystem.open_read.side_effect = open_descriptor
+    filesystem.open_lease.side_effect = open_lease
+    filesystem.descriptor_info.side_effect = lambda descriptor: descriptor.status
+    filesystem.close.side_effect = lambda _: None
+    monkeypatch.setattr(ledger_module, "_filesystem", filesystem)
+    filesystem.lock_lease.side_effect = lambda _: None
     monkeypatch.setattr(
         ledger_module, "check_private_acl", lambda *args, **kwargs: None
     )
@@ -368,8 +359,7 @@ def observe_ledger_rows(ledger_path_metadata, modules, monkeypatch):
         def fileno(self):
             return self.descriptor
 
-    def open_key(descriptor, mode):
-        assert mode == "rb"
+    def open_key(descriptor):
         return KeyBytes(descriptor, keys[descriptor.path].key_bytes)
 
     definitions = {
@@ -395,7 +385,7 @@ def observe_ledger_rows(ledger_path_metadata, modules, monkeypatch):
     def connection(path, *, write):
         return nullcontext(databases[path].connect(write=write))
 
-    monkeypatch.setattr(ledger_module.os, "fdopen", open_key, raising=False)
+    monkeypatch.setattr(ledger_module._filesystem, "reader", open_key)
     monkeypatch.setattr(ledger_module, "_supported_schema", lambda version: schema)
     monkeypatch.setattr(ledger_module, "_connection", connection)
     return observe
@@ -1146,17 +1136,14 @@ def test_uuid_guard_refuses_second_process_after_state_path_drift(
         acquisitions = []
         held = set()
 
-        def flock(descriptor, operation):
-            assert (
-                operation == ledger_module.fcntl.LOCK_EX | ledger_module.fcntl.LOCK_NB
-            )
+        def flock(descriptor):
             identity = ledger_module._path_id(descriptor.status)
             acquisitions.append((descriptor.path, identity))
             if identity in held:
                 raise BlockingIOError(errno.EAGAIN, "Writer lease already held")
             held.add(identity)
 
-        monkeypatch.setattr(ledger_module.fcntl, "flock", flock)
+        monkeypatch.setattr(ledger_module._filesystem, "lock_lease", flock)
         with ledger.writer():
             _observe_path_replacement(path_metadata, ledger, kind, clone_ancestor=True)
             contender = type(ledger).open(ledger.root, PROJECT)
@@ -1186,7 +1173,9 @@ def test_held_writer_refuses_changed_state_paths_before_write(
         with ledger.writer() as writer:
             path = _observe_path_replacement(path_metadata, ledger, kind)
             (pin,) = (pin for pin in writer._write_paths.pinned if pin.path == path)
-            assert not os.path.samestat(ledger_module.os.fstat(pin.fd), path.lstat())
+            assert not os.path.samestat(
+                ledger_module._filesystem.descriptor_info(pin.fd), path.lstat()
+            )
             snapshot = rows.history
             with pytest.raises(
                 ledger_module.LedgerError, match="Pinned private ledger path changed"
@@ -1498,8 +1487,7 @@ def test_distinct_project_can_write_while_first_uuid_guard_held(
     held = {}
     acquisitions = []
 
-    def flock(descriptor, flags):
-        assert flags == ledger_module.fcntl.LOCK_EX | ledger_module.fcntl.LOCK_NB
+    def flock(descriptor):
         identity = (descriptor.status.st_dev, descriptor.status.st_ino)
         if identity in held:
             raise BlockingIOError
@@ -1511,8 +1499,8 @@ def test_distinct_project_can_write_while_first_uuid_guard_held(
         if held.get(identity) is descriptor:
             del held[identity]
 
-    monkeypatch.setattr(ledger_module.fcntl, "flock", flock)
-    monkeypatch.setattr(ledger_module.os, "close", close)
+    monkeypatch.setattr(ledger_module._filesystem, "lock_lease", flock)
+    monkeypatch.setattr(ledger_module._filesystem, "close", close)
     with ledger.writer():
         other = type(ledger).initialize(other_root, OTHER_PROJECT)
         assert other.apply(sample_batch(other, types)) == 1
@@ -1611,8 +1599,7 @@ def test_distinct_apfs_alias_cannot_admit_a_second_writer(
     held = {}
     attempts = []
 
-    def flock(descriptor, operation):
-        assert operation == ledger_module.fcntl.LOCK_EX | ledger_module.fcntl.LOCK_NB
+    def flock(descriptor):
         identity = ledger_module._path_id(descriptor.status)
         attempts.append(descriptor.path)
         if identity in held:
@@ -1624,8 +1611,8 @@ def test_distinct_apfs_alias_cannot_admit_a_second_writer(
         if held.get(identity) is descriptor:
             del held[identity]
 
-    monkeypatch.setattr(ledger_module.fcntl, "flock", flock)
-    monkeypatch.setattr(ledger_module.os, "close", close)
+    monkeypatch.setattr(ledger_module._filesystem, "lock_lease", flock)
+    monkeypatch.setattr(ledger_module._filesystem, "close", close)
     with ledger.writer():
         other = ledger_module.Ledger.open(other_root, OTHER_PROJECT)
         assert other.identity.key_id != ledger.identity.key_id
