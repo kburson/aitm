@@ -37,3 +37,5 @@ Extend the calibrated Linux process observer to attribute Git's real executable 
 - [ ] Use exact independent review, candidate CI and landed trunk verification.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T08:01:20Z` and the exact landed tree.
