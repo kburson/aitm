@@ -234,12 +234,12 @@ def _safe_uv_cache(uv, directory, source, inspected_checkout, env):
 
 def _prepare(snapshot, directory, *, inspected_checkout=None):
     filesystem = _RUNTIME_FILESYSTEM
-    filesystem.create_runtime(directory)
+    runtime_directory = filesystem.create_runtime(directory)
     copy = _freeze(snapshot, directory / "source")
     # Nested pytest invocations keep their cache outside the captured source.
     entries = filesystem.link_pytest_caches(copy.root, directory, Path(_PRODUCT))
     copy = replace(copy, entries={**copy.entries, **entries})
-    observer, raw = filesystem.stage_observer(copy.root, Path(_OBSERVER), directory)
+    observer, raw = filesystem.stage_observer(copy, _OBSERVER, runtime_directory)
     runtime = _Runtime(
         copy,
         directory,

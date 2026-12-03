@@ -278,8 +278,9 @@ def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
 
         return observe
 
+    runtime_directory = SimpleNamespace(root=directory, identity=object())
     filesystem = SimpleNamespace(
-        create_runtime=record("create"),
+        create_runtime=record("create", runtime_directory),
         link_pytest_caches=record("caches", cache_paths),
         stage_observer=record("stage", (observer, raw)),
         uv_cache_directory=record("uv-cache", directory / "uv-cache"),
@@ -311,7 +312,11 @@ def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
     assert filesystem_calls == [
         ("create", (directory,), {}),
         ("caches", (source, directory, Path(_PRODUCT)), {}),
-        ("stage", (source, Path("tools/ci/pytest_evidence.py"), directory), {}),
+        (
+            "stage",
+            (runtime.source, "tools/ci/pytest_evidence.py", runtime_directory),
+            {},
+        ),
         ("uv-cache", (reported_cache, directory, source, checkout), {}),
         ("observer", (directory, observer), {}),
         ("observer", (directory, observer), {}),
@@ -329,6 +334,14 @@ def test_nested_pytest_cache_stays_outside_bound_source(tmp_path, monkeypatch):
     filesystem.start_invocation = refuse
     with pytest.raises(PermissionError, match="private task"):
         runtime.pytest("ci-helpers", ("tests/test_policy.py",), collect=False)
+    assert len(launches) == 3
+
+    def refuse_observer(*args):
+        raise local.Refusal("captured observer changed")
+
+    filesystem.stage_observer = refuse_observer
+    with pytest.raises(local.Refusal, match="captured observer changed"):
+        local._prepare(object(), directory, inspected_checkout=checkout)
     assert len(launches) == 3
 
 

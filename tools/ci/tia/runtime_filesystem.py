@@ -8,7 +8,13 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory, gettempdir
 
-from .filesystem import SnapshotFilesystem, SnapshotUncertain, _checked
+from .filesystem import SnapshotFilesystem, SnapshotUncertain, _checked, _Copy
+
+
+@dataclass(frozen=True)
+class RuntimeDirectory:
+    root: Path
+    identity: os.stat_result
 
 
 @dataclass(frozen=True)
@@ -48,8 +54,11 @@ class RuntimeFilesystem:
         with TemporaryDirectory(prefix=prefix, dir=root) as path:
             yield Path(path)
 
-    def create_runtime(self, directory: Path) -> None:
+    def create_runtime(self, directory: Path) -> RuntimeDirectory:
         directory.mkdir(mode=0o700)
+        with self._snapshots.checked_tree(directory) as tree:
+            tree.check_root()
+            return RuntimeDirectory(directory, os.fstat(tree.fd))
 
     def link_pytest_caches(
         self, root: Path, directory: Path, product: Path
@@ -75,16 +84,43 @@ class RuntimeFilesystem:
         return selected
 
     def stage_observer(
-        self, source: Path, path: Path, directory: Path
+        self, source: _Copy, path: str, runtime: RuntimeDirectory
     ) -> tuple[Path, bytes]:
-        raw = self._read_regular(source, path)
-        if raw is None:
-            raise OSError("runtime: cannot read bound pytest observer")
-        observer = directory / "observer" / "pytest_evidence.py"
-        observer.parent.mkdir(mode=0o700)
-        with observer.open("xb") as stream:
-            stream.write(raw)
-        return observer, raw
+        raw = self._snapshots.read_verified(source, (path,))[path]
+        name = "pytest_evidence.py"
+        directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        file_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+        with self._snapshots.checked_tree(runtime.root) as tree, ExitStack() as cleanup:
+            _checked(
+                os.path.samestat(runtime.identity, os.fstat(tree.fd)),
+                "copy-drift: runtime directory changed",
+            )
+            os.mkdir("observer", 0o700, dir_fd=tree.fd)
+            observer_directory = os.stat(
+                "observer", dir_fd=tree.fd, follow_symlinks=False
+            )
+            directory = os.open("observer", directory_flags, dir_fd=tree.fd)
+            cleanup.callback(os.close, directory)
+            _checked(
+                os.path.samestat(observer_directory, os.fstat(directory)),
+                "copy-drift: staged pytest observer changed",
+            )
+            descriptor = os.open(name, file_flags, 0o600, dir_fd=directory)
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(raw)
+                identity = os.fstat(stream.fileno())
+            _checked(
+                os.path.samestat(
+                    os.stat(name, dir_fd=directory, follow_symlinks=False), identity
+                )
+                and os.path.samestat(
+                    os.stat("observer", dir_fd=tree.fd, follow_symlinks=False),
+                    os.fstat(directory),
+                ),
+                "copy-drift: staged pytest observer changed",
+            )
+            tree.check_root()
+        return runtime.root / "observer" / name, raw
 
     def observer_bytes(self, directory: Path, observer: Path) -> bytes | None:
         return self._read_regular(directory, observer.relative_to(directory))

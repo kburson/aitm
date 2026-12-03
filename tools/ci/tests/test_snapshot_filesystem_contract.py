@@ -200,23 +200,57 @@ def test_tia_runtime_workspace_binds_observer_cache_and_receipt(tmp_path, monkey
     checkout = tmp_path / "checkout"
     checkout.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    filesystem = RuntimeFilesystem(SnapshotFilesystem())
+    snapshots = SnapshotFilesystem()
+    filesystem = RuntimeFilesystem(snapshots)
 
     with filesystem.scratch(checkout) as scratch:
         assert scratch.parent == cache.resolve()
         assert scratch.stat().st_mode & 0o777 == 0o700
         directory = scratch / "runtime"
-        filesystem.create_runtime(directory)
+        runtime = filesystem.create_runtime(directory)
         source = directory / "source"
         product = Path("packages/fixture")
-        (source / product).mkdir(parents=True)
         retained = source / product / ".pytest_cache"
-        retained.write_bytes(b"existing snapshot entry")
-        observer_path = Path("tools/ci/pytest_evidence.py")
+        observer_path = "tools/ci/pytest_evidence.py"
         source_file = source / observer_path
-        source_file.parent.mkdir(parents=True)
         raw = b"observer\r\n"
+        contents = {
+            os.fsencode(observer_path): raw,
+            os.fsencode(retained.relative_to(source)): b"existing snapshot entry",
+            b"packages/other/fixture.py": b"",
+        }
+        copy = snapshots.freeze(
+            SimpleNamespace(
+                entries=[
+                    SimpleNamespace(path=path, mode="100644") for path in contents
+                ],
+                read_content=contents.__getitem__,
+            ),
+            source,
+        )
+
+        source_file.write_bytes(b"replacement observer")
+        with pytest.raises(Refusal, match="changed"):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert not (directory / "observer").exists()
         source_file.write_bytes(raw)
+        source_file.chmod(0o755)
+        with pytest.raises(Refusal, match="changed"):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert not (directory / "observer").exists()
+        source_file.chmod(0o644)
+        moved_source = source.with_name("moved-source")
+        source.rename(moved_source)
+        source_file.parent.mkdir(parents=True)
+        source_file.write_bytes(raw)
+        with pytest.raises(Refusal, match="source root changed"):
+            filesystem.stage_observer(copy, observer_path, runtime)
+        assert not (directory / "observer").exists()
+        source_file.unlink()
+        source_file.parent.rmdir()
+        source_file.parent.parent.rmdir()
+        source.rmdir()
+        moved_source.rename(source)
 
         entries = filesystem.link_pytest_caches(source, directory, product)
         assert set(entries) == {b".pytest_cache"}
@@ -225,7 +259,30 @@ def test_tia_runtime_workspace_binds_observer_cache_and_receipt(tmp_path, monkey
         (link / "nodeids").write_bytes(b"nested pytest cache")
         assert (link.resolve() / "nodeids").read_bytes() == b"nested pytest cache"
         assert retained.read_bytes() == b"existing snapshot entry"
-        observer, staged = filesystem.stage_observer(source, observer_path, directory)
+        other = Path("packages/other")
+        entries = filesystem.link_pytest_caches(source, directory, other)
+        assert set(entries) == {b"packages/other/.pytest_cache"}
+        product_cache = source / other / ".pytest_cache"
+        assert product_cache.is_symlink()
+        assert product_cache.resolve() == directory / "pytest-cache-product"
+        (product_cache / "nodeids").write_bytes(b"product cache bytes")
+        assert (
+            directory / "pytest-cache-product/nodeids"
+        ).read_bytes() == b"product cache bytes"
+
+        destination = scratch / "staging-check"
+        bound_destination = filesystem.create_runtime(destination)
+        parked = destination.with_name("parked")
+        destination.rename(parked)
+        destination.mkdir()
+        with pytest.raises(Refusal, match="runtime directory changed"):
+            filesystem.stage_observer(copy, observer_path, bound_destination)
+        assert list(destination.iterdir()) == []
+        assert list(parked.iterdir()) == []
+
+        observer, staged = filesystem.stage_observer(copy, observer_path, runtime)
+        with pytest.raises(FileExistsError):
+            filesystem.stage_observer(copy, observer_path, runtime)
         assert staged == filesystem.observer_bytes(directory, observer) == raw
         observer.unlink()
         observer.symlink_to(source_file)
