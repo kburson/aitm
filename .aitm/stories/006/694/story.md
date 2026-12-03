@@ -42,3 +42,5 @@ Primary locations: .github/workflows/core-ci.yml, tools/ci, docs/platform-requir
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
 [Git witness and process-budget audit](plan/witness-roster.md). The grouped file-transport witnesses and aggregate exceed the accepted limits. Full platform accounting and remediation remain open.
+
+[Later transport and macOS observer probes](plan/file-transport-follow-up.md). Linux helper accounting and Windows NTFS accounting are delivered. Grouped limits and complete macOS accounting remain open.
