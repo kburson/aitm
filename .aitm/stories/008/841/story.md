@@ -26,3 +26,5 @@ Sub-issue of #695 within #642. Depends on #819. Follow the [accepted design](htt
 Read the existing checked-in issue-binding bytes through the selected regular-file adapter. Preserve schema, activation-floor and existing fail-closed handling. Reuse native regular-file custody and cover validation decisions with synthetic data. No live advisory probes.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T14:08:47Z` and the exact landed tree.
