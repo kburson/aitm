@@ -2310,8 +2310,10 @@ tools/ci/tests/test_ci_incident.py::test_competing_nominations_keep_exactly_one	
 tools/ci/tests/test_ci_incident.py::test_exact_failure_observation_keeps_original_authenticated_job	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_existing_public_directory_is_rejected	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_flush_only_current_warning_with_explicit_prior_failure	local-integration	yes	yes
+tools/ci/tests/test_ci_incident.py::test_incident_store_uses_selected_sqlite_transactions	fast-unit	yes	yes
 tools/ci/tests/test_ci_incident.py::test_incorrect_delivery_ack_remains_pending	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_inherited_failure_now_current_refreshes_exact_warning	local-integration	yes	yes
+tools/ci/tests/test_ci_incident.py::test_native_incident_sqlite_transaction_commit_busy_and_rollback	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_newer_pending_revokes_nomination_and_rejects_old_green	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_readback_failure_is_retained_until_confirmed	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_repeated_pending_does_not_change_incident_version	local-integration	yes	yes

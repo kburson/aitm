@@ -7,12 +7,12 @@ import re
 import sqlite3
 import stat
 import sys
-from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 import ci_advisory
+from ci_incident_sqlite import IncidentSQLite
 from verify_pr import digest, positive, require, timestamp
 
 SCHEMA = 1
@@ -144,10 +144,11 @@ class DirectorySink:
 
 
 class Store:
-    def __init__(self, database, provenance):
+    def __init__(self, database, provenance, *, transactions=None):
         require(provenance in {"live", "shadow"}, "invalid incident provenance")
         self.database = Path(database)
         self.provenance = provenance
+        self._transactions = IncidentSQLite() if transactions is None else transactions
         with self.transaction() as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS state "
@@ -178,19 +179,8 @@ class Store:
                 "(name TEXT PRIMARY KEY, body BLOB NOT NULL, delivered TEXT)"
             )
 
-    @contextmanager
     def transaction(self):
-        db = sqlite3.connect(self.database, timeout=15, isolation_level=None)
-        try:
-            db.execute("PRAGMA synchronous = FULL")
-            db.execute("BEGIN IMMEDIATE")
-            yield db
-            db.commit()
-        except BaseException:
-            db.rollback()
-            raise
-        finally:
-            db.close()
+        return self._transactions.transaction(self.database)
 
     @staticmethod
     def _load(db):
