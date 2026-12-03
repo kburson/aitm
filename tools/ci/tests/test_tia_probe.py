@@ -104,6 +104,7 @@ def test_missing_candidate_inventory_never_returns_a_list(
 
 def test_probe_worker_uses_private_temporary_directories(tmp_path, monkeypatch):
     import os
+    from types import SimpleNamespace
 
     inspected = tmp_path / "inspected"
     inspected.mkdir()
@@ -112,10 +113,10 @@ def test_probe_worker_uses_private_temporary_directories(tmp_path, monkeypatch):
         monkeypatch.setenv(key, str(inspected))
 
     def freeze(snapshot, root):
-        observer = root / local._OBSERVER
-        observer.parent.mkdir(parents=True)
-        observer.write_bytes(b"")
-        return local._Copy(root, frozenset(), {})
+        observer = SimpleNamespace(path=os.fsencode(local._OBSERVER), mode="100644")
+        return local._FILESYSTEM.freeze(
+            SimpleNamespace(entries=(observer,), read_content=lambda path: b""), root
+        )
 
     def capture(args, *, cwd, env):
         if list(args[1:3]) == ["cache", "dir"]:

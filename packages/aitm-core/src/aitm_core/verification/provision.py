@@ -1,10 +1,8 @@
 """Provision and verify clone-local environments from an applicable capture."""
 
 import json
-import os
 import platform
 import re
-import shutil
 import subprocess
 import sys
 import sysconfig
@@ -33,6 +31,7 @@ from aitm_core.verification.cache_filesystem import (
     ProvisionUnavailable as ProvisionUnavailable,
 )
 from aitm_core.verification.capture import capture_applicable
+from aitm_core.verification.uv import UV_INSTALLER, UvInstaller
 
 
 class ProvisionTools(AttemptFact):
@@ -88,22 +87,17 @@ class EnvironmentResult:
     reason: str | None = None
 
 
-def _tools(*, filesystem: CacheFilesystem = CACHE_FILESYSTEM) -> ProvisionTools:
-    selected = shutil.which("uv")
-    if selected is None:
-        raise ProvisionUnavailable("The installed uv tool is unavailable.")
-    installer = Path(selected).resolve(strict=True)
+def _tools(
+    *,
+    filesystem: CacheFilesystem = CACHE_FILESYSTEM,
+    installer: UvInstaller = UV_INSTALLER,
+) -> ProvisionTools:
+    uv = installer.installed()
     python = Path(sys.executable).resolve(strict=True)
-    version = subprocess.run(
-        (str(installer), "--version"),
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
     return ProvisionTools(
-        installer=str(installer),
-        installer_version=version,
-        installer_digest=filesystem.hash_file(installer),
+        installer=str(uv.path),
+        installer_version=uv.version,
+        installer_digest=filesystem.hash_file(uv.path),
         python=str(python),
         python_version=sys.version,
         python_digest=filesystem.hash_file(python),
@@ -192,6 +186,7 @@ def _identify(
     inputs: CapturedInputs,
     *,
     filesystem: CacheFilesystem = CACHE_FILESYSTEM,
+    installer: UvInstaller = UV_INSTALLER,
 ) -> EnvironmentIdentity:
     if not capture_applicable(installation, binding, policy, inputs):
         raise ProvisionUnavailable("The captured source, inputs or policy are stale.")
@@ -203,7 +198,7 @@ def _identify(
         lock_digest=lock,
         policy=inputs.manifest.policy,
         policy_digest=policy.source.digest,
-        tools=_tools(filesystem=filesystem),
+        tools=_tools(filesystem=filesystem, installer=installer),
     )
 
 
@@ -276,49 +271,6 @@ def _copy_installer(
     return False
 
 
-def _sync(
-    tools: ProvisionTools,
-    inputs: CapturedInputs,
-    environment: Path,
-    scratch: Path,
-    *,
-    offline: bool = False,
-):
-    env = {
-        "PATH": os.defpath,
-        "HOME": str(scratch),
-        "XDG_CONFIG_HOME": str(scratch),
-        "TMPDIR": str(scratch),
-        "UV_PROJECT_ENVIRONMENT": str(environment),
-        "UV_CACHE_DIR": str(scratch / "uv-cache"),
-    }
-    result = subprocess.run(
-        (
-            tools.installer,
-            "--no-config",
-            "sync",
-            "--locked",
-            "--no-build",
-            "--no-install-workspace",
-            "--no-editable",
-            "--no-python-downloads",
-            "--link-mode",
-            "copy",
-            "--python",
-            tools.python,
-            *(("--offline",) if offline else ()),
-        ),
-        cwd=inputs.source_directory,
-        env=env,
-        capture_output=True,
-        check=False,
-    )
-    if result.returncode:
-        raise ProvisionUnavailable(
-            "Locked uv provisioning failed for the captured dependencies."
-        )
-
-
 def _cached(
     cache: Path,
     identity: EnvironmentIdentity,
@@ -349,15 +301,28 @@ def validate_environment(
     prepared: PreparedEnvironment,
     *,
     filesystem: CacheFilesystem = CACHE_FILESYSTEM,
+    installer: UvInstaller = UV_INSTALLER,
 ) -> EnvironmentResult:
     """Check the exact published receipt and current copied inventory."""
     try:
         identity = _identify(
-            installation, binding, policy, inputs, filesystem=filesystem
+            installation,
+            binding,
+            policy,
+            inputs,
+            filesystem=filesystem,
+            installer=installer,
         )
         if (
             _cached(_cache(installation), identity, filesystem=filesystem) == prepared
-            and _identify(installation, binding, policy, inputs, filesystem=filesystem)
+            and _identify(
+                installation,
+                binding,
+                policy,
+                inputs,
+                filesystem=filesystem,
+                installer=installer,
+            )
             == identity
         ):
             return EnvironmentResult("ready", prepared)
@@ -376,19 +341,32 @@ def provision(
     *,
     offline: bool = False,
     filesystem: CacheFilesystem = CACHE_FILESYSTEM,
+    installer: UvInstaller = UV_INSTALLER,
 ) -> EnvironmentResult:
     """Reuse verified cache or run a permitted isolated locked installation."""
     staged = None
     try:
         identity = _identify(
-            installation, binding, policy, inputs, filesystem=filesystem
+            installation,
+            binding,
+            policy,
+            inputs,
+            filesystem=filesystem,
+            installer=installer,
         )
         cache = _cache(installation)
         marker = _receipt_path(cache, identity)
         with filesystem.lock(marker):
             cached = _cached(cache, identity, filesystem=filesystem)
             if (
-                _identify(installation, binding, policy, inputs, filesystem=filesystem)
+                _identify(
+                    installation,
+                    binding,
+                    policy,
+                    inputs,
+                    filesystem=filesystem,
+                    installer=installer,
+                )
                 != identity
             ):
                 raise ProvisionUnavailable(
@@ -414,15 +392,25 @@ def provision(
                     )
                 if (
                     _identify(
-                        installation, binding, policy, inputs, filesystem=filesystem
+                        installation,
+                        binding,
+                        policy,
+                        inputs,
+                        filesystem=filesystem,
+                        installer=installer,
                     )
                     != identity
                 ):
                     raise ProvisionUnavailable(
                         "The capture or tools changed before installation."
                     )
-                _sync(
-                    identity.tools, inputs, environment, scratch, offline=offline_only
+                installer.prepare_locked(
+                    Path(identity.tools.installer),
+                    Path(identity.tools.python),
+                    inputs.source_directory,
+                    environment,
+                    scratch,
+                    offline=offline_only,
                 )
                 if not offline_only and filesystem.is_directory(installer_cache):
                     try:
@@ -450,7 +438,14 @@ def provision(
                     # A verified environment may exist even when the tool cache cannot be retained.
                     installer_receipt = None
             if (
-                _identify(installation, binding, policy, inputs, filesystem=filesystem)
+                _identify(
+                    installation,
+                    binding,
+                    policy,
+                    inputs,
+                    filesystem=filesystem,
+                    installer=installer,
+                )
                 != identity
             ):
                 raise ProvisionUnavailable(

@@ -7,7 +7,7 @@ import stat
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
@@ -22,10 +22,10 @@ import pytest
 from test_ledger import _memory_ledger
 
 import aitm_usage
-from aitm_usage import cli, install, scopes, service
+from aitm_usage import cli, host_fs, install, scopes, service
 from aitm_usage import ledger as ledger_module
 from aitm_usage.export import export_as_of
-from aitm_usage.ledger import KEY_NAME, Ledger, LedgerIdentity
+from aitm_usage.ledger import KEY_NAME, Ledger, LedgerError, LedgerIdentity
 from aitm_usage.pricing import load_rate_card
 from aitm_usage.types import (
     CommandAcknowledgment,
@@ -140,6 +140,111 @@ def _bundle_bytes(path):
         for entry in path.rglob("*")
         if entry.is_file()
     }
+
+
+def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
+    from aitm_usage.backup import BackupError, backup, verify_backup
+    from aitm_usage.ledger import DATABASE_NAME, STORE_NAME
+
+    _, ledger, _ = project
+    bundle = tmp_path / "backup"
+    receipt = backup(ledger, bundle)
+    manifest = bundle / "manifest.json"
+    manifest_bytes = manifest.read_bytes()
+    stored = json.loads(manifest_bytes)["files"]
+    assert receipt.manifest_sha256 == hashlib.sha256(manifest_bytes).hexdigest()
+    for name in (DATABASE_NAME, KEY_NAME):
+        relative = f"{STORE_NAME}/{name}"
+        path = bundle / relative
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert stored[relative] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert verify_backup(bundle, ledger) == receipt
+
+    original = tmp_path / "original-manifest"
+    manifest.rename(original)
+    manifest.symlink_to(original)
+    with pytest.raises(BackupError, match="^Invalid private recovery backup$"):
+        verify_backup(bundle, ledger)
+    assert manifest.is_symlink()
+    assert original.read_bytes() == manifest_bytes
+
+
+def test_backup_verification_keeps_selected_descriptor_ownership(
+    project, tmp_path, monkeypatch
+):
+    from aitm_usage import backup as recovery
+
+    registration, ledger, _ = project
+    _add_anchor(registration, ledger, tmp_path, 979)
+    bundle = tmp_path / "backup"
+    receipt = recovery.backup(ledger, bundle)
+
+    native = host_fs.private_filesystem
+    filesystem = Mock(spec=host_fs.PrivateFilesystem, wraps=native)
+    tokens = iter(range(-1, -200, -1))
+    handles = {}
+
+    def issue(fd):
+        token = next(tokens)
+        handles[token] = fd
+        return token
+
+    def owned(token):
+        assert token in handles, (
+            f"descriptor was not opened by the selected adapter: {token}"
+        )
+        return handles[token]
+
+    def close(token):
+        native.close(owned(token))
+        del handles[token]
+
+    @contextmanager
+    def stream(token, opener):
+        try:
+            with opener(owned(token)) as file:
+                yield file
+        finally:
+            del handles[token]
+
+    filesystem.open_directory.side_effect = lambda path: issue(
+        native.open_directory(path)
+    )
+    filesystem.close.side_effect = close
+    filesystem.open_read_at.side_effect = lambda token, name: issue(
+        native.open_read_at(owned(token), name)
+    )
+    filesystem.create_file.side_effect = lambda path: issue(native.create_file(path))
+    filesystem.reader.side_effect = lambda token: stream(token, native.reader)
+    filesystem.writer.side_effect = lambda token: stream(token, native.writer)
+    filesystem.check_acl.side_effect = lambda target, *, ancestor: native.check_acl(
+        owned(target) if isinstance(target, int) else target, ancestor=ancestor
+    )
+    for name in ("descriptor_info", "entry_info", "list_entries", "sync"):
+        operation = getattr(native, name)
+        getattr(filesystem, name).side_effect = (
+            lambda token, *args, operation=operation: operation(owned(token), *args)
+        )
+
+    monkeypatch.setattr(recovery, "_filesystem", filesystem)
+    assert recovery.verify_backup(bundle, ledger) == receipt
+
+    opened = {item.args[0] for item in filesystem.open_directory.call_args_list}
+    assert opened == {
+        bundle,
+        bundle / recovery.STORE_NAME,
+        bundle / service.ANCHORS_NAME,
+    }
+    read_names = {item.args[1] for item in filesystem.open_read_at.call_args_list}
+    assert read_names == {
+        "manifest.json",
+        service.REGISTRATION_NAME,
+        recovery.DATABASE_NAME,
+        KEY_NAME,
+        f"{UUID(int=979)}.json",
+        f"{UUID(int=979)}.2.attested",
+    }
+    assert handles == {}
 
 
 def test_fixed_snapshot_restores_exact_authority_key_and_export(
@@ -1374,8 +1479,8 @@ def activation_policy(install_policy_ledger, runtime_receipt, monkeypatch, capsy
         recovery_records[name] = data
         return True
 
-    def remove_record(name, *, dir_fd):
-        assert dir_fd == pin.fd
+    def remove_record(parent, name):
+        assert parent == pin.fd
         del recovery_records[name]
 
     read_owned = install._read_owned
@@ -1413,9 +1518,10 @@ def activation_policy(install_policy_ledger, runtime_receipt, monkeypatch, capsy
     monkeypatch.setattr(install, "project_guard", lambda *_: nullcontext(pin))
     monkeypatch.setattr(install, "_lease", lambda *_: nullcontext(pin))
     monkeypatch.setattr(install, "_publish", publish_record)
-    monkeypatch.setattr(
-        install, "os", SimpleNamespace(unlink=remove_record, fsync=Mock())
-    )
+    filesystem = Mock(wraps=install._filesystem)
+    filesystem.unlink_entry_at.side_effect = remove_record
+    filesystem.sync.side_effect = lambda _: None
+    monkeypatch.setattr(install, "_filesystem", filesystem)
     monkeypatch.setattr(install._Agent, "write", write_plist)
     monkeypatch.setattr(
         install,
@@ -1497,7 +1603,9 @@ def test_unapproved_runtime_hook_never_executes(request, monkeypatch):
     invoke = Mock(side_effect=AssertionError("Unapproved runtime was probed"))
     monkeypatch.setattr(install, "_probe_runtime", probe)
     monkeypatch.setattr(install, "_open_parent", lambda path: nullcontext(path.parent))
-    monkeypatch.setattr(install, "os", SimpleNamespace(listdir=list_directory))
+    monkeypatch.setattr(
+        install, "_filesystem", SimpleNamespace(list_entries=list_directory)
+    )
     monkeypatch.setattr(install, "_run_python", invoke)
 
     with pytest.raises(
@@ -2112,6 +2220,91 @@ def test_launcher_verification_selects_exact_receipt_variant(runtime_receipt, le
     with pytest.raises(install.InstallError, match="unknown launcher"):
         install._read_runtime(case.ledger, case.directory)
     case.probe.assert_not_called()
+
+
+def test_installer_read_uses_selected_filesystem_and_rechecks_identity(monkeypatch):
+    path = Path("/virtual/installer/package.whl")
+    parent = 7
+    descriptor = 11
+    parents = {
+        ancestor: SimpleNamespace(
+            st_mode=stat.S_IFDIR | 0o755, st_uid=0, st_dev=2, st_ino=index
+        )
+        for index, ancestor in enumerate(reversed(path.parents), start=1)
+    }
+    metadata = SimpleNamespace(
+        st_mode=stat.S_IFREG | 0o600,
+        st_uid=19,
+        st_nlink=1,
+        st_dev=2,
+        st_ino=4,
+        st_mtime_ns=100,
+        st_ctime_ns=200,
+    )
+
+    def path_info(candidate):
+        if candidate not in parents:
+            raise FileNotFoundError(candidate)
+        return parents[candidate]
+
+    def opened_info(fd):
+        return {parent: parents[path.parent], descriptor: metadata}[fd]
+
+    def refuse_file_acl(target, *, ancestor=False):
+        if target == descriptor:
+            raise host_fs.HostFilesystemError("Unsafe installer fixture ACL")
+
+    filesystem = SimpleNamespace(
+        effective_uid=Mock(return_value=19),
+        path_info=Mock(side_effect=path_info),
+        open_directory=Mock(return_value=parent),
+        descriptor_info=Mock(side_effect=opened_info),
+        open_read_at=Mock(return_value=descriptor),
+        reader=Mock(side_effect=lambda _fd: BytesIO(b"wheel bytes")),
+        entry_info=Mock(return_value=metadata),
+        check_acl=Mock(),
+        close=Mock(),
+    )
+    monkeypatch.setattr(install, "_filesystem", filesystem)
+
+    assert install._read_owned(path, private=True, limit=11) == b"wheel bytes"
+    filesystem.open_directory.assert_called_once_with(path.parent)
+    filesystem.open_read_at.assert_called_once_with(parent, path.name)
+    filesystem.reader.assert_called_once_with(descriptor)
+    filesystem.entry_info.assert_called_once_with(parent, path.name)
+    filesystem.close.assert_called_once_with(parent)
+    for ancestor in parents:
+        filesystem.path_info.assert_any_call(ancestor)
+        filesystem.check_acl.assert_any_call(ancestor, ancestor=True)
+    filesystem.check_acl.assert_any_call(descriptor, ancestor=False)
+
+    filesystem.effective_uid.return_value = 20
+    with pytest.raises(LedgerError, match="Unsafe private ledger path"):
+        install._read_owned(path, private=True, limit=11)
+    filesystem.effective_uid.return_value = 19
+
+    filesystem.check_acl.side_effect = refuse_file_acl
+    with pytest.raises(LedgerError, match="Unsafe installer fixture ACL"):
+        install._read_owned(path, private=True, limit=11)
+    filesystem.check_acl.side_effect = None
+
+    filesystem.entry_info.return_value = SimpleNamespace(
+        **{**vars(metadata), "st_ino": 5}
+    )
+    with pytest.raises(install.InstallError, match="Runtime input changed"):
+        install._read_owned(path, private=True, limit=11)
+
+    filesystem.open_read_at.side_effect = FileNotFoundError
+    assert install._read_owned(path, private=True, limit=11) is None
+    assert filesystem.close.call_count == 5
+
+    parents[path.parent].st_mode = stat.S_IFDIR | 0o700
+    parents[path.parent].st_uid = 19
+    with install._pin_directory(path.parent, filesystem=filesystem) as pin:
+        assert pin.fd == parent
+        filesystem.check_acl.assert_any_call(parent, ancestor=False)
+        filesystem.path_info.assert_any_call(path.parent)
+    assert filesystem.close.call_count == 6
 
 
 def test_installed_runtime_checks_interpreter_digest_before_any_execution(

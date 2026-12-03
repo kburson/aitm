@@ -5,7 +5,6 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
-from tempfile import TemporaryDirectory
 
 from aitm_core.documents import _GENERATED_KEYS, _parse, rewrite_metadata
 from aitm_core.models.attempts import BindingPurpose
@@ -42,6 +41,7 @@ from aitm_core.reviews.turns import (
     complete_review,
 )
 from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.objects import GitCommandError
 from aitm_core.store.sync import _pin
 from aitm_core.store.validation import PlanningPath, classify_planning_path
@@ -135,10 +135,10 @@ def _originals(
             raise ReviewError("native provenance for a capped review is unsupported")
         # Capped evidence carries no policy receipt. Replay the exact originals
         # before recording it, including the claimed cap and the final bytes.
-        with TemporaryDirectory(prefix="aitm-capped-review-") as folder:
+        with BUNDLE_FILESYSTEM.review_scratch(prefix="aitm-capped-review-") as folder:
             for name, raw in originals.items():
-                (Path(folder) / name).write_bytes(raw)
-            observed = reconstruct_bundle(folder)
+                BUNDLE_FILESYSTEM.write(folder, name, raw, mode=0o644)
+            observed = reconstruct_bundle(folder, filesystem=BUNDLE_FILESYSTEM)
         if replace(observed, originals=record.originals) != record:
             raise ReviewError("capped review does not match the retained byte chain")
         for index, round_ in enumerate(record.rounds, 1):
