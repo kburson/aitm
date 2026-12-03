@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 660
 title: "[External adapters F03] Isolate Core capture and review file access"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/660"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [658]
 created: "2026-12-02T14:36:52Z"
-updated: "2026-12-03T04:35:58Z"
+updated: "2026-12-03T09:45:00Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-core/src/aitm_core/verification/capture.py, pac
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
