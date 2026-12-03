@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 778
 title: "[External adapters F05 follow-up] Route Usage transcript snapshot reads through the filesystem adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/778"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [772]
 created: "2026-12-03T07:08:45Z"
-updated: "2026-12-03T08:33:54Z"
+updated: "2026-12-03T08:39:04Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
