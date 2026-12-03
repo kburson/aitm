@@ -299,9 +299,15 @@ class _PinnedPath:
             _check_acl(self.fd, filesystem=self.filesystem)
         except OSError:
             raise LedgerError("Private ledger descriptor is unavailable") from None
-        if self.identities[-1] != _path_id(info) or self.identities != _validated_path(
-            self.path, directory=self.directory, filesystem=self.filesystem
-        ):
+        if self.identities[-1] != _path_id(info):
+            raise LedgerError("Pinned private ledger path changed")
+        if self.filesystem is None:
+            current = _validated_path(self.path, directory=self.directory)
+        else:
+            current = _validated_path(
+                self.path, directory=self.directory, filesystem=self.filesystem
+            )
+        if self.identities != current:
             raise LedgerError("Pinned private ledger path changed")
 
 
@@ -309,8 +315,12 @@ class _PinnedPath:
 def _pin_directory(
     path: Path, *, filesystem: PrivateFilesystem | None = None
 ) -> Iterator[_PinnedPath]:
-    selected = _filesystem if filesystem is None else filesystem
-    identities = _validated_path(path, directory=True, filesystem=filesystem)
+    if filesystem is None:
+        selected = _filesystem
+        identities = _validated_path(path, directory=True)
+    else:
+        selected = filesystem
+        identities = _validated_path(path, directory=True, filesystem=selected)
     try:
         fd = selected.open_directory(path)
     except (OSError, HostFilesystemError):
