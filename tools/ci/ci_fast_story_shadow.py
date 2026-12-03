@@ -12,6 +12,7 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Protocol
 
 from ci_advisory import REPO, REPOSITORY_ID, TARGET
 from path_map import TrustedGit
@@ -103,34 +104,71 @@ def phase_evidence(document, expected, child_labels):
     return outcomes
 
 
-def verify_admission_signature(raw, signature):
-    with TemporaryDirectory(prefix="aitm-shadow-review-") as directory:
-        folder = Path(directory)
-        signers = folder / "allowed-signers"
-        signers.write_text(f"{PRINCIPAL} {SIGNER.strip()}\n")
-        detached = folder / "manifest.sig"
-        detached.write_bytes(signature)
-        result = subprocess.run(
-            [
-                "/usr/bin/ssh-keygen",
-                "-Y",
-                "verify",
-                "-f",
-                str(signers),
-                "-I",
-                PRINCIPAL,
-                "-n",
-                NAMESPACE,
-                "-s",
-                str(detached),
-            ],
-            input=raw,
-            capture_output=True,
-        )
-    require(result.returncode == 0, "independent admission signature is invalid")
+class SSHSignatureVerifier(Protocol):
+    def verify(
+        self,
+        raw: bytes,
+        signature: bytes,
+        *,
+        principal: str,
+        signer: str,
+        namespace: str,
+    ) -> bool: ...
 
 
-def admission_from_planning(github, planning_commit):
+class NativeSSHSignatureVerifier:
+    """Verify detached signatures with the host SSH runtime and private scratch."""
+
+    def verify(
+        self,
+        raw: bytes,
+        signature: bytes,
+        *,
+        principal: str,
+        signer: str,
+        namespace: str,
+    ) -> bool:
+        with TemporaryDirectory(prefix="aitm-shadow-review-") as directory:
+            folder = Path(directory)
+            signers = folder / "allowed-signers"
+            signers.write_bytes(f"{principal} {signer.strip()}\n".encode())
+            detached = folder / "manifest.sig"
+            detached.write_bytes(signature)
+            result = subprocess.run(
+                [
+                    "/usr/bin/ssh-keygen",
+                    "-Y",
+                    "verify",
+                    "-f",
+                    str(signers),
+                    "-I",
+                    principal,
+                    "-n",
+                    namespace,
+                    "-s",
+                    str(detached),
+                ],
+                input=raw,
+                capture_output=True,
+            )
+        return result.returncode == 0
+
+
+def verify_admission_signature(
+    raw: bytes, signature: bytes, *, verifier: SSHSignatureVerifier | None = None
+) -> None:
+    selected = NativeSSHSignatureVerifier() if verifier is None else verifier
+    require(
+        selected.verify(
+            raw, signature, principal=PRINCIPAL, signer=SIGNER, namespace=NAMESPACE
+        ),
+        "independent admission signature is invalid",
+    )
+
+
+def admission_from_planning(
+    github, planning_commit, *, verifier: SSHSignatureVerifier | None = None
+):
     require(digest(planning_commit), "invalid planning revision")
     branch = github.document("branches/planning")
     require(
@@ -149,7 +187,7 @@ def admission_from_planning(github, planning_commit):
     entries = tree_entries(github, tree)
     raw = blob(github, regular_blob(entries, f"{PLAN}/shadow-admission.json"))
     signed = blob(github, regular_blob(entries, f"{PLAN}/shadow-admission.json.sig"))
-    verify_admission_signature(raw, signed)
+    verify_admission_signature(raw, signed, verifier=verifier)
     review = blob(github, regular_blob(entries, f"{PLAN}/shadow-admission-review.md"))
     return reviewed_tuple(json.loads(raw), review)
 
@@ -357,7 +395,9 @@ def execute(root, work, tested):
     }
 
 
-def run(github, root, work, planning_commit):
+def run(
+    github, root, work, planning_commit, *, verifier: SSHSignatureVerifier | None = None
+):
     require(
         os.environ.get("GITHUB_REPOSITORY") == REPO
         and os.environ.get("GITHUB_REF") == f"refs/heads/{TARGET}"
@@ -366,7 +406,7 @@ def run(github, root, work, planning_commit):
         == f"{REPO}/{PATH}@refs/heads/{TARGET}",
         "untrusted shadow workflow route",
     )
-    subject = admission_from_planning(github, planning_commit)
+    subject = admission_from_planning(github, planning_commit, verifier=verifier)
     verify_live_subject(github, subject)
     reader = TrustedGit(root)
     require(
@@ -401,14 +441,16 @@ def run(github, root, work, planning_commit):
     }
 
 
-def main():
+def main(*, verifier: SSHSignatureVerifier | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("admission")
     parser.add_argument("work", type=Path)
     parser.add_argument("receipt", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    decision = run(EvidenceGitHub(REPO), root, args.work, args.admission)
+    decision = run(
+        EvidenceGitHub(REPO), root, args.work, args.admission, verifier=verifier
+    )
     args.receipt.write_text(json.dumps(decision, indent=2, sort_keys=True) + "\n")
     print(
         f"Fast story shadow for PR {decision['subject']['pr']} returned {decision['mode']}"
