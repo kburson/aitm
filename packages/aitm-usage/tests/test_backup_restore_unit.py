@@ -140,6 +140,7 @@ def queue(monkeypatch):
                 )
             )
         ),
+        raising=False,
     )
     monkeypatch.setattr(Ledger, "as_of", live_view)
     monkeypatch.setattr(Ledger, "command_receipt", read_receipt)

@@ -67,7 +67,11 @@ def _lifecycle_cli(root, monkeypatch, capsys):
 
 @pytest.fixture
 def project(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr("aitm_usage.ledger._control_root", lambda: tmp_path / "control")
+    monkeypatch.setattr(
+        host_fs.private_filesystem,
+        "account_control_root",
+        lambda _: tmp_path / "control",
+    )
     root = tmp_path / "project state"
     sources, checkout = tmp_path / "sources", tmp_path / "checkout"
     sources.mkdir()
@@ -142,13 +146,50 @@ def _bundle_bytes(path):
     }
 
 
-def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
+def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path, monkeypatch):
+    from aitm_usage import backup as recovery
     from aitm_usage.backup import BackupError, backup, verify_backup
     from aitm_usage.ledger import DATABASE_NAME, STORE_NAME
 
-    _, ledger, _ = project
+    registration, ledger, _ = project
+    command = _add_anchor(registration, ledger, tmp_path, 980)
     bundle = tmp_path / "backup"
-    receipt = backup(ledger, bundle)
+    native = host_fs.private_filesystem
+    directories = {}
+    reads = []
+
+    def open_directory(path):
+        fd = native.open_directory(path)
+        directories[fd] = path
+        return fd
+
+    def open_read_at(directory, name):
+        reads.append((directories[directory], name))
+        return native.open_read_at(directory, name)
+
+    filesystem = Mock(
+        wraps=native,
+        account_control_root=Mock(return_value=tmp_path / "control"),
+        open_directory=open_directory,
+        open_read_at=open_read_at,
+    )
+    with monkeypatch.context() as selected:
+        selected.setattr(recovery, "_filesystem", object())
+        selected.setattr(ledger_module, "_filesystem", object())
+        selected.setattr(scopes, "_filesystem", object())
+        receipt = backup(ledger, bundle, filesystem=filesystem)
+
+    staged_reads = {
+        name
+        for path, name in reads
+        if path.name == "snapshot" or path.parent.name == "snapshot"
+    }
+    assert {
+        service.REGISTRATION_NAME,
+        f"{command.command_id}.json",
+        f"{command.command_id}.2.attested",
+    } <= staged_reads
+    assert filesystem.account_control_root.called
     manifest = bundle / "manifest.json"
     manifest_bytes = manifest.read_bytes()
     stored = json.loads(manifest_bytes)["files"]
@@ -159,6 +200,79 @@ def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path):
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
         assert stored[relative] == hashlib.sha256(path.read_bytes()).hexdigest()
     assert verify_backup(bundle, ledger) == receipt
+
+    occupied = tmp_path / "competing-backup"
+
+    def occupy_before_publish(source_fd, source, target_fd, target):
+        if source == "snapshot":
+            assert target == occupied.name
+            occupied.mkdir(mode=0o700)
+            (occupied / "winner").write_bytes(b"competing publisher")
+        return native.publish_noreplace(source_fd, source, target_fd, target)
+
+    filesystem = Mock(wraps=native, publish_noreplace=occupy_before_publish)
+    with pytest.raises(BackupError, match="^Unable to publish private backup$"):
+        backup(ledger, occupied, filesystem=filesystem)
+    assert set(occupied.iterdir()) == {occupied / "winner"}
+    assert (occupied / "winner").read_bytes() == b"competing publisher"
+    assert not list(tmp_path.glob(".usage-backup-*"))
+
+    unrelated = tmp_path / "unrelated-data"
+    unrelated.mkdir(mode=0o700)
+    (unrelated / "keep").write_bytes(b"unrelated bytes")
+    alias = tmp_path / "unrelated-link"
+    alias.symlink_to(unrelated, target_is_directory=True)
+    parent = native.open_directory(tmp_path)
+    staging = native.open_directory(bundle)
+    try:
+        for entry in (unrelated, alias):
+            identity = entry.lstat()
+            with pytest.raises(
+                host_fs.HostFilesystemError, match="staging directory changed"
+            ):
+                native._retire_staging_directory(parent, entry.name, staging)
+            assert os.path.samestat(identity, entry.lstat())
+            assert (unrelated / "keep").read_bytes() == b"unrelated bytes"
+    finally:
+        native.close(staging)
+        native.close(parent)
+    assert not list(tmp_path.glob(".retiring-*"))
+
+    scratch = tmp_path / "retired-work"
+    scratch.mkdir(mode=0o700)
+    (scratch / "owned").mkdir(mode=0o700)
+    (scratch / "owned" / "discard").write_bytes(b"owned scratch bytes")
+    cleaned = native._clear_staging_contents
+    incoming = tmp_path / "incoming"
+    incoming.mkdir(mode=0o700)
+    (incoming / "keep").write_bytes(b"replacement bytes")
+    incoming_identity = incoming.stat()
+    staging = native.open_directory(scratch)
+    parent = native.open_directory(tmp_path)
+
+    def change_quarantine_entry(descriptor):
+        if descriptor == staging:
+            (quarantine,) = tmp_path.glob(".retiring-*")
+            quarantined = quarantine / "entry"
+            quarantined.rename(quarantine / "original")
+            incoming.rename(quarantined)
+        cleaned(descriptor)
+
+    try:
+        with monkeypatch.context() as selected:
+            selected.setattr(native, "_clear_staging_contents", change_quarantine_entry)
+            with pytest.raises(
+                host_fs.HostFilesystemError, match="staging directory changed"
+            ):
+                native._retire_staging_directory(parent, scratch.name, staging)
+    finally:
+        native.close(parent)
+        native.close(staging)
+
+    (quarantine,) = tmp_path.glob(".retiring-*")
+    assert not list((quarantine / "original").iterdir())
+    assert os.path.samestat(incoming_identity, (quarantine / "entry").stat())
+    assert (quarantine / "entry" / "keep").read_bytes() == b"replacement bytes"
 
     original = tmp_path / "original-manifest"
     manifest.rename(original)
@@ -916,7 +1030,7 @@ def test_backup_and_restore_reject_inherited_acl(project, tmp_path, grant_extra_
     with pytest.raises(
         BackupError, match="Invalid private backup source or destination"
     ):
-        backup(ledger, target)
+        backup(ledger, target, filesystem=ledger_module._filesystem)
     assert not target.exists()
 
     bundle = tmp_path / "backup"
@@ -1836,11 +1950,13 @@ def test_backup_refuses_output_inside_replaceable_store(
     stage = Mock(side_effect=AssertionError("contained output reached backup staging"))
     monkeypatch.setattr(recovery, "_pin_directory", pin)
     monkeypatch.setattr(recovery, "_validated_path", ancestry)
-    monkeypatch.setattr(recovery, "TemporaryDirectory", stage)
+    filesystem = Mock(wraps=host_fs.private_filesystem, staging_directory_at=stage)
     with pytest.raises(recovery.BackupError, match="overlaps"):
-        recovery.backup(ledger, directory)
-    pin.assert_called_once_with(store)
-    ancestry.assert_called_once_with(directory, directory=True, allow_missing=True)
+        recovery.backup(ledger, directory, filesystem=filesystem)
+    pin.assert_called_once_with(store, filesystem=filesystem)
+    ancestry.assert_called_once_with(
+        directory, directory=True, allow_missing=True, filesystem=filesystem
+    )
     stage.assert_not_called()
 
 
@@ -1874,9 +1990,9 @@ def test_backup_refuses_store_through_physical_path_alias(
     )
     stage = Mock(side_effect=AssertionError("aliased store reached backup staging"))
     monkeypatch.setattr(recovery, "_pin_directory", Mock(return_value=nullcontext(pin)))
-    monkeypatch.setattr(recovery, "TemporaryDirectory", stage)
+    filesystem = Mock(wraps=host_fs.private_filesystem, staging_directory_at=stage)
     with pytest.raises(recovery.BackupError, match="overlaps"):
-        recovery.backup(ledger, destination)
+        recovery.backup(ledger, destination, filesystem=filesystem)
     assert not destination.exists()
     stage.assert_not_called()
 
