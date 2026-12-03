@@ -26,3 +26,5 @@ Part of #642 and required for #695. Depends on #763. Follow the [accepted design
 Route Workspace lookup and entity enumeration through the existing selected filesystem. Preserve missing, mismatch, active entity and exact proof handling. Keep native confined file coverage and add a fake-backed regression for selection.
 
 [Independent source review](plan/source-review.md).
+
+[Delivery sign-off](retro/delivery.md) records the trunk CI gate at `2026-12-03T12:54:28Z` and the exact landed tree.
