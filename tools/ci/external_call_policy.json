@@ -151,7 +151,6 @@
     ["packages/aitm-core/src/aitm_core/verification/capture.py", "_outside_worktrees", "git", "6e2f99d7986551103c03670fa3e7cc8f88500cafdd0721b38054c5205434b988"],
     ["packages/aitm-core/src/aitm_core/verification/capture.py", "_source", "git", "79ec12746a1e578fcf63e20fd532751e357dba9123ff913fa5e0cde461add67c"],
     ["packages/aitm-core/src/aitm_core/verification/capture.py", "_tracked", "git", "7b7ede99c132fddfa2a545002517e5d85ea330aa7440ca561ae1a83bd7fce5ed"],
-    ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read", "git", "4ddd04781f7ccdff7e2334fefb5be37c69ac3461070f8c302a2fb1c41fcb2f98"],
     ["packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py", "_remote_tip", "git", "c5e18d1cff2dc73ba45a0d1f4cac8d1fae9c3a6fad1b12bc005a08b501ec6470"],
     ["packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py", "_require_ancestor", "git", "2a0f90aef5e207eeab467ea105e24315ea7748360e8baa8a0792a26c672efc4d"],
     ["packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py", "prepare_report_registration", "git", "4d1c49c1a624993911c09cf53f22a3704e53d072f4cf9aff8bb360501c5c5483"],
@@ -188,7 +187,10 @@
     ["tools/story_dashboard/snapshot.py", "external_output_path", "git", "7e0f5270d8c71f700f6715aab247575afef5caa56dd0e427a07807cb8478b749"],
     ["tools/story_dashboard/snapshot.py", "external_output_path", "git", "ce55b74cedd072c9af7f5b25e63b297c088abe9b1a3057ccd0dda7312541161c"]
   ],
-  "adapters": [{"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."}],
+  "adapters": [
+    {"boundary": ["packages/aitm-core/src/aitm_core/store/objects.py", "Repository._run", "git"], "reason": "Concrete Core repository adapter owns selection and execution of the Git process."},
+    {"boundary": ["packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py", "PinnedTree._read", "git"], "reason": "Usage PinnedTree owns the selected offline Git process for exact immutable evidence reads."}
+  ],
   "runner": [
     {"site": [".github/workflows/ci.yml", "collect-evidence/custody", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},
     {"site": [".github/workflows/ci.yml", "file-checks/Check tracked files and external call policy", "git", "4af937df642f22010f3f8540d707a2916978b21738d46b1299c6dd24d953fdee"], "reason": "Check that runner checkout matches the GitHub workflow identity."},

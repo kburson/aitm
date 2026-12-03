@@ -1,9 +1,12 @@
 import json
 import os
+import shutil
 import subprocess
+import sys
+import zlib
 from dataclasses import replace
 from datetime import UTC, datetime
-from hashlib import sha256
+from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -244,6 +247,10 @@ def test_pin_bounds_recursive_path_stream(monkeypatch):
     commit = pin(repo)
     coordinate = SimpleNamespace(repository=repo.path, commit=commit)
     listing = ("ls-tree", "-rz", "--name-only", commit, "--", STORY)
+    executable = repo.path / "alternate git"
+    monkeypatch.setenv("GIT_DIR", "/foreign")
+    monkeypatch.setenv("GIT_TRACE2_EVENT", "/foreign/trace")
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "https:ssh")
     pipes = {}
     listing_reads = []
     killed = []
@@ -274,13 +281,20 @@ def test_pin_bounds_recursive_path_stream(monkeypatch):
             self.status = -9
 
     def popen(command, *, env, stdin, stdout, stderr):
-        assert command[:3] == ["git", "-C", str(repo.path)]
+        assert command[:3] == [str(executable), "-C", str(repo.path)]
         assert (stdin, stdout, stderr) == (
             subprocess.DEVNULL,
             subprocess.PIPE,
             subprocess.DEVNULL,
         )
-        assert env["GIT_LITERAL_PATHSPECS"] == "1"
+        assert {key: value for key, value in env.items() if key.startswith("GIT_")} == {
+            "GIT_NO_REPLACE_OBJECTS": "1",
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_ALLOW_PROTOCOL": "",
+            "GIT_LITERAL_PATHSPECS": "1",
+        }
         args = tuple(command[3:])
         raw = repo.response(coordinate, *args, limit=4096)
         fd = len(pipes)
@@ -294,23 +308,92 @@ def test_pin_bounds_recursive_path_stream(monkeypatch):
         return reader.read(size)
 
     monkeypatch.setattr(
-        pinned_inputs,
-        "subprocess",
-        SimpleNamespace(
-            Popen=popen,
-            DEVNULL=subprocess.DEVNULL,
-            PIPE=subprocess.PIPE,
-            TimeoutExpired=subprocess.TimeoutExpired,
-        ),
-    )
-    monkeypatch.setattr(
         pinned_inputs, "os", SimpleNamespace(environ=os.environ, read=read_pipe)
     )
     monkeypatch.setattr(pinned_inputs, "_MAX_INPUT_TOTAL", 1)
     with pytest.raises(EffortError, match="listing exceeds"):
-        pinned_inputs.PinnedTree(repo.path, commit).paths(STORY)
+        pinned_inputs.PinnedTree(
+            repo.path, commit, git_executable=executable, start_process=popen
+        ).paths(STORY)
     assert listing_reads == [2]
     assert killed == [listing]
+
+
+def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
+    search_path = "/usr/bin" if sys.platform == "darwin" else None
+    git = shutil.which("git", path=search_path)
+    assert git is not None
+    executable = Path(git).absolute()
+
+    metadata = tmp_path / ".git"
+    (metadata / "objects").mkdir(parents=True)
+    (metadata / "refs" / "heads").mkdir(parents=True)
+    (metadata / "HEAD").write_bytes(b"ref: refs/heads/trunk\n")
+    (metadata / "config").write_bytes(
+        b"[core]\nrepositoryformatversion = 0\nbare = false\n"
+    )
+
+    def seed(kind, body):
+        content = kind + b" " + str(len(body)).encode() + b"\0" + body
+        oid = sha1(content).hexdigest()
+        folder = metadata / "objects" / oid[:2]
+        folder.mkdir(exist_ok=True)
+        (folder / oid[2:]).write_bytes(zlib.compress(content))
+        return oid
+
+    exact = b"\x00\xfffirst\r\nsecond\n"
+    path = "reports/[draft].bin"
+    blob = seed(b"blob", exact)
+    subtree = seed(b"tree", b"100644 [draft].bin\0" + bytes.fromhex(blob))
+    tree = seed(b"tree", b"40000 reports\0" + bytes.fromhex(subtree))
+    fixture = b"Fixture <fixture@example.invalid> 1795622400 +0000"
+    commit = seed(
+        b"commit",
+        b"tree "
+        + tree.encode()
+        + b"\nauthor "
+        + fixture
+        + b"\ncommitter "
+        + fixture
+        + b"\n\nfixture\n",
+    )
+    (metadata / "refs" / "heads" / "trunk").write_bytes(commit.encode() + b"\n")
+
+    working = tmp_path / path
+    working.parent.mkdir()
+    working.write_bytes(b"uncommitted workspace bytes")
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "wrong repository"))
+    trace = tmp_path / "git-trace.jsonl"
+
+    def start_process(command, *, env, **kwargs):
+        return subprocess.Popen(
+            command,
+            env=env
+            | {
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_TRACE2_EVENT": str(trace),
+            },
+            **kwargs,
+        )
+
+    pinned = pinned_inputs.PinnedTree(
+        tmp_path, commit, git_executable=executable, start_process=start_process
+    )
+    assert pinned.read(path) == exact
+    assert pinned.read("reports/missing.bin", optional=True) is None
+    assert working.read_bytes() == b"uncommitted workspace bytes"
+    events = [json.loads(line) for line in trace.read_bytes().splitlines()]
+    starts = [event["argv"][3] for event in events if event["event"] == "start"]
+    assert starts == [
+        "rev-parse",
+        "ls-tree",
+        "ls-tree",
+        "cat-file",
+        "cat-file",
+        "ls-tree",
+    ]
+    assert not any(event["event"] == "child_start" for event in events)
 
 
 @pytest.mark.parametrize(

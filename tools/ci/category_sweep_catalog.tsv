@@ -3107,6 +3107,7 @@ packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_fork_and_c
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[False-True-False-coverage-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[True-False-False-coverage-file-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[True-True-True-coverage-digest-mismatch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_native_pinned_git_reads_exact_bytes	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_new_pin_withdrawal_removes_older_visible_attempt	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_bounds_recursive_path_stream	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[path]	fast-unit	yes	yes

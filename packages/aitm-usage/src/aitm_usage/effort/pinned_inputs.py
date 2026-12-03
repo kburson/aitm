@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from hashlib import sha256
@@ -40,11 +41,24 @@ def _matches(value: object, pattern: re.Pattern) -> bool:
 class PinnedTree:
     """Read bounded regular blobs from an exact Git commit without a checkout."""
 
-    def __init__(self, repository: Path, commit: str):
+    def __init__(
+        self,
+        repository: Path,
+        commit: str,
+        *,
+        git_executable: Path | None = None,
+        start_process: Callable[..., subprocess.Popen[bytes]] | None = None,
+    ):
         if not _matches(commit, _FULL_COMMIT):
             raise EffortError("Expected a full immutable Git commit ID")
         self.repository = repository
         self.commit = commit
+        self._git_executable = (
+            str(git_executable) if git_executable is not None else "git"
+        )
+        self._start_process = (
+            subprocess.Popen if start_process is None else start_process
+        )
         self.total = 0
         self._entries: dict[str, tuple[bytes, str] | None] = {}
         self._env = {
@@ -137,7 +151,7 @@ class PinnedTree:
         return tuple(data.split(b"\0")[:-1])
 
     def _read(self, *args: str, limit: int, operation: str = "Git read") -> bytes:
-        command = ["git", "-C", str(self.repository), *args]
+        command = [self._git_executable, "-C", str(self.repository), *args]
         deadline = monotonic() + _GIT_TIMEOUT
 
         def read_pipe(pipe):
@@ -150,7 +164,7 @@ class PinnedTree:
             raise EffortError(f"Pinned {operation} exceeds read limits")
 
         with (
-            subprocess.Popen(
+            self._start_process(
                 command,
                 env=self._env,
                 stdin=subprocess.DEVNULL,
