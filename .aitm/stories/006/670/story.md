@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 670
 title: "[External adapters H04] Route board GraphQL writes through typed operations"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/670"
 parent: 642
 children: []
 blocking: [676]
 blocked-by: [669]
 created: "2026-12-02T14:36:59Z"
-updated: "2026-12-03T06:50:16Z"
+updated: "2026-12-03T06:54:10Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
