@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 669
 title: "[External adapters H03] Route board issue and relationship reads through GraphQL operations"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/669"
 parent: 642
 children: []
 blocking: [670, 676]
 blocked-by: [667]
 created: "2026-12-02T14:36:58Z"
-updated: "2026-12-03T04:21:21Z"
+updated: "2026-12-03T04:28:17Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
