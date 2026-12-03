@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from graphlib import CycleError, TopologicalSorter
 from heapq import heapify, heappop, heappush
-from importlib.metadata import version
 from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
@@ -21,6 +21,10 @@ from aitm_core.ext.api import (
     ProducerRef,
 )
 from aitm_core.providers.githost import GitHostProvider
+
+if TYPE_CHECKING:
+    from aitm_core.ext.discovery import ExtensionRuntime
+
 
 type Capability = CapabilitySlot | DirectiveRegistration
 
@@ -250,13 +254,17 @@ def load_extensions(
     installed: Iterable[Extension] | None = None,
     *,
     builtins: Iterable[Capability] = (),
+    runtime: "ExtensionRuntime | None" = None,
 ) -> Registry:
     """Validate declarations and resolve their committed selection."""
-    if installed is None:
-        from aitm_core.ext.discovery import installed_declarations
+    from aitm_core.ext.discovery import PYTHON_ENTRY_POINTS, installed_declarations
 
-        installed = installed_declarations()
-    core = Version(version("aitm-core"))
+    if installed is None:
+        installed = (
+            installed_declarations() if runtime is None else runtime.declarations()
+        )
+    source = PYTHON_ENTRY_POINTS if runtime is None else runtime
+    core = Version(source.core_version())
     manifests, statuses = _installed_and_status(
         installed, policy.config.extensions.enabled, core
     )
