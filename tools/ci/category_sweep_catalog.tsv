@@ -2375,16 +2375,15 @@ tools/ci/tests/test_path_map.py::test_trusted_git_reads_exact_bytes_and_ignores_
 tools/ci/tests/test_path_map.py::test_unknown_path_forces_full_and_known_docs_preserve_selection	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_workflow_uses_the_base_selector_and_cancels_a_superseded_run	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_base_records_actual_phase_outcomes_and_deselection	systems-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_candidate_records_both_normally_exiting_subprocesses[parallel]	systems-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_candidate_records_both_normally_exiting_subprocesses[serial]	systems-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[collection-worker inventory]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[controller-controller evidence]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[deselection-worker inventory]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[extra-worker receipts]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[failed-worker inventory]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[missing-worker receipts]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[phase-phase reports]	local-integration	yes	yes
-tools/ci/tests/test_pytest_evidence.py::test_retains_duplicate_real_phase_reports	systems-integration	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[collection-worker inventory]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[controller-controller evidence]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[deselection-worker inventory]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[extra-worker receipts]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[failed-worker inventory]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[missing-worker receipts]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence[phase-phase reports]	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_observer_retains_duplicate_phase_reports	fast-unit	yes	yes
+tools/ci/tests/test_pytest_evidence.py::test_xdist_records_worker_inventory_phases_and_actual_child_exits	systems-integration	yes	yes
 tools/ci/tests/test_python_gate.py::test_an_omitted_product_module_cannot_raise_coverage	fast-unit	yes	yes
 tools/ci/tests/test_python_gate.py::test_baseline_cannot_borrow_candidates_skip_allowance	fast-unit	yes	yes
 tools/ci/tests/test_python_gate.py::test_checks_selection_accepts_an_empty_product_suite	fast-unit	yes	yes
@@ -3018,13 +3017,14 @@ tools/story_dashboard/tests/test_usage.py::UsageSelection::test_usage_and_graph_
 tools/ci/tests/test_category_sweep.py::test_partition_preserves_collection_order_and_empty_categories	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_inventory_drift_or_duplicate_refuses	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shards_assign_exact_selection_and_keep_cli_separate	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_product_uses_typed_pytest_and_keeps_exact_shard_receipts	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shard_receipt_preserves_phases_and_child_proofs	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_product_shard_coverage_keeps_originals_and_excludes_other_shards	local-integration	yes	yes
 tools/ci/tests/test_category_sweep.py::test_failed_and_missing_pytest_reports_refuse	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_unexpected_skip_refuses_even_with_pytest_exit_zero	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_reconciliation_requires_exact_worker_and_run_binding	local-integration	yes	yes
 tools/ci/tests/test_category_sweep.py::test_worker_preserves_default_sigint_in_the_service_process	systems-integration	yes	yes
-tools/ci/tests/test_category_sweep.py::test_supervisor_surfaces_real_pytest_failure	systems-integration	yes	yes
+tools/ci/tests/test_category_sweep.py::test_supervisor_surfaces_real_child_failure	systems-integration	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_hosted_assignment_covers_exact_union_and_runs_native_on_darwin	fast-unit	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_hosted_reconciliation_refuses_missing_or_unexpected_artifacts	local-integration	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_attempt_is_included_in_worker_plan_binding	fast-unit	yes	yes

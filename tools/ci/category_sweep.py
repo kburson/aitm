@@ -15,6 +15,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
+
 PROFILES = {
     "product": "packages/aitm-usage/tests",
     "ci": "tools/ci/tests",
@@ -337,38 +339,29 @@ def pytest_profile(repository, temp, env, output, profile, target, *, collect=Fa
     if profile == "native":
         paths.append(repository / PROFILES["product"])
     receipt = output / f"{profile}.json"
-    args = [
-        repository / "packages/aitm-usage/.venv/bin/python",
-        "-m",
-        "pytest",
-        "-c",
-        CONFIG,
-        "--rootdir",
+    runtime = PytestRuntime(
         repository,
-        "-p",
-        "no:cacheprovider",
-        "-p",
-        "pytest_evidence",
-        "--basetemp",
-        temp / profile,
-        "-q",
-    ]
-    if collect:
-        args.append("--collect-only")
-    args.append(target)
+        observer="pytest_evidence",
+        config=CONFIG,
+        cwd=repository,
+        executable=repository / "packages/aitm-usage/.venv/bin/python",
+    )
+    launch = runtime.collect if collect else runtime.run
     with (output / f"{profile}.log").open("wb") as log:
-        process = subprocess.run(
-            args,
-            cwd=repository,
-            env=env
+        process = launch(
+            (target,),
+            receipt,
+            environment=env
             | {
                 "PYTHONPATH": os.pathsep.join(map(str, paths)),
-                "AITM_CI_PYTEST_EVIDENCE": str(receipt),
                 "AITM_CI_CHILD_EVIDENCE": "0" if collect else "1",
             },
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            check=False,
+            options=PytestOptions(
+                fixtures=temp / profile,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=False,
+            ),
         )
     require(process.returncode == 0, f"pytest failed: {output / (profile + '.log')}")
     return read(receipt)
