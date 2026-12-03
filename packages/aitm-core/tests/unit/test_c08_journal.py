@@ -36,7 +36,7 @@ class JournalBytes:
     def __init__(self, payload):
         self.payload = payload
 
-    def read_bytes(self):
+    def read(self, _path):
         if self.payload is None:
             raise FileNotFoundError
         return self.payload
@@ -82,7 +82,7 @@ def persisted(store, monkeypatch):
             assert repo is store.repository
             return refs[name]
 
-        monkeypatch.setattr(store, "journal", JournalBytes(payload))
+        monkeypatch.setattr(store, "filesystem", JournalBytes(payload))
         monkeypatch.setattr(fetch, "_direct_ref", read_ref)
         return store.read()
 
