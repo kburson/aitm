@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 662
 title: "[External adapters F04] Route Core hook installation and cache files through the filesystem adapter"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/662"
 parent: 642
 children: []
 blocking: [680, 681, 695]
 blocked-by: [658, 659]
 created: "2026-12-02T14:36:53Z"
-updated: "2026-12-03T05:28:21Z"
+updated: "2026-12-03T06:22:03Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -40,3 +40,5 @@ Primary locations: packages/aitm-core/src/aitm_core/setup/hooks.py, packages/ait
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
+
+[Independent source review](plan/source-review.md).
