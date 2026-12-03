@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 652
 title: "[External adapters G05] Select the Git runtime for Usage pinned inputs"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/652"
 parent: 642
 children: []
 blocking: [694]
 blocked-by: [645]
 created: "2026-12-02T14:36:47Z"
-updated: "2026-12-03T03:09:58Z"
+updated: "2026-12-03T03:15:57Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}

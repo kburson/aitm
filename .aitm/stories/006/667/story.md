@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 667
 title: "[External adapters H01] Provide bounded GitHub REST and GraphQL transport"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/667"
 parent: 642
 children: []
 blocking: [668, 669, 671, 673, 674, 678]
 blocked-by: [645]
 created: "2026-12-02T14:36:57Z"
-updated: "2026-12-03T03:09:58Z"
+updated: "2026-12-03T03:15:57Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
