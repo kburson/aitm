@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 682
 title: "[External adapters R04] Narrow installed wheel and extension discovery contracts"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/682"
 parent: 642
 children: []
 blocking: [695]
 blocked-by: [679]
 created: "2026-12-02T14:37:06Z"
-updated: "2026-12-03T03:58:40Z"
+updated: "2026-12-03T04:07:07Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
