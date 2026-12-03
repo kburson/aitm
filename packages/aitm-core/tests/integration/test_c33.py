@@ -14,7 +14,7 @@ from aitm_core.verification.capture import (
     capture_applicable,
     capture_inputs,
 )
-from tests.integration.test_c34 import seed_capture_authority
+from tests.support.c34 import seed_capture_authority
 
 
 @pytest.fixture
