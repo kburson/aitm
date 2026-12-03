@@ -21,7 +21,13 @@ from test_monitor_journal_store import _journal_observations
 from test_monitor_qualification import qualify
 from test_monitor_scope import SOURCE
 
-from aitm_usage import _monitor_journal_store, monitor_journal, monitor_recovery, scopes
+from aitm_usage import (
+    _monitor_journal_store,
+    host_fs,
+    monitor_journal,
+    monitor_recovery,
+    scopes,
+)
 from aitm_usage import ledger as ledger_module
 from aitm_usage._monitor_journal_store import _STORE as _JOURNAL_STORE
 from aitm_usage._monitor_journal_store import JournalStore
@@ -330,19 +336,20 @@ def _observe_witness_publication(policy, monkeypatch):
     monkeypatch.setattr(monitor_recovery, "_publish", scopes._publish)
     monkeypatch.setattr(scopes, "_check_acl", Mock())
     monkeypatch.setattr(
-        scopes,
+        host_fs,
         "os",
         SimpleNamespace(
-            O_WRONLY=os.O_WRONLY,
-            O_CREAT=os.O_CREAT,
-            O_EXCL=os.O_EXCL,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_stage,
-            fdopen=file_stream,
-            fchmod=Mock(),
-            fstat=lambda fd: mode,
-            fsync=sync,
-            unlink=unlink_stage,
+            **(
+                vars(os)
+                | dict(
+                    open=open_stage,
+                    fdopen=file_stream,
+                    fchmod=Mock(),
+                    fstat=lambda fd: mode,
+                    fsync=sync,
+                    unlink=unlink_stage,
+                )
+            )
         ),
     )
     return staged, staged_fd, publish
