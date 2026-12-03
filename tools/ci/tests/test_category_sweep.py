@@ -75,6 +75,62 @@ def test_product_shard_receipt_preserves_phases_and_child_proofs():
         )
 
 
+def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
+    tmp_path, monkeypatch
+):
+    out, fixtures = tmp_path / "out", tmp_path / "fixtures"
+    (tmp_path / sweep.CATALOG).parent.mkdir(parents=True)
+    (tmp_path / sweep.CATALOG).write_text(
+        "nodeid\tcategory\tdarwin\tlinux\n"
+        f"{UNIT}\tfast-unit\tyes\tyes\n"
+        f"{SYSTEM}\tsystems-integration\tyes\tyes\n"
+    )
+    targets = [str(tmp_path / "packages/aitm-usage/tests")]
+    collected = [SYSTEM, UNIT]
+    launched = []
+
+    class Runtime:
+        def __init__(self, root, *, observer):
+            assert root == tmp_path and observer == "pytest_evidence"
+
+        def collect(self, selected, receipt, *, options):
+            assert selected == targets and options.workers == 0
+            receipt.write_bytes(
+                sweep.encoded(stock() | {"collected": collected, "reports": []})
+            )
+
+        def run(self, selected, receipt, *, environment, options):
+            assert selected == () and options.workers == 2
+            lane = receipt.parent.name
+            node = UNIT if lane == "fast-unit" else SYSTEM
+            assert options.selection_file.read_text() == f"{tmp_path / node}\n"
+            assert options.junit_prefix == lane and options.durations == 15
+            assert options.fixtures == fixtures / str(len(launched))
+            assert ("AITM_CI_SLOW_INTEGRATION_REPORT" in environment) == (
+                node == SYSTEM
+            )
+            observed = stock(node)
+            for filename, document in (
+                ("pytest.json", observed | {"collected": []}),
+                ("pytest-gw0.json", observed),
+                ("pytest-gw1.json", observed | {"reports": []}),
+            ):
+                receipt.with_name(filename).write_bytes(sweep.encoded(document))
+            options.junit.write_text(
+                f'<testsuites><testsuite name="{lane}"/></testsuites>'
+            )
+            launched.append(lane)
+
+    monkeypatch.setattr(product_shards, "PytestRuntime", Runtime)
+    product_shards.run(
+        out, tmp_path, fixtures, targets, 2, coverage=False, label="fixture"
+    )
+    assert launched == ["fast-unit", "systems-integration"]
+    combined = sweep.read(out / "evidence/pytest.json")
+    assert combined["collected"] == collected
+    assert combined["reports"] == stock(UNIT)["reports"] + stock(SYSTEM)["reports"]
+
+
 def test_product_shard_coverage_keeps_originals_and_excludes_other_shards(
     tmp_path, monkeypatch
 ):
@@ -225,14 +281,12 @@ def test_worker_preserves_default_sigint_in_the_service_process(tmp_path):
     assert signal.getsignal(signal.SIGINT) != signal.SIG_IGN
 
 
-def test_supervisor_surfaces_real_pytest_failure(tmp_path):
-    case = tmp_path / "test_red.py"
-    case.write_text("def test_regression():\n    assert False\n")
+def test_supervisor_surfaces_real_child_failure(tmp_path):
     with pytest.raises(sweep.Refusal, match="failed"):
         sweep.supervise(
-            {tmp_path / "red.log": [sys.executable, "-m", "pytest", "-q", str(case)]},
+            {tmp_path / "red.log": [sys.executable, "-c", "raise SystemExit(1)"]},
             cwd=tmp_path,
-            environment={**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+            environment=dict(os.environ),
         )
 
 
