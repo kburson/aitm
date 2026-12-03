@@ -58,7 +58,7 @@ AFTER = "b" * 40
 @pytest.fixture
 def git_process(tmp_path, monkeypatch):
     calls = []
-    replies = iter(((0, b"", b""), (0, b"/fixture/git\n", b""), (0, b"sha1\n", b"")))
+    replies = iter(((0, b"", b""), (0, b"sha1\n/fixture/git\n", b"")))
 
     def run(argv, **kwargs):
         options = dict(kwargs)
@@ -120,8 +120,7 @@ def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
     overrides["GIT_CONFIG_GLOBAL"] = str(root / "mutated-config")
     respond(
         (0, b"", b""),
-        (0, b"/fixture/git\n", b""),
-        (0, b"sha1\n", b""),
+        (0, b"sha1\n/fixture/git\n", b""),
         (0, AFTER.encode() + b"\n", b""),
     )
     repo = Repository(root, PLANNING, profile=profile)
@@ -132,8 +131,12 @@ def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
         (str(executable), "-C", str(repo.root), *args)
         for args in (
             ("check-ref-format", PLANNING),
-            ("rev-parse", "--path-format=absolute", "--git-common-dir"),
-            ("rev-parse", "--show-object-format"),
+            (
+                "rev-parse",
+                "--show-object-format",
+                "--path-format=absolute",
+                "--git-common-dir",
+            ),
             ("rev-parse", "--quiet", "--verify", f"{BEFORE}^{{tree}}"),
         )
     ]

@@ -1374,8 +1374,8 @@ def activation_policy(install_policy_ledger, runtime_receipt, monkeypatch, capsy
         recovery_records[name] = data
         return True
 
-    def remove_record(name, *, dir_fd):
-        assert dir_fd == pin.fd
+    def remove_record(parent, name):
+        assert parent == pin.fd
         del recovery_records[name]
 
     read_owned = install._read_owned
@@ -1413,9 +1413,10 @@ def activation_policy(install_policy_ledger, runtime_receipt, monkeypatch, capsy
     monkeypatch.setattr(install, "project_guard", lambda *_: nullcontext(pin))
     monkeypatch.setattr(install, "_lease", lambda *_: nullcontext(pin))
     monkeypatch.setattr(install, "_publish", publish_record)
-    monkeypatch.setattr(
-        install, "os", SimpleNamespace(unlink=remove_record, fsync=Mock())
-    )
+    filesystem = Mock(wraps=install._filesystem)
+    filesystem.unlink_entry_at.side_effect = remove_record
+    filesystem.sync.side_effect = lambda _: None
+    monkeypatch.setattr(install, "_filesystem", filesystem)
     monkeypatch.setattr(install._Agent, "write", write_plist)
     monkeypatch.setattr(
         install,
