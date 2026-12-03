@@ -65,4 +65,8 @@ def test_configured_yaml_cli_checks_dash_prefixed_path_and_rejects_warning(
     capture = capfd.readouterr()
     assert failure is not None and failure.exit_code == 2
     assert "./-settings.yaml" in capture.out
-    assert "warning" in capture.out and "(truthy)" in capture.out
+    # The native CLI renders rule IDs differently in terminals and GitHub Actions.
+    assert any(
+        "warning" in line and ("(truthy)" in line or "[truthy]" in line)
+        for line in capture.out.splitlines()
+    ), capture.out
