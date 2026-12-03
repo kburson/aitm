@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/811"
 parent: 642
 children: []
 blocking: [695]
-blocked-by: [757, 778, 781, 693]
+blocked-by: [757, 778, 693]
 created: "2026-12-03T10:32:23Z"
 updated: "2026-12-03T10:32:23Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -20,7 +20,7 @@ files: {"events": "events.jsonl"}
 
 [Collection plan](../../006/642/plan/implementation-plan.md) · [Native issue](https://github.com/kburson/aitm/issues/811)
 
-Part of #642. Blocks #695. Estimated active effort **4 hours**. Dependencies #757 #778 #781 #693. Deliver independently to `trunk`.
+Part of #642. Blocks #695. Estimated active effort **4 hours**. Dependencies #757 #778 #693. Deliver independently to `trunk`.
 
 Preserve the stable paired journal restart test ID and its intentional final-authority refusal, committed-prefix and next-turn resumption assertions. Drive routing and restart policy with deterministic source and storage fakes. Keep the existing native transcript append, prefix, descriptor and link refusal proofs and the real SQLite migration and reopen witnesses. Diagnose the reproduced ancestor-metadata dependence without weakening the production freshness or refusal contract.
 
