@@ -406,9 +406,7 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
     monkeypatch.setattr(Ledger, "open", staticmethod(open_ledger))
     monkeypatch.setattr(recovery, "project_guard", lambda *_: nullcontext(Mock()))
     monkeypatch.setattr(recovery, "_lease", lambda _: nullcontext(Mock()))
-    monkeypatch.setattr(
-        recovery, "TemporaryDirectory", lambda **_: nullcontext(staging)
-    )
+    monkeypatch.setattr(recovery, "_restore_staging", lambda _: nullcontext(staging))
     monkeypatch.setattr(recovery, "_verify_bundle", verify_bundle)
     monkeypatch.setattr(recovery, "_state_files", store_files)
     monkeypatch.setattr(recovery, "_private_child", child)
@@ -662,7 +660,7 @@ def test_restore_fences_publication_until_atomic_swap(project, tmp_path, monkeyp
     inbox_path = ledger.root / "inbox"
     original_publication = scopes._publication
 
-    def swap(project_pin, staged_pin):
+    def swap(project_pin, staged_pin, original_identities):
         live_directory = project_pin.path / recovery.STORE_NAME
         staged_directory = staged_pin.path / recovery.STORE_NAME
         live_before = live_directory.stat()
@@ -678,8 +676,8 @@ def test_restore_fences_publication_until_atomic_swap(project, tmp_path, monkeyp
         staged.set()
         assert proceed.wait(5)
         with monkeypatch.context() as observed:
-            observed.setattr(recovery, "os", SimpleNamespace(fsync=fsync))
-            original(project_pin, staged_pin)
+            observed.setattr(recovery._filesystem, "sync", fsync)
+            original(project_pin, staged_pin, original_identities)
         assert synced == [staged_pin.fd, project_pin.fd]
 
     def publication(inbox):
@@ -1738,7 +1736,7 @@ def test_restore_preserves_backup_inside_replaceable_store(
     monkeypatch.setattr(install, "ServiceSupervisor", Mock(return_value=control))
     monkeypatch.setattr(recovery, "project_guard", lambda *_: nullcontext(object()))
     monkeypatch.setattr(recovery, "_lease", lambda *_: nullcontext(object()))
-    monkeypatch.setattr(recovery, "TemporaryDirectory", lambda **_: nullcontext(staged))
+    monkeypatch.setattr(recovery, "_restore_staging", lambda _: nullcontext(staged))
     monkeypatch.setattr(recovery, "_verify_bundle", verify)
     monkeypatch.setattr(recovery, "_swap_store", swap)
 
