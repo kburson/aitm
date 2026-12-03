@@ -697,3 +697,35 @@ def test_closing_linux_watch_set_retires_backend_and_wake_handles(
     native.close.assert_called_once_with()
     os.write.assert_called_once_with(32, b"\0")
     assert [entry.args for entry in os.close.call_args_list] == [(31,), (32,)]
+
+
+def test_explicit_linux_backend_ignores_ambient_platform(
+    monkeypatch, watch_directories, linux_io
+):
+    from aitm_usage.host_watch import WatchPlatform
+
+    def ambient():
+        pytest.fail("explicit backend queried ambient platform")
+
+    monkeypatch.setattr(host_watch, "platform", SimpleNamespace(system=ambient))
+    native = SimpleNamespace(fd=-1, fallback=set(), drop=Mock(), close=Mock())
+    selected = Mock(return_value=native)
+    monkeypatch.setattr(host_watch, "_Linux", selected)
+    with WatchSet((_WATCH_ROOTS[0],), backend=WatchPlatform.LINUX) as watches:
+        assert watches.events(0)[0].reason == "startup"
+    selected.assert_called_once()
+    native.close.assert_called_once()
+    assert linux_io[1].close.call_count == 2
+
+
+def test_explicit_linux_backend_requires_wake_pipe(
+    monkeypatch, watch_directories, linux_io
+):
+    from aitm_usage.host_watch import WatchPlatform
+
+    monkeypatch.delattr(linux_io[1], "pipe2")
+    selected = Mock()
+    monkeypatch.setattr(host_watch, "_Linux", selected)
+    with pytest.raises(WatchError, match="wake pipe"):
+        WatchSet((_WATCH_ROOTS[0],), backend=WatchPlatform.LINUX)
+    selected.assert_not_called()
