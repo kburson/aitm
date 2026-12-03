@@ -1,18 +1,18 @@
 # Integration and adapter audit progress
 
-Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `8a089b1a77814380086b4d7bc6c22ac03fb5bc73`.
+Guard comparison from the initial rollout at `dab04e8f3f24d58820fab97978d2baff9c2f7edc` to delivered trunk `ae76528e33931165f743105c36c4ff387ca8893c`.
 
 | Guard family | Starting legacy entries | Remaining legacy entries | Net retired |
 | --- | ---: | ---: | ---: |
 | git | 169 | 111 | 58 |
 | gh | 16 | 0 | 16 |
 | http | 2 | 0 | 2 |
-| filesystem | 453 | 178 | 275 |
-| sqlite | 9 | 4 | 5 |
+| filesystem | 453 | 174 | 279 |
+| sqlite | 9 | 1 | 8 |
 | process | 48 | 14 | 34 |
-| **Total** | **697** | **307** | **390** |
+| **Total** | **697** | **300** | **397** |
 
-The remaining fingerprints span 82 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
+The remaining fingerprints span 80 tracked files. Static entries include repeated calls and conservative matches. Use exact source ownership to decide which entries require adapter migration. Use observed executions to establish the runtime budget.
 
 | Largest remaining source groups | Legacy fingerprints |
 | --- | ---: |
