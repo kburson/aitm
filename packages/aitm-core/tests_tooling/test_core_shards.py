@@ -154,3 +154,56 @@ def test_linux_containment_is_assigned_once_and_requires_its_own_receipt(tmp_pat
     (tmp_path / "linux-containment" / "worker.json").unlink()
     with pytest.raises(sweep.Refusal, match="missing worker seal: linux-containment"):
         core_shards.reconcile(plan, tmp_path, nodes, SOURCE)
+
+
+def test_containment_lane_launches_only_its_witness_and_seals_after_validation(
+    tmp_path, monkeypatch
+):
+    witness = core_shards.CONTAINMENT_NODE
+    lane = core_shards.LINUX_CONTAINMENT
+    planned = core_shards.plan(collection() + [witness], SOURCE)
+    destination = tmp_path / lane
+    launches = []
+
+    class Runtime:
+        def __init__(self, root, *, config, cwd, clear_addopts):
+            assert root == cwd == tmp_path and clear_addopts is True
+            assert config == tmp_path / "packages/aitm-core/pyproject.toml"
+
+        def run(self, targets, receipt, *, environment, options):
+            assert targets == () and options.workers == 0
+            assert options.selection_file.read_text() == f"{witness}\n"
+            assert options.junit == destination / "junit.xml"
+            assert environment["AITM_REQUIRE_LINUX_CONTAINMENT"] == "1"
+            assert environment["AITM_CI_SLOW_INTEGRATION_REPORT"] == str(
+                destination / "slow-integration.json"
+            )
+            assert not (destination / "worker.json").exists()
+            launches.append(receipt)
+            receipt.write_bytes(
+                sweep.encoded(
+                    {
+                        "schema": sweep.PYTEST_SCHEMA,
+                        "exit_code": 0,
+                        "collected": [witness],
+                        "deselected": [],
+                        "reports": [
+                            {
+                                "nodeid": witness,
+                                "when": phase,
+                                "outcome": "passed",
+                                "wasxfail": False,
+                            }
+                            for phase in ("setup", "call", "teardown")
+                        ],
+                        "children": [],
+                    }
+                )
+            )
+
+    monkeypatch.setenv("AITM_REQUIRE_LINUX_CONTAINMENT", "1")
+    monkeypatch.setattr(core_shards, "PytestRuntime", Runtime)
+    core_shards.run_lane(tmp_path, planned, lane, tmp_path, SOURCE)
+    receipt = destination / "pytest.json"
+    assert launches == [receipt]
+    assert (destination / "worker.json").is_file()

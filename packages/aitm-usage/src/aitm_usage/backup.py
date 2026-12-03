@@ -5,7 +5,7 @@ import json
 import os
 import sqlite3
 from collections.abc import Callable, Iterator
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -63,6 +63,7 @@ from .service import (
     _staged_anchor,
     load_registration,
 )
+from .sqlite_storage import LEDGER_SQLITE
 from .types import (
     CommandAcknowledgment,
     CommandReceipt,
@@ -166,8 +167,7 @@ def _create_file(path: Path):
 def _copy_snapshot(reader: sqlite3.Connection, destination: Path) -> None:
     with _create_file(destination):
         pass
-    with closing(sqlite3.connect(destination)) as copy:
-        reader.backup(copy)
+    LEDGER_SQLITE.copy_snapshot(reader, destination)
 
 
 def _private_store(root: Path) -> Path:
@@ -185,11 +185,12 @@ def _candidate(root: Path, identity: LedgerIdentity) -> Ledger:
     with _connection(path, write=True) as conn:
         _validate_identity(conn, identity)
         sequence = _head(conn)
-        if conn.execute("PRAGMA integrity_check").fetchall() != [("ok",)] or (
-            conn.execute("PRAGMA foreign_key_check").fetchone() is not None
+        if not (
+            LEDGER_SQLITE.integrity_valid(conn)
+            and LEDGER_SQLITE.foreign_keys_valid(conn)
         ):
             raise BackupError("Invalid backup database integrity")
-        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
+        if not LEDGER_SQLITE.checkpoint(conn):
             raise BackupError("Unable to prepare clean restore sidecars")
     _state_files(root)
     _sync_directory(path.parent)
