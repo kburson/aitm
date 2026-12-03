@@ -3110,6 +3110,7 @@ packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_fork_and_c
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[False-True-False-coverage-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[True-False-False-coverage-file-missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_coverage_requires_matching_registration[True-True-True-coverage-digest-mismatch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_native_pinned_git_reads_exact_bytes	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_new_pin_withdrawal_removes_older_visible_attempt	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_bounds_recursive_path_stream	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[path]	fast-unit	yes	yes
@@ -3117,6 +3118,7 @@ packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[project]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[size]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pin_refuses_invalid_target_receipt_evidence[mode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pinned_git_refuses_relative_executable_before_launch	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_pinned_inputs_cutoff_and_window_edges	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_refuses_broken_lineage_and_inexact_commit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_timing_joins_require_registered_actor_and_wait_evidence[None]	fast-unit	yes	yes
