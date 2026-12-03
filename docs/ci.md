@@ -381,3 +381,17 @@ executable needs its own binary qualification. The observer allows up to 120
 seconds to drain by default. On timeout, the tracer and its tracees are killed
 and the receipt is unqualified. A refusal or an unavailable native probe also
 leaves the requested run unqualified.
+
+The same hosted Linux job publishes a separate `core-linux-git-file-transport`
+receipt for the four unchanged Core remote observation, private fetch, and
+leased-push witnesses. The observer selects the Git runtime before launching
+pytest. With `--file-transport-helpers`, it binds exact helper names in the
+selected runtime's Git exec directory to the selected image's SHA-256. A
+different helper image needs a reviewed path and digest via
+`--pin-git-helper PATH SHA256`. An explicit `--git-helper PATH` must share
+the selected image's device and inode. Git starts
+retain their observed executable path, fixture phase, and descendant
+attribution. Unknown images and conflicting declarations keep the receipt
+unqualified. The receipt records actual counts without applying a budget.
+For signed helper suites that need them, explicitly request checkout import
+roots with `--import-root . --import-root tools/ci`.
