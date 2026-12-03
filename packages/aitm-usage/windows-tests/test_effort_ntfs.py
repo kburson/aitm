@@ -191,7 +191,7 @@ def test_ntfs_installed_report_writes_exact_redirected_bytes(tmp_path):
     assert view == report["text"].encode("ascii")
     events = [json.loads(line) for line in trace.read_bytes().splitlines()]
     starts = [event["argv"][3] for event in events if event["event"] == "start"]
-    assert len(starts) == 21
+    assert len(starts) < 10, f"Git started {len(starts)} times: {starts!r}"
     assert set(starts) == {"rev-parse", "ls-tree", "cat-file"}
     assert not any(event["event"] == "child_start" for event in events)
     versions = {event["exe"] for event in events if event["event"] == "version"}
