@@ -316,6 +316,123 @@ def test_publication_refreshes_stale_remote_and_keeps_lost_ack_replay_stable(
     assert git.read(later, "unrelated.md") == b"still later\n"
 
 
+def test_report_fetch_keeps_named_origin_transport_and_effective_url_checks():
+    from aitm_usage.effort.session_publication import (
+        GitReceiptPublisher,
+        PublicationHold,
+    )
+
+    repo = Path("/fixture/planning")
+    remote = "/fixture/authorized planning.git"
+    private = "refs/aitm/pinned-report-publication/fixture"
+    tip = "a" * 40
+    calls = []
+    push_url = ("remote", "get-url", "--push", "--all", "origin")
+    fetch = (
+        "fetch",
+        "--no-tags",
+        "--no-write-fetch-head",
+        "--no-auto-maintenance",
+        "--refmap=",
+        "origin",
+        f"refs/heads/planning:{private}",
+    )
+    responses = {
+        ("remote", "get-url", "--all", "origin"): (0, f"{remote}\n".encode()),
+        push_url: (0, f"{remote}\n".encode()),
+        fetch: (0, b""),
+        ("rev-parse", "--verify", f"{private}^{{commit}}"): (0, f"{tip}\n".encode()),
+        ("update-ref", "-d", private): (1, b""),
+    }
+
+    def run(command, *, env, **_):
+        assert command[:3] == ["git", "-C", str(repo)]
+        assert env["GIT_ALLOW_PROTOCOL"] == "file:https:ssh"
+        assert "GIT_NO_LAZY_FETCH" not in env
+        args = tuple(command[3:])
+        calls.append(args)
+        status, output = responses[args]
+        return subprocess.CompletedProcess(command, status, output, b"inert detail")
+
+    adapter = GitReceiptPublisher(repo, run=run)
+    assert adapter.fetch_report_tip(remote, private) == tip
+    adapter.remove_report_fetch_ref(private)
+    assert calls == list(responses)
+
+    calls.clear()
+    responses[fetch] = (1, b"")
+    assert adapter.fetch_report_tip(remote, private) is None
+    assert calls == list(responses)[:3]
+
+    calls.clear()
+    responses[push_url] = (0, b"/fixture/other.git\n")
+    with pytest.raises(PublicationHold, match="remote does not match origin"):
+        adapter.fetch_report_tip(remote, private)
+    assert calls == list(responses)[:2]
+
+
+def test_unavailable_planning_tip_holds_and_releases_exact_private_refs(
+    repo_pair, monkeypatch
+):
+    from aitm_usage.effort import pinned_publication as publication
+    from aitm_usage.effort.session_publication import (
+        GitReceiptPublisher,
+        PublicationHold,
+    )
+
+    work, git, pin = repo_pair
+    remote = str(git.remote)
+    existing = "refs/aitm/pinned-report-publication/existing"
+    data = envelope(pin)
+    fetched = []
+    removed = []
+    remove_fetched_ref = GitReceiptPublisher.remove_report_fetch_ref
+
+    def no_tip(adapter, requested_remote, ref):
+        assert adapter.repository == work.root and requested_remote == remote
+        assert (
+            ref.startswith("refs/aitm/pinned-report-publication/") and ref != existing
+        )
+        fetched.append((adapter, ref))
+        # A failed attempt can leave its private ref behind.
+        work.refs[ref] = pin
+        return None
+
+    def release(adapter, ref):
+        removed.append((adapter, ref))
+        remove_fetched_ref(adapter, ref)
+
+    monkeypatch.setattr(GitReceiptPublisher, "fetch_report_tip", no_tip)
+    monkeypatch.setattr(GitReceiptPublisher, "remove_report_fetch_ref", release)
+    with monkeypatch.context() as preexisting:
+        preexisting.setitem(work.refs, existing, pin)
+        with pytest.raises(
+            PublicationHold, match="remains unverified after bounded retries"
+        ):
+            publication.publish_pinned_report(work.root, remote, data)
+        (publication_fetch,) = set(fetched)
+        assert len(fetched) == publication._MAX_PUSHES + 1
+        assert removed == [publication_fetch]
+
+        with pytest.raises(
+            PublicationHold, match="Cannot verify planning report registration"
+        ):
+            publication.prepare_report_registration(
+                work.root,
+                remote,
+                data,
+                pin,
+                operator_ref="operator-1",
+                recorded_at_utc=RECORDED,
+            )
+        assert len(fetched) == publication._MAX_PUSHES + 2
+        registration_fetch = fetched[-1]
+        assert registration_fetch[1] != publication_fetch[1]
+        assert removed == [publication_fetch, registration_fetch]
+        assert work.refs == {existing: pin}
+        assert git.tip == pin
+
+
 def _assert_registration_readback(work, git, pin, data, report_id, artifact):
     from aitm_usage.effort.pinned_publication import prepare_report_registration
     from aitm_usage.effort.session_publication import PublicationHold

@@ -119,21 +119,34 @@ class GitReceiptPublisher:
             return subprocess.CompletedProcess(command, 124, b"", b"")
 
     def _read(
-        self, *args: str, index: Path | None = None, data: bytes | None = None
+        self,
+        *args: str,
+        index: Path | None = None,
+        data: bytes | None = None,
+        transport: bool = False,
     ) -> bytes:
-        result = self._run(*args, index=index, data=data)
+        result = self._run(*args, index=index, data=data, transport=transport)
         if result.returncode:
             raise PublicationHold(f"Git {args[0]} failed during planning publication")
         return result.stdout
 
-    def require_origin(self, remote: str) -> None:
-        if self._is_exact_local_origin(remote):
-            return
-        fetch = self._read("remote", "get-url", "--all", "origin").splitlines()
-        push = self._read("remote", "get-url", "--push", "--all", "origin").splitlines()
+    def _read_report(
+        self, *args: str, index: Path | None = None, data: bytes | None = None
+    ) -> bytes:
+        return self._read(*args, index=index, data=data, transport=True)
+
+    def _require_origin_urls(self, remote: str, read: Callable[..., bytes]) -> None:
+        fetch = read("remote", "get-url", "--all", "origin").splitlines()
+        push = read("remote", "get-url", "--push", "--all", "origin").splitlines()
         endpoint = remote.encode()
         if not endpoint or fetch != [endpoint] or push != fetch:
             raise PublicationHold("Configured publication remote does not match origin")
+
+    def require_origin(self, remote: str) -> None:
+        if self._is_exact_local_origin(remote):
+            return
+        self._require_origin_urls(remote, self._read)
+        endpoint = remote.encode()
         # A resolved origin can be rewritten again when passed as a literal.
         rewrites = self._run(
             "config",
@@ -246,6 +259,27 @@ class GitReceiptPublisher:
             return None
         return self._read_oid("rev-parse", "--verify", f"{fetch_ref}^{{commit}}")
 
+    def fetch_report_tip(self, remote: str, fetch_ref: str) -> str | None:
+        """Read the report tip using the validated named origin and its settings."""
+        self._require_origin_urls(remote, self._read_report)
+        result = self._run(
+            "fetch",
+            "--no-tags",
+            "--no-write-fetch-head",
+            "--no-auto-maintenance",
+            "--refmap=",
+            "origin",
+            f"{_PLANNING}:{fetch_ref}",
+            transport=True,
+        )
+        if result.returncode:
+            return None
+        return (
+            self._read_report("rev-parse", "--verify", f"{fetch_ref}^{{commit}}")
+            .decode("ascii")
+            .strip()
+        )
+
     def _read_oid(
         self, *args: str, index: Path | None = None, data: bytes | None = None
     ) -> str:
@@ -258,6 +292,9 @@ class GitReceiptPublisher:
 
     def remove_fetched_ref(self, fetch_ref: str) -> None:
         self._run("update-ref", "-d", fetch_ref)
+
+    def remove_report_fetch_ref(self, fetch_ref: str) -> None:
+        self._run("update-ref", "-d", fetch_ref, transport=True)
 
     def tree_entry(self, tip: str, path: str) -> tuple[bytes, str] | None:
         raw = self._read("ls-tree", "-z", tip, "--", path)
