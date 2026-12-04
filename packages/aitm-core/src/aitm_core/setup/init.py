@@ -179,12 +179,8 @@ def _allocate(
     operation_id = uuid4().hex
     store_uuid = str(uuid4())
     identity = f"aitm:{store_uuid}"
-    empty_tree = repo._git("mktree", data=b"").decode("ascii").strip()
-    genesis = (
-        repo._git("commit-tree", empty_tree, "-m", "aitm-planning-root: v1")
-        .decode("ascii")
-        .strip()
-    )
+    root = repo.create_empty_root("aitm-planning-root: v1")
+    genesis = root.revision
     anchor = StoreAnchor(
         store_uuid=store_uuid,
         code_default_ref=code_ref,
@@ -229,7 +225,7 @@ def _allocate(
     load_profile(
         PolicySnapshot(
             genesis,
-            empty_tree,
+            root.tree,
             CommittedFile(CONFIG_PATH, config.encode()),
             CommittedFile(WORKFLOW_PATH, request.workflow.encode()),
             settings,

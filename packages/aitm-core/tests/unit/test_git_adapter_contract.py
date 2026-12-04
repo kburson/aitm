@@ -123,14 +123,18 @@ def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
     monkeypatch.setenv("GIT_WORK_TREE", str(root / "ambient-worktree"))
     profile = objects.GitRuntimeProfile(executable=executable, environment=overrides)
     overrides["GIT_CONFIG_GLOBAL"] = str(root / "mutated-config")
+    message = "aitm-planning-root: v1"
     respond(
         (0, b"", b""),
         (0, b"sha1\n/fixture/git\n", b""),
+        (0, AFTER.encode() + b"\n", b""),
+        (0, BEFORE.encode() + b"\n", b""),
         (0, AFTER.encode() + b"\n", b""),
     )
     repo = Repository(root, PLANNING, profile=profile)
     monkeypatch.setenv("GIT_TRACE2_EVENT", str(root / "trace.jsonl"))
 
+    assert repo.create_empty_root(message) == Snapshot(repo.identity, BEFORE, AFTER)
     assert repo.read_tree(BEFORE) == Snapshot(repo.identity, BEFORE, AFTER)
     assert [argv for argv, _ in calls] == [
         (str(executable), "-C", str(repo.root), *args)
@@ -142,9 +146,13 @@ def test_git_launch_uses_selected_runtime_for_bootstrap_and_pinned_reads(
                 "--path-format=absolute",
                 "--git-common-dir",
             ),
+            ("mktree",),
+            ("commit-tree", AFTER, "-m", message),
             ("rev-parse", "--quiet", "--verify", f"{BEFORE}^{{tree}}"),
         )
     ]
+    assert calls[2][1]["input"] == b""
+    assert calls[3][1]["input"] is None
     for _, options in calls:
         env = options["env"]
         assert env["GIT_CONFIG_GLOBAL"] == str(root / "selected-config")

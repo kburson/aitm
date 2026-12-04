@@ -27,6 +27,7 @@ class DiscardRepository:
     require_direct_ref = Repository.require_direct_ref
     is_commit = Repository.is_commit
     has_regular_blob = Repository.has_regular_blob
+    create_empty_root = Repository.create_empty_root
 
     def __init__(self, directory, files):
         self.directory = directory
