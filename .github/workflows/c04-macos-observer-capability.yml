@@ -2,117 +2,81 @@ name: C04 macOS process observer capability
 on:
   push:
     branches: [codex/694-macos-observer-capability]
-permissions: {}
+permissions:
+  contents: read
 jobs:
   probe:
     runs-on: macos-26
-    timeout-minutes: 3
+    timeout-minutes: 8
+    env:
+      QUALIFIED_SOURCE: 992b1b42d398567d527dc4bbb8875996f457b52d
     steps:
-      - name: Calibrate fork, exec and late descendant events
-        shell: bash
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 992b1b42d398567d527dc4bbb8875996f457b52d
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.10.6'
+          python-version: '3.13.9'
+          enable-cache: false
+      - name: Measure the exact named native roster
         run: |
-          set -eu
-          /usr/bin/sw_vers -productVersion
-          /usr/bin/git --version
-          python3 - <<'PY'
-          import json
-          import os
-          import signal
-          import subprocess
-          import sys
-          import tempfile
-          import time
-
-          child = "import subprocess,time; time.sleep(.5); subprocess.run(['/usr/bin/git','--version'],env={},check=True,stdout=subprocess.DEVNULL)"
-          root_code = (
-              "import subprocess,sys;"
-              "subprocess.run(['/usr/bin/git','--version'],env={},check=True,stdout=subprocess.DEVNULL);"
-              "subprocess.run(['/usr/bin/true'],env={},check=True);"
-              "subprocess.Popen([sys.executable, '-c', sys.argv[1]],env={},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)"
-          )
-          with tempfile.TemporaryFile() as capture, tempfile.TemporaryFile() as errors:
-              log = subprocess.Popen(
-                  ["sudo", "-n", "/usr/bin/eslogger", "exec", "fork", "exit"],
-                  stdout=capture, stderr=errors, start_new_session=True,
-              )
-              try:
-                  time.sleep(1)
-                  if log.poll() is not None:
-                      print("ES_RESULT=UNAVAILABLE")
-                      raise SystemExit(0)
-                  root = subprocess.Popen([sys.executable, "-c", root_code, child], env={})
-                  if root.wait(timeout=15):
-                      print("ES_RESULT=CALIBRATION_COMMAND_FAILED")
-                      raise SystemExit(0)
-                  time.sleep(2)
-              finally:
-                  if log.poll() is None:
-                      os.killpg(log.pid, signal.SIGTERM)
-                  try:
-                      log.wait(timeout=10)
-                  except subprocess.TimeoutExpired:
-                      os.killpg(log.pid, signal.SIGKILL)
-                      log.wait()
-              capture.seek(0)
-              data = capture.read((16 << 20) + 1)
-              if len(data) > (16 << 20):
-                  print("ES_RESULT=CAPTURE_TOO_LARGE")
-                  raise SystemExit(0)
-
-          decoder = json.JSONDecoder()
-          offset = 0
-          owned = {root.pid}
-          records = []
-          event_kinds = set()
-          global_sequences = []
-          clean = True
-          while offset < len(data):
-              if offset == 0:
-                  text = data.decode()
-              while offset < len(text) and text[offset].isspace():
-                  offset += 1
-              if offset == len(text):
-                  break
-              try:
-                  row, offset = decoder.raw_decode(text, offset)
-              except json.JSONDecodeError:
-                  clean = False
-                  break
-              event = row.get("event") or {}
-              event_kinds.update(event)
-              if isinstance(row.get("global_seq_num"), int):
-                  global_sequences.append(row["global_seq_num"])
-              process = row.get("process") or {}
-              pid = (process.get("audit_token") or {}).get("pid")
-              if pid not in owned:
-                  continue
-              if "fork" in event:
-                  descendant = (event["fork"]["child"]["audit_token"]).get("pid")
-                  if descendant is not None:
-                      owned.add(descendant)
-                  records.append(("fork", pid))
-              elif "exec" in event:
-                  target = event["exec"]["target"]
-                  image = target["executable"]["path"]
-                  if image.endswith(("/git", "/true")):
-                      image_pid = target["audit_token"].get("pid")
-                      records.append(("git" if image.endswith("/git") else "true", image_pid))
-                      print("ES_OWNED_EXEC=" + json.dumps({
-                          "path": image, "same_pid": pid == image_pid,
-                          "timestamp": row.get("time"), "mach_time": row.get("mach_time"),
-                          "event_keys": sorted(row),
-                          "process_keys": sorted(process),
-                          "token_keys": sorted(target["audit_token"]),
-                          "target_keys": sorted(target),
-                      }, sort_keys=True))
-              elif "exit" in event:
-                  records.append(("exit", pid))
-          root_exits = [i for i, row in enumerate(records) if row == ("exit", root.pid)]
-          counts = {name: sum(event == name for event, _ in records) for name in ("fork", "git", "true", "exit")}
-          late_git = bool(root_exits and any(name == "git" for name, _ in records[root_exits[0] + 1:]))
-          sequence_gaps = sum(second != first + 1 for first, second in zip(global_sequences, global_sequences[1:]))
-          summary = {"event_types": sorted(event_kinds), "counts": counts, "late_git": late_git,
-                     "sequence_records": len(global_sequences), "sequence_gaps": sequence_gaps,
-                     "clean_json_drain": clean}
-          print("ES_CALIBRATION=" + json.dumps(summary, sort_keys=True))
-          PY
+          set -euo pipefail
+          uv sync --locked --package aitm-core
+          uv sync --locked --project packages/aitm-usage
+          payload="$(xcrun --find git)"
+          helper_dir="$("$payload" --exec-path)"
+          receipts="$RUNNER_TEMP/darwin-git"
+          mkdir -p "$receipts"
+          common=()
+          for image in /bin/sh /bin/bash /bin/zsh /usr/bin/env /usr/bin/true /usr/bin/xcrun; do
+            if test -x "$image"; then
+              common+=(--non-git-image "$image")
+            fi
+          done
+          helpers=()
+          for directory in /usr/bin "$helper_dir"; do
+            for name in git-upload-pack git-receive-pack git-upload-archive git-pack-objects git-unpack-objects git-index-pack; do
+              if test -x "$directory/$name"; then
+                helpers+=(--git-image "$directory/$name")
+              fi
+            done
+          done
+          core="$PWD/.venv/bin/python"
+          usage="$PWD/packages/aitm-usage/.venv/bin/python"
+          "$core" -m tools.ci.macos_git_observer --source "$QUALIFIED_SOURCE" \
+            --witness darwin-calibration --git-image /usr/bin/git --git-image "$payload" \
+            "${common[@]}" --max-git-starts 4 -- -q --rootdir . \
+            tools/ci/tests/fixtures/macos_git_observer_calibration.py | tee "$receipts/calibration.log"
+          tail -n 1 "$receipts/calibration.log" | jq -e '.status == "observed" and (.starts | length) == 4 and ([.starts[] | select(.after_root_exit)] | length) == 2'
+          probe() {
+            local runner="$1"
+            local witness="$2"
+            shift 2
+            if ! "$runner" -m tools.ci.macos_git_observer --source "$QUALIFIED_SOURCE" --witness "$witness" \
+              --git-image "$payload" --git-image /usr/bin/git "${helpers[@]}" "${common[@]}" \
+              --import-root tools/ci --max-git-starts 9 -- -q --rootdir . "$@" \
+              2>&1 | tee "$receipts/$witness.log"; then
+              printf '%s\n' "$witness: unqualified or over budget"
+            fi
+          }
+          c08=packages/aitm-core/tests/integration/test_c08_git_adapter.py
+          transport=packages/aitm-core/tests/integration/test_git_remote_adapter.py
+          probe "$core" G01 "$c08::test_git_read_adapter_returns_pinned_binary_bytes_and_missing_paths"
+          probe "$core" G02 "$c08::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file"
+          probe "$core" G03 "$transport::test_native_remote_observes_exact_ref_without_local_writes" "$transport::test_native_remote_fetch_keeps_candidate_private"
+          probe "$core" G04 packages/aitm-core/tests/integration/test_c24.py
+          probe "$usage" G05 packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_native_pinned_git_reads_exact_bytes
+          probe "$usage" G06 packages/aitm-usage/tests/test_effort_session_publication.py::test_native_receipt_git_leased_file_push
+          probe "$usage" G07 tools/ci/tests/test_tia_git_adapter.py::test_native_tia_git_adapter_reads_one_seeded_endpoint
+          probe "$usage" G08 tools/story_dashboard/tests/test_git_adapter.py
+          probe "$usage" G09 tools/ci/tests/test_path_map.py::test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime
+          probe "$core" G11 "$transport::test_native_remote_publishes_with_exact_lease" "$transport::test_native_remote_rejects_stale_lease_and_reads_exact_winner"
+          probe "$core" R02 packages/aitm-core/tests/integration/test_c12.py::test_hook_chain
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: macos-matched-native-roster
+          path: ${{ runner.temp }}/darwin-git
+          if-no-files-found: ignore
