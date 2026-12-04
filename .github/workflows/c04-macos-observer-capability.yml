@@ -1,0 +1,62 @@
+name: C04 macOS process observer capability
+on:
+  push:
+    branches: [codex/694-macos-observer-capability]
+permissions: {}
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 3
+    steps:
+      - name: Check scoped observer access
+        shell: bash
+        run: |
+          set -eu
+          /usr/bin/sw_vers -productVersion
+          /usr/bin/git --version
+          shasum -a 256 /usr/bin/git
+          if sudo -n /usr/bin/ktrace info >/dev/null 2>&1; then
+            echo "KTRACE_INFO=AVAILABLE"
+          else
+            echo "KTRACE_INFO=UNAVAILABLE"
+          fi
+          python3 - <<'PY'
+          import os
+          import signal
+          import subprocess
+          import tempfile
+          import time
+
+          with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+              observer = subprocess.Popen(
+                  ["sudo", "-n", "/usr/bin/eslogger", "--select", "/usr/bin/git", "exec", "fork", "exit"],
+                  stdout=output,
+                  stderr=errors,
+                  start_new_session=True,
+              )
+              try:
+                  time.sleep(1)
+                  if observer.poll() is None:
+                      subprocess.run(["/usr/bin/git", "--version"], env={}, check=True,
+                                     capture_output=True, timeout=10)
+                      time.sleep(1)
+              finally:
+                  if observer.poll() is None:
+                      os.killpg(observer.pid, signal.SIGTERM)
+                  try:
+                      observer.wait(timeout=10)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(observer.pid, signal.SIGKILL)
+                      observer.wait()
+              size = output.tell()
+              errors.seek(0)
+              diagnostic = errors.read(16384).lower()
+              if size:
+                  output.seek(0)
+                  observed = b"/usr/bin/git" in output.read(1 << 20)
+                  print("ES_GIT_EVENT=" + ("OBSERVED" if observed else "UNCONFIRMED"))
+              elif b"not permitted" in diagnostic or b"full disk access" in diagnostic:
+                  print("ES_GIT_EVENT=PERMISSION_REFUSED")
+              else:
+                  print(f"ES_GIT_EVENT=UNAVAILABLE (exit {observer.returncode})")
+          PY
