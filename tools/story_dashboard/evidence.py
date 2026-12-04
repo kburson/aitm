@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 import re
-import stat
 import subprocess
 from collections import defaultdict
 from dataclasses import dataclass
@@ -13,6 +12,13 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from .filesystem import DashboardFilesystem
+else:
+    from filesystem import DashboardFilesystem
+
+_FILESYSTEM = DashboardFilesystem()
 
 MAX_BLOB = 2 * 1024 * 1024
 TIMING_SCHEMA = "aitm.story-timing-receipt/v1"
@@ -1020,19 +1026,6 @@ def read_tree(
     )
 
 
-def _local_bytes(path):
-    # Don't block on a pipe or follow a symlink supplied as a prospective evidence file.
-    with os.fdopen(
-        os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb"
-    ) as handle:
-        info = os.fstat(handle.fileno())
-        _check(
-            stat.S_ISREG(info.st_mode) and info.st_size <= MAX_BLOB,
-            "expected a bounded regular local file",
-        )
-        return handle.read(MAX_BLOB + 1)
-
-
 def _prospective(repo, tree, raw, event_bytes):
     obj = _json(event_bytes)
     row = _event(
@@ -1109,8 +1102,8 @@ def main(argv=None):
             receipt = _prospective(
                 args.repo,
                 tree,
-                _local_bytes(args.receipt),
-                _local_bytes(args.registration),
+                _FILESYSTEM.read_prospective(args.receipt, MAX_BLOB),
+                _FILESYSTEM.read_prospective(args.registration, MAX_BLOB),
             )
             report["prospective"] = _receipt_summary(receipt)
     except (ValueError, OSError, RecursionError) as exc:
