@@ -389,3 +389,8 @@ passed, including 2,199 unit and 140 integration. Both 92% floors pass.
 
 [#948](https://github.com/kburson/aitm/issues/948) owns the three
 private install and precise inactive-version prune filesystem sites.
+
+[#950](https://github.com/kburson/aitm/issues/950) owns the three
+forward-repair Git reads and commit sites. [Residual custody triage](next-slices-944.md)
+records worktree, proof, installer, report and runner contracts with
+Linux witness options.
