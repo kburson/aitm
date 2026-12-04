@@ -1,7 +1,6 @@
 """Private scope-producer grants and typed monitor proposals."""
 
 import hmac
-import os
 import re
 import stat
 from collections.abc import Callable, Iterator
@@ -13,6 +12,8 @@ from hashlib import file_digest, sha256
 from pathlib import Path
 from uuid import UUID, uuid4, uuid5
 
+from .host_fs import PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     ConflictError,
     Ledger,
@@ -376,17 +377,27 @@ def _commit_tag(key: bytes, revision: int, record: _GrantRecord) -> str:
 def _grant_directory(
     root: _PinnedPath, grant_id: UUID, *, create: bool
 ) -> Iterator[_PinnedPath | None]:
-    with _private_child(root, _GRANTS, create=create) as directory:
+    with _private_child(
+        root, _GRANTS, create=create, filesystem=root.filesystem
+    ) as directory:
         if directory is None:
             yield None
         else:
-            with _private_child(directory, str(grant_id), create=create) as grant:
+            with _private_child(
+                directory, str(grant_id), create=create, filesystem=directory.filesystem
+            ) as grant:
                 yield grant
+
+
+def _grant_filesystem(directory: _PinnedPath) -> PrivateFilesystem:
+    return _filesystem if directory.filesystem is None else directory.filesystem
 
 
 def _revisions(grant: _PinnedPath) -> list[str]:
     return sorted(
-        name for name in os.listdir(grant.fd) if re.fullmatch(r"[0-9]{20}\.json", name)
+        name
+        for name in _grant_filesystem(grant).list_entries(grant.fd)
+        if re.fullmatch(r"[0-9]{20}\.json", name)
     )
 
 
@@ -424,7 +435,7 @@ def _committed_grant(
             return None
         commit = _read_commit(root, directory, registry, grant_id, names[-1])
         if confirm:
-            os.fsync(directory.fd)
+            _grant_filesystem(directory).sync(directory.fd)
             directory.check()
         return commit
 
@@ -572,14 +583,18 @@ def _write_grant(
         commit = _GrantCommit(revision, record, _commit_tag(key.key, revision, record))
         writer.lease
         if not _publish(
-            directory, f"{revision:020}.json", _encode(commit, _GrantCommit).encode()
+            directory,
+            f"{revision:020}.json",
+            _encode(commit, _GrantCommit).encode(),
+            filesystem=directory.filesystem,
         ):
             raise LedgerError("Scope producer grant changed")
         # The highest authenticated revision wins even if cleanup was interrupted.
+        filesystem = _grant_filesystem(directory)
         for name in names:
-            os.unlink(name, dir_fd=directory.fd)
+            filesystem.unlink_entry_at(directory.fd, name)
         if names:
-            os.fsync(directory.fd)
+            filesystem.sync(directory.fd)
         writer.lease
 
 

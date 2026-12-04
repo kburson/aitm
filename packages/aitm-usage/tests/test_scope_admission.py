@@ -6,6 +6,7 @@ import shutil
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,6 +18,7 @@ from monitor_inbox_cases import MonitorInboxFiles
 
 from aitm_usage import cli, monitor_control, monitor_registry, scope_admission
 from aitm_usage import ledger as ledger_module
+from aitm_usage.host_fs import PrivateFilesystem
 from aitm_usage.ledger import ConflictError, Ledger, LedgerError
 from aitm_usage.monitor_control import ControlInbox, ScopeInboxReader
 from aitm_usage.monitor_registry import (
@@ -427,12 +429,10 @@ def test_scope_cli_handoff_and_disposition_with_distinct_pinned_requests(
         assert identities == validate_path(path, directory=directory)
         return SimpleNamespace(check=Mock())
 
-    host = monitor_control.os
     monkeypatch.setattr(
         monitor_control,
         "os",
         SimpleNamespace(
-            **vars(host),
             O_RDONLY=os.O_RDONLY,
             O_NOFOLLOW=os.O_NOFOLLOW,
             O_NONBLOCK=os.O_NONBLOCK,
@@ -470,6 +470,56 @@ def test_scope_cli_handoff_and_disposition_with_distinct_pinned_requests(
             handoff,
             dispose,
         )
+
+
+def test_grant_revision_uses_selected_filesystem_before_retiring_old_record(
+    admission_policy, monkeypatch
+):
+    state, reader, _ = admission_policy
+    grants = state.grant_files(GRANT)
+    (previous,) = grants
+    grants["unrelated"] = b"keep"
+    events = []
+    filesystem = state.filesystem
+    monkeypatch.setattr(
+        scope_admission, "_pin_directory", partial(state.pin, filesystem=filesystem)
+    )
+    monkeypatch.setattr(scope_admission, "_filesystem", None)
+    list_entries = filesystem.list_entries
+    unlink_entry_at = filesystem.unlink_entry_at
+
+    def list_selected(fd):
+        entries = list_entries(fd)
+        events.append(("list", fd, entries))
+        return entries
+
+    def unlink_verified(fd, name):
+        # The replacement must be published before the prior revision is removed.
+        assert "00000000000000000003.json" in grants
+        events.append(("unlink", fd, name))
+        unlink_entry_at(fd, name)
+
+    def sync_retirement(fd):
+        assert previous not in grants
+        events.append(("sync", fd))
+
+    filesystem.list_entries = list_selected
+    filesystem.unlink_entry_at = unlink_verified
+    filesystem.sync.side_effect = sync_retirement
+
+    reader.revoke(GRANT)
+
+    assert set(grants) == {"00000000000000000003.json", "unrelated"}
+    assert grants["unrelated"] == b"keep"
+    listed = [event for event in events if event[0] == "list"]
+    assert listed
+    fd = listed[0][1]
+    assert state.descriptors[fd].name == str(GRANT)
+    assert events == [
+        *listed,
+        ("unlink", fd, previous),
+        ("sync", fd),
+    ]
 
 
 def test_replayed_active_grant_file_cannot_reverse_revocation(admission_policy):
@@ -592,7 +642,18 @@ def test_project_substitution_during_preparation_cannot_publish(
     }
     assert not root.exists()
 
+    filesystem = PrivateFilesystem()
+    retire = Mock(wraps=filesystem.unlink_entry_at)
+    monkeypatch.setattr(filesystem, "unlink_entry_at", retire)
+    monkeypatch.setattr(
+        scope_admission,
+        "_pin_directory",
+        partial(scope_admission._pin_directory, filesystem=filesystem),
+    )
     _, inbox, _, mark = request.getfixturevalue("ready")
+    assert any(
+        call.args[1] == "00000000000000000001.json" for call in retire.call_args_list
+    )
     copied = tmp_path / "copied-monitor"
     shutil.copytree(inbox.root, copied)
     with pytest.raises(LedgerError, match="grant identity changed"):
