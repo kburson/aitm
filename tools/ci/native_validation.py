@@ -15,7 +15,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 from tools.ci.ci_artifact_custody import ActionsReads, Attempt
-from tools.ci.github_transport import GhTransport
+from tools.ci.github_transport import GhTransport, GitHubTransportError
 
 REPOSITORY = "kburson/aitm"
 REPOSITORY_ID = 1450406435
@@ -589,6 +589,15 @@ class Sweep:
             return result | {"artifact": artifact_id, "digest": digest}
         return None
 
+    def workflow_matches(self, path, tested):
+        try:
+            blob = self.data(f"contents/{path}?ref={tested}")["sha"]
+        except GitHubTransportError as error:
+            if error.kind == "not-found" and error.status == 404:
+                return False
+            raise
+        return blob == WORKFLOW_BLOBS[path]
+
     def inspect(self, request, attempt):
         run = self.reads.attempt(attempt)
         tested = run["head_sha"]
@@ -628,12 +637,14 @@ class Sweep:
                 else WINDOWS_WORKFLOW
                 for selector in request["checks"]
             }
-            changed = {
-                path
-                for path in {WORKFLOW, *selectors.values()}
-                if self.data(f"contents/{path}?ref={tested}")["sha"]
-                != WORKFLOW_BLOBS[path]
-            }
+            if self.workflow_matches(WORKFLOW, tested):
+                changed = {
+                    path
+                    for path in set(selectors.values())
+                    if not self.workflow_matches(path, tested)
+                }
+            else:
+                changed = {WORKFLOW}
             unavailable = {
                 selector: {
                     "state": "unverified",

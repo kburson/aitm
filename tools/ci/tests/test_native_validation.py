@@ -476,7 +476,8 @@ def test_admit_flags_unavailable_history_without_fabricating_a_native_hold(
     assert native.main([*args, "repair"]) == 0
 
 
-def test_windows_selector_drift_preserves_darwin_assertion_evidence():
+@pytest.mark.parametrize("missing", [False, True], ids=["changed", "removed"])
+def test_windows_selector_drift_preserves_darwin_assertion_evidence(missing):
     class Reads:
         def attempt(self, attempt):
             return {
@@ -513,6 +514,10 @@ def test_windows_selector_drift_preserves_darwin_assertion_evidence():
             if route == "git/ref/heads/trunk":
                 return native.canonical({"object": {"sha": TESTED}})
             path = route.removeprefix("contents/").split("?")[0]
+            if missing and path == native.WINDOWS_WORKFLOW:
+                raise native.GitHubTransportError(
+                    "not-found", "workflow path not found", 404
+                )
             sha = (
                 native.WORKFLOW_BLOBS[path]
                 if path != native.WINDOWS_WORKFLOW
