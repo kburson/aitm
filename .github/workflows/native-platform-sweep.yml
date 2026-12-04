@@ -52,7 +52,7 @@ jobs:
     needs: require-trunk
     uses: ./.github/workflows/effort-windows.yml
     with:
-      qualification: ${{ inputs.c04-git-qualification || false }}
+      qualification: ${{ github.event_name == 'workflow_dispatch' && inputs.c04-git-qualification }}
 
   darwin-git:
     if: github.event_name == 'workflow_dispatch' && (inputs.darwin-git-observation || inputs.c04-git-qualification)

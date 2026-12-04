@@ -56,6 +56,17 @@ jobs:
           $receipt = Join-Path $env:RUNNER_TEMP 'windows-git-observation.json'
           & .\.venv\Scripts\python.exe -m tools.ci.windows_git_observer --source $env:GITHUB_SHA --output $receipt
           exit $LASTEXITCODE
+      - name: Enforce the exact Windows NTFS witness budget
+        if: inputs.qualification
+        shell: pwsh
+        run: |
+          $receipt = Join-Path $env:RUNNER_TEMP 'windows-git-observation.json'
+          $document = Get-Content -Raw -ErrorAction Stop $receipt | ConvertFrom-Json -ErrorAction Stop
+          $starts = @($document.ntfs.starts).Count
+          if ($document.status -cne 'calibrated' -or $document.source.commit -cne $env:GITHUB_SHA -or
+              $null -eq $document.ntfs.starts -or $starts -lt 1 -or $starts -ge 10) {
+            throw 'The exact Windows NTFS witness must be calibrated and have one to nine Git starts.'
+          }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
