@@ -426,8 +426,8 @@ retains its pinned CLI invocation for attestation verification.
 
 Authenticated REST and GraphQL qualification used the existing account
 against the approved disposable repository. The sanitized receipts cover
-readback and restoration with the selected GitHub CLI. The approved
-target and its authorization govern any later live or scheduled run.
+readback and restoration with the selected GitHub CLI. Every later live
+or scheduled run requires approval for its own target and operations.
 See the [external runtime qualification matrix](platform-requirements.md#external-runtime-qualification)
 for host results, exact operation scope, and fixture-only capabilities.
 
