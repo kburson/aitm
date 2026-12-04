@@ -54,3 +54,23 @@ dependency record and permits newly open work to remain explicitly linked.
 The second API readback confirmed 86 native blockers, including all
 open dependencies and #694. Every completed child in both tables stays
 linked to #695 as a subissue and remains in the planning dependency list.
+
+## Capacity checkpoint, 2026-12-04 09:50 UTC
+
+The native list had 97 entries. These completed children
+retain planning receipt, linked PR, Project Done and native subissue evidence.
+
+| Completed child | Linked PR | Planning evidence |
+| --- | --- | --- |
+| [#931](https://github.com/kburson/aitm/issues/931) | [#933](https://github.com/kburson/aitm/pull/933) | [Done receipt](../../../009/931/retro/delivery.md) |
+| [#934](https://github.com/kburson/aitm/issues/934) | [#935](https://github.com/kburson/aitm/pull/935) | [Done receipt](../../../009/934/retro/delivery.md) |
+| [#936](https://github.com/kburson/aitm/issues/936) | [#939](https://github.com/kburson/aitm/pull/939) | [Done receipt](../../../009/936/retro/delivery.md) |
+| [#937](https://github.com/kburson/aitm/issues/937) | [#942](https://github.com/kburson/aitm/pull/942) | [Done receipt](../../../009/937/retro/delivery.md) |
+| [#938](https://github.com/kburson/aitm/issues/938) | [#944](https://github.com/kburson/aitm/pull/944) | [Done receipt](../../../009/938/retro/delivery.md) |
+| [#940](https://github.com/kburson/aitm/issues/940) | [#946](https://github.com/kburson/aitm/pull/946) | [Done receipt](../../../009/940/retro/delivery.md) |
+| [#941](https://github.com/kburson/aitm/issues/941) | [#949](https://github.com/kburson/aitm/pull/949) | [Done receipt](../../../009/941/retro/delivery.md) |
+| [#943](https://github.com/kburson/aitm/issues/943) | [#952](https://github.com/kburson/aitm/pull/952) | [Done receipt](../../../009/943/retro/delivery.md) |
+| [#945](https://github.com/kburson/aitm/issues/945) | [#956](https://github.com/kburson/aitm/pull/956) | [Done receipt](../../../009/945/retro/delivery.md) |
+| [#947](https://github.com/kburson/aitm/issues/947) | [#959](https://github.com/kburson/aitm/pull/959) | [Done receipt](../../../009/947/retro/delivery.md) |
+| [#948](https://github.com/kburson/aitm/issues/948) | [#963](https://github.com/kburson/aitm/pull/963) | [Done receipt](../../../009/948/retro/delivery.md) |
+| [#950](https://github.com/kburson/aitm/issues/950) | [#967](https://github.com/kburson/aitm/pull/967) | [Done receipt](../../../009/950/retro/delivery.md) |
