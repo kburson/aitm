@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 912
 title: "[External adapters C05 follow-up] Route control inbox custody through the selected filesystem"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/912"
 parent: 695
 children: []
