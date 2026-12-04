@@ -47,6 +47,9 @@ def test_maximal_prefix_is_independently_recomputed(
     assert repo.parent(prepared) == bad
     assert topology.shared[PLANNING] == bad
     assert repo.refs[pending["recovery"]] == unpublished.revision
+    recovery_namespace = pending["recovery"].rsplit("/", 1)[0]
+    later_recovery = f"{recovery_namespace}/zz-later-entry"
+    repo.refs[later_recovery] = maximal
 
     repo.stop_push = False
     observed = cli(
@@ -67,6 +70,7 @@ def test_maximal_prefix_is_independently_recomputed(
         "outside.txt": None,
     }
     assert repo.refs[observed["recovery"]] == unpublished.revision
+    assert repo.refs[later_recovery] == maximal
     assert topology.shared[PLANNING] == new.revision
 
     fresh = topology.restart(tmp_path / "cold-reader", replay_commands)
@@ -88,6 +92,7 @@ def test_maximal_prefix_is_independently_recomputed(
     receipt = repo.read_blobs(new.tree, (receipt_path,))[receipt_path]
     parsed = loads(receipt)
     assert parsed["valid_prefix"]["commit"] == maximal
+    assert parsed["paths"] == ["outside.txt"]
 
     for winner, proof in (
         (prior, receipt),
