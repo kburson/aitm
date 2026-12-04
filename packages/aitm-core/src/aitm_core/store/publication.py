@@ -178,23 +178,12 @@ class Publisher:
         repo = self.repository
         original_ref = self._recovery_ref(original.revision)
         self._retain_ref(original_ref, original.revision)
-        revisions = (
-            repo._git(
-                "rev-list",
-                "--first-parent",
-                "--reverse",
-                f"{shared.revision}..{original.revision}",
-            )
-            .decode()
-            .splitlines()
-        )
+        revisions = repo.replay_revisions(shared.revision, original.revision)
         registry = load_extensions(policy, self.ports.extension_declarations)
         current = shared
         for revision in revisions:
             old = repo.read_tree(revision)
-            subject = (
-                repo._git("show", "-s", "--format=%s", revision).decode().rstrip("\n")
-            )
+            subject = repo.commit_subject(revision)
             prefix = "AITM operation "
             if not subject.startswith(prefix):
                 raise ReplayConflict("local history contains an unqualified operation")
