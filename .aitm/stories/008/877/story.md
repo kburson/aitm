@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 877
 title: "[External adapters C04 follow-up] Run Darwin observation only on demand"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/877"
 parent: 694
 children: []
@@ -23,3 +23,5 @@ start it for ordinary Core or workflow changes. Preserve the separate
 Linux CI and the observer's manual evidence and budget limits. The
 [platform CI inventory](../../006/694/plan/platform-ci-inventory.md)
 records the relevant native coverage and trigger recommendation.
+
+The exact approved trunk sweep from #878 is available. The observer runs through an explicit diagnostic-only dispatch on the same sweep.

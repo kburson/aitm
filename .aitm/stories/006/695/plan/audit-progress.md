@@ -44,3 +44,17 @@ PR #867 delivered #865 on exact trunk `a73eb7758d2e8a65b5a717af5d4f338e03a37e0d`
 PR #873 delivered #870 on exact trunk `d63b2cd7e9db03e0b7a940de586e2863587433ff`. The policy retains 238 legacy fingerprints, with 90 Git, 139 filesystem and nine process entries. [Delivery sign-off](../../../008/870/retro/delivery.md)
 
 PR #872 delivered #871 on exact trunk `2d2b038d0cdc889bd267c3471e8eea9943c00438`. The policy retains 237 legacy fingerprints, with 90 Git, 138 filesystem and nine process entries. [Delivery sign-off](../../../008/871/retro/delivery.md)
+
+Exact trunk `2d2b038d0cdc889bd267c3471e8eea9943c00438` remains the
+237-entry audit baseline after #871. [Workspace Git ownership #880](https://github.com/kburson/aitm/issues/880)
+targets three confirmed raw Git fingerprints. Its local Linux candidate
+observed 1,919 Core passes and two host-dependent skips. The candidate
+has no delivery PR while the old Darwin observer trigger can react to
+the Git adapter path. [Trigger cutover #877](https://github.com/kburson/aitm/issues/877)
+removes that launch path.
+
+[Exact Linux budget refresh](../../694/plan/trunk-2d2b038d-linux-receipts.md)
+measured zero workflow Git starts across 4,899 tests. The signed #881
+candidate matched the prior Core roster at 1,891 unit and 29 integration
+tests (1.51% integration). C05 still needs final matched suite receipts,
+ownership and baseline retirement, and C04 closure.
