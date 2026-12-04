@@ -71,7 +71,6 @@
     ["packages/aitm-core/src/aitm_core/setup/init.py", "_allocate", "git", "bd2ccfecf31fda61f4f40e730e4770aa5ea02a8f6df094ddc914852e04bb984c"],
     ["packages/aitm-core/src/aitm_core/setup/init.py", "_allocate", "git", "f1ccc90354d920bbec43ec9ad08bb70d6867a28790e118538abffdbfc6dd923c"],
     ["packages/aitm-core/src/aitm_core/setup/init.py", "_record_installation", "filesystem", "8dca4e88e53de5dc2d7adf242af2f7bedbd1da3f7ed9835163d87fa331942c30"],
-    ["packages/aitm-core/src/aitm_core/setup/init.py", "prepare_init", "git", "798a6aa98b6afae50a1fde57c1ff240456d57565252568c3f1baf7594ab19e5c"],
     ["packages/aitm-core/src/aitm_core/setup/init.py", "resume_init", "filesystem", "359950633745e44ecdc61ed379f87135c58bdc5d8cdbacfb9dd8deaf4d4c3aa7"],
     ["packages/aitm-core/src/aitm_core/setup/journal.py", "state_directory", "git", "356e540da5b0761a20e9a27065d70dd0672a33b33cf1502cae8d56a9dd6a2cae"],
     ["packages/aitm-core/src/aitm_core/store/fetch.py", "_ContinuityStore.__init__", "git", "ad1ba8e6e38a93d9013899c12bee3e3dce43aee7b2139e6cd69cec38b1d31757"],

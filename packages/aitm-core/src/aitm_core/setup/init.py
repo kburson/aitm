@@ -58,6 +58,7 @@ from aitm_core.store.gate import (
 )
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
+from aitm_core.store.refs import GitRefAdapter, RefUpdate
 from aitm_core.store.remote import GitRemoteAdapter
 from aitm_core.store.validation import validate_history
 
@@ -309,12 +310,8 @@ def prepare_init(
         _check_history(repo, proposal, candidate)
         if previous is None:
             gate.assert_excluded()
-            repo._git(
-                "update-ref",
-                "--no-deref",
-                target,
-                proposal.initial_tip,
-                "0" * repo.oid_length,
+            GitRefAdapter(repo).apply_transaction(
+                (RefUpdate(RefIdentity(target), proposal.initial_tip, None),)
             )
     return proposal
 
