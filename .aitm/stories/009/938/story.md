@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 938
 title: "[External adapters C05 follow-up] Select private filesystem for scope-grant revisions"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/938"
 parent: 695
 children: []

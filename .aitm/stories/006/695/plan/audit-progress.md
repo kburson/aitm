@@ -373,3 +373,16 @@ preserves dependency history while leaving space for open follow-ups.
 
 [#947](https://github.com/kburson/aitm/issues/947) owns the six
 read-only isolated-qualification source binding fingerprints.
+
+PR #944 delivered #938 at exact trunk
+`98047a8d2fd64f5e75ea133b1bcb9a908ccc3e01`. Selected filesystem
+custody preserves grant publication before retirement. Guard retains
+**125** rows, with 50 Git, 70 filesystem and five process rows.
+[Delivery sign-off](../../../009/938/retro/delivery.md) ·
+[Exact legacy inventory](guard-residuals-944.json).
+
+Matched Linux evidence records 1,906 Core unit and 29 integration
+cases (1.50%), with 28 integration passes and one expected host skip.
+All 29 integration timings match outcomes. All 2,339 Usage cases
+passed, including 2,199 unit and 140 integration. Both 92% floors pass.
+[Matched roster and timing](core-linux-duration-sample-944.json).
