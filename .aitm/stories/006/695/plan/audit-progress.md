@@ -466,3 +466,5 @@ cases (1.49%), 28 integration passes and the expected host skip.
 It records 2,201 Usage unit and 141 integration cases, all 2,342
 passing. Both 92% unit floors pass.
 [Matched roster and timing](core-linux-duration-sample-959.json).
+
+[#966](https://github.com/kburson/aitm/issues/966). Retire four exact configured-remote, symbolic default and CLI policy or workflow calls. Preserve trusted text and local discovery semantics.
