@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 980
 title: "[External adapters C05 follow-up] Select filesystem for CI path-map inputs"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/980"
 parent: 695
 children: []
