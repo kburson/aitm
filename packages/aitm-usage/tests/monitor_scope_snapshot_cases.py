@@ -135,7 +135,8 @@ def custody_writer(monkeypatch, payload):
     monkeypatch.setattr(
         monitor_scope, "_pin_directory", lambda path: nullcontext(directory)
     )
-    monkeypatch.setattr(monitor_scope, "os", SimpleNamespace(fsync=Mock()))
+    filesystem = SimpleNamespace(sync=Mock())
+    monkeypatch.setattr(monitor_scope, "_snapshot_filesystem", lambda _: filesystem)
     state = ScopeState(registry, clock=lambda: datetime(2026, 1, 3, tzinfo=UTC))
     save = Mock()
     monkeypatch.setattr(state, "_save", save)

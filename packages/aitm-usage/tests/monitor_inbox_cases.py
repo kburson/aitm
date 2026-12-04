@@ -108,7 +108,11 @@ class MonitorInboxFiles:
             monkeypatch.setattr(module, "_pin_directory", self.pin)
             monkeypatch.setattr(module, "_publish", replace_state)
             monkeypatch.setattr(module, "_read_state", read_state)
-            monkeypatch.setattr(module, "os", SimpleNamespace(fsync=host_fsync))
+            monkeypatch.setattr(
+                module,
+                "_snapshot_filesystem",
+                lambda _: SimpleNamespace(sync=host_fsync),
+            )
 
     @property
     def inbox_files(self):

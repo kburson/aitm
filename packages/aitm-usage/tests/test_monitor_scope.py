@@ -2382,7 +2382,9 @@ def test_v2_snapshot_does_not_follow_a_link_to_another_file(monkeypatch):
     named = Mock(return_value=SimpleNamespace(st_mode=stat.S_IFLNK | 0o777))
     opened = Mock(side_effect=AssertionError("Scope opened a linked snapshot"))
     monkeypatch.setattr(
-        monitor_registry, "os", SimpleNamespace(stat=named, open=opened)
+        monitor_registry,
+        "_snapshot_filesystem",
+        lambda _: SimpleNamespace(entry_info=named, open_read_at=opened),
     )
     monkeypatch.setattr(monitor_scope, "_read_state", monitor_registry._read_state)
     with pytest.raises(LedgerError, match="Unsafe private ledger path"):
@@ -2390,7 +2392,7 @@ def test_v2_snapshot_does_not_follow_a_link_to_another_file(monkeypatch):
     with pytest.raises(LedgerError, match="Unsafe private ledger path"):
         state.expire()
     assert named.call_count == 2
-    named.assert_called_with(monitor_scope._FILE, dir_fd=42, follow_symlinks=False)
+    named.assert_called_with(42, monitor_scope._FILE)
     opened.assert_not_called()
     save.assert_not_called()
 
@@ -3713,7 +3715,11 @@ def test_native_disposition_reconfirms_visible_proof_after_directory_sync_failur
         assert native._scope_bytes() != old
         assert state.view() == before
         synced = Mock()
-        monkeypatch.setattr(monitor_scope, "os", SimpleNamespace(fsync=synced))
+        monkeypatch.setattr(
+            monitor_scope,
+            "_snapshot_filesystem",
+            lambda _: SimpleNamespace(sync=synced),
+        )
         replay = state.verify_route_disposition(current.command, current.terminal)
         with native.state_files.pin(writer.root) as directory:
             synced.assert_any_call(directory.fd)
