@@ -10,6 +10,7 @@ from aitm_core.setup.hooks import NAMES, ROOT_IGNORE, inspect_hooks
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.gate import RefIdentity, _atomic_write, _worktrees
 from aitm_core.store.installation import Installation
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import validate_history
 from aitm_core.verification.lanes import select_lane
 
@@ -68,7 +69,7 @@ def _diagnose_protection(context: Installation) -> tuple[tuple[str, ...], bool]:
     target = protection_target(context)
     try:
         result = ProtectResult.model_validate_json(
-            _protection_receipt(context, target).read_bytes()
+            STATE_FILESYSTEM.read(_protection_receipt(context, target))
         )
         if result.target != target or result.rules != ProtectionRules():
             raise ValueError("Different target or rules.")
@@ -134,8 +135,7 @@ def doctor(context: Installation, ports: ServicePorts | None = None) -> Readines
     head = repo._run("symbolic-ref", "-q", "HEAD")
     content = None
     if head.stdout.strip() == context.store.code_default_ref.encode():
-        if ignore.is_file() and not ignore.is_symlink():
-            content = ignore.read_bytes()
+        content = STATE_FILESYSTEM.read_regular_nonsymlink(ignore)
     elif preflight.policy is not None:
         content = repo.read_blobs(preflight.policy.tree, (".gitignore",))[".gitignore"]
     patterns = (content or b"").splitlines()

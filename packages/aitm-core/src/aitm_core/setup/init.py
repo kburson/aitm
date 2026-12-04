@@ -429,10 +429,10 @@ def _record_installation(
     installation: Installation, revision: str, *, replace_existing: bool = False
 ) -> None:
     state = state_directory(installation.repository)
-    state.mkdir(mode=0o700, exist_ok=True)
+    STATE_FILESYSTEM.ensure_directory(state, mode=0o700)
     descriptor = state / "installation.json"
     anchor_file = state / "store-anchor.json"
-    if descriptor.exists() and not replace_existing:
+    if STATE_FILESYSTEM.exists(descriptor) and not replace_existing:
         active, _accepted = _active_installation(installation.repository)
         if (
             active.routing != installation.routing
@@ -676,7 +676,7 @@ def resume_init(
                 _assert_original_missing(repo, basis.anchor)
                 if revision == basis.revision:
                     stage = state_directory(repo) / "replacement"
-                    stage.mkdir(exist_ok=True)
+                    STATE_FILESYSTEM.ensure_directory(stage)
                     prepare_file(stage / CONFIG_PATH, proposal.config.encode())
                     prepare_file(stage / WORKFLOW_PATH, proposal.workflow.encode())
                     return _pending(
