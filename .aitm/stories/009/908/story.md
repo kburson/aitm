@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 908
 title: "[External adapters C05 follow-up] Route product shard filesystem custody through a selected adapter"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/908"
 parent: 695
 children: []
