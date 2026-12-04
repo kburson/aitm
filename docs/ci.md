@@ -285,6 +285,43 @@ source to the Linux roster and zero-workflow receipts. Require every
 named witness below ten starts, zero workflow starts, and at most 100
 starts across the required lanes.
 
+### Deferred native requests and delivery admission
+
+From the source checkout, use the native validation command with a current
+planning checkout. At story closure, put the request fields in a JSON file and
+run the registration command. Commit the returned receipt on planning and link
+it from the delivery PR and the story.
+
+```sh
+python3 -m tools.ci.native_validation --planning ../planning register request.json
+python3 -m tools.ci.native_validation --planning ../planning reconcile STORY REQUEST RUN ATTEMPT
+python3 -m tools.ci.native_validation --planning ../planning status
+python3 -m tools.ci.native_validation --planning ../planning admit ordinary
+```
+
+The request JSON contains `id`, `story`, `pr`, `landed` (the full trunk SHA),
+`registered_at` and `slot` (UTC timestamps), `owner` (triage and repair contact),
+and `checks` (an array of affected selector IDs). The selector IDs are
+`darwin-filesystem`, `windows-wheel`, `windows-ntfs`, and `windows-observer`.
+On retry, use the original request ID, schedule and registration time.
+
+Triage each new attempt in the isolated sweep against the affected receipts.
+The reconciler authenticates the run and attempt with the GitHub CLI, checks its
+trunk ancestry and recorded job and test evidence, and writes an observation
+beside the receipt. Commit observations on planning so the next maintainer
+can see them. The receipt stays pending for skipped or unverified checks.
+Review pending infrastructure failures and requests that are still pending 24
+hours after their scheduled slot. Recover through the same sweep.
+
+Use the admission check immediately before starting or accepting ordinary
+story work, after pulling current planning and reconciling available sweep
+evidence. Exit 1 means an active verified failure holds ordinary work. A queue
+entry by itself permits ordinary work. Repair and revalidation use their
+corresponding admission purposes. After the repair lands on trunk, reconcile a
+passing sweep with `--repair REPAIR_TRUNK_SHA`. Clearing evidence identifies
+the original failure and includes the previously failing tests. Reopen a
+completed story only when the evidence attributes the failure to its delivery.
+
 ### Scheduled sweep advisory
 
 [The advisory issue](https://github.com/kburson/aitm/issues/418) shows the
