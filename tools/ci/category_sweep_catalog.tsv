@@ -3265,12 +3265,12 @@ tools/ci/tests/test_file_checks.py::test_external_guard_resolves_python_import_a
 tools/ci/tests/test_file_checks.py::test_external_guard_records_nested_and_flag_led_shell_calls	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_rejects_moved_and_repeated_calls	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_scopes_adapter_and_runner_permissions	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_external_guard_baseline_may_only_shrink	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_reads_old_and_new_policy_at_exact_base	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_scans_tracked_production_and_refuses_symlink	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_validates_policy_boundaries	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_only_allows_core_host_io_in_provider_adapters	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_tracks_raw_git_wrappers_and_argv_aliases	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_external_guard_cli_refuses_stale_legacy_entries	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_cli_refuses_unowned_and_stale_runner_sites	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_workflow_keeps_step_identity	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_records_annotated_argv	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_rejects_moved_make_recipe	fast-unit	yes	yes
@@ -3337,7 +3337,7 @@ tools/ci/tests/test_github_transport.py::test_pagination_understands_next_relati
 tools/ci/tests/test_github_transport.py::test_rest_rejects_gh_repository_placeholders	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_paginated_deadline_applies_across_requests	fast-unit	yes	yes
 tools/ci/tests/test_file_checks.py::test_external_guard_native_calls_keep_git_and_process_ownership_separate	fast-unit	yes	yes
-tools/ci/tests/test_file_checks.py::test_external_guard_bootstraps_only_exact_new_families	fast-unit	yes	yes
+tools/ci/tests/test_file_checks.py::test_external_guard_candidate_cannot_supply_legacy_or_duplicate_keys	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_cli_binding_uses_current_token_precedence_and_keychain	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_evidence_rest_reads_repository_bound_pages_and_missing_resources	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_repair_authentication_rest_routes[exact]	fast-unit	yes	yes
