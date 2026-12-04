@@ -273,22 +273,29 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
     monkeypatch.delenv("UV_MANAGED_PYTHON", raising=False)
     source = {"commit": "commit", "tree": "tree"}
     monkeypatch.setattr(sweep, "identity", lambda _: source)
-    monkeypatch.setattr(
-        sweep,
-        "git",
-        lambda _, command, *args: {
-            "checkout": "",
-            "rev-parse": "false"
-            if args == ("--is-shallow-repository",)
-            else str(tmp_path),
-            "cat-file": "commit",
-        }[command],
-    )
+    operations = []
+
+    class CheckoutGit:
+        def clone(self, repository, target):
+            operations.append(("clone", repository, target))
+            target.mkdir(parents=True)
+
+        def capture(self, repository, *args):
+            operations.append((repository, *args))
+            return {
+                ("checkout", "--quiet", "--detach", "commit"): "",
+                ("rev-parse", "--path-format=absolute", "--git-path", "objects"): str(
+                    tmp_path
+                ),
+                ("rev-parse", "--is-shallow-repository"): "false",
+                ("cat-file", "-t", sweep.HISTORICAL_PIN): "commit",
+            }[args]
+
+    monkeypatch.setattr(sweep, "_checkout_git", CheckoutGit())
 
     def run(args, *, env, check, cwd=None):
-        if args[0] == "git":
-            args[-1].mkdir(parents=True)
-        elif host == "linux":
+        assert args[0] == "uv" and check and cwd == target
+        if host == "linux":
             managed_python = Path(env["UV_PYTHON_INSTALL_DIR"])
             assert managed_python == scratch / "python"
             assert managed_python.stat().st_mode & 0o777 == 0o700
@@ -311,6 +318,13 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
         sweep.workspace(
             tmp_path, target, source, short_scratch / "collect", scratch=scratch
         )
+        assert operations == [
+            ("clone", tmp_path, target),
+            (target, "checkout", "--quiet", "--detach", "commit"),
+            (target, "rev-parse", "--path-format=absolute", "--git-path", "objects"),
+            (target, "rev-parse", "--is-shallow-repository"),
+            (target, "cat-file", "-t", sweep.HISTORICAL_PIN),
+        ]
 
 
 def stock(node=UNIT, *, outcome="passed", exit_code=0):
