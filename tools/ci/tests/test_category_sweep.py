@@ -280,18 +280,22 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
             operations.append(("clone", repository, target))
             target.mkdir(parents=True)
 
-        def capture(self, repository, *args):
-            operations.append((repository, *args))
-            return {
-                ("checkout", "--quiet", "--detach", "commit"): "",
-                ("rev-parse", "--path-format=absolute", "--git-path", "objects"): str(
-                    tmp_path
-                ),
-                ("rev-parse", "--is-shallow-repository"): "false",
-                ("cat-file", "-t", sweep.HISTORICAL_PIN): "commit",
-            }[args]
+        def detached_checkout(self, repository, commit):
+            operations.append(("detached_checkout", repository, commit))
 
-    monkeypatch.setattr(sweep, "_checkout_git", CheckoutGit())
+        def objects_directory(self, repository):
+            operations.append(("objects_directory", repository))
+            return tmp_path
+
+        def is_unshallow(self, repository):
+            operations.append(("is_unshallow", repository))
+            return True
+
+        def object_kind(self, repository, revision):
+            operations.append(("object_kind", repository, revision))
+            return "commit"
+
+    monkeypatch.setattr(sweep, "checkout_git", CheckoutGit())
 
     def run(args, *, env, check, cwd=None):
         assert args[0] == "uv" and check and cwd == target
@@ -320,10 +324,10 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
         )
         assert operations == [
             ("clone", tmp_path, target),
-            (target, "checkout", "--quiet", "--detach", "commit"),
-            (target, "rev-parse", "--path-format=absolute", "--git-path", "objects"),
-            (target, "rev-parse", "--is-shallow-repository"),
-            (target, "cat-file", "-t", sweep.HISTORICAL_PIN),
+            ("detached_checkout", target, "commit"),
+            ("objects_directory", target),
+            ("is_unshallow", target),
+            ("object_kind", target, sweep.HISTORICAL_PIN),
         ]
 
 

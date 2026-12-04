@@ -147,7 +147,7 @@ def reconcile(observed, directory, nodes, source):
 
 def source_identity(root):
     source = sweep.identity(root)
-    parents = sweep.git(root, "show", "-s", "--format=%P", "HEAD").split()
+    parents = sweep.checkout_git.head_parents(root)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         sweep.require(
             source["commit"] == os.environ["GITHUB_SHA"]
