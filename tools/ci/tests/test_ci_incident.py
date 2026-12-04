@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -31,6 +32,105 @@ def decision(sequence=3, attempt=1, status="red", failures=None, verified=True):
         else failures or [],
         "gaps": [] if verified else ["readback unavailable"],
     }
+
+
+def test_incident_cli_observes_exact_selected_replay(monkeypatch, capsys):
+    database = Path("shadow.db")
+    replay = Path("../evidence/decision.json")
+    expected = decision()
+    raw = json.dumps(expected).encode() + b"\r\n"
+    store = Mock()
+    store.observe.return_value = "recorded"
+    selected = Mock()
+    selected.read.return_value = raw
+    store_factory = Mock(return_value=store)
+    monkeypatch.setattr(incident, "Store", store_factory)
+
+    assert (
+        incident.main(
+            [
+                "--database",
+                str(database),
+                "--shadow",
+                "observe",
+                "--replay",
+                str(replay),
+            ],
+            replay_filesystem=selected,
+        )
+        == 0
+    )
+
+    selected.read.assert_called_once_with(replay)
+    store_factory.assert_called_once_with(database, "shadow")
+    store.observe.assert_called_once_with(expected)
+    store.observe_live.assert_not_called()
+    assert json.loads(capsys.readouterr().out) == {"decision": "recorded"}
+
+
+def test_incident_cli_keeps_replay_read_errors_and_mode_gate(monkeypatch, capsys):
+    store_factory = Mock()
+    monkeypatch.setattr(incident, "Store", store_factory)
+    selected = Mock()
+    selected.read.side_effect = FileNotFoundError("replay not found")
+
+    with pytest.raises(SystemExit, match="2"):
+        incident.main(
+            ["--database", "live.db", "observe", "--replay", "invalid.json"],
+            replay_filesystem=selected,
+        )
+
+    store_factory.assert_not_called()
+    selected.read.assert_not_called()
+    capsys.readouterr()
+
+    assert (
+        incident.main(
+            [
+                "--database",
+                "shadow.db",
+                "--shadow",
+                "observe",
+                "--replay",
+                "missing.json",
+            ],
+            replay_filesystem=selected,
+        )
+        == 2
+    )
+    store_factory.assert_called_once_with(Path("shadow.db"), "shadow")
+    selected.read.assert_called_once_with(Path("missing.json"))
+    store_factory.return_value.observe.assert_not_called()
+    assert capsys.readouterr().err == "advisory incident: replay not found\n"
+
+    store_factory.reset_mock()
+    store_factory.return_value.observe_live.return_value = "live"
+    selected.reset_mock()
+    assert (
+        incident.main(["--database", "live.db", "observe"], replay_filesystem=selected)
+        == 0
+    )
+    store_factory.assert_called_once_with(Path("live.db"), "live")
+    store_factory.return_value.observe_live.assert_called_once_with()
+    selected.read.assert_not_called()
+    assert json.loads(capsys.readouterr().out) == {"decision": "live"}
+
+
+def test_native_incident_replay_reads_exact_bytes_through_symlink(
+    tmp_path, monkeypatch
+):
+    raw = b"\r\n\x00exact replay bytes\n"
+    target = tmp_path / "original.json"
+    target.write_bytes(raw)
+    alias = tmp_path / "replay.json"
+    alias.symlink_to(target.name)
+    monkeypatch.chdir(tmp_path)
+
+    selected = incident.NativeReplayFilesystem()
+    assert selected.read(Path("replay.json")) == raw
+    assert selected.read(alias) == raw
+    with pytest.raises(FileNotFoundError):
+        selected.read(Path("missing.json"))
 
 
 def test_incident_store_uses_selected_sqlite_transactions(monkeypatch, tmp_path):

@@ -10,6 +10,7 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Protocol
 
 import ci_advisory
 from ci_incident_sqlite import IncidentSQLite
@@ -85,6 +86,17 @@ def warning(key, observed, retained, provenance):
         "Pause ordinary trunk work and nominate one repair owner. "
         "Continue through the existing #103 merge gate.\n"
     ).encode()
+
+
+class ReplayFilesystem(Protocol):
+    def read(self, path: Path) -> bytes: ...
+
+
+class NativeReplayFilesystem:
+    """Read the operator's explicit replay path using ordinary path resolution."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
 
 
 class DirectorySink:
@@ -433,7 +445,7 @@ class Store:
         return delivered
 
 
-def main(argv=None):
+def main(argv=None, *, replay_filesystem: ReplayFilesystem | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--shadow", action="store_true")
@@ -456,7 +468,9 @@ def main(argv=None):
         store = Store(args.database, "shadow" if args.shadow else "live")
         if args.command == "observe":
             if args.shadow:
-                decision = ci_advisory.decode_json(args.replay.read_bytes())
+                if replay_filesystem is None:
+                    replay_filesystem = NativeReplayFilesystem()
+                decision = ci_advisory.decode_json(replay_filesystem.read(args.replay))
                 result = {"decision": store.observe(decision)}
             else:
                 result = {"decision": store.observe_live()}
