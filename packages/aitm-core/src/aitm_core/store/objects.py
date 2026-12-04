@@ -207,6 +207,15 @@ class Repository:
         """Read the native remote-ref records without interpreting the observation."""
         return self._git("ls-remote", "--exit-code", "--refs", "--", remote, ref)
 
+    def try_read_exact_ref(self, name: str) -> str | None:
+        """Resolve an exact ref, returning no value for an unsuccessful lookup."""
+        observed = self._run("show-ref", "--verify", "--hash", name)
+        return None if observed.returncode else observed.stdout.strip().decode()
+
+    def commit_tree_oid(self, commit: str) -> str:
+        """Resolve the tree of the pinned commit, preserving checked Git failures."""
+        return self._git("rev-parse", f"{commit}^{{tree}}").strip().decode()
+
     def retain_ref_at_object(self, name: str, oid: str) -> bool:
         """Create the retention ref or confirm that it already names the object."""
         created = self._run(

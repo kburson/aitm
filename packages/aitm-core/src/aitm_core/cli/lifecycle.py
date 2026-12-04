@@ -115,18 +115,9 @@ def _run(route, args, identity, ports):
     def implementation_head_is_current():
         if lease.branch is None or lease.source is None:
             return False
-        observed = workspace.repo._run("show-ref", "--verify", "--hash", lease.branch)
-        if (
-            observed.returncode != 0
-            or observed.stdout.strip().decode() != lease.source.commit
-        ):
+        if workspace.repo.try_read_exact_ref(lease.branch) != lease.source.commit:
             return False
-        return (
-            workspace.repo._git("rev-parse", f"{lease.source.commit}^{{tree}}")
-            .strip()
-            .decode()
-            == lease.source.tree
-        )
+        return workspace.repo.commit_tree_oid(lease.source.commit) == lease.source.tree
 
     def apply(operation, expected):
         with workspace.lock():

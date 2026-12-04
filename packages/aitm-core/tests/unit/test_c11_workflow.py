@@ -27,6 +27,105 @@ CONFIG = ".aitm.toml"
 WORKFLOW = "aitm-workflow.toml"
 
 
+def test_lifecycle_implementation_guard_rechecks_exact_ref_then_checked_tree(
+    monkeypatch,
+):
+    from contextlib import nullcontext
+    from unittest.mock import Mock, call
+
+    from aitm_core.cli import lifecycle
+    from aitm_core.models.binding import BindingPurpose
+    from aitm_core.models.common import CommandResult, LocalOutcome
+    from aitm_core.store.objects import GitCommandError
+
+    branch = "refs/heads/fixture-implementation"
+    commit, tree, drift = "a" * 40, "b" * 40, "c" * 40
+    repo = Mock()
+    repo.try_read_exact_ref.return_value = commit
+    repo.commit_tree_oid.return_value = tree
+    binding = SimpleNamespace(
+        branch=branch,
+        source=SimpleNamespace(commit=commit, tree=tree),
+        purpose=BindingPurpose.IMPLEMENTATION,
+        attempt="fixture-attempt",
+    )
+    workspace = SimpleNamespace(repo=repo, lock=nullcontext, require=lambda *_: binding)
+    installation = SimpleNamespace(store=object())
+    policy = SimpleNamespace(
+        source=SimpleNamespace(digest="d" * 64),
+        config=SimpleNamespace(
+            limits=SimpleNamespace(leaf_agent_hours=4),
+            enforcement=SimpleNamespace(mode="enforce"),
+        ),
+    )
+    monkeypatch.setattr(lifecycle, "Repository", Mock())
+    monkeypatch.setattr(
+        lifecycle, "_active_installation", lambda _: (installation, None)
+    )
+    monkeypatch.setattr(lifecycle, "Workspace", lambda _: workspace)
+    monkeypatch.setattr(
+        lifecycle,
+        "preflight_policy",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            outcome=LocalOutcome.COMPLETED, policy=policy
+        ),
+    )
+    for method in ("backend", "load_profile", "load_extensions"):
+        monkeypatch.setattr(lifecycle, method, Mock())
+
+    def guard(observation, *, implementation_binding, **_):
+        return implementation_binding(observation)
+
+    def transition(request):
+        outcome = (
+            LocalOutcome.COMPLETED if request.guard("fixture") else LocalOutcome.REFUSED
+        )
+        return SimpleNamespace(
+            command=CommandResult(operation_id=request.operation_id, local=outcome)
+        )
+
+    monkeypatch.setattr(lifecycle, "core_guard", guard)
+    monkeypatch.setattr(lifecycle, "transition", transition)
+    observer = Mock(return_value=True)
+    ports = ServicePorts(implementation_binding=observer)
+
+    def promote():
+        return lifecycle.handle(
+            ("promote",),
+            ("1", "--binding", "fixture", "--generation", "1", "--session", "owner"),
+            ports=ports,
+        )
+
+    assert promote().local == LocalOutcome.COMPLETED
+    assert repo.mock_calls == [
+        call.try_read_exact_ref(branch),
+        call.commit_tree_oid(commit),
+    ]
+    observer.assert_called_once_with("fixture", binding)
+    observer.reset_mock()
+
+    for head in (None, drift):
+        repo.reset_mock()
+        repo.try_read_exact_ref.return_value = head
+        assert promote().local == LocalOutcome.REFUSED
+        assert repo.mock_calls == [call.try_read_exact_ref(branch)]
+
+    repo.reset_mock()
+    repo.try_read_exact_ref.return_value = commit
+    repo.commit_tree_oid.return_value = drift
+    assert promote().local == LocalOutcome.REFUSED
+    assert repo.mock_calls == [
+        call.try_read_exact_ref(branch),
+        call.commit_tree_oid(commit),
+    ]
+
+    repo.commit_tree_oid.side_effect = GitCommandError("rev-parse", b"tree unavailable")
+    unavailable = promote()
+    assert unavailable.local == LocalOutcome.INTEGRITY_ERROR
+    assert unavailable.evidence == ("git rev-parse failed: tree unavailable",)
+    observer.assert_not_called()
+
+
 @pytest.fixture
 def boundary(tmp_path, monkeypatch):
     active = True
