@@ -51,6 +51,7 @@ from aitm_core.store.backend import (
 )
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.objects import Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, BindRequest, Workspace
 from aitm_core.verification import capture
 from aitm_core.verification.guards import (
@@ -682,7 +683,13 @@ def source_boundary(tmp_path, monkeypatch):
     )
 
     def review(
-        record_id="pass-1", verdict="pass", *, selected=ports, findings=(), **overrides
+        record_id="pass-1",
+        verdict="pass",
+        *,
+        selected=ports,
+        findings=(),
+        evidence_path=None,
+        **overrides,
     ):
         evidence.write_text(
             dumps(
@@ -701,7 +708,7 @@ def source_boundary(tmp_path, monkeypatch):
                 "--story",
                 "16",
                 "--evidence",
-                str(evidence),
+                str(evidence if evidence_path is None else evidence_path),
                 "--identity-map",
                 str(identity_map),
                 *coords,
@@ -761,6 +768,7 @@ def source_boundary(tmp_path, monkeypatch):
         hosted=hosted,
         checks=checks,
         answer=answer,
+        evidence=evidence,
         identity_map=identity_map,
         envelope=envelope,
         manifest=custody / "manifest.json",
@@ -810,6 +818,24 @@ def test_review_refuses_invalid_evidence_without_a_write(
     assert result.local == expected, result
     assert evidence in result.evidence[0].lower()
     assert b.repo.tip() == before and b.checks == []
+
+
+def test_source_review_reads_envelope_alias_and_uses_target_proof_directory(
+    source_boundary, tmp_path, monkeypatch
+):
+    alias = tmp_path / "review-alias.json"
+    alias.symlink_to(source_boundary.evidence)
+
+    selected_paths = []
+
+    def selected_read(path):
+        selected_paths.append(path)
+        return path.read_bytes()
+
+    monkeypatch.setattr(STATE_FILESYSTEM, "read", selected_read)
+
+    assert_review_published(source_boundary.review(evidence_path=alias))
+    assert selected_paths == [alias, source_boundary.identity_map]
 
 
 def test_verified_review_retries_disjoint_cas_and_activates_once(source_boundary):
