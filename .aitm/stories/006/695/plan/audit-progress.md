@@ -134,3 +134,11 @@ and [signed Usage CI](https://github.com/kburson/aitm/actions/runs/47284364789).
 [#900](https://github.com/kburson/aitm/issues/900) owns the fast-shadow
 process row. [#902](https://github.com/kburson/aitm/issues/902) owns
 three selected journal genesis filesystem rows.
+
+PR #901 delivered #900 at exact trunk
+`a5dc0d27bf5cc2d987b412953da40981b193833c`. A legacy fast-shadow
+process launch now uses selected PytestRuntime. The guard retains
+**207** rows, with 66 Git, 134 filesystem and seven process rows.
+[Delivery sign-off](../../../009/900/retro/delivery.md).
+[#904](https://github.com/kburson/aitm/issues/904) owns the journal
+sidecar and parent durability slice separate from genesis #902.

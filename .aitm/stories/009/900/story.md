@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 900
 title: "[External adapters C05 follow-up] Route fast shadow pytest through the selected runtime"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/900"
 parent: 695
 children: []
