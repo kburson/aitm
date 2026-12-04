@@ -298,6 +298,14 @@ def _capture(
     return _completed_carrier(layout, session)
 
 
+class _PilotProofFilesystem:
+    def read_owner_public(self, owner_key: Path) -> bytes:
+        return owner_key.with_suffix(".pub").read_bytes()
+
+
+_PROOF_FILESYSTEM = _PilotProofFilesystem()
+
+
 def _prove(
     writer: Registry,
     layout: _PilotLayout,
@@ -307,7 +315,7 @@ def _prove(
     key = layout.control / "owner"
     OWNER_PROOF.create_key(key)
     issuer = _prepare_isolated_issuer(
-        writer, layout, image, closure, key.with_suffix(".pub").read_bytes()
+        writer, layout, image, closure, _PROOF_FILESYSTEM.read_owner_public(key)
     )
 
     def commit(operation: str, generation: int):

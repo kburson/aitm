@@ -480,6 +480,38 @@ def source_pilot():
     return runpy.run_path(str(repo / "tools/qualification/isolated_grok_pilot.py"))
 
 
+def test_pilot_generated_public_proof_uses_selected_filesystem(
+    source_pilot, tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock, call
+
+    class StopAfterPublicProof(Exception):
+        pass
+
+    prove = source_pilot["_prove"]
+    key = tmp_path / "owner"
+    key.with_suffix(".pub").write_bytes(b"direct read sentinel")
+    writer, image, closure = object(), object(), object()
+    layout = SimpleNamespace(control=tmp_path)
+    sequence = Mock()
+    public_bytes = b"inert selected public material"
+    sequence.filesystem.read_owner_public.return_value = public_bytes
+    sequence.prepare.side_effect = StopAfterPublicProof
+    monkeypatch.setitem(prove.__globals__, "OWNER_PROOF", sequence.owner)
+    monkeypatch.setitem(prove.__globals__, "_PROOF_FILESYSTEM", sequence.filesystem)
+    monkeypatch.setitem(prove.__globals__, "_prepare_isolated_issuer", sequence.prepare)
+
+    with pytest.raises(StopAfterPublicProof):
+        prove(writer, layout, image, closure)
+
+    assert sequence.mock_calls == [
+        call.owner.create_key(key),
+        call.filesystem.read_owner_public(key),
+        call.prepare(writer, layout, image, closure, public_bytes),
+    ]
+
+
 def test_pilot_scratch_creation_uses_selected_filesystem_in_parent_order(
     source_pilot, tmp_path, monkeypatch
 ):
