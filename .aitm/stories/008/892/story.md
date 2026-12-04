@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 892
 title: "[External adapters C05 follow-up] Route installation descriptor reads through the state filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/892"
 parent: 695
 children: []
@@ -21,3 +21,5 @@ files: {"events": "events.jsonl"}
 Preserve exact explicit and anchored path selection, raw bytes, duplicate
 field and authority handling, and reconfiguration refusal. Reuse the
 native state bytes test. Retire two corresponding filesystem guard rows.
+
+[Delivery and Agent Cost](retro/delivery.md).

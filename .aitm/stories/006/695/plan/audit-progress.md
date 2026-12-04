@@ -86,3 +86,17 @@ PR #891 delivered #890 at exact trunk
 [Delivery and measured G02](../../../008/890/retro/delivery.md).
 [#894](https://github.com/kburson/aitm/issues/894) adjudicates six
 already-owned tooling and runner rows under exact guard permissions.
+
+PR #893 delivered #892 on exact trunk
+`dca8d23949a2ac25d6c0019ef922a8021ac1cba0`. The guard retains 220
+legacy rows: 75 Git, 136 filesystem and nine process.
+[Delivery sign-off](../../../008/892/retro/delivery.md).
+
+The matched promoted tree `27be0c60b63429d23b94db2de1230db3ed0c286c`
+has 1,894 Core unit and 29 integration collection IDs, and 2,195
+Usage unit and 140 integration IDs. Both above-92% unit floors and
+the strict Core integration share of 1.51% pass. All 29 Core integration
+IDs join to a measured XML duration and phase outcome. The known macOS
+containment case was skipped on Linux. This is a matched checkpoint,
+with final C05 evidence remaining after residual migration.
+[Matched timing and roster](core-linux-duration-sample-893.json).
