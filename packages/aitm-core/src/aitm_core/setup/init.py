@@ -60,6 +60,7 @@ from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
 from aitm_core.store.refs import GitRefAdapter, RefUpdate
 from aitm_core.store.remote import GitRemoteAdapter
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import validate_history
 
 if TYPE_CHECKING:
@@ -466,7 +467,7 @@ def _record_installation(
 
 def _active_installation(repository: Repository) -> tuple[Installation, str]:
     descriptor = state_directory(repository) / "installation.json"
-    saved = json_loads(descriptor.read_bytes())
+    saved = json_loads(STATE_FILESYSTEM.read(descriptor))
     if (
         not isinstance(saved, dict)
         or "anchor" not in saved

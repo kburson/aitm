@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
@@ -806,7 +807,9 @@ def load_installation(
             "rev-parse", "--path-format=absolute", "--git-common-dir"
         ).removesuffix(b"\n")
         descriptor = Path(fsdecode(common)) / "aitm" / "installation.json"
-    settings = loads(descriptor.read_bytes(), object_pairs_hook=_unique_coordinates)
+    settings = loads(
+        STATE_FILESYSTEM.read(descriptor), object_pairs_hook=_unique_coordinates
+    )
     if not isinstance(settings, dict):
         raise ValueError("Installation coordinates require a JSON object.")
     required = {"code_repository", "planning_repository", "bootstrap_source"}
