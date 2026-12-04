@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1032
 title: "[CI] Document and verify the published coverage site"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1032"
 parent: 1028
 children: []
