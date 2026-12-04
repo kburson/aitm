@@ -23,6 +23,7 @@ from aitm_core.services import preflight_policy
 from aitm_core.store import fetch
 from aitm_core.store.continuity import ContinuityStatus, SharedFrontier
 from aitm_core.store.fetch import Freshness, RefreshedViews
+from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
 from tests.support.c07 import DEFAULT, PLANNING, installation
 from tests.support.planning_repository import REMOTE, DiscardRepository
@@ -100,6 +101,8 @@ DESIGN_BYTES = document("design", "Own design")
 
 
 class ReviewRepository(DiscardRepository):
+    tree_path_names_under = Repository.tree_path_names_under
+
     @property
     def root(self):
         return self.directory

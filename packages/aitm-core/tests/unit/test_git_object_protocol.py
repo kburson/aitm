@@ -163,6 +163,30 @@ def test_transformation_object_commands_preserve_exact_protocol_and_failure(
     assert calls == [(argv, stdin, None), (argv, stdin, None)]
 
 
+def test_scoped_tree_names_preserve_git_arguments_and_strict_path_decoding(
+    repository, monkeypatch
+):
+    directory = ".aitm/reviews/selected"
+    names = getattr(repository, "tree_path_names_under", None)
+    assert callable(names)
+    calls = []
+    path = f"{directory}/nested name ñ.md"
+    replies = iter((path.encode("utf-8") + b"\0", b"bad-\xff\0"))
+
+    def git(_repository, *args):
+        calls.append(args)
+        return next(replies)
+
+    monkeypatch.setattr(Repository, "_git", git)
+    assert names(TREE, directory) == (path,)
+    with pytest.raises(UnicodeDecodeError):
+        names(TREE, directory)
+    assert (
+        calls
+        == [("ls-tree", "-r", "--name-only", "-z", TREE, "--", f"{directory}/")] * 2
+    )
+
+
 @pytest.mark.parametrize(
     "format_,length,other_length",
     [

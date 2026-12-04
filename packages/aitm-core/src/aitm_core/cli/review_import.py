@@ -34,6 +34,7 @@ from aitm_core.services import (
     preflight_policy,
 )
 from aitm_core.setup.init import _active_installation
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
@@ -187,16 +188,7 @@ def _retained_review(workspace, context, story, path, record_id, policy):
     if _RECORD.fullmatch(record_id) is None:
         raise ValueError("review evidence must identify a retained capsule")
     capsule = LevelRecord(context, story, record_id, path, "sar").capsule
-    raw_paths = workspace.repo._git(
-        "ls-tree",
-        "-r",
-        "--name-only",
-        "-z",
-        context.snapshot.tree,
-        "--",
-        f"{capsule}/",
-    )
-    paths = tuple(value.decode("utf-8") for value in raw_paths.split(b"\0") if value)
+    paths = workspace.repo.tree_path_names_under(context.snapshot.tree, capsule)
     if not paths:
         raise ReviewConflict("retained review capsule is unavailable")
     blobs = context.backend.read(context.snapshot, paths)
@@ -210,12 +202,10 @@ def _retained_review(workspace, context, story, path, record_id, policy):
             repository_path(file)
             if file == "base.md" or file.startswith("timing/"):
                 continue
-            target = root / file
             value = blobs[name]
             if value is None:
                 raise ReviewConflict("retained review collateral changed")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(value)
+            BUNDLE_FILESYSTEM.write_retained_review_file(root, file, value)
         if reconstruct_bundle(root).manifest.outcome == "round-cap":
             return None, paths
         review = validate_bundle(root, policy)

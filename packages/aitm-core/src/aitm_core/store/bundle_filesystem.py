@@ -40,6 +40,10 @@ class BundleFilesystem(Protocol):
 
     def write(self, root: Path, path: str, content: bytes, *, mode: int) -> None: ...
 
+    def write_retained_review_file(
+        self, root: Path, path: str, content: bytes
+    ) -> None: ...
+
     def seal(self, root: Path) -> None: ...
 
     def discard(self, root: Path) -> None: ...
@@ -89,6 +93,12 @@ class PosixBundleFilesystem(PosixWorkspaceFilesystem):
                 stream.write(content)
                 stream.flush()
                 os.fchmod(stream.fileno(), mode)
+
+    def write_retained_review_file(self, root: Path, path: str, content: bytes) -> None:
+        """Reconstruct a file in the private review scratch using normal creation modes."""
+        target = root / repository_path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
 
     def _chmod_directories(self, directory: int, mode: int) -> None:
         with os.scandir(directory) as entries:
