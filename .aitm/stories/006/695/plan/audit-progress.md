@@ -181,3 +181,11 @@ All 29 Core integration IDs joined to their authenticated worker
 reports and JUnit timings. Twenty-eight passed and the expected
 macOS containment case skipped on Linux.
 [Matched timing, roster and artifact digests](core-linux-duration-sample-907.json).
+
+PR #909 delivered #908 at exact trunk
+`bf731ee0637949dd44972b68d16b80cc9e0b3bdd`. Product shard filesystem
+custody uses a named adapter. The guard retains **190** rows, with
+64 Git, 119 filesystem and seven process rows.
+[Delivery sign-off](../../../009/908/retro/delivery.md).
+[#910](https://github.com/kburson/aitm/issues/910) owns four category
+checkout Git/process rows.
