@@ -480,3 +480,9 @@ retains **96** rows, with 36 Git, 57 filesystem and three process rows.
 [#969](https://github.com/kburson/aitm/issues/969). Move one verified workflow provenance call to the exact runner allowance. Preserve the command and fixed workflow step, and authenticate the shallow run source and tree.
 
 [#970](https://github.com/kburson/aitm/issues/970). Retire three remaining report history, artifact staging and push paths. Preserve exact report bytes, 16 MiB bound, authority and bounded retry.
+
+The [Linux Git preflight](linux-git-preflight-708142d.md) at the
+99-row tree observed 66 starts in the same 11 approved Linux witnesses,
+with each below ten. Concurrently covered workflow groups recorded
+4,934 tests with zero starts and zero failed execs. This local Linux
+checkpoint preserves the historical matched three-host C04 receipt.
