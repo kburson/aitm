@@ -151,3 +151,18 @@ are 80 Core, 45 Usage and 79 tooling rows.
 [Delivery sign-off](../../../009/902/retro/delivery.md).
 [#906](https://github.com/kburson/aitm/issues/906) owns the Core
 publication range and commit-subject calls.
+
+PR #905 delivered #904 at exact trunk
+`ad4469bb0b19180c54ecdc6d2f522680551b5730`. The selected private
+filesystem now owns journal sidecar, directory and parent durability.
+The guard retains **199** rows, made up of 66 Git, 126 filesystem and
+seven process rows. [Delivery sign-off](../../../009/904/retro/delivery.md).
+
+Matched Linux checkpoint on tree `8ee174f7443af77f9f496f12db3e62736ac822dc`:
+1,895 Core unit and 29 integration IDs (1.51% integration), plus
+2,197 Usage fast-unit, 94 local integration and 46 systems integration
+cases, all 2,337 successful. Both at-least-92% unit floors held.
+[Core CI](https://github.com/kburson/aitm/actions/runs/47286681988)
+and [signed Usage CI](https://github.com/kburson/aitm/actions/runs/47286682013).
+[#908](https://github.com/kburson/aitm/issues/908) owns the product
+shard filesystem custody scope.

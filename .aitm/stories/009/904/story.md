@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 904
 title: "[External adapters C05 follow-up] Route routing journal durability through the selected private filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/904"
 parent: 695
 children: []
