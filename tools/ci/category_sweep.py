@@ -266,6 +266,11 @@ class CategoryCheckoutGit:
 _checkout_git = CategoryCheckoutGit()
 
 
+def git(repository: Path, *args: str) -> str:
+    """Run a category Git command from a shared CI entry point."""
+    return _checkout_git.capture(repository, *args)
+
+
 def identity(repository):
     commit, tree = _checkout_git.capture(
         repository, "rev-parse", "HEAD", "HEAD^{tree}"
