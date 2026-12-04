@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 696
 title: "[External adapters C06] Publish external runtime qualification coverage"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/696"
 parent: 642
 children: []
@@ -43,6 +43,6 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 
 ## Readiness
 
-The live [REST](../675/plan/rest-final-qualification.md) and [GraphQL](../676/plan/graphql-same-account-evidence.md) probes passed under the existing account. GraphQL #676 and the provider-client witness #689 are Done. REST #675 passed independent review, signed candidate CI and exact trunk CI and is Done. The shared disposable GitHub fixture has been deleted and both sanitized receipts remain available. Suite reconciliation #695 remains open and depends on Git process qualification #694.
+The live [REST](../675/plan/rest-final-qualification.md) and [GraphQL](../676/plan/graphql-same-account-evidence.md) probes passed under the existing account. GraphQL #676 and the provider-client witness #689 are Done. REST #675 passed independent review, signed candidate CI and exact trunk CI and is Done. The shared disposable GitHub fixture has been deleted and both sanitized receipts remain available. Suite reconciliation #695 and the C04 Git process qualification #694 are Done. The accepted live REST and GraphQL receipts and the existing host CI receipts satisfy the evidence prerequisites.
 
 [Deferred platform validation and receipt policy](../694/plan/deferred-platform-validation.md).
