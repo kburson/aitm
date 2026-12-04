@@ -19,6 +19,7 @@ from aitm_core.store.git_backend import (
 )
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
+from aitm_core.store.refs import GitRefAdapter, RefIdentity
 from aitm_core.store.remote import GitRemoteAdapter, LeasedPushStatus
 
 
@@ -79,10 +80,8 @@ class Publisher:
         if self.remote is None:
             return
         data = operation.model_dump_json().encode()
-        oid = self.repository._git("hash-object", "-w", "--stdin", data=data)
-        self._retain_ref(
-            self._request_ref(operation.operation_id), oid.decode().strip()
-        )
+        oid = self.repository.write_blob(data)
+        self._retain_ref(self._request_ref(operation.operation_id), oid)
 
     def retain_supersession(
         self, original: Operation, replacement: Operation, retained_revision: str
@@ -101,10 +100,8 @@ class Publisher:
             sort_keys=True,
             separators=(",", ":"),
         ).encode()
-        oid = self.repository._git("hash-object", "-w", "--stdin", data=lineage)
-        self._retain_ref(
-            self._lineage_ref(replacement.operation_id), oid.decode().strip()
-        )
+        oid = self.repository.write_blob(lineage)
+        self._retain_ref(self._lineage_ref(replacement.operation_id), oid)
 
     def _lineage_ref(self, identity: str) -> str:
         return self._request_ref(identity).replace(
@@ -113,7 +110,9 @@ class Publisher:
 
     def request(self, identity: str) -> Operation:
         try:
-            raw = self.repository._git("cat-file", "blob", self._request_ref(identity))
+            raw = GitRefAdapter(self.repository).read_blob(
+                RefIdentity(self._request_ref(identity))
+            )
             wire = loads(raw)
             wire["intent"]["payload"] = b64decode(
                 wire["intent"]["payload"], altchars=b"-_", validate=True

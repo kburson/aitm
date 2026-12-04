@@ -243,6 +243,12 @@ class Repository:
             self.identity, revision, self._oid(resolved.stdout.strip().decode("ascii"))
         )
 
+    def write_blob(self, data: bytes) -> str:
+        """Write exact bytes to the selected native Git object store."""
+        return self._oid(
+            self._git("hash-object", "-w", "--stdin", data=data).strip().decode("ascii")
+        )
+
     def worktree_coordinates(self) -> tuple[str, str]:
         """Read the canonical worktree root and the worktree's private Git directory."""
         directory = os.fsdecode(

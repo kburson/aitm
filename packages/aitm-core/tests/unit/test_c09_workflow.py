@@ -3,6 +3,7 @@
 from hashlib import sha256
 from json import dumps, loads
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -274,3 +275,30 @@ def test_describe_keeps_an_ack_pending_without_the_exact_remote_update(
     assert (tip, expected) == (repo.tip().revision, original_shared)
     assert ("observe", original_shared) in repo.transport[index:]
     assert repo.shared.revision == original_shared
+
+
+def test_retained_request_passes_exact_bytes_to_selected_repository(monkeypatch):
+    publisher = object.__new__(Publisher)
+    publisher.remote = "fixture"
+    publisher.namespace = "route"
+    writes = []
+    retained = []
+    blob = "ab" * 20
+
+    def write_blob(data):
+        writes.append(data)
+        return blob
+
+    publisher.repository = SimpleNamespace(write_blob=write_blob)
+    monkeypatch.setattr(
+        publisher, "_retain_ref", lambda ref, oid: retained.append((ref, oid))
+    )
+    operation = SimpleNamespace(
+        operation_id="request", model_dump_json=lambda: '{"label":"café"}'
+    )
+
+    publisher.retain_request(operation)
+
+    digest = sha256(b"request").hexdigest()
+    assert writes == ['{"label":"café"}'.encode()]
+    assert retained == [(f"refs/aitm/publication/route/{digest}", blob)]
