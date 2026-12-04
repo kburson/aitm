@@ -1185,6 +1185,7 @@ packages/aitm-usage/tests/test_isolated_qualification.py::test_closed_resolver_c
 packages/aitm-usage/tests/test_isolated_qualification.py::test_currentness_preserves_cancellation	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_late_recheck_refusal_is_private_and_rolls_back[prepare]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_late_recheck_refusal_is_private_and_rolls_back[staged]	systems-integration	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_private_input_checks_selected_descriptor_and_read_bound	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_scratch_creation_uses_selected_filesystem_in_parent_order	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_source_adapters_read_offline_checkout	local-integration	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_source_binding_uses_selected_clean_checkout_and_issuer	fast-unit	yes	yes
