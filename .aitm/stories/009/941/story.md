@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 941
 title: "[External adapters C05 follow-up] Select filesystem custody for fast-shadow workspace snapshots"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/941"
 parent: 695
 children: []
