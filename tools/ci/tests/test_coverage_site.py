@@ -160,6 +160,75 @@ def test_reports_package_totals_and_confined_relative_source_links(site):
     )
 
 
+def test_directory_totals_include_each_measured_descendant_once(site):
+    root, output, inventory, reports, invoke = site
+    nested = "tools/ci/checks/& detail.py"
+    source = root / nested
+    source.parent.mkdir()
+    source.write_text("action()\n", encoding="utf-8")
+    inventory.write_bytes(inventory.read_bytes() + nested.encode() + b"\0")
+    reports["tooling"] = report(
+        reports["tooling"]["files"] | {nested: file_report([1], [], [], [], [])}
+    )
+    assert invoke() == 0
+    overview = (output / "index.html").read_text(encoding="utf-8")
+    roots = dict(
+        (label, href)
+        for href, label in re.findall(
+            r'<a href="(directories/[^"]+)">Browse (Core|Usage|Tooling) directories</a>',
+            overview,
+        )
+    )
+    assert set(roots) == {"Core", "Usage", "Tooling"}
+    root_url = "https://example.test/aitm/index.html"
+
+    def page_at(url):
+        return (output / url.split("/aitm/", 1)[1].split("#", 1)[0]).read_text(
+            encoding="utf-8"
+        )
+
+    def follow(url, text):
+        match = re.search(
+            r'<a href="([^"]+)">' + re.escape(text) + "</a>", page_at(url)
+        )
+        assert match, text
+        return urljoin(url, match[1])
+
+    tooling = urljoin(root_url, roots["Tooling"])
+    assert "2 measured · 1 unmeasured" in page_at(tooling)
+    assert "1/3 (33.3%)" in page_at(tooling)
+    board = follow(tooling, "board_sync/")
+    assert "Not measured" in page_at(board) and "0 measured · 1 unmeasured" in page_at(
+        board
+    )
+    ci = follow(tooling, "ci/")
+    assert "1/3 (33.3%)" in page_at(ci) and "0/2 (0.0%)" in page_at(ci)
+    checks = follow(ci, "checks/")
+    assert "1/1 (100.0%)" in page_at(checks) and "No branches" in page_at(checks)
+    annotated = follow(checks, "&amp; detail.py")
+    assert "Annotated source" in page_at(annotated)
+    assert follow(annotated, "checks") == checks
+
+
+def test_distinct_sort_metadata_and_visible_coverage_bands(site):
+    _, output, _, _, invoke = site
+    assert invoke() == 0
+    overview = (output / "index.html").read_text(encoding="utf-8")
+    for name in ("Lines", "Branches"):
+        assert re.search(r"<button[^>]+>" + name + "</button>", overview)
+    for ratio, band, label in (
+        ("0.0", "low", "0/2 (0.0%)"),
+        ("50.0", "mid", "1/2 (50.0%)"),
+        ("100.0", "high", "1/1 (100.0%)"),
+    ):
+        assert any(
+            f'class="coverage-bar {band}"' in cell and label in cell
+            for cell in re.findall(rf'<td data-coverage="{ratio}">(.*?)</td>', overview)
+        )
+    assert re.search(r'<td data-coverage="">[^<]*No branches</td>', overview)
+    assert re.search(r'<td data-coverage="">[^<]*Not measured</td>', overview)
+
+
 @pytest.mark.parametrize(
     "problem", ["outside", "dotdot", "untracked", "branch", "totals", "line", "url"]
 )
