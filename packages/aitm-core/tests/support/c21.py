@@ -77,14 +77,19 @@ class AllocatorRepository(DiscardRepository):
                 )
                 self.bootstrap_requests.append((args, data))
                 return ok((self.genesis.revision + "\n").encode())
-            case ("update-ref", "--no-deref", ref, new, old) if ref == self.ref:
-                assert (
-                    self.current is None
-                    and old == "0" * self.oid_length
-                    and data is None
+            case ("update-ref", "--stdin") if self.current is None:
+                start, option, create, prepare, commit = data.decode().splitlines()
+                verb, ref, revision = create.split()
+                assert (start, option, verb, ref, prepare, commit) == (
+                    "start",
+                    "option no-deref",
+                    "create",
+                    self.ref,
+                    "prepare",
+                    "commit",
                 )
                 self.bootstrap_requests.append((args, data))
-                self.current = self.read_tree(new)
+                self.current = self.read_tree(revision)
                 return ok()
             case _:
                 return super()._run(*args, data=data)

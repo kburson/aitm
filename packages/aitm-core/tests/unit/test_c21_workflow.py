@@ -379,7 +379,13 @@ def local_setup(tmp_path, boundary, policy_inputs):
     assert repo.bootstrap_requests == [
         (("mktree",), b""),
         (("commit-tree", repo.genesis.tree, "-m", "aitm-planning-root: v1"), None),
-        (("update-ref", "--no-deref", LOCAL_REF, proposal.initial_tip, "0" * 40), None),
+        (
+            ("update-ref", "--stdin"),
+            (
+                f"start\noption no-deref\ncreate {LOCAL_REF} {proposal.initial_tip}\n"
+                "prepare\ncommit\n"
+            ).encode(),
+        ),
     ]
     pending = bootstrap.resume_init(request, proposal.operation_id)
     assert pending.command.publication == PublicationOutcome.PENDING
