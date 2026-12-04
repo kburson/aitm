@@ -6,9 +6,9 @@ kind: "story"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/694"
 parent: 642
-children: [863, 868, 874, 875, 876, 877, 878]
+children: [863, 868, 874, 875, 876, 877, 878, 885]
 blocking: [695]
-blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837, 863, 868, 874, 875, 876, 877, 878]
+blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837, 863, 868, 877, 878, 885]
 created: "2026-12-02T14:37:14Z"
 updated: "2026-12-03T07:17:22Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -70,3 +70,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Exact 2d2b038d Linux Git process receipts](plan/trunk-2d2b038d-linux-receipts.md) record 66 named-witness starts and zero across 4,899 workflow tests.
 
 [Minimum Git qualification roster for review](plan/minimum-git-qualification-roster-proposal.md) preserves the 100-start cap and calls for fresh matched evidence after scope review.
+
+[Approved Linux-first roster](plan/minimum-git-qualification-roster-proposal.md) is the closure scope. [Exact qualification mode #885](https://github.com/kburson/aitm/issues/885) carries the remaining matched proof.

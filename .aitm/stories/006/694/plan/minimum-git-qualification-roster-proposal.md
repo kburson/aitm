@@ -1,4 +1,4 @@
-# Minimum native Git qualification roster for review
+# Minimum native Git qualification roster
 
 C04 remains open under its accepted three-host roster. The last complete
 matched run measured 161 starts against the combined cap of 100.
@@ -63,5 +63,15 @@ ls-remote or stale-lease readback paths keep their scoped native
 witnesses. APFS path identity also keeps separate native evidence.
 
 The accepted matrix and its historical 161-start result remain in force
-pending explicit qualification-scope approval. The current proposal
-keeps native Apple upload-pack and receive-pack in the core roster.
+as historical evidence. The approved scope keeps native Apple upload-pack
+and receive-pack in the core roster.
+
+## Approved closure scope
+
+The owner approved the narrower required roster on December 3, 2026,
+Central time. Linux runs G01–G09, G11, and R02. macOS runs G02,
+the G03 private-fetch node, G06, and R02. Windows runs calibrated
+installed NTFS. Exact source, the fewer-than-ten witness limit, zero
+workflow starts, and the maximum of 100 combined remain required.
+#874–#876 stay open as optional, scoped Apple diagnostics. #885
+owns one isolated qualification batch and the matched Linux evidence.
