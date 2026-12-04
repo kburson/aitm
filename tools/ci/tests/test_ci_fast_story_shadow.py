@@ -2,6 +2,7 @@ import json
 import os
 import stat
 import subprocess
+import sys
 import tarfile
 from hashlib import sha1, sha256
 from io import BytesIO
@@ -73,12 +74,20 @@ def test_shadow_uses_selected_pytest_with_original_output_policy(
     root = tmp_path / "trusted"
     checkout = tmp_path / "candidate"
     receipts = tmp_path / "receipts"
-    receipts.mkdir()
     python = tmp_path / "venv/bin/python"
     expected = {"collected": ["test_x"]}
-    for name in ("trusted", "selected"):
-        (receipts / f"{name}.json").write_text(json.dumps(expected))
+    filesystem = Mock()
+    monkeypatch.setattr(shadow, "evidence_filesystem", filesystem)
     child = Mock(returncode=0, stdout=b"pytest output\n")
+
+    def read_receipt(path):
+        assert (
+            child.check_returncode.call_count
+            == {"trusted.json": 1, "selected.json": 2}[path.name]
+        )
+        return json.dumps(expected).encode()
+
+    filesystem.read.side_effect = read_receipt
     runtime = Mock()
     runtime.return_value.run.return_value = child
     runtime.return_value.collect.return_value = child
@@ -147,6 +156,178 @@ def test_shadow_uses_selected_pytest_with_original_output_policy(
             collect=True,
         )
     assert "pytest output" in capsys.readouterr().out
+    assert filesystem.read.call_args_list == [
+        call(receipts / "trusted.json"),
+        call(receipts / "selected.json"),
+    ]
+
+
+def test_shadow_reads_mandatory_policy_from_trusted_root(tmp_path, monkeypatch):
+    trusted = tmp_path / "trusted"
+    work = tmp_path / "workspace"
+    required = "fixture::test_required"
+    collection = {
+        "schema": "aitm.pytest-evidence/v1",
+        "exit_code": 0,
+        "collected": [required, shadow.CLI, "fixture::test_unselected"],
+        "deselected": [],
+        "reports": [],
+        "children": [],
+    }
+    filesystem = Mock()
+    filesystem.read.return_value = json.dumps(
+        {"required_tests": [required], "required_children": ["fixture-proof"]}
+    ).encode()
+    phases = Mock(return_value={"fixture": "verified"})
+    launch = Mock(return_value=collection)
+    monkeypatch.setattr(shadow, "evidence_filesystem", filesystem)
+    monkeypatch.setattr(shadow, "workspace_filesystem", Mock())
+    monkeypatch.setattr(shadow, "TrustedGit", Mock())
+    monkeypatch.setattr(shadow, "verify_checkout", Mock())
+    monkeypatch.setattr(shadow, "source_digest", Mock())
+    monkeypatch.setattr(shadow.subprocess, "run", Mock())
+    monkeypatch.setattr(shadow, "collect_or_execute", launch)
+    monkeypatch.setattr(shadow, "phase_evidence", phases)
+
+    result = shadow.execute(trusted, work, TESTED)
+
+    filesystem.read.assert_called_once_with(trusted / "tools/ci/policy.json")
+    assert result["selected"] == [required, shadow.CLI]
+    phases.assert_called_once_with(
+        collection, [required, shadow.CLI], ["fixture-proof"]
+    )
+
+
+def test_shadow_writes_exact_json_receipt(tmp_path, monkeypatch):
+    receipt = tmp_path / "receipt.json"
+    filesystem = shadow.FastShadowEvidenceFilesystem()
+    selected = Mock(wraps=filesystem)
+    monkeypatch.setattr(shadow, "evidence_filesystem", selected)
+    monkeypatch.setattr(sys, "argv", ["shadow", BASE, str(tmp_path), str(receipt)])
+    monkeypatch.setattr(shadow, "EvidenceGitHub", Mock())
+    monkeypatch.setattr(
+        shadow,
+        "run",
+        Mock(return_value={"subject": {"pr": 5}, "unicode": "é", "mode": "selected"}),
+    )
+
+    shadow.main()
+
+    selected.write_receipt.assert_called_once()
+    assert filesystem.read(receipt) == (
+        b'{\n  "mode": "selected",\n  "subject": {\n    "pr": 5\n  },'
+        b'\n  "unicode": "\\u00e9"\n}\n'
+    )
+
+
+def test_shadow_fetches_after_admission_and_refuses_mismatched_evidence(
+    tmp_path, monkeypatch
+):
+    subject = {"pr": 5, "base": BASE, "head": HEAD, "tested": TESTED, "tree": TREE}
+    admission = Mock(return_value=subject)
+    live = Mock()
+    fetcher = Mock()
+    reader = Mock()
+    reader.head.return_value = BASE
+    reader.fetched_commit.return_value = HEAD
+    steps = Mock()
+    steps.attach_mock(admission, "admit")
+    steps.attach_mock(live, "live")
+    steps.attach_mock(fetcher, "fetcher")
+    steps.attach_mock(reader, "reader")
+    monkeypatch.setattr(shadow, "admission_from_planning", admission)
+    monkeypatch.setattr(shadow, "verify_live_subject", live)
+    monkeypatch.setattr(shadow, "merge_fetch", fetcher)
+    monkeypatch.setattr(shadow, "TrustedGit", Mock(return_value=reader))
+    monkeypatch.setattr(
+        shadow.subprocess,
+        "check_output",
+        Mock(side_effect=AssertionError("fetch bypass")),
+    )
+    for key, value in {
+        "GITHUB_REPOSITORY": shadow.REPO,
+        "GITHUB_REF": f"refs/heads/{shadow.TARGET}",
+        "GITHUB_EVENT_NAME": "workflow_dispatch",
+        "GITHUB_WORKFLOW_REF": f"{shadow.REPO}/{shadow.PATH}@refs/heads/{shadow.TARGET}",
+        "GITHUB_SHA": BASE,
+        "GITHUB_WORKFLOW_SHA": BASE,
+    }.items():
+        monkeypatch.setenv(key, value)
+    github = object()
+    verifier = object()
+
+    with pytest.raises(Hold, match="synthetic tested commit"):
+        shadow.run(github, tmp_path, tmp_path / "work", BASE, verifier=verifier)
+
+    assert steps.mock_calls == [
+        call.admit(github, BASE, verifier=verifier),
+        call.live(github, subject),
+        call.reader.head(),
+        call.fetcher.fetch_merge(tmp_path, 5),
+        call.reader.fetched_commit(),
+    ]
+
+
+def test_shadow_fetches_only_exact_file_merge_ref_without_tags(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+    for key in (
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_CONFIG_COUNT",
+        "GIT_CONFIG_PARAMETERS",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+    def setup_git(*args):
+        return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+
+    upstream = tmp_path / "file remote"
+    local = tmp_path / "controller"
+    for root in (upstream, local):
+        setup_git("init", "--quiet", "-b", "trunk", str(root))
+    setup_git(
+        "-C",
+        str(upstream),
+        "-c",
+        "user.name=Fetch fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "--quiet",
+        "--allow-empty",
+        "-m",
+        "Inert Git identity",
+    )
+    metadata = upstream / ".git"
+    expected = (metadata / "refs/heads/trunk").read_text().strip()
+    pull = metadata / "refs/pull/5/merge"
+    pull.parent.mkdir(parents=True)
+    pull.write_text(expected + "\n")
+    (metadata / "refs/tags/omitted").write_text(expected + "\n")
+    with (local / ".git/config").open("a", encoding="utf-8") as config:
+        config.write(
+            f'[remote "origin"]\n\turl = {upstream.as_uri()}\n'
+            "\tfetch = +refs/heads/*:refs/remotes/origin/*\n"
+            "[maintenance]\n\tauto = false\n"
+        )
+
+    launch = Mock(wraps=subprocess.check_output)
+    monkeypatch.setattr(subprocess, "check_output", launch)
+    shadow.FastShadowMergeFetch().fetch_merge(local, 5)
+
+    launch.assert_called_once_with(
+        ["git", "-C", str(local), "fetch", "--no-tags", "origin", "refs/pull/5/merge"]
+    )
+    assert shadow.TrustedGit(local).fetched_commit() == expected
+    row = (local / ".git/FETCH_HEAD").read_bytes().splitlines()
+    assert len(row) == 1
+    assert row[0].startswith(expected.encode() + b"\t\t")
+    assert b"refs/pull/5/merge" in row[0]
+    assert not list((local / ".git/refs/tags").iterdir())
+    assert not (local / ".git/refs/remotes/origin").exists()
 
 
 def change(status, path, old="100644", new="100644"):
