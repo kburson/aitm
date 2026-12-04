@@ -515,3 +515,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#979](https://github.com/kburson/aitm/issues/979). Select the dashboard’s literal planning fetch and remote-tracking ref lookup while preserving cwd, diagnostics, command substitution and ref custody. Retires two Git fingerprints. Offline file fixtures only.
 
 [#980](https://github.com/kburson/aitm/issues/980). Use one exact private UTF-8 filesystem adapter for the map, compare and changed-path inputs. Preserve validation order, text and error behavior, command modes, output and standalone trusted-base execution. Retires three filesystem rows.
+
+[#982](https://github.com/kburson/aitm/issues/982). Retire four direct CLI filesystem reads for managed intent, description and split scope, and idea or draft body. Preserve exact bytes, corresponding newline behavior and error outcomes.
