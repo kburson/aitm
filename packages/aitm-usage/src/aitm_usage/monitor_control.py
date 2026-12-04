@@ -12,6 +12,8 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from . import monitor_registry
+from .host_fs import PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     ConflictError,
     Ledger,
@@ -120,9 +122,13 @@ def _decode_publication(name: str, data: bytes) -> _QueuedCommand:
     raise LedgerError("Invalid private monitor publication")
 
 
+def _inbox_filesystem(inbox: _PinnedPath) -> PrivateFilesystem:
+    return _filesystem if inbox.filesystem is None else inbox.filesystem
+
+
 def _pending(inbox: _PinnedPath) -> dict[int, tuple[_InboxCommand, bytes]]:
     pending = {}
-    for name in os.listdir(inbox.fd):
+    for name in _inbox_filesystem(inbox).list_entries(inbox.fd):
         if name.startswith(".") or not name.endswith(".json"):
             continue
         data = _read_private(inbox, name)
@@ -183,8 +189,9 @@ class ControlInbox:
             or _read_private(inbox, name) != captured[1]
         ):
             raise ConflictError("Private monitor publication changed")
-        os.unlink(name, dir_fd=inbox.fd)
-        os.fsync(inbox.fd)
+        filesystem = _inbox_filesystem(inbox)
+        filesystem.unlink_entry_at(inbox.fd, name)
+        filesystem.sync(inbox.fd)
         inbox.check()
 
     def _enqueue_locked(
@@ -229,7 +236,7 @@ class ControlInbox:
             ):
                 raise ConflictError("Monitor command ID has conflicting bytes")
             # A prior publication may have reached rename before directory sync.
-            os.fsync(inbox.fd)
+            _inbox_filesystem(inbox).sync(inbox.fd)
         if before_scope_commit is not None:
             before_scope_commit()
         return ControlReceipt(command.command_id, ControlStatus.QUEUED, digest)
@@ -449,7 +456,7 @@ def _queued_bytes(root: _PinnedPath, name: str) -> bytes | None:
             # Retirement may remove the name or drop the opened link count.
             inbox.check()
             try:
-                os.stat(name, dir_fd=inbox.fd, follow_symlinks=False)
+                _inbox_filesystem(inbox).entry_info(inbox.fd, name)
             except FileNotFoundError:
                 return None
             raise

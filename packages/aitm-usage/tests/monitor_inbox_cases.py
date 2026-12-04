@@ -73,6 +73,15 @@ class MonitorInboxFiles:
         host = SimpleNamespace(
             listdir=self.listdir, unlink=self.unlink, fsync=Mock(), stat=self.stat
         )
+        self.filesystem = SimpleNamespace(
+            list_entries=self.listdir,
+            sync=Mock(),
+            unlink_entry_at=lambda directory, name: self.unlink(name, dir_fd=directory),
+            entry_info=lambda directory, name: self.stat(
+                name, dir_fd=directory, follow_symlinks=False
+            ),
+        )
+        monkeypatch.setattr(monitor_control, "_filesystem", self.filesystem)
         for module in (scope_admission, monitor_control):
             monkeypatch.setattr(module, "_pin_directory", self.pin)
             monkeypatch.setattr(module, "_private_child", self.child)
