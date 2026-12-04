@@ -176,6 +176,11 @@ class PrivateFilesystem:
         finally:
             self.close(parent)
 
+    @staticmethod
+    def open_read_path(path: Path) -> int:
+        """Open a caller-validated pathname without following its leaf."""
+        return os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+
     def open_read(self, path: Path) -> int:
         with self._parent(path) as parent:
             return self.open_read_at(parent, path.name)
@@ -210,6 +215,16 @@ class PrivateFilesystem:
             _leaf_name(name),
             os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
             _private_file_mode(mode),
+            dir_fd=directory,
+        )
+
+    @staticmethod
+    def create_readonly_executable_at(directory: int, name: str) -> int:
+        """Exclusively create an owner-only executable for a pinned staging write."""
+        return os.open(
+            _leaf_name(name),
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            0o500,
             dir_fd=directory,
         )
 
