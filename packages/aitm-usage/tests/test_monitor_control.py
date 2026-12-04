@@ -638,11 +638,11 @@ def test_exact_retry_resyncs_a_publication_after_directory_sync_fails(
     def publish_then_sync(directory, name, data, **options):
         published = state.publish(directory, name, data, **options)
         if published:
-            monitor_control.os.fsync(directory.fd)
+            state.filesystem.sync(directory.fd)
         return published
 
     monkeypatch.setattr(monitor_control, "_publish", publish_then_sync)
-    monkeypatch.setattr(monitor_control.os, "fsync", interrupted_once)
+    monkeypatch.setattr(state.filesystem, "sync", interrupted_once)
     with pytest.raises(ledger.LedgerError):
         monitor.enqueue(command)
     queued = state.inbox_files[name]
