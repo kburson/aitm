@@ -46,15 +46,15 @@ Report unavailable capabilities and fixture-only transports separately.
 Independent review found the 94-start proposal needed native Apple
 upload-pack to support a fresh macOS fetch claim. The complete historical
 G03 adds nine starts and produces an indicative 103. The existing
- node is a smaller
+`test_native_remote_fetch_keeps_candidate_private` node is a smaller
 native candidate for the same host-level fetch boundary. It exercises
 real upload-pack, reads the exact remote commit into the private ref
 and checks that the planning ref, remote-tracking refs, HEAD, FETCH_HEAD,
 index, and authored bytes remain intact.
 
-On exact Linux trunk ,
+On exact Linux trunk `2d2b038d0cdc889bd267c3471e8eea9943c00438`,
 that standalone node passed at six starts with complete observation.
-Receipt SHA-256 . With it, the broadened
+Receipt SHA-256 `d951791c43bed2b58f15d2e95b2138cd6481153ddc0600118f176df12a947912`. With it, the broadened
 proposal has an indicative total of **100**. Apple starts for that
 standalone node must be freshly measured. Linux keeps the full G03
 observation and private-fetch pair, and full G11 lease rejection and
