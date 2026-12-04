@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 921
 title: "[External adapters C05 follow-up] Route planning history validation through the selected repository"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/921"
 parent: 695
 children: []
