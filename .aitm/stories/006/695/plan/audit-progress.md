@@ -478,3 +478,5 @@ retains **96** rows, with 36 Git, 57 filesystem and three process rows.
 [#968](https://github.com/kburson/aitm/issues/968). Retire three exact pinned report fetch and private ref cleanup rows. Preserve retries, registration and file transport evidence.
 
 [#969](https://github.com/kburson/aitm/issues/969). Move one verified workflow provenance call to the exact runner allowance. Preserve the command and fixed workflow step, and authenticate the shallow run source and tree.
+
+[#970](https://github.com/kburson/aitm/issues/970). Retire three remaining report history, artifact staging and push paths. Preserve exact report bytes, 16 MiB bound, authority and bounded retry.
