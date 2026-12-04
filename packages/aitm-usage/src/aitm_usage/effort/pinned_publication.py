@@ -12,13 +12,9 @@ from ..types import _unique_fields
 from .pinned_report import canonical, report_path, validate_envelope
 from .session_publication import (
     _MAX_PUSHES,
-    _PLANNING,
     GitReceiptPublisher,
     PublicationHold,
-    _git,
     _PlanningTree,
-    _read,
-    _require_remote,
 )
 
 _MAX_REPORT_BYTES = 16 * 1024 * 1024
@@ -61,13 +57,12 @@ def _validate_tree(tree: _PlanningTree, story: int, path: str) -> None:
     raise PublicationHold("Planning story does not match the report scope")
 
 
-def _require_ancestor(repository: Path, commit: str, tip: str) -> None:
+def _require_ancestor(git: GitReceiptPublisher, commit: str, tip: str) -> None:
     if not isinstance(commit, str) or not _OID.fullmatch(commit):
         raise PublicationHold(
             "Expected an exact planning commit for report publication"
         )
-    result = _git(repository, "merge-base", "--is-ancestor", commit, tip)
-    if result.returncode:
+    if not git.is_ancestor(commit, tip):
         raise PublicationHold(
             "The report commit is outside the authorized planning history"
         )
@@ -79,52 +74,12 @@ def _require_bytes(
     item = tree.entry(path)
     if item is None or item[0] != b"100644":
         raise PublicationHold(message)
-    size = int(_read(tree.repository, "cat-file", "-s", item[1]))
-    if (
-        size != len(expected)
-        or size > _MAX_REPORT_BYTES
-        or _read(tree.repository, "cat-file", "blob", item[1]) != expected
-    ):
+    if not tree.git.blob_matches(item[1], expected, max_bytes=_MAX_REPORT_BYTES):
         raise PublicationHold(message)
 
 
-def _commit_artifact(
-    repository: Path, index: Path, tip: str, path: str, envelope: bytes
-) -> str:
-    _read(repository, "read-tree", tip, index=index)
-    blob_id = _read(repository, "hash-object", "-w", "--stdin", data=envelope).strip()
-    _read(
-        repository,
-        "update-index",
-        "-z",
-        "--index-info",
-        index=index,
-        data=b"100644 " + blob_id + b"\t" + path.encode("ascii") + b"\0",
-    )
-    tree = _read(repository, "write-tree", index=index).decode("ascii").strip()
-    return (
-        _read(
-            repository,
-            "commit-tree",
-            tree,
-            "-p",
-            tip,
-            "-m",
-            "Publish pinned story effort report",
-        )
-        .decode("ascii")
-        .strip()
-    )
-
-
-def _artifact_commit(
-    repository: Path, tip: str, path: str, *, present: bool
-) -> str | None:
-    commits = (
-        _read(repository, "log", "-2", "--first-parent", "--format=%H", tip, "--", path)
-        .decode("ascii")
-        .splitlines()
-    )
+def _artifact_commit(tree: _PlanningTree, path: str, *, present: bool) -> str | None:
+    commits = tree.git.recent_path_commits(tree.tip, path)
     if not commits and not present:
         return None
     if present and len(commits) == 1 and _OID.fullmatch(commits[0]):
@@ -151,38 +106,29 @@ def publish_pinned_report(
                 tip = git.fetch_report_tip(authorized_remote, fetch_ref)
                 if tip is None:
                     continue
-                _require_ancestor(
-                    repository, report["manifest"]["planning_commit"], tip
-                )
-                tree = _PlanningTree(repository, tip)
+                _require_ancestor(git, report["manifest"]["planning_commit"], tip)
+                tree = _PlanningTree(repository, tip, git=git)
                 _validate_tree(tree, story, path)
                 if tree.entry(path) is not None:
                     _require_bytes(
                         tree, path, envelope, "Refused conflicting immutable report"
                     )
-                    artifact = _artifact_commit(repository, tip, path, present=True)
+                    artifact = _artifact_commit(tree, path, present=True)
                     _require_ancestor(
-                        repository, report["manifest"]["planning_commit"], artifact
+                        git, report["manifest"]["planning_commit"], artifact
                     )
                     _require_bytes(
-                        _PlanningTree(repository, artifact),
+                        _PlanningTree(repository, artifact, git=git),
                         path,
                         envelope,
                         "Report artifact readback mismatch",
                     )
                     return report_id, artifact
-                _artifact_commit(repository, tip, path, present=False)
+                _artifact_commit(tree, path, present=False)
                 if attempt == _MAX_PUSHES:
                     break
-                candidate = _commit_artifact(repository, index, tip, path, envelope)
-                _require_remote(repository, authorized_remote)
-                _git(
-                    repository,
-                    "push",
-                    "--porcelain",
-                    "origin",
-                    f"{candidate}:{_PLANNING}",
-                )
+                candidate = git.stage_report(index, tip, path, envelope)
+                git.push_report(authorized_remote, candidate)
         raise PublicationHold(
             "Planning report publication remains unverified after bounded retries"
         )
@@ -284,16 +230,16 @@ def prepare_report_registration(
         tip = git.fetch_report_tip(authorized_remote, fetch_ref)
         if tip is None:
             raise PublicationHold("Cannot verify planning report registration readback")
-        _require_ancestor(repository, manifest["planning_commit"], tip)
-        _require_ancestor(repository, artifact_commit, tip)
-        tree = _PlanningTree(repository, tip)
+        _require_ancestor(git, manifest["planning_commit"], tip)
+        _require_ancestor(git, artifact_commit, tip)
+        tree = _PlanningTree(repository, tip, git=git)
         _validate_tree(tree, story, path)
         _require_bytes(tree, path, envelope, "Report registration readback mismatch")
-        if _artifact_commit(repository, tip, path, present=True) != artifact_commit:
+        if _artifact_commit(tree, path, present=True) != artifact_commit:
             raise PublicationHold("Report artifact readback commit mismatch")
-        _require_ancestor(repository, manifest["planning_commit"], artifact_commit)
+        _require_ancestor(git, manifest["planning_commit"], artifact_commit)
         _require_bytes(
-            _PlanningTree(repository, artifact_commit),
+            _PlanningTree(repository, artifact_commit, git=git),
             path,
             envelope,
             "Report artifact readback mismatch",

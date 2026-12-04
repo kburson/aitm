@@ -17,6 +17,9 @@ _MAX_BLOB = 2 * 1024 * 1024
 _MAX_PUSHES = 3
 _GIT_TIMEOUT = 30
 _OID = re.compile(rb"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+_REPORT_FETCH_REF = re.compile(
+    r"refs/aitm/pinned-report-publication/[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}"
+)
 _RECEIPT_PATH = re.compile(
     rb"\.aitm/stories/([0-9]+)/([1-9][0-9]*)/attachments/effort/session/"
     rb"([a-f0-9]{64})-r[1-9][0-9]*\.json"
@@ -261,7 +264,12 @@ class GitReceiptPublisher:
 
     def fetch_report_tip(self, remote: str, fetch_ref: str) -> str | None:
         """Read the report tip using the validated named origin and its settings."""
+        self._require_report_fetch_ref(fetch_ref)
         self._require_origin_urls(remote, self._read_report)
+        symbolic = self._run("symbolic-ref", "-q", fetch_ref, transport=True)
+        if symbolic.returncode != 1:
+            raise PublicationHold("Expected a direct private report fetch ref")
+        # Retries reuse this private ref even when the authorized planning tip rewinds.
         result = self._run(
             "fetch",
             "--no-tags",
@@ -269,7 +277,7 @@ class GitReceiptPublisher:
             "--no-auto-maintenance",
             "--refmap=",
             "origin",
-            f"{_PLANNING}:{fetch_ref}",
+            f"+{_PLANNING}:{fetch_ref}",
             transport=True,
         )
         if result.returncode:
@@ -283,7 +291,11 @@ class GitReceiptPublisher:
     def _read_oid(
         self, *args: str, index: Path | None = None, data: bytes | None = None
     ) -> str:
-        raw = self._read(*args, index=index, data=data).strip()
+        return self._object_id(self._read(*args, index=index, data=data))
+
+    @staticmethod
+    def _object_id(result: bytes) -> str:
+        raw = result.strip()
         if not _OID.fullmatch(raw):
             raise PublicationHold(
                 "Expected an exact Git object ID during planning publication"
@@ -294,7 +306,13 @@ class GitReceiptPublisher:
         self._run("update-ref", "-d", fetch_ref)
 
     def remove_report_fetch_ref(self, fetch_ref: str) -> None:
-        self._run("update-ref", "-d", fetch_ref, transport=True)
+        self._require_report_fetch_ref(fetch_ref)
+        self._run("update-ref", "--no-deref", "-d", fetch_ref, transport=True)
+
+    @staticmethod
+    def _require_report_fetch_ref(fetch_ref: str) -> None:
+        if not _REPORT_FETCH_REF.fullmatch(fetch_ref):
+            raise PublicationHold("Expected the generated private report fetch ref")
 
     def tree_entry(self, tip: str, path: str) -> tuple[bytes, str] | None:
         raw = self._read("ls-tree", "-z", tip, "--", path)
@@ -312,6 +330,30 @@ class GitReceiptPublisher:
             raise PublicationHold("Planning file exceeds the publication size limit")
         return self._read("cat-file", "blob", object_id)
 
+    def is_ancestor(self, commit: str, tip: str) -> bool:
+        return (
+            self._run(
+                "merge-base", "--is-ancestor", commit, tip, transport=True
+            ).returncode
+            == 0
+        )
+
+    def recent_path_commits(self, tip: str, path: str) -> list[str]:
+        return (
+            self._read_report(
+                "log", "-2", "--first-parent", "--format=%H", tip, "--", path
+            )
+            .decode("ascii")
+            .splitlines()
+        )
+
+    def blob_matches(self, object_id: str, expected: bytes, *, max_bytes: int) -> bool:
+        size = int(self._read_report("cat-file", "-s", object_id))
+        return (
+            size == len(expected) <= max_bytes
+            and self._read_report("cat-file", "blob", object_id) == expected
+        )
+
     def story_paths(self, tip: str) -> list[bytes]:
         return self._read(
             "ls-tree", "-rz", "--name-only", tip, "--", ".aitm/stories"
@@ -320,25 +362,44 @@ class GitReceiptPublisher:
     def stage(
         self, index: Path, tip: str, files: Mapping[str, bytes]
     ) -> _StagedReceiptCommit:
-        self._read("read-tree", tip, index=index)
+        return self._stage(
+            index, tip, files, "Publish session turn receipts", self._read
+        )
+
+    def stage_report(
+        self, index: Path, tip: str, path: str, envelope: bytes
+    ) -> _StagedReceiptCommit:
+        return self._stage(
+            index,
+            tip,
+            {path: envelope},
+            "Publish pinned story effort report",
+            self._read_report,
+        )
+
+    def _stage(
+        self,
+        index: Path,
+        tip: str,
+        files: Mapping[str, bytes],
+        message: str,
+        read: Callable[..., bytes],
+    ) -> _StagedReceiptCommit:
+        read("read-tree", tip, index=index)
         updates = []
         for path, data in files.items():
-            object_id = self._read_oid("hash-object", "-w", "--stdin", data=data)
+            object_id = self._object_id(read("hash-object", "-w", "--stdin", data=data))
             updates.append(
                 b"100644 " + object_id.encode() + b"\t" + path.encode() + b"\0"
             )
-        self._read(
-            "update-index", "-z", "--index-info", index=index, data=b"".join(updates)
-        )
-        tree = self._read_oid("write-tree", index=index)
-        revision = self._read_oid(
-            "commit-tree", tree, "-p", tip, "-m", "Publish session turn receipts"
-        )
+        read("update-index", "-z", "--index-info", index=index, data=b"".join(updates))
+        tree = self._object_id(read("write-tree", index=index))
+        revision = self._object_id(read("commit-tree", tree, "-p", tip, "-m", message))
         return _StagedReceiptCommit(revision, tip)
 
     def push(self, remote: str, commit: _StagedReceiptCommit) -> None:
         self.require_origin(remote)
-        # stage() creates only a direct child of this exact observed tip.
+        # Staging creates only a direct child of this exact observed tip.
         # A rejected or lost response still needs fetch and content readback.
         self._run(
             "push",
@@ -352,38 +413,17 @@ class GitReceiptPublisher:
             transport=True,
         )
 
-
-def _git(
-    repository: Path,
-    *args: str,
-    index: Path | None = None,
-    data: bytes | None = None,
-) -> subprocess.CompletedProcess[bytes]:
-    return GitReceiptPublisher(repository)._run(
-        *args, index=index, data=data, transport=True
-    )
-
-
-def _read(
-    repository: Path,
-    *args: str,
-    index: Path | None = None,
-    data: bytes | None = None,
-) -> bytes:
-    result = _git(repository, *args, index=index, data=data)
-    if result.returncode:
-        # Git can report local paths or credentials in stderr.
-        raise PublicationHold(f"Git {args[0]} failed during planning publication")
-    return result.stdout
-
-
-def _require_remote(repository: Path, remote_url: str) -> None:
-    fetch = _read(repository, "remote", "get-url", "--all", "origin").splitlines()
-    push = _read(
-        repository, "remote", "get-url", "--push", "--all", "origin"
-    ).splitlines()
-    if not remote_url or fetch != [remote_url.encode()] or push != fetch:
-        raise PublicationHold("Configured publication remote does not match origin")
+    def push_report(self, remote: str, commit: _StagedReceiptCommit) -> None:
+        """Publish only against the selected tip through the validated named origin."""
+        self._require_origin_urls(remote, self._read_report)
+        self._run(
+            "push",
+            "--porcelain",
+            f"--force-with-lease={_PLANNING}:{commit.parent}",
+            "origin",
+            f"{commit.revision}:{_PLANNING}",
+            transport=True,
+        )
 
 
 def _validated_batch(
