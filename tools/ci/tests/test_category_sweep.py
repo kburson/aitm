@@ -6,6 +6,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from subprocess import CalledProcessError
 from types import SimpleNamespace
+from xml.etree import ElementTree
 
 import pytest
 
@@ -92,8 +93,9 @@ def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
     collected = [SYSTEM, UNIT]
     launched = []
     coverage_calls = []
+    writes = {}
+    junit_suites = {}
     prefix = tmp_path / ".product"
-    (tmp_path / ".product.prior").touch()
     monkeypatch.setenv("COVERAGE_FILE", str(prefix))
     expected_counts = {
         "fast-unit": {"covered_lines": 2, "covered_branches": 1},
@@ -113,6 +115,34 @@ def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
             )
             coverage_calls.append(lane)
 
+    class ShardFilesystem(product_shards.ProductShardFilesystem):
+        def prepare(self, observer, evidence, fixture_root):
+            for folder in (observer, evidence, fixture_root):
+                folder.mkdir(parents=True, exist_ok=True)
+
+        def make_lane(self, folder):
+            folder.mkdir()
+
+        def write_selection(self, path, contents):
+            writes[path] = contents
+
+        def coverage_files(self, folder, pattern):
+            assert folder == tmp_path and pattern == ".product.*"
+            return {tmp_path / ".product.prior"} | {
+                tmp_path / f".product.{lane}" for lane in launched
+            }
+
+        def read_junit(self, path):
+            suites = ElementTree.Element("testsuites")
+            ElementTree.SubElement(suites, "testsuite", name=path.stem)
+            return suites
+
+        def write_junit(self, path, suites):
+            junit_suites[path] = [suite.attrib["name"] for suite in suites]
+
+        def write_receipt(self, path, contents):
+            writes[path] = contents
+
     class Runtime:
         def __init__(self, root, *, observer):
             assert root == tmp_path and observer == "pytest_evidence"
@@ -128,8 +158,9 @@ def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
             assert options.coverage
             lane = receipt.parent.name
             node = UNIT if lane == "fast-unit" else SYSTEM
-            assert options.selection_file.read_text() == f"{tmp_path / node}\n"
+            assert writes[options.selection_file] == f"{tmp_path / node}\n"
             assert options.junit_prefix == lane and options.durations == 15
+            assert options.junit == out / "evidence" / f"product-{lane}.xml"
             assert options.fixtures == fixtures / str(len(launched))
             assert ("AITM_CI_SLOW_INTEGRATION_REPORT" in environment) == (
                 node == SYSTEM
@@ -141,10 +172,6 @@ def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
                 ("pytest-gw1.json", observed | {"reports": []}),
             ):
                 receipt.with_name(filename).write_bytes(sweep.encoded(document))
-            options.junit.write_text(
-                f'<testsuites><testsuite name="{lane}"/></testsuites>'
-            )
-            (tmp_path / f".product.{lane}").touch()
             launched.append(lane)
 
     monkeypatch.setattr(product_shards, "PytestRuntime", Runtime)
@@ -158,13 +185,20 @@ def test_product_uses_typed_pytest_and_keeps_exact_shard_receipts(
         label="fixture",
         shard_coverage=True,
         coverage_runtime=Coverage(),
+        filesystem=ShardFilesystem(),
     )
     assert launched == ["fast-unit", "systems-integration"]
-    combined = sweep.read(out / "evidence/pytest.json")
+    combined = json.loads(writes[out / "evidence/pytest.json"])
     assert combined["collected"] == collected
     assert combined["reports"] == stock(UNIT)["reports"] + stock(SYSTEM)["reports"]
     assert coverage_calls == launched
-    for shard in sweep.read(out / "evidence/product-shards.json")["shards"]:
+    assert junit_suites == {
+        out / "evidence/product-junit.xml": [
+            "product-fast-unit",
+            "product-systems-integration",
+        ]
+    }
+    for shard in json.loads(writes[out / "evidence/product-shards.json"])["shards"]:
         assert {key: shard[key] for key in ("covered_lines", "covered_branches")} == (
             expected_counts[shard["category"]]
         )
