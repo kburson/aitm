@@ -454,3 +454,15 @@ cases passed. Both 92% unit floors passed.
 [#964](https://github.com/kburson/aitm/issues/964). Retire three selected subtree and private capsule staging calls. Preserve exact prefix selection, relative input evidence, modes and cleanup.
 
 [#965](https://github.com/kburson/aitm/issues/965). Reuse selected private artifact directory and receipt writes. Retire three calls, preserving exact 0700 creation, duplicate refusal and canonical timing and summary bytes.
+
+PR #959 delivered #947 at exact trunk
+`708142d43ed92a4d505d085ba1c1eef49c116691`. Six exact source-binding
+fingerprints retired. Guard retains **99** rows, with 36 Git, 60
+filesystem and three process.
+[Delivery sign-off](../../../009/947/retro/delivery.md).
+
+Matched Linux evidence records 1,915 Core unit and 29 integration
+cases (1.49%), 28 integration passes and the expected host skip.
+It records 2,201 Usage unit and 141 integration cases, all 2,342
+passing. Both 92% unit floors pass.
+[Matched roster and timing](core-linux-duration-sample-959.json).
