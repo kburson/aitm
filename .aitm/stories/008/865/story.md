@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 865
 title: "[External adapters R10 worker follow-up] Select the category sweep worker supervisor"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/865"
 parent: 695
 children: []
@@ -23,3 +23,5 @@ Python worker supervisor. Inject a fake for nonempty lane routing,
 exact arguments, filtered environment and failure propagation. Preserve
 the existing process group cleanup and retire the precise legacy launch
 fingerprint for category sweep supervision.
+
+[Delivery PR #867](https://github.com/kburson/aitm/pull/867).
