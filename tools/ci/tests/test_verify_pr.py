@@ -5,6 +5,7 @@ import sys
 from contextlib import nullcontext
 from hashlib import sha1, sha256
 from io import BytesIO
+from os import linesep
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, call
@@ -1053,8 +1054,11 @@ def test_executing_bytes_are_compared_to_trusted_git_blob(tmp_path, local_checko
     assert local_checkout.status() == f" M {VERIFIER}\n".encode()
 
 
-def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path):
+def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path, monkeypatch, capsys):
     output = tmp_path / "result.json"
+    filesystem = verifier_module._RECEIPT_FILESYSTEM
+    selected = Mock(wraps=filesystem.write)
+    monkeypatch.setattr(filesystem, "write", selected)
     assert (
         main(
             [
@@ -1070,7 +1074,11 @@ def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path):
         )
         == 1
     )
-    result = json.loads(output.read_text())
+    result = json.loads(output.read_bytes())
+    text = json.dumps(result, sort_keys=True, indent=2) + "\n"
+    selected.assert_called_once_with(output, text)
+    assert output.read_bytes() == text.replace("\n", linesep).encode("utf-8")
+    assert capsys.readouterr().out == json.dumps(result, sort_keys=True) + "\n"
     assert result["status"] == "hold"
     assert "repository" in result["reason"]
     assert result["verified_at"].endswith("+00:00")

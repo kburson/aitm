@@ -1232,6 +1232,14 @@ def checked_out_base(root, executable):
     return head
 
 
+class _ReceiptFilesystem:
+    def write(self, path: Path, text: str) -> None:
+        path.write_text(text, encoding="utf-8")
+
+
+_RECEIPT_FILESYSTEM = _ReceiptFilesystem()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True)
@@ -1260,8 +1268,8 @@ def main(argv=None):
             "verified_at": datetime.now(timezone.utc).isoformat(),
             "reason": str(exc),
         }
-    args.output.write_text(
-        json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+    _RECEIPT_FILESYSTEM.write(
+        args.output, json.dumps(receipt, sort_keys=True, indent=2) + "\n"
     )
     print(json.dumps(receipt, sort_keys=True))
     return 0 if receipt["status"] == "pass" else 1
