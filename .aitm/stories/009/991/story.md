@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 991
 title: "[External adapters C05 follow-up] Select filesystem for setup readiness and initialization"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/991"
 parent: 695
 children: []
