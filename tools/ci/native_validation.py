@@ -296,6 +296,11 @@ class Ledger:
                             "run": current[0]["run"] if current else None,
                             "attempt": current[0]["attempt"] if current else None,
                         }
+                        | (
+                            {"reason": current[1]["reason"]}
+                            if current and "reason" in current[1]
+                            else {}
+                        )
                     )
             if pending:
                 queue.append(
@@ -368,9 +373,27 @@ def inspect_jobs(jobs, selectors, report):
         if conclusion in (None, "skipped", "cancelled"):
             result = {"state": "pending"}
         elif conclusion in {"success", "failure"} and member:
-            result = report(selector) or {"state": "infrastructure"}
-            if result["state"] != conclusion:
-                result = {"state": "infrastructure"}
+            try:
+                observed = report(selector)
+            except (
+                ValueError,
+                RuntimeError,
+                OSError,
+                KeyError,
+                TypeError,
+                BadZipFile,
+                ElementTree.ParseError,
+            ) as error:
+                result = {"state": "infrastructure", "reason": str(error)}
+            else:
+                result = (
+                    observed
+                    if observed and observed["state"] == conclusion
+                    else {
+                        "state": "infrastructure",
+                        "reason": "test report did not verify the step outcome",
+                    }
+                )
         else:
             result = {"state": "infrastructure"}
         if matching and result["state"] == "pending":

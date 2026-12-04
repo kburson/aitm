@@ -384,3 +384,29 @@ def test_refresh_discovers_prior_attempts_when_a_retry_is_still_queued():
 
     run_info = native.Sweep(Transport()).recent(REQUEST["registered_at"])
     assert run_info == [(native.Attempt(RUN, 1), TESTED, "2026-12-04T06:13:02Z")]
+
+
+def test_unavailable_windows_report_preserves_verified_darwin_failure():
+    jobs = [
+        {
+            "name": native.CHECKS[selector][0],
+            "conclusion": conclusion,
+            "steps": [{"name": native.CHECKS[selector][1], "conclusion": conclusion}],
+        }
+        for selector, conclusion in [
+            ("darwin-filesystem", "failure"),
+            ("windows-wheel", "success"),
+        ]
+    ]
+
+    def report(selector):
+        if selector == "windows-wheel":
+            raise ValueError("unavailable archive")
+        return {"state": "failure", "tests": ["fs::watch"]}
+
+    assert native.inspect_jobs(
+        jobs, ["darwin-filesystem", "windows-wheel"], report
+    ) == {
+        "darwin-filesystem": {"state": "failure", "tests": ["fs::watch"]},
+        "windows-wheel": {"state": "infrastructure", "reason": "unavailable archive"},
+    }

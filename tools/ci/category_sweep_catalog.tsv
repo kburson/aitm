@@ -3512,3 +3512,4 @@ tools/ci/tests/test_native_validation.py::test_refresh_discovers_new_completed_a
 tools/ci/tests/test_native_validation.py::test_failed_checkout_surfaces_infrastructure_even_if_test_was_skipped	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_observed_windows_assertion_failure_is_distinct_from_calibration_failure	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_refresh_discovers_prior_attempts_when_a_retry_is_still_queued	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_unavailable_windows_report_preserves_verified_darwin_failure	fast-unit	yes	yes
