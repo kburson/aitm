@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 947
 title: "[External adapters C05 follow-up] Select exact source reads for isolated qualification"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/947"
 parent: 695
 children: []
