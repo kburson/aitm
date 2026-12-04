@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 675
 title: "[External adapters H09] Qualify authenticated REST and advisory operations"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/675"
 parent: 642
 children: []
 blocking: [696]
 blocked-by: [668, 671, 673]
 created: "2026-12-02T14:37:02Z"
-updated: "2026-12-03T06:54:41Z"
+updated: "2026-12-04T00:47:31Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
