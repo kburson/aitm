@@ -421,3 +421,7 @@ rows. [Delivery sign-off](../../../009/941/retro/delivery.md).
 [#954](https://github.com/kburson/aitm/issues/954). Retire three calls for the continuity marker, first-write pin CAS and atomic ref transaction. Preserve expected absence, verification, deletion and recovery.
 
 [#955](https://github.com/kburson/aitm/issues/955). Retire three exact receipt and policy file calls and both fingerprints for the exact origin merge-ref fetch. Preserve trusted roots, pre-read failure and validated fetch identity.
+
+[#957](https://github.com/kburson/aitm/issues/957). Retire the three exact construction, pack write and pack import operations. Preserve binary objects, pinned exclusion order, source and target custody.
+
+[#958](https://github.com/kburson/aitm/issues/958). Retire seven source-read, exclusive 0500 staging, sync and reopen calls. Preserve exact bytes and refusal with inert Linux fixtures and no external execution.
