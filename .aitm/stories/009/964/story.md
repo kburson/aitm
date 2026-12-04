@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 964
 title: "[External adapters C05 follow-up] Select Git and filesystem for retained review capsules"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/964"
 parent: 695
 children: []
