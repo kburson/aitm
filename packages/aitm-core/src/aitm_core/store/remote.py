@@ -254,6 +254,13 @@ class GitRemoteAdapter:
             return None
         return dict(profile.file_remotes).get(route)
 
+    def read_default_head(self, route: str) -> bytes:
+        """Read the HEAD advertisement from the selected configured remote URL."""
+        endpoint = os.fsdecode(
+            self.repository._git("remote", "get-url", "--", route).rstrip(b"\n")
+        )
+        return self.repository._git("ls-remote", "--symref", "--", endpoint, "HEAD")
+
     def observe_ref(
         self, route: str | Path, target: str
     ) -> ExactRemoteRef | RemoteRefFailure:

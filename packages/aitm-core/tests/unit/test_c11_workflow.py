@@ -3,15 +3,19 @@
 import sys
 from json import loads
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 from typer.testing import CliRunner
 
 from aitm_core.cli import describe, planning, setup
 from aitm_core.cli.app import build_cli
+from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.services import ServicePorts
 from aitm_core.setup import adoption
 from aitm_core.setup import init as bootstrap
+from aitm_core.store.remote import GitRemoteAdapter
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from tests.integration.test_c11 import policy_inputs as policy_inputs
 from tests.support.c07 import DEFAULT
 from tests.support.c11 import RECORDS, BootstrapRepository
@@ -68,6 +72,51 @@ def boundary(tmp_path, monkeypatch):
 
     yield SimpleNamespace(register=register, writer=writer, cli=cli)
     active = False
+
+
+@pytest.mark.parametrize("symbolic_heads", [0, 1, 2])
+def test_setup_requires_one_head_before_reading_selected_input_text(
+    boundary, tmp_path, monkeypatch, symbolic_heads
+):
+    repo = boundary.writer(hosted=True)
+    policy_path = tmp_path / "policy.toml"
+    workflow_path = tmp_path / "workflow.toml"
+    policy = "policy = 'ñ'\n"
+    workflow = "workflow = 'exact'\n"
+    endpoint = Mock(
+        return_value=b"ref: refs/heads/release/next\tHEAD\n" * symbolic_heads
+        + b"ref: refs/tags/rejected\tHEAD\n"
+        + b"0123456789012345678901234567890123456789\tHEAD\n"
+    )
+    read_text = Mock(
+        side_effect={policy_path: policy, workflow_path: workflow}.__getitem__
+    )
+    completed = CommandResult(operation_id="fixture", local=LocalOutcome.COMPLETED)
+    adopt = Mock(return_value=SimpleNamespace(command=completed))
+    monkeypatch.setattr(GitRemoteAdapter, "read_default_head", endpoint, raising=False)
+    monkeypatch.setattr(STATE_FILESYSTEM, "read_input_text", read_text, raising=False)
+    monkeypatch.setattr(setup, "adopt_committed", adopt)
+
+    status, result = boundary.cli(
+        repo,
+        "init",
+        "--review-policy",
+        str(policy_path),
+        "--workflow",
+        str(workflow_path),
+    )
+
+    endpoint.assert_called_once_with("origin")
+    if symbolic_heads != 1:
+        assert status == 3 and "remote default is ambiguous" in result["evidence"][0]
+        read_text.assert_not_called()
+        adopt.assert_not_called()
+        return
+    assert status == 0 and result["local"] == "completed"
+    assert read_text.call_args_list == [call(policy_path), call(workflow_path)]
+    (request,) = adopt.call_args.args
+    assert (request.default_branch, request.code_remote) == ("release/next", "origin")
+    assert (request.review_policy, request.workflow) == (policy, workflow)
 
 
 def test_init_resume_preserves_one_genesis_without_committing_policy(
