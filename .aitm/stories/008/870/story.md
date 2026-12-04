@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 870
 title: "[External adapters G01 bootstrap follow-up] Select Git for the Core planning root objects"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/870"
 parent: 695
 children: []
@@ -23,3 +23,5 @@ Move empty-tree and parentless planning-root creation into the selected Core Git
 [Delivery PR #873](https://github.com/kburson/aitm/pull/873).
 
 [Exact source acceptance](plan/source-review.md).
+
+[Delivery sign-off and Actual](retro/delivery.md).
