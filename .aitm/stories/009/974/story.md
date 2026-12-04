@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 974
 title: "[External adapters C05 follow-up] Select installed rate-card resource reads"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/974"
 parent: 695
 children: []
