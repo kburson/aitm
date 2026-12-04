@@ -43,8 +43,12 @@ _RECORD = re.compile(r"review-([1-9][0-9]*)-[0-9a-f]{24}")
 
 
 def _mapping(source: Path) -> IdentityMapping:
+    return _mapping_from_bytes(STATE_FILESYSTEM.read(source))
+
+
+def _mapping_from_bytes(raw: bytes) -> IdentityMapping:
     try:
-        value = json.loads(source.read_bytes())
+        value = json.loads(raw)
         entries = tuple(
             IdentityBinding(
                 Participant(**item["participant"]),

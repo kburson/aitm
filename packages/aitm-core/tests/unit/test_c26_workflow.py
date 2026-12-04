@@ -1,5 +1,12 @@
 """Preserve exact-content review behavior with seeded Git adapter responses."""
 
+from types import SimpleNamespace
+from unittest.mock import Mock, call
+
+import pytest
+
+from aitm_core.cli import review_import, review_turns
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from tests.support.c26 import (
     DESIGN,
     DESIGN_BYTES,
@@ -11,6 +18,28 @@ from tests.support.c26 import (
     state,
 )
 from tests.support.c26 import document_review as document_review
+
+
+def test_identity_map_routes_keep_the_exact_selected_bytes(tmp_path, monkeypatch):
+    source = tmp_path / "identities.json"
+    raw = b' { "evidence": "evidence:fixture", "bindings": [] }\n\n'
+    reader = Mock(return_value=raw)
+    monkeypatch.setattr(STATE_FILESYSTEM, "read", reader)
+    staging = Mock(side_effect=AssertionError("identity map must not be copied"))
+    monkeypatch.setattr(review_import, "TemporaryDirectory", staging)
+
+    policy, evidence = review_import._review_policy(
+        SimpleNamespace(identity_map=source, legacy_session_namespace="fixture")
+    )
+    assert policy.identities == review_turns._mapping(source)
+    assert policy.legacy_session_namespace == "fixture"
+    assert evidence == raw
+    assert reader.call_args_list == [call(source), call(source)]
+    staging.assert_not_called()
+
+    reader.return_value = b"{}"
+    with pytest.raises(ValueError, match="invalid review identity mapping"):
+        review_turns._mapping(source)
 
 
 def test_plan_review_import_replays_and_accepts_exact_content(document_review):
