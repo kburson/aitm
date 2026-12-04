@@ -1769,11 +1769,11 @@ packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_receiver_holds_un
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_receiver_refuses_a_fresh_key_or_changed_bytes_for_the_same_publication	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_holds_at_the_authenticated_prefix[missing]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_holds_at_the_authenticated_prefix[modified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_reads_use_the_pinned_filesystem	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_restore_with_only_old_witness_holds_replay	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_same_sequence_set_refuses_a_divergent_readback	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_view_cannot_escape_before_recovery_fsync[after-link]	local-integration	yes	yes
 packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_view_cannot_escape_before_recovery_fsync[before-link]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_reads_use_the_pinned_filesystem	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_registry.py::test_adopted_path_and_key_are_pinned	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_registry.py::test_ambiguous_current_locator_keeps_existing_stream_queued[duplicate]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_registry.py::test_ambiguous_current_locator_keeps_existing_stream_queued[omitted]	fast-unit	yes	yes
