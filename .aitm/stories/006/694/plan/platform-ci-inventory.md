@@ -96,3 +96,25 @@ an explicit reviewed qualification change before closing #694.
 - [Exact-trunk Darwin observer receipt](https://github.com/kburson/aitm/actions/runs/47256721799)
 - [Windows wheel and NTFS receipt](https://github.com/kburson/aitm/actions/runs/47255858063)
 - [Platform requirements](https://github.com/kburson/aitm/blob/36194e35b24eb494455b5e4cd08528e736dc08d8/docs/platform-requirements.md)
+
+## Exact minimum selectors
+
+The eight proposed Usage macOS cases collect on the local macOS host
+with no collection-time skip. Paths are relative to `packages/aitm-usage`.
+
+- `native-tests/test_darwin_acl.py` selects the three exact ACL cases.
+- `native-tests/test_darwin_watch.py::test_darwin_drop_wrap_and_mount_flags_reconcile[4]`
+  selects one native dropped-event recovery.
+- `tests/test_host_watch.py::test_native_watch_reports_change_and_retires_resources`
+  checks real event delivery and teardown.
+- `tests/test_host_watch.py::test_native_watch_opens_directories_and_no_payloads`
+  checks the directory-only observation boundary.
+- `tests/test_host_fs_publication.py::test_existing_destination_survives_noreplace[file]`
+  exercises actual native no-replace and verifies exact retained bytes.
+- `tests/test_host_fs_publication.py::test_native_directory_exchange_preserves_exact_entries`
+  exercises actual atomic exchange and retained identity.
+
+On Windows, `windows-tests/test_effort_ntfs.py` contains
+`test_ntfs_reads_exact_inputs_and_refuses_native_custody` and
+`test_ntfs_installed_report_writes_exact_redirected_bytes`. Keep exact
+installed wheel preparation. Linux continues to own the portable suite.
