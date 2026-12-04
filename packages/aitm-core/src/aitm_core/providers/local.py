@@ -38,6 +38,7 @@ from aitm_core.providers.backlog import (
 from aitm_core.providers.identity import reservation_root
 from aitm_core.services import stage_shared_graduation
 from aitm_core.store.backend import Snapshot
+from aitm_core.store.objects import GitCommandError
 from aitm_core.store.validation import _entries
 from aitm_core.store.workspace import BindingConflict, Workspace
 
@@ -89,12 +90,15 @@ class LocalBacklog:
 
     def _retained_intent(self, operation: str) -> GraduationIntent | None:
         ref = self._intent_ref(operation)
-        found = self.repo._run("rev-parse", "--verify", "--quiet", ref)
-        if found.returncode == 1:
+        try:
+            oid = self.repo.resolve_retained_ref(ref)
+        except GitCommandError:
+            raise GraduationConflict(
+                "Cannot verify the retained graduation request."
+            ) from None
+        if oid is None:
             return None
-        if found.returncode:
-            raise GraduationConflict("Cannot verify the retained graduation request.")
-        raw = self.repo._git("cat-file", "blob", found.stdout.decode().strip())
+        raw = self.repo.read_blob_object(oid)
         intent = GraduationIntent.model_validate_json(raw)
         if intent.operation_id != operation:
             raise GraduationConflict("The retained operation identity does not match.")

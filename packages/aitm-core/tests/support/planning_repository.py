@@ -30,6 +30,9 @@ class DiscardRepository:
     try_read_exact_ref = Repository.try_read_exact_ref
     commit_tree_oid = Repository.commit_tree_oid
     read_head = Repository.read_head
+    resolve_retained_ref = Repository.resolve_retained_ref
+    read_blob_object = Repository.read_blob_object
+    scoped_tree_path_names = Repository.scoped_tree_path_names
     retain_ref_at_object = Repository.retain_ref_at_object
     require_direct_ref = Repository.require_direct_ref
     is_commit = Repository.is_commit

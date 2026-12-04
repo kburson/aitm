@@ -5,7 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 from pydantic import ValidationError
@@ -999,6 +999,14 @@ def test_adapter_publication_uses_readback_after_push(
         assert retained == []
 
 
+def test_read_blob_requires_an_observed_object_id(git_process):
+    repo, calls, _ = git_process
+
+    with pytest.raises(ValueError, match="expected a full Git object identity"):
+        repo.read_blob_object("refs/aitm/retained")
+    assert not calls
+
+
 @pytest.fixture
 def identity_fixture(git_process):
     repo, calls, respond = git_process
@@ -1022,8 +1030,16 @@ def blob_response(data):
     return f"{BEFORE} blob {len(data)}\n".encode() + data + b"\n"
 
 
-def test_identity_adapter_reads_pinned_source_records(git_process, identity_fixture):
+def test_identity_adapter_reads_pinned_source_records(
+    git_process, identity_fixture, monkeypatch
+):
     repo, calls, respond = git_process
+    list_scope = Mock(wraps=repo.scoped_tree_path_names)
+    monkeypatch.setattr(
+        Repository,
+        "scoped_tree_path_names",
+        lambda _, tree, scope: list_scope(tree, scope),
+    )
     authority, claim, result = identity_fixture
     reservation = result.reservation
     root = f".aitm/identity/{reservation.key}"
@@ -1043,6 +1059,7 @@ def test_identity_adapter_reads_pinned_source_records(git_process, identity_fixt
         and state.claim == claim
         and state.issue is None
     )
+    list_scope.assert_called_once_with(AFTER, root)
     assert [argv[3:] for argv, _ in calls] == [
         ("ls-tree", "-r", "--name-only", "-z", AFTER, root),
         ("cat-file", "--batch"),
@@ -1135,6 +1152,7 @@ def test_identity_adapter_reads_pinned_source(
         "missing-cas",
         "malformed",
         "read-error",
+        "blob-error",
     ],
 )
 def test_identity_adapter_retains_exact_observation(
@@ -1142,6 +1160,14 @@ def test_identity_adapter_retains_exact_observation(
 ):
     repo, calls, respond = git_process
     authority, claim, result = identity_fixture
+    resolve_ref = Mock(wraps=repo.resolve_retained_ref)
+    read_object = Mock(wraps=repo.read_blob_object)
+    monkeypatch.setattr(
+        Repository,
+        "resolve_retained_ref",
+        lambda _, ref: resolve_ref(ref),
+    )
+    monkeypatch.setattr(Repository, "read_blob_object", lambda _, oid: read_object(oid))
     select_blob = Mock(wraps=repo.write_blob)
     monkeypatch.setattr(Repository, "write_blob", lambda _, data: select_blob(data))
     reservation = result.reservation
@@ -1184,6 +1210,11 @@ def test_identity_adapter_retains_exact_observation(
     if reply == "read-error":
         respond((128, b"", b"read failure"))
         with pytest.raises(GitCommandError, match="rev-parse.*read failure"):
+            authority._retain_issue(result, claim)
+    elif reply == "blob-error":
+        want.append(("cat-file", "blob", BEFORE))
+        respond((0, f"{BEFORE}\n".encode(), b""), (128, b"", b"not a blob"))
+        with pytest.raises(GitCommandError, match="cat-file.*not a blob"):
             authority._retain_issue(result, claim)
     else:
         create = reply == "create"
@@ -1258,8 +1289,14 @@ def test_identity_adapter_retains_exact_observation(
             assert authority._retain_issue(result, claim) == result
         assert calls[1][1]["input"] == raw
     assert [argv[3:] for argv, _ in calls] == want
+    assert resolve_ref.call_args_list == [
+        call(argv[-1]) for argv in want if argv[0] == "rev-parse"
+    ]
+    assert read_object.call_args_list == [
+        call(argv[-1]) for argv in want if argv[0] == "cat-file"
+    ]
     assert observed == ([expected] if reply in {"create", "same-winner"} else [])
-    if reply == "read-error":
+    if reply in {"read-error", "blob-error"}:
         select_blob.assert_not_called()
     else:
         select_blob.assert_called_once_with(raw)
@@ -1274,10 +1311,19 @@ def test_identity_adapter_retains_exact_observation(
         "missing-winner",
         "wrong-operation",
         "ref-error",
+        "blob-error",
     ],
 )
 def test_c21_local_intent_exact_retention_protocol(git_process, monkeypatch, scenario):
     repo, calls, respond = git_process
+    resolve_ref = Mock(wraps=repo.resolve_retained_ref)
+    read_object = Mock(wraps=repo.read_blob_object)
+    monkeypatch.setattr(
+        Repository,
+        "resolve_retained_ref",
+        lambda _, ref: resolve_ref(ref),
+    )
+    monkeypatch.setattr(Repository, "read_blob_object", lambda _, oid: read_object(oid))
     select_blob = Mock(wraps=repo.write_blob)
     monkeypatch.setattr(Repository, "write_blob", lambda _, data: select_blob(data))
     respond((0, b"", b""))
@@ -1297,6 +1343,11 @@ def test_c21_local_intent_exact_retention_protocol(git_process, monkeypatch, sce
     if scenario == "ref-error":
         respond((128, b"", b"cannot read ref"))
         with pytest.raises(GraduationConflict, match="Cannot verify"):
+            backlog._retain_intent(intent)
+    elif scenario == "blob-error":
+        expected.append(("cat-file", "blob", BEFORE))
+        respond((0, f"{BEFORE}\n".encode(), b""), (128, b"", b"not a blob"))
+        with pytest.raises(GitCommandError, match="cat-file.*not a blob"):
             backlog._retain_intent(intent)
     else:
         replies = [
@@ -1338,7 +1389,13 @@ def test_c21_local_intent_exact_retention_protocol(git_process, monkeypatch, sce
             assert backlog._retain_intent(intent) is None
         assert calls[1][1]["input"] == raw
     assert [argv[3:] for argv, _ in calls] == expected
-    if scenario == "ref-error":
+    assert resolve_ref.call_args_list == [
+        call(argv[-1]) for argv in expected if argv[0] == "rev-parse"
+    ]
+    assert read_object.call_args_list == [
+        call(argv[-1]) for argv in expected if argv[0] == "cat-file"
+    ]
+    if scenario in {"ref-error", "blob-error"}:
         select_blob.assert_not_called()
     else:
         select_blob.assert_called_once_with(raw)

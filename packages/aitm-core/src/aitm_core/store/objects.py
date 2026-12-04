@@ -220,6 +220,19 @@ class Repository:
         """Resolve the raw HEAD object identity without peeling it to a commit."""
         return self._git("rev-parse", "--verify", "HEAD").strip().decode()
 
+    def resolve_retained_ref(self, name: str) -> str | None:
+        """Return the observed Git object ID or None for native status 1."""
+        observed = self._run("rev-parse", "--verify", "--quiet", name)
+        if observed.returncode == 1:
+            return None
+        if observed.returncode:
+            raise GitCommandError("rev-parse", observed.stderr)
+        return observed.stdout.decode().strip()
+
+    def read_blob_object(self, oid: str) -> bytes:
+        """Read exact bytes from the already-observed native blob object."""
+        return self._git("cat-file", "blob", self._oid(oid))
+
     def retain_ref_at_object(self, name: str, oid: str) -> bool:
         """Create the retention ref or confirm that it already names the object."""
         created = self._run(
@@ -408,6 +421,11 @@ class Repository:
             "ls-tree", "-r", "--name-only", "-z", tree, "--", f"{directory}/"
         )
         return tuple(path.decode("utf-8") for path in paths.split(b"\0") if path)
+
+    def scoped_tree_path_names(self, tree: str, scope: str) -> tuple[str, ...]:
+        """Read the NUL-delimited names in the selected tree scope."""
+        names = self._git("ls-tree", "-r", "--name-only", "-z", tree, scope)
+        return tuple(name.decode() for name in names.split(b"\0") if name)
 
     def has_regular_blob(self, tree: str, path: str) -> bool:
         """Check that a literal path names a regular blob in the exact tree."""

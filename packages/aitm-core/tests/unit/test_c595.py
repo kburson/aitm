@@ -185,6 +185,9 @@ class CustodyStore:
     validate_ref_name = Repository.validate_ref_name
     common_directory = Repository.common_directory
     read_tree_entries = Repository.read_tree_entries
+    scoped_tree_path_names = Repository.scoped_tree_path_names
+    resolve_retained_ref = Repository.resolve_retained_ref
+    read_blob_object = Repository.read_blob_object
     subtree_oid = Repository.subtree_oid
 
     oid_length = 40
@@ -216,7 +219,7 @@ class CustodyStore:
         return point
 
     def _oid(self, revision):
-        assert revision in self.history
+        assert revision in self.history or revision in self.objects
         return revision
 
     def read_tree(self, revision):
