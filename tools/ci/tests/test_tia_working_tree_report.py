@@ -7,6 +7,7 @@ import sys
 import tracemalloc
 from hashlib import sha1, sha256
 from pathlib import Path
+from unittest.mock import Mock, call
 
 import pytest
 from tia_git_fixture import TiaRepository, guard_processes
@@ -290,13 +291,41 @@ def test_inventory_and_selector_custody(sandbox, monkeypatch, tmp_path):
     repository, base = sandbox
     repo = repository.root
     append(repo, b"# working\n")
+    selected = report.WorkingTreeReportFilesystem()
+    filesystem = Mock(wraps=selected)
+    monkeypatch.setattr(report, "_FILESYSTEM", filesystem)
+    selector = Path(path_map.__file__)
+
+    fixture = tmp_path / "exact-bytes"
+    payload = b"exact\x00\xff\r\n"
+    fixture.write_bytes(payload)
+    assert selected.read(fixture) == payload
+    assert report.build_report(repo, base)["mode"] == "pinned-mapped-obligations"
+    assert filesystem.read.call_args_list == [
+        call(selector),
+        call(report._INVENTORY_PATH),
+    ]
+
     malformed = tmp_path / "invalid-inventory.json"
-    malformed.write_text('["unexpected"]')
+    malformed.write_bytes(b'["unexpected"]\r\n')
     with monkeypatch.context() as context:
         context.setattr(report, "_INVENTORY_PATH", malformed)
+        context.setattr(
+            report, "_INVENTORY_SHA256", sha256(malformed.read_bytes()).hexdigest()
+        )
+        filesystem.reset_mock()
         unavailable(report.build_report(repo, base), "inventory-unavailable")
+        assert filesystem.read.call_args_list == [call(selector), call(malformed)]
+
+    filesystem.reset_mock()
+    filesystem.read.return_value = selector.read_bytes() + b"\n"
+    unavailable(report.build_report(repo, base), "selector-unavailable")
+    filesystem.read.assert_called_once_with(selector)
+
+    filesystem.reset_mock()
     monkeypatch.setattr(report, "_SELECTOR_SHA256", "0" * 64)
     unavailable(report.build_report(repo, base), "selector-unavailable")
+    filesystem.read.assert_not_called()
 
 
 def run_cli(*args, tracing=False, cwd=ROOT):
