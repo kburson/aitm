@@ -38,3 +38,5 @@ The exact-base guard passed at `0dd69077c7d9da3914bbf8e597e9d58dda757e9a` with t
 PR #862 delivered #861 on exact trunk `aff40ab793dc529d40419fa0d5c08b85fb60c78c`. The policy retains 241 legacy fingerprints, comprising 92 Git, 139 filesystem and 10 process entries. [Delivery sign-off](../../../008/861/retro/delivery.md)
 
 [Category worker supervision #865](https://github.com/kburson/aitm/issues/865) owns a confirmed direct process launch.
+
+PR #867 delivered #865 on exact trunk `a73eb7758d2e8a65b5a717af5d4f338e03a37e0d`. The policy retains 240 legacy fingerprints: 92 Git, 139 filesystem and nine process entries. The selected worker runtime owns the retired launch. The exact Linux candidate preserved both 92% unit floors and a 1.51% Core integration share. [Delivery sign-off](../../../008/865/retro/delivery.md)

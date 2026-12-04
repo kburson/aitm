@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 865
 title: "[External adapters R10 worker follow-up] Select the category sweep worker supervisor"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/865"
 parent: 695
 children: []
@@ -27,3 +27,5 @@ fingerprint for category sweep supervision.
 [Delivery PR #867](https://github.com/kburson/aitm/pull/867).
 
 [Exact source acceptance](plan/source-review.md).
+
+[Delivery sign-off and Actual](retro/delivery.md).
