@@ -68,3 +68,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Isolated native platform sweep #878](https://github.com/kburson/aitm/issues/878) precedes the reactive observer cutover.
 
 [Exact 2d2b038d Linux Git process receipts](plan/trunk-2d2b038d-linux-receipts.md) record 66 named-witness starts and zero across 4,899 workflow tests.
+
+[Minimum Git qualification roster for review](plan/minimum-git-qualification-roster-proposal.md) preserves the 100-start cap and calls for fresh matched evidence after scope review.
