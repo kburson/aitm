@@ -115,3 +115,22 @@ retains **212** rows, with 70 Git, 134 filesystem and eight process
 rows. [Delivery sign-off](../../../008/896/retro/delivery.md).
 [#898](https://github.com/kburson/aitm/issues/898) owns the four exact
 Core common-directory lookups.
+
+PR #899 delivered #898 at exact trunk
+`18b80fa105e9eb48c2cbe87e5c5192986b684fc2`. The guard retains **208**
+rows, with 66 Git, 134 filesystem and eight process rows.
+[Delivery sign-off](../../../008/898/retro/delivery.md).
+
+At the promoted tree `3d03653ea199bc529b92c2856107e597713e4419`, the
+authenticated Linux Core plan recorded 1,895 unit and 29 integration
+nodes (1.51% integration). Matching signed Usage CI on Ubuntu 24.04
+and Python 3.13.9 recorded 2,196 fast-unit, 94 local integration and 46
+systems integration cases. All 2,336 Usage cases passed, and the
+selected exact wheel smoke passed. The matching candidate Usage coverage
+was 19,850/21,557 product statements and 1,258/1,343 helper statements.
+Both unit floors hold at this checkpoint. [Core CI](https://github.com/kburson/aitm/actions/runs/47284364294)
+and [signed Usage CI](https://github.com/kburson/aitm/actions/runs/47284364789).
+
+[#900](https://github.com/kburson/aitm/issues/900) owns the fast-shadow
+process row. [#902](https://github.com/kburson/aitm/issues/902) owns
+three selected journal genesis filesystem rows.

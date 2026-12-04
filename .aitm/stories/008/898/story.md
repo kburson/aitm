@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 898
 title: "[External adapters C05 follow-up] Route Core common-directory lookups through the selected repository"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/898"
 parent: 695
 children: []
