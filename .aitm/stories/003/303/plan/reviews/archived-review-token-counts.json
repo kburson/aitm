@@ -1,0 +1,45 @@
+{
+  "description": "Recovered token usage for historical peer-review responses.",
+  "story": 303,
+  "source_export": "https://github.com/kburson/aitm/blob/6a1fe010146f2bac1da671c39bace1ea3cb79441/docs/peer-reviews/archive-retention-data/archived-review-token-counts.json",
+  "usage_definition": "New input combines ordinary uncached input and cache creation. Cached input counts reads from an existing cache. The four original component counts distinguish these categories.",
+  "coverage": "Partial. Each row describes one provider response. Story Actuals may already include the response. Reconcile attribution before combining this data with any story totals.",
+  "rows": [
+    {
+      "story": 303,
+      "evidence_receipt_path": ".aitm/stories/003/303/plan/isolated-source-issuer-amendment-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "dfea0b45cf6f30654cf1e76d39d00dc55515ea645b1447b8c604bdd8671810f5",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 8363,
+      "cached_input_tokens": 19286,
+      "new_input_tokens": 8365,
+      "output_tokens": 6845
+    },
+    {
+      "story": 303,
+      "evidence_receipt_path": ".aitm/stories/003/303/plan/qualification-independent-source-r1-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "7225ac6ba05fbdf26f9458af9d3fc878bde602fb48c3af5be8bfe34920ed6ad2",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 25617,
+      "cached_input_tokens": 19286,
+      "new_input_tokens": 25619,
+      "output_tokens": 25830
+    },
+    {
+      "story": 303,
+      "evidence_receipt_path": ".aitm/stories/003/303/plan/qualification-independent-source-r2-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "59e1b64525c2a15e4b065f4d06c308bf8474b130064449ab027ef532c9d3fced",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 32246,
+      "cached_input_tokens": 17628,
+      "new_input_tokens": 32248,
+      "output_tokens": 6146
+    }
+  ]
+}

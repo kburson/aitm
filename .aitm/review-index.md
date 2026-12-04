@@ -13,7 +13,11 @@ Add a story or folder here when its first review is recorded.
 | [#100](stories/001/100/story.md) | [design](stories/001/100/design/reviews/) · [plan](stories/001/100/plan/reviews/) |
 | [#103](stories/001/103/story.md) | [design](stories/001/103/design/reviews/) · [plan](stories/001/103/plan/reviews/) |
 | [#104](stories/001/104/story.md) | [design](stories/001/104/design/reviews/) |
+| [#119](stories/001/119/story.md) | [plan](stories/001/119/plan/reviews/) · [Recovered token counts](stories/001/119/plan/reviews/archived-review-token-counts.json) |
+| [#120](stories/001/120/story.md) | [plan](stories/001/120/plan/reviews/) · [Recovered token counts](stories/001/120/plan/reviews/archived-review-token-counts.json) |
+| [#122](stories/001/122/story.md) | [plan](stories/001/122/plan/reviews/) · [Recovered token counts](stories/001/122/plan/reviews/archived-review-token-counts.json) |
 | [#133](stories/001/133/story.md) | [design](stories/001/133/design/reviews/) · [plan](stories/001/133/plan/reviews/) |
+| [#134](stories/001/134/story.md) | [plan](stories/001/134/plan/reviews/) · [Recovered token counts](stories/001/134/plan/reviews/archived-review-token-counts.json) |
 | [#138](stories/001/138/story.md) | [design](stories/001/138/design/reviews/) · [plan](stories/001/138/plan/reviews/) |
 | [#139](stories/001/139/story.md) | [plan](stories/001/139/plan/reviews/) |
 | [#140](stories/001/140/story.md) | [design](stories/001/140/design/reviews/) · [plan](stories/001/140/plan/reviews/) |
@@ -47,6 +51,16 @@ Add a story or folder here when its first review is recorded.
 | [#288](stories/002/288/story.md) | [plan](stories/002/288/plan/reviews/) |
 | [#289](stories/002/289/story.md) | [plan/first-shadow-deployment](stories/002/289/plan/first-shadow-deployment/reviews/) · [plan](stories/002/289/plan/reviews/) |
 | [#292](stories/002/292/story.md) | [plan](stories/002/292/plan/reviews/) |
+| [#300](stories/003/300/story.md) | [plan](stories/003/300/plan/reviews/) · [Recovered token counts](stories/003/300/plan/reviews/archived-review-token-counts.json) |
+| [#303](stories/003/303/story.md) | [plan](stories/003/303/plan/reviews/) · [Recovered token counts](stories/003/303/plan/reviews/archived-review-token-counts.json) |
+| [#304](stories/003/304/story.md) | [plan](stories/003/304/plan/reviews/) · [Recovered token counts](stories/003/304/plan/reviews/archived-review-token-counts.json) |
+| [#310](stories/003/310/story.md) | [plan](stories/003/310/plan/reviews/) · [Recovered token counts](stories/003/310/plan/reviews/archived-review-token-counts.json) |
+| [#325](stories/003/325/story.md) | [plan](stories/003/325/plan/reviews/) · [Recovered token counts](stories/003/325/plan/reviews/archived-review-token-counts.json) |
+| [#326](stories/003/326/story.md) | [plan](stories/003/326/plan/reviews/) · [Recovered token counts](stories/003/326/plan/reviews/archived-review-token-counts.json) |
+| [#329](stories/003/329/story.md) | [plan](stories/003/329/plan/reviews/) · [Recovered token counts](stories/003/329/plan/reviews/archived-review-token-counts.json) |
+| [#330](stories/003/330/story.md) | [plan](stories/003/330/plan/reviews/) · [Recovered token counts](stories/003/330/plan/reviews/archived-review-token-counts.json) |
+| [#331](stories/003/331/story.md) | [plan](stories/003/331/plan/reviews/) · [Recovered token counts](stories/003/331/plan/reviews/archived-review-token-counts.json) |
+| [#335](stories/003/335/story.md) | [plan](stories/003/335/plan/reviews/) · [Recovered token counts](stories/003/335/plan/reviews/archived-review-token-counts.json) |
 | [#340](stories/003/340/story.md) | [plan](stories/003/340/plan/reviews/) |
 | [#344](stories/003/344/story.md) | [plan](stories/003/344/plan/reviews/) |
 | [#351](stories/003/351/story.md) | [plan](stories/003/351/plan/reviews/) |
@@ -93,4 +107,4 @@ To resolve an original path recorded in a manifest, receipt, or event, use the p
 | [#461](stories/004/461/story.md) | Automated solo and orchestrator (plan) <br> `review-5e4ffbe5200ec0c4dab1e749914830f7` | [Bundle](stories/004/461/plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/) · [Manifest](stories/004/461/plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/33e159c5e1d36cab8d0e035db6f5dd988f0c0d29/docs/peer-reviews/plan/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7) |
 | [#614](stories/006/614/story.md) | Core test suite optimization (plan) <br> `review-204160889ae46896201fb769e999fc01` | [Bundle](stories/006/614/plan/reviews/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/) · [Manifest](stories/006/614/plan/reviews/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/review-204160889ae46896201fb769e999fc01-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/d5ea4ae4b27beeca34a2d48b0d2dafba189bc6f0/docs/peer-reviews-614-authenticated-recovery/plan/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01) |
 
-The [review archive retention index](../docs/peer-reviews/2026-11-26-archive-retention.md) covers recovered cross-story evidence and experiments.
+The [review archive retention index](../docs/private-review-archive-retention.md) covers recovered cross-story evidence and experiments.

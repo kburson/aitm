@@ -1,0 +1,33 @@
+{
+  "description": "Recovered token usage for historical peer-review responses.",
+  "story": 331,
+  "source_export": "https://github.com/kburson/aitm/blob/6a1fe010146f2bac1da671c39bace1ea3cb79441/docs/peer-reviews/archive-retention-data/archived-review-token-counts.json",
+  "usage_definition": "New input combines ordinary uncached input and cache creation. Cached input counts reads from an existing cache. The four original component counts distinguish these categories.",
+  "coverage": "Partial. Each row describes one provider response. Story Actuals may already include the response. Reconcile attribution before combining this data with any story totals.",
+  "rows": [
+    {
+      "story": 331,
+      "evidence_receipt_path": ".aitm/stories/003/331/plan/grok-enrollment-independent-source-r2-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "5252163864ee882093797b4143f379e9d0e5965fe67b09788cf68a689b133963",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 32634,
+      "cached_input_tokens": 2297,
+      "new_input_tokens": 32636,
+      "output_tokens": 9447
+    },
+    {
+      "story": 331,
+      "evidence_receipt_path": ".aitm/stories/003/331/plan/grok-enrollment-independent-source-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "ff4a5e81947f6055b8e0fbf5e140cdcf7145d9cbcfd6a0b92f2a575b32670e5a",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 25330,
+      "cached_input_tokens": 2297,
+      "new_input_tokens": 25332,
+      "output_tokens": 24982
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Recovered token usage for historical peer-review responses.",
+  "story": 325,
+  "source_export": "https://github.com/kburson/aitm/blob/6a1fe010146f2bac1da671c39bace1ea3cb79441/docs/peer-reviews/archive-retention-data/archived-review-token-counts.json",
+  "usage_definition": "New input combines ordinary uncached input and cache creation. Cached input counts reads from an existing cache. The four original component counts distinguish these categories.",
+  "coverage": "Partial. Each row describes one provider response. Story Actuals may already include the response. Reconcile attribution before combining this data with any story totals.",
+  "rows": [
+    {
+      "story": 325,
+      "evidence_receipt_path": ".aitm/stories/003/325/plan/native-watch-independent-source-r1-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "20ebc88b04d0507759c1b67bccba0e887961fe1eb65c760493afb3255f89c546",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 29983,
+      "cached_input_tokens": 658,
+      "new_input_tokens": 29985,
+      "output_tokens": 34149
+    }
+  ]
+}

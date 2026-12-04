@@ -16,4 +16,4 @@ Use the [story review index](.aitm/review-index.md) to find review evidence by s
 
 For backlog work, use the [Local Blocked-By sync guide](https://github.com/kburson/aitm/blob/trunk/docs/blocked-by.md) to reconcile GitHub relationships and planning before reading or updating dependencies.
 
-For the retained review and experiment evidence, use the [November 2026 archive retention index](docs/peer-reviews/2026-11-26-archive-retention.md).
+For the retained review and experiment evidence, use the [November 2026 archive retention index](docs/private-review-archive-retention.md).

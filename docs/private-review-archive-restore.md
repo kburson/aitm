@@ -1,6 +1,6 @@
 # Restore a private AITM review archive
 
-The [retention index](peer-reviews/2026-11-26-archive-retention.md) links to
+The [retention index](private-review-archive-retention.md) links to
 the evidence preserved in Git. The procedure below documents the original
 full backup format for anyone with an independently retained copy.
 

@@ -1,0 +1,57 @@
+{
+  "description": "Recovered token usage for historical peer-review responses.",
+  "story": 335,
+  "source_export": "https://github.com/kburson/aitm/blob/6a1fe010146f2bac1da671c39bace1ea3cb79441/docs/peer-reviews/archive-retention-data/archived-review-token-counts.json",
+  "usage_definition": "New input combines ordinary uncached input and cache creation. Cached input counts reads from an existing cache. The four original component counts distinguish these categories.",
+  "coverage": "Partial. Each row describes one provider response. Story Actuals may already include the response. Reconcile attribution before combining this data with any story totals.",
+  "rows": [
+    {
+      "story": 335,
+      "evidence_receipt_path": ".aitm/stories/003/335/plan/marker-independent-source-r1-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "raw_sha256",
+      "response_sha256": "a4f5dcf86b3402e15c3a847800cae4384b33fe1136f6aa6abaae970d1cdf4222",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 29675,
+      "cached_input_tokens": 2297,
+      "new_input_tokens": 29677,
+      "output_tokens": 37206
+    },
+    {
+      "story": 335,
+      "evidence_receipt_path": ".aitm/stories/003/335/plan/marker-independent-source-r2-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "24a1768e9b14b09a871eaa3cf72e9da59c4886d6183ee193ab69f9e58ed1b525",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 27062,
+      "cached_input_tokens": 667,
+      "new_input_tokens": 27064,
+      "output_tokens": 14900
+    },
+    {
+      "story": 335,
+      "evidence_receipt_path": ".aitm/stories/003/335/plan/marker-independent-source-r3-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "b6b4b268eee38d988c3a38e39c5df74557884a2be1fc35b60117ade36957a9f9",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 38764,
+      "cached_input_tokens": 667,
+      "new_input_tokens": 38766,
+      "output_tokens": 18894
+    },
+    {
+      "story": 335,
+      "evidence_receipt_path": ".aitm/stories/003/335/plan/marker-independent-source-r4-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "828cae66945936c76f04a26b913dc2290ee333a6f05307938b01794fa6c2ccd8",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 36813,
+      "cached_input_tokens": 667,
+      "new_input_tokens": 36815,
+      "output_tokens": 5425
+    }
+  ]
+}

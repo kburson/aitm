@@ -1,0 +1,33 @@
+{
+  "description": "Recovered token usage for historical peer-review responses.",
+  "story": 120,
+  "source_export": "https://github.com/kburson/aitm/blob/6a1fe010146f2bac1da671c39bace1ea3cb79441/docs/peer-reviews/archive-retention-data/archived-review-token-counts.json",
+  "usage_definition": "New input combines ordinary uncached input and cache creation. Cached input counts reads from an existing cache. The four original component counts distinguish these categories.",
+  "coverage": "Partial. Each row describes one provider response. Story Actuals may already include the response. Reconcile attribution before combining this data with any story totals.",
+  "rows": [
+    {
+      "story": 120,
+      "evidence_receipt_path": ".aitm/stories/001/120/plan/wake-park-independent-source-r1-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "83b289b1c700f9e281acc847218427b69040e66c8ff549dea16bc0c3853f227f",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 39192,
+      "cached_input_tokens": 2297,
+      "new_input_tokens": 39194,
+      "output_tokens": 20940
+    },
+    {
+      "story": 120,
+      "evidence_receipt_path": ".aitm/stories/001/120/plan/wake-park-independent-source-r2-receipt.json",
+      "evidence_receipt_commit": "10d9c6a3234dce770121a77a69f0ee98a7d06bd7",
+      "evidence_digest_field": "response_sha256",
+      "response_sha256": "6c5959f9a80f31fca07369acfa734de2ca20ad6f2a161d4e38bbda82c81f2d14",
+      "uncached_input_tokens": 2,
+      "cache_creation_input_tokens": 36906,
+      "cached_input_tokens": 2297,
+      "new_input_tokens": 36908,
+      "output_tokens": 7614
+    }
+  ]
+}
