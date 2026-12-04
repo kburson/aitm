@@ -322,6 +322,7 @@ class ExclusiveProvider(Provider):
         self.body = ORIGINAL
         self.mutations = []
         self.fault = fault
+        self.updated_at = "2026-12-03T12:00:00Z"
 
     def __call__(self, argv, *, body, credentials, timeout, limit):
         if body is None:
@@ -339,6 +340,8 @@ class ExclusiveProvider(Provider):
         else:
             assert route == "issues/19" and data.keys() == {"body"}
             if self.archived:
+                if self.fault == "denial-touch":
+                    self.updated_at = "2026-12-03T12:00:01Z"
                 status = 404 if self.fault == "wrong-denial" else 403
                 return ProcessOutput(1, f"HTTP/2 {status}\r\n\r\n{{}}".encode())
             self.body = data["body"]
@@ -370,7 +373,8 @@ class ExclusiveProvider(Provider):
                 labels=[],
                 assignees=[],
                 milestone=None,
-                locked=False,
+                locked=self.archived,
+                updated_at=self.updated_at,
             )
         return result, status, headers
 
@@ -383,6 +387,7 @@ class ExclusiveProvider(Provider):
         ("competing-edit", "unqualified", "unverified", 1),
         ("lost-ack", "unqualified", "unverified", 1),
         ("wrong-denial", "unqualified", "verified", 5),
+        ("denial-touch", "unqualified", "unverified", 5),
     ],
 )
 def test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes(

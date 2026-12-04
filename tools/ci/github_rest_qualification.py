@@ -340,9 +340,10 @@ class RestQualification:
         issue = self._advisory_issue()
         require(
             issue["body"] == body
-            and {key: issue[key] for key in PRESERVED_ISSUE_FIELDS} == preserved,
+            and {key: issue[key] for key in preserved} == preserved,
             "advisory readback disagrees",
         )
+        return issue
 
     def qualify_advisory_write(self, report):
         initial = self.advisory()
@@ -367,13 +368,24 @@ class RestQualification:
     def qualify_repository_denial(self, original, preserved, report):
         require(self.repository().get("archived") is False, "fixture already archived")
         endpoint = f"issues/{self.scope.issue_number}"
+        timestamp = self._assert_issue(original, preserved)["updated_at"]
+        require(isinstance(timestamp, str) and timestamp, "missing issue revision")
+        # GitHub exposes issues in archived repositories as locked. Restore
+        # and verify the actual lock state after unarchiving.
+        archived_fields = {
+            key: value for key, value in preserved.items() if key != "locked"
+        }
         report["cleanup"] = "unverified"
         try:
             self._patch_fixture("", {"archived": True})
             require(
                 self.repository().get("archived") is True, "fixture archive refused"
             )
-            self._assert_issue(original, preserved)
+            require(
+                self._assert_issue(original, archived_fields)["updated_at"]
+                == timestamp,
+                "archived advisory revision disagrees",
+            )
             try:
                 self._patch_fixture(endpoint, {"body": original})
             except GitHubTransportError as error:
@@ -394,7 +406,10 @@ class RestQualification:
                 self.repository().get("archived") is False,
                 "fixture archive cleanup failed",
             )
-            self._assert_issue(original, preserved)
+            require(
+                self._assert_issue(original, preserved)["updated_at"] == timestamp,
+                "denied write changed the advisory revision",
+            )
             report["cleanup"] = "verified"
         report["permission_denial"] = "repository-policy-403"
 

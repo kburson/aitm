@@ -3249,6 +3249,7 @@ tools/ci/tests/test_github_rest_qualification.py::test_unapproved_scope_does_not
 tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[None-qualified-verified-5]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[collaborator-unqualified-not-needed-0]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[competing-edit-unqualified-unverified-1]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[denial-touch-unqualified-unverified-5]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[lost-ack-unqualified-unverified-1]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[wrong-denial-unqualified-verified-5]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_read_only_manifest_refuses_apply_before_launch	fast-unit	yes	yes
