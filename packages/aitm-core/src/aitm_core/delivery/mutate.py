@@ -193,9 +193,7 @@ def _current_planning(view, claim: DeliveryClaim) -> None:
         )
     remote = installation.store.planning_remote
     if remote is not None:
-        remote_tip = repo._git(
-            "ls-remote", "--exit-code", "--refs", "--", remote, repo.ref
-        ).splitlines()
+        remote_tip = repo.read_remote_ref_records(remote, repo.ref).splitlines()
         if remote_tip != [f"{view.snapshot.revision}\t{repo.ref}".encode()]:
             raise ValidationRejected(
                 "The verified shared planning claim changed before dispatch."

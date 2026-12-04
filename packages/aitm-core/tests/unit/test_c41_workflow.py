@@ -1,16 +1,81 @@
 """Check single-effect managed delivery through seeded Git observations."""
 
 from json import loads
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 
-from aitm_core.delivery import mutate
+from aitm_core.delivery import mutate, reconcile
 from aitm_core.delivery.reconcile import _fenced, reconcile_delivery
 from aitm_core.delivery.record import delivery_proof_path
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.reviews.activation import _load
 from aitm_core.store.gate import RefIdentity, _receipt_path
+from aitm_core.store.git_backend import ValidationRejected
+from aitm_core.store.objects import GitCommandError
 from tests.support.c41 import delivery_boundary as delivery_boundary
+
+
+def test_dispatch_requires_exact_selected_shared_planning_observation(monkeypatch):
+    revision, code = "a" * 40, "b" * 40
+    ref, remote = "refs/heads/planning", "selected-remote"
+    repo = Mock(ref=ref, tip=Mock(return_value=SimpleNamespace(revision=revision)))
+    snapshot = repo.tip.return_value
+    binding = object()
+    installation = SimpleNamespace(
+        store=SimpleNamespace(
+            code_default_ref="refs/heads/trunk", planning_remote=remote
+        ),
+        policy_ref=Mock(return_value="refs/heads/trunk"),
+    )
+    view = SimpleNamespace(
+        attempt=SimpleNamespace(closed=False, clock_mode="review-stopped"),
+        repo=repo,
+        authority=SimpleNamespace(
+            workspace=SimpleNamespace(installation=installation),
+            require=Mock(return_value=binding),
+        ),
+        snapshot=snapshot,
+        binding=binding,
+    )
+    claim = SimpleNamespace(code_revision=code)
+    monkeypatch.setattr(mutate, "target_tip", Mock(return_value=code))
+    expected = f"{revision}\t{ref}\n".encode()
+    repo.read_remote_ref_records.return_value = expected
+
+    mutate._current_planning(view, claim)
+    repo.read_remote_ref_records.assert_called_once_with(remote, ref)
+    for observation in (
+        expected + expected,
+        expected.replace(b"planning\n", b"planning \n"),
+        expected.replace(b"planning\n", b"planning-other\n"),
+    ):
+        repo.read_remote_ref_records.return_value = observation
+        with pytest.raises(ValidationRejected, match="shared planning claim changed"):
+            mutate._current_planning(view, claim)
+    failure = GitCommandError("ls-remote", b"fixture unavailable")
+    repo.read_remote_ref_records.side_effect = failure
+    with pytest.raises(GitCommandError) as unavailable:
+        mutate._current_planning(view, claim)
+    assert unavailable.value is failure
+    repo._git.assert_not_called()
+
+
+def test_reconciliation_checks_exact_fence_under_selected_common_directory(monkeypatch):
+    common = Path("/fixture/checkout with spaces/common")
+    ref = "refs/heads/delivery"
+    repo = Mock(common_directory=Mock(return_value=common))
+    receipt = Mock(exists=Mock(side_effect=[False, True]))
+    receipt_path = Mock(return_value=receipt)
+    monkeypatch.setattr(reconcile, "_receipt_path", receipt_path)
+
+    assert not _fenced(repo, ref)
+    assert _fenced(repo, ref)
+    assert repo.common_directory.call_args_list == [call(strip_whitespace=True)] * 2
+    assert receipt_path.call_args_list == [call(common / "aitm", RefIdentity(ref))] * 2
+    repo._git.assert_not_called()
 
 
 @pytest.mark.parametrize("failure", ["lost-ack", "interference"])
