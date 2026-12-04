@@ -508,3 +508,8 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 
 [#976](https://github.com/kburson/aitm/issues/976). Retire three run-directory and manifest publication calls. Preserve exact mode, directory exclusivity, manifest digest ordering and raw bytes.
 #951 / #972 retired two process fingerprints through the selected workspace uv runner. Exact trunk Linux passed on a6e97acad3a2abae6d08f7ba33b5ba1c3dee7a4d (run 47310570838). The guard now retains 91 legacy rows (33 Git, 57 filesystem, 1 process).
+[#971](https://github.com/kburson/aitm/issues/971). Route the exact dashboard regular-file bounded binary input through selected filesystem. Preserve leaf no-follow, nonblocking FIFO refusal, cap and error mappings. Retires two filesystem rows.
+
+[#978](https://github.com/kburson/aitm/issues/978). Route the pilot’s selected private descriptor open and validation through the existing narrow filesystem. Retain ACL, no-follow, bounded read and inode checks. Retires two filesystem rows. Inert fixtures only.
+
+[#979](https://github.com/kburson/aitm/issues/979). Select the dashboard’s literal planning fetch and remote-tracking ref lookup while preserving cwd, diagnostics, command substitution and ref custody. Retires two Git fingerprints. Offline file fixtures only.
