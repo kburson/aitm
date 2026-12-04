@@ -90,7 +90,7 @@ def observed_proof(
     tip = target_tip(repo, ref)
     if tip is None:
         return None
-    rows = repo._git("reflog", "show", "--format=%H%x00%gs", ref).splitlines()
+    rows = repo.reflog_rows(ref)
     if not rows or rows[0].split(b"\0", 1)[0].decode() != tip:
         return None
     marker = f"aitm-managed-delivery:{intent.digest}".encode("ascii")
@@ -102,7 +102,7 @@ def observed_proof(
     index = matches[0]
     if index + 1 >= len(rows):
         return None
-    history = repo._git("rev-list", "--first-parent", tip).splitlines()
+    history = repo.first_parent_history(tip)
     positions = {commit: order for order, commit in enumerate(history)}
     if (
         rows[index].partition(b"\0")[0].decode() != intent.result.commit
@@ -166,7 +166,7 @@ def observed_proof(
         else tuple(row.result for row in mapping)
     )
     if any(
-        repo._git("cat-file", "commit", result.commit) != material.raw
+        repo.read_commit_object(result.commit) != material.raw
         for result, material in zip(commits, plan.construction, strict=True)
     ):
         return None

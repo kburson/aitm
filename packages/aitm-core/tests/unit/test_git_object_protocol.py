@@ -44,6 +44,34 @@ def repository(monkeypatch):
     return repository_at(monkeypatch)
 
 
+def test_delivery_reads_preserve_native_git_bytes_and_reflog_bound(
+    repository, monkeypatch
+):
+    ref = "refs/heads/delivery"
+    current = TIP.encode()
+    previous = PARENT.encode()
+    first = current + b"\0merge reviewed: Merge made by the strategy.\n"
+    second = previous + b"\0commit: previously accepted\n"
+    third = TREE.encode() + b"\0commit: earlier\n"
+    commit = b"raw commit headers\n\nreviewed \xff\n\n"
+    replies = {
+        ("cat-file", "-t", TREE): b"tree\n",
+        ("cat-file", "-t", PARENT): b"tag\n",
+        ("cat-file", "commit", TIP): commit,
+        ("rev-list", "--first-parent", TIP): current + b"\n" + previous + b"\n",
+        ("reflog", "show", "--format=%H%x00%gs", ref): first + second + third,
+        ("reflog", "show", "-n", "2", "--format=%H%x00%gs", ref): first + second,
+    }
+    monkeypatch.setattr(Repository, "_git", lambda _, *args: replies[args])
+
+    assert repository.is_tree(TREE)
+    assert not repository.is_tree(PARENT)
+    assert repository.read_commit_object(TIP) == commit
+    assert repository.first_parent_history(TIP) == [current, previous]
+    assert repository.reflog_rows(ref) == (first + second + third).splitlines()
+    assert repository.reflog_rows(ref, limit=2) == (first + second).splitlines()
+
+
 @pytest.mark.parametrize(
     "format_,length,other_length",
     [

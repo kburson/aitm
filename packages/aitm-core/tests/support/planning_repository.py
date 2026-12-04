@@ -28,6 +28,10 @@ class DiscardRepository:
     retain_ref_at_object = Repository.retain_ref_at_object
     require_direct_ref = Repository.require_direct_ref
     is_commit = Repository.is_commit
+    is_tree = Repository.is_tree
+    read_commit_object = Repository.read_commit_object
+    reflog_rows = Repository.reflog_rows
+    first_parent_history = Repository.first_parent_history
     has_regular_blob = Repository.has_regular_blob
     create_empty_root = Repository.create_empty_root
     worktree_coordinates = Repository.worktree_coordinates

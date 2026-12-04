@@ -268,9 +268,9 @@ def _linear_source(
 
 
 def _original_author(repo: Repository, snapshot: SourceSnapshot) -> tuple[bytes, bytes]:
-    headers, separator, message = repo._git(
-        "cat-file", "commit", snapshot.commit
-    ).partition(b"\n\n")
+    headers, separator, message = repo.read_commit_object(snapshot.commit).partition(
+        b"\n\n"
+    )
     authors = [
         header.removeprefix(b"author ")
         for header in headers.split(b"\n")
