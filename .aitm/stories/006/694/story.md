@@ -62,3 +62,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Exact matched hosted Darwin matrix](plan/hosted-darwin-matched-matrix.md) accounts for 161 starts across the three hosts.
 
 [Platform-specific test and CI placement audit](plan/platform-ci-inventory.md).
+
+[Deferred platform validation and receipt policy](plan/deferred-platform-validation.md).
