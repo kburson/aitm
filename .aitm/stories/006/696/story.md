@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 696
 title: "[External adapters C06] Publish external runtime qualification coverage"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/696"
 parent: 642
 children: []
@@ -35,9 +35,9 @@ Primary locations: docs/platform-requirements.md, docs/ci.md.
 
 ## Acceptance
 
-- [ ] Verify authenticated GitHub evidence and host CI receipts. Scheduled/live authorization belongs to its approved target. This completion story remains blocked while required live evidence is missing.
-- [ ] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
-- [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
+- [x] Verify authenticated GitHub evidence and host CI receipts. Scheduled/live authorization belongs to its approved target. This completion story remains blocked while required live evidence is missing.
+- [x] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
+- [x] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
