@@ -40,3 +40,28 @@ Report unavailable capabilities and fixture-only transports separately.
 [Prior complete matched matrix](hosted-darwin-matched-matrix.md) ·
 [Refreshed exact Linux measurements](trunk-2d2b038d-linux-receipts.md) ·
 [Platform test inventory](platform-ci-inventory.md)
+
+## Scope review and bounded Apple upload-pack witness
+
+Independent review found the 94-start proposal needed native Apple
+upload-pack to support a fresh macOS fetch claim. The complete historical
+G03 adds nine starts and produces an indicative 103. The existing
+ node is a smaller
+native candidate for the same host-level fetch boundary. It exercises
+real upload-pack, reads the exact remote commit into the private ref
+and checks that the planning ref, remote-tracking refs, HEAD, FETCH_HEAD,
+index, and authored bytes remain intact.
+
+On exact Linux trunk ,
+that standalone node passed at six starts with complete observation.
+Receipt SHA-256 . With it, the broadened
+proposal has an indicative total of **100**. Apple starts for that
+standalone node must be freshly measured. Linux keeps the full G03
+observation and private-fetch pair, and full G11 lease rejection and
+exact winning-ref readback. Fresh macOS claims for the separate
+ls-remote or stale-lease readback paths keep their scoped native
+witnesses. APFS path identity also keeps separate native evidence.
+
+The accepted matrix and its historical 161-start result remain in force
+pending explicit qualification-scope approval. The current proposal
+keeps native Apple upload-pack and receive-pack in the core roster.
