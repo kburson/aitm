@@ -69,3 +69,7 @@ nodes (1.51% integration). [Exact Core CI](https://github.com/kburson/aitm/actio
 
 [Workspace branch claim follow-up #884](https://github.com/kburson/aitm/issues/884)
 owns the verified validation, object kind, and atomic ref mutation bypasses.
+
+PR #887 delivered #884 at exact trunk `9fc8e73fdeea22e95bd91053866afd99f5c5dfd4`. The guard retains 231 legacy rows: 84 Git, 138 filesystem and nine process. [Delivery sign-off](../../../008/884/retro/delivery.md).
+
+The [required C04 matrix](../../694/retro/delivery.md) passed and #694 is Done. #695 still requires ownership disposition and matched final evidence. [Publication blobs #888](https://github.com/kburson/aitm/issues/888) owns three confirmed direct Git rows.
