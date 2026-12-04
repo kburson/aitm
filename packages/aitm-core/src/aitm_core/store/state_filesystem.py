@@ -24,9 +24,13 @@ class StateFilesystem(Protocol):
 
     def read_utf8(self, path: Path) -> str: ...
 
+    def read_regular_nonsymlink(self, path: Path) -> bytes | None: ...
+
     def replace(self, path: Path, content: bytes) -> None: ...
 
     def create_directory(self, path: Path) -> None: ...
+
+    def ensure_directory(self, path: Path, *, mode: int = 0o777) -> None: ...
 
     def remove(self, path: Path, *, missing_ok: bool = False) -> None: ...
 
@@ -91,6 +95,12 @@ class PosixStateFilesystem:
     def read_utf8(self, path: Path) -> str:
         return path.read_text(encoding="utf-8")
 
+    def read_regular_nonsymlink(self, path: Path) -> bytes | None:
+        """Read a regular file only after the existing leaf checks."""
+        if path.is_file() and not path.is_symlink():
+            return self.read(path)
+        return None
+
     @contextmanager
     def _stage(self, path: Path, content: bytes) -> Iterator[Path]:
         with NamedTemporaryFile(dir=path.parent, delete=False) as writer:
@@ -120,6 +130,10 @@ class PosixStateFilesystem:
         """Reserve the named recovery directory without reusing an old export."""
         path.mkdir(parents=True, exist_ok=False)
         self._sync_directory(path.parent)
+
+    def ensure_directory(self, path: Path, *, mode: int = 0o777) -> None:
+        """Provision a directory with an existing parent, leaving its mode on retry."""
+        path.mkdir(mode=mode, exist_ok=True)
 
     def remove(self, path: Path, *, missing_ok: bool = False) -> None:
         """Retire an acknowledged record and sync its containing directory."""

@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, Mock, call
 
 import pytest
 
@@ -170,16 +170,135 @@ def test_doctor_reports_legacy_ignore_checkout_and_manual_protection(monkeypatch
         "validate_history",
         lambda *_, **__: SimpleNamespace(outcome=LocalOutcome.COMPLETED, reason=None),
     )
-    monkeypatch.setattr(
-        doctor,
-        "_protection_receipt",
-        lambda *_: SimpleNamespace(
-            read_bytes=lambda: protection.model_dump_json().encode()
-        ),
+    receipt = Path("/fixture/clone-state/protection/route.json")
+    monkeypatch.setattr(doctor, "_protection_receipt", lambda *_: receipt)
+    filesystem = SimpleNamespace(
+        read=Mock(return_value=protection.model_dump_json().encode()),
+        read_regular_nonsymlink=Mock(return_value=None),
     )
+    monkeypatch.setattr(doctor, "STATE_FILESYSTEM", filesystem)
     result = doctor.doctor(installation, ServicePorts(lane_selection=None))
     assert set(result.pending) == {"checkout", "protection", "lane-probe"}
     assert protection.settings_url in result.evidence
     assert "Retained hosted branch protection status is manual." in result.evidence
     assert any("unanchored .aitm/" in line for line in result.evidence)
     assert "Chained existing pre-push hook." in result.evidence
+    filesystem.read.assert_called_once_with(receipt)
+    filesystem.read_regular_nonsymlink.assert_not_called()
+
+    repo.read_blobs.reset_mock()
+    repo._run.return_value = CompletedProcess((), 0, CODE.encode() + b"\n", b"")
+    filesystem.read.return_value = b"invalid retained JSON"
+    result = doctor.doctor(installation, ServicePorts(lane_selection=None))
+    assert "ignore" in result.pending
+    assert "Hosted branch protection requires manual confirmation." in result.evidence
+    filesystem.read_regular_nonsymlink.assert_called_once_with(repo.root / ".gitignore")
+    repo.read_blobs.assert_not_called()
+
+    filesystem.read.side_effect = FileNotFoundError(receipt)
+    filesystem.read_regular_nonsymlink.return_value = b"/.aitm/\r\n"
+    result = doctor.doctor(installation, ServicePorts(lane_selection=None))
+    assert "ignore" not in result.pending
+    assert "Hosted branch protection requires manual confirmation." in result.evidence
+
+    filesystem.read.side_effect = PermissionError("retained receipt cannot be read")
+    with pytest.raises(PermissionError, match="retained receipt cannot be read"):
+        doctor.doctor(installation, ServicePorts(lane_selection=None))
+
+
+def test_installation_provisions_before_inspecting_or_publishing(monkeypatch):
+    root = Path("/fixture/common/aitm")
+    descriptor = root / "installation.json"
+    anchor = root / "store-anchor.json"
+    repo = SimpleNamespace()
+    installation = SimpleNamespace(
+        repository=repo,
+        routing=("fixture/code", "fixture/records"),
+        store=SimpleNamespace(model_dump=lambda **_: {"store": "anchor"}),
+        code_repository="fixture/code",
+        planning_repository="fixture/records",
+        bootstrap_source=None,
+        issuer=SimpleNamespace(model_dump=lambda **_: {"issuer": "local"}),
+        code_remote=None,
+        code_remote_ref=None,
+        legacy_root=None,
+    )
+    calls = Mock()
+    calls.exists.return_value = True
+    calls.active.return_value = (installation, None)
+    monkeypatch.setattr(bootstrap, "state_directory", lambda _: root)
+    monkeypatch.setattr(bootstrap, "STATE_FILESYSTEM", calls)
+    monkeypatch.setattr(bootstrap, "_active_installation", calls.active)
+    monkeypatch.setattr(bootstrap, "_atomic_write", calls.publish)
+
+    bootstrap._record_installation(installation, OID)
+    assert [event[0] for event in calls.mock_calls] == [
+        "ensure_directory",
+        "exists",
+        "active",
+    ]
+    calls.ensure_directory.assert_called_once_with(root, mode=0o700)
+    calls.exists.assert_called_once_with(descriptor)
+    calls.active.assert_called_once_with(repo)
+
+    calls.reset_mock()
+    bootstrap._record_installation(installation, OID, replace_existing=True)
+    assert [event[0] for event in calls.mock_calls] == [
+        "ensure_directory",
+        "exists",
+        "publish",
+        "publish",
+    ]
+    assert [event.args[0] for event in calls.publish.call_args_list] == [
+        anchor,
+        descriptor,
+    ]
+    assert calls.publish.call_args.args[1]["accepted_revision"] == OID
+
+
+def test_replacement_provision_retries_before_copying_exact_files(monkeypatch):
+    from contextlib import nullcontext
+
+    state = Path("/fixture/common/aitm")
+    stage = state / "replacement"
+    operation = "a" * 32
+    repo = SimpleNamespace(ref=PLAN, tip=lambda: SimpleNamespace(revision=OID))
+    proposal = SimpleNamespace(
+        operation_id=operation,
+        anchor=SimpleNamespace(code_default_ref=CODE),
+        code_remote=None,
+        replacement=SimpleNamespace(anchor="original", revision=OID),
+        config="exact\nconfig\n",
+        workflow="exact\nworkflow\n",
+    )
+    calls = Mock()
+    calls.ensure_directory.side_effect = [FileExistsError(stage), None]
+    monkeypatch.setattr(bootstrap, "Repository", lambda *_: repo)
+    monkeypatch.setattr(bootstrap, "ref_gate", lambda *_: nullcontext())
+    monkeypatch.setattr(bootstrap, "read_proposal", lambda _: proposal)
+    monkeypatch.setattr(bootstrap, "_installation", Mock())
+    monkeypatch.setattr(bootstrap, "_check_history", Mock())
+    monkeypatch.setattr(bootstrap, "_code_candidate", lambda *_: (OID, CODE, None))
+    monkeypatch.setattr(bootstrap, "_assert_original_missing", calls.check_original)
+    monkeypatch.setattr(bootstrap, "state_directory", lambda _: state)
+    monkeypatch.setattr(bootstrap, "STATE_FILESYSTEM", calls)
+    monkeypatch.setattr(bootstrap, "prepare_file", calls.prepare_file)
+
+    request = bootstrap.InitRequest(repository=state.parent, default_branch="trunk")
+    with pytest.raises(FileExistsError) as failed:
+        bootstrap.resume_init(request, operation)
+    assert failed.value.args == (stage,)
+    assert calls.mock_calls == [
+        call.check_original(repo, "original"),
+        call.ensure_directory(stage),
+    ]
+
+    calls.reset_mock()
+    result = bootstrap.resume_init(request, operation)
+    assert "committed-bootstrap-policy" in result.command.pending
+    assert calls.mock_calls == [
+        call.check_original(repo, "original"),
+        call.ensure_directory(stage),
+        call.prepare_file(stage / ".aitm.toml", b"exact\nconfig\n"),
+        call.prepare_file(stage / "aitm-workflow.toml", b"exact\nworkflow\n"),
+    ]
