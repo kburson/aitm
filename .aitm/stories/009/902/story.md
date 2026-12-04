@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 902
 title: "[External adapters C05 follow-up] Route routing journal genesis through the selected private filesystem"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/902"
 parent: 695
 children: []
