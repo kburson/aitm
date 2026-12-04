@@ -11,3 +11,5 @@ Candidate head `ed55c9fb65f9832cd836042bc4fb55c3ef098a88` and tree `d7cb4a27f603
 | Repository and issue after the refusal | Unarchived private repository, original lock state, unchanged issue revision and exact original body verified |
 
 The qualification entry point exited 0 and reported qualified with verified cleanup. Independent readback rechecked the private repository, archive flag and advisory body digest. The bounded repository-policy denial proves the authenticated refusal through the selected runtime. The focused final suite passed 207 tests. [PR #773](https://github.com/kburson/aitm/pull/773)
+
+The hosted trigger refresh `8c9f3b886f3b2c22917aebdedec753d153341d6c` has the identical reviewed tree and empty source diff. The complete live run passed again on that head with verified cleanup.
