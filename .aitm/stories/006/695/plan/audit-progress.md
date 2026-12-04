@@ -189,3 +189,13 @@ custody uses a named adapter. The guard retains **190** rows, with
 [Delivery sign-off](../../../009/908/retro/delivery.md).
 [#910](https://github.com/kburson/aitm/issues/910) owns four category
 checkout Git/process rows.
+
+PR #911 delivered #910 at exact trunk
+`56fcaf31b7789650c3333ac50fd3cb66897ad791`. The selected category
+checkout owns the native local clone and capture, with typed operations
+at all three callers. The guard retains **186** rows, with 62 Git,
+119 filesystem and five process rows.
+[Delivery sign-off](../../../009/910/retro/delivery.md).
+[#912](https://github.com/kburson/aitm/issues/912) owns pinned control
+inbox custody. [#914](https://github.com/kburson/aitm/issues/914) owns
+pytest observer receipt custody.

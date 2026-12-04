@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 910
 title: "[External adapters C05 follow-up] Route category sweep checkout through a selected Git adapter"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/910"
 parent: 695
 children: []
