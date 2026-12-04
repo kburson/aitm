@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from aitm_core.store import refs
 from aitm_core.store.objects import GitCommandError
 from aitm_core.store.refs import GitRefAdapter, RefIdentity, RefUpdate, Worktree
 from tests.unit.test_git_adapter_contract import git_process as git_process
@@ -55,6 +56,61 @@ def test_ref_transaction_fences_every_update_and_creation(git_process):
             f"option no-deref\ncreate {RECOVERY.name} {BEFORE}\nprepare\ncommit\n"
         ).encode()
     )
+
+
+def test_continuity_batch_preserves_exact_verify_delete_and_absence(git_process):
+    repository, calls, respond = git_process
+    selected = GitRefAdapter(repository)
+    state = getattr(refs, "ContinuityRefState", None)
+    assert callable(state)
+    route = "c" * 64
+    prefix = f"refs/aitm/planning/{route}"
+    before = state(checkpoint=BEFORE, valid=AFTER, writer=None, marker=None)
+    after = state(checkpoint=BEFORE, valid=None, writer=None, marker=AFTER)
+    respond((128, b"", b"prepared ref disagrees"))
+    with pytest.raises(GitCommandError, match="prepared ref disagrees"):
+        selected.publish_continuity(route, before, after)
+
+    ((argv, options),) = calls
+    assert argv[3:] == ("update-ref", "--stdin")
+    assert (
+        options["input"]
+        == (
+            f"start\noption no-deref\nverify {prefix}/checkpoint {BEFORE}\n"
+            f"option no-deref\ndelete {prefix}/valid {AFTER}\n"
+            f"option no-deref\nverify {PLANNING.name} {'0' * 40}\n"
+            f"option no-deref\nupdate {prefix}/journal {AFTER} {'0' * 40}\n"
+            "prepare\ncommit\n"
+        ).encode()
+    )
+
+
+def test_refresh_pin_keeps_direct_compare_and_swap_failure(git_process):
+    repository, calls, respond = git_process
+    selected = GitRefAdapter(repository)
+    update = getattr(selected, "compare_and_swap_refresh_pin", None)
+    assert callable(update)
+    route = "c" * 64
+    pin = f"refs/aitm/policy/{route}/validated"
+    respond((0, b"", b""), (128, b"", b"pin expected object disagrees"))
+    update(pin, BEFORE, None)
+    with pytest.raises(GitCommandError, match="pin expected object disagrees"):
+        update(pin, AFTER, BEFORE)
+
+    assert [argv[3:] for argv, _ in calls] == [
+        ("update-ref", "--no-deref", pin, BEFORE, "0" * 40),
+        ("update-ref", "--no-deref", pin, AFTER, BEFORE),
+    ]
+
+
+def test_refresh_pin_does_not_authorize_planning_or_other_refs(git_process):
+    repository, calls, _ = git_process
+    selected = GitRefAdapter(repository)
+    update = getattr(selected, "compare_and_swap_refresh_pin", None)
+    assert callable(update)
+    with pytest.raises(ValueError, match="private refresh pin"):
+        update(PLANNING.name, AFTER, BEFORE)
+    assert calls == []
 
 
 @pytest.mark.parametrize(
