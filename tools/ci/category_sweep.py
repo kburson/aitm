@@ -189,6 +189,10 @@ class CategoryScratchFilesystem:
     def create(self, path: Path) -> None:
         path.mkdir(mode=0o700)
 
+    def create_nested_lane(self, path: Path) -> None:
+        """Create the evidence lane and missing parents, refusing an existing lane."""
+        path.mkdir(parents=True)
+
     def temporary_directory(
         self, *, prefix: str, parent: Path
     ) -> TemporaryDirectory[str]:

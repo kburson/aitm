@@ -33,7 +33,9 @@ def unique_fields(pairs):
 
 
 def read_durations(path):
-    document = json.loads(path.read_bytes(), object_pairs_hook=unique_fields)
+    document = json.loads(
+        sweep.receipt_filesystem.read(path), object_pairs_hook=unique_fields
+    )
     sweep.require(
         isinstance(document, dict)
         and set(document) == {"schema", "source", "milliseconds", "sha256"}
@@ -172,9 +174,11 @@ def run_lane(root, observed, lane, output, source):
     )
     nodes = observed["lanes"][lane]["pytest"]
     directory = output / lane
-    directory.mkdir(parents=True)
+    sweep.scratch_filesystem.create_nested_lane(directory)
     arguments = directory / "nodes.txt"
-    arguments.write_text("".join(f"{node}\n" for node in nodes), encoding="utf-8")
+    sweep.receipt_filesystem.write_selection(
+        arguments, "".join(f"{node}\n" for node in nodes)
+    )
     receipt = directory / "pytest.json"
     environment = dict(os.environ)
     environment.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
@@ -221,7 +225,9 @@ def main():
         return
     nodes = floor.collect(root, "aitm-core", [floor.CORE_TESTS])
     if args.mode == "plan":
-        args.manifest.write_bytes(sweep.encoded(plan(nodes, source)))
+        sweep.receipt_filesystem.write(
+            args.manifest, sweep.encoded(plan(nodes, source))
+        )
     else:
         print(
             reconcile(sweep.read(args.manifest), args.output, nodes, source), flush=True
