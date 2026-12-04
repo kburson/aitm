@@ -350,3 +350,12 @@ review command byte reads.
 [#941](https://github.com/kburson/aitm/issues/941) owns the fast-shadow
 scratch and source workspace filesystem operations, with ordinary
 Linux native fixture evidence and independent source review.
+
+PR #939 delivered #936 at exact trunk
+`aba4a288c4175a63ed6bb2a3be955bd7ee90278a`. The selected
+repository owns both provider retention object writes. Guard retains
+**134** rows, with 50 Git, 79 filesystem and five process rows.
+[Delivery sign-off](../../../009/936/retro/delivery.md).
+
+[#943](https://github.com/kburson/aitm/issues/943) owns the four
+read-only Git discovery calls in Core verification capture.

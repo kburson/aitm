@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 936
 title: "[External adapters C05 follow-up] Use selected Git for provider retention blob writes"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/936"
 parent: 695
 children: []
