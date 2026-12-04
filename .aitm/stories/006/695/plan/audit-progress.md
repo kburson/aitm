@@ -409,3 +409,9 @@ Both 92% unit floors pass. [Matched roster and timing](core-linux-duration-sampl
 [#951](https://github.com/kburson/aitm/issues/951) owns the two locked
 workspace uv process calls. Existing TIA capture and category behavior
 retain their exact subprocess contracts.
+
+PR #949 delivered #941 at exact trunk
+`33601cc89106229c763df5114bf178426b8f7b55`. Selected workspace custody
+covers scratch, archive materialization and exact checkout observations.
+Guard retains **117** rows, with 50 Git, 62 filesystem and five process
+rows. [Delivery sign-off](../../../009/941/retro/delivery.md).
