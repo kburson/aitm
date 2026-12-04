@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 983
 title: "[External adapters C05 follow-up] Select filesystem for TIA working-tree report inputs"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/983"
 parent: 695
 children: []
