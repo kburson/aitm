@@ -291,6 +291,14 @@ class Repository:
             raise ValueError("unexpected data after the Git batch response")
         return result
 
+    def create_empty_root(self, message: str) -> Snapshot:
+        """Write an empty tree and a parentless commit through the selected Git."""
+        tree = self._oid(self._git("mktree", data=b"").decode("ascii").strip())
+        revision = self._oid(
+            self._git("commit-tree", tree, "-m", message).decode("ascii").strip()
+        )
+        return Snapshot(self.identity, revision, tree)
+
     def create_commit(
         self, base: Snapshot, writes: Blobs, operation_id: str
     ) -> Snapshot:

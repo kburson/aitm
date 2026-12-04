@@ -25,6 +25,10 @@ class AllocatorRepository(DiscardRepository):
             self.current = None
 
     @property
+    def identity(self):
+        return self.genesis.store
+
+    @property
     def root(self):
         return self.directory
 
