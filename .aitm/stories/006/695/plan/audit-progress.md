@@ -199,3 +199,19 @@ at all three callers. The guard retains **186** rows, with 62 Git,
 [#912](https://github.com/kburson/aitm/issues/912) owns pinned control
 inbox custody. [#914](https://github.com/kburson/aitm/issues/914) owns
 pytest observer receipt custody.
+
+PR #913 delivered #912 at exact trunk
+`663d080220b07393f155d223440708530c8817c6`. Selected filesystem owns
+control inbox custody. The guard retains **181** rows, with 62 Git,
+114 filesystem and five process rows.
+[Delivery sign-off](../../../009/912/retro/delivery.md).
+
+At the matching `c35879d17df4500e7171ed0d7b6eb7f163c3ed0c` tree, Linux
+Core again recorded 1,896 unit and 29 integration cases (1.51%).
+Usage recorded 2,197 unit and 140 integration, all 2,337 passed.
+Both unit floors passed. Every Core integration ID joins to its exact
+phase evidence and JUnit duration. Twenty-eight passed and the
+expected macOS containment test skipped.
+[Matched timings and artifact digests](core-linux-duration-sample-913.json).
+[#916](https://github.com/kburson/aitm/issues/916) owns the category
+worker seal custody follow-up.
