@@ -107,3 +107,11 @@ PlanningGit proof retired five Git rows and one process row. The
 legacy baseline is **214** rows, with 70 Git, 136 filesystem and eight
 process rows. This was guard ownership reconciliation with identical
 operational calls. [Delivery sign-off](../../../008/894/retro/delivery.md).
+
+PR #897 delivered #896 at exact trunk
+`92b34e84ab1e6f5c4141f98751cabedf453dbbf9`. Recovery fence enumeration
+and synchronization now use the selected directory pin. The guard
+retains **212** rows, with 70 Git, 134 filesystem and eight process
+rows. [Delivery sign-off](../../../008/896/retro/delivery.md).
+[#898](https://github.com/kburson/aitm/issues/898) owns the four exact
+Core common-directory lookups.
