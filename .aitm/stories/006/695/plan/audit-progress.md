@@ -486,3 +486,7 @@ The [Linux Git preflight](linux-git-preflight-708142d.md) at the
 with each below ten. Concurrently covered workflow groups recorded
 4,934 tests with zero starts and zero failed execs. This local Linux
 checkpoint preserves the historical matched three-host C04 receipt.
+
+[#973](https://github.com/kburson/aitm/issues/973). Retire two trusted gate reads. Preserve text decoding, exact base bytes and duplicate or missing input refusal.
+
+[#974](https://github.com/kburson/aitm/issues/974). Retire two fixed package-resource reads through selected ownership, preserving validated dates, exact resource text and pricing policy.
