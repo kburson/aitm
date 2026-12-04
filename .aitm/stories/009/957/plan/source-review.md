@@ -1,0 +1,6 @@
+# Exact transformation object custody review
+
+- PR #988, base `4a8a763f0bc104211ee17c895dc3a947e8e023bb`, head `1e846d629a0bf3bada3d988ce9277155d032c846`, tree `0d5e145bfec62a0356d71aa84e24a4024a14aeed`. Binary patch SHA-256 `f69bcd2c1dd61ae4947e831167ebb8708847de23dc2ab7c2c6671c241783bbed`.
+- Independent and Claude Sonnet 4.6 cross-provider reviews PASS. Independent run passed 37 object tests. Exact fake argv, ordered pack input, error and binary bytes are preserved. Disposable Linux SHA-1 and SHA-256 repositories corroborated actual pack bytes and ref/index/worktree custody. The 29 Core native integration IDs are unchanged.
+- Disposition on the cross-provider nonblocking type question. The reviewed production `Repository._oid(value: str) -> str` returns the validated string itself. The caller model stores commit identities as strings, and both native object formats passed. No separate OID representation is entering the new methods.
+- [Signed Linux CI](https://github.com/kburson/aitm/actions/runs/47314234113) and [Core CI](https://github.com/kburson/aitm/actions/runs/47314234133) passed. Trusted verifier subject digest `bd907df8cc22f84cdbbd213811e5bea3a8837637f76736f6049b1290bc9500de`.
