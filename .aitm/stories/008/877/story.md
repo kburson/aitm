@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 877
 title: "[External adapters C04 follow-up] Run Darwin observation only on demand"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/877"
 parent: 694
 children: []
