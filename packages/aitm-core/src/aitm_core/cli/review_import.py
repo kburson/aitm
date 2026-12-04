@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from aitm_core.cli.review_turns import _mapping
+from aitm_core.cli.review_turns import _mapping_from_bytes
 from aitm_core.events import UnavailableReducer
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import StoryRef
@@ -36,6 +36,7 @@ from aitm_core.services import (
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, Workspace, read_workspace
 
 _RECORD = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -129,11 +130,8 @@ def _review_policy(arguments):
         raise ValueError(
             "supply an explicit identity mapping to qualify review participants"
         )
-    raw = arguments.identity_map.read_bytes()
-    with TemporaryDirectory(prefix="aitm-review-identities-") as tmp:
-        frozen = Path(tmp) / "identities.json"
-        frozen.write_bytes(raw)
-        mapping = _mapping(frozen)
+    raw = STATE_FILESYSTEM.read(arguments.identity_map)
+    mapping = _mapping_from_bytes(raw)
     return ReviewPolicy(
         _SUPPORTED_DOC_ASSURANCES,
         mapping,
