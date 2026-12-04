@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1035
 title: "[CI] Add Istanbul-style navigation and visuals to the coverage report"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1035"
 children: []
 blocking: []
@@ -21,10 +21,12 @@ As an AITM maintainer, I want to scan for low-coverage areas, compare line and b
 
 ## Acceptance criteria
 
-- [ ] Show separate color-coded line and branch bars on the overview, directory, and file rows. Pair each bar with its percentage and covered/total counts so it can be read without color. Distinguish zero coverage, no coverable branches or lines, and unmeasured files.
-- [ ] Make the Line and Branch columns sortable in both directions by numeric percentage. Expose sort state to keyboard and screen-reader users, and keep rows without a percentage distinct from 0%.
-- [ ] Add clickable directory rollups within Core, Usage, and Tooling. Support navigation from each component through nested directories to annotated source, with breadcrumbs back to the component. Compute rollups from summed covered and total counts across measured descendant files. Show unmeasured files separately and count each measured file once per rollup.
-- [ ] Preserve file search, annotated source links, the published `coverage.json` contract, and the commit and CI provenance. Use the existing Linux trunk CI and GitHub Pages publication workflow and its current trigger, permissions, and deployment safeguards.
-- [ ] Verify that presentation totals reconcile with the published data. Check sorting, keyboard navigation, and the directory-to-source path for each component in the generated report, then confirm the refreshed GitHub Pages report after a successful Linux trunk run.
+- [x] Show separate color-coded line and branch bars on the overview, directory, and file rows. Pair each bar with its percentage and covered/total counts so it can be read without color. Distinguish zero coverage, no coverable branches or lines, and unmeasured files.
+- [x] Make the Line and Branch columns sortable in both directions by numeric percentage. Expose sort state to keyboard and screen-reader users, and keep rows without a percentage distinct from 0%.
+- [x] Add clickable directory rollups within Core, Usage, and Tooling. Support navigation from each component through nested directories to annotated source, with breadcrumbs back to the component. Compute rollups from summed covered and total counts across measured descendant files. Show unmeasured files separately and count each measured file once per rollup.
+- [x] Preserve file search, annotated source links, the published `coverage.json` contract, and the commit and CI provenance. Use the existing Linux trunk CI and GitHub Pages publication workflow and its current trigger, permissions, and deployment safeguards.
+- [x] Verify that presentation totals reconcile with the published data. Check sorting, keyboard navigation, and the directory-to-source path for each component in the generated report, then confirm the refreshed GitHub Pages report after a successful Linux trunk run.
 
 Visual reference: Istanbul's coverage bars, sortable summary columns, and directory drill-down.
+
+[Delivery sign-off](retro/delivery.md) and [live publication proof](retro/publication-proof.json).

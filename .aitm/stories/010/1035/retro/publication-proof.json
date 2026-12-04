@@ -1,0 +1,38 @@
+{
+  "artifact_digest": "sha256:fb6346fe502ed494d8d57c80fe01ae7efd69be5288a4fafa1671b38546de310d",
+  "artifact_id": 15855601457,
+  "groups": {
+    "core": {
+      "directories": 16,
+      "files": 174,
+      "sample_source": "https://kburson.github.io/aitm/files/9115fd17317e4a60083f15fde29ae4760ef711b90566a46ec4b42291624862c9.html",
+      "unmeasured": 0
+    },
+    "tooling": {
+      "directories": 5,
+      "files": 57,
+      "sample_source": "https://kburson.github.io/aitm/files/4f9a8d7a2be80c3423d3d2c40cc77eee91a7b044885ed910cf453c41bf0d2554.html",
+      "unmeasured": 5
+    },
+    "usage": {
+      "directories": 4,
+      "files": 72,
+      "sample_source": "https://kburson.github.io/aitm/files/e593a3ebb84ac8855c48f891a1f1339b0647ca3a60b4787d58e0b1851e37d5ec.html",
+      "unmeasured": 0
+    }
+  },
+  "public_json_sha256": "c17d5b8cd8b4209dad73125104e83108b3a63e2b3318af603f4d5184af1506eb",
+  "publication": "https://github.com/kburson/aitm/actions/runs/47361533350",
+  "sha": "d8934f544bc54f203f499b5ce354c7cb0f9ae915",
+  "site": "https://kburson.github.io/aitm/",
+  "source_ci": "https://github.com/kburson/aitm/actions/runs/47360811715",
+  "chrome": {
+    "result": "passed",
+    "checks": [
+      "keyboard sort in both directions",
+      "file search",
+      "directory-to-source and breadcrumb navigation for all components",
+      "390-pixel viewport"
+    ]
+  }
+}
