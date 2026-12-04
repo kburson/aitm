@@ -29,6 +29,10 @@ _TEST_SCOPES = {
     "usage": "Usage full Linux trunk CI suite",
     "tooling": "CI helper tests from Linux trunk CI, plus board and dashboard tests",
 }
+_HELPER_FIXTURES = {
+    "tools/ci/tests/tia_git_fixture.py",
+    "tools/ci/tests/tia_local_fixture.py",
+}
 _COUNTS = (
     "covered_lines",
     "num_statements",
@@ -256,17 +260,25 @@ def _report(raw: bytes, scope: str, inventory: frozenset[str]):
         raise ValueError(f"{scope} report has no files")
     records = {}
     totals = Counter()
+    input_totals = Counter()
     for original, value in files.items():
         name = _path(original)
         if scope == "usage" and name.startswith("src/aitm_usage/"):
             name = f"packages/aitm-usage/{name}"
+        if scope == "tooling" and name in _HELPER_FIXTURES and name in inventory:
+            # Existing helper evidence includes these test inputs in its totals.
+            input_totals.update(_record(value).summary)
+            continue
         if not _scope(name, scope) or name not in inventory or name in records:
             raise ValueError(f"{scope} report refers to an unexpected source path")
         record = _record(value)
         records[name] = record
         totals.update(record.summary)
-    if _counts(evidence["totals"]) != totals:
+    input_totals.update(totals)
+    if _counts(evidence["totals"]) != input_totals:
         raise ValueError(f"{scope} coverage totals disagree with its files")
+    if not records:
+        raise ValueError(f"{scope} report has no production source files")
     return records, totals
 
 
@@ -415,11 +427,19 @@ def _branch_links(label: str, values: list[int]) -> str:
 
 
 def _file_page(scope: str, name: str, source: str, coverage: FileCoverage) -> str:
-    lines = source.splitlines()
-    locations = coverage.executed | coverage.missing | coverage.excluded
-    if any(line > len(lines) for line in locations) or any(
-        first > len(lines) or abs(second) > len(lines)
-        for first, second in coverage.taken | coverage.missed
+    lines = [line.removesuffix("\n") for line in io.StringIO(source, newline=None)]
+    last = len(lines)
+    excluded_end = last
+    # Coverage.py can include an excluded suite's EOF boundary as a line.
+    if last in coverage.excluded and source.endswith(("\n", "\r")):
+        excluded_end += 1
+    if (
+        any(line > last for line in coverage.executed | coverage.missing)
+        or any(line > excluded_end for line in coverage.excluded)
+        or any(
+            first > last or abs(second) > last
+            for first, second in coverage.taken | coverage.missed
+        )
     ):
         raise ValueError("coverage references a line outside its tracked source")
     taken, missed = _destinations(coverage.taken), _destinations(coverage.missed)

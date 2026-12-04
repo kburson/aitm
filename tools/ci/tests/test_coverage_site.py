@@ -248,6 +248,40 @@ def test_combines_only_disjoint_tooling_reports(site, duplicate):
     assert tooling["totals"]["num_branches"] == 2
 
 
+def test_validates_tooling_fixture_counts_without_publishing_them(site):
+    root, output, inventory, reports, invoke = site
+    fixture_path = "tools/ci/tests/tia_git_fixture.py"
+    source = root / fixture_path
+    source.parent.mkdir()
+    source.write_text("fixture_marker = True\n", encoding="utf-8")
+    inventory.write_bytes(inventory.read_bytes() + fixture_path.encode() + b"\0")
+    tooling = reports["tooling"]["files"]
+    tooling[fixture_path] = file_report([1], [], [], [], [])
+    reports["tooling"] = report(tooling)
+    assert invoke() == 0
+    overview = (output / "index.html").read_text(encoding="utf-8")
+    assert fixture_path not in overview
+    machine = (output / "coverage.json").read_text(encoding="utf-8")
+    assert fixture_path not in machine
+    assert json.loads(machine)["components"]["tooling"]["totals"]["covered_lines"] == 0
+
+
+def test_annotates_physical_lines_and_keeps_excluded_eof_metadata(site):
+    root, output, _, reports, invoke = site
+    source = 'first = "A\u2028B\u2029C\fD"\r\nsecond = 2\rthird = 3\n'
+    (root / CORE).write_bytes(source.encode("utf-8"))
+    reports["core"] = report({CORE: file_report([1], [2], [3, 4], [], [])})
+    assert invoke() == 0
+    overview = (output / "index.html").read_text(encoding="utf-8")
+    (link,) = re.findall(r'<a href="(files/[^"]+)">' + re.escape(CORE), overview)
+    page = (output / link).read_text(encoding="utf-8")
+    assert 'id="L2" class="missed"' in page
+    assert 'id="L3" class="excluded"' in page and 'id="L4"' not in page
+    assert "<code>second = 2</code>" in page and "<code>third = 3</code>" in page
+    machine = json.loads((output / "coverage.json").read_text(encoding="utf-8"))
+    assert machine["components"]["core"]["files"][CORE]["excluded_lines"] == [3, 4]
+
+
 def test_preserves_an_existing_output(site):
     _, output, _, _, invoke = site
     output.mkdir()

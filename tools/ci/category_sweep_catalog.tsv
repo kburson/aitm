@@ -3127,6 +3127,8 @@ tools/ci/tests/test_coverage_site.py::test_refuses_tracked_symlinks[True]	fast-u
 tools/ci/tests/test_coverage_site.py::test_uses_coverage_policy_counts_without_inventing_arcs	fast-unit	yes	yes
 tools/ci/tests/test_coverage_site.py::test_combines_only_disjoint_tooling_reports[False]	fast-unit	yes	yes
 tools/ci/tests/test_coverage_site.py::test_combines_only_disjoint_tooling_reports[True]	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_validates_tooling_fixture_counts_without_publishing_them	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_annotates_physical_lines_and_keeps_excluded_eof_metadata	fast-unit	yes	yes
 tools/ci/tests/test_coverage_site.py::test_preserves_an_existing_output	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_worker_preserves_default_sigint_in_the_service_process	systems-integration	yes	yes
 tools/ci/tests/test_category_sweep.py::test_supervisor_surfaces_real_child_failure	systems-integration	yes	yes
