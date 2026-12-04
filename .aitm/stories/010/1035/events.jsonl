@@ -1,0 +1,1 @@
+{"v":0,"ts":"2026-12-04T14:54:55Z","story":1035,"type":"core.story.graduated","actor":{"kind":"agent","harness":"codex","on-behalf-of":"kburson"},"provenance":{"route":"manual-bootstrap","runtime_transition":false,"implementation_clock":false},"data":{"kind":"story","delivery_target":"trunk","project":24,"native_status":"Backlog","follow_up_to":1028}}
