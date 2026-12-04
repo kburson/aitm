@@ -365,6 +365,26 @@ def test_replay_history_preserves_range_order_and_subject_bytes(
     assert calls == [revisions, subject]
 
 
+def test_subtree_oid_reads_the_literal_tree_coordinate(repository, monkeypatch):
+    path = ".aitm/drafts/a ü folder"
+    calls = []
+
+    def git(_repository, *args):
+        calls.append(args)
+        if args[-1].endswith("/missing"):
+            raise GitCommandError("rev-parse", b"missing pinned subtree")
+        return f" {PARENT}\n".encode()
+
+    monkeypatch.setattr(Repository, "_git", git)
+    assert repository.subtree_oid(TREE, path) == PARENT
+    with pytest.raises(GitCommandError, match="missing pinned subtree"):
+        repository.subtree_oid(TREE, path + "/missing")
+    assert calls == [
+        ("rev-parse", f"{TREE}:{path}"),
+        ("rev-parse", f"{TREE}:{path}/missing"),
+    ]
+
+
 @pytest.mark.parametrize("format_,width", [(b"sha1", 40), (b"sha256", 64)])
 def test_retain_ref_preserves_native_creation_and_exact_readback(
     monkeypatch, format_, width

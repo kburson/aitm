@@ -37,6 +37,7 @@ class DiscardRepository:
     is_shallow = Repository.is_shallow
     resolve_commit_ref = Repository.resolve_commit_ref
     read_tree_entries = Repository.read_tree_entries
+    subtree_oid = Repository.subtree_oid
     commit_header_parents = Repository.commit_header_parents
     history_with_parents = Repository.history_with_parents
     read_commit_message = Repository.read_commit_message

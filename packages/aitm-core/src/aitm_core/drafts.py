@@ -138,9 +138,7 @@ def draft_replay_conflict(
     paths = {path for path in occupied if path.startswith(folder + "/")}
     if paths != {tombstone.entity.document, *tombstone.attachments}:
         return "the draft folder manifest changed"
-    draft_tree = (
-        repository._git("rev-parse", f"{snapshot.tree}:{folder}").decode().strip()
-    )
+    draft_tree = repository.subtree_oid(snapshot.tree, folder)
     if draft_tree != tombstone.draft_tree:
         return "the draft folder contents changed"
     if _graduated(repository, snapshot, tombstone.entity.identity, occupied):
@@ -516,11 +514,7 @@ class Intake:
             discarded_at=self.stamp.astimezone(UTC),
             operation_id=identity,
             prior_tree=self.snapshot.tree,
-            draft_tree=self.repository._git(
-                "rev-parse", f"{self.snapshot.tree}:{folder}"
-            )
-            .decode()
-            .strip(),
+            draft_tree=self.repository.subtree_oid(self.snapshot.tree, folder),
             attachments={
                 name: sha256(raw).hexdigest()
                 for name, raw in blobs.items()
