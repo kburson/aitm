@@ -71,11 +71,6 @@ def approved_wheel_bytes():
     return blob, _digest(blob)
 
 
-def _observe_installer_os(monkeypatch, **observations):
-    """Intercept only install.py's OS calls, leaving other modules on real os."""
-    monkeypatch.setattr(install, "os", SimpleNamespace(**(vars(os) | observations)))
-
-
 def _observe_installer_filesystem(monkeypatch, **operations):
     filesystem = Mock(wraps=install._filesystem)
     for name, operation in operations.items():
@@ -1155,8 +1150,14 @@ def test_prepare_only_publishes_receipt_after_verification(
     probe, console = _runtime_probe(paths), _console_check(paths)
     launcher = _launcher_bytes(paths)
     _fixed_environment(monkeypatch)
+    make_directory = Mock(wraps=install._filesystem.make_directory_at)
+    _observe_installer_filesystem(monkeypatch, make_directory_at=make_directory)
 
     def create():
+        (created,) = make_directory.call_args_list
+        fd, name = created.args
+        assert name == paths.environment.name
+        assert os.path.samestat(os.fstat(fd), paths.directory.stat())
         assert paths.retained.read_bytes() == paths.wheel.data
         assert not paths.receipt.exists()
         if failure == "build":

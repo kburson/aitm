@@ -2074,7 +2074,7 @@ def test_prune_preserves_nested_recovery_material(
     monkeypatch.setattr(cli, "version", lambda _: "0.1.0")
     monkeypatch.setattr(install, "verify_backup", verify)
     monkeypatch.setattr(install, "_wheel", read_wheel)
-    monkeypatch.setattr(install, "shutil", SimpleNamespace(rmtree=remove))
+    monkeypatch.setattr(install, "_filesystem", SimpleNamespace(remove_tree_at=remove))
     command = _lifecycle_cli(ledger.root, monkeypatch, capsys)
     arguments = ("service", "prune", "--version", "0.1.0", "--wheel-sha256", digest)
 

@@ -247,6 +247,31 @@ class PrivateFilesystem:
         """Remove only an empty leaf directory from a pinned parent."""
         os.rmdir(_leaf_name(name), dir_fd=directory)
 
+    def remove_tree_at(self, parent: int, name: str, selected: int) -> None:
+        """Retire the selected directory without following links during traversal."""
+        identity = self.descriptor_info(selected)
+        if not stat.S_ISDIR(identity.st_mode):
+            raise HostFilesystemError("Safe private tree removal is unavailable")
+        if not os.path.samestat(identity, self.entry_info(parent, name)):
+            raise HostFilesystemError("Selected private directory changed")
+        with self._retiring_directory(parent, name, selected) as custody:
+            self._require_staging_entry(custody, "entry", identity)
+            try:
+                self._clear_staging_contents(selected)
+                self._require_staging_entry(custody, "entry", identity)
+                self.remove_directory_at(custody, "entry")
+            except (OSError, HostFilesystemError):
+                try:
+                    self._require_staging_entry(custody, "entry", identity)
+                except (FileNotFoundError, HostFilesystemError):
+                    pass
+                else:
+                    if not self.publish_noreplace(custody, "entry", parent, name):
+                        raise HostFilesystemError(
+                            "Partially removed private directory retained in quarantine"
+                        ) from None
+                raise
+
     @staticmethod
     def list_entries(directory: int) -> tuple[str, ...]:
         return tuple(os.listdir(directory))
@@ -342,6 +367,15 @@ class PrivateFilesystem:
             self.close(staging)
 
     def _retire_staging_directory(self, parent: int, name: str, staging: int) -> None:
+        with self._retiring_directory(parent, name, staging) as custody:
+            self._clear_staging_contents(staging)
+            self._require_staging_entry(custody, "entry", self.descriptor_info(staging))
+            self.remove_directory_at(custody, "entry")
+
+    @contextmanager
+    def _retiring_directory(
+        self, parent: int, name: str, selected: int
+    ) -> Iterator[int]:
         """Check custody after detaching the entry into a private namespace."""
         quarantine = ".retiring-" + secrets.token_hex(16)
         self.make_directory_at(parent, quarantine)
@@ -361,16 +395,14 @@ class PrivateFilesystem:
             if not self.publish_noreplace(parent, name, custody, "entry"):
                 raise HostFilesystemError("Private staging quarantine is occupied")
             if not os.path.samestat(
-                self.descriptor_info(staging), self.entry_info(custody, "entry")
+                self.descriptor_info(selected), self.entry_info(custody, "entry")
             ):
                 if not self.publish_noreplace(custody, "entry", parent, name):
                     raise HostFilesystemError(
                         "Changed staging entry retained in quarantine"
                     )
                 raise HostFilesystemError("Private staging directory changed")
-            self._clear_staging_contents(staging)
-            self._require_staging_entry(custody, "entry", self.descriptor_info(staging))
-            self.remove_directory_at(custody, "entry")
+            yield custody
         finally:
             # A retained entry is never removed as part of retiring the wrapper.
             try:

@@ -817,18 +817,19 @@ def prune_inputs(transaction, monkeypatch):
     directory = _ROOT / "versions" / ("7.8.8-" + "a" * 64)
     wheel_path = _ROOT / "wheels" / ("a" * 64) / "aitm_usage-7.8.8-py3-none-any.whl"
     pins = {
-        path: SimpleNamespace(check=Mock(), fd=81 + index)
+        path: SimpleNamespace(check=Mock(), fd=81 + index, filesystem=None)
         for index, path in enumerate((directory, _SOURCE, directory.parent))
     }
-    pin = Mock(side_effect=lambda path: nullcontext(pins[path]))
+    pin = Mock(side_effect=lambda path, **_: nullcontext(pins[path]))
     outside = Mock()
     remove = Mock()
     wheel = Mock(return_value=install._Wheel("7.8.8", "a" * 64, b"prior wheel", {}))
     monkeypatch.setattr(install, "_pin_directory", pin)
     monkeypatch.setattr(install, "_require_outside", outside)
     monkeypatch.setattr(install, "_wheel", wheel)
-    monkeypatch.setattr(install, "shutil", SimpleNamespace(rmtree=remove))
-    monkeypatch.setattr(install, "os", SimpleNamespace(fsync=Mock()))
+    filesystem = Mock()
+    filesystem.attach_mock(remove, "remove_tree_at")
+    monkeypatch.setattr(install, "_filesystem", filesystem)
     return SimpleNamespace(
         transaction=case,
         directory=directory,
@@ -837,6 +838,7 @@ def prune_inputs(transaction, monkeypatch):
         pins=pins,
         outside=outside,
         remove=remove,
+        filesystem=filesystem,
         wheel=wheel,
     )
 
@@ -896,10 +898,15 @@ def test_prune_verifies_recovery_and_only_removes_the_selected_version(
     case.outside.assert_any_call(case.pins[case.directory], case.wheel_path, file=True)
     if dry_run:
         case.remove.assert_not_called()
-        install.os.fsync.assert_not_called()
+        case.filesystem.sync.assert_not_called()
     else:
-        case.remove.assert_called_once_with(case.directory)
-        install.os.fsync.assert_called_once_with(case.pins[case.directory.parent].fd)
+        parent = case.pins[case.directory.parent]
+        assert case.filesystem.mock_calls == [
+            call.remove_tree_at(
+                parent.fd, case.directory.name, case.pins[case.directory].fd
+            ),
+            call.sync(parent.fd),
+        ]
 
 
 @pytest.mark.parametrize("lost", ["operation-lease", "backup-pin", "running-job"])
@@ -927,7 +934,7 @@ def test_prune_refuses_when_current_custody_cannot_be_verified(prune_inputs, los
         tx.inspect.assert_called_once_with(tx.agent, _NEW_PLIST)
         case.pin.assert_not_called()
     case.remove.assert_not_called()
-    install.os.fsync.assert_not_called()
+    case.filesystem.sync.assert_not_called()
     assert (tx.state.plist, tx.state.journal) == (_NEW_PLIST, None)
 
 
@@ -964,7 +971,7 @@ def test_prune_refuses_when_recovery_material_moves_inside_selected_version(
 
     tx.verify.assert_called_once_with(_SOURCE, _LEDGER)
     case.remove.assert_not_called()
-    install.os.fsync.assert_not_called()
+    case.filesystem.sync.assert_not_called()
     assert (tx.state.plist, tx.state.journal) == (_NEW_PLIST, None)
 
 
