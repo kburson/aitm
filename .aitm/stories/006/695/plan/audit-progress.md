@@ -425,3 +425,9 @@ rows. [Delivery sign-off](../../../009/941/retro/delivery.md).
 [#957](https://github.com/kburson/aitm/issues/957). Retire the three exact construction, pack write and pack import operations. Preserve binary objects, pinned exclusion order, source and target custody.
 
 [#958](https://github.com/kburson/aitm/issues/958). Retire seven source-read, exclusive 0500 staging, sync and reopen calls. Preserve exact bytes and refusal with inert Linux fixtures and no external execution.
+
+PR #952 delivered #943 at exact trunk
+`abfdc33f69e12ec09ad4205e6ebf28f016b94cb2`. Four capture discovery
+reads use selected Git. Guard retains **113** rows, with 46 Git, 62
+filesystem and five process rows.
+[Delivery sign-off](../../../009/943/retro/delivery.md).

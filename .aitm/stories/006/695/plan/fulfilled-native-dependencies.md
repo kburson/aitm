@@ -50,3 +50,7 @@ dependency record and permits newly open work to remain explicitly linked.
 | [#926](https://github.com/kburson/aitm/issues/926) | [#927](https://github.com/kburson/aitm/pull/927) | [Done receipt](../../../009/926/retro/delivery.md) |
 | [#928](https://github.com/kburson/aitm/issues/928) | [#929](https://github.com/kburson/aitm/pull/929) | [Done receipt](../../../009/928/retro/delivery.md) |
 | [#930](https://github.com/kburson/aitm/issues/930) | [#932](https://github.com/kburson/aitm/pull/932) | [Done receipt](../../../009/930/retro/delivery.md) |
+
+The second API readback confirmed 86 native blockers, including all
+open dependencies and #694. Every completed child in both tables stays
+linked to #695 as a subissue and remains in the planning dependency list.
