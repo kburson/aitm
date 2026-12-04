@@ -73,6 +73,65 @@ def test_delivery_reads_preserve_native_git_bytes_and_reflog_bound(
 
 
 @pytest.mark.parametrize(
+    ("method", "args", "kwargs", "argv", "stdin", "stdout", "expected"),
+    [
+        pytest.param(
+            "write_commit_object",
+            (b"tree bytes\n\nreviewed \xff  \n",),
+            {},
+            ("hash-object", "-w", "-t", "commit", "--stdin"),
+            b"tree bytes\n\nreviewed \xff  \n",
+            TIP.encode() + b"\n",
+            TIP,
+            id="write-commit",
+        ),
+        pytest.param(
+            "pack_transformation_objects",
+            (TIP,),
+            {"previous_target": PARENT, "reviewed_head": TREE},
+            ("pack-objects", "--stdout", "--revs"),
+            f"{TIP}\n^{PARENT}\n^{TREE}\n".encode(),
+            b"PACK\x00\xff",
+            b"PACK\x00\xff",
+            id="pack-reviewed-objects",
+        ),
+        pytest.param(
+            "import_object_pack",
+            (b"PACK\x00\xff",),
+            {},
+            ("index-pack", "--stdin"),
+            b"PACK\x00\xff",
+            b"pack fixture\n",
+            None,
+            id="install-object-pack",
+        ),
+    ],
+)
+def test_transformation_object_commands_preserve_exact_protocol_and_failure(
+    repository, monkeypatch, method, args, kwargs, argv, stdin, stdout, expected
+):
+    operation = getattr(repository, method, None)
+    assert callable(operation)
+    calls = []
+    replies = iter(
+        (reply(stdout), reply(status=128, stderr=b"object operation refused"))
+    )
+
+    def run(_repository, *args, data=None, index=None):
+        calls.append((args, data, index))
+        return next(replies)
+
+    monkeypatch.setattr(Repository, "_run", run)
+    assert operation(*args, **kwargs) == expected
+    with pytest.raises(
+        GitCommandError, match=f"git {argv[0]} failed: object operation refused"
+    ):
+        operation(*args, **kwargs)
+
+    assert calls == [(argv, stdin, None), (argv, stdin, None)]
+
+
+@pytest.mark.parametrize(
     "format_,length,other_length",
     [
         pytest.param(b"sha1", 40, 64, id="sha1"),
