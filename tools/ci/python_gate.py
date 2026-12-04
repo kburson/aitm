@@ -24,6 +24,19 @@ IDENTITY_DIGESTS = {
 RUNNER_RECEIPT_SCHEMA = "aitm.ci-candidate/v3"
 
 
+class PythonGateFilesystem:
+    """Read gate inputs as text and provide exact bytes for policy identity checks."""
+
+    def read_input_text(self, path: Path) -> str:
+        return path.read_text()
+
+    def read_policy_bytes(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+
+_FILESYSTEM = PythonGateFilesystem()
+
+
 def linux_runner_pair(base, candidate):
     runner = base.get("runner")
     if not isinstance(runner, str) or runner != candidate.get("runner"):
@@ -496,7 +509,8 @@ def _read(path):
     if path is None:
         raise ValueError("required input is absent")
     return json.loads(
-        Path(path).read_text(), object_pairs_hook=object_without_duplicates
+        _FILESYSTEM.read_input_text(Path(path)),
+        object_pairs_hook=object_without_duplicates,
     )
 
 
@@ -544,7 +558,7 @@ def main(argv=None):
                 if args.mode == "pr" and not narrowed:
                     base_policy = _read(args.base_policy)
                     if not isinstance(expected_base, dict) or sha256(
-                        Path(args.base_policy).read_bytes()
+                        _FILESYSTEM.read_policy_bytes(Path(args.base_policy))
                     ).hexdigest() != expected_base.get("policy"):
                         raise ValueError(
                             "base policy digest disagrees with trusted identity"
