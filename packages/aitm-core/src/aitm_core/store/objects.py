@@ -384,6 +384,31 @@ class Repository:
             raise ValueError("unexpected data after the Git batch response")
         return result
 
+    def read_changed_path_records(self, before: str, after: str) -> bytes:
+        """Read exact NUL-delimited changed paths without rename detection."""
+        return self._git(
+            "diff-tree",
+            "-r",
+            "--no-renames",
+            "--no-commit-id",
+            "--name-only",
+            "-z",
+            before,
+            after,
+        )
+
+    def read_ref_names(self, namespace: str) -> tuple[str, ...]:
+        """Read names in the selected ref namespace in Git's listing order."""
+        return tuple(
+            self._git("for-each-ref", "--format=%(refname)", namespace)
+            .decode()
+            .splitlines()
+        )
+
+    def write_commit_with_parent(self, tree: str, parent: str, message: str) -> bytes:
+        """Write an unreferenced commit with the exact tree, parent and message."""
+        return self._git("commit-tree", tree, "-p", parent, "-m", message)
+
     def create_empty_root(self, message: str) -> Snapshot:
         """Write an empty tree and a parentless commit through the selected Git."""
         tree = self._oid(self._git("mktree", data=b"").decode("ascii").strip())
@@ -420,16 +445,7 @@ class Repository:
                 self._git("write-tree", index=index).strip().decode("ascii")
             )
 
-        changed = self._git(
-            "diff-tree",
-            "-r",
-            "--no-renames",
-            "--no-commit-id",
-            "--name-only",
-            "-z",
-            base.tree,
-            tree,
-        )
+        changed = self.read_changed_path_records(base.tree, tree)
         changed_paths = {path.decode("utf-8") for path in changed.split(b"\0") if path}
         if (
             not changed_paths.issubset(writes)
@@ -437,13 +453,8 @@ class Repository:
         ):
             raise ValueError("staged Git tree differs from the approved writes")
 
-        commit = self._git(
-            "commit-tree",
-            tree,
-            "-p",
-            self._oid(base.revision),
-            "-m",
-            f"AITM operation {operation_id}",
+        commit = self.write_commit_with_parent(
+            tree, self._oid(base.revision), f"AITM operation {operation_id}"
         )
         return Snapshot(self.identity, self._oid(commit.strip().decode("ascii")), tree)
 

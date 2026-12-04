@@ -136,7 +136,60 @@ def test_capture_inventory_preserves_git_arguments_bytes_and_errors(
         GitCommandError, match=f"git {argv[0]} failed: inventory unavailable"
     ):
         read(*args, **options)
+    assert [command[3:] for command, _ in calls] == [argv, argv]
 
+
+@pytest.mark.parametrize(
+    ("method", "args", "argv", "stdout", "expected"),
+    [
+        pytest.param(
+            "read_changed_path_records",
+            (BEFORE, AFTER),
+            (
+                "diff-tree",
+                "-r",
+                "--no-renames",
+                "--no-commit-id",
+                "--name-only",
+                "-z",
+                BEFORE,
+                AFTER,
+            ),
+            b"nested/name\xff\0two\nlines\0",
+            b"nested/name\xff\0two\nlines\0",
+            id="changed-paths",
+        ),
+        pytest.param(
+            "read_ref_names",
+            ("refs/aitm/recovery/repair",),
+            ("for-each-ref", "--format=%(refname)", "refs/aitm/recovery/repair"),
+            b"refs/aitm/recovery/repair/z\nrefs/aitm/recovery/repair/a\n",
+            ("refs/aitm/recovery/repair/z", "refs/aitm/recovery/repair/a"),
+            id="recovery-refs",
+        ),
+        pytest.param(
+            "write_commit_with_parent",
+            (BEFORE, AFTER, "AITM forward repair operation"),
+            ("commit-tree", BEFORE, "-p", AFTER, "-m", "AITM forward repair operation"),
+            b"commit oid\n",
+            b"commit oid\n",
+            id="repair-commit",
+        ),
+    ],
+)
+def test_repair_git_preserves_exact_invocation_and_output(
+    git_process, method, args, argv, stdout, expected
+):
+    repo, calls, respond = git_process
+    operation = getattr(repo, method, None)
+    assert callable(operation)
+    respond((0, stdout, b""), (128, b"", b"repair command failed"))
+
+    assert operation(*args) == expected
+    with pytest.raises(
+        GitCommandError, match=f"git {argv[0]} failed: repair command failed"
+    ):
+        operation(*args)
     assert [command[3:] for command, _ in calls] == [argv, argv]
 
 

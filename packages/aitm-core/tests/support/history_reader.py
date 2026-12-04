@@ -7,12 +7,17 @@ from subprocess import CompletedProcess
 import pytest
 
 from aitm_core.store.fetch import RefreshPolicy
+from aitm_core.store.objects import Repository
 from tests.integration.test_c08 import CODE_REMOTE, PLANNING_REMOTE, configured_settings
 from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, installation
 from tests.support.replay import ReplayRepository
 
 
 class HistoryRepository(ReplayRepository):
+    read_changed_path_records = Repository.read_changed_path_records
+    read_ref_names = Repository.read_ref_names
+    write_commit_with_parent = Repository.write_commit_with_parent
+
     def __init__(self, root):
         super().__init__(root)
         self.transport = []
