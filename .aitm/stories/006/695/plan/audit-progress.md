@@ -288,3 +288,18 @@ retains **150** rows, with 55 Git, 90 filesystem and five process rows.
 [#928](https://github.com/kburson/aitm/issues/928) selects the five
 CLI anchors. [#930](https://github.com/kburson/aitm/issues/930)
 selects review identity-map input bytes and removes its staging copy.
+
+PR #929 delivered #928 at exact trunk
+`f403f90be3fed85b521cd946d564e99800d38b4b`. The selected state
+filesystem owns the five installed CLI anchor reads. The guard
+retains **145** rows, with 55 Git, 85 filesystem and five process
+rows. [Delivery sign-off](../../../009/928/retro/delivery.md).
+
+Matched Linux evidence records 1,904 Core unit and 29 integration
+cases (1.50%), with 2,197 Usage unit and 140 integration cases.
+All 2,337 Usage cases passed. Both unit floors passed. Exact archived
+Core outcomes and timings join all 29 integration cases, with 28
+passes and one expected host skip.
+[Matched roster and timing](core-linux-duration-sample-929.json).
+[#931](https://github.com/kburson/aitm/issues/931) owns the three
+pinned subtree queries.
