@@ -185,6 +185,7 @@ class CustodyStore:
     validate_ref_name = Repository.validate_ref_name
     common_directory = Repository.common_directory
     read_tree_entries = Repository.read_tree_entries
+    subtree_oid = Repository.subtree_oid
 
     oid_length = 40
     ref = PLANNING

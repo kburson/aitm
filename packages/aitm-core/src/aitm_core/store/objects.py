@@ -256,6 +256,10 @@ class Repository:
         """Read the literal NUL-delimited full tree records."""
         return self._git("ls-tree", "-r", "-z", "--full-tree", tree)
 
+    def subtree_oid(self, tree: str, path: str) -> str:
+        """Resolve the exact directory coordinate in the selected pinned tree."""
+        return self._git("rev-parse", f"{tree}:{path}").decode().strip()
+
     def tip(self) -> Snapshot:
         symbolic = self._run("symbolic-ref", "-q", self.ref)
         if symbolic.returncode == 0:
