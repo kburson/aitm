@@ -48,16 +48,7 @@ def _changed_owners(view: IndexView, previous: str, all_owners: set[str]) -> set
         return all_owners
     repo = view.repository
     try:
-        data = repo._git(
-            "diff-tree",
-            "-r",
-            "--no-commit-id",
-            "--name-only",
-            "--no-renames",
-            "-z",
-            repo._oid(previous),
-            view.snapshot.tree,
-        )
+        data = repo.read_changed_path_records(repo._oid(previous), view.snapshot.tree)
     except (GitCommandError, ValueError):
         return all_owners
     return {_owner(path.decode()) for path in data.split(b"\0") if path}
