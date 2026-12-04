@@ -5,6 +5,7 @@ import sys
 from contextlib import nullcontext
 from hashlib import sha1, sha256
 from io import BytesIO
+from os import linesep
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, call
@@ -1076,7 +1077,7 @@ def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path, monkeypatch, capsys
     result = json.loads(output.read_bytes())
     text = json.dumps(result, sort_keys=True, indent=2) + "\n"
     selected.assert_called_once_with(output, text)
-    assert output.read_bytes() == text.encode("utf-8")
+    assert output.read_bytes() == text.replace("\n", linesep).encode("utf-8")
     assert capsys.readouterr().out == json.dumps(result, sort_keys=True) + "\n"
     assert result["status"] == "hold"
     assert "repository" in result["reason"]
