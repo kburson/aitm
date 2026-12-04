@@ -519,15 +519,13 @@ class IdentityAuthority:
         record = IssuedRecord(claim=claim.token, result=result)
         retained = self._retained_observation(reservation, claim)
         if retained is None:
-            oid = self.repo._git(
-                "hash-object", "-w", "--stdin", data=record.model_dump_json().encode()
-            )
+            oid = self.repo.write_blob(record.model_dump_json().encode())
             reference = self._observation_ref(reservation, claim)
             created = self.repo._run(
                 "update-ref",
                 "--no-deref",
                 reference,
-                oid.decode().strip(),
+                oid,
                 "0" * self.repo.oid_length,
             )
             if created.returncode:

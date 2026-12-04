@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from pydantic import ValidationError
@@ -984,6 +985,8 @@ def test_identity_adapter_retains_exact_observation(
 ):
     repo, calls, respond = git_process
     authority, claim, result = identity_fixture
+    select_blob = Mock(wraps=repo.write_blob)
+    monkeypatch.setattr(Repository, "write_blob", lambda _, data: select_blob(data))
     reservation = result.reservation
     expected = IssuedRecord(claim=claim.token, result=result)
     raw = expected.model_dump_json().encode()
@@ -1099,6 +1102,10 @@ def test_identity_adapter_retains_exact_observation(
         assert calls[1][1]["input"] == raw
     assert [argv[3:] for argv, _ in calls] == want
     assert observed == ([expected] if reply in {"create", "same-winner"} else [])
+    if reply == "read-error":
+        select_blob.assert_not_called()
+    else:
+        select_blob.assert_called_once_with(raw)
 
 
 @pytest.mark.parametrize(
@@ -1112,8 +1119,10 @@ def test_identity_adapter_retains_exact_observation(
         "ref-error",
     ],
 )
-def test_c21_local_intent_exact_retention_protocol(git_process, scenario):
+def test_c21_local_intent_exact_retention_protocol(git_process, monkeypatch, scenario):
     repo, calls, respond = git_process
+    select_blob = Mock(wraps=repo.write_blob)
+    monkeypatch.setattr(Repository, "write_blob", lambda _, data: select_blob(data))
     respond((0, b"", b""))
     anchor = installation(repo, BEFORE)
     assert [argv[3:] for argv, _ in calls] == [("check-ref-format", DEFAULT)]
@@ -1172,3 +1181,7 @@ def test_c21_local_intent_exact_retention_protocol(git_process, scenario):
             assert backlog._retain_intent(intent) is None
         assert calls[1][1]["input"] == raw
     assert [argv[3:] for argv, _ in calls] == expected
+    if scenario == "ref-error":
+        select_blob.assert_not_called()
+    else:
+        select_blob.assert_called_once_with(raw)
