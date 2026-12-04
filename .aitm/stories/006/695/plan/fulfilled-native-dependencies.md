@@ -28,3 +28,25 @@ against live status.
 The live API readback confirmed 89 direct blockers after the 12 fulfilled
 links were removed and #945 was added. Every previously open blocker and
 #694 remained present. Project 24 read back #945 in Dev.
+
+## Second capacity check
+
+The live list reached 98 entries. The following completed follow-ups
+were verified again against the linked PR, planning Done and Project 24
+Done. Leaving them in planning and on the child list preserves the full
+dependency record and permits newly open work to remain explicitly linked.
+
+| Completed child | Linked PR | Planning evidence |
+| --- | --- | --- |
+| [#908](https://github.com/kburson/aitm/issues/908) | [#909](https://github.com/kburson/aitm/pull/909) | [Done receipt](../../../009/908/retro/delivery.md) |
+| [#910](https://github.com/kburson/aitm/issues/910) | [#911](https://github.com/kburson/aitm/pull/911) | [Done receipt](../../../009/910/retro/delivery.md) |
+| [#912](https://github.com/kburson/aitm/issues/912) | [#913](https://github.com/kburson/aitm/pull/913) | [Done receipt](../../../009/912/retro/delivery.md) |
+| [#914](https://github.com/kburson/aitm/issues/914) | [#915](https://github.com/kburson/aitm/pull/915) | [Done receipt](../../../009/914/retro/delivery.md) |
+| [#916](https://github.com/kburson/aitm/issues/916) | [#917](https://github.com/kburson/aitm/pull/917) | [Done receipt](../../../009/916/retro/delivery.md) |
+| [#918](https://github.com/kburson/aitm/issues/918) | [#920](https://github.com/kburson/aitm/pull/920) | [Done receipt](../../../009/918/retro/delivery.md) |
+| [#919](https://github.com/kburson/aitm/issues/919) | [#922](https://github.com/kburson/aitm/pull/922) | [Done receipt](../../../009/919/retro/delivery.md) |
+| [#921](https://github.com/kburson/aitm/issues/921) | [#923](https://github.com/kburson/aitm/pull/923) | [Done receipt](../../../009/921/retro/delivery.md) |
+| [#924](https://github.com/kburson/aitm/issues/924) | [#925](https://github.com/kburson/aitm/pull/925) | [Done receipt](../../../009/924/retro/delivery.md) |
+| [#926](https://github.com/kburson/aitm/issues/926) | [#927](https://github.com/kburson/aitm/pull/927) | [Done receipt](../../../009/926/retro/delivery.md) |
+| [#928](https://github.com/kburson/aitm/issues/928) | [#929](https://github.com/kburson/aitm/pull/929) | [Done receipt](../../../009/928/retro/delivery.md) |
+| [#930](https://github.com/kburson/aitm/issues/930) | [#932](https://github.com/kburson/aitm/pull/932) | [Done receipt](../../../009/930/retro/delivery.md) |
