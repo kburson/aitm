@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 989
 title: "[External adapters C05 follow-up] Select Git for setup hook coordinates"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/989"
 parent: 695
 children: []
