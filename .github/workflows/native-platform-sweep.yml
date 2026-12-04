@@ -13,10 +13,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  require-trunk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the trunk default branch
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/trunk
+          test "$DEFAULT_BRANCH" = trunk
+
   macos:
-    if: github.ref == 'refs/heads/trunk' && github.event.repository.default_branch == 'trunk'
+    needs: require-trunk
     uses: ./.github/workflows/native-macos.yml
 
   windows:
-    if: github.ref == 'refs/heads/trunk' && github.event.repository.default_branch == 'trunk'
+    needs: require-trunk
     uses: ./.github/workflows/effort-windows.yml

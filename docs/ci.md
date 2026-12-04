@@ -228,11 +228,15 @@ attempt has no passing verdict. A manual run has its own event and receipts.
 ### Native platform sweep
 
 The native workflow runs on trunk daily at 23:41 UTC. Manual recovery
-uses the same workflow and concurrency group. Its macOS and Windows
-jobs record the checked-out source and attempt in Actions. The macOS
-job publishes its pytest report. The Windows job publishes its wheel
-report and calibrated NTFS Git observation when available. Each job
-retains its existing runtime and native contract assertions.
+dispatches that workflow on trunk and uses the same concurrency group.
+The workflow refuses other refs before requesting native runners.
+Both jobs verify their checkout against the Actions source SHA and
+include that SHA and the attempt in artifact names. The macOS job
+publishes its filesystem pytest report. The Windows job publishes its
+wheel and NTFS reports and calibrated Git observation when available.
+The macOS job retains the existing macOS 15 filesystem runtime. It
+covers the native directory and Darwin-specific rename test variants
+previously assigned to the category sweep.
 
 Native runner allocation and results are independent of required
 Linux CI and the scheduled category verdict. Use the sweep run URL,
