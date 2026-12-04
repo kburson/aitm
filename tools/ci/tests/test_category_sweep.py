@@ -367,7 +367,7 @@ def test_unexpected_skip_refuses_even_with_pytest_exit_zero():
         sweep.validate(receipt, [UNIT], "darwin")
 
 
-def test_reconciliation_requires_exact_worker_and_run_binding(tmp_path):
+def test_reconciliation_requires_exact_worker_and_run_binding(tmp_path, monkeypatch):
     plan = {
         "schema": "aitm.category-sweep-plan/v1",
         "source": {"commit": "source", "tree": "tree"},
@@ -376,22 +376,40 @@ def test_reconciliation_requires_exact_worker_and_run_binding(tmp_path):
         "lanes": {"fast-unit": {"product": [UNIT]}},
     }
     receipts = tmp_path / "fast-unit"
-    receipts.mkdir()
-    (receipts / "product.json").write_text(json.dumps(stock()))
+    product = receipts / "product.json"
     seal = receipts / "worker.json"
-    for binding in ("previous-run", None):
-        if binding:
-            seal.write_text(
-                json.dumps(
-                    {"run": binding, "source": plan["source"], "lane": "fast-unit"}
-                )
-            )
-        with pytest.raises(sweep.Refusal):
-            sweep.verify(plan, tmp_path, require_children=False)
+    files = {product: sweep.encoded(stock())}
+    directories = {"fast-unit", "unexpected"}
+
+    class ReceiptFilesystem(sweep.CategoryReceiptFilesystem):
+        def read(self, path):
+            return files[path]
+
+        def write(self, path, contents):
+            files[path] = contents
+
+        def worker_directories(self, output):
+            assert output == tmp_path
+            return directories
+
+        def has_seal(self, path):
+            return path in files
+
+    monkeypatch.setattr(sweep, "receipt_filesystem", ReceiptFilesystem())
+    with pytest.raises(sweep.Refusal, match="unexpected worker output"):
+        sweep.verify(plan, tmp_path, require_children=False)
+    directories.remove("unexpected")
+    with pytest.raises(sweep.Refusal, match="missing worker seal"):
+        sweep.verify(plan, tmp_path, require_children=False)
+    files[seal] = sweep.encoded(
+        {"run": "previous-run", "source": plan["source"], "lane": "fast-unit"}
+    )
+    with pytest.raises(sweep.Refusal, match="stale or incomplete worker seal"):
+        sweep.verify(plan, tmp_path, require_children=False)
     sweep.seal(plan, "fast-unit", receipts)
     assert sweep.verify(plan, tmp_path, require_children=False)["tested"] == 1
-    (receipts / "product.json").write_text(json.dumps(stock(SYSTEM)))
-    with pytest.raises(sweep.Refusal):
+    files[product] = sweep.encoded(stock(SYSTEM))
+    with pytest.raises(sweep.Refusal, match="receipt digest mismatch"):
         sweep.verify(plan, tmp_path, require_children=False)
 
 
