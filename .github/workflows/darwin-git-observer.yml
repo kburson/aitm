@@ -5,6 +5,11 @@ on:
     paths:
       - '.github/workflows/darwin-git-observer.yml'
       - 'tools/ci/macos_git_observer.py'
+      - 'tools/ci/linux_git_observer.py'
+      - 'tools/ci/tests/test_macos_git_observer.py'
+      - 'packages/aitm-core/src/aitm_core/store/objects.py'
+      - 'packages/aitm-core/src/aitm_core/store/refs.py'
+      - 'packages/aitm-core/tests/integration/test_c08_git_adapter.py'
       - 'tools/ci/linux_git_phases.py'
       - 'tools/ci/tests/fixtures/macos_git_observer_calibration.py'
   workflow_dispatch:
@@ -35,6 +40,7 @@ jobs:
           payload="$(xcrun --find git)"
           receipts="$RUNNER_TEMP/darwin-git"
           mkdir -p "$receipts"
+          uv run --locked --package aitm-core python -m pytest -q --rootdir . tools/ci/tests/test_macos_git_observer.py
           uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
             --source "$GITHUB_SHA" --witness darwin-calibration --max-git-starts 4 \
             --git-image /usr/bin/git --git-image "$payload" \
