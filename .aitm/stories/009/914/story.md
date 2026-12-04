@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 914
 title: "[External adapters C05 follow-up] Route pytest receipt custody through a selected filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/914"
 parent: 695
 children: []

@@ -215,3 +215,11 @@ expected macOS containment test skipped.
 [Matched timings and artifact digests](core-linux-duration-sample-913.json).
 [#916](https://github.com/kburson/aitm/issues/916) owns the category
 worker seal custody follow-up.
+
+PR #915 delivered #914 at exact trunk
+`c2d4c6c161e8510668d0411d083b7f0ce05e184e`. The selected receipt
+filesystem owns observer writes and exact worker evidence reads.
+The guard retains **177** rows, with 62 Git, 110 filesystem and five
+process rows. [Delivery sign-off](../../../009/914/retro/delivery.md).
+[#918](https://github.com/kburson/aitm/issues/918) owns seven private
+category scratch filesystem calls independently of seal custody #916.
