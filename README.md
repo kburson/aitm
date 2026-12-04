@@ -9,9 +9,10 @@ It is a sister of `trunk`, not a feature branch:
 | `planning` | Ideas, drafts, stories, designs, plans, reviews, events    | Never                  |
 
 Both branches are protected: no deletion, no force-push, no history rewrite.
-`planning` only ever moves forward, so every commit SHA and every file link on it stays valid permanently.
+`planning` only ever moves forward. Commit-pinned file links preserve the original record when a file moves.
 
 Start at [`.aitm/README.md`](.aitm/README.md) for the folder layout.
+Use the [story review index](.aitm/review-index.md) to find review evidence by story.
 
 For backlog work, use the [Local Blocked-By sync guide](https://github.com/kburson/aitm/blob/trunk/docs/blocked-by.md) to reconcile GitHub relationships and planning before reading or updating dependencies.
 

@@ -44,7 +44,7 @@ Follow-up to #457 in Epic #456. Validate whether the chat agent can settle and p
 
 [Qualification plan](plan/2026-11-25-agent-owned-closeout.md)
 
-Claude Sonnet 5.5 accepted the revised plan in the brokered XPR. The exact accepted artifact and review rounds are pinned in the [XPR manifest](../../../../docs/peer-reviews/plan/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-review-manifest.md).
+Claude Sonnet 5.5 accepted the revised plan in the brokered XPR. The exact accepted artifact and review rounds are pinned in the [XPR manifest](plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-review-manifest.md).
 
 The direct-forwarded capture reproduced the owner-start gap. The retained child stayed unassigned after exact retry in the separate control. [Forwarded capture checkpoint](attachments/qualification/461-forwarded-capture.md).
 
@@ -78,7 +78,7 @@ The owner asked Grok to reopen #461 and finish the accepted composer test. The f
 
 ## Automated qualification
 
-Grok drafted the revised solo and orchestrator qualification at the owner’s direction. Claude accepted the exact revised plan in brokered XPR. The controller runs both routes from the owning chat. Composer input is a historical control. [Accepted automated plan](plan/2026-11-25-automated-solo-and-orchestrator.md) · [XPR manifest](../../../../docs/peer-reviews/plan/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-review-manifest.md).
+Grok drafted the revised solo and orchestrator qualification at the owner’s direction. Claude accepted the exact revised plan in brokered XPR. The controller runs both routes from the owning chat. Composer input is a historical control. [Accepted automated plan](plan/2026-11-25-automated-solo-and-orchestrator.md) · [XPR manifest](plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-review-manifest.md).
 
 The automated run published three new receipts. The recorded evidence separates the retrospective solo turn from the pre-enrolled delegated pair, and the replay kept the protected commit and all receipt bytes identical. [Automated findings](attachments/qualification/461-automated-closeout-findings.md).
 

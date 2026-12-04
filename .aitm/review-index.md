@@ -1,0 +1,96 @@
+# Story review index
+
+Find peer-review records by story ID. Story review bundles live beside the artifact in `design/reviews/` or `plan/reviews/`.
+Add a story or folder here when its first review is recorded.
+
+## Review folders
+
+| Story | Review folders |
+| --- | --- |
+| [#1](stories/000/1/story.md) | [design](stories/000/1/design/reviews/) · [plan](stories/000/1/plan/reviews/) |
+| [#2](stories/000/2/story.md) | [design](stories/000/2/design/reviews/) · [plan](stories/000/2/plan/reviews/) |
+| [#83](stories/000/83/story.md) | [design](stories/000/83/design/reviews/) · [plan](stories/000/83/plan/reviews/) |
+| [#100](stories/001/100/story.md) | [design](stories/001/100/design/reviews/) · [plan](stories/001/100/plan/reviews/) |
+| [#103](stories/001/103/story.md) | [design](stories/001/103/design/reviews/) · [plan](stories/001/103/plan/reviews/) |
+| [#104](stories/001/104/story.md) | [design](stories/001/104/design/reviews/) |
+| [#133](stories/001/133/story.md) | [design](stories/001/133/design/reviews/) · [plan](stories/001/133/plan/reviews/) |
+| [#138](stories/001/138/story.md) | [design](stories/001/138/design/reviews/) · [plan](stories/001/138/plan/reviews/) |
+| [#139](stories/001/139/story.md) | [plan](stories/001/139/plan/reviews/) |
+| [#140](stories/001/140/story.md) | [design](stories/001/140/design/reviews/) · [plan](stories/001/140/plan/reviews/) |
+| [#141](stories/001/141/story.md) | [design](stories/001/141/design/reviews/) · [plan](stories/001/141/plan/reviews/) |
+| [#142](stories/001/142/story.md) | [design](stories/001/142/design/reviews/) · [plan](stories/001/142/plan/reviews/) |
+| [#143](stories/001/143/story.md) | [design](stories/001/143/design/reviews/) · [plan](stories/001/143/plan/reviews/) |
+| [#144](stories/001/144/story.md) | [design](stories/001/144/design/reviews/) · [plan](stories/001/144/plan/reviews/) |
+| [#146](stories/001/146/story.md) | [plan](stories/001/146/plan/reviews/) |
+| [#147](stories/001/147/story.md) | [design](stories/001/147/design/reviews/) · [plan](stories/001/147/plan/reviews/) |
+| [#148](stories/001/148/story.md) | [plan](stories/001/148/plan/reviews/) |
+| [#158](stories/001/158/story.md) | [plan](stories/001/158/plan/reviews/) |
+| [#181](stories/001/181/story.md) | [design](stories/001/181/design/reviews/) · [plan](stories/001/181/plan/reviews/) |
+| [#186](stories/001/186/story.md) | [plan](stories/001/186/plan/reviews/) |
+| [#187](stories/001/187/story.md) | [plan](stories/001/187/plan/reviews/) |
+| [#188](stories/001/188/story.md) | [plan](stories/001/188/plan/reviews/) |
+| [#189](stories/001/189/story.md) | [plan](stories/001/189/plan/reviews/) |
+| [#191](stories/001/191/story.md) | [plan](stories/001/191/plan/reviews/) |
+| [#192](stories/001/192/story.md) | [plan](stories/001/192/plan/reviews/) |
+| [#193](stories/001/193/story.md) | [plan](stories/001/193/plan/reviews/) |
+| [#227](stories/002/227/story.md) | [design](stories/002/227/design/reviews/) · [plan](stories/002/227/plan/reviews/) |
+| [#247](stories/002/247/story.md) | [plan](stories/002/247/plan/reviews/) |
+| [#264](stories/002/264/story.md) | [design](stories/002/264/design/reviews/) · [plan](stories/002/264/plan/reviews/) |
+| [#267](stories/002/267/story.md) | [plan](stories/002/267/plan/reviews/) |
+| [#268](stories/002/268/story.md) | [plan](stories/002/268/plan/reviews/) |
+| [#277](stories/002/277/story.md) | [plan](stories/002/277/plan/reviews/) |
+| [#278](stories/002/278/story.md) | [plan](stories/002/278/plan/reviews/) |
+| [#279](stories/002/279/story.md) | [plan](stories/002/279/plan/reviews/) |
+| [#285](stories/002/285/story.md) | [plan](stories/002/285/plan/reviews/) |
+| [#286](stories/002/286/story.md) | [plan](stories/002/286/plan/reviews/) |
+| [#287](stories/002/287/story.md) | [plan](stories/002/287/plan/reviews/) |
+| [#288](stories/002/288/story.md) | [plan](stories/002/288/plan/reviews/) |
+| [#289](stories/002/289/story.md) | [plan/first-shadow-deployment](stories/002/289/plan/first-shadow-deployment/reviews/) · [plan](stories/002/289/plan/reviews/) |
+| [#292](stories/002/292/story.md) | [plan](stories/002/292/plan/reviews/) |
+| [#340](stories/003/340/story.md) | [plan](stories/003/340/plan/reviews/) |
+| [#344](stories/003/344/story.md) | [plan](stories/003/344/plan/reviews/) |
+| [#351](stories/003/351/story.md) | [plan](stories/003/351/plan/reviews/) |
+| [#352](stories/003/352/story.md) | [plan](stories/003/352/plan/reviews/) |
+| [#353](stories/003/353/story.md) | [plan](stories/003/353/plan/reviews/) |
+| [#354](stories/003/354/story.md) | [plan](stories/003/354/plan/reviews/) |
+| [#355](stories/003/355/story.md) | [plan](stories/003/355/plan/reviews/) |
+| [#357](stories/003/357/story.md) | [plan](stories/003/357/plan/reviews/) |
+| [#358](stories/003/358/story.md) | [plan](stories/003/358/plan/reviews/) |
+| [#359](stories/003/359/story.md) | [plan](stories/003/359/plan/reviews/) |
+| [#360](stories/003/360/story.md) | [plan](stories/003/360/plan/reviews/) |
+| [#362](stories/003/362/story.md) | [plan](stories/003/362/plan/reviews/) |
+| [#368](stories/003/368/story.md) | [plan](stories/003/368/plan/reviews/) |
+| [#371](stories/003/371/story.md) | [plan](stories/003/371/plan/reviews/) |
+| [#373](stories/003/373/story.md) | [plan](stories/003/373/plan/reviews/) |
+| [#374](stories/003/374/story.md) | [plan](stories/003/374/plan/reviews/) |
+| [#376](stories/003/376/story.md) | [plan](stories/003/376/plan/reviews/) |
+| [#377](stories/003/377/story.md) | [plan](stories/003/377/plan/reviews/) |
+| [#383](stories/003/383/story.md) | [plan](stories/003/383/plan/reviews/) |
+| #403 | [plan](stories/003/403/plan/reviews/) |
+| [#411](stories/004/411/story.md) | [plan](stories/004/411/plan/reviews/) |
+| [#423](stories/004/423/story.md) | [plan](stories/004/423/plan/reviews/) |
+| [#458](stories/004/458/story.md) | [design](stories/004/458/design/reviews/) · [plan](stories/004/458/plan/reviews/) |
+| [#459](stories/004/459/story.md) | [plan](stories/004/459/plan/reviews/) |
+| [#461](stories/004/461/story.md) | [plan](stories/004/461/plan/reviews/) |
+| [#522](stories/005/522/story.md) | [design](stories/005/522/design/reviews/) |
+| [#523](stories/005/523/story.md) | [design](stories/005/523/design/reviews/) |
+| [#524](stories/005/524/story.md) | [design](stories/005/524/design/reviews/) |
+| [#594](stories/005/594/story.md) | [plan](stories/005/594/plan/reviews/) |
+| [#614](stories/006/614/story.md) | [plan](stories/006/614/plan/reviews/) |
+| [#642](stories/006/642/story.md) | [design](stories/006/642/design/reviews/) |
+
+## Relocated review bundles
+
+The manifests and responses retain the bytes sealed at finalization. Open the current bundle to read the evidence.
+To resolve an original path recorded in a manifest, receipt, or event, use the pinned tree in the same row.
+
+| Story | Review | Current bundle | Original location |
+| --- | --- | --- | --- |
+| [#458](stories/004/458/story.md) | Pinned story effort cost (design) <br> `review-619e5e7edf5b675344a5e085d33d265d` | [Bundle](stories/004/458/design/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d/) · [Manifest](stories/004/458/design/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d/review-619e5e7edf5b675344a5e085d33d265d-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/f24918592adfd5200b45a89cca29c78aef503980/docs/peer-reviews/spec/2026-11-26-2026-11-25-pinned-story-effort-cost-review-619e5e7edf5b675344a5e085d33d265d) |
+| [#458](stories/004/458/story.md) | Pinned story effort cost (plan) <br> `review-844ccd1b697dc6e97c24b0bfb13a62fd` | [Bundle](stories/004/458/plan/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd/) · [Manifest](stories/004/458/plan/reviews/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd/review-844ccd1b697dc6e97c24b0bfb13a62fd-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/3b821b73a9d399a85b4aa1fb8c26f8b96584717b/docs/peer-reviews/plan/2026-11-26-2026-11-25-pinned-story-effort-cost-plan-review-844ccd1b697dc6e97c24b0bfb13a62fd) |
+| [#459](stories/004/459/story.md) | Core cost fixture (plan) <br> `review-267e823be939722787b850589663a74b` | [Bundle](stories/004/459/plan/reviews/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b/) · [Manifest](stories/004/459/plan/reviews/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b/review-267e823be939722787b850589663a74b-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/e2478a2815c28c75a529dc0c20151ef484ebbf69/docs/peer-reviews/plan/2026-11-26-2026-11-26-core-cost-fixture-plan-review-267e823be939722787b850589663a74b) |
+| [#461](stories/004/461/story.md) | Agent-owned closeout (plan) <br> `review-6917279c6cb365288f72331515479504` | [Bundle](stories/004/461/plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/) · [Manifest](stories/004/461/plan/reviews/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504/review-6917279c6cb365288f72331515479504-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/5d0881808bd2bb659e0722d9836a6da1d0a2b111/docs/peer-reviews/plan/2026-11-26-2026-11-25-agent-owned-closeout-review-6917279c6cb365288f72331515479504) |
+| [#461](stories/004/461/story.md) | Automated solo and orchestrator (plan) <br> `review-5e4ffbe5200ec0c4dab1e749914830f7` | [Bundle](stories/004/461/plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/) · [Manifest](stories/004/461/plan/reviews/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7/review-5e4ffbe5200ec0c4dab1e749914830f7-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/33e159c5e1d36cab8d0e035db6f5dd988f0c0d29/docs/peer-reviews/plan/2026-11-26-2026-11-25-automated-solo-and-orchestrator-review-5e4ffbe5200ec0c4dab1e749914830f7) |
+| [#614](stories/006/614/story.md) | Core test suite optimization (plan) <br> `review-204160889ae46896201fb769e999fc01` | [Bundle](stories/006/614/plan/reviews/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/) · [Manifest](stories/006/614/plan/reviews/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01/review-204160889ae46896201fb769e999fc01-review-manifest.md) | [Original tree](https://github.com/kburson/aitm/tree/d5ea4ae4b27beeca34a2d48b0d2dafba189bc6f0/docs/peer-reviews-614-authenticated-recovery/plan/2026-11-30-2026-11-29-614-core-test-suite-optimization-review-204160889ae46896201fb769e999fc01) |
+
+The [review archive retention index](../docs/peer-reviews/2026-11-26-archive-retention.md) covers recovered cross-story evidence and experiments.
