@@ -8,6 +8,8 @@ import stat
 import subprocess
 import tarfile
 from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass
 from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
@@ -221,6 +223,51 @@ def git(root, *command):
     return subprocess.check_output(["git", "-C", str(root), *command])
 
 
+@dataclass(frozen=True, slots=True)
+class WorkspaceEntry:
+    name: bytes
+    mode: int
+    content: bytes
+
+
+class FastShadowWorkspaceFilesystem:
+    """Own the private shadow workspace and its materialized source bytes."""
+
+    def prepare(self, work: Path) -> None:
+        for directory in ("source", "fixtures", "receipts", "home", "temp"):
+            (work / directory).mkdir()
+
+    def materialize(self, checkout: Path, contents: bytes) -> None:
+        with tarfile.open(fileobj=BytesIO(contents)) as archive:
+            archive.extractall(checkout, filter="data")
+
+    def checkout_entries(self, root: Path) -> Iterator[WorkspaceEntry]:
+        for path in root.rglob("*"):
+            if path.is_symlink():
+                mode, content = stat.S_IFLNK, os.fsencode(os.readlink(path))
+            elif path.is_dir():
+                continue
+            else:
+                mode = path.lstat().st_mode
+                content = path.read_bytes() if stat.S_ISREG(mode) else b""
+            yield WorkspaceEntry(os.fsencode(path.relative_to(root)), mode, content)
+
+    def digest_entries(self, root: Path) -> Iterator[WorkspaceEntry]:
+        for path in sorted(root.rglob("*")):
+            if path.is_dir() and not path.is_symlink():
+                continue
+            name = os.fsencode(path.relative_to(root))
+            content = (
+                os.fsencode(os.readlink(path))
+                if path.is_symlink()
+                else path.read_bytes()
+            )
+            yield WorkspaceEntry(name, path.lstat().st_mode, content)
+
+
+workspace_filesystem = FastShadowWorkspaceFilesystem()
+
+
 def verify_checkout(root, entries):
     expected = {}
     for entry in entries.removesuffix(b"\0").split(b"\0"):
@@ -229,20 +276,16 @@ def verify_checkout(root, entries):
         require(kind == b"blob", "archive contains an unsupported Git entry")
         expected[name] = mode, oid
     actual = {}
-    for path in root.rglob("*"):
-        if path.is_symlink():
-            mode, value = b"120000", os.fsencode(os.readlink(path))
-        elif path.is_dir():
-            continue
+    for entry in workspace_filesystem.checkout_entries(root):
+        if stat.S_ISLNK(entry.mode):
+            mode = b"120000"
         else:
-            info = path.lstat()
-            require(stat.S_ISREG(info.st_mode), "archive contains a nonregular file")
-            mode = b"100755" if info.st_mode & stat.S_IXUSR else b"100644"
-            value = path.read_bytes()
-        header = f"blob {len(value)}\0".encode()
-        actual[os.fsencode(path.relative_to(root))] = (
+            require(stat.S_ISREG(entry.mode), "archive contains a nonregular file")
+            mode = b"100755" if entry.mode & stat.S_IXUSR else b"100644"
+        header = f"blob {len(entry.content)}\0".encode()
+        actual[entry.name] = (
             mode,
-            sha1(header + value).hexdigest().encode(),
+            sha1(header + entry.content).hexdigest().encode(),
         )
     require(
         actual == expected,
@@ -252,16 +295,10 @@ def verify_checkout(root, entries):
 
 def source_digest(root):
     result = sha256()
-    for path in sorted(root.rglob("*")):
-        if path.is_dir() and not path.is_symlink():
-            continue
-        name = os.fsencode(path.relative_to(root))
-        content = (
-            os.fsencode(os.readlink(path)) if path.is_symlink() else path.read_bytes()
-        )
+    for entry in workspace_filesystem.digest_entries(root):
         result.update(
             b"\0".join(
-                (name, str(path.lstat().st_mode).encode(), sha256(content).digest())
+                (entry.name, str(entry.mode).encode(), sha256(entry.content).digest())
             )
         )
     return result.hexdigest()
@@ -321,12 +358,10 @@ def collection(document):
 
 
 def execute(root, work, tested):
-    for directory in ("source", "fixtures", "receipts", "home", "temp"):
-        (work / directory).mkdir()
+    workspace_filesystem.prepare(work)
     candidate = work / "source"
     reader = TrustedGit(root)
-    with tarfile.open(fileobj=BytesIO(reader.archive(tested))) as archive:
-        archive.extractall(candidate, filter="data")
+    workspace_filesystem.materialize(candidate, reader.archive(tested))
     verify_checkout(candidate, reader.raw_tree(tested))
     before = source_digest(candidate)
     env = {

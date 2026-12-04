@@ -2316,6 +2316,7 @@ tools/ci/tests/test_ci_advisory.py::test_rerun_record_can_be_created_after_its_s
 tools/ci/tests/test_ci_advisory.py::test_unbound_check_cannot_supply_failure	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_wrong_run_identity_holds[head_branch-planning]	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_wrong_run_identity_holds[workflow_id-999]	fast-unit	yes	yes
+tools/ci/tests/test_ci_fast_story_shadow.py::test_checkout_comparison_and_source_digest_use_selected_workspace_entries	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_checkout_refuses_case_alias_or_wrong_content	local-integration	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_exact_outcomes_require_all_phases_and_required_children	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_fast_path_only_accepts_regular_markdown_edits_and_additions	fast-unit	yes	yes

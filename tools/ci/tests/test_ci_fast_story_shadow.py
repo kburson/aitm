@@ -1,5 +1,11 @@
 import json
+import os
+import stat
 import subprocess
+import tarfile
+from hashlib import sha1, sha256
+from io import BytesIO
+from types import SimpleNamespace
 from unittest.mock import Mock, call
 
 import ci_fast_story_shadow as shadow
@@ -267,17 +273,94 @@ def test_signature_must_bind_exact_manifest_and_designated_issuer(tmp_path):
 
 
 def test_checkout_refuses_case_alias_or_wrong_content(tmp_path):
-    from hashlib import sha1
+    filesystem = shadow.FastShadowWorkspaceFilesystem()
+    filesystem.prepare(tmp_path)
+    checkout = tmp_path / "source"
+    assert sorted(path.name for path in tmp_path.iterdir()) == [
+        "fixtures",
+        "home",
+        "receipts",
+        "source",
+        "temp",
+    ]
+    with pytest.raises(FileExistsError):
+        filesystem.prepare(tmp_path)
 
-    from ci_fast_story_shadow import verify_checkout
+    payload = BytesIO()
+    with tarfile.open(fileobj=payload, mode="w") as archive:
+        file = tarfile.TarInfo("docs/Guide.md")
+        file.size = 3
+        file.mode = 0o755
+        archive.addfile(file, BytesIO(b"old"))
+        link = tarfile.TarInfo("docs/alias")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "Guide.md"
+        archive.addfile(link)
+    filesystem.materialize(checkout, payload.getvalue())
 
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    (docs / "Guide.md").write_bytes(b"old")
+    expected = (
+        f"100755 blob {sha1(b'blob 3\0old').hexdigest()}\tdocs/Guide.md\0"
+        f"120000 blob {sha1(b'blob 8\0Guide.md').hexdigest()}\tdocs/alias\0"
+    ).encode()
+    shadow.verify_checkout(checkout, expected)
+    with pytest.raises(Hold, match="archive"):
+        shadow.verify_checkout(checkout, expected.replace(b"Guide.md\0", b"guide.md\0"))
+    with pytest.raises(Hold, match="archive"):
+        shadow.verify_checkout(
+            checkout,
+            expected.replace(sha1(b"blob 3\0old").hexdigest().encode(), b"0" * 40),
+        )
+    guide, alias = list(filesystem.digest_entries(checkout))
+    assert (guide.name, stat.S_IMODE(guide.mode), guide.content) == (
+        b"docs/Guide.md",
+        0o755,
+        b"old",
+    )
+    assert (alias.name, stat.S_ISLNK(alias.mode), alias.content) == (
+        b"docs/alias",
+        True,
+        b"Guide.md",
+    )
+
+    os.mkfifo(checkout / "special")
+    with pytest.raises(Hold, match="nonregular"):
+        shadow.verify_checkout(checkout, expected)
+
+    payload = BytesIO()
+    with tarfile.open(fileobj=payload, mode="w") as archive:
+        special = tarfile.TarInfo("unsafe")
+        special.type = tarfile.FIFOTYPE
+        archive.addfile(special)
+    with pytest.raises(tarfile.SpecialFileError):
+        filesystem.materialize(checkout, payload.getvalue())
+    assert not (checkout / "unsafe").exists()
+
+
+def test_checkout_comparison_and_source_digest_use_selected_workspace_entries(
+    tmp_path, monkeypatch
+):
     good = sha1(b"blob 3\0old").hexdigest()
     wrong = sha1(b"blob 3\0new").hexdigest()
-    verify_checkout(tmp_path, f"100644 blob {good}\tdocs/Guide.md\0".encode())
+    entry = SimpleNamespace(name=b"docs/Guide.md", mode=0o100644, content=b"old")
+    filesystem = Mock()
+    filesystem.checkout_entries.side_effect = lambda _: iter((entry,))
+    filesystem.digest_entries.side_effect = lambda _: iter((entry,))
+    monkeypatch.setattr(shadow, "workspace_filesystem", filesystem)
+
+    shadow.verify_checkout(tmp_path, f"100644 blob {good}\tdocs/Guide.md\0".encode())
     with pytest.raises(Hold, match="archive"):
-        verify_checkout(tmp_path, f"100644 blob {good}\tdocs/guide.md\0".encode())
+        shadow.verify_checkout(
+            tmp_path, f"100644 blob {good}\tdocs/guide.md\0".encode()
+        )
     with pytest.raises(Hold, match="archive"):
-        verify_checkout(tmp_path, f"100644 blob {wrong}\tdocs/Guide.md\0".encode())
+        shadow.verify_checkout(
+            tmp_path, f"100644 blob {wrong}\tdocs/Guide.md\0".encode()
+        )
+
+    digest = shadow.source_digest(tmp_path)
+    assert (
+        digest
+        == sha256(b"docs/Guide.md\0" + b"33188\0" + sha256(b"old").digest()).hexdigest()
+    )
+    entry.mode = 0o100640
+    assert shadow.source_digest(tmp_path) != digest
