@@ -419,3 +419,5 @@ rows. [Delivery sign-off](../../../009/941/retro/delivery.md).
 [#953](https://github.com/kburson/aitm/issues/953). Retire three calls for lease, exact unlink and sync. Preserve descriptor lifetime and owner recovery, with the existing offline Linux reap witness.
 
 [#954](https://github.com/kburson/aitm/issues/954). Retire three calls for the continuity marker, first-write pin CAS and atomic ref transaction. Preserve expected absence, verification, deletion and recovery.
+
+[#955](https://github.com/kburson/aitm/issues/955). Retire three exact receipt and policy file calls and both fingerprints for the exact origin merge-ref fetch. Preserve trusted roots, pre-read failure and validated fetch identity.
