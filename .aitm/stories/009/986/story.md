@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 986
 title: "[External adapters C05 follow-up] Select filesystem for the verifier receipt"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/986"
 parent: 695
 children: []
