@@ -394,3 +394,14 @@ private install and precise inactive-version prune filesystem sites.
 forward-repair Git reads and commit sites. [Residual custody triage](next-slices-944.md)
 records worktree, proof, installer, report and runner contracts with
 Linux witness options.
+
+PR #946 delivered #940 at exact trunk
+`c68ff6ef7d16d447acb6c21f3e6b96c4e49e18a8`. Three review byte
+inputs use selected filesystem custody. Guard retains **122** rows,
+with 50 Git, 67 filesystem and five process rows.
+[Delivery sign-off](../../../009/940/retro/delivery.md).
+
+Matched Linux evidence records 1,910 Core unit and 29 integration
+cases (1.50%), 28 integration passes and one expected host skip.
+All 29 timings match outcomes. All 2,339 Usage cases passed.
+Both 92% unit floors pass. [Matched roster and timing](core-linux-duration-sample-946.json).
