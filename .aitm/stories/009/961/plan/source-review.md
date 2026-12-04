@@ -1,0 +1,6 @@
+# Exact private monitor filesystem review
+
+- PR #998, base `ab680ef5fbcfe2dbffdd6be42f21b25665de1241`, head `4f7288ea1897ea4e32382fc3a52edbf0bdff1a65`, exact tree `1643710ec93ac52897535d06fb03b4b0ca6dc693` and binary SHA-256 `ce06bf337818032068f1140da38aa2ef5db14d238dedb1842e1b94bd5788b8ec`.
+- Independent PASS with 26 focused tests and inert search-only and missing-inbox checks. The corrected cross-provider review confirms the committed #958 boundary unconditionally uses the existing three flags. The earlier result lacked the unchanged adapter source; exact base and candidate use the identical reviewed blob. Intentionally partial fake workflow adapters preserve the named policy assertions, and offline native Linux covered the actual read.
+- Config validation and bounds, before/after pinned ancestry checks, descriptor closure, missing inbox no-create, and selected counting under the existing mutex remain. Two filesystem rows retired with no new adapter allowance.
+- [Signed Linux CI](https://github.com/kburson/aitm/actions/runs/47317305586), [Core CI](https://github.com/kburson/aitm/actions/runs/47317305710) and [Effort portability](https://github.com/kburson/aitm/actions/runs/47317305666) passed. Trusted subject digest `804dd398bc334ad2256274c7ecceee1f90132653fb0d765b6cf11069fdb3228c`.
