@@ -117,8 +117,6 @@
     ["packages/aitm-usage/src/aitm_usage/monitor_control.py", "_owner_document", "filesystem", "7ba48c553c35b56bebd4fe9628db8cf74f000b4793dbf67d7a2fb06cb635c46b"],
     ["packages/aitm-usage/src/aitm_usage/monitor_control.py", "_pending", "filesystem", "a2e23aee4384974382c7f534e06cea01d4f389524c0744c361f2158545146cc0"],
     ["packages/aitm-usage/src/aitm_usage/monitor_control.py", "_queued_bytes", "filesystem", "7373b0e280b8d02bdde6aa5f840e50c220d309bb15ac502a4fc42dd875df9094"],
-    ["packages/aitm-usage/src/aitm_usage/monitor_recovery.py", "_confirm_readback", "filesystem", "61dd5ed28aad6c8a671a158ff09cd2647ac4e92308a011e4305b0a1ecc445a54"],
-    ["packages/aitm-usage/src/aitm_usage/monitor_recovery.py", "_records", "filesystem", "830d1c8c2348a3c9b980077c085215113f37184cc11bf34c7631df1ea54c9936"],
     ["packages/aitm-usage/src/aitm_usage/monitor_registry.py", "Registry.view", "filesystem", "282228124a06be124187ea2a4f13c1b11377823d9c6f01b711d836dfbd96588a"],
     ["packages/aitm-usage/src/aitm_usage/monitor_registry.py", "_read_state", "filesystem", "0c6f08f1d316ab8a25951bff14f9fae7e6c033ccbd8dc039192960c33aaead3f"],
     ["packages/aitm-usage/src/aitm_usage/monitor_registry.py", "_read_state", "filesystem", "3b3f4c7a19541ca922fb7f58f29343e89e0596900fd87de1f737dd4e3c0cbafa"],

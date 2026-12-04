@@ -9,7 +9,7 @@ from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 from qualification_policy_cases import qualification_policy
@@ -119,7 +119,9 @@ class _RecoveryPolicy:
             dispute_changes=lambda after: self._listed(after, coverage=False),
             publication_candidate=self._candidate,
         )
-        directory = SimpleNamespace(path=self.root, fd=17, check=Mock())
+        directory = SimpleNamespace(
+            path=self.root, fd=17, check=Mock(), filesystem=None
+        )
         self.witness_fd = directory.fd
 
         def session(fence):
@@ -148,7 +150,9 @@ class _RecoveryPolicy:
         monkeypatch.setattr(monitor_recovery, "_read_private", read)
         monkeypatch.setattr(monitor_recovery, "_publish", publish)
         monkeypatch.setattr(
-            monitor_recovery, "os", SimpleNamespace(listdir=listdir, fsync=Mock())
+            monitor_recovery,
+            "_filesystem",
+            SimpleNamespace(list_entries=listdir, sync=Mock()),
         )
 
     def _observe_custody(self, monkeypatch, directory):
@@ -274,7 +278,7 @@ def _assert_retry_after_unpublished_witness(policy, monkeypatch):
     fence = RecoveryFence(policy.journal, policy.root)
     candidate = policy.coverage()
     staged, staged_fd, publish = _observe_witness_publication(policy, monkeypatch)
-    sync = monitor_recovery.os.fsync
+    sync = monitor_recovery._filesystem.sync
     witness_fd = policy.witness_fd
     rename = Mock(side_effect=(OSError("interrupted before witness link"), True))
 
@@ -302,7 +306,7 @@ def _assert_retry_after_unpublished_witness(policy, monkeypatch):
 
 def _observe_witness_publication(policy, monkeypatch):
     staged = {}
-    sync = monitor_recovery.os.fsync
+    sync = monitor_recovery._filesystem.sync
     witness_fd = policy.witness_fd
     staged_fd = 18
     mode = os.stat_result((stat.S_IFREG | 0o600, 18, 1, 1, os.geteuid(), 0, 0, 0, 0, 0))
@@ -462,7 +466,7 @@ def test_claude_coverage_gap_cannot_escape_before_recovery_fsync(
     monkeypatch.setattr(journal, "ack", destination_access)
     staged, staged_fd, publish = _observe_witness_publication(policy, monkeypatch)
     monkeypatch.setattr(scopes, "publish_noreplace", publish)
-    sync = monitor_recovery.os.fsync
+    sync = monitor_recovery._filesystem.sync
 
     def fail_witness_directory_sync(fd):
         if fd == policy.witness_fd:
@@ -765,3 +769,22 @@ def test_receiver_holds_unknown_mismatched_and_unauthenticated_proof(
     )
     assert not fence.record_export_intent(delivery).can_send
     assert len(recovery_policy.files) == 2
+
+
+def test_recovery_reads_use_the_pinned_filesystem():
+    interaction = Mock()
+    interaction.filesystem.list_entries.return_value = (".publishing-transient",)
+    directory = SimpleNamespace(
+        fd=-1000,
+        filesystem=interaction.filesystem,
+        check=interaction.check,
+    )
+
+    assert tuple(monitor_recovery._records(directory, None)) == ()
+    monitor_recovery._confirm_readback(directory)
+
+    assert interaction.mock_calls == [
+        call.filesystem.list_entries(-1000),
+        call.filesystem.sync(-1000),
+        call.check(),
+    ]
