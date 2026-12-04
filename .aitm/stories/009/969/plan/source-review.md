@@ -1,0 +1,5 @@
+# Exact Effort fixture runner provenance review
+
+- PR #1004, base `dcf44558e33923ecf468e656aff127c0c194a131`, head `75e2c9af92111b2fe5c19d0e208532471d8c53e4`, tree `6f9cd644ca75462181f5afe88e5fad50890807d7`, binary patch SHA-256 `4b0b9c34f829b9457d4ec7a1c26a306c87e4a9879f0613e8d16cafb1b7a411cc`.
+- Independent and cross-provider reviews PASS. The same fingerprint moves into the exact existing Ubuntu fixture runner step, with all other runner and adapter facts preserved. The [authenticated historical Ubuntu run](https://github.com/kburson/aitm/actions/runs/47308166672) produced artifact 15828115120 with digest `57f179ca124ecb87c4e300c5f87618195c8be78ee54e492bc87acb9f334c4b2e`. Its 259 passing cases bind the historical commit and tree. The shallow checkout leaves the parent field blank.
+- [Signed candidate Linux](https://github.com/kburson/aitm/actions/runs/47321837651) and [Core CI](https://github.com/kburson/aitm/actions/runs/47321837677) passed. Trusted subject digest `c269fb42fd620bfe7eb201d1cd01a0457eb332202a5be9a8cfdcc175f7745c04`.

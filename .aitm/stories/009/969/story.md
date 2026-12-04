@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 969
 title: "[External adapters C05 follow-up] Record exact Ubuntu effort fixture provenance permission"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/969"
 parent: 695
 children: []
