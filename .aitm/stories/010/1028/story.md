@@ -5,7 +5,7 @@ title: "[CI] Publish a unified HTML coverage site from Linux trunk"
 kind: "story"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1028"
-children: [1029, 1030]
+children: [1029, 1030, 1032]
 blocking: []
 blocked-by: []
 created: "2026-12-04T13:47:49Z"
@@ -51,6 +51,7 @@ P2. Provisional estimate of 4 active agent-hours for the first delivery slice. D
 ## Delivery slices
 
 - [#1029](https://github.com/kburson/aitm/issues/1029) renders and verifies the exact coverage evidence.
-- [#1030](https://github.com/kburson/aitm/issues/1030) collects Linux measurements, publishes Pages, and verifies two trunk commits.
+- [#1030](https://github.com/kburson/aitm/issues/1030) collects Linux measurements and verifies the first live Pages report.
+- [#1032](https://github.com/kburson/aitm/issues/1032) documents the report and verifies a second trunk commit and stale recovery.
 
 [Implementation plan](plan/implementation.md)
