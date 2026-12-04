@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 934
 title: "[External adapters C05 follow-up] Route private wake scheduler reads and sync through the selected filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/934"
 parent: 695
 children: []

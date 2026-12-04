@@ -331,3 +331,18 @@ Usage records 2,197 unit and 140 integration cases, all passing. Both
 [#937](https://github.com/kburson/aitm/issues/937) covers Core shard
 artifacts and the unit floor receipt. [#938](https://github.com/kburson/aitm/issues/938)
 covers private scope grant filesystem custody.
+
+PR #935 delivered #934 at exact trunk
+`78cbe3848e55cbbd3e9db8982c6a87e8b68bee8f`. Three wake directory
+calls use the selected filesystem, leaving **136** rows, with 52 Git,
+79 filesystem and five process. [Delivery sign-off](../../../009/934/retro/delivery.md)
+· [Exact legacy inventory](guard-residuals-935.json).
+
+The matched suite at PR #935 records 1,906 Core unit and 29 integration
+cases (1.50%), with 28 integration passes and one expected host skip.
+All 29 timings match their outcomes. All 2,338 Usage cases passed,
+including 2,198 unit and 140 integration cases. Both 92% unit floors
+pass. [Matched roster and timing](core-linux-duration-sample-935.json).
+
+[#940](https://github.com/kburson/aitm/issues/940) owns the three Core
+review command byte reads.
