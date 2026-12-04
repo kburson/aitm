@@ -18,6 +18,7 @@ from time import monotonic, sleep
 
 from tools.ci.linux_git_observer import (
     PHASE_LEDGER,
+    SELECTED_GIT,
     GitProcessObserver,
     ObservationUnavailable,
     Phase,
@@ -348,6 +349,7 @@ def _trace(args, checkout):
                 "GIT_CONFIG_NOSYSTEM": "1",
                 PHASE_LEDGER: str(ledger_path),
                 PHASE_CLOCK: "monotonic",
+                SELECTED_GIT: str(args.git_image[0]),
             }
         )
         if args.import_root:
