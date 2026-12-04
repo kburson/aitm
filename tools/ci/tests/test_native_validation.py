@@ -450,3 +450,81 @@ def test_prior_pass_does_not_hide_new_infrastructure_triage(tmp_path):
         },
     ]
     assert native.admitted(status, "ordinary")
+
+
+def test_pytest_call_failure_remains_verified_when_teardown_also_errors():
+    xml = (
+        b'<testsuite><testcase classname="fs" name="watch">'
+        b"<failure/><error/></testcase></testsuite>"
+    )
+    assert native.pytest_result(xml) == {"state": "failure", "tests": ["fs::watch"]}
+
+
+def test_admit_flags_unavailable_history_without_fabricating_a_native_hold(
+    tmp_path, monkeypatch, capsys
+):
+    ledger = native.Ledger(tmp_path)
+    ledger.register(REQUEST)
+
+    def unavailable(_repo):
+        raise RuntimeError("Actions authentication unavailable")
+
+    monkeypatch.setattr(native.GhTransport, "from_cli", unavailable)
+    args = ["--planning", str(tmp_path), "admit"]
+    assert native.main([*args, "ordinary"]) == 2
+    assert '"hold": []' in capsys.readouterr().out
+    assert native.main([*args, "repair"]) == 0
+
+
+def test_windows_selector_drift_preserves_darwin_assertion_evidence():
+    class Reads:
+        def attempt(self, attempt):
+            return {
+                "head_sha": TESTED,
+                "workflow_id": native.WORKFLOW_ID,
+                "path": native.WORKFLOW,
+                "head_branch": "trunk",
+                "event": "schedule",
+                "repository": {"id": native.REPOSITORY_ID},
+                "head_repository": {"id": native.REPOSITORY_ID},
+                "created_at": "2026-12-04T06:13:02Z",
+                "updated_at": "2026-12-04T06:27:02Z",
+                "status": "completed",
+                "conclusion": "failure",
+            }
+
+        def jobs(self, attempt):
+            return (
+                {
+                    "head_sha": TESTED,
+                    "name": native.MAC_JOB,
+                    "conclusion": "failure",
+                    "steps": [
+                        {
+                            "name": native.CHECKS["darwin-filesystem"][1],
+                            "conclusion": "failure",
+                        },
+                    ],
+                },
+            )
+
+    class Transport:
+        def rest(self, route):
+            if route == "git/ref/heads/trunk":
+                return native.canonical({"object": {"sha": TESTED}})
+            path = route.removeprefix("contents/").split("?")[0]
+            sha = (
+                native.WORKFLOW_BLOBS[path]
+                if path != native.WINDOWS_WORKFLOW
+                else "a" * 40
+            )
+            return native.canonical({"sha": sha})
+
+    sweep = native.Sweep(Transport())
+    sweep.reads = Reads()
+    sweep.ancestor = lambda base, head: base == head
+    failure = {"state": "failure", "tests": ["fs::watch"]}
+    sweep.artifact_report = lambda *_: failure
+    checks = sweep.inspect(REQUEST, native.Attempt(RUN, 1))["checks"]
+    assert checks["darwin-filesystem"] == failure
+    assert checks["windows-wheel"]["state"] == "unverified"

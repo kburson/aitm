@@ -21,6 +21,8 @@ REPOSITORY = "kburson/aitm"
 REPOSITORY_ID = 1450406435
 WORKFLOW_ID = 440519830
 WORKFLOW = ".github/workflows/native-platform-sweep.yml"
+MAC_WORKFLOW = ".github/workflows/native-macos.yml"
+WINDOWS_WORKFLOW = ".github/workflows/effort-windows.yml"
 MAC_JOB = "macos / Darwin ACL, FSEvents and atomic rename"
 WINDOWS_JOB = "windows / Windows wheel and canonical bytes"
 CHECKS = {
@@ -52,8 +54,8 @@ CHECKS = {
 # Exact definitions that bind a job/step name to the selectors above.
 WORKFLOW_BLOBS = {
     WORKFLOW: "5f2f9c8170f62df0562ca44dddcadb031af42052",
-    ".github/workflows/native-macos.yml": "72f02714d820aa12694a79651bdd1970379012d3",
-    ".github/workflows/effort-windows.yml": "7567afe729e72ad9667d0167ec324b7d23775c48",
+    MAC_WORKFLOW: "72f02714d820aa12694a79651bdd1970379012d3",
+    WINDOWS_WORKFLOW: "7567afe729e72ad9667d0167ec324b7d23775c48",
 }
 MAX_ARTIFACT = 2**22
 STALE_AFTER = timedelta(days=1)
@@ -454,11 +456,9 @@ def pytest_result(raw):
     incomplete = False
     for case in root.iter("testcase"):
         name = "::".join((case.attrib["classname"], case.attrib["name"]))
-        if case.find("error") is not None:
-            incomplete = True
-        elif case.find("failure") is not None:
+        if case.find("failure") is not None:
             failed.add(name)
-        elif case.find("skipped") is not None:
+        elif case.find("error") is not None or case.find("skipped") is not None:
             incomplete = True
         else:
             passed.add(name)
@@ -619,17 +619,38 @@ class Sweep:
                 selector: {"state": "infrastructure"} for selector in request["checks"]
             }
         else:
-            for path, expected in WORKFLOW_BLOBS.items():
-                if self.data(f"contents/{path}?ref={tested}")["sha"] != expected:
-                    raise ValueError(f"unreviewed selector definition at {path}")
             jobs = self.reads.jobs(attempt)
             if any(job["head_sha"] != tested for job in jobs):
                 raise ValueError("native sweep jobs disagree with the tested source")
-            checks = inspect_jobs(
-                jobs,
-                request["checks"],
-                lambda selector: self.artifact_report(attempt, tested, selector),
+            selectors = {
+                selector: MAC_WORKFLOW
+                if CHECKS[selector][0] == MAC_JOB
+                else WINDOWS_WORKFLOW
+                for selector in request["checks"]
+            }
+            changed = {
+                path
+                for path in {WORKFLOW, *selectors.values()}
+                if self.data(f"contents/{path}?ref={tested}")["sha"]
+                != WORKFLOW_BLOBS[path]
+            }
+            unavailable = {
+                selector: {
+                    "state": "unverified",
+                    "reason": f"unreviewed selector definition at {WORKFLOW if WORKFLOW in changed else path}",
+                }
+                for selector, path in selectors.items()
+                if WORKFLOW in changed or path in changed
+            }
+            checks = (
+                inspect_jobs(
+                    jobs,
+                    [item for item in selectors if item not in unavailable],
+                    lambda selector: self.artifact_report(attempt, tested, selector),
+                )
+                | unavailable
             )
+
         return {
             "run": attempt.run,
             "attempt": attempt.number,
@@ -654,7 +675,8 @@ def refresh(ledger, sweep):
             for result in record["checks"].values()
         )
         and all(
-            result["state"] != "infrastructure" for result in record["checks"].values()
+            result["state"] not in {"infrastructure", "unverified"}
+            for result in record["checks"].values()
         )
     }
     warnings = []
@@ -667,6 +689,11 @@ def refresh(ledger, sweep):
                 if sweep.ancestor(request["landed"], tested):
                     observation = sweep.inspect(request, attempt)
                     ledger.observe(request, observation, ancestor=sweep.ancestor)
+                    warnings.extend(
+                        f"Run {attempt.run} attempt {attempt.number}, {selector}: {result['reason']}"
+                        for selector, result in observation["checks"].items()
+                        if result["state"] == "unverified"
+                    )
             except (
                 ValueError,
                 RuntimeError,
@@ -715,7 +742,7 @@ def main(argv=None):
             )
         else:
             warnings = []
-            if args.command == "admit":
+            if args.command == "admit" and ledger.requests():
                 try:
                     warnings = refresh(ledger, Sweep(GhTransport.from_cli(REPOSITORY)))
                 except (
@@ -730,7 +757,12 @@ def main(argv=None):
             if warnings:
                 report["evidence_warnings"] = warnings
             print(canonical(report).decode(), end="")
-            return int(args.command == "admit" and not admitted(report, args.purpose))
+            if args.command == "admit" and args.purpose == "ordinary":
+                if not admitted(report, args.purpose):
+                    return 1
+                if warnings:
+                    return 2
+            return 0
         print(result)
         return 0
     except (

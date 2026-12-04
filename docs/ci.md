@@ -317,8 +317,10 @@ Use the admission check immediately before starting or accepting ordinary
 story work, after pulling current planning. Admission reads completed sweep
 attempts through the authenticated CLI and adds new observations. Publish
 them on planning before starting or accepting the story. Exit 1 means an
-active verified failure holds ordinary work. A queue
-entry by itself permits ordinary work. Repair and revalidation use their
+active verified failure holds ordinary work. Exit 2 means the admission
+command could not authenticate the required history or selector definition.
+Resolve that evidence problem and rerun admission. Queued, skipped and
+infrastructure-only native checks preserve the previous hold decision. Repair and revalidation use their
 corresponding admission purposes. After the repair lands on trunk, reconcile a
 passing sweep with `--repair REPAIR_TRUNK_SHA`. Clearing evidence identifies
 the original failure and includes the previously failing tests. Reopen a
