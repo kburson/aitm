@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 916
 title: "[External adapters C05 follow-up] Route category worker seals through a selected filesystem"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/916"
 parent: 695
 children: []
