@@ -519,3 +519,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#982](https://github.com/kburson/aitm/issues/982). Retire four direct CLI filesystem reads for managed intent, description and split scope, and idea or draft body. Preserve exact bytes, corresponding newline behavior and error outcomes.
 
 [#983](https://github.com/kburson/aitm/issues/983). Select exact reads of the pinned per-test inventory and selector provenance, preserving digest and fallback behavior. Retire two filesystem fingerprints.
+
+[#953 / #977](https://github.com/kburson/aitm/pull/977) retired three supervisor filesystem fingerprints. Exact trunk Linux [passed](https://github.com/kburson/aitm/actions/runs/47311687683) at `3a9b95b924abffd2605035c09c047e85beb92e24`. Remaining 88 legacy rows comprise 33 Git, 54 filesystem and one process. [Delivery sign-off](../../../009/953/retro/delivery.md).
