@@ -1,0 +1,22 @@
+name: Native platform sweep
+
+on:
+  schedule:
+    - cron: '41 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-platform-sweep
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    if: github.ref == 'refs/heads/trunk' && github.event.repository.default_branch == 'trunk'
+    uses: ./.github/workflows/native-macos.yml
+
+  windows:
+    if: github.ref == 'refs/heads/trunk' && github.event.repository.default_branch == 'trunk'
+    uses: ./.github/workflows/effort-windows.yml

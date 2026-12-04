@@ -196,12 +196,11 @@ active run finishes, and GitHub can replace the one pending run with a newer
 request. To disable the daily trigger, remove the `schedule` block through a
 PR and keep `workflow_dispatch`.
 
-The workflow publishes one separate job per nonempty category and host
-assignment, then verifies the exact union. Ubuntu owns shared IDs and
-Linux-only IDs. Darwin owns the opt-in native cases and Darwin-only IDs. Each
-job collects its full host inventory to detect drift before running its
-assigned profile slices. Workers retain the same pinned historical planning
-fixture used by the local sweep.
+The workflow publishes one Ubuntu job per nonempty category, then
+verifies the exact Linux assignment. Each job collects the full Linux
+inventory to detect drift before running its assigned slices. Workers
+retain the same pinned historical planning fixture used by the local
+sweep. The separate native platform sweep owns Darwin execution.
 
 The reconcile job requires every planned receipt for its source and workflow
 attempt. A passing run uploads `category-verdict.json`, including the empty
@@ -225,6 +224,19 @@ when there is no corresponding scheduled run and note any later arrival. For a
 registered run, use its run ID and attempt to find the expected worker
 artifacts and `category-verdict-a<attempt>`. A failed, cancelled or incomplete
 attempt has no passing verdict. A manual run has its own event and receipts.
+
+### Native platform sweep
+
+The native workflow runs on trunk daily at 23:41 UTC. Manual recovery
+uses the same workflow and concurrency group. Its macOS and Windows
+jobs record the checked-out source and attempt in Actions. The macOS
+job publishes its pytest report. The Windows job publishes its wheel
+report and calibrated NTFS Git observation when available. Each job
+retains its existing runtime and native contract assertions.
+
+Native runner allocation and results are independent of required
+Linux CI and the scheduled category verdict. Use the sweep run URL,
+tested trunk SHA, and attempt when attaching deferred native evidence.
 
 ### Scheduled sweep advisory
 

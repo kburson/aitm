@@ -49,3 +49,16 @@ def test_attempt_is_included_in_worker_plan_binding():
     assert hosted.artifact_name(args[1], one["run"]) != hosted.artifact_name(
         args[1], two["run"]
     )
+
+
+def test_scheduled_category_receipts_are_linux_only():
+    linux = {COMMON: "fast-unit", NATIVE: "systems-integration"}
+    darwin = {
+        COMMON: "fast-unit",
+        MAC_ONLY: "local-integration",
+        NATIVE: "systems-integration",
+    }
+
+    assert hosted.category_assignments(linux, darwin) == {
+        ("linux", "fast-unit"): {"product": [COMMON]}
+    }
