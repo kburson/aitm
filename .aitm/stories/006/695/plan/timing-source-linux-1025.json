@@ -1,0 +1,179 @@
+{
+  "candidate_pr": 1025,
+  "core": {
+    "integration": 29,
+    "total": 1978,
+    "unit": 1949
+  },
+  "core_ci": "https://github.com/kburson/aitm/actions/runs/47338355567",
+  "durations": {
+    "packages/aitm-core/tests/integration/test_c01.py::test_installed_entrypoint": {
+      "lane": "git-2",
+      "milliseconds": 737,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c01.py::test_installed_extension_declaration": {
+      "lane": "git-2",
+      "milliseconds": 343,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c06.py::test_advisory_lock_refuses_competing_process_and_releases_on_failure": {
+      "lane": "git-3",
+      "milliseconds": 20,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c06.py::test_durable_state_writes_preserve_exact_bytes_and_surface_fsync_failure": {
+      "lane": "git-4",
+      "milliseconds": 9,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_read_adapter_returns_pinned_binary_bytes_and_missing_paths": {
+      "lane": "git-3",
+      "milliseconds": 8,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file": {
+      "lane": "git-3",
+      "milliseconds": 8,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c12.py::test_hook_chain": {
+      "lane": "git-1",
+      "milliseconds": 275,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c18.py::test_sqlite_index_recovers_corrupt_database_without_moving_sidecar": {
+      "lane": "git-4",
+      "milliseconds": 7,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c18.py::test_sqlite_index_replacement_preserves_wal_reader_and_maps_busy": {
+      "lane": "git-2",
+      "milliseconds": 77,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c24.py::test_git_patch_adapter_preserves_exact_bytes_and_foreign_checkout": {
+      "lane": "git-3",
+      "milliseconds": 3,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c33.py::test_bundle_confines_reads_and_seals_independent_exact_mode_copies": {
+      "lane": "git-4",
+      "milliseconds": 2,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c33.py::test_bundle_discard_refuses_changed_directory_without_touching_replacement[during-removal]": {
+      "lane": "git-2",
+      "milliseconds": 1,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c33.py::test_bundle_discard_refuses_changed_directory_without_touching_replacement[parent]": {
+      "lane": "git-3",
+      "milliseconds": 1,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c33.py::test_bundle_discard_refuses_changed_directory_without_touching_replacement[root]": {
+      "lane": "git-4",
+      "milliseconds": 1,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c34.py::test_uv_locked_prepare_and_offline_rebuild": {
+      "lane": "git-2",
+      "milliseconds": 621,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_c36.py::test_macos_containment": {
+      "lane": "git-4",
+      "milliseconds": 0,
+      "outcome": "skipped"
+    },
+    "packages/aitm-core/tests/integration/test_c37.py::test_linux_containment": {
+      "lane": "linux-containment",
+      "milliseconds": 152,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private": {
+      "lane": "git-1",
+      "milliseconds": 15,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_observes_exact_ref_without_local_writes": {
+      "lane": "git-1",
+      "milliseconds": 6,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_publishes_with_exact_lease": {
+      "lane": "git-1",
+      "milliseconds": 29,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_rejects_stale_lease_and_reads_exact_winner": {
+      "lane": "git-1",
+      "milliseconds": 7,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_hook_cache_filesystem.py::test_hook_preserves_original_mode_and_refuses_a_replaced_endpoint": {
+      "lane": "git-1",
+      "milliseconds": 38,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_hook_cache_filesystem.py::test_receipt_publication_syncs_bytes_and_directory_before_return": {
+      "lane": "git-3",
+      "milliseconds": 4,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_verification_process.py::test_native_process_kills_descendant_after_leader_exits_and_pipes_close[abandon]": {
+      "lane": "git-4",
+      "milliseconds": 325,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_verification_process.py::test_native_process_kills_descendant_after_leader_exits_and_pipes_close[finish]": {
+      "lane": "git-2",
+      "milliseconds": 335,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_verification_process.py::test_native_process_preserves_cwd_environment_streams_and_exit": {
+      "lane": "git-1",
+      "milliseconds": 11,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_verification_process.py::test_native_process_reaps_on_timeout_and_caps_output[import os; os.write(1, b'x' * 8192)-5-output-limit-xxxx]": {
+      "lane": "git-3",
+      "milliseconds": 18,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_verification_process.py::test_native_process_reaps_on_timeout_and_caps_output[import time; time.sleep(30)-0.2-timeout-]": {
+      "lane": "git-4",
+      "milliseconds": 212,
+      "outcome": "passed"
+    },
+    "packages/aitm-core/tests/integration/test_workspace_filesystem.py::test_confined_reads_and_publication": {
+      "lane": "git-2",
+      "milliseconds": 62,
+      "outcome": "passed"
+    }
+  },
+  "signed_ci": "https://github.com/kburson/aitm/actions/runs/47338355524",
+  "source": {
+    "commit": "b59efaf46ad7b1dd1d8cef31c9957b559593b484",
+    "parents": [
+      "de49c069ad282358928e2996fbd1c49426e83051",
+      "2c5eb2587153cd589a10c44f40e6ac7d85506c8b"
+    ],
+    "tree": "7d47ea2093ff7a37ed4f64101165bed5d519f37d"
+  },
+  "usage": {
+    "integration": 143,
+    "total": 2354,
+    "unit": 2211
+  },
+  "verified_artifact_digests": {
+    "aitm-ci-python-a1": "sha256:d527bc6b09e1ce3d2e488318a188244bf16482a7f7df6d34cd4f2348835d9940",
+    "core-result-git-1": "sha256:06b2af264b9238787671f3d675b2507f41273d57213a5be292d63b496de6070e",
+    "core-result-git-2": "sha256:deb94c404072214ea29b291fdfb2f0077de4f99f2b27ae4eeb9af39584a8f0c8",
+    "core-result-git-3": "sha256:00f510b8766988b18101bf3096433b6d34c72d4f40d388fea227e3d283e174c1",
+    "core-result-git-4": "sha256:2d98fe7437dd361d5b81c2b753dd4548c1aedb4ca461473ee4477e81b4e5e279",
+    "core-result-linux-containment": "sha256:a45d4e3f3d010433432e8bf4a5939b6ebe2ceec1b71925470807bde91ca5e379",
+    "core-test-plan": "sha256:129199aad674dacde8feb608e0e11e628b3b5a4ffc1d87a8ed89d0fce6c0332d"
+  }
+}

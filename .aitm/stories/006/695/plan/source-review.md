@@ -1,0 +1,7 @@
+Independent exact source review passed for head `04251e877746d30a8da20b6d16116bee3175d278`, tree `7b54b6890597cef0d2321c7d2bd37642e45b12ef` and base `9eeedc8b4f7adc7f7781c9e08e8960f86baa8eef`. Binary patch SHA-256 `6b7f51add43ded34b2b206657ba450e62cadc1c3adf97c8c817835edb1a06f81`.
+
+Independent review ran 99 focused tests, verified all 65 file-check catalog IDs and all 29 exact Core integration IDs, and checked all 306 adapter and 27 runner permissions are unchanged. Real historical policies with zero and one rows parse only as exact bases. The independently downloaded authenticated Core archives matched their digests; recalculation reproduced all 29 weights, including the 1 ms scheduling placeholder for the actual macOS skip.
+
+Independent cross-provider review passed. The candidate removes the empty allowlist, makes new legacy entries inadmissible, and retains current runner and adapter ownership. All 215 local focused checks and exact hosted candidate tests passed. The delivered verifier authenticated the explicitly reviewed control tree.
+
+Authenticated candidate CI [47339560611](https://github.com/kburson/aitm/actions/runs/47339560611) and [47339560616](https://github.com/kburson/aitm/actions/runs/47339560616) passed. Trusted verifier archive digest `sha256:f70d3c6217ff2ff96e31e9f58389509b29be4c84d16a8ad583cf4584cbabe647`. [Previous exact trunk CI](https://github.com/kburson/aitm/actions/runs/47339021172) passed.
