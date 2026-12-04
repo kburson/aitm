@@ -6,9 +6,9 @@ kind: "story"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/695"
 parent: 642
-children: [841, 842, 847, 849, 855, 861, 865, 870, 871, 880, 884, 888]
+children: [841, 842, 847, 849, 855, 861, 865, 870, 871, 880, 884, 888, 890]
 blocking: [696]
-blocked-by: [647, 659, 660, 662, 663, 664, 665, 666, 672, 674, 677, 678, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 757, 762, 763, 764, 769, 770, 772, 777, 778, 779, 780, 783, 784, 795, 796, 797, 798, 799, 800, 801, 811, 812, 813, 817, 818, 819, 828, 829, 830, 831, 832, 839, 841, 842, 847, 849, 855, 861, 865, 870, 871, 880, 884, 888]
+blocked-by: [647, 659, 660, 662, 663, 664, 665, 666, 672, 674, 677, 678, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 757, 762, 763, 764, 769, 770, 772, 777, 778, 779, 780, 783, 784, 795, 796, 797, 798, 799, 800, 801, 811, 812, 813, 817, 818, 819, 828, 829, 830, 831, 832, 839, 841, 842, 847, 849, 855, 861, 865, 870, 871, 880, 884, 888, 890]
 created: "2026-12-02T14:37:15Z"
 updated: "2026-12-03T07:19:38Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -54,3 +54,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Tooling source triage](plan/tooling-residual-triage.md) locates direct CI and qualification calls. [CI runtime test dispositions](plan/tooling-test-dispositions.md) identify native process and filesystem contracts and fake-backed workflow assertions.
 
 [Deferred platform validation and receipt policy](../694/plan/deferred-platform-validation.md).
+
+[Exact residual ownership review](plan/exact-residual-ownership-9fc8e73f.md) records Core, Usage and tooling inventories and delivery slices.
