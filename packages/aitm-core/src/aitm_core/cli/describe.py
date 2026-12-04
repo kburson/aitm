@@ -30,6 +30,7 @@ from aitm_core.services import (
     preflight_policy,
 )
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 
 def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
@@ -74,7 +75,7 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
 def _apply(
     identity: str, options: argparse.Namespace, fields: DescriptionInput
 ) -> CommandResult:
-    anchor = StoreAnchor.model_validate_json(options.anchor.read_bytes())
+    anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
     repository = Repository(options.repository, anchor.planning_ref)
     installation = load_installation(repository, anchor, options.installation)
     prepared = preflight_policy(installation)

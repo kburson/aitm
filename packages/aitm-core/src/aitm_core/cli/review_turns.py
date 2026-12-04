@@ -37,6 +37,7 @@ from aitm_core.services import (
     preflight_policy,
 )
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 _RECORD = re.compile(r"review-([1-9][0-9]*)-[0-9a-f]{24}")
 
@@ -72,7 +73,7 @@ def _mapping(source: Path) -> IdentityMapping:
 
 
 def _apply(command: str, arguments: argparse.Namespace, identity: str) -> CommandResult:
-    anchor = StoreAnchor.model_validate_json(arguments.anchor.read_bytes())
+    anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(arguments.anchor))
     repo = Repository(arguments.repository, anchor.planning_ref)
     installation = load_installation(repo, anchor, arguments.installation)
     prepared = preflight_policy(installation)

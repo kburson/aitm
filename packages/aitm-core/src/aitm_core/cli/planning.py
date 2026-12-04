@@ -11,6 +11,7 @@ from aitm_core.models.common import (
 )
 from aitm_core.store.gate import COOPERATIVE_LIMIT
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import validate_history
 
 
@@ -38,7 +39,7 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
                     COOPERATIVE_LIMIT,
                 ),
             )
-        anchor = StoreAnchor.model_validate_json(options.anchor.read_bytes())
+        anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
         repository = Repository(options.repository, anchor.planning_ref)
         if repairing:
             from aitm_core.services import load_installation

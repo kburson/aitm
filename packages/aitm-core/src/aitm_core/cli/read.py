@@ -16,6 +16,7 @@ from aitm_core.index.storage import SQLITE_INDEX, IndexStorage, IndexStorageErro
 from aitm_core.models.common import CommandResult, LocalOutcome, StoreAnchor
 from aitm_core.services import load_installation, refresh
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 type Explain = Callable[[IndexRow, IndexView], tuple[str, ...]]
 
@@ -97,7 +98,7 @@ def _read(
     story = getattr(options, "story", None)
     if story is not None and story < 1:
         raise ValueError("query requires a positive story ID")
-    anchor = StoreAnchor.model_validate_json(options.anchor.read_bytes())
+    anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
     repository = Repository(options.repository, anchor.planning_ref)
     installation = load_installation(repository, anchor, options.installation)
     views = refresh(installation, cached=not options.refresh)
