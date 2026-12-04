@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from html import escape
 from pathlib import Path, PurePosixPath
+from posixpath import commonpath
 
 from tools.ci.file_check_filesystem import FileCheckFilesystem
 
@@ -52,17 +53,19 @@ _STYLE = """
   color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif;
   --surface: #f2f5f9; --border: #667082; --ink: #172033; --paper: #fff;
   --accent: #1459a5; --good: #def5e9; --bad: #ffe3e0; --warn: #fff0bf;
+  --high-bar: #167447; --mid-bar: #956100; --low-bar: #ba3b38;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --surface: #202a3a; --border: #a0adbe; --ink: #edf1f7; --paper: #141c28;
     --accent: #a7ccff; --good: #183629; --bad: #482323; --warn: #463614;
+    --high-bar: #6cd6a0; --mid-bar: #fac85e; --low-bar: #ff9690;
   }
 }
 body { margin: 0; background: var(--paper); color: var(--ink); }
 main { max-width: 80rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem; }
 a { color: var(--accent); text-underline-offset: .15em; }
-a:focus-visible, input:focus-visible { outline: .15rem solid var(--accent); outline-offset: .15rem; }
+:is(a, input, button):focus-visible { outline: .15rem solid var(--accent); outline-offset: .15rem; }
 h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); margin: .4rem 0 .6rem; overflow-wrap: anywhere; }
 h2 { margin: 2rem 0 .25rem; }
 p { margin: .4rem 0 1rem; }
@@ -76,6 +79,18 @@ th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(-
 thead { background: var(--surface); }
 .paths a, .paths span { overflow-wrap: anywhere; }
 .paths td + td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.paths button { cursor: pointer; font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+[data-sort-column] button::after { content: "↕" / ""; margin-left: .4em; }
+[aria-sort="ascending"] button::after { content: "↑" / ""; }
+[aria-sort="descending"] button::after { content: "↓" / ""; }
+.coverage-value { display: inline-flex; align-items: center; gap: .55em; white-space: nowrap; }
+.coverage-bar { display: inline-block; width: 4em; height: .55em; box-sizing: border-box;
+  overflow: hidden; border: 1px solid var(--border); border-radius: .25em; background: var(--surface); }
+.coverage-bar span { display: block; height: 100%; background: currentColor; }
+.coverage-bar.high { color: var(--high-bar); }
+.coverage-bar.mid { color: var(--mid-bar); }
+.coverage-bar.low { color: var(--low-bar); }
+.breadcrumbs { margin: .5rem 0 1rem; overflow-wrap: anywhere; }
 label { display: block; font-weight: 600; }
 input { box-sizing: border-box; font: inherit; width: min(100%, 28rem); padding: .35rem .55rem; }
 .source :is(th, td) { padding: .2rem .5rem; }
@@ -106,6 +121,31 @@ query.addEventListener("input", () => {
   }
   status.textContent = filter ? matched + " matching files" : "";
 });
+"""
+_SORT = """
+for (const table of document.querySelectorAll("table.paths")) {
+  const headers = Array.from(table.querySelectorAll("[data-sort-column]"));
+  const body = table.tBodies[0];
+  const original = Array.from(body.rows);
+  for (const header of headers) {
+    const button = header.querySelector("button");
+    header.querySelector("span").hidden = true;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const ascending = header.getAttribute("aria-sort") !== "ascending";
+      for (const other of headers) other.removeAttribute("aria-sort");
+      header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+      const score = row => row.cells[header.cellIndex].dataset.coverage;
+      const sorted = original.slice().sort((a, b) => {
+        const left = score(a);
+        const right = score(b);
+        if (!left || !right) return Number(!left) - Number(!right);
+        return (Number(left) - Number(right)) * (ascending ? 1 : -1);
+      });
+      body.append(...sorted);
+    });
+  }
+}
 """
 
 
@@ -146,6 +186,7 @@ class ReportFilesystem:
             raise ValueError("report output parent must be a physical directory")
         absolute.mkdir()
         (absolute / "files").mkdir()
+        (absolute / "directories").mkdir()
         for name, page in pages.items():
             with (absolute / name).open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(page)
@@ -294,16 +335,27 @@ def _combine_tooling(reports, inventory):
     return records, totals
 
 
-def _coverage_pair(covered: int, total: int, empty: str) -> str:
-    return f"{covered}/{total} ({covered / total:.1%})" if total else empty
+def _coverage_value(covered: int, total: int, empty: str) -> tuple[str, str]:
+    if not total:
+        return "", empty
+    percentage = 100 * covered / total
+    band = "low" if percentage < 50 else "mid" if percentage < 80 else "high"
+    return str(percentage), (
+        '<span class="coverage-value">'
+        f'<span class="coverage-bar {band}" aria-hidden="true">'
+        f'<span style="width:{percentage:.1f}%"></span></span>'
+        f"{covered}/{total} ({covered / total:.1%})</span>"
+    )
 
 
-def _metrics(summary: Mapping[str, int]) -> tuple[str, str]:
+def _metrics(summary: Mapping[str, int] | None) -> tuple[tuple[str, str], ...]:
+    if summary is None:
+        return (("", "Not measured"),) * 2
     return (
-        _coverage_pair(
+        _coverage_value(
             summary["covered_lines"], summary["num_statements"], "No statements"
         ),
-        _coverage_pair(
+        _coverage_value(
             summary["covered_branches"], summary["num_branches"], "No branches"
         ),
     )
@@ -311,6 +363,133 @@ def _metrics(summary: Mapping[str, int]) -> tuple[str, str]:
 
 def _filename(name: str) -> str:
     return f"files/{sha256(name.encode('utf-8')).hexdigest()}.html"
+
+
+def _directory_name(scope: str, parts: tuple[str, ...]) -> str:
+    key = "/".join((scope, *parts)).encode("utf-8")
+    return f"directories/{sha256(key).hexdigest()}.html"
+
+
+def _scope_root(scope: str) -> PurePosixPath:
+    return PurePosixPath(commonpath(_SCOPES[scope][1]))
+
+
+def _totals(summary: Mapping[str, int] | None) -> str:
+    (_, lines), (_, branches) = _metrics(summary)
+    return (
+        f'<ul class="metrics"><li>Lines <strong>{lines}</strong></li>'
+        f"<li>Branches <strong>{branches}</strong></li></ul>"
+    )
+
+
+def _coverage_row(title: str, summary: Mapping[str, int] | None, attributes="") -> str:
+    cells = "".join(
+        f'<td data-coverage="{number}">{label}</td>'
+        for number, label in _metrics(summary)
+    )
+    return f'<tr{attributes}><th scope="row">{title}</th>{cells}</tr>'
+
+
+def _coverage_table(rows: list[str], caption: str, label: str) -> str:
+    headers = "".join(
+        f'<th scope="col" data-sort-column><span>{metric}</span>'
+        f'<button type="button" hidden>{metric}</button></th>'
+        for metric in ("Lines", "Branches")
+    )
+    return (
+        '<div class="scroll"><table class="paths">'
+        f'<caption>{caption}</caption><thead><tr><th scope="col">{label}</th>{headers}'
+        f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
+    )
+
+
+def _file_link(name: str, label: str, file: FileCoverage | None, prefix="") -> str:
+    return (
+        f'<a href="{prefix}{_filename(name)}">{escape(label)}</a>'
+        if file is not None
+        else f"<span>{escape(label)}</span>"
+    )
+
+
+def _breadcrumbs(scope: str, parts: tuple[str, ...], *, is_directory=False) -> str:
+    label = _SCOPES[scope][0]
+    links = [f'<a href="../index.html#{scope}">{label}</a>']
+    if is_directory and not parts:
+        links.append('<span aria-current="page">Directories</span>')
+    else:
+        links.append(f'<a href="../{_directory_name(scope, ())}">Directories</a>')
+        for depth, part in enumerate(parts, 1):
+            text = escape(part)
+            if is_directory and depth == len(parts):
+                links.append(f'<span aria-current="page">{text}</span>')
+            else:
+                href = _directory_name(scope, parts[:depth])
+                links.append(f'<a href="../{href}">{text}</a>')
+    return (
+        '<nav class="breadcrumbs" aria-label="Coverage breadcrumbs">'
+        + " / ".join(links)
+        + "</nav>"
+    )
+
+
+@dataclass
+class DirectoryCoverage:
+    children: set[str]
+    files: list[str]
+    totals: Counter[str]
+    measured: int = 0
+    unmeasured: int = 0
+
+    @property
+    def caption(self) -> str:
+        return f"{self.measured} measured · {self.unmeasured} unmeasured"
+
+    @property
+    def summary(self) -> Mapping[str, int] | None:
+        return self.totals if self.measured else None
+
+
+def _directory_pages(scope, inventory, files):
+    root = _scope_root(scope)
+    directories = defaultdict(lambda: DirectoryCoverage(set(), [], Counter()))
+    directories[()]  # Include the component landing page even for an empty inventory.
+    for name in sorted(path for path in inventory if _scope(path, scope)):
+        parts = PurePosixPath(name).relative_to(root).parts[:-1]
+        file = files.get(name)
+        for depth in range(len(parts) + 1):
+            directory = directories[parts[:depth]]
+            if depth == len(parts):
+                directory.files.append(name)
+            else:
+                directory.children.add(parts[depth])
+            if file is None:
+                directory.unmeasured += 1
+            else:
+                directory.measured += 1
+                directory.totals.update(file.summary)
+
+    for parts, directory in directories.items():
+        rows = []
+        for child in sorted(directory.children):
+            child_parts = (*parts, child)
+            link = f'<a href="../{_directory_name(scope, child_parts)}">{escape(child)}/</a>'
+            rows.append(_coverage_row(link, directories[child_parts].summary))
+        for name in directory.files:
+            file = files.get(name)
+            link = _file_link(name, PurePosixPath(name).name, file, "../")
+            rows.append(_coverage_row(link, file.summary if file else None))
+        heading = "/".join(parts) if parts else f"{_SCOPES[scope][0]} directories"
+        yield (
+            _directory_name(scope, parts),
+            _page(
+                heading,
+                _breadcrumbs(scope, parts, is_directory=True)
+                + f"<h1>{escape(heading)}</h1>"
+                + _totals(directory.summary)
+                + _coverage_table(rows, directory.caption, "Directory or file")
+                + f"<script>{_SORT}</script>",
+            ),
+        )
 
 
 def _page(title: str, body: str) -> str:
@@ -362,33 +541,27 @@ def _overview(provenance, groups, inventory):
     sections = []
     for scope, (files, totals) in groups.items():
         label = _SCOPES[scope][0]
-        lines, branches = _metrics(totals)
         missing = 0
         rows = []
         for name in sorted(name for name in inventory if _scope(name, scope)):
-            literal = escape(name)
             record = files.get(name)
             if record is None:
-                title = f"<span>{literal}</span>"
-                line_status = branch_status = "Not measured"
                 missing += 1
-            else:
-                title = f'<a href="{_filename(name)}">{literal}</a>'
-                line_status, branch_status = _metrics(record.summary)
             rows.append(
-                f'<tr data-path="{literal}"><th scope="row">{title}</th>'
-                f"<td>{line_status}</td><td>{branch_status}</td></tr>"
+                _coverage_row(
+                    _file_link(name, name, record),
+                    record.summary if record else None,
+                    f' data-path="{escape(name)}"',
+                )
             )
         statuses = f"{len(files)} measured · {missing} unmeasured"
         sections.append(
             f'<section aria-labelledby="{scope}"><h2 id="{scope}">{label}</h2>'
             f"<p>{_TEST_SCOPES[scope]}</p>"
-            f'<ul class="metrics"><li>Lines <strong>{lines}</strong></li>'
-            f"<li>Branches <strong>{branches}</strong></li></ul>"
-            '<div class="scroll"><table class="paths">'
-            f"<caption>{statuses}</caption><thead><tr>"
-            '<th scope="col">File</th><th scope="col">Lines</th><th scope="col">Branches</th>'
-            f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>"
+            f'<p><a href="{_directory_name(scope, ())}">Browse {label} directories</a></p>'
+            + _totals(totals if files else None)
+            + _coverage_table(rows, statuses, "File")
+            + "</section>"
         )
     navigation = "".join(
         f'<li><a href="#{scope}">{label}</a></li>'
@@ -408,7 +581,7 @@ def _overview(provenance, groups, inventory):
         '<input id="search" type="search" autocomplete="off">'
         '<p id="search-status" role="status"></p></div>'
         + "".join(sections)
-        + f"<script>{_SEARCH}</script>",
+        + f"<script>{_SEARCH}{_SORT}</script>",
     )
 
 
@@ -466,14 +639,14 @@ def _file_page(scope: str, name: str, source: str, coverage: FileCoverage) -> st
             f'<td class="code"><code>{escape(line, quote=False)}</code></td>'
             f"<td>{' · '.join(labels)}</td></tr>"
         )
-    line_status, branch_status = _metrics(coverage.summary)
     page = escape(name)
+    parts = PurePosixPath(name).relative_to(_scope_root(scope)).parts
     return _page(
         name,
-        f'<nav aria-label="Coverage"><a href="../index.html#{scope}">Back to coverage</a></nav>'
-        f"<h1>{page}</h1><p>Lines <strong>{line_status}</strong> · "
-        f"Branches <strong>{branch_status}</strong></p>"
-        '<ul class="legend" aria-label="Line status">'
+        _breadcrumbs(scope, parts[:-1])
+        + f"<h1>{page}</h1>"
+        + _totals(coverage.summary)
+        + '<ul class="legend" aria-label="Line status">'
         '<li class="badge covered">Covered</li><li class="badge missed">Missed</li>'
         '<li class="badge partial">Partial branch</li><li class="badge excluded">Excluded</li>'
         '</ul><div class="scroll"><table class="source"><caption>Annotated source</caption>'
@@ -520,6 +693,7 @@ def main(argv=None):
             "coverage.json": _public_data(provenance, groups, inventory),
         }
         for scope, (records, _) in groups.items():
+            pages.update(_directory_pages(scope, inventory, records))
             for name, record in records.items():
                 pages[_filename(name)] = _file_page(
                     scope, name, filesystem.source(args.root, name), record
