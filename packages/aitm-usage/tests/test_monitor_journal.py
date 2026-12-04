@@ -1605,7 +1605,7 @@ def test_journal_reconfirms_visible_scope_replacement_before_durable_progress(
 
         def publish_then_sync(directory, name, data, *, replace_pending):
             publish(directory, name, data, replace_pending=replace_pending)
-            monitor_scope.os.fsync(directory.fd)
+            monitor_scope._snapshot_filesystem(directory).sync(directory.fd)
 
         def interrupted_scope_sync(fd):
             root = files.descriptors[fd]
@@ -1614,7 +1614,11 @@ def test_journal_reconfirms_visible_scope_replacement_before_durable_progress(
 
         with monkeypatch.context() as interrupted:
             interrupted.setattr(monitor_scope, "_publish", publish_then_sync)
-            interrupted.setattr(monitor_scope.os, "fsync", interrupted_scope_sync)
+            interrupted.setattr(
+                monitor_scope,
+                "_snapshot_filesystem",
+                lambda _: SimpleNamespace(sync=interrupted_scope_sync),
+            )
             with pytest.raises(OSError, match="scope directory sync"):
                 state.apply_mark(mark, proof)
             assert state.view().events

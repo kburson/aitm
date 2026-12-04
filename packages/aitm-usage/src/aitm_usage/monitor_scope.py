@@ -1,6 +1,5 @@
 """Private native scope decisions and provenance-only coverage holds."""
 
-import os
 import re
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
@@ -44,6 +43,7 @@ from .monitor_registry import (
     _project,
     _read_state,
     _ServiceEvidence,
+    _snapshot_filesystem,
     _source,
 )
 from .monitor_types import GrokBoundary, GrokCheckpoint, GrokDiagnostic, NativeSurface
@@ -932,7 +932,7 @@ class ScopeState:
         with _pin_directory(self.registry.root) as root:
             data = _read_state(root, _FILE, _MAX_SNAPSHOT)
             if data is not None and confirm:
-                os.fsync(root.fd)
+                _snapshot_filesystem(root).sync(root.fd)
                 root.check()
         if data is None:
             return _ScopeSnapshot()
