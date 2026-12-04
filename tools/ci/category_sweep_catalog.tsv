@@ -2326,6 +2326,7 @@ tools/ci/tests/test_ci_fast_story_shadow.py::test_exact_outcomes_require_all_pha
 tools/ci/tests/test_ci_fast_story_shadow.py::test_fast_path_only_accepts_regular_markdown_edits_and_additions	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_review_binds_all_exact_git_identities_and_digest	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_uses_selected_pytest_with_original_output_policy	fast-unit	yes	yes
+tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_uses_selected_uv_with_isolated_workspace_environment	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_signature_must_bind_exact_manifest_and_designated_issuer	systems-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_bound_sink_revalidates_and_has_separate_provenance	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_competing_nominations_keep_exactly_one	local-integration	yes	yes
@@ -3422,6 +3423,7 @@ tools/ci/tests/test_snapshot_filesystem_contract.py::test_tia_runtime_workspace_
 tools/ci/tests/test_pytest_evidence.py::test_snapshot_pytest_launch_keeps_exact_command_and_cooperative_receipt[collection]	fast-unit	yes	yes
 tools/ci/tests/test_pytest_evidence.py::test_snapshot_pytest_launch_keeps_exact_command_and_cooperative_receipt[execution]	fast-unit	yes	yes
 tools/ci/tests/test_tia_probe.py::test_tia_uv_operations_keep_selected_program_and_locked_project	fast-unit	yes	yes
+tools/ci/tests/test_tia_probe.py::test_workspace_uv_uses_child_path_and_inherits_output_on_failure	local-integration	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[unchanged]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[target-moved]	fast-unit	yes	yes
 tools/ci/tests/test_verify_pr.py::test_final_verifier_reads_use_typed_rest_routes[merge-moved]	fast-unit	yes	yes

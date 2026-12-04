@@ -20,6 +20,53 @@ TESTED = "3" * 40
 TREE = "4" * 40
 
 
+def test_shadow_uses_selected_uv_with_isolated_workspace_environment(
+    tmp_path, monkeypatch
+):
+    root = tmp_path / "trusted"
+    work = tmp_path / "workspace"
+    candidate = work / "source"
+    failure = subprocess.CalledProcessError(7, ["uv"])
+    runtime = Mock()
+    runtime.sync_locked_workspace.side_effect = failure
+    collection = Mock()
+    monkeypatch.setattr(shadow, "workspace_uv", runtime)
+    monkeypatch.setattr(shadow, "workspace_filesystem", Mock())
+    monkeypatch.setattr(shadow, "TrustedGit", Mock())
+    monkeypatch.setattr(shadow, "verify_checkout", Mock())
+    monkeypatch.setattr(shadow, "source_digest", Mock())
+    monkeypatch.setattr(shadow, "collect_or_execute", collection)
+    monkeypatch.setattr(
+        shadow.subprocess, "run", Mock(side_effect=AssertionError("uv bypass"))
+    )
+    monkeypatch.setenv("PATH", "selected-bin")
+    monkeypatch.setenv("LANG", "fixture language")
+    monkeypatch.setenv("UV_PYTHON_INSTALL_DIR", "/fixture/python")
+    monkeypatch.setenv("UV_CACHE_DIR", "/unselected/cache")
+    monkeypatch.delenv("LC_ALL", raising=False)
+
+    with pytest.raises(subprocess.CalledProcessError) as refused:
+        shadow.execute(root, work, TESTED)
+
+    assert refused.value is failure
+    runtime.sync_locked_workspace.assert_called_once_with(
+        candidate,
+        candidate / shadow.PRODUCT,
+        "3.13.9",
+        environment={
+            "PATH": "selected-bin",
+            "LANG": "fixture language",
+            "UV_PYTHON_INSTALL_DIR": "/fixture/python",
+            "HOME": str(work / "home"),
+            "TMPDIR": str(work / "temp"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+            "UV_PROJECT_ENVIRONMENT": str(work / "venv"),
+        },
+    )
+    collection.assert_not_called()
+
+
 def test_shadow_uses_selected_pytest_with_original_output_policy(
     monkeypatch, tmp_path, capsys
 ):

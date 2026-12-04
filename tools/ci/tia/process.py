@@ -1,4 +1,4 @@
-"""Launch uv cache discovery and locked preparation for a frozen TIA project."""
+"""Launch uv cache discovery and locked preparation for TIA and CI workspaces."""
 
 import subprocess
 from collections.abc import Mapping
@@ -9,7 +9,7 @@ from shutil import which
 
 @dataclass(frozen=True, slots=True)
 class UvRuntime:
-    executable: Path
+    executable: Path | str = "uv"
 
     @classmethod
     def installed(cls) -> "UvRuntime | None":
@@ -41,6 +41,30 @@ class UvRuntime:
             ],
             root,
             environment,
+        )
+
+    def sync_locked_workspace(
+        self,
+        root: Path,
+        project: Path,
+        python: str,
+        *,
+        environment: Mapping[str, str],
+    ) -> None:
+        """Sync using workspace config and inherited output, with child PATH lookup."""
+        subprocess.run(
+            [
+                str(self.executable),
+                "sync",
+                "--locked",
+                "--python",
+                python,
+                "--project",
+                str(project),
+            ],
+            cwd=root,
+            env=environment,
+            check=True,
         )
 
     def _invoke(

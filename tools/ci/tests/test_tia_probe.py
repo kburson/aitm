@@ -201,3 +201,43 @@ def test_tia_uv_operations_keep_selected_program_and_locked_project(
             check=False,
         ),
     ]
+
+
+def test_workspace_uv_uses_child_path_and_inherits_output_on_failure(tmp_path, capfd):
+    root = tmp_path.resolve() / "checkout"
+    tools = root / "selected tools"
+    tools.mkdir(parents=True)
+    executable = tools / "uv"
+    executable.write_text(
+        "#!/bin/sh\n"
+        'printf "%s\\n" "$PWD" "$UV_PROJECT_ENVIRONMENT" "$@"\n'
+        'printf "%s\\n" "$WORKSPACE_DIAGNOSTIC" >&2\n'
+        "exit 7\n"
+    )
+    executable.chmod(0o700)
+    project = Path("relative/project with spaces")
+    environment = {
+        "PATH": tools.name,
+        "UV_PROJECT_ENVIRONMENT": "fixture venv",
+        "WORKSPACE_DIAGNOSTIC": "native uv diagnostic",
+    }
+
+    with pytest.raises(subprocess.CalledProcessError) as failure:
+        local.UvRuntime().sync_locked_workspace(
+            root, project, "3.13.9", environment=environment
+        )
+
+    assert failure.value.returncode == 7
+    assert failure.value.stdout is None and failure.value.stderr is None
+    output = capfd.readouterr()
+    assert output.out.splitlines() == [
+        str(root),
+        "fixture venv",
+        "sync",
+        "--locked",
+        "--python",
+        "3.13.9",
+        "--project",
+        str(project),
+    ]
+    assert output.err == "native uv diagnostic\n"

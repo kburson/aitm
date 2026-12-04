@@ -20,6 +20,7 @@ from tools.ci.category_worker_runtime import (
     WorkerSupervisor,
 )
 from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
+from tools.ci.tia.process import UvRuntime
 
 PROFILES = {
     "product": "packages/aitm-usage/tests",
@@ -35,6 +36,7 @@ PLAN_SCHEMA = "aitm.category-sweep-plan/v1"
 PYTEST_SCHEMA = "aitm.pytest-evidence/v1"
 HISTORICAL_PIN = "17761cc1928fd916cf32a9c078d4a742bfcb32b8"
 REQUIRED_CHILDREN = Counter({"cli-help": 1, "service-one-shot": 1})
+workspace_uv = UvRuntime()
 
 
 class Refusal(ValueError):
@@ -392,19 +394,8 @@ def workspace(repository, target, source, short_temp, *, scratch):
         # The hosted runner home can carry ACLs that custody checks refuse.
         env["UV_PYTHON_INSTALL_DIR"] = str(scratch / "python")
         env["UV_MANAGED_PYTHON"] = "1"
-    subprocess.run(
-        [
-            "uv",
-            "sync",
-            "--project",
-            "packages/aitm-usage",
-            "--python",
-            "3.13.9",
-            "--locked",
-        ],
-        cwd=target,
-        env=env,
-        check=True,
+    workspace_uv.sync_locked_workspace(
+        target, Path("packages/aitm-usage"), "3.13.9", environment=env
     )
     return env, temp
 
