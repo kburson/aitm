@@ -244,6 +244,7 @@ class Ledger:
         observations = self.observations()
         holds = {}
         queue = []
+        infrastructure = []
         for request in self.requests():
             records = [
                 observation
@@ -287,6 +288,33 @@ class Ledger:
                     )
                     hold["stories"] = sorted(set(hold["stories"]) | {request["story"]})
                     hold["owners"] = sorted(set(hold["owners"]) | {request["owner"]})
+                latest_diagnostic = next(
+                    (
+                        (record, result)
+                        for record, result in reversed(results)
+                        if result["state"] != "pending"
+                    ),
+                    None,
+                )
+                if (
+                    latest_diagnostic
+                    and latest_diagnostic[1]["state"] == "infrastructure"
+                ):
+                    record, result = latest_diagnostic
+                    infrastructure.append(
+                        {
+                            "story": request["story"],
+                            "request": request["id"],
+                            "owner": request["owner"],
+                            "check": selector,
+                            "run": record["run"],
+                            "attempt": record["attempt"],
+                            "source": record["tested"],
+                            "reason": result.get(
+                                "reason", "native check did not complete"
+                            ),
+                        }
+                    )
                 if not any(result["state"] == "success" for _, result in results):
                     current = results[-1] if results else None
                     pending.append(
@@ -330,6 +358,7 @@ class Ledger:
         return {
             "hold": [item for id_, item in holds.items() if id_ not in cleared],
             "queue": queue,
+            "infrastructure": infrastructure,
         }
 
 

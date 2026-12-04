@@ -410,3 +410,43 @@ def test_unavailable_windows_report_preserves_verified_darwin_failure():
         "darwin-filesystem": {"state": "failure", "tests": ["fs::watch"]},
         "windows-wheel": {"state": "infrastructure", "reason": "unavailable archive"},
     }
+
+
+def test_prior_pass_does_not_hide_new_infrastructure_triage(tmp_path):
+    store = native.Ledger(tmp_path)
+    request = REQUEST | {"checks": ["darwin-filesystem"]}
+    store.register(request)
+    assessed = {
+        "run": RUN,
+        "attempt": 1,
+        "tested": TESTED,
+        "observed_at": "2026-12-04T06:27:02Z",
+        "checks": {"darwin-filesystem": {"state": "success", "tests": ["fs::watch"]}},
+    }
+    store.observe(request, assessed, ancestor=lambda *_: True)
+    later = assessed | {
+        "run": RUN + 1,
+        "observed_at": "2026-12-04T08:00:00Z",
+        "checks": {
+            "darwin-filesystem": {
+                "state": "infrastructure",
+                "reason": "runner unavailable",
+            }
+        },
+    }
+    store.observe(request, later, ancestor=lambda *_: True)
+    status = store.status(datetime(2026, 12, 5, tzinfo=UTC))
+    assert status["queue"] == []
+    assert status["infrastructure"] == [
+        {
+            "story": 878,
+            "request": REQUEST["id"],
+            "owner": "kburson",
+            "check": "darwin-filesystem",
+            "run": RUN + 1,
+            "attempt": 1,
+            "source": TESTED,
+            "reason": "runner unavailable",
+        },
+    ]
+    assert native.admitted(status, "ordinary")
