@@ -431,3 +431,16 @@ PR #952 delivered #943 at exact trunk
 reads use selected Git. Guard retains **113** rows, with 46 Git, 62
 filesystem and five process rows.
 [Delivery sign-off](../../../009/943/retro/delivery.md).
+
+PR #956 delivered #945 at exact trunk
+`dec13e1325b4b42320256fdb6aeef3e5bc1d8071`. Eight literal delivery
+proof queries use selected Git. Guard retains **105** rows, with 38
+Git, 62 filesystem and five process rows.
+[Delivery sign-off](../../../009/945/retro/delivery.md) ·
+[Exact legacy inventory](guard-residuals-956.json).
+
+Matched Linux evidence records 1,915 Core unit and 29 integration
+cases (1.49%), with 28 integration passes and one expected host
+skip, and 2,199 Usage unit and 140 integration cases. All 2,339 Usage
+cases passed. Both 92% unit floors passed.
+[Matched roster and timing](core-linux-duration-sample-956.json).

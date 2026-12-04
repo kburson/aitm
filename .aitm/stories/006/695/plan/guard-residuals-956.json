@@ -1,0 +1,715 @@
+{
+  "counts_by_area_and_family": {
+    "core": {
+      "filesystem": 17,
+      "git": 26
+    },
+    "tooling": {
+      "filesystem": 28,
+      "git": 6,
+      "process": 5
+    },
+    "usage": {
+      "filesystem": 17,
+      "git": 6
+    }
+  },
+  "counts_by_family": {
+    "filesystem": 62,
+    "git": 38,
+    "process": 5
+  },
+  "counts_by_path": {
+    ".github/workflows/effort-portability.yml": 1,
+    "Makefile": 2,
+    "packages/aitm-core/src/aitm_core/cli/deliver.py": 1,
+    "packages/aitm-core/src/aitm_core/cli/describe.py": 1,
+    "packages/aitm-core/src/aitm_core/cli/drafts.py": 1,
+    "packages/aitm-core/src/aitm_core/cli/lifecycle.py": 2,
+    "packages/aitm-core/src/aitm_core/cli/review_import.py": 3,
+    "packages/aitm-core/src/aitm_core/cli/setup.py": 4,
+    "packages/aitm-core/src/aitm_core/delivery/mutate.py": 1,
+    "packages/aitm-core/src/aitm_core/delivery/reconcile.py": 1,
+    "packages/aitm-core/src/aitm_core/delivery/transforms.py": 3,
+    "packages/aitm-core/src/aitm_core/delivery/trees.py": 3,
+    "packages/aitm-core/src/aitm_core/index/build.py": 1,
+    "packages/aitm-core/src/aitm_core/providers/identity.py": 2,
+    "packages/aitm-core/src/aitm_core/providers/local.py": 1,
+    "packages/aitm-core/src/aitm_core/rules/trips.py": 2,
+    "packages/aitm-core/src/aitm_core/setup/doctor.py": 2,
+    "packages/aitm-core/src/aitm_core/setup/hooks.py": 2,
+    "packages/aitm-core/src/aitm_core/setup/init.py": 2,
+    "packages/aitm-core/src/aitm_core/store/fetch.py": 3,
+    "packages/aitm-core/src/aitm_core/store/reconcile.py": 1,
+    "packages/aitm-core/src/aitm_core/store/repair.py": 3,
+    "packages/aitm-core/src/aitm_core/store/workspace.py": 1,
+    "packages/aitm-core/src/aitm_core/verification/receipts.py": 1,
+    "packages/aitm-core/src/aitm_core/verification/run.py": 2,
+    "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py": 7,
+    "packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py": 5,
+    "packages/aitm-usage/src/aitm_usage/effort/session_publication.py": 1,
+    "packages/aitm-usage/src/aitm_usage/install.py": 3,
+    "packages/aitm-usage/src/aitm_usage/monitor_control.py": 1,
+    "packages/aitm-usage/src/aitm_usage/pricing.py": 2,
+    "packages/aitm-usage/src/aitm_usage/service.py": 1,
+    "packages/aitm-usage/src/aitm_usage/supervisor.py": 3,
+    "tools/ci/category_sweep.py": 1,
+    "tools/ci/ci_fast_story_shadow.py": 6,
+    "tools/ci/ci_scheduled_shadow.py": 4,
+    "tools/ci/hosted_category_sweep.py": 3,
+    "tools/ci/path_map.py": 3,
+    "tools/ci/python_gate.py": 2,
+    "tools/ci/tia/working_tree_report.py": 2,
+    "tools/ci/verify_pr.py": 1,
+    "tools/qualification/isolated_grok_pilot.py": 12,
+    "tools/story_dashboard/evidence.py": 2
+  },
+  "remaining_rows": [
+    [
+      ".github/workflows/effort-portability.yml",
+      "fixtures/Run portable effort fixtures",
+      "git",
+      "75ecf652bc3f0779e1d6c793601b99a1e2d008cf0a9f3dc1750b99186307e71f"
+    ],
+    [
+      "Makefile",
+      "dashboard",
+      "git",
+      "c355434a52a1e29a868ba9f6b38acd8b47d16e235b11c528013490cdd59f2e8f"
+    ],
+    [
+      "Makefile",
+      "dashboard",
+      "git",
+      "c355434a52a1e29a868ba9f6b38acd8b47d16e235b11c528013490cdd59f2e8f"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/deliver.py",
+      "handle",
+      "filesystem",
+      "efda46635f0011bca63ddfe7e17b254652f1386a68da60a042a3837dd09cc680"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/describe.py",
+      "handle",
+      "filesystem",
+      "d893d3c959917621702d634ca1cdf9539f9bdb8f44aa956519df9aa4af00472c"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/drafts.py",
+      "_apply",
+      "filesystem",
+      "187e68ba8dfd43af9b02004b3c349c44e54f113de078c8d10ce2463e9c02c32c"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/lifecycle.py",
+      "_run",
+      "filesystem",
+      "7c03e6edac1c73f0940e8d63ecec7333fcdd3fb411966b0792d3a5b4d5bf9ae4"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/lifecycle.py",
+      "_run.implementation_head_is_current",
+      "git",
+      "304cd09e9347d33a05155a794ecf100cfc6c5fb6a4e8a913421b804858d4a4c2"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/review_import.py",
+      "_retained_review",
+      "filesystem",
+      "58c379428a4dcb05097164e1e9cd0aa827bbb5a613fe07fceba4b6c0e390d1c9"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/review_import.py",
+      "_retained_review",
+      "filesystem",
+      "92bc943fe37064fe9ab2b18a69a71235e6afea63c704c58940f13a39a47fb808"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/review_import.py",
+      "_retained_review",
+      "git",
+      "94f17d0dd59001eafe7da677485cb28b3fd6d76c57bb29fb9d82602d88e84692"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/setup.py",
+      "handle",
+      "filesystem",
+      "80ef5822704164458fcaea7d79d575e7848830b98671661920f4d988d08344fc"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/setup.py",
+      "handle",
+      "filesystem",
+      "962b30487eea16be048dbd61f4e7e65fd3bcbe37d3366f62992515da7694b6e9"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/setup.py",
+      "handle",
+      "git",
+      "bbd325e298f30b92c35b21077467eba110ed927f7f9d3a6991149750a8608d0f"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/cli/setup.py",
+      "handle",
+      "git",
+      "f1e4aa780c92e22f1791ac9a5d0d26b3295781d5660b045043e9a36825717b9c"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/mutate.py",
+      "_current_planning",
+      "git",
+      "b9e84070f67644225f95f332df21e43ef02c0bccec262eeb95549a862c8cceaf"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/reconcile.py",
+      "_fenced",
+      "git",
+      "855db7162128f7ee0f9686e965cd381091f3bc3b57adff2e2164f955a56ddea4"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/transforms.py",
+      "_construct",
+      "git",
+      "3a9894708d5cddb4cabcb50f92b0a3c24da68a6789adf1b682b8b6cdf5816b81"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/transforms.py",
+      "materialize_transformation",
+      "git",
+      "5d2b783ead44b8fe5471963e286d661405dae563aeb14e2bd02df8fd4d853d5d"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/transforms.py",
+      "materialize_transformation",
+      "git",
+      "c93870e4767cc3ed7daf0df7a9f96ee533c20b3e1d25d4e3add2cb94fac7621c"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/trees.py",
+      "isolated_objects",
+      "filesystem",
+      "5a10dc65ecf194d97565857506d602ffac2d0d07c9d6e56a3ae15c79957beb76"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/trees.py",
+      "isolated_objects",
+      "git",
+      "4795efe610f15d12b42e63c4de00adcf53b37d3130b9e84f804b9d64278ffc07"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/delivery/trees.py",
+      "isolated_objects",
+      "git",
+      "b12dbfa54250d18a4d1fae9f5076b3b19cfc924332075da67532f9048917432a"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/index/build.py",
+      "_changed_owners",
+      "git",
+      "cb07be6c1e0f685b2c81ba05e0bd72a90a038a7dfabe18ffe194a0d97fa234ba"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/providers/identity.py",
+      "IdentityAuthority._retained_observation",
+      "git",
+      "fcf0b558694a9414d90f0b1387146f44dc68256ec823bfa54a5823f2457c8f6a"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/providers/identity.py",
+      "IdentityAuthority._state",
+      "git",
+      "82c2ab7cbc1d44a05e610cfdc37e3c3c92c1276bdd56794d216a7303be016c76"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/providers/local.py",
+      "LocalBacklog._retained_intent",
+      "git",
+      "a174bb5df2a3fe533b993ebd813cb8099245ffab421fc91332ee78db05d7a232"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/rules/trips.py",
+      "admission_commit",
+      "git",
+      "d76a516769d9fe858c08cd7f2e7c937670ca764d2b6dda2db1695e51c893ff5d"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/rules/trips.py",
+      "stopped_custody_inputs",
+      "git",
+      "4e58617a6a8724ebe8e9ff990c282de47e2d8010c156066619ed20da31451200"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/setup/doctor.py",
+      "_diagnose_protection",
+      "filesystem",
+      "77aa26d7aef39929ffd60d8a7d3620ef4ea751b949cca7915af48b1c63ae1131"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/setup/doctor.py",
+      "doctor",
+      "filesystem",
+      "87671c7d70e6874eb2cec3451afb965519dd47f61846898557ca43abbc310236"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/setup/hooks.py",
+      "_hooks_directory",
+      "git",
+      "df5954037332f3ea1fbf100694f1a8ca2230242ef82951704eb1a178c8c78f72"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/setup/hooks.py",
+      "ignore_landing_commands",
+      "git",
+      "e69812cc08b73f6c0f9c20923774d3e9565286e500a272ff5d527d8ffe7f7472"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/setup/init.py",
+      "_record_installation",
+      "filesystem",
+      "8dca4e88e53de5dc2d7adf242af2f7bedbd1da3f7ed9835163d87fa331942c30"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/setup/init.py",
+      "resume_init",
+      "filesystem",
+      "359950633745e44ecdc61ed379f87135c58bdc5d8cdbacfb9dd8deaf4d4c3aa7"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/fetch.py",
+      "_ContinuityStore.append",
+      "git",
+      "1ecfea3733faa313745afc2112e9fac212af5a16827c6418664587cf4d5f50f5"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/fetch.py",
+      "_ContinuityStore.publish",
+      "git",
+      "198cd4dd7a203ac5430eb22d52c138aa6ee729edde9460eab186a14671bcc5bc"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/fetch.py",
+      "_write_ref",
+      "git",
+      "040be3bdbb237817d42e061cf69efc5f38345630437da1c4aecebc24e258a683"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/reconcile.py",
+      "reconcile",
+      "git",
+      "d5c9c8b02429594b0f6f077474e0719d4b7145f7a742c0879570f5a201d2a27c"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/repair.py",
+      "_receipt",
+      "git",
+      "eb14766b701bf93cb66fcf3c5a0506b0e75fcde39739434dc0d57445044cfae8"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/repair.py",
+      "apply_repair",
+      "git",
+      "b95601c868289f06a2d51be22c18eb5f65d1b5e212fdcd6755d6e0108cd97f6e"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/repair.py",
+      "apply_repair",
+      "git",
+      "bd0cba1f4c29bb2d16a871c5b2b8f20b190ce3e89e84813a1fad7ed08f530d95"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/store/workspace.py",
+      "Workspace.recover_binding",
+      "filesystem",
+      "6c54be8fdc1c892c22e94ce3926569a1196f5ab81882cb0a3a7c998fdcf79a4a"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/verification/receipts.py",
+      "VerificationReceipt.retain",
+      "filesystem",
+      "fdc9b8753e4ae875c19a0cf273282e230898388f9ed9fad500f8a8d3a07057df"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/verification/run.py",
+      "run_verification",
+      "filesystem",
+      "632f5ef6c04f125b9220540fb45a5aa23fd190c55d7e7af5a2dc2a5b8aa8d7b9"
+    ],
+    [
+      "packages/aitm-core/src/aitm_core/verification/run.py",
+      "run_verification",
+      "filesystem",
+      "cc3a43c25697817b2cf1b4c69aa8c0f7842fb0bfb8f344a826552a60bcd67484"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.check",
+      "filesystem",
+      "d029379caa4f10234e975123ddf1125701226dc83ecc898f0606021970ea505b"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.copy",
+      "filesystem",
+      "19816afd109b1345db22cea4c4bceae8934961f6d2e273e6ec4d8eb766647ded"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.copy",
+      "filesystem",
+      "2b54d4db1c237cfb824dc064caa36e9e16c48196cf06a025072b3c6a8087ef94"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.copy",
+      "filesystem",
+      "7af041793dd5731c84f7433366cd5930a1802b2e6bf065e98b6dbe3cdcf3de7e"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.copy",
+      "filesystem",
+      "d71c89717c32d5e922d4b41cbce6b72898bc1d78f556f16b7b40c8310c9c689e"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.copy",
+      "filesystem",
+      "e8a57c7ec42209c74c462ec84f9c5d2e1198ac853fd896a88b99384463aa17c3"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "_OpenedExecutable.copy",
+      "filesystem",
+      "e986c275092de9a46500197d63785403cfdccbaa2a97972c04eb4b3cec44b0fb"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py",
+      "_remote_tip",
+      "git",
+      "c5e18d1cff2dc73ba45a0d1f4cac8d1fae9c3a6fad1b12bc005a08b501ec6470"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py",
+      "_require_ancestor",
+      "git",
+      "2a0f90aef5e207eeab467ea105e24315ea7748360e8baa8a0792a26c672efc4d"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py",
+      "prepare_report_registration",
+      "git",
+      "4d1c49c1a624993911c09cf53f22a3704e53d072f4cf9aff8bb360501c5c5483"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py",
+      "publish_pinned_report",
+      "git",
+      "4d1c49c1a624993911c09cf53f22a3704e53d072f4cf9aff8bb360501c5c5483"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/effort/pinned_publication.py",
+      "publish_pinned_report",
+      "git",
+      "ca434d4909c9143a66a59bf9bf313fc85d7178473bdd3fd3c2281e36516e2981"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/effort/session_publication.py",
+      "_read",
+      "git",
+      "ed823ee8dee07d7346d79642735312d29b42c241898b7e5cf15013634405181a"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/install.py",
+      "_prepare",
+      "filesystem",
+      "f7a5c1c8204ca1f0a6ce61ce28afbf9a8372982d58a50ddf911d77b1f7c7f819"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/install.py",
+      "prune_version",
+      "filesystem",
+      "28be2ec7e281411ea9dbad4f97a3d8d5e2f838fae12ebb20a091d452442c826d"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/install.py",
+      "prune_version",
+      "filesystem",
+      "a5669a3a1ce5d6bf19fdaacf78c863a547b54416e3c2100de4277c4759f3c6f9"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/monitor_control.py",
+      "_owner_document",
+      "filesystem",
+      "7ba48c553c35b56bebd4fe9628db8cf74f000b4793dbf67d7a2fb06cb635c46b"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/pricing.py",
+      "load_monitor_rate_card",
+      "filesystem",
+      "5e7d3bde9cf4ad03dc323121ea25c05f3381c5c014cbc9d2cc2bd76a9de78099"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/pricing.py",
+      "load_rate_card",
+      "filesystem",
+      "3b1c43cc58f33cd9915558c4f1958c591613234b2b16de89768c711fc0c2442b"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/service.py",
+      "_abandoned_publications",
+      "filesystem",
+      "a2e23aee4384974382c7f534e06cea01d4f389524c0744c361f2158545146cc0"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/supervisor.py",
+      "_own_child",
+      "filesystem",
+      "aa118d66b179fddafc9ce638fc296917115ad767d45ce984422acbf112956a2f"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/supervisor.py",
+      "_remove",
+      "filesystem",
+      "0393beeadf45a80402631df01bffbfd45052f22a8df9352aac675bc7e220a75e"
+    ],
+    [
+      "packages/aitm-usage/src/aitm_usage/supervisor.py",
+      "_remove",
+      "filesystem",
+      "61dd5ed28aad6c8a671a158ff09cd2647ac4e92308a011e4305b0a1ecc445a54"
+    ],
+    [
+      "tools/ci/category_sweep.py",
+      "workspace",
+      "process",
+      "deeda9d1860b719b191cbcb9036b0f1d2f4ac7573483e9639f037da143b76e36"
+    ],
+    [
+      "tools/ci/ci_fast_story_shadow.py",
+      "collect_or_execute",
+      "filesystem",
+      "e506d5ab1d4faa0cd284b5c6d1e93f2e58e85c7e3b5bd647cdd163d7e7c6c7b4"
+    ],
+    [
+      "tools/ci/ci_fast_story_shadow.py",
+      "execute",
+      "filesystem",
+      "22fb59cf741c7cf9388e5e95b4cd6c43e2671a90368d0f8e88bef1a455c7135c"
+    ],
+    [
+      "tools/ci/ci_fast_story_shadow.py",
+      "execute",
+      "process",
+      "04f4db54b1a318bfa6cfc9146cd3f0f13817cff74da1a55bcfcb370b7cd570b7"
+    ],
+    [
+      "tools/ci/ci_fast_story_shadow.py",
+      "git",
+      "git",
+      "7f2ea1a768103b3328638033776512b992a9545bdaaa589231376254ec4b0871"
+    ],
+    [
+      "tools/ci/ci_fast_story_shadow.py",
+      "git",
+      "process",
+      "7f2ea1a768103b3328638033776512b992a9545bdaaa589231376254ec4b0871"
+    ],
+    [
+      "tools/ci/ci_fast_story_shadow.py",
+      "main",
+      "filesystem",
+      "59728431878d02015ac9c30f10bf954550053e31567dacaf45568c5bd61a5af3"
+    ],
+    [
+      "tools/ci/ci_scheduled_shadow.py",
+      "emit",
+      "filesystem",
+      "0dc727d5cfa06b13e494106877db67d0f533cee574d0629cc03c7cc78f0a0542"
+    ],
+    [
+      "tools/ci/ci_scheduled_shadow.py",
+      "emit",
+      "filesystem",
+      "3dd22827f1b49931639b01aaf899426f9b2f4ee228225d3f08c4fc2a62054eac"
+    ],
+    [
+      "tools/ci/ci_scheduled_shadow.py",
+      "verify_artifact",
+      "filesystem",
+      "19b9b1240e8019b1effbe723b16cbc60921f7a433370d499ccb949bd49392c77"
+    ],
+    [
+      "tools/ci/ci_scheduled_shadow.py",
+      "verify_artifact",
+      "filesystem",
+      "4f8259d85150da23dda1f381317e5c87767442fb0d78b69b0f8a1ba4dd70e19a"
+    ],
+    [
+      "tools/ci/hosted_category_sweep.py",
+      "execute",
+      "filesystem",
+      "5ff22ed87e25b15785a3dccc081668638dc679d1bbc24925c60d1c258cc94b92"
+    ],
+    [
+      "tools/ci/hosted_category_sweep.py",
+      "execute",
+      "filesystem",
+      "f247536d2d6ae56c7da046f9cb131d2b6c003bbc0e3c5c09c7fa2bc30484ec75"
+    ],
+    [
+      "tools/ci/hosted_category_sweep.py",
+      "main",
+      "filesystem",
+      "6c87b36219ef6ca4f083ef9f1584496a6db6a01d98b5e4ca6935239524236978"
+    ],
+    [
+      "tools/ci/path_map.py",
+      "main",
+      "filesystem",
+      "6c97cd30fa9add220af1a2955a6efa505b3f641e875e0a4c06138e3ab479bfe7"
+    ],
+    [
+      "tools/ci/path_map.py",
+      "main",
+      "filesystem",
+      "8d40d3d67ff80932406fc4f93782ab38f4c59934da8cbc5f7713119f71804e7c"
+    ],
+    [
+      "tools/ci/path_map.py",
+      "main",
+      "filesystem",
+      "e2ac332ebc56755fa9d160cc042f269aa0c52326f4e5e6150e3109736925c73c"
+    ],
+    [
+      "tools/ci/python_gate.py",
+      "_read",
+      "filesystem",
+      "197f634253eacf9176bc22dd68e4385c01970f0206bd4142d951eaee987aaed6"
+    ],
+    [
+      "tools/ci/python_gate.py",
+      "main",
+      "filesystem",
+      "4ea42a506865a16b645ff6b3b3449cba69d084661f74c31e4a42defe475f2e3e"
+    ],
+    [
+      "tools/ci/tia/working_tree_report.py",
+      "_consumer_reason",
+      "filesystem",
+      "7925e5b5a51421034e19985e87725b0f6f38ddee7dbf5a177c6649280311cb4c"
+    ],
+    [
+      "tools/ci/tia/working_tree_report.py",
+      "_pinned_ids",
+      "filesystem",
+      "6c2455379526e52f967b6f814bd700ebe7a54324b5e4153e89fc2b45a2279086"
+    ],
+    [
+      "tools/ci/verify_pr.py",
+      "main",
+      "filesystem",
+      "32c8ec8d33343d564053cdbe8964debef76f434e7d350576f941ae4b9031353e"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_capture",
+      "filesystem",
+      "0677f8fe19f0338eb5888e5419de015a1ba4f6e4468bd3e8341dab909bffaf53"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_capture",
+      "filesystem",
+      "42e2b9cbba7f8f4bb754ba62c1ec5d34b1669f76d1bcd54a35a765602235d243"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_pilot",
+      "filesystem",
+      "632f5ef6c04f125b9220540fb45a5aa23fd190c55d7e7af5a2dc2a5b8aa8d7b9"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_prove",
+      "filesystem",
+      "2174433aad0e23ec4bdeca78c24f270cf0906dc0783f2ea2f26776d6d4254c50"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_read_login",
+      "filesystem",
+      "f429f77b0a6dd1da09bf3457478bd7798639fa07fba004b0875a4639f05c8d33"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_read_login",
+      "filesystem",
+      "f77836e7ed347b8dc5167c144da3a34587dd14bf4a32f0f85eec0d4084fb9649"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_source_binding",
+      "filesystem",
+      "7f2fc2241e91002fb0932e269a4cc2e4cf13ab78db33c5bf314efc8c8cd9568a"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_source_binding",
+      "filesystem",
+      "aa23f6b454fe756829cc3b179e90f3968e08c7207f66803e8d021405139efff6"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_source_binding",
+      "git",
+      "13ca3959f2fa524059bad5e113a7162a5e26d118b540a715f61fe9a90242df14"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_source_binding",
+      "git",
+      "de28752e4513a834c232af6cc9c8f52cde56bbdb02080cb74a8cbe45b4b82bd5"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_source_binding",
+      "process",
+      "13ca3959f2fa524059bad5e113a7162a5e26d118b540a715f61fe9a90242df14"
+    ],
+    [
+      "tools/qualification/isolated_grok_pilot.py",
+      "_source_binding",
+      "process",
+      "de28752e4513a834c232af6cc9c8f52cde56bbdb02080cb74a8cbe45b4b82bd5"
+    ],
+    [
+      "tools/story_dashboard/evidence.py",
+      "_local_bytes",
+      "filesystem",
+      "d7e80ecde2e77afd563c28f15335d424d3d0efbf181db7ffa3f7459b3d6445ab"
+    ],
+    [
+      "tools/story_dashboard/evidence.py",
+      "_local_bytes",
+      "filesystem",
+      "da46bad84b0223ee0ad475917eaf30981f7d1e008fbd272e9da95a3ba43ed27a"
+    ]
+  ],
+  "row_columns": [
+    "repository_path",
+    "symbol",
+    "family",
+    "fingerprint"
+  ],
+  "source": {
+    "commit": "dec13e1325b4b42320256fdb6aeef3e5bc1d8071",
+    "tree": "fb3fb11fe998c95a7c97e758965cd58e0ddc52b1"
+  },
+  "verification": {
+    "legacy_rows": 105,
+    "policy_sha256": "fb018a5dd47ce2b2b23a3f8186496e040e78eda23e854ae55702ada7a2bbb700",
+    "source_path": "tools/ci/external_call_policy.json",
+    "unique_fingerprints": 99
+  }
+}
