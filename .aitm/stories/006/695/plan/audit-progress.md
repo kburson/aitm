@@ -525,3 +525,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#985](https://github.com/kburson/aitm/issues/985). Retire two managed-delivery Git observations through selected routes, preserving exact remote planning bytes, clone-common directory and fence facts. Use disposable file remote and retain fake decision tests.
 
 [#986](https://github.com/kburson/aitm/issues/986). Select the verifier output-file write and preserve exact UTF-8 bytes, stdout and pass/hold behavior. Retire one filesystem fingerprint without changing trust controls.
+
+[#987](https://github.com/kburson/aitm/issues/987). Select exact local Git ref and tree observations for lifecycle implementation source revalidation and retained publication recovery. Preserve all checked and refused outcomes. Retires two Git fingerprints.
