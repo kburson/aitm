@@ -166,3 +166,18 @@ cases, all 2,337 successful. Both at-least-92% unit floors held.
 and [signed Usage CI](https://github.com/kburson/aitm/actions/runs/47286682013).
 [#908](https://github.com/kburson/aitm/issues/908) owns the product
 shard filesystem custody scope.
+
+PR #907 delivered #906 at exact trunk
+`e4672a3ab0ccdc5cfce85de2d76f4fe0ccdbdb5c`. Two exact history queries
+now belong to the selected Core Repository. The guard retains **197**
+rows, with 64 Git, 126 filesystem and seven process rows.
+[Delivery sign-off](../../../009/906/retro/delivery.md).
+
+The matched Linux checkpoint on tree
+`a014d3ed21f5b50b577f29d403b33d1a2a5099a0` recorded 1,896 Core unit
+and 29 integration IDs (1.51% integration), and 2,197 Usage unit and
+140 integration IDs (all 2,337 passed). Both unit floors held.
+All 29 Core integration IDs joined to their authenticated worker
+reports and JUnit timings. Twenty-eight passed and the expected
+macOS containment case skipped on Linux.
+[Matched timing, roster and artifact digests](core-linux-duration-sample-907.json).

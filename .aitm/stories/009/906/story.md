@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 906
 title: "[External adapters C05 follow-up] Route publication replay history through the selected repository"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/906"
 parent: 695
 children: []
