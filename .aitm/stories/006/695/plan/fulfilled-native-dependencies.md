@@ -85,3 +85,13 @@ retain planning receipt, linked PR, Project Done and native subissue evidence.
 | [#951](https://github.com/kburson/aitm/issues/951) | [#972](https://github.com/kburson/aitm/pull/972) | [Done receipt](../../../009/951/retro/delivery.md) |
 | [#953](https://github.com/kburson/aitm/issues/953) | [#977](https://github.com/kburson/aitm/pull/977) | [Done receipt](../../../009/953/retro/delivery.md) |
 | [#954](https://github.com/kburson/aitm/issues/954) | [#981](https://github.com/kburson/aitm/pull/981) | [Done receipt](../../../009/954/retro/delivery.md) |
+
+## Capacity checkpoint, 2026-12-04 10:24 UTC
+
+The native list had 98 entries. These completed children
+retain planning receipt, linked PR, Project Done and native subissue evidence.
+
+| Completed child | Linked PR | Planning evidence |
+| --- | --- | --- |
+| [#955](https://github.com/kburson/aitm/issues/955) | [#984](https://github.com/kburson/aitm/pull/984) | [Done receipt](../../../009/955/retro/delivery.md) |
+| [#957](https://github.com/kburson/aitm/issues/957) | [#988](https://github.com/kburson/aitm/pull/988) | [Done receipt](../../../009/957/retro/delivery.md) |
