@@ -1368,6 +1368,7 @@ packages/aitm-usage/tests/test_monitor_control.py::test_legacy_global_state_and_
 packages/aitm-usage/tests/test_monitor_control.py::test_legacy_global_state_and_monitor_project_flags_cannot_mix[args1]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_control.py::test_monitor_cli_queues_capture_exactly_once_and_status_reads_it	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_control.py::test_normal_cli_reports_durable_application_and_retries_after_cleanup	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_owner_document_enforces_read_limit_through_selected_filesystem	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_control.py::test_pending_commands_keep_enqueue_order_when_request_ids_sort_backwards	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_control.py::test_project_cli_rejects_unsafe_or_untyped_owner_config[duplicate]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_control.py::test_project_cli_rejects_unsafe_or_untyped_owner_config[extra]	fast-unit	yes	yes
@@ -2231,6 +2232,7 @@ packages/aitm-usage/tests/test_scopes.py::test_same_stream_binding_generations_f
 packages/aitm-usage/tests/test_scopes.py::test_same_stream_binding_generations_follow_proven_order[1-30-conflict]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scopes.py::test_same_stream_binding_generations_follow_proven_order[3-10-conflict]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scopes.py::test_scope_correction_preserves_prior_view_and_final_receipts	fast-unit	yes	yes
+packages/aitm-usage/tests/test_service.py::test_abandoned_publications_counts_names_under_existing_mutex	fast-unit	yes	yes
 packages/aitm-usage/tests/test_service.py::test_anchor_route_retry_after_private_attestation_interruption	fast-unit	yes	yes
 packages/aitm-usage/tests/test_service.py::test_anchor_staging_retry_requires_a_matching_receipt_and_effect	fast-unit	yes	yes
 packages/aitm-usage/tests/test_service.py::test_claude_quota_still_requires_native_same_segment_owner[False]	fast-unit	yes	yes

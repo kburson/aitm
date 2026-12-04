@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -471,10 +470,11 @@ class _AnchorConfig:
 
 def _owner_document(path: Path) -> dict:
     path = _project_path(path)
-    identities = _validated_path(path, directory=False)
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as handle:
-        pin = _PinnedPath(path, fd, False, identities)
+    filesystem = _filesystem
+    identities = _validated_path(path, directory=False, filesystem=filesystem)
+    fd = filesystem.open_read_path(path)
+    with filesystem.reader(fd) as handle:
+        pin = _PinnedPath(path, fd, False, identities, filesystem)
         pin.check()
         raw = handle.read(MAX_COMMAND_BYTES + 1)
         pin.check()

@@ -115,6 +115,32 @@ def test_exact_enqueues_from_concurrent_producers_converge(inbox_policy):
         assert list(monitor.iter_pending(locked)) == [command]
 
 
+def test_owner_document_enforces_read_limit_through_selected_filesystem(monkeypatch):
+    path = Path("/fixture/private-config.json")
+    maximum = monitor_control.MAX_COMMAND_BYTES
+    stream = Mock(wraps=BytesIO(b" " * (maximum + 1)))
+    filesystem = Mock()
+    filesystem.open_read_path.return_value = 7
+    filesystem.reader.return_value = nullcontext(stream)
+    validate = Mock(return_value=((1, 2),))
+    pin = Mock()
+    pinned = Mock(return_value=pin)
+    monkeypatch.setattr(monitor_control, "_filesystem", filesystem)
+    monkeypatch.setattr(monitor_control, "_validated_path", validate)
+    monkeypatch.setattr(monitor_control, "_PinnedPath", pinned)
+    with pytest.raises(
+        ValueError, match="Monitor configuration exceeds its size limit"
+    ):
+        monitor_control._owner_document(path)
+
+    validate.assert_called_once_with(path, directory=False, filesystem=filesystem)
+    filesystem.open_read_path.assert_called_once_with(path)
+    filesystem.reader.assert_called_once_with(7)
+    pinned.assert_called_once_with(path, 7, False, validate.return_value, filesystem)
+    stream.read.assert_called_once_with(maximum + 1)
+    assert pin.check.call_count == 2
+
+
 @pytest.mark.parametrize(
     "unsafe", ["mode", "symlink", "hardlink", "duplicate", "extra"]
 )
@@ -140,19 +166,10 @@ def test_project_cli_rejects_unsafe_or_untyped_owner_config(
     if observed:
         monitor = Mock()
         pin = Mock()
-        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-        open_file = Mock(return_value=7)
-        monkeypatch.setattr(
-            monitor_control,
-            "os",
-            SimpleNamespace(
-                O_RDONLY=os.O_RDONLY,
-                O_NOFOLLOW=os.O_NOFOLLOW,
-                O_NONBLOCK=os.O_NONBLOCK,
-                open=open_file,
-                fdopen=lambda fd, mode: BytesIO(raw.encode()),
-            ),
-        )
+        filesystem = Mock(wraps=ledger._filesystem)
+        filesystem.open_read_path.return_value = 7
+        filesystem.reader.side_effect = lambda _: BytesIO(raw.encode())
+        monkeypatch.setattr(monitor_control, "_filesystem", filesystem)
         if unsafe_metadata:
             uid = 501
             paths = dict.fromkeys(config.parents, stat.S_IFDIR | 0o700)
@@ -169,14 +186,12 @@ def test_project_cli_rejects_unsafe_or_untyped_owner_config(
                 return ObservedConfig(ledger._project_path(path))
 
             monkeypatch.setattr(monitor_control, "_project_path", observed_path)
-            filesystem = Mock(wraps=ledger._filesystem)
             filesystem.effective_uid.return_value = uid
             filesystem.check_acl.return_value = None
-            monkeypatch.setattr(ledger, "_filesystem", filesystem)
         else:
             monkeypatch.setattr(monitor_control, "_project_path", lambda path: path)
             monkeypatch.setattr(
-                monitor_control, "_validated_path", lambda path, *, directory: ()
+                monitor_control, "_validated_path", lambda path, **_: ()
             )
         monkeypatch.setattr(monitor_control, "_PinnedPath", lambda *args: pin)
         monkeypatch.setattr(monitor_control, "ControlInbox", monitor)
@@ -195,11 +210,11 @@ def test_project_cli_rejects_unsafe_or_untyped_owner_config(
     assert str(config) not in output.out + output.err
     assert private_state not in output.out + output.err
     if check_shape:
-        open_file.assert_called_once_with(config, flags)
+        filesystem.open_read_path.assert_called_once_with(config)
         assert pin.check.call_count == 2
         monitor.assert_not_called()
     elif unsafe_metadata:
-        open_file.assert_not_called()
+        filesystem.open_read_path.assert_not_called()
         monitor.assert_not_called()
     else:
         assert not monitor.root.exists()
