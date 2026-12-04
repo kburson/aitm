@@ -24,6 +24,7 @@ from aitm_core.cli import (
 from aitm_core.cli.app import build_cli
 from aitm_core.delivery import trees
 from aitm_core.setup import init
+from aitm_core.store.objects import GitRuntimeProfile, Repository
 from tests.support.c07 import DEFAULT, PLANNING
 from tests.support.c34 import CapturedRepository
 
@@ -32,6 +33,10 @@ VERIFICATION = "refs/heads/verification"
 
 
 class ReplayRepository(CapturedRepository):
+    profile = GitRuntimeProfile()
+    delivery_object_directory = Repository.delivery_object_directory
+    initialize_bare_object_store = Repository.initialize_bare_object_store
+
     def __init__(self, root):
         super().__init__(root)
         self.reflog = []
@@ -140,11 +145,12 @@ def replay_commands(monkeypatch):
             views[key] = repo if repo.ref == ref else repo.at_ref(ref)
         return views[key]
 
-    def scratch(path, ref):
+    def scratch(path, ref, *, profile):
         assert ref == SCRATCH
         (caller,) = (
             repo for repo in repositories.values() if path in repo.scratch_roots
         )
+        assert profile is caller.profile
         view = caller.at_ref(ref)
         view.directory = path
         return view
