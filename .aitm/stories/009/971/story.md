@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 971
 title: "[External adapters C05 follow-up] Select filesystem for bounded dashboard evidence reads"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/971"
 parent: 695
 children: []
