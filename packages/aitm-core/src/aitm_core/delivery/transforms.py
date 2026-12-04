@@ -235,7 +235,7 @@ ApprovalObserver = Callable[[TransformationPlan], ApprovalObservation | None]
 
 def _current_target(repo: Repository, inputs: TransformInputs) -> None:
     ref = inputs.target.ref
-    repo._git("check-ref-format", ref)
+    repo.validate_ref_name(ref)
     actual = repo._run("show-ref", "--verify", "--hash", ref)
     if (
         repo._run("symbolic-ref", "-q", ref).returncode != 1

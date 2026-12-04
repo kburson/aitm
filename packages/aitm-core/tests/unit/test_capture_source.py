@@ -20,6 +20,7 @@ from aitm_core.models.config import CommittedConfig
 from aitm_core.models.verification import CapturedInput, CaptureManifest
 from aitm_core.store import workspace_filesystem
 from aitm_core.store.backend import Snapshot
+from aitm_core.store.objects import Repository
 from aitm_core.verification import capture
 from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, settings_at
 from tests.support.c07 import installation as installed_at
@@ -49,6 +50,8 @@ DIFF = (
 
 
 class CaptureRepository:
+    validate_ref_name = Repository.validate_ref_name
+
     ref = PLANNING
 
     def __init__(self):

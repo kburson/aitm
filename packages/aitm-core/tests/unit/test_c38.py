@@ -50,6 +50,7 @@ from aitm_core.store.backend import (
     evaluate_operation,
 )
 from aitm_core.store.continuity import ContinuityStatus
+from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import BindingConflict, BindRequest, Workspace
 from aitm_core.verification import capture
 from aitm_core.verification.guards import (
@@ -242,6 +243,8 @@ def test_c38_uses_authoritative_implementers_from_every_generation(review, defec
 
 class ReviewStore:
     """Seed exact workflow inputs and retain the production operation's writes."""
+
+    validate_ref_name = Repository.validate_ref_name
 
     ref = PLANNING
 

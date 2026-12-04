@@ -152,7 +152,7 @@ class Repository:
         object.__setattr__(self, "root", self.root.resolve())
         if not self.ref.startswith("refs/heads/"):
             raise ValueError("planning target must be a fully qualified local branch")
-        self._git("check-ref-format", self.ref)
+        self.validate_ref_name(self.ref)
         discovery = self._git(
             "rev-parse",
             "--show-object-format",

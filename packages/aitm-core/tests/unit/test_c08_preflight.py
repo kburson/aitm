@@ -14,6 +14,7 @@ from aitm_core.models.common import (
     StoreAnchor,
 )
 from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.store.installation import Installation
 
 PIN = Snapshot("fixture-store", "a" * 40, "b" * 40)
 CONTENT = "c" * 64
@@ -283,7 +284,7 @@ def test_installation_coordinates_refuse_ambiguous_or_unowned_input(raw, message
 def test_installed_policy_uses_c07_coordinates_and_preserves_anchor():
     repo = SimpleNamespace(
         ref="refs/heads/planning",
-        _git=lambda *args: b"",
+        validate_ref_name=lambda ref: None,
         _oid=lambda value: value,
     )
     store = StoreAnchor(
@@ -383,3 +384,31 @@ def test_explicit_refresh_reports_mutation_preflight_publication(
     mutation = services.prepare_mutation(prepared.anchor, operation(), PIN)
     assert result.local is mutation.outcome is outcome
     assert result.publication is mutation.publication is publication
+
+
+def test_installation_selects_native_ref_validation_port():
+    validated = []
+    repo = SimpleNamespace(
+        ref="refs/heads/planning",
+        _oid=lambda ref: ref,
+        validate_ref_name=validated.append,
+    )
+    anchor = SimpleNamespace(
+        planning_ref=repo.ref, code_default_ref="refs/heads/trunk", root_commit="a" * 40
+    )
+    Installation(
+        repo,
+        anchor,
+        "example/code",
+        "example/planning",
+        None,
+        "fixture",
+        code_remote="origin",
+        code_remote_ref="refs/heads/feature",
+    )
+
+    assert validated == [
+        "refs/heads/trunk",
+        "refs/heads/feature",
+        "refs/remotes/origin/HEAD",
+    ]

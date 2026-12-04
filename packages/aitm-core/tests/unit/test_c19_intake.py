@@ -15,6 +15,7 @@ from aitm_core.models.events import EventActor
 from aitm_core.models.operations import OperationOwner, story_event_path
 from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.git_backend import _Record, _record_path
+from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
 from tests.support.c07 import PLANNING, installation
 from tests.unit.test_c15 import graduated
@@ -29,6 +30,8 @@ DRAFT_TREE = "d" * 40
 
 class DraftObjects:
     """Pin a Git tree, its documents, and the origins of retained receipts."""
+
+    validate_ref_name = Repository.validate_ref_name
 
     ref = PLANNING
     snapshot = Snapshot("fixture-store", "1" * 40, "2" * 40)

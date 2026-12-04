@@ -21,6 +21,8 @@ REMOTE = "planning-remote"
 
 
 class RepositoryFacts:
+    validate_ref_name = Repository.validate_ref_name
+
     ref = PLANNING
     oid_length = 40
     _oid = Repository._oid
