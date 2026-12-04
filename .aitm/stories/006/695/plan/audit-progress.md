@@ -468,3 +468,9 @@ passing. Both 92% unit floors pass.
 [Matched roster and timing](core-linux-duration-sample-959.json).
 
 [#966](https://github.com/kburson/aitm/issues/966). Retire four exact configured-remote, symbolic default and CLI policy or workflow calls. Preserve trusted text and local discovery semantics.
+
+PR #963 delivered corrected #948 at exact trunk
+`4dbcc74d5477ccb6c21e0e016594b738edfba8fa`. Selected installer staging
+and held-descriptor prune preserve exact directory custody. Guard
+retains **96** rows, with 36 Git, 57 filesystem and three process rows.
+[Delivery sign-off](../../../009/948/retro/delivery.md).
