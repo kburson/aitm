@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 879
 title: "[Toolkit] Track deferred platform validation in story delivery"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/879"
 children: []
 blocking: []
