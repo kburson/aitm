@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 868
 title: "[External adapters C04 observer follow-up] Qualify hosted macOS Git descendant accounting"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/868"
 parent: 694
 children: []
@@ -29,3 +29,5 @@ on Apple Git 2.50.1 observed 59 continuous events including four Git
 image execs from two invocations, and a Git image after the parent exited.
 This establishes a candidate observation route. It does not establish the
 full suite counts or qualify the combined cap.
+
+[Delivery PR #869](https://github.com/kburson/aitm/pull/869).
