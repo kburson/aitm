@@ -16,6 +16,18 @@ Exact trunk `0dd69077c7d9da3914bbf8e597e9d58dda757e9a` and tree `d7cb4a27f603be2
 | G11 | 2.51.2 | 9 | `4d56eb329d3ecc46e0186fd23854fe913079606b5f2e2a6b705b0af7cc6710ac` |
 | R02 | 2.43.0 | 5 | `dbd2e4621feed8e221d0d336ae1933193f2d59644f3ef6df6d76db2b81b19513` |
 
-The exact Windows Server 2025 wheel and NTFS workflow passed with Git 2.56.1.windows.1. Receipt SHA-256 `a6a0237951bf10cf6d23e6ecb933419578f785841e8abc64756482128405383e`. [Windows workflow](https://github.com/kburson/aitm/actions/runs/47249366956)
+The exact Windows Server 2025 wheel and NTFS workflow passed with Git 2.56.1.windows.1 and nine observed NTFS starts. Receipt SHA-256 `a6a0237951bf10cf6d23e6ecb933419578f785841e8abc64756482128405383e`. [Windows workflow](https://github.com/kburson/aitm/actions/runs/47249366956)
 
 The prior matched-source aggregate accounted for at least 123 starts against a maximum of 100. The prior macOS results remain diagnostic. The local host has SIP enabled and no authorized privileged observer. No complete macOS descendant observation is available for this trunk. The combined gate remains open. [Prior matrix](latest-witness-matrix.md) · [Mac observer probe](apple-observer-probe.md)
+
+## Linux workflow tests
+
+The exact same trunk passed 4,891 fake-backed workflow tests with zero Git starts and zero failed execs, including collection, setup, call, teardown and descendants. Core used the unit tree. The other suites used the exact eligible Linux fast/slow unit IDs.
+
+| Suite | Tests passed | Receipt SHA-256 |
+| --- | ---: | --- |
+| Core | 1,891 | `558c785ba83ffe5764c02ebd0759dbaa7381f45e22447df7fcf93409f510133e` |
+| Usage | 2,187 | `b133623c26e3d5f3a06101aa8fb82d5c1701ade3b0a59da4164188915ae90881` |
+| CI | 728 | `821b3648e29472ee6286b7ca6061f86fa931af5dcfc09fc32b3aeda4a6cecb08` |
+| Board | 43 | `6cc110700f51198c7b9af42940e3625f7a629dc56f0e691f562a9aa1d9b0cb4c` |
+| Dashboard | 42 | `35a36bed3e513f7d2ba464cae1892c7c1382ceac5243bb7a6c162571d3038ac2` |
