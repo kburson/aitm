@@ -16,6 +16,7 @@ from typing import Protocol
 
 from ci_advisory import REPO, REPOSITORY_ID, TARGET
 from path_map import TrustedGit
+from pytest_launcher import PytestOptions, PytestRuntime
 from python_gate import _outcomes
 from verify_pr import (
     EvidenceGitHub,
@@ -266,37 +267,34 @@ def source_digest(root):
     return result.hexdigest()
 
 
-def collect_or_execute(root, cwd, scratch, python, environment, name, args):
+def collect_or_execute(
+    root, cwd, scratch, python, environment, name, targets, *, collect
+):
     output = scratch / f"{name}.json"
     env = {
         **environment,
         "PYTHONPATH": f"{root / 'tools/ci'}:{cwd / PRODUCT / 'src'}",
-        "AITM_CI_PYTEST_EVIDENCE": str(output),
         "AITM_CI_CHILD_EVIDENCE": "1",
     }
-    command = subprocess.run(
-        [
-            str(python),
-            "-m",
-            "pytest",
-            "-c",
-            str(cwd / PRODUCT / "pyproject.toml"),
-            "--rootdir",
-            str(cwd),
-            "-p",
-            "pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "--basetemp",
-            str(scratch.parent / "fixtures" / name),
-            "--tb=long",
-            "-q",
-            *args,
-        ],
+    pytest = PytestRuntime(
+        root=cwd,
+        observer="pytest_evidence",
+        config=cwd / PRODUCT / "pyproject.toml",
         cwd=cwd,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        executable=python,
+    )
+    invoke = pytest.collect if collect else pytest.run
+    command = invoke(
+        targets,
+        output,
+        options=PytestOptions(
+            fixtures=scratch.parent / "fixtures" / name,
+            traceback="long",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        ),
+        environment=env,
     )
     if command.returncode or name == "selected":
         print(command.stdout.decode(errors="replace"), end="", flush=True)
@@ -360,7 +358,7 @@ def execute(root, work, tested):
     python = work / "venv/bin/python"
     receipts = work / "receipts"
     trusted = collect_or_execute(
-        root, root, receipts, python, env, "trusted", ("--collect-only", *PROFILES)
+        root, root, receipts, python, env, "trusted", PROFILES, collect=True
     )
     tested_inventory = collect_or_execute(
         root,
@@ -369,7 +367,8 @@ def execute(root, work, tested):
         python,
         env,
         "tested",
-        ("--collect-only", *PROFILES),
+        PROFILES,
+        collect=True,
     )
     inventory = collection(trusted)
     require(
@@ -380,7 +379,9 @@ def execute(root, work, tested):
     mandatory = set(policy["required_tests"]) | {CLI}
     chosen = [row for row in inventory if row in mandatory]
     require(set(chosen) == mandatory, "mandatory inventory incomplete")
-    raw = collect_or_execute(root, candidate, receipts, python, env, "selected", chosen)
+    raw = collect_or_execute(
+        root, candidate, receipts, python, env, "selected", chosen, collect=False
+    )
     outcomes = phase_evidence(raw, chosen, policy["required_children"])
     require(
         source_digest(candidate) == before, "tested source mutated during execution"

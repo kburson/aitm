@@ -20,6 +20,7 @@ class PytestOptions:
     selection_file: Path | None = None
     expression: str | None = None
     verbose: bool = False
+    traceback: str | None = None
     stdout: int | IO[bytes] | IO[str] | None = None
     stderr: int | IO[bytes] | IO[str] | None = None
     text: bool = False
@@ -134,6 +135,8 @@ class PytestRuntime:
         if self.config is not None:
             argv.extend(("-c", str(self.config)))
         argv.append("-v" if options.verbose else "-q")
+        if options.traceback is not None:
+            argv.append(f"--tb={options.traceback}")
         if collect:
             argv.append("--collect-only")
         if options.workers:
