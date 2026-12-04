@@ -340,14 +340,13 @@ process launches, and SQLite connection calls. A Python finding is bound to its 
 and normalized call. A workflow finding is bound to its path, job, step,
 family, and logical line. The check counts repeated identical calls.
 
-The checked-in policy separates adapter permissions, exact runner
-operations, and temporary legacy calls. Remove a legacy entry when its
-operation is retired. For a PR, the tested merge must satisfy its policy
-and the legacy entries must be a subset of the exact trusted base policy.
-Native operations may share an invocation with a Git or HTTP finding. The
-one-time native rollout binds the added legacy multiset to the pristine
-trusted base and a fixed digest. Earlier families retain their shrink rule. Changes to the
-policy or check are CI control changes and require exact-tree review.
+The checked-in policy lists adapter permissions and exact runner
+operations. Candidate policy files containing a legacy allowlist are
+rejected. The guard can read historical policies on an exact trusted base
+during a transition. Each call in the tested merge must belong to an
+approved adapter boundary or match an exact runner operation. Native
+operations may share an invocation with a Git or HTTP finding. Changes
+to the policy or check are CI control changes and require exact-tree review.
 
 This is a static regression check. Dynamic execution and receiver
 resolution remain review obligations. The operation inventory describes

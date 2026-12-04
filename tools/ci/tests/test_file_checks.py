@@ -537,25 +537,39 @@ def test_external_guard_scopes_adapter_and_runner_permissions():
     assert violations(caller + changed, bootstrap, [row.boundary for row in adapter])
 
 
-def test_external_guard_baseline_may_only_shrink(monkeypatch):
+def test_external_guard_reads_old_and_new_policy_at_exact_base(monkeypatch):
     import json
+    from unittest.mock import Mock, call
 
     import external_call_guard as guard
 
-    first = guard.python_sites(
-        "tools/workflow.py", "import subprocess\nsubprocess.run(['git','status'])"
+    legacy = guard.python_sites(
+        "tools/workflow.py", "def f(repo):\n    repo._git('status')"
     )
-    unexpected = guard.python_sites(
-        "tools/workflow.py", "import subprocess\nsubprocess.run(['git','push'])"
+    accepted = {"adapters": [], "runner": []}
+    historical_git = Mock(
+        side_effect=[
+            json.dumps({**accepted, "legacy": legacy}).encode(),
+            json.dumps(accepted).encode(),
+            json.dumps({**accepted, "legacy": [["truncated"]]}).encode(),
+            json.dumps({**accepted, "unknown": []}).encode(),
+        ]
     )
-    policy = {"legacy": first, "adapters": [], "runner": []}
-    monkeypatch.setattr(guard, "git", lambda *args: json.dumps(policy))
-    guard.check_base([], "1" * 40)
-    guard.check_base(first, "1" * 40)
-    with pytest.raises(ValueError, match="only shrink"):
-        guard.check_base(first + unexpected, "1" * 40)
+    monkeypatch.setattr(guard, "git", historical_git)
+
+    old, new, malformed, unexplained = (digit * 40 for digit in "1234")
+    guard.check_base(old)
+    guard.check_base(new)
+    with pytest.raises(ValueError, match="historical legacy"):
+        guard.check_base(malformed)
+    with pytest.raises(ValueError, match="policy keys"):
+        guard.check_base(unexplained)
     with pytest.raises(ValueError, match="exact trusted base"):
-        guard.check_base(first, "trunk")
+        guard.check_base("trunk")
+    assert historical_git.call_args_list == [
+        call("show", f"{base}:{guard.POLICY}")
+        for base in (old, new, malformed, unexplained)
+    ]
 
 
 def test_external_guard_scans_tracked_production_and_refuses_symlink(tmp_path):
@@ -591,7 +605,6 @@ def test_external_guard_validates_policy_boundaries():
     def policy(boundary, reason):
         return json.dumps(
             {
-                "legacy": [],
                 "adapters": [{"boundary": boundary, "reason": reason}],
                 "runner": [],
             }
@@ -599,7 +612,7 @@ def test_external_guard_validates_policy_boundaries():
 
     assert read_policy(
         policy(["tools/git.py", "Adapter.run", "git"], "typed adapter")
-    ) == ([], {("tools/git.py", "Adapter.run", "git")}, [])
+    ) == ({("tools/git.py", "Adapter.run", "git")}, [])
     with pytest.raises(ValueError, match="exact boundary"):
         read_policy(policy(["tools/git.py"], "too broad"))
     with pytest.raises(ValueError, match="reason"):
@@ -634,20 +647,21 @@ def test_external_guard_only_allows_core_host_io_in_provider_adapters():
         (unowned,) = python_sites(core + "setup/init.py", source)[-1:]
         assert owned.family == unowned.family == family
 
-        def policy(adapters=(), legacy=(), runner=()):
-            return json.dumps(dict(adapters=adapters, legacy=legacy, runner=runner))
+        def policy(adapters=(), runner=(), **historical):
+            return json.dumps(dict(adapters=adapters, runner=runner, **historical))
 
-        _, adapters, _ = read_policy(
+        adapters, _ = read_policy(
             policy(adapters=[{"boundary": owned.boundary, "reason": "chosen adapter"}])
         )
         assert violations([owned, unowned], [], adapters) == [unowned]
         for permission in (
             policy(adapters=[{"boundary": unowned.boundary, "reason": "workflow"}]),
-            policy(legacy=[unowned]),
             policy(runner=[{"site": unowned, "reason": "workflow"}]),
         ):
             with pytest.raises(ValueError, match="Core Git host permission"):
                 read_policy(permission)
+        with pytest.raises(ValueError, match="Core Git host permission"):
+            read_policy(policy(legacy=[unowned]), historical=True)
 
 
 def test_external_guard_tracks_raw_git_wrappers_and_argv_aliases():
@@ -673,28 +687,39 @@ def workflow(repo):
     ]
 
 
-def test_external_guard_cli_refuses_stale_legacy_entries(tmp_path, monkeypatch, capsys):
+def test_external_guard_cli_refuses_unowned_and_stale_runner_sites(
+    tmp_path, monkeypatch, capsys
+):
     import json
     import sys
 
     import external_call_guard as guard
 
     path = "tools/workflow.py"
-    source = "import subprocess\nsubprocess.run(['git','status'])"
+    source = "def work(repo):\n    repo._git('status')\n"
     monkeypatch.chdir(tmp_path)
     (tmp_path / "tools/ci").mkdir(parents=True)
     (tmp_path / path).write_text(source)
-    (tmp_path / guard.POLICY).write_text(
-        json.dumps(
-            {"legacy": guard.python_sites(path, source), "adapters": [], "runner": []}
-        )
-    )
-    monkeypatch.setattr(guard, "git", lambda *args: path.encode() + b"\0")
-    monkeypatch.setattr(sys, "argv", ["external_call_guard"])
+    changed = source.replace("status", "fetch")
+    base = "be6d2b1d745c728f44737edd22a7be0ac17ccd35"
+    (site,) = guard.python_sites(path, source)
+    policy = {"adapters": [], "runner": [{"site": site, "reason": "fixture"}]}
+    (tmp_path / guard.POLICY).write_text(json.dumps(policy))
+
+    def git(*args):
+        if args == ("show", f"{base}:{guard.POLICY}"):
+            return json.dumps({**policy, "legacy": guard.python_sites(path, changed)})
+        assert args == ("ls-files", "-z")
+        return path.encode() + b"\0"
+
+    monkeypatch.setattr(guard, "git", git)
+    monkeypatch.setattr(sys, "argv", ["external_call_guard", "--base", base])
     assert guard.main() is False
-    (tmp_path / path).write_text("")
+    (tmp_path / path).write_text(changed)
     assert guard.main() is True
-    assert "retire stale legacy git entry" in capsys.readouterr().out
+    report = capsys.readouterr().out
+    assert "external git call" in report
+    assert "retire stale runner git entry" in report
 
 
 def test_external_guard_workflow_keeps_step_identity(monkeypatch):
@@ -825,28 +850,22 @@ def collect(receiver):
     ]
 
 
-def test_external_guard_bootstraps_only_exact_new_families(monkeypatch):
+def test_external_guard_candidate_cannot_supply_legacy_or_duplicate_keys():
     import json
 
     import external_call_guard as guard
 
-    old = guard.python_sites(
-        "tools/workflow.py", "def f(repo):\n    repo._git('status')"
-    )
-    native = guard.python_sites(
+    legacy = guard.python_sites(
         "tools/native.py", "import sqlite3\nsqlite3.connect('facts')"
     )
-    assert len(native) == 1
-    monkeypatch.setattr(guard, "NATIVE_BOOTSTRAP_DIGEST", guard.legacy_digest(native))
-    monkeypatch.setattr(
-        guard,
-        "git",
-        lambda *args: json.dumps({"legacy": old, "adapters": [], "runner": []}),
-    )
-    guard.check_base(old + native, guard.NATIVE_BOOTSTRAP_BASE)
-    with pytest.raises(ValueError, match="baseline"):
-        guard.check_base(old + native, "1" * 40)
-    with pytest.raises(ValueError, match="baseline"):
-        guard.check_base(old + native + native, guard.NATIVE_BOOTSTRAP_BASE)
-    with pytest.raises(ValueError, match="baseline"):
-        guard.check_base(old + old + native, guard.NATIVE_BOOTSTRAP_BASE)
+    for rows in ([], legacy):
+        with pytest.raises(ValueError, match="policy keys"):
+            guard.read_policy(
+                json.dumps({"legacy": rows, "adapters": [], "runner": []})
+            )
+    with pytest.raises(ValueError, match="duplicate"):
+        guard.read_policy('{"adapters":[],"runner":[],"runner":[]}')
+    with pytest.raises(ValueError, match="policy keys"):
+        guard.read_policy('["adapters","runner"]')
+    with pytest.raises(ValueError, match="arrays"):
+        guard.read_policy('{"adapters":{},"runner":[]}')

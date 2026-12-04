@@ -12,11 +12,6 @@ from typing import NamedTuple
 
 POLICY = "tools/ci/external_call_policy.json"
 CORE_SOURCE = "packages/aitm-core/src/aitm_core/"
-NATIVE_BOOTSTRAP_BASE = "be6d2b1d745c728f44737edd22a7be0ac17ccd35"
-NATIVE_BOOTSTRAP_DIGEST = (
-    "66fd22bec72de56ab56a46f457bb5ab24f5f1153f998e2e9abf1a501ef0cdaa4"
-)
-NATIVE_FAMILIES = {"filesystem", "process", "sqlite"}
 LAUNCH = {
     "subprocess.run",
     "subprocess.Popen",
@@ -380,9 +375,9 @@ def project_sites(root, paths):
     return result
 
 
-def violations(actual, legacy, adapter_boundaries):
+def violations(actual, runner, adapter_boundaries):
     remaining = Counter(row for row in actual if row.boundary not in adapter_boundaries)
-    return sorted((remaining - Counter(legacy)).elements())
+    return sorted((remaining - Counter(runner)).elements())
 
 
 def git(*args):
@@ -394,70 +389,95 @@ def core_git_host_boundary(boundary):
     return path.startswith(CORE_SOURCE) and family in {"gh", "http"}
 
 
-def read_policy(data):
-    document = json.loads(data)
-    if set(document) != {"legacy", "adapters", "runner"}:
+def unique_policy_members(pairs):
+    members = dict(pairs)
+    if len(members) != len(pairs):
+        raise ValueError("duplicate external call policy member")
+    return members
+
+
+def is_policy_row(row, size):
+    return (
+        isinstance(row, list)
+        and len(row) == size
+        and all(isinstance(field, str) and field for field in row)
+    )
+
+
+def read_policy(data, *, historical=False):
+    document = json.loads(data, object_pairs_hook=unique_policy_members)
+    keys = {"adapters", "runner"}
+    if not isinstance(document, dict) or (
+        document.keys() != keys
+        and (not historical or document.keys() != keys | {"legacy"})
+    ):
         raise ValueError("invalid external call policy keys")
-    legacy = [Site(*row) for row in document["legacy"]]
-    adapters = {tuple(row["boundary"]) for row in document["adapters"]}
-    if any(len(row) != 3 for row in adapters) or any(
-        not row["reason"].strip() for row in document["adapters"]
+    if any(not isinstance(document[key], list) for key in keys):
+        raise ValueError("external call policy permissions must be arrays")
+
+    legacy = document.get("legacy", [])
+    if not isinstance(legacy, list) or any(not is_policy_row(row, 4) for row in legacy):
+        raise ValueError("invalid historical legacy policy entries")
+
+    if any(
+        not isinstance(row, dict)
+        or row.keys() != {"boundary", "reason"}
+        or not is_policy_row(row["boundary"], 3)
+        or not isinstance(row["reason"], str)
+        or not row["reason"].strip()
+        for row in document["adapters"]
     ):
         raise ValueError("adapter permissions require an exact boundary and reason")
-    runner = [Site(*row["site"]) for row in document["runner"]]
-    if any(not row["reason"].strip() for row in document["runner"]):
+    adapters = {tuple(row["boundary"]) for row in document["adapters"]}
+    if any(
+        not isinstance(row, dict)
+        or row.keys() != {"site", "reason"}
+        or not is_policy_row(row["site"], 4)
+        or not isinstance(row["reason"], str)
+        or not row["reason"].strip()
+        for row in document["runner"]
+    ):
         raise ValueError("runner permissions require an exact site and reason")
-    if any(core_git_host_boundary(row.boundary) for row in (*legacy, *runner)) or any(
-        core_git_host_boundary(boundary)
-        and not boundary[0].startswith(CORE_SOURCE + "providers/")
-        for boundary in adapters
+    runner = [Site(*row["site"]) for row in document["runner"]]
+    if (
+        any(core_git_host_boundary(tuple(row[:3])) for row in legacy)
+        or any(core_git_host_boundary(row.boundary) for row in runner)
+        or any(
+            core_git_host_boundary(boundary)
+            and not boundary[0].startswith(CORE_SOURCE + "providers/")
+            for boundary in adapters
+        )
     ):
         raise ValueError(
             "Core Git host permission requires an exact provider adapter boundary"
         )
-    return legacy, adapters, runner
+    return adapters, runner
 
 
-def legacy_digest(sites):
-    return hashlib.sha256(
-        json.dumps(sorted(sites), separators=(",", ":")).encode()
-    ).hexdigest()
-
-
-def check_base(current, base):
+def check_base(base):
     if not re.fullmatch(r"[0-9a-f]{40}", base):
         raise ValueError("external call policy requires an exact trusted base")
-    previous, _, _ = read_policy(git("show", f"{base}:{POLICY}"))
-    if base == NATIVE_BOOTSTRAP_BASE:
-        native = [row for row in current if row.family in NATIVE_FAMILIES]
-        if legacy_digest(native) != NATIVE_BOOTSTRAP_DIGEST:
-            raise ValueError(
-                "native legacy baseline differs from its exact rollout inventory"
-            )
-        current = [row for row in current if row.family not in NATIVE_FAMILIES]
-    if not Counter(current) <= Counter(previous):
-        raise ValueError("external call legacy baseline may only shrink")
+    read_policy(git("show", f"{base}:{POLICY}"), historical=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base")
     args = parser.parse_args()
-    legacy, adapters, runner = read_policy(Path(POLICY).read_bytes())
+    adapters, runner = read_policy(Path(POLICY).read_bytes())
     if args.base:
-        check_base(legacy, args.base)
+        check_base(args.base)
     paths = git("ls-files", "-z").decode().rstrip("\0").split("\0")
     actual = project_sites(Path.cwd(), paths)
-    expected = [*legacy, *runner]
-    findings = violations(actual, expected, adapters)
+    findings = violations(actual, runner, adapters)
     for path, symbol, kind, fingerprint in findings:
         print(f"{path}:{symbol}: external {kind} call ({fingerprint[:12]})")
     remaining = Counter(row for row in actual if row.boundary not in adapters)
     for path, symbol, kind, fingerprint in sorted(
-        (Counter(expected) - remaining).elements()
+        (Counter(runner) - remaining).elements()
     ):
-        print(f"{path}:{symbol}: retire stale legacy {kind} entry ({fingerprint[:12]})")
-    return remaining != Counter(expected)
+        print(f"{path}:{symbol}: retire stale runner {kind} entry ({fingerprint[:12]})")
+    return remaining != Counter(runner)
 
 
 if __name__ == "__main__":
