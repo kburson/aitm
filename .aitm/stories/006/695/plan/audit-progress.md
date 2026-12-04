@@ -311,3 +311,11 @@ rows, with 55 Git, 82 filesystem and five process rows.
 [Delivery sign-off](../../../009/930/retro/delivery.md).
 [#934](https://github.com/kburson/aitm/issues/934) owns the three
 private wake scheduler descriptor operations.
+
+PR #933 delivered #931 at exact trunk
+`4d1ccf6fbe1d74d853281402db55924cd9fb4832`. The selected repository
+owns three literal pinned subtree queries. Guard retains **139** rows,
+with 52 Git, 82 filesystem and five process rows.
+[Delivery sign-off](../../../009/931/retro/delivery.md).
+[#936](https://github.com/kburson/aitm/issues/936) owns the two
+provider retention blob writes.

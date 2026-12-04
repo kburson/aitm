@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 931
 title: "[External adapters C05 follow-up] Route pinned draft subtree lookups through the selected repository"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/931"
 parent: 695
 children: []
