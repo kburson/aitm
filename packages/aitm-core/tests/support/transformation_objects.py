@@ -5,12 +5,17 @@ from os import fsencode
 from subprocess import CompletedProcess
 
 from aitm_core.store.backend import Snapshot
+from aitm_core.store.objects import Repository
 from tests.support.replay import SCRATCH, ReplayRepository
 
 AUTHOR = b"C08 fixture <fixture@example.invalid> 1767225600 +0000"
 
 
 class TransformationRepository(ReplayRepository):
+    write_commit_object = Repository.write_commit_object
+    pack_transformation_objects = Repository.pack_transformation_objects
+    import_object_pack = Repository.import_object_pack
+
     def __init__(self, root):
         super().__init__(root)
         self.commit_bytes = {}

@@ -288,11 +288,7 @@ def _original_author(repo: Repository, snapshot: SourceSnapshot) -> tuple[bytes,
 
 
 def _construct(repo: Repository, material: CommitConstruction) -> SourceSnapshot:
-    commit = repo._oid(
-        repo._git("hash-object", "-w", "-t", "commit", "--stdin", data=material.raw)
-        .decode("ascii")
-        .strip()
-    )
+    commit = repo.write_commit_object(material.raw)
     return SourceSnapshot(commit=commit, tree=material.tree)
 
 
@@ -440,12 +436,13 @@ def materialize_transformation(
                     "The approved transformation cannot be reproduced."
                 )
             result = reproduced.result
-            revisions = f"{result.commit}\n^{current.previous_target}\n^{reviewed.head}\n".encode(
-                "ascii"
+            pack = scratch.pack_transformation_objects(
+                result.commit,
+                previous_target=current.previous_target,
+                reviewed_head=reviewed.head,
             )
-            pack = scratch._git("pack-objects", "--stdout", "--revs", data=revisions)
         _current_target(repo, current)
-        repo._git("index-pack", "--stdin", data=pack)
+        repo.import_object_pack(pack)
         if commit_and_parents(repo, result.commit)[0] != result:
             raise TransformationRefused(
                 "The materialized Git result disagrees with the approved object."

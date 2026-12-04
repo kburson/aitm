@@ -314,6 +314,28 @@ class Repository:
             self._git("hash-object", "-w", "--stdin", data=data).strip().decode("ascii")
         )
 
+    def write_commit_object(self, content: bytes) -> str:
+        """Store the exact commit bytes without updating refs."""
+        return self._oid(
+            self._git("hash-object", "-w", "-t", "commit", "--stdin", data=content)
+            .decode("ascii")
+            .strip()
+        )
+
+    def pack_transformation_objects(
+        self, result: str, *, previous_target: str, reviewed_head: str
+    ) -> bytes:
+        """Pack the exact result using the previous target and reviewed head as exclusions."""
+        revisions = (
+            f"{self._oid(result)}\n^{self._oid(previous_target)}\n"
+            f"^{self._oid(reviewed_head)}\n"
+        ).encode("ascii")
+        return self._git("pack-objects", "--stdout", "--revs", data=revisions)
+
+    def import_object_pack(self, pack: bytes) -> None:
+        """Install the pack in the selected object store without updating refs or the index."""
+        self._git("index-pack", "--stdin", data=pack)
+
     def common_directory(self) -> Path:
         """Read the clone-common Git directory through the selected runtime."""
         common = self._git("rev-parse", "--path-format=absolute", "--git-common-dir")
