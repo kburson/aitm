@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 879
 title: "[Toolkit] Track deferred platform validation in story delivery"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/879"
 children: []
 blocking: []
 blocked-by: [878]
 created: "2026-12-04T05:27:09Z"
-updated: "2026-12-04T05:27:09Z"
+updated: "2026-12-04T15:39:22Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -31,3 +31,5 @@ As an AITM maintainer, I want the toolkit to track deferred macOS and Windows va
 Depends on #878 for isolated sweep evidence. Related to #642, #694 and #877. Use the [recorded policy](https://github.com/kburson/aitm/blob/planning/.aitm/stories/006/694/plan/deferred-platform-validation.md).
 
 Estimate 4 active agent-hours. Keep the work in the toolkit's existing story and evidence paths. If refinement shows the work exceeds this estimate, split independently deliverable slices before implementation and retain these criteria as the shared policy.
+
+[Refinement and implementation plan](plan/implementation.md) · [First reconciliation case](../878/retro/deferred-native-validation.md).

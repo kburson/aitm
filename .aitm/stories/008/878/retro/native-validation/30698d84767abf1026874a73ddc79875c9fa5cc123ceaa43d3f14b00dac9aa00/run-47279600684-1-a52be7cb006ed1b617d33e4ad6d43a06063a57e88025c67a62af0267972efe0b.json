@@ -1,0 +1,23 @@
+{
+  "attempt": 1,
+  "checks": {
+    "darwin-filesystem": {
+      "state": "pending"
+    },
+    "windows-ntfs": {
+      "state": "pending"
+    },
+    "windows-observer": {
+      "state": "success"
+    },
+    "windows-wheel": {
+      "state": "pending"
+    }
+  },
+  "clears": [],
+  "observed_at": "2026-12-04T06:13:50Z",
+  "request": "878/881/2026-12-04T23:41Z",
+  "run": 47279600684,
+  "story": 878,
+  "tested": "4ecdc3de89e6bd3513c6f03508ea1abcca3490e3"
+}

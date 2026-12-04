@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "darwin-filesystem",
+    "windows-wheel",
+    "windows-ntfs",
+    "windows-observer"
+  ],
+  "id": "878/881/2026-12-04T23:41Z",
+  "landed": "8c8dd31e391f073407c46b5ba540c91cdadc90f3",
+  "owner": "kburson",
+  "pr": 881,
+  "registered_at": "2026-12-04T05:45:50Z",
+  "slot": "2026-12-04T23:41:00Z",
+  "story": 878
+}

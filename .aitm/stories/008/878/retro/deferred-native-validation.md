@@ -21,3 +21,14 @@ Append the authenticated run and attempt when registered. If the
 scheduled run selects newer trunk, verify ancestry of the landed
 commit and coverage of the affected checks. The schedule registration
 serves ordinary delivery. Qualification claims require executed evidence.
+
+## First reconciliation
+
+[Machine-readable request](native-validation/30698d84767abf1026874a73ddc79875c9fa5cc123ceaa43d3f14b00dac9aa00/request.json) ·
+[Observation](native-validation/30698d84767abf1026874a73ddc79875c9fa5cc123ceaa43d3f14b00dac9aa00/run-47279600684-1-a52be7cb006ed1b617d33e4ad6d43a06063a57e88025c67a62af0267972efe0b.json).
+
+[Run 47279600684, attempt 1](https://github.com/kburson/aitm/actions/runs/47279600684/attempts/1)
+tested a descendant of the landed SHA. The calibrated Windows observer
+passed. The routine macOS filesystem, Windows canonical wheel and Windows
+NTFS checks were skipped in this C04 qualification dispatch. These checks
+remain pending in the original batch. No native test failure was verified.
