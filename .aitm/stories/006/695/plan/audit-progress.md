@@ -517,3 +517,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#980](https://github.com/kburson/aitm/issues/980). Use one exact private UTF-8 filesystem adapter for the map, compare and changed-path inputs. Preserve validation order, text and error behavior, command modes, output and standalone trusted-base execution. Retires three filesystem rows.
 
 [#982](https://github.com/kburson/aitm/issues/982). Retire four direct CLI filesystem reads for managed intent, description and split scope, and idea or draft body. Preserve exact bytes, corresponding newline behavior and error outcomes.
+
+[#983](https://github.com/kburson/aitm/issues/983). Select exact reads of the pinned per-test inventory and selector provenance, preserving digest and fallback behavior. Retire two filesystem fingerprints.
