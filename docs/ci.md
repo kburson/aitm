@@ -327,6 +327,57 @@ which external behavior each adapter must qualify.
 
 ## GitHub read transport
 
+### GitHub REST qualification
+
+The qualification command defaults to read-only and runs outside PR CI.
+Use a pre-provisioned private fixture approved by its owner. The command
+requires the manifest digest, verifies the repository name and database
+ID, and excludes AITM's production repository by both identifiers.
+
+The `aitm.github-rest-fixtures/v1` manifest binds the following values.
+
+- `repository`, `repository_id`, and `gh_sha256`
+- `workflow_id`, `run_id`, `attempt`, `head_sha`, and the two `job_ids`
+  of an existing run attempt
+- `artifact_id` and `archive_sha256` for that run's bounded ZIP
+- `issue_number`, `issue_id`, and `issue_body_sha256` for an existing
+  open advisory issue, plus a distinct approved `missing_issue_number`
+
+Supply the approved API credential through `AITM_REST_QUALIFICATION_TOKEN`.
+The command uses that explicit value for every provider call. An operator
+can supply the existing owner's GitHub CLI credential in the process
+environment.
+
+```sh
+python tools/ci/github_rest_qualification.py \
+  --scope "$APPROVED_SCOPE" --scope-sha256 "$APPROVED_SCOPE_SHA256" \
+  --gh "$APPROVED_ABSOLUTE_GH"
+```
+
+A successful read-only run reports `read_status: passed` and exits 2.
+For complete qualification, use the `aitm.github-rest-fixtures/v2`
+manifest with all the same fields and `exclusive_fixture: true`, and
+pass `--apply`. The owner must reserve the disposable repository for
+this run with no concurrent writers. The command checks that the sole
+collaborator is the owner, that the credential has administrative access
+to the fixture, and that no repository webhooks are configured.
+
+GitHub issue PATCH lacks a documented conditional-write contract. In the
+exclusive fixture, the command changes only the advisory body and
+independently verifies the change and exact restoration. Unexpected
+readback or an uncertain acknowledgement stops advisory writes and
+records unverified cleanup for operator inspection. The command then
+temporarily archives the fixture, verifies an authenticated HTTP 403 for
+an issue PATCH with the original body, and verifies the repository and
+issue after unarchiving. That witness covers repository policy denial.
+[GitHub REST request guidance](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#use-conditional-requests)
+
+A complete run exits 0 and reports `status: qualified` only after both
+checks and cleanup succeed. Retain the receipt with the exact revision.
+The receipt omits credentials, response bodies, and archive contents.
+
+### Transport behavior
+
 Repository tooling can construct `GhTransport` with an absolute `gh`
 executable, an owner/repository, an explicit token, and request limits.
 REST reads preserve response bytes. REST pagination follows continuation
