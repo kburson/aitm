@@ -523,3 +523,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#953 / #977](https://github.com/kburson/aitm/pull/977) retired three supervisor filesystem fingerprints. Exact trunk Linux [passed](https://github.com/kburson/aitm/actions/runs/47311687683) at `3a9b95b924abffd2605035c09c047e85beb92e24`. Remaining 88 legacy rows comprise 33 Git, 54 filesystem and one process. [Delivery sign-off](../../../009/953/retro/delivery.md).
 
 [#985](https://github.com/kburson/aitm/issues/985). Retire two managed-delivery Git observations through selected routes, preserving exact remote planning bytes, clone-common directory and fence facts. Use disposable file remote and retain fake decision tests.
+
+[#986](https://github.com/kburson/aitm/issues/986). Select the verifier output-file write and preserve exact UTF-8 bytes, stdout and pass/hold behavior. Retire one filesystem fingerprint without changing trust controls.
