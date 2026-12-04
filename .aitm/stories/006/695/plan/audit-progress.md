@@ -537,3 +537,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#955 / #984](https://github.com/kburson/aitm/pull/984) retired five fast-shadow Git, filesystem and process fingerprints. Exact trunk Linux [passed](https://github.com/kburson/aitm/actions/runs/47314175621). The [exact legacy inventory](guard-residuals-984.json) has 80 rows, 29 Git and 51 filesystem. All legacy process fingerprints are retired. [Delivery sign-off](../../../009/955/retro/delivery.md).
 
 [#991](https://github.com/kburson/aitm/issues/991). Select two setup diagnostics reads and two initialization directory provisions with original modes, symlink checks, retry and order. Retires four filesystem fingerprints.
+
+[#992](https://github.com/kburson/aitm/issues/992). Select scoped tree and retained ref/blob reads with exact pinned observations, preserving each provider’s missing/error and custody behavior. Retire three Git fingerprints.
