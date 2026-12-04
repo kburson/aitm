@@ -54,7 +54,7 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
             actor=options.actor,
             want=options.want,
             so_that=options.so_that,
-            scope=options.scope_file.read_bytes().decode("utf-8"),
+            scope=STATE_FILESYSTEM.read(options.scope_file).decode("utf-8"),
         )
         if options.anchor is None:
             return CommandResult(

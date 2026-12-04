@@ -306,6 +306,7 @@ def test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity(
     intake_boundary, tmp_path, monkeypatch
 ):
     from types import SimpleNamespace
+    from unittest.mock import Mock
 
     from aitm_core.cli import drafts as intake_cli
     from aitm_core.drafts import CreatedEntity
@@ -352,9 +353,24 @@ def test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity(
             create_idea=create_idea, list_entities=list_entities
         ),
     )
+    body = tmp_path / "body.md"
+    selected_read = Mock(return_value="café\nsecond\nthird\n")
+    filesystem = SimpleNamespace(
+        read=intake_cli.STATE_FILESYSTEM.read, read_utf8=selected_read
+    )
+    monkeypatch.setattr(intake_cli, "STATE_FILESYSTEM", filesystem)
     options = ("--anchor", str(anchor))
     added = intake_cli.handle(("idea", "add"), ("Sketch", "--tag", "intake", *options))
+    selected_read.assert_not_called()
+    with_body = intake_cli.handle(
+        ("idea", "add"), ("With notes", "--body-file", str(body), *options)
+    )
     listed = intake_cli.handle(("idea", "list"), options)
-    assert requests == [CreateEntity("Sketch", tags=("intake",))]
+    selected_read.assert_called_once_with(body)
+    assert requests == [
+        CreateEntity("Sketch", tags=("intake",)),
+        CreateEntity("With notes", "café\nsecond\nthird\n"),
+    ]
+    assert with_body.entity == entity
     assert (added.entity, added.publication) == (entity, PublicationOutcome.VERIFIED)
     assert listed.entities == (entity,)

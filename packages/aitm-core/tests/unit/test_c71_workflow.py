@@ -6,6 +6,8 @@ from dataclasses import replace
 from hashlib import sha256
 from json import dumps, loads
 from subprocess import CompletedProcess
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from typer.testing import CliRunner
@@ -134,6 +136,7 @@ def split_checkout(tmp_path, monkeypatch, request):
 
 def test_installed_split_publishes_scope_and_invalidations_in_one_commit(
     split_checkout,
+    monkeypatch,
 ):
     repository, installation, cli = split_checkout
     profile = PROFILE.replace(
@@ -192,7 +195,11 @@ def test_installed_split_publishes_scope_and_invalidations_in_one_commit(
     assert bound["local"] == "completed", bound
     lease = loads(bound["evidence"][0])
     scope = local / "proposed-aggregate-scope.md"
-    scope.write_text("Deliver the two scoped outcomes.\n")
+    scope_bytes = "Deliver the two scoped outcomes.\r\nKeep the café detail.\rContinue.\n".encode()
+    selected_read = Mock(return_value=scope_bytes)
+    monkeypatch.setattr(
+        lifecycle, "STATE_FILESYSTEM", SimpleNamespace(read=selected_read)
+    )
     before = repository.tip()
     assert before.revision == shared_seed
     pinned = repository.read_blobs(before.tree, (EVENTS,))[EVENTS]
@@ -244,7 +251,8 @@ def test_installed_split_publishes_scope_and_invalidations_in_one_commit(
         "core.state.changed",
     ]
     assert {event["operation_id"] for event in new_events} == {operation}
-    assert scope.read_bytes() in updated[description_path(16)]
+    selected_read.assert_called_once_with(scope)
+    assert scope_bytes in updated[description_path(16)]
     story = fold(updated[EVENTS].splitlines(keepends=True), core_reducers()).domains[
         "lifecycle"
     ]
@@ -254,7 +262,9 @@ def test_installed_split_publishes_scope_and_invalidations_in_one_commit(
         and story.workflow_state.label == "Aggregate Design"
     )
     assert story.split.invalidated_estimates == ("refine",)
-    assert not story.estimates and story.description.scope == scope.read_text()
+    assert not story.estimates and story.description.scope == scope_bytes.decode(
+        "utf-8"
+    )
     endpoint = repository.routes[PLANNING_REMOTE]
     lease_arg = f"--force-with-lease={PLANNING}:{shared_seed}"
     assert repository.pushes == [(PLANNING, lease_arg, after.revision)]
