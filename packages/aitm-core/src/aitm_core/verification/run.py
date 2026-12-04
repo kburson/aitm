@@ -33,6 +33,7 @@ from aitm_core.verification.process import (
 )
 from aitm_core.verification.provision import provision, validate_environment
 from aitm_core.verification.receipts import VerificationReceipt
+from aitm_core.verification.run_filesystem import RUN_FILESYSTEM
 from aitm_core.verification.selection import resolve_test_selection
 
 EXECUTOR = "core.managed-verification/v1"
@@ -169,9 +170,9 @@ def run_verification(
             if admission is None:
                 return decision.command
             logs = state_directory(installation.repository) / "verification" / "runs"
-            logs.mkdir(parents=True, exist_ok=True, mode=0o700)
+            RUN_FILESYSTEM.ensure_runs(logs)
             directory = logs / request.execution_id
-            directory.mkdir(mode=0o700)
+            RUN_FILESYSTEM.create_run(directory)
             stdout = directory / "stdout.log"
             stderr = directory / "stderr.log"
             receipt_path = directory / "receipt.json"
