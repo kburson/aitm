@@ -4,6 +4,7 @@ import argparse
 import ctypes
 import json
 import os
+import platform
 import signal
 import subprocess
 import sys
@@ -189,7 +190,7 @@ def observe_starts(
                 path, identity = _image(target)
                 if images.get(path) != identity:
                     raise ObservationUnavailable(
-                        "executable identity lacks an exact pin"
+                        f"executable identity lacks an exact pin: {path.name}"
                     )
                 if target_identity == root and not root_exec:
                     if path not in root_images:
@@ -360,12 +361,14 @@ def _trace(args, checkout):
         known_python = {python, python.resolve(strict=True)}
         git_pins = _pins(args.git_image)
         other_pins = _pins((*sorted(known_python), *args.non_git_image))
+        observer_path = Path("/usr/bin/eslogger")
+        observer_pin = _pins((observer_path,))
         with capture.open("wb") as stream:
             observer = subprocess.Popen(
                 (
                     "sudo",
                     "-n",
-                    "/usr/bin/eslogger",
+                    str(observer_path),
                     "--select",
                     "/",
                     "exec",
@@ -440,9 +443,13 @@ def _trace(args, checkout):
                     except subprocess.TimeoutExpired:
                         os.killpg(observer.pid, signal.SIGKILL)
                         observer.wait(timeout=5)
-        if _pins(git_pins) != git_pins or _pins(other_pins) != other_pins:
+        if (
+            _pins(git_pins) != git_pins
+            or _pins(other_pins) != other_pins
+            or _pins(observer_pin) != observer_pin
+        ):
             raise ObservationUnavailable("selected image changed during observation")
-        return starts, git_pins
+        return starts, git_pins, observer_pin[observer_path][1]
 
 
 def main(argv=None):
@@ -466,6 +473,15 @@ def main(argv=None):
         or os.geteuid() == 0
         or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
         or not args.pytest_args
+        or args.git_image[0].name != "git"
+        or any(
+            path.name != "git" and not path.name.startswith("git-")
+            for path in args.git_image
+        )
+        or any(
+            path.name == "git" or path.name.startswith("git-")
+            for path in args.non_git_image
+        )
         or not 0 <= args.max_git_starts <= 100
         or args.timeout <= 0
     ):
@@ -478,12 +494,13 @@ def main(argv=None):
             checkout, args.git_image[0], Path("/usr/bin/true")
         )
         identity = source_observer.identity(args.source)
-        starts, pins = _trace(args, checkout)
+        starts, pins, observer_digest = _trace(args, checkout)
         versions = {
             path: GitProcessObserver(checkout, path, Path("/usr/bin/true")).git_fact(
                 "--version"
             )
             for path in pins
+            if path.name == "git"
         }
         if source_observer.identity(args.source) != identity:
             raise ObservationUnavailable("observed candidate changed")
@@ -500,12 +517,14 @@ def main(argv=None):
         json.dumps(
             {
                 "source": identity,
+                "host": {"macos": platform.mac_ver()[0], "machine": platform.machine()},
+                "observer": {"path": "/usr/bin/eslogger", "sha256": observer_digest},
                 "witness": args.witness,
                 "status": "observed"
                 if len(starts) <= args.max_git_starts
                 else "over-budget",
                 "git": [
-                    {"path": str(path), "version": versions[path], "sha256": digest}
+                    {"path": str(path), "version": versions.get(path), "sha256": digest}
                     for path, (_, digest) in pins.items()
                 ],
                 "starts": [asdict(start) for start in starts],
