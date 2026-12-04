@@ -1,0 +1,5 @@
+# Exact corrected report fetch review
+
+- PR #1003, base `1241d26c9ba6ab381446558f288badedec80b294`, head `d7803486c0f5326aa7b9537c631ef0bf89160f59`, tree `21047006c8f138dc5af2564eebf0ff2446198d7e`, binary patch SHA-256 `776de79c722581c9850aa52b8110be2163c487745854118832c7eedef374a237`.
+- Independent and cross-provider reviews PASS. The initial preflight identified loss of configured named-origin transport behavior. Exact corrected Linux tests confirmed named-origin validation, configured upload behavior, no tags or tracking writes, unchanged FETCH_HEAD and private cleanup. Forty publication tests passed. The established literal receipt route keeps its existing behavior. Three legacy Git rows retired and existing exact allowances reused.
+- [Signed candidate Linux](https://github.com/kburson/aitm/actions/runs/47321106332), [Core CI](https://github.com/kburson/aitm/actions/runs/47321106369) and [Effort portability](https://github.com/kburson/aitm/actions/runs/47321106527) passed. Trusted subject digest `f664ea9d785c4aa8de241301c52731ae21886fb1ca0003829b1c480c014290e8`.
