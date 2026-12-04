@@ -29,23 +29,21 @@ Part of #642. Follow the [accepted design and exact-digest reviews](https://gith
 
 ## Scope
 
-Use a pre-provisioned repository, issues, field and isolated branch with scoped credentials for cursor queries and supported mutation families.
+Use the existing account’s authenticated GitHub CLI with approved disposable repository, issue, field and branch fixtures for cursor queries and supported mutation families.
 
 Primary locations: tools/board_sync GitHub adapter and dedicated qualification entry point.
 
 ## Acceptance
 
-- [ ] Check real cursor and nested behavior, mutation readback, stale mapping and cleanup. Block on missing approval, fixtures or required capability. Create no live issues or PRs.
-- [ ] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
-- [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
-
-Execution is blocked until an isolated pre-provisioned GitHub target, exact fixtures and scoped credentials are separately approved and available. Fixture-only coverage leaves live qualification open.
+- [x] Check real cursor and nested behavior, mutation readback, stale mapping and cleanup. Block on missing approval, fixtures or required capability. Create no live issues or PRs.
+- [x] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
+- [x] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
-## Qualification hold
+## Qualification
 
-The [credentialless GraphQL preparation](https://github.com/kburson/aitm/pull/775) passed its fake-provider checks. Live qualification awaits approved pre-existing issue, project field and isolated nondefault branch fixtures, a scoped credential, exclusive fixture custody and approval to retain the probe and compensating branch history. No live qualification or fixture writes ran.
+The exact candidate passed the live GraphQL probe under the existing account. The witness verified cursor behavior, field and dependency changes, and the expected-head branch mutation with a compensating commit restoring the original bytes. [Live qualification receipt](plan/graphql-same-account-evidence.md).
 
 [Independent source review](plan/source-review.md).
 

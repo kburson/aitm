@@ -29,20 +29,20 @@ Part of #642. Follow the [accepted design and exact-digest reviews](https://gith
 
 ## Scope
 
-Use explicitly approved scoped credentials and pre-provisioned fixtures to qualify pagination, archives and required advisory update/readback.
+Use the existing account’s authenticated GitHub CLI with explicitly approved private disposable fixtures to qualify pagination, archives and required advisory update/readback.
 
 Primary locations: tools/ci GitHub REST adapter and dedicated qualification entry point.
 
 ## Acceptance
 
-- [ ] Assert actual authenticated read and permission/missing-resource outcomes and safe restore of any approved preexisting write target. Block execution on missing prerequisites.
-- [ ] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
+- [x] Assert actual authenticated read and permission/missing-resource outcomes and safe restore of any approved preexisting write target. Block execution on missing prerequisites.
+- [x] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
 - [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
-
-Execution is blocked until an isolated pre-provisioned GitHub target, exact fixtures and scoped credentials are separately approved and available. Fixture-only coverage leaves live qualification open.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
-## Qualification hold
+## Delivery status
 
-The [credentialless REST preparation](https://github.com/kburson/aitm/pull/773) passed its fake-provider checks. Live qualification awaits an approved pre-existing private repository, fixture manifest and dedicated scoped credential. Advisory mutation also needs exclusive fixture custody or a provider-supported conditional update. No live provider qualification or fixture writes ran.
+The complete live REST probe passed under the existing account, including advisory mutation, restoration and a real authenticated repository-policy HTTP 403. Independent review accepted the exact tested source tree. [Live qualification receipt](plan/rest-final-qualification.md).
+
+The story is in Test. [PR #773](https://github.com/kburson/aitm/pull/773) is open on head `8c9f3b886f3b2c22917aebdedec753d153341d6c`. GitHub has not created the required CI and Core CI runs on that head after the unchanged-tree synchronize event. Reopening on the preceding source-identical head also yielded no runs. The merge still requires exact signed candidate CI.
