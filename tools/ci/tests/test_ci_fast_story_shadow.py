@@ -1,15 +1,99 @@
 import json
+import subprocess
 from unittest.mock import Mock, call
 
 import ci_fast_story_shadow as shadow
 import pytest
 from ci_fast_story_shadow import classify_diff, phase_evidence, reviewed_tuple
+from pytest_launcher import PytestOptions
 from verify_pr import Hold
 
 BASE = "1" * 40
 HEAD = "2" * 40
 TESTED = "3" * 40
 TREE = "4" * 40
+
+
+def test_shadow_uses_selected_pytest_with_original_output_policy(
+    monkeypatch, tmp_path, capsys
+):
+    root = tmp_path / "trusted"
+    checkout = tmp_path / "candidate"
+    receipts = tmp_path / "receipts"
+    receipts.mkdir()
+    python = tmp_path / "venv/bin/python"
+    expected = {"collected": ["test_x"]}
+    for name in ("trusted", "selected"):
+        (receipts / f"{name}.json").write_text(json.dumps(expected))
+    child = Mock(returncode=0, stdout=b"pytest output\n")
+    runtime = Mock()
+    runtime.return_value.run.return_value = child
+    runtime.return_value.collect.return_value = child
+    monkeypatch.setattr(shadow, "PytestRuntime", runtime)
+
+    for name, collecting in (("trusted", True), ("selected", False)):
+        assert (
+            shadow.collect_or_execute(
+                root,
+                checkout,
+                receipts,
+                python,
+                {"CI": "true"},
+                name,
+                ("test_x",),
+                collect=collecting,
+            )
+            == expected
+        )
+        selected = (
+            runtime.return_value.collect if collecting else runtime.return_value.run
+        )
+        selected.assert_called_once_with(
+            ("test_x",),
+            receipts / f"{name}.json",
+            options=PytestOptions(
+                fixtures=tmp_path / "fixtures" / name,
+                traceback="long",
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                check=False,
+            ),
+            environment={
+                "CI": "true",
+                "PYTHONPATH": f"{root / 'tools/ci'}:{checkout / shadow.PRODUCT / 'src'}",
+                "AITM_CI_CHILD_EVIDENCE": "1",
+            },
+        )
+        assert ("pytest output" in capsys.readouterr().out) is (not collecting)
+    runtime.assert_has_calls(
+        [
+            call(
+                root=checkout,
+                observer="pytest_evidence",
+                config=checkout / shadow.PRODUCT / "pyproject.toml",
+                cwd=checkout,
+                executable=python,
+            ),
+        ]
+        * 2,
+        any_order=True,
+    )
+    assert child.check_returncode.call_count == 2
+
+    child.returncode = 9
+    child.check_returncode.side_effect = subprocess.CalledProcessError(9, ("pytest",))
+    with pytest.raises(subprocess.CalledProcessError, match="9"):
+        shadow.collect_or_execute(
+            root,
+            checkout,
+            receipts,
+            python,
+            {},
+            "failed",
+            ("test_x",),
+            collect=True,
+        )
+    assert "pytest output" in capsys.readouterr().out
 
 
 def change(status, path, old="100644", new="100644"):

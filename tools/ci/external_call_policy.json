@@ -152,7 +152,6 @@
     ["tools/ci/category_sweep.py", "workspace", "process", "7609dda4dd048091a515936b1d23cee227e39c1893a86fc405ae16d4fb4f4937"],
     ["tools/ci/category_sweep.py", "workspace", "process", "deeda9d1860b719b191cbcb9036b0f1d2f4ac7573483e9639f037da143b76e36"],
     ["tools/ci/ci_fast_story_shadow.py", "collect_or_execute", "filesystem", "e506d5ab1d4faa0cd284b5c6d1e93f2e58e85c7e3b5bd647cdd163d7e7c6c7b4"],
-    ["tools/ci/ci_fast_story_shadow.py", "collect_or_execute", "process", "9150bb5188261bb2632ebc0a7a42559107a754ede50b82656f60a71c1359452d"],
     ["tools/ci/ci_fast_story_shadow.py", "execute", "filesystem", "22fb59cf741c7cf9388e5e95b4cd6c43e2671a90368d0f8e88bef1a455c7135c"],
     ["tools/ci/ci_fast_story_shadow.py", "execute", "filesystem", "cc204c1a83a116f953dc40a3020f0f7e11d7e97ad63862ae44ee1cf4a5c7204e"],
     ["tools/ci/ci_fast_story_shadow.py", "execute", "process", "04f4db54b1a318bfa6cfc9146cd3f0f13817cff74da1a55bcfcb370b7cd570b7"],
