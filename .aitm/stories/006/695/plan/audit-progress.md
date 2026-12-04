@@ -452,3 +452,5 @@ cases passed. Both 92% unit floors passed.
 [#962](https://github.com/kburson/aitm/issues/962). Retire four trusted control and receipt I/O calls. Preserve trusted checkout scope, exact bytes and isolated offline Linux proof.
 
 [#964](https://github.com/kburson/aitm/issues/964). Retire three selected subtree and private capsule staging calls. Preserve exact prefix selection, relative input evidence, modes and cleanup.
+
+[#965](https://github.com/kburson/aitm/issues/965). Reuse selected private artifact directory and receipt writes. Retire three calls, preserving exact 0700 creation, duplicate refusal and canonical timing and summary bytes.
