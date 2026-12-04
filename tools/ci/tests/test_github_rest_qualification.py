@@ -313,3 +313,112 @@ def test_conditional_advisory_rehearsal_never_overwrites_a_competing_edit(
         assert store.value.body == initial.body
     if fault in {"initially-stale", "competing-edit", "restore-race"}:
         assert store.value.body == "another writer"
+
+
+class ExclusiveProvider(Provider):
+    def __init__(self, fault=None):
+        super().__init__()
+        self.archived = False
+        self.body = ORIGINAL
+        self.mutations = []
+        self.fault = fault
+
+    def __call__(self, argv, *, body, credentials, timeout, limit):
+        if body is None:
+            return super().__call__(
+                argv, body=body, credentials=credentials, timeout=timeout, limit=limit
+            )
+        assert credentials["GH_TOKEN"] == "fixture-only-token"
+        assert argv[5:-1] == ("--method", "PATCH", "--input", "-", "--")
+        route = argv[-1].removeprefix(f"repos/{REPOSITORY}").lstrip("/")
+        data = json.loads(body)
+        self.mutations.append((route, data))
+        if not route:
+            assert data.keys() == {"archived"}
+            self.archived = data["archived"]
+        else:
+            assert route == "issues/19" and data.keys() == {"body"}
+            if self.archived:
+                status = 404 if self.fault == "wrong-denial" else 403
+                return ProcessOutput(1, f"HTTP/2 {status}\r\n\r\n{{}}".encode())
+            self.body = data["body"]
+            if self.fault == "competing-edit":
+                self.body = "different writer"
+            if self.fault == "lost-ack":
+                raise GitHubTransportError("timeout", "provider detail")
+        return ProcessOutput(0, b"HTTP/2 200\r\n\r\n{}")
+
+    def document(self, path):
+        if path == "collaborators?per_page=2":
+            rows = [{"login": "fixture-owner", "permissions": {"admin": True}}]
+            if self.fault == "collaborator":
+                rows.append({"login": "different-writer"})
+            return rows, 200, ""
+        if path == "hooks?per_page=1":
+            return [], 200, ""
+        result, status, headers = super().document(path)
+        if not path:
+            result.update(
+                archived=self.archived,
+                owner={"login": "fixture-owner"},
+                permissions={"admin": True},
+            )
+        if path == "issues/19":
+            result.update(
+                body=self.body,
+                title="Synthetic advisory",
+                labels=[],
+                assignees=[],
+                milestone=None,
+                locked=False,
+            )
+        return result, status, headers
+
+
+@pytest.mark.parametrize(
+    ("fault", "status", "cleanup", "writes"),
+    [
+        (None, "qualified", "verified", 5),
+        ("collaborator", "unqualified", "not-needed", 0),
+        ("competing-edit", "unqualified", "unverified", 1),
+        ("lost-ack", "unqualified", "unverified", 1),
+        ("wrong-denial", "unqualified", "verified", 5),
+    ],
+)
+def test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes(
+    setup, capsys, fault, status, cleanup, writes
+):
+    scope, args = setup
+    scope.update(schema="aitm.github-rest-fixtures/v2", exclusive_fixture=True)
+    provider = ExclusiveProvider(fault)
+    result = main([*args(), "--apply"], runner=provider)
+    report = json.loads(capsys.readouterr().out)
+    assert result == (0 if status == "qualified" else 2)
+    assert (report["status"], report["cleanup"]) == (status, cleanup)
+    assert len(provider.mutations) == writes
+    assert provider.archived is False
+    if status == "qualified":
+        assert provider.mutations[1:] == [
+            ("issues/19", {"body": ORIGINAL}),
+            ("", {"archived": True}),
+            ("issues/19", {"body": ORIGINAL}),
+            ("", {"archived": False}),
+        ]
+        assert report["advisory_write"] == "passed"
+        assert report["permission_denial"] == "repository-policy-403"
+        assert provider.body == ORIGINAL
+    if fault == "competing-edit":
+        assert provider.body == "different writer"
+    if fault == "wrong-denial":
+        assert provider.body == ORIGINAL
+        assert report["advisory_write"] == "passed"
+        assert report["permission_denial"] == "unqualified"
+    assert ORIGINAL not in str(report) and "provider detail" not in str(report)
+
+
+def test_read_only_manifest_refuses_apply_before_launch(setup, capsys):
+    _, args = setup
+    provider = ExclusiveProvider()
+    assert main([*args(), "--apply"], runner=provider) == 2
+    assert provider.calls == provider.mutations == []
+    assert json.loads(capsys.readouterr().out)["read_status"] == "blocked"

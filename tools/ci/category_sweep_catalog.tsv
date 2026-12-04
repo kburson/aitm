@@ -3246,6 +3246,12 @@ tools/ci/tests/test_github_rest_qualification.py::test_unapproved_scope_does_not
 tools/ci/tests/test_github_rest_qualification.py::test_unapproved_scope_does_not_start_selected_cli[production-name]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_unapproved_scope_does_not_start_selected_cli[substituted-cli]	fast-unit	yes	yes
 tools/ci/tests/test_github_rest_qualification.py::test_unapproved_scope_does_not_start_selected_cli[token]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[None-qualified-verified-5]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[collaborator-unqualified-not-needed-0]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[competing-edit-unqualified-unverified-1]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[lost-ack-unqualified-unverified-1]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_live_advisory_enforces_exclusive_custody_and_restores_exact_bytes[wrong-denial-unqualified-verified-5]	fast-unit	yes	yes
+tools/ci/tests/test_github_rest_qualification.py::test_read_only_manifest_refuses_apply_before_launch	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_rest_binary_is_host_and_repository_bound	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_rest_pages_keep_path_and_reduce_byte_budget	fast-unit	yes	yes
 tools/ci/tests/test_github_transport.py::test_rest_pages_accept_pinned_numeric_link_on_original_path	fast-unit	yes	yes

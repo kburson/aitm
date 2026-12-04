@@ -1,4 +1,4 @@
-"""Qualify approved GitHub REST reads and rehearse advisory custody in fixtures."""
+"""Qualify GitHub REST operations on a pinned private fixture."""
 
 import argparse
 import json
@@ -9,7 +9,9 @@ from dataclasses import dataclass, fields
 from hashlib import file_digest, sha256
 from io import BytesIO
 from pathlib import Path
+from time import monotonic
 from typing import Protocol
+from uuid import uuid4
 from zipfile import is_zipfile
 
 from github_transport import REPOSITORY, GhTransport, GitHubTransportError, run_bounded
@@ -29,6 +31,15 @@ PRODUCTION_ID = 1450406435
 MAX_SCOPE = 8192
 MAX_ARCHIVE = 4 * 1024 * 1024
 MAX_READ = MAX_ARCHIVE + 65536
+MAX_MUTATION = 65536
+PRESERVED_ISSUE_FIELDS = (
+    "title",
+    "state",
+    "labels",
+    "assignees",
+    "milestone",
+    "locked",
+)
 ERROR_KINDS = {
     "authentication",
     "authorization",
@@ -65,6 +76,7 @@ class Scope:
     issue_id: int
     issue_body_sha256: str
     missing_issue_number: int
+    exclusive_fixture: bool = False
 
 
 class QualificationInputs:
@@ -79,10 +91,17 @@ class QualificationInputs:
             "scope digest disagrees",
         )
         value = decode_json(raw)
+        require(isinstance(value, dict), "invalid qualification scope")
+        schema = value.pop("schema", None)
+        keys = {item.name for item in fields(Scope)}
+        legacy = schema == "aitm.github-rest-fixtures/v1"
         require(
-            isinstance(value, dict)
-            and value.keys() == {"schema", *(item.name for item in fields(Scope))}
-            and value.pop("schema") == "aitm.github-rest-fixtures/v1",
+            (legacy and value.keys() == keys - {"exclusive_fixture"})
+            or (
+                schema == "aitm.github-rest-fixtures/v2"
+                and value.keys() == keys
+                and value["exclusive_fixture"] is True
+            ),
             "invalid qualification scope",
         )
         jobs = value["job_ids"]
@@ -190,6 +209,7 @@ class RestQualification:
             and repo["private"] is True,
             "exact private qualification repository is unavailable",
         )
+        return repo
 
     def attempt(self):
         scope = self.scope
@@ -255,7 +275,7 @@ class RestQualification:
             "archive bytes disagree",
         )
 
-    def advisory(self):
+    def _advisory_issue(self):
         scope = self.scope
         issue = self.document(f"issues/{scope.issue_number}")
         require(
@@ -265,10 +285,18 @@ class RestQualification:
             == f"https://api.github.com/repos/{scope.repository}"
             and issue["state"] == "open"
             and "pull_request" not in issue
-            and isinstance(issue["body"], str)
-            and sha256(issue["body"].encode()).hexdigest() == scope.issue_body_sha256,
+            and isinstance(issue["body"], str),
             "pre-existing advisory fixture disagrees",
         )
+        return issue
+
+    def advisory(self):
+        issue = self._advisory_issue()
+        require(
+            sha256(issue["body"].encode()).hexdigest() == self.scope.issue_body_sha256,
+            "advisory body digest disagrees",
+        )
+        return issue
 
     def missing(self):
         try:
@@ -278,6 +306,97 @@ class RestQualification:
                 return
             raise
         raise Hold("designated missing fixture is present")
+
+    def verify_exclusive_custody(self):
+        repository = self.repository()
+        owner = self.scope.repository.split("/")[0]
+        require(
+            repository.get("archived") is False
+            and repository["owner"]["login"] == owner
+            and repository["permissions"]["admin"] is True,
+            "private writable fixture owner disagrees",
+        )
+        collaborators = self.transport.rest_pages("collaborators?per_page=2")
+        require(
+            len(collaborators) == 1
+            and isinstance(collaborators[0], list)
+            and len(collaborators[0]) == 1
+            and collaborators[0][0]["login"] == owner
+            and collaborators[0][0]["permissions"]["admin"] is True
+            and self.transport.rest_pages("hooks?per_page=1") == ([],),
+            "exclusive fixture custody disagrees",
+        )
+
+    def _patch_fixture(self, endpoint, payload):
+        self.transport._request(
+            "PATCH",
+            self.transport._endpoint(endpoint),
+            monotonic() + 20,
+            MAX_MUTATION,
+            json.dumps(payload).encode(),
+        )
+
+    def _assert_issue(self, body, preserved):
+        issue = self._advisory_issue()
+        require(
+            issue["body"] == body
+            and {key: issue[key] for key in PRESERVED_ISSUE_FIELDS} == preserved,
+            "advisory readback disagrees",
+        )
+
+    def qualify_advisory_write(self, report):
+        initial = self.advisory()
+        original = initial["body"]
+        preserved = {key: initial[key] for key in PRESERVED_ISSUE_FIELDS}
+        endpoint = f"issues/{self.scope.issue_number}"
+        marker = f"<!-- AITM REST qualification {uuid4().hex} -->"
+        require(marker not in original, "advisory marker already present")
+        probe = f"{original}\n\n{marker}"
+
+        # GitHub issue PATCH has no compare-and-swap contract. Exclusive
+        # fixture custody is a prerequisite, and unknown readback halts writes.
+        self._assert_issue(original, preserved)
+        report["cleanup"] = "unverified"
+        self._patch_fixture(endpoint, {"body": probe})
+        self._assert_issue(probe, preserved)
+        self._patch_fixture(endpoint, {"body": original})
+        self._assert_issue(original, preserved)
+        report.update(advisory_write="passed", cleanup="verified")
+        return original, preserved
+
+    def qualify_repository_denial(self, original, preserved, report):
+        require(self.repository().get("archived") is False, "fixture already archived")
+        endpoint = f"issues/{self.scope.issue_number}"
+        report["cleanup"] = "unverified"
+        try:
+            self._patch_fixture("", {"archived": True})
+            require(
+                self.repository().get("archived") is True, "fixture archive refused"
+            )
+            self._assert_issue(original, preserved)
+            try:
+                self._patch_fixture(endpoint, {"body": original})
+            except GitHubTransportError as error:
+                require(
+                    error.kind == "authorization"
+                    and error.status == 403
+                    and error.returncode,
+                    "expected an authenticated repository-policy refusal",
+                )
+            else:
+                raise Hold("archived repository accepted an advisory write")
+        finally:
+            archived = self.repository().get("archived")
+            require(type(archived) is bool, "fixture archive state unknown")
+            if archived:
+                self._patch_fixture("", {"archived": False})
+            require(
+                self.repository().get("archived") is False,
+                "fixture archive cleanup failed",
+            )
+            self._assert_issue(original, preserved)
+            report["cleanup"] = "verified"
+        report["permission_denial"] = "repository-policy-403"
 
 
 @dataclass(frozen=True)
@@ -347,6 +466,9 @@ def main(argv=None, *, runner=run_bounded):
     parser.add_argument("--scope", type=Path, required=True)
     parser.add_argument("--scope-sha256", required=True)
     parser.add_argument("--gh", type=Path, required=True)
+    parser.add_argument(
+        "--apply", action="store_true", help="run the approved fixture writes"
+    )
     args = parser.parse_args(argv)
     report = {
         "schema": "aitm.github-rest-qualification/v1",
@@ -366,6 +488,10 @@ def main(argv=None, *, runner=run_bounded):
     stage = "scope"
     try:
         scope = QualificationInputs.scope(args.scope, args.scope_sha256)
+        require(
+            not args.apply or scope.exclusive_fixture,
+            "apply requires an exclusive fixture manifest",
+        )
         report.update(
             scope_sha256=args.scope_sha256,
             repository_id=scope.repository_id,
@@ -395,6 +521,14 @@ def main(argv=None, *, runner=run_bounded):
             operation()
             report["checks"].append(stage)
         report["read_status"] = "passed"
+        if args.apply:
+            stage = "custody"
+            client.verify_exclusive_custody()
+            stage = "advisory_write"
+            original, preserved = client.qualify_advisory_write(report)
+            stage = "permission_denial"
+            client.qualify_repository_denial(original, preserved, report)
+            report["status"] = "qualified"
     except GitHubTransportError as error:
         report["reason"] = error.kind if error.kind in ERROR_KINDS else "transport"
         report["stage"] = stage
@@ -402,7 +536,7 @@ def main(argv=None, *, runner=run_bounded):
         report["reason"] = "invalid-or-unavailable-evidence"
         report["stage"] = stage
     print(json.dumps(report, sort_keys=True))
-    return 2
+    return 0 if report["status"] == "qualified" else 2
 
 
 if __name__ == "__main__":
