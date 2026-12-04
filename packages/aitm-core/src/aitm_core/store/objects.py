@@ -225,6 +225,21 @@ class Repository:
         """Confirm the exact object is a commit without peeling other types."""
         return self._git("cat-file", "-t", self._oid(revision)).strip() == b"commit"
 
+    def is_tree(self, revision: str) -> bool:
+        """Confirm the exact object is a tree without peeling other types."""
+        return self._git("cat-file", "-t", self._oid(revision)).strip() == b"tree"
+
+    def read_commit_object(self, revision: str) -> bytes:
+        """Read the unformatted commit payload for a pinned object ID."""
+        return self._git("cat-file", "commit", self._oid(revision))
+
+    def reflog_rows(self, ref: str, *, limit: int | None = None) -> list[bytes]:
+        """Read newest-first reflog rows retaining the NUL between ID and action."""
+        count = () if limit is None else ("-n", str(limit))
+        return self._git(
+            "reflog", "show", *count, "--format=%H%x00%gs", ref
+        ).splitlines()
+
     def is_ancestor(self, older: str, newer: str) -> bool | None:
         """Check exact commits, returning None when Git cannot decide."""
         result = self._run(
@@ -476,6 +491,10 @@ class Repository:
         """Read history and parent columns from oldest to newest."""
         raw = self._git("rev-list", "--reverse", "--topo-order", "--parents", revision)
         return [row.split() for row in raw.decode("ascii").splitlines()]
+
+    def first_parent_history(self, revision: str) -> list[bytes]:
+        """Read first-parent commit IDs in Git's native newest-first order."""
+        return self._git("rev-list", "--first-parent", self._oid(revision)).splitlines()
 
     def read_commit_message(self, revision: str) -> bytes:
         return self._git("show", "-s", "--format=%B", revision)

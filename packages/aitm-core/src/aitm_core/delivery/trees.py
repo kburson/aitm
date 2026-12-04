@@ -16,9 +16,9 @@ def commit_and_parents(
     repo: Repository, commit: str
 ) -> tuple[SourceSnapshot, tuple[str, ...]]:
     oid = repo._oid(commit)
-    if repo._git("cat-file", "-t", oid).strip() != b"commit":
+    if not repo.is_commit(oid):
         raise DeliveryTreeError("Delivery evidence must name a literal commit.")
-    header = repo._git("cat-file", "commit", oid).partition(b"\n\n")[0]
+    header = repo.read_commit_object(oid).partition(b"\n\n")[0]
     tree_line, *rows = header.splitlines()
     tree_key, _, tree_value = tree_line.partition(b" ")
     if tree_key != b"tree":
@@ -69,7 +69,7 @@ def merge_tree(
     if result.returncode:
         raise GitCommandError("merge-tree", result.stderr)
     tree = repo._oid(result.stdout.decode("ascii").splitlines()[0])
-    if repo._git("cat-file", "-t", tree).strip() != b"tree":
+    if not repo.is_tree(tree):
         raise DeliveryTreeError(
             "The clean integration calculation did not return a tree."
         )
