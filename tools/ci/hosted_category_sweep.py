@@ -162,7 +162,7 @@ def main():
     collect.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
-        repository = Path(sweep.git(Path.cwd(), "rev-parse", "--show-toplevel"))
+        repository = sweep.checkout_git.root(Path.cwd())
         source = sweep.identity(repository)
         context = github_context(source)
         catalog = {

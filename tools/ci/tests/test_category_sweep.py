@@ -273,22 +273,33 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
     monkeypatch.delenv("UV_MANAGED_PYTHON", raising=False)
     source = {"commit": "commit", "tree": "tree"}
     monkeypatch.setattr(sweep, "identity", lambda _: source)
-    monkeypatch.setattr(
-        sweep,
-        "git",
-        lambda _, command, *args: {
-            "checkout": "",
-            "rev-parse": "false"
-            if args == ("--is-shallow-repository",)
-            else str(tmp_path),
-            "cat-file": "commit",
-        }[command],
-    )
+    operations = []
+
+    class CheckoutGit:
+        def clone(self, repository, target):
+            operations.append(("clone", repository, target))
+            target.mkdir(parents=True)
+
+        def detached_checkout(self, repository, commit):
+            operations.append(("detached_checkout", repository, commit))
+
+        def objects_directory(self, repository):
+            operations.append(("objects_directory", repository))
+            return tmp_path
+
+        def is_unshallow(self, repository):
+            operations.append(("is_unshallow", repository))
+            return True
+
+        def object_kind(self, repository, revision):
+            operations.append(("object_kind", repository, revision))
+            return "commit"
+
+    monkeypatch.setattr(sweep, "checkout_git", CheckoutGit())
 
     def run(args, *, env, check, cwd=None):
-        if args[0] == "git":
-            args[-1].mkdir(parents=True)
-        elif host == "linux":
+        assert args[0] == "uv" and check and cwd == target
+        if host == "linux":
             managed_python = Path(env["UV_PYTHON_INSTALL_DIR"])
             assert managed_python == scratch / "python"
             assert managed_python.stat().st_mode & 0o777 == 0o700
@@ -311,6 +322,13 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
         sweep.workspace(
             tmp_path, target, source, short_scratch / "collect", scratch=scratch
         )
+        assert operations == [
+            ("clone", tmp_path, target),
+            ("detached_checkout", target, "commit"),
+            ("objects_directory", target),
+            ("is_unshallow", target),
+            ("object_kind", target, sweep.HISTORICAL_PIN),
+        ]
 
 
 def stock(node=UNIT, *, outcome="passed", exit_code=0):

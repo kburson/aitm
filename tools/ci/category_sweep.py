@@ -237,50 +237,96 @@ def environment():
     }
 
 
-def git(repository, *args):
-    return subprocess.check_output(
-        ["git", "-C", repository, *args], env=environment(), text=True
-    ).strip()
+class CategoryCheckoutGit:
+    """Materialize and inspect the sweep's standalone local checkout."""
+
+    def clone(self, repository: Path, target: Path) -> None:
+        subprocess.run(
+            [
+                "git",
+                "clone",
+                "--quiet",
+                "--local",
+                "--no-hardlinks",
+                "--no-checkout",
+                "--",
+                repository,
+                target,
+            ],
+            env=environment(),
+            check=True,
+        )
+
+    def _capture(self, repository: Path, *args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-C", repository, *args], env=environment(), text=True
+        ).strip()
+
+    def detached_checkout(self, repository: Path, commit: str) -> None:
+        self._capture(repository, "checkout", "--quiet", "--detach", commit)
+
+    def head_identity(self, repository: Path) -> tuple[str, str]:
+        commit, tree = self._capture(
+            repository, "rev-parse", "HEAD", "HEAD^{tree}"
+        ).splitlines()
+        return commit, tree
+
+    def tracked_status(self, repository: Path) -> str:
+        return self._capture(
+            repository, "status", "--porcelain", "--untracked-files=no"
+        )
+
+    def root(self, repository: Path) -> Path:
+        return Path(self._capture(repository, "rev-parse", "--show-toplevel"))
+
+    def head_parents(self, repository: Path) -> list[str]:
+        return self._capture(repository, "show", "-s", "--format=%P", "HEAD").split()
+
+    def objects_directory(self, repository: Path) -> Path:
+        return Path(
+            self._capture(
+                repository,
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-path",
+                "objects",
+            )
+        )
+
+    def is_unshallow(self, repository: Path) -> bool:
+        return (
+            self._capture(repository, "rev-parse", "--is-shallow-repository") == "false"
+        )
+
+    def object_kind(self, repository: Path, revision: str) -> str:
+        return self._capture(repository, "cat-file", "-t", revision)
+
+
+checkout_git = CategoryCheckoutGit()
 
 
 def identity(repository):
-    commit, tree = git(repository, "rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+    commit, tree = checkout_git.head_identity(repository)
     require(
-        not git(repository, "status", "--porcelain", "--untracked-files=no"),
+        not checkout_git.tracked_status(repository),
         "the tracked checkout is dirty",
     )
     return {"commit": commit, "tree": tree}
 
 
 def workspace(repository, target, source, short_temp, *, scratch):
-    subprocess.run(
-        [
-            "git",
-            "clone",
-            "--quiet",
-            "--local",
-            "--no-hardlinks",
-            "--no-checkout",
-            "--",
-            repository,
-            target,
-        ],
-        env=environment(),
-        check=True,
-    )
-    git(target, "checkout", "--quiet", "--detach", source["commit"])
+    checkout_git.clone(repository, target)
+    checkout_git.detached_checkout(target, source["commit"])
     require(identity(target) == source, "worker checkout differs from source")
-    objects = Path(
-        git(target, "rev-parse", "--path-format=absolute", "--git-path", "objects")
-    )
+    objects = checkout_git.objects_directory(target)
     require(
-        git(target, "rev-parse", "--is-shallow-repository") == "false"
+        checkout_git.is_unshallow(target)
         and not (objects / "info/alternates").exists()
         and not any((objects / "pack").glob("*.promisor")),
         "the sweep needs standalone, complete Git history",
     )
     require(
-        git(target, "cat-file", "-t", HISTORICAL_PIN) == "commit",
+        checkout_git.object_kind(target, HISTORICAL_PIN) == "commit",
         "historical planning object is missing",
     )
     temp = target.parent / "fixtures"
@@ -505,7 +551,7 @@ def main():
             )
         else:
             output = args.output.resolve()
-            repository = Path(git(Path.cwd(), "rev-parse", "--show-toplevel"))
+            repository = checkout_git.root(Path.cwd())
             require(
                 not output.is_relative_to(repository),
                 "output must be outside the source checkout",
