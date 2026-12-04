@@ -1,0 +1,908 @@
+{
+  "direct_child_count": 100,
+  "direct_children": [
+    {
+      "issue": 645,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        707
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 646,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        700
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 647,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        708
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 648,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        709
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 649,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        717
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 650,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        721
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 651,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        719
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 652,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        710
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 653,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        713
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 654,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        712
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 655,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        727
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 656,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        718
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 657,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        745
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 658,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        715
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 659,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        726
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 660,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        734
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 661,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        730
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 662,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        747
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 663,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        724
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 664,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        748
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 665,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        743
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 666,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        746
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 667,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        711
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 668,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        720
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 669,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        723
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 670,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        736
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 671,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        722
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 672,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        729
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 673,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        739
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 674,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        737
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 675,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        773
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 676,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        775
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 677,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        750
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 678,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        761
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 679,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        714
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 680,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        759
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 681,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        760
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 682,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        725
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 683,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        728
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 684,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        732
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 685,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        731
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 686,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        751
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 687,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        741
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 688,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        738
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 689,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        758
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 690,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        740
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 691,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        716
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 692,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        749
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 693,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        753
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 694,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        886
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 695,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        1026
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 696,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        1027
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 733,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        735
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 742,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        744
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 752,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        754
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 755,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        756
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 757,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        768
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 762,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        766
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 763,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        767
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 764,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        765
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 769,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        771
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 770,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        774
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 772,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        776
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 777,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        793
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 778,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        792
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 779,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        794
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 780,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        788
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 781,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        785
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 782,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        787
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 783,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        791
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 784,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        789
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 786,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        790
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 795,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        805
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 796,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        803
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 797,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        807
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 798,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        809
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 799,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        808
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 800,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        810
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 801,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        806
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 802,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        804
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 811,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        816
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 812,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        814
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 813,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        815
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 817,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        823
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 818,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        822
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 819,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        821
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 820,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        824
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 825,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        835
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 826,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        838
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 827,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        840
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 828,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        843
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 829,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        844
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 830,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        845
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 831,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        846
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 832,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        857
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 833,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        848
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 834,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        850
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 836,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        851
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 837,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        852
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    },
+    {
+      "issue": 839,
+      "issue_state": "CLOSED",
+      "merged_prs": [
+        853
+      ],
+      "planning_state": "done",
+      "project_state": "Done"
+    }
+  ],
+  "epic": 642,
+  "planning": "8ab65a01d16455ebb1110ca60656cce7bb6827b0",
+  "verified_at": "2026-12-04T13:22:31.303560+00:00"
+}
