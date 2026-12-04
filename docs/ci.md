@@ -236,7 +236,9 @@ publishes its filesystem pytest report. The Windows job publishes its
 wheel and NTFS reports and calibrated Git observation when available.
 The macOS job retains the existing macOS 15 filesystem runtime. It
 covers the native directory and Darwin-specific rename test variants
-previously assigned to the category sweep.
+previously assigned to the category sweep. To run only the Darwin
+Git process diagnostic, select its option when dispatching the same
+workflow on trunk.
 
 Native runner allocation and results are independent of required
 Linux CI and the scheduled category verdict. Use the sweep run URL,
