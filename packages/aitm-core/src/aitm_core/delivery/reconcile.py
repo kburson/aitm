@@ -1,7 +1,6 @@
 """Recover a managed delivery from its durable claim and positive Git history."""
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Literal
 
 from aitm_core.delivery.intent import DeliveryClaim, DeliveryIntent
@@ -192,11 +191,7 @@ def observed_proof(
 
 
 def _fenced(repo: Repository, ref: str) -> bool:
-    common = Path(
-        repo._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-        .decode()
-        .strip()
-    )
+    common = repo.common_directory(strip_whitespace=True)
     return _receipt_path(common / "aitm", RefIdentity(ref)).exists()
 
 

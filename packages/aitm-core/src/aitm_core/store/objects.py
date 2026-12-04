@@ -203,6 +203,10 @@ class Repository:
         """Resolve an exact ref with Git's native symbolic-ref and error semantics."""
         return self._git("show-ref", "--verify", "--hash", name).strip().decode()
 
+    def read_remote_ref_records(self, remote: str, ref: str) -> bytes:
+        """Read the native remote-ref records without interpreting the observation."""
+        return self._git("ls-remote", "--exit-code", "--refs", "--", remote, ref)
+
     def retain_ref_at_object(self, name: str, oid: str) -> bool:
         """Create the retention ref or confirm that it already names the object."""
         created = self._run(
@@ -355,9 +359,12 @@ class Repository:
             str(scratch),
         )
 
-    def common_directory(self) -> Path:
+    def common_directory(self, *, strip_whitespace: bool = False) -> Path:
         """Read the clone-common Git directory through the selected runtime."""
         common = self._git("rev-parse", "--path-format=absolute", "--git-common-dir")
+        if strip_whitespace:
+            # Managed delivery's existing fence lookup trims Git's text output.
+            return Path(common.decode().strip())
         return Path(os.fsdecode(common.removesuffix(b"\n")))
 
     def worktree_coordinates(self) -> tuple[str, str]:
