@@ -1,7 +1,6 @@
 """Serialize clone-local worktree bindings and recover exact authored bytes."""
 
 import json
-import os
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from hashlib import sha256
@@ -189,13 +188,7 @@ class Workspace:
             raise BindingConflict("The bound worktree identity cannot be verified.")
 
     def _coordinates(self) -> tuple[str, str]:
-        directory = os.fsdecode(
-            self.repo._git("rev-parse", "--absolute-git-dir").removesuffix(b"\n")
-        )
-        root = os.fsdecode(
-            self.repo._git("rev-parse", "--show-toplevel").removesuffix(b"\n")
-        )
-        return str(Path(root).resolve()), str(Path(directory).resolve())
+        return self.repo.worktree_coordinates()
 
     def require(
         self, scope: StoryRef | EntityRef, identity: str, generation: int, session: str
@@ -386,10 +379,7 @@ class Workspace:
             if isinstance(request.scope, StoryRef)
             else request.scope.document
         )
-        tree_paths = self.repo._git(
-            "ls-tree", "-r", "--full-tree", "--name-only", "-z", tip.tree
-        )
-        names = tuple(item.decode() for item in tree_paths.split(b"\0") if item)
+        names = self.repo.tree_path_names(tip.tree)
         if known not in names:
             raise BindingConflict(
                 "The binding scope is absent from the pinned planning tree."

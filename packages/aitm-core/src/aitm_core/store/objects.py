@@ -243,6 +243,23 @@ class Repository:
             self.identity, revision, self._oid(resolved.stdout.strip().decode("ascii"))
         )
 
+    def worktree_coordinates(self) -> tuple[str, str]:
+        """Read the canonical worktree root and the worktree's private Git directory."""
+        directory = os.fsdecode(
+            self._git("rev-parse", "--absolute-git-dir").removesuffix(b"\n")
+        )
+        root = os.fsdecode(
+            self._git("rev-parse", "--show-toplevel").removesuffix(b"\n")
+        )
+        return str(Path(root).resolve()), str(Path(directory).resolve())
+
+    def tree_path_names(self, tree: str) -> tuple[str, ...]:
+        """Read tracked names from the pinned tree without accessing the worktree."""
+        paths = self._git(
+            "ls-tree", "-r", "--full-tree", "--name-only", "-z", self._oid(tree)
+        )
+        return tuple(name.decode() for name in paths.split(b"\0") if name)
+
     def has_regular_blob(self, tree: str, path: str) -> bool:
         """Check that a literal path names a regular blob in the exact tree."""
         name = repository_path(path)
