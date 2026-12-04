@@ -3,9 +3,9 @@ schema: "aitm.story/v0"
 id: 1028
 title: "[CI] Publish a unified HTML coverage site from Linux trunk"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/1028"
-children: []
+children: [1029, 1030]
 blocking: []
 blocked-by: []
 created: "2026-12-04T13:47:49Z"
@@ -47,3 +47,10 @@ Linux trunk CI already exports Coverage.py JSON for Usage and CI helpers. The de
 - [ ] Before enabling Pages, verify the proposed public artifact scope, repository permissions and output size. Prove the deployed site loads from its project URL, including assets and drill-down links, on two successive successful trunk SHAs. Exercise failed or incomplete input and stale-run handling. If Pages setup or public exposure is unsuitable, record the specific blocker and ship the verified downloadable HTML artifact as the interim path.
 
 P2. Provisional estimate of 4 active agent-hours for the first delivery slice. During refinement, split same-SHA collection, report generation and Pages deployment into separately deliverable stories if the full scope exceeds that size.
+
+## Delivery slices
+
+- [#1029](https://github.com/kburson/aitm/issues/1029) renders and verifies the exact coverage evidence.
+- [#1030](https://github.com/kburson/aitm/issues/1030) collects Linux measurements, publishes Pages, and verifies two trunk commits.
+
+[Implementation plan](plan/implementation.md)
