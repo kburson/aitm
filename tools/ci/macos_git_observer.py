@@ -96,6 +96,7 @@ def observe_starts(
 ) -> tuple[GitStart, ...]:
     """Require contiguous events, pinned images and a fully drained owned tree."""
     processes: dict[ProcessIdentity, OwnedProcess] = {}
+    retired: set[ProcessIdentity] = set()
     root = None
     starts = []
     previous = None
@@ -123,12 +124,14 @@ def observe_starts(
                 continue
             process = processes.get(source)
             if process is None:
+                if source in retired:
+                    raise ObservationUnavailable("event for a retired process identity")
                 continue
             if process.exited:
                 raise ObservationUnavailable("event for an exited process identity")
             if kind == "fork":
                 child = _identity(event["child"])
-                if child in processes:
+                if child in processes or child in retired:
                     raise ObservationUnavailable(
                         "duplicate descendant process identity"
                     )
@@ -144,8 +147,20 @@ def observe_starts(
                 )
             elif kind == "exec":
                 target = event["target"]
-                if _identity(target) != source:
-                    raise ObservationUnavailable("exec changed process identity")
+                target_identity = _identity(target)
+                if target_identity != source:
+                    if (
+                        target_identity.pid != source.pid
+                        or target_identity in processes
+                        or target_identity in retired
+                    ):
+                        raise ObservationUnavailable("invalid exec identity transition")
+                    # Darwin can assign a new audit version when the same PID execs.
+                    retired.add(source)
+                    del processes[source]
+                    processes[target_identity] = process
+                    if source == root:
+                        root = target_identity
                 path, identity = _image(target)
                 if images.get(path) != identity:
                     raise ObservationUnavailable(

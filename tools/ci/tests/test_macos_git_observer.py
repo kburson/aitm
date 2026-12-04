@@ -53,18 +53,24 @@ def event(seq, micros, source, kind, data):
 def fixture():
     return [
         event(70, 0, process(CONTROLLER), "fork", {"child": process(ROOT)}),
-        event(71, 3, process(ROOT), "exec", {"target": process(ROOT)}),
-        event(72, 6, process(ROOT), "fork", {"child": process(WORKER)}),
-        event(73, 10, process(ROOT), "exit", {"stat": 0}),
-        event(74, 23, process(WORKER), "exec", {"target": process(WORKER, GIT, 10)}),
+        event(71, 3, process(ROOT), "exec", {"target": process(ROOT, version=2)}),
+        event(72, 6, process(ROOT, version=2), "fork", {"child": process(WORKER)}),
+        event(73, 10, process(ROOT, version=2), "exit", {"stat": 0}),
+        event(
+            74,
+            23,
+            process(WORKER),
+            "exec",
+            {"target": process(WORKER, GIT, 10, version=2)},
+        ),
         event(
             75,
             24,
-            process(WORKER, GIT, 10),
+            process(WORKER, GIT, 10, version=2),
             "exec",
-            {"target": process(WORKER, PAYLOAD, 11)},
+            {"target": process(WORKER, PAYLOAD, 11, version=3)},
         ),
-        event(76, 25, process(WORKER, PAYLOAD, 11), "exit", {"stat": 0}),
+        event(76, 25, process(WORKER, PAYLOAD, 11, version=3), "exit", {"stat": 0}),
     ]
 
 
