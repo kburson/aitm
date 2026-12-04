@@ -18,4 +18,4 @@ files: {"events": "events.jsonl"}
 
 # Select filesystem for private owner config and inbox observation
 
-Select no-follow owner config and exact inbox staging enumeration under the existing publication lock. Preserve pinned scope and missing-inbox refusal.
+Select no-follow owner config and exact inbox staging enumeration under the existing publication lock. Preserve pinned scope and return zero for a missing inbox.
