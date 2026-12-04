@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 954
 title: "[External adapters C05 follow-up] Select Git for continuity marker and exact ref transaction"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/954"
 parent: 695
 children: []

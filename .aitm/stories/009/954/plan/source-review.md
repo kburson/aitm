@@ -1,0 +1,6 @@
+# Exact continuity candidate review
+
+- PR #981, base `3a9b95b924abffd2605035c09c047e85beb92e24`, head `b9cda462802c5a4abff7ec952c160f82094d05ac`, and exact tree `87df27d77e47df639452d4e1d183c183e2422375`.
+- Independent PASS with 49 focused tests. Binary diff SHA-256 `bf6ec1af0446f9acd04f1ff00660623c3b54c63803e6cf70835162d5de85be6d`. Cross-provider Claude Sonnet 4.6 PASS. The exact transaction order, exclusion, marker custody and retry paths were verified.
+- Claude flagged that the fake installs its own `write_blob` method. Exact base and head both define the production `Repository.write_blob` adapter in `store/objects.py`; the test patches `RepositoryFacts`, an intentionally partial fake. The existing fake remains scoped to forcing a marker disagreement. The disposable native fixture exercised the installed real adapter with SHA-1 and SHA-256 repositories, including refusal and retry without rejected ref/index changes.
+- [Exact candidate CI](https://github.com/kburson/aitm/actions/runs/47311866957) and [Core CI](https://github.com/kburson/aitm/actions/runs/47311866918) passed. Trusted verification passed with subject digest `7b375b04eba3c3b7c6bb8fe5d715ab107cb7aa39a139547a2a7f12f68e201752`.
