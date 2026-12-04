@@ -43,4 +43,4 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 
 ## Readiness
 
-The live [REST](../675/plan/rest-final-qualification.md) and [GraphQL](../676/plan/graphql-same-account-evidence.md) probes passed under the existing account. GraphQL #676 and the provider-client witness #689 are Done. REST #675 has live and independent source evidence and still needs signed candidate CI. Suite reconciliation #695 remains open and depends on Git process qualification #694.
+The live [REST](../675/plan/rest-final-qualification.md) and [GraphQL](../676/plan/graphql-same-account-evidence.md) probes passed under the existing account. GraphQL #676 and the provider-client witness #689 are Done. REST #675 passed independent review, signed candidate CI and exact trunk CI and is Done. The shared disposable GitHub fixture has been deleted and both sanitized receipts remain available. Suite reconciliation #695 remains open and depends on Git process qualification #694.
