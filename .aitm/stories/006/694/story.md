@@ -6,9 +6,9 @@ kind: "story"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/694"
 parent: 642
-children: []
+children: [863]
 blocking: [695]
-blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837]
+blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837, 863]
 created: "2026-12-02T14:37:14Z"
 updated: "2026-12-03T07:17:22Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -54,3 +54,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Exact landed Linux workflow observation](plan/workflow-zero-proof.md) measured zero Git starts across 4,880 workflow tests.
 
 [Current trunk Linux and Windows refresh](plan/current-trunk-platform-refresh.md).
+
+[G02 fixture budget follow-up #863](https://github.com/kburson/aitm/issues/863).
