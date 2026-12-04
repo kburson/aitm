@@ -37,6 +37,15 @@ def allocate(linux, darwin):
     return assignments
 
 
+def category_assignments(linux, darwin):
+    """Keep native tests outside the scheduled category verdict."""
+    return {
+        slot: profiles
+        for slot, profiles in allocate(linux, darwin).items()
+        if slot[0] == "linux"
+    }
+
+
 def slot_name(slot):
     return "-".join(slot)
 
@@ -160,7 +169,7 @@ def main():
             host: sweep.read_catalog(repository / sweep.CATALOG, host)
             for host in RUNNERS
         }
-        assignments = allocate(catalog["linux"], catalog["darwin"])
+        assignments = category_assignments(catalog["linux"], catalog["darwin"])
         if args.command == "matrix":
             print(
                 json.dumps(

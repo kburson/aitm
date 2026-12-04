@@ -196,12 +196,11 @@ active run finishes, and GitHub can replace the one pending run with a newer
 request. To disable the daily trigger, remove the `schedule` block through a
 PR and keep `workflow_dispatch`.
 
-The workflow publishes one separate job per nonempty category and host
-assignment, then verifies the exact union. Ubuntu owns shared IDs and
-Linux-only IDs. Darwin owns the opt-in native cases and Darwin-only IDs. Each
-job collects its full host inventory to detect drift before running its
-assigned profile slices. Workers retain the same pinned historical planning
-fixture used by the local sweep.
+The workflow publishes one Ubuntu job per nonempty category, then
+verifies the exact Linux assignment. Each job collects the full Linux
+inventory to detect drift before running its assigned slices. Workers
+retain the same pinned historical planning fixture used by the local
+sweep. The separate native platform sweep owns Darwin execution.
 
 The reconcile job requires every planned receipt for its source and workflow
 attempt. A passing run uploads `category-verdict.json`, including the empty
@@ -225,6 +224,23 @@ when there is no corresponding scheduled run and note any later arrival. For a
 registered run, use its run ID and attempt to find the expected worker
 artifacts and `category-verdict-a<attempt>`. A failed, cancelled or incomplete
 attempt has no passing verdict. A manual run has its own event and receipts.
+
+### Native platform sweep
+
+The native workflow runs on trunk daily at 23:41 UTC. Manual recovery
+dispatches that workflow on trunk and uses the same concurrency group.
+The workflow refuses other refs before requesting native runners.
+Both jobs verify their checkout against the Actions source SHA and
+include that SHA and the attempt in artifact names. The macOS job
+publishes its filesystem pytest report. The Windows job publishes its
+wheel and NTFS reports and calibrated Git observation when available.
+The macOS job retains the existing macOS 15 filesystem runtime. It
+covers the native directory and Darwin-specific rename test variants
+previously assigned to the category sweep.
+
+Native runner allocation and results are independent of required
+Linux CI and the scheduled category verdict. Use the sweep run URL,
+tested trunk SHA, and attempt when attaching deferred native evidence.
 
 ### Scheduled sweep advisory
 

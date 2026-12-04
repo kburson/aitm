@@ -1,38 +1,10 @@
 name: Windows effort wheel checks
 
 on:
-  pull_request:
-    paths:
-      - '.gitattributes'
-      - '.github/workflows/effort-windows.yml'
-      - 'packages/aitm-usage/pyproject.toml'
-      - 'packages/aitm-usage/uv.lock'
-      - 'packages/aitm-usage/src/aitm_usage/effort/cli.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/core_export.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/filesystem.py'
-      - 'packages/aitm-usage/src/aitm_usage/host_fs.py'
-      - 'packages/aitm-usage/src/aitm_usage/host_watch.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/export.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_amounts.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_report.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_cli.py'
-      - 'packages/aitm-usage/src/aitm_usage/rates/effort/**'
-      - 'packages/aitm-usage/tests/test_effort_pinned_amounts.py'
-      - 'packages/aitm-usage/tests/test_effort_pinned_report.py'
-      - 'packages/aitm-usage/tests/test_effort_core_export.py'
-      - 'packages/aitm-usage/windows-tests/test_effort_ntfs.py'
-      - 'tools/ci/windows_debug_process.py'
-      - 'tools/ci/windows_git_observer.py'
-      - 'tools/ci/tests/fixtures/windows_git_calibration.py'
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: effort-windows-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   wheel:
@@ -46,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
@@ -59,12 +32,15 @@ jobs:
           uv build --wheel --out-dir effort-wheel
           uv pip install --no-deps effort-wheel/*.whl
           uv run --no-sync aitm-effort --help
-          uv run --no-sync python -m pytest -q \
+          uv run --no-sync python -m pytest -q --junitxml="$RUNNER_TEMP/native-windows-wheel.xml" \
             tests/test_effort_pinned_amounts.py::test_pinned_card_requires_expected_digest_and_canonical_bytes \
             tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process \
             tests/test_effort_core_export.py::test_core_export_cli_emits_exact_files_and_sanitizes_key_errors
       - name: Qualify native NTFS with the installed wheel
-        run: uv run --no-sync python -m pytest -q -s windows-tests/test_effort_ntfs.py
+        run: >-
+          uv run --no-sync python -m pytest -q -s
+          --junitxml="$RUNNER_TEMP/native-windows-ntfs.xml"
+          windows-tests/test_effort_ntfs.py
       - name: Calibrate the owned process observer and measure the same NTFS contract
         shell: pwsh
         run: |
@@ -75,6 +51,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: windows-git-observation
-          path: ${{ runner.temp }}/windows-git-observation.json
+          name: native-windows-${{ github.sha }}-a${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/native-windows-wheel.xml
+            ${{ runner.temp }}/native-windows-ntfs.xml
+            ${{ runner.temp }}/windows-git-observation.json
           if-no-files-found: ignore
