@@ -236,3 +236,9 @@ and one expected host skip. Usage passed all 2,337 cases.
 [#919](https://github.com/kburson/aitm/issues/919) owns category
 local output custody. [#921](https://github.com/kburson/aitm/issues/921)
 owns selected Core planning history validation.
+
+PR #920 delivered #918 at exact trunk
+`e261625d6fb1e654ace1f153a56892554752952a`. Category scratch and fixture
+provisioning uses selected filesystem operations. The guard retains
+**166** rows, with 62 Git, 99 filesystem and five process rows.
+[Delivery sign-off](../../../009/918/retro/delivery.md).
