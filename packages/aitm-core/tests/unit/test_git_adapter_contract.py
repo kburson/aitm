@@ -707,6 +707,40 @@ def test_typed_remote_observation_refuses_unusable_replies(
     assert [argv[3] for argv, _ in calls] == ["remote", "ls-remote"]
 
 
+@pytest.mark.parametrize("failure", [None, "remote", "ls-remote"])
+def test_default_head_reads_exact_configured_url_and_preserves_git_errors(
+    git_process, failure
+):
+    from aitm_core.store.remote import GitRemoteAdapter
+
+    repo, calls, respond = git_process
+    read = getattr(GitRemoteAdapter(repo), "read_default_head", None)
+    assert callable(read)
+    endpoint = "/fixture/two spaces ñ"
+    advertisement = (
+        b"ref: refs/heads/release/next\tHEAD\n" + BEFORE.encode() + b"\tHEAD\n"
+    )
+    replies = {
+        None: ((0, endpoint.encode() + b"\n\n", b""), (0, advertisement, b"")),
+        "remote": ((2, b"", b"no configured endpoint"),),
+        "ls-remote": (
+            (0, endpoint.encode() + b"\n\n", b""),
+            (128, b"", b"no default advertisement"),
+        ),
+    }
+    respond(*replies[failure])
+    if failure is None:
+        assert read("code") == advertisement
+    else:
+        with pytest.raises(GitCommandError, match=f"git {failure} failed:"):
+            read("code")
+
+    expected = [("remote", "get-url", "--", "code")]
+    if failure != "remote":
+        expected.append(("ls-remote", "--symref", "--", endpoint, "HEAD"))
+    assert [argv[3:] for argv, _ in calls] == expected
+
+
 def test_remote_observation_validates_distinct_ref_and_nontrivial_route(git_process):
     from aitm_core.store.remote import ExactRemoteRef, GitRemoteAdapter
 

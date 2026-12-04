@@ -20,6 +20,8 @@ class StateFilesystem(Protocol):
 
     def read(self, path: Path) -> bytes: ...
 
+    def read_input_text(self, path: Path) -> str: ...
+
     def replace(self, path: Path, content: bytes) -> None: ...
 
     def create_directory(self, path: Path) -> None: ...
@@ -79,6 +81,10 @@ class PosixStateFilesystem:
 
     def read(self, path: Path) -> bytes:
         return path.read_bytes()
+
+    def read_input_text(self, path: Path) -> str:
+        """Read input with the default encoding and universal newline handling."""
+        return path.read_text()
 
     @contextmanager
     def _stage(self, path: Path, content: bytes) -> Iterator[Path]:

@@ -2,7 +2,6 @@
 
 import argparse
 from dataclasses import replace
-from os import fsdecode
 from pathlib import Path
 from sys import stderr, stdin
 from uuid import uuid4
@@ -22,6 +21,8 @@ from aitm_core.setup.init import (
 from aitm_core.setup.journal import read_proposal, state_directory
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.remote import GitRemoteAdapter
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 
 def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
@@ -61,11 +62,8 @@ def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult
         if branch is None:
             if remote is None:
                 raise ValueError("Select --default-branch for local installation.")
-            url = fsdecode(repo._git("remote", "get-url", "--", remote).rstrip(b"\n"))
             refs = (
-                repo._git("ls-remote", "--symref", "--", url, "HEAD")
-                .decode()
-                .splitlines()
+                GitRemoteAdapter(repo).read_default_head(remote).decode().splitlines()
             )
             names = [
                 line.removeprefix("ref: refs/heads/").removesuffix("\tHEAD")
@@ -94,10 +92,12 @@ def handle(_route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult
                 if anchor is not None and not options.reconfigure
                 else None
             ),
-            review_policy=options.review_policy.read_text()
+            review_policy=STATE_FILESYSTEM.read_input_text(options.review_policy)
             if options.review_policy
             else None,
-            workflow=options.workflow.read_text() if options.workflow else None,
+            workflow=STATE_FILESYSTEM.read_input_text(options.workflow)
+            if options.workflow
+            else None,
         )
         if options.replacement_branch is not None:
             if not options.reconfigure:
