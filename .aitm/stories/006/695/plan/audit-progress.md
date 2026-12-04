@@ -263,3 +263,19 @@ Usage unit and 140 integration IDs. Both 92% floors passed. All 2,337
 Usage cases passed. All 29 Core integration cases have authenticated
 outcomes and JUnit durations, with 28 passes and one expected host skip.
 [Matched roster and timing](core-linux-duration-sample-923.json).
+
+PR #925 delivered #924 at exact trunk
+`fbc5b83197389f3651ad958f87e5aa30a48a7133`. Selected registry and
+scope snapshot custody retires five filesystem rows. The guard
+retains **151** rows, with 56 Git, 90 filesystem and five process
+rows. [Delivery sign-off](../../../009/924/retro/delivery.md).
+
+Current matched Linux evidence records 1,897 Core unit and 29
+integration cases and 2,197 Usage unit and 140 integration. Both
+92% unit floors and the 1.51% Core integration ratio pass. All 29 Core
+integration timings match the observation and JUnit receipt. The
+expected macOS-only containment case skipped. All 2,337 Usage
+cases passed. [Matched timing and roster](core-linux-duration-sample-925.json).
+[Remaining guard rows](guard-residuals-925.json) and
+[exact ownership triage](next-slices-925.md) retain the still-open
+implementation and final acceptance work.
