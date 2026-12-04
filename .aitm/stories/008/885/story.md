@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 885
 title: "[External adapters C04 follow-up] Qualify the approved Linux-first Git roster"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/885"
 parent: 694
 children: []
@@ -25,3 +25,5 @@ workflow receipts to the same exact source. Preserve the accepted
 per-witness, workflow and aggregate limits.
 
 [Linked delivery PR #886](https://github.com/kburson/aitm/pull/886) · [Native qualification request](retro/native-qualification-request.md).
+
+[Delivery, authenticated qualification and Agent Cost](retro/delivery.md).

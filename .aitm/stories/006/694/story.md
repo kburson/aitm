@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 694
 title: "[External adapters C04] Qualify the Git version matrix and suite process budgets"
 kind: "story"
-state: "dev"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/694"
 parent: 642
 children: [863, 868, 874, 875, 876, 877, 878, 885]
@@ -35,9 +35,9 @@ Primary locations: .github/workflows/core-ci.yml, tools/ci, docs/platform-requir
 
 ## Acceptance
 
-- [ ] Observe fixture phases and descendants. Require zero workflow starts, <10 per named witness within a host and version lane, and <=100 across all required qualification lanes combined. Fail closed when the observer cannot account for a material call path. Verify exact candidates and landed trunk.
-- [ ] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
-- [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
+- [x] Observe fixture phases and descendants. Require zero workflow starts, <10 per named witness within a host and version lane, and <=100 across all required qualification lanes combined. Fail closed when the observer cannot account for a material call path. Verify exact candidates and landed trunk.
+- [x] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
+- [x] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
@@ -76,3 +76,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Approved roster Linux receipts](plan/approved-roster-linux-4ecdc3de.md) record 66 witness starts and zero across 4,901 workflow tests at the intended native qualification source.
 
 [Exact native qualification request](../../008/885/retro/native-qualification-request.md) links the single authenticated macOS and Windows batch and matching Linux receipts.
+
+[Delivery, authenticated qualification and Agent Cost](retro/delivery.md).
