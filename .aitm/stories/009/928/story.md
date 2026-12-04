@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 928
 title: "[External adapters C05 follow-up] Route CLI store anchors through the selected filesystem"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/928"
 parent: 695
 children: []
