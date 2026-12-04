@@ -416,16 +416,20 @@ GraphQL sends query variables in a JSON body and
 refuses partial responses. Transport failures carry a typed kind and
 optional HTTP status.
 
-The new transport uses POSIX subprocess pipes. Its tests use fixture
-responses or a local Python child. The live trunk advisory and incident
-intake share the typed REST client for protected-branch readback, Actions
-run attempts, jobs, checks, and bounded archive reads. Their policy
-checks bind the archive and its source to the exact branch and attempt.
-Credentialless transport replay exercises the same CLI entrypoints in CI.
+The selected transport uses POSIX subprocess pipes. Credentialless CI
+uses fixture responses or a local Python child and exercises the same
+CLI entry points. The live trunk advisory and incident intake share the
+typed REST client for protected-branch readback, Actions run attempts,
+jobs, checks, and bounded archive reads. Their policy checks bind the
+archive and its source to the exact branch and attempt. The PR verifier
+retains its pinned CLI invocation for attestation verification.
 
-Recovery still uses the legacy read command when it authenticates a
-repair against protected planning. The PR verifier still invokes the
-pinned CLI for attestation verification.
+Authenticated REST and GraphQL qualification used the existing account
+against the approved disposable repository. The sanitized receipts cover
+readback and restoration with the selected GitHub CLI. The approved
+target and its authorization govern any later live or scheduled run.
+See the [external runtime qualification matrix](platform-requirements.md#external-runtime-qualification)
+for host results, exact operation scope, and fixture-only capabilities.
 
 ## Core Git host providers
 
