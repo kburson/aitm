@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 966
 title: "[External adapters C05 follow-up] Select setup CLI Git discovery and policy inputs"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/966"
 parent: 695
 children: []
