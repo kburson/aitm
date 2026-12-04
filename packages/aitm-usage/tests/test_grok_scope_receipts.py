@@ -85,9 +85,23 @@ def staged_scope_policy(grok_capture_policy, monkeypatch):
         b"fixture qualification revision"
     )
 
-    def publish(directory, name, data, *, replace_pending=False, before_commit=None):
+    def publish(
+        directory,
+        name,
+        data,
+        *,
+        replace_pending=False,
+        before_commit=None,
+        filesystem=None,
+    ):
         if not replace_pending:
-            return files.publish(directory, name, data, before_commit=before_commit)
+            return files.publish(
+                directory,
+                name,
+                data,
+                before_commit=before_commit,
+                filesystem=filesystem,
+            )
         assert directory.path.name == scope_admission._GROK_RECEIPTS
         before_commit()
         files.files[directory.path][name] = data

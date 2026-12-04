@@ -70,9 +70,6 @@ class MonitorInboxFiles:
             self._attach_state(monkeypatch, host_fsync=Mock())
             writer._save(initial_view)
         monkeypatch.setattr(Ledger, "open", open_ledger)
-        host = SimpleNamespace(
-            listdir=self.listdir, unlink=self.unlink, fsync=Mock(), stat=self.stat
-        )
         self.filesystem = SimpleNamespace(
             list_entries=self.listdir,
             sync=Mock(),
@@ -81,14 +78,13 @@ class MonitorInboxFiles:
                 name, dir_fd=directory, follow_symlinks=False
             ),
         )
-        monkeypatch.setattr(monitor_control, "_filesystem", self.filesystem)
         for module in (scope_admission, monitor_control):
+            monkeypatch.setattr(module, "_filesystem", self.filesystem)
             monkeypatch.setattr(module, "_pin_directory", self.pin)
             monkeypatch.setattr(module, "_private_child", self.child)
             monkeypatch.setattr(module, "_read_private", self.read)
             monkeypatch.setattr(module, "_publish", self.publish)
             monkeypatch.setattr(module, "_path_exists", self.files.__contains__)
-            monkeypatch.setattr(module, "os", host)
         monkeypatch.setattr(scope_admission, "_directory", self.identity)
         monkeypatch.setattr(monitor_control, "_publication", lambda _: nullcontext())
         monkeypatch.setattr(monitor_control, "_ensure_private_directory", self.ensure)
@@ -131,24 +127,31 @@ class MonitorInboxFiles:
     def ensure(self, path):
         self.files.setdefault(path, {})
 
-    def pin(self, path):
+    def pin(self, path, *, filesystem=None):
         assert path in self.files
         fd = self.identity(str(path)).identity[-1]
         self.descriptors[fd] = path
         return nullcontext(
-            SimpleNamespace(path=path, fd=fd, check=Mock(), filesystem=None)
+            SimpleNamespace(path=path, fd=fd, check=Mock(), filesystem=filesystem)
         )
 
-    def child(self, parent, name, *, create):
+    def child(self, parent, name, *, create, filesystem=None):
         path = parent.path / name
         if create:
             self.ensure(path)
-        return self.pin(path) if path in self.files else nullcontext(None)
+        else:
+            filesystem = parent.filesystem
+        return (
+            self.pin(path, filesystem=filesystem)
+            if path in self.files
+            else nullcontext(None)
+        )
 
     def read(self, directory, name):
         return self.files[directory.path].get(name)
 
-    def publish(self, directory, name, data, *, before_commit=None):
+    def publish(self, directory, name, data, *, before_commit=None, filesystem=None):
+        assert filesystem is directory.filesystem
         if before_commit is not None:
             before_commit()
         entries = self.files[directory.path]

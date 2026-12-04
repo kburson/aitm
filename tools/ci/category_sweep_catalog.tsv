@@ -2133,6 +2133,7 @@ packages/aitm-usage/tests/test_scope_admission.py::test_adopted_scope_shape_refu
 packages/aitm-usage/tests/test_scope_admission.py::test_copied_account_and_wrong_project_do_not_grant_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scope_admission.py::test_expiry_after_publication_withholds_ack_and_retry_reuses_exact_bytes	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scope_admission.py::test_explicit_cli_no_abbreviations_or_separate_request_id	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_grant_revision_uses_selected_filesystem_before_retiring_old_record	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scope_admission.py::test_invalid_scope_seal_cannot_block_unrelated_control[ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scope_admission.py::test_invalid_scope_seal_cannot_block_unrelated_control[not-a-mac]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_scope_admission.py::test_modified_committed_grant_cannot_mint_producer_authority	fast-unit	yes	yes
