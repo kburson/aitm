@@ -319,3 +319,15 @@ with 52 Git, 82 filesystem and five process rows.
 [Delivery sign-off](../../../009/931/retro/delivery.md).
 [#936](https://github.com/kburson/aitm/issues/936) owns the two
 provider retention blob writes.
+
+The matched checkpoint for PR #933 records 1,906 Core unit and 29
+integration cases, with 28 passing and one expected host skip. Core
+integration is 1.50%. All 29 timings join authenticated outcomes.
+Usage records 2,197 unit and 140 integration cases, all passing. Both
+92% unit floors pass.
+[Matched roster and timing](core-linux-duration-sample-933.json) ·
+[Exact legacy inventory](guard-residuals-933.json).
+
+[#937](https://github.com/kburson/aitm/issues/937) covers Core shard
+artifacts and the unit floor receipt. [#938](https://github.com/kburson/aitm/issues/938)
+covers private scope grant filesystem custody.
