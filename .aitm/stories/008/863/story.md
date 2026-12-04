@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 863
 title: "[External adapters G02 budget follow-up] Seed the linked checkout index without a Git launch"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/863"
 parent: 694
 children: []
@@ -29,3 +29,5 @@ five-start probe. Keep the combined and macOS requirements in force.
 [Delivery PR #864](https://github.com/kburson/aitm/pull/864).
 
 [Exact source acceptance](plan/source-review.md).
+
+[Delivery sign-off and Actual](retro/delivery.md).

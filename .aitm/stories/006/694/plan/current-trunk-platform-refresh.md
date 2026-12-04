@@ -31,3 +31,27 @@ The exact same trunk passed 4,891 fake-backed workflow tests with zero Git start
 | CI | 728 | `821b3648e29472ee6286b7ca6061f86fa931af5dcfc09fc32b3aeda4a6cecb08` |
 | Board | 43 | `6cc110700f51198c7b9af42940e3625f7a629dc56f0e691f562a9aa1d9b0cb4c` |
 | Dashboard | 42 | `35a36bed3e513f7d2ba464cae1892c7c1382ceac5243bb7a6c162571d3038ac2` |
+
+## Landed G02 budget follow-up
+
+Exact trunk `a66daa507f7d34fda77dfedc8f433e20469c57a4` and tree
+`6ab46e1e9640d7efcac4261980a90ac66973e29f` passed the eleven Linux witnesses
+at **66 Git starts**. G02 reduced from six to five. Each witness remained
+below 10. The same trunk recorded nine NTFS starts in the Windows lane.
+[Windows workflow](https://github.com/kburson/aitm/actions/runs/47252207260)
+
+| Witness | Git starts | Receipt SHA-256 |
+| --- | ---: | --- |
+| G01 | 6 | `8aa39dd3f1684d46b76b54e6b974d0cbdcb0d34cf6ba1b239942cf6ce5db1636` |
+| G02 | 5 | `3c139578b03b3e109bde182117b2ce5266ea95430cbe61e992f4e49243aff671` |
+| G03 | 9 | `4c3633887d564271369fc3df8a023f93c0682c6b4594d3c71c20d887ee7f6c69` |
+| G04 | 2 | `54eae65d97be9c0f1460d9b1ec3e61c92d8e2e5ebdfe7af3b27f59993a250d6b` |
+| G05 | 5 | `edd92e0cc0ee781142601afa820139ad348a32afc4f5f41d2d8311024e76b109` |
+| G06 | 7 | `06f2b85338e3c2eb4c23de79b6e9c239691bebb1d326b68978af88744f150e30` |
+| G07 | 7 | `3c39f10bff8262b67bbe1bdb373cd9bf431b3664e50221702138f74a9fe582b3` |
+| G08 | 5 | `1a86bb7f19b02983e5d2837a0b581c253d0f7cebd09d0a20a1b54eda5df6a510` |
+| G09 | 6 | `33f0cd0210691d6b48dc5ca6e480f4b8c75e3c3da6bf0c1d30a9a54418afbc32` |
+| G11 | 9 | `48e63f212e432e4f0fc774aa6bb1f3059ed1402b312e9fc0b3a00eb533307ac9` |
+| R02 | 5 | `338e24bc579742bb1e2379a5b96fc47584bdfde560ac37ad15918cccf4adb6a4` |
+
+Windows receipt SHA-256 `319049a50733404d5ca4dda9f20a5c52d5460ed4d392867073387d1256add576`. Complete macOS process evidence is still open. The first disposable macOS runner probe confirmed read access to ktrace information and produced Endpoint Security output without establishing a parsed Git event. [Capability probe](https://github.com/kburson/aitm/actions/runs/47252152602)
