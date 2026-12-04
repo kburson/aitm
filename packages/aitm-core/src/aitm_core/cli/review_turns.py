@@ -129,7 +129,7 @@ def _apply(command: str, arguments: argparse.Namespace, identity: str) -> Comman
                 arguments.story,
                 arguments.doc,
                 arguments.level,
-                document.read_bytes(),
+                STATE_FILESYSTEM.read(document),
             )
         )
         assert level.result is not None
@@ -140,7 +140,7 @@ def _apply(command: str, arguments: argparse.Namespace, identity: str) -> Comman
             raise ValueError("expected a live review capsule record ID")
         level = load_level(context, int(record[1]), arguments.record)
         if command == "turn":
-            result = record_turn(level, arguments.response.read_bytes())
+            result = record_turn(level, STATE_FILESYSTEM.read(arguments.response))
         else:
             policies = prepared.policy.config.review.documents
             policy = ReviewPolicy(policies.assurances, _mapping(arguments.identity_map))
