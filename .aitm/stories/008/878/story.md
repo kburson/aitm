@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 878
 title: "[External adapters C04 follow-up] Establish the isolated macOS and Windows sweep"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/878"
 parent: 694
 children: []
