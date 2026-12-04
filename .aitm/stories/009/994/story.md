@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 994
 title: "[External adapters C05 follow-up] Select filesystem for binding recovery exports"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/994"
 parent: 695
 children: []
