@@ -346,3 +346,7 @@ pass. [Matched roster and timing](core-linux-duration-sample-935.json).
 
 [#940](https://github.com/kburson/aitm/issues/940) owns the three Core
 review command byte reads.
+
+[#941](https://github.com/kburson/aitm/issues/941) owns the fast-shadow
+scratch and source workspace filesystem operations, with ordinary
+Linux native fixture evidence and independent source review.
