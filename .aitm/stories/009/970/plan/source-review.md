@@ -1,0 +1,5 @@
+# Exact corrected report push review
+
+- PR #1005, base `9f728d0ca61f2d7df84cf43962b96c434121a215`, head `1f1fb2a942d11298d61e03e030c336201d4545de`, tree `3aaa121ecc101f810fee59ddcd81119b66e9fc6b`, exact combined binary SHA-256 `6c720db9aa76c1fded6d97ad2ac311db2ea2d4779f00bc9ed0e8b3b5853983f1`.
+- The [initial native failure](initial-native-rewind.md) was confirmed before merge. Fresh independent and cross-provider reviews PASS the correction. Native Git 2.43.0 and 2.51.2 prove stale lease refusal, private ref renewal through a rewind, exact report staging and readback, and no resurrected commit. The private alias is UUID4-scoped and symbolic destinations are refused. Cleanup does not dereference aliases. The established literal route and its witness retain their original arguments.
+- [Signed candidate Linux](https://github.com/kburson/aitm/actions/runs/47323672339), [Core CI](https://github.com/kburson/aitm/actions/runs/47323672238) and [Effort portability](https://github.com/kburson/aitm/actions/runs/47323672095) passed. Trusted subject digest `a466b1684383becb4358cc717509895b8dab35623cac5470dc1b60fa07c768e5`.
