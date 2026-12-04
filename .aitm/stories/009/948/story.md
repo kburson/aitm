@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 948
 title: "[External adapters C05 follow-up] Select private filesystem for install staging and prune"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/948"
 parent: 695
 children: []
