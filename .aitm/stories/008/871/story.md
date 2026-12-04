@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 871
 title: "[External adapters F04 incident replay follow-up] Select the CI replay input filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/871"
 parent: 695
 children: []
@@ -23,3 +23,5 @@ Select the filesystem for explicit shadow incident replay input. Preserve direct
 [Delivery PR #872](https://github.com/kburson/aitm/pull/872).
 
 [Exact source acceptance](plan/source-review.md).
+
+[Delivery sign-off and Actual](retro/delivery.md).
