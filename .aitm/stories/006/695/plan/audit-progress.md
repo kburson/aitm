@@ -527,3 +527,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#986](https://github.com/kburson/aitm/issues/986). Select the verifier output-file write and preserve exact UTF-8 bytes, stdout and pass/hold behavior. Retire one filesystem fingerprint without changing trust controls.
 
 [#987](https://github.com/kburson/aitm/issues/987). Select exact local Git ref and tree observations for lifecycle implementation source revalidation and retained publication recovery. Preserve all checked and refused outcomes. Retires two Git fingerprints.
+
+[#954 / #981](https://github.com/kburson/aitm/pull/981) retired three continuity Git fingerprints. Exact trunk Linux [passed](https://github.com/kburson/aitm/actions/runs/47312625555) at `e60be7c75e44c5935496daf2e9ec70331f5a32d9`. Remaining 85 rows comprise 30 Git, 54 filesystem and one process. [Delivery sign-off](../../../009/954/retro/delivery.md).
