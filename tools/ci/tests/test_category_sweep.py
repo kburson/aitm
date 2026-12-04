@@ -6,6 +6,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from subprocess import CalledProcessError
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 from xml.etree import ElementTree
 
 import pytest
@@ -273,6 +274,8 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
     monkeypatch.delenv("UV_MANAGED_PYTHON", raising=False)
     source = {"commit": "commit", "tree": "tree"}
     monkeypatch.setattr(sweep, "identity", lambda _: source)
+    scratch_filesystem = Mock(wraps=sweep.scratch_filesystem)
+    monkeypatch.setattr(sweep, "scratch_filesystem", scratch_filesystem)
     operations = []
 
     class CheckoutGit:
@@ -329,6 +332,22 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
             ("is_unshallow", target),
             ("object_kind", target, sweep.HISTORICAL_PIN),
         ]
+        assert scratch_filesystem.temporary_directory.call_args_list == [
+            call(prefix="as-", parent=parent),
+            call(prefix="at-", parent=Path("/tmp")),
+        ]
+        expected_directories = [call(scratch / "python")] if host == "linux" else []
+        for lane in ("collect", "serial", *sweep.CATEGORIES):
+            expected_directories.extend(
+                (call(scratch / lane), call(short_scratch / lane))
+            )
+        expected_directories.append(call(target.parent / "fixtures"))
+        assert scratch_filesystem.create.call_args_list == expected_directories
+        if host == "linux":
+            scratch_filesystem.prepare_cache_root.assert_not_called()
+        else:
+            scratch_filesystem.prepare_cache_root.assert_called_once_with(parent)
+    assert not scratch.exists() and not short_scratch.exists()
 
 
 def stock(node=UNIT, *, outcome="passed", exit_code=0):
