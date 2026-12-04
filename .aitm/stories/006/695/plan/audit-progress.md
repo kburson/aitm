@@ -73,3 +73,9 @@ owns the verified validation, object kind, and atomic ref mutation bypasses.
 PR #887 delivered #884 at exact trunk `9fc8e73fdeea22e95bd91053866afd99f5c5dfd4`. The guard retains 231 legacy rows: 84 Git, 138 filesystem and nine process. [Delivery sign-off](../../../008/884/retro/delivery.md).
 
 The [required C04 matrix](../../694/retro/delivery.md) passed and #694 is Done. #695 still requires ownership disposition and matched final evidence. [Publication blobs #888](https://github.com/kburson/aitm/issues/888) owns three confirmed direct Git rows.
+
+PR #889 delivered #888 at exact trunk
+`fe6e9f416c7cf6d026995a9c27ae59901e1d81a5`, leaving 228 legacy rows:
+81 Git, 138 filesystem and nine process.
+[Delivery sign-off](../../../008/888/retro/delivery.md). #890 owns six
+literal ref validation rows and #892 owns two selected descriptor reads.

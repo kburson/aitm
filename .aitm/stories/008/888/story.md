@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 888
 title: "[External adapters C05 follow-up] Route publication request blobs through selected Git adapters"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/888"
 parent: 695
 children: []
@@ -22,3 +22,5 @@ Preserve exact request and supersession bytes, literal retained ref,
 and existing conflict and invalid-request handling. Reuse native object
 and ref evidence and keep the workflow fake-backed. Retire three raw
 Git guard rows.
+
+[Delivery and Agent Cost](retro/delivery.md).
