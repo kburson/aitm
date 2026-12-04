@@ -365,6 +365,40 @@ def test_replay_history_preserves_range_order_and_subject_bytes(
     assert calls == [revisions, subject]
 
 
+@pytest.mark.parametrize("format_,width", [(b"sha1", 40), (b"sha256", 64)])
+def test_retain_ref_preserves_native_creation_and_exact_readback(
+    monkeypatch, format_, width
+):
+    repository = repository_at(monkeypatch, format_)
+    name = "refs/aitm/publication/fixture"
+    oid = "d" * width
+    native_status = iter((0, 1, 1, 1))
+    observations = iter((oid.encode() + b"\n", b"other\n", None))
+    calls = []
+
+    def run(_repository, *args):
+        calls.append(args)
+        return reply(status=next(native_status))
+
+    def git(_repository, *args):
+        calls.append(args)
+        observed = next(observations)
+        if observed is None:
+            raise GitCommandError("show-ref", b"ref disappeared")
+        return observed
+
+    monkeypatch.setattr(Repository, "_run", run)
+    monkeypatch.setattr(Repository, "_git", git)
+    assert repository.retain_ref_at_object(name, oid)
+    assert repository.retain_ref_at_object(name, oid)
+    assert not repository.retain_ref_at_object(name, oid)
+    with pytest.raises(GitCommandError, match="show-ref failed: ref disappeared"):
+        repository.retain_ref_at_object(name, oid)
+    create = ("update-ref", "--no-deref", name, oid, "0" * width)
+    readback = ("show-ref", "--hash", "--verify", name)
+    assert calls == [create, create, readback, create, readback, create, readback]
+
+
 def test_selected_validation_uses_exact_git_history_and_preserves_error_bytes(
     repository, monkeypatch
 ):
