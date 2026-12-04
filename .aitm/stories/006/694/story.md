@@ -74,3 +74,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Approved Linux-first roster](plan/minimum-git-qualification-roster-proposal.md) is the closure scope. [Exact qualification mode #885](https://github.com/kburson/aitm/issues/885) carries the remaining matched proof.
 
 [Approved roster Linux receipts](plan/approved-roster-linux-4ecdc3de.md) record 66 witness starts and zero across 4,901 workflow tests at the intended native qualification source.
+
+[Exact native qualification request](../../008/885/retro/native-qualification-request.md) links the single authenticated macOS and Windows batch and matching Linux receipts.

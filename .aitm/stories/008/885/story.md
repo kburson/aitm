@@ -23,3 +23,5 @@ macOS G02, G03 private fetch, G06, and R02 and the calibrated Windows
 installed NTFS witness. Match all 11 Linux named witnesses and zero
 workflow receipts to the same exact source. Preserve the accepted
 per-witness, workflow and aggregate limits.
+
+[Linked delivery PR #886](https://github.com/kburson/aitm/pull/886) · [Native qualification request](retro/native-qualification-request.md).
