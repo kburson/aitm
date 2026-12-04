@@ -50,6 +50,8 @@ jobs:
             -- -q --rootdir . \
             packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file \
             | tee "$receipts/g02.log"
+          jq -e '.status == "observed" and (.starts | length) > 0' \
+            < <(tail -n 1 "$receipts/g02.log")
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

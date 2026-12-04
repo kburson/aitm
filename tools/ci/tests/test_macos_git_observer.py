@@ -75,7 +75,9 @@ def fixture():
 
 
 def observe(events, *, other=OTHER_IMAGES):
-    return observe_starts(events, CONTROLLER, LEDGER, GIT_IMAGES, other)
+    return observe_starts(
+        events, CONTROLLER, LEDGER, GIT_IMAGES, other, root_images={PYTHON}
+    )
 
 
 def test_macos_observer_charges_late_shim_and_payload_to_originating_phase():
@@ -104,3 +106,18 @@ def test_macos_observer_rejects_unpinned_images_and_reused_pid_versions():
     wrong_pid[-1]["process"]["audit_token"]["pidversion"] = 2
     with pytest.raises(ObservationUnavailable, match="drain|identity"):
         observe(wrong_pid)
+
+
+def test_macos_observer_rejects_hidden_fork_and_missing_root_exec():
+    observed = fixture()
+    unknown = process(40, GIT, 10)
+    unknown["parent_audit_token"] = process(ROOT, version=2)["audit_token"]
+    observed.insert(3, event(73, 9, unknown, "exec", {"target": unknown}))
+    for row in observed[4:]:
+        row["global_seq_num"] += 1
+    with pytest.raises(ObservationUnavailable, match="untracked owned"):
+        observe(observed)
+    root_fork = fixture()[0]
+    root_exit = event(71, 10, process(ROOT), "exit", {"stat": 0})
+    with pytest.raises(ObservationUnavailable, match="root exec"):
+        observe([root_fork, root_exit])

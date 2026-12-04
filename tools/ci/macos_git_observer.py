@@ -61,11 +61,23 @@ class _TreeNotDrained(ObservationUnavailable):
 
 
 def _identity(process) -> ProcessIdentity:
-    audit = process["audit_token"]
+    return _audit_identity(process["audit_token"])
+
+
+def _audit_identity(audit) -> ProcessIdentity:
     pid, version = audit["pid"], audit["pidversion"]
     if type(pid) is not int or pid <= 0 or type(version) is not int:
         raise ObservationUnavailable("invalid process identity")
     return ProcessIdentity(pid, version)
+
+
+def _owned_parent(process, processes, retired, owned_pids) -> bool:
+    parent = process.get("parent_audit_token")
+    if parent:
+        identity = _audit_identity(parent)
+        if identity in processes or identity in retired:
+            return True
+    return process.get("original_ppid") in owned_pids
 
 
 def _image(process) -> tuple[Path, ImageIdentity]:
@@ -92,12 +104,15 @@ def observe_starts(
     git_images: Mapping[Path, ImageIdentity],
     other_images: Mapping[Path, ImageIdentity],
     *,
+    root_images: set[Path],
     timebase: tuple[int, int] = (1, 1),
 ) -> tuple[GitStart, ...]:
     """Require contiguous events, pinned images and a fully drained owned tree."""
     processes: dict[ProcessIdentity, OwnedProcess] = {}
     retired: set[ProcessIdentity] = set()
+    owned_pids: set[int] = set()
     root = None
+    root_exec = False
     starts = []
     previous = None
     numerator, denominator = timebase
@@ -121,11 +136,20 @@ def observe_starts(
                         raise ObservationUnavailable("ambiguous root process identity")
                     root = child
                     processes[root] = OwnedProcess(phase=None)
+                    owned_pids.add(child.pid)
                 continue
             process = processes.get(source)
             if process is None:
                 if source in retired:
                     raise ObservationUnavailable("event for a retired process identity")
+                actor = row["process"]
+                target = event["target"] if kind == "exec" else actor
+                if (
+                    source.pid in owned_pids
+                    or _owned_parent(actor, processes, retired, owned_pids)
+                    or _owned_parent(target, processes, retired, owned_pids)
+                ):
+                    raise ObservationUnavailable("untracked owned process event")
                 continue
             if process.exited:
                 raise ObservationUnavailable("event for an exited process identity")
@@ -145,6 +169,7 @@ def observe_starts(
                     phase=phase,
                     git_ancestor=process.git_ancestor or process.started_git,
                 )
+                owned_pids.add(child.pid)
             elif kind == "exec":
                 target = event["target"]
                 target_identity = _identity(target)
@@ -166,6 +191,12 @@ def observe_starts(
                     raise ObservationUnavailable(
                         "executable identity lacks an exact pin"
                     )
+                if target_identity == root and not root_exec:
+                    if path not in root_images:
+                        raise ObservationUnavailable(
+                            "unexpected pytest root exec image"
+                        )
+                    root_exec = True
                 if path in git_images:
                     if process.phase is None:
                         raise ObservationUnavailable(
@@ -191,6 +222,8 @@ def observe_starts(
         raise ObservationUnavailable("malformed Endpoint Security event") from error
     if root is None or not all(process.exited for process in processes.values()):
         raise _TreeNotDrained("owned process tree did not drain")
+    if not root_exec:
+        raise ObservationUnavailable("pytest root exec was not observed")
     return tuple(starts)
 
 
@@ -329,7 +362,16 @@ def _trace(args, checkout):
         other_pins = _pins((*sorted(known_python), *args.non_git_image))
         with capture.open("wb") as stream:
             observer = subprocess.Popen(
-                ("sudo", "-n", "/usr/bin/eslogger", "exec", "fork", "exit"),
+                (
+                    "sudo",
+                    "-n",
+                    "/usr/bin/eslogger",
+                    "--select",
+                    "/",
+                    "exec",
+                    "fork",
+                    "exit",
+                ),
                 stdout=stream,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
@@ -382,6 +424,7 @@ def _trace(args, checkout):
                             ledger,
                             git_images,
                             other_images,
+                            root_images=known_python,
                             timebase=timebase,
                         )
                         break
