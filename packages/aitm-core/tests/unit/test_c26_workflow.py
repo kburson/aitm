@@ -6,6 +6,7 @@ from unittest.mock import Mock, call
 import pytest
 
 from aitm_core.cli import review_import, review_turns
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from tests.support.c26 import (
     DESIGN,
@@ -40,6 +41,53 @@ def test_identity_map_routes_keep_the_exact_selected_bytes(tmp_path, monkeypatch
     reader.return_value = b"{}"
     with pytest.raises(ValueError, match="invalid review identity mapping"):
         review_turns._mapping(source)
+
+
+def test_retained_capsule_stages_only_validated_bundle_files(monkeypatch):
+    capsule = ".aitm/stories/000/16/evidence/reviews/selected"
+    relative = ("base.md", "nested/artifact.bin", "timing/proof.json")
+    paths = tuple(f"{capsule}/{path}" for path in relative)
+    raw = b"exact\xff\x00bytes"
+    snapshot = SimpleNamespace(tree="a" * 40)
+    names = Mock(return_value=paths)
+    read = Mock(return_value=dict(zip(paths, (None, raw, None), strict=True)))
+    context = SimpleNamespace(snapshot=snapshot, backend=SimpleNamespace(read=read))
+    workspace = SimpleNamespace(
+        repo=SimpleNamespace(
+            tree_path_names_under=names,
+            _git=Mock(
+                side_effect=AssertionError("capsule listing bypassed the adapter")
+            ),
+        )
+    )
+    roots = []
+
+    def write(root, path, content):
+        assert path == relative[1] and content == raw
+        roots.append(root)
+        target = root / path
+        target.parent.mkdir()
+        target.write_bytes(content)
+
+    def reconstruct(root):
+        assert roots == [root]
+        assert not (root / relative[0]).exists()
+        assert not (root / "timing").exists()
+        assert (root / relative[1]).read_bytes() == raw
+        return SimpleNamespace(manifest=SimpleNamespace(outcome="round-cap"))
+
+    monkeypatch.setattr(
+        BUNDLE_FILESYSTEM, "write_retained_review_file", write, raising=False
+    )
+    monkeypatch.setattr(review_import, "reconstruct_bundle", reconstruct)
+
+    assert review_import._retained_review(
+        workspace, context, 16, PLAN, "selected", None
+    ) == (None, paths)
+    names.assert_called_once_with(snapshot.tree, capsule)
+    read.assert_called_once_with(snapshot, paths)
+    (root,) = roots
+    assert not root.exists()
 
 
 def test_plan_review_import_replays_and_accepts_exact_content(document_review):

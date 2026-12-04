@@ -377,6 +377,13 @@ class Repository:
         )
         return tuple(name.decode() for name in paths.split(b"\0") if name)
 
+    def tree_path_names_under(self, tree: str, directory: str) -> tuple[str, ...]:
+        """Read only the pinned tree names selected by the directory pathspec."""
+        paths = self._git(
+            "ls-tree", "-r", "--name-only", "-z", tree, "--", f"{directory}/"
+        )
+        return tuple(path.decode("utf-8") for path in paths.split(b"\0") if path)
+
     def has_regular_blob(self, tree: str, path: str) -> bool:
         """Check that a literal path names a regular blob in the exact tree."""
         name = repository_path(path)
