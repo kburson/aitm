@@ -300,18 +300,27 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
 
     monkeypatch.setattr(sweep, "checkout_git", CheckoutGit())
 
-    def run(args, *, env, check, cwd=None):
-        assert args[0] == "uv" and check and cwd == target
+    def sync(root, project, python, *, environment):
+        assert (root, project, python) == (
+            target,
+            Path("packages/aitm-usage"),
+            "3.13.9",
+        )
+        for variable in ("TMPDIR", "TMP", "TEMP"):
+            assert environment[variable] == str(short_scratch / "collect")
+        assert environment["UV_CACHE_DIR"] == str(target.parent / "fixtures" / "uv")
         if host == "linux":
-            managed_python = Path(env["UV_PYTHON_INSTALL_DIR"])
+            managed_python = Path(environment["UV_PYTHON_INSTALL_DIR"])
             assert managed_python == scratch / "python"
             assert managed_python.stat().st_mode & 0o777 == 0o700
-            assert env["UV_MANAGED_PYTHON"] == "1"
+            assert environment["UV_MANAGED_PYTHON"] == "1"
         else:
-            assert "UV_PYTHON_INSTALL_DIR" not in env
-            assert "UV_MANAGED_PYTHON" not in env
+            assert "UV_PYTHON_INSTALL_DIR" not in environment
+            assert "UV_MANAGED_PYTHON" not in environment
 
-    monkeypatch.setattr(sweep, "subprocess", SimpleNamespace(run=run))
+    runtime = Mock()
+    runtime.sync_locked_workspace.side_effect = sync
+    monkeypatch.setattr(sweep, "workspace_uv", runtime)
     with sweep.isolated_roots() as (scratch, short_scratch):
         parent = (
             Path("/var/tmp")
@@ -325,6 +334,7 @@ def test_workspace_uses_private_platform_roots(tmp_path, monkeypatch, host):
         sweep.workspace(
             tmp_path, target, source, short_scratch / "collect", scratch=scratch
         )
+        assert runtime.sync_locked_workspace.call_count == 1
         assert operations == [
             ("clone", tmp_path, target),
             ("detached_checkout", target, "commit"),

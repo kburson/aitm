@@ -20,6 +20,7 @@ from ci_advisory import REPO, REPOSITORY_ID, TARGET
 from path_map import TrustedGit
 from pytest_launcher import PytestOptions, PytestRuntime
 from python_gate import _outcomes
+from tia.process import UvRuntime
 from verify_pr import (
     EvidenceGitHub,
     blob,
@@ -266,6 +267,7 @@ class FastShadowWorkspaceFilesystem:
 
 
 workspace_filesystem = FastShadowWorkspaceFilesystem()
+workspace_uv = UvRuntime()
 
 
 def verify_checkout(root, entries):
@@ -376,19 +378,8 @@ def execute(root, work, tested):
         PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
         UV_PROJECT_ENVIRONMENT=str(work / "venv"),
     )
-    subprocess.run(
-        [
-            "uv",
-            "sync",
-            "--locked",
-            "--python",
-            "3.13.9",
-            "--project",
-            str(candidate / PRODUCT),
-        ],
-        cwd=candidate,
-        env=env,
-        check=True,
+    workspace_uv.sync_locked_workspace(
+        candidate, candidate / PRODUCT, "3.13.9", environment=env
     )
     python = work / "venv/bin/python"
     receipts = work / "receipts"
