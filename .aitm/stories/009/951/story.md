@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 951
 title: "[External adapters C05 follow-up] Select uv workspace sync for category and fast shadow"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/951"
 parent: 695
 children: []
