@@ -448,3 +448,7 @@ cases passed. Both 92% unit floors passed.
 [#960](https://github.com/kburson/aitm/issues/960). Select exact object path, isolated bare initialization and alternate bytes. Retain selected runtime profile and source custody, with offline Linux proof.
 
 [#961](https://github.com/kburson/aitm/issues/961). Select no-follow owner config and exact inbox staging enumeration under the existing publication lock. Preserve pinned scope and missing-inbox refusal.
+
+[#962](https://github.com/kburson/aitm/issues/962). Retire four trusted control and receipt I/O calls. Preserve trusted checkout scope, exact bytes and isolated offline Linux proof.
+
+[#964](https://github.com/kburson/aitm/issues/964). Retire three selected subtree and private capsule staging calls. Preserve exact prefix selection, relative input evidence, modes and cleanup.
