@@ -225,15 +225,15 @@ class CustodyStore:
     def read_blobs(self, tree, paths):
         return {path: self.paths[tree].get(path) for path in paths}
 
+    def write_blob(self, data):
+        digest = sha256(data).hexdigest()[:40]
+        self.objects[digest] = data
+        return digest
+
     def _git(self, command, *args, data=None):
         if command == "check-ref-format":
             assert args == (DEFAULT,)
             return b""
-        if command == "hash-object":
-            assert args == ("-w", "--stdin")
-            digest = sha256(data).hexdigest()[:40]
-            self.objects[digest] = data
-            return digest.encode() + b"\n"
         if command == "cat-file":
             assert args[0] == "blob"
             return self.objects[args[1]]

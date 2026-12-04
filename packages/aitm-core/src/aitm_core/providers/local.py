@@ -109,7 +109,7 @@ class LocalBacklog:
                 "The local operation identity is already bound to another intent."
             )
         data = intent.model_dump_json().encode()
-        oid = self.repo._git("hash-object", "-w", "--stdin", data=data).decode().strip()
+        oid = self.repo.write_blob(data)
         result = self.repo._run(
             "update-ref",
             "--no-deref",
