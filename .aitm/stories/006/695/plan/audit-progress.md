@@ -100,3 +100,10 @@ IDs join to a measured XML duration and phase outcome. The known macOS
 containment case was skipped on Linux. This is a matched checkpoint,
 with final C05 evidence remaining after residual migration.
 [Matched timing and roster](core-linux-duration-sample-893.json).
+
+PR #895 delivered #894 on exact trunk
+`34980438a0ea0ddac69071d06f3b29901ad95bda`. Exact runner and selected
+PlanningGit proof retired five Git rows and one process row. The
+legacy baseline is **214** rows, with 70 Git, 136 filesystem and eight
+process rows. This was guard ownership reconciliation with identical
+operational calls. [Delivery sign-off](../../../008/894/retro/delivery.md).
