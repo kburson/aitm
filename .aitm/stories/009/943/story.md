@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 943
 title: "[External adapters C05 follow-up] Select Git for verification capture discovery"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/943"
 parent: 695
 children: []
