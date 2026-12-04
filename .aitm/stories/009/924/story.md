@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 924
 title: "[External adapters C05 follow-up] Route monitor snapshots through the selected filesystem"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/924"
 parent: 695
 children: []
