@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 937
 title: "[External adapters C05 follow-up] Select filesystem custody for Core shards and unit floor receipts"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/937"
 parent: 695
 children: []

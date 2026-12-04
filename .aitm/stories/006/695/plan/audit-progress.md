@@ -359,3 +359,14 @@ repository owns both provider retention object writes. Guard retains
 
 [#943](https://github.com/kburson/aitm/issues/943) owns the four
 read-only Git discovery calls in Core verification capture.
+
+PR #942 delivered #937 at exact trunk
+`7767c10112d6e4da874970150b3d1996a720871b`. Selected filesystem
+operations cover duration, selection, plan, lane and unit-floor
+receipt paths. Guard retains **129** rows, with 50 Git, 74 filesystem
+and five process rows. [Delivery sign-off](../../../009/937/retro/delivery.md).
+
+[#945](https://github.com/kburson/aitm/issues/945) owns the selected
+literal object, ancestry and reflog reads in the delivery proof path.
+[Completed native dependency evidence](fulfilled-native-dependencies.md)
+preserves dependency history while leaving space for open follow-ups.
