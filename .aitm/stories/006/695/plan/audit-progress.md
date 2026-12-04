@@ -303,3 +303,11 @@ passes and one expected host skip.
 [Matched roster and timing](core-linux-duration-sample-929.json).
 [#931](https://github.com/kburson/aitm/issues/931) owns the three
 pinned subtree queries.
+
+PR #932 delivered #930 at exact trunk
+`fee18bad4529c863b5dfc99dd24c562bb3337b4d`. Selected filesystem
+reads and reuses the input identity-map bytes. Guard retains **142**
+rows, with 55 Git, 82 filesystem and five process rows.
+[Delivery sign-off](../../../009/930/retro/delivery.md).
+[#934](https://github.com/kburson/aitm/issues/934) owns the three
+private wake scheduler descriptor operations.
