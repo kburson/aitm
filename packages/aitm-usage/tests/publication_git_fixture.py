@@ -151,8 +151,17 @@ class PublicationGit:
 
     def _fetch_planning_ref(self, checkout, refspec):
         source, target = refspec.split(":")
+        forced = source.startswith("+")
+        source = source.removeprefix("+")
         assert source == PLANNING and target.startswith("refs/aitm/")
         self._fetch(checkout, self.tip)
+        previous = checkout.refs.get(target)
+        if (
+            previous is not None
+            and not forced
+            and previous not in self._history(self.tip)
+        ):
+            return None
         checkout.refs[target] = self.tip
         return b""
 
@@ -237,6 +246,13 @@ class PublicationGit:
             case ("rev-parse", "--verify", ref):
                 assert ref.endswith("^{commit}")
                 return checkout.refs[ref.removesuffix("^{commit}")].encode() + b"\n"
+            case ("symbolic-ref", "-q", ref):
+                assert ref.startswith("refs/aitm/pinned-report-publication/")
+                return None
+            case ("update-ref", "--no-deref", "-d", ref):
+                assert ref.startswith("refs/aitm/pinned-report-publication/")
+                checkout.refs.pop(ref, None)
+                return b""
             case ("update-ref", "-d", ref):
                 assert ref.startswith("refs/aitm/")
                 checkout.refs.pop(ref, None)

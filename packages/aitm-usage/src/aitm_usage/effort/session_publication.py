@@ -17,6 +17,9 @@ _MAX_BLOB = 2 * 1024 * 1024
 _MAX_PUSHES = 3
 _GIT_TIMEOUT = 30
 _OID = re.compile(rb"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+_REPORT_FETCH_REF = re.compile(
+    r"refs/aitm/pinned-report-publication/[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}"
+)
 _RECEIPT_PATH = re.compile(
     rb"\.aitm/stories/([0-9]+)/([1-9][0-9]*)/attachments/effort/session/"
     rb"([a-f0-9]{64})-r[1-9][0-9]*\.json"
@@ -261,7 +264,12 @@ class GitReceiptPublisher:
 
     def fetch_report_tip(self, remote: str, fetch_ref: str) -> str | None:
         """Read the report tip using the validated named origin and its settings."""
+        self._require_report_fetch_ref(fetch_ref)
         self._require_origin_urls(remote, self._read_report)
+        symbolic = self._run("symbolic-ref", "-q", fetch_ref, transport=True)
+        if symbolic.returncode != 1:
+            raise PublicationHold("Expected a direct private report fetch ref")
+        # Retries reuse this private ref even when the authorized planning tip rewinds.
         result = self._run(
             "fetch",
             "--no-tags",
@@ -269,7 +277,7 @@ class GitReceiptPublisher:
             "--no-auto-maintenance",
             "--refmap=",
             "origin",
-            f"{_PLANNING}:{fetch_ref}",
+            f"+{_PLANNING}:{fetch_ref}",
             transport=True,
         )
         if result.returncode:
@@ -298,7 +306,13 @@ class GitReceiptPublisher:
         self._run("update-ref", "-d", fetch_ref)
 
     def remove_report_fetch_ref(self, fetch_ref: str) -> None:
-        self._run("update-ref", "-d", fetch_ref, transport=True)
+        self._require_report_fetch_ref(fetch_ref)
+        self._run("update-ref", "--no-deref", "-d", fetch_ref, transport=True)
+
+    @staticmethod
+    def _require_report_fetch_ref(fetch_ref: str) -> None:
+        if not _REPORT_FETCH_REF.fullmatch(fetch_ref):
+            raise PublicationHold("Expected the generated private report fetch ref")
 
     def tree_entry(self, tip: str, path: str) -> tuple[bytes, str] | None:
         raw = self._read("ls-tree", "-z", tip, "--", path)

@@ -2,8 +2,11 @@
 
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
+import zlib
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -362,10 +365,11 @@ def test_report_fetch_keeps_named_origin_transport_and_effective_url_checks():
 
     repo = Path("/fixture/planning")
     remote = "/fixture/authorized planning.git"
-    private = "refs/aitm/pinned-report-publication/fixture"
+    private = "refs/aitm/pinned-report-publication/2c1af73bd47a4f0a80b075fc346c415d"
     tip = "a" * 40
     calls = []
     push_url = ("remote", "get-url", "--push", "--all", "origin")
+    symbolic = ("symbolic-ref", "-q", private)
     fetch = (
         "fetch",
         "--no-tags",
@@ -373,14 +377,15 @@ def test_report_fetch_keeps_named_origin_transport_and_effective_url_checks():
         "--no-auto-maintenance",
         "--refmap=",
         "origin",
-        f"refs/heads/planning:{private}",
+        f"+refs/heads/planning:{private}",
     )
     responses = {
         ("remote", "get-url", "--all", "origin"): (0, f"{remote}\n".encode()),
         push_url: (0, f"{remote}\n".encode()),
+        symbolic: (1, b""),
         fetch: (0, b""),
         ("rev-parse", "--verify", f"{private}^{{commit}}"): (0, f"{tip}\n".encode()),
-        ("update-ref", "-d", private): (1, b""),
+        ("update-ref", "--no-deref", "-d", private): (1, b""),
     }
 
     def run(command, *, env, **_):
@@ -400,6 +405,12 @@ def test_report_fetch_keeps_named_origin_transport_and_effective_url_checks():
     calls.clear()
     responses[fetch] = (1, b"")
     assert adapter.fetch_report_tip(remote, private) is None
+    assert calls == list(responses)[:4]
+
+    calls.clear()
+    responses[symbolic] = (0, b"refs/heads/unrelated\n")
+    with pytest.raises(PublicationHold, match="direct private report fetch ref"):
+        adapter.fetch_report_tip(remote, private)
     assert calls == list(responses)[:3]
 
     calls.clear()
@@ -407,6 +418,22 @@ def test_report_fetch_keeps_named_origin_transport_and_effective_url_checks():
     with pytest.raises(PublicationHold, match="remote does not match origin"):
         adapter.fetch_report_tip(remote, private)
     assert calls == list(responses)[:2]
+
+    calls.clear()
+    for invalid in (
+        "refs/heads/planning",
+        "refs/aitm/session-publication/2c1af73bd47a4f0a80b075fc346c415d",
+        private.replace("4f0a", "1f0a"),
+        private.replace("80b0", "70b0"),
+        private.upper(),
+        private + "/extra",
+        private + ":refs/heads/planning",
+    ):
+        with pytest.raises(PublicationHold, match="private report fetch ref"):
+            adapter.fetch_report_tip(remote, invalid)
+        with pytest.raises(PublicationHold, match="private report fetch ref"):
+            adapter.remove_report_fetch_ref(invalid)
+    assert calls == []
 
 
 def test_report_push_uses_named_origin_with_exact_expected_tip():
@@ -564,6 +591,113 @@ def test_unavailable_planning_tip_holds_and_releases_exact_private_refs(
         assert removed == [publication_fetch, registration_fetch]
         assert work.refs == {existing: pin}
         assert git.tip == pin
+
+
+def test_native_report_fetch_reuses_private_ref_after_remote_rewind(tmp_path):
+    from aitm_usage.effort.session_publication import (
+        GitReceiptPublisher,
+        PublicationHold,
+    )
+
+    executable = shutil.which("git")
+    assert executable is not None
+    checkout = tmp_path / "planning checkout"
+    metadata = checkout / ".git"
+    remote = tmp_path / "approved planning.git"
+    branch = "refs/heads/planning"
+    private = "refs/aitm/pinned-report-publication/2c1af73bd47a4f0a80b075fc346c415d"
+    for git_dir in (metadata, remote):
+        (git_dir / "objects").mkdir(parents=True)
+        (git_dir / "refs/heads").mkdir(parents=True)
+        (git_dir / "HEAD").write_text(f"ref: {branch}\n")
+    (metadata / "config").write_text(
+        f"[core]\nrepositoryformatversion = 0\nbare = false\n"
+        f'[remote "origin"]\nurl = "{remote}"\n'
+        f"fetch = +refs/heads/*:refs/remotes/origin/*\n"
+        f"[user]\nname = Fixture\nemail = fixture@example.invalid\n"
+    )
+    (remote / "config").write_text(
+        "[core]\nrepositoryformatversion = 0\nbare = true\n[receive]\nautogc = false\n"
+    )
+
+    def seed(kind, payload):
+        raw = f"{kind} {len(payload)}\0".encode() + payload
+        oid = hashlib.sha1(raw).hexdigest()
+        directory = remote / "objects" / oid[:2]
+        directory.mkdir(exist_ok=True)
+        (directory / oid[2:]).write_bytes(zlib.compress(raw))
+        return oid
+
+    tree = seed("tree", b"")
+    actor = "Fixture <fixture@example.invalid> 1700000000 +0000"
+    headers = f"author {actor}\ncommitter {actor}\n\n"
+    pin = seed("commit", f"tree {tree}\n{headers}retained\n".encode())
+    withdrawn = seed(
+        "commit", f"tree {tree}\nparent {pin}\n{headers}withdrawn\n".encode()
+    )
+    remote_tip = remote / branch
+    remote_tip.write_text(f"{withdrawn}\n")
+    fetch_head = metadata / "FETCH_HEAD"
+    fetch_head.write_bytes(b"retained caller FETCH_HEAD\n")
+    tracking = metadata / "refs/remotes/origin/planning"
+    tracking.parent.mkdir(parents=True)
+
+    def run(command, *, env, **options):
+        isolated = {
+            "PATH": f"{Path(executable).parent}{os.pathsep}{os.defpath}",
+            "HOME": str(tmp_path),
+            "LC_ALL": "C",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_ALLOW_PROTOCOL": "file",
+        }
+        return subprocess.run(command, env=env | isolated, **options)
+
+    adapter = GitReceiptPublisher(checkout, git_executable=Path(executable), run=run)
+    report = "report.json"
+    payload = b'{"fixture":true}\n'
+    index = tmp_path / "report-index"
+    assert adapter.fetch_report_tip(str(remote), private) == withdrawn
+    assert not tracking.exists()
+    tracking.write_text(f"{withdrawn}\n")
+    stale = adapter.stage_report(index, withdrawn, report, payload)
+
+    # An unrelated writer rewinds the authorized branch between observation and push.
+    remote_tip.write_text(f"{pin}\n")
+    adapter.push_report(str(remote), stale)
+    assert remote_tip.read_text() == f"{pin}\n"
+    assert (metadata / private).read_text() == f"{withdrawn}\n"
+    assert adapter.fetch_report_tip(str(remote), private) == pin
+    assert (metadata / private).read_text() == f"{pin}\n"
+    assert tracking.read_text() == f"{withdrawn}\n"
+
+    fresh = adapter.stage_report(index, pin, report, payload)
+    adapter.push_report(str(remote), fresh)
+    after_push = tracking.read_bytes()
+    assert adapter.fetch_report_tip(str(remote), private) == fresh.revision
+    assert tracking.read_bytes() == after_push
+    assert not adapter.is_ancestor(withdrawn, fresh.revision)
+    assert adapter.recent_path_commits(fresh.revision, report) == [fresh.revision]
+    entry = adapter.tree_entry(fresh.revision, report)
+    assert entry is not None and entry[0] == b"100644"
+    assert adapter.blob_matches(entry[1], payload, max_bytes=len(payload))
+    adapter.remove_report_fetch_ref(private)
+    assert not (metadata / private).exists()
+    assert fetch_head.read_bytes() == b"retained caller FETCH_HEAD\n"
+
+    tracking.write_text(f"{withdrawn}\n")
+    alias = metadata / private
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    alias.write_text("ref: refs/remotes/origin/planning\n")
+    with pytest.raises(PublicationHold, match="direct private report fetch ref"):
+        adapter.fetch_report_tip(str(remote), private)
+    adapter.remove_report_fetch_ref(private)
+    assert not alias.exists()
+    assert tracking.read_text() == f"{withdrawn}\n"
+
+
+if sys.platform != "linux":
+    test_native_report_fetch_reuses_private_ref_after_remote_rewind.__test__ = False
 
 
 def _assert_registration_readback(work, git, pin, data, report_id, artifact):

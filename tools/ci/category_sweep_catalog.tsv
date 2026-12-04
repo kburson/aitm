@@ -3233,6 +3233,7 @@ packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projectio
 packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_requires_exact_operator_binding[selector]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_requires_exact_operator_binding[source_sha256]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_requires_exact_operator_binding[verified_story]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_native_report_fetch_reuses_private_ref_after_remote_rewind	local-integration	no	yes
 packages/aitm-usage/tests/test_effort_pinned_publication.py::test_partial_cost_hold_leaves_existing_dashboard_cost_unknown	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_publication.py::test_publication_conflict_holds_without_overwriting	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_pinned_publication.py::test_publication_does_not_resurrect_commits_after_remote_rewind	fast-unit	yes	yes
