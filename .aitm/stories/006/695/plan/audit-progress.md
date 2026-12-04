@@ -490,3 +490,16 @@ checkpoint preserves the historical matched three-host C04 receipt.
 [#973](https://github.com/kburson/aitm/issues/973). Retire two trusted gate reads. Preserve text decoding, exact base bytes and duplicate or missing input refusal.
 
 [#974](https://github.com/kburson/aitm/issues/974). Retire two fixed package-resource reads through selected ownership, preserving validated dates, exact resource text and pricing policy.
+
+PR #967 delivered #950 at exact trunk
+`5cf31a8c7acf218154e8f7b78e2e00a38c2fc9e3`. The selected repository
+owns three exact forward-repair operations. Guard retains **93**
+rows, with 33 Git, 57 filesystem and three process rows.
+[Delivery sign-off](../../../009/950/retro/delivery.md) ·
+[Exact legacy inventory](guard-residuals-967.json).
+
+Matched Linux evidence records 1,918 Core unit and 29 integration
+cases (1.49%), with 28 passing and one expected host skip. All 29
+integration timings join exact outcomes. Usage passed all 2,343 cases,
+with 2,201 unit and 142 integration. Both 92% unit floors pass.
+[Matched roster and timing](core-linux-duration-sample-967.json).
