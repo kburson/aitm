@@ -79,3 +79,10 @@ PR #889 delivered #888 at exact trunk
 81 Git, 138 filesystem and nine process.
 [Delivery sign-off](../../../008/888/retro/delivery.md). #890 owns six
 literal ref validation rows and #892 owns two selected descriptor reads.
+
+PR #891 delivered #890 at exact trunk
+`453efa5c8ba4d2d130a8e12e44032b618231c4ab`. The guard retains
+222 legacy rows: 75 Git, 138 filesystem and nine process.
+[Delivery and measured G02](../../../008/890/retro/delivery.md).
+[#894](https://github.com/kburson/aitm/issues/894) adjudicates six
+already-owned tooling and runner rows under exact guard permissions.

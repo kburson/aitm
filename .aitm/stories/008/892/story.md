@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 892
 title: "[External adapters C05 follow-up] Route installation descriptor reads through the state filesystem"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/892"
 parent: 695
 children: []
