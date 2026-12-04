@@ -214,6 +214,16 @@ class PrivateFilesystem:
         )
 
     @staticmethod
+    def create_readonly_executable_at(directory: int, name: str) -> int:
+        """Exclusively create an owner-only executable for a pinned staging write."""
+        return os.open(
+            _leaf_name(name),
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            0o500,
+            dir_fd=directory,
+        )
+
+    @staticmethod
     def entry_info(directory: int, name: str) -> os.stat_result:
         return os.stat(_leaf_name(name), dir_fd=directory, follow_symlinks=False)
 

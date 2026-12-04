@@ -90,7 +90,6 @@ def installed(tmp_path, monkeypatch):
 
 @pytest.fixture
 def installed_policy(monkeypatch):
-    import os
     import stat
     from hashlib import sha256
     from io import BytesIO
@@ -142,9 +141,6 @@ def installed_policy(monkeypatch):
             return 117
 
     data = b"exact installed image"
-    image = pilot._OpenedExecutable(
-        paths[-1] / "candidate", ImageBytes(data), (2, 117), sha256(data).hexdigest()
-    )
     image_info = SimpleNamespace(
         st_mode=stat.S_IFREG | 0o500,
         st_uid=501,
@@ -152,14 +148,31 @@ def installed_policy(monkeypatch):
         st_dev=2,
         st_ino=117,
     )
-    lstat = Path.lstat
 
     def file_info(fd):
         assert fd == image.stream.fileno()
         return image_info
 
-    def check_acl(fd):
-        assert fd == image.stream.fileno()
+    def check_acl(fd, *, ancestor):
+        assert fd == image.stream.fileno() and not ancestor
+
+    def path_info(path):
+        assert path == image.path
+        return image_info
+
+    filesystem = SimpleNamespace(
+        descriptor_info=file_info,
+        path_info=path_info,
+        effective_uid=lambda: 501,
+        check_acl=check_acl,
+    )
+    image = pilot._OpenedExecutable(
+        paths[-1] / "candidate",
+        ImageBytes(data),
+        (2, 117),
+        sha256(data).hexdigest(),
+        filesystem,
+    )
 
     def publish(pinned, name, raw, *, replace_pending, before_commit):
         assert (
@@ -180,13 +193,6 @@ def installed_policy(monkeypatch):
         )
         return sign(payload) == signature
 
-    monkeypatch.setattr(
-        Path, "lstat", lambda path: image_info if path == image.path else lstat(path)
-    )
-    monkeypatch.setattr(
-        pilot, "os", SimpleNamespace(fstat=file_info, geteuid=lambda: 501, path=os.path)
-    )
-    monkeypatch.setattr(pilot, "_check_acl", check_acl)
     monkeypatch.setattr(pilot, "_pin_directory", files.pin)
     monkeypatch.setattr(pilot, "_read_private", files.read)
     monkeypatch.setattr(pilot, "_publish", publish)
@@ -371,17 +377,54 @@ def test_valid_owner_signature_is_bound_to_revision_and_lease(installed):
     assert journal.coverage_changes(0) == ()
 
 
+def _assert_native_copy_preserves_executable_custody(image, monkeypatch):
+    import stat
+
+    from aitm_usage import _isolated_qualification as pilot
+
+    source = image.path.parent.parent / "candidate"
+    original = image.path.stat()
+    assert stat.S_IMODE(original.st_mode) == 0o500
+    assert image.path.read_bytes() == source.read_bytes()
+    with pytest.raises(FileExistsError):
+        with pilot._OpenedExecutable.copy(source, image.path):
+            pytest.fail("Copy replaced an existing executable")
+    assert image.path.stat().st_ino == original.st_ino
+    image.check()
+
+    target = image.path.with_name("swapped")
+    displaced = image.path.with_name("displaced")
+    open_at = image.filesystem.open_read_at
+
+    def swap_before_reopen(parent, name):
+        if name == target.name:
+            target.rename(displaced)
+            target.write_bytes(source.read_bytes())
+            target.chmod(0o500)
+        return open_at(parent, name)
+
+    with monkeypatch.context() as race:
+        race.setattr(image.filesystem, "open_read_at", swap_before_reopen)
+        with pytest.raises(
+            LedgerError, match="Isolated source qualification is unavailable"
+        ):
+            with pilot._OpenedExecutable.copy(source, target):
+                pytest.fail("Copy accepted a different inode with identical bytes")
+
+
 @pytest.mark.parametrize("phase", ("prepare", "staged"))
 def test_late_recheck_refusal_is_private_and_rolls_back(request, monkeypatch, phase):
     installed = request.getfixturevalue(
         "installed" if phase == "staged" else "installed_policy"
     )
-    native, writer, _, activate, revoke, _ = installed
+    native, writer, issuer, activate, revoke, _ = installed
+    if after_staging := phase == "staged":
+        _assert_native_copy_preserves_executable_custody(issuer._image, monkeypatch)
     activate()
     journal = RoutingJournal(writer, ScopeState(writer))
     locator = native.locator()
     before = _durable(journal, native)
-    if phase == "prepare":
+    if not after_staging:
         verify = journal._fresh_view
 
         def lose_currentness(*args, **kwargs):
@@ -664,39 +707,22 @@ def test_closed_resolver_cannot_copy_the_unpatched_codex_fixture(monkeypatch):
         (stat.S_IFREG | 0o500, 3, 1, 1, 501, 0, len(data), 0, 0, 0)
     )
 
-    class ObservedExecutable(type(Path())):
-        def resolve(self, *, strict):
-            assert strict
-            return self
-
-        def lstat(self):
-            return expected_stat
-
     class ExecutableBytes(BytesIO):
         def fileno(self):
             return 3
 
-    binary = ObservedExecutable("/fixture/unqualified")
+    binary = Path("/fixture/unqualified")
+    resolve = Mock(return_value=binary)
+    monkeypatch.setattr(Path, "resolve", resolve)
     destination = Path("/fixture/image/wrong")
     digest = sha256(data).hexdigest()
-    opened = Mock(return_value=3)
-    fdopen = Mock(return_value=ExecutableBytes(data))
-    fstat = Mock(return_value=expected_stat)
-    pin = Mock(return_value=nullcontext(SimpleNamespace(fd=5)))
+    filesystem = Mock()
+    filesystem.open_read.return_value = 3
+    filesystem.reader.return_value = ExecutableBytes(data)
+    filesystem.descriptor_info.return_value = expected_stat
+    filesystem.path_info.return_value = expected_stat
+    pin = Mock(return_value=nullcontext(SimpleNamespace(fd=5, filesystem=filesystem)))
     monkeypatch.setattr(pilot, "_pin_directory", pin)
-    monkeypatch.setattr(
-        pilot,
-        "os",
-        SimpleNamespace(
-            open=opened,
-            fdopen=fdopen,
-            fstat=fstat,
-            path=os.path,
-            O_RDONLY=os.O_RDONLY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-        ),
-    )
     selected = pilot._approved_pilot_tuple(pilot._GROK_DIGEST)
     assert selected == _LiveSourceTuple(
         "grok", "grok-build-macos", "Darwin", "arm64", "1.0.77", 1
@@ -708,10 +734,13 @@ def test_closed_resolver_cannot_copy_the_unpatched_codex_fixture(monkeypatch):
     ):
         with pilot._OpenedExecutable.copy(binary, destination):
             pytest.fail("Unqualified binary could be copied")
+    resolve.assert_called_once_with(strict=True)
     pin.assert_called_once_with(destination.parent)
-    opened.assert_called_once_with(binary, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    fdopen.assert_called_once_with(3, "rb")
-    fstat.assert_called_once_with(3)
+    filesystem.open_read.assert_called_once_with(binary)
+    filesystem.reader.assert_called_once_with(3)
+    filesystem.descriptor_info.assert_called_once_with(3)
+    filesystem.path_info.assert_called_once_with(binary)
+    filesystem.create_readonly_executable_at.assert_not_called()
 
 
 def test_signed_supersession_invalidates_the_prior_generation(installed_policy):

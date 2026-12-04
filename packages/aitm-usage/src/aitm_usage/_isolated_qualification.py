@@ -7,8 +7,8 @@ import os
 import platform
 import secrets
 import stat
-from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from contextlib import ExitStack, contextmanager
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import file_digest, sha256
 from pathlib import Path
@@ -19,6 +19,8 @@ from urllib.parse import quote
 
 from ._monitor_qualification import _InstallationProof, _LiveProfile, _LiveSourceTuple
 from .client_runtime import OWNER_PRINCIPAL, OWNER_PROOF
+from .host_fs import PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import LedgerError, _check_acl, _pin_directory
 from .monitor_registry import Registry, _directory
 from .scopes import _publish, _read_private
@@ -92,17 +94,18 @@ class _OpenedExecutable:
     stream: BinaryIO
     identity: tuple[int, int]
     sha256: str
+    filesystem: PrivateFilesystem = field(compare=False, repr=False)
 
     @classmethod
     @contextmanager
     def copy(cls, source: Path, target: Path):
         source = source.resolve(strict=True)
         with _pin_directory(target.parent) as pin:
-            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            with os.fdopen(os.open(source, flags), "rb") as original:
-                info = os.fstat(original.fileno())
+            filesystem = _filesystem if pin.filesystem is None else pin.filesystem
+            with filesystem.reader(filesystem.open_read(source)) as original:
+                info = filesystem.descriptor_info(original.fileno())
                 if not stat.S_ISREG(info.st_mode) or not os.path.samestat(
-                    info, source.lstat()
+                    info, filesystem.path_info(source)
                 ):
                     raise _refuse()
                 data = original.read(256 * 1024 * 1024 + 1)
@@ -114,35 +117,39 @@ class _OpenedExecutable:
                 original.seek(0)
                 if file_digest(original, "sha256").hexdigest() != digest:
                     raise _refuse()
-            fd = os.open(
-                target.name,
-                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                0o500,
-                dir_fd=pin.fd,
-            )
-            with os.fdopen(fd, "wb") as output:
-                output.write(data)
-                output.flush()
-                os.fsync(output.fileno())
-            with os.fdopen(os.open(target.name, flags, dir_fd=pin.fd), "rb") as opened:
-                copied = os.fstat(opened.fileno())
-                image = cls(target, opened, (copied.st_dev, copied.st_ino), digest)
+            fd = filesystem.create_readonly_executable_at(pin.fd, target.name)
+            with ExitStack() as staged:
+                with filesystem.writer(fd) as output:
+                    output.write(data)
+                    output.flush()
+                    filesystem.sync(output.fileno())
+                    created = filesystem.descriptor_info(output.fileno())
+                    # Keep the written inode open until the read-only handle owns it.
+                    opened = staged.enter_context(
+                        filesystem.reader(filesystem.open_read_at(pin.fd, target.name))
+                    )
+                    copied = filesystem.descriptor_info(opened.fileno())
+                    if not os.path.samestat(created, copied):
+                        raise _refuse()
+                image = cls(
+                    target, opened, (copied.st_dev, copied.st_ino), digest, filesystem
+                )
                 pin.check()
                 image.check()
                 yield image
 
     def check(self) -> None:
-        info = os.fstat(self.stream.fileno())
+        info = self.filesystem.descriptor_info(self.stream.fileno())
         if (
             not stat.S_ISREG(info.st_mode)
-            or info.st_uid != os.geteuid()
+            or info.st_uid != self.filesystem.effective_uid()
             or stat.S_IMODE(info.st_mode) != 0o500
             or info.st_nlink != 1
             or (info.st_dev, info.st_ino) != self.identity
-            or not os.path.samestat(info, self.path.lstat())
+            or not os.path.samestat(info, self.filesystem.path_info(self.path))
         ):
             raise _refuse()
-        _check_acl(self.stream.fileno())
+        _check_acl(self.stream.fileno(), filesystem=self.filesystem)
         self.stream.seek(0)
         if file_digest(self.stream, "sha256").hexdigest() != self.sha256:
             raise _refuse()
