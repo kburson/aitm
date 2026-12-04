@@ -474,3 +474,7 @@ PR #963 delivered corrected #948 at exact trunk
 and held-descriptor prune preserve exact directory custody. Guard
 retains **96** rows, with 36 Git, 57 filesystem and three process rows.
 [Delivery sign-off](../../../009/948/retro/delivery.md).
+
+[#968](https://github.com/kburson/aitm/issues/968). Retire three exact pinned report fetch and private ref cleanup rows. Preserve retries, registration and file transport evidence.
+
+[#969](https://github.com/kburson/aitm/issues/969). Move one verified workflow provenance call to the exact runner allowance. Preserve the command and fixed workflow step, and authenticate the shallow run source and tree.
