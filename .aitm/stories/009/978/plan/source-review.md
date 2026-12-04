@@ -1,0 +1,5 @@
+# Exact isolated pilot input custody review
+
+- PR #1011, base `58ca99c8b0dd109a76eb09b725effa4e76babea1`, head `128fb320df04ee1956f74ec45006490251c6072f`, tree `5fbebe8ddf81707bbdb5e5676d546342f16ea366`, binary patch SHA-256 `28c5b1a78d96a1c7fbcfda6e5f6b1c9297b06c437b0cb9940ee4e8edaf4fa0c3`.
+- Independent and cross-provider reviews PASS. Nineteen exact fixture cases passed. Inert files verified searchable-only ancestry, non-following leaf open and pinned descriptor checks, exact 65,536-byte acceptance, oversize and empty refusal and descriptor closure. Original ACL and error ordering remain. Two legacy entries retired through the existing exact private filesystem permissions.
+- [Signed candidate Linux](https://github.com/kburson/aitm/actions/runs/47327778777), [Core CI](https://github.com/kburson/aitm/actions/runs/47327778482) and [Effort portability](https://github.com/kburson/aitm/actions/runs/47327778495) passed. Trusted subject digest `105cbaa2f18f0e9090532aee8069c5d087fd5a3a6e6208940937a1b48ddc0dd7`.
