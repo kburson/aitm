@@ -32,9 +32,6 @@
     ["tools/ci/tia/working_tree_report.py", "_consumer_reason", "filesystem", "7925e5b5a51421034e19985e87725b0f6f38ddee7dbf5a177c6649280311cb4c"],
     ["tools/ci/tia/working_tree_report.py", "_pinned_ids", "filesystem", "6c2455379526e52f967b6f814bd700ebe7a54324b5e4153e89fc2b45a2279086"],
     ["tools/ci/verify_pr.py", "main", "filesystem", "32c8ec8d33343d564053cdbe8964debef76f434e7d350576f941ae4b9031353e"],
-    ["tools/qualification/isolated_grok_pilot.py", "_capture", "filesystem", "0677f8fe19f0338eb5888e5419de015a1ba4f6e4468bd3e8341dab909bffaf53"],
-    ["tools/qualification/isolated_grok_pilot.py", "_capture", "filesystem", "42e2b9cbba7f8f4bb754ba62c1ec5d34b1669f76d1bcd54a35a765602235d243"],
-    ["tools/qualification/isolated_grok_pilot.py", "_pilot", "filesystem", "632f5ef6c04f125b9220540fb45a5aa23fd190c55d7e7af5a2dc2a5b8aa8d7b9"],
     ["tools/qualification/isolated_grok_pilot.py", "_prove", "filesystem", "2174433aad0e23ec4bdeca78c24f270cf0906dc0783f2ea2f26776d6d4254c50"],
     ["tools/qualification/isolated_grok_pilot.py", "_read_login", "filesystem", "f429f77b0a6dd1da09bf3457478bd7798639fa07fba004b0875a4639f05c8d33"],
     ["tools/qualification/isolated_grok_pilot.py", "_read_login", "filesystem", "f77836e7ed347b8dc5167c144da3a34587dd14bf4a32f0f85eec0d4084fb9649"]

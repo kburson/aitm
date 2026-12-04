@@ -34,6 +34,7 @@ from aitm_usage.client_runtime import (
     ClientCommand,
     ClientLauncher,
 )
+from aitm_usage.host_fs import private_filesystem as _filesystem
 from aitm_usage.ledger import (
     LedgerError,
     _check_acl,
@@ -195,8 +196,8 @@ def _capture(
 ) -> _NativeClosure:
     control = layout.control
     hook_root = workspace / ".grok" / "hooks"
-    hook_root.parent.mkdir(mode=0o700)
-    hook_root.mkdir(mode=0o700)
+    _filesystem.make_directory(hook_root.parent)
+    _filesystem.make_directory(hook_root)
     command = shlex.join(
         (sys.executable, str(Path(__file__).resolve()), "--hook", str(control))
     )
@@ -489,7 +490,7 @@ def _pilot(binary: Path, auth_file: Path) -> dict[str, object]:
         )
         capture = provider / "sessions"
         for directory in (control, provider, workspace, images, capture):
-            directory.mkdir(mode=0o700)
+            _filesystem.make_directory(directory)
         layout = _PilotLayout.create(control, provider, workspace, images, capture)
         # Only the already authorized login state is copied. It dies with the scratch root.
         _put_private(provider, "auth.json", _read_login(auth_file))

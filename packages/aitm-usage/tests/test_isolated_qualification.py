@@ -480,6 +480,72 @@ def source_pilot():
     return runpy.run_path(str(repo / "tools/qualification/isolated_grok_pilot.py"))
 
 
+def test_pilot_scratch_creation_uses_selected_filesystem_in_parent_order(
+    source_pilot, tmp_path, monkeypatch
+):
+    import platform
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from unittest.mock import Mock, call
+
+    class ScratchReady(Exception):
+        pass
+
+    capture = source_pilot["_capture"]
+    planned = source_pilot["_pilot"]
+    namespace = capture.__globals__
+    filesystem = Mock()
+    monkeypatch.setitem(namespace, "_filesystem", filesystem)
+    hook_publication = Mock(side_effect=ScratchReady)
+    monkeypatch.setitem(namespace, "_put_private", hook_publication)
+    launcher = Mock()
+    paths = SimpleNamespace(control=tmp_path / "control")
+    image = SimpleNamespace(path=tmp_path / "inert-image")
+    with pytest.raises(ScratchReady):
+        capture(
+            paths, image, "fixture", tmp_path / "provider", tmp_path, launcher=launcher
+        )
+    assert filesystem.mock_calls == [
+        call.make_directory(tmp_path / ".grok"),
+        call.make_directory(tmp_path / ".grok" / "hooks"),
+    ]
+    assert hook_publication.call_args.args[:2] == (
+        tmp_path / ".grok" / "hooks",
+        "prompt.json",
+    )
+    assert not launcher.mock_calls
+
+    filesystem.reset_mock()
+    scratch = tmp_path / "pilot"
+    temporary = Mock(return_value=nullcontext(scratch))
+    layout = Mock()
+    layout.create.side_effect = ScratchReady
+    login = Mock(side_effect=AssertionError("unexpected owner login access"))
+    monkeypatch.setitem(namespace, "TemporaryDirectory", temporary)
+    monkeypatch.setitem(namespace, "_PilotLayout", layout)
+    monkeypatch.setitem(namespace, "_read_login", login)
+    monkeypatch.setattr(platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(platform, "machine", lambda: "arm64")
+    with pytest.raises(ScratchReady):
+        planned(image.path, tmp_path / "unused-login")
+    temporary.assert_called_once_with(prefix="aitm-grok-pilot-", dir="/private/tmp")
+    assert filesystem.mock_calls == [
+        call.make_directory(scratch / "c"),
+        call.make_directory(scratch / "p"),
+        call.make_directory(scratch / "w"),
+        call.make_directory(scratch / "executable"),
+        call.make_directory(scratch / "p" / "sessions"),
+    ]
+    layout.create.assert_called_once_with(
+        scratch / "c",
+        scratch / "p",
+        scratch / "w",
+        scratch / "executable",
+        scratch / "p" / "sessions",
+    )
+    login.assert_not_called()
+
+
 def test_pilot_source_binding_uses_selected_clean_checkout_and_issuer(
     source_pilot, tmp_path, monkeypatch
 ):
