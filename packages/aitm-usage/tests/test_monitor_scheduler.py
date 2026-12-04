@@ -109,8 +109,12 @@ def wake_policy(monkeypatch):
 
 def _attach_wake_files(monkeypatch):
     files = {}
-    root = SimpleNamespace(check=Mock())
-    directory = SimpleNamespace(fd=7, check=Mock())
+    filesystem = SimpleNamespace(
+        list_entries=Mock(side_effect=lambda fd: tuple(files)),
+        sync=Mock(),
+    )
+    root = SimpleNamespace(check=Mock(), filesystem=filesystem)
+    directory = SimpleNamespace(fd=7, check=Mock(), filesystem=filesystem)
 
     def read(location, filename):
         assert location is directory
@@ -125,17 +129,17 @@ def _attach_wake_files(monkeypatch):
     monkeypatch.setattr(
         monitor_scheduler, "_pin_directory", lambda path: nullcontext(root)
     )
-    monkeypatch.setattr(
-        monitor_scheduler, "_private_child", lambda *args, **_: nullcontext(directory)
-    )
+
+    def private_child(parent, name, *, create, filesystem):
+        assert parent is root
+        assert (name, create, filesystem) == ("wake", True, root.filesystem)
+        return nullcontext(directory)
+
+    monkeypatch.setattr(monitor_scheduler, "_private_child", private_child)
     monkeypatch.setattr(monitor_scheduler, "_publication", nullcontext)
-    monkeypatch.setattr(
-        monitor_scheduler,
-        "os",
-        SimpleNamespace(listdir=lambda fd: tuple(files), fsync=Mock()),
-    )
     monkeypatch.setattr(monitor_scheduler, "_read_private", read)
     monkeypatch.setattr(monitor_scheduler, "_publish", publish)
+    return filesystem
 
 
 @pytest.fixture
@@ -331,6 +335,21 @@ def test_restart_recovers_pending_wake_without_its_old_lease(wake_policy):
     assert restored.take_due(now[0], 1) == ()
     now[0] += 0.25
     assert len(restored.take_due(now[0], 1)) == 1
+
+
+def test_wake_recovery_and_idempotent_write_use_selected_directory(
+    wake_policy, monkeypatch
+):
+    _, resolver, _, _ = wake_policy
+    filesystem = _attach_wake_files(monkeypatch)
+    scheduler = Scheduler(resolver.writer)
+    assert _change(scheduler, resolver)
+    restored = Scheduler(resolver.writer)
+    ((name, record),) = restored._records.items()
+    restored._persist(name, record)
+
+    assert filesystem.list_entries.call_args_list == [call(7), call(7)]
+    assert filesystem.sync.call_args_list == [call(7), call(7), call(7)]
 
 
 def test_full_project_does_not_starve_another_due_project(wake_policy):

@@ -1840,6 +1840,7 @@ packages/aitm-usage/tests/test_monitor_scheduler.py::test_sender_unavailable_and
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_stale_stop_cannot_park_newer_turn	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_verified_stop_only_new_turn_gets_exactly_one_catchup	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_publication_failure_creates_no_memory_only_due_work	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_recovery_and_idempotent_write_use_selected_directory	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_socket_refuses_a_path_past_the_native_byte_limit	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_wire_refuses_noncanonical_or_unbounded_frames[raw4]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_wire_refuses_noncanonical_or_unbounded_frames[raw5]	fast-unit	yes	yes
