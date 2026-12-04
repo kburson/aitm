@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 965
 title: "[External adapters C05 follow-up] Select filesystem for hosted category artifacts"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/965"
 parent: 695
 children: []
