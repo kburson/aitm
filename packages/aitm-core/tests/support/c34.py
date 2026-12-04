@@ -7,6 +7,7 @@ from subprocess import CompletedProcess
 
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.setup import init
+from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
 from tests.integration.test_c08 import CODE_REMOTE, PLANNING_REMOTE, configured_settings
 from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW, WORKFLOW_BYTES, installation
@@ -14,6 +15,11 @@ from tests.support.c08 import RefreshRepository
 
 
 class CapturedRepository(RefreshRepository):
+    read_worktree_records = Repository.read_worktree_records
+    read_index_status_records = Repository.read_index_status_records
+    read_tree_entries = Repository.read_tree_entries
+    read_cached_and_untracked_names = Repository.read_cached_and_untracked_names
+
     def __init__(self, root):
         super().__init__(root)
         self.executable_paths = {}

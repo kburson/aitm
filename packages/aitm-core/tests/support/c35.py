@@ -174,6 +174,13 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
         return SimpleNamespace(outcome=LocalOutcome.COMPLETED, reason=None)
 
     monkeypatch.setattr(repo, "_git", git)
+    for method in (
+        Repository.read_worktree_records,
+        Repository.read_index_status_records,
+        Repository.read_tree_entries,
+        Repository.read_cached_and_untracked_names,
+    ):
+        monkeypatch.setattr(repo, method.__name__, method.__get__(repo), raising=False)
     monkeypatch.setattr(repo, "_run", git_status)
     monkeypatch.setattr(repo, "read_blobs", read_blobs, raising=False)
     monkeypatch.setattr(repo, "oid_length", 40, raising=False)

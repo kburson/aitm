@@ -15,7 +15,7 @@ from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import StoreAnchor
 from aitm_core.models.verification import CapturedInput, CapturedInputs, CaptureManifest
-from aitm_core.store.objects import GitCommandError
+from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.verification import capture
 
 SOURCE = SourceSnapshot(commit="a" * 40, tree="b" * 40)
@@ -27,6 +27,10 @@ EXTRA_BYTES = b'{"enabled":true}\n'
 
 
 class ObservedRepository:
+    read_worktree_records = Repository.read_worktree_records
+    read_tree_entries = Repository.read_tree_entries
+    read_cached_and_untracked_names = Repository.read_cached_and_untracked_names
+
     def __init__(self, checkout):
         self.worktrees = (checkout,)
         self.tracked = {TRACKED_PATH: (True, TRACKED_BYTES)}
