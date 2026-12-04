@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 863
 title: "[External adapters G02 budget follow-up] Seed the linked checkout index without a Git launch"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/863"
 parent: 694
 children: []
@@ -25,3 +25,5 @@ preservation. Use an independent Git index readback outside the measured
 witness. Demonstrate five complete starts on calibrated Linux. The
 previous exact landed source passed the witness at six and failed the
 five-start probe. Keep the combined and macOS requirements in force.
+
+[Delivery PR #864](https://github.com/kburson/aitm/pull/864).
