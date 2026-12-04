@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "windows-observer"
+  ],
+  "id": "879/1037/2026-12-04T23:41Z",
+  "landed": "571cdea564531944003381e51b64573d1c5da4b8",
+  "owner": "kburson",
+  "pr": 1037,
+  "registered_at": "2026-12-04T15:59:34Z",
+  "slot": "2026-12-04T23:41:00Z",
+  "story": 879
+}
