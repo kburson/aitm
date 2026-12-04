@@ -93,6 +93,16 @@ _COMMENT_LINE = re.compile(rb"#[\x20-\x7e\t]*")
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
+class WorkingTreeReportFilesystem:
+    """Read exact pinned inventory and loaded selector source bytes."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+
+_FILESYSTEM = WorkingTreeReportFilesystem()
+
+
 class _Unavailable(Exception):
     """The report has no admitted obligations for this snapshot."""
 
@@ -225,7 +235,7 @@ def _pinned_ids(current):
     digest = _CURRENT_INVENTORY if current else _INVENTORY_SHA256
     count = 38 if current else 30
     try:
-        raw = inventory.read_bytes()
+        raw = _FILESYSTEM.read(inventory)
         nodes = json.loads(raw)
     except (OSError, ValueError):
         raise _Unavailable("inventory-unavailable") from None
@@ -255,7 +265,7 @@ def _consumer_reason(before, change, content, current):
         if (
             sha256(raw_map).hexdigest() != _MAP_SHA256
             or sha256(selector).hexdigest() != _SELECTOR_SHA256
-            or Path(path_map.__file__).read_bytes() != selector
+            or _FILESYSTEM.read(Path(path_map.__file__)) != selector
         ):
             raise _Unavailable("selector-unavailable")
         entries = {
