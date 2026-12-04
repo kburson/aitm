@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 979
 title: "[External adapters C05 follow-up] Select Git for dashboard planning fetch and commit lookup"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/979"
 parent: 695
 children: []

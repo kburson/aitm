@@ -1,0 +1,5 @@
+# Exact dashboard planning checkout review
+
+- PR #1012, base `ad6eb5b1121f94274f33376c2a8b54751b1daed5`, head `801f7c46ad7ef9fb3ffb1f1e87d7713037e5f253`, tree `58f37d750de19e258b553c1ba8e88c2001db929b`, binary patch SHA-256 `207593193b2105f8ab2c9b4d920d26e7f15ebd01d3c6d91a7860e11fd562101a`.
+- Independent and cross-provider reviews PASS. Local Linux Git verified the named origin, exact refspec and private fixture tracking update. Fetch stdout remains visible and only the second command supplies the planning SHA. Either Git failure stops Make before snapshot. The native Git and Make cases are isolated to Linux, with a one-case Make availability skip. The existing G08 witness file keeps exact blob `17d4164147dc259a5d032165730c5bc3f2a2646d`. Its selected native Linux trace still recorded five Git starts. Two identical legacy Git rows retired.
+- [Signed candidate Linux](https://github.com/kburson/aitm/actions/runs/47328441381) and [Core CI](https://github.com/kburson/aitm/actions/runs/47328441443) passed. Trusted subject digest `1e1d64711a9d6146b35deefc428c89c6d679d5a5ead3763572efd1a2b71982da`.
