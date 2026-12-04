@@ -594,6 +594,18 @@ class Repository:
         raw = self._git("rev-list", "--reverse", "--topo-order", "--parents", revision)
         return [row.split() for row in raw.decode("ascii").splitlines()]
 
+    def search_first_parent_history(
+        self, revision: str, path: str, text: str
+    ) -> list[str]:
+        """List first-parent commits that change the text count at the selected path."""
+        return (
+            self._git(
+                "log", "--first-parent", "--format=%H", "-S", text, revision, "--", path
+            )
+            .decode()
+            .splitlines()
+        )
+
     def first_parent_history(self, revision: str) -> list[bytes]:
         """Read first-parent commit IDs in Git's native newest-first order."""
         return self._git("rev-list", "--first-parent", self._oid(revision)).splitlines()

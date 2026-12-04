@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 from hashlib import sha256
 from json import dumps, loads
+from unittest.mock import Mock
 
 from aitm_core.activity import ActivityObservation, ingest_activity
 from aitm_core.cli.lifecycle import handle
@@ -44,6 +45,8 @@ def test_trip_precedence(lifecycle_worktree, monkeypatch):
     )
     installation, repository, cli = fixture.installation, fixture.repo, fixture.cli
     local = repository.root
+    search_history = Mock(wraps=repository.search_first_parent_history)
+    monkeypatch.setattr(repository, "search_first_parent_history", search_history)
     observed = preflight_policy(installation)
     assert observed.policy is not None
     before_admission = repository.tip()
@@ -144,6 +147,9 @@ def test_trip_precedence(lifecycle_worktree, monkeypatch):
     assert (cancelled.phase, cancelled.admission_commit) == (
         "cancel-requested",
         admission,
+    )
+    search_history.assert_called_once_with(
+        admission, event_path, "fixture-admission:admitted:16"
     )
     assert cancelled.outcome is None
     assert graph.stories[16].workflow_state.state_id == "plan"
