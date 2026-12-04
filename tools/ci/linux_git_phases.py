@@ -1,26 +1,28 @@
-"""Label serial pytest phases for the Linux process observer."""
+"""Label serial pytest phases for host process observers."""
 
 import json
 import os
 from hashlib import sha256
 from pathlib import Path
-from time import time_ns
+from time import monotonic_ns, time_ns
 
 import pytest
 
 from tools.ci.linux_git_observer import PHASE_LEDGER
 
 _PHASES = pytest.StashKey()
+PHASE_CLOCK = "AITM_GIT_OBSERVER_PHASE_CLOCK"
 
 
 class PhaseObserver:
-    def __init__(self, destination):
+    def __init__(self, destination, clock):
         self.destination = destination
+        self.clock = clock
         self.marks = []
 
     def mark(self, name, node=None):
         digest = None if node is None else sha256(node.encode()).hexdigest()
-        self.marks.append(dict(micros=time_ns() // 1000, name=name, node=digest))
+        self.marks.append(dict(micros=self.clock() // 1000, name=name, node=digest))
 
     def finish(self, exit_code):
         self.mark("drain")
@@ -35,7 +37,8 @@ class PhaseObserver:
 def pytest_configure(config):
     if config.getoption("numprocesses", default=0) or hasattr(config, "workerinput"):
         raise pytest.UsageError("Git process observation requires serial pytest")
-    config.stash[_PHASES] = PhaseObserver(Path(os.environ[PHASE_LEDGER]))
+    clock = monotonic_ns if os.environ.get(PHASE_CLOCK) == "monotonic" else time_ns
+    config.stash[_PHASES] = PhaseObserver(Path(os.environ[PHASE_LEDGER]), clock)
     config.stash[_PHASES].mark("collection")
 
 
