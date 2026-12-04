@@ -24,3 +24,7 @@ against live status.
 | [#902](https://github.com/kburson/aitm/issues/902) | [#903](https://github.com/kburson/aitm/pull/903) | [Done receipt](../../../009/902/retro/delivery.md) |
 | [#904](https://github.com/kburson/aitm/issues/904) | [#905](https://github.com/kburson/aitm/pull/905) | [Done receipt](../../../009/904/retro/delivery.md) |
 | [#906](https://github.com/kburson/aitm/issues/906) | [#907](https://github.com/kburson/aitm/pull/907) | [Done receipt](../../../009/906/retro/delivery.md) |
+
+The live API readback confirmed 89 direct blockers after the 12 fulfilled
+links were removed and #945 was added. Every previously open blocker and
+#694 remained present. Project 24 read back #945 in Dev.
