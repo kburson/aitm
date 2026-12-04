@@ -183,7 +183,7 @@ def test_records_child(pytestconfig, label):
 def test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence(
     tmp_path, fault, message
 ):
-    from pytest_evidence import reconcile_workers
+    from pytest_evidence import PytestReceiptFilesystem, reconcile_workers
 
     node = "test_example.py::test_value"
     report = {"nodeid": node, "when": "call", "outcome": "passed"}
@@ -215,10 +215,20 @@ def test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence(
         records["evidence-gw1.json"]["reports"] = [report]
     else:
         controller["collected"] = [node]
-    for filename, evidence in records.items():
-        (tmp_path / filename).write_text(json.dumps(evidence), encoding="utf-8")
+
+    class ReceiptFilesystem(PytestReceiptFilesystem):
+        def read(self, path):
+            assert path.parent == tmp_path
+            return json.dumps(records[path.name]).encode("utf-8")
+
+        def worker_paths(self, destination):
+            assert destination == tmp_path / "evidence.json"
+            return {
+                tmp_path / name for name in records if name.startswith("evidence-gw")
+            }
+
     with pytest.raises(ValueError, match=message):
-        reconcile_workers(tmp_path / "evidence.json", 2)
+        reconcile_workers(tmp_path / "evidence.json", 2, filesystem=ReceiptFilesystem())
 
 
 @pytest.mark.parametrize("collect", [True, False], ids=["collection", "execution"])

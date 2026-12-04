@@ -11,6 +11,24 @@ _OBSERVER = pytest.StashKey()
 _SCHEMA = "aitm.pytest-evidence/v1"
 
 
+class PytestReceiptFilesystem:
+    """Own the exact observer and xdist worker receipt paths."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def worker_paths(self, destination: Path) -> set[Path]:
+        return set(
+            destination.parent.glob(f"{destination.stem}-gw*{destination.suffix}")
+        )
+
+    def write(self, path: Path, contents: str) -> None:
+        path.write_text(contents, encoding="utf-8")
+
+
+_filesystem = PytestReceiptFilesystem()
+
+
 def _worker_receipt(destination, worker_id):
     return destination.with_name(f"{destination.stem}-{worker_id}{destination.suffix}")
 
@@ -38,9 +56,15 @@ def record_child(config, label, pid, returncode):
     )
 
 
-def reconcile_workers(destination, worker_count):
+def reconcile_workers(
+    destination: Path,
+    worker_count: int,
+    *,
+    filesystem: PytestReceiptFilesystem | None = None,
+):
     """Reconcile the xdist controller and the exact expected worker receipts."""
-    controller = json.loads(destination.read_bytes())
+    selected = _filesystem if filesystem is None else filesystem
+    controller = json.loads(selected.read(destination))
     if (
         controller["schema"] != _SCHEMA
         or controller["exit_code"] != 0
@@ -53,13 +77,11 @@ def reconcile_workers(destination, worker_count):
     expected = [
         _worker_receipt(destination, f"gw{index}") for index in range(worker_count)
     ]
-    observed = set(
-        destination.parent.glob(f"{destination.stem}-gw*{destination.suffix}")
-    )
+    observed = selected.worker_paths(destination)
     if not expected or observed != set(expected):
         raise ValueError("missing or unexpected pytest worker receipts")
 
-    workers = [json.loads(receipt.read_bytes()) for receipt in expected]
+    workers = [json.loads(selected.read(receipt)) for receipt in expected]
     collected = workers[0]["collected"]
     if not collected or any(
         worker["schema"] != _SCHEMA
@@ -121,7 +143,7 @@ class EvidenceObserver:
             "reports": self.reports,
             "children": self.children,
         }
-        self.destination.write_text(json.dumps(evidence) + "\n", encoding="utf-8")
+        _filesystem.write(self.destination, json.dumps(evidence) + "\n")
         return result
 
 
@@ -162,7 +184,7 @@ class SlowIntegrationObserver:
             "warnings": warnings,
         }
         try:
-            self.destination.write_text(json.dumps(record) + "\n", encoding="utf-8")
+            _filesystem.write(self.destination, json.dumps(record) + "\n")
         except OSError:
             print(
                 "::warning title=Integration timing report unavailable::Could not write the optional timing report.",
