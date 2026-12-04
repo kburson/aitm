@@ -249,6 +249,11 @@ class Repository:
             self._git("hash-object", "-w", "--stdin", data=data).strip().decode("ascii")
         )
 
+    def common_directory(self) -> Path:
+        """Read the clone-common Git directory through the selected runtime."""
+        common = self._git("rev-parse", "--path-format=absolute", "--git-common-dir")
+        return Path(os.fsdecode(common.removesuffix(b"\n")))
+
     def worktree_coordinates(self) -> tuple[str, str]:
         """Read the canonical worktree root and the worktree's private Git directory."""
         directory = os.fsdecode(

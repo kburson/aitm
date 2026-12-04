@@ -1,6 +1,7 @@
 """Keep binding lookup policy on the selected workspace filesystem."""
 
 from json import dumps
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, call
 
@@ -27,7 +28,7 @@ def selected():
         root_commit=COMMIT,
     )
     repo = SimpleNamespace(
-        _git=Mock(return_value=b"/fixture/.git\n"),
+        common_directory=Mock(return_value=Path("/fixture/.git")),
         tip=Mock(return_value=SimpleNamespace(tree=TREE)),
         read_blobs=Mock(
             return_value={

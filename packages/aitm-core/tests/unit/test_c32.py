@@ -110,6 +110,7 @@ class ExecutionStore:
     """Supply Git authority and retain the production operation's exact event bytes."""
 
     validate_ref_name = Repository.validate_ref_name
+    common_directory = Repository.common_directory
 
     ref = PLANNING
 

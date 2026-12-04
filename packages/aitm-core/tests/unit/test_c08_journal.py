@@ -2,10 +2,12 @@
 
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
 from aitm_core.models.common import RefObservation
+from aitm_core.setup.journal import state_directory
 from aitm_core.store import fetch
 from aitm_core.store.continuity import ContinuityStatus, SharedFrontier
 from aitm_core.store.fetch import RefreshPolicy, _ContinuityStore, _JournalEntry
@@ -22,6 +24,7 @@ REMOTE = "planning-remote"
 
 class RepositoryFacts:
     validate_ref_name = Repository.validate_ref_name
+    common_directory = Repository.common_directory
 
     ref = PLANNING
     oid_length = 40
@@ -350,3 +353,20 @@ def test_confirmed_deletion_cannot_bind_any_transport_object_ref(store):
         ValueError, match="does not name a private planning candidate ref"
     ):
         store._entry(encoded(forged), None)
+
+
+def test_state_directory_preserves_selected_common_path_bytes(tmp_path):
+    expected = tmp_path / "clone\ncommon"
+    calls = []
+
+    def git(*args):
+        calls.append(args)
+        return str(expected).encode() + b"\n"
+
+    runtime = SimpleNamespace(_git=git)
+    repository = SimpleNamespace(
+        common_directory=lambda: Repository.common_directory(runtime)
+    )
+
+    assert state_directory(repository) == expected / "aitm"
+    assert calls == [("rev-parse", "--path-format=absolute", "--git-common-dir")]

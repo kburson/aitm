@@ -2,7 +2,6 @@
 
 import argparse
 from collections.abc import Callable
-from os import fsdecode
 from pathlib import Path
 from uuid import uuid4
 
@@ -110,8 +109,7 @@ def _read(
             evidence=("No local planning snapshot is available.",),
         )
     snapshot = repository.read_tree(revision)
-    common = repository._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    database = Path(fsdecode(common.removesuffix(b"\n"))) / "aitm" / "index.sqlite"
+    database = repository.common_directory() / "aitm" / "index.sqlite"
     view = IndexView(snapshot, repository, database, storage=storage)
     if action == "rebuild":
         view = index_snapshot(

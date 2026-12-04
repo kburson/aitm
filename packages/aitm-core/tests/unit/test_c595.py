@@ -183,6 +183,7 @@ class CustodyStore:
     """Only the read and atomic write operations used by the custody workflow."""
 
     validate_ref_name = Repository.validate_ref_name
+    common_directory = Repository.common_directory
 
     oid_length = 40
     ref = PLANNING

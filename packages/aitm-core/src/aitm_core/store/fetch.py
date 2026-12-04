@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import dataclass, fields, replace
 from enum import StrEnum
 from hashlib import new as new_hash
 from hashlib import sha256
-from pathlib import Path
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict
@@ -285,10 +283,7 @@ class _ContinuityStore:
                 )
             ).encode()
         ).hexdigest()
-        directory = self.repository._git(
-            "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
-        self.state = Path(os.fsdecode(directory.removesuffix(b"\n"))) / "aitm"
+        self.state = self.repository.common_directory() / "aitm"
         self.journal = self.state / "continuity" / f"{self.route}.jsonl"
         prefix = f"refs/aitm/planning/{self.route}"
         self.marker_ref = f"{prefix}/journal"
