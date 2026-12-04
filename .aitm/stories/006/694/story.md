@@ -72,3 +72,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Minimum Git qualification roster for review](plan/minimum-git-qualification-roster-proposal.md) preserves the 100-start cap and calls for fresh matched evidence after scope review.
 
 [Approved Linux-first roster](plan/minimum-git-qualification-roster-proposal.md) is the closure scope. [Exact qualification mode #885](https://github.com/kburson/aitm/issues/885) carries the remaining matched proof.
+
+[Approved roster Linux receipts](plan/approved-roster-linux-4ecdc3de.md) record 66 witness starts and zero across 4,901 workflow tests at the intended native qualification source.
