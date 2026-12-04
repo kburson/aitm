@@ -203,6 +203,15 @@ class Repository:
         """Resolve an exact ref with Git's native symbolic-ref and error semantics."""
         return self._git("show-ref", "--verify", "--hash", name).strip().decode()
 
+    def retain_ref_at_object(self, name: str, oid: str) -> bool:
+        """Create the retention ref or confirm that it already names the object."""
+        created = self._run(
+            "update-ref", "--no-deref", name, oid, "0" * self.oid_length
+        )
+        return not created.returncode or self._git(
+            "show-ref", "--hash", "--verify", name
+        ).strip() == oid.encode("ascii")
+
     def require_direct_ref(self, name: str) -> str:
         """Resolve a literal ref without accepting symbolic or pseudo refs."""
         if (

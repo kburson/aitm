@@ -67,14 +67,10 @@ class Publisher:
         return f"refs/aitm/publication/{self.namespace}/{digest}"
 
     def _retain_ref(self, ref: str, oid: str) -> None:
-        repo = self.repository
-        created = repo._run("update-ref", "--no-deref", ref, oid, "0" * repo.oid_length)
-        if created.returncode:
-            existing = repo._git("show-ref", "--hash", "--verify", ref).strip()
-            if existing != oid.encode("ascii"):
-                raise ReplayConflict(
-                    "retained publication identity disagrees with the request"
-                )
+        if not self.repository.retain_ref_at_object(ref, oid):
+            raise ReplayConflict(
+                "retained publication identity disagrees with the request"
+            )
 
     def retain_request(self, operation: Operation) -> None:
         if self.remote is None:
