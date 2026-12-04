@@ -2325,8 +2325,12 @@ tools/ci/tests/test_ci_fast_story_shadow.py::test_checkout_refuses_case_alias_or
 tools/ci/tests/test_ci_fast_story_shadow.py::test_exact_outcomes_require_all_phases_and_required_children	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_fast_path_only_accepts_regular_markdown_edits_and_additions	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_review_binds_all_exact_git_identities_and_digest	fast-unit	yes	yes
+tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_fetches_after_admission_and_refuses_mismatched_evidence	fast-unit	yes	yes
+tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_fetches_only_exact_file_merge_ref_without_tags	local-integration	yes	yes
+tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_reads_mandatory_policy_from_trusted_root	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_uses_selected_pytest_with_original_output_policy	fast-unit	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_uses_selected_uv_with_isolated_workspace_environment	fast-unit	yes	yes
+tools/ci/tests/test_ci_fast_story_shadow.py::test_shadow_writes_exact_json_receipt	local-integration	yes	yes
 tools/ci/tests/test_ci_fast_story_shadow.py::test_signature_must_bind_exact_manifest_and_designated_issuer	systems-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_bound_sink_revalidates_and_has_separate_provenance	local-integration	yes	yes
 tools/ci/tests/test_ci_incident.py::test_competing_nominations_keep_exactly_one	local-integration	yes	yes

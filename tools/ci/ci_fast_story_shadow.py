@@ -220,8 +220,36 @@ def verify_live_subject(github, subject):
     )
 
 
-def git(root, *command):
-    return subprocess.check_output(["git", "-C", str(root), *command])
+class FastShadowMergeFetch:
+    """Fetch only the reviewed pull request's merge ref into FETCH_HEAD."""
+
+    def fetch_merge(self, root: Path, pull_number: int) -> None:
+        require(positive(pull_number), "invalid pull request number")
+        subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(root),
+                "fetch",
+                "--no-tags",
+                "origin",
+                f"refs/pull/{pull_number}/merge",
+            ]
+        )
+
+
+class FastShadowEvidenceFilesystem:
+    """Read selected policy and receipt bytes, and write the final receipt."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def write_receipt(self, path: Path, contents: str) -> None:
+        path.write_text(contents)
+
+
+merge_fetch = FastShadowMergeFetch()
+evidence_filesystem = FastShadowEvidenceFilesystem()
 
 
 @dataclass(frozen=True, slots=True)
@@ -338,7 +366,7 @@ def collect_or_execute(
     if command.returncode or name == "selected":
         print(command.stdout.decode(errors="replace"), end="", flush=True)
     command.check_returncode()
-    document = json.loads(output.read_bytes())
+    document = json.loads(evidence_filesystem.read(output))
     print(f"{name} reported {len(document['collected'])} collected IDs", flush=True)
     return document
 
@@ -401,7 +429,7 @@ def execute(root, work, tested):
         collection(tested_inventory) == inventory,
         "trusted and candidate collections disagree",
     )
-    policy = json.loads((root / "tools/ci/policy.json").read_bytes())
+    policy = json.loads(evidence_filesystem.read(root / "tools/ci/policy.json"))
     mandatory = set(policy["required_tests"]) | {CLI}
     chosen = [row for row in inventory if row in mandatory]
     require(set(chosen) == mandatory, "mandatory inventory incomplete")
@@ -442,7 +470,7 @@ def run(
         and os.environ.get("GITHUB_WORKFLOW_SHA") == subject["base"],
         "controller checkout differs from current protected base",
     )
-    git(root, "fetch", "--no-tags", "origin", f"refs/pull/{subject['pr']}/merge")
+    merge_fetch.fetch_merge(root, subject["pr"])
     tested = subject["tested"]
     require(
         reader.fetched_commit() == tested
@@ -478,7 +506,9 @@ def main(*, verifier: SSHSignatureVerifier | None = None):
     decision = run(
         EvidenceGitHub(REPO), root, args.work, args.admission, verifier=verifier
     )
-    args.receipt.write_text(json.dumps(decision, indent=2, sort_keys=True) + "\n")
+    evidence_filesystem.write_receipt(
+        args.receipt, json.dumps(decision, indent=2, sort_keys=True) + "\n"
+    )
     print(
         f"Fast story shadow for PR {decision['subject']['pr']} returned {decision['mode']}"
     )
