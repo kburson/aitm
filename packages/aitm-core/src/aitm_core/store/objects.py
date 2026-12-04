@@ -336,6 +336,25 @@ class Repository:
         """Install the pack in the selected object store without updating refs or the index."""
         self._git("index-pack", "--stdin", data=pack)
 
+    def delivery_object_directory(self) -> str:
+        """Read the absolute object directory for the scratch alternates file."""
+        return (
+            self._git("rev-parse", "--path-format=absolute", "--git-path", "objects")
+            .decode()
+            .strip()
+        )
+
+    def initialize_bare_object_store(self, scratch: Path) -> None:
+        """Initialize an isolated bare store using the source object format."""
+        object_format = "sha1" if self.oid_length == 40 else "sha256"
+        self._git(
+            "init",
+            "--quiet",
+            "--bare",
+            f"--object-format={object_format}",
+            str(scratch),
+        )
+
     def common_directory(self) -> Path:
         """Read the clone-common Git directory through the selected runtime."""
         common = self._git("rev-parse", "--path-format=absolute", "--git-common-dir")

@@ -72,6 +72,38 @@ def test_delivery_reads_preserve_native_git_bytes_and_reflog_bound(
     assert repository.reflog_rows(ref, limit=2) == (first + second).splitlines()
 
 
+@pytest.mark.parametrize("object_format", [b"sha1", b"sha256"])
+def test_delivery_object_setup_keeps_selected_git_argv_and_path(
+    monkeypatch, tmp_path, object_format
+):
+    repo = repository_at(monkeypatch, format_=object_format)
+    read = getattr(repo, "delivery_object_directory", None)
+    initialize = getattr(repo, "initialize_bare_object_store", None)
+    assert callable(read) and callable(initialize)
+    root = tmp_path / "scratch with spaces"
+    calls = []
+    raw = b"/fixture/folder with spaces/objects\n"
+
+    def git(_repo, *args):
+        calls.append(args)
+        return raw if args[0] == "rev-parse" else b""
+
+    monkeypatch.setattr(Repository, "_git", git)
+    assert read() == "/fixture/folder with spaces/objects"
+    initialize(root)
+
+    assert calls == [
+        ("rev-parse", "--path-format=absolute", "--git-path", "objects"),
+        (
+            "init",
+            "--quiet",
+            "--bare",
+            f"--object-format={object_format.decode()}",
+            str(root),
+        ),
+    ]
+
+
 @pytest.mark.parametrize(
     ("method", "args", "kwargs", "argv", "stdin", "stdout", "expected"),
     [

@@ -19,10 +19,51 @@ from aitm_core.delivery.transforms import (
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.source_review import CodeReviewSource
 from aitm_core.reviews.topology import IdentityBinding, IdentityMapping, Participant
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
+from aitm_core.store.objects import GitRuntimeProfile
 from tests.support.c07 import DEFAULT
 from tests.support.replay import VERIFICATION
 from tests.support.replay import replay_commands as replay_commands
 from tests.support.transformation_objects import AUTHOR, TransformationRepository
+
+
+def test_isolated_object_setup_preserves_profile_and_cleans_up_on_failure(
+    tmp_path, monkeypatch, replay_commands
+):
+    repo = TransformationRepository(tmp_path / "source with spaces")
+    replay_commands.register(repo)
+    profile = GitRuntimeProfile(
+        executable=tmp_path / "selected git", environment={"DELIVERY": "fixture"}
+    )
+    repo.profile = profile
+    expected = str(repo.common / "objects")
+    events = []
+
+    def write_alternate(root, objects):
+        assert root in repo.scratch_roots and objects == expected
+        events.append(("alternate", root))
+        (root / "objects/info/alternates").write_text(objects + "\n")
+
+    def open_scratch(root, ref, *, profile=None):
+        assert profile is repo.profile
+        assert (root / "objects/info/alternates").read_bytes() == (
+            expected + "\n"
+        ).encode()
+        assert events == [("alternate", root)]
+        return repo.at_ref(ref)
+
+    monkeypatch.setattr(
+        BUNDLE_FILESYSTEM, "write_delivery_alternate", write_alternate, raising=False
+    )
+    monkeypatch.setattr(trees, "Repository", open_scratch)
+
+    with pytest.raises(RuntimeError, match="stop scratch"):
+        with trees.isolated_objects(repo) as worker:
+            assert worker.profile is profile
+            raise RuntimeError("stop scratch")
+
+    (root,) = repo.scratch_roots
+    assert not root.exists()
 
 
 def test_transform_mapping_reproduces_order_and_keeps_refs_unchanged(

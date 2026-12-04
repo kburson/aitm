@@ -36,8 +36,9 @@ class TransformationRepository(ReplayRepository):
         )
         return commit
 
-    def scratch(self, path, ref):
+    def scratch(self, path, ref, *, profile):
         assert ref == SCRATCH and path in self.scratch_roots
+        assert profile is self.profile
         worker = self.at_ref(ref)
         worker.directory = path
         worker.commits = dict(self.commits)

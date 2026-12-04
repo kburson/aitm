@@ -44,6 +44,8 @@ class BundleFilesystem(Protocol):
 
     def discard(self, root: Path) -> None: ...
 
+    def write_delivery_alternate(self, root: Path, objects: str) -> None: ...
+
     def review_scratch(
         self, *, prefix: str = "aitm-review-"
     ) -> AbstractContextManager[Path]: ...
@@ -150,6 +152,10 @@ class PosixBundleFilesystem(PosixWorkspaceFilesystem):
                 self._require_discard_root(root, parent, observed)
                 # Only the final empty-directory removal uses the checked name.
                 os.rmdir(root.name, dir_fd=parent)
+
+    def write_delivery_alternate(self, root: Path, objects: str) -> None:
+        """Write the source object directory into the private bare scratch store."""
+        (root / "objects/info/alternates").write_text(objects + "\n")
 
     @contextmanager
     def review_scratch(self, *, prefix: str = "aitm-review-") -> Iterator[Path]:
