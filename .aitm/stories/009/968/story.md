@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 968
 title: "[External adapters C05 follow-up] Select Git for pinned report fetch and reference cleanup"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/968"
 parent: 695
 children: []
