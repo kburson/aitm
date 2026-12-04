@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 950
 title: "[External adapters C05 follow-up] Select Git for retained forward repair facts and commit"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/950"
 parent: 695
 children: []
