@@ -174,6 +174,30 @@ class CategoryReceiptFilesystem:
 receipt_filesystem = CategoryReceiptFilesystem()
 
 
+class CategoryScratchFilesystem:
+    """Provision private category scratch, fixture and worker directories."""
+
+    def cache_root(self) -> Path:
+        return Path.home() / ".cache" / "aitm-category-sweep"
+
+    def prepare_cache_root(self, path: Path) -> None:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    def create(self, path: Path) -> None:
+        path.mkdir(mode=0o700)
+
+    def temporary_directory(
+        self, *, prefix: str, parent: Path
+    ) -> TemporaryDirectory[str]:
+        return TemporaryDirectory(prefix=prefix, dir=parent)
+
+    def physical_path(self, directory: str) -> Path:
+        return Path(directory).resolve()
+
+
+scratch_filesystem = CategoryScratchFilesystem()
+
+
 def read(path):
     return json.loads(receipt_filesystem.read(path))
 
@@ -349,7 +373,7 @@ def workspace(repository, target, source, short_temp, *, scratch):
         "historical planning object is missing",
     )
     temp = target.parent / "fixtures"
-    temp.mkdir(mode=0o700)
+    scratch_filesystem.create(temp)
     env = environment() | {
         "TMPDIR": str(short_temp),
         "TMP": str(short_temp),
@@ -414,7 +438,7 @@ def pytest_profile(repository, temp, env, output, profile, target, *, collect=Fa
 def run_worker(repository, scratch, short_scratch, output, plan, lane):
     started = monotonic()
     target = scratch / lane / "checkout"
-    output.mkdir(mode=0o700)
+    scratch_filesystem.create(output)
     env, temp = workspace(
         repository, target, plan["source"], short_scratch / lane, scratch=scratch
     )
@@ -459,20 +483,24 @@ def isolated_roots():
     if sys.platform == "linux":
         parent = Path("/var/tmp")
     else:
-        parent = Path.home() / ".cache" / "aitm-category-sweep"
-        parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        parent = scratch_filesystem.cache_root()
+        scratch_filesystem.prepare_cache_root(parent)
     with (
-        TemporaryDirectory(prefix="as-", dir=parent) as directory,
-        TemporaryDirectory(prefix="at-", dir="/tmp") as short_directory,
+        scratch_filesystem.temporary_directory(
+            prefix="as-", parent=parent
+        ) as directory,
+        scratch_filesystem.temporary_directory(
+            prefix="at-", parent=Path("/tmp")
+        ) as short_directory,
     ):
-        scratch = Path(directory).resolve()
-        short_scratch = Path(short_directory).resolve()
+        scratch = scratch_filesystem.physical_path(directory)
+        short_scratch = scratch_filesystem.physical_path(short_directory)
         # Establish the common ancestor before source readers start.
         if sys.platform == "linux":
-            (scratch / "python").mkdir(mode=0o700)
+            scratch_filesystem.create(scratch / "python")
         for lane in ("collect", "serial", *CATEGORIES):
-            (scratch / lane).mkdir(mode=0o700)
-            (short_scratch / lane).mkdir(mode=0o700)
+            scratch_filesystem.create(scratch / lane)
+            scratch_filesystem.create(short_scratch / lane)
         yield scratch, short_scratch
 
 
@@ -482,7 +510,7 @@ def collect_profiles(repository, source, scratch, short_scratch):
         repository, collector, source, short_scratch / "collect", scratch=scratch
     )
     collect_out = scratch / "observations"
-    collect_out.mkdir(mode=0o700)
+    scratch_filesystem.create(collect_out)
     collections = {}
     for profile, path in PROFILES.items():
         data = pytest_profile(
