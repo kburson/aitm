@@ -242,3 +242,11 @@ PR #920 delivered #918 at exact trunk
 provisioning uses selected filesystem operations. The guard retains
 **166** rows, with 62 Git, 99 filesystem and five process rows.
 [Delivery sign-off](../../../009/918/retro/delivery.md).
+
+PR #922 delivered #919 at exact trunk
+`9b31aa459a361bed391607303f80405689a33f73`. Local category plan,
+selection and result custody use the selected filesystem. The guard
+retains **162** rows, with 62 Git, 95 filesystem and five process
+rows. [Delivery sign-off](../../../009/919/retro/delivery.md).
+[#924](https://github.com/kburson/aitm/issues/924) owns registry and
+scope state snapshot readback and publication confirmation.

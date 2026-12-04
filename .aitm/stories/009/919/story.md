@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 919
 title: "[External adapters C05 follow-up] Route local category plans and selections through the selected filesystem"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/919"
 parent: 695
 children: []
