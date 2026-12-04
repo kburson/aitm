@@ -405,3 +405,7 @@ Matched Linux evidence records 1,910 Core unit and 29 integration
 cases (1.50%), 28 integration passes and one expected host skip.
 All 29 timings match outcomes. All 2,339 Usage cases passed.
 Both 92% unit floors pass. [Matched roster and timing](core-linux-duration-sample-946.json).
+
+[#951](https://github.com/kburson/aitm/issues/951) owns the two locked
+workspace uv process calls. Existing TIA capture and category behavior
+retain their exact subprocess contracts.
