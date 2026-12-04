@@ -142,3 +142,12 @@ process launch now uses selected PytestRuntime. The guard retains
 [Delivery sign-off](../../../009/900/retro/delivery.md).
 [#904](https://github.com/kburson/aitm/issues/904) owns the journal
 sidecar and parent durability slice separate from genesis #902.
+
+PR #903 delivered #902 at exact trunk
+`a87de1ca1716994e4b42f99a1aee97b78a569355`. The selected private
+filesystem owns staged journal genesis. The guard retains **204**
+rows, with 66 Git, 131 filesystem and seven process rows. Area totals
+are 80 Core, 45 Usage and 79 tooling rows.
+[Delivery sign-off](../../../009/902/retro/delivery.md).
+[#906](https://github.com/kburson/aitm/issues/906) owns the Core
+publication range and commit-subject calls.
