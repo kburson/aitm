@@ -4,6 +4,7 @@ from hashlib import sha1
 from os import fsencode
 from pathlib import Path
 from shutil import which
+from struct import pack
 from zlib import compress
 
 import pytest
@@ -26,7 +27,7 @@ def seed_git_directory(root):
     return common, branches
 
 
-def _seed_linked_checkout(common: Path, linked: Path) -> None:
+def _seed_linked_checkout(common: Path, linked: Path) -> Path:
     """Bind a fixture checkout to the common repository without launching Git."""
     linked.mkdir()
     metadata = common / "worktrees" / "linked"
@@ -35,6 +36,7 @@ def _seed_linked_checkout(common: Path, linked: Path) -> None:
     (metadata / "commondir").write_bytes(b"../..\n")
     (metadata / "gitdir").write_bytes(fsencode(linked / ".git") + b"\n")
     (metadata / "HEAD").write_text(f"ref: {PLANNING}\n")
+    return metadata
 
 
 def object_id(common, kind, body):
@@ -75,21 +77,29 @@ def test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file(tmp_
     executable = which("git")
     assert executable is not None
     linked = tmp_path.resolve() / "linked with spaces"
-    _seed_linked_checkout(common, linked)
+    metadata = _seed_linked_checkout(common, linked)
+    tracked = linked / "author.txt"
+    content = b"accepted bytes\n"
+    tracked.write_bytes(content)
+    name = b"author.txt"
+    blob = sha1(f"blob {len(content)}\0".encode("ascii") + content).digest()
+    # Git index v2, one stage-zero entry with unset filesystem stat fields.
+    stat_fields = (0, 0, 0, 0, 0, 0, 0o100644, 0, 0, len(content))
+    entry = pack(">10I20sH", *stat_fields, blob, len(name)) + name
+    padding = b"\0" * (8 - len(entry) % 8)
+    body = pack(">4sII", b"DIRC", 2, 1) + entry + padding
+    index = metadata / "index"
+    index.write_bytes(body + sha1(body).digest())
+
     repo = Repository(
         linked, PLANNING, profile=GitRuntimeProfile(executable=Path(executable))
     )
     assert repo.identity == f"{common.resolve()}:{PLANNING}"
     refs = GitRefAdapter(repo)
     target_ref = RefIdentity(PLANNING)
-    # Let native Git materialize the tracked file and the real worktree index.
-    repo._git("reset", "--hard", "--quiet", before)
     assert Worktree(linked, target_ref) in refs.worktrees()
-    tracked = linked / "author.txt"
-    assert tracked.read_bytes() == b"accepted bytes\n"
+    assert tracked.read_bytes() == content
     tracked.write_bytes(b"unsynced author edit\n")
-    git_directory = (linked / ".git").read_text().removeprefix("gitdir: ").rstrip("\n")
-    index = linked / git_directory / "index"
     staged = index.read_bytes()
     assert staged.startswith(b"DIRC")
     assert target.read_text().strip() == before
