@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 976
 title: "[External adapters C05 follow-up] Select filesystem for verification run and manifest custody"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/976"
 parent: 695
 children: []
