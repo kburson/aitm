@@ -25,10 +25,41 @@ The isolated Ubuntu base lane uses the delivered observer and policy from the ex
 ## Platform lanes
 
 Ubuntu runs the signed PR gate and the shared installed-wheel effort suite.
-The path-triggered macOS and Windows workflows cover specific platform behavior.
-They can also be dispatched manually for platform and release qualification.
+The isolated macOS and Windows sweep covers native platform behavior.
+The same sweep supports manual platform and release qualification.
 See [AITM Usage platform requirements](platform-requirements.md) for the user
 requirements behind these checks and the supported package boundaries.
+
+## Browse Linux code coverage
+
+Open the [AITM coverage report](https://kburson.github.io/aitm/) and use
+the file search or jump to Core, Usage, or Tooling. Each measured file
+shows covered and total lines and branches separately. Open the file
+to see annotated source and the destinations of missed branches. A
+file can have no branch denominator, zero measured hits, or no
+measurement. The report labels these cases separately.
+
+The commit and CI links at the top identify the exact Linux run. Core
+coverage represents the unit tests. The Core developer-tooling checks
+run separately without instrumentation. Usage coverage comes from the
+full Linux trunk CI suite. Tooling combines the CI helper artifact with
+board and dashboard measurements. Files outside those measurements,
+including unused tooling paths, are identified in the report. The
+deferred macOS and Windows checks keep their separate receipts.
+
+After a successful complete CI run on trunk, [Publish code coverage](https://github.com/kburson/aitm/actions/workflows/coverage-pages.yml)
+builds the report and publishes it to Pages. Download the
+`coverage-site-<commit>-a<attempt>` artifact from that publication run
+to browse the matching HTML offline or inspect `coverage.json`. The
+Pages environment restricts deployment to trunk.
+
+When a publication fails, open its run and inspect the failed job. The
+last successful site remains available. Use **Re-run all jobs** on the
+publication workflow when the source artifact is available. If the
+upstream CI attempt lacks a complete artifact, use **Re-run all jobs**
+on that trunk CI run. Complete retries keep the measurements and
+artifacts together by attempt. A superseded commit remains available
+through its report artifact while the deployment job skips it.
 
 ## Verify a pull request from the target
 
