@@ -3,11 +3,9 @@
 import hashlib
 import io
 import json
-import os
 import plistlib
 import re
 import shlex
-import shutil
 import sqlite3
 import stat
 import subprocess
@@ -623,12 +621,21 @@ def _prepare(ledger: Ledger, wheel: _Wheel, interpreter: Path) -> _Runtime:
     with _pin_directory(directory) as parent:
         if _read_private(parent, _RUNTIME) is not None:
             return _read_runtime(ledger, directory, interpreter=interpreter)
+        filesystem = _filesystem if parent.filesystem is None else parent.filesystem
         environment = directory / f"venv-{token_hex(16)}"
-        environment.mkdir(mode=0o700)
+        parent.check()
+        filesystem.make_directory_at(parent.fd, environment.name)
+        try:
+            identity = filesystem.directory_entry_identity(parent.fd, environment.name)
+        except HostFilesystemError:
+            raise InstallError("Private runtime directory changed") from None
         executable = environment / "bin" / "aitm-usage"
         python = executable.with_name("python")
         site = _site(environment, python_version)
-        with _pin_directory(environment) as env:
+        with _pin_directory(environment, filesystem=parent.filesystem) as env:
+            parent.check()
+            if env.identities[-1] != identity:
+                raise InstallError("Private runtime directory changed")
             _run_python(
                 interpreter,
                 "-c",
@@ -1295,9 +1302,24 @@ def prune_version(
             _require_outside(selected, source)
             _require_outside(selected, wheel_path, file=True)
             if not dry_run:
-                shutil.rmtree(directory)
-                with _pin_directory(directory.parent) as parent:
-                    os.fsync(parent.fd)
+                with _pin_directory(
+                    directory.parent, filesystem=selected.filesystem
+                ) as parent:
+                    filesystem = (
+                        _filesystem if parent.filesystem is None else parent.filesystem
+                    )
+                    selected.check()
+                    parent.check()
+                    try:
+                        filesystem.remove_tree_at(
+                            parent.fd, directory.name, selected.fd
+                        )
+                    except HostFilesystemError:
+                        raise InstallError(
+                            "Unable to remove the selected private runtime"
+                        ) from None
+                    filesystem.sync(parent.fd)
+                    parent.check()
         return InstallReceipt(
             str(ledger.identity.project_id),
             agent.label,

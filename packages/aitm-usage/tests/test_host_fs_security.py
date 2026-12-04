@@ -3,6 +3,7 @@ import os
 import pwd
 import stat
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -257,6 +258,139 @@ def test_private_filesystem_explicitly_refuses_unsupported_host(monkeypatch):
 
 
 if sys.platform == "linux":
+
+    def test_linux_private_tree_removal_checks_selected_inode_and_never_follows_links(
+        tmp_path, monkeypatch
+    ):
+        filesystem = host_fs.PrivateFilesystem()
+        versions = tmp_path / "versions"
+        versions.mkdir(mode=0o700)
+        external = tmp_path / "external"
+        external.mkdir(mode=0o700)
+        (external / "retained").write_bytes(b"external evidence")
+        parent = filesystem.open_directory(versions)
+        try:
+            filesystem.make_directory_at(parent, "selected")
+            filesystem.make_directory_at(parent, "sibling")
+            selected = versions / "selected"
+            sibling = versions / "sibling"
+            (sibling / "keep").write_bytes(b"sibling")
+            (selected / "nested").mkdir()
+            (selected / "nested" / "wheel").write_bytes(b"selected")
+            (selected / "external-link").symlink_to(external, target_is_directory=True)
+            fd = filesystem.open_directory(selected)
+            try:
+                with pytest.raises(host_fs.HostFilesystemError):
+                    filesystem.remove_tree_at(parent, "sibling", fd)
+
+                displaced = versions / "displaced"
+                competing = b"competing directory"
+                publish = filesystem.publish_noreplace
+
+                def replace_before_detach(source_fd, name, target_fd, target):
+                    if (source_fd, name) == (parent, "selected"):
+                        selected.rename(displaced)
+                        selected.mkdir(mode=0o700)
+                        (selected / "keep").write_bytes(competing)
+                    return publish(source_fd, name, target_fd, target)
+
+                with monkeypatch.context() as mutation:
+                    mutation.setattr(
+                        filesystem, "publish_noreplace", replace_before_detach
+                    )
+                    with pytest.raises(host_fs.HostFilesystemError):
+                        filesystem.remove_tree_at(parent, "selected", fd)
+                assert (selected / "keep").read_bytes() == competing
+                assert (displaced / "nested" / "wheel").read_bytes() == b"selected"
+                competitor = versions / "competitor"
+                selected.rename(competitor)
+                displaced.rename(selected)
+
+                retire = filesystem._retiring_directory
+
+                @contextmanager
+                def replace_after_detach(parent_fd, name, selected_fd):
+                    with retire(parent_fd, name, selected_fd) as custody:
+                        (quarantine,) = versions.glob(".retiring-*")
+                        entry = quarantine / "entry"
+                        entry.rename(quarantine / "detached")
+                        entry.mkdir(mode=0o700)
+                        (entry / "keep").write_bytes(competing)
+                        yield custody
+
+                with monkeypatch.context() as mutation:
+                    mutation.setattr(
+                        filesystem, "_retiring_directory", replace_after_detach
+                    )
+                    with pytest.raises(host_fs.HostFilesystemError):
+                        filesystem.remove_tree_at(parent, "selected", fd)
+                (quarantine,) = versions.glob(".retiring-*")
+                assert (quarantine / "entry" / "keep").read_bytes() == competing
+                detached = quarantine / "detached"
+                assert (detached / "nested" / "wheel").read_bytes() == b"selected"
+                assert (detached / "external-link").is_symlink()
+                assert not selected.exists()
+                detached.rename(selected)
+                (quarantine / "entry").rename(versions / "post-detach-competitor")
+                quarantine.rmdir()
+
+                def interrupted_clear(directory):
+                    assert directory == fd
+                    filesystem.unlink_entry_at(directory, "partial")
+                    raise PermissionError("fixture cleanup interruption")
+
+                (selected / "partial").write_bytes(b"unfinished")
+                with monkeypatch.context() as mutation:
+                    mutation.setattr(
+                        filesystem, "_clear_staging_contents", interrupted_clear
+                    )
+                    with pytest.raises(
+                        PermissionError, match="fixture cleanup interruption"
+                    ):
+                        filesystem.remove_tree_at(parent, "selected", fd)
+                assert os.path.samestat(selected.stat(), filesystem.descriptor_info(fd))
+                assert not (selected / "partial").exists()
+                assert not list(versions.glob(".retiring-*"))
+
+                def occupied_during_clear(directory):
+                    selected.mkdir(mode=0o700)
+                    (selected / "keep").write_bytes(competing)
+                    interrupted_clear(directory)
+
+                (selected / "partial").write_bytes(b"unfinished")
+                with monkeypatch.context() as mutation:
+                    mutation.setattr(
+                        filesystem, "_clear_staging_contents", occupied_during_clear
+                    )
+                    with pytest.raises(
+                        host_fs.HostFilesystemError, match="retained in quarantine"
+                    ):
+                        filesystem.remove_tree_at(parent, "selected", fd)
+                (quarantine,) = versions.glob(".retiring-*")
+                entry = quarantine / "entry"
+                assert os.path.samestat(entry.stat(), filesystem.descriptor_info(fd))
+                assert (entry / "nested" / "wheel").read_bytes() == b"selected"
+                assert (selected / "keep").read_bytes() == competing
+                selected.rename(versions / "recovery-competitor")
+                entry.rename(selected)
+                quarantine.rmdir()
+
+                filesystem.remove_tree_at(parent, "selected", fd)
+                filesystem.sync(parent)
+            finally:
+                filesystem.close(fd)
+        finally:
+            filesystem.close(parent)
+        assert {entry.name for entry in versions.iterdir()} == {
+            "competitor",
+            "post-detach-competitor",
+            "recovery-competitor",
+            "sibling",
+        }
+        assert (competitor / "keep").read_bytes() == competing
+        assert (versions / "post-detach-competitor" / "keep").read_bytes() == competing
+        assert (sibling / "keep").read_bytes() == b"sibling"
+        assert (external / "retained").read_bytes() == b"external evidence"
 
     def test_linux_native_private_acl_and_confined_read(tmp_path):
         adapter = host_fs.PrivateFilesystem(platform="linux")

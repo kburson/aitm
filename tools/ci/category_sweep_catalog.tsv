@@ -738,6 +738,7 @@ packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unk
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_guard_refuses_unknown_or_nonabsolute_account_home[relative/home]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_native_private_acl_and_confined_read	systems-integration	no	yes
+packages/aitm-usage/tests/test_host_fs_security.py::test_linux_private_tree_removal_checks_selected_inode_and_never_follows_links	local-integration	no	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_pinned_directory_refuses_acl_on_its_descriptor[system.posix_acl_access]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_pinned_directory_refuses_acl_on_its_descriptor[system.posix_acl_default]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_host_fs_security.py::test_linux_private_regular_file_checks_only_access_acl	fast-unit	yes	yes
