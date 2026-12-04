@@ -1,0 +1,5 @@
+# Exact isolated pilot scratch filesystem review
+
+- PR #1009, base `fdb4bb5be7715886623714e2f5d90ed482f7f19b`, head `0ffded90883e765311d4569e0e8a57231cc5a95b`, tree `1adebea6ab07bb8799935258841eae112d7e0a93`, binary patch SHA-256 `ee9f75b10bc3949fb4a1e515464530c621c5b4740a25bed2b5585bd8f99d1bb2`.
+- Independent and cross-provider reviews PASS. Eighteen inert fixture tests passed. Disposable Linux paths verified exact exclusive 0700 creation and parent order. Duplicate refusal happens before hook publication, and scratch cleanup runs on interruption. The fake exits before any provider or login access. Three legacy filesystem rows retired through the existing scoped operation.
+- [Signed candidate Linux](https://github.com/kburson/aitm/actions/runs/47326381318), [Core CI](https://github.com/kburson/aitm/actions/runs/47326381241) and [Effort portability](https://github.com/kburson/aitm/actions/runs/47326381108) passed. Trusted subject digest `340b1ef094c566a3d136cccb5e4afda9cb02c7666c9a41817f46f247cf31dc05`.

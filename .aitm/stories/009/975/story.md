@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 975
 title: "[External adapters C05 follow-up] Select filesystem for isolated pilot scratch directories"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/975"
 parent: 695
 children: []
