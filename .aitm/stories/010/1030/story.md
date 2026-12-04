@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1030
 title: "[CI] Collect Linux trunk coverage and publish it to GitHub Pages"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1030"
 parent: 1028
 children: []
