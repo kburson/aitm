@@ -1,0 +1,56 @@
+{
+  "commit": "8fb4842856dcf5e260dc192689de0df908a7eb01",
+  "groups": {
+    "core": {
+      "files": 174,
+      "sample_path": "packages/aitm-core/src/aitm_core/activity.py",
+      "sample_url": "https://kburson.github.io/aitm/files/9115fd17317e4a60083f15fde29ae4760ef711b90566a46ec4b42291624862c9.html",
+      "totals": {
+        "covered_branches": 4719,
+        "covered_lines": 17565,
+        "excluded_lines": 338,
+        "missing_branches": 1443,
+        "missing_lines": 1933,
+        "num_branches": 6162,
+        "num_statements": 19498
+      },
+      "unmeasured": 0
+    },
+    "tooling": {
+      "files": 57,
+      "sample_path": "tools/board_sync/blocked_by.py",
+      "sample_url": "https://kburson.github.io/aitm/files/4f9a8d7a2be80c3423d3d2c40cc77eee91a7b044885ed910cf453c41bf0d2554.html",
+      "totals": {
+        "covered_branches": 2244,
+        "covered_lines": 8415,
+        "excluded_lines": 78,
+        "missing_branches": 1740,
+        "missing_lines": 4184,
+        "num_branches": 3984,
+        "num_statements": 12599
+      },
+      "unmeasured": 5
+    },
+    "usage": {
+      "files": 72,
+      "sample_path": "packages/aitm-usage/src/aitm_usage/_isolated_qualification.py",
+      "sample_url": "https://kburson.github.io/aitm/files/e593a3ebb84ac8855c48f891a1f1339b0647ca3a60b4787d58e0b1851e37d5ec.html",
+      "totals": {
+        "covered_branches": 5917,
+        "covered_lines": 19952,
+        "excluded_lines": 152,
+        "missing_branches": 1371,
+        "missing_lines": 1698,
+        "num_branches": 7288,
+        "num_statements": 21650
+      },
+      "unmeasured": 0
+    }
+  },
+  "public_json_sha256": "e763497fa2adac7c684613d0392cff9f4ae773967551dc365e80614a5077839c",
+  "publication_run": "https://github.com/kburson/aitm/actions/runs/47353571619",
+  "report_artifact_digest": "sha256:20c108133d1ff3265c52202e4c76921876aa7c681b4c1104d555b13742610e97",
+  "report_artifact_id": 15850982592,
+  "site": "https://kburson.github.io/aitm/",
+  "upstream_run": "https://github.com/kburson/aitm/actions/runs/47353073002"
+}
