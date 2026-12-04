@@ -6,16 +6,16 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/468"
 parent: null
-children: []
+children: [1038]
 blocking: []
 blocked-by: []
 created: "2026-11-26T15:04:25Z"
-updated: "2026-11-26T15:06:19.931Z"
+updated: "2026-12-04T20:14:42Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: "P1"
 origin: ".aitm/stories/001/100/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-04-desktop-effort-closeout.md"], "plan": ["plan/2026-12-04-desktop-effort-closeout-plan.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -35,3 +35,9 @@ Qualify one lightweight, repeatable path for effort capture and closeout in ordi
 Reuse short-lived session helpers. Global discovery, an always-on monitor and automatic hook trust changes are outside scope. Claude host and nested-route qualification remain in #466 and #467.
 
 [Session capture #457](https://github.com/kburson/aitm/issues/457) · [Bounded closeout proof #461](https://github.com/kburson/aitm/issues/461) · [Superseded epic #100](https://github.com/kburson/aitm/issues/100)
+
+## Research and owner review
+
+[Independently reviewed design](design/2026-12-04-desktop-effort-closeout.md) · [Completed research spike #1038](../../010/1038/story.md) · [Implementation plan](plan/2026-12-04-desktop-effort-closeout-plan.md) · [Independent review](plan/reviews/2026-12-04-independent-plan-review.md)
+
+The independent reviewer passed the revised plan for owner review. The story remains open. The first execution gate is proving idle final-turn recovery and authorized writer handoff on the current supported Desktop tuple.
