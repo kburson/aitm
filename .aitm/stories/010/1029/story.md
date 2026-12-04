@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1029
 title: "[CI] Render a unified browsable code coverage report"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1029"
 parent: 1028
 children: []
