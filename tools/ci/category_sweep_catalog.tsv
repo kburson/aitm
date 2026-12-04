@@ -2366,11 +2366,13 @@ tools/ci/tests/test_ci_recovery.py::test_nominated_repair_needs_exact_current_gr
 tools/ci/tests/test_ci_recovery.py::test_provider_loss_revokes_proof_and_requires_new_check	local-integration	yes	yes
 tools/ci/tests/test_ci_recovery.py::test_rollback_invalidates_recovery_without_acknowledging	local-integration	yes	yes
 tools/ci/tests/test_ci_recovery.py::test_unverified_newer_failure_revokes_persisted_recovery	local-integration	yes	yes
+tools/ci/tests/test_ci_scheduled_shadow.py::test_artifact_verifies_exact_controls_in_trusted_checkout	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_authenticated_failure_survives_missing_artifact	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_canonical_creation_drift_during_readback_prevents_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_collection_and_phase_outcomes_must_match	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_delayed_or_stale_attempt_does_not_claim_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_diagnostic_dispatch_cannot_feed_scheduled_incident	fast-unit	yes	yes
+tools/ci/tests/test_ci_scheduled_shadow.py::test_emit_writes_exact_compact_receipt_after_all_inputs_decode	local-integration	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_foreign_event_cannot_enter_schedule_route	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_missing_artifact_cannot_claim_green	fast-unit	yes	yes
 tools/ci/tests/test_ci_scheduled_shadow.py::test_old_rerun_cannot_supply_missed_current_slot	fast-unit	yes	yes

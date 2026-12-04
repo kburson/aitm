@@ -57,6 +57,19 @@ MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_RECEIPT = 16 * 1024 * 1024
 
 
+class ScheduledShadowFilesystem:
+    """Own the scheduled shadow's local control and receipt bytes."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def write_receipt(self, path: Path, contents: str) -> None:
+        path.write_text(contents)
+
+
+filesystem = ScheduledShadowFilesystem()
+
+
 def current_target(github):
     repo = github.document("")
     branch = github.document(f"branches/{TARGET}")
@@ -238,10 +251,10 @@ def verify_artifact(github, run, job):
     for path in CONTROLS:
         controls[path] = regular_blob(entries, path)
         require(
-            blob(github, controls[path]) == (checkout / path).read_bytes(),
+            blob(github, controls[path]) == filesystem.read(checkout / path),
             "scheduled control disagrees with trusted checkout",
         )
-    policy = decode_json((checkout / "tools/ci/policy.json").read_bytes())
+    policy = decode_json(filesystem.read(checkout / "tools/ci/policy.json"))
     return {
         "id": item["id"],
         "digest": item["digest"],
@@ -405,17 +418,18 @@ def emit(directory):
     }
     profiles = {
         label: {
-            phase: decode_json((directory / f"{label}-{phase}.json").read_bytes())
+            phase: decode_json(filesystem.read(directory / f"{label}-{phase}.json"))
             for phase in ("collection", "execution")
         }
         for label in PROFILES
     }
-    (directory / "receipt.json").write_text(
+    filesystem.write_receipt(
+        directory / "receipt.json",
         json.dumps(
             {"schema": SCHEMA, "binding": binding, "profiles": profiles},
             separators=(",", ":"),
         )
-        + "\n"
+        + "\n",
     )
 
 
