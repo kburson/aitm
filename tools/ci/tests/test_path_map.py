@@ -128,6 +128,69 @@ def test_compare_limit_cannot_narrow_the_suite(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["reason"] == "invalid trusted path map"
 
 
+def test_cli_reads_map_before_mode_inputs_and_tree_validation(monkeypatch, capsys):
+    from unittest.mock import Mock, call
+
+    import path_map
+
+    policy, changed, compare = map(Path, ("map.json", "changed.txt", "compare.json"))
+    contents = {
+        policy: json.dumps(MAP),
+        changed: "docs/café.md\n",
+        compare: json.dumps({"files": [{"filename": "docs/café.md"}]}),
+    }
+    operations = Mock()
+    filesystem = operations.filesystem
+    filesystem.read_utf8.side_effect = contents.__getitem__
+    read_tree = operations.read_tree
+    select_candidate = Mock(return_value={"mode": "full"})
+    monkeypatch.setattr(path_map, "_filesystem", filesystem)
+    monkeypatch.setattr(path_map, "read_tree", read_tree)
+    monkeypatch.setattr(path_map, "select_candidate", select_candidate)
+
+    for flag, input_path in (("--changed-from", changed), ("--compare", compare)):
+        operations.reset_mock()
+        assert main(["--map", str(policy), flag, str(input_path)]) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result["paths"][0]["path"] == "docs/café.md"
+        assert operations.mock_calls == [
+            call.filesystem.read_utf8(policy),
+            call.filesystem.read_utf8(input_path),
+        ]
+
+    operations.reset_mock()
+    base, candidate = "a" * 40, "b" * 40
+    with pytest.raises(SystemExit) as missing:
+        main(["--map", str(policy), "--base", base])
+    assert missing.value.code == 2
+    assert "--base requires --candidate and --pull-number" in capsys.readouterr().err
+    assert operations.mock_calls == [call.filesystem.read_utf8(policy)]
+    select_candidate.assert_not_called()
+
+    operations.reset_mock()
+    assert (
+        main(
+            [
+                "--map",
+                str(policy),
+                "--base",
+                base,
+                "--candidate",
+                candidate,
+                "--pull-number",
+                "7",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out) == {"mode": "full"}
+    assert operations.mock_calls == [
+        call.filesystem.read_utf8(policy),
+        call.read_tree(base),
+        call.read_tree(candidate),
+    ]
+
+
 def test_workflow_uses_the_base_selector_and_cancels_a_superseded_run():
     assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in WORKFLOW
     assert "ref: ${{ env.CI_BOOTSTRAP_REVISION }}" in WORKFLOW
@@ -417,14 +480,53 @@ def test_copied_base_selector_runs_in_isolated_python(tmp_path, monkeypatch):
     candidate.mkdir()
     (candidate / "json.py").write_text("raise RuntimeError('unexpected import')\n")
     changed = base / "changed"
-    changed.write_text("tools/ci/path_map.py\n")
+    changed.write_bytes(
+        "tools/ci/path_map.py\r\ndocs/café.md\rREADME.md\n".encode("utf-8")
+    )
     monkeypatch.setenv("PYTHONPATH", str(candidate))
 
-    assert WORKFLOW.count('python3 -I "$RUNNER_TEMP/aitm-ci-bootstrap/') == 2
-    result = subprocess.run(
-        [sys.executable, "-I", copied, "--map", policy, "--changed-from", changed],
-        cwd=candidate,
-        check=True,
-        capture_output=True,
+    from path_map import _PathMapFilesystem
+
+    assert (
+        _PathMapFilesystem.read_utf8(changed)
+        == "tools/ci/path_map.py\ndocs/café.md\nREADME.md\n"
     )
-    assert json.loads(result.stdout)["schema"] == "aitm.path-selection/v2"
+    assert WORKFLOW.count('python3 -I "$RUNNER_TEMP/aitm-ci-bootstrap/') == 2
+
+    def run(flags, *, source="--changed-from", input_path=changed):
+        return subprocess.run(
+            [sys.executable, *flags, copied, "--map", policy, source, input_path],
+            cwd=candidate,
+            capture_output=True,
+            check=False,
+        )
+
+    for flags in (("-I",), ("-E", "-s")):
+        result = run(flags)
+        assert result.returncode == 0, result.stderr
+        selection = json.loads(result.stdout)
+        assert selection["schema"] == "aitm.path-selection/v2"
+        assert {item["path"] for item in selection["paths"]} == {
+            "tools/ci/path_map.py",
+            "docs/café.md",
+            "README.md",
+        }
+
+    policy.write_bytes(b"\xff")
+    malformed = run(("-E", "-s"))
+    assert malformed.returncode == 0
+    assert json.loads(malformed.stdout)["reason"] == "invalid trusted path map"
+    policy.unlink()
+    missing_policy = run(("-E", "-s"))
+    assert missing_policy.returncode == 0
+    assert json.loads(missing_policy.stdout) == json.loads(malformed.stdout)
+
+    missing_input = run(("-E", "-s"), input_path=base / "missing")
+    assert missing_input.returncode == 1
+    assert not missing_input.stdout and b"FileNotFoundError" in missing_input.stderr
+
+    compare = base / "compare.json"
+    compare.write_bytes(b"{")
+    malformed_input = run(("-E", "-s"), source="--compare", input_path=compare)
+    assert malformed_input.returncode == 1
+    assert not malformed_input.stdout and b"JSONDecodeError" in malformed_input.stderr

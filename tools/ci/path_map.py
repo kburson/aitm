@@ -434,6 +434,17 @@ def select_candidate(base_oid, pull_number, base, candidate, document):
     return selection
 
 
+class _PathMapFilesystem:
+    """Read the specified CLI input as UTF-8 with normal newline handling."""
+
+    @staticmethod
+    def read_utf8(path: Path) -> str:
+        return path.read_text(encoding="utf-8")
+
+
+_filesystem = _PathMapFilesystem()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--map", required=True, type=Path)
@@ -445,7 +456,7 @@ def main(argv=None):
     parser.add_argument("--pull-number", type=int)
     args = parser.parse_args(argv)
     try:
-        document = json.loads(args.map.read_text(encoding="utf-8"))
+        document = json.loads(_filesystem.read_utf8(args.map))
     except (OSError, ValueError):
         document = None
     if args.base:
@@ -460,9 +471,9 @@ def main(argv=None):
         )
     else:
         paths = (
-            paths_from_compare(json.loads(args.compare.read_text(encoding="utf-8")))
+            paths_from_compare(json.loads(_filesystem.read_utf8(args.compare)))
             if args.compare
-            else args.changed_from.read_text(encoding="utf-8").splitlines()
+            else _filesystem.read_utf8(args.changed_from).splitlines()
         )
         result = select(paths, document)
     print(json.dumps(result, sort_keys=True))
