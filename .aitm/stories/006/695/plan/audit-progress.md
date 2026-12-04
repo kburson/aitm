@@ -370,3 +370,6 @@ and five process rows. [Delivery sign-off](../../../009/937/retro/delivery.md).
 literal object, ancestry and reflog reads in the delivery proof path.
 [Completed native dependency evidence](fulfilled-native-dependencies.md)
 preserves dependency history while leaving space for open follow-ups.
+
+[#947](https://github.com/kburson/aitm/issues/947) owns the six
+read-only isolated-qualification source binding fingerprints.
