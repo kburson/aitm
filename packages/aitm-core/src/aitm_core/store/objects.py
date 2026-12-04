@@ -223,6 +223,30 @@ class Repository:
         )
         return {0: True, 1: False}.get(result.returncode)
 
+    def has_common_ancestor(self, left: str, right: str) -> bool:
+        """Preserve Git's distinction between unrelated and unreadable histories."""
+        result = self._run("merge-base", left, right)
+        if result.returncode == 0:
+            return True
+        if result.returncode == 1:
+            return False
+        raise GitCommandError("merge-base", result.stderr)
+
+    def is_shallow(self) -> bool:
+        return self._git("rev-parse", "--is-shallow-repository").strip() == b"true"
+
+    def resolve_commit_ref(self, ref: str) -> str:
+        """Peel the selected ref to a commit as native Git does."""
+        return (
+            self._git("rev-parse", "--verify", f"{ref}^{{commit}}")
+            .strip()
+            .decode("ascii")
+        )
+
+    def read_tree_entries(self, tree: str) -> bytes:
+        """Read the literal NUL-delimited full tree records."""
+        return self._git("ls-tree", "-r", "-z", "--full-tree", tree)
+
     def tip(self) -> Snapshot:
         symbolic = self._run("symbolic-ref", "-q", self.ref)
         if symbolic.returncode == 0:
@@ -411,6 +435,24 @@ class Repository:
         if len(values) != 2:
             raise ValueError("operation commit must have exactly one parent")
         return self._oid(values[1])
+
+    def commit_header_parents(self, revision: str) -> tuple[str, ...]:
+        """Read parent identities from the native commit header."""
+        raw = self._git("cat-file", "commit", self._oid(revision))
+        headers = raw.partition(b"\n\n")[0]
+        return tuple(
+            line.removeprefix(b"parent ").decode("ascii")
+            for line in headers.splitlines()
+            if line.startswith(b"parent ")
+        )
+
+    def history_with_parents(self, revision: str) -> list[list[str]]:
+        """Read history and parent columns from oldest to newest."""
+        raw = self._git("rev-list", "--reverse", "--topo-order", "--parents", revision)
+        return [row.split() for row in raw.decode("ascii").splitlines()]
+
+    def read_commit_message(self, revision: str) -> bytes:
+        return self._git("show", "-s", "--format=%B", revision)
 
     def replay_revisions(self, shared: str, original: str) -> list[str]:
         """List the local first-parent range in replay order."""
