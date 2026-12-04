@@ -345,6 +345,26 @@ def test_operation_record_origin_is_read_from_the_pinned_revision(
     )
 
 
+def test_replay_history_preserves_range_order_and_subject_bytes(
+    repository, monkeypatch
+):
+    calls = []
+    revisions = ("rev-list", "--first-parent", "--reverse", f"{PARENT}..{TIP}")
+    subject = ("show", "-s", "--format=%s", TIP)
+
+    def git(_repository, *args):
+        calls.append(args)
+        return {
+            revisions: f"{TREE}\n{TIP}\n".encode(),
+            subject: "AITM operation naïve \n\n".encode(),
+        }[args]
+
+    monkeypatch.setattr(Repository, "_git", git)
+    assert repository.replay_revisions(PARENT, TIP) == [TREE, TIP]
+    assert repository.commit_subject(TIP) == "AITM operation naïve "
+    assert calls == [revisions, subject]
+
+
 @pytest.mark.parametrize(
     "changed,observed",
     [

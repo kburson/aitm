@@ -411,3 +411,14 @@ class Repository:
         if len(values) != 2:
             raise ValueError("operation commit must have exactly one parent")
         return self._oid(values[1])
+
+    def replay_revisions(self, shared: str, original: str) -> list[str]:
+        """List the local first-parent range in replay order."""
+        raw = self._git(
+            "rev-list", "--first-parent", "--reverse", f"{shared}..{original}"
+        )
+        return raw.decode().splitlines()
+
+    def commit_subject(self, revision: str) -> str:
+        """Read the native commit subject while preserving its trailing spaces."""
+        return self._git("show", "-s", "--format=%s", revision).decode().rstrip("\n")

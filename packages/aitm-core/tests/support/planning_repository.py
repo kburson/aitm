@@ -81,6 +81,14 @@ class DiscardRepository:
     def is_ancestor(self, older, newer):
         return self._oid(older) in self._lineage(self._oid(newer))
 
+    def replay_revisions(self, shared, original):
+        older = set(self._lineage(shared))
+        revisions = [rev for rev in self._lineage(original) if rev not in older]
+        return list(reversed(revisions))
+
+    def commit_subject(self, revision):
+        return self.subjects[revision].rstrip("\n")
+
     def _oid(self, revision):
         assert len(revision) == self.oid_length and int(revision, 16) >= 0
         return revision
@@ -247,11 +255,6 @@ class DiscardRepository:
                     for rev in reversed(tuple(self._lineage(revision)))
                 )
                 return ok("".join(f"{row}\n" for row in rows).encode())
-            case ("rev-list", "--first-parent", "--reverse", span):
-                excluded, latest = span.split("..", 1)
-                older = set(self._lineage(excluded))
-                revisions = [rev for rev in self._lineage(latest) if rev not in older]
-                return ok("".join(f"{rev}\n" for rev in reversed(revisions)).encode())
             case ("cat-file", "commit", revision):
                 commit = self.read_tree(revision)
                 parent = self.parent(commit)
