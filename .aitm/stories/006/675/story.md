@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 675
 title: "[External adapters H09] Qualify authenticated REST and advisory operations"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/675"
 parent: 642
 children: []
 blocking: [696]
 blocked-by: [668, 671, 673]
 created: "2026-12-02T14:37:02Z"
-updated: "2026-12-04T00:47:31Z"
+updated: "2026-12-04T01:29:08Z"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -46,3 +46,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 The complete live REST probe passed under the existing account, including advisory mutation, restoration and a real authenticated repository-policy HTTP 403. Independent review accepted the exact tested source tree. [Live qualification receipt](plan/rest-final-qualification.md).
 
 The story is in Test. [PR #773](https://github.com/kburson/aitm/pull/773) is open on head `8c9f3b886f3b2c22917aebdedec753d153341d6c`. Both required runs started after a delay during GitHub’s reported Actions degradation. The first Core CI attempt failed its existing Linux verification process-cleanup test. The Core code and workflow are unchanged by this PR. The exact candidate passed that test in 15 consecutive local Linux arm64 runs with CPython 3.13.9 and pytest 9.2.0. GitHub accepted the Core failed-job retry. The main Python and quality jobs passed, and the signing collector failed at GitHub artifact custody. The collector-only retry was accepted, but signing requires fresh job artifacts from the same attempt. Core CI passed its retry on the exact candidate. The collector-only retry failed. GitHub has accepted a full rerun of main CI to regenerate the signed evidence on the same commit. [Collector log](https://github.com/kburson/aitm/actions/runs/47239979201/job/144735624899). [First failed job](https://github.com/kburson/aitm/actions/runs/47239979225/job/144730507617). The merge requires exact signed candidate CI. [CI](https://github.com/kburson/aitm/actions/runs/47239979201) · [Core CI](https://github.com/kburson/aitm/actions/runs/47239979225) · [GitHub incident](https://www.githubstatus.com/incidents/v78mpshn6902).
+
+[Independent source review](plan/source-review.md).
