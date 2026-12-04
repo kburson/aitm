@@ -14,6 +14,7 @@ from aitm_core.models.operations import OperationOwner
 from aitm_core.services import UnavailablePort, load_installation, preflight_policy
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, Workspace
 
 
@@ -75,7 +76,7 @@ def _apply(
         )
         repository = installation.repository
     else:
-        anchor = StoreAnchor.model_validate_json(options.anchor.read_bytes())
+        anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
         repository = Repository(options.repository, anchor.planning_ref)
         installation = load_installation(repository, anchor, options.installation)
     prepared = preflight_policy(installation)
