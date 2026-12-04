@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1028
 title: "[CI] Publish a unified HTML coverage site from Linux trunk"
 kind: "story"
-state: "dev"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1028"
 children: [1029, 1030, 1032]
 blocking: []
@@ -40,11 +40,11 @@ Linux trunk CI already exports Coverage.py JSON for Usage and CI helpers. The de
 
 ## Acceptance criteria
 
-- [ ] Provide one responsive entry point with Core, Usage and tooling totals and a searchable or sortable per-file index. Show line and branch coverage separately, with covered and total counts. Drill into annotated source showing covered, missed and excluded lines and partial or missed branches. Reuse Coverage.py rendering where it meets the criteria.
-- [ ] Define the production Python inventory and report scope for each component. Include Core developer tooling, CI helpers, board tooling and the story dashboard where measured, with explicit exclusions and unsupported sources or host-only cases. Distinguish a file with zero measured hits, a file with no branches and missing coverage evidence. Validate file and rollup counts against the machine-readable evidence without double-counting across shards.
-- [ ] Collect and combine branch-enabled coverage from the exact same Linux trunk SHA. Display the full commit, CI run, timestamp and test scope on the site. Reject missing required suites and mixed or stale source evidence. The reporting workflow must use Linux without depending on the deferred macOS or Windows sweep.
-- [ ] Automatically build and publish the latest complete report after successful trunk CI. Restrict Pages and OIDC write permissions to the deploy job for trusted trunk evidence. Publish only the generated directory, keep a matching HTML and JSON artifact, and document the stable URL and retry procedure. Keep the last successful site visible if a build or deployment fails and prevent older retries from overwriting a newer report. Report publishing is outside the merge gate.
-- [ ] Before enabling Pages, verify the proposed public artifact scope, repository permissions and output size. Prove the deployed site loads from its project URL, including assets and drill-down links, on two successive successful trunk SHAs. Exercise failed or incomplete input and stale-run handling. If Pages setup or public exposure is unsuitable, record the specific blocker and ship the verified downloadable HTML artifact as the interim path.
+- [x] Provide one responsive entry point with Core, Usage and tooling totals and a searchable or sortable per-file index. Show line and branch coverage separately, with covered and total counts. Drill into annotated source showing covered, missed and excluded lines and partial or missed branches. Reuse Coverage.py rendering where it meets the criteria.
+- [x] Define the production Python inventory and report scope for each component. Include Core developer tooling, CI helpers, board tooling and the story dashboard where measured, with explicit exclusions and unsupported sources or host-only cases. Distinguish a file with zero measured hits, a file with no branches and missing coverage evidence. Validate file and rollup counts against the machine-readable evidence without double-counting across shards.
+- [x] Collect and combine branch-enabled coverage from the exact same Linux trunk SHA. Display the full commit, CI run, timestamp and test scope on the site. Reject missing required suites and mixed or stale source evidence. The reporting workflow must use Linux without depending on the deferred macOS or Windows sweep.
+- [x] Automatically build and publish the latest complete report after successful trunk CI. Restrict Pages and OIDC write permissions to the deploy job for trusted trunk evidence. Publish only the generated directory, keep a matching HTML and JSON artifact, and document the stable URL and retry procedure. Keep the last successful site visible if a build or deployment fails and prevent older retries from overwriting a newer report. Report publishing is outside the merge gate.
+- [x] Before enabling Pages, verify the proposed public artifact scope, repository permissions and output size. Prove the deployed site loads from its project URL, including assets and drill-down links, on two successive successful trunk SHAs. Exercise failed or incomplete input and stale-run handling. If Pages setup or public exposure is unsuitable, record the specific blocker and ship the verified downloadable HTML artifact as the interim path.
 
 P2. Provisional estimate of 4 active agent-hours for the first delivery slice. During refinement, split same-SHA collection, report generation and Pages deployment into separately deliverable stories if the full scope exceeds that size.
 
@@ -55,3 +55,5 @@ P2. Provisional estimate of 4 active agent-hours for the first delivery slice. D
 - [#1032](https://github.com/kburson/aitm/issues/1032) documents the report and verifies a second trunk commit and stale recovery.
 
 [Implementation plan](plan/implementation.md)
+
+[Delivery and two publication receipts](retro/delivery.md)

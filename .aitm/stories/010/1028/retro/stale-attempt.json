@@ -1,0 +1,10 @@
+{
+  "attempt": 2,
+  "deployment_result": "skipped",
+  "guard_result": "success",
+  "job": "https://github.com/kburson/aitm/actions/runs/47353571619/job/145117152537",
+  "live_commit": "2d6e0d689aab90d6166fec746b9d9b0f742d68c3",
+  "public_json_sha256": "8cfd2d3eafcb3f6fb7b702eff0c950ad3eecd6a09fdd31fcf128db19e2045c7e",
+  "run": "https://github.com/kburson/aitm/actions/runs/47353571619",
+  "superseded_commit": "8fb4842856dcf5e260dc192689de0df908a7eb01"
+}
