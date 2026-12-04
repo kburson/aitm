@@ -365,6 +365,46 @@ def test_replay_history_preserves_range_order_and_subject_bytes(
     assert calls == [revisions, subject]
 
 
+def test_selected_validation_uses_exact_git_history_and_preserves_error_bytes(
+    repository, monkeypatch
+):
+    operations = {
+        ("ls-tree", "-r", "-z", "--full-tree", TREE): b"tree framing\0",
+        ("cat-file", "commit", TIP): (
+            f"tree {TREE}\nparent {PARENT}\n\n".encode() + b"parent ignored\n"
+        ),
+        ("rev-parse", "--is-shallow-repository"): b"true\n",
+        ("rev-parse", "--verify", "refs/heads/main^{commit}"): PARENT.encode() + b"\n",
+        ("rev-list", "--reverse", "--topo-order", "--parents", TIP): (
+            f"{PARENT}\n{TIP} {PARENT}\n".encode()
+        ),
+        ("show", "-s", "--format=%B", TIP): b"root marker\n\n",
+    }
+    calls = []
+
+    def git(_repository, *args):
+        calls.append(args)
+        return operations[args]
+
+    def merge_base(_repository, *args):
+        assert args == ("merge-base", TIP, PARENT)
+        return reply(status=2, stderr=b"corrupt native ancestry")
+
+    monkeypatch.setattr(Repository, "_git", git)
+    monkeypatch.setattr(Repository, "_run", merge_base)
+    assert repository.read_tree_entries(TREE) == b"tree framing\0"
+    assert repository.commit_header_parents(TIP) == (PARENT,)
+    assert repository.is_shallow()
+    assert repository.resolve_commit_ref("refs/heads/main") == PARENT
+    assert repository.history_with_parents(TIP) == [[PARENT], [TIP, PARENT]]
+    assert repository.read_commit_message(TIP) == b"root marker\n\n"
+    assert calls == list(operations)
+    with pytest.raises(
+        GitCommandError, match="merge-base failed: corrupt native ancestry"
+    ):
+        repository.has_common_ancestor(TIP, PARENT)
+
+
 @pytest.mark.parametrize(
     "changed,observed",
     [
