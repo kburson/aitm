@@ -444,3 +444,7 @@ cases (1.49%), with 28 integration passes and one expected host
 skip, and 2,199 Usage unit and 140 integration cases. All 2,339 Usage
 cases passed. Both 92% unit floors passed.
 [Matched roster and timing](core-linux-duration-sample-956.json).
+
+[#960](https://github.com/kburson/aitm/issues/960). Select exact object path, isolated bare initialization and alternate bytes. Retain selected runtime profile and source custody, with offline Linux proof.
+
+[#961](https://github.com/kburson/aitm/issues/961). Select no-follow owner config and exact inbox staging enumeration under the existing publication lock. Preserve pinned scope and missing-inbox refusal.
