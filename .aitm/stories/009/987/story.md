@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 987
 title: "[External adapters C05 follow-up] Select Git for retained lifecycle and recovery refs"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/987"
 parent: 695
 children: []
