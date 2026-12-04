@@ -5,6 +5,7 @@ from datetime import datetime
 from hashlib import sha256
 from json import dumps, loads
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from pydantic import ValidationError
@@ -45,6 +46,7 @@ from aitm_core.providers.identity import (
 from aitm_core.relationships import EventContext, read_graph
 from aitm_core.rules import expansion
 from aitm_core.rules.expansion import _CUSTODY_OPERATION
+from aitm_core.rules.trips import stopped_custody_inputs
 from aitm_core.services import ServicePorts, expansion_graduation
 from aitm_core.store.backend import (
     OperationContext,
@@ -591,7 +593,7 @@ def test_lost_reply_reconciles_exact_issue_once_after_restart(custody_boundary):
 
 
 def test_custody_requires_ordered_fence_and_retains_contradictory_observation(
-    custody_boundary,
+    custody_boundary, monkeypatch
 ):
     boundary = custody_boundary(17)
     uncertain = boundary.service.finalize_external_identity(
@@ -611,6 +613,19 @@ def test_custody_requires_ordered_fence_and_retains_contradictory_observation(
     assert reconcile(boundary).command.publication == PublicationOutcome.VERIFIED
     rows = custody_rows(boundary)
     assert [row.disposition for row in rows] == ["sender-fenced", "no-child"]
+    repo = boundary.repo
+    list_scope = Mock(wraps=repo.scoped_tree_path_names)
+    monkeypatch.setattr(repo, "scoped_tree_path_names", list_scope)
+    state = read_graph(repo, repo.snapshot).states[17]
+    attempt = state.domains["attempts"].attempts["fixture-attempt"]
+    pinned, issued = stopped_custody_inputs(repo, repo.snapshot, state, attempt)
+    list_scope.assert_called_once_with(repo.snapshot.tree, boundary.root)
+    assert not issued
+    assert (
+        DispatchClaim.model_validate_json(pinned[f"{boundary.root}/claim-1.json"])
+        == claim
+    )
+    assert pinned[f"{boundary.root}/claim-2.json"] is None
     boundary.provider.issue = IssueRef(issuer=boundary.provider.issuer, number=43)
     with pytest.raises(IdentityConflict, match="contradicts retained terminal custody"):
         reconcile(boundary)

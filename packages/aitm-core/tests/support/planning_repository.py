@@ -40,6 +40,7 @@ class DiscardRepository:
     read_commit_object = Repository.read_commit_object
     reflog_rows = Repository.reflog_rows
     first_parent_history = Repository.first_parent_history
+    search_first_parent_history = Repository.search_first_parent_history
     has_regular_blob = Repository.has_regular_blob
     create_empty_root = Repository.create_empty_root
     worktree_coordinates = Repository.worktree_coordinates
