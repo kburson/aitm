@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 878
 title: "[External adapters C04 follow-up] Establish the isolated macOS and Windows sweep"
 kind: "story"
-state: "backlog"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/878"
 parent: 694
 children: []
@@ -26,3 +26,5 @@ and the [deferred receipt policy](../../006/694/plan/deferred-platform-validatio
 - [ ] Bind evidence to the exact tested trunk SHA and Actions attempt.
 - [ ] Verify the workflow wiring on Linux and keep native jobs off the required Linux path.
 - [ ] Coordinate activation with the retirement of regular duplicate triggers. Use the next approved isolated sweep for hosted verification.
+
+[Exact Linux candidate and review checks](https://github.com/kburson/aitm/pull/881).

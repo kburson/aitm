@@ -66,3 +66,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Deferred platform validation and receipt policy](plan/deferred-platform-validation.md).
 
 [Isolated native platform sweep #878](https://github.com/kburson/aitm/issues/878) precedes the reactive observer cutover.
+
+[Exact 2d2b038d Linux Git process receipts](plan/trunk-2d2b038d-linux-receipts.md) record 66 named-witness starts and zero across 4,899 workflow tests.
