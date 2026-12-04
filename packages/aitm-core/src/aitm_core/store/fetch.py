@@ -30,6 +30,7 @@ from aitm_core.store.gate import (
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.refs import ContinuityRefState, GitRefAdapter
 from aitm_core.store.remote import GitRemoteAdapter, RemoteRefFailure
 from aitm_core.store.remote import read_direct_ref as _direct_ref
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
@@ -136,18 +137,10 @@ def _fetch(repository: Repository, route: str, target: str, lane: str) -> _Fetch
     )
 
 
-def _write_ref(
-    repository: Repository, name: str, value: str, previous: str | None
-) -> None:
-    repository._git(
-        "update-ref", "--no-deref", name, value, previous or "0" * repository.oid_length
-    )
-
-
 def _keep(repository: Repository, name: str, revision: str) -> None:
     before = _direct_ref(repository, name)
     if before is None:
-        _write_ref(repository, name, revision, None)
+        GitRefAdapter(repository).compare_and_swap_refresh_pin(name, revision, None)
     elif before != revision:
         raise ValidationRejected(f"retained refresh pin moved: {name}")
 
@@ -261,7 +254,9 @@ def _admit_code(installation: Installation, cached: _Code, fetched: _Fetched) ->
     target = installation.validated_code_ref
     assert target is not None
     if revision != cached.observation.observed_commit:
-        _write_ref(repository, target, revision, cached.observation.observed_commit)
+        GitRefAdapter(repository).compare_and_swap_refresh_pin(
+            target, revision, cached.observation.observed_commit
+        )
     return _Code(candidate, Freshness.FRESH)
 
 
@@ -460,11 +455,7 @@ class _ContinuityStore:
 
     def append(self, entry: _JournalEntry) -> str:
         raw = entry.model_dump_json().encode() + b"\n"
-        marker = (
-            self.repository._git("hash-object", "-w", "--stdin", data=raw)
-            .strip()
-            .decode("ascii")
-        )
+        marker = self.repository.write_blob(raw)
         if marker != self._oid(raw):
             raise ValueError(
                 "continuity journal marker does not identify its exact bytes"
@@ -495,31 +486,20 @@ class _ContinuityStore:
             gate(before, candidate)
 
         old = journal.accepted.frontier if journal.accepted else None
-        changes = (
-            (
-                self.checkpoint_ref,
-                old.checkpoint if old else None,
-                entry.frontier.checkpoint,
-            ),
-            (self.valid_ref, old.valid_tip if old else None, entry.frontier.valid_tip),
-            (self.store.planning_ref, entry.writer_before, entry.writer_after),
-            (self.marker_ref, journal.marker, marker),
+        expected = ContinuityRefState(
+            checkpoint=old.checkpoint if old else None,
+            valid=old.valid_tip if old else None,
+            writer=entry.writer_before,
+            marker=journal.marker,
         )
-        zero = "0" * repository.oid_length
-        commands = ["start"]
-        for ref, prior, current in changes:
-            commands.append("option no-deref")
-            if prior == current:
-                commands.append(f"verify {ref} {prior or zero}")
-            elif current is None:
-                commands.append(f"delete {ref} {prior}")
-            else:
-                commands.append(f"update {ref} {current} {prior or zero}")
-        commands.extend(("prepare", "commit", ""))
+        proposed = ContinuityRefState(
+            checkpoint=entry.frontier.checkpoint,
+            valid=entry.frontier.valid_tip,
+            writer=entry.writer_after,
+            marker=marker,
+        )
         gate.assert_excluded()
-        repository._git(
-            "update-ref", "--stdin", data="\n".join(commands).encode("utf-8")
-        )
+        GitRefAdapter(repository).publish_continuity(self.route, expected, proposed)
 
     def recover(
         self, journal: _Journal, writer: RefObservation, gate: Gate

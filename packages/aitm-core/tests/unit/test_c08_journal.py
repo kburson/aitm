@@ -94,6 +94,23 @@ def persisted(store, monkeypatch):
     return load
 
 
+def test_marker_disagreement_blocks_journal_append(store, monkeypatch):
+    pending = entry(store)
+
+    def write_blob(raw):
+        assert raw == encoded(pending)
+        return OTHER
+
+    def append(*_):
+        pytest.fail("Mismatched marker was appended")
+
+    monkeypatch.setattr(store.repository, "write_blob", write_blob, raising=False)
+    monkeypatch.setattr(store, "filesystem", SimpleNamespace(append=append))
+
+    with pytest.raises(ValueError, match="marker does not identify its exact bytes"):
+        store.append(pending)
+
+
 def test_confirmed_marker_and_both_refs_identify_accepted_entry(store, persisted):
     accepted = entry(store)
     raw = encoded(accepted)
