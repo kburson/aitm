@@ -13,8 +13,10 @@ from dataclasses import asdict
 from hashlib import file_digest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree.ElementTree import ParseError
 
 from tools.ci.linux_git_observer import PHASE_LEDGER, ObservationUnavailable, TraceFiles
+from tools.ci.native_validation import pytest_result
 from tools.ci.windows_debug_process import DebugTree, Exit, Image, Spawn
 
 SCHEMA = "aitm.windows-git-processes/v1"
@@ -234,9 +236,11 @@ class WindowsRuntimes:
             "git_version": version,
         }
 
-    def observe(self, target, directory, *, calibration):
+    def observe(self, target, directory, *, calibration, test_results=None):
         ledger_path = directory / "phases.json"
         negative_path = directory / "rejected.json"
+        junit = directory / "ntfs.xml"
+        junit_args = () if calibration else (f"--junitxml={junit}",)
         environment = {
             **self.environment,
             "PYTHONPATH": str(self.root),
@@ -255,6 +259,7 @@ class WindowsRuntimes:
                 "tools.ci.linux_git_phases",
                 "-q",
                 "-s",
+                *junit_args,
                 str(target),
             ),
             cwd=self.root / "packages/aitm-usage",
@@ -263,6 +268,10 @@ class WindowsRuntimes:
         )
         ledger = TraceFiles.ledger(ledger_path)
         outcome = normalize(events, root, ledger, self.git_images, self.other_images)
+        if test_results is not None and ledger.exit_code in {0, 1} and junit.is_file():
+            tests = self.test_result(junit)
+            if tests and (tests["state"] == "failure") == (ledger.exit_code == 1):
+                test_results["ntfs_tests"] = tests
         if ledger.exit_code != 0:
             raise ObservationUnavailable("observed Windows pytest command failed")
         if calibration:
@@ -291,6 +300,15 @@ class WindowsRuntimes:
                 "no Git starts observed in the installed NTFS witness"
             )
         return outcome
+
+    @staticmethod
+    def test_result(path):
+        with path.open("rb") as report:
+            data = report.read(2**22 + 1)
+        try:
+            return pytest_result(data) if len(data) <= 2**22 else None
+        except (KeyError, ParseError, ValueError):
+            return None
 
     @staticmethod
     def rejected(path):
@@ -334,6 +352,7 @@ def main(argv=None):
                 root / "packages/aitm-usage/windows-tests/test_effort_ntfs.py",
                 directory,
                 calibration=False,
+                test_results=report,
             )
         if identity != client.identity(args.source) or any(
             image != client.image(Path(image.path)) for image in client.git_images
@@ -341,6 +360,23 @@ def main(argv=None):
             raise ObservationUnavailable("Windows source or executable changed")
         report["status"] = "calibrated"
     except ObservationUnavailable as error:
+        if "ntfs_tests" in report:
+            try:
+                stable = identity == client.identity(args.source) and all(
+                    image == client.image(Path(image.path))
+                    for image in client.git_images
+                )
+            except (
+                ObservationUnavailable,
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                subprocess.SubprocessError,
+            ):
+                stable = False
+            if not stable:
+                del report["ntfs_tests"]
         report["reason"] = str(error)
     except (
         OSError,
@@ -349,6 +385,7 @@ def main(argv=None):
         TypeError,
         subprocess.SubprocessError,
     ) as error:
+        report.pop("ntfs_tests", None)
         report["reason"] = f"observer runtime unavailable ({type(error).__name__})"
     WindowsRuntimes.receipt(args.output, report)
     print(
