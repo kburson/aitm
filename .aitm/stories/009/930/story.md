@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 930
 title: "[External adapters C05 follow-up] Route review identity maps through the selected filesystem"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/930"
 parent: 695
 children: []
