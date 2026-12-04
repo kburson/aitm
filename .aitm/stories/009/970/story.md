@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 970
 title: "[External adapters C05 follow-up] Select Git for pinned report history, staging and push"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/970"
 parent: 695
 children: []
