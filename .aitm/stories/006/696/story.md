@@ -41,6 +41,6 @@ Primary locations: docs/platform-requirements.md, docs/ci.md.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
-## Qualification hold
+## Readiness
 
-Closing the qualification matrix requires real evidence from #675 and #676, the approved installed provider-client host when required, and the completed #695 suite reconciliation. Credentialless fixture evidence is available separately. The live slices remain open.
+The live [REST](../675/plan/rest-final-qualification.md) and [GraphQL](../676/plan/graphql-same-account-evidence.md) probes passed under the existing account. GraphQL #676 and the provider-client witness #689 are Done. REST #675 has live and independent source evidence and still needs signed candidate CI. Suite reconciliation #695 remains open and depends on Git process qualification #694.
