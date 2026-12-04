@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1035
 title: "[CI] Add Istanbul-style navigation and visuals to the coverage report"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/1035"
 children: []
 blocking: []
