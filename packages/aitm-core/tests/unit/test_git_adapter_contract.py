@@ -86,6 +86,60 @@ def git_process(tmp_path, monkeypatch):
     return repo, calls, respond
 
 
+@pytest.mark.parametrize(
+    ("method", "args", "options", "argv", "records"),
+    [
+        pytest.param(
+            "read_worktree_records",
+            (),
+            {},
+            ("worktree", "list", "--porcelain", "-z"),
+            b"worktree /some path\nnext\0detached\0\0",
+            id="worktree",
+        ),
+        pytest.param(
+            "read_index_status_records",
+            (),
+            {},
+            ("ls-files", "-v", "-z"),
+            b"S skipped\0h assumed\0H regular\0",
+            id="index",
+        ),
+        pytest.param(
+            "read_tree_entries",
+            (BEFORE,),
+            {"full_tree": False},
+            ("ls-tree", "-r", "-z", BEFORE),
+            b"100755 blob object\tbin/tool\0",
+            id="tree",
+        ),
+        pytest.param(
+            "read_cached_and_untracked_names",
+            (),
+            {},
+            ("ls-files", "--cached", "--others", "-z"),
+            b"ignored fixture\0uncached name\0cached name\0",
+            id="untracked",
+        ),
+    ],
+)
+def test_capture_inventory_preserves_git_arguments_bytes_and_errors(
+    git_process, method, args, options, argv, records
+):
+    repo, calls, respond = git_process
+    read = getattr(repo, method, None)
+    assert callable(read)
+    respond((0, records, b""), (128, b"", b"inventory unavailable\n"))
+
+    assert read(*args, **options) == records
+    with pytest.raises(
+        GitCommandError, match=f"git {argv[0]} failed: inventory unavailable"
+    ):
+        read(*args, **options)
+
+    assert [command[3:] for command, _ in calls] == [argv, argv]
+
+
 def test_git_launch_binds_repository_input_and_selected_index(git_process, monkeypatch):
     repo, calls, respond = git_process
     monkeypatch.setenv("GIT_DIR", "/caller/repo")

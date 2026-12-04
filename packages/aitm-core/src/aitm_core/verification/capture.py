@@ -51,7 +51,7 @@ def _outside_worktrees(installation: Installation, path: Path) -> None:
         BUNDLE_FILESYSTEM.resolve(
             Path(os.fsdecode(row.removeprefix(b"worktree "))), strict=False
         )
-        for row in repo._git("worktree", "list", "--porcelain", "-z").split(b"\0")
+        for row in repo.read_worktree_records().split(b"\0")
         if row.startswith(b"worktree ")
     )
     if any(path.is_relative_to(worktree) for worktree in worktrees):
@@ -104,7 +104,7 @@ def _source(
         raise CaptureUnavailable(
             "Capture requires the exact bound branch and source lineage."
         )
-    tracked = repo._git("ls-files", "-v", "-z").split(b"\0")
+    tracked = repo.read_index_status_records().split(b"\0")
     if (
         any(row[:1] == b"S" or row[:1].islower() for row in tracked)
         or repo._run(
@@ -124,7 +124,7 @@ def _source(
 
 
 def _tracked(installation: Installation, source: SourceSnapshot) -> dict[str, bool]:
-    tree = installation.repository._git("ls-tree", "-r", "-z", source.tree)
+    tree = installation.repository.read_tree_entries(source.tree, full_tree=False)
     paths = {}
     for raw in tree.split(b"\0"):
         if not raw:
@@ -158,9 +158,9 @@ def _extra_paths(installation: Installation, declarations: tuple[str, ...]) -> s
     patterns = tuple(_relative(pattern) for pattern in declarations)
     paths = tuple(
         PurePosixPath(row.decode())
-        for row in installation.repository._git(
-            "ls-files", "--cached", "--others", "-z"
-        ).split(b"\0")
+        for row in installation.repository.read_cached_and_untracked_names().split(
+            b"\0"
+        )
         if row
     )
     selected = set()

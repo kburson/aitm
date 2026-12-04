@@ -51,6 +51,10 @@ DIFF = (
 
 class CaptureRepository:
     validate_ref_name = Repository.validate_ref_name
+    read_worktree_records = Repository.read_worktree_records
+    read_index_status_records = Repository.read_index_status_records
+    read_tree_entries = Repository.read_tree_entries
+    read_cached_and_untracked_names = Repository.read_cached_and_untracked_names
 
     ref = PLANNING
 

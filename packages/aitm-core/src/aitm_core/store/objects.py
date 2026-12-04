@@ -252,9 +252,22 @@ class Repository:
             .decode("ascii")
         )
 
-    def read_tree_entries(self, tree: str) -> bytes:
-        """Read the literal NUL-delimited full tree records."""
-        return self._git("ls-tree", "-r", "-z", "--full-tree", tree)
+    def read_worktree_records(self) -> bytes:
+        """Read Git's NUL-delimited registered worktree records."""
+        return self._git("worktree", "list", "--porcelain", "-z")
+
+    def read_index_status_records(self) -> bytes:
+        """Read the NUL-delimited index entries with their native status flags."""
+        return self._git("ls-files", "-v", "-z")
+
+    def read_tree_entries(self, tree: str, *, full_tree: bool = True) -> bytes:
+        """Read NUL-delimited tree entries, optionally relative to the checkout location."""
+        scope = ("--full-tree",) if full_tree else ()
+        return self._git("ls-tree", "-r", "-z", *scope, tree)
+
+    def read_cached_and_untracked_names(self) -> bytes:
+        """Read NUL-delimited cached and untracked names, including ignored files."""
+        return self._git("ls-files", "--cached", "--others", "-z")
 
     def subtree_oid(self, tree: str, path: str) -> str:
         """Resolve the exact directory coordinate in the selected pinned tree."""
