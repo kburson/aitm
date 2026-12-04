@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import datetime
 from io import BytesIO
@@ -354,6 +354,54 @@ def _codex_transcript(checkout):
         response("collector-policy-response", counts, counts),
         counter(counts, counts),
     ]
+
+
+def test_abandoned_publications_counts_names_under_existing_mutex(monkeypatch):
+    root = Path("/fixture/private-project")
+    project = Mock()
+    filesystem = Mock()
+    inbox = SimpleNamespace(fd=19, filesystem=filesystem)
+    pin = Mock(return_value=nullcontext(project))
+    child = Mock(side_effect=(nullcontext(None), nullcontext(inbox)))
+    events = []
+    names = (
+        ".publishing-" + "a" * 32,
+        ".publishing-" + "0" * 32,
+        ".publishing-" + "A" * 32,
+        ".publishing-" + "a" * 31,
+        ".publishing-" + "a" * 32 + ".json",
+        "receipt.json",
+    )
+
+    @contextmanager
+    def publication(directory):
+        assert directory is inbox
+        events.append("lock")
+        try:
+            yield
+        finally:
+            events.append("unlock")
+
+    def list_entries(fd):
+        assert fd == inbox.fd and events == ["lock"]
+        events.append("list")
+        return names
+
+    filesystem.list_entries.side_effect = list_entries
+    monkeypatch.setattr(service, "_pin_directory", pin)
+    monkeypatch.setattr(service, "_private_child", child)
+    monkeypatch.setattr(service, "_publication", publication)
+
+    assert service._abandoned_publications(root) == 0
+    assert not events
+    filesystem.list_entries.assert_not_called()
+    assert service._abandoned_publications(root) == 2
+    assert events == ["lock", "list", "unlock"]
+    filesystem.list_entries.assert_called_once_with(inbox.fd)
+    assert len(filesystem.mock_calls) == 1
+    for call in child.call_args_list:
+        assert call.args == (project, service.INBOX_NAME)
+        assert call.kwargs == {"create": False}
 
 
 def test_service_commands_and_coverage(collector_policy, monkeypatch):

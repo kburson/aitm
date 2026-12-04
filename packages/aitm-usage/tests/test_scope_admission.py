@@ -1,7 +1,6 @@
 """Scoped producer admission and the mixed monitor inbox."""
 
 import json
-import os
 import shutil
 import sys
 from dataclasses import replace
@@ -412,34 +411,25 @@ def test_scope_cli_handoff_and_disposition_with_distinct_pinned_requests(
     }
     payloads = dict(inputs.values())
 
-    def validate_path(path, *, directory):
-        assert not directory
+    def validate_path(path, *, directory, filesystem):
+        assert not directory and filesystem is state.filesystem
         return ((1, inputs[path][0]),)
 
-    def open_input(path, flags):
-        assert flags == os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    def open_input(path):
         return inputs[path][0]
 
-    def open_descriptor(fd, mode):
-        assert mode == "rb"
+    def open_descriptor(fd):
         return BytesIO(payloads[fd])
 
-    def pin_input(path, fd, directory, identities):
+    def pin_input(path, fd, directory, identities, filesystem):
         assert fd == inputs[path][0]
-        assert identities == validate_path(path, directory=directory)
+        assert identities == validate_path(
+            path, directory=directory, filesystem=filesystem
+        )
         return SimpleNamespace(check=Mock())
 
-    monkeypatch.setattr(
-        monitor_control,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            O_NONBLOCK=os.O_NONBLOCK,
-            open=open_input,
-            fdopen=open_descriptor,
-        ),
-    )
+    monkeypatch.setattr(state.filesystem, "open_read_path", open_input, raising=False)
+    monkeypatch.setattr(state.filesystem, "reader", open_descriptor, raising=False)
     monkeypatch.setattr(monitor_control, "_validated_path", validate_path)
     monkeypatch.setattr(monitor_control, "_PinnedPath", pin_input)
     reader = ScopeInboxReader(writer, state.inbox)

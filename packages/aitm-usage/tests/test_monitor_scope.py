@@ -1826,7 +1826,6 @@ def test_scope_proof_requires_current_physical_identity_before_apply(
 def test_queued_monitor_scope_cli_joins_only_first_native_target(
     native_scope_policy, monkeypatch, capsys
 ):
-    import os
     import sys
     from io import BytesIO
     from unittest.mock import Mock
@@ -1859,10 +1858,9 @@ def test_queued_monitor_scope_cli_joins_only_first_native_target(
     read_input = Mock(return_value=BytesIO(payload))
     monkeypatch.setattr(monitor_control, "_validated_path", validated)
     monkeypatch.setattr(monitor_control, "_PinnedPath", pin)
-    for flag in ("O_RDONLY", "O_NOFOLLOW", "O_NONBLOCK"):
-        monkeypatch.setattr(monitor_control.os, flag, getattr(os, flag), raising=False)
-    monkeypatch.setattr(monitor_control.os, "open", open_input, raising=False)
-    monkeypatch.setattr(monitor_control.os, "fdopen", read_input, raising=False)
+    filesystem = monitor_control._filesystem
+    monkeypatch.setattr(filesystem, "open_read_path", open_input, raising=False)
+    monkeypatch.setattr(filesystem, "reader", read_input, raising=False)
     monkeypatch.setattr(
         monitor_registry, "default_monitor_root", lambda: native.registry.root
     )
@@ -1879,12 +1877,14 @@ def test_queued_monitor_scope_cli_joins_only_first_native_target(
         assert cli.main() == 0
         output = capsys.readouterr().out
         assert output == f'{{"command_id": "{command_id}", "status": "queued"}}\n'
-        validated.assert_called_once_with(request, directory=False)
-        open_input.assert_called_once_with(
-            request, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        validated.assert_called_once_with(
+            request, directory=False, filesystem=filesystem
         )
-        read_input.assert_called_once_with(descriptor, "rb")
-        pin.assert_called_once_with(request, descriptor, False, validated.return_value)
+        open_input.assert_called_once_with(request)
+        read_input.assert_called_once_with(descriptor)
+        pin.assert_called_once_with(
+            request, descriptor, False, validated.return_value, filesystem
+        )
         assert pinned.check.call_count == 2
         with inbox.publication() as locked:
             (envelope,) = reader.iter_verified(locked)

@@ -16,6 +16,7 @@ from uuid import UUID
 
 from . import monitor_registry
 from .accounting import account_observations
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     STORE_NAME,
     ConflictError,
@@ -686,9 +687,10 @@ def _abandoned_publications(root: Path) -> int:
         # Active publishers hold this mutex until their temporary name is gone.
         # Count abandoned names without opening or disclosing their contents.
         with _publication(inbox):
+            filesystem = _filesystem if inbox.filesystem is None else inbox.filesystem
             return sum(
                 re.fullmatch(r"\.publishing-[0-9a-f]{32}", name) is not None
-                for name in os.listdir(inbox.fd)
+                for name in filesystem.list_entries(inbox.fd)
             )
 
 
