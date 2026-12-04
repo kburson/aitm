@@ -97,6 +97,14 @@ jobs:
                   if image.endswith(("/git", "/true")):
                       image_pid = target["audit_token"].get("pid")
                       records.append(("git" if image.endswith("/git") else "true", image_pid))
+                      print("ES_OWNED_EXEC=" + json.dumps({
+                          "path": image, "same_pid": pid == image_pid,
+                          "timestamp": row.get("time"), "mach_time": row.get("mach_time"),
+                          "event_keys": sorted(row),
+                          "process_keys": sorted(process),
+                          "token_keys": sorted(target["audit_token"]),
+                          "target_keys": sorted(target),
+                      }, sort_keys=True))
               elif "exit" in event:
                   records.append(("exit", pid))
           root_exits = [i for i, row in enumerate(records) if row == ("exit", root.pid)]
