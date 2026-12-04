@@ -11,8 +11,8 @@ sync-blocked-by:
 dashboard: sync-blocked-by
 	@set -eu; \
 	"$$PYTHON_BIN" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 13) else "Python 3.13 or later is required")'; \
-	git fetch origin refs/heads/planning:refs/remotes/origin/planning; \
-	planning_sha=$$(git rev-parse --verify refs/remotes/origin/planning); \
+	"$$PYTHON_BIN" -m tools.story_dashboard.planning_checkout fetch; \
+	planning_sha=$$("$$PYTHON_BIN" -m tools.story_dashboard.planning_checkout resolve); \
 	cutoff_utc=$$(date -u +%Y-%m-%dT%H:%M:%SZ); \
 	output=$$(mktemp -d "$${TMPDIR:-/tmp}/aitm-story-dashboard.XXXXXX"); \
 	"$$PYTHON_BIN" -m tools.story_dashboard.snapshot \
