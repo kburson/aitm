@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-platform-sweep
+  group: native-platform-sweep-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
