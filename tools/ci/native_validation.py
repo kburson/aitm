@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.parse import urlencode
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
@@ -45,7 +46,7 @@ CHECKS = {
         WINDOWS_JOB,
         "Calibrate the owned process observer and measure the same NTFS contract",
         "native-windows",
-        None,
+        "windows-git-observation.json",
     ),
 }
 # Exact definitions that bind a job/step name to the selectors above.
@@ -158,20 +159,41 @@ class Ledger:
         return path
 
     def requests(self):
-        return [
-            valid_request(json.loads(self.filesystem.read(path)))
-            for path in sorted(
-                self.stories.glob("*/*/retro/native-validation/*/request.json")
-            )
-        ]
+        requests = []
+        for path in sorted(
+            self.stories.glob("*/*/retro/native-validation/*/request.json")
+        ):
+            request = valid_request(json.loads(self.filesystem.read(path)))
+            if path.parent != self.directory(request):
+                raise ValueError("retained request does not match its path")
+            requests.append(request)
+        return requests
+
+    def observation_path(self, request, observation):
+        run, attempt = observation["run"], observation["attempt"]
+        return self.directory(request) / f"run-{run}-{attempt}-{key(observation)}.json"
 
     def observations(self):
-        return [
-            json.loads(self.filesystem.read(path))
-            for path in sorted(
-                self.stories.glob("*/*/retro/native-validation/*/run-*.json")
-            )
-        ]
+        requests = {(item["story"], item["id"]): item for item in self.requests()}
+        records = []
+        for path in sorted(
+            self.stories.glob("*/*/retro/native-validation/*/run-*.json")
+        ):
+            payload = self.filesystem.read(path)
+            observation = json.loads(payload)
+            request = requests.get((observation["story"], observation["request"]))
+            if (
+                request is None
+                or path != self.observation_path(request, observation)
+                or payload != canonical(observation)
+                or not set(observation["checks"]) <= set(request["checks"])
+                or bool(observation["clears"]) != revision(observation.get("repair"))
+            ):
+                raise ValueError(
+                    "retained observation does not match its request or path"
+                )
+            records.append(observation)
+        return records
 
     def observe(self, request, observation, *, ancestor, repair=None):
         request = valid_request(request)
@@ -183,8 +205,7 @@ class Ledger:
         if not set(observation["checks"]) <= set(request["checks"]):
             raise ValueError("observation contains an unrequested check")
 
-        run, attempt = observation["run"], observation["attempt"]
-        Attempt(run, attempt)
+        Attempt(observation["run"], observation["attempt"])
         observation = observation | {
             "clears": [],
             "request": request["id"],
@@ -193,38 +214,34 @@ class Ledger:
         if repair:
             if not revision(repair) or not ancestor(repair, tested):
                 raise ValueError("tested source does not contain the named repair")
+            observation["repair"] = repair
+            previous = [
+                record
+                for record in self.observations()
+                if record | {"clears": []} == observation
+            ]
+            if previous:
+                return self.observation_path(request, previous[0])
             failures = self.status(utc(observation["observed_at"]))["hold"]
             observation["clears"] = sorted(
                 item["id"]
                 for item in failures
-                if repairs(item, observation, repair, ancestor)
+                if (
+                    repairs(item, observation, repair, ancestor)
+                    and order(item) < order(observation)
+                )
             )
             if not observation["clears"]:
-                # An exact replay must preserve the original clearing references.
-                previous = [
-                    record["clears"]
-                    for record in self.observations()
-                    if record["request"] == request["id"]
-                    and record["run"] == run
-                    and record["attempt"] == attempt
-                    and record.get("repair") == repair
-                ]
-                if len(previous) != 1:
-                    raise ValueError(
-                        "attempt does not verify a repair of an active failure"
-                    )
-                observation["clears"] = previous[0]
-            observation["repair"] = repair
+                raise ValueError(
+                    "attempt does not verify a repair of an active failure"
+                )
 
-        path = self.directory(request) / f"run-{run}-{attempt}-{key(observation)}.json"
+        path = self.observation_path(request, observation)
         self.filesystem.write_once(path, canonical(observation))
         return path
 
     def status(self, now):
         observations = self.observations()
-        cleared = {
-            item for observation in observations for item in observation["clears"]
-        }
         holds = {}
         queue = []
         for request in self.requests():
@@ -234,13 +251,7 @@ class Ledger:
                 if (observation["story"], observation["request"])
                 == (request["story"], request["id"])
             ]
-            records.sort(
-                key=lambda item: (
-                    item["run"],
-                    item["attempt"],
-                    utc(item["observed_at"]),
-                )
-            )
+            records.sort(key=order)
             pending = []
             for selector in request["checks"]:
                 results = [
@@ -252,10 +263,14 @@ class Ledger:
                     if result["state"] != "failure":
                         continue
                     id_ = key(
-                        [record["run"], record["attempt"], selector, result["tests"]]
+                        [
+                            record["run"],
+                            record["attempt"],
+                            record["tested"],
+                            selector,
+                            result["tests"],
+                        ]
                     )
-                    if id_ in cleared:
-                        continue
                     hold = holds.setdefault(
                         id_,
                         {
@@ -263,6 +278,7 @@ class Ledger:
                             "source": record["tested"],
                             "run": record["run"],
                             "attempt": record["attempt"],
+                            "observed_at": record["observed_at"],
                             "check": selector,
                             "tests": result["tests"],
                             "stories": [],
@@ -293,14 +309,39 @@ class Ledger:
                         "checks": pending,
                     }
                 )
-        return {"hold": list(holds.values()), "queue": queue}
+        for observation in observations:
+            for id_ in observation["clears"]:
+                item = holds.get(id_)
+                if (
+                    item is None
+                    or order(observation) <= order(item)
+                    or not repaired_tests(item, observation)
+                    or item["source"] == observation["repair"]
+                ):
+                    raise ValueError(
+                        "retained clearing does not match a verified failure"
+                    )
+        cleared = {id_ for record in observations for id_ in record["clears"]}
+        return {
+            "hold": [item for id_, item in holds.items() if id_ not in cleared],
+            "queue": queue,
+        }
+
+
+def order(observation):
+    return utc(observation["observed_at"]), observation["run"], observation["attempt"]
+
+
+def repaired_tests(item, observation):
+    result = observation["checks"].get(item["check"], {})
+    return result.get("state") == "success" and set(item["tests"]) <= set(
+        result.get("tests", ())
+    )
 
 
 def repairs(item, observation, repair, ancestor):
-    result = observation["checks"].get(item["check"], {})
     return (
-        result.get("state") == "success"
-        and set(item["tests"]) <= set(result.get("tests", ()))
+        repaired_tests(item, observation)
         and item["source"] != repair
         and ancestor(item["source"], repair)
     )
@@ -326,25 +367,27 @@ def inspect_jobs(jobs, selectors, report):
         conclusion = steps[0]["conclusion"] if steps else None
         if conclusion in (None, "skipped", "cancelled"):
             result = {"state": "pending"}
-        elif conclusion == "success" and member is None:
-            result = {"state": "success"}
         elif conclusion in {"success", "failure"} and member:
             result = report(selector) or {"state": "infrastructure"}
             if result["state"] != conclusion:
                 result = {"state": "infrastructure"}
         else:
             result = {"state": "infrastructure"}
-        if (
-            matching
-            and matching[0]["conclusion"]
-            in {
+        if matching and result["state"] == "pending":
+            job = matching[0]
+            test_steps = {
+                step for name, step, _, _ in CHECKS.values() if name == job_name
+            }
+            failed_setup = any(
+                step["conclusion"] == "failure" and step["name"] not in test_steps
+                for step in job["steps"]
+            )
+            if failed_setup or job["conclusion"] in {
                 "timed_out",
                 "startup_failure",
                 "action_required",
-            }
-            and result["state"] == "pending"
-        ):
-            result = {"state": "infrastructure"}
+            }:
+                result = {"state": "infrastructure"}
         checks[selector] = result
     return checks
 
@@ -374,12 +417,28 @@ def pytest_result(raw):
     return None
 
 
+def windows_observer_result(raw, tested):
+    report = json.loads(raw)
+    if (
+        report["schema"] != "aitm.windows-git-processes/v1"
+        or report.get("source", {}).get("commit") != tested
+    ):
+        return None
+    tests = report.get("ntfs_tests")
+    if report["status"] == "calibrated":
+        return tests if tests and tests["state"] == "success" else {"state": "success"}
+    if tests and tests["state"] == "failure" and tests["tests"]:
+        return tests
+    return None
+
+
 class Sweep:
     """Read one explicitly selected attempt through existing Actions custody."""
 
     def __init__(self, transport):
         self.transport = transport
         self.reads = ActionsReads(transport, REPOSITORY_ID)
+        self.comparisons = {}
 
     def data(self, route):
         return json.loads(self.transport.rest(route))
@@ -387,11 +446,41 @@ class Sweep:
     def ancestor(self, base, head):
         if not revision(base) or not revision(head):
             raise ValueError("comparison requires complete Git object IDs")
-        comparison = self.data(f"compare/{base}...{head}?per_page=1")
-        return (
-            comparison["status"] in {"ahead", "identical"}
-            and comparison["merge_base_commit"]["sha"] == base
+        pair = base, head
+        if pair not in self.comparisons:
+            comparison = self.data(f"compare/{base}...{head}?per_page=1")
+            self.comparisons[pair] = (
+                comparison["status"] in {"ahead", "identical"}
+                and comparison["merge_base_commit"]["sha"] == base
+            )
+        return self.comparisons[pair]
+
+    def recent(self, earliest):
+        query = urlencode(
+            {
+                "branch": "trunk",
+                "created": f">={utc(earliest).date().isoformat()}",
+                "per_page": 100,
+            }
         )
+        route = f"actions/workflows/{WORKFLOW_ID}/runs?{query}"
+        pages = self.transport.rest_pages(route, repository_id=REPOSITORY_ID)
+        runs = [run for page in pages for run in page["workflow_runs"]]
+        if (
+            not pages
+            or len(runs) != pages[0]["total_count"]
+            or len({run["id"] for run in runs}) != len(runs)
+        ):
+            raise ValueError("native sweep run history is incomplete")
+        attempts = []
+        for run in runs:
+            latest = Attempt(run["id"], run["run_attempt"])
+            last = latest.number if run["status"] == "completed" else latest.number - 1
+            for number in range(1, last + 1):
+                attempts.append(
+                    (Attempt(latest.run, number), run["head_sha"], run["created_at"])
+                )
+        return attempts
 
     def artifact_report(self, attempt, tested, selector):
         _, _, prefix, member = CHECKS[selector]
@@ -438,7 +527,12 @@ class Sweep:
                 return None
             if len(matches) != 1 or matches[0].file_size > MAX_ARTIFACT:
                 raise ValueError("invalid native report ZIP member")
-            result = pytest_result(archive.read(matches[0]))
+            data = archive.read(matches[0])
+        result = (
+            windows_observer_result(data, tested)
+            if selector == "windows-observer"
+            else pytest_result(data)
+        )
         if result:
             return result | {"artifact": artifact_id, "digest": digest}
         return None
@@ -493,6 +587,47 @@ class Sweep:
         }
 
 
+def refresh(ledger, sweep):
+    """Check for new completed sweeps before an operator admits ordinary work."""
+    requests = ledger.requests()
+    if not requests:
+        return []
+    latest = min(requests, key=lambda request: utc(request["registered_at"]))
+    records = ledger.observations()
+    known = {
+        (record["story"], record["request"], record["run"], record["attempt"])
+        for record in records
+        if any(
+            result["state"] in {"success", "failure"}
+            for result in record["checks"].values()
+        )
+        and all(
+            result["state"] != "infrastructure" for result in record["checks"].values()
+        )
+    }
+    warnings = []
+    for attempt, tested, created in sweep.recent(latest["registered_at"]):
+        for request in requests:
+            identity = request["story"], request["id"], attempt.run, attempt.number
+            if identity in known or utc(created) < utc(request["registered_at"]):
+                continue
+            try:
+                if sweep.ancestor(request["landed"], tested):
+                    observation = sweep.inspect(request, attempt)
+                    ledger.observe(request, observation, ancestor=sweep.ancestor)
+            except (
+                ValueError,
+                RuntimeError,
+                OSError,
+                KeyError,
+                TypeError,
+                BadZipFile,
+                ElementTree.ParseError,
+            ) as error:
+                warnings.append(f"Run {attempt.run} attempt {attempt.number}: {error}")
+    return warnings
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--planning", type=Path, required=True)
@@ -527,7 +662,21 @@ def main(argv=None):
                 request, observation, ancestor=sweep.ancestor, repair=args.repair
             )
         else:
+            warnings = []
+            if args.command == "admit":
+                try:
+                    warnings = refresh(ledger, Sweep(GhTransport.from_cli(REPOSITORY)))
+                except (
+                    ValueError,
+                    RuntimeError,
+                    OSError,
+                    KeyError,
+                    TypeError,
+                ) as error:
+                    warnings = [str(error)]
             report = ledger.status(datetime.now(UTC))
+            if warnings:
+                report["evidence_warnings"] = warnings
             print(canonical(report).decode(), end="")
             return int(args.command == "admit" and not admitted(report, args.purpose))
         print(result)

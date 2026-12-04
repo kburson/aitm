@@ -3506,3 +3506,9 @@ tools/ci/tests/test_native_validation.py::test_unrelated_source_does_not_write_a
 tools/ci/tests/test_native_validation.py::test_run_ref_mismatch_and_cancelled_attempt_never_read_test_reports	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_repair_requires_the_previously_failing_test_to_pass	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_only_digest_bound_exact_attempt_report_can_establish_failure	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_admission_rejects_orphaned_observation	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_repair_replay_requires_identical_verified_evidence	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_refresh_discovers_new_completed_attempt_before_admission	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_failed_checkout_surfaces_infrastructure_even_if_test_was_skipped	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_observed_windows_assertion_failure_is_distinct_from_calibration_failure	fast-unit	yes	yes
+tools/ci/tests/test_native_validation.py::test_refresh_discovers_prior_attempts_when_a_retry_is_still_queued	fast-unit	yes	yes

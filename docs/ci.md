@@ -314,8 +314,10 @@ Review pending infrastructure failures and requests that are still pending 24
 hours after their scheduled slot. Recover through the same sweep.
 
 Use the admission check immediately before starting or accepting ordinary
-story work, after pulling current planning and reconciling available sweep
-evidence. Exit 1 means an active verified failure holds ordinary work. A queue
+story work, after pulling current planning. Admission reads completed sweep
+attempts through the authenticated CLI and adds new observations. Publish
+them on planning before starting or accepting the story. Exit 1 means an
+active verified failure holds ordinary work. A queue
 entry by itself permits ordinary work. Repair and revalidation use their
 corresponding admission purposes. After the repair lands on trunk, reconcile a
 passing sweep with `--repair REPAIR_TRUNK_SHA`. Clearing evidence identifies

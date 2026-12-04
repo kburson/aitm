@@ -57,7 +57,12 @@ def test_historical_qualification_attempt_does_not_fulfill_routine_batch():
             ],
         },
     ]
-    observed = native.inspect_jobs(jobs, REQUEST["checks"], lambda _: None)
+
+    def report(selector):
+        assert selector == "windows-observer"
+        return {"state": "success"}
+
+    observed = native.inspect_jobs(jobs, REQUEST["checks"], report)
     assert observed == {
         "darwin-filesystem": {"state": "pending"},
         "windows-wheel": {"state": "pending"},
@@ -241,3 +246,141 @@ def test_only_digest_bound_exact_attempt_report_can_establish_failure():
     transport.body = b"x" * len(body)
     with pytest.raises(ValueError, match="digest or size"):
         sweep.artifact_report(attempt, TESTED, "darwin-filesystem")
+
+
+def test_admission_rejects_orphaned_observation(tmp_path):
+    store = native.Ledger(tmp_path)
+    receipt = store.register(REQUEST)
+    (receipt.parent / "run-1-1-wrong.json").write_bytes(
+        native.canonical(
+            {
+                "story": 957,
+                "request": "no-such-request",
+                "run": 1,
+                "attempt": 1,
+                "tested": TESTED,
+                "observed_at": "2026-12-05T00:00:00Z",
+                "checks": {},
+                "clears": [],
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        store.status(datetime(2026, 12, 5, tzinfo=UTC))
+
+
+def test_repair_replay_requires_identical_verified_evidence(tmp_path):
+    store = native.Ledger(tmp_path)
+    store.register(REQUEST)
+    test = "fs::watch"
+    repair = "b" * 40
+    failure = {
+        "run": RUN,
+        "attempt": 1,
+        "tested": TESTED,
+        "observed_at": "2026-12-04T10:00:00Z",
+        "checks": {"darwin-filesystem": {"state": "failure", "tests": [test]}},
+    }
+    verified = failure | {
+        "run": RUN + 1,
+        "tested": repair,
+        "observed_at": "2026-12-04T11:00:00Z",
+        "checks": {"darwin-filesystem": {"state": "success", "tests": [test]}},
+    }
+    store.observe(REQUEST, failure, ancestor=lambda *_: True)
+    first = store.observe(REQUEST, verified, ancestor=lambda *_: True, repair=repair)
+    replay = store.observe(REQUEST, verified, ancestor=lambda *_: True, repair=repair)
+    assert first == replay
+    unverified = verified | {"checks": {"darwin-filesystem": {"state": "pending"}}}
+    with pytest.raises(ValueError, match="does not verify"):
+        store.observe(REQUEST, unverified, ancestor=lambda *_: True, repair=repair)
+
+
+def test_refresh_discovers_new_completed_attempt_before_admission(tmp_path):
+    store = native.Ledger(tmp_path)
+    store.register(REQUEST)
+
+    class Sweep:
+        def recent(self, earliest):
+            assert earliest == REQUEST["registered_at"]
+            return [(native.Attempt(RUN, 1), TESTED, "2026-12-04T06:13:02Z")]
+
+        def ancestor(self, base, head):
+            return (base, head) == (LAND, TESTED)
+
+        def inspect(self, request, attempt):
+            assert request == REQUEST
+            return {
+                "run": attempt.run,
+                "attempt": attempt.number,
+                "tested": TESTED,
+                "observed_at": "2026-12-04T06:27:02Z",
+                "checks": {
+                    selector: {"state": "failure", "tests": ["fs::watch"]}
+                    for selector in request["checks"]
+                },
+            }
+
+    assert native.refresh(store, Sweep()) == []
+    assert len(store.observations()) == 1
+    assert not native.admitted(
+        store.status(datetime(2026, 12, 5, tzinfo=UTC)), "ordinary"
+    )
+    assert native.refresh(store, Sweep()) == []
+    assert len(store.observations()) == 1
+
+
+def test_failed_checkout_surfaces_infrastructure_even_if_test_was_skipped():
+    jobs = [
+        {
+            "name": native.MAC_JOB,
+            "conclusion": "failure",
+            "steps": [
+                {"name": "Checkout", "conclusion": "failure"},
+                {
+                    "name": native.CHECKS["darwin-filesystem"][1],
+                    "conclusion": "skipped",
+                },
+            ],
+        }
+    ]
+    assert native.inspect_jobs(jobs, ["darwin-filesystem"], lambda _: None) == {
+        "darwin-filesystem": {"state": "infrastructure"}
+    }
+
+
+def test_observed_windows_assertion_failure_is_distinct_from_calibration_failure():
+    artifact = {
+        "schema": "aitm.windows-git-processes/v1",
+        "source": {"commit": TESTED},
+        "status": "unqualified",
+    }
+    assert native.windows_observer_result(native.canonical(artifact), TESTED) is None
+    failure = {"state": "failure", "tests": ["ntfs::test_installed"]}
+    artifact["ntfs_tests"] = failure
+    assert native.windows_observer_result(native.canonical(artifact), TESTED) == failure
+    assert native.windows_observer_result(native.canonical(artifact), LAND) is None
+
+
+def test_refresh_discovers_prior_attempts_when_a_retry_is_still_queued():
+    class Transport:
+        def rest_pages(self, endpoint, *, repository_id):
+            assert endpoint.startswith(f"actions/workflows/{native.WORKFLOW_ID}/runs?")
+            assert repository_id == native.REPOSITORY_ID
+            return (
+                {
+                    "total_count": 1,
+                    "workflow_runs": [
+                        {
+                            "id": RUN,
+                            "run_attempt": 2,
+                            "head_sha": TESTED,
+                            "created_at": "2026-12-04T06:13:02Z",
+                            "status": "queued",
+                        }
+                    ],
+                },
+            )
+
+    run_info = native.Sweep(Transport()).recent(REQUEST["registered_at"])
+    assert run_info == [(native.Attempt(RUN, 1), TESTED, "2026-12-04T06:13:02Z")]
