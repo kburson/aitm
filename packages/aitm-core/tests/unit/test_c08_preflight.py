@@ -1,6 +1,7 @@
 """Check C08's policy and mutation boundary independently of the Git transport."""
 
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -275,13 +276,18 @@ def test_cached_refresh_does_not_call_the_registered_transport(monkeypatch):
         ),
     ],
 )
-def test_installation_coordinates_refuse_ambiguous_or_unowned_input(raw, message):
-    descriptor = SimpleNamespace(read_bytes=lambda: raw)
+def test_installation_coordinates_refuse_ambiguous_or_unowned_input(
+    raw, message, monkeypatch
+):
+    descriptor = Path("/fixture/invalid-installation.json")
+    monkeypatch.setattr(
+        services, "STATE_FILESYSTEM", SimpleNamespace(read=lambda path: raw)
+    )
     with pytest.raises(ValueError, match=message):
         services.load_installation(object(), object(), descriptor)
 
 
-def test_installed_policy_uses_c07_coordinates_and_preserves_anchor():
+def test_installed_policy_uses_c07_coordinates_and_preserves_anchor(monkeypatch):
     repo = SimpleNamespace(
         ref="refs/heads/planning",
         validate_ref_name=lambda ref: None,
@@ -294,15 +300,21 @@ def test_installed_policy_uses_c07_coordinates_and_preserves_anchor():
         planning_remote="planning-remote",
         root_commit="a" * 40,
     )
-    descriptor = SimpleNamespace(
-        read_bytes=lambda: (
+    descriptor = Path("/fixture/explicit-installation.json")
+    reads = []
+
+    def read(path):
+        reads.append(path)
+        return (
             b'{"code_repository":"code","planning_repository":"store",'
             b'"bootstrap_source":"explicit","code_remote":"code-remote",'
             b'"code_remote_ref":"refs/heads/main","issuer":{"backlog":"local",'
             b'"backlog_repository":"fixture-issues","numbering_namespace":"fixture"}}'
         )
-    )
+
+    monkeypatch.setattr(services, "STATE_FILESYSTEM", SimpleNamespace(read=read))
     bound = services.load_installation(repo, store, descriptor)
+    assert reads == [descriptor]
     assert bound.store is store
     assert bound.repository is repo and bound.bootstrap_source == "explicit"
     assert bound.routing.trunk == "code-remote/main"
