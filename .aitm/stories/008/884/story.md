@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 884
 title: "[External adapters C05 follow-up] Route workspace branch claims through selected Git adapters"
 kind: "story"
-state: "backlog"
+state: "dev"
 issue: "https://github.com/kburson/aitm/issues/884"
 parent: 695
 children: []

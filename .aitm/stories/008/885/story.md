@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 885
 title: "[External adapters C04 follow-up] Qualify the approved Linux-first Git roster"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/885"
 parent: 694
 children: []

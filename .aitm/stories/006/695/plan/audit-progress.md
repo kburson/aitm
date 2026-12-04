@@ -58,3 +58,14 @@ measured zero workflow Git starts across 4,899 tests. The signed #881
 candidate matched the prior Core roster at 1,891 unit and 29 integration
 tests (1.51% integration). C05 still needs final matched suite receipts,
 ownership and baseline retirement, and C04 closure.
+
+
+PR #883 delivered #880 on exact trunk
+`e380685432f61848e1a0691d2e3443f2a7e49633`. The policy retains
+234 legacy rows: 87 Git, 138 filesystem, and nine process. The exact
+signed candidate observed 1,892 Core unit and 29 Core integration
+nodes (1.51% integration). [Exact Core CI](https://github.com/kburson/aitm/actions/runs/47277180941) ·
+[Delivery sign-off](../../../008/880/retro/delivery.md)
+
+[Workspace branch claim follow-up #884](https://github.com/kburson/aitm/issues/884)
+owns the verified validation, object kind, and atomic ref mutation bypasses.
