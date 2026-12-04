@@ -1,0 +1,198 @@
+name: Publish code coverage
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [trunk]
+
+permissions: {}
+
+env:
+  SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+  SOURCE_RUN: ${{ github.event.workflow_run.id }}
+  SOURCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+  PYTHON_VERSION: '3.13.9'
+  UV_VERSION: '0.10.6'
+
+jobs:
+  measure:
+    name: Measure ${{ matrix.component }} coverage
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.workflow_id == 412848571 &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'trunk' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [core, tooling]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Prepare exact source and branch coverage
+        env:
+          COMPONENT: ${{ matrix.component }}
+          CHECKED_OUT: ${{ steps.source.outputs.commit }}
+        run: |
+          test "$CHECKED_OUT" = "$SOURCE_SHA"
+          out="$RUNNER_TEMP/coverage-measurement"
+          mkdir "$out"
+          {
+            printf '%s\n' '[run]' 'branch = True' 'parallel = True' 'relative_files = True'
+            if [[ "$COMPONENT" == core ]]; then
+              printf '%s\n' 'source = packages/aitm-core/src/aitm_core'
+            else
+              printf '%s\n' 'patch = subprocess' 'source = tools/board_sync, tools/story_dashboard' \
+                'omit = */tests/*, */file-lint/tests/*'
+            fi
+            printf '%s\n' '[report]' 'include_namespace_packages = True'
+          } > "$out/coveragerc"
+          printf 'COVERAGE_FILE=%s\nCOVERAGE_RCFILE=%s\n' "$out/.coverage" "$out/coveragerc" >> "$GITHUB_ENV"
+      - name: Measure Core unit tests
+        if: matrix.component == 'core'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          uv run --locked --package aitm-core --with coverage==7.17.2 python -m coverage run -m pytest \
+            -q -c packages/aitm-core/pyproject.toml --rootdir . packages/aitm-core/tests/unit
+          uv run --locked --package aitm-core --with coverage==7.17.2 python -m coverage json \
+            -o "$RUNNER_TEMP/coverage-measurement/coverage.json"
+      - name: Verify Core developer tooling without instrumentation
+        if: matrix.component == 'core'
+        run: |
+          uv run --locked --no-editable --package aitm-core python -m pytest -q packages/aitm-core/tests_tooling
+      - name: Measure board and dashboard tooling tests
+        if: matrix.component == 'tooling'
+        env:
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/tools/ci
+        run: |
+          uv run --project packages/aitm-usage --locked python -m coverage run -m pytest -q \
+            tools/board_sync/tests tools/story_dashboard/tests
+          uv run --project packages/aitm-usage --locked python -m coverage json \
+            -o "$RUNNER_TEMP/coverage-measurement/coverage.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measured-${{ matrix.component }}-${{ github.event.workflow_run.head_sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage-measurement/coverage.json
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: Build and archive the HTML coverage report
+    needs: measure
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: aitm-ci-python-a${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/coverage-input/usage
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: measured-core-${{ github.event.workflow_run.head_sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage-input/core
+          digest-mismatch: error
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: measured-tooling-${{ github.event.workflow_run.head_sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage-input/tooling
+          digest-mismatch: error
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Render the complete public report
+        env:
+          CHECKED_OUT: ${{ steps.source.outputs.commit }}
+        run: |
+          test "$CHECKED_OUT" = "$SOURCE_SHA"
+          inputs="$RUNNER_TEMP/coverage-input"
+          git ls-files -z > "$inputs/inventory"
+          jq -e '.mode == "full" and .source == "push"' "$inputs/usage/selection.json"
+          jq -e '.os == "Linux"' "$inputs/usage/capability.json"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs"
+          uv run --no-project --python "$PYTHON_VERSION" python -m tools.ci.coverage_site \
+            --root "$GITHUB_WORKSPACE" --output "$RUNNER_TEMP/coverage-site" --inventory "$inputs/inventory" \
+            --sha "$SOURCE_SHA" --run-url "$run_url/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
+            --source-run-url "$run_url/$SOURCE_RUN/attempts/$SOURCE_ATTEMPT" \
+            --core "$inputs/core/coverage.json" --usage "$inputs/usage/product-coverage.json" \
+            --tooling "$inputs/usage/helper-coverage.json" "$inputs/tooling/coverage.json"
+          size=$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)
+          printf 'Coverage site for %s weighs %s KiB.\n' "$SOURCE_SHA" "$size" >> "$GITHUB_STEP_SUMMARY"
+          test "$size" -lt 976562
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-site-${{ github.event.workflow_run.head_sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage-site
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: github-pages-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage-site
+
+  deploy:
+    name: Refresh GitHub Pages
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: coverage-pages-production
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: latest
+        with:
+          ref: refs/heads/trunk
+          sparse-checkout: .github
+          persist-credentials: false
+      - name: Skip a superseded report inside the deployment queue
+        id: current
+        env:
+          CURRENT_TRUNK: ${{ steps.latest.outputs.commit }}
+        run: |
+          test -n "$CURRENT_TRUNK"
+          if [[ "$CURRENT_TRUNK" == "$SOURCE_SHA" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            printf 'Skipped %s because trunk is %s. The HTML remains available as a run artifact.\n' \
+              "$SOURCE_SHA" "$CURRENT_TRUNK" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - id: pages
+        if: steps.current.outputs.publish == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-a${{ github.run_attempt }}
