@@ -58,3 +58,6 @@ applies to routine delivery. Required exact qualification claims,
 including the C04 process limits and the C06 support matrix, use their
 own evidenced acceptance. Track unavailable or deferred qualification
 explicitly.
+
+[Toolkit story #879](https://github.com/kburson/aitm/issues/879) tracks
+implementation of deferred receipts, story admission, and recovery.

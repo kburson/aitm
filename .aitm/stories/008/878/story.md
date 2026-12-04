@@ -7,7 +7,7 @@ state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/878"
 parent: 694
 children: []
-blocking: [694, 877]
+blocking: [694, 877, 879]
 blocked-by: []
 created: "2026-12-04T03:51:29Z"
 updated: "2026-12-04T03:51:29Z"
