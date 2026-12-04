@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 957
 title: "[External adapters C05 follow-up] Select Git for transformation object materialization"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/957"
 parent: 695
 children: []
