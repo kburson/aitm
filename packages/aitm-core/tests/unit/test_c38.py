@@ -245,6 +245,7 @@ class ReviewStore:
     """Seed exact workflow inputs and retain the production operation's writes."""
 
     validate_ref_name = Repository.validate_ref_name
+    common_directory = Repository.common_directory
 
     ref = PLANNING
 

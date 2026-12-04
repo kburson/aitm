@@ -51,7 +51,7 @@ class Receipts:
 @pytest.fixture
 def selected_workspace(tmp_path):
     receipts = Receipts()
-    repository = SimpleNamespace(_git=Mock(return_value=bytes(tmp_path)))
+    repository = SimpleNamespace(common_directory=Mock(return_value=tmp_path))
     installation = SimpleNamespace(repository=repository)
     working = SimpleNamespace(materialize=Mock())
     workspace = Workspace(installation, filesystem=working, sync_receipts=receipts)

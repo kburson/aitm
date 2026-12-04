@@ -32,6 +32,7 @@ class DraftObjects:
     """Pin a Git tree, its documents, and the origins of retained receipts."""
 
     validate_ref_name = Repository.validate_ref_name
+    common_directory = Repository.common_directory
 
     ref = PLANNING
     snapshot = Snapshot("fixture-store", "1" * 40, "2" * 40)

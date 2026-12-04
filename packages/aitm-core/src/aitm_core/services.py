@@ -5,7 +5,6 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from json import dumps, loads
-from os import fsdecode
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -803,10 +802,7 @@ def load_installation(
     from aitm_core.store.installation import Installation
 
     if descriptor is None:
-        common = repository._git(
-            "rev-parse", "--path-format=absolute", "--git-common-dir"
-        ).removesuffix(b"\n")
-        descriptor = Path(fsdecode(common)) / "aitm" / "installation.json"
+        descriptor = repository.common_directory() / "aitm" / "installation.json"
     settings = loads(
         STATE_FILESYSTEM.read(descriptor), object_pairs_hook=_unique_coordinates
     )

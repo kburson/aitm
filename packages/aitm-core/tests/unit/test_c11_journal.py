@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from aitm_core.setup import journal as journal_module
 from aitm_core.setup.journal import BootstrapProposal, prepare_file
+from aitm_core.store.objects import Repository
 
 
 @pytest.fixture
@@ -52,7 +53,10 @@ def test_proposal_round_trip_keeps_exact_bytes_and_coordinates(journal, monkeypa
         files[path] = data
 
     filesystem = SimpleNamespace(read=files.__getitem__, replace=replace)
-    repository = SimpleNamespace(_git=git)
+    runtime = SimpleNamespace(_git=git)
+    repository = SimpleNamespace(
+        common_directory=lambda: Repository.common_directory(runtime)
+    )
     monkeypatch.setattr(journal_module, "STATE_FILESYSTEM", filesystem)
     journal_module.record_proposal(repository, proposal)
 

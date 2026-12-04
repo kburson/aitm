@@ -1,6 +1,5 @@
 """Durable bootstrap proposals in the clone's common Git directory."""
 
-from os import fsdecode
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -38,8 +37,7 @@ class BootstrapProposal(BaseModel):
 
 
 def state_directory(repository: Repository) -> Path:
-    common = repository._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    return Path(fsdecode(common.removesuffix(b"\n"))) / "aitm"
+    return repository.common_directory() / "aitm"
 
 
 def read_proposal(repository: Repository) -> BootstrapProposal | None:

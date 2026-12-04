@@ -53,10 +53,7 @@ class GitRefAdapter:
     def common_directory(self, target: RefIdentity) -> Path:
         """Validate the literal target before resolving its clone-common directory."""
         self.repository._git("check-ref-format", target.name)
-        common = self.repository._git(
-            "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
-        return Path(os.fsdecode(common.removesuffix(b"\n")))
+        return self.repository.common_directory()
 
     def worktrees(self) -> tuple[Worktree, ...]:
         raw = self.repository._git("worktree", "list", "--porcelain", "-z")
