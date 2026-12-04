@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 953
 title: "[External adapters C05 follow-up] Select supervisor lease and cleanup filesystem operations"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/953"
 parent: 695
 children: []
