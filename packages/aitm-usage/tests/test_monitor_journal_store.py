@@ -673,21 +673,23 @@ def _assert_native_competing_store_preserved(registry, writer, monkeypatch):
 
 def test_genesis_refuses_a_replaced_staging_database(tmp_path, monkeypatch):
     registry = Registry(tmp_path / "monitor")
-    open_file = os.open
+    filesystem = host_fs.private_filesystem
+    create = filesystem.create_file_at
 
-    def replace_staged_database(path, flags, mode=0o777, *, dir_fd=None):
-        fd = open_file(path, flags, mode, dir_fd=dir_fd)
-        if path == "journal.sqlite3" and flags & os.O_EXCL:
-            os.rename(path, "replaced", src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
-            replacement = open_file(path, flags, mode, dir_fd=dir_fd)
-            os.close(replacement)
+    def replace_staged_database(directory, name, *, mode=0o600):
+        fd = create(directory, name, mode=mode)
+        if name == "journal.sqlite3":
+            os.rename(name, "replaced", src_dir_fd=directory, dst_dir_fd=directory)
+            filesystem.close(create(directory, name, mode=mode))
         return fd
 
     with registry.writer() as writer:
         writer.source_evidence()
         with monkeypatch.context() as patch:
-            patch.setattr(os, "open", replace_staged_database)
-            with pytest.raises(LedgerError):
+            patch.setattr(filesystem, "create_file_at", replace_staged_database)
+            with pytest.raises(
+                LedgerError, match="Staged routing journal database changed"
+            ):
                 journal.JournalStore(writer)
         assert not _directory(registry).exists()
         _assert_native_competing_store_preserved(registry, writer, monkeypatch)

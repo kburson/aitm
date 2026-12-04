@@ -256,20 +256,18 @@ def _open(database: Path, *, write: bool) -> Iterator[sqlite3.Connection]:
 
 def _initialize_database(staging: _PinnedPath, key_id: str) -> _StoreIdentity:
     database = staging.path / _DATABASE
-    fd = os.open(
-        _DATABASE,
-        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-        0o600,
-        dir_fd=staging.fd,
+    filesystem = (
+        host_fs.private_filesystem if staging.filesystem is None else staging.filesystem
     )
+    fd = filesystem.create_file_at(staging.fd, _DATABASE)
     try:
-        os.fchmod(fd, 0o600)
-        info = os.fstat(fd)
-        _private(info)
-        _check_acl(fd)
+        filesystem.enforce_file_mode(fd)
+        info = filesystem.descriptor_info(fd)
+        _private(info, filesystem=staging.filesystem)
+        _check_acl(fd, filesystem=staging.filesystem)
         created = _path_id(info)
     finally:
-        os.close(fd)
+        filesystem.close(fd)
     staging.check()
     if _file_identity(database) != created:
         raise LedgerError("Staged routing journal database changed")
