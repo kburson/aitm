@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 695
 title: "[External adapters C05] Reconcile integration topology and retire the legacy bypass baseline"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/695"
 parent: 642
 children: [841, 842, 847, 849, 855, 861, 865, 870, 871, 880, 884, 888, 890, 892, 894, 896, 898, 900, 902, 904, 906, 908, 910, 912, 914, 916, 918, 919, 921, 924, 926, 928, 930, 931, 934, 936, 937, 938, 940, 941, 943, 945, 947, 948, 950, 951, 953, 954, 955, 957, 958, 960, 961, 962, 964, 965, 966, 968, 969, 970, 971, 973, 974, 975, 976, 978, 979, 980, 982, 983, 985, 986, 987, 989, 990, 991, 992, 994, 995, 996]
