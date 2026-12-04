@@ -164,6 +164,9 @@ class CategoryReceiptFilesystem:
     def write(self, path: Path, contents: bytes) -> None:
         path.write_bytes(contents)
 
+    def write_selection(self, path: Path, contents: str) -> None:
+        path.write_text(contents, encoding="utf-8")
+
     def worker_directories(self, output: Path) -> set[str]:
         return {folder.name for folder in output.iterdir() if folder.is_dir()}
 
@@ -452,7 +455,7 @@ def run_worker(repository, scratch, short_scratch, output, plan, lane):
             argument = PROFILES[profile]
         else:
             selection = output / f"{profile}.ids"
-            selection.write_text("\n".join(nodes) + "\n", encoding="utf-8")
+            receipt_filesystem.write_selection(selection, "\n".join(nodes) + "\n")
             argument = "@" + str(selection)
         pytest_profile(target, temp, env, output, profile, argument)
     require(
@@ -547,7 +550,7 @@ def sweep(
             "host": host,
             "lanes": lanes,
         }
-        (output / "plan.json").write_bytes(encoded(plan))
+        receipt_filesystem.write(output / "plan.json", encoded(plan))
         workers = tuple(
             WorkerInvocation(
                 output / f"{lane}.log",
@@ -603,9 +606,9 @@ def main():
                 not output.is_relative_to(repository),
                 "output must be outside the source checkout",
             )
-            output.mkdir(mode=0o700)
+            scratch_filesystem.create(output)
             result = sweep(repository, output, serial=args.serial)
-            (output / "result.json").write_bytes(encoded(result))
+            receipt_filesystem.write(output / "result.json", encoded(result))
             print(
                 f"Passed full sweep of {result['tested']} tests. Receipts at {output}."
             )
