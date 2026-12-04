@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 992
 title: "[External adapters C05 follow-up] Select Git for retained provider records"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/992"
 parent: 695
 children: []
