@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import secrets
-import signal
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -15,6 +14,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+from tools.ci.category_worker_runtime import (
+    NativeWorkerSupervisor,
+    WorkerInvocation,
+    WorkerSupervisor,
+)
 from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
 PROFILES = {
@@ -233,31 +237,6 @@ def environment():
     }
 
 
-def supervise(commands, *, cwd, environment):
-    processes = []
-    original = signal.signal(signal.SIGINT, signal.default_int_handler)
-    try:
-        for log, command in commands.items():
-            with log.open("wb") as out:
-                process = subprocess.Popen(
-                    command,
-                    cwd=cwd,
-                    env=environment,
-                    stdout=out,
-                    stderr=subprocess.STDOUT,
-                    start_new_session=True,
-                )
-            processes.append((log, process))
-        failed = [str(log) for log, process in processes if process.wait()]
-        require(not failed, "worker failed; see " + ", ".join(failed))
-    finally:
-        for _, process in processes:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait()
-        signal.signal(signal.SIGINT, original)
-
-
 def git(repository, *args):
     return subprocess.check_output(
         ["git", "-C", repository, *args], env=environment(), text=True
@@ -455,7 +434,11 @@ def collect_profiles(repository, source, scratch, short_scratch):
     return collections
 
 
-def sweep(repository, output, *, serial=False):
+def sweep(
+    repository, output, *, serial=False, supervisor: WorkerSupervisor | None = None
+):
+    if supervisor is None:
+        supervisor = NativeWorkerSupervisor(sys.executable)
     source = identity(repository)
     host = sys.platform
     with isolated_roots() as (scratch, short_scratch):
@@ -472,22 +455,25 @@ def sweep(repository, output, *, serial=False):
             "lanes": lanes,
         }
         (output / "plan.json").write_bytes(encoded(plan))
-        commands = {
-            output / f"{lane}.log": [
-                sys.executable,
-                "-m",
-                "tools.ci.category_sweep",
-                "worker",
-                str(repository),
-                str(scratch),
-                str(short_scratch),
-                str(output),
-                lane,
-            ]
+        workers = tuple(
+            WorkerInvocation(
+                output / f"{lane}.log",
+                (
+                    "-m",
+                    "tools.ci.category_sweep",
+                    "worker",
+                    str(repository),
+                    str(scratch),
+                    str(short_scratch),
+                    str(output),
+                    lane,
+                ),
+            )
             for lane, profiles in lanes.items()
             if profiles
-        }
-        supervise(commands, cwd=repository, environment=environment())
+        )
+        failed = supervisor.run(workers, cwd=repository, environment=environment())
+        require(not failed, "worker failed; see " + ", ".join(map(str, failed)))
     return verify(plan, output)
 
 

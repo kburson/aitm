@@ -2,6 +2,7 @@ import json
 import os
 import signal
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from subprocess import CalledProcessError
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ import pytest
 
 from tools.ci import category_sweep as sweep
 from tools.ci import coverage_runtime, product_shards
+from tools.ci.category_worker_runtime import NativeWorkerSupervisor, WorkerInvocation
 
 UNIT = "packages/aitm-usage/tests/test_fixture.py::test_unit"
 SYSTEM = "packages/aitm-usage/tests/test_fixture.py::test_system"
@@ -341,29 +343,64 @@ def test_reconciliation_requires_exact_worker_and_run_binding(tmp_path):
         sweep.verify(plan, tmp_path, require_children=False)
 
 
+def test_category_sweep_routes_nonempty_workers_through_selected_supervisor(
+    tmp_path, monkeypatch
+):
+    repository = tmp_path / "repo"
+    output = tmp_path / "output"
+    output.mkdir()
+    scratch = tmp_path / "scratch"
+    short_scratch = tmp_path / "short"
+    source = {"commit": "commit", "tree": "tree"}
+    monkeypatch.setattr(sweep, "identity", lambda _: source)
+    monkeypatch.setattr(
+        sweep, "isolated_roots", lambda: nullcontext((scratch, short_scratch))
+    )
+    monkeypatch.setattr(sweep, "read_catalog", lambda *_: {UNIT: "fast-unit"})
+    monkeypatch.setattr(sweep, "collect_profiles", lambda *_: {"product": [UNIT]})
+    monkeypatch.setattr(sweep, "environment", lambda: {"FIXTURE": "worker"})
+
+    class FakeSupervisor:
+        def run(self, workers, *, cwd, environment):
+            assert cwd == repository
+            assert environment == {"FIXTURE": "worker"}
+            (worker,) = workers
+            assert worker.log == output / "fast-unit.log"
+            assert worker.arguments == (
+                "-m",
+                "tools.ci.category_sweep",
+                "worker",
+                str(repository),
+                str(scratch),
+                str(short_scratch),
+                str(output),
+                "fast-unit",
+            )
+            return (worker.log,)
+
+    with pytest.raises(sweep.Refusal, match=r"worker failed; see .*/fast-unit[.]log"):
+        sweep.sweep(repository, output, supervisor=FakeSupervisor())
+
+
 def test_worker_preserves_default_sigint_in_the_service_process(tmp_path):
     log = tmp_path / "signal.log"
-    sweep.supervise(
-        {
-            log: [
-                sys.executable,
-                "-c",
-                "import signal; assert signal.getsignal(signal.SIGINT) == signal.default_int_handler",
-            ]
-        },
-        cwd=tmp_path,
-        environment=os.environ.copy(),
+    runtime = NativeWorkerSupervisor(sys.executable)
+    worker = WorkerInvocation(
+        log,
+        (
+            "-c",
+            "import signal; assert signal.getsignal(signal.SIGINT) == signal.default_int_handler",
+        ),
     )
+    assert runtime.run((worker,), cwd=tmp_path, environment=os.environ.copy()) == ()
     assert signal.getsignal(signal.SIGINT) != signal.SIG_IGN
 
 
 def test_supervisor_surfaces_real_child_failure(tmp_path):
-    with pytest.raises(sweep.Refusal, match="failed"):
-        sweep.supervise(
-            {tmp_path / "red.log": [sys.executable, "-c", "raise SystemExit(1)"]},
-            cwd=tmp_path,
-            environment=dict(os.environ),
-        )
+    runtime = NativeWorkerSupervisor(sys.executable)
+    log = tmp_path / "red.log"
+    worker = WorkerInvocation(log, ("-c", "raise SystemExit(1)"))
+    assert runtime.run((worker,), cwd=tmp_path, environment=dict(os.environ)) == (log,)
 
 
 def test_unit_floor_counts_both_unit_lanes_at_exact_boundary():
