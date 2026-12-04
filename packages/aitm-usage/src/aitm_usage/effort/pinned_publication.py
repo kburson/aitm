@@ -13,6 +13,7 @@ from .pinned_report import canonical, report_path, validate_envelope
 from .session_publication import (
     _MAX_PUSHES,
     _PLANNING,
+    GitReceiptPublisher,
     PublicationHold,
     _git,
     _PlanningTree,
@@ -33,27 +34,6 @@ def _utc(value: str) -> datetime:
     if not isinstance(value, str) or not _TIMESTAMP.fullmatch(value):
         raise ValueError("Expected a UTC timestamp")
     return datetime.fromisoformat(value)
-
-
-def _remote_tip(repository: Path, remote: str, fetch_ref: str) -> str | None:
-    _require_remote(repository, remote)
-    fetch = _git(
-        repository,
-        "fetch",
-        "--no-tags",
-        "--no-write-fetch-head",
-        "--no-auto-maintenance",
-        "--refmap=",
-        "origin",
-        f"{_PLANNING}:{fetch_ref}",
-    )
-    if fetch.returncode:
-        return None
-    return (
-        _read(repository, "rev-parse", "--verify", f"{fetch_ref}^{{commit}}")
-        .decode("ascii")
-        .strip()
-    )
 
 
 def _story_root(story: int) -> str:
@@ -160,6 +140,7 @@ def publish_pinned_report(
     story = report["manifest"]["story"]
     report_id = report["report_id"]
     path = report_path(story, report_id)
+    git = GitReceiptPublisher(repository)
     fetch_ref = f"refs/aitm/pinned-report-publication/{uuid4().hex}"
     try:
         with tempfile.TemporaryDirectory(
@@ -167,7 +148,7 @@ def publish_pinned_report(
         ) as directory:
             index = Path(directory) / "index"
             for attempt in range(_MAX_PUSHES + 1):
-                tip = _remote_tip(repository, authorized_remote, fetch_ref)
+                tip = git.fetch_report_tip(authorized_remote, fetch_ref)
                 if tip is None:
                     continue
                 _require_ancestor(
@@ -206,7 +187,7 @@ def publish_pinned_report(
             "Planning report publication remains unverified after bounded retries"
         )
     finally:
-        _git(repository, "update-ref", "-d", fetch_ref)
+        git.remove_report_fetch_ref(fetch_ref)
 
 
 def _registration_exists(tree: _PlanningTree, story: int, data: dict) -> bool:
@@ -297,9 +278,10 @@ def prepare_report_registration(
         "cutoff_utc": cutoff,
         "rate_sha256": manifest["rate_sha256"],
     }
+    git = GitReceiptPublisher(repository)
     fetch_ref = f"refs/aitm/pinned-report-publication/{uuid4().hex}"
     try:
-        tip = _remote_tip(repository, authorized_remote, fetch_ref)
+        tip = git.fetch_report_tip(authorized_remote, fetch_ref)
         if tip is None:
             raise PublicationHold("Cannot verify planning report registration readback")
         _require_ancestor(repository, manifest["planning_commit"], tip)
@@ -328,4 +310,4 @@ def prepare_report_registration(
             "data": data,
         }
     finally:
-        _git(repository, "update-ref", "-d", fetch_ref)
+        git.remove_report_fetch_ref(fetch_ref)
