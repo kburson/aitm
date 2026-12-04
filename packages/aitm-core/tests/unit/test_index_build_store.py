@@ -53,19 +53,10 @@ def tree_view(monkeypatch):
             {path: SimpleNamespace(oid=oid) for path, oid in entries.items()},
         )
 
-        def git(*args):
-            assert diff is not None, args
+        def changed_paths(before, after):
+            assert diff is not None, (before, after)
             previous, result = diff
-            assert args == (
-                "diff-tree",
-                "-r",
-                "--no-commit-id",
-                "--name-only",
-                "--no-renames",
-                "-z",
-                previous,
-                snapshot.tree,
-            )
+            assert (before, after) == (previous, snapshot.tree)
             if isinstance(result, GitCommandError):
                 raise result
             return result
@@ -79,7 +70,7 @@ def tree_view(monkeypatch):
             assert sorted(paths) == sorted(blobs)
             return blobs
 
-        repository._git.side_effect = git
+        repository.read_changed_path_records.side_effect = changed_paths
         repository._oid.side_effect = oid
         repository.read_blobs.side_effect = read_blobs
         return build.IndexView(snapshot, repository, DATABASE)

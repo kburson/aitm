@@ -64,17 +64,8 @@ class DiffRepository:
     def __init__(self, response):
         self.response = response
 
-    def _git(self, *args):
-        assert args == (
-            "diff-tree",
-            "-r",
-            "--no-commit-id",
-            "--name-only",
-            "--no-renames",
-            "-z",
-            OLD_TREE,
-            NEW_TREE,
-        )
+    def read_changed_path_records(self, before, after):
+        assert (before, after) == (OLD_TREE, NEW_TREE)
         if isinstance(self.response, GitCommandError):
             raise self.response
         assert self.response is not None, "unexpected diff request"
