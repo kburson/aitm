@@ -1673,6 +1673,7 @@ packages/aitm-usage/tests/test_monitor_journal_store.py::test_invalid_v1_is_refu
 packages/aitm-usage/tests/test_monitor_journal_store.py::test_invalid_v1_is_refused_before_upgrade[PRAGMA user_version = 3-schema version]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal_store.py::test_invalid_v1_is_refused_before_upgrade[UPDATE claims SET sequence = 999-foreign key]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal_store.py::test_invalid_v1_is_refused_before_upgrade[UPDATE identity SET key_id = 'foreign'-source key identity]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_store.py::test_journal_sync_checks_each_pinned_file_before_sync_and_closes_on_error	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal_store.py::test_legacy_upgrade_uses_one_transaction_and_only_final_version[1]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal_store.py::test_legacy_upgrade_uses_one_transaction_and_only_final_version[2]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_monitor_journal_store.py::test_legacy_upgrade_uses_one_transaction_and_only_final_version[3]	fast-unit	yes	yes

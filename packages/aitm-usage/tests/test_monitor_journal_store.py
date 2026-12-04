@@ -650,7 +650,7 @@ def test_preexisting_empty_store_is_never_replaced(
     assert memory.files[memory.store] is competitor
     assert all(path.parent not in {staging_path, memory.store} for path in memory.files)
     memory.open_database.assert_not_called()
-    journal.os.fsync.assert_not_called()
+    memory.control.filesystem.sync.assert_not_called()
 
 
 def _assert_native_competing_store_preserved(registry, writer, monkeypatch):
@@ -695,9 +695,58 @@ def test_genesis_refuses_a_replaced_staging_database(tmp_path, monkeypatch):
         _assert_native_competing_store_preserved(registry, writer, monkeypatch)
 
 
+def test_journal_sync_checks_each_pinned_file_before_sync_and_closes_on_error(
+    monkeypatch,
+):
+    filesystem = Mock(spec=host_fs.PrivateFilesystem)
+    filesystem.effective_uid.return_value = 10
+    filesystem.open_read_at.side_effect = (21, 22, 23)
+    filesystem.descriptor_info.side_effect = [
+        SimpleNamespace(
+            st_mode=stat.S_IFREG | 0o600, st_nlink=1, st_uid=10, st_dev=1, st_ino=ino
+        )
+        for ino in (11, 12, 13)
+    ]
+    pin = SimpleNamespace(fd=20, filesystem=filesystem)
+    identity = journal._StoreIdentity(((1, 1),), ((1, 11), (1, 12), (1, 13)))
+    check = Mock()
+    monkeypatch.setattr(journal._StoreIdentity, "check", check)
+
+    identity.sync(pin)
+    expected = []
+    for fd, name in zip((21, 22, 23), journal._FILES, strict=True):
+        expected.extend(
+            (
+                call.open_read_at(20, name),
+                call.descriptor_info(fd),
+                call.effective_uid(),
+                call.check_acl(fd, ancestor=False),
+                call.sync(fd),
+                call.close(fd),
+            )
+        )
+    assert filesystem.mock_calls == [*expected, call.sync(20)]
+    check.assert_called_once_with(pin)
+
+    filesystem.reset_mock()
+    check.reset_mock()
+    filesystem.open_read_at.side_effect = (21,)
+    filesystem.descriptor_info.side_effect = [
+        SimpleNamespace(
+            st_mode=stat.S_IFREG | 0o600, st_nlink=1, st_uid=10, st_dev=1, st_ino=99
+        )
+    ]
+    with pytest.raises(LedgerError, match="Pinned routing journal file changed"):
+        identity.sync(pin)
+    filesystem.close.assert_called_once_with(21)
+    filesystem.sync.assert_not_called()
+    check.assert_not_called()
+
+
 def test_interrupted_parent_sync_is_confirmed_on_reopen(tmp_path, monkeypatch):
     registry = Registry(tmp_path / "monitor")
-    sync = os.fsync
+    filesystem = host_fs.private_filesystem
+    sync = filesystem.sync
     directory = _directory(registry)
     with registry.writer() as writer:
         evidence = writer.source_evidence()
@@ -709,7 +758,7 @@ def test_interrupted_parent_sync_is_confirmed_on_reopen(tmp_path, monkeypatch):
             sync(fd)
 
         with monkeypatch.context() as patch:
-            patch.setattr(os, "fsync", fail_published_root_sync)
+            patch.setattr(filesystem, "sync", fail_published_root_sync)
             with pytest.raises(LedgerError):
                 journal.JournalStore(writer)
         original = directory.stat()
@@ -723,7 +772,7 @@ def test_interrupted_parent_sync_is_confirmed_on_reopen(tmp_path, monkeypatch):
         if os.path.samestat(os.fstat(fd), root_identity):
             confirmed = True
 
-    monkeypatch.setattr(os, "fsync", record_root_sync)
+    monkeypatch.setattr(filesystem, "sync", record_root_sync)
     with registry.writer() as writer:
         reopened = journal.JournalStore(writer)
         assert confirmed
@@ -833,7 +882,7 @@ def _assert_observed_damage_refuses_attachment(monkeypatch, version, damage, mes
         else "SELECT type, name, tbl_name, sql FROM sqlite_schema ORDER BY name",
     )
     assert all(not connection.commit.called for _, connection in opened)
-    journal.os.fsync.assert_not_called()
+    memory.control.filesystem.sync.assert_not_called()
 
 
 def _journal_observations(monkeypatch):
@@ -842,7 +891,10 @@ def _journal_observations(monkeypatch):
     root_path = Path("/fixture/monitor")
     store_path = root_path / journal._STORE
     root_ids = ((1, 1), (1, 2))
-    root = SimpleNamespace(path=root_path, identities=root_ids, check=Mock(), fd=3)
+    filesystem = Mock(spec=host_fs.PrivateFilesystem)
+    root = SimpleNamespace(
+        path=root_path, identities=root_ids, check=Mock(), fd=3, filesystem=filesystem
+    )
     folder = SimpleNamespace(
         path=store_path, identities=(*root_ids, (1, 3)), check=Mock()
     )
@@ -891,7 +943,6 @@ def _journal_observations(monkeypatch):
     monkeypatch.setattr(
         journal, "_validate_identity", Mock(return_value=journal._SCHEMA_VERSION)
     )
-    monkeypatch.setattr(journal, "os", SimpleNamespace(fsync=Mock()))
     return SimpleNamespace(
         writer=writer,
         store=store_path,

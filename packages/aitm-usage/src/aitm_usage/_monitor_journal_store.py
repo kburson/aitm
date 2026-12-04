@@ -1,7 +1,6 @@
 """SQLite custody for the coordinator's private routing journal."""
 
 import hmac
-import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
@@ -227,20 +226,19 @@ class _StoreIdentity:
             raise LedgerError("Pinned routing journal storage changed")
 
     def sync(self, directory: _PinnedPath) -> None:
+        filesystem = _selected_filesystem(directory)
         for name, identity in zip(_FILES, self.files, strict=True):
-            fd = os.open(
-                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory.fd
-            )
+            fd = filesystem.open_read_at(directory.fd, name)
             try:
-                info = os.fstat(fd)
-                _private(info)
-                _check_acl(fd)
+                info = filesystem.descriptor_info(fd)
+                _private(info, filesystem=directory.filesystem)
+                _check_acl(fd, filesystem=directory.filesystem)
                 if _path_id(info) != identity:
                     raise LedgerError("Pinned routing journal file changed")
-                os.fsync(fd)
+                filesystem.sync(fd)
             finally:
-                os.close(fd)
-        os.fsync(directory.fd)
+                filesystem.close(fd)
+        filesystem.sync(directory.fd)
         self.check(directory)
 
 
@@ -254,11 +252,13 @@ def _open(database: Path, *, write: bool) -> Iterator[sqlite3.Connection]:
         yield conn
 
 
+def _selected_filesystem(pin: _PinnedPath) -> host_fs.PrivateFilesystem:
+    return host_fs.private_filesystem if pin.filesystem is None else pin.filesystem
+
+
 def _initialize_database(staging: _PinnedPath, key_id: str) -> _StoreIdentity:
     database = staging.path / _DATABASE
-    filesystem = (
-        host_fs.private_filesystem if staging.filesystem is None else staging.filesystem
-    )
+    filesystem = _selected_filesystem(staging)
     fd = filesystem.create_file_at(staging.fd, _DATABASE)
     try:
         filesystem.enforce_file_mode(fd)
@@ -352,7 +352,7 @@ class JournalStore:
                     self._upgrade(root, directory, version)
                 # Confirm a validated store even if a prior publisher lost its sync.
                 try:
-                    os.fsync(root.fd)
+                    _selected_filesystem(root).sync(root.fd)
                 except OSError:
                     raise LedgerError(
                         "Unable to synchronize routing journal publication"
