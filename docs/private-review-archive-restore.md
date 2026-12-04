@@ -1,6 +1,10 @@
 # Restore a private AITM review archive
 
-The November 26, 2026 archive preserves review inputs, reviewer outputs, and experiment checkouts from `aitm-workspace/review/`. It is stored locally under `~/.local/share/aitm/private-review-archives/` in the `review-2026-11-26.*` folder. Keep the archive and extracted files in private storage. They contain raw review evidence and Git configuration.
+The [retention index](peer-reviews/2026-11-26-archive-retention.md) links to
+the evidence preserved in Git. The procedure below documents the original
+full backup format for anyone with an independently retained copy.
+
+The November 26, 2026 archive preserves review inputs, reviewer outputs, and experiment checkouts from `aitm-workspace/review/`. The original archive used the `review-2026-11-26.*` folder under `~/.local/share/aitm/private-review-archives/`. Keep any copies and extracted files in private storage. They contain raw review evidence and Git configuration.
 
 ## Restore the files and Git history
 

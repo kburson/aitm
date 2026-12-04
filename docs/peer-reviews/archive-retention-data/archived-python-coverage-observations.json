@@ -1,0 +1,1932 @@
+{
+  "title": "Historical Python coverage observations",
+  "notes": [
+    "This November 2026 data comes from archived diagnostic and qualification runs identified by their original SHA-256.",
+    "The profile hash is SHA-256 of sorted, compact UTF-8 JSON for the totals and repository-relative per-file counts. Reports with the same counts share a profile.",
+    "The specific source commit and exact run parameters remain unverified for local reports that do not identify them. Use the linked delivery and qualification evidence for accepted gates.",
+    "The Issue #303 raw helper report and policy-selected helper floor use different statement denominators."
+  ],
+  "public_evidence": {
+    "three_worker_delivery": "https://github.com/kburson/aitm/pull/246",
+    "hosted_parallel_experiment": "https://github.com/kburson/aitm/actions/runs/43093752137/attempts/1",
+    "policy_context": "https://github.com/kburson/aitm/issues/303",
+    "candidate_verification": [
+      "https://github.com/kburson/aitm/issues/139",
+      "https://github.com/kburson/aitm/issues/209"
+    ]
+  },
+  "issue_303_policy_floor": {
+    "original_sha256": "64c27e63502520612b4780490309aee92a06ecf2f113bb383e635da87e01ff59",
+    "line_floor_percent": 90,
+    "product": {
+      "covered_lines": 11382,
+      "num_statements": 12394
+    },
+    "helpers": {
+      "covered_lines": 806,
+      "num_statements": 849
+    }
+  },
+  "observations": [
+    {
+      "experiment": "Issue #139 candidate verification",
+      "report": "candidate-coverage-product.json",
+      "original_sha256": "528f7de1578e68890b4260a074e925560d58b8cbdbc82e07d846cec48b90c315",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "Issue #139 candidate verification",
+      "report": "trunk-helper-coverage.json",
+      "original_sha256": "4c23db3014b8fba68d678894f52da5a5b9a9773cd5ccaf0eff7bb8a62d2f2a09",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "PR #197 local Python runner experiment",
+      "report": "proof-pilot/full/coverage.json",
+      "original_sha256": "384c1d2bccf09522558e1903b994da7e9961040c25eef2c906eb4a1200065bda",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "PR #197 local Python runner experiment",
+      "report": "proof-pilot/full/retained/helper-coverage.json",
+      "original_sha256": "81264e59de06bd3b090880be7f58f84639944b09f463ba2093db7e0730b5e800",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "PR #197 local Python runner experiment",
+      "report": "serial/coverage.json",
+      "original_sha256": "86fe2acc0bc961c1b2138c23190c480d233abb6dd180d9e8e76fdc5834d49bef",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "PR #197 local Python runner experiment",
+      "report": "xdist/coverage.json",
+      "original_sha256": "8b37681f5f201fd4abbd8a487d83b2953ab5282a8a60ffe1540219274ed80e73",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "1f8d1b9a73f28d21de69ce877028ccf38f9a715588a145123d383e6515364b74"
+    },
+    {
+      "experiment": "PR #197 local Python runner experiment",
+      "report": "xdist-isolated/coverage.json",
+      "original_sha256": "9a2f0bff89bbd70c3a79ec2cf1bac1cbd3ecc1b5ceee70c9d47564b272320ae5",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "Issue #209 revision 2 candidate",
+      "report": "results/evidence/helper-coverage.json",
+      "original_sha256": "a05545fa41db587437239e05d579dc6817ffe4f6a06e2a3bce1e2a2a20987b1a",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "Issue #209 revision 2 candidate",
+      "report": "results/evidence/product-coverage.json",
+      "original_sha256": "66c7be0b1991c365d55bb02185bab9926a8720f43ade082b4c52e1745e6ae827",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "3127a7853e54f7094a0265eb4219d1e0ae16b2115e4d18b64bfa654c1d355534"
+    },
+    {
+      "experiment": "Issue #209 initial candidate",
+      "report": "results/evidence/helper-coverage.json",
+      "original_sha256": "168e8c65c4cc6b42d463a350c7bc35a9047737fd9bd18c404f70575708be3223",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "Issue #209 initial candidate",
+      "report": "results/evidence/product-coverage.json",
+      "original_sha256": "d138ead361beb7016f662c04f7adcaa2f83c67d26e257be77296a2d392e188dd",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "3127a7853e54f7094a0265eb4219d1e0ae16b2115e4d18b64bfa654c1d355534"
+    },
+    {
+      "experiment": "Issue #209 local comparison",
+      "report": "results/evidence/helper-coverage.json",
+      "original_sha256": "99a47dd394427c4afea57af543e3ddd852a4ee30f109364564ad11a6f56ea3e0",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "Issue #209 local comparison",
+      "report": "results/evidence/product-coverage.json",
+      "original_sha256": "3d2378a114a231555dcbcd2fb98161988787c093aad12df1a644b0382134fd4e",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "Issue #303 local qualification",
+      "report": "local-gate/evidence/helper-coverage.json",
+      "original_sha256": "a6f16209136b1d600da2d23a95737a85a0bdc9456185577f5f49f5d651681d26",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "451e6227393b402df5b20a2708f761bff7703df09b95c2d451b645488a03faf7"
+    },
+    {
+      "experiment": "Issue #303 local qualification",
+      "report": "local-gate/evidence/product-coverage.json",
+      "original_sha256": "929fbcc88728a68f8ca1c98b350aae9bbe24d2e932226cb637bf1229fb51caa1",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "ba30ccaca968d07d38a707c87c1bae8a6f7c1a208d184e897b4f52ab657c4f58"
+    },
+    {
+      "experiment": "Issue #103 three-worker qualification",
+      "report": "helper-coverage.json",
+      "original_sha256": "6122dc717355b767e8cfcc71296ad3b4731f7c8752493f78c5b552ee7a48c279",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "0974da5f246404271c76b42f3def8b7681379cf4ee7f5fd3e82d3108d49a2763"
+    },
+    {
+      "experiment": "Issue #103 three-worker qualification",
+      "report": "local/product-coverage.json",
+      "original_sha256": "5cc6b002314a6667d19ff161ba34b680aebc2993b2a5da721e107862a1f22916",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "Issue #103 hosted parallel experiment",
+      "report": "hosted-full-2/helper-coverage.json",
+      "original_sha256": "62d6cc82db2739b45ad5cba956e3c21618d3c4f954b6a04bda42821f26832186",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "Issue #103 hosted parallel experiment",
+      "report": "hosted-full-2/product-coverage.json",
+      "original_sha256": "770163af03e1641a1135654746db7727f6b08d238086a68c0084265f94cbe5ad",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "Issue #103 hosted parallel experiment",
+      "report": "hosted-full-3/product-coverage.json",
+      "original_sha256": "af66d99460d54e7127b93884f653d893bd44f2602c86be926bbfefee0b72c093",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b"
+    },
+    {
+      "experiment": "Issue #103 hosted parallel experiment",
+      "report": "hosted-selected-3/helper-coverage.json",
+      "original_sha256": "ac9adfef06807b5a93e8d9d8441aae98c0a2f53da6ec1bda0315f234c342b831",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd"
+    },
+    {
+      "experiment": "Issue #103 hosted parallel experiment",
+      "report": "hosted-selected-3/product-coverage.json",
+      "original_sha256": "2f88486ea1fe09187b9fc9df611cadcaf71c520285194dad83ebb908874e74b5",
+      "coverage_py_version": "7.17.2",
+      "branch_coverage": true,
+      "profile_sha256": "494f74db98f809c17319910d46610de72f00508ffb542051355bf84042881246"
+    }
+  ],
+  "profiles": {
+    "5128ea09dd99bbb40c53c3e28b30d134de6684a1dfda4fa1a24bcb6bbe25a63b": {
+      "totals": {
+        "covered_lines": 10655,
+        "num_statements": 11604,
+        "excluded_lines": 24,
+        "missing_lines": 949,
+        "num_branches": 3816,
+        "covered_branches": 3079,
+        "num_partial_branches": 665,
+        "missing_branches": 737
+      },
+      "files": {
+        "packages/aitm-usage/src/aitm_usage/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py": {
+          "covered_lines": 207,
+          "num_statements": 225,
+          "excluded_lines": 0,
+          "missing_lines": 18,
+          "num_branches": 56,
+          "covered_branches": 45,
+          "num_partial_branches": 11,
+          "missing_branches": 11
+        },
+        "packages/aitm-usage/src/aitm_usage/accounting.py": {
+          "covered_lines": 32,
+          "num_statements": 34,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 10,
+          "covered_branches": 8,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/backup.py": {
+          "covered_lines": 315,
+          "num_statements": 361,
+          "excluded_lines": 0,
+          "missing_lines": 46,
+          "num_branches": 114,
+          "covered_branches": 74,
+          "num_partial_branches": 32,
+          "missing_branches": 40
+        },
+        "packages/aitm-usage/src/aitm_usage/cli.py": {
+          "covered_lines": 287,
+          "num_statements": 310,
+          "excluded_lines": 0,
+          "missing_lines": 23,
+          "num_branches": 78,
+          "covered_branches": 68,
+          "num_partial_branches": 8,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/export.py": {
+          "covered_lines": 160,
+          "num_statements": 172,
+          "excluded_lines": 0,
+          "missing_lines": 12,
+          "num_branches": 48,
+          "covered_branches": 38,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/host_fs.py": {
+          "covered_lines": 109,
+          "num_statements": 116,
+          "excluded_lines": 0,
+          "missing_lines": 7,
+          "num_branches": 40,
+          "covered_branches": 38,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/install.py": {
+          "covered_lines": 657,
+          "num_statements": 785,
+          "excluded_lines": 0,
+          "missing_lines": 128,
+          "num_branches": 258,
+          "covered_branches": 168,
+          "num_partial_branches": 66,
+          "missing_branches": 90
+        },
+        "packages/aitm-usage/src/aitm_usage/ledger.py": {
+          "covered_lines": 580,
+          "num_statements": 627,
+          "excluded_lines": 0,
+          "missing_lines": 47,
+          "num_branches": 188,
+          "covered_branches": 160,
+          "num_partial_branches": 26,
+          "missing_branches": 28
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_control.py": {
+          "covered_lines": 350,
+          "num_statements": 388,
+          "excluded_lines": 0,
+          "missing_lines": 38,
+          "num_branches": 104,
+          "covered_branches": 80,
+          "num_partial_branches": 22,
+          "missing_branches": 24
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_journal.py": {
+          "covered_lines": 456,
+          "num_statements": 483,
+          "excluded_lines": 0,
+          "missing_lines": 27,
+          "num_branches": 140,
+          "covered_branches": 115,
+          "num_partial_branches": 25,
+          "missing_branches": 25
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_registry.py": {
+          "covered_lines": 830,
+          "num_statements": 926,
+          "excluded_lines": 3,
+          "missing_lines": 96,
+          "num_branches": 330,
+          "covered_branches": 253,
+          "num_partial_branches": 71,
+          "missing_branches": 77
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_scope.py": {
+          "covered_lines": 912,
+          "num_statements": 985,
+          "excluded_lines": 0,
+          "missing_lines": 73,
+          "num_branches": 358,
+          "covered_branches": 287,
+          "num_partial_branches": 69,
+          "missing_branches": 71
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_types.py": {
+          "covered_lines": 137,
+          "num_statements": 151,
+          "excluded_lines": 0,
+          "missing_lines": 14,
+          "num_branches": 36,
+          "covered_branches": 23,
+          "num_partial_branches": 11,
+          "missing_branches": 13
+        },
+        "packages/aitm-usage/src/aitm_usage/pricing.py": {
+          "covered_lines": 178,
+          "num_statements": 188,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 62,
+          "covered_branches": 52,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/qualification.py": {
+          "covered_lines": 580,
+          "num_statements": 641,
+          "excluded_lines": 0,
+          "missing_lines": 61,
+          "num_branches": 94,
+          "covered_branches": 78,
+          "num_partial_branches": 10,
+          "missing_branches": 16
+        },
+        "packages/aitm-usage/src/aitm_usage/relationships.py": {
+          "covered_lines": 74,
+          "num_statements": 76,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 30,
+          "covered_branches": 28,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/rollup.py": {
+          "covered_lines": 83,
+          "num_statements": 83,
+          "excluded_lines": 13,
+          "missing_lines": 0,
+          "num_branches": 30,
+          "covered_branches": 29,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "packages/aitm-usage/src/aitm_usage/scope_admission.py": {
+          "covered_lines": 293,
+          "num_statements": 312,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 76,
+          "covered_branches": 57,
+          "num_partial_branches": 19,
+          "missing_branches": 19
+        },
+        "packages/aitm-usage/src/aitm_usage/scopes.py": {
+          "covered_lines": 529,
+          "num_statements": 562,
+          "excluded_lines": 0,
+          "missing_lines": 33,
+          "num_branches": 232,
+          "covered_branches": 206,
+          "num_partial_branches": 24,
+          "missing_branches": 26
+        },
+        "packages/aitm-usage/src/aitm_usage/service.py": {
+          "covered_lines": 516,
+          "num_statements": 559,
+          "excluded_lines": 0,
+          "missing_lines": 43,
+          "num_branches": 174,
+          "covered_branches": 137,
+          "num_partial_branches": 37,
+          "missing_branches": 37
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/__init__.py": {
+          "covered_lines": 2,
+          "num_statements": 2,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/_scope_command.py": {
+          "covered_lines": 14,
+          "num_statements": 14,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 2,
+          "covered_branches": 2,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/adapter.py": {
+          "covered_lines": 193,
+          "num_statements": 203,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 52,
+          "covered_branches": 42,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/claude.py": {
+          "covered_lines": 688,
+          "num_statements": 733,
+          "excluded_lines": 0,
+          "missing_lines": 45,
+          "num_branches": 338,
+          "covered_branches": 295,
+          "num_partial_branches": 43,
+          "missing_branches": 43
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/codex.py": {
+          "covered_lines": 698,
+          "num_statements": 779,
+          "excluded_lines": 0,
+          "missing_lines": 81,
+          "num_branches": 314,
+          "covered_branches": 249,
+          "num_partial_branches": 49,
+          "missing_branches": 65
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/grok.py": {
+          "covered_lines": 343,
+          "num_statements": 384,
+          "excluded_lines": 0,
+          "missing_lines": 41,
+          "num_branches": 136,
+          "covered_branches": 101,
+          "num_partial_branches": 35,
+          "missing_branches": 35
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/scan.py": {
+          "covered_lines": 865,
+          "num_statements": 920,
+          "excluded_lines": 8,
+          "missing_lines": 55,
+          "num_branches": 374,
+          "covered_branches": 328,
+          "num_partial_branches": 46,
+          "missing_branches": 46
+        },
+        "packages/aitm-usage/src/aitm_usage/types.py": {
+          "covered_lines": 567,
+          "num_statements": 585,
+          "excluded_lines": 0,
+          "missing_lines": 18,
+          "num_branches": 142,
+          "covered_branches": 118,
+          "num_partial_branches": 24,
+          "missing_branches": 24
+        }
+      }
+    },
+    "cfce65028574e9f45c428258ff4ce3c8fd1948dba7d8d3279ec4dabfa0449bdd": {
+      "totals": {
+        "covered_lines": 778,
+        "num_statements": 821,
+        "excluded_lines": 0,
+        "missing_lines": 43,
+        "num_branches": 262,
+        "covered_branches": 231,
+        "num_partial_branches": 27,
+        "missing_branches": 31
+      },
+      "files": {
+        "tools/ci/file_checks.py": {
+          "covered_lines": 157,
+          "num_statements": 159,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 66,
+          "covered_branches": 65,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "tools/ci/pytest_evidence.py": {
+          "covered_lines": 35,
+          "num_statements": 35,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 6,
+          "covered_branches": 5,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "tools/ci/python_gate.py": {
+          "covered_lines": 213,
+          "num_statements": 235,
+          "excluded_lines": 0,
+          "missing_lines": 22,
+          "num_branches": 138,
+          "covered_branches": 117,
+          "num_partial_branches": 21,
+          "missing_branches": 21
+        },
+        "tools/ci/verify_pr.py": {
+          "covered_lines": 373,
+          "num_statements": 392,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 52,
+          "covered_branches": 44,
+          "num_partial_branches": 4,
+          "missing_branches": 8
+        }
+      }
+    },
+    "1f8d1b9a73f28d21de69ce877028ccf38f9a715588a145123d383e6515364b74": {
+      "totals": {
+        "covered_lines": 10662,
+        "num_statements": 11604,
+        "excluded_lines": 24,
+        "missing_lines": 942,
+        "num_branches": 3816,
+        "covered_branches": 3081,
+        "num_partial_branches": 663,
+        "missing_branches": 735
+      },
+      "files": {
+        "packages/aitm-usage/src/aitm_usage/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py": {
+          "covered_lines": 207,
+          "num_statements": 225,
+          "excluded_lines": 0,
+          "missing_lines": 18,
+          "num_branches": 56,
+          "covered_branches": 45,
+          "num_partial_branches": 11,
+          "missing_branches": 11
+        },
+        "packages/aitm-usage/src/aitm_usage/accounting.py": {
+          "covered_lines": 32,
+          "num_statements": 34,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 10,
+          "covered_branches": 8,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/backup.py": {
+          "covered_lines": 315,
+          "num_statements": 361,
+          "excluded_lines": 0,
+          "missing_lines": 46,
+          "num_branches": 114,
+          "covered_branches": 74,
+          "num_partial_branches": 32,
+          "missing_branches": 40
+        },
+        "packages/aitm-usage/src/aitm_usage/cli.py": {
+          "covered_lines": 287,
+          "num_statements": 310,
+          "excluded_lines": 0,
+          "missing_lines": 23,
+          "num_branches": 78,
+          "covered_branches": 68,
+          "num_partial_branches": 8,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/export.py": {
+          "covered_lines": 160,
+          "num_statements": 172,
+          "excluded_lines": 0,
+          "missing_lines": 12,
+          "num_branches": 48,
+          "covered_branches": 38,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/host_fs.py": {
+          "covered_lines": 109,
+          "num_statements": 116,
+          "excluded_lines": 0,
+          "missing_lines": 7,
+          "num_branches": 40,
+          "covered_branches": 38,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/install.py": {
+          "covered_lines": 657,
+          "num_statements": 785,
+          "excluded_lines": 0,
+          "missing_lines": 128,
+          "num_branches": 258,
+          "covered_branches": 168,
+          "num_partial_branches": 66,
+          "missing_branches": 90
+        },
+        "packages/aitm-usage/src/aitm_usage/ledger.py": {
+          "covered_lines": 580,
+          "num_statements": 627,
+          "excluded_lines": 0,
+          "missing_lines": 47,
+          "num_branches": 188,
+          "covered_branches": 160,
+          "num_partial_branches": 26,
+          "missing_branches": 28
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_control.py": {
+          "covered_lines": 350,
+          "num_statements": 388,
+          "excluded_lines": 0,
+          "missing_lines": 38,
+          "num_branches": 104,
+          "covered_branches": 80,
+          "num_partial_branches": 22,
+          "missing_branches": 24
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_journal.py": {
+          "covered_lines": 455,
+          "num_statements": 483,
+          "excluded_lines": 0,
+          "missing_lines": 28,
+          "num_branches": 140,
+          "covered_branches": 114,
+          "num_partial_branches": 26,
+          "missing_branches": 26
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_registry.py": {
+          "covered_lines": 834,
+          "num_statements": 926,
+          "excluded_lines": 3,
+          "missing_lines": 92,
+          "num_branches": 330,
+          "covered_branches": 254,
+          "num_partial_branches": 70,
+          "missing_branches": 76
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_scope.py": {
+          "covered_lines": 912,
+          "num_statements": 985,
+          "excluded_lines": 0,
+          "missing_lines": 73,
+          "num_branches": 358,
+          "covered_branches": 287,
+          "num_partial_branches": 69,
+          "missing_branches": 71
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_types.py": {
+          "covered_lines": 137,
+          "num_statements": 151,
+          "excluded_lines": 0,
+          "missing_lines": 14,
+          "num_branches": 36,
+          "covered_branches": 23,
+          "num_partial_branches": 11,
+          "missing_branches": 13
+        },
+        "packages/aitm-usage/src/aitm_usage/pricing.py": {
+          "covered_lines": 178,
+          "num_statements": 188,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 62,
+          "covered_branches": 52,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/qualification.py": {
+          "covered_lines": 580,
+          "num_statements": 641,
+          "excluded_lines": 0,
+          "missing_lines": 61,
+          "num_branches": 94,
+          "covered_branches": 78,
+          "num_partial_branches": 10,
+          "missing_branches": 16
+        },
+        "packages/aitm-usage/src/aitm_usage/relationships.py": {
+          "covered_lines": 74,
+          "num_statements": 76,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 30,
+          "covered_branches": 28,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/rollup.py": {
+          "covered_lines": 83,
+          "num_statements": 83,
+          "excluded_lines": 13,
+          "missing_lines": 0,
+          "num_branches": 30,
+          "covered_branches": 29,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "packages/aitm-usage/src/aitm_usage/scope_admission.py": {
+          "covered_lines": 293,
+          "num_statements": 312,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 76,
+          "covered_branches": 57,
+          "num_partial_branches": 19,
+          "missing_branches": 19
+        },
+        "packages/aitm-usage/src/aitm_usage/scopes.py": {
+          "covered_lines": 529,
+          "num_statements": 562,
+          "excluded_lines": 0,
+          "missing_lines": 33,
+          "num_branches": 232,
+          "covered_branches": 206,
+          "num_partial_branches": 24,
+          "missing_branches": 26
+        },
+        "packages/aitm-usage/src/aitm_usage/service.py": {
+          "covered_lines": 516,
+          "num_statements": 559,
+          "excluded_lines": 0,
+          "missing_lines": 43,
+          "num_branches": 174,
+          "covered_branches": 137,
+          "num_partial_branches": 37,
+          "missing_branches": 37
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/__init__.py": {
+          "covered_lines": 2,
+          "num_statements": 2,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/_scope_command.py": {
+          "covered_lines": 14,
+          "num_statements": 14,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 2,
+          "covered_branches": 2,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/adapter.py": {
+          "covered_lines": 193,
+          "num_statements": 203,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 52,
+          "covered_branches": 42,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/claude.py": {
+          "covered_lines": 688,
+          "num_statements": 733,
+          "excluded_lines": 0,
+          "missing_lines": 45,
+          "num_branches": 338,
+          "covered_branches": 295,
+          "num_partial_branches": 43,
+          "missing_branches": 43
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/codex.py": {
+          "covered_lines": 698,
+          "num_statements": 779,
+          "excluded_lines": 0,
+          "missing_lines": 81,
+          "num_branches": 314,
+          "covered_branches": 249,
+          "num_partial_branches": 49,
+          "missing_branches": 65
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/grok.py": {
+          "covered_lines": 343,
+          "num_statements": 384,
+          "excluded_lines": 0,
+          "missing_lines": 41,
+          "num_branches": 136,
+          "covered_branches": 101,
+          "num_partial_branches": 35,
+          "missing_branches": 35
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/scan.py": {
+          "covered_lines": 869,
+          "num_statements": 920,
+          "excluded_lines": 8,
+          "missing_lines": 51,
+          "num_branches": 374,
+          "covered_branches": 330,
+          "num_partial_branches": 44,
+          "missing_branches": 44
+        },
+        "packages/aitm-usage/src/aitm_usage/types.py": {
+          "covered_lines": 567,
+          "num_statements": 585,
+          "excluded_lines": 0,
+          "missing_lines": 18,
+          "num_branches": 142,
+          "covered_branches": 118,
+          "num_partial_branches": 24,
+          "missing_branches": 24
+        }
+      }
+    },
+    "3127a7853e54f7094a0265eb4219d1e0ae16b2115e4d18b64bfa654c1d355534": {
+      "totals": {
+        "covered_lines": 10730,
+        "num_statements": 11681,
+        "excluded_lines": 24,
+        "missing_lines": 951,
+        "num_branches": 3836,
+        "covered_branches": 3097,
+        "num_partial_branches": 667,
+        "missing_branches": 739
+      },
+      "files": {
+        "packages/aitm-usage/src/aitm_usage/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py": {
+          "covered_lines": 215,
+          "num_statements": 234,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 62,
+          "covered_branches": 50,
+          "num_partial_branches": 12,
+          "missing_branches": 12
+        },
+        "packages/aitm-usage/src/aitm_usage/accounting.py": {
+          "covered_lines": 32,
+          "num_statements": 34,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 10,
+          "covered_branches": 8,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/backup.py": {
+          "covered_lines": 315,
+          "num_statements": 361,
+          "excluded_lines": 0,
+          "missing_lines": 46,
+          "num_branches": 114,
+          "covered_branches": 74,
+          "num_partial_branches": 32,
+          "missing_branches": 40
+        },
+        "packages/aitm-usage/src/aitm_usage/cli.py": {
+          "covered_lines": 287,
+          "num_statements": 310,
+          "excluded_lines": 0,
+          "missing_lines": 23,
+          "num_branches": 78,
+          "covered_branches": 68,
+          "num_partial_branches": 8,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/export.py": {
+          "covered_lines": 160,
+          "num_statements": 172,
+          "excluded_lines": 0,
+          "missing_lines": 12,
+          "num_branches": 48,
+          "covered_branches": 38,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/host_fs.py": {
+          "covered_lines": 109,
+          "num_statements": 116,
+          "excluded_lines": 0,
+          "missing_lines": 7,
+          "num_branches": 40,
+          "covered_branches": 38,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/install.py": {
+          "covered_lines": 657,
+          "num_statements": 785,
+          "excluded_lines": 0,
+          "missing_lines": 128,
+          "num_branches": 258,
+          "covered_branches": 168,
+          "num_partial_branches": 66,
+          "missing_branches": 90
+        },
+        "packages/aitm-usage/src/aitm_usage/ledger.py": {
+          "covered_lines": 580,
+          "num_statements": 627,
+          "excluded_lines": 0,
+          "missing_lines": 47,
+          "num_branches": 188,
+          "covered_branches": 160,
+          "num_partial_branches": 26,
+          "missing_branches": 28
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_control.py": {
+          "covered_lines": 350,
+          "num_statements": 388,
+          "excluded_lines": 0,
+          "missing_lines": 38,
+          "num_branches": 104,
+          "covered_branches": 80,
+          "num_partial_branches": 22,
+          "missing_branches": 24
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_journal.py": {
+          "covered_lines": 522,
+          "num_statements": 551,
+          "excluded_lines": 0,
+          "missing_lines": 29,
+          "num_branches": 154,
+          "covered_branches": 127,
+          "num_partial_branches": 27,
+          "missing_branches": 27
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_registry.py": {
+          "covered_lines": 830,
+          "num_statements": 926,
+          "excluded_lines": 3,
+          "missing_lines": 96,
+          "num_branches": 330,
+          "covered_branches": 253,
+          "num_partial_branches": 71,
+          "missing_branches": 77
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_scope.py": {
+          "covered_lines": 913,
+          "num_statements": 985,
+          "excluded_lines": 0,
+          "missing_lines": 72,
+          "num_branches": 358,
+          "covered_branches": 288,
+          "num_partial_branches": 68,
+          "missing_branches": 70
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_types.py": {
+          "covered_lines": 137,
+          "num_statements": 151,
+          "excluded_lines": 0,
+          "missing_lines": 14,
+          "num_branches": 36,
+          "covered_branches": 23,
+          "num_partial_branches": 11,
+          "missing_branches": 13
+        },
+        "packages/aitm-usage/src/aitm_usage/pricing.py": {
+          "covered_lines": 178,
+          "num_statements": 188,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 62,
+          "covered_branches": 52,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/qualification.py": {
+          "covered_lines": 580,
+          "num_statements": 641,
+          "excluded_lines": 0,
+          "missing_lines": 61,
+          "num_branches": 94,
+          "covered_branches": 78,
+          "num_partial_branches": 10,
+          "missing_branches": 16
+        },
+        "packages/aitm-usage/src/aitm_usage/relationships.py": {
+          "covered_lines": 74,
+          "num_statements": 76,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 30,
+          "covered_branches": 28,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/rollup.py": {
+          "covered_lines": 83,
+          "num_statements": 83,
+          "excluded_lines": 13,
+          "missing_lines": 0,
+          "num_branches": 30,
+          "covered_branches": 29,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "packages/aitm-usage/src/aitm_usage/scope_admission.py": {
+          "covered_lines": 293,
+          "num_statements": 312,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 76,
+          "covered_branches": 57,
+          "num_partial_branches": 19,
+          "missing_branches": 19
+        },
+        "packages/aitm-usage/src/aitm_usage/scopes.py": {
+          "covered_lines": 529,
+          "num_statements": 562,
+          "excluded_lines": 0,
+          "missing_lines": 33,
+          "num_branches": 232,
+          "covered_branches": 206,
+          "num_partial_branches": 24,
+          "missing_branches": 26
+        },
+        "packages/aitm-usage/src/aitm_usage/service.py": {
+          "covered_lines": 516,
+          "num_statements": 559,
+          "excluded_lines": 0,
+          "missing_lines": 43,
+          "num_branches": 174,
+          "covered_branches": 137,
+          "num_partial_branches": 37,
+          "missing_branches": 37
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/__init__.py": {
+          "covered_lines": 2,
+          "num_statements": 2,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/_scope_command.py": {
+          "covered_lines": 14,
+          "num_statements": 14,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 2,
+          "covered_branches": 2,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/adapter.py": {
+          "covered_lines": 193,
+          "num_statements": 203,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 52,
+          "covered_branches": 42,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/claude.py": {
+          "covered_lines": 688,
+          "num_statements": 733,
+          "excluded_lines": 0,
+          "missing_lines": 45,
+          "num_branches": 338,
+          "covered_branches": 295,
+          "num_partial_branches": 43,
+          "missing_branches": 43
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/codex.py": {
+          "covered_lines": 698,
+          "num_statements": 779,
+          "excluded_lines": 0,
+          "missing_lines": 81,
+          "num_branches": 314,
+          "covered_branches": 249,
+          "num_partial_branches": 49,
+          "missing_branches": 65
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/grok.py": {
+          "covered_lines": 343,
+          "num_statements": 384,
+          "excluded_lines": 0,
+          "missing_lines": 41,
+          "num_branches": 136,
+          "covered_branches": 101,
+          "num_partial_branches": 35,
+          "missing_branches": 35
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/scan.py": {
+          "covered_lines": 865,
+          "num_statements": 920,
+          "excluded_lines": 8,
+          "missing_lines": 55,
+          "num_branches": 374,
+          "covered_branches": 328,
+          "num_partial_branches": 46,
+          "missing_branches": 46
+        },
+        "packages/aitm-usage/src/aitm_usage/types.py": {
+          "covered_lines": 567,
+          "num_statements": 585,
+          "excluded_lines": 0,
+          "missing_lines": 18,
+          "num_branches": 142,
+          "covered_branches": 118,
+          "num_partial_branches": 24,
+          "missing_branches": 24
+        }
+      }
+    },
+    "451e6227393b402df5b20a2708f761bff7703df09b95c2d451b645488a03faf7": {
+      "totals": {
+        "covered_lines": 806,
+        "num_statements": 1509,
+        "excluded_lines": 0,
+        "missing_lines": 703,
+        "num_branches": 438,
+        "covered_branches": 243,
+        "num_partial_branches": 27,
+        "missing_branches": 195
+      },
+      "files": {
+        "tools/ci/ci_advisory.py": {
+          "covered_lines": 0,
+          "num_statements": 217,
+          "excluded_lines": 0,
+          "missing_lines": 217,
+          "num_branches": 56,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 56
+        },
+        "tools/ci/ci_incident.py": {
+          "covered_lines": 0,
+          "num_statements": 263,
+          "excluded_lines": 0,
+          "missing_lines": 263,
+          "num_branches": 64,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 64
+        },
+        "tools/ci/ci_recovery.py": {
+          "covered_lines": 0,
+          "num_statements": 180,
+          "excluded_lines": 0,
+          "missing_lines": 180,
+          "num_branches": 44,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 44
+        },
+        "tools/ci/file_checks.py": {
+          "covered_lines": 157,
+          "num_statements": 159,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 66,
+          "covered_branches": 65,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "tools/ci/pytest_evidence.py": {
+          "covered_lines": 59,
+          "num_statements": 59,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 16,
+          "covered_branches": 15,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "tools/ci/python_gate.py": {
+          "covered_lines": 213,
+          "num_statements": 235,
+          "excluded_lines": 0,
+          "missing_lines": 22,
+          "num_branches": 138,
+          "covered_branches": 117,
+          "num_partial_branches": 21,
+          "missing_branches": 21
+        },
+        "tools/ci/verify_pr.py": {
+          "covered_lines": 377,
+          "num_statements": 396,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 54,
+          "covered_branches": 46,
+          "num_partial_branches": 4,
+          "missing_branches": 8
+        }
+      }
+    },
+    "ba30ccaca968d07d38a707c87c1bae8a6f7c1a208d184e897b4f52ab657c4f58": {
+      "totals": {
+        "covered_lines": 11382,
+        "num_statements": 12394,
+        "excluded_lines": 27,
+        "missing_lines": 1012,
+        "num_branches": 4086,
+        "covered_branches": 3289,
+        "num_partial_branches": 721,
+        "missing_branches": 797
+      },
+      "files": {
+        "packages/aitm-usage/src/aitm_usage/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py": {
+          "covered_lines": 231,
+          "num_statements": 252,
+          "excluded_lines": 0,
+          "missing_lines": 21,
+          "num_branches": 70,
+          "covered_branches": 55,
+          "num_partial_branches": 15,
+          "missing_branches": 15
+        },
+        "packages/aitm-usage/src/aitm_usage/_monitor_qualification.py": {
+          "covered_lines": 47,
+          "num_statements": 47,
+          "excluded_lines": 3,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/accounting.py": {
+          "covered_lines": 32,
+          "num_statements": 34,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 10,
+          "covered_branches": 8,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/backup.py": {
+          "covered_lines": 315,
+          "num_statements": 361,
+          "excluded_lines": 0,
+          "missing_lines": 46,
+          "num_branches": 114,
+          "covered_branches": 74,
+          "num_partial_branches": 32,
+          "missing_branches": 40
+        },
+        "packages/aitm-usage/src/aitm_usage/cli.py": {
+          "covered_lines": 287,
+          "num_statements": 310,
+          "excluded_lines": 0,
+          "missing_lines": 23,
+          "num_branches": 78,
+          "covered_branches": 68,
+          "num_partial_branches": 8,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/export.py": {
+          "covered_lines": 160,
+          "num_statements": 172,
+          "excluded_lines": 0,
+          "missing_lines": 12,
+          "num_branches": 48,
+          "covered_branches": 38,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/host_fs.py": {
+          "covered_lines": 109,
+          "num_statements": 116,
+          "excluded_lines": 0,
+          "missing_lines": 7,
+          "num_branches": 40,
+          "covered_branches": 38,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/install.py": {
+          "covered_lines": 657,
+          "num_statements": 785,
+          "excluded_lines": 0,
+          "missing_lines": 128,
+          "num_branches": 258,
+          "covered_branches": 168,
+          "num_partial_branches": 66,
+          "missing_branches": 90
+        },
+        "packages/aitm-usage/src/aitm_usage/ledger.py": {
+          "covered_lines": 580,
+          "num_statements": 627,
+          "excluded_lines": 0,
+          "missing_lines": 47,
+          "num_branches": 188,
+          "covered_branches": 160,
+          "num_partial_branches": 26,
+          "missing_branches": 28
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_control.py": {
+          "covered_lines": 350,
+          "num_statements": 388,
+          "excluded_lines": 0,
+          "missing_lines": 38,
+          "num_branches": 104,
+          "covered_branches": 80,
+          "num_partial_branches": 22,
+          "missing_branches": 24
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_journal.py": {
+          "covered_lines": 738,
+          "num_statements": 799,
+          "excluded_lines": 0,
+          "missing_lines": 61,
+          "num_branches": 254,
+          "covered_branches": 194,
+          "num_partial_branches": 56,
+          "missing_branches": 60
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_registry.py": {
+          "covered_lines": 881,
+          "num_statements": 985,
+          "excluded_lines": 3,
+          "missing_lines": 104,
+          "num_branches": 350,
+          "covered_branches": 271,
+          "num_partial_branches": 73,
+          "missing_branches": 79
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_scope.py": {
+          "covered_lines": 1152,
+          "num_statements": 1241,
+          "excluded_lines": 0,
+          "missing_lines": 89,
+          "num_branches": 440,
+          "covered_branches": 354,
+          "num_partial_branches": 84,
+          "missing_branches": 86
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_types.py": {
+          "covered_lines": 137,
+          "num_statements": 151,
+          "excluded_lines": 0,
+          "missing_lines": 14,
+          "num_branches": 36,
+          "covered_branches": 23,
+          "num_partial_branches": 11,
+          "missing_branches": 13
+        },
+        "packages/aitm-usage/src/aitm_usage/pricing.py": {
+          "covered_lines": 178,
+          "num_statements": 188,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 62,
+          "covered_branches": 52,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/qualification.py": {
+          "covered_lines": 580,
+          "num_statements": 641,
+          "excluded_lines": 0,
+          "missing_lines": 61,
+          "num_branches": 94,
+          "covered_branches": 78,
+          "num_partial_branches": 10,
+          "missing_branches": 16
+        },
+        "packages/aitm-usage/src/aitm_usage/relationships.py": {
+          "covered_lines": 74,
+          "num_statements": 76,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 30,
+          "covered_branches": 28,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/rollup.py": {
+          "covered_lines": 83,
+          "num_statements": 83,
+          "excluded_lines": 13,
+          "missing_lines": 0,
+          "num_branches": 30,
+          "covered_branches": 29,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "packages/aitm-usage/src/aitm_usage/scope_admission.py": {
+          "covered_lines": 293,
+          "num_statements": 312,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 76,
+          "covered_branches": 57,
+          "num_partial_branches": 19,
+          "missing_branches": 19
+        },
+        "packages/aitm-usage/src/aitm_usage/scopes.py": {
+          "covered_lines": 529,
+          "num_statements": 562,
+          "excluded_lines": 0,
+          "missing_lines": 33,
+          "num_branches": 232,
+          "covered_branches": 206,
+          "num_partial_branches": 24,
+          "missing_branches": 26
+        },
+        "packages/aitm-usage/src/aitm_usage/service.py": {
+          "covered_lines": 516,
+          "num_statements": 559,
+          "excluded_lines": 0,
+          "missing_lines": 43,
+          "num_branches": 174,
+          "covered_branches": 137,
+          "num_partial_branches": 37,
+          "missing_branches": 37
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/__init__.py": {
+          "covered_lines": 2,
+          "num_statements": 2,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/_scope_command.py": {
+          "covered_lines": 14,
+          "num_statements": 14,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 2,
+          "covered_branches": 2,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/adapter.py": {
+          "covered_lines": 225,
+          "num_statements": 237,
+          "excluded_lines": 0,
+          "missing_lines": 12,
+          "num_branches": 70,
+          "covered_branches": 56,
+          "num_partial_branches": 14,
+          "missing_branches": 14
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/claude.py": {
+          "covered_lines": 688,
+          "num_statements": 733,
+          "excluded_lines": 0,
+          "missing_lines": 45,
+          "num_branches": 338,
+          "covered_branches": 295,
+          "num_partial_branches": 43,
+          "missing_branches": 43
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/codex.py": {
+          "covered_lines": 749,
+          "num_statements": 830,
+          "excluded_lines": 0,
+          "missing_lines": 81,
+          "num_branches": 336,
+          "covered_branches": 271,
+          "num_partial_branches": 49,
+          "missing_branches": 65
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/grok.py": {
+          "covered_lines": 343,
+          "num_statements": 384,
+          "excluded_lines": 0,
+          "missing_lines": 41,
+          "num_branches": 136,
+          "covered_branches": 101,
+          "num_partial_branches": 35,
+          "missing_branches": 35
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/scan.py": {
+          "covered_lines": 865,
+          "num_statements": 920,
+          "excluded_lines": 8,
+          "missing_lines": 55,
+          "num_branches": 374,
+          "covered_branches": 328,
+          "num_partial_branches": 46,
+          "missing_branches": 46
+        },
+        "packages/aitm-usage/src/aitm_usage/types.py": {
+          "covered_lines": 567,
+          "num_statements": 585,
+          "excluded_lines": 0,
+          "missing_lines": 18,
+          "num_branches": 142,
+          "covered_branches": 118,
+          "num_partial_branches": 24,
+          "missing_branches": 24
+        }
+      }
+    },
+    "0974da5f246404271c76b42f3def8b7681379cf4ee7f5fd3e82d3108d49a2763": {
+      "totals": {
+        "covered_lines": 802,
+        "num_statements": 845,
+        "excluded_lines": 0,
+        "missing_lines": 43,
+        "num_branches": 272,
+        "covered_branches": 241,
+        "num_partial_branches": 27,
+        "missing_branches": 31
+      },
+      "files": {
+        "tools/ci/file_checks.py": {
+          "covered_lines": 157,
+          "num_statements": 159,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 66,
+          "covered_branches": 65,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "tools/ci/pytest_evidence.py": {
+          "covered_lines": 59,
+          "num_statements": 59,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 16,
+          "covered_branches": 15,
+          "num_partial_branches": 1,
+          "missing_branches": 1
+        },
+        "tools/ci/python_gate.py": {
+          "covered_lines": 213,
+          "num_statements": 235,
+          "excluded_lines": 0,
+          "missing_lines": 22,
+          "num_branches": 138,
+          "covered_branches": 117,
+          "num_partial_branches": 21,
+          "missing_branches": 21
+        },
+        "tools/ci/verify_pr.py": {
+          "covered_lines": 373,
+          "num_statements": 392,
+          "excluded_lines": 0,
+          "missing_lines": 19,
+          "num_branches": 52,
+          "covered_branches": 44,
+          "num_partial_branches": 4,
+          "missing_branches": 8
+        }
+      }
+    },
+    "494f74db98f809c17319910d46610de72f00508ffb542051355bf84042881246": {
+      "totals": {
+        "covered_lines": 5392,
+        "num_statements": 11604,
+        "excluded_lines": 24,
+        "missing_lines": 6212,
+        "num_branches": 3816,
+        "covered_branches": 869,
+        "num_partial_branches": 463,
+        "missing_branches": 2947
+      },
+      "files": {
+        "packages/aitm-usage/src/aitm_usage/__init__.py": {
+          "covered_lines": 0,
+          "num_statements": 0,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/_monitor_journal_store.py": {
+          "covered_lines": 0,
+          "num_statements": 225,
+          "excluded_lines": 0,
+          "missing_lines": 225,
+          "num_branches": 56,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 56
+        },
+        "packages/aitm-usage/src/aitm_usage/accounting.py": {
+          "covered_lines": 32,
+          "num_statements": 34,
+          "excluded_lines": 0,
+          "missing_lines": 2,
+          "num_branches": 10,
+          "covered_branches": 8,
+          "num_partial_branches": 2,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/backup.py": {
+          "covered_lines": 55,
+          "num_statements": 361,
+          "excluded_lines": 0,
+          "missing_lines": 306,
+          "num_branches": 114,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 114
+        },
+        "packages/aitm-usage/src/aitm_usage/cli.py": {
+          "covered_lines": 163,
+          "num_statements": 310,
+          "excluded_lines": 0,
+          "missing_lines": 147,
+          "num_branches": 78,
+          "covered_branches": 26,
+          "num_partial_branches": 8,
+          "missing_branches": 52
+        },
+        "packages/aitm-usage/src/aitm_usage/export.py": {
+          "covered_lines": 158,
+          "num_statements": 172,
+          "excluded_lines": 0,
+          "missing_lines": 14,
+          "num_branches": 48,
+          "covered_branches": 38,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/host_fs.py": {
+          "covered_lines": 75,
+          "num_statements": 116,
+          "excluded_lines": 0,
+          "missing_lines": 41,
+          "num_branches": 40,
+          "covered_branches": 17,
+          "num_partial_branches": 9,
+          "missing_branches": 23
+        },
+        "packages/aitm-usage/src/aitm_usage/install.py": {
+          "covered_lines": 184,
+          "num_statements": 785,
+          "excluded_lines": 0,
+          "missing_lines": 601,
+          "num_branches": 258,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 258
+        },
+        "packages/aitm-usage/src/aitm_usage/ledger.py": {
+          "covered_lines": 502,
+          "num_statements": 627,
+          "excluded_lines": 0,
+          "missing_lines": 125,
+          "num_branches": 188,
+          "covered_branches": 107,
+          "num_partial_branches": 45,
+          "missing_branches": 81
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_control.py": {
+          "covered_lines": 103,
+          "num_statements": 388,
+          "excluded_lines": 0,
+          "missing_lines": 285,
+          "num_branches": 104,
+          "covered_branches": 6,
+          "num_partial_branches": 0,
+          "missing_branches": 98
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_journal.py": {
+          "covered_lines": 0,
+          "num_statements": 483,
+          "excluded_lines": 0,
+          "missing_lines": 483,
+          "num_branches": 140,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 140
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_registry.py": {
+          "covered_lines": 255,
+          "num_statements": 926,
+          "excluded_lines": 3,
+          "missing_lines": 671,
+          "num_branches": 330,
+          "covered_branches": 4,
+          "num_partial_branches": 4,
+          "missing_branches": 326
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_scope.py": {
+          "covered_lines": 280,
+          "num_statements": 985,
+          "excluded_lines": 0,
+          "missing_lines": 705,
+          "num_branches": 358,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 358
+        },
+        "packages/aitm-usage/src/aitm_usage/monitor_types.py": {
+          "covered_lines": 124,
+          "num_statements": 151,
+          "excluded_lines": 0,
+          "missing_lines": 27,
+          "num_branches": 36,
+          "covered_branches": 13,
+          "num_partial_branches": 5,
+          "missing_branches": 23
+        },
+        "packages/aitm-usage/src/aitm_usage/pricing.py": {
+          "covered_lines": 178,
+          "num_statements": 188,
+          "excluded_lines": 0,
+          "missing_lines": 10,
+          "num_branches": 62,
+          "covered_branches": 52,
+          "num_partial_branches": 10,
+          "missing_branches": 10
+        },
+        "packages/aitm-usage/src/aitm_usage/qualification.py": {
+          "covered_lines": 245,
+          "num_statements": 641,
+          "excluded_lines": 0,
+          "missing_lines": 396,
+          "num_branches": 94,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 94
+        },
+        "packages/aitm-usage/src/aitm_usage/relationships.py": {
+          "covered_lines": 27,
+          "num_statements": 76,
+          "excluded_lines": 0,
+          "missing_lines": 49,
+          "num_branches": 30,
+          "covered_branches": 6,
+          "num_partial_branches": 4,
+          "missing_branches": 24
+        },
+        "packages/aitm-usage/src/aitm_usage/rollup.py": {
+          "covered_lines": 74,
+          "num_statements": 83,
+          "excluded_lines": 13,
+          "missing_lines": 9,
+          "num_branches": 30,
+          "covered_branches": 22,
+          "num_partial_branches": 4,
+          "missing_branches": 8
+        },
+        "packages/aitm-usage/src/aitm_usage/scope_admission.py": {
+          "covered_lines": 133,
+          "num_statements": 312,
+          "excluded_lines": 0,
+          "missing_lines": 179,
+          "num_branches": 76,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 76
+        },
+        "packages/aitm-usage/src/aitm_usage/scopes.py": {
+          "covered_lines": 385,
+          "num_statements": 562,
+          "excluded_lines": 0,
+          "missing_lines": 177,
+          "num_branches": 232,
+          "covered_branches": 95,
+          "num_partial_branches": 63,
+          "missing_branches": 137
+        },
+        "packages/aitm-usage/src/aitm_usage/service.py": {
+          "covered_lines": 358,
+          "num_statements": 559,
+          "excluded_lines": 0,
+          "missing_lines": 201,
+          "num_branches": 174,
+          "covered_branches": 76,
+          "num_partial_branches": 46,
+          "missing_branches": 98
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/__init__.py": {
+          "covered_lines": 2,
+          "num_statements": 2,
+          "excluded_lines": 0,
+          "missing_lines": 0,
+          "num_branches": 0,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 0
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/_scope_command.py": {
+          "covered_lines": 7,
+          "num_statements": 14,
+          "excluded_lines": 0,
+          "missing_lines": 7,
+          "num_branches": 2,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 2
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/adapter.py": {
+          "covered_lines": 99,
+          "num_statements": 203,
+          "excluded_lines": 0,
+          "missing_lines": 104,
+          "num_branches": 52,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 52
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/claude.py": {
+          "covered_lines": 400,
+          "num_statements": 733,
+          "excluded_lines": 0,
+          "missing_lines": 333,
+          "num_branches": 338,
+          "covered_branches": 96,
+          "num_partial_branches": 66,
+          "missing_branches": 242
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/codex.py": {
+          "covered_lines": 440,
+          "num_statements": 779,
+          "excluded_lines": 0,
+          "missing_lines": 339,
+          "num_branches": 314,
+          "covered_branches": 104,
+          "num_partial_branches": 76,
+          "missing_branches": 210
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/grok.py": {
+          "covered_lines": 73,
+          "num_statements": 384,
+          "excluded_lines": 0,
+          "missing_lines": 311,
+          "num_branches": 136,
+          "covered_branches": 0,
+          "num_partial_branches": 0,
+          "missing_branches": 136
+        },
+        "packages/aitm-usage/src/aitm_usage/sources/scan.py": {
+          "covered_lines": 502,
+          "num_statements": 920,
+          "excluded_lines": 8,
+          "missing_lines": 418,
+          "num_branches": 374,
+          "covered_branches": 102,
+          "num_partial_branches": 78,
+          "missing_branches": 272
+        },
+        "packages/aitm-usage/src/aitm_usage/types.py": {
+          "covered_lines": 538,
+          "num_statements": 585,
+          "excluded_lines": 0,
+          "missing_lines": 47,
+          "num_branches": 142,
+          "covered_branches": 97,
+          "num_partial_branches": 33,
+          "missing_branches": 45
+        }
+      }
+    }
+  }
+}
