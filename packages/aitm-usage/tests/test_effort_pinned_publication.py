@@ -220,29 +220,66 @@ def test_publication_replay_keeps_original_artifact_and_local_worktree(repo_pair
     _assert_registration_readback(work, git, pin, data, report_id, artifact)
 
 
-def test_publication_conflict_holds_without_overwriting(monkeypatch):
-    from types import SimpleNamespace
-
+def test_publication_conflict_holds_without_overwriting():
     from aitm_usage.effort import pinned_publication as publication
     from aitm_usage.effort.pinned_report import report_path
-    from aitm_usage.effort.session_publication import PublicationHold
+    from aitm_usage.effort.session_publication import (
+        GitReceiptPublisher,
+        PublicationHold,
+    )
 
     repo = Path("/fixture/planning")
     data = envelope("1" * 40)
     path = report_path(STORY, json.loads(data)["report_id"])
     conflicted = data[:-1] + b" "
-    tree = SimpleNamespace(repository=repo, entry=lambda name: (b"100644", "old-blob"))
     queries = []
 
-    def read(repository, *args):
-        assert repository == repo and args[0] == "cat-file" and args[-1] == "old-blob"
+    def run(command, *, env, **_):
+        assert command[:3] == ["git", "-C", str(repo)]
+        assert env["GIT_ALLOW_PROTOCOL"] == "file:https:ssh"
+        assert "GIT_NO_LAZY_FETCH" not in env
+        args = tuple(command[3:])
+        assert args[0] == "cat-file" and args[-1] == "old-blob"
         queries.append(args)
-        return str(len(conflicted)).encode() if args[1] == "-s" else conflicted
+        payload = str(len(conflicted)).encode() if args[1] == "-s" else conflicted
+        return subprocess.CompletedProcess(command, 0, payload, b"")
 
-    monkeypatch.setattr(publication, "_read", read)
+    tree = SimpleNamespace(
+        git=GitReceiptPublisher(repo, run=run),
+        entry=lambda name: (b"100644", "old-blob") if name == path else None,
+    )
     with pytest.raises(PublicationHold, match="conflicting immutable"):
         publication._require_bytes(tree, path, data, "conflicting immutable")
     assert queries == [("cat-file", "-s", "old-blob"), ("cat-file", "blob", "old-blob")]
+
+
+def test_report_artifact_read_preserves_16_mib_bound():
+    from aitm_usage.effort import pinned_publication as publication
+    from aitm_usage.effort.session_publication import (
+        GitReceiptPublisher,
+        PublicationHold,
+    )
+
+    raw = b"x" * (16 * 1024 * 1024)
+    reads = []
+
+    def run(command, **_):
+        operation = command[-2]
+        reads.append(operation)
+        payload = str(len(raw)).encode() if operation == "-s" else raw
+        return subprocess.CompletedProcess(command, 0, payload, b"")
+
+    tree = SimpleNamespace(
+        git=GitReceiptPublisher(Path("/fixture/planning"), run=run),
+        entry=lambda _: (b"100644", "report-blob"),
+    )
+    publication._require_bytes(tree, "report", raw, "mismatched report bytes")
+    assert reads == ["-s", "blob"]
+    reads.clear()
+    raw += b"x"
+    with pytest.raises(PublicationHold, match="mismatched report bytes"):
+        publication._require_bytes(tree, "report", raw, "mismatched report bytes")
+    assert reads == ["-s"]
 
 
 def test_publication_holds_if_an_immutable_report_was_removed(repo_pair):
@@ -279,6 +316,7 @@ def test_publication_refreshes_stale_remote_and_keeps_lost_ack_replay_stable(
     repo_pair, monkeypatch
 ):
     from aitm_usage.effort import pinned_publication as publication
+    from aitm_usage.effort import session_publication
 
     work, git, pin = repo_pair
     checkout, remote = work.root, git.remote
@@ -286,21 +324,21 @@ def test_publication_refreshes_stale_remote_and_keeps_lost_ack_replay_stable(
     unrelated = newer.root / "unrelated.md"
     unrelated.write_text("later\n", encoding="utf-8")
     newer_tip = git.commit(newer, "independent planning change")
-    native = publication._git
+    run = session_publication.subprocess.run
     attempts = []
 
-    def intervening_push(repo, *args, **kwargs):
-        if args[0] != "push":
-            return native(repo, *args, **kwargs)
+    def intervening_push(command, **options):
+        if command[3] != "push":
+            return run(command, **options)
         if not attempts:
             git.push(newer)
-        attempts.append(args[-1])
-        result = native(repo, *args, **kwargs)
+        attempts.append(command[-1])
+        result = run(command, **options)
         if result.returncode == 0:
             return subprocess.CompletedProcess(result.args, 124, b"", b"lost ack")
         return result
 
-    monkeypatch.setattr(publication, "_git", intervening_push)
+    monkeypatch.setattr(session_publication.subprocess, "run", intervening_push)
     data = envelope(pin)
     first = publication.publish_pinned_report(checkout, str(remote), data)
     assert len(attempts) == 2
@@ -369,6 +407,101 @@ def test_report_fetch_keeps_named_origin_transport_and_effective_url_checks():
     with pytest.raises(PublicationHold, match="remote does not match origin"):
         adapter.fetch_report_tip(remote, private)
     assert calls == list(responses)[:2]
+
+
+def test_report_push_uses_named_origin_with_exact_expected_tip():
+    from aitm_usage.effort.session_publication import (
+        GitReceiptPublisher,
+        PublicationHold,
+        _StagedReceiptCommit,
+    )
+
+    repo = Path("/fixture/planning")
+    remote = "/fixture/authorized planning.git"
+    tip, revision = "a" * 40, "b" * 40
+    calls = []
+    push_url = ("remote", "get-url", "--push", "--all", "origin")
+    push = (
+        "push",
+        "--porcelain",
+        f"--force-with-lease=refs/heads/planning:{tip}",
+        "origin",
+        f"{revision}:refs/heads/planning",
+    )
+    results = {
+        ("remote", "get-url", "--all", "origin"): (0, f"{remote}\n".encode()),
+        push_url: (0, f"{remote}\n".encode()),
+        push: (124, b""),
+    }
+
+    def run(command, *, env, **_):
+        assert command[:3] == ["git", "-C", str(repo)]
+        assert env["GIT_ALLOW_PROTOCOL"] == "file:https:ssh"
+        args = tuple(command[3:])
+        calls.append(args)
+        status, output = results[args]
+        return subprocess.CompletedProcess(command, status, output, b"inert detail")
+
+    adapter = GitReceiptPublisher(repo, run=run)
+    staged = _StagedReceiptCommit(revision, tip)
+    assert adapter.push_report(remote, staged) is None
+    assert calls == list(results)
+
+    calls.clear()
+    results[push_url] = (0, b"/fixture/unapproved.git\n")
+    with pytest.raises(PublicationHold, match="remote does not match origin"):
+        adapter.push_report(remote, staged)
+    assert calls == list(results)[:2]
+
+
+def test_publication_does_not_resurrect_commits_after_remote_rewind(
+    repo_pair, monkeypatch
+):
+    from aitm_usage.effort import pinned_publication as publication
+    from aitm_usage.effort import session_publication
+    from aitm_usage.effort.pinned_report import report_path
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    work, git, pin = repo_pair
+    (work.root / "withdrawn.md").write_bytes(b"withdrawn planning revision")
+    withdrawn = git.commit(work, "superseded planning change")
+    git.push(work)
+    observed_parents = []
+    run = session_publication.subprocess.run
+
+    def rewind_before_push(command, **options):
+        if command[3] == "push":
+            if not observed_parents:
+                git.tip = pin
+            candidate = command[-1].split(":", 1)[0]
+            observed_parents.append(git.commits[candidate].parent)
+        return run(command, **options)
+
+    monkeypatch.setattr(session_publication.subprocess, "run", rewind_before_push)
+    data = envelope(pin)
+    report_id, artifact = publication.publish_pinned_report(
+        work.root, str(git.remote), data
+    )
+    path = report_path(STORY, report_id)
+    assert observed_parents == [withdrawn, pin]
+    assert git.tip == artifact
+    assert git.changed_paths(artifact) == [path]
+    assert git.commits[artifact].parent == pin
+    assert git.read(artifact, path) == data
+    assert git.commits[artifact].raw.split(b"\n\n", 1)[1] == (
+        b"Publish pinned story effort report\n"
+    )
+    assert work.head == withdrawn and not work.refs
+
+    observed_parents.clear()
+    with pytest.raises(
+        PublicationHold, match="outside the authorized planning history"
+    ):
+        publication.publish_pinned_report(
+            work.root, str(git.remote), envelope("f" * 40)
+        )
+    assert not observed_parents
+    assert git.tip == artifact and not work.refs
 
 
 def test_unavailable_planning_tip_holds_and_releases_exact_private_refs(

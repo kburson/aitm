@@ -149,6 +149,13 @@ class PublicationGit:
             checkout.available.add(oid)
             checkout.available.update(blob for _, blob in self._entries(oid).values())
 
+    def _fetch_planning_ref(self, checkout, refspec):
+        source, target = refspec.split(":")
+        assert source == PLANNING and target.startswith("refs/aitm/")
+        self._fetch(checkout, self.tip)
+        checkout.refs[target] = self.tip
+        return b""
+
     def reset(self, checkout, oid):
         self._fetch(checkout, oid)
         for path in checkout.worktree().keys() - self._entries(oid).keys():
@@ -166,6 +173,13 @@ class PublicationGit:
             return False
         self.tip = candidate
         return True
+
+    def _push_with_lease(self, checkout, lease, refspec):
+        candidate, ref = refspec.split(":")
+        assert ref == PLANNING and lease.startswith(f"--force-with-lease={PLANNING}:")
+        expected = lease.split(":", 1)[1]
+        assert self.commits[candidate].parent == expected
+        return b"" if self.tip == expected and self._push(checkout, candidate) else None
 
     def push(self, checkout):
         with self.lock:
@@ -206,11 +220,7 @@ class PublicationGit:
                 "origin",
                 refspec,
             ):
-                source, target = refspec.split(":")
-                assert source == PLANNING and target.startswith("refs/aitm/")
-                self._fetch(checkout, self.tip)
-                checkout.refs[target] = self.tip
-                return b""
+                return self._fetch_planning_ref(checkout, refspec)
             case (
                 "fetch",
                 "--no-tags",
@@ -223,20 +233,7 @@ class PublicationGit:
                 refspec,
             ):
                 assert remote == checkout.fetch_url
-                return self._query(
-                    checkout,
-                    (
-                        "fetch",
-                        "--no-tags",
-                        "--no-write-fetch-head",
-                        "--no-auto-maintenance",
-                        "--refmap=",
-                        "origin",
-                        refspec,
-                    ),
-                    index,
-                    data,
-                )
+                return self._fetch_planning_ref(checkout, refspec)
             case ("rev-parse", "--verify", ref):
                 assert ref.endswith("^{commit}")
                 return checkout.refs[ref.removesuffix("^{commit}")].encode() + b"\n"
@@ -302,10 +299,8 @@ class PublicationGit:
             case ("merge-base", "--is-ancestor", candidate, tip):
                 assert tip in checkout.available
                 return b"" if candidate in self._history(tip) else None
-            case ("push", "--porcelain", "origin", refspec):
-                candidate, ref = refspec.split(":")
-                assert ref == PLANNING
-                return b"" if self._push(checkout, candidate) else None
+            case ("push", "--porcelain", lease, "origin", refspec):
+                return self._push_with_lease(checkout, lease, refspec)
             case (
                 "push",
                 "--porcelain",
@@ -317,17 +312,7 @@ class PublicationGit:
                 refspec,
             ):
                 assert remote == checkout.push_url
-                candidate, ref = refspec.split(":")
-                assert ref == PLANNING and lease.startswith(
-                    f"--force-with-lease={PLANNING}:"
-                )
-                expected = lease.split(":", 1)[1]
-                assert self.commits[candidate].parent == expected
-                return (
-                    b""
-                    if self.tip == expected and self._push(checkout, candidate)
-                    else None
-                )
+                return self._push_with_lease(checkout, lease, refspec)
             case ("cat-file", operation, oid):
                 assert oid in checkout.available
                 payload = (
