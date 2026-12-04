@@ -30,6 +30,7 @@ class DiscardRepository:
     create_empty_root = Repository.create_empty_root
     worktree_coordinates = Repository.worktree_coordinates
     tree_path_names = Repository.tree_path_names
+    write_blob = Repository.write_blob
 
     def __init__(self, directory, files):
         self.directory = directory

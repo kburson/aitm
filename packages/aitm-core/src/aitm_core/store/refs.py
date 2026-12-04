@@ -102,6 +102,10 @@ class GitRefAdapter:
             raise GitCommandError("rev-parse", observed.stderr)
         return self.repository._oid(observed.stdout.strip().decode("ascii"))
 
+    def read_blob(self, target: RefIdentity) -> bytes:
+        """Read blob bytes addressed by the selected literal ref."""
+        return self.repository._git("cat-file", "blob", target.name)
+
     def apply_transaction(self, updates: Sequence[RefUpdate]) -> None:
         """Apply the whole batch against literal refs, raising on rejection."""
         if not updates or len({update.ref for update in updates}) != len(updates):
