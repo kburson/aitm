@@ -414,6 +414,150 @@ def test_late_recheck_refusal_is_private_and_rolls_back(request, monkeypatch, ph
     assert _durable(RoutingJournal(writer, ScopeState(writer)), native) == before
 
 
+@pytest.fixture
+def source_pilot():
+    import runpy
+
+    repo = Path(__file__).resolve().parents[3]
+    return runpy.run_path(str(repo / "tools/qualification/isolated_grok_pilot.py"))
+
+
+def test_pilot_source_binding_uses_selected_clean_checkout_and_issuer(
+    source_pilot, tmp_path, monkeypatch
+):
+    import sys
+    from hashlib import sha256
+    from unittest.mock import Mock, call
+
+    binding = source_pilot["_source_binding"]
+    runner = tmp_path / "tools/qualification/inert_runner.py"
+    issuer = tmp_path / "packages/aitm-usage/src/aitm_usage/inert_issuer.py"
+    monkeypatch.setitem(binding.__globals__, "__file__", str(runner))
+    module = sys.modules[binding.__globals__["_install_isolated_profile"].__module__]
+    monkeypatch.setattr(module, "__file__", str(issuer))
+    git = Mock()
+    git.tracked_status.return_value = b""
+    git.head_tree.return_value = ("a" * 40, "b" * 40)
+    filesystem = Mock()
+    filesystem.resolve.side_effect = Path
+    filesystem.source_bytes.side_effect = {
+        runner: b"runner",
+        issuer: b"issuer",
+    }.__getitem__
+
+    assert binding(git=git, filesystem=filesystem) == {
+        "commit": "a" * 40,
+        "tree": "b" * 40,
+        "runner_sha256": sha256(b"runner").hexdigest(),
+        "issuer_sha256": sha256(b"issuer").hexdigest(),
+    }
+    assert git.mock_calls == [call.tracked_status(tmp_path), call.head_tree(tmp_path)]
+    assert filesystem.source_bytes.call_args_list == [call(runner), call(issuer)]
+
+    git.reset_mock()
+    filesystem.source_bytes.reset_mock()
+    git.tracked_status.return_value = b" M tracked.py\n"
+    with pytest.raises(LedgerError, match="exact source binding"):
+        binding(git=git, filesystem=filesystem)
+    git.head_tree.assert_not_called()
+    filesystem.source_bytes.assert_not_called()
+
+    git.tracked_status.return_value = b""
+    monkeypatch.setattr(module, "__file__", str(tmp_path / "foreign_issuer.py"))
+    with pytest.raises(LedgerError, match="exact source binding"):
+        binding(git=git, filesystem=filesystem)
+    git.head_tree.assert_not_called()
+    filesystem.source_bytes.assert_not_called()
+
+
+def test_pilot_source_git_preserves_selected_command_and_timeout(
+    source_pilot, tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock, call
+
+    run = Mock(
+        side_effect=[
+            SimpleNamespace(stdout=b" M tracked.py\n"),
+            SimpleNamespace(stdout=f"{'a' * 40}\n{'b' * 40}\n"),
+        ]
+    )
+    monkeypatch.setattr(source_pilot["subprocess"], "run", run)
+    git = source_pilot["PilotSourceGit"]()
+
+    assert git.tracked_status(tmp_path) == b" M tracked.py\n"
+    assert git.head_tree(tmp_path) == ("a" * 40, "b" * 40)
+    command = ["/usr/bin/git", "-C", str(tmp_path)]
+    assert run.call_args_list == [
+        call(
+            [*command, "status", "--porcelain", "--untracked-files=no"],
+            capture_output=True,
+            check=True,
+            timeout=10,
+        ),
+        call(
+            [*command, "rev-parse", "HEAD", "HEAD^{tree}"],
+            capture_output=True,
+            check=True,
+            timeout=10,
+            text=True,
+        ),
+    ]
+
+
+def test_pilot_source_adapters_read_offline_checkout(
+    source_pilot, tmp_path, monkeypatch
+):
+    import os
+    import subprocess
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        monkeypatch.delenv(key, raising=False)
+    repo = tmp_path / "checkout"
+    repo.mkdir()
+
+    def setup_git(*arguments):
+        return subprocess.run(
+            ["/usr/bin/git", "-C", str(repo), *arguments],
+            capture_output=True,
+            check=True,
+            timeout=10,
+        ).stdout
+
+    setup_git("init", "--quiet")
+    runner, issuer = repo / "runner.txt", repo / "issuer.txt"
+    runner.write_bytes(b"inert runner\x00\xff\n")
+    issuer.write_bytes(b"inert issuer\n")
+    setup_git("add", "--", "runner.txt", "issuer.txt")
+    setup_git(
+        "-c",
+        "user.name=Source fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "--quiet",
+        "-m",
+        "Inert source",
+    )
+    expected_head = setup_git("rev-parse", "HEAD").decode().strip()
+    expected_tree = setup_git("write-tree").decode().strip()
+    (repo / "ignored-untracked.txt").write_text("not part of the pinned source")
+
+    git = source_pilot["PilotSourceGit"]()
+    filesystem = source_pilot["PilotSourceFilesystem"]()
+    assert git.tracked_status(repo) == b""
+    assert git.head_tree(repo) == (expected_head, expected_tree)
+    assert filesystem.resolve(runner) == runner.resolve()
+    assert filesystem.source_bytes(runner) == b"inert runner\x00\xff\n"
+    assert filesystem.source_bytes(issuer) == b"inert issuer\n"
+    runner.write_bytes(b"changed tracked content\n")
+    assert git.tracked_status(repo) == b" M runner.txt\n"
+    assert git.head_tree(repo) == (expected_head, expected_tree)
+
+
 def test_product_issuer_and_exclusion_consumers_have_fixed_entry_points():
     import ast
     import runpy

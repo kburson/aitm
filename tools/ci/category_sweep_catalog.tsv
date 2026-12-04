@@ -1184,6 +1184,9 @@ packages/aitm-usage/tests/test_isolated_qualification.py::test_closed_resolver_c
 packages/aitm-usage/tests/test_isolated_qualification.py::test_currentness_preserves_cancellation	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_late_recheck_refusal_is_private_and_rolls_back[prepare]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_late_recheck_refusal_is_private_and_rolls_back[staged]	systems-integration	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_source_adapters_read_offline_checkout	local-integration	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_source_binding_uses_selected_clean_checkout_and_issuer	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_source_git_preserves_selected_command_and_timeout	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_product_issuer_and_exclusion_consumers_have_fixed_entry_points	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_reader_exceptions_fail_closed_and_fresh_writer_starts_closed[KeyError]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_isolated_qualification.py::test_reader_exceptions_fail_closed_and_fresh_writer_starts_closed[TypeError]	fast-unit	yes	yes

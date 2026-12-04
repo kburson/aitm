@@ -399,39 +399,63 @@ def _prove(
     }
 
 
-def _source_binding() -> dict[str, str]:
-    runner = Path(__file__).resolve()
+class PilotSourceGit:
+    """Read the approved checkout through the pilot's fixed Git executable."""
+
+    def tracked_status(self, repo: Path) -> bytes:
+        return subprocess.run(
+            [
+                "/usr/bin/git",
+                "-C",
+                str(repo),
+                "status",
+                "--porcelain",
+                "--untracked-files=no",
+            ],
+            capture_output=True,
+            check=True,
+            timeout=10,
+        ).stdout
+
+    def head_tree(self, repo: Path) -> tuple[str, str]:
+        head, tree = subprocess.run(
+            ["/usr/bin/git", "-C", str(repo), "rev-parse", "HEAD", "HEAD^{tree}"],
+            capture_output=True,
+            check=True,
+            timeout=10,
+            text=True,
+        ).stdout.splitlines()
+        return head, tree
+
+
+class PilotSourceFilesystem:
+    """Resolve and read the runner and issuer source files for exact binding."""
+
+    def resolve(self, path: Path) -> Path:
+        return path.resolve()
+
+    def source_bytes(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+
+def _source_binding(
+    *,
+    git: PilotSourceGit = PilotSourceGit(),
+    filesystem: PilotSourceFilesystem = PilotSourceFilesystem(),
+) -> dict[str, str]:
+    runner = filesystem.resolve(Path(__file__))
     repo = runner.parents[2]
     package = repo / "packages" / "aitm-usage" / "src" / "aitm_usage"
     module = sys.modules[_install_isolated_profile.__module__]
-    issuer = Path(module.__file__).resolve()
-    with_source = subprocess.run(
-        [
-            "/usr/bin/git",
-            "-C",
-            str(repo),
-            "status",
-            "--porcelain",
-            "--untracked-files=no",
-        ],
-        capture_output=True,
-        check=True,
-        timeout=10,
-    ).stdout
-    if with_source or issuer.parent != package:
+    issuer = filesystem.resolve(Path(module.__file__))
+    if git.tracked_status(repo) or issuer.parent != package:
         raise _fail("exact source binding")
-    head, tree = subprocess.run(
-        ["/usr/bin/git", "-C", str(repo), "rev-parse", "HEAD", "HEAD^{tree}"],
-        capture_output=True,
-        check=True,
-        timeout=10,
-        text=True,
-    ).stdout.splitlines()
+    head, tree = git.head_tree(repo)
     return {
         "commit": head,
         "tree": tree,
-        "runner_sha256": sha256(runner.read_bytes()).hexdigest(),
-        "issuer_sha256": sha256(issuer.read_bytes()).hexdigest(),
+        "runner_sha256": sha256(filesystem.source_bytes(runner)).hexdigest(),
+        "issuer_sha256": sha256(filesystem.source_bytes(issuer)).hexdigest(),
     }
 
 
