@@ -543,3 +543,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#994](https://github.com/kburson/aitm/issues/994). Select one recovery export directory provision, preserving ambient permissions, stable implementation retries and unique non-implementation refusal. Retire one filesystem fingerprint.
 
 [#957 / #988](https://github.com/kburson/aitm/pull/988) retired three selected transformation Git fingerprints. Exact trunk Linux [passed](https://github.com/kburson/aitm/actions/runs/47315004427). Remaining 77 legacy rows comprise 26 Git and 51 filesystem. Authenticated matched candidate evidence on the identical tree accounts for 1,925 Core unit and 29 integration cases (1.48%, 28 passed and one expected host skip), 2,201 Usage unit and 142 integration cases (all 2,343 passed), and both 92% unit floors. [Matched outcomes and timing](core-linux-duration-sample-988.json) · [Delivery sign-off](../../../009/957/retro/delivery.md).
+
+[#995](https://github.com/kburson/aitm/issues/995). Select first-parent event-history and scoped claim path observations with exact order, encoding and failure behavior. Retires two Git fingerprints.
