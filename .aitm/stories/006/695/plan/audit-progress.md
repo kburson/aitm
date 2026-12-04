@@ -531,3 +531,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#954 / #981](https://github.com/kburson/aitm/pull/981) retired three continuity Git fingerprints. Exact trunk Linux [passed](https://github.com/kburson/aitm/actions/runs/47312625555) at `e60be7c75e44c5935496daf2e9ec70331f5a32d9`. Remaining 85 rows comprise 30 Git, 54 filesystem and one process. [Delivery sign-off](../../../009/954/retro/delivery.md).
 
 [#989](https://github.com/kburson/aitm/issues/989). Select exact hooks-path and HEAD reads including linked worktrees, configured hook paths and existing native decoding or failures. Retires two Git fingerprints and preserves R02.
+
+[#990](https://github.com/kburson/aitm/issues/990). Select the isolated pilot’s exact owner-proof public companion read and preserve owner proof order, raw bytes and native failures. Inert files and fake issuance only. Retires one filesystem fingerprint.
