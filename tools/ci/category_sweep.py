@@ -155,8 +155,27 @@ def validate(evidence, expected, host):
     return children
 
 
+class CategoryReceiptFilesystem:
+    """Own selected category evidence paths and exact seal bytes."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def write(self, path: Path, contents: bytes) -> None:
+        path.write_bytes(contents)
+
+    def worker_directories(self, output: Path) -> set[str]:
+        return {folder.name for folder in output.iterdir() if folder.is_dir()}
+
+    def has_seal(self, path: Path) -> bool:
+        return path.is_file()
+
+
+receipt_filesystem = CategoryReceiptFilesystem()
+
+
 def read(path):
-    return json.loads(path.read_bytes())
+    return json.loads(receipt_filesystem.read(path))
 
 
 def encoded(data):
@@ -169,7 +188,7 @@ def digest(data):
 
 def seal(plan, lane, folder):
     files = {
-        profile: digest((folder / f"{profile}.json").read_bytes())
+        profile: digest(receipt_filesystem.read(folder / f"{profile}.json"))
         for profile in plan["lanes"][lane]
     }
     result = {
@@ -178,14 +197,14 @@ def seal(plan, lane, folder):
         "plan_sha256": digest(encoded(plan)),
         "profiles": files,
     }
-    (folder / "worker.json").write_bytes(encoded(result))
+    receipt_filesystem.write(folder / "worker.json", encoded(result))
 
 
 def verify(plan, output, *, require_children=True):
     require(plan["schema"] == PLAN_SCHEMA, "unknown plan schema")
     lanes = plan["lanes"]
     active = {lane for lane, profiles in lanes.items() if profiles}
-    actual = {folder.name for folder in output.iterdir() if folder.is_dir()}
+    actual = receipt_filesystem.worker_directories(output)
     require(
         actual == active,
         f"missing or unexpected worker output: {sorted(active ^ actual)}",
@@ -195,7 +214,7 @@ def verify(plan, output, *, require_children=True):
     for lane in sorted(active):
         folder = output / lane
         metadata = folder / "worker.json"
-        require(metadata.is_file(), f"missing worker seal: {lane}")
+        require(receipt_filesystem.has_seal(metadata), f"missing worker seal: {lane}")
         receipt = read(metadata)
         require(
             receipt.get("plan_sha256") == digest(encoded(plan))
@@ -205,7 +224,7 @@ def verify(plan, output, *, require_children=True):
             f"stale or incomplete worker seal: {lane}",
         )
         for profile, expected in lanes[lane].items():
-            contents = (folder / f"{profile}.json").read_bytes()
+            contents = receipt_filesystem.read(folder / f"{profile}.json")
             require(
                 digest(contents) == receipt["profiles"][profile],
                 "pytest receipt digest mismatch",
