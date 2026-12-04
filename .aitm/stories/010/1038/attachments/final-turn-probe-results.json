@@ -1,0 +1,79 @@
+{
+  "bounded": [
+    {
+      "recovery_ms": 472.69,
+      "retry_invocations": 3,
+      "stop_ms": 102.0
+    },
+    {
+      "recovery_ms": 461.27,
+      "retry_invocations": 3,
+      "stop_ms": 99.66
+    },
+    {
+      "recovery_ms": 464.92,
+      "retry_invocations": 3,
+      "stop_ms": 100.33
+    },
+    {
+      "recovery_ms": 467.8,
+      "retry_invocations": 3,
+      "stop_ms": 101.45
+    },
+    {
+      "recovery_ms": 460.81,
+      "retry_invocations": 3,
+      "stop_ms": 100.36
+    }
+  ],
+  "bounded-median-ms": {
+    "recovery_ms": 464.92,
+    "stop_ms": 100.36
+  },
+  "interrupt": [
+    {
+      "recovery_ms": 103.33,
+      "retry_invocations": 1,
+      "stop_ms": 102.7
+    }
+  ],
+  "missing-path": [
+    {
+      "stop_ms": 100.54
+    }
+  ],
+  "next-boundary": [
+    {
+      "publish_ms": 674.3,
+      "publish_replay_ms": 324.03,
+      "receipt_sha256": "5f09716d192a07993dd9af6ac535ed4b53b365db857659625510da6789a85bd2",
+      "recovery_ms": 102.66,
+      "retry_invocations": 1,
+      "stop_ms": 101.29
+    },
+    {
+      "recovery_ms": 105.36,
+      "retry_invocations": 1,
+      "stop_ms": 102.79
+    },
+    {
+      "recovery_ms": 104.43,
+      "retry_invocations": 1,
+      "stop_ms": 100.69
+    },
+    {
+      "recovery_ms": 109.88,
+      "retry_invocations": 1,
+      "stop_ms": 101.28
+    },
+    {
+      "recovery_ms": 104.02,
+      "retry_invocations": 1,
+      "stop_ms": 101.08
+    }
+  ],
+  "next-boundary-median-ms": {
+    "recovery_ms": 104.43,
+    "stop_ms": 101.28
+  }
+}
