@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 926
 title: "[External adapters C05 follow-up] Route publication retained refs through the selected repository"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/926"
 parent: 695
 children: []
