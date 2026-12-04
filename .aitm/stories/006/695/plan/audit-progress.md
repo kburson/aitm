@@ -223,3 +223,16 @@ The guard retains **177** rows, with 62 Git, 110 filesystem and five
 process rows. [Delivery sign-off](../../../009/914/retro/delivery.md).
 [#918](https://github.com/kburson/aitm/issues/918) owns seven private
 category scratch filesystem calls independently of seal custody #916.
+
+PR #917 delivered #916 at exact trunk
+`2307263452f99d5ee1579681a75bddb50e536336`. Category worker seal and
+verification custody use a selected filesystem. The guard retains
+**173** rows, with 62 Git, 106 filesystem and five process rows.
+[Delivery sign-off](../../../009/916/retro/delivery.md).
+The matching Linux suite passed both unit floors. All 29 Core
+integration IDs matched measured outcomes and timings, with 28 passes
+and one expected host skip. Usage passed all 2,337 cases.
+[Matched results and archive digests](core-linux-duration-sample-917.json).
+[#919](https://github.com/kburson/aitm/issues/919) owns category
+local output custody. [#921](https://github.com/kburson/aitm/issues/921)
+owns selected Core planning history validation.
