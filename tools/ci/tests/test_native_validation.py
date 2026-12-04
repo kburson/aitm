@@ -528,3 +528,43 @@ def test_windows_selector_drift_preserves_darwin_assertion_evidence():
     checks = sweep.inspect(REQUEST, native.Attempt(RUN, 1))["checks"]
     assert checks["darwin-filesystem"] == failure
     assert checks["windows-wheel"]["state"] == "unverified"
+
+
+def test_historical_selector_drift_is_resolved_by_newer_verified_coverage(tmp_path):
+    ledger = native.Ledger(tmp_path)
+    request = REQUEST | {"checks": ["darwin-filesystem"]}
+    ledger.register(request)
+    previous = {
+        "run": RUN,
+        "attempt": 1,
+        "tested": TESTED,
+        "observed_at": "2026-12-04T06:27:02Z",
+        "checks": {
+            "darwin-filesystem": {
+                "state": "unverified",
+                "reason": "workflow definition drift",
+            }
+        },
+    }
+    later = previous | {
+        "run": RUN + 1,
+        "observed_at": "2026-12-04T08:00:00Z",
+        "checks": {"darwin-filesystem": {"state": "success", "tests": ["fs::watch"]}},
+    }
+
+    class Sweep:
+        def recent(self, _earliest):
+            return [
+                (native.Attempt(RUN, 1), TESTED, "2026-12-04T06:13:02Z"),
+                (native.Attempt(RUN + 1, 1), TESTED, "2026-12-04T07:50:02Z"),
+            ]
+
+        def ancestor(self, _base, _head):
+            return True
+
+        def inspect(self, _request, attempt):
+            return previous if attempt.run == RUN else later
+
+    assert native.refresh(ledger, Sweep()) == []
+    assert native.refresh(ledger, Sweep()) == []
+    assert len(ledger.observations()) == 2

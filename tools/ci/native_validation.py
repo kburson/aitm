@@ -689,11 +689,6 @@ def refresh(ledger, sweep):
                 if sweep.ancestor(request["landed"], tested):
                     observation = sweep.inspect(request, attempt)
                     ledger.observe(request, observation, ancestor=sweep.ancestor)
-                    warnings.extend(
-                        f"Run {attempt.run} attempt {attempt.number}, {selector}: {result['reason']}"
-                        for selector, result in observation["checks"].items()
-                        if result["state"] == "unverified"
-                    )
             except (
                 ValueError,
                 RuntimeError,
@@ -704,6 +699,27 @@ def refresh(ledger, sweep):
                 ElementTree.ParseError,
             ) as error:
                 warnings.append(f"Run {attempt.run} attempt {attempt.number}: {error}")
+    latest_selector_evidence = {}
+    records = sorted(ledger.observations(), key=order)
+    for record in records:
+        for selector, result in record["checks"].items():
+            state = result["state"]
+            if state not in {"unverified", "success", "failure"}:
+                continue
+            scope = record["story"], record["request"], selector
+            previous = latest_selector_evidence.get(scope)
+            if (
+                previous
+                and order(previous[0]) == order(record)
+                and state == "unverified"
+            ):
+                continue
+            latest_selector_evidence[scope] = record, result
+    warnings.extend(
+        f"Run {record['run']} attempt {record['attempt']}, {selector}: {result['reason']}"
+        for (_, _, selector), (record, result) in latest_selector_evidence.items()
+        if result["state"] == "unverified"
+    )
     return warnings
 
 
