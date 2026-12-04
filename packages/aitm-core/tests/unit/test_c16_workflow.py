@@ -3,10 +3,13 @@
 import json
 import os
 import sys
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from subprocess import CompletedProcess
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 from uuid import uuid4
 
 import pytest
@@ -30,9 +33,12 @@ from aitm_core.relationships import EventContext
 from aitm_core.rules.trips import _append
 from aitm_core.services import preflight_policy
 from aitm_core.setup import init as bootstrap
+from aitm_core.store import binding_history
+from aitm_core.store import workspace as workspace_module
 from aitm_core.store.workspace import (
     AuthorityRef,
     AuthorityUnavailable,
+    BindingConflict,
     BindRequest,
     Workspace,
 )
@@ -42,6 +48,115 @@ from tests.support.c11 import RECORDS, BootstrapRepository
 from tests.unit.test_c15 import EVENTS, graduated
 
 PLAN = ".aitm/stories/000/16/plan/current.md"
+
+
+@pytest.fixture
+def recovery_export(monkeypatch, tmp_path):
+    repo = SimpleNamespace(common_directory=lambda: tmp_path / "common")
+    calls = Mock()
+    owner = Workspace(SimpleNamespace(repository=repo), filesystem=calls)
+    request = SimpleNamespace(
+        scope=StoryRef(story=16), purpose=BindingPurpose.IMPLEMENTATION
+    )
+    previous = SimpleNamespace(
+        active=True,
+        identity="binding",
+        generation=3,
+        worktree="/fixture/previous",
+        paths=(
+            SimpleNamespace(path=PLAN, digest="old"),
+            SimpleNamespace(path="removed.md", digest="old"),
+        ),
+    )
+    directory = owner.state / "recovery" / previous.identity / "3"
+    selected = SimpleNamespace(identity="replacement", generation=4)
+    monkeypatch.setattr(owner, "lock", nullcontext)
+    monkeypatch.setattr(owner, "lookup", Mock(return_value=previous))
+    monkeypatch.setattr(owner, "verify_binding_worktree", calls.verify_worktree)
+    monkeypatch.setattr(owner, "_retry_implementation", Mock(return_value=None))
+    monkeypatch.setattr(owner, "_implementation_claim", calls.claim_implementation)
+    monkeypatch.setattr(owner, "_claim", calls.claim_unique)
+    monkeypatch.setattr(binding_history, "claim_identity", lambda *_: "stable")
+    monkeypatch.setattr(
+        workspace_module, "uuid4", lambda: SimpleNamespace(hex="unique")
+    )
+    monkeypatch.setattr(workspace_module, "_atomic_write", calls.write_receipt)
+    calls.claim_implementation.return_value = (selected, None)
+    calls.claim_unique.return_value = selected
+    return owner, request, previous, directory, selected, calls
+
+
+def test_binding_export_precedes_bodies_and_receipt_on_stable_retry(recovery_export):
+    owner, request, previous, directory, selected, calls = recovery_export
+    export = directory / "stable"
+    root = Path(previous.worktree)
+    content = b"changed\x00bytes\r\n"
+    interrupted = OSError("interrupted materialization")
+    calls.read.side_effect = [content, content, None]
+    calls.materialize.side_effect = [interrupted, None]
+    prefix = [
+        call.verify_worktree(previous),
+        call.provision_recovery_export(export, reuse=True),
+        call.read(root, PLAN),
+        call.materialize(export, PLAN, content),
+    ]
+    with pytest.raises(OSError) as failed:
+        owner.recover_binding(request, previous.identity, previous.generation)
+    assert failed.value is interrupted
+    assert calls.mock_calls == prefix
+
+    calls.reset_mock()
+    assert owner.recover_binding(request, previous.identity, previous.generation) == (
+        selected,
+        export,
+    )
+    assert calls.mock_calls == [
+        *prefix,
+        call.read(root, "removed.md"),
+        call.write_receipt(
+            export / "receipt.json",
+            {"binding": "binding", "generation": 3, "removed": ["removed.md"]},
+        ),
+        call.claim_implementation(request, previous, export, "stable"),
+    ]
+
+    calls.reset_mock()
+    owner._retry_implementation.return_value = (selected, export)
+    assert owner.recover_binding(request, previous.identity, previous.generation) == (
+        selected,
+        export,
+    )
+    assert calls.mock_calls == []
+
+
+def test_binding_export_refuses_stale_or_occupied_unique_destination(recovery_export):
+    owner, request, previous, directory, selected, calls = recovery_export
+    request.purpose = BindingPurpose.PLANNING
+    with pytest.raises(BindingConflict, match="stale"):
+        owner.recover_binding(request, previous.identity, previous.generation - 1)
+    assert calls.mock_calls == []
+
+    export = directory / "unique"
+    occupied = FileExistsError(export)
+    calls.provision_recovery_export.side_effect = occupied
+    with pytest.raises(FileExistsError) as failed:
+        owner.recover_binding(request, previous.identity, previous.generation)
+    assert failed.value is occupied
+    prefix = [
+        call.verify_worktree(previous),
+        call.provision_recovery_export(export, reuse=False),
+    ]
+    assert calls.mock_calls == prefix
+
+    calls.reset_mock()
+    calls.provision_recovery_export.side_effect = None
+    calls.read.side_effect = [None, None]
+    assert owner.recover_binding(request, previous.identity, previous.generation) == (
+        selected,
+        export,
+    )
+    assert calls.mock_calls[:2] == prefix
+    assert calls.mock_calls[-1] == call.claim_unique(request, previous)
 
 
 @pytest.fixture

@@ -693,7 +693,9 @@ class Workspace:
                 / str(previous.generation)
                 / (stable_id or uuid4().hex)
             )
-            export.mkdir(parents=True, exist_ok=stable_id is not None)
+            self.filesystem.provision_recovery_export(
+                export, reuse=stable_id is not None
+            )
             removed = []
             for selected in previous.paths:
                 data = self.filesystem.read(root, selected.path)
