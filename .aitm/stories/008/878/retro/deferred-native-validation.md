@@ -32,3 +32,5 @@ tested a descendant of the landed SHA. The calibrated Windows observer
 passed. The routine macOS filesystem, Windows canonical wheel and Windows
 NTFS checks were skipped in this C04 qualification dispatch. These checks
 remain pending in the original batch. No native test failure was verified.
+
+[Digest-verified Windows observer artifact observation](native-validation/30698d84767abf1026874a73ddc79875c9fa5cc123ceaa43d3f14b00dac9aa00/run-47279600684-1-7ca853ec897b789941cc35febf57b9842f7aa5b1569ccdc2bcd90cfbe3fc8fe9.json).

@@ -17,6 +17,7 @@ Use one checklist per story while the workflow is manual. Keep the checklist wit
 Use the owner's delivery instruction for actions within the reviewed scope, including ordinary pushes, CI, review, merge and closure. Ask once if an action falls outside that scope or the owner explicitly reserved the decision.
 
 - [ ] Identify the validation available for the declared target and scope. During CI bootstrap, use each story's accepted validation and record the local and hosted results available for that story. Design mandatory CI use separately after the build works locally and in GitHub Actions.
+- [ ] After the #879 toolkit command lands, run native delivery admission before starting ordinary work. Use a current planning checkout and follow the [CI runbook](https://github.com/kburson/aitm/blob/trunk/docs/ci.md#deferred-native-requests-and-delivery-admission). Publish any new sweep observations to planning. Route a verified hold to its repair owner. Use the repair or revalidation purpose only for that work.
 - [ ] Name the closure owner, normally the implementing agent. That owner verifies delivery, obtains the implementing agent's signed retrospective, and reconciles the issue and Project status. Keep the implementing agent available until their own retrospective is signed.
 
 ### Develop → Test
@@ -38,9 +39,11 @@ Use the owner's delivery instruction for actions within the reviewed scope, incl
 
 ### Review → Done
 
+- [ ] After the #879 toolkit command lands, rerun native delivery admission before accepting ordinary work. A deferred queue entry permits delivery. An active verified test failure requires repair evidence before ordinary acceptance.
 - [ ] Before merging, reread the current PR head, base, branch requirements, required checks and effective review. Merge through the normal authorized GitHub path only once the exact candidate is eligible.
 - [ ] Verify the merge on the declared remote parent. Record the PR URL, reviewed head/tree, merge method, merge SHA, delivery timestamp and proof of the reviewed source landing. For fast-forward or ordinary merge, verify the expected tree or content mapping as well as ancestry. For squash/rebase, record the source-to-target content mapping. Reconcile uncertain outcomes from the remote before retrying.
 - [ ] Obtain a dated retrospective and sign-off from the implementing agent after delivery verification. Record agent identity, story and attempt, reviewed source, delivered result, delivered verdict, confidence, design/plan/delivery alignment, successes, misses, lessons, and measured or Unknown timing. Link the authored record under `retro/`. An unavailable author is a sign-off gap. Any late reconstruction carries its actual author and date as a separate record.
+- [ ] When the delivery affects native selectors, register the deferred request before closing the story. Publish the receipt on planning and link it from the PR and story. Preserve the receipt ID, registration time and landed SHA through retries. Use the existing isolated sweep for routine execution and manual recovery.
 - [ ] Finish required housekeeping for this story. Publish the evidence on `planning`, link it from the issue or PR, and record dependency effects. Release only the story's own locks, session or temporary resources as applicable after sign-off and evidence retention. Give any nonblocking housekeeping its own follow-up and owner.
 - [ ] The last required gate passing triggers immediate closure. Record which gate passed and when. The closure owner closes the GitHub issue and marks the Project item Done before picking up unrelated work. Read both back. Record the planning Done checkpoint and the GitHub issue closure timestamp separately and link the observations on planning. If closure stalls or only part of it succeeds, retain the confirmed facts and record the exact blocker, owner and next action. Reconcile the missing action before declaring closure complete.
 
