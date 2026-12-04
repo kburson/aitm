@@ -2,6 +2,10 @@ name: Windows effort wheel checks
 
 on:
   workflow_call:
+    inputs:
+      qualification:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,12 +35,16 @@ jobs:
           uv sync --locked --only-group dev
           uv build --wheel --out-dir effort-wheel
           uv pip install --no-deps effort-wheel/*.whl
+      - name: Verify canonical installed wheel output
+        if: ${{ !inputs.qualification }}
+        run: |
           uv run --no-sync aitm-effort --help
           uv run --no-sync python -m pytest -q --junitxml="$RUNNER_TEMP/native-windows-wheel.xml" \
             tests/test_effort_pinned_amounts.py::test_pinned_card_requires_expected_digest_and_canonical_bytes \
             tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process \
             tests/test_effort_core_export.py::test_core_export_cli_emits_exact_files_and_sanitizes_key_errors
       - name: Qualify native NTFS with the installed wheel
+        if: ${{ !inputs.qualification }}
         run: >-
           uv run --no-sync python -m pytest -q -s
           --junitxml="$RUNNER_TEMP/native-windows-ntfs.xml"
