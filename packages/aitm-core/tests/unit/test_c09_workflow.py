@@ -4,6 +4,7 @@ from hashlib import sha256
 from json import dumps, loads
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -18,6 +19,7 @@ from aitm_core.models.operations import (
     story_event_path,
 )
 from aitm_core.services import ServicePorts, preflight_policy
+from aitm_core.store.objects import GitCommandError
 from aitm_core.store.publication import Publisher
 from aitm_core.store.reconcile import Resolution, reconcile
 from aitm_core.store.remote import GitRemoteAdapter, LeasedPushStatus
@@ -125,11 +127,40 @@ def test_racing_writers_replay_only_whole_disjoint_operations(
         retry = retry_publication(primary.installation, result.operation_id)
         assert retry.local == "completed", retry.evidence
         assert retry.publication == "pending"
-        resolved = reconcile(
-            primary.installation,
-            result.operation_id,
-            Resolution(candidates[0], other.repo.tip().revision),
-        )
+        resolution = Resolution(candidates[0], other.repo.tip().revision)
+        retained_before = repo.tip()
+        read_exact_ref = repo.read_exact_ref
+        for selected, outcome, detail in (
+            (
+                Mock(side_effect=GitCommandError("show-ref", b"missing retained ref")),
+                "unavailable",
+                "git show-ref failed: missing retained ref",
+            ),
+            (
+                Mock(return_value=resolution.expected_shared),
+                "conflict",
+                "retained publication history could not be verified",
+            ),
+        ):
+            with monkeypatch.context() as failed_observation:
+                failed_observation.setattr(
+                    repo,
+                    "read_exact_ref",
+                    lambda name: (
+                        selected(name)
+                        if name == result.recovery
+                        else read_exact_ref(name)
+                    ),
+                )
+                rejected = reconcile(
+                    primary.installation, result.operation_id, resolution
+                )
+            selected.assert_called_once_with(result.recovery)
+            assert rejected.command.local == outcome
+            assert rejected.reason == detail
+            assert repo.tip() == rejected.snapshot == retained_before
+
+        resolved = reconcile(primary.installation, result.operation_id, resolution)
         assert resolved.command.local == "completed", resolved.reason
         assert resolved.command.publication == "not-applicable"
         assert repo.tip().revision == other.repo.tip().revision

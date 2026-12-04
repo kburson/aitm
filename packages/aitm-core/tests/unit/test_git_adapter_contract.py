@@ -320,15 +320,31 @@ def test_git_exact_recovery_ref_preserves_native_resolution_and_error(git_proces
     repo, calls, respond = git_process
     alias = "refs/aitm/recovery/alias"
     missing = "refs/aitm/recovery/missing"
-    respond((0, BEFORE.encode() + b"\n", b""), (128, b"", b"missing"))
+    respond(
+        (0, BEFORE.encode() + b"\n", b""),
+        (128, b"", b"missing"),
+        (0, BEFORE.encode() + b"\n", b""),
+        (128, b"\xff", b"missing"),
+        (0, AFTER.encode() + b"\n", b""),
+        (128, b"", b"bad tree"),
+    )
 
     assert repo.read_exact_ref(alias) == BEFORE
     with pytest.raises(GitCommandError, match="git show-ref failed: missing"):
         repo.read_exact_ref(missing)
+    assert repo.try_read_exact_ref(alias) == BEFORE
+    assert repo.try_read_exact_ref(missing) is None
+    assert repo.commit_tree_oid(BEFORE) == AFTER
+    with pytest.raises(GitCommandError, match="git rev-parse failed: bad tree"):
+        repo.commit_tree_oid(AFTER)
 
     assert [argv[3:] for argv, _ in calls] == [
         ("show-ref", "--verify", "--hash", alias),
         ("show-ref", "--verify", "--hash", missing),
+        ("show-ref", "--verify", "--hash", alias),
+        ("show-ref", "--verify", "--hash", missing),
+        ("rev-parse", f"{BEFORE}^{{tree}}"),
+        ("rev-parse", f"{AFTER}^{{tree}}"),
     ]
 
 
