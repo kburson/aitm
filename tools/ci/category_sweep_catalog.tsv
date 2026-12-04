@@ -3095,6 +3095,7 @@ tools/ci/tests/test_category_sweep.py::test_workspace_uses_private_platform_root
 tools/ci/tests/test_category_sweep.py::test_workspace_uses_private_platform_roots[darwin]	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_charges_late_shim_and_payload_to_originating_phase	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_rejects_sequence_loss_or_live_child	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer.py::test_macos_observer_accepts_unrelated_kernel_parent_sentinel	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_rejects_hidden_fork_and_missing_root_exec	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_rejects_unpinned_images_and_reused_pid_versions	fast-unit	yes	yes
 tools/ci/tests/test_scheduled_sweep_flag.py::test_failure_refresh_clear_and_replayed_notification	fast-unit	yes	yes

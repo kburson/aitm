@@ -121,3 +121,13 @@ def test_macos_observer_rejects_hidden_fork_and_missing_root_exec():
     root_exit = event(71, 10, process(ROOT), "exit", {"stat": 0})
     with pytest.raises(ObservationUnavailable, match="root exec"):
         observe([root_fork, root_exit])
+
+
+def test_macos_observer_accepts_unrelated_kernel_parent_sentinel():
+    observed = fixture()
+    unrelated = process(1)
+    unrelated["parent_audit_token"] = {"pid": 0, "pidversion": 0}
+    observed.insert(3, event(73, 9, unrelated, "fork", {"child": process(40)}))
+    for row in observed[4:]:
+        row["global_seq_num"] += 1
+    assert observe(observed) == observe(fixture())

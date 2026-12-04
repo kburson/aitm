@@ -74,7 +74,7 @@ def _audit_identity(audit) -> ProcessIdentity:
 
 def _owned_parent(process, processes, retired, owned_pids) -> bool:
     parent = process.get("parent_audit_token")
-    if parent:
+    if parent and (parent["pid"], parent["pidversion"]) != (0, 0):
         identity = _audit_identity(parent)
         if identity in processes or identity in retired:
             return True
