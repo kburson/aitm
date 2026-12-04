@@ -1,6 +1,5 @@
 """Own the installed service child across lifecycle commands."""
 
-import fcntl
 import os
 import plistlib
 import pwd
@@ -14,6 +13,7 @@ from pathlib import Path
 from secrets import token_hex
 from tempfile import TemporaryDirectory
 
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     LedgerError,
     WriterActive,
@@ -105,11 +105,12 @@ def _owner_lease(directory: Path, label: str) -> Path:
 
 def _remove(directory: _PinnedPath, name: str) -> None:
     directory.check()
+    filesystem = _filesystem if directory.filesystem is None else directory.filesystem
     try:
-        os.unlink(name, dir_fd=directory.fd)
+        filesystem.unlink_entry_at(directory.fd, name)
     except FileNotFoundError:
         return
-    os.fsync(directory.fd)
+    filesystem.sync(directory.fd)
 
 
 class ServiceSupervisor:
@@ -302,13 +303,18 @@ def _own_child(
 ) -> None:
     directory_path = Path(path)
     lease_path = _owner_lease(directory_path, label)
+    filesystem = _filesystem
     lease = _PinnedPath(
-        lease_path, lease_fd, False, _validated_path(lease_path, directory=False)
+        lease_path,
+        lease_fd,
+        False,
+        _validated_path(lease_path, directory=False, filesystem=filesystem),
+        filesystem,
     )
     lease.check()
-    fcntl.flock(lease_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    filesystem.lock_lease(lease_fd)
     os.set_inheritable(lease_fd, False)
-    with _pin_directory(directory_path) as directory:
+    with _pin_directory(directory_path, filesystem=filesystem) as directory:
         record = _Launch.read(directory, label)
         if record is None or record.pid is not None:
             raise InstallError("Missing service launch reservation")

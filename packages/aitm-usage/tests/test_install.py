@@ -14,7 +14,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 from uuid import UUID
 from zipfile import ZipFile
 
@@ -2827,8 +2827,12 @@ def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
     from aitm_usage import supervisor
 
     root, label, lease_fd = Path("/fixture/services"), "org.aitm.usage.fixture", 12
-    pinned = SimpleNamespace(fd=13, check=Mock())
-    lease = SimpleNamespace(check=Mock())
+    custody = Mock()
+    pinned = SimpleNamespace(
+        fd=13, check=custody.check_directory, filesystem=custody.directory_filesystem
+    )
+    lease = SimpleNamespace(check=custody.check_lease)
+    owner_filesystem = custody.owner_filesystem
     arguments = (
         "/fixture/aitm-usage",
         "--project",
@@ -2854,15 +2858,23 @@ def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
     launcher.start_child.return_value = SimpleNamespace(
         pid=42, poll=Mock(return_value=None)
     )
-    retire = Mock()
-    monkeypatch.setattr(supervisor, "_validated_path", Mock())
-    monkeypatch.setattr(supervisor, "_PinnedPath", Mock(return_value=lease))
-    monkeypatch.setattr(supervisor, "_pin_directory", lambda *_: nullcontext(pinned))
+
+    def unlink(_fd, name):
+        if name == f"{label}.stop":
+            raise FileNotFoundError(name)
+
+    pinned.filesystem.unlink_entry_at.side_effect = unlink
+    monkeypatch.setattr(supervisor, "_filesystem", owner_filesystem)
+    validate = Mock()
+    monkeypatch.setattr(supervisor, "_validated_path", validate)
+    pin_lease = Mock(return_value=lease)
+    monkeypatch.setattr(supervisor, "_PinnedPath", pin_lease)
+    pin_directory = Mock(return_value=nullcontext(pinned))
+    monkeypatch.setattr(supervisor, "_pin_directory", pin_directory)
     monkeypatch.setattr(supervisor, "_read_private", read_private)
     monkeypatch.setattr(
-        supervisor, "fcntl", SimpleNamespace(flock=Mock(), LOCK_EX=2, LOCK_NB=4)
+        supervisor, "os", SimpleNamespace(set_inheritable=custody.set_inheritable)
     )
-    monkeypatch.setattr(supervisor, "os", SimpleNamespace(set_inheritable=Mock()))
     monkeypatch.setattr(
         supervisor, "signal", SimpleNamespace(signal=Mock(), SIGINT=2, SIGTERM=15)
     )
@@ -2873,7 +2885,6 @@ def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
     publish = Mock()
     monkeypatch.setattr(supervisor._Launch, "publish", publish)
     monkeypatch.setattr(supervisor, "_STATUS", status)
-    monkeypatch.setattr(supervisor, "_remove", retire)
 
     supervisor._own_child(str(root), label, lease_fd, launcher=launcher)
 
@@ -2881,7 +2892,23 @@ def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
     launcher.stop_child.assert_called_once_with(launcher.start_child.return_value, 4)
     status.serve_status.assert_called_once()
     publish.assert_called_once_with(pinned, label, replace_pending=True)
-    assert [call.args for call in retire.call_args_list] == [
-        (pinned, f"{label}.stop"),
-        (pinned, f"{label}.pid.json"),
+    assert custody.mock_calls[:3] == [
+        call.check_lease(),
+        call.owner_filesystem.lock_lease(lease_fd),
+        call.set_inheritable(lease_fd, False),
+    ]
+    lease_path = root / f"{label}.owner.lock"
+    validate.assert_called_once_with(
+        lease_path, directory=False, filesystem=owner_filesystem
+    )
+    pin_lease.assert_called_once_with(
+        lease_path, lease_fd, False, validate.return_value, owner_filesystem
+    )
+    pin_directory.assert_called_once_with(root, filesystem=owner_filesystem)
+    assert custody.mock_calls[-5:] == [
+        call.check_directory(),
+        call.directory_filesystem.unlink_entry_at(pinned.fd, f"{label}.stop"),
+        call.check_directory(),
+        call.directory_filesystem.unlink_entry_at(pinned.fd, f"{label}.pid.json"),
+        call.directory_filesystem.sync(pinned.fd),
     ]
