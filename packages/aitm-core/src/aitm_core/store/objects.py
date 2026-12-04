@@ -216,6 +216,10 @@ class Repository:
         """Resolve the tree of the pinned commit, preserving checked Git failures."""
         return self._git("rev-parse", f"{commit}^{{tree}}").strip().decode()
 
+    def read_head(self) -> str:
+        """Resolve the raw HEAD object identity without peeling it to a commit."""
+        return self._git("rev-parse", "--verify", "HEAD").strip().decode()
+
     def retain_ref_at_object(self, name: str, oid: str) -> bool:
         """Create the retention ref or confirm that it already names the object."""
         created = self._run(
@@ -375,6 +379,11 @@ class Repository:
             # Managed delivery's existing fence lookup trims Git's text output.
             return Path(common.decode().strip())
         return Path(os.fsdecode(common.removesuffix(b"\n")))
+
+    def hooks_directory(self) -> Path:
+        """Read the native hooks directory for this worktree, with configuration."""
+        hooks = self._git("rev-parse", "--path-format=absolute", "--git-path", "hooks")
+        return Path(os.fsdecode(hooks.removesuffix(b"\n")))
 
     def worktree_coordinates(self) -> tuple[str, str]:
         """Read the canonical worktree root and the worktree's private Git directory."""

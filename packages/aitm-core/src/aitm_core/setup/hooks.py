@@ -34,16 +34,6 @@ class HookReport:
     chained: tuple[str, ...]
 
 
-def _hooks_directory(repo: Repository) -> Path:
-    return Path(
-        os.fsdecode(
-            repo._git(
-                "rev-parse", "--path-format=absolute", "--git-path", "hooks"
-            ).removesuffix(b"\n")
-        )
-    )
-
-
 def _backup(path: Path) -> Path:
     return path.with_name(f".{path.name}.aitm-original")
 
@@ -80,7 +70,7 @@ def install_hooks(
     repo: Repository, *, files: ManagedFiles = MANAGED_FILES
 ) -> HookReport:
     """Keep core.hooksPath and every original hook, then activate an exact wrapper."""
-    configured = _hooks_directory(repo)
+    configured = repo.hooks_directory()
     directory = files.configured_hooks_directory(configured)
     with files.lock(directory / ".aitm-install.lock"):
         for name in NAMES:
@@ -117,7 +107,7 @@ def install_hooks(
 def inspect_hooks(
     repo: Repository, *, files: ManagedFiles = MANAGED_FILES
 ) -> HookReport:
-    configured = _hooks_directory(repo)
+    configured = repo.hooks_directory()
     directory = files.configured_hooks_directory(configured)
     installed, chained = [], []
     for name in NAMES:
@@ -163,7 +153,7 @@ def ignore_landing_commands(
     repo: Repository, *, files: ManagedFiles = MANAGED_FILES
 ) -> tuple[str, ...]:
     path = ".gitignore"
-    head = repo._git("rev-parse", "--verify", "HEAD").strip().decode()
+    head = repo.read_head()
     committed = repo.read_blobs(repo.read_tree(head).tree, (path,))[path]
     current = files.snapshot(repo.root / path)
     if current is None:

@@ -91,7 +91,7 @@ def test_hook_initializer_reports_landing_only_until_ignore_is_committed(monkeyp
     repo = SimpleNamespace(
         root=Path("/fixture/worktree"),
         _run=Mock(return_value=code),
-        _git=Mock(return_value=OID.encode() + b"\n"),
+        read_head=Mock(return_value=OID),
         read_tree=lambda _: SimpleNamespace(tree="b" * 40),
         read_blobs=Mock(return_value={".gitignore": b"keep-this\n.aitm/\n"}),
     )

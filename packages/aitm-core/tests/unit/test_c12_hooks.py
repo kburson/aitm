@@ -82,7 +82,7 @@ def test_hook_install_policy_keeps_original_and_reuses_exact_wrapper():
         changes.append(saved)
         return entries[path]
 
-    repo = SimpleNamespace(_git=lambda *_: str(directory).encode() + b"\n")
+    repo = SimpleNamespace(hooks_directory=lambda: directory)
     files = SimpleNamespace(
         configured_hooks_directory=lambda path: path,
         lock=lock,
@@ -125,6 +125,47 @@ def test_ignore_policy_uses_observed_mode_and_keeps_exact_line_endings():
     files.publish.assert_called_once_with(
         repo.root / ".gitignore", b"preserve\r\n/.aitm/\r\n", 0o640, observed=existing
     )
+
+
+def test_ignore_landing_compares_worktree_bytes_to_exact_selected_head():
+    from pathlib import Path
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from aitm_core.setup import hooks
+    from aitm_core.store.objects import GitCommandError
+
+    root = Path("/fixture/worktree")
+    head = "a" * 40
+    tree = "b" * 40
+    content = b"/.aitm/\n"
+    repo = SimpleNamespace(
+        root=root,
+        read_head=Mock(return_value=head),
+        read_tree=Mock(return_value=SimpleNamespace(tree=tree)),
+        read_blobs=Mock(return_value={".gitignore": content}),
+    )
+    files = SimpleNamespace(
+        snapshot=Mock(return_value=SimpleNamespace(content=content))
+    )
+    assert hooks.ignore_landing_commands(repo, files=files) == ()
+    repo.read_tree.assert_called_once_with(head)
+    repo.read_blobs.assert_called_once_with(tree, (".gitignore",))
+    files.snapshot.assert_called_once_with(root / ".gitignore")
+
+    files.snapshot.return_value = SimpleNamespace(content=b"different\n")
+    assert hooks.ignore_landing_commands(repo, files=files) == hooks.IGNORE_COMMANDS
+    files.snapshot.return_value = None
+    with pytest.raises(FileNotFoundError, match=r"\.gitignore"):
+        hooks.ignore_landing_commands(repo, files=files)
+
+    repo.read_tree.reset_mock()
+    failure = GitCommandError("rev-parse", b"unborn HEAD")
+    repo.read_head.side_effect = failure
+    with pytest.raises(GitCommandError) as rejected:
+        hooks.ignore_landing_commands(repo, files=files)
+    assert rejected.value is failure
+    repo.read_tree.assert_not_called()
 
 
 @pytest.mark.parametrize(
