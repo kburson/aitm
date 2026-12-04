@@ -23,3 +23,5 @@ The `G07` witness counted 14 Git execs on exact source
 selected pinned Apple Git payload under the qualified hosted Darwin
 observer. Preserve ordinary platform runtime selection and all
 assertions. Show fewer than 10 starts and maintain the combined limit.
+
+Deferred pending the Linux-first scope decision in the [platform CI inventory](../../006/694/plan/platform-ci-inventory.md).

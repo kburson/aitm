@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 868
 title: "[External adapters C04 observer follow-up] Qualify hosted macOS Git descendant accounting"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/868"
 parent: 694
 children: []
@@ -33,3 +33,5 @@ full suite counts or qualify the combined cap.
 [Delivery PR #869](https://github.com/kburson/aitm/pull/869).
 
 [Exact source acceptance](plan/source-review.md).
+
+[Delivery sign-off and Actual](retro/delivery.md).
