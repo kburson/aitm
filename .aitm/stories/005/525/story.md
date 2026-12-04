@@ -13,7 +13,7 @@ created: "2026-11-27T06:05:34Z"
 updated: "2026-11-27T06:05:49.247Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.75, "size": "S"}
-priority: null
+priority: "P1"
 origin: ".aitm/stories/005/524/design/github-extension-design.md"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
 expansions: []

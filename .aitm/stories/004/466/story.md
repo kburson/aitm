@@ -13,7 +13,7 @@ created: "2026-11-26T14:41:26Z"
 updated: "2026-11-26T14:43:42.024Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
-priority: null
+priority: "P2"
 origin: ".aitm/stories/001/135/story.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
 expansions: []

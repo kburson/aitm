@@ -13,7 +13,7 @@ created: "2026-11-12T15:02:03Z"
 updated: "2026-11-12T15:23:11Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
-priority: null
+priority: "P3"
 origin: ".aitm/drafts/2026-11/20261112-0820-epic-dependency-maps/draft.md"
 files: {"draft":"draft.md","events":"events.jsonl","design":["design/dependency-maps.md"],"plan":["plan/dependency-maps-implementation-plan.md"],"attachments":["attachments/pre-graduation-review/"]}
 expansions: []

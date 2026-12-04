@@ -13,7 +13,7 @@ created: "2026-11-12T00:31:36Z"
 updated: "2026-11-27T14:41:12.161Z"
 last-branch: "planning"
 estimate: {"agent-hours": 43.5, "size": "Feature", "scope": "accepted backlog decomposition"}
-priority: null
+priority: "P2"
 origin: ".aitm/drafts/2026-11/20261108-1310-viewer"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": ["attachments/2026-11-11-1-hosted-dashboard-coverage-design.md"], "plan": ["plan/2026-11-11-247-m6-viewer-decomposition.md"], "attachments": ["attachments/2026-11-11-1-hosted-dashboard-coverage-design.md", "attachments/2026-11-11-1-m6-read-only-preview-plan-review.md", "attachments/2026-11-11-1-m6-read-only-preview-plan.md", "attachments/2026-11-11-1-m6-read-only-preview-refinement.md", "attachments/2026-11-11-139-m6-timing-pilot-readback.json", "attachments/2026-11-11-139-m6-timing-pilot.md"]}
 expansions: []

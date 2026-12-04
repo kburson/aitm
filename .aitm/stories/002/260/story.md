@@ -13,7 +13,7 @@ created: "2026-11-12T00:33:04Z"
 updated: "2026-11-12T00:35:22Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": null, "scope": "proposed implementation estimate"}
-priority: null
+priority: "P2"
 origin: ".aitm/stories/002/247/plan/2026-11-11-247-m6-viewer-decomposition.md"
 files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
 expansions: []

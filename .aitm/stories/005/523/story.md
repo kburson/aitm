@@ -13,7 +13,7 @@ created: "2026-11-27T05:59:08Z"
 updated: "2026-11-27T06:20:53.280Z"
 last-branch: "planning"
 estimate: {"agent-hours": 21.5, "size": "Feature", "scope": "milestone refinement forecast"}
-priority: null
+priority: "P3"
 origin: ".aitm/drafts/2026-11/20261108-1310-rubric"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": ["design/rubric-design.md"], "plan": [], "attachments": []}
 expansions: []

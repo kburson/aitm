@@ -13,7 +13,7 @@ created: "2026-11-27T05:59:07Z"
 updated: "2026-11-27T06:20:53.280Z"
 last-branch: "planning"
 estimate: {"agent-hours": 18.5, "size": "Feature", "scope": "milestone refinement forecast"}
-priority: null
+priority: "P2"
 origin: ".aitm/drafts/2026-11/20261108-1310-history-import"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": ["design/history-import-design.md"], "plan": [], "attachments": []}
 expansions: []

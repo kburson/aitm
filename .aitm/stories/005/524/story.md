@@ -13,7 +13,7 @@ created: "2026-11-27T06:05:33Z"
 updated: "2026-11-27T06:20:53.280Z"
 last-branch: "planning"
 estimate: {"agent-hours": 44.5, "size": "XL", "scope": "milestone refinement forecast"}
-priority: null
+priority: "P1"
 origin: ".aitm/drafts/2026-11/20261108-1310-github-extension"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": ["design/github-extension-design.md"], "plan": [], "attachments": []}
 expansions: []
