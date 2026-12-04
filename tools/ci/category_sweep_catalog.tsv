@@ -2431,6 +2431,7 @@ tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_inva
 tools/ci/tests/test_file_checks.py::test_yaml_file_wide_disable_cannot_skip_invalid_yaml[utf-8]	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_cache_key_is_exact_and_rejects_unsafe_values	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_changed_consumers_and_moves_force_full	fast-unit	yes	yes
+tools/ci/tests/test_path_map.py::test_cli_reads_map_before_mode_inputs_and_tree_validation	fast-unit	yes	yes
 tools/ci/tests/test_path_map.py::test_compare_limit_cannot_narrow_the_suite	local-integration	yes	yes
 tools/ci/tests/test_path_map.py::test_copied_base_selector_runs_in_isolated_python	systems-integration	yes	yes
 tools/ci/tests/test_path_map.py::test_full_suite_runs_once_per_narrowed_selection[pull_request-checks-False-True]	fast-unit	yes	yes
