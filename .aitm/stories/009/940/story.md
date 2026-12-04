@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 940
 title: "[External adapters C05 follow-up] Route Core review command inputs through the selected filesystem"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/940"
 parent: 695
 children: []

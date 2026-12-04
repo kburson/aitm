@@ -386,3 +386,6 @@ cases (1.50%), with 28 integration passes and one expected host skip.
 All 29 integration timings match outcomes. All 2,339 Usage cases
 passed, including 2,199 unit and 140 integration. Both 92% floors pass.
 [Matched roster and timing](core-linux-duration-sample-944.json).
+
+[#948](https://github.com/kburson/aitm/issues/948) owns the three
+private install and precise inactive-version prune filesystem sites.
