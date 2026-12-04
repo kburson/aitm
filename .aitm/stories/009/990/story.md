@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 990
 title: "[External adapters C05 follow-up] Select filesystem for the isolated pilot public proof"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/990"
 parent: 695
 children: []
