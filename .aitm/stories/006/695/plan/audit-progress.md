@@ -503,3 +503,7 @@ cases (1.49%), with 28 passing and one expected host skip. All 29
 integration timings join exact outcomes. Usage passed all 2,343 cases,
 with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [Matched roster and timing](core-linux-duration-sample-967.json).
+
+[#975](https://github.com/kburson/aitm/issues/975). Retire three private scratch directory calls, preserving exact names, ordering, exclusive 0700 custody and inert offline verification.
+
+[#976](https://github.com/kburson/aitm/issues/976). Retire three run-directory and manifest publication calls. Preserve exact mode, directory exclusivity, manifest digest ordering and raw bytes.
