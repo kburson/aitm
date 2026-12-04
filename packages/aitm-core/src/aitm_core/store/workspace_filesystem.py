@@ -70,6 +70,8 @@ class WorkspaceFilesystem(Protocol):
 
     def replace_binding(self, root: Path, name: str, data: bytes) -> None: ...
 
+    def provision_recovery_export(self, path: Path, *, reuse: bool) -> None: ...
+
 
 class PosixWorkspaceFilesystem:
     @staticmethod
@@ -291,6 +293,10 @@ class PosixWorkspaceFilesystem:
                 self._verify_parent(root, name, parent)
                 os.replace(temporary, leaf, src_dir_fd=parent, dst_dir_fd=parent)
                 os.fsync(parent)
+
+    def provision_recovery_export(self, path: Path, *, reuse: bool) -> None:
+        """Create the export and its parents, allowing reuse for a stable retry."""
+        path.mkdir(parents=True, exist_ok=reuse)
 
     def _verify_parent(self, root: Path, path: str, parent: int) -> None:
         try:
