@@ -539,3 +539,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#991](https://github.com/kburson/aitm/issues/991). Select two setup diagnostics reads and two initialization directory provisions with original modes, symlink checks, retry and order. Retires four filesystem fingerprints.
 
 [#992](https://github.com/kburson/aitm/issues/992). Select scoped tree and retained ref/blob reads with exact pinned observations, preserving each provider’s missing/error and custody behavior. Retire three Git fingerprints.
+
+[#994](https://github.com/kburson/aitm/issues/994). Select one recovery export directory provision, preserving ambient permissions, stable implementation retries and unique non-implementation refusal. Retire one filesystem fingerprint.
