@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '41 23 * * *'
   workflow_dispatch:
+    inputs:
+      darwin-git-observation:
+        description: Run only the Darwin Git process diagnostic
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,9 +33,16 @@ jobs:
           fi
 
   macos:
+    if: github.event_name == 'schedule' || !inputs.darwin-git-observation
     needs: require-trunk
     uses: ./.github/workflows/native-macos.yml
 
   windows:
+    if: github.event_name == 'schedule' || !inputs.darwin-git-observation
     needs: require-trunk
     uses: ./.github/workflows/effort-windows.yml
+
+  darwin-git:
+    if: github.event_name == 'workflow_dispatch' && inputs.darwin-git-observation
+    needs: require-trunk
+    uses: ./.github/workflows/darwin-git-observer.yml

@@ -1,28 +1,14 @@
 name: Darwin Git process observation
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/darwin-git-observer.yml'
-      - 'tools/ci/macos_git_observer.py'
-      - 'tools/ci/linux_git_observer.py'
-      - 'tools/ci/tests/test_macos_git_observer.py'
-      - 'packages/aitm-core/src/aitm_core/store/objects.py'
-      - 'packages/aitm-core/src/aitm_core/store/refs.py'
-      - 'packages/aitm-core/tests/integration/test_c08_git_adapter.py'
-      - 'tools/ci/linux_git_phases.py'
-      - 'tools/ci/tests/fixtures/macos_git_observer_calibration.py'
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   observe:
-    if: >
-      github.repository == 'kburson/aitm' &&
-      (github.event_name == 'workflow_dispatch' ||
-       github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.repository == 'kburson/aitm' && github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 8
     steps:
