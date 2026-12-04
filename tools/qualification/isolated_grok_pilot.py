@@ -461,20 +461,20 @@ def _source_binding(
 
 
 def _read_login(auth_file: Path) -> bytes:
-    validate_private_path(auth_file)
-    with os.fdopen(
-        os.open(auth_file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb"
-    ) as secret:
-        info = os.fstat(secret.fileno())
-        _check_acl(secret.fileno())
+    filesystem = _filesystem
+    validate_private_path(auth_file, filesystem=filesystem)
+    with filesystem.reader(filesystem.open_read_path(auth_file)) as secret:
+        descriptor = secret.fileno()
+        info = filesystem.descriptor_info(descriptor)
+        _check_acl(descriptor, filesystem=filesystem)
         content = secret.read(65537)
         if (
-            not os.path.samestat(info, auth_file.lstat())
+            not os.path.samestat(info, filesystem.path_info(auth_file))
             or not content
             or len(content) > 65536
         ):
             raise _fail("owner-authorized login custody")
-        validate_private_path(auth_file)
+        validate_private_path(auth_file, filesystem=filesystem)
         return content
 
 

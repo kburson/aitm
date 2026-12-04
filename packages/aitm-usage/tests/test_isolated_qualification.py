@@ -682,6 +682,69 @@ def test_pilot_source_adapters_read_offline_checkout(
     assert git.head_tree(repo) == (expected_head, expected_tree)
 
 
+def test_pilot_private_input_checks_selected_descriptor_and_read_bound(monkeypatch):
+    import os
+    import runpy
+    import stat
+    from contextlib import nullcontext
+    from unittest.mock import Mock, call
+
+    runner = (
+        Path(__file__).resolve().parents[3]
+        / "tools/qualification/isolated_grok_pilot.py"
+    )
+    read_login = runpy.run_path(str(runner))["_read_login"]
+    namespace = read_login.__globals__
+    path = Path("/fixture/inert-input")
+    payload = b"fixture" + b"x" * (65536 - len(b"fixture"))
+    info = os.stat_result(
+        (stat.S_IFREG | 0o600, 11, 12, 1, 501, 0, len(payload), 0, 0, 0)
+    )
+    custody = Mock()
+    filesystem = custody.filesystem
+    stream = custody.stream
+    fd = 17
+    stream.fileno.return_value = fd
+    stream.read.return_value = payload
+    filesystem.open_read_path.return_value = fd
+    filesystem.reader.return_value = nullcontext(stream)
+    filesystem.descriptor_info.return_value = info
+    filesystem.path_info.return_value = info
+    monkeypatch.setitem(namespace, "_filesystem", filesystem)
+    monkeypatch.setitem(namespace, "validate_private_path", custody.validate)
+    monkeypatch.setitem(namespace, "_check_acl", custody.acl)
+
+    assert read_login(path) == payload
+    assert custody.mock_calls == [
+        call.validate(path, filesystem=filesystem),
+        call.filesystem.open_read_path(path),
+        call.filesystem.reader(fd),
+        call.stream.fileno(),
+        call.filesystem.descriptor_info(fd),
+        call.acl(fd, filesystem=filesystem),
+        call.stream.read(65537),
+        call.filesystem.path_info(path),
+        call.validate(path, filesystem=filesystem),
+    ]
+
+    for invalid in (b"", payload + b"x"):
+        custody.reset_mock()
+        stream.read.return_value = invalid
+        with pytest.raises(LedgerError, match="owner-authorized login custody"):
+            read_login(path)
+        stream.read.assert_called_once_with(65537)
+        custody.validate.assert_called_once_with(path, filesystem=filesystem)
+
+    custody.reset_mock()
+    stream.read.return_value = payload
+    stat_fields = list(info)
+    stat_fields[1] += 1
+    filesystem.path_info.return_value = os.stat_result(stat_fields)
+    with pytest.raises(LedgerError, match="owner-authorized login custody"):
+        read_login(path)
+    custody.validate.assert_called_once_with(path, filesystem=filesystem)
+
+
 def test_product_issuer_and_exclusion_consumers_have_fixed_entry_points():
     import ast
     import runpy
