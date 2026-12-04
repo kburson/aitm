@@ -176,6 +176,11 @@ class PrivateFilesystem:
         finally:
             self.close(parent)
 
+    @staticmethod
+    def open_read_path(path: Path) -> int:
+        """Open a caller-validated pathname without following its leaf."""
+        return os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+
     def open_read(self, path: Path) -> int:
         with self._parent(path) as parent:
             return self.open_read_at(parent, path.name)

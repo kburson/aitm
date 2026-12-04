@@ -102,7 +102,7 @@ class _OpenedExecutable:
         source = source.resolve(strict=True)
         with _pin_directory(target.parent) as pin:
             filesystem = _filesystem if pin.filesystem is None else pin.filesystem
-            with filesystem.reader(filesystem.open_read(source)) as original:
+            with filesystem.reader(filesystem.open_read_path(source)) as original:
                 info = filesystem.descriptor_info(original.fileno())
                 if not stat.S_ISREG(info.st_mode) or not os.path.samestat(
                     info, filesystem.path_info(source)

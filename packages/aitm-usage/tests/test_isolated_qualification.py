@@ -411,6 +411,21 @@ def _assert_native_copy_preserves_executable_custody(image, monkeypatch):
             with pilot._OpenedExecutable.copy(source, target):
                 pytest.fail("Copy accepted a different inode with identical bytes")
 
+    search_only = source.parent / "search-only"
+    search_only.mkdir()
+    known_binary = search_only / "candidate"
+    data = source.read_bytes()
+    known_binary.write_bytes(data)
+    search_only.chmod(0o100)
+    try:
+        with pilot._OpenedExecutable.copy(
+            known_binary, image.path.with_name("from-search-only")
+        ) as copied:
+            assert copied.path.read_bytes() == data
+            copied.check()
+    finally:
+        search_only.chmod(0o700)
+
 
 @pytest.mark.parametrize("phase", ("prepare", "staged"))
 def test_late_recheck_refusal_is_private_and_rolls_back(request, monkeypatch, phase):
@@ -717,7 +732,7 @@ def test_closed_resolver_cannot_copy_the_unpatched_codex_fixture(monkeypatch):
     destination = Path("/fixture/image/wrong")
     digest = sha256(data).hexdigest()
     filesystem = Mock()
-    filesystem.open_read.return_value = 3
+    filesystem.open_read_path.return_value = 3
     filesystem.reader.return_value = ExecutableBytes(data)
     filesystem.descriptor_info.return_value = expected_stat
     filesystem.path_info.return_value = expected_stat
@@ -736,7 +751,7 @@ def test_closed_resolver_cannot_copy_the_unpatched_codex_fixture(monkeypatch):
             pytest.fail("Unqualified binary could be copied")
     resolve.assert_called_once_with(strict=True)
     pin.assert_called_once_with(destination.parent)
-    filesystem.open_read.assert_called_once_with(binary)
+    filesystem.open_read_path.assert_called_once_with(binary)
     filesystem.reader.assert_called_once_with(3)
     filesystem.descriptor_info.assert_called_once_with(3)
     filesystem.path_info.assert_called_once_with(binary)
