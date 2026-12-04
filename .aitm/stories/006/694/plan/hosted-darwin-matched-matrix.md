@@ -30,3 +30,17 @@ its own exact-source receipt in the [platform refresh](current-trunk-platform-re
 
 The three named Darwin overages are tracked as #876, #875 and #874.
 The combined limit still requires broader process reductions.
+
+## Exact-source Linux workflow observation
+
+The same source passed 4,897 eligible workflow tests with zero Git
+starts and zero failed execs across collection, setup, call, teardown
+and descendants.
+
+| Suite | Tests passed | Receipt SHA-256 |
+| --- | ---: | --- |
+| Core | 1,891 | `140453d1aec6667083e37e172d45881e121d2b3d6a7fbf10ca1daf03c3534292` |
+| Usage | 2,187 | `af1e76abe8b1805b1852d04b0d2bf7981f7222d12c21eb62d9a507f8322234b1` |
+| CI | 734 | `1df5f895d75fbcb1a1c1fd2389ea8809b88bebec449748045a7b25cb0651a5be` |
+| Board | 43 | `aaa2ee819403d0a3797ffe652734709098f6d678b23335453aa496d027dd28bd` |
+| Dashboard | 42 | `b681be9860e553ab969023770b349d8e875bfc069beb8ae6c3b6f855a1e5b688` |
