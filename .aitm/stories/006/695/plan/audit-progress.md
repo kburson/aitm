@@ -250,3 +250,16 @@ retains **162** rows, with 62 Git, 95 filesystem and five process
 rows. [Delivery sign-off](../../../009/919/retro/delivery.md).
 [#924](https://github.com/kburson/aitm/issues/924) owns registry and
 scope state snapshot readback and publication confirmation.
+
+PR #923 delivered #921 at exact trunk
+`9580ef73e67fc7ed2e0ad3a7bc58488e8e2b01ed`. Seven planning history
+operations route through selected Core Repository. The guard retains
+**156** rows, with 56 Git, 95 filesystem and five process rows.
+[Delivery sign-off](../../../009/921/retro/delivery.md).
+
+Matched Linux evidence on tree `ef4787cdd584f412b7a5df85bb3ef1fe4f16e17e`
+recorded 1,897 Core unit and 29 integration IDs (1.51%), and 2,197
+Usage unit and 140 integration IDs. Both 92% floors passed. All 2,337
+Usage cases passed. All 29 Core integration cases have authenticated
+outcomes and JUnit durations, with 28 passes and one expected host skip.
+[Matched roster and timing](core-linux-duration-sample-923.json).
