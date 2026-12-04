@@ -97,8 +97,20 @@ def binding_worktrees(tmp_path, monkeypatch):
                             name.encode() + b"\0" for name in sorted(self.trees[tree])
                         )
                     )
-                case ("update-ref", "--no-deref", "--stdin"):
-                    branch_row, claim_row = data.decode().splitlines()
+                case ("update-ref", "--stdin") if (
+                    b"refs/aitm/binding-branches/" in data
+                ):
+                    (
+                        start,
+                        branch_option,
+                        branch_row,
+                        claim_option,
+                        claim_row,
+                        prepare,
+                        commit,
+                    ) = data.decode().splitlines()
+                    assert (start, prepare, commit) == ("start", "prepare", "commit")
+                    assert branch_option == claim_option == "option no-deref"
                     command, branch, revision = branch_row.split()
                     create, marker, held = claim_row.split()
                     assert command == create == "create"

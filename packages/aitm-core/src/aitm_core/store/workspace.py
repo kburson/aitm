@@ -37,6 +37,7 @@ from aitm_core.store.gate import (
     ref_gate,
 )
 from aitm_core.store.installation import Installation
+from aitm_core.store.refs import GitRefAdapter, RefUpdate
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM, StateFilesystem
 from aitm_core.store.validation import validate_history
 from aitm_core.store.workspace_filesystem import BindingConflict as BindingConflict
@@ -277,7 +278,7 @@ class Workspace:
         branch = request.branch
         if not branch.startswith("refs/heads/"):
             raise ValueError("Implementation requires a fully qualified local branch.")
-        self.repo._git("check-ref-format", branch)
+        self.repo.validate_ref_name(branch)
         if branch in {self.repo.ref, self.installation.store.code_default_ref}:
             raise ValueError(
                 "Planning and default branches cannot become implementation branches."
@@ -346,7 +347,7 @@ class Workspace:
             raise BindingConflict(
                 "The existing implementation branch differs from the pinned head."
             )
-        if self.repo._git("cat-file", "-t", request.source.commit).strip() != b"commit":
+        if not self.repo.is_commit(request.source.commit):
             raise ValueError("Implementation requires a commit object.")
         if self.repo.read_tree(request.source.commit).tree != request.source.tree:
             raise BindingConflict(
@@ -473,9 +474,11 @@ class Workspace:
             ):
                 assert source is not None
                 marker = self._branch_claim(request, previous)
-                updates = f"create {branch} {source.commit}\ncreate {marker} {source.commit}\n"
-                self.repo._git(
-                    "update-ref", "--no-deref", "--stdin", data=updates.encode()
+                GitRefAdapter(self.repo).apply_transaction(
+                    (
+                        RefUpdate(RefIdentity(branch), source.commit, None),
+                        RefUpdate(RefIdentity(marker), source.commit, None),
+                    )
                 )
             value = Binding(
                 identity=previous.identity
