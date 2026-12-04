@@ -6,9 +6,9 @@ kind: "story"
 state: "dev"
 issue: "https://github.com/kburson/aitm/issues/694"
 parent: 642
-children: [863, 868, 874, 875, 876, 877]
+children: [863, 868, 874, 875, 876, 877, 878]
 blocking: [695]
-blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837, 863, 868, 874, 875, 876, 877]
+blocked-by: [649, 650, 651, 652, 653, 654, 655, 656, 657, 680, 752, 755, 781, 782, 786, 802, 820, 825, 826, 827, 833, 834, 836, 837, 863, 868, 874, 875, 876, 877, 878]
 created: "2026-12-02T14:37:14Z"
 updated: "2026-12-03T07:17:22Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -64,3 +64,5 @@ Keep the estimate at four hours or less. Split additional work into separate lab
 [Platform-specific test and CI placement audit](plan/platform-ci-inventory.md).
 
 [Deferred platform validation and receipt policy](plan/deferred-platform-validation.md).
+
+[Isolated native platform sweep #878](https://github.com/kburson/aitm/issues/878) precedes the reactive observer cutover.
