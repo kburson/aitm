@@ -3,13 +3,13 @@ schema: "aitm.story/v0"
 id: 879
 title: "[Toolkit] Track deferred platform validation in story delivery"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/879"
 children: []
 blocking: []
 blocked-by: [878]
 created: "2026-12-04T05:27:09Z"
-updated: "2026-12-04T15:39:22Z"
+updated: "2026-12-04T16:03:46Z"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P2"
 files: {"events": "events.jsonl"}
@@ -33,3 +33,5 @@ Depends on #878 for isolated sweep evidence. Related to #642, #694 and #877. Use
 Estimate 4 active agent-hours. Keep the work in the toolkit's existing story and evidence paths. If refinement shows the work exceeds this estimate, split independently deliverable slices before implementation and retain these criteria as the shared policy.
 
 [Refinement and implementation plan](plan/implementation.md) · [First reconciliation case](../878/retro/deferred-native-validation.md).
+
+[Linked PR #1037](https://github.com/kburson/aitm/pull/1037) · [Delivery sign-off and Agent Cost](retro/delivery.md).
