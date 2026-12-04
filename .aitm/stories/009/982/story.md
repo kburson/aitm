@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 982
 title: "[External adapters C05 follow-up] Select filesystem for Core CLI input bytes"
 kind: "story"
-state: "dev"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/982"
 parent: 695
 children: []
