@@ -1,7 +1,6 @@
 """Enforce each package's unit-test floor from an independent full collection."""
 
 import argparse
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -92,7 +91,7 @@ def collect(root, package, targets):
         )
         if result.returncode:
             raise sweep.Refusal(f"pytest collection failed:\n{result.stdout}")
-        observed = json.loads(receipt.read_bytes())
+        observed = sweep.read(receipt)
         sweep.require(
             observed["schema"] == sweep.PYTEST_SCHEMA
             and observed["exit_code"] == 0

@@ -207,3 +207,17 @@ def test_containment_lane_launches_only_its_witness_and_seals_after_validation(
     receipt = destination / "pytest.json"
     assert launches == [receipt]
     assert (destination / "worker.json").is_file()
+
+
+def test_core_lane_directory_creates_parents_and_preserves_existing_evidence(tmp_path):
+    lane = tmp_path / "nested" / "shards" / "unit"
+    filesystem = sweep.CategoryScratchFilesystem()
+
+    filesystem.create_nested_lane(lane)
+    existing = lane / "worker.json"
+    existing.write_bytes(b"existing evidence\n")
+
+    with pytest.raises(FileExistsError):
+        filesystem.create_nested_lane(lane)
+
+    assert existing.read_bytes() == b"existing evidence\n"

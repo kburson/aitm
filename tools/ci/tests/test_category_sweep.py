@@ -543,6 +543,43 @@ def test_unit_floor_counts_both_unit_lanes_at_exact_boundary():
     assert not floor.meets_floor(0, 0)
 
 
+@pytest.mark.parametrize("returncode", [0, 3], ids=["success", "failed-collection"])
+def test_unit_floor_reads_only_successful_collection_receipt(
+    tmp_path, monkeypatch, returncode
+):
+    from tools.ci import unit_test_floor as floor
+
+    receipt_filesystem = Mock()
+    receipt_filesystem.read.return_value = json.dumps(
+        {
+            "schema": "aitm.pytest-evidence/v1",
+            "exit_code": 0,
+            "collected": [UNIT],
+            "deselected": [],
+            "reports": [],
+            "children": [],
+        }
+    ).encode()
+    runtime = Mock()
+    runtime.collect.return_value = SimpleNamespace(
+        returncode=returncode, stdout="collection diagnostic"
+    )
+    monkeypatch.setattr(sweep, "receipt_filesystem", receipt_filesystem)
+    monkeypatch.setattr(floor, "PytestRuntime", Mock(return_value=runtime))
+
+    if returncode:
+        with pytest.raises(sweep.Refusal, match="collection diagnostic"):
+            floor.collect(tmp_path, "aitm-usage", [sweep.PROFILES["product"]])
+        receipt_filesystem.read.assert_not_called()
+    else:
+        assert floor.collect(tmp_path, "aitm-usage", [sweep.PROFILES["product"]]) == [
+            UNIT
+        ]
+        receipt_filesystem.read.assert_called_once_with(
+            runtime.collect.call_args.args[1]
+        )
+
+
 def test_unit_floor_classifies_exact_core_inventory():
     from tools.ci import unit_test_floor as floor
 

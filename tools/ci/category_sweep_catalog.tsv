@@ -3099,6 +3099,8 @@ tools/ci/tests/test_hosted_category_sweep.py::test_scheduled_category_receipts_a
 tools/ci/tests/test_category_sweep.py::test_unit_floor_checks_usage_catalog_and_explicit_cli_smoke	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_unit_floor_classifies_exact_core_inventory	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_unit_floor_counts_both_unit_lanes_at_exact_boundary	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_unit_floor_reads_only_successful_collection_receipt[success]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_unit_floor_reads_only_successful_collection_receipt[failed-collection]	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_workspace_uses_private_platform_roots[linux]	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_workspace_uses_private_platform_roots[darwin]	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_charges_late_shim_and_payload_to_originating_phase	fast-unit	yes	yes
