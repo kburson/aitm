@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 695
 title: "[External adapters C05] Reconcile integration topology and retire the legacy bypass baseline"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/695"
 parent: 642
 children: [841, 842, 847, 849, 855, 861, 865, 870, 871, 880, 884, 888, 890, 892, 894, 896, 898, 900, 902, 904, 906, 908, 910, 912, 914, 916, 918, 919, 921, 924, 926, 928, 930, 931, 934, 936, 937, 938, 940, 941, 943, 945, 947, 948, 950, 951, 953, 954, 955, 957, 958, 960, 961, 962, 964, 965, 966, 968, 969, 970, 971, 973, 974, 975, 976, 978, 979, 980, 982, 983, 985, 986, 987, 989, 990, 991, 992, 994, 995, 996]
@@ -35,13 +35,13 @@ Primary locations: tools/ci/category_sweep_catalog.tsv, tools/ci/core_integratio
 
 ## Acceptance
 
-- [ ] Run matched coverage and outcomes, enforce unchanged floors and ratio, and confirm no node or bypass remains without verified ownership. Split unexpected remaining implementation into separate <=4h stories before closure.
-- [ ] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
-- [ ] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
+- [x] Run matched coverage and outcomes, enforce unchanged floors and ratio, and confirm no node or bypass remains without verified ownership. Split unexpected remaining implementation into separate <=4h stories before closure.
+- [x] Preserve existing behavior and applicable gates. Move any affected workflow assertions to fake adapters with a named successor for each material assertion.
+- [x] Run the focused checks and exact-candidate CI. Record runtime, version, host, and qualification limits for affected external contracts.
 
 Keep the estimate at four hours or less. Split additional work into separate labeled P2 stories assigned to `kburson`.
 
-[Guard and integration audit progress](plan/audit-progress.md). Final matched evidence and retirement of remaining entries are open.
+[Final integration reconciliation](plan/final-acceptance.md) records the landed guard, matched suite outcomes, timing provenance and Linux process receipts. [Guard and integration audit progress](plan/audit-progress.md) retains the ownership history.
 
 [Core Git residual source triage](plan/core-git-residual-triage.md) records confirmed workflow callers and existing adapter ownership.
 

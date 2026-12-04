@@ -1,0 +1,76 @@
+{
+  "schema": "aitm.linux-git-processes/v1",
+  "status": "calibrated",
+  "candidate": "a073509eabd9f0c28ee2348daea302d6f3e45832",
+  "witness": "calibration-243",
+  "host": {
+    "system": "Linux",
+    "release": "7.0.12-linuxkit",
+    "machine": "aarch64"
+  },
+  "source": {
+    "commit": "a073509eabd9f0c28ee2348daea302d6f3e45832",
+    "tree": "7b54b6890597cef0d2321c7d2bd37642e45b12ef",
+    "object_format": "sha1"
+  },
+  "git": {
+    "path": "/usr/bin/git",
+    "declared_path": "/usr/bin/git",
+    "version": "git version 2.43.0",
+    "sha256": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+    "device": 55,
+    "inode": 1335528
+  },
+  "import_roots": [],
+  "native_containment": "not-requested",
+  "git_helpers": [],
+  "starts": [
+    {
+      "pid": 28,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "collection",
+      "node": null,
+      "git_descendant": false,
+      "exit": "exit:0",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "pid": 29,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "setup",
+      "node": "2634990b13bd43fdfc68d7e8ce821a7f06796a16fe6af1c88c6bc507255c6ae4",
+      "git_descendant": false,
+      "exit": "exit:0",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "pid": 30,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "2634990b13bd43fdfc68d7e8ce821a7f06796a16fe6af1c88c6bc507255c6ae4",
+      "git_descendant": false,
+      "exit": "exit:0",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "pid": 33,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "teardown",
+      "node": "2634990b13bd43fdfc68d7e8ce821a7f06796a16fe6af1c88c6bc507255c6ae4",
+      "git_descendant": false,
+      "exit": "exit:0",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "pid": 32,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "2634990b13bd43fdfc68d7e8ce821a7f06796a16fe6af1c88c6bc507255c6ae4",
+      "git_descendant": false,
+      "exit": "exit:0",
+      "executable": "/usr/bin/git"
+    }
+  ],
+  "exec_failures": 1,
+  "processes": 7
+}

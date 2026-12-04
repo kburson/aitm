@@ -1,7 +1,7 @@
 # C05 prerequisite readback
 
-The source plan at `40929acaf3cdde6aa20d267fe1d4913b0ac31519` names 139 prerequisites, including
-80 C05 children. At 2026-12-04T13:00:24.233087+00:00 all were closed in GitHub,
+The source plan at `80fd3aae2306499e4f8fea5158c4b0b946707a6d` names 139 prerequisites, including
+80 C05 children. At 2026-12-04T13:09:18.231627+00:00 all were closed in GitHub,
 Done on Project 24 and done in planning. C04 #694 was included in this readback.
 
 | Issue | C05 child | GitHub issue | Project 24 | Planning |

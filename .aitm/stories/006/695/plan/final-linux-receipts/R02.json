@@ -1,0 +1,102 @@
+{
+  "schema": "aitm.linux-git-processes/v1",
+  "status": "observed",
+  "candidate": "a073509eabd9f0c28ee2348daea302d6f3e45832",
+  "witness": "R02",
+  "host": {
+    "system": "Linux",
+    "release": "7.0.12-linuxkit",
+    "machine": "aarch64"
+  },
+  "source": {
+    "commit": "a073509eabd9f0c28ee2348daea302d6f3e45832",
+    "tree": "7b54b6890597cef0d2321c7d2bd37642e45b12ef",
+    "object_format": "sha1"
+  },
+  "git": {
+    "path": "/usr/bin/git",
+    "declared_path": "/usr/bin/git",
+    "version": "git version 2.43.0",
+    "sha256": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+    "device": 55,
+    "inode": 1335528
+  },
+  "import_roots": [],
+  "native_containment": "not-requested",
+  "git_helpers": [
+    {
+      "path": "/usr/lib/git-core/git",
+      "resolved": "/usr/lib/git-core/git",
+      "sha256": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "device": 55,
+      "inode": 1335532,
+      "approval": "digest-pin"
+    },
+    {
+      "path": "/usr/lib/git-core/git-upload-pack",
+      "resolved": "/usr/lib/git-core/git",
+      "sha256": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "device": 55,
+      "inode": 1335532,
+      "approval": "digest-pin"
+    },
+    {
+      "path": "/usr/lib/git-core/git-receive-pack",
+      "resolved": "/usr/lib/git-core/git",
+      "sha256": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "device": 55,
+      "inode": 1335532,
+      "approval": "digest-pin"
+    }
+  ],
+  "relative_hook": "exact-r02-fixture",
+  "starts": [
+    {
+      "pid": 294,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "f2a8d60409aefb50793db9f7d9784d20f83c686b2a323241bd49c3e6f048f44d",
+      "git_descendant": false,
+      "exit": "exit:1",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "pid": 296,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "f2a8d60409aefb50793db9f7d9784d20f83c686b2a323241bd49c3e6f048f44d",
+      "git_descendant": true,
+      "exit": "exit:0",
+      "executable": "/usr/lib/git-core/git-receive-pack"
+    },
+    {
+      "pid": 298,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "f2a8d60409aefb50793db9f7d9784d20f83c686b2a323241bd49c3e6f048f44d",
+      "git_descendant": true,
+      "exit": "exit:0",
+      "executable": "/usr/lib/git-core/git"
+    },
+    {
+      "pid": 299,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "f2a8d60409aefb50793db9f7d9784d20f83c686b2a323241bd49c3e6f048f44d",
+      "git_descendant": true,
+      "exit": "exit:0",
+      "executable": "/usr/lib/git-core/git"
+    },
+    {
+      "pid": 300,
+      "binary": "068c11a6747b848c3ed35599f714250864d2bd94b4165d27770ce5c36e83894f",
+      "phase": "call",
+      "node": "f2a8d60409aefb50793db9f7d9784d20f83c686b2a323241bd49c3e6f048f44d",
+      "git_descendant": true,
+      "exit": "exit:0",
+      "executable": "/usr/lib/git-core/git"
+    }
+  ],
+  "exec_failures": 1,
+  "processes": 10
+}
