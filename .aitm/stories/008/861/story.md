@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 861
 title: "[External adapters G02 bootstrap follow-up] Select the Git ref adapter for Core bootstrap"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/861"
 parent: 695
 children: []
@@ -28,3 +28,5 @@ the fake-backed bootstrap workflow. Retire the one matching legacy fingerprint.
 [Delivery PR #862](https://github.com/kburson/aitm/pull/862).
 
 [Exact source acceptance](plan/source-review.md).
+
+[Delivery sign-off and Actual](retro/delivery.md).

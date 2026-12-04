@@ -34,3 +34,5 @@ The tracked legacy GitHub CLI and HTTP categories are empty. Continue against th
 The exact signed #860 candidate observed 1,891 Core unit and 29 Core integration tests on Linux, or 1.51% integration. Usage observed 2,195 unit and 140 integration tests. Both 92% unit floors and the strict Core integration share remain in force. Final matched C05 verification and duration refresh are pending. [Core lane plan](https://github.com/kburson/aitm/actions/runs/47126634812/job/144324724467) · [Usage floor](https://github.com/kburson/aitm/actions/runs/47126635174/job/144324940426)
 
 The exact-base guard passed at `0dd69077c7d9da3914bbf8e597e9d58dda757e9a` with the same 242 allowed legacy fingerprints. [Bootstrap ref creation #861](https://github.com/kburson/aitm/issues/861) owns the confirmed raw compare-and-create in Core setup.
+
+PR #862 delivered #861 on exact trunk `aff40ab793dc529d40419fa0d5c08b85fb60c78c`. The policy retains 241 legacy fingerprints, comprising 92 Git, 139 filesystem and 10 process entries. [Delivery sign-off](../../008/861/retro/delivery.md)
