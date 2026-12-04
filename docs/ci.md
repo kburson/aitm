@@ -244,6 +244,15 @@ Native runner allocation and results are independent of required
 Linux CI and the scheduled category verdict. Use the sweep run URL,
 tested trunk SHA, and attempt when attaching deferred native evidence.
 
+For C04 Git process qualification, manually dispatch the native
+workflow on trunk with the C04 qualification option. The run uses one
+macOS observer job for G02, G03 private fetch, G06, and R02, and one
+Windows job for calibrated installed NTFS evidence. Ordinary schedules
+use the existing native checks. Match the qualification run's exact
+source to the Linux roster and zero-workflow receipts. Require every
+named witness below ten starts, zero workflow starts, and at most 100
+starts across the required lanes.
+
 ### Scheduled sweep advisory
 
 [The advisory issue](https://github.com/kburson/aitm/issues/418) shows the
