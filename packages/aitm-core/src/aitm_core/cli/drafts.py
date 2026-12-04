@@ -123,7 +123,7 @@ def _apply(
             result.reason or f"Discard operation {result.command.operation_id}.",
         )
 
-    body = options.body_file.read_text(encoding="utf-8") if options.body_file else ""
+    body = STATE_FILESYSTEM.read_utf8(options.body_file) if options.body_file else ""
     request = CreateEntity(options.title, body, tuple(options.tag))
     entity = (
         intake.create_idea(request) if kind == "idea" else intake.create_draft(request)

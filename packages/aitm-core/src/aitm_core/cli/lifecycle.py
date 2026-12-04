@@ -31,6 +31,7 @@ from aitm_core.services import (
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.sync import PathSelection, sync
 from aitm_core.store.workspace import BindingConflict, Workspace
 
@@ -236,7 +237,7 @@ def _run(route, args, identity, ports):
 
         if lease.purpose != BindingPurpose.PLANNING:
             raise BindingConflict("A current planning binding is required for split.")
-        scope_text = Path(args.scope_file).read_bytes().decode("utf-8")
+        scope_text = STATE_FILESYSTEM.read(Path(args.scope_file)).decode("utf-8")
         return split_leaf(
             SplitRequest(
                 request,
