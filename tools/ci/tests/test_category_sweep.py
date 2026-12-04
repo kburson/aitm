@@ -448,6 +448,28 @@ def test_category_sweep_routes_nonempty_workers_through_selected_supervisor(
     monkeypatch.setattr(sweep, "read_catalog", lambda *_: {UNIT: "fast-unit"})
     monkeypatch.setattr(sweep, "collect_profiles", lambda *_: {"product": [UNIT]})
     monkeypatch.setattr(sweep, "environment", lambda: {"FIXTURE": "worker"})
+    writes = {}
+    selected_fs = Mock()
+
+    def write(path, contents):
+        writes[path] = contents
+
+    selected_fs.write.side_effect = write
+    selected_fs.write_selection.side_effect = write
+    monkeypatch.setattr(sweep, "receipt_filesystem", selected_fs)
+    fixtures = scratch / "fixtures"
+    monkeypatch.setattr(sweep, "workspace", lambda *_, **__: ({}, fixtures))
+    seal = Mock()
+    monkeypatch.setattr(sweep, "seal", seal)
+
+    def run_profile(checkout, temp, env, receipts, profile, selection):
+        assert checkout == scratch / "fast-unit" / "checkout"
+        assert temp == fixtures and env == {}
+        assert receipts == output / "fast-unit" and profile == "product"
+        assert selection == "@" + str(receipts / "product.ids")
+        assert writes[receipts / "product.ids"] == UNIT + "\n"
+
+    monkeypatch.setattr(sweep, "pytest_profile", run_profile)
 
     class FakeSupervisor:
         def run(self, workers, *, cwd, environment):
@@ -465,6 +487,23 @@ def test_category_sweep_routes_nonempty_workers_through_selected_supervisor(
                 str(output),
                 "fast-unit",
             )
+            plan = json.loads(writes[output / "plan.json"])
+            assert plan["source"] == source
+            assert plan["lanes"] == {
+                "fast-unit": {"product": [UNIT]},
+                "slow-unit": {},
+                "local-integration": {},
+                "systems-integration": {},
+            }
+            sweep.run_worker(
+                repository,
+                scratch,
+                short_scratch,
+                output / "fast-unit",
+                plan,
+                "fast-unit",
+            )
+            seal.assert_called_once_with(plan, "fast-unit", output / "fast-unit")
             return (worker.log,)
 
     with pytest.raises(sweep.Refusal, match=r"worker failed; see .*/fast-unit[.]log"):
