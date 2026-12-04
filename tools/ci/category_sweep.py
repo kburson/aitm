@@ -99,6 +99,12 @@ def expected_skip(node, host):
         + "/test_tia_snapshot.py::test_local_git_config_and_path_identity"
     ):
         return "filesystem has no normalization aliases"
+    if host == "linux" and node == (
+        PROFILES["dashboard"]
+        + "/test_planning_checkout.py::"
+        + "test_dashboard_make_keeps_fetch_output_and_stops_before_snapshot_on_failure"
+    ):
+        return "requires make"
     return None
 
 
