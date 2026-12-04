@@ -16,6 +16,34 @@ from tools.ci.pytest_evidence import reconcile_workers
 from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
 
+class ProductShardFilesystem:
+    """Own the selected pytest shard paths and exact evidence bytes."""
+
+    def prepare(self, observer: Path, evidence: Path, fixtures: Path) -> None:
+        for folder in (observer, evidence, fixtures):
+            folder.mkdir(parents=True, exist_ok=True)
+
+    def make_lane(self, folder: Path) -> None:
+        folder.mkdir()
+
+    def write_selection(self, path: Path, contents: str) -> None:
+        path.write_text(contents, encoding="utf-8")
+
+    def coverage_files(self, folder: Path, pattern: str) -> set[Path]:
+        return set(folder.glob(pattern))
+
+    def read_junit(self, path: Path) -> ElementTree.Element:
+        return ElementTree.parse(path).getroot()
+
+    def write_junit(self, path: Path, suites: ElementTree.Element) -> None:
+        ElementTree.ElementTree(suites).write(
+            path, encoding="utf-8", xml_declaration=True
+        )
+
+    def write_receipt(self, path: Path, contents: bytes) -> None:
+        path.write_bytes(contents)
+
+
 def partition(collected, catalog):
     if len(collected) != len(catalog) or set(collected) != set(catalog):
         missing = sorted(set(catalog) - set(collected))
@@ -70,6 +98,7 @@ def run(
     label,
     shard_coverage=False,
     coverage_runtime: CoverageRuntime | None = None,
+    filesystem: ProductShardFilesystem | None = None,
 ):
     started_run = monotonic()
     root = root.resolve()
@@ -83,9 +112,8 @@ def run(
     }
     observer = output / "observer"
     evidence = output / "evidence"
-    observer.mkdir(parents=True, exist_ok=True)
-    evidence.mkdir(parents=True, exist_ok=True)
-    fixtures.mkdir(parents=True, exist_ok=True)
+    selected = ProductShardFilesystem() if filesystem is None else filesystem
+    selected.prepare(observer, evidence, fixtures)
     runtime = PytestRuntime(root, observer="pytest_evidence")
     collection_path = observer / "collection.json"
     started = monotonic()
@@ -108,16 +136,16 @@ def run(
     if shard_coverage:
         prefix = Path(os.environ.get("COVERAGE_FILE", ".coverage")).resolve()
         raw_glob = f"{prefix.name}.*"
-        previous_raw = set(prefix.parent.glob(raw_glob))
+        previous_raw = selected.coverage_files(prefix.parent, raw_glob)
     junit = ElementTree.Element("testsuites")
     for index, (lane, nodes) in enumerate(lanes.items()):
         folder = observer / lane
-        folder.mkdir()
+        selected.make_lane(folder)
         receipt_path = folder / "pytest.json"
         junit_path = evidence / f"product-{lane}.xml"
         node_file = folder / "tests.txt"
-        node_file.write_text(
-            "".join(f"{root / node}\n" for node in nodes), encoding="utf-8"
+        selected.write_selection(
+            node_file, "".join(f"{root / node}\n" for node in nodes)
         )
         env = dict(os.environ)
         env.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
@@ -141,7 +169,7 @@ def run(
         )
         seconds = round(monotonic() - started, 3)
         if shard_coverage:
-            current_raw = set(prefix.parent.glob(raw_glob))
+            current_raw = selected.coverage_files(prefix.parent, raw_glob)
             raw_by_shard[lane] = sorted(current_raw - previous_raw)
             if not raw_by_shard[lane]:
                 raise sweep.Refusal(f"missing raw product coverage for {lane}")
@@ -173,13 +201,12 @@ def run(
             json.dumps({"selection": label, **timing}, sort_keys=True),
             flush=True,
         )
-        junit.extend(ElementTree.parse(junit_path).getroot())
-    (evidence / "pytest.json").write_bytes(
-        sweep.encoded(merge_receipts(collected, lanes, receipts))
+        junit.extend(selected.read_junit(junit_path))
+    selected.write_receipt(
+        evidence / "pytest.json",
+        sweep.encoded(merge_receipts(collected, lanes, receipts)),
     )
-    ElementTree.ElementTree(junit).write(
-        evidence / "product-junit.xml", encoding="utf-8", xml_declaration=True
-    )
+    selected.write_junit(evidence / "product-junit.xml", junit)
     report = {
         "selection": label,
         "collection_seconds": collection_seconds,
@@ -203,8 +230,8 @@ def run(
                 ),
                 flush=True,
             )
-    (evidence / "product-shards.json").write_bytes(
-        sweep.encoded({**report, "shards": timings})
+    selected.write_receipt(
+        evidence / "product-shards.json", sweep.encoded({**report, "shards": timings})
     )
     print("product-shard-summary", json.dumps(report, sort_keys=True), flush=True)
 
