@@ -549,3 +549,5 @@ with 2,201 unit and 142 integration. Both 92% unit floors pass.
 [#996](https://github.com/kburson/aitm/issues/996). Reuse selected changed-path records for incremental index maintenance while preserving exact trees, removed paths and conservative fallbacks. Retires one Git fingerprint.
 
 [#958 / #993](https://github.com/kburson/aitm/pull/993) retired seven filesystem rows on corrected exact trunk after fixing the search-only source-directory regression. [Linux CI](https://github.com/kburson/aitm/actions/runs/47316339862) and the native inert fixture passed. Remaining 70 legacy rows comprise 26 Git and 44 filesystem. [Delivery sign-off](../../../009/958/retro/delivery.md).
+
+[#960 / #997](https://github.com/kburson/aitm/pull/997). Selected delivery object custody retired two Git and one filesystem fingerprints. Both Git object formats preserved source visibility, isolated scratch mutation and cleanup in offline Linux. [Exact trunk Linux CI](https://github.com/kburson/aitm/actions/runs/47317143129) passed. Remaining 67 legacy rows comprise 43 filesystem and 24 git. [Delivery sign-off](../../../009/960/retro/delivery.md).

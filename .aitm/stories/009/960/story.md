@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 960
 title: "[External adapters C05 follow-up] Select Git and filesystem for isolated delivery objects"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/960"
 parent: 695
 children: []
