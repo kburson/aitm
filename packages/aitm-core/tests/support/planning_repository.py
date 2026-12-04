@@ -28,6 +28,8 @@ class DiscardRepository:
     is_commit = Repository.is_commit
     has_regular_blob = Repository.has_regular_blob
     create_empty_root = Repository.create_empty_root
+    worktree_coordinates = Repository.worktree_coordinates
+    tree_path_names = Repository.tree_path_names
 
     def __init__(self, directory, files):
         self.directory = directory

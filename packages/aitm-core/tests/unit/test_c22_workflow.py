@@ -87,6 +87,12 @@ class GraduationStore(CustodyStore):
     def advance(self, path, data):
         return self.publish({**self.paths[self.snapshot.tree], path: data})
 
+    def worktree_coordinates(self):
+        return str(self.root.resolve()), str((self.root / "metadata").resolve())
+
+    def tree_path_names(self, tree):
+        return tuple(self.paths[tree])
+
     def _git(self, command, *args, data=None):
         if command == "rev-parse":
             if args in (
@@ -547,3 +553,11 @@ def test_invalid_finalizer_and_changed_workflow_preserve_tip(graduation_boundary
     assert rejected.command.local == LocalOutcome.CONFLICT
     assert "workflow changed" in " ".join(rejected.command.evidence)
     assert repo.tip() == old_tip
+
+
+def test_workspace_coordinates_use_selected_repository(tmp_path):
+    coordinates = (str(tmp_path / "worktree"), str(tmp_path / "metadata"))
+    workspace = object.__new__(Workspace)
+    workspace.repo = SimpleNamespace(worktree_coordinates=lambda: coordinates)
+
+    assert workspace._coordinates() == coordinates
