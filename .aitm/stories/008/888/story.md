@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 888
 title: "[External adapters C05 follow-up] Route publication request blobs through selected Git adapters"
 kind: "story"
-state: "dev"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/888"
 parent: 695
 children: []
