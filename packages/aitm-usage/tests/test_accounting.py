@@ -497,7 +497,13 @@ def test_rate_card_content_is_versioned_validated_and_immutable(
     resources = Mock()
     resources.return_value.joinpath.return_value.read_bytes.return_value = raw
     monkeypatch.setattr(pricing, "files", resources)
+    selected = Mock(wraps=pricing._rate_resources)
+    monkeypatch.setattr(pricing, "_rate_resources", selected)
+    with pytest.raises(ValueError):
+        pricing.load_rate_card("../2026-11-09")
+    selected.read.assert_not_called()
     card = pricing.load_rate_card("2026-11-09")
+    selected.read.assert_called_once_with("2026-11-09", monitor=False)
     assert card == reference_rates
     resources.assert_called_once_with("aitm_usage")
     resources.return_value.joinpath.assert_called_once_with("rates", "2026-11-09.json")
