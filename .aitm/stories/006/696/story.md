@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 696
 title: "[External adapters C06] Publish external runtime qualification coverage"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/696"
 parent: 642
 children: []
