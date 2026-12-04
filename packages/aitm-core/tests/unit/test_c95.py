@@ -5,6 +5,7 @@ from hashlib import sha256
 from json import dumps, loads
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -23,7 +24,7 @@ from aitm_core.models.config import TestSelection as SelectionPolicy
 from aitm_core.models.selection import SelectionRequest, SelectorProof
 from aitm_core.models.verification import CapturedInput, CapturedInputs, CaptureManifest
 from aitm_core.rules.trips import current_attempt
-from aitm_core.verification import run
+from aitm_core.verification import receipts, run
 from aitm_core.verification.lanes import CapturedExport, ContainmentCapability
 from aitm_core.verification.provision import (
     EnvironmentIdentity,
@@ -526,9 +527,13 @@ def persisted_run(boundary, result):
 
 def test_managed_selection_retains_exact_receipts_and_never_launders_failure(
     managed_selection,
+    monkeypatch,
 ):
     b = managed_selection
     seen = []
+    filesystem = Mock(wraps=run.RUN_FILESYSTEM)
+    monkeypatch.setattr(run, "RUN_FILESYSTEM", filesystem)
+    monkeypatch.setattr(receipts, "RUN_FILESYSTEM", filesystem)
 
     def choose(path):
         def selected(request):
@@ -545,6 +550,14 @@ def test_managed_selection_retains_exact_receipts_and_never_launders_failure(
     outcome = b.selected_run(choose(b.selected))
     assert outcome.local == LocalOutcome.COMPLETED, outcome
     selected, output = persisted_run(b, outcome)
+    receipt_path = Path(loads(outcome.evidence[0])["receipt"])
+    assert filesystem.mock_calls == [
+        call.ensure_runs(receipt_path.parent.parent),
+        call.create_run(receipt_path.parent),
+        call.retain_manifest(
+            receipt_path.with_name("manifest.json"), seen[0].manifest.content
+        ),
+    ]
     assert output == b"selected runner\n" and selected.source == SOURCE
     assert selected.command == (*b.baseline_argv, "--", b.selected)
     assert selected.selection.mode == "selected" and not selected.selection.fallback

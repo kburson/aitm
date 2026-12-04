@@ -1,7 +1,6 @@
 """Retain exact verification execution facts beside the process logs."""
 
 from hashlib import sha256
-from os import fsync
 from pathlib import Path
 from re import fullmatch
 from typing import Literal, Self
@@ -25,6 +24,7 @@ from aitm_core.store.gate import _atomic_write
 from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import read_workspace
 from aitm_core.verification.lanes import Assurance
+from aitm_core.verification.run_filesystem import RUN_FILESYSTEM
 
 
 class VerificationReceipt(AttemptFact):
@@ -74,10 +74,7 @@ class VerificationReceipt(AttemptFact):
                 raise ValueError(
                     "The retained capture differs from the verification receipt."
                 )
-            with path.with_name("manifest.json").open("xb") as output:
-                output.write(content)
-                output.flush()
-                fsync(output.fileno())
+            RUN_FILESYSTEM.retain_manifest(path.with_name("manifest.json"), content)
         _atomic_write(path, self.model_dump(mode="json", by_alias=True))
         return self.proof
 
