@@ -279,3 +279,12 @@ cases passed. [Matched timing and roster](core-linux-duration-sample-925.json).
 [Remaining guard rows](guard-residuals-925.json) and
 [exact ownership triage](next-slices-925.md) retain the still-open
 implementation and final acceptance work.
+
+PR #927 delivered #926 at exact trunk
+`aab6973b3817d7306e9bf35ca6e35e08cedcef2c`. Selected Git ref custody
+covers the retained publication ref and exact readback. The guard
+retains **150** rows, with 55 Git, 90 filesystem and five process rows.
+[Delivery sign-off](../../../009/926/retro/delivery.md).
+[#928](https://github.com/kburson/aitm/issues/928) selects the five
+CLI anchors. [#930](https://github.com/kburson/aitm/issues/930)
+selects review identity-map input bytes and removes its staging copy.
