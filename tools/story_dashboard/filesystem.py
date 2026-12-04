@@ -1,4 +1,4 @@
-"""Native filesystem operations for dashboard snapshot artifacts."""
+"""Native filesystem operations for dashboard artifacts and selected inputs."""
 
 import os
 import secrets
@@ -20,6 +20,16 @@ class DashboardFilesystem:
 
     def load_utf8(self, path: Path) -> str:
         return path.read_text(encoding="utf-8")
+
+    def read_prospective(self, path: Path, maximum: int) -> bytes:
+        """Read bounded evidence bytes without following a leaf or blocking on a pipe."""
+        with os.fdopen(
+            os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb"
+        ) as handle:
+            info = os.fstat(handle.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > maximum:
+                raise ValueError("expected a bounded regular local file")
+            return handle.read(maximum + 1)
 
     def render_paths(
         self, source: Path, destination: Path, authorize: Callable[[Path], Path]
