@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 996
 title: "[External adapters C05 follow-up] Select Git for incremental index changes"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/996"
 parent: 695
 children: []
