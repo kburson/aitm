@@ -53,6 +53,7 @@ from aitm_core.store.backend import (
     evaluate_operation,
 )
 from aitm_core.store.continuity import ContinuityStatus
+from aitm_core.store.objects import Repository
 from tests.integration.test_c22 import OWNER, STAMP, with_attempt
 from tests.support.c07 import DEFAULT, PLANNING, installation
 from tests.support.c20 import Issuer, plan_entry
@@ -180,6 +181,8 @@ def test_custody_category_grants_no_default_authority():
 
 class CustodyStore:
     """Only the read and atomic write operations used by the custody workflow."""
+
+    validate_ref_name = Repository.validate_ref_name
 
     oid_length = 40
     ref = PLANNING

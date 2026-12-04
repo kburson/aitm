@@ -292,7 +292,7 @@ class IdentityAuthority:
             raise IdentityConflict(
                 "Graduation requires a prepared source and delivery target."
             )
-        self.repo._git("check-ref-format", intent.delivery_target.ref)
+        self.repo.validate_ref_name(intent.delivery_target.ref)
         if isinstance(source, DraftSource):
             folder = str(PurePosixPath(source.entity.document).parent)
             original = self.repo.read_tree(source.snapshot.commit)

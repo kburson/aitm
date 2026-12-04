@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from aitm_core.models.common import RefObservation
 from aitm_core.models.config import CommittedConfig, EnabledExceptions, LegacyRoot
+from aitm_core.store.objects import Repository
 from tests.support.c07 import DEFAULT, PLANNING, installation, settings_at
 
 GENESIS = "a" * 40
@@ -175,6 +176,8 @@ def test_explicit_baseline_fallback_retains_containment_and_provisioning_choices
 
 class RefFormatPort:
     """Require the installation to ask its Git boundary to check routing names."""
+
+    validate_ref_name = Repository.validate_ref_name
 
     ref = PLANNING
 

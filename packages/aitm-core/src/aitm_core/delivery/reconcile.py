@@ -73,7 +73,7 @@ def read_claim(view, intent: DeliveryIntent) -> DeliveryClaim | None:
 
 
 def target_tip(repo: Repository, ref: str) -> str | None:
-    repo._git("check-ref-format", ref)
+    repo.validate_ref_name(ref)
     if repo._run("symbolic-ref", "-q", ref).returncode != 1:
         raise ValueError("Managed delivery requires a direct literal target ref.")
     tip = repo._run("show-ref", "--verify", "--hash", ref)

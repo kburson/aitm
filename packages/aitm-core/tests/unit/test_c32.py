@@ -42,6 +42,7 @@ from aitm_core.store.backend import (
 )
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import Freshness
+from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
 from tests.integration.test_c32 import overrun_activity
 from tests.support.c07 import PLANNING, installation
@@ -107,6 +108,8 @@ def test_admission_address_binds_the_exact_workspace_holder():
 
 class ExecutionStore:
     """Supply Git authority and retain the production operation's exact event bytes."""
+
+    validate_ref_name = Repository.validate_ref_name
 
     ref = PLANNING
 

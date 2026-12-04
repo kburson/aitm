@@ -600,7 +600,7 @@ class GraduationService:
             raise GraduationConflict(
                 "The delivery target is outside the anchored code repository."
             )
-        repo._git("check-ref-format", delivery.ref)
+        repo.validate_ref_name(delivery.ref)
         if (
             delivery.ref
             not in {
