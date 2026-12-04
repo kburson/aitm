@@ -10,3 +10,7 @@
 | --- | ---: | ---: | ---: | --- | --- |
 | REST implementation and recovery turn, including board coordination | 22,068,736 | 103,802 | 28,281 | 0:14:58 observed turn elapsed | Partial through the recorded native counter sample. Shared board work and hosted wait are included. |
 | Other implementation, independent review and delivery | Unknown | Unknown | Unknown | Unknown | No complete attributable subtotal. |
+
+## Fixture disposal
+
+GitHub returned HTTP 404 under the existing owner account after deletion of the private disposable repository used for #675 and #676. The sanitized qualification receipts remain in planning.
