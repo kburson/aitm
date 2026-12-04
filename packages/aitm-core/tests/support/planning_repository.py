@@ -24,10 +24,12 @@ class DiscardRepository:
     oid_length = 40
     validate_ref_name = Repository.validate_ref_name
     common_directory = Repository.common_directory
+    hooks_directory = Repository.hooks_directory
     read_exact_ref = Repository.read_exact_ref
     read_remote_ref_records = Repository.read_remote_ref_records
     try_read_exact_ref = Repository.try_read_exact_ref
     commit_tree_oid = Repository.commit_tree_oid
+    read_head = Repository.read_head
     retain_ref_at_object = Repository.retain_ref_at_object
     require_direct_ref = Repository.require_direct_ref
     is_commit = Repository.is_commit

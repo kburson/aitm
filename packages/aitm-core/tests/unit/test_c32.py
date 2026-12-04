@@ -111,6 +111,7 @@ class ExecutionStore:
 
     validate_ref_name = Repository.validate_ref_name
     common_directory = Repository.common_directory
+    hooks_directory = Repository.hooks_directory
 
     ref = PLANNING
 
