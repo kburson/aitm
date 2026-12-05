@@ -32,3 +32,5 @@ A fresh private attempt was enrolled and the corrected observer armed before the
 | Hook control | The trusted project hook tracer again produced no file. The measured detection was by the bounded retained observer. |
 
 The fixture receipt SHA-256 was `64bcf40dc2dc625ee8379d1f413e88fc386266212d43d0034ff0adf734a803db`. The fixture was an isolated local Git remote. No composer receipt was sent to protected planning for this spike. The prior protected readback applies to the forwarded route. The current child format and full Desktop restart remain separate qualification scope.
+
+A separate read-only comparison scanned only the complete retained rows between the live arm offset and its observed terminal. It ignored all prompt and answer fields. The native composer attribution, exact owner/root relation and terminal identified exactly the same turn. This comparison establishes marker-free correlation in that retained witness. Arming races and normal marker-free entry points still need a live control.

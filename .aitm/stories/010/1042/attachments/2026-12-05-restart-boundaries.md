@@ -1,6 +1,6 @@
 # #1042 same-chat restart evidence
 
-**Observed scope** Fresh capture-helper processes and fresh standalone app-server readers. The Desktop host itself was not restarted during these experiments.
+**Initial controls** The first two controls exercised fresh capture-helper processes and fresh standalone app-server readers. The full Desktop restart is recorded below.
 
 ## Actual retained Desktop readback
 
@@ -19,13 +19,13 @@ The hard-kill test used stock trunk `571cdea564531944003381e51b64573d1c5da4b8`, 
 
 [Sanitized crash-control results](restart-fixture-control.json). The stock status command reported `pending-binding` in both crash states. The coverage classifier changed to `pending-evidence` after callback persistence. Exact retry and terminal callback replay preserved frozen bytes. The local fixture writer published one byte-verified receipt. A second publication returned the same local bare Git tip.
 
-The missing-pointer boundary is independent of rollout flush. Automatic same-chat recovery after a real Desktop restart, including whether the trusted `SessionStart` resume hook fires and how it discovers a missing pointer, remains open.
+The missing-pointer boundary is independent of rollout flush. The fixture control leaves open how a missing pointer would be discovered after a real Desktop restart.
 
 ## Full Desktop restart with an exact pending attempt
 
 The owner quit Desktop, reopened it, and opened the same disposable chat without a prompt there. This run used Desktop 26.1201.41126 and bundled CLI 0.174.0-alpha.17 on macOS 26.6.2. The observed original GUI process exited and the detached probe saw a period with no Desktop process. It accepted a successful exact `thread/resume` record only from the new GUI launch. Separate Desktop readback showed the original completed composer turn still latest and the owning chat idle. No trusted lifecycle callback trace appeared after restart.
 
-Before the restart, an isolated private store had zero receipts, one pending attempt bound to #468, and an exact protected-local pointer to the already completed composer turn. The control had switched its current selection to #1042. This pending intent was prepared retrospectively for the restart test. It is not evidence of automatic production enrollment at the original composer start.
+Before the restart, an isolated private store had zero receipts, one pending attempt bound to #468, and an exact owner-private pointer to the already completed composer turn. The control had switched its current selection to #1042. This pending intent was prepared retrospectively for the restart test. It is not evidence of automatic production enrollment at the original composer start.
 
 The detached probe survived Desktop shutdown. It observed the exact same-chat resume in 584.4 ms, reopened the pending intent, and used the shipped adapter to recover the final turn under #468. Authenticated Desktop readback and the scoped retained guard found no later prompt. The local fixture writer verified one exact mode `100644` receipt 2.295 s after resume. Replaying the identical frozen batch returned the same fixture tip. The receipt SHA-256 was `5aee79a5f4b19001130dade19f89132112d79b4212544f9c645937c72bfa2ca6`. No protected receipt was written by the restart probe.
 

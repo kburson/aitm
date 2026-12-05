@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: "P1"
 origin: ".aitm/stories/001/100/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-04-desktop-effort-closeout.md"], "plan": ["plan/2026-12-04-desktop-effort-closeout-plan.md"], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-04-desktop-effort-closeout.md"], "plan": ["plan/2026-12-04-desktop-effort-closeout-plan.md", "plan/2026-12-05-desktop-effort-closeout-evidence-revision.md"], "attachments": []}
 expansions: []
 trips: []
 ---
@@ -50,3 +50,8 @@ The forwarded route has [verified idle protected readback](attachments/2026-12-0
 - [#1040 Qualify ordinary Desktop composer completion for #468](../../010/1040/story.md)
 - [#1041 Characterize the current Desktop child rollout for #468](../../010/1041/story.md)
 - [#1042 Measure same-chat Desktop recovery across restart for #468](../../010/1042/story.md)
+
+
+## Evidence-led plan revision
+
+The composer, current child and full Desktop restart spikes established the bounded retained-evidence route. [Revised plan for owner review](plan/2026-12-05-desktop-effort-closeout-evidence-revision.md). Candidate implementation and integrated ordinary protected qualification remain open.
