@@ -18,7 +18,7 @@ def test_composer_admission_excludes_preexisting_and_queued_turns():
         find_composer_start([prior], [current])
 
 
-@pytest.mark.parametrize("late_input", [False, True])
+@pytest.mark.parametrize("late_input", [None, "before", "during"])
 def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     tmp_path, monkeypatch, late_input
 ):
@@ -39,7 +39,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     from aitm_usage.effort.session_codex_child import expect_supervised_child
     from aitm_usage.effort.session_watch import (
         authorize_composer_closeout,
-        composer_publication_holds,
+        composer_publication_status,
         publish_ready_composer_cohort,
         recover_composer,
         retry_composer_publication,
@@ -59,7 +59,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     records = turn()
     records[1]["payload"]["cwd"] = str(project)
     completed = initial + transcript_bytes(records)
-    if late_input:
+    if late_input == "before":
         completed += transcript_bytes([frame("response_item", role="user")])
     log.write_bytes(completed)
     stat = log.stat()
@@ -87,6 +87,10 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
             store.select(session, 1042, remote)
         if read_count == 5:
             return identity, initial + transcript_bytes(records[:-1])
+        if late_input == "during" and dispatched:
+            return identity, completed + transcript_bytes(
+                [frame("response_item", role="user")]
+            )
         return identity, completed
 
     dispatched = []
@@ -129,13 +133,15 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     with store._transaction() as db:
         (attempt,) = db.execute("SELECT attempt FROM session_codex_watch").fetchone()
     recovered = SessionStore(private / "effort.sqlite", store.project_id)
-    if late_input:
+    if late_input == "before":
         with pytest.raises(ValueError, match="after the bound terminal"):
             recover_composer(recovered, session, UUID(attempt), "codex")
         assert recovered.public_receipts(session) and not dispatched
         return
     assert recover_composer(recovered, session, UUID(attempt), "codex") == 0
-    assert composer_publication_holds(recovered, session) == {UUID(attempt)}
+    assert composer_publication_status(recovered, session) == {
+        UUID(attempt): "pending-publication"
+    }
     assert len(dispatched) == 1
 
     child_expectation = recovered.expected(session, child)
@@ -157,7 +163,10 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         publish_ready_composer_cohort(recovered, session, UUID(attempt), child=child)
         == "f" * 40
     )
-    assert not composer_publication_holds(recovered, session)
+    expected_status = (
+        {UUID(attempt): "published-idle-unverified"} if late_input == "during" else {}
+    )
+    assert composer_publication_status(recovered, session) == expected_status
     assert retry_composer_publication(recovered, session, UUID(attempt)) == "f" * 40
     assert dispatched[0] == dispatched[1] == dispatched[3]
     assert dispatched[2] == dispatched[4] != dispatched[0]

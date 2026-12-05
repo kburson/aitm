@@ -469,6 +469,12 @@ def retry_composer_publication(
         if _frozen_batches(latest) == batches:
             latest.update(confirmed_tip=tip, expires=0)
         _update_intent(db, session, attempt, latest)
+    if initial and not idle_verified:
+        print(
+            "Protected publication verified; idle qualification is unverified",
+            file=sys.stderr,
+            flush=True,
+        )
     return tip
 
 
@@ -770,7 +776,7 @@ def recover_composer(
     return 0
 
 
-def composer_publication_holds(store: SessionStore, session: UUID) -> set[UUID]:
+def composer_publication_status(store: SessionStore, session: UUID) -> dict[UUID, str]:
     with store._transaction() as db:
         if (
             db.execute(
@@ -778,12 +784,12 @@ def composer_publication_holds(store: SessionStore, session: UUID) -> set[UUID]:
             ).fetchone()
             is None
         ):
-            return set()
+            return {}
         rows = db.execute(
             "SELECT attempt, payload FROM session_codex_watch WHERE session=?",
             (str(session),),
         ).fetchall()
-    holds = set()
+    status = {}
     for attempt, payload in rows:
         intent = json.loads(payload)
         if not intent.get("repository"):
@@ -795,8 +801,10 @@ def composer_publication_holds(store: SessionStore, session: UUID) -> set[UUID]:
             for entry in batch
         }
         if not intent.get("confirmed_tip") or included != cohort:
-            holds.add(UUID(attempt))
-    return holds
+            status[UUID(attempt)] = "pending-publication"
+        elif intent.get("initial_idle_verified") is False:
+            status[UUID(attempt)] = "published-idle-unverified"
+    return status
 
 
 def launch_detached_codex_worker(args, command: list[str]) -> Path:

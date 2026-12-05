@@ -384,18 +384,18 @@ def run_session_command(args: Namespace) -> int:
                 store.accept(args.session, UsageReceipt.from_json(_read(args.receipt)))
             )
         case "session-status":
-            from .session_watch import composer_publication_holds
+            from .session_watch import composer_publication_status
 
             status = store.status(args.session)
-            holds = (
-                composer_publication_holds(store, args.session)
+            publication = (
+                composer_publication_status(store, args.session)
                 if set(status.values()) & {"observed", "unavailable"}
-                else set()
+                else {}
             )
             states = {
                 str(attempt): (
-                    "pending-publication"
-                    if attempt in holds and state in ("observed", "unavailable")
+                    publication.get(attempt, state)
+                    if state in ("observed", "unavailable")
                     else state
                 )
                 for attempt, state in status.items()

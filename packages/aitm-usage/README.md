@@ -324,6 +324,8 @@ subcommand below.
   checkout, fetch and push origin, Git SSH identity and repository permission.
   Unapproved turns settle locally. If publication fails after freezing,
   `session-retry-codex-publication SESSION ATTEMPT` retries the same bytes.
+  If input arrives during the initial write, the verified receipt remains
+  registered and `session-status` reports `published-idle-unverified`.
 - `session-recover-codex SESSION ATTEMPT` reopens the exact bound turn after
   worker loss or restart. It checks the project, file identity and readiness
   bytes again. A status of 3 means binding, terminal or authorized cohort
