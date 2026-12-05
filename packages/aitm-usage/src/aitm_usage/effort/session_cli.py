@@ -28,6 +28,7 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     select.add_argument("remote")
     select.add_argument("--epic", type=int)
     select.add_argument("--watch-codex", action="store_true")
+    select.add_argument("--detach", action="store_true")
     select.add_argument("--account")
     select.add_argument("--rollout-root", type=Path)
     select.add_argument("--working-directory", type=Path, default=Path.cwd())
@@ -111,6 +112,7 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     restart.add_argument("session", type=UUID)
     restart.add_argument("attempt", type=UUID)
     restart.add_argument("--codex", default="codex")
+    restart.add_argument("--detach", action="store_true")
     restart.add_argument("--desktop-executable", type=Path, required=True)
     restart.add_argument("--log-root", type=Path, required=True)
     closeout = commands.add_parser(
@@ -308,13 +310,32 @@ def run_session_command(args: Namespace) -> int:
     store = SessionStore(args.database, args.project)
     match args.command:
         case "session-select":
+            if args.detach and not args.watch_codex:
+                raise EffortError("Detached selection requires --watch-codex")
             if args.watch_codex:
-                from .session_watch import watch_composer
+                from .session_watch import (
+                    launch_detached_codex_worker,
+                    watch_composer,
+                    watcher_arguments,
+                )
 
                 if not args.account or args.rollout_root is None:
                     raise EffortError(
                         "Codex selection requires --account and --rollout-root"
                     )
+                if args.detach:
+                    command = [
+                        "session-select",
+                        str(args.session),
+                        str(args.story),
+                        args.remote,
+                        "--watch-codex",
+                        *watcher_arguments(args),
+                    ]
+                    if args.epic is not None:
+                        command.extend(["--epic", str(args.epic)])
+                    print(launch_detached_codex_worker(args, command))
+                    return 0
                 args.thread = str(args.session)
                 args.selection = (args.story, args.epic)
                 return watch_composer(store, args)
@@ -446,7 +467,22 @@ def run_session_command(args: Namespace) -> int:
             return recover_composer(store, args.session, args.attempt, args.codex)
         case "session-recover-codex-on-restart":
             from .session_codex_restart import recover_after_desktop_restart
+            from .session_watch import launch_detached_codex_worker
 
+            if args.detach:
+                command = [
+                    args.command,
+                    str(args.session),
+                    str(args.attempt),
+                    "--codex",
+                    args.codex,
+                    "--desktop-executable",
+                    str(args.desktop_executable),
+                    "--log-root",
+                    str(args.log_root),
+                ]
+                print(launch_detached_codex_worker(args, command))
+                return 0
             return recover_after_desktop_restart(store, args)
         case "session-closeout-codex":
             from .session_watch import authorize_composer_closeout

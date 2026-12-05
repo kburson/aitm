@@ -18,8 +18,9 @@ def test_composer_admission_excludes_preexisting_and_queued_turns():
         find_composer_start([prior], [current])
 
 
+@pytest.mark.parametrize("late_input", [False, True])
 def test_composer_watcher_freezes_one_receipt_on_the_original_story(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, late_input
 ):
     from argparse import Namespace
     from uuid import UUID, uuid4
@@ -28,6 +29,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         CHILD,
         SESSION,
         current_child_transcript,
+        frame,
         metadata,
         transcript_bytes,
     )
@@ -57,6 +59,8 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     records = turn()
     records[1]["payload"]["cwd"] = str(project)
     completed = initial + transcript_bytes(records)
+    if late_input:
+        completed += transcript_bytes([frame("response_item", role="user")])
     log.write_bytes(completed)
     stat = log.stat()
     identity = stat.st_dev, stat.st_ino
@@ -67,9 +71,9 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         assert path == log
         assert expected_identity is None or expected_identity == identity
         read_count += 1
-        if read_count == 1:
+        if read_count in (1, 2):
             return identity, initial
-        if read_count == 3:
+        if read_count == 4:
             with store._transaction() as db:
                 (attempt,) = db.execute(
                     "SELECT attempt FROM session_codex_watch"
@@ -81,7 +85,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
                 store, session, UUID(attempt), project, None, [child]
             )
             store.select(session, 1042, remote)
-        if read_count == 4:
+        if read_count == 5:
             return identity, initial + transcript_bytes(records[:-1])
         return identity, completed
 
@@ -125,6 +129,11 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     with store._transaction() as db:
         (attempt,) = db.execute("SELECT attempt FROM session_codex_watch").fetchone()
     recovered = SessionStore(private / "effort.sqlite", store.project_id)
+    if late_input:
+        with pytest.raises(ValueError, match="after the bound terminal"):
+            recover_composer(recovered, session, UUID(attempt), "codex")
+        assert recovered.public_receipts(session) and not dispatched
+        return
     assert recover_composer(recovered, session, UUID(attempt), "codex") == 0
     assert composer_publication_holds(recovered, session) == {UUID(attempt)}
     assert len(dispatched) == 1
@@ -356,3 +365,45 @@ def test_verified_reselection_preserves_the_old_complete_start(
     assert store.expected(session, old).native == native
     assert store.expected(session, old).enrollment.story == 468
     assert store.expected(session, new).enrollment.story == 1042
+
+
+def test_file_change_before_durable_readiness_holds_the_slot(tmp_path):
+    from hashlib import sha256
+    from time import time
+    from uuid import UUID, uuid4
+
+    from test_effort_session_codex import SESSION, metadata, transcript_bytes
+
+    from aitm_usage.effort.session import SessionStore
+    from aitm_usage.effort.session_watch import (
+        _record_intent,
+        _verify_committed_readiness,
+    )
+
+    root = tmp_path.resolve()
+    private = root / "private"
+    private.mkdir(mode=0o700)
+    store = SessionStore(private / "effort.sqlite", uuid4())
+    session, attempt = UUID(SESSION), uuid4()
+    store.select(session, 468, "fixture")
+    path = root / f"rollout-{SESSION}.jsonl"
+    initial = transcript_bytes([metadata()])
+    path.write_bytes(initial)
+    stat = path.stat()
+    identity = (stat.st_dev, stat.st_ino)
+    intent = {
+        "expires": time() + 60,
+        "path": str(path),
+        "identity": identity,
+        "offset": len(initial),
+        "prefix_sha256": sha256(initial).hexdigest(),
+        "ready_verified": False,
+    }
+    _record_intent(
+        store, session, attempt, intent, launch=store.reference("launch", str(attempt))
+    )
+    with path.open("ab") as stream:
+        stream.write(transcript_bytes([turn()[0]]))
+    with pytest.raises(ValueError, match="before verified readiness"):
+        _verify_committed_readiness(store, session, attempt, path, identity, initial)
+    assert store.status(session) == {attempt: "pending-binding"}

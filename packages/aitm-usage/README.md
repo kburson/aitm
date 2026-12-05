@@ -303,7 +303,8 @@ subcommand below.
   lifecycle trust and dispatch behavior as part of route qualification.
 - Add `--watch-codex --account ACCOUNT --rollout-root PATH` to
   `session-select SESSION STORY REMOTE` to select and arm one ordinary composer
-  turn in the same operation. Keep the bounded worker running until settlement.
+  turn in the same operation. Add `--detach` to keep the bounded worker running
+  after the command returns. Wait for readiness in the private log it prints.
   Use `session-watch-codex SESSION THREAD ACCOUNT ROLLOUT_ROOT` to arm an
   already committed selection. Use the owning chat ID for both
   `SESSION` and `THREAD` and run it from the chat's project directory, or
@@ -329,7 +330,8 @@ subcommand below.
   evidence is still pending. The optional
   `session-recover-codex-on-restart SESSION ATTEMPT --desktop-executable PATH
   --log-root PATH` observes one bounded restart and same-chat resume using
-  the qualified macOS Desktop signal. Use the explicit recovery command on
+  the qualified macOS Desktop signal. Add `--detach` to keep it running across
+  the app restart and read readiness from its private log. Use explicit recovery on
   other platforms. Both commands accept `--codex` for an alternate executable.
 - Before dispatch, use `session-expect SESSION ATTEMPT worker LAUNCH
   --parent PARENT --codex-child` with the exact bound owner and caller-owned

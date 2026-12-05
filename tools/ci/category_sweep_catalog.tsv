@@ -520,7 +520,6 @@ packages/aitm-usage/tests/test_effort_session_codex.py::test_current_desktop_chi
 packages/aitm-usage/tests/test_effort_session_codex.py::test_current_desktop_child_requires_unique_usage_and_complete_terminal[changes1]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_admission_excludes_preexisting_and_queued_turns	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_idle_guard_rejects_a_later_prompt	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_watcher_freezes_one_receipt_on_the_original_story	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_restart_accepts_only_a_fresh_successful_resume[method=thread/read errorCode=null hadPending=true-False]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_restart_accepts_only_a_fresh_successful_resume[method=thread/resume errorCode=null hadPending=false-False]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_restart_accepts_only_a_fresh_successful_resume[method=thread/resume errorCode=null hadPending=true errorCode=null-False]	fast-unit	yes	yes
@@ -530,6 +529,9 @@ packages/aitm-usage/tests/test_effort_session_watch.py::test_story_reselection_b
 packages/aitm-usage/tests/test_effort_session_watch.py::test_supervised_child_requires_the_original_owner_dispatch	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[True]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[False]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_watcher_freezes_one_receipt_on_the_original_story[False]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_watcher_freezes_one_receipt_on_the_original_story[True]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_file_change_before_durable_readiness_holds_the_slot	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_concurrent_writers_keep_both_disjoint_receipts	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_conflict_does_not_push_new_files_in_same_batch	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_publication.py::test_local_origin_capture_stops_at_the_expected_record_bound[overflow]	fast-unit	yes	yes

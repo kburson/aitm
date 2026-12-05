@@ -1,9 +1,11 @@
 """Optional, bounded observer for one ordinary Codex Desktop turn."""
 
 import json
+import os
 import queue
 import re
 import subprocess
+import sys
 from collections.abc import Iterable
 from hashlib import sha256
 from pathlib import Path
@@ -318,6 +320,8 @@ def _bind_intent(store, session, attempt, launch, native, intent):
     with store._transaction(write=True) as db:
         expected = store._expected(db, session, attempt)
         latest = _intent(db, session, attempt)
+        if latest.get("ready_verified") is False:
+            raise EffortError("Codex readiness was never verified after commit")
         if store._selection_generation(db, session) != latest["generation"]:
             cutoff = latest.get("retired_offset")
             offset = intent.get("start_offset")
@@ -420,6 +424,9 @@ def retry_composer_publication(
     batches = _frozen_batches(intent)
     if not batches or intent["remote"] != store.remote():
         raise EffortError("No frozen composer receipt for this planning remote")
+    initial = not intent.get("first_confirmed_tip") and not intent.get("confirmed_tip")
+    if initial:
+        _require_idle_tail(_bound_evidence(intent)[1], intent["turn"])
     cohort = set(intent.get("cohort", [store.public_attempt(attempt)]))
     repository = Path(intent["repository"])
     git = _writer(repository, intent["remote"], intent["actor"])
@@ -448,11 +455,20 @@ def retry_composer_publication(
         tip = publish_receipts(
             repository, intent["remote"], store.project_id, entries, git=git
         )
+    idle_verified = False
+    if initial:
+        try:
+            _require_idle_tail(_bound_evidence(intent)[1], intent["turn"])
+            idle_verified = True
+        except (ValueError, OSError):
+            pass
     with store._transaction(write=True) as db:
         latest = _intent(db, session, attempt)
+        if initial and "first_confirmed_tip" not in latest:
+            latest.update(first_confirmed_tip=tip, initial_idle_verified=idle_verified)
         if _frozen_batches(latest) == batches:
             latest.update(confirmed_tip=tip, expires=0)
-            _update_intent(db, session, attempt, latest)
+        _update_intent(db, session, attempt, latest)
     return tip
 
 
@@ -500,6 +516,8 @@ def publish_ready_composer_cohort(
         if owner not in frozen and owner not in new:
             return None
         if new:
+            if not batches:
+                _require_idle_tail(_bound_evidence(intent)[1], intent["turn"])
             intent["batches"] = [*batches, [new[member] for member in sorted(new)]]
             intent.pop("confirmed_tip", None)
             _update_intent(db, session, attempt, intent)
@@ -528,6 +546,21 @@ def _require_idle_tail(rows, turn: str) -> None:
             finished = True
     if not finished:
         raise EffortError("The bound terminal is missing from the composer tail")
+
+
+def _verify_committed_readiness(store, session, attempt, path, identity, initial):
+    _, current = _read(path, identity)
+    with store._transaction(write=True) as db:
+        intent = _intent(db, session, attempt)
+        if current != initial:
+            intent["expires"] = 0
+        else:
+            intent["ready_verified"] = True
+        _update_intent(db, session, attempt, intent)
+    if current != initial:
+        raise EffortError(
+            "Codex input or file content changed before verified readiness"
+        )
 
 
 def watch_composer(store: SessionStore, args) -> int:
@@ -569,6 +602,7 @@ def watch_composer(store: SessionStore, args) -> int:
         "path": str(path),
         "identity": identity,
         "generation": generation,
+        "ready_verified": False,
         "offset": len(initial),
         "prefix_sha256": sha256(initial).hexdigest(),
         "account_ref": store.reference("codex-account", args.account).value,
@@ -581,6 +615,7 @@ def watch_composer(store: SessionStore, args) -> int:
     _record_intent(
         store, args.session, attempt, intent, launch=launch, selection=selection
     )
+    _verify_committed_readiness(store, args.session, attempt, path, identity, initial)
     print(f"Codex composer observer ready: {attempt}", flush=True)
 
     def tail():
@@ -661,7 +696,9 @@ def recover_composer(
         expected = store._expected(db, session, attempt)
     native = expected.native
     turn = intent.get("turn")
-    if (not turn or native is None) and intent["expires"] <= time():
+    if (not turn or native is None) and (
+        intent["expires"] <= time() or intent.get("ready_verified") is False
+    ):
         return 3
     thread = str(session)
     project = Path(intent["project"])
@@ -760,3 +797,49 @@ def composer_publication_holds(store: SessionStore, session: UUID) -> set[UUID]:
         if not intent.get("confirmed_tip") or included != cohort:
             holds.add(UUID(attempt))
     return holds
+
+
+def launch_detached_codex_worker(args, command: list[str]) -> Path:
+    """Start only a configured bounded operator and retain its private readiness output."""
+    log_path = (
+        args.database.resolve(strict=True).parent / f"codex-worker-{uuid4().hex}.log"
+    )
+    platform = (
+        {
+            "creationflags": subprocess.CREATE_NEW_PROCESS_GROUP
+            | subprocess.DETACHED_PROCESS
+        }
+        if os.name == "nt"
+        else {"start_new_session": True}
+    )
+    invocation = [
+        sys.executable,
+        "-m",
+        "aitm_usage.effort.cli",
+        "--database",
+        str(args.database.resolve(strict=True)),
+        "--project",
+        str(args.project),
+        *command,
+    ]
+    descriptor = os.open(log_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, "wb") as log:
+        subprocess.Popen(
+            invocation, stdin=subprocess.DEVNULL, stdout=log, stderr=log, **platform
+        )
+    return log_path
+
+
+def watcher_arguments(args) -> list[str]:
+    return [
+        "--account",
+        args.account,
+        "--rollout-root",
+        str(args.rollout_root),
+        "--working-directory",
+        str(args.working_directory),
+        "--codex",
+        args.codex,
+        "--admission-seconds",
+        str(args.admission_seconds),
+    ]
