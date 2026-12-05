@@ -1,11 +1,20 @@
 """Exact settlement for explicitly supervised Codex Desktop children."""
 
+import json
+from hashlib import sha256
 from uuid import UUID
 
 from .receipts import NativeTurn, Role
 from .session import RateEvidence, SessionStore
 from .session_codex import codex_child_parent_turn, recover_codex_desktop
-from .session_watch import _events, _read, _rows, _thread_path, find_composer_start
+from .session_watch import (
+    _events,
+    _read,
+    _rows,
+    _thread_path,
+    find_composer_start,
+    publish_ready_composer_cohort,
+)
 from .store import EffortError
 
 
@@ -54,7 +63,7 @@ def settle_supervised_child(store: SessionStore, args) -> int:
         )
 
     owner_path = _thread_path(args.codex, project, root, owner)
-    _, owner_data = _read(owner_path)
+    owner_identity, owner_data = _read(owner_path)
     owner_rows = _rows(owner_data[: owner_data.rfind(b"\n") + 1])
     owns_dispatch = [
         {"type": "event_msg", "payload": event}
@@ -94,7 +103,13 @@ def settle_supervised_child(store: SessionStore, args) -> int:
         store.reference("codex-session", child),
         store.reference("codex-turn", f"{child}:{child_turn}"),
     )
-    store.bind(args.session, args.attempt, launch, native)
+    _pin_and_bind(
+        store,
+        args,
+        launch,
+        native,
+        ((owner_path, owner_identity, owner_data), (child_path, identity, prefix)),
+    )
     capture = recover_codex_desktop(
         expected.enrollment,
         account=native.account,
@@ -118,4 +133,41 @@ def settle_supervised_child(store: SessionStore, args) -> int:
             models.pop(), tuple(item.tokens for item in capture.requests)
         )
     store.accept(args.session, receipt, rates)
+    publish_ready_composer_cohort(
+        store, args.session, parent_attempt, child=args.attempt
+    )
     return 0
+
+
+def _pin_and_bind(store, args, launch, native, evidence):
+    with store._transaction(write=True) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS session_codex_child_sources (
+            attempt TEXT PRIMARY KEY REFERENCES session_expectations(attempt),
+            payload TEXT NOT NULL
+        )""")
+        previous = db.execute(
+            "SELECT payload FROM session_codex_child_sources WHERE attempt=?",
+            (str(args.attempt),),
+        ).fetchone()
+        if previous is None:
+            pins = [
+                [str(path), identity, len(data), sha256(data).hexdigest()]
+                for path, identity, data in evidence
+            ]
+            db.execute(
+                "INSERT INTO session_codex_child_sources VALUES (?, ?)",
+                (str(args.attempt), json.dumps(pins)),
+            )
+        else:
+            for (path, identity, data), (pinned_path, pinned_id, size, digest) in zip(
+                evidence, json.loads(previous[0]), strict=True
+            ):
+                if (
+                    str(path) != pinned_path
+                    or identity != tuple(pinned_id)
+                    or len(data) < size
+                    or sha256(data[:size]).hexdigest() != digest
+                ):
+                    raise EffortError("Supervised Codex retained source changed")
+        expected = store._expected(db, args.session, args.attempt)
+        store._bind(db, expected, launch, native)

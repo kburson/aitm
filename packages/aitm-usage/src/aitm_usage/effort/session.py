@@ -279,6 +279,13 @@ class SessionStore(EffortStore):
     def select(
         self, session: UUID, story: int, remote: str, *, epic: int | None = None
     ) -> None:
+        with self._transaction(write=True) as db:
+            self._select(db, session, story, remote, epic=epic)
+
+    @staticmethod
+    def _select(
+        db, session: UUID, story: int, remote: str, *, epic: int | None
+    ) -> None:
         require_item(story)
         require_item(epic)
         if (
@@ -288,23 +295,20 @@ class SessionStore(EffortStore):
             or any(ord(c) < 32 for c in remote)
         ):
             raise EffortError("Expected a story and configured planning remote")
-        with self._transaction(write=True) as db:
-            previous = db.execute("SELECT remote FROM session_project").fetchone()[0]
-            if previous not in (None, remote):
-                raise EffortError(
-                    "Planning remote does not match the configured project"
-                )
-            db.execute("UPDATE session_project SET remote=?", (remote,))
-            db.execute(
-                "INSERT INTO session_selections VALUES (?, ?, ?) "
-                "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
-                (str(session), story, epic),
-            )
-            db.execute(
-                """INSERT INTO session_selection_generations VALUES (?, 1)
-                   ON CONFLICT(session) DO UPDATE SET generation=generation+1""",
-                (str(session),),
-            )
+        previous = db.execute("SELECT remote FROM session_project").fetchone()[0]
+        if previous not in (None, remote):
+            raise EffortError("Planning remote does not match the configured project")
+        db.execute("UPDATE session_project SET remote=?", (remote,))
+        db.execute(
+            "INSERT INTO session_selections VALUES (?, ?, ?) "
+            "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
+            (str(session), story, epic),
+        )
+        db.execute(
+            """INSERT INTO session_selection_generations VALUES (?, 1)
+               ON CONFLICT(session) DO UPDATE SET generation=generation+1""",
+            (str(session),),
+        )
 
     @staticmethod
     def _selection_generation(db, session: UUID) -> int:

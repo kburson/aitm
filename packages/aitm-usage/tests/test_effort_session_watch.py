@@ -22,13 +22,23 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     tmp_path, monkeypatch
 ):
     from argparse import Namespace
-    from uuid import UUID
+    from uuid import UUID, uuid4
 
-    from test_effort_session_codex import SESSION, metadata, transcript_bytes
+    from test_effort_session_codex import (
+        CHILD,
+        SESSION,
+        current_child_transcript,
+        metadata,
+        transcript_bytes,
+    )
 
     from aitm_usage.effort.session import SessionStore, validate_public_receipt
+    from aitm_usage.effort.session_codex import recover_codex_desktop
+    from aitm_usage.effort.session_codex_child import expect_supervised_child
     from aitm_usage.effort.session_watch import (
         authorize_composer_closeout,
+        composer_publication_holds,
+        publish_ready_composer_cohort,
         recover_composer,
         retry_composer_publication,
         watch_composer,
@@ -39,6 +49,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     private.mkdir(mode=0o700)
     session = UUID(SESSION)
     remote = str(project / "planning.git")
+    child = uuid4()
     store = SessionStore(private / "effort.sqlite", UUID(int=10))
     store.select(session, 468, remote)
     log = project / f"rollout-{SESSION}.jsonl"
@@ -63,7 +74,12 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
                 (attempt,) = db.execute(
                     "SELECT attempt FROM session_codex_watch"
                 ).fetchone()
-            authorize_composer_closeout(store, session, UUID(attempt), project, None)
+            expect_supervised_child(
+                store, session, child, UUID(attempt), "supervised-launch"
+            )
+            authorize_composer_closeout(
+                store, session, UUID(attempt), project, None, [child]
+            )
             store.select(session, 1042, remote)
         if read_count == 4:
             return identity, initial + transcript_bytes(records[:-1])
@@ -110,8 +126,32 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         (attempt,) = db.execute("SELECT attempt FROM session_codex_watch").fetchone()
     recovered = SessionStore(private / "effort.sqlite", store.project_id)
     assert recover_composer(recovered, session, UUID(attempt), "codex") == 0
+    assert composer_publication_holds(recovered, session) == {UUID(attempt)}
+    assert len(dispatched) == 1
+
+    child_expectation = recovered.expected(session, child)
+    capture = recover_codex_desktop(
+        child_expectation.enrollment,
+        account=recovered.reference("codex-account", "fixture"),
+        pseudonymize=recovered.reference,
+        path=current_child_transcript(),
+        session_id=CHILD,
+        turn_id=CHILD_TURN,
+        parent_session_id=SESSION,
+        parent_turn_id=TURN,
+        expected_root_turn_id=TURN,
+    )
+    receipt = capture.observation.receipt
+    recovered.bind(session, child, child_expectation.launch, receipt.turn)
+    recovered.accept(session, receipt)
+    assert (
+        publish_ready_composer_cohort(recovered, session, UUID(attempt), child=child)
+        == "f" * 40
+    )
+    assert not composer_publication_holds(recovered, session)
     assert retry_composer_publication(recovered, session, UUID(attempt)) == "f" * 40
-    assert len(dispatched) == 2 and dispatched[0] == dispatched[1]
+    assert dispatched[0] == dispatched[1] == dispatched[3]
+    assert dispatched[2] == dispatched[4] != dispatched[0]
 
 
 def test_composer_idle_guard_rejects_a_later_prompt():
@@ -241,3 +281,78 @@ def test_supervised_child_requires_the_original_owner_dispatch(tmp_path, monkeyp
     assert captured["tokens"]["total_tokens"] == 67052
     assert settle_supervised_child(store, args) == 0
     assert store.public_receipts(owner) == (receipt,)
+
+
+@pytest.mark.parametrize("old_worker_first", [True, False])
+def test_verified_reselection_preserves_the_old_complete_start(
+    tmp_path, old_worker_first
+):
+    from hashlib import sha256
+    from time import time
+    from uuid import UUID, uuid4
+
+    from test_effort_session_codex import SESSION, metadata, transcript_bytes
+
+    from aitm_usage.effort.receipts import NativeTurn
+    from aitm_usage.effort.session import SessionStore
+    from aitm_usage.effort.session_watch import _bind_intent, _record_intent
+
+    root = tmp_path.resolve()
+    private = root / "private"
+    private.mkdir(mode=0o700)
+    store = SessionStore(private / "effort.sqlite", uuid4())
+    session, old, new = UUID(SESSION), uuid4(), uuid4()
+    remote = "fixture"
+    store.select(session, 468, remote)
+    path = root / f"rollout-{SESSION}.jsonl"
+    initial = transcript_bytes([metadata()])
+    path.write_bytes(initial)
+    stat = path.stat()
+    identity = (stat.st_dev, stat.st_ino)
+    intent = {
+        "expires": time() + 60,
+        "path": str(path),
+        "identity": identity,
+        "offset": len(initial),
+        "prefix_sha256": sha256(initial).hexdigest(),
+        "remote": remote,
+    }
+    first = store.reference("launch", str(old))
+    next_launch = store.reference("launch", str(new))
+    _record_intent(store, session, old, intent, launch=first)
+    complete = initial + transcript_bytes([turn()[0]])
+    path.write_bytes(complete)
+    next_intent = {
+        **intent,
+        "offset": len(complete),
+        "prefix_sha256": sha256(complete).hexdigest(),
+    }
+    native = NativeTurn(
+        "codex",
+        "0.171.0-alpha.13.2",
+        "desktop",
+        store.reference("codex-account", "fixture"),
+        store.reference("codex-session", SESSION),
+        store.reference("codex-turn", f"{SESSION}:{TURN}"),
+    )
+
+    def bind():
+        _bind_intent(
+            store,
+            session,
+            old,
+            first,
+            native,
+            intent | {"turn": TURN, "start_offset": len(initial)},
+        )
+
+    if old_worker_first:
+        bind()
+    _record_intent(
+        store, session, new, next_intent, launch=next_launch, selection=(1042, None)
+    )
+    if not old_worker_first:
+        bind()
+    assert store.expected(session, old).native == native
+    assert store.expected(session, old).enrollment.story == 468
+    assert store.expected(session, new).enrollment.story == 1042

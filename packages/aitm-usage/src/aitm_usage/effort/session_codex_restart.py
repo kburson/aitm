@@ -97,8 +97,15 @@ def recover_after_desktop_restart(store: SessionStore, args) -> int:
     deadline = monotonic() + _WINDOW
     offsets: dict[Path, int] = {}
     absent = False
+    resumed = False
     print("Codex Desktop restart observer ready", flush=True)
     while monotonic() < deadline:
+        if resumed:
+            result = recover_composer(store, args.session, args.attempt, args.codex)
+            if result != 3:
+                return result
+            sleep(0.5)
+            continue
         pids = _desktop_processes(executable)
         absent |= not pids
         if absent and len(pids) == 1 and pids != baseline:
@@ -116,10 +123,11 @@ def recover_after_desktop_restart(store: SessionStore, args) -> int:
                             offsets[path] = offset
                             break
                         if matching_resume(line, args.session, armed):
-                            return recover_composer(
-                                store, args.session, args.attempt, args.codex
-                            )
+                            resumed = True
+                            break
                     else:
                         offsets[path] = stream.tell()
+                if resumed:
+                    break
         sleep(0.5)
     return 3

@@ -27,6 +27,12 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     select.add_argument("story", type=int)
     select.add_argument("remote")
     select.add_argument("--epic", type=int)
+    select.add_argument("--watch-codex", action="store_true")
+    select.add_argument("--account")
+    select.add_argument("--rollout-root", type=Path)
+    select.add_argument("--working-directory", type=Path, default=Path.cwd())
+    select.add_argument("--codex", default="codex")
+    select.add_argument("--admission-seconds", type=int, default=240)
     expect = commands.add_parser(
         "session-expect", help="record a dispatch before launch"
     )
@@ -35,6 +41,7 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     expect.add_argument("role", type=Role, choices=list(Role))
     expect.add_argument("launch")
     expect.add_argument("--parent", type=UUID)
+    expect.add_argument("--codex-child", action="store_true")
     expect.add_argument("--review")
     expect.add_argument("--round", type=int)
     bind = commands.add_parser(
@@ -56,6 +63,9 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     )
     publish.add_argument("session", type=UUID)
     publish.add_argument("repository", type=Path)
+    publish.add_argument("--codex-attempt", type=UUID)
+    publish.add_argument("--writer-actor")
+    publish.add_argument("--include-child", type=UUID, action="append", default=[])
     export = commands.add_parser(
         "session-export-batch", help="freeze one sanitized story batch"
     )
@@ -298,8 +308,34 @@ def run_session_command(args: Namespace) -> int:
     store = SessionStore(args.database, args.project)
     match args.command:
         case "session-select":
+            if args.watch_codex:
+                from .session_watch import watch_composer
+
+                if not args.account or args.rollout_root is None:
+                    raise EffortError(
+                        "Codex selection requires --account and --rollout-root"
+                    )
+                args.thread = str(args.session)
+                args.selection = (args.story, args.epic)
+                return watch_composer(store, args)
             store.select(args.session, args.story, args.remote, epic=args.epic)
         case "session-expect":
+            if args.codex_child:
+                from .session_codex_child import expect_supervised_child
+
+                if (
+                    args.role is not Role.WORKER
+                    or args.parent is None
+                    or args.review
+                    or args.round
+                ):
+                    raise EffortError(
+                        "Codex child expectation requires its bound parent and worker role"
+                    )
+                expect_supervised_child(
+                    store, args.session, args.attempt, args.parent, args.launch
+                )
+                return 0
             if (args.review is None) != (args.round is None):
                 raise EffortError("Supply both review identity and round")
             review = (
@@ -327,12 +363,23 @@ def run_session_command(args: Namespace) -> int:
                 store.accept(args.session, UsageReceipt.from_json(_read(args.receipt)))
             )
         case "session-status":
-            print(
-                json.dumps(
-                    {str(k): v for k, v in store.status(args.session).items()},
-                    sort_keys=True,
-                )
+            from .session_watch import composer_publication_holds
+
+            status = store.status(args.session)
+            holds = (
+                composer_publication_holds(store, args.session)
+                if set(status.values()) & {"observed", "unavailable"}
+                else set()
             )
+            states = {
+                str(attempt): (
+                    "pending-publication"
+                    if attempt in holds and state in ("observed", "unavailable")
+                    else state
+                )
+                for attempt, state in status.items()
+            }
+            print(json.dumps(states, sort_keys=True))
         case "session-export-batch":
             sys.stdout.write(_batch(store, args.session, args.story).decode())
         case "session-export-coverage":
@@ -361,6 +408,22 @@ def run_session_command(args: Namespace) -> int:
             )
             sys.stdout.write(raw.decode())
         case "session-publish" | "session-publish-batch":
+            if args.command == "session-publish" and args.codex_attempt is not None:
+                from .session_watch import authorize_composer_closeout
+
+                authorize_composer_closeout(
+                    store,
+                    args.session,
+                    args.codex_attempt,
+                    args.repository,
+                    args.writer_actor,
+                    args.include_child,
+                )
+                return 0
+            if args.command == "session-publish" and (
+                args.writer_actor or args.include_child
+            ):
+                raise EffortError("A Codex closeout must name its exact attempt")
             from .session_publication import publish_receipts
 
             entries = (

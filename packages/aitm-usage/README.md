@@ -301,8 +301,11 @@ subcommand below.
   retained terminal callback using `--retry ATTEMPT`. Hook payloads and retry
   commands belong to the local operator. Treat the installed app's hook
   lifecycle trust and dispatch behavior as part of route qualification.
-- `session-watch-codex SESSION THREAD ACCOUNT ROLLOUT_ROOT` arms one ordinary
-  composer turn after `session-select`. Use the owning chat ID for both
+- Add `--watch-codex --account ACCOUNT --rollout-root PATH` to
+  `session-select SESSION STORY REMOTE` to select and arm one ordinary composer
+  turn in the same operation. Keep the bounded worker running until settlement.
+  Use `session-watch-codex SESSION THREAD ACCOUNT ROLLOUT_ROOT` to arm an
+  already committed selection. Use the owning chat ID for both
   `SESSION` and `THREAD` and run it from the chat's project directory, or
   supply `--working-directory`. It resolves one file through read-only
   `thread/read`. The default executable is `codex` on PATH. Supply
@@ -313,8 +316,10 @@ subcommand below.
 - The watcher prints the private attempt ID at readiness and again after
   binding. During the bound turn, `session-closeout-codex SESSION ATTEMPT
   REPOSITORY --writer-actor LOGIN` authorizes publication for that exact
-  attempt. Repeat `--include-child ATTEMPT` to add explicitly enrolled direct
-  children to the same cohort. The GitHub SSH pilot checks the configured
+  attempt. The normal publish entry point also accepts `session-publish SESSION
+  REPOSITORY --codex-attempt ATTEMPT --writer-actor LOGIN`. Repeat
+  `--include-child ATTEMPT` to add explicitly enrolled direct children to the
+  same cohort. A child that settles later is published in a separate frozen batch. The GitHub SSH pilot checks the configured
   checkout, fetch and push origin, Git SSH identity and repository permission.
   Unapproved turns settle locally. If publication fails after freezing,
   `session-retry-codex-publication SESSION ATTEMPT` retries the same bytes.
@@ -326,8 +331,10 @@ subcommand below.
   --log-root PATH` observes one bounded restart and same-chat resume using
   the qualified macOS Desktop signal. Use the explicit recovery command on
   other platforms. Both commands accept `--codex` for an alternate executable.
-- Before dispatch, use `session-expect-codex-child SESSION ATTEMPT PARENT
-  LAUNCH` with the exact bound owner and caller-owned launch correlation.
+- Before dispatch, use `session-expect SESSION ATTEMPT worker LAUNCH
+  --parent PARENT --codex-child` with the exact bound owner and caller-owned
+  launch correlation. `session-expect-codex-child SESSION ATTEMPT PARENT
+  LAUNCH` is the explicit Codex entry point.
   When the supervisor has the exact returned child and turn IDs,
   `session-settle-codex-child SESSION ATTEMPT LAUNCH OWNER_TURN CHILD
   CHILD_TURN ROLLOUT_ROOT` independently reads the owner dispatch and child

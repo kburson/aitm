@@ -11,6 +11,7 @@ from threading import Thread
 from time import monotonic, sleep, time
 from uuid import UUID, uuid4
 
+from ..types import SourceRef
 from .receipts import NativeTurn, Role
 from .session import RateEvidence, SessionStore, validate_public_receipt
 from .session_codex import recover_codex_desktop
@@ -228,7 +229,15 @@ def _writer(repository: Path, remote: str, actor: str | None) -> GitReceiptPubli
     return git
 
 
-def _record_intent(store, session, attempt, intent, *, launch=None):
+def _record_intent(
+    store,
+    session,
+    attempt,
+    intent,
+    *,
+    launch=None,
+    selection=None,
+):
     with store._transaction(write=True) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS session_codex_watch (
             attempt TEXT PRIMARY KEY REFERENCES session_expectations(attempt),
@@ -238,15 +247,46 @@ def _record_intent(store, session, attempt, intent, *, launch=None):
             _update_intent(db, session, attempt, intent)
         else:
             generation = store._selection_generation(db, session)
-            for (payload,) in db.execute(
-                "SELECT payload FROM session_codex_watch WHERE session=? AND expires>?",
+            if intent.get("generation", generation) != generation:
+                raise EffortError("Codex story selection changed before readiness")
+            if selection is not None:
+                _, live = _read(Path(intent["path"]), tuple(intent["identity"]))
+                if (
+                    len(live) != intent["offset"]
+                    or sha256(live).hexdigest() != intent["prefix_sha256"]
+                ):
+                    raise EffortError(
+                        "The verified selection boundary changed before arming"
+                    )
+                store._select(
+                    db, session, selection[0], intent["remote"], epic=selection[1]
+                )
+                generation = store._selection_generation(db, session)
+            earlier_rows = db.execute(
+                "SELECT attempt, payload FROM session_codex_watch WHERE session=? AND expires>?",
                 (str(session), time()),
-            ):
+            ).fetchall()
+            for earlier_attempt, payload in earlier_rows:
                 earlier = json.loads(payload)
-                if earlier.get("turn") or earlier.get("generation", 0) == generation:
+                if earlier.get("generation", 0) == generation:
                     raise EffortError(
                         "A Codex observer is already armed for this session"
                     )
+                if (
+                    selection is not None
+                    and not earlier.get("turn")
+                    and "retired_offset" not in earlier
+                ):
+                    if (
+                        earlier.get("path") == intent["path"]
+                        and tuple(earlier.get("identity", ()))
+                        == tuple(intent["identity"])
+                        and earlier["offset"] <= intent["offset"]
+                        and sha256(live[: earlier["offset"]]).hexdigest()
+                        == earlier.get("prefix_sha256")
+                    ):
+                        earlier["retired_offset"] = intent["offset"]
+                        _update_intent(db, session, UUID(earlier_attempt), earlier)
             intent["generation"] = generation
             expected = store._expect(db, session, attempt, Role.ORCHESTRATOR, launch)
             intent["story"] = expected.enrollment.story
@@ -277,11 +317,24 @@ def _update_intent(db, session, attempt, intent, *, claim_before: float | None =
 def _bind_intent(store, session, attempt, launch, native, intent):
     with store._transaction(write=True) as db:
         expected = store._expected(db, session, attempt)
-        if store._selection_generation(db, session) != intent["generation"]:
-            raise EffortError(
-                "Codex readiness became ambiguous after story re-selection"
-            )
-        _update_intent(db, session, attempt, intent, claim_before=time())
+        latest = _intent(db, session, attempt)
+        if store._selection_generation(db, session) != latest["generation"]:
+            cutoff = latest.get("retired_offset")
+            offset = intent.get("start_offset")
+            if (
+                cutoff is None
+                or offset is None
+                or not latest["offset"] <= offset < cutoff
+            ):
+                raise EffortError(
+                    "Codex readiness became ambiguous after story re-selection"
+                )
+        latest.update(
+            (key, intent[key])
+            for key in ("turn", "expires", "start_offset")
+            if key in intent
+        )
+        _update_intent(db, session, attempt, latest, claim_before=time())
         store._bind(db, expected, launch, native)
 
 
@@ -343,10 +396,20 @@ def authorize_composer_closeout(
         if intent["remote"] != remote:
             raise EffortError("Composer closeout remote changed")
         _, rows = _bound_evidence(intent)
+        if find_composer_start((), rows) != intent["turn"]:
+            raise EffortError("The active bound composer start is no longer retained")
         if composition_terminal(rows, intent["turn"]) is not None:
             raise EffortError("Composer closeout requires an active bound turn")
         intent.update(authorization)
         _update_intent(db, session, attempt, intent)
+
+
+def _frozen_batches(intent: dict) -> list[list[str]]:
+    if "batches" in intent:
+        return intent["batches"]
+    if intent.get("entries"):
+        return [intent["entries"]]
+    return [[intent["entry"]]] if intent.get("entry") else []
 
 
 def retry_composer_publication(
@@ -354,42 +417,93 @@ def retry_composer_publication(
 ) -> str:
     with store._transaction() as db:
         intent = _intent(db, session, attempt)
-    frozen = intent.get("entries") or ([intent["entry"]] if intent.get("entry") else [])
-    if not frozen or intent["remote"] != store.remote():
+    batches = _frozen_batches(intent)
+    if not batches or intent["remote"] != store.remote():
         raise EffortError("No frozen composer receipt for this planning remote")
     cohort = set(intent.get("cohort", [store.public_attempt(attempt)]))
-    entries = []
-    seen = set()
-    for payload in frozen:
-        data = payload.encode()
-        receipt = validate_public_receipt(data)
-        member = receipt["attempt"]
-        if (
-            member not in cohort
-            or member in seen
-            or receipt["story"] != intent["story"]
-        ):
-            raise EffortError(
-                "Frozen composer receipt does not match its authorized cohort"
-            )
-        seen.add(member)
-        entries.append(
-            PublicationEntry(
-                receipt["story"], receipt["identity"], receipt["revision"], data
-            )
-        )
-    if seen != cohort:
-        raise EffortError(
-            "Frozen composer publication does not contain the complete cohort"
-        )
     repository = Path(intent["repository"])
     git = _writer(repository, intent["remote"], intent["actor"])
-    tip = publish_receipts(
-        repository, intent["remote"], store.project_id, entries, git=git
-    )
-    intent.update(confirmed_tip=tip, expires=0)
-    _record_intent(store, session, attempt, intent)
+    seen = set()
+    tip = None
+    for batch in batches:
+        entries = []
+        for payload in batch:
+            data = payload.encode()
+            receipt = validate_public_receipt(data)
+            member = receipt["attempt"]
+            if (
+                member not in cohort
+                or member in seen
+                or receipt["story"] != intent["story"]
+            ):
+                raise EffortError(
+                    "Frozen composer receipt does not match its authorized cohort"
+                )
+            seen.add(member)
+            entries.append(
+                PublicationEntry(
+                    receipt["story"], receipt["identity"], receipt["revision"], data
+                )
+            )
+        tip = publish_receipts(
+            repository, intent["remote"], store.project_id, entries, git=git
+        )
+    with store._transaction(write=True) as db:
+        latest = _intent(db, session, attempt)
+        if _frozen_batches(latest) == batches:
+            latest.update(confirmed_tip=tip, expires=0)
+            _update_intent(db, session, attempt, latest)
     return tip
+
+
+def publish_ready_composer_cohort(
+    store: SessionStore, session: UUID, attempt: UUID, *, child: UUID | None = None
+) -> str | None:
+    available = store.public_receipts(session)
+    owner = store.public_attempt(attempt)
+    with store._transaction(write=True) as db:
+        exists = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_codex_watch'"
+        ).fetchone()
+        if not exists:
+            return None
+        try:
+            intent = _intent(db, session, attempt)
+        except EffortError:
+            if child is not None:
+                return None
+            raise
+        if not intent.get("repository"):
+            intent["expires"] = 0
+            _update_intent(db, session, attempt, intent)
+            return None
+        cohort = set(intent.get("cohort", [owner]))
+        if child is not None and store.public_attempt(child) not in cohort:
+            return None
+        batches = _frozen_batches(intent)
+        frozen = {
+            validate_public_receipt(payload.encode())["attempt"]: payload
+            for batch in batches
+            for payload in batch
+        }
+        new = {}
+        for data in available:
+            receipt = validate_public_receipt(data)
+            member = receipt["attempt"]
+            if member not in cohort or member in frozen:
+                continue
+            if member in new or receipt["story"] != intent["story"]:
+                raise EffortError(
+                    "Closeout receipt does not match the authorized cohort"
+                )
+            new[member] = data.decode()
+        if owner not in frozen and owner not in new:
+            return None
+        if new:
+            intent["batches"] = [*batches, [new[member] for member in sorted(new)]]
+            intent.pop("confirmed_tip", None)
+            _update_intent(db, session, attempt, intent)
+    return retry_composer_publication(store, session, attempt)
 
 
 def _require_idle_tail(rows, turn: str) -> None:
@@ -422,7 +536,10 @@ def watch_composer(store: SessionStore, args) -> int:
         raise EffortError("The Codex thread must match the selected session")
     project = args.working_directory.resolve(strict=True)
     root = args.rollout_root.resolve(strict=True)
-    remote = store.remote()
+    selection = getattr(args, "selection", None)
+    remote = store.remote() if selection is None else args.remote
+    with store._transaction() as db:
+        generation = store._selection_generation(db, args.session)
     path = _thread_path(args.codex, project, root, thread)
     identity, initial = _read(path)
     if not initial.endswith(b"\n"):
@@ -440,7 +557,8 @@ def watch_composer(store: SessionStore, args) -> int:
         or meta.get("session_id") != thread
     ):
         raise EffortError("The Desktop owner format is outside the observed tuple")
-    find_composer_start(before, ())
+    if selection is None:
+        find_composer_start(before, ())
     if not 1 <= args.admission_seconds <= 3600:
         raise EffortError(
             "Codex observer admission window is outside its allowed range"
@@ -450,14 +568,19 @@ def watch_composer(store: SessionStore, args) -> int:
     intent = {
         "path": str(path),
         "identity": identity,
+        "generation": generation,
         "offset": len(initial),
         "prefix_sha256": sha256(initial).hexdigest(),
+        "account_ref": store.reference("codex-account", args.account).value,
+        "owner_version": meta["cli_version"],
         "project": str(project),
         "root": str(root),
         "remote": remote,
         "expires": time() + args.admission_seconds,
     }
-    _record_intent(store, args.session, attempt, intent, launch=launch)
+    _record_intent(
+        store, args.session, attempt, intent, launch=launch, selection=selection
+    )
     print(f"Codex composer observer ready: {attempt}", flush=True)
 
     def tail():
@@ -465,12 +588,14 @@ def watch_composer(store: SessionStore, args) -> int:
         if not current.startswith(initial):
             raise EffortError("The retained readiness prefix changed")
         unseen = current[len(initial) :]
-        return _rows(unseen[: unseen.rfind(b"\n") + 1])
+        complete = unseen[: unseen.rfind(b"\n") + 1]
+        return complete, _rows(complete)
 
     deadline = monotonic() + args.admission_seconds
     turn = None
     while monotonic() < deadline:
-        turn = find_composer_start((), tail())
+        complete, rows = tail()
+        turn = find_composer_start((), rows)
         if turn is not None:
             break
         sleep(0.08)
@@ -484,28 +609,44 @@ def watch_composer(store: SessionStore, args) -> int:
         store.reference("codex-session", thread),
         store.reference("codex-turn", f"{thread}:{turn}"),
     )
-    intent.update(turn=turn, expires=time() + _ACTIVE_SECONDS)
+    offset = _start_offset(complete, len(initial), turn)
+    intent.update(turn=turn, start_offset=offset, expires=time() + _ACTIVE_SECONDS)
     _bind_intent(store, args.session, attempt, launch, native, intent)
     print(f"Codex composer turn bound: {attempt}", flush=True)
 
     deadline = monotonic() + _ACTIVE_SECONDS
     while monotonic() < deadline:
-        if composition_terminal(tail(), turn) is not None:
+        if composition_terminal(tail()[1], turn) is not None:
             return recover_composer(store, args.session, attempt, args.codex)
         sleep(0.08)
     return 3
 
 
+def _start_offset(data: bytes, boundary: int, turn: str) -> int:
+    offset = boundary
+    for line, row in zip(data.splitlines(keepends=True), _rows(data), strict=True):
+        if any(
+            event.get("type") == "task_started" and event.get("turn_id") == turn
+            for event in _events((row,))
+        ):
+            return offset
+        offset += len(line)
+    raise EffortError("The exact composer start is not retained")
+
+
 def composition_terminal(rows: Iterable[dict], turn: str) -> dict | None:
+    active = False
     for event in _events(rows):
-        if event.get("type") in ("task_complete", "turn_aborted"):
+        if event.get("type") == "task_started":
+            if event.get("turn_id") != turn or active:
+                raise EffortError("Competing Codex start before the bound terminal")
+            active = True
+        if active and event.get("type") in ("task_complete", "turn_aborted"):
             if event.get("turn_id") != turn or event.get("root_turn_id") != turn:
                 raise EffortError(
                     "Codex terminal does not match the bound composer turn"
                 )
             return event
-        if event.get("type") == "task_started" and event.get("turn_id") != turn:
-            raise EffortError("Competing Codex start before the bound terminal")
     return None
 
 
@@ -520,7 +661,7 @@ def recover_composer(
         expected = store._expected(db, session, attempt)
     native = expected.native
     turn = intent.get("turn")
-    if not turn or native is None:
+    if (not turn or native is None) and intent["expires"] <= time():
         return 3
     thread = str(session)
     project = Path(intent["project"])
@@ -528,6 +669,25 @@ def recover_composer(
     if path != Path(intent["path"]):
         raise EffortError("Recovered Codex path did not match the authorized file")
     prefix, rows = _bound_evidence(intent)
+    if not turn or native is None:
+        turn = find_composer_start((), rows)
+        if turn is None:
+            return 3
+        native = NativeTurn(
+            "codex",
+            intent["owner_version"],
+            "desktop",
+            SourceRef(intent["account_ref"]),
+            store.reference("codex-session", thread),
+            store.reference("codex-turn", f"{thread}:{turn}"),
+        )
+        _, current = _read(path, tuple(intent["identity"]))
+        if not current.startswith(prefix):
+            raise EffortError("The retained readiness prefix changed")
+        unseen = current[len(prefix) :]
+        offset = _start_offset(unseen[: unseen.rfind(b"\n") + 1], len(prefix), turn)
+        intent.update(turn=turn, start_offset=offset, expires=time() + _ACTIVE_SECONDS)
+        _bind_intent(store, session, attempt, expected.launch, native, intent)
     if find_composer_start((), rows) != turn:
         raise EffortError("Recovered Codex start did not match its exact binding")
     if composition_terminal(rows, turn) is None:
@@ -567,33 +727,36 @@ def recover_composer(
             models.pop(), tuple(item.tokens for item in report.requests)
         )
     store.accept(session, receipt, rates)
-    available = store.public_receipts(session)
-    with store._transaction(write=True) as db:
-        intent = _intent(db, session, attempt)
-        if not intent.get("repository"):
-            intent["expires"] = 0
-            _update_intent(db, session, attempt, intent)
-            return 0
-        _require_idle_tail(rows, turn)
-        cohort = set(intent.get("cohort", [store.public_attempt(attempt)]))
-        by_attempt = {}
-        for data in available:
-            public = validate_public_receipt(data)
-            member = public["attempt"]
-            if member in cohort:
-                if member in by_attempt or public["story"] != intent["story"]:
-                    raise EffortError(
-                        "Closeout receipt does not match the authorized cohort"
-                    )
-                by_attempt[member] = data.decode()
-        if set(by_attempt) != cohort:
-            return 3
-        entries = [by_attempt[member] for member in sorted(cohort)]
-        if intent.get("entries", entries) != entries:
-            raise EffortError("Closeout cannot change its frozen cohort bytes")
-        intent["entries"] = entries
-        _update_intent(db, session, attempt, intent)
-    tip = retry_composer_publication(store, session, attempt)
-    _require_idle_tail(_bound_evidence(intent)[1], turn)
-    print(tip, flush=True)
+    tip = publish_ready_composer_cohort(store, session, attempt)
+    if tip is not None:
+        print(tip, flush=True)
     return 0
+
+
+def composer_publication_holds(store: SessionStore, session: UUID) -> set[UUID]:
+    with store._transaction() as db:
+        if (
+            db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='session_codex_watch'"
+            ).fetchone()
+            is None
+        ):
+            return set()
+        rows = db.execute(
+            "SELECT attempt, payload FROM session_codex_watch WHERE session=?",
+            (str(session),),
+        ).fetchall()
+    holds = set()
+    for attempt, payload in rows:
+        intent = json.loads(payload)
+        if not intent.get("repository"):
+            continue
+        cohort = set(intent.get("cohort", [store.public_attempt(UUID(attempt))]))
+        included = {
+            validate_public_receipt(entry.encode())["attempt"]
+            for batch in _frozen_batches(intent)
+            for entry in batch
+        }
+        if not intent.get("confirmed_tip") or included != cohort:
+            holds.add(UUID(attempt))
+    return holds
