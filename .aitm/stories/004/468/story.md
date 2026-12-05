@@ -6,7 +6,7 @@ kind: "story"
 state: "backlog"
 issue: "https://github.com/kburson/aitm/issues/468"
 parent: null
-children: [1038]
+children: [1038, 1040, 1041, 1042]
 blocking: []
 blocked-by: []
 created: "2026-11-26T15:04:25Z"
@@ -41,3 +41,12 @@ Reuse short-lived session helpers. Global discovery, an always-on monitor and au
 [Independently reviewed design](design/2026-12-04-desktop-effort-closeout.md) · [Completed research spike #1038](../../010/1038/story.md) · [Implementation plan](plan/2026-12-04-desktop-effort-closeout-plan.md) · [Independent review](plan/reviews/2026-12-04-independent-plan-review.md)
 
 The independent reviewer passed the revised plan for owner review. The story remains open. The first execution gate is proving idle final-turn recovery and authorized writer handoff on the current supported Desktop tuple.
+
+
+## Desktop runtime qualification spikes
+
+The forwarded route has [verified idle protected readback](attachments/2026-12-05-idle-forwarded-publication.md). These follow-up spikes collect the remaining runtime evidence before implementation planning.
+
+- [#1040 Qualify ordinary Desktop composer completion for #468](../../010/1040/story.md)
+- [#1041 Characterize the current Desktop child rollout for #468](../../010/1041/story.md)
+- [#1042 Measure same-chat Desktop recovery across restart for #468](../../010/1042/story.md)
