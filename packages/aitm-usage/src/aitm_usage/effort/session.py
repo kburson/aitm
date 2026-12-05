@@ -49,6 +49,7 @@ _ROUTES = {
     "codex": {
         "0.171.0-alpha.13": {"exec", "cli"},
         "0.171.0-alpha.13.2": {"exec", "cli", "desktop", "desktop-subagent"},
+        "0.174.0-alpha.17": {"desktop-subagent"},
     },
     "claude": {"2.1.331": {"print", "cli"}},
     "grok": {"1.0.92": {"usage"}},
@@ -66,6 +67,10 @@ _STATEMENTS = (
     )""",
     """CREATE TABLE IF NOT EXISTS session_selections (
         session TEXT PRIMARY KEY, story INTEGER NOT NULL, epic INTEGER
+    )""",
+    """CREATE TABLE IF NOT EXISTS session_selection_generations (
+        session TEXT PRIMARY KEY REFERENCES session_selections(session),
+        generation INTEGER NOT NULL
     )""",
     """CREATE TABLE IF NOT EXISTS session_expectations (
         attempt TEXT PRIMARY KEY REFERENCES enrollments(attempt),
@@ -274,6 +279,13 @@ class SessionStore(EffortStore):
     def select(
         self, session: UUID, story: int, remote: str, *, epic: int | None = None
     ) -> None:
+        with self._transaction(write=True) as db:
+            self._select(db, session, story, remote, epic=epic)
+
+    @staticmethod
+    def _select(
+        db, session: UUID, story: int, remote: str, *, epic: int | None
+    ) -> None:
         require_item(story)
         require_item(epic)
         if (
@@ -283,18 +295,28 @@ class SessionStore(EffortStore):
             or any(ord(c) < 32 for c in remote)
         ):
             raise EffortError("Expected a story and configured planning remote")
-        with self._transaction(write=True) as db:
-            previous = db.execute("SELECT remote FROM session_project").fetchone()[0]
-            if previous not in (None, remote):
-                raise EffortError(
-                    "Planning remote does not match the configured project"
-                )
-            db.execute("UPDATE session_project SET remote=?", (remote,))
-            db.execute(
-                "INSERT INTO session_selections VALUES (?, ?, ?) "
-                "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
-                (str(session), story, epic),
-            )
+        previous = db.execute("SELECT remote FROM session_project").fetchone()[0]
+        if previous not in (None, remote):
+            raise EffortError("Planning remote does not match the configured project")
+        db.execute("UPDATE session_project SET remote=?", (remote,))
+        db.execute(
+            "INSERT INTO session_selections VALUES (?, ?, ?) "
+            "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
+            (str(session), story, epic),
+        )
+        db.execute(
+            """INSERT INTO session_selection_generations VALUES (?, 1)
+               ON CONFLICT(session) DO UPDATE SET generation=generation+1""",
+            (str(session),),
+        )
+
+    @staticmethod
+    def _selection_generation(db, session: UUID) -> int:
+        row = db.execute(
+            "SELECT generation FROM session_selection_generations WHERE session=?",
+            (str(session),),
+        ).fetchone()
+        return row[0] if row is not None else 0
 
     def remote(self) -> str:
         with self._transaction() as db:
@@ -319,40 +341,63 @@ class SessionStore(EffortStore):
         ):
             raise EffortError("Only a verified desktop child may defer its story")
         with self._transaction(write=True) as db:
-            selection = db.execute(
-                "SELECT story, epic FROM session_selections WHERE session=?",
-                (str(session),),
-            ).fetchone()
-            if selection is None:
-                raise EffortError("Select a story for this session first")
-            old = db.execute(
-                "SELECT session, launch, native FROM session_expectations WHERE attempt=?",
-                (str(attempt),),
-            ).fetchone()
-            if old is not None:
-                old_session, old_launch, _ = old
-                expected = self._expected(db, session, attempt)
-                enrolled = expected.enrollment
-                if (
-                    old_session != str(session)
-                    or old_launch != launch.value
-                    or enrolled.role != role
-                    or (not defer_story and enrolled.parent_attempt_id != parent)
-                    or enrolled.review != review
-                ):
-                    raise EffortError("Conflicting attempt enrollment")
-                return expected
-            story, epic = (None, None) if defer_story else selection
-            enrollment = Enrollment(
-                self.project_id, session, attempt, role, story, epic, parent, review
+            return self._expect(
+                db,
+                session,
+                attempt,
+                role,
+                launch,
+                parent=parent,
+                review=review,
+                defer_story=defer_story,
             )
-            if self._enroll(db, enrollment) is not Disposition.INSERTED:
-                raise EffortError("Attempt already belongs to another enrollment")
-            db.execute(
-                "INSERT INTO session_expectations VALUES (?, ?, ?, NULL, NULL)",
-                (str(attempt), str(session), launch.value),
-            )
-            return Expectation(enrollment, launch, None)
+
+    def _expect(
+        self,
+        db,
+        session: UUID,
+        attempt: UUID,
+        role: Role,
+        launch: SourceRef,
+        *,
+        parent: UUID | None = None,
+        review: ReviewBinding | None = None,
+        defer_story: bool = False,
+    ) -> Expectation:
+        selection = db.execute(
+            "SELECT story, epic FROM session_selections WHERE session=?",
+            (str(session),),
+        ).fetchone()
+        if selection is None:
+            raise EffortError("Select a story for this session first")
+        old = db.execute(
+            "SELECT session, launch, native FROM session_expectations WHERE attempt=?",
+            (str(attempt),),
+        ).fetchone()
+        if old is not None:
+            old_session, old_launch, _ = old
+            expected = self._expected(db, session, attempt)
+            enrolled = expected.enrollment
+            if (
+                old_session != str(session)
+                or old_launch != launch.value
+                or enrolled.role != role
+                or (not defer_story and enrolled.parent_attempt_id != parent)
+                or enrolled.review != review
+            ):
+                raise EffortError("Conflicting attempt enrollment")
+            return expected
+        story, epic = (None, None) if defer_story else selection
+        enrollment = Enrollment(
+            self.project_id, session, attempt, role, story, epic, parent, review
+        )
+        if self._enroll(db, enrollment) is not Disposition.INSERTED:
+            raise EffortError("Attempt already belongs to another enrollment")
+        db.execute(
+            "INSERT INTO session_expectations VALUES (?, ?, ?, NULL, NULL)",
+            (str(attempt), str(session), launch.value),
+        )
+        return Expectation(enrollment, launch, None)
 
     def _expected(self, db, session: UUID, attempt: UUID) -> Expectation:
         row = db.execute(

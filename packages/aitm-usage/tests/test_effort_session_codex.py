@@ -11,7 +11,11 @@ import pytest
 
 from aitm_usage.effort import Enrollment, Outcome, Role, UsageScope
 from aitm_usage.effort.capture import CaptureGap
-from aitm_usage.effort.session_codex import parse_codex_hook, recover_codex_desktop
+from aitm_usage.effort.session_codex import (
+    codex_child_parent_turn,
+    parse_codex_hook,
+    recover_codex_desktop,
+)
 from aitm_usage.types import Availability, SourceRef
 
 
@@ -326,6 +330,138 @@ def test_exact_child_parent_turn_is_available_before_completion():
         codex_child_parent_turn(**(args | {"parent_session_id": OTHER}))
     with pytest.raises(ValueError, match="invalid"):
         codex_child_parent_turn(**(args | {"turn_id": TURN}))
+
+
+def current_child_transcript(
+    *,
+    root=TURN,
+    copied_owner=SESSION,
+    copied_context_root=TURN,
+    depth=1,
+    metered=True,
+    terminal_kind="task_complete",
+    duplicate_usage=False,
+):
+    child = metadata(CHILD, SESSION)
+    child["payload"]["cli_version"] = "0.174.0-alpha.17"
+    child["payload"]["source"]["subagent"]["thread_spawn"]["depth"] = depth
+    copied = metadata(copied_owner)
+    prefix = turn(terminal="turn_aborted")
+    prefix[1]["payload"]["root_turn_id"] = copied_context_root
+    start, context, usage, mirror, _, terminal = turn(
+        CHILD_TURN, CHILD, SESSION, root, parent_turn=TURN
+    )
+    counts = {
+        "input_tokens": 67039,
+        "cached_input_tokens": 66176,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 13,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 67052,
+    }
+    for key in ("usage", "turn_token_usage", "thread_token_usage"):
+        usage["payload"][key] = counts
+    mirror["payload"]["info"] = {
+        "last_token_usage": counts,
+        "total_token_usage": counts,
+    }
+    own = [start, context]
+    if metered:
+        own.append(usage)
+    if duplicate_usage:
+        own.append(usage)
+    own.append(mirror)
+    if terminal_kind is not None:
+        terminal["payload"]["type"] = terminal_kind
+        own.append(terminal)
+    return MemoryTranscript(child, copied, prefix[0], prefix[1], prefix[-1], *own)
+
+
+def recover_current_child(path, **kwargs):
+    options = {
+        "enrollment": WORKER,
+        "session_id": CHILD,
+        "turn_id": CHILD_TURN,
+        "parent_session_id": SESSION,
+        "parent_turn_id": TURN,
+        "expected_root_turn_id": TURN,
+    }
+    return recover(path, **(options | kwargs))
+
+
+def test_current_desktop_child_requires_exact_dispatch_root_and_keeps_native_version():
+    path = current_child_transcript()
+    result = recover_current_child(path)
+    receipt = result.observation.receipt
+    assert receipt is not None
+    assert receipt.turn.version == "0.174.0-alpha.17"
+    assert receipt.turn.surface == "desktop-subagent"
+    assert receipt.tokens.total_tokens == 67052
+    assert len(result.requests) == 1
+    assert result.observation.gap is None
+    assert (
+        codex_child_parent_turn(
+            path=path,
+            session_id=CHILD,
+            turn_id=CHILD_TURN,
+            parent_session_id=SESSION,
+            expected_root_turn_id=TURN,
+        )
+        == TURN
+    )
+    assert (
+        recover_current_child(path, expected_root_turn_id=None).observation.receipt
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"root": OTHER},
+        {"copied_owner": OTHER},
+        {"copied_context_root": OTHER},
+        {"depth": 2},
+    ],
+    ids=["wrong-root", "wrong-copied-owner", "wrong-copied-context", "nested-child"],
+)
+def test_current_desktop_child_holds_unproven_root_or_copied_ancestry(changes):
+    path = current_child_transcript(**changes)
+    result = recover_current_child(path).observation
+    assert result.receipt is None
+    assert result.gap is CaptureGap.WRONG_TURN
+    with pytest.raises(ValueError, match="invalid"):
+        codex_child_parent_turn(
+            path=path,
+            session_id=CHILD,
+            turn_id=CHILD_TURN,
+            parent_session_id=SESSION,
+            expected_root_turn_id=TURN,
+        )
+
+
+def test_current_desktop_child_legacy_mirror_without_native_usage_is_missing():
+    result = recover_current_child(current_child_transcript(metered=False))
+    assert result.requests == ()
+    assert result.observation.gap is CaptureGap.MISSING
+    assert result.observation.receipt.coverage is Availability.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "changes", [{"duplicate_usage": True}, {"terminal_kind": None}]
+)
+def test_current_desktop_child_requires_unique_usage_and_complete_terminal(changes):
+    result = recover_current_child(current_child_transcript(**changes)).observation
+    assert result.receipt is None
+
+
+def test_current_desktop_child_interruption_preserves_partial_native_usage():
+    result = recover_current_child(
+        current_child_transcript(terminal_kind="turn_aborted")
+    )
+    assert result.observation.outcome is Outcome.INTERRUPTED
+    assert result.observation.receipt.coverage is Availability.PARTIAL
+    assert result.observation.receipt.tokens.total_tokens == 67052
 
 
 def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(monkeypatch):

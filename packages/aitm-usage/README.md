@@ -301,6 +301,49 @@ subcommand below.
   retained terminal callback using `--retry ATTEMPT`. Hook payloads and retry
   commands belong to the local operator. Treat the installed app's hook
   lifecycle trust and dispatch behavior as part of route qualification.
+- Add `--watch-codex --account ACCOUNT --rollout-root PATH` to
+  `session-select SESSION STORY REMOTE` to select and arm one ordinary composer
+  turn in the same operation. Add `--detach` to keep the bounded worker running
+  after the command returns. Wait for readiness in the private log it prints.
+  Use `session-watch-codex SESSION THREAD ACCOUNT ROLLOUT_ROOT` to arm an
+  already committed selection. Use the owning chat ID for both
+  `SESSION` and `THREAD` and run it from the chat's project directory, or
+  supply `--working-directory`. It resolves one file through read-only
+  `thread/read`. The default executable is `codex` on PATH. Supply
+  `--codex` when the qualified Desktop binary is installed elsewhere.
+  Wait for readiness before submitting the turn. The default admission
+  window is 240 seconds. This optional route currently accepts the qualified
+  retained Desktop owner format. A queued or already active turn is held.
+- The watcher prints the private attempt ID at readiness and again after
+  binding. During the bound turn, `session-closeout-codex SESSION ATTEMPT
+  REPOSITORY --writer-actor LOGIN` authorizes publication for that exact
+  attempt. The normal publish entry point also accepts `session-publish SESSION
+  REPOSITORY --codex-attempt ATTEMPT --writer-actor LOGIN`. Repeat
+  `--include-child ATTEMPT` to add explicitly enrolled direct children to the
+  same cohort. A child that settles later is published in a separate frozen batch. The GitHub SSH pilot checks the configured
+  checkout, fetch and push origin, Git SSH identity and repository permission.
+  Unapproved turns settle locally. If publication fails after freezing,
+  `session-retry-codex-publication SESSION ATTEMPT` retries the same bytes.
+  If input arrives during the initial write, the verified receipt remains
+  registered and `session-status` reports `published-idle-unverified`.
+- `session-recover-codex SESSION ATTEMPT` reopens the exact bound turn after
+  worker loss or restart. It checks the project, file identity and readiness
+  bytes again. A status of 3 means binding, terminal or authorized cohort
+  evidence is still pending. The optional
+  `session-recover-codex-on-restart SESSION ATTEMPT --desktop-executable PATH
+  --log-root PATH` observes one bounded restart and same-chat resume using
+  the qualified macOS Desktop signal. Add `--detach` to keep it running across
+  the app restart and read readiness from its private log. Use explicit recovery on
+  other platforms. Both commands accept `--codex` for an alternate executable.
+- Before dispatch, use `session-expect SESSION ATTEMPT worker LAUNCH
+  --parent PARENT --codex-child` with the exact bound owner and caller-owned
+  launch correlation. `session-expect-codex-child SESSION ATTEMPT PARENT
+  LAUNCH` is the explicit Codex entry point.
+  When the supervisor has the exact returned child and turn IDs,
+  `session-settle-codex-child SESSION ATTEMPT LAUNCH OWNER_TURN CHILD
+  CHILD_TURN ROLLOUT_ROOT` independently reads the owner dispatch and child
+  file, then settles the child to the original parent story. Do not redispatch
+  on a pending result. Retry settlement with the same private attempt.
 - `session-publish SESSION REPOSITORY` publishes the sanitized immutable bytes
   to that project's existing `origin/planning`. When permissions refuse a
   push, use `session-export-batch SESSION STORY` to freeze the sanitized story batch.
