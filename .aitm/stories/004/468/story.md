@@ -3,15 +3,15 @@ schema: "aitm.story/v0"
 id: 468
 title: "Make session-owned effort capture and closeout routine in everyday chats"
 kind: "story"
-state: "backlog"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/468"
 parent: null
 children: [1038, 1040, 1041, 1042]
 blocking: []
 blocked-by: []
 created: "2026-11-26T15:04:25Z"
-updated: "2026-12-04T20:14:42Z"
-last-branch: "planning"
+updated: "2026-12-05T17:01:04Z"
+last-branch: "codex/aitm-468-implementation"
 estimate: {"agent-hours": null, "size": null}
 priority: "P1"
 origin: ".aitm/stories/001/100/story.md"
@@ -61,3 +61,10 @@ The composer, current child and full Desktop restart spikes established the boun
 The owner approved the evidence-led plan and reaffirmed that AITM is a lightweight, project-level toolkit for workstations on Linux, macOS and Windows. The shared effort store, assignment model, receipt and writer must stay provider-neutral. Select Codex, Claude or Grok through the configured harness adapter. Preserve existing provider and platform behavior and keep the adapter boundary open to future Google Antigravity support.
 
 This story qualifies the Codex Desktop route described in the approved evidence. Keep Desktop version checks, native metadata, app-server reads and macOS-specific launch or resume probes inside an optional Codex Desktop integration. Generic install, selection, receipt handling and publishing must work without Codex or macOS services. Use the existing portable package, Python and Git facilities. Unsupported route and platform combinations retain normal execution and an honest capture gap. Cross-platform package tests and provider regressions gate delivery; new live Claude, Grok and Antigravity route claims require their own qualification.
+
+
+## Delivery checkpoint
+
+The candidate is in Test on Project 24. The [ordinary composer pilot](attachments/2026-12-05-marker-free-composer-control.md) verified an idle final-turn receipt on protected planning. The delivery candidate adds explicit authorization after exact binding, packaged restart recovery and supervised child settlement. The isolated closeout reached the existing Git writer and replayed without creating another commit. The packaged child and recovery commands also operated on the exact retained Desktop evidence in private stores.
+
+[Draft PR #1043](https://github.com/kburson/aitm/pull/1043) targets trunk. Exact-head hosted checks and independent review are pending. The production candidate still requires live qualification of its separate closeout authorization and restart operator.
