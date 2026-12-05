@@ -55,3 +55,9 @@ The forwarded route has [verified idle protected readback](attachments/2026-12-0
 ## Evidence-led plan revision
 
 The composer, current child and full Desktop restart spikes established the bounded retained-evidence route. [Revised plan for owner review](plan/2026-12-05-desktop-effort-closeout-evidence-revision.md). Candidate implementation and integrated ordinary protected qualification remain open.
+
+## Portability constraint for implementation
+
+The owner approved the evidence-led plan and reaffirmed that AITM is a lightweight, project-level toolkit for workstations on Linux, macOS and Windows. The shared effort store, assignment model, receipt and writer must stay provider-neutral. Select Codex, Claude or Grok through the configured harness adapter. Preserve existing provider and platform behavior and keep the adapter boundary open to future Google Antigravity support.
+
+This story qualifies the Codex Desktop route described in the approved evidence. Keep Desktop version checks, native metadata, app-server reads and macOS-specific launch or resume probes inside an optional Codex Desktop integration. Generic install, selection, receipt handling and publishing must work without Codex or macOS services. Use the existing portable package, Python and Git facilities. Unsupported route and platform combinations retain normal execution and an honest capture gap. Cross-platform package tests and provider regressions gate delivery; new live Claude, Grok and Antigravity route claims require their own qualification.
