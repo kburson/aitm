@@ -1,0 +1,20 @@
+# #1041 current Desktop child rollout evidence
+
+**Observed scope** One genuine direct Desktop child from the 2026-12-05 disposable composer diagnostic. The installed build was Desktop 26.1201.41126 and bundled CLI 0.174.0-alpha.17 on macOS 26.6.2. The existing owner retained header 0.171.0-alpha.13.2. The fresh child retained header 0.174.0-alpha.17. The shipped code baseline was `571cdea564531944003381e51b64573d1c5da4b8`. [Composer diagnostic](../../../004/468/attachments/2026-12-05-disposable-desktop-diagnostic.md).
+
+## Exact native witness
+
+- The fresh header binds the native child thread to the owner session and names that owner as its direct parent at depth 1. The child's own turn starts at 13:11:40.195 UTC and completes at 13:11:44.647 UTC. The timestamp difference and recorded duration both give 4,452 ms.
+- The child's native start, context, usage and terminal rows agree on its own turn and root. The child's turn is distinct, and its exact parent and root both equal the owner composer dispatch in this witness.
+- One copied owner header has the same decoded metadata as the owner file, with a different row timestamp. The copied prefix contains 14 owner starts, 14 contexts, 13 completions and one retained abort of the owner composer turn. The copied starts, contexts and completions matched the owner payloads as multisets. It contains zero usage rows. The owner file independently proves the original composer turn completed at 13:11:46.242 UTC with three requests and 199,137 tokens. The copied abort is not the owner's terminal witness.
+- The child's one native metered request has 67,039 gross input tokens, comprising 66,176 cached and 863 new, plus 13 output and zero reasoning tokens. The request, per-turn and per-thread totals agree at 67,052. The compatibility counter repeats the same tally and supplies no additional request.
+
+## Stock adapter and isolated controls
+
+The stock owner recovery succeeds on the exact owner file. The stock child recovery reports `unexpected-harness` with either an explicit child turn or a child candidate inferred from its exact parent. The current child header is rejected before lineage validation. No receipts were written by this research.
+
+In an in-memory projection only, replacing the fresh child header's version with the shipped version let both exact child modes return one request and 67,052 tokens. The old copied owner header remained unchanged. Mutating that copied header to the new version produced `unexpected-harness`, and substituting the wrong copied owner ID produced `wrong-turn`. Removing the optional copied header still passed the projection. The parent helper resolves after the exact child start and before terminal flush. It remains pending before start. The parent helper still resolved with a malformed copied owner header that full recovery rejected. The projected receipt advertises the stock old build. The projection is a schema comparison. It supplies no qualification for admitting the new build.
+
+A bad cumulative total was malformed and a duplicate native response was rejected. With the native usage row removed and only the legacy mirror remaining, the projection recovered a completed receipt with unknown tokens and a missing gap. Other controls rejected the wrong explicit dispatch, owner thread, native usage thread, terminal root, and declared parent with `wrong-turn`. Explicitly selecting the copied owner composer turn gave `wrong-attempt`. Missing terminal, unrelated turn, and wrong dispatch without an explicit child attempt remained missing. When every child root field was consistently changed to the same unrelated ID, the projected adapter accepted it despite the exact direct parent remaining unchanged. That observed validator behavior makes independent dispatch-root corroboration a separate requirement when assessing exact lineage.
+
+The retained observations establish this direct child tuple and its copied-prefix shape. They do not establish a production adapter change, broader child depth or another runtime version.

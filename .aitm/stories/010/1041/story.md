@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: null
 origin: ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/2026-12-05-current-child-format.md"]}
 expansions: []
 trips: []
 ---
@@ -36,3 +36,7 @@ Determine the exact current Codex Desktop child rollout format and what the ship
 - Record sanitized evidence and a derived fixture only when necessary to explain schema behavior. Keep native source logs and identifiers private.
 
 Research child of #468. This spike records evidence before adapter implementation or rollout allowlist changes.
+
+## Evidence
+
+[Research findings](attachments/2026-12-05-current-child-format.md).

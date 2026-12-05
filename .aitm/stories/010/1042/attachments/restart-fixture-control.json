@@ -1,0 +1,159 @@
+{
+  "after-pointer": {
+    "after_kill": {
+      "cli_status": "pending-binding",
+      "coverage_status": "pending-evidence",
+      "enrollment_story": 1038,
+      "native_bound": false,
+      "receipts_after": 0,
+      "receipts_before": 0,
+      "retained_callback": true,
+      "selection": 1038
+    },
+    "after_recovery": {
+      "cli_status": "observed",
+      "coverage_status": "observed",
+      "enrollment_story": 1038,
+      "native_bound": true,
+      "receipts_after": 0,
+      "receipts_before": 1,
+      "retained_callback": true,
+      "selection": 468
+    },
+    "after_switch": {
+      "cli_status": "pending-binding",
+      "coverage_status": "pending-evidence",
+      "enrollment_story": 1038,
+      "native_bound": false,
+      "receipts_after": 0,
+      "receipts_before": 0,
+      "retained_callback": true,
+      "selection": 468
+    },
+    "bare_writer": {
+      "changed_paths_count": 1,
+      "published_bytes_match": true,
+      "receipt_sha256": "97cd84ea9cf5c7646eaf9169188f60f84b8136fdd353f6206bcead1f0c223b08",
+      "same_tip_after_replay": true,
+      "tip": "e14f5d0529d97a39d6ef8ccd97651c6c567f2d36"
+    },
+    "batch_sha256": "85db1d641d6c9295a5095f9aadafe48f9314947b5ababd3508984deaf1641896",
+    "exact_retry_after_flush": [
+      0,
+      ""
+    ],
+    "exact_retry_replay": [
+      0,
+      ""
+    ],
+    "receipt": {
+      "coverage": "complete",
+      "revision": 1,
+      "story": 1038,
+      "tokens": {
+        "cache_write_1h_tokens": null,
+        "cache_write_5m_tokens": null,
+        "cached_input_tokens": 24,
+        "input_tokens": 38,
+        "output_tokens": 8,
+        "reasoning_output_tokens": 2,
+        "total_tokens": 46
+      }
+    },
+    "retry_before_flush": [
+      3,
+      ""
+    ],
+    "terminal_callback_replay": [
+      0,
+      ""
+    ]
+  },
+  "before-pointer": {
+    "after_flush": {
+      "cli_status": "pending-binding",
+      "coverage_status": "pending-binding",
+      "enrollment_story": 1038,
+      "native_bound": false,
+      "receipts_after": 0,
+      "receipts_before": 0,
+      "retained_callback": false,
+      "selection": 468
+    },
+    "after_kill": {
+      "cli_status": "pending-binding",
+      "coverage_status": "pending-binding",
+      "enrollment_story": 1038,
+      "native_bound": false,
+      "receipts_after": 0,
+      "receipts_before": 0,
+      "retained_callback": false,
+      "selection": 1038
+    },
+    "after_pathless_stop": {
+      "cli_status": "pending-binding",
+      "coverage_status": "pending-binding",
+      "enrollment_story": 1038,
+      "native_bound": false,
+      "receipts_after": 0,
+      "receipts_before": 0,
+      "retained_callback": false,
+      "selection": 468
+    },
+    "after_recovery": {
+      "cli_status": "observed",
+      "coverage_status": "observed",
+      "enrollment_story": 1038,
+      "native_bound": true,
+      "receipts_after": 0,
+      "receipts_before": 1,
+      "retained_callback": true,
+      "selection": 468
+    },
+    "after_switch": {
+      "cli_status": "pending-binding",
+      "coverage_status": "pending-binding",
+      "enrollment_story": 1038,
+      "native_bound": false,
+      "receipts_after": 0,
+      "receipts_before": 0,
+      "retained_callback": false,
+      "selection": 468
+    },
+    "batch_sha256": "8a96fe0f4d076652d8e1518020cf8a56f23af640af985633b4b73514e596dff1",
+    "exact_retry_after_flush": [
+      2,
+      "aitm-effort: Attempt has no retained Codex terminal callback"
+    ],
+    "exact_retry_replay": [
+      0,
+      ""
+    ],
+    "later_supplied_exact_stop": [
+      0,
+      ""
+    ],
+    "pathless_stop": [
+      3,
+      ""
+    ],
+    "receipt": {
+      "coverage": "complete",
+      "revision": 1,
+      "story": 1038,
+      "tokens": {
+        "cache_write_1h_tokens": null,
+        "cache_write_5m_tokens": null,
+        "cached_input_tokens": 24,
+        "input_tokens": 38,
+        "output_tokens": 8,
+        "reasoning_output_tokens": 2,
+        "total_tokens": 46
+      }
+    },
+    "terminal_callback_replay": [
+      0,
+      ""
+    ]
+  }
+}

@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: null
 origin: ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/2026-12-05-restart-boundaries.md", "attachments/restart-fixture-control.json"]}
 expansions: []
 trips: []
 ---
@@ -36,3 +36,7 @@ Determine which #468 recovery evidence survives restart and what an exact same-c
 - Verify a lookup and replay of the identical simulated batch on an isolated fixture remote. Retain only sanitized evidence artifacts.
 
 Research child of #468. No production activation, hook trust changes or synthetic protected writes.
+
+## Evidence
+
+[Research findings](attachments/2026-12-05-restart-boundaries.md).
