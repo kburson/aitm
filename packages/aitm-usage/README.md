@@ -310,13 +310,29 @@ subcommand below.
   Wait for readiness before submitting the turn. The default admission
   window is 240 seconds. This optional route currently accepts the qualified
   retained Desktop owner format. A queued or already active turn is held.
-- Add `--publish-to REPOSITORY --writer-actor LOGIN` to authorize that one
-  turn for the existing planning writer. The observer freezes the sanitized
-  receipt under the original story and verifies it through the publisher.
-  With no publish destination, it settles locally. If publication fails
-  after freezing the receipt, use `session-retry-codex-publication SESSION
-  ATTEMPT` with the attempt printed at readiness. An identical retry leaves
-  the verified publication unchanged.
+- The watcher prints the private attempt ID at readiness and again after
+  binding. During the bound turn, `session-closeout-codex SESSION ATTEMPT
+  REPOSITORY --writer-actor LOGIN` authorizes publication for that exact
+  attempt. Repeat `--include-child ATTEMPT` to add explicitly enrolled direct
+  children to the same cohort. The GitHub SSH pilot checks the configured
+  checkout, fetch and push origin, Git SSH identity and repository permission.
+  Unapproved turns settle locally. If publication fails after freezing,
+  `session-retry-codex-publication SESSION ATTEMPT` retries the same bytes.
+- `session-recover-codex SESSION ATTEMPT` reopens the exact bound turn after
+  worker loss or restart. It checks the project, file identity and readiness
+  bytes again. A status of 3 means binding, terminal or authorized cohort
+  evidence is still pending. The optional
+  `session-recover-codex-on-restart SESSION ATTEMPT --desktop-executable PATH
+  --log-root PATH` observes one bounded restart and same-chat resume using
+  the qualified macOS Desktop signal. Use the explicit recovery command on
+  other platforms. Both commands accept `--codex` for an alternate executable.
+- Before dispatch, use `session-expect-codex-child SESSION ATTEMPT PARENT
+  LAUNCH` with the exact bound owner and caller-owned launch correlation.
+  When the supervisor has the exact returned child and turn IDs,
+  `session-settle-codex-child SESSION ATTEMPT LAUNCH OWNER_TURN CHILD
+  CHILD_TURN ROLLOUT_ROOT` independently reads the owner dispatch and child
+  file, then settles the child to the original parent story. Do not redispatch
+  on a pending result. Retry settlement with the same private attempt.
 - `session-publish SESSION REPOSITORY` publishes the sanitized immutable bytes
   to that project's existing `origin/planning`. When permissions refuse a
   push, use `session-export-batch SESSION STORY` to freeze the sanitized story batch.

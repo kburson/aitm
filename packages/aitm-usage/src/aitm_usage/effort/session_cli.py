@@ -87,9 +87,51 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     watch.add_argument("rollout_root", type=Path)
     watch.add_argument("--working-directory", type=Path, default=Path.cwd())
     watch.add_argument("--codex", default="codex")
-    watch.add_argument("--publish-to", type=Path)
-    watch.add_argument("--writer-actor")
     watch.add_argument("--admission-seconds", type=int, default=240)
+    recover = commands.add_parser(
+        "session-recover-codex", help="recover one already bound composer attempt"
+    )
+    recover.add_argument("session", type=UUID)
+    recover.add_argument("attempt", type=UUID)
+    recover.add_argument("--codex", default="codex")
+    restart = commands.add_parser(
+        "session-recover-codex-on-restart",
+        help="recover after the exact chat resumes on the qualified macOS Desktop build",
+    )
+    restart.add_argument("session", type=UUID)
+    restart.add_argument("attempt", type=UUID)
+    restart.add_argument("--codex", default="codex")
+    restart.add_argument("--desktop-executable", type=Path, required=True)
+    restart.add_argument("--log-root", type=Path, required=True)
+    closeout = commands.add_parser(
+        "session-closeout-codex", help="authorize publication of one active bound turn"
+    )
+    closeout.add_argument("session", type=UUID)
+    closeout.add_argument("attempt", type=UUID)
+    closeout.add_argument("repository", type=Path)
+    closeout.add_argument("--writer-actor")
+    closeout.add_argument("--include-child", type=UUID, action="append", default=[])
+    child_expect = commands.add_parser(
+        "session-expect-codex-child",
+        help="reserve a supervised child under a bound owner",
+    )
+    child_expect.add_argument("session", type=UUID)
+    child_expect.add_argument("attempt", type=UUID)
+    child_expect.add_argument("parent", type=UUID)
+    child_expect.add_argument("launch")
+    child_settle = commands.add_parser(
+        "session-settle-codex-child",
+        help="settle an exact child returned by a supervised launch",
+    )
+    child_settle.add_argument("session", type=UUID)
+    child_settle.add_argument("attempt", type=UUID)
+    child_settle.add_argument("launch")
+    child_settle.add_argument("owner_turn", type=UUID)
+    child_settle.add_argument("child", type=UUID)
+    child_settle.add_argument("child_turn", type=UUID)
+    child_settle.add_argument("rollout_root", type=Path)
+    child_settle.add_argument("--working-directory", type=Path, default=Path.cwd())
+    child_settle.add_argument("--codex", default="codex")
     retry_watch = commands.add_parser(
         "session-retry-codex-publication", help="retry an exact frozen composer receipt"
     )
@@ -335,6 +377,35 @@ def run_session_command(args: Namespace) -> int:
             from .session_watch import watch_composer
 
             return watch_composer(store, args)
+        case "session-recover-codex":
+            from .session_watch import recover_composer
+
+            return recover_composer(store, args.session, args.attempt, args.codex)
+        case "session-recover-codex-on-restart":
+            from .session_codex_restart import recover_after_desktop_restart
+
+            return recover_after_desktop_restart(store, args)
+        case "session-closeout-codex":
+            from .session_watch import authorize_composer_closeout
+
+            authorize_composer_closeout(
+                store,
+                args.session,
+                args.attempt,
+                args.repository,
+                args.writer_actor,
+                args.include_child,
+            )
+        case "session-expect-codex-child":
+            from .session_codex_child import expect_supervised_child
+
+            expect_supervised_child(
+                store, args.session, args.attempt, args.parent, args.launch
+            )
+        case "session-settle-codex-child":
+            from .session_codex_child import settle_supervised_child
+
+            return settle_supervised_child(store, args)
         case "session-retry-codex-publication":
             from .session_watch import retry_composer_publication
 

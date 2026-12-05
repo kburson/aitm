@@ -28,6 +28,8 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
 
     from aitm_usage.effort.session import SessionStore, validate_public_receipt
     from aitm_usage.effort.session_watch import (
+        authorize_composer_closeout,
+        recover_composer,
         retry_composer_publication,
         watch_composer,
     )
@@ -57,7 +59,14 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         if read_count == 1:
             return identity, initial
         if read_count == 3:
+            with store._transaction() as db:
+                (attempt,) = db.execute(
+                    "SELECT attempt FROM session_codex_watch"
+                ).fetchone()
+            authorize_composer_closeout(store, session, UUID(attempt), project, None)
             store.select(session, 1042, remote)
+        if read_count == 4:
+            return identity, initial + transcript_bytes(records[:-1])
         return identity, completed
 
     dispatched = []
@@ -83,15 +92,25 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         account="fixture",
         working_directory=project,
         rollout_root=project,
-        publish_to=project,
-        writer_actor=None,
         codex="codex",
         admission_seconds=5,
     )
-    assert watch_composer(store, args) == 0
+
+    def lose_worker(*_):
+        raise InterruptedError("observer ended before settlement")
+
+    with monkeypatch.context() as interrupted:
+        interrupted.setattr(
+            "aitm_usage.effort.session_watch.recover_composer", lose_worker
+        )
+        with pytest.raises(InterruptedError, match="before settlement"):
+            watch_composer(store, args)
+    assert not store.public_receipts(session)
     with store._transaction() as db:
         (attempt,) = db.execute("SELECT attempt FROM session_codex_watch").fetchone()
-    assert retry_composer_publication(store, session, UUID(attempt)) == "f" * 40
+    recovered = SessionStore(private / "effort.sqlite", store.project_id)
+    assert recover_composer(recovered, session, UUID(attempt), "codex") == 0
+    assert retry_composer_publication(recovered, session, UUID(attempt)) == "f" * 40
     assert len(dispatched) == 2 and dispatched[0] == dispatched[1]
 
 
@@ -127,3 +146,98 @@ def test_story_reselection_before_binding_holds_the_expired_selection(tmp_path):
     with pytest.raises(ValueError, match="re-selection"):
         _bind_intent(store, session, attempt, launch, None, intent | {"turn": TURN})
     assert store.expected(session, attempt).native is None
+
+
+@pytest.mark.parametrize(
+    "fields, expected",
+    [
+        ("method=thread/resume errorCode=null hadPending=true", True),
+        ("method=thread/read errorCode=null hadPending=true", False),
+        ("method=thread/resume errorCode=timeout hadPending=true", False),
+        ("method=thread/resume errorCode=null hadPending=false", False),
+        ("method=thread/resume errorCode=null hadPending=true errorCode=null", False),
+    ],
+)
+def test_restart_accepts_only_a_fresh_successful_resume(fields, expected):
+    from datetime import datetime, timezone
+    from uuid import UUID
+
+    from aitm_usage.effort.session_codex_restart import matching_resume
+
+    instant = datetime(2026, 12, 5, tzinfo=timezone.utc)
+    session = UUID(TURN)
+    line = f"{instant.isoformat()} response_routed {fields} conversationId={session}"
+    assert matching_resume(line, session, instant.timestamp()) is expected
+    assert not matching_resume(line, session, instant.timestamp() + 1)
+    assert not matching_resume(line, UUID(CHILD_TURN), instant.timestamp())
+
+
+def test_supervised_child_requires_the_original_owner_dispatch(tmp_path, monkeypatch):
+    from argparse import Namespace
+    from uuid import UUID, uuid4
+
+    from test_effort_session_codex import (
+        CHILD,
+        OTHER,
+        SESSION,
+        current_child_transcript,
+        metadata,
+        transcript_bytes,
+    )
+
+    from aitm_usage.effort import Role
+    from aitm_usage.effort.receipts import NativeTurn
+    from aitm_usage.effort.session import SessionStore, validate_public_receipt
+    from aitm_usage.effort.session_codex_child import (
+        expect_supervised_child,
+        settle_supervised_child,
+    )
+
+    root = tmp_path.resolve()
+    private = root / "private"
+    private.mkdir(mode=0o700)
+    owner, parent, child_attempt = UUID(SESSION), uuid4(), uuid4()
+    store = SessionStore(private / "effort.sqlite", uuid4())
+    store.select(owner, 468, "fixture")
+    reference = store.reference("launch", str(parent))
+    store.expect(owner, parent, Role.ORCHESTRATOR, reference)
+    native = NativeTurn(
+        "codex",
+        "0.171.0-alpha.13.2",
+        "desktop",
+        store.reference("codex-account", "fixture"),
+        store.reference("codex-session", SESSION),
+        store.reference("codex-turn", f"{SESSION}:{TURN}"),
+    )
+    store.bind(owner, parent, reference, native)
+    store.select(owner, 1042, "fixture")
+    expect_supervised_child(store, owner, child_attempt, parent, "dispatch")
+    paths = {key: root / f"rollout-{key}.jsonl" for key in (SESSION, CHILD)}
+    paths[SESSION].write_bytes(transcript_bytes([metadata(), *turn()]))
+    paths[CHILD].write_bytes(current_child_transcript().data)
+    monkeypatch.setattr(
+        "aitm_usage.effort.session_codex_child._thread_path",
+        lambda executable, project, rollout_root, thread: paths[thread],
+    )
+    args = Namespace(
+        child=UUID(CHILD),
+        child_turn=UUID(CHILD_TURN),
+        owner_turn=UUID(OTHER),
+        session=owner,
+        working_directory=root,
+        rollout_root=root,
+        attempt=child_attempt,
+        launch="dispatch",
+        codex="codex",
+    )
+    with pytest.raises(ValueError, match="independent dispatch evidence"):
+        settle_supervised_child(store, args)
+    assert not store.public_receipts(owner)
+    args.owner_turn = UUID(TURN)
+    assert settle_supervised_child(store, args) == 0
+    (receipt,) = store.public_receipts(owner)
+    captured = validate_public_receipt(receipt)
+    assert captured["story"] == 468
+    assert captured["tokens"]["total_tokens"] == 67052
+    assert settle_supervised_child(store, args) == 0
+    assert store.public_receipts(owner) == (receipt,)

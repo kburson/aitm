@@ -2,8 +2,10 @@
 
 import json
 import queue
+import re
 import subprocess
 from collections.abc import Iterable
+from hashlib import sha256
 from pathlib import Path
 from threading import Thread
 from time import monotonic, sleep, time
@@ -157,22 +159,72 @@ def _rows(data: bytes) -> list[dict]:
 def _writer(repository: Path, remote: str, actor: str | None) -> GitReceiptPublisher:
     git = GitReceiptPublisher(repository)
     git.require_origin(remote)
-    if actor is not None:
-        try:
-            reply = subprocess.run(
-                ["gh", "api", "user", "--jq", ".login"],
-                cwd=repository,
-                capture_output=True,
-                text=True,
-                timeout=8,
-                check=False,
+    if actor is None:
+        if not Path(remote).is_absolute():
+            raise EffortError(
+                "Protected publication requires the expected writer actor"
             )
-        except subprocess.TimeoutExpired:
-            raise EffortError("Planning writer identity check timed out") from None
-        if reply.returncode or reply.stdout.strip() != actor:
-            raise EffortError("Planning writer actor did not match authorization")
-    elif not Path(remote).is_absolute():
-        raise EffortError("Protected publication requires the expected writer actor")
+        return git
+    endpoint = re.fullmatch(
+        r"(?:git@github\.com:|ssh://git@github\.com/)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)",
+        remote,
+    )
+    if endpoint is None or not re.fullmatch(r"[A-Za-z0-9-]+", actor):
+        raise EffortError(
+            "This protected writer requires an authorized GitHub SSH endpoint"
+        )
+    command = git._run("config", "--get-all", "core.sshCommand")
+    variant = git._run("config", "--get-all", "ssh.variant")
+    if (command.returncode, command.stdout) not in ((1, b""), (0, b"ssh\n")) or (
+        variant.returncode,
+        variant.stdout,
+    ) not in ((1, b""), (0, b"ssh\n")):
+        raise EffortError("The Git transport identity could not be verified")
+    try:
+        ssh = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", "-T", "git@github.com"],
+            cwd=repository,
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+        rights = subprocess.run(
+            [
+                "gh",
+                "api",
+                "repos/" + endpoint[1].removesuffix(".git"),
+                "--jq",
+                "[.permissions.push] | .[0]",
+            ],
+            cwd=repository,
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+        login = subprocess.run(
+            ["gh", "api", "user", "--jq", ".login"],
+            cwd=repository,
+            capture_output=True,
+            text=True,
+            timeout=8,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise EffortError("Planning writer identity check timed out") from None
+    greetings = (ssh.stdout + "\n" + ssh.stderr).splitlines()
+    if (
+        ssh.returncode != 1
+        or not any(line.startswith(f"Hi {actor}!") for line in greetings)
+        or rights.returncode
+        or rights.stdout.strip() != "true"
+        or login.returncode
+        or login.stdout.strip() != actor
+    ):
+        raise EffortError(
+            "Planning Git transport actor or repository authorization did not match"
+        )
     return git
 
 
@@ -233,35 +285,107 @@ def _bind_intent(store, session, attempt, launch, native, intent):
         store._bind(db, expected, launch, native)
 
 
+def _intent(db, session: UUID, attempt: UUID) -> dict:
+    row = db.execute(
+        "SELECT payload FROM session_codex_watch WHERE session=? AND attempt=?",
+        (str(session), str(attempt)),
+    ).fetchone()
+    if row is None:
+        raise EffortError("No authorized composer watch matches this attempt")
+    return json.loads(row[0])
+
+
+def _bound_evidence(intent: dict) -> tuple[bytes, list[dict]]:
+    identity = tuple(intent["identity"])
+    _, data = _read(Path(intent["path"]), identity)
+    offset = intent["offset"]
+    prefix = data[:offset]
+    if len(prefix) != offset or sha256(prefix).hexdigest() != intent["prefix_sha256"]:
+        raise EffortError("The retained readiness prefix changed")
+    unseen = data[offset:]
+    return prefix, _rows(unseen[: unseen.rfind(b"\n") + 1])
+
+
+def authorize_composer_closeout(
+    store: SessionStore,
+    session: UUID,
+    attempt: UUID,
+    repository: Path,
+    actor: str | None,
+    children: Iterable[UUID] = (),
+) -> None:
+    repository = repository.resolve(strict=True)
+    remote = store.remote()
+    _writer(repository, remote, actor)
+    with store._transaction(write=True) as db:
+        intent = _intent(db, session, attempt)
+        expected = store._expected(db, session, attempt)
+        if not intent.get("turn") or expected.native is None:
+            raise EffortError("Pending binding for the exact composer closeout attempt")
+        cohort = {attempt, *children}
+        for member in cohort - {attempt}:
+            child = store._expected(db, session, member)
+            if (
+                child.enrollment.parent_attempt_id != attempt
+                or child.enrollment.story != expected.enrollment.story
+                or child.enrollment.role is not Role.WORKER
+            ):
+                raise EffortError("Closeout cohort includes an unrelated child attempt")
+        authorization = {
+            "repository": str(repository),
+            "actor": actor,
+            "cohort": sorted(store.public_attempt(member) for member in cohort),
+        }
+        if intent.get("repository"):
+            if any(intent.get(key) != val for key, val in authorization.items()):
+                raise EffortError("Composer closeout already has a different writer")
+            return
+        if intent["remote"] != remote:
+            raise EffortError("Composer closeout remote changed")
+        _, rows = _bound_evidence(intent)
+        if composition_terminal(rows, intent["turn"]) is not None:
+            raise EffortError("Composer closeout requires an active bound turn")
+        intent.update(authorization)
+        _update_intent(db, session, attempt, intent)
+
+
 def retry_composer_publication(
     store: SessionStore, session: UUID, attempt: UUID
 ) -> str:
     with store._transaction() as db:
-        row = db.execute(
-            "SELECT payload FROM session_codex_watch WHERE session=? AND attempt=?",
-            (str(session), str(attempt)),
-        ).fetchone()
-    if row is None:
-        raise EffortError("No authorized composer publication matches this attempt")
-    intent = json.loads(row[0])
-    if not intent.get("entry") or intent["remote"] != store.remote():
+        intent = _intent(db, session, attempt)
+    frozen = intent.get("entries") or ([intent["entry"]] if intent.get("entry") else [])
+    if not frozen or intent["remote"] != store.remote():
         raise EffortError("No frozen composer receipt for this planning remote")
-    data = intent["entry"].encode()
-    receipt = validate_public_receipt(data)
-    if (
-        receipt["attempt"] != store.public_attempt(attempt)
-        or receipt["story"] != intent["story"]
-    ):
-        raise EffortError(
-            "Frozen composer receipt does not match its authorized attempt"
+    cohort = set(intent.get("cohort", [store.public_attempt(attempt)]))
+    entries = []
+    seen = set()
+    for payload in frozen:
+        data = payload.encode()
+        receipt = validate_public_receipt(data)
+        member = receipt["attempt"]
+        if (
+            member not in cohort
+            or member in seen
+            or receipt["story"] != intent["story"]
+        ):
+            raise EffortError(
+                "Frozen composer receipt does not match its authorized cohort"
+            )
+        seen.add(member)
+        entries.append(
+            PublicationEntry(
+                receipt["story"], receipt["identity"], receipt["revision"], data
+            )
         )
-    entry = PublicationEntry(
-        receipt["story"], receipt["identity"], receipt["revision"], data
-    )
+    if seen != cohort:
+        raise EffortError(
+            "Frozen composer publication does not contain the complete cohort"
+        )
     repository = Path(intent["repository"])
     git = _writer(repository, intent["remote"], intent["actor"])
     tip = publish_receipts(
-        repository, intent["remote"], store.project_id, (entry,), git=git
+        repository, intent["remote"], store.project_id, entries, git=git
     )
     intent.update(confirmed_tip=tip, expires=0)
     _record_intent(store, session, attempt, intent)
@@ -299,9 +423,6 @@ def watch_composer(store: SessionStore, args) -> int:
     project = args.working_directory.resolve(strict=True)
     root = args.rollout_root.resolve(strict=True)
     remote = store.remote()
-    repository = args.publish_to.resolve(strict=True) if args.publish_to else None
-    if repository is not None:
-        _writer(repository, remote, args.writer_actor)
     path = _thread_path(args.codex, project, root, thread)
     identity, initial = _read(path)
     if not initial.endswith(b"\n"):
@@ -330,12 +451,13 @@ def watch_composer(store: SessionStore, args) -> int:
         "path": str(path),
         "identity": identity,
         "offset": len(initial),
-        "repository": str(repository) if repository else None,
-        "actor": args.writer_actor,
+        "prefix_sha256": sha256(initial).hexdigest(),
+        "project": str(project),
+        "root": str(root),
         "remote": remote,
         "expires": time() + args.admission_seconds,
     }
-    expected = _record_intent(store, args.session, attempt, intent, launch=launch)
+    _record_intent(store, args.session, attempt, intent, launch=launch)
     print(f"Codex composer observer ready: {attempt}", flush=True)
 
     def tail():
@@ -364,35 +486,59 @@ def watch_composer(store: SessionStore, args) -> int:
     )
     intent.update(turn=turn, expires=time() + _ACTIVE_SECONDS)
     _bind_intent(store, args.session, attempt, launch, native, intent)
+    print(f"Codex composer turn bound: {attempt}", flush=True)
 
     deadline = monotonic() + _ACTIVE_SECONDS
     while monotonic() < deadline:
-        rows = tail()
-        events = list(_events(rows))
-        if sum(event.get("type") == "task_started" for event in events) != 1:
-            raise EffortError("Competing Codex start before publication")
-        terminal = next(
-            (
-                event
-                for event in events
-                if event.get("type") in ("task_complete", "turn_aborted")
-            ),
-            None,
-        )
-        if terminal is not None:
-            break
+        if composition_terminal(tail(), turn) is not None:
+            return recover_composer(store, args.session, attempt, args.codex)
         sleep(0.08)
-    else:
+    return 3
+
+
+def composition_terminal(rows: Iterable[dict], turn: str) -> dict | None:
+    for event in _events(rows):
+        if event.get("type") in ("task_complete", "turn_aborted"):
+            if event.get("turn_id") != turn or event.get("root_turn_id") != turn:
+                raise EffortError(
+                    "Codex terminal does not match the bound composer turn"
+                )
+            return event
+        if event.get("type") == "task_started" and event.get("turn_id") != turn:
+            raise EffortError("Competing Codex start before the bound terminal")
+    return None
+
+
+def recover_composer(
+    store: SessionStore,
+    session: UUID,
+    attempt: UUID,
+    executable: str,
+) -> int:
+    with store._transaction() as db:
+        intent = _intent(db, session, attempt)
+        expected = store._expected(db, session, attempt)
+    native = expected.native
+    turn = intent.get("turn")
+    if not turn or native is None:
         return 3
-    if terminal.get("turn_id") != turn or terminal.get("root_turn_id") != turn:
-        raise EffortError("Codex terminal does not match the bound composer turn")
-    contexts = [
-        row["payload"]
+    thread = str(session)
+    project = Path(intent["project"])
+    path = _thread_path(executable, project, Path(intent["root"]), thread)
+    if path != Path(intent["path"]):
+        raise EffortError("Recovered Codex path did not match the authorized file")
+    prefix, rows = _bound_evidence(intent)
+    if find_composer_start((), rows) != turn:
+        raise EffortError("Recovered Codex start did not match its exact binding")
+    if composition_terminal(rows, turn) is None:
+        return 3
+    directories = [
+        payload.get("cwd")
         for row in rows
         if row.get("type") == "turn_context"
-        and row.get("payload", {}).get("turn_id") == turn
+        and isinstance(payload := row.get("payload"), dict)
+        and payload.get("turn_id") == turn
     ]
-    directories = [context.get("cwd") for context in contexts]
     if not directories or any(
         not isinstance(directory, str)
         or not Path(directory).is_absolute()
@@ -407,48 +553,47 @@ def watch_composer(store: SessionStore, args) -> int:
         path=path,
         session_id=thread,
         turn_id=turn,
-        file_identity=identity,
-        initial_prefix=initial,
+        file_identity=tuple(intent["identity"]),
+        initial_prefix=prefix,
     )
     receipt = report.observation.receipt
     if receipt is None:
         return 3
+    _, rows = _bound_evidence(intent)
     models = {item.model for item in report.requests}
     rates = None
     if len(models) == 1 and None not in models:
         rates = RateEvidence(
             models.pop(), tuple(item.tokens for item in report.requests)
         )
-    tail()
-    store.accept(args.session, receipt, rates)
-
-    if repository is not None:
-        _require_idle_tail(tail(), turn)
-        public_attempt = store.public_attempt(attempt)
-        entries = []
-        for data in store.public_receipts(args.session):
-            mapping = validate_public_receipt(data)
-            if mapping["attempt"] == public_attempt:
-                if mapping["story"] != expected.enrollment.story:
-                    raise EffortError("Composer receipt changed its authorized story")
-                entries.append(
-                    PublicationEntry(
-                        mapping["story"],
-                        mapping["identity"],
-                        mapping["revision"],
-                        data,
+    store.accept(session, receipt, rates)
+    available = store.public_receipts(session)
+    with store._transaction(write=True) as db:
+        intent = _intent(db, session, attempt)
+        if not intent.get("repository"):
+            intent["expires"] = 0
+            _update_intent(db, session, attempt, intent)
+            return 0
+        _require_idle_tail(rows, turn)
+        cohort = set(intent.get("cohort", [store.public_attempt(attempt)]))
+        by_attempt = {}
+        for data in available:
+            public = validate_public_receipt(data)
+            member = public["attempt"]
+            if member in cohort:
+                if member in by_attempt or public["story"] != intent["story"]:
+                    raise EffortError(
+                        "Closeout receipt does not match the authorized cohort"
                     )
-                )
-        if len(entries) != 1:
-            raise EffortError(
-                "Composer publication requires one exact sanitized receipt"
-            )
-        intent["entry"] = entries[0].data.decode()
-        _record_intent(store, args.session, attempt, intent)
-        tip = retry_composer_publication(store, args.session, attempt)
-        _require_idle_tail(tail(), turn)
-        print(tip, flush=True)
-    else:
-        intent["expires"] = 0
-        _record_intent(store, args.session, attempt, intent)
+                by_attempt[member] = data.decode()
+        if set(by_attempt) != cohort:
+            return 3
+        entries = [by_attempt[member] for member in sorted(cohort)]
+        if intent.get("entries", entries) != entries:
+            raise EffortError("Closeout cannot change its frozen cohort bytes")
+        intent["entries"] = entries
+        _update_intent(db, session, attempt, intent)
+    tip = retry_composer_publication(store, session, attempt)
+    _require_idle_tail(_bound_evidence(intent)[1], turn)
+    print(tip, flush=True)
     return 0

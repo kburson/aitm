@@ -344,6 +344,8 @@ def codex_child_parent_turn(
     turn_id: str,
     parent_session_id: str,
     expected_root_turn_id: str | None = None,
+    file_identity: tuple[int, int] | None = None,
+    initial_prefix: bytes = b"",
     max_bytes: int = 32 * 1024 * 1024,
 ) -> str | None:
     """Read a child callback's exact parent turn from its authorized transcript.
@@ -356,7 +358,10 @@ def codex_child_parent_turn(
         thread, wanted, parent = map(_id, (session_id, turn_id, parent_session_id))
         if not path.is_absolute() or thread == parent:
             raise _Invalid(CaptureGap.WRONG_TURN)
-        rows = _rows(_retained_bytes(path, max_bytes))
+        evidence = _retained_bytes(
+            path, max_bytes, identity=file_identity, prefix=initial_prefix
+        )
+        rows = _rows(evidence)
         _, _, header = next(rows, (0, 0, {}))
         if _check_metadata(header, thread, parent) == _DIRECT_CHILD_BUILD:
             root = (
