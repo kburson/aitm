@@ -52,3 +52,11 @@ The final source follow-up accepted the reporting correction on PR head `7ce1d1a
 ### Exact-candidate CI
 
 The trusted trunk verifier returned `pass` for PR head `7ce1d1a7c54fbded0af3ed8dbf7b46714a5c896a` against base `571cdea564531944003381e51b64573d1c5da4b8`. It verified tested merge commit `6f2ab2e24fa2d658f848ad883f73fe4ba72bd53f`, tree `0cc0f6eb711fc9c49a0fb9fdb61d2880f1366a54`, and the signed CI evidence. The exact head also passed Core CI and Ubuntu effort portability. The local effort package run passed 2,368 tests with one skip. The story stays in Test until a fresh real Desktop restart and the revised protected closeout are witnessed and reviewed. [Verified CI attempt](https://github.com/kburson/aitm/actions/runs/47546537773/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47546537729) · [Effort portability](https://github.com/kburson/aitm/actions/runs/47546537691)
+
+## Final candidate restart to protected closeout
+
+Candidate `7ce1d1a7c54fbded0af3ed8dbf7b46714a5c896a` enrolled one ordinary composer attempt from the normal selection operator. The active turn was explicitly authorized using the normal publish command and its exact attempt. The original worker was stopped before settlement. The pre-restart checkpoint held the binding and authorized writer with zero usage receipts.
+
+The owner quit Desktop and reopened the same disposable chat. The detached release-candidate restart operator matched a successful resume for that chat and automatically recovered the original #468 turn. It confirmed the protected write 7.865 seconds after resume. There was no subsequent prompt or turn in the disposable chat. Independent Git and GitHub readback matched the expected bytes and file mode `100644`. The publication changed one path, created one receipt, and exact frozen replay left the protected tip unchanged.
+
+Receipt SHA-256 `072f305e194b678b224022d632103af8a882a4ca386f2b14dba1d3a284bd2a3a`. [Protected planning receipt commit](https://github.com/kburson/aitm/commit/874dd5239c43c2c79d621e104eb622cbfc1ba432) · [Delivery candidate](https://github.com/kburson/aitm/pull/1043)
