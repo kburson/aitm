@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from hashlib import sha256
+from os import fstat
 from pathlib import Path
 
 from ..types import Availability, SourceRef, TokenCounts
@@ -246,12 +247,24 @@ def _match_start(
     return candidate, root_id
 
 
-def _retained_bytes(path: Path, max_bytes: int) -> bytes:
+def _retained_bytes(
+    path: Path,
+    max_bytes: int,
+    *,
+    identity: tuple[int, int] | None = None,
+    prefix: bytes = b"",
+) -> bytes:
     _validate_byte_limit(max_bytes)
     with path.open("rb") as stream:
+        if identity is not None:
+            stat = fstat(stream.fileno())
+            if (stat.st_dev, stat.st_ino) != identity:
+                raise _Invalid(CaptureGap.WRONG_TURN)
         evidence = _read_evidence(stream, max_bytes)
     if isinstance(evidence, CaptureGap):
         raise _Invalid(evidence)
+    if not evidence.startswith(prefix):
+        raise _Invalid(CaptureGap.WRONG_TURN)
     # A concurrent writer may be appending the next JSON row.
     complete = evidence[: evidence.rfind(b"\n") + 1]
     if not complete:
@@ -460,6 +473,8 @@ def recover_codex_desktop(
     parent_session_id: str | None = None,
     parent_turn_id: str | None = None,
     expected_root_turn_id: str | None = None,
+    file_identity: tuple[int, int] | None = None,
+    initial_prefix: bytes = b"",
     max_bytes: int = 32 * 1024 * 1024,
 ) -> CodexDesktopCapture:
     """Recover one exact turn from a caller-authorized file without a scan.
@@ -488,7 +503,9 @@ def recover_codex_desktop(
             )
         ):
             raise _Invalid(CaptureGap.WRONG_ATTEMPT)
-        evidence = _retained_bytes(path, max_bytes)
+        evidence = _retained_bytes(
+            path, max_bytes, identity=file_identity, prefix=initial_prefix
+        )
         expected_root = (
             _id(expected_root_turn_id) if expected_root_turn_id is not None else None
         )

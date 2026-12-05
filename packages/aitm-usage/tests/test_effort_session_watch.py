@@ -45,17 +45,20 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     records[1]["payload"]["cwd"] = str(project)
     completed = initial + transcript_bytes(records)
     log.write_bytes(completed)
+    stat = log.stat()
+    identity = stat.st_dev, stat.st_ino
     read_count = 0
 
-    def read(path, identity=None):
+    def read(path, expected_identity=None):
         nonlocal read_count
         assert path == log
+        assert expected_identity is None or expected_identity == identity
         read_count += 1
         if read_count == 1:
-            return (1, 2), initial
-        if read_count == 2:
+            return identity, initial
+        if read_count == 3:
             store.select(session, 1042, remote)
-        return (1, 2), completed
+        return identity, completed
 
     dispatched = []
 
@@ -101,3 +104,26 @@ def test_composer_idle_guard_rejects_a_later_prompt():
     _require_idle_tail(completed, TURN)
     with pytest.raises(ValueError, match="after the bound terminal"):
         _require_idle_tail(completed + [frame("response_item", role="user")], TURN)
+
+
+def test_story_reselection_before_binding_holds_the_expired_selection(tmp_path):
+    from uuid import UUID, uuid4
+
+    from test_effort_session_codex import SESSION
+
+    from aitm_usage.effort.session import SessionStore
+    from aitm_usage.effort.session_watch import _bind_intent, _record_intent
+
+    private = tmp_path / "private"
+    private.mkdir(mode=0o700)
+    store = SessionStore(private / "effort.sqlite", uuid4())
+    session, attempt = UUID(SESSION), uuid4()
+    store.select(session, 468, "fixture")
+    intent = {"expires": 9e10}
+    launch = store.reference("launch", str(attempt))
+    _record_intent(store, session, attempt, intent, launch=launch)
+    store.select(session, 1042, "fixture")
+    store.select(session, 468, "fixture")
+    with pytest.raises(ValueError, match="re-selection"):
+        _bind_intent(store, session, attempt, launch, None, intent | {"turn": TURN})
+    assert store.expected(session, attempt).native is None

@@ -68,6 +68,10 @@ _STATEMENTS = (
     """CREATE TABLE IF NOT EXISTS session_selections (
         session TEXT PRIMARY KEY, story INTEGER NOT NULL, epic INTEGER
     )""",
+    """CREATE TABLE IF NOT EXISTS session_selection_generations (
+        session TEXT PRIMARY KEY REFERENCES session_selections(session),
+        generation INTEGER NOT NULL
+    )""",
     """CREATE TABLE IF NOT EXISTS session_expectations (
         attempt TEXT PRIMARY KEY REFERENCES enrollments(attempt),
         session TEXT NOT NULL REFERENCES session_selections(session),
@@ -296,6 +300,19 @@ class SessionStore(EffortStore):
                 "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
                 (str(session), story, epic),
             )
+            db.execute(
+                """INSERT INTO session_selection_generations VALUES (?, 1)
+                   ON CONFLICT(session) DO UPDATE SET generation=generation+1""",
+                (str(session),),
+            )
+
+    @staticmethod
+    def _selection_generation(db, session: UUID) -> int:
+        row = db.execute(
+            "SELECT generation FROM session_selection_generations WHERE session=?",
+            (str(session),),
+        ).fetchone()
+        return row[0] if row is not None else 0
 
     def remote(self) -> str:
         with self._transaction() as db:

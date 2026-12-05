@@ -183,16 +183,19 @@ def _record_intent(store, session, attempt, intent, *, launch=None):
             session TEXT NOT NULL, expires REAL NOT NULL, payload TEXT NOT NULL
         )""")
         if launch is None:
-            db.execute(
-                "UPDATE session_codex_watch SET payload=?, expires=? WHERE attempt=?",
-                (json.dumps(intent), intent["expires"], str(attempt)),
-            )
+            _update_intent(db, session, attempt, intent)
         else:
-            if db.execute(
-                "SELECT 1 FROM session_codex_watch WHERE session=? AND expires>?",
+            generation = store._selection_generation(db, session)
+            for (payload,) in db.execute(
+                "SELECT payload FROM session_codex_watch WHERE session=? AND expires>?",
                 (str(session), time()),
-            ).fetchone():
-                raise EffortError("A Codex observer is already armed for this session")
+            ):
+                earlier = json.loads(payload)
+                if earlier.get("turn") or earlier.get("generation", 0) == generation:
+                    raise EffortError(
+                        "A Codex observer is already armed for this session"
+                    )
+            intent["generation"] = generation
             expected = store._expect(db, session, attempt, Role.ORCHESTRATOR, launch)
             intent["story"] = expected.enrollment.story
             db.execute(
@@ -200,6 +203,34 @@ def _record_intent(store, session, attempt, intent, *, launch=None):
                 (str(attempt), str(session), intent["expires"], json.dumps(intent)),
             )
             return expected
+
+
+def _update_intent(db, session, attempt, intent, *, claim_before: float | None = None):
+    changed = db.execute(
+        """UPDATE session_codex_watch SET payload=?, expires=?
+           WHERE session=? AND attempt=? AND (? IS NULL OR expires>?)""",
+        (
+            json.dumps(intent),
+            intent["expires"],
+            str(session),
+            str(attempt),
+            claim_before,
+            claim_before,
+        ),
+    ).rowcount
+    if changed != 1:
+        raise EffortError("The authorized Codex observer window is no longer available")
+
+
+def _bind_intent(store, session, attempt, launch, native, intent):
+    with store._transaction(write=True) as db:
+        expected = store._expected(db, session, attempt)
+        if store._selection_generation(db, session) != intent["generation"]:
+            raise EffortError(
+                "Codex readiness became ambiguous after story re-selection"
+            )
+        _update_intent(db, session, attempt, intent, claim_before=time())
+        store._bind(db, expected, launch, native)
 
 
 def retry_composer_publication(
@@ -331,9 +362,8 @@ def watch_composer(store: SessionStore, args) -> int:
         store.reference("codex-session", thread),
         store.reference("codex-turn", f"{thread}:{turn}"),
     )
-    store.bind(args.session, attempt, launch, native)
     intent.update(turn=turn, expires=time() + _ACTIVE_SECONDS)
-    _record_intent(store, args.session, attempt, intent)
+    _bind_intent(store, args.session, attempt, launch, native, intent)
 
     deadline = monotonic() + _ACTIVE_SECONDS
     while monotonic() < deadline:
@@ -362,8 +392,12 @@ def watch_composer(store: SessionStore, args) -> int:
         if row.get("type") == "turn_context"
         and row.get("payload", {}).get("turn_id") == turn
     ]
-    if not contexts or any(
-        Path(context.get("cwd", "")).resolve() != project for context in contexts
+    directories = [context.get("cwd") for context in contexts]
+    if not directories or any(
+        not isinstance(directory, str)
+        or not Path(directory).is_absolute()
+        or Path(directory).resolve() != project
+        for directory in directories
     ):
         raise EffortError("Codex turn context does not match the authorized project")
     report = recover_codex_desktop(
@@ -373,6 +407,8 @@ def watch_composer(store: SessionStore, args) -> int:
         path=path,
         session_id=thread,
         turn_id=turn,
+        file_identity=identity,
+        initial_prefix=initial,
     )
     receipt = report.observation.receipt
     if receipt is None:
@@ -383,6 +419,7 @@ def watch_composer(store: SessionStore, args) -> int:
         rates = RateEvidence(
             models.pop(), tuple(item.tokens for item in report.requests)
         )
+    tail()
     store.accept(args.session, receipt, rates)
 
     if repository is not None:
