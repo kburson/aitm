@@ -17,3 +17,18 @@ The prompt was retained as a user `input_text` item surrounded by one literal pa
 The shipped adapter used the retained owner header 0.171.0-alpha.13.2 and settled one complete observation against the original #468 attempt. The existing writer verified the exact receipt as a mode `100644` blob on an isolated local fixture remote. Identical replay kept the fixture tip unchanged. Fixture verification was recorded 59.003 s after terminal, and an exact retained guard and app readback still found no later turn. The sanitized receipt SHA-256 was `9883fe1a1432adb624111e558bc7a5783a9a519f896e31e120d122e5f4d44966`. No receipt was sent to protected planning during this spike.
 
 This proves original composer attribution, retained completion and idle local recovery plus writer replay on one real composer sample. The automatic composer trigger remains unqualified because both the initial matcher and trusted hook path missed live detection.
+
+## Automatic detection on the ordinary composer route
+
+A fresh private attempt was enrolled and the corrected observer armed before the owner submitted one prompt from the disposable Desktop composer. The native route reported `composer` on the same Desktop 26.1201.41126 and bundled CLI 0.174.0-alpha.17 tuple. The existing chat's retained owner header remained 0.171.0-alpha.13.2.
+
+| Check | Live result |
+| --- | --- |
+| Arm to native completion | 234.917 s, including the manual interval before submission. Native terminal time was 14:45:28.157 UTC. |
+| Native terminal to detection | 15.4 ms. The pre-armed process detected the exact prompt and terminal automatically. No retained replay was invoked. |
+| Native terminal to verified fixture bytes | 1.978 s. The stock adapter recovered one complete receipt under the original #468 assignment and the fixture writer verified one exact 100644 blob. |
+| Replay | The same frozen fixture batch returned the same Git tip. The local writer replay checks idempotence and was separate from live terminal detection. |
+| Idle check | The exact completed turn remained latest in Desktop. The native guard found zero subsequent turn starts. No follow-up prompt was sent in that chat. |
+| Hook control | The trusted project hook tracer again produced no file. The measured detection was by the bounded retained observer. |
+
+The fixture receipt SHA-256 was `64bcf40dc2dc625ee8379d1f413e88fc386266212d43d0034ff0adf734a803db`. The fixture was an isolated local Git remote. No composer receipt was sent to protected planning for this spike. The prior protected readback applies to the forwarded route. The current child format and full Desktop restart remain separate qualification scope.
