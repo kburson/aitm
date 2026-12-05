@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: null
 origin: ".aitm/stories/004/468/attachments/2026-12-05-idle-forwarded-publication.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": ["attachments/2026-12-05-composer-observations.md"]}
 expansions: []
 trips: []
 ---
@@ -36,3 +36,7 @@ Determine how an ordinary Codex Desktop composer turn exposes exact start and co
 - Distinguish live composer observations from forwarded controls and historical replay. Demonstrate sanitized batch readback and no-op replay on a fixture remote during research.
 
 Research child of #468. Make no production changes and publish no synthetic receipts to protected planning.
+
+## Evidence
+
+[Research findings and pending live control](attachments/2026-12-05-composer-observations.md).
