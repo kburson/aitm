@@ -49,6 +49,7 @@ _ROUTES = {
     "codex": {
         "0.171.0-alpha.13": {"exec", "cli"},
         "0.171.0-alpha.13.2": {"exec", "cli", "desktop", "desktop-subagent"},
+        "0.174.0-alpha.17": {"desktop-subagent"},
     },
     "claude": {"2.1.331": {"print", "cli"}},
     "grok": {"1.0.92": {"usage"}},
@@ -319,40 +320,63 @@ class SessionStore(EffortStore):
         ):
             raise EffortError("Only a verified desktop child may defer its story")
         with self._transaction(write=True) as db:
-            selection = db.execute(
-                "SELECT story, epic FROM session_selections WHERE session=?",
-                (str(session),),
-            ).fetchone()
-            if selection is None:
-                raise EffortError("Select a story for this session first")
-            old = db.execute(
-                "SELECT session, launch, native FROM session_expectations WHERE attempt=?",
-                (str(attempt),),
-            ).fetchone()
-            if old is not None:
-                old_session, old_launch, _ = old
-                expected = self._expected(db, session, attempt)
-                enrolled = expected.enrollment
-                if (
-                    old_session != str(session)
-                    or old_launch != launch.value
-                    or enrolled.role != role
-                    or (not defer_story and enrolled.parent_attempt_id != parent)
-                    or enrolled.review != review
-                ):
-                    raise EffortError("Conflicting attempt enrollment")
-                return expected
-            story, epic = (None, None) if defer_story else selection
-            enrollment = Enrollment(
-                self.project_id, session, attempt, role, story, epic, parent, review
+            return self._expect(
+                db,
+                session,
+                attempt,
+                role,
+                launch,
+                parent=parent,
+                review=review,
+                defer_story=defer_story,
             )
-            if self._enroll(db, enrollment) is not Disposition.INSERTED:
-                raise EffortError("Attempt already belongs to another enrollment")
-            db.execute(
-                "INSERT INTO session_expectations VALUES (?, ?, ?, NULL, NULL)",
-                (str(attempt), str(session), launch.value),
-            )
-            return Expectation(enrollment, launch, None)
+
+    def _expect(
+        self,
+        db,
+        session: UUID,
+        attempt: UUID,
+        role: Role,
+        launch: SourceRef,
+        *,
+        parent: UUID | None = None,
+        review: ReviewBinding | None = None,
+        defer_story: bool = False,
+    ) -> Expectation:
+        selection = db.execute(
+            "SELECT story, epic FROM session_selections WHERE session=?",
+            (str(session),),
+        ).fetchone()
+        if selection is None:
+            raise EffortError("Select a story for this session first")
+        old = db.execute(
+            "SELECT session, launch, native FROM session_expectations WHERE attempt=?",
+            (str(attempt),),
+        ).fetchone()
+        if old is not None:
+            old_session, old_launch, _ = old
+            expected = self._expected(db, session, attempt)
+            enrolled = expected.enrollment
+            if (
+                old_session != str(session)
+                or old_launch != launch.value
+                or enrolled.role != role
+                or (not defer_story and enrolled.parent_attempt_id != parent)
+                or enrolled.review != review
+            ):
+                raise EffortError("Conflicting attempt enrollment")
+            return expected
+        story, epic = (None, None) if defer_story else selection
+        enrollment = Enrollment(
+            self.project_id, session, attempt, role, story, epic, parent, review
+        )
+        if self._enroll(db, enrollment) is not Disposition.INSERTED:
+            raise EffortError("Attempt already belongs to another enrollment")
+        db.execute(
+            "INSERT INTO session_expectations VALUES (?, ?, ?, NULL, NULL)",
+            (str(attempt), str(session), launch.value),
+        )
+        return Expectation(enrollment, launch, None)
 
     def _expected(self, db, session: UUID, attempt: UUID) -> Expectation:
         row = db.execute(

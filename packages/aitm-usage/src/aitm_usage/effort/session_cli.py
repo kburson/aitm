@@ -78,6 +78,23 @@ def add_session_commands(commands: _SubParsersAction) -> None:
     import_batch.add_argument("story", type=int)
     import_batch.add_argument("repository", type=Path)
     import_batch.add_argument("batch", type=Path)
+    watch = commands.add_parser(
+        "session-watch-codex", help="observe one ordinary Codex Desktop composer turn"
+    )
+    watch.add_argument("session", type=UUID)
+    watch.add_argument("thread")
+    watch.add_argument("account")
+    watch.add_argument("rollout_root", type=Path)
+    watch.add_argument("--working-directory", type=Path, default=Path.cwd())
+    watch.add_argument("--codex", default="codex")
+    watch.add_argument("--publish-to", type=Path)
+    watch.add_argument("--writer-actor")
+    watch.add_argument("--admission-seconds", type=int, default=240)
+    retry_watch = commands.add_parser(
+        "session-retry-codex-publication", help="retry an exact frozen composer receipt"
+    )
+    retry_watch.add_argument("session", type=UUID)
+    retry_watch.add_argument("attempt", type=UUID)
     hook = commands.add_parser(
         "session-codex-hook", help="handle one authorized Codex lifecycle event"
     )
@@ -314,6 +331,14 @@ def run_session_command(args: Namespace) -> int:
                     args.repository, store.remote(), store.project_id, entries
                 )
             )
+        case "session-watch-codex":
+            from .session_watch import watch_composer
+
+            return watch_composer(store, args)
+        case "session-retry-codex-publication":
+            from .session_watch import retry_composer_publication
+
+            print(retry_composer_publication(store, args.session, args.attempt))
         case "session-codex-hook":
             return _codex_hook(args, store)
     return 0

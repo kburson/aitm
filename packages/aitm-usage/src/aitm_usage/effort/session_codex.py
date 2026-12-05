@@ -1,7 +1,7 @@
 """Exact local Codex Desktop lifecycle signals and retained turn recovery."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from hashlib import sha256
@@ -31,6 +31,7 @@ from .receipts import (
 from .store import EffortError
 
 _BUILD = "0.171.0-alpha.13.2"
+_DIRECT_CHILD_BUILD = "0.174.0-alpha.17"
 _HOOKS = frozenset(
     {
         "UserPromptSubmit",
@@ -179,14 +180,13 @@ class _DesktopTurn:
         self.requests.append(CodexRequestUsage(self.model, last.tokens()))
 
 
-def _check_metadata(row: dict, thread: str, parent: str | None) -> None:
+def _check_metadata(row: dict, thread: str, parent: str | None) -> str:
     if row.get("type") != "session_meta":
         raise _Invalid()
     metadata = _object(row.get("payload"))
-    if (
-        metadata.get("cli_version") != _BUILD
-        or metadata.get("originator") != "Codex Desktop"
-    ):
+    version = metadata.get("cli_version")
+    allowed = (_BUILD,) if parent is None else (_BUILD, _DIRECT_CHILD_BUILD)
+    if version not in allowed or metadata.get("originator") != "Codex Desktop":
         raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
     if metadata.get("id") != thread or metadata.get("session_id") != (parent or thread):
         raise _Invalid(CaptureGap.WRONG_TURN)
@@ -203,6 +203,11 @@ def _check_metadata(row: dict, thread: str, parent: str | None) -> None:
         spawn = _object(_object(_object(source).get("subagent")).get("thread_spawn"))
         if spawn.get("parent_thread_id") != parent:
             raise _Invalid(CaptureGap.WRONG_TURN)
+        if version == _DIRECT_CHILD_BUILD and (
+            type(spawn.get("depth")) is not int or spawn["depth"] != 1
+        ):
+            raise _Invalid(CaptureGap.WRONG_TURN)
+    return version
 
 
 def _match_start(
@@ -254,18 +259,85 @@ def _retained_bytes(path: Path, max_bytes: int) -> bytes:
     return complete
 
 
+def _direct_child_rows(
+    rows: Iterator[tuple[int, int, dict]],
+    parent: str,
+    root: str | None,
+    wanted: str | None,
+) -> Iterator[tuple[int, int, dict]]:
+    """Discard the copied owner prefix after checking its turn boundaries."""
+    if root is None:
+        raise _Invalid(CaptureGap.WRONG_ATTEMPT)
+    _, _, copied = next(rows, (0, 0, {}))
+    if not copied:
+        raise _Invalid(CaptureGap.MISSING)
+    _check_metadata(copied, parent, None)
+    agent_created = copied["payload"].get("thread_source") == "agent_created_thread"
+    active = None
+    finished: set[str] = set()
+    for offset, end, row in rows:
+        kind = row.get("type")
+        payload = _object(row.get("payload"))
+        event = payload.get("type") if kind == "event_msg" else None
+        if event == "task_started":
+            turn = _id(payload.get("turn_id"))
+            attribution = _object(payload.get("turn_attribution"))
+            direct = attribution.get("parent_turn_id") == root
+            if direct:
+                if (
+                    active is not None
+                    or root not in finished
+                    or (wanted is not None and wanted != turn)
+                    or attribution.get("turn_trigger") != "composer"
+                    or _match_start(payload, turn, root) != (turn, root)
+                ):
+                    raise _Invalid(CaptureGap.WRONG_TURN)
+                yield offset, end, row
+                for entry in rows:
+                    if entry[2].get("type") == "session_meta":
+                        raise _Invalid(CaptureGap.WRONG_TURN)
+                    yield entry
+                return
+            if active is not None or turn in finished:
+                raise _Invalid(CaptureGap.WRONG_TURN)
+            if (
+                agent_created
+                and attribution.get("turn_trigger") == "app_tool_create_thread"
+            ):
+                declared = _id(attribution.get("parent_turn_id"))
+                active = _match_start(payload, turn, declared)
+            else:
+                active = _match_start(
+                    payload, turn, None, agent_created_owner=agent_created
+                )
+            if turn == root and active != (root, root):
+                raise _Invalid(CaptureGap.WRONG_TURN)
+        elif kind == "turn_context" or (isinstance(event, str) and event in _TERMINAL):
+            identity = (payload.get("turn_id"), payload.get("root_turn_id"))
+            if active != identity:
+                raise _Invalid(CaptureGap.WRONG_TURN)
+            if kind != "turn_context":
+                finished.add(identity[0])
+                active = None
+        elif kind in ("session_meta", "token_usage_record"):
+            raise _Invalid(CaptureGap.WRONG_TURN)
+    raise _Invalid(CaptureGap.MISSING)
+
+
 def codex_child_parent_turn(
     *,
     path: Path,
     session_id: str,
     turn_id: str,
     parent_session_id: str,
+    expected_root_turn_id: str | None = None,
     max_bytes: int = 32 * 1024 * 1024,
 ) -> str | None:
     """Read a child callback's exact parent turn from its authorized transcript.
 
     The child file need not be complete. Missing retained start evidence is
     pending; conflicting identity must not be treated as a pending match.
+    The current direct-child format requires a root from the owner evidence.
     """
     try:
         thread, wanted, parent = map(_id, (session_id, turn_id, parent_session_id))
@@ -273,7 +345,13 @@ def codex_child_parent_turn(
             raise _Invalid(CaptureGap.WRONG_TURN)
         rows = _rows(_retained_bytes(path, max_bytes))
         _, _, header = next(rows, (0, 0, {}))
-        _check_metadata(header, thread, parent)
+        if _check_metadata(header, thread, parent) == _DIRECT_CHILD_BUILD:
+            root = (
+                _id(expected_root_turn_id)
+                if expected_root_turn_id is not None
+                else None
+            )
+            rows = _direct_child_rows(rows, parent, root, wanted)
         found = None
         for _, _, row in rows:
             if row.get("type") != "event_msg":
@@ -306,10 +384,15 @@ def _desktop_turn(
     turn_id: str | None,
     parent: str | None,
     parent_turn: str | None,
-) -> tuple[_DesktopTurn, datetime, int, Outcome]:
+    expected_root: str | None,
+) -> tuple[_DesktopTurn, datetime, int, Outcome, str]:
     rows = _rows(evidence)
     _, _, metadata = next(rows, (0, 0, {}))
-    _check_metadata(metadata, thread, parent)
+    version = _check_metadata(metadata, thread, parent)
+    if version == _DIRECT_CHILD_BUILD:
+        if parent_turn != expected_root:
+            raise _Invalid(CaptureGap.WRONG_TURN)
+        rows = _direct_child_rows(rows, parent, expected_root, turn_id)
     agent_created_owner = (
         parent is None
         and turn_id is not None
@@ -363,7 +446,7 @@ def _desktop_turn(
         # A requested reference is durably pending until its exact file and
         # native terminal record reach retained storage.
         raise _Invalid(CaptureGap.MISSING)
-    return finished
+    return (*finished, version)
 
 
 def recover_codex_desktop(
@@ -376,13 +459,15 @@ def recover_codex_desktop(
     turn_id: str | None,
     parent_session_id: str | None = None,
     parent_turn_id: str | None = None,
+    expected_root_turn_id: str | None = None,
     max_bytes: int = 32 * 1024 * 1024,
 ) -> CodexDesktopCapture:
     """Recover one exact turn from a caller-authorized file without a scan.
 
     A child additionally needs its dispatch's parent session and turn. If the
     callback did not supply a verified child turn ID, only one retained direct
-    child turn linked to the recorded parent turn is sufficient.
+    child turn linked to the recorded parent turn is sufficient. The current
+    direct-child format also requires the root from independent owner evidence.
     """
     try:
         thread = _id(session_id)
@@ -404,8 +489,11 @@ def recover_codex_desktop(
         ):
             raise _Invalid(CaptureGap.WRONG_ATTEMPT)
         evidence = _retained_bytes(path, max_bytes)
-        turn, ended, end, outcome = _desktop_turn(
-            evidence, thread, wanted, parent, parent_turn
+        expected_root = (
+            _id(expected_root_turn_id) if expected_root_turn_id is not None else None
+        )
+        turn, ended, end, outcome, version = _desktop_turn(
+            evidence, thread, wanted, parent, parent_turn, expected_root
         )
         coverage = Availability.UNKNOWN
         if turn.requests:
@@ -416,7 +504,7 @@ def recover_codex_desktop(
             )
         native = NativeTurn(
             "codex",
-            _BUILD,
+            version,
             "desktop-subagent" if child else "desktop",
             account,
             pseudonymize("codex-session", thread),

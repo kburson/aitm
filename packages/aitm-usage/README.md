@@ -301,6 +301,22 @@ subcommand below.
   retained terminal callback using `--retry ATTEMPT`. Hook payloads and retry
   commands belong to the local operator. Treat the installed app's hook
   lifecycle trust and dispatch behavior as part of route qualification.
+- `session-watch-codex SESSION THREAD ACCOUNT ROLLOUT_ROOT` arms one ordinary
+  composer turn after `session-select`. Use the owning chat ID for both
+  `SESSION` and `THREAD` and run it from the chat's project directory, or
+  supply `--working-directory`. It resolves one file through read-only
+  `thread/read`. The default executable is `codex` on PATH. Supply
+  `--codex` when the qualified Desktop binary is installed elsewhere.
+  Wait for readiness before submitting the turn. The default admission
+  window is 240 seconds. This optional route currently accepts the qualified
+  retained Desktop owner format. A queued or already active turn is held.
+- Add `--publish-to REPOSITORY --writer-actor LOGIN` to authorize that one
+  turn for the existing planning writer. The observer freezes the sanitized
+  receipt under the original story and verifies it through the publisher.
+  With no publish destination, it settles locally. If publication fails
+  after freezing the receipt, use `session-retry-codex-publication SESSION
+  ATTEMPT` with the attempt printed at readiness. An identical retry leaves
+  the verified publication unchanged.
 - `session-publish SESSION REPOSITORY` publishes the sanitized immutable bytes
   to that project's existing `origin/planning`. When permissions refuse a
   push, use `session-export-batch SESSION STORY` to freeze the sanitized story batch.
