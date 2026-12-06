@@ -229,7 +229,8 @@ function measureValue(parent, value, measure) {
 }
 
 function estimateValue(parent, estimate) {
-  parent.append(element("span", estimate?.agent_hours == null ? unknown : estimate.agent_hours + " h", "amount"));
+  const amount = estimate?.hours ?? estimate?.agent_hours;
+  parent.append(element("span", amount == null ? unknown : amount + " h", "amount"));
   if (estimate) {
     const scope = (estimate.phase ? text(estimate.phase) : "Phase unknown") +
       " · " + (list(estimate.roles).length ? labelList(estimate.roles) : "Roles unknown");
@@ -303,6 +304,53 @@ function contributionDetail(parent, contributions) {
   parent.append(details);
 }
 
+function clockDetails(body, story) {
+  const clock = story.clock;
+  if (!clock) return;
+  const section = element("section", null, "measure");
+  section.dataset.measure = "story-clock";
+  section.append(element("h3", "Story clock"));
+  const facts = element("dl", null, "facts");
+  const estimate = story.estimate;
+  const estimateBasis = estimate?.measure_basis === "clock" ? "clock" : estimate?.measure_basis === "effort" ? "effort" : null;
+  fact(facts, "Estimate", estimate?.hours == null ? unknown : estimate.hours + " h (" + text(estimateBasis) + ")", "clock-estimate");
+  const delta = clock.variance_ms;
+  const variance = delta == null ? unknown : delta === 0 ? "On estimate" : duration(Math.abs(delta)) + (delta < 0 ? " under estimate" : " over estimate");
+  fact(facts, estimateBasis ? (estimateBasis === "clock" ? "Clock variance" : "Effort variance") : "Estimate variance", variance, "variance");
+  fact(facts, "Clock time", duration(clock.measure.milliseconds), "clock-time");
+  fact(facts, "Engaged wall time", duration(clock.engaged_ms), "engaged-wall");
+  fact(facts, "Idle time", clock.engaged_ms == null ? unknown : duration(clock.idle.reduce((sum, idle) => sum + idle.milliseconds, 0)), "idle-time");
+  for (const idle of clock.idle) fact(facts, "Idle · " + labelList(idle.reasons), duration(idle.milliseconds));
+  fact(facts, "Unclassified time", duration(clock.unclassified_ms), "unclassified-time");
+  fact(facts, "Engaged agent-hours", effort(clock.effort_ms ?? story.timing.actual.milliseconds), "engaged-agent-hours");
+  fact(facts, "First start to last release", duration(clock.assignment_elapsed_ms), "assignment-elapsed");
+  fact(facts, "Delivery elapsed", duration(clock.delivery_elapsed_ms), "delivery-elapsed");
+  fact(facts, "Timing coverage", coverages[clock.measure.coverage], "clock-coverage");
+  if (clock.measure.reasons.length) fact(facts, "Timing coverage notes", labelList(clock.measure.reasons));
+  const costLabel = clock.cost.kind === "verified-billed" ? "Verified billed cost" : clock.cost.kind === "estimated" ? "Estimated cost" : "Cost";
+  fact(facts, costLabel, price(clock.cost.priced_usd), "story-clock-cost");
+  fact(facts, "Cost coverage", coverages[clock.cost.coverage], "clock-cost-coverage");
+  section.append(facts);
+  evidenceList(section, clock.measure.evidence, []);
+  evidenceList(section, clock.cost.evidence, clock.cost.gaps);
+  if (clock.windows.length || clock.waits.length) {
+    const timeline = element("details");
+    timeline.append(element("summary", "Assignment and wait timeline"));
+    const entries = element("dl", null, "facts");
+    for (const row of clock.windows) {
+      fact(entries, row.actor + (row.opened_by === "clock-resume" ? " resumed" : " started"), timestamp(row.start_utc));
+      fact(entries, row.actor + " released", timestamp(row.release_utc));
+    }
+    for (const row of clock.waits) {
+      fact(entries, row.actor + " waiting · " + row.reason, timestamp(row.start_utc));
+      fact(entries, row.actor + " wait ended", timestamp(row.end_utc));
+    }
+    timeline.append(entries);
+    section.append(timeline);
+  }
+  body.append(section);
+}
+
 function detailsFor(story) {
   const body = element("div", null, "detail-content");
   const facts = element("dl", null, "facts");
@@ -313,6 +361,7 @@ function detailsFor(story) {
   }
   if (story.descendants.length) fact(facts, "Descendants", story.descendants.map(id => "#" + id).join(", "));
   if (facts.children.length) body.append(facts);
+  clockDetails(body, story);
   body.append(element("h3", "Timing measures"));
   const grid = element("div", null, "measure-grid");
   const measures = [
@@ -330,7 +379,7 @@ function detailsFor(story) {
   for (const [key, label, formatter] of measures) detailMeasure(grid, key, label, story.timing[key], formatter);
   body.append(grid);
   contributionDetail(body, story.timing.contributions);
-  body.append(element("h3", "Cost (API-equivalent USD)"));
+  body.append(element("h3", "Selected usage report (USD)"));
   const costs = element("div", null, "measure-grid");
   detailMeasure(costs, "direct_cost", "Direct Cost", story.cost.direct, price, true);
   detailMeasure(costs, "inclusive_cost", "Inclusive Cost", story.cost.inclusive, price, true);

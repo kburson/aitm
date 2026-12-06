@@ -66,3 +66,9 @@ Use the commands above with these exact planning inputs. Choose a fresh output d
 The historical view includes #111's 2.5 h estimate, 36m 26.725s of partial Actual, and 12m 54s of implementation elapsed. All-phase elapsed and Cost are Unknown for #111. The later view shows #191's separate partial pilot Actual and its Unknown owner wait. Filter by epic #100 or #181 to inspect the corresponding story and epic evidence.
 
 [Qualification evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/001/193/plan/delivery-checklist.md) retains the pinned digests and offline readback.
+
+## Story clock
+
+Open **Timing and evidence** to see the **Story clock** for a story with assignment receipts. Clock time includes the intervals during which an agent was assigned, including blocked time. First start to last release includes time between assignments. Verified delivery elapsed has its own endpoint. Engaged wall time counts parallel work once, and engaged agent-hours add each agent's effort. Idle covers intervals when every occupying agent had an evidenced wait. Unclassified time accounts for coverage gaps within measured windows. Expand the assignment and wait timeline to read the observed pickup, resume, and release boundaries and the waits that overlapped another agent's work.
+
+New `estimate --hours` records use clock hours by default. Use `--basis effort` for a new effort estimate. In a manual planning story record, use `estimate: {"hours": 4}` for a clock estimate. Historical `agent_hours` and `agent-hours` keep their effort basis. The dashboard shows under or over estimate when the estimate and complete actual evidence share a basis and scope. The clock cost view prefers a complete independently verified bill and identifies estimates as such. Timing and cost coverage are shown independently. See the [receipt guide](capture.md) for capture and source evidence.

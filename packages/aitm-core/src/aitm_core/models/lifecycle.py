@@ -119,6 +119,8 @@ class Description(LifecycleFact):
 
 class Estimate(LifecycleFact):
     phase: EstimatePhase
+    # Untagged persisted estimates predate clock-time estimates.
+    basis: Literal["clock", "effort"] = "effort"
     agent_hours: Annotated[float, Field(ge=0, allow_inf_nan=False)]
     size: Text
     priority: Literal["P0", "P1", "P2", "P3"]

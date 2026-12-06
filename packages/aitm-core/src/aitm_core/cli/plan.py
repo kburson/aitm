@@ -41,7 +41,7 @@ from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.workspace import BindingConflict, Workspace
 
 
-def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult:
+def _parse_arguments(route: str, arguments: tuple[str, ...]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog=route, exit_on_error=False)
     parser.add_argument("--story", type=int, required=True)
     if route in ("attempt", "jit"):
@@ -54,6 +54,7 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
     if route == "estimate":
         parser.add_argument("--phase", choices=("refine", "plan", "jit"), required=True)
         parser.add_argument("--hours", type=float, required=True)
+        parser.add_argument("--basis", choices=("clock", "effort"), default="clock")
         parser.add_argument("--size", required=True)
         parser.add_argument("--priority", required=True)
         parser.add_argument("--source", required=True)
@@ -61,7 +62,11 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
     parser.add_argument("--binding", required=True)
     parser.add_argument("--generation", type=int, required=True)
     parser.add_argument("--session", required=True)
-    args = parser.parse_args(arguments)
+    return parser.parse_args(arguments)
+
+
+def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult:
+    args = _parse_arguments(route, arguments)
     scope = StoryRef(story=args.story)
     installation, _ = _active_installation(
         Repository(Path.cwd(), "refs/heads/aitm-plan-probe")
@@ -152,6 +157,7 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                     Estimate(
                         phase=args.phase,
                         agent_hours=args.hours,
+                        basis=args.basis,
                         size=args.size,
                         priority=args.priority,
                     ),
