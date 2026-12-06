@@ -149,3 +149,13 @@ def test_candidate_finalizer_receives_context_without_rebinding_legacy_dispatch(
         registry.register_finalizer(
             "core.related", 2, lambda *_: RelatedWriteSet(read_set=())
         )
+
+
+def test_frozen_finalizer_rejects_noncanonical_base64_that_decodes_to_same_bytes():
+    with pytest.raises(ValueError, match="canonical base64"):
+        FrozenFinalization(
+            kind="core.related",
+            version=2,
+            related_preconditions=(),
+            payload_base64="AB==",
+        )
