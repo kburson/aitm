@@ -184,10 +184,15 @@ def _validate_clock(value: object) -> None:
         ):
             raise ValueError("invalid clock window")
     for item in _array(clock["waits"], "clock waits"):
-        wait = _object(item, "clock wait", "actor reason start_utc end_utc")
-        if not all(
-            isinstance(wait[key], str) for key in ("actor", "reason")
-        ) or not all(_is_utc(wait[key]) for key in ("start_utc", "end_utc")):
+        wait = _object(item, "clock wait", "actor reason start_utc end_utc", "coverage")
+        if (
+            not all(isinstance(wait[key], str) for key in ("actor", "reason"))
+            or wait.get("coverage") not in (None, "complete", "partial", "unknown")
+            or not all(
+                wait[key] is None or _is_utc(wait[key])
+                for key in ("start_utc", "end_utc")
+            )
+        ):
             raise ValueError("invalid clock wait")
     cost = _object(
         clock["cost"],

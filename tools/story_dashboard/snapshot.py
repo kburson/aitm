@@ -210,7 +210,23 @@ def _variance_ms(estimate: Estimate | None, timing: StoryTiming) -> int | None:
         return None
     actual = None
     if estimate.measure_basis == "clock" and timing.clock.coverage == "complete":
-        actual = timing.clock.clock_ms
+        windows = timing.clock.windows
+        matches = (
+            (
+                estimate.phase is None
+                or {row.scope.phase for row in windows} == {estimate.phase}
+            )
+            and (
+                estimate.roles is None
+                or {row.scope.role for row in windows} == set(estimate.roles)
+            )
+            and (
+                estimate.occurred_at is None
+                or estimate.occurred_at <= _stamp(windows[0].start_ms)
+            )
+        )
+        if matches:
+            actual = timing.clock.clock_ms
     elif estimate.measure_basis == "effort" and (
         timing.calibration.eligible
         or estimate.whole_story
@@ -279,12 +295,13 @@ def _clock_payload(
         ],
         "waits": [
             {
-                "actor": scope.actor,
-                "reason": reason,
-                "start_utc": _boundary_utc(start),
-                "end_utc": _boundary_utc(end),
+                "actor": row.scope.actor,
+                "reason": row.reason,
+                "start_utc": _boundary_utc(row.start_ms),
+                "end_utc": _boundary_utc(row.end_ms),
+                "coverage": row.coverage,
             }
-            for scope, (start, end), reason in clock.waits
+            for row in clock.waits
         ],
         "cost": _cost(commit, cost, sources) | {"kind": cost.cost_kind},
     }

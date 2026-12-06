@@ -344,6 +344,7 @@ function clockDetails(body, story) {
     for (const row of clock.waits) {
       fact(entries, row.actor + " waiting · " + row.reason, timestamp(row.start_utc));
       fact(entries, row.actor + " wait ended", timestamp(row.end_utc));
+      if (row.coverage && row.coverage !== "complete") fact(entries, "Wait coverage", coverages[row.coverage]);
     }
     timeline.append(entries);
     section.append(timeline);

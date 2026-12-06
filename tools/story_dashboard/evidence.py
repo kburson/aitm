@@ -101,6 +101,7 @@ class Estimate:
     source: str
     measure_basis: str = "effort"
     whole_story: bool = False
+    occurred_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -282,12 +283,11 @@ def _timing(row, recorded):
         )
     if row["kind"] in CLOCK_BOUNDARIES:
         _check(row.get("turn") is not None, "clock boundary requires a window ID")
-        if row["coverage"] == "complete":
-            release = row["kind"] == "clock-release"
-            _check(
-                (start is None) == release and (end is None) != release,
-                "invalid clock boundary timestamp",
-            )
+        release = row["kind"] == "clock-release"
+        _check(
+            start is None if release else end is None,
+            "invalid clock boundary timestamp",
+        )
     if row["kind"] == "blocked-wait":
         reason = row.get("wait_reason")
         _check(
@@ -727,7 +727,7 @@ def _event(row, story, source):
     )
 
 
-def _estimate(obj, key, source):
+def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
     _check(isinstance(obj, dict), "invalid estimate")
     _check(not ("hours" in obj and key in obj), "ambiguous estimate hours")
     modern = "hours" in obj
@@ -767,6 +767,7 @@ def _estimate(obj, key, source):
         source,
         basis,
         isinstance(scope, dict) and scope.get("measure_scope") == "story",
+        occurred_at,
     )
 
 
@@ -888,7 +889,9 @@ def _facts(git, blobs, as_of, gaps):
                     gaps.append(Gap(story, "invalid-state", row.source))
             elif row.kind == "core.estimate.set":
                 try:
-                    estimates[story] = _estimate(row.data, "agent_hours", row.source)
+                    estimates[story] = _estimate(
+                        row.data, "agent_hours", row.source, occurred_at=row.timestamp
+                    )
                 except ValueError:
                     estimates.pop(story, None)
                     gaps.append(Gap(story, "invalid-estimate", row.source))

@@ -3122,6 +3122,10 @@ tools/story_dashboard/tests/test_timing.py::test_clock_unions_retries_and_waits_
 tools/story_dashboard/tests/test_timing.py::test_clock_retains_released_gap_and_unclassified_observation_time	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::test_clock_keeps_only_closed_windows_when_release_or_actor_scope_is_unknown	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::test_clock_estimate_variance_uses_only_complete_clock_time	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_delivery_requires_the_final_assignment_project_and_attempt	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_never_uses_the_wrong_endpoint_as_a_release	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_variance_requires_matching_scope_and_pre_assignment_estimate	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_retains_open_wait_evidence_without_classifying_idle	fast-unit	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_conflicting_verified_source_digests_hold_report	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_missing_or_mismatched_verification_holds_cost	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_price_coverage_and_decimal_precision_are_independent	local-integration	yes	yes

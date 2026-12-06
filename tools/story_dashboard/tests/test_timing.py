@@ -823,3 +823,101 @@ def test_clock_estimate_variance_uses_only_complete_clock_time():
         result.clock, evidence=replace(result.clock.evidence, coverage="partial")
     )
     assert _variance_ms(estimate, replace(result, clock=incomplete)) is None
+
+
+def test_clock_delivery_requires_the_final_assignment_project_and_attempt():
+    from tools.story_dashboard.attribution import TimingScope
+
+    planning = tree(states={186: "done"}, descendants={186: ()}, as_of=80)
+    boundaries = (
+        observation("pickup", 0, None, turn="assignment", kind="clock-start"),
+        observation("work", 0, 50),
+        observation("release", None, 50, turn="assignment", kind="clock-release"),
+    )
+    wrong_project = replace(
+        observation("other-project", None, 55, kind="workflow-delivered"),
+        scope=TimingScope(186, "other-project", "actor-a", attempt="attempt-a"),
+    )
+    wrong_attempt = observation(
+        "other-attempt", None, 56, attempt="stale", kind="workflow-delivered"
+    )
+    missing = project(planning, *boundaries, wrong_project, wrong_attempt)[186].clock
+    assert missing.delivery_elapsed_ms is None
+
+    proof = observation("deliver", None, 56, kind="workflow-delivered")
+    delivered = project(planning, *boundaries, wrong_project, wrong_attempt, proof)[
+        186
+    ].clock
+    assert delivered.delivery_elapsed_ms == 3_360_000
+    assert any(
+        source.source_ref == "manual:deliver" for source in delivered.evidence.sources
+    )
+
+
+def test_clock_never_uses_the_wrong_endpoint_as_a_release():
+    planning = tree(states={186: "develop"}, descendants={186: ()}, as_of=60)
+    clock = project(
+        planning,
+        observation("pickup", 0, None, turn="assignment", kind="clock-start"),
+        observation(
+            "misoriented-release",
+            30,
+            None,
+            turn="assignment",
+            kind="clock-release",
+            coverage="partial",
+        ),
+    )[186].clock
+
+    assert clock.clock_ms is None
+    assert clock.windows[0].end_ms is None
+
+
+def test_clock_variance_requires_matching_scope_and_pre_assignment_estimate():
+    from tools.story_dashboard.evidence import _estimate
+    from tools.story_dashboard.snapshot import _variance_ms
+
+    planning = tree(states={186: "done"}, descendants={186: ()}, as_of=60)
+    result = project(
+        planning,
+        observation(
+            "pickup", 0, None, phase="plan", turn="assignment", kind="clock-start"
+        ),
+        observation("work", 0, 50, phase="plan"),
+        observation(
+            "release", None, 50, phase="plan", turn="assignment", kind="clock-release"
+        ),
+    )[186]
+    wrong_scope = _estimate(
+        {"hours": 1, "scope": {"phase": "implement"}}, "agent_hours", "events.jsonl:1"
+    )
+    assert _variance_ms(wrong_scope, result) is None
+    later = _estimate(
+        {"hours": 1}, "agent_hours", "events.jsonl:2", occurred_at=stamp(5)
+    )
+    assert _variance_ms(later, result) is None
+
+
+def test_clock_retains_open_wait_evidence_without_classifying_idle():
+    from tools.story_dashboard.render import _validate_clock
+    from tools.story_dashboard.snapshot import _clock_payload
+    from tools.story_dashboard.usage import UsageMeasure
+
+    planning = tree(states={186: "done"}, descendants={186: ()}, as_of=60)
+    result = project(
+        planning,
+        observation("pickup", 0, None, turn="assignment", kind="clock-start"),
+        observation("work", 0, 20),
+        observation("request", 20, None, turn="request", kind="owner-request"),
+        observation("release", None, 30, turn="assignment", kind="clock-release"),
+    )[186]
+    clock = result.clock
+
+    assert clock.idle_by_reason_ms == {}
+    assert clock.unclassified_ms == 600_000
+    assert [(wait.start_ms, wait.end_ms, wait.coverage) for wait in clock.waits] == [
+        (millis(20), None, "partial"),
+    ]
+    assert any(ref.source_ref == "manual:request" for ref in clock.evidence.sources)
+
+    _validate_clock(_clock_payload(planning.commit, result, None, UsageMeasure(), {}))
