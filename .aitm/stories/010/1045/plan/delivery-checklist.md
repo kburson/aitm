@@ -36,3 +36,7 @@ PR #1048 landed as `287a58ffd17428d9b5cfd47f2c7bb4aeacea96cc` with the verified 
 PR #1049 landed as `5012a065a42f07f843e18c07489a741584563a62` with the authenticated tree. [Trunk CI](https://github.com/kburson/aitm/actions/runs/47674090997)
 
 The first corrected expanded Linux report published successfully. It measured all five prior TIA gaps and added one target, bringing the per-file acceptance inventory to 162. [Measurement scope and qualified baseline](../attachments/measurement-scope.md)
+
+## Usage unit coverage slice
+
+[PR #1050](https://github.com/kburson/aitm/pull/1050) adds 744 isolated cases. Independent review passed at head `f17cb4b4009e8322c35cfeb475955f449bf48dfd` and tree `896b45cc53675d8c8dd6f8e80573d5f615128ded`. The reviewer reconciled all 744 node IDs and reran 174 cases in three representative suites. The combined local run of changed test files passed 1,079 tests with one platform skip. The local branch measurements overlaid with the pinned Linux baseline clear the strict threshold on all 35 Usage paths. Canonical, Core, and portability checks passed at the authenticated head. Trusted verification and native admission passed. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47674185574/attempts/1) · [Verifier receipt](../attachments/usage-trusted-ci.json)
