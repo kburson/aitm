@@ -156,6 +156,7 @@ def test_spike_uses_current_deliverable_validation_review_and_archive(context):
         "result": "pass",
         "proof_refs": [digest],
     }
+    unvalidated = raw
     raw = append_events(
         raw,
         request.owner,
@@ -166,15 +167,19 @@ def test_spike_uses_current_deliverable_validation_review_and_archive(context):
         ],
     )
 
-    def check(name, body=raw, content=document):
-        replay = fold(body.splitlines(keepends=True), core_reducers())
+    def check(name, body=raw, content=document, *, with_deliverable=True):
+        state = fold(body.splitlines(keepends=True), core_reducers()).domains[
+            "lifecycle"
+        ]
+        if not with_deliverable:
+            state = state.model_copy(update={"deliverables": {}})
         return evaluate_kind_guard(
             GuardCall(
                 name,
                 1,
                 "onExit",
                 snapshot,
-                replay.domains["lifecycle"],
+                state,
                 request.profile.ordinary_edges[-1],
                 {PATH: body, path: content},
                 request.policy_digest,
@@ -185,6 +190,32 @@ def test_spike_uses_current_deliverable_validation_review_and_archive(context):
 
     candidate = "core.dev.review-candidate-current"
     closeout = "core.closeout.complete"
+    unrelated_validation = append_events(
+        unvalidated,
+        request.owner,
+        1,
+        "another-deliverable-validation",
+        [("core.deliverable.validated", validation | {"deliverable_id": "different"})],
+    )
+    assert (
+        check(candidate, unrelated_validation).code
+        == "deliverable-validation-unavailable"
+    )
+    assert (
+        check(candidate, with_deliverable=False).code
+        == "current-deliverable-unavailable"
+    )
+    mismatched_validation = append_events(
+        unvalidated,
+        request.owner,
+        1,
+        "obsolete-validation",
+        [("core.deliverable.validated", validation | {"check_policy": "0" * 64})],
+    )
+    assert (
+        check(candidate, mismatched_validation).code
+        == "deliverable-validation-stale-or-failed"
+    )
     assert check(candidate).status == "pass"
     assert check(candidate, content=b"Changed").code == "deliverable-content-drifted"
     assert check(closeout).code == "current-deliverable-review-unavailable"
