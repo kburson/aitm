@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "darwin-filesystem",
+    "windows-wheel",
+    "windows-ntfs"
+  ],
+  "id": "aitm-468-pr-1043-native",
+  "landed": "a140ff66a7d87d7f3cd4dad0ff43faf46f8c7c55",
+  "owner": "kburson",
+  "pr": 1043,
+  "registered_at": "2026-12-06T00:44:05Z",
+  "slot": "2026-12-06T00:49:05Z",
+  "story": 468
+}
