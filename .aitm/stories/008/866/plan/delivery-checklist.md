@@ -14,3 +14,7 @@
 Draft [PR #1044](https://github.com/kburson/aitm/pull/1044) against `trunk` at `a140ff66a7d87d7f3cd4dad0ff43faf46f8c7c55`. Head `d24934f559df22b7f5d70d3545a916aaebd4a917` and candidate tree `bd2c81f5f69e96ceb5959b9bf16beff9f254242c`.
 
 Local checks passed 1,950 Core unit tests, 112 dashboard and board tests, changed-path Ruff checks, and a Chrome readback of a pinned synthetic planning tree. The Chrome result showed 4 h estimated, 3 h 30 m clock, 20 m engaged, 3 h 10 m idle, 0.3333 agent-hours, 30 m under estimate, $2.95 from a synthetic verified billing fixture, zero unclassified time, and the exact UTC release timestamp. Added seven isolated unit tests and no integration tests. The pre-change Usage and tooling sweep catalog classified 418 of 3,547 items as integration. That catalog excludes Core.
+
+## Replacement candidate
+
+The independent preliminary review requested changes on the first candidate. The replacement head is `55f1150e006a921f011387bb499e145228f912e9`. Local dashboard and board verification passed 116 tests. The synthetic Chrome readback passed again. [Source findings and rework](../attachments/delivery/pr-1044-source-review.md)
