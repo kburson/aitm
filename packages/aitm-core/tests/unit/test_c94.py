@@ -165,3 +165,22 @@ def test_material_change_requires_peer_acceptance_of_exact_reconciliation():
             evaluate_jit_scope(ACCEPTED, record, ScopeReviews((invalid,))).status
             == "hold"
         )
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"agent_hours": 4.01}, "exceeds four"),
+        ({"dependencies": ("c93", "c93")}, "duplicate dependency"),
+    ],
+)
+def test_plan_entry_rejects_incoherent_leaf_proposals(updates, message):
+    with pytest.raises(ValueError, match=message):
+        PlanEntry.model_validate(PARENT.model_dump() | updates)
+
+
+def test_decomposition_requires_an_entry_to_review():
+    from aitm_core.models.decomposition import DecompositionMap
+
+    with pytest.raises(ValueError, match="requires at least one entry"):
+        DecompositionMap({})

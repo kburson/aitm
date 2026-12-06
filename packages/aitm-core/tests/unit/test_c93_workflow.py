@@ -29,10 +29,12 @@ from tests.support.planning_repository import DiscardRepository
 from tests.unit.test_c72 import DESIGN, PARENT, PLAN, POLICY, STAMP, inputs
 
 
-def story_log(story, source_id, *, parent=None, source_digest=POLICY, plan=None):
+def story_log(
+    story, source_id, *, parent=None, issued=True, source_digest=POLICY, plan=None
+):
     data = {
         "kind": "story",
-        "source_kind": "plan-entry" if parent else "draft",
+        "source_kind": "plan-entry" if parent and issued else "draft",
         "source_id": source_id,
         "source_digest": source_digest,
         "issue": f"example/work#{story}",
@@ -222,4 +224,95 @@ def test_git_store_resolves_all_pickup_bases_and_refuses_stale_or_foreign_proof(
     newer = planning.repository.create_commit(snapshot, changes, "review-new-parent")
     assert evaluate(501, child, newer).status == "hold"
     assert evaluate(501, child, snapshot).status == "current"
+
+    without_issuance = planning.repository.create_commit(
+        snapshot, {graduation_path(child_source): None}, "missing-issuance"
+    )
+    unavailable = evaluate(501, child, without_issuance)
+    assert unavailable.status == "unavailable"
+    assert unavailable.reason == "retained child issuance is unavailable"
+    wrong_issue = issuance.model_copy(
+        update={"issue": IssueRef(issuer=issuer, number=502)}
+    )
+    foreign_issuance = planning.repository.create_commit(
+        snapshot,
+        {graduation_path(child_source): wrong_issue.model_dump_json().encode()},
+        "foreign-issuance",
+    )
+    assert evaluate(501, child, foreign_issuance).status == "hold"
+    wrong_kind = SourceObservation(Baseline(kind="deliverable", snapshot=source))
+    assert evaluate(501, replace(child, source=wrong_kind)).reason == (
+        "wrong baseline kind for child"
+    )
     assert planning.snapshot() == snapshot
+
+
+def test_pickup_admission_holds_for_missing_history_plan_or_wrong_basis():
+    from aitm_core.store.memory_backend import MemoryBackend
+
+    story = 510
+    path = story_event_path(story)
+    source = SourceSnapshot(commit="a" * 40, tree="b" * 40)
+    observed = SourceObservation(Baseline(kind="deliverable", snapshot=source))
+    standalone = StandaloneBasis(POLICY, observed)
+
+    def evaluate(files, basis, number=story):
+        backend = MemoryBackend(files)
+        return evaluate_pickup_basis(
+            backend, backend.snapshot(), PickupBasisRequest(number, POLICY, basis)
+        )
+
+    answer = evaluate({}, standalone)
+    assert (answer.status, answer.reason) == (
+        "unavailable",
+        "story history is unavailable",
+    )
+    wrong = evaluate({path: story_log(511, "draft-511")}, standalone)
+    assert (wrong.status, wrong.reason) == (
+        "hold",
+        "planning snapshot does not identify the requested story",
+    )
+    base = {path: story_log(story, "draft-510")}
+    assert (
+        evaluate(base, EpicBasis(POLICY)).reason == "standalone plan basis is required"
+    )
+    assert evaluate(base, standalone).reason == "current accepted plan is unavailable"
+
+    plan = ".aitm/stories/005/510/plan/pickup.md"
+    raw = (
+        "---\nschema: aitm.doc/v1\nstory: 510\nrole: plan\n"
+        f"source: deliverable:{source.commit}:{source.tree}\n---\nAccepted plan\n"
+    ).encode()
+    acceptance = canonicalize(raw, DocumentSchema())
+    ready = {path: story_log(story, "draft-510", plan=(plan, acceptance)), plan: raw}
+    assert evaluate(ready, standalone).reason == "accepted plan digest changed"
+    basis = replace(standalone, plan_digest=acceptance.canonical_sha256)
+    assert evaluate(ready, basis).reason == "wrong baseline kind for story"
+
+    epic, _ = inputs()
+    pinned = epic.snapshot()
+    parent = story_event_path(PARENT)
+    graph = epic.read(pinned, (DESIGN, PLAN, parent))
+    assert evaluate(graph, basis, PARENT).reason == "epic plan basis is required"
+    ordinary_parent = {parent: story_log(PARENT, "draft-478")}
+    child_history = story_log(
+        story, "draft-510", parent=PARENT, issued=False, plan=(plan, acceptance)
+    )
+    assert evaluate(graph | {path: child_history}, basis).reason == (
+        "epic child requires issued plan entry"
+    )
+    standalone_draft = ordinary_parent | {path: child_history, plan: raw}
+    assert evaluate(standalone_draft, basis).reason == "wrong baseline kind for story"
+
+    source_raw = raw.replace(b"source: deliverable:", b"source: source:")
+    source_acceptance = canonicalize(source_raw, DocumentSchema())
+    revised_history = story_log(
+        story, "draft-510", parent=PARENT, issued=False, plan=(plan, source_acceptance)
+    )
+    observed_source = SourceObservation(Baseline(kind="source", snapshot=source))
+    result = evaluate(
+        ordinary_parent | {path: revised_history, plan: source_raw},
+        StandaloneBasis(source_acceptance.canonical_sha256, observed_source),
+    )
+    assert result.status == "current"
+    assert {read.path for read in result.reads} == {path, plan, parent}

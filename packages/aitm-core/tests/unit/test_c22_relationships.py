@@ -149,3 +149,64 @@ def test_candidate_finalizer_receives_context_without_rebinding_legacy_dispatch(
         registry.register_finalizer(
             "core.related", 2, lambda *_: RelatedWriteSet(read_set=())
         )
+
+
+def test_frozen_finalizer_rejects_noncanonical_base64_that_decodes_to_same_bytes():
+    with pytest.raises(ValueError, match="canonical base64"):
+        FrozenFinalization(
+            kind="core.related",
+            version=2,
+            related_preconditions=(),
+            payload_base64="AB==",
+        )
+
+
+def test_reparenting_rewrites_reciprocal_links_in_all_three_pinned_stories():
+    from types import SimpleNamespace
+
+    from aitm_core.relationships import LinkRequest, StoryGraph, link_changes
+
+    graph = StoryGraph(
+        stories={
+            1: SimpleNamespace(
+                relationships=Relationships(children=(3,)), kind="epic", transitions=()
+            ),
+            2: SimpleNamespace(
+                relationships=Relationships(), kind="epic", transitions=()
+            ),
+            3: SimpleNamespace(
+                relationships=Relationships(parent=1), kind="story", transitions=()
+            ),
+        },
+        states={},
+        logs={},
+    )
+    changes = link_changes(graph, LinkRequest(story=3, other=2, relation="parent"))
+    assert changes == {
+        1: Relationships(),
+        2: Relationships(children=(3,)),
+        3: Relationships(parent=2),
+    }
+    assert graph.stories[3].relationships.parent == 1
+
+    with pytest.raises(GraphConflict, match="selected epic is not the current parent"):
+        link_changes(
+            graph, LinkRequest(story=3, other=2, relation="parent", remove=True)
+        )
+
+    assert link_changes(
+        graph, LinkRequest(story=3, other=1, relation="parent", remove=True)
+    ) == {1: Relationships(), 3: Relationships()}
+
+
+@pytest.mark.parametrize(
+    ("other", "message"), [(1, "itself"), (42, "initialized stories")]
+)
+def test_relationship_admission_rejects_missing_or_reflexive_endpoint(other, message):
+    from aitm_core.relationships import LinkRequest, StoryGraph, link_changes
+
+    with pytest.raises(GraphConflict, match=message):
+        link_changes(
+            StoryGraph(stories={}, states={}, logs={}),
+            LinkRequest(story=1, other=other, relation="blocked-by"),
+        )

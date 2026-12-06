@@ -449,3 +449,118 @@ def test_trip_decision_pins_stopped_custody_and_rejects_contradiction():
     )
     with pytest.raises(ValueError, match="Positive issuance contradicts"):
         decision()
+
+
+@pytest.mark.parametrize(
+    "origin, reason, scope, drop_attempt, message",
+    [
+        (16, " ", "New scope", False, "explicit scope change"),
+        (999, "Reason", "New scope", False, "story is unavailable"),
+        (16, "Reason", "New scope", True, "current unfenced implementation"),
+    ],
+)
+def test_pivot_refuses_missing_scope_story_or_authority(
+    origin, reason, scope, drop_attempt, message
+):
+    profile, graph = make_graph()
+    if drop_attempt:
+        state = graph.states[16]
+        graph.states[16] = replace(
+            state,
+            domains={
+                key: value for key, value in state.domains.items() if key != "attempts"
+            },
+        )
+    owner = OperationOwner(actor=EventActor(kind="human", harness="fixture"))
+    with pytest.raises(ValueError, match=message):
+        pivot(
+            HumanContext(True, False),
+            graph,
+            profile,
+            "enforce",
+            owner,
+            "a" * 64,
+            origin,
+            reason,
+            scope,
+            at=datetime.fromisoformat(STAMP),
+        )
+
+
+@pytest.mark.parametrize("active_child", [True, False])
+@pytest.mark.parametrize("qualified", [True, False])
+def test_pivot_continues_current_child_without_retransitioning_origin(
+    monkeypatch, active_child, qualified
+):
+    from unittest.mock import Mock
+
+    from aitm_core import pivots
+
+    profile, graph = make_graph()
+    origin = graph.stories[16]
+    destination = origin.workflow_state.model_copy(
+        update={"state_id": profile.recovery.scope_pivot}
+    )
+    graph.stories[16] = origin.model_copy(
+        update={
+            "graduation": origin.graduation.model_copy(
+                update={"initial_state": destination}
+            )
+        }
+    )
+    if not active_child:
+        state = graph.states[17]
+        graph.states[17] = replace(
+            state,
+            domains={
+                key: value for key, value in state.domains.items() if key != "attempts"
+            },
+        )
+    monkeypatch.setattr(pivots, "expansion_child", lambda state, attempt: 17)
+    repo, pinned, execution = Mock(), object(), object()
+    admission = Mock(return_value="admitted")
+
+    def stop_attempt(events, number, attempt, reason, category, resolve):
+        assert resolve(number, execution) == ("admitted" if qualified else None)
+        return []
+
+    stop = Mock(side_effect=stop_attempt)
+    monkeypatch.setattr(pivots, "admission_commit", admission)
+    disposition = Mock()
+    emit = Mock(return_value=object())
+    monkeypatch.setattr(pivots, "_stop_rows", stop)
+    monkeypatch.setattr(pivots, "expansion_disposition", disposition)
+    monkeypatch.setattr(pivots, "_operation", emit)
+    owner = OperationOwner(actor=EventActor(kind="human", harness="fixture"))
+    assert (
+        pivot(
+            HumanContext(True, False),
+            graph,
+            profile,
+            "enforce",
+            owner,
+            "a" * 64,
+            16,
+            "New direction",
+            "Smaller scope",
+            "continue",
+            at=datetime.fromisoformat(STAMP),
+            repository=repo if qualified else None,
+            snapshot=pinned if qualified else None,
+        )
+        is emit.return_value
+    )
+    stopped = [row.args[1] for row in stop.call_args_list]
+    assert stopped == ([16, 17] if active_child else [16])
+    assert [row.args for row in admission.call_args_list] == (
+        [(repo, pinned, graph, number, execution) for number in stopped]
+        if qualified
+        else []
+    )
+    assert disposition.call_args.args[2:6] == (16, 17, "enforce", "continue")
+    additions = emit.call_args.args[-1]
+    assert [row[0] for row in additions[16]] == ["core.pivot.recorded"]
+    if active_child:
+        assert [row[0] for row in additions[17]] == ["core.state.changed"]
+    else:
+        assert 17 not in additions

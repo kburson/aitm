@@ -145,3 +145,231 @@ def test_approval_requires_documented_independence_from_every_holder(plan, defec
     kind = TransformationUnavailable if defect == "empty" else TransformationRefused
     with pytest.raises(kind):
         _independence(authority, approval)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ("actor", "reproducible Git identity"),
+        ("strategy", "must bind a reviewed target"),
+        ("literal message", "must bind a reviewed target"),
+        ("author header", "headers are not reproducible"),
+        ("message bytes", "cannot contain NUL"),
+        ("source history", "mapping disagrees with reviewed source"),
+        ("squash construction", "squash has one result"),
+        ("ordered parents", "construction disagrees with ordered result"),
+    ],
+)
+def test_transform_models_reject_inexact_commit_construction(plan, change, message):
+    (body,) = plan.construction
+    inputs = plan.inputs
+    with pytest.raises(ValueError, match=message):
+        if change == "actor":
+            CommitActor(
+                name="bad\nname",
+                email=inputs.committer.email,
+                when=inputs.committer.when,
+            )
+        elif change in ("strategy", "literal message"):
+            TransformInputs.model_validate(
+                inputs.model_dump()
+                | (
+                    {"method": "rebase"}
+                    if change == "strategy"
+                    else {"squash_message": "missing newline"}
+                )
+            )
+        elif change == "author header":
+            CommitConstruction.model_validate(
+                body.model_dump() | {"author": b"bad-header"}
+            )
+        elif change == "message bytes":
+            CommitConstruction.model_validate(
+                body.model_dump() | {"message": b"bad\x00message"}
+            )
+        else:
+            options = plan.model_dump(by_alias=True)
+            if change == "source history":
+                options["mapping"][0]["source"]["tree"] = "9" * 40
+            elif change == "squash construction":
+                options["construction"] = (body, body)
+            else:
+                options["construction"][0]["parent"] = "9" * 40
+            TransformationPlan.model_validate(options)
+
+
+@pytest.mark.parametrize(
+    ("case", "reason"),
+    [
+        ("same base and head", "No reviewed source commits"),
+        ("nonlinear history", "must be a linear history"),
+        ("changed base", "merge base differs"),
+        ("changed tree", "reviewed source tree differs"),
+        ("ambiguous author", "unsupported author or encoding"),
+    ],
+)
+def test_plan_depends_on_literal_linear_history_and_original_author(
+    plan, case, reason, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from aitm_core.delivery import transforms
+
+    original = plan.mapping[-1].source
+    base = plan.inputs.merge_base
+    repo = SimpleNamespace(
+        read_commit_object=lambda _: b"author two\nauthor one\n\nmessage"
+    )
+    parents = (base, "f" * 40) if case == "nonlinear history" else (base,)
+    written = (
+        original.model_copy(update={"tree": "f" * 40})
+        if case == "changed tree"
+        else original
+    )
+    monkeypatch.setattr(transforms, "commit_and_parents", lambda *_: (written, parents))
+    monkeypatch.setattr(
+        transforms,
+        "exact_merge_base",
+        lambda *_: "9" * 40 if case == "changed base" else base,
+    )
+    with pytest.raises(TransformationRefused, match=reason):
+        if case in {"changed base", "changed tree"}:
+            transforms._plan_in_objects(repo, plan.inputs)
+        elif case == "ambiguous author":
+            transforms._original_author(repo, original)
+        else:
+            transforms._linear_source(
+                repo, base if case == "same base and head" else original.commit, base
+            )
+
+
+@pytest.mark.parametrize(
+    ("case", "error", "reason"),
+    [
+        ("changed inputs", TransformationRefused, "strategy, target, base or source"),
+        ("changed reproduction", TransformationRefused, "cannot be reproduced"),
+        ("missing observer", TransformationUnavailable, "approval is unavailable"),
+        ("different result", TransformationRefused, "does not cover the exact plan"),
+        (
+            "git unavailable",
+            TransformationUnavailable,
+            "scratch object store is unavailable",
+        ),
+    ],
+)
+def test_transformation_requires_a_fresh_exact_reproduction_and_observed_approval(
+    plan, case, error, reason, monkeypatch
+):
+    from contextlib import contextmanager
+
+    from aitm_core.delivery import transforms
+
+    repo = object()
+    current = plan.inputs
+    if case == "changed inputs":
+        current = current.model_copy(update={"squash_message": "different request\n"})
+
+    def reproduce(repository, inputs):
+        assert repository is repo and inputs is current
+        return object() if case == "changed reproduction" else plan
+
+    def observe(proposed):
+        assert proposed is plan
+        return ApprovalObservation(
+            plan_digest=plan.digest,
+            expected_result=plan.result.model_copy(update={"commit": "f" * 40}),
+            reviewer=Participant("fixture", "peer", "provider"),
+            proof_refs=("peer:approved",),
+        )
+
+    @contextmanager
+    def unavailable_scratch(repository):
+        assert repository is repo
+        raise OSError("scratch object store is unavailable")
+        yield
+
+    with pytest.raises(error, match=reason):
+        if case == "git unavailable":
+            monkeypatch.setattr(transforms, "_current_target", lambda *_: None)
+            monkeypatch.setattr(transforms, "isolated_objects", unavailable_scratch)
+            transforms.plan_transformation(repo, current)
+        else:
+            monkeypatch.setattr(transforms, "plan_transformation", reproduce)
+            transforms.approve_transformation(
+                repo,
+                current,
+                plan,
+                object(),
+                None if case == "missing observer" else observe,
+            )
+
+
+@pytest.mark.parametrize(
+    ("case", "error", "reason"),
+    [
+        ("changed request", TransformationRefused, "strategy, target, base or source"),
+        ("unreproducible plan", TransformationRefused, "cannot be reproduced"),
+        (
+            "wrong imported tree",
+            TransformationRefused,
+            "disagrees with the approved object",
+        ),
+        ("invalid scratch tree", TransformationRefused, "scratch tree changed"),
+        ("unable to import", TransformationUnavailable, "pack read failed"),
+    ],
+)
+def test_materialization_refuses_unverified_changes_and_preserves_error_category(
+    plan, case, error, reason, monkeypatch
+):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from aitm_core.delivery import transforms
+
+    current = plan.inputs
+    approval = ApprovalObservation(
+        plan_digest=plan.digest,
+        expected_result=plan.result,
+        reviewer=Participant("fixture", "peer", "provider"),
+        proof_refs=("peer:approved",),
+    )
+    approved = ApprovedTransformation(plan=plan, approval=approval)
+    if case == "changed request":
+        current = current.model_copy(update={"squash_message": "changed request\n"})
+    imported = []
+
+    def pack(revision, *, previous_target, reviewed_head):
+        assert (revision, previous_target, reviewed_head) == (
+            plan.result.commit,
+            current.previous_target,
+            current.review.reviewed.head,
+        )
+        if case == "invalid scratch tree":
+            raise transforms.DeliveryTreeError("scratch tree changed")
+        return b"verified pack"
+
+    def import_pack(raw):
+        if case == "unable to import":
+            raise OSError("pack read failed")
+        imported.append(raw)
+
+    repo = SimpleNamespace(import_object_pack=import_pack)
+    scratch = SimpleNamespace(pack_transformation_objects=pack)
+    monkeypatch.setattr(transforms, "_current_target", lambda *_: None)
+    monkeypatch.setattr(transforms, "isolated_objects", lambda _: nullcontext(scratch))
+    monkeypatch.setattr(
+        transforms,
+        "_plan_in_objects",
+        lambda *_: object() if case == "unreproducible plan" else plan,
+    )
+    monkeypatch.setattr(
+        transforms,
+        "commit_and_parents",
+        lambda *_: (
+            plan.result.model_copy(update={"tree": "9" * 40}),
+            (current.previous_target,),
+        ),
+    )
+    with pytest.raises(error, match=reason):
+        transforms.materialize_transformation(repo, current, approved)
+    assert imported == ([b"verified pack"] if case == "wrong imported tree" else [])

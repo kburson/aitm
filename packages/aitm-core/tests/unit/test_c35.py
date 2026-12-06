@@ -261,3 +261,29 @@ def test_weaker_capability_never_reaches_workspace_or_process(monkeypatch):
     result = run.run_verification(None, 16, "binding-1", 1, "test-session")
     assert result.local == LocalOutcome.UNAVAILABLE
     assert result.pending == ("lane-probe",)
+
+
+def test_contained_lane_import_refuses_absent_module_but_propagates_missing_dependency(
+    monkeypatch,
+):
+    from aitm_core.verification import lanes
+
+    module = "aitm_core.verification.containment_linux"
+
+    def missing(name):
+        assert name == module
+        raise ModuleNotFoundError(name=name)
+
+    monkeypatch.setattr(lanes, "import_module", missing)
+    lane = select_lane("contained", "linux")
+    assert lane.probe().assurance is None
+    with pytest.raises(ValueError, match="unavailable on linux"):
+        lane.command(None)
+
+    def missing_dependency(_):
+        raise ModuleNotFoundError(name="dependency")
+
+    monkeypatch.setattr(lanes, "import_module", missing_dependency)
+    with pytest.raises(ModuleNotFoundError, match="^$") as error:
+        select_lane("contained", "linux")
+    assert error.value.name == "dependency"
