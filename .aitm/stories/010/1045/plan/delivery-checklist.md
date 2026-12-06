@@ -18,3 +18,5 @@ Landed [PR #1046](https://github.com/kburson/aitm/pull/1046) at `d80e1b100545f59
 ## Coverage reporting slice
 
 [PR #1047](https://github.com/kburson/aitm/pull/1047) measures the complete CI, board-sync, dashboard and Core tooling suites. Independent source and gate review passed at `60e7f3fded29e9559e3673bf3e03766defa383a6`. The trusted verifier authenticated tested merge `571d00960e592a53e7f280597681ed1d38750f84` and tree `79365df15d18a1d31b4f64ef43a8256e349170e5`. Native admission passed. Coverage-publishing verification requires the post-merge trunk run. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47671554296/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47671554229/attempts/1) · [Verifier receipt](../attachments/reporting-trusted-ci.json)
+
+Landed PR #1047 as `ec11bc68f031dbd4e0f3d09f557ba84eef30a6be`. Remote ancestry and tree match the authenticated candidate. [Trunk CI](https://github.com/kburson/aitm/actions/runs/47672132967)
