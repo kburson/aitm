@@ -329,3 +329,100 @@ def test_native_capture_times_out_and_reaps_direct_child(tmp_path):
     assert result.process.returncode is not None
     assert result.process.descendants is effort_capture.DescendantState.UNKNOWN
     assert result.stdout == result.stderr == b""
+
+
+@pytest.mark.parametrize(
+    "options,message",
+    [
+        ({"stdout_bytes": 0}, "positive byte limit"),
+        ({"timeout_seconds": float("inf")}, "positive finite timeout"),
+    ],
+)
+def test_capture_rejects_limits_that_cannot_bound_work(options, message):
+    with pytest.raises(ValueError, match=message):
+        effort_capture.CaptureLimits(**options)
+
+
+@pytest.mark.parametrize(
+    "argv,cwd,message",
+    [
+        (("runner",), Path("/fixture"), "absolute path"),
+        (("/runner",), Path("fixture"), "absolute harness working directory"),
+    ],
+)
+def test_capture_refuses_unbound_command_paths(argv, cwd, message):
+    with pytest.raises(ValueError, match=message):
+        effort_capture.HarnessCommand(argv, cwd)
+
+
+@pytest.mark.parametrize(
+    "mutation,expected",
+    [
+        ("attempt", effort_capture.CaptureGap.WRONG_ATTEMPT),
+        ("outcome", effort_capture.CaptureGap.MALFORMED),
+    ],
+)
+def test_capture_discards_provider_evidence_for_the_wrong_assignment(
+    mutation, expected
+):
+    mismatch = FixtureAdapter().decode(
+        ENROLLMENT, b'{"terminal":"completed","tokens":3}'
+    )
+    if mutation == "attempt":
+        mismatch = replace(
+            mismatch, receipt=replace(mismatch.receipt, attempt_id=UUID(int=8))
+        )
+    else:
+        mismatch = replace(mismatch, outcome=Outcome.FAILED)
+    adapter = Mock()
+    adapter.recover.return_value = mismatch
+    result = effort_capture.recover(
+        adapter, enrollment=ENROLLMENT, expected_turn=TURN, evidence=BytesIO(b"fixture")
+    )
+    assert result.receipt is None
+    assert result.gap is expected
+
+
+@pytest.mark.parametrize("read_effect", [None, b"", OSError("owned stream closed")])
+def test_capture_skips_adapter_when_bound_evidence_is_missing(read_effect):
+    stream = Mock()
+    if isinstance(read_effect, OSError):
+        stream.read.side_effect = read_effect
+    else:
+        stream.read.return_value = read_effect
+    adapter = Mock()
+    result = effort_capture.recover(
+        adapter, enrollment=ENROLLMENT, expected_turn=TURN, evidence=stream
+    )
+    assert result.gap is effort_capture.CaptureGap.MISSING
+    adapter.recover.assert_not_called()
+
+
+def test_explicit_launcher_failure_never_reports_an_observed_turn():
+    result = captured_process(
+        b'{"terminal":"completed","tokens":12}\n',
+        state=effort_capture.ProcessState.LAUNCH_FAILED,
+    )
+    assert result.process.state is effort_capture.ProcessState.LAUNCH_FAILED
+    assert result.observation.receipt is None
+    assert result.observation.gap is effort_capture.CaptureGap.MISSING
+
+
+def test_native_runner_maps_process_launch_refusal(monkeypatch):
+    async def refused(*args, **kwargs):
+        raise FileNotFoundError("selected command")
+
+    monkeypatch.setattr(asyncio.BaseEventLoop, "subprocess_exec", refused)
+    result = asyncio.run(
+        effort_capture.NativeProcessCapture().run(
+            effort_capture.HarnessCommand(("/fixture/command",), Path("/fixture")),
+            effort_capture.CaptureLimits(),
+        )
+    )
+    assert result == effort_capture.CapturedStreams(
+        effort_capture.ProcessStatus(
+            effort_capture.ProcessState.LAUNCH_FAILED,
+            None,
+            effort_capture.DescendantState.NOT_STARTED,
+        )
+    )
