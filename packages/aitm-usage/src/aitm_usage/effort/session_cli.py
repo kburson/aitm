@@ -187,7 +187,8 @@ def _canonical(value: object) -> bytes:
 
 def _batch(store: SessionStore, session: UUID, story: int) -> bytes:
     rows = [
-        validate_public_receipt(payload) for payload in store.public_receipts(session)
+        validate_public_receipt(payload)
+        for payload in store.public_receipts(session, include_managed=False)
     ]
     return _canonical(
         {
@@ -213,7 +214,15 @@ def _read_batch(path: Path, store: SessionStore, story: int):
         or data != _canonical(value)
     ):
         raise EffortError("Invalid frozen session publication batch")
-    return _entries((_canonical(row) for row in value["receipts"]), story=story)
+    entries = _entries((_canonical(row) for row in value["receipts"]), story=story)
+    managed = store.managed_closeout_references()
+    if any(
+        validate_public_receipt(entry.data)["attempt"] in managed for entry in entries
+    ):
+        raise EffortError(
+            "Managed Desktop receipts require the exact authorized closeout"
+        )
+    return entries
 
 
 def _codex_hook(args: Namespace, store: SessionStore) -> int:
@@ -450,7 +459,9 @@ def run_session_command(args: Namespace) -> int:
             entries = (
                 _read_batch(args.batch, store, args.story)
                 if args.command == "session-publish-batch"
-                else _entries(store.public_receipts(args.session))
+                else _entries(
+                    store.public_receipts(args.session, include_managed=False)
+                )
             )
             print(
                 publish_receipts(

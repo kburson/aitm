@@ -326,6 +326,10 @@ subcommand below.
   `session-retry-codex-publication SESSION ATTEMPT` retries the same bytes.
   If input arrives during the initial write, the verified receipt remains
   registered and `session-status` reports `published-idle-unverified`.
+  When local confirmation was lost and the chat is no longer idle, the retry
+  can confirm an existing protected receipt without pushing a new one.
+  Managed composer and supervised-child receipts use exact closeout
+  authorization. They are excluded from legacy bulk publishing and export.
 - `session-recover-codex SESSION ATTEMPT` reopens the exact bound turn after
   worker loss or restart. It checks the project, file identity and readiness
   bytes again. A status of 3 means binding, terminal or authorized cohort

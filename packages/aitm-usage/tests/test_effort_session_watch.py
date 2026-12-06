@@ -18,7 +18,7 @@ def test_composer_admission_excludes_preexisting_and_queued_turns():
         find_composer_start([prior], [current])
 
 
-@pytest.mark.parametrize("late_input", [None, "before", "during"])
+@pytest.mark.parametrize("late_input", [None, "before", "during", "lost-confirmation"])
 def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     tmp_path, monkeypatch, late_input
 ):
@@ -35,6 +35,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     )
 
     from aitm_usage.effort.session import SessionStore, validate_public_receipt
+    from aitm_usage.effort.session_cli import _batch, _canonical, _read_batch
     from aitm_usage.effort.session_codex import recover_codex_desktop
     from aitm_usage.effort.session_codex_child import expect_supervised_child
     from aitm_usage.effort.session_watch import (
@@ -87,7 +88,7 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
             store.select(session, 1042, remote)
         if read_count == 5:
             return identity, initial + transcript_bytes(records[:-1])
-        if late_input == "during" and dispatched:
+        if late_input in ("during", "lost-confirmation") and dispatched:
             return identity, completed + transcript_bytes(
                 [frame("response_item", role="user")]
             )
@@ -95,14 +96,21 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
 
     dispatched = []
 
-    def publish(repository, candidate_remote, project_id, entries, *, git):
+    def publish(
+        repository, candidate_remote, project_id, entries, *, git, allow_write=True
+    ):
         assert (repository, candidate_remote, project_id) == (
             project,
             remote,
             store.project_id,
         )
         (entry,) = entries
+        if not allow_write:
+            assert late_input == "lost-confirmation" and dispatched == [entry.data]
+            return "f" * 40
         dispatched.append(entry.data)
+        if late_input == "lost-confirmation":
+            raise InterruptedError("accepted before local confirmation")
         assert validate_public_receipt(entry.data)["story"] == 468
         return "f" * 40
 
@@ -137,6 +145,21 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
         with pytest.raises(ValueError, match="after the bound terminal"):
             recover_composer(recovered, session, UUID(attempt), "codex")
         assert recovered.public_receipts(session) and not dispatched
+        assert not recovered.public_receipts(session, include_managed=False)
+        return
+    if late_input == "lost-confirmation":
+        with pytest.raises(InterruptedError, match="before local confirmation"):
+            recover_composer(recovered, session, UUID(attempt), "codex")
+        assert retry_composer_publication(recovered, session, UUID(attempt)) == "f" * 40
+        with recovered._transaction() as db:
+            (raw,) = db.execute(
+                "SELECT payload FROM session_codex_watch WHERE attempt=?", (attempt,)
+            ).fetchone()
+        import json
+
+        retained = json.loads(raw)
+        assert retained["confirmed_tip"] == "f" * 40
+        assert retained["initial_idle_verified"] is False
         return
     assert recover_composer(recovered, session, UUID(attempt), "codex") == 0
     assert composer_publication_status(recovered, session) == {
@@ -170,6 +193,23 @@ def test_composer_watcher_freezes_one_receipt_on_the_original_story(
     assert retry_composer_publication(recovered, session, UUID(attempt)) == "f" * 40
     assert dispatched[0] == dispatched[1] == dispatched[3]
     assert dispatched[2] == dispatched[4] != dispatched[0]
+    assert not recovered.public_receipts(session, include_managed=False)
+    import json
+
+    assert json.loads(_batch(recovered, session, 468))["receipts"] == []
+    batch = project / "managed.json"
+    batch.write_bytes(
+        _canonical(
+            {
+                "schema": "aitm.session-batch/v1",
+                "project": str(recovered.project_id),
+                "story": 468,
+                "receipts": [validate_public_receipt(dispatched[0])],
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="exact authorized closeout"):
+        _read_batch(batch, recovered, 468)
 
 
 def test_composer_idle_guard_rejects_a_later_prompt():
@@ -301,10 +341,8 @@ def test_supervised_child_requires_the_original_owner_dispatch(tmp_path, monkeyp
     assert store.public_receipts(owner) == (receipt,)
 
 
-@pytest.mark.parametrize("old_worker_first", [True, False])
-def test_verified_reselection_preserves_the_old_complete_start(
-    tmp_path, old_worker_first
-):
+@pytest.mark.parametrize("order", ["old-first", "new-first", "plain-intermediary"])
+def test_verified_reselection_preserves_the_old_complete_start(tmp_path, order):
     from hashlib import sha256
     from time import time
     from uuid import UUID, uuid4
@@ -338,6 +376,8 @@ def test_verified_reselection_preserves_the_old_complete_start(
     first = store.reference("launch", str(old))
     next_launch = store.reference("launch", str(new))
     _record_intent(store, session, old, intent, launch=first)
+    if order == "plain-intermediary":
+        store.select(session, 1041, remote)
     complete = initial + transcript_bytes([turn()[0]])
     path.write_bytes(complete)
     next_intent = {
@@ -345,6 +385,7 @@ def test_verified_reselection_preserves_the_old_complete_start(
         "offset": len(complete),
         "prefix_sha256": sha256(complete).hexdigest(),
     }
+    next_intent.pop("generation")
     native = NativeTurn(
         "codex",
         "0.171.0-alpha.13.2",
@@ -364,12 +405,17 @@ def test_verified_reselection_preserves_the_old_complete_start(
             intent | {"turn": TURN, "start_offset": len(initial)},
         )
 
-    if old_worker_first:
+    if order == "old-first":
         bind()
     _record_intent(
         store, session, new, next_intent, launch=next_launch, selection=(1042, None)
     )
-    if not old_worker_first:
+    if order == "plain-intermediary":
+        with pytest.raises(ValueError, match="ambiguous"):
+            bind()
+        assert store.expected(session, old).native is None
+        return
+    if order == "new-first":
         bind()
     assert store.expected(session, old).native == native
     assert store.expected(session, old).enrollment.story == 468

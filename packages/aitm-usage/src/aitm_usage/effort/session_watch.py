@@ -249,6 +249,7 @@ def _record_intent(
             _update_intent(db, session, attempt, intent)
         else:
             generation = store._selection_generation(db, session)
+            superseded_generation = generation
             if intent.get("generation", generation) != generation:
                 raise EffortError("Codex story selection changed before readiness")
             if selection is not None:
@@ -276,6 +277,7 @@ def _record_intent(
                     )
                 if (
                     selection is not None
+                    and earlier.get("generation", 0) == superseded_generation
                     and not earlier.get("turn")
                     and "retired_offset" not in earlier
                 ):
@@ -291,6 +293,7 @@ def _record_intent(
                         _update_intent(db, session, UUID(earlier_attempt), earlier)
             intent["generation"] = generation
             expected = store._expect(db, session, attempt, Role.ORCHESTRATOR, launch)
+            store._manage_closeout(db, attempt)
             intent["story"] = expected.enrollment.story
             db.execute(
                 "INSERT INTO session_codex_watch VALUES (?, ?, ?, ?)",
@@ -425,14 +428,18 @@ def retry_composer_publication(
     if not batches or intent["remote"] != store.remote():
         raise EffortError("No frozen composer receipt for this planning remote")
     initial = not intent.get("first_confirmed_tip") and not intent.get("confirmed_tip")
+    idle_before_write = True
     if initial:
-        _require_idle_tail(_bound_evidence(intent)[1], intent["turn"])
+        try:
+            _require_idle_tail(_bound_evidence(intent)[1], intent["turn"])
+        except (ValueError, OSError):
+            idle_before_write = False
     cohort = set(intent.get("cohort", [store.public_attempt(attempt)]))
     repository = Path(intent["repository"])
     git = _writer(repository, intent["remote"], intent["actor"])
     seen = set()
     tip = None
-    for batch in batches:
+    for index, batch in enumerate(batches):
         entries = []
         for payload in batch:
             data = payload.encode()
@@ -452,11 +459,21 @@ def retry_composer_publication(
                     receipt["story"], receipt["identity"], receipt["revision"], data
                 )
             )
-        tip = publish_receipts(
-            repository, intent["remote"], store.project_id, entries, git=git
-        )
+        if index == 0 and not idle_before_write:
+            tip = publish_receipts(
+                repository,
+                intent["remote"],
+                store.project_id,
+                entries,
+                git=git,
+                allow_write=False,
+            )
+        else:
+            tip = publish_receipts(
+                repository, intent["remote"], store.project_id, entries, git=git
+            )
     idle_verified = False
-    if initial:
+    if initial and idle_before_write:
         try:
             _require_idle_tail(_bound_evidence(intent)[1], intent["turn"])
             idle_verified = True

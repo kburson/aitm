@@ -25,7 +25,9 @@ def expect_supervised_child(
     if owner.enrollment.role is not Role.ORCHESTRATOR or owner.native is None:
         raise EffortError("Codex child dispatch requires an independently bound owner")
     reference = store.reference("launch", launch)
-    store.expect(session, attempt, Role.WORKER, reference, defer_story=True)
+    with store._transaction(write=True) as db:
+        store._expect(db, session, attempt, Role.WORKER, reference, defer_story=True)
+        store._manage_closeout(db, attempt)
     store.attach_parent(session, attempt, parent)
 
 

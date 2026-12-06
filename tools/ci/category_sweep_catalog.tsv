@@ -527,8 +527,6 @@ packages/aitm-usage/tests/test_effort_session_watch.py::test_restart_accepts_onl
 packages/aitm-usage/tests/test_effort_session_watch.py::test_restart_accepts_only_a_fresh_successful_resume[method=thread/resume errorCode=timeout hadPending=true-False]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_story_reselection_before_binding_holds_the_expired_selection	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_supervised_child_requires_the_original_owner_dispatch	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[True]	fast-unit	yes	yes
-packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[False]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_file_change_before_durable_readiness_holds_the_slot	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_watcher_freezes_one_receipt_on_the_original_story[None]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_watcher_freezes_one_receipt_on_the_original_story[before]	fast-unit	yes	yes
@@ -3447,6 +3445,11 @@ tools/ci/tests/test_github_transport.py::test_sweep_original_attempt_distinguish
 tools/ci/tests/test_github_transport.py::test_sweep_refuses_wrong_repo_target_and_unconfirmed_update	fast-unit	yes	yes
 packages/aitm-usage/tests/test_client_runtime.py::test_native_client_launch_preserves_callback_stream_and_reaps	systems-integration	yes	yes
 packages/aitm-usage/tests/test_effort_session.py::test_native_session_store_reopens_exact_retained_callback	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_composer_watcher_freezes_one_receipt_on_the_original_story[lost-confirmation]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[old-first]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[new-first]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch.py::test_verified_reselection_preserves_the_old_complete_start[plain-intermediary]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_publication.py::test_read_only_replay_confirms_existing_receipt_and_cannot_create_one	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_sends_only_the_existing_event_after_exact_identity	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_rejects_wrong_context_or_missing_explicit_token[GITHUB_ACTIONS-false]	fast-unit	yes	yes
 tools/ci/tests/test_planning_relay.py::test_relay_rejects_wrong_context_or_missing_explicit_token[GITHUB_EVENT_NAME-pull_request]	fast-unit	yes	yes

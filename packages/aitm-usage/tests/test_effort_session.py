@@ -520,8 +520,8 @@ def test_frozen_batch_survives_story_and_revision_changes():
     first = receipt()
     rows = (first.data,)
 
-    def public_receipts(session):
-        assert session == SESSION
+    def public_receipts(session, *, include_managed):
+        assert session == SESSION and include_managed is False
         return rows
 
     store = SimpleNamespace(
@@ -534,7 +534,9 @@ def test_frozen_batch_survives_story_and_revision_changes():
     )
     assert _batch(store, SESSION, 457) != frozen
     handoff = SimpleNamespace(open=lambda mode: BytesIO(frozen))
-    other_writer = SimpleNamespace(project_id=publication_project)
+    other_writer = SimpleNamespace(
+        project_id=publication_project, managed_closeout_references=set
+    )
     (entry,) = _read_batch(handoff, other_writer, 457)
     assert entry.revision == 1
     assert entry.data == rows[0]

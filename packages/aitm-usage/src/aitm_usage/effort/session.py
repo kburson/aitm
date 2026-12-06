@@ -77,6 +77,9 @@ _STATEMENTS = (
         session TEXT NOT NULL REFERENCES session_selections(session),
         launch TEXT NOT NULL, native TEXT, observation TEXT UNIQUE
     )""",
+    """CREATE TABLE IF NOT EXISTS session_exact_closeout_attempts (
+        attempt TEXT PRIMARY KEY REFERENCES session_expectations(attempt)
+    )""",
     """CREATE TABLE IF NOT EXISTS session_parent_links (
         child TEXT PRIMARY KEY REFERENCES session_expectations(attempt),
         parent TEXT NOT NULL REFERENCES session_expectations(attempt)
@@ -720,8 +723,41 @@ class SessionStore(EffortStore):
                     states[UUID(attempt)] = state
             return states, unresolved
 
-    def public_receipts(self, session: UUID) -> tuple[bytes, ...]:
+    @staticmethod
+    def _manage_closeout(db, attempt: UUID) -> None:
+        db.execute(
+            "INSERT OR IGNORE INTO session_exact_closeout_attempts VALUES (?)",
+            (str(attempt),),
+        )
+
+    @staticmethod
+    def _managed_closeout_attempts(db) -> set[str]:
+        attempts = {
+            row[0]
+            for row in db.execute("SELECT attempt FROM session_exact_closeout_attempts")
+        }
+        # Earlier Desktop candidates persisted these same attempts in their native tables.
+        for table in ("session_codex_watch", "session_codex_child_sources"):
+            if db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+            ).fetchone():
+                attempts.update(
+                    row[0] for row in db.execute(f"SELECT attempt FROM {table}")
+                )
+        return attempts
+
+    def managed_closeout_references(self) -> set[str]:
         with self._transaction() as db:
+            return {
+                self.public_attempt(UUID(attempt))
+                for attempt in self._managed_closeout_attempts(db)
+            }
+
+    def public_receipts(
+        self, session: UUID, *, include_managed: bool = True
+    ) -> tuple[bytes, ...]:
+        with self._transaction() as db:
+            excluded = set() if include_managed else self._managed_closeout_attempts(db)
             results = []
             previous = {}
             story_scopes = (UsageScope.BOUNDED, UsageScope.INCLUSIVE)
@@ -744,6 +780,8 @@ class SessionStore(EffortStore):
                 (str(session),),
             ):
                 native = UsageReceipt.from_json(payload)
+                if str(native.attempt_id) in excluded:
+                    continue
                 assignment = _decode(enrollment, Enrollment)
                 rate = (
                     None
