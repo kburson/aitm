@@ -362,3 +362,120 @@ def test_plan_admission_checks_current_design_refinement_and_selected_capacity(c
         evaluate(selected, lambda call: GuardDecision("blocked", "pool-full")).code
         == "pool-full"
     )
+
+
+def test_dependency_guard_pins_evidence_and_rejects_an_unrelated_story(context):
+    from aitm_core.machine.guards import GuardCall, _dependencies
+    from aitm_core.models.operations import story_event_path
+    from tests.unit.test_c31 import make_graph
+
+    _, graph = make_graph()
+    story = replay(context).domains["lifecycle"]
+    story = story.model_copy(
+        update={
+            "relationships": story.relationships.model_copy(
+                update={"blocked_by": (16,)}
+            )
+        }
+    )
+    path = story_event_path(16)
+    call = GuardCall(
+        "core.plan.admission-ready",
+        1,
+        "onEnter",
+        context.backend.snapshot(),
+        story,
+        context.profile.ordinary_edges[0],
+        {},
+        context.policy_digest,
+    )
+    assert _dependencies(call) == GuardDecision(
+        "unavailable", "dependency-evidence-missing", "16"
+    )
+    assert _dependencies(replace(call, blobs=graph.logs)) == GuardDecision(
+        "blocked", "dependency-delivery-unverified", "16"
+    )
+    with pytest.raises(ValueError, match="dependency history identifies another story"):
+        _dependencies(replace(call, blobs={path: graph.logs[story_event_path(17)]}))
+
+
+def test_binding_and_exit_guards_confer_only_an_installed_providers_result(context):
+    from unittest.mock import Mock
+
+    from aitm_core.machine.guards import GuardCall, ImplementationBinding, core_guard
+    from aitm_core.models.attempts import SourceSnapshot
+
+    story = replay(context).domains["lifecycle"]
+    call = GuardCall(
+        "core.dev.binding-ready",
+        1,
+        "prepare",
+        context.backend.snapshot(),
+        story,
+        context.profile.ordinary_edges[0],
+        {},
+        context.policy_digest,
+    )
+    proof = ImplementationBinding(
+        call.snapshot,
+        1,
+        "fresh",
+        1,
+        "topic",
+        SourceSnapshot(commit="a" * 40, tree="b" * 40),
+        story.graduation.delivery_target,
+        "fixture-attempt",
+    )
+    binding = Mock(side_effect=[None, proof])
+    ports = dict(
+        leaf_hours=4,
+        kind_requirements=None,
+        story_exit_guards=None,
+        implementation_binding=binding,
+    )
+    assert core_guard(call, **ports).status == "unavailable"
+    assert core_guard(call, **ports).binding == proof
+    exit_guard = Mock(return_value=GuardDecision("blocked", "proof-stale"))
+    exit_call = replace(call, identifier="core.closeout.complete")
+    ports["story_exit_guards"] = exit_guard
+    assert core_guard(exit_call, **ports) == exit_guard.return_value
+    exit_guard.assert_called_once_with(exit_call)
+
+
+def test_description_and_optional_guard_ports_fail_closed(context):
+    from aitm_core.machine.guards import GuardCall, core_guard
+    from aitm_core.models.lifecycle import Description
+
+    story = replay(context).domains["lifecycle"]
+    call = GuardCall(
+        "core.story.description-complete",
+        1,
+        "onEnter",
+        context.backend.snapshot(),
+        story,
+        context.profile.ordinary_edges[0],
+        {},
+        context.policy_digest,
+    )
+    ports = dict(leaf_hours=4, kind_requirements=None, story_exit_guards=None)
+    assert core_guard(call, **ports).status == "blocked"
+    description = Description.model_validate(
+        {
+            "title": "Deliver",
+            "as": "Maintainer",
+            "want": "Proof",
+            "so_that": "Known",
+            "scope": "Current",
+            "content_hash": "f" * 64,
+        }
+    )
+    complete = story.model_copy(update={"description": description})
+    assert core_guard(replace(call, story=complete), **ports).status == "pass"
+    for identifier in (
+        "core.plan.pickup-basis-current",
+        "core.dev.binding-ready",
+        "core.story.unregistered",
+    ):
+        assert core_guard(
+            replace(call, identifier=identifier), **ports
+        ) == GuardDecision("unavailable", "qualified-provider-unavailable", identifier)
