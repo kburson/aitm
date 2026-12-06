@@ -1,8 +1,8 @@
 # #1045 delivery checklist
 
 - [x] Accept independent design and plan check. Initial trunk `7edfa1c103daff45a568c8cbceed817df5e5fa8c`. Native admission reports empty hold, infrastructure, and queue.
-- [ ] Isolate TIA selector policy. Hold stable node identities, run existing API contract witnesses, and record the full-suite ratio using reconciled candidate collection and audit classifications.
-- [ ] Publish a first-slice PR and verify exact candidate gates and landed tree. Keep #1045 open.
+- [x] Isolate TIA selector policy. Hold stable node identities, run existing API contract witnesses, and record the full-suite ratio using reconciled candidate collection and audit classifications.
+- [x] Publish a first-slice PR and verify exact candidate gates and landed tree. Keep #1045 open.
 - [ ] Verify the pinned 161-file baseline, then cover Core, Usage, and tooling in reviewed slices. Track line, branch and measurement gaps by path. Protect external API witnesses and the suite-level cap.
 - [ ] Reproduce the final Linux report and verify both applicable metrics are above 90% for every target. Verify the aggregate integration share at or below 8%.
 - [ ] Capture retrospective, linked PR and Agent Cost evidence. Verify closed issue and Done board status.
@@ -12,3 +12,5 @@
 [PR #1046](https://github.com/kburson/aitm/pull/1046) moves 38 TIA selection cases to injected snapshots and preserves their node IDs and assertions. The tested candidate is `52dbac3878f1689b761990af9a46a2ebdef2a03f`. The local audit denied file, subprocess and socket effects in all 38 converted test calls. All 53 selection cases and the 120 targeted TIA and coverage cases passed. The 3,546 Darwin collection IDs match the catalog. [Inventory reconciliation](../attachments/tia-isolation-inventory.json) yields 430 / 5,602, or 7.68%. Preliminary independent source and catalog review passed. Hosted candidate verification and merge are pending. Coverage work is evaluating the same pinned 161-file baseline in separate component worktrees.
 
 Exact hosted source and gate-control disposition **Pass**. Independent readback matched head, base, synthetic merge parents, tree and both hosted runs. Repository trusted verifier passed on the same tree. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47670096449/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47670096451/attempts/1) · [Verifier receipt](../attachments/tia-trusted-ci.json)
+
+Landed [PR #1046](https://github.com/kburson/aitm/pull/1046) at `d80e1b100545f59b7a8b3abbdf1958483f6d9ad0`. The authenticated merge and ancestry agree with the reviewed tree `ad4403fdd68f9c366b1d91d2b07639fd0f2e25b9`. Pre-merge native admission passed. The project remains Dev for the coverage slices.
