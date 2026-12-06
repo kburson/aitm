@@ -622,3 +622,169 @@ def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(monkeypa
         call(session, owner, reference("launch", f"{SESSION}:{TURN}:"), second[1].turn),
         call(session, owner, reference("launch", f"{SESSION}:{TURN}:"), second[1].turn),
     ]
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"hook_event_name": "unsupported"},
+        {"transcript_path": "relative/file"},
+        {"transcript_path": "/fixture/\x00bad"},
+        {"model": "not a model"},
+    ],
+)
+def test_hook_refuses_untrusted_metadata_and_bounded_payload(patch):
+    hook = {"hook_event_name": "Stop", "session_id": SESSION, "turn_id": TURN}
+    with pytest.raises(ValueError, match="Invalid"):
+        parse_codex_hook(json.dumps(hook | patch).encode())
+    with pytest.raises(ValueError, match="Invalid"):
+        parse_codex_hook(b"x" * ((1 << 20) + 1))
+
+
+def test_callback_files_resolve_authorized_exact_file_and_refuse_replacement(
+    monkeypatch,
+):
+    from aitm_usage.effort import session_codex
+    from aitm_usage.effort.store import EffortError
+
+    root = Path("/fixture/rollouts")
+    exact = root / "exact.jsonl"
+    link = root / "link.jsonl"
+    outside = Path("/different/exact.jsonl")
+
+    def resolve(path, *, strict=False):
+        assert strict == (path == root)
+        return exact if path == link else path
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    monkeypatch.setattr(Path, "is_file", lambda path: path == exact)
+    files = session_codex.CODEX_CALLBACK_FILES
+    assert files.resolve(root, str(exact)) == exact
+    assert files.available(exact)
+    assert not files.available(root / "missing")
+    for path in (link, outside):
+        with pytest.raises(EffortError, match="outside its authorized rollout root"):
+            files.resolve(root, str(path))
+
+
+@pytest.mark.parametrize(
+    ("condition", "gap"),
+    [
+        ("no-header", CaptureGap.MALFORMED),
+        ("unqualified-build", CaptureGap.UNEXPECTED_HARNESS),
+        ("unqualified-origin", CaptureGap.UNEXPECTED_HARNESS),
+        ("wrong-token-thread", CaptureGap.WRONG_TURN),
+        ("wrong-turn-context", CaptureGap.WRONG_TURN),
+        ("invalid-response-id", CaptureGap.MALFORMED),
+        ("invalid-attribution", CaptureGap.WRONG_TURN),
+        ("duplicated-header", CaptureGap.WRONG_TURN),
+        ("duplicated-start", CaptureGap.WRONG_TURN),
+        ("terminal-before-start", CaptureGap.MALFORMED),
+    ],
+)
+def test_desktop_recovery_refuses_disputed_retained_owner_evidence(condition, gap):
+    header = metadata()
+    body = turn()
+    if condition == "no-header":
+        header = event("other")
+    elif condition == "unqualified-build":
+        header["payload"]["cli_version"] = "unqualified"
+    elif condition == "unqualified-origin":
+        header["payload"]["thread_source"] = "unqualified"
+    elif condition == "wrong-token-thread":
+        body[2]["payload"]["thread_id"] = OTHER
+    elif condition == "wrong-turn-context":
+        body[1]["payload"]["root_turn_id"] = OTHER
+    elif condition == "invalid-response-id":
+        body[2]["payload"]["response_id"] = ""
+    elif condition == "invalid-attribution":
+        body[0]["payload"]["turn_attribution"]["root_turn_id"] = OTHER
+    elif condition == "duplicated-header":
+        body.insert(0, metadata())
+    elif condition == "duplicated-start":
+        body.insert(1, body[0])
+    elif condition == "terminal-before-start":
+        body[-1]["timestamp"] = "2026-11-25T17:59:00Z"
+    result = recover(MemoryTranscript(header, *body))
+    assert result.observation.gap is gap
+    assert result.observation.receipt is None
+
+
+@pytest.mark.parametrize(
+    ("fault", "gap"),
+    [
+        ("replaced-inode", CaptureGap.WRONG_TURN),
+        ("rewritten-prefix", CaptureGap.WRONG_TURN),
+        ("partial-line", CaptureGap.MISSING),
+        ("file-unavailable", CaptureGap.MISSING),
+        ("invalid-limit", CaptureGap.MALFORMED),
+    ],
+)
+def test_desktop_recovery_requires_exact_readable_pinned_bytes(monkeypatch, fault, gap):
+    from aitm_usage.effort import session_codex
+
+    path = MemoryTranscript(metadata(), *turn())
+    kwargs = {}
+    if fault == "replaced-inode":
+        with_identity = type("FixtureReader", (io.BytesIO,), {"fileno": lambda _: 6})
+        monkeypatch.setattr(path, "open", lambda _: with_identity(path.data))
+        inspect = Mock(return_value=SimpleNamespace(st_dev=7, st_ino=9))
+        monkeypatch.setattr(session_codex, "fstat", inspect)
+        kwargs["file_identity"] = (7, 8)
+    elif fault == "rewritten-prefix":
+        kwargs["initial_prefix"] = b"old evidence\n"
+    elif fault == "partial-line":
+        path.data = b"partial"
+    elif fault == "file-unavailable":
+        monkeypatch.setattr(path, "open", Mock(side_effect=FileNotFoundError))
+    elif fault == "invalid-limit":
+        kwargs["max_bytes"] = 0
+    result = recover(path, **kwargs)
+    assert result.observation.gap is gap
+    assert result.observation.receipt is None
+    if fault == "replaced-inode":
+        inspect.assert_called_once_with(6)
+
+
+def test_desktop_error_terminal_retains_only_authenticated_partial_usage():
+    body = turn()
+    body[-1]["payload"]["error"] = "fixture failure"
+    result = recover(MemoryTranscript(metadata(), *body))
+    assert result.observation.outcome is Outcome.FAILED
+    assert result.observation.receipt.coverage is Availability.PARTIAL
+    assert result.observation.receipt.tokens.total_tokens == 46
+
+
+@pytest.mark.parametrize(
+    "condition",
+    ["source", "parent", "duplicate-start", "absent", "read-error", "relative"],
+)
+def test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence(
+    monkeypatch, condition
+):
+    header = metadata(CHILD, SESSION)
+    start = turn(CHILD_TURN, CHILD, SESSION, TURN)[0]
+    rows = [header, start]
+    if condition == "source":
+        header["payload"]["thread_source"] = "user"
+    elif condition == "parent":
+        header["payload"]["source"]["subagent"]["thread_spawn"]["parent_thread_id"] = (
+            OTHER
+        )
+    elif condition == "duplicate-start":
+        rows.append(start)
+    path = MemoryTranscript(*rows)
+    if condition in ("absent", "read-error"):
+        error = FileNotFoundError if condition == "absent" else OSError
+        monkeypatch.setattr(path, "open", Mock(side_effect=error))
+    if condition == "relative":
+        monkeypatch.setattr(path, "is_absolute", lambda: False)
+
+    kwargs = dict(
+        path=path, session_id=CHILD, turn_id=CHILD_TURN, parent_session_id=SESSION
+    )
+    if condition == "absent":
+        assert codex_child_parent_turn(**kwargs) is None
+    else:
+        with pytest.raises(ValueError, match="parent-turn evidence is invalid"):
+            codex_child_parent_turn(**kwargs)
