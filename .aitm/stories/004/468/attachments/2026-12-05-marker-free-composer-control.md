@@ -68,3 +68,11 @@ An independent Codex reviewer passed this single ordinary composer restart and c
 The exact delivery candidate reread the previously witnessed real forwarded turn and reproduced the same sanitized receipt bytes. The existing writer found the earlier forwarded receipt on the current protected ref and returned the existing tip. No new dispatch was required. [Original live forwarded publication](2026-12-05-idle-forwarded-publication.md)
 
 The ordinary composer cohort was also replayed after a separate planning writer advanced the protected branch. The original publication commit remained an ancestor, the retry returned the advanced tip, and a fresh remote read confirmed that the retry did not create a commit. The exact-candidate concurrent writer fixture separately exercised competing disjoint receipts against an isolated Git remote and preserved both receipts. These tests cover the advanced protected replay and the concurrent writer conflict independently.
+
+## Fresh supervised child and replacement CI
+
+A fresh ordinary Desktop owner turn was bound under #468. The supervisor pre-enrolled the one direct child before the native dispatch and changed the selected story to #1042. The real owner and child still settled under #468. The child used the observed `0.174.0-alpha.17` Desktop format and returned complete usage. Replaying the child left its local receipt unchanged. No protected write was authorized for this isolated child test.
+
+Replacement candidate `942aed8e6f24d4be6a2f57e0e24e98545ce41d49` separately resolved and replayed the same real owner and child files, retained original-story attribution and matched the complete token count. The legacy export omitted the managed receipt as intended.
+
+The trusted verifier accepted the exact replacement head, trunk base `571cdea564531944003381e51b64573d1c5da4b8`, and tested merge `b30f025041f6859a0bfe1fccf2de2e71d94288b7` at tree `f0c6f6217bba88770efec737d0c8c8a2bbc7389b`. All hosted checks passed. The exact-head formal re-review and live Desktop queue qualification were then started. [Verified CI attempt](https://github.com/kburson/aitm/actions/runs/47587897084/attempts/1)
