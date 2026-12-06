@@ -1,0 +1,15 @@
+---
+schema: "aitm.story/v0"
+id: 866
+title: "Report story clock time, idle time, agent effort, and cost"
+kind: "story"
+state: "develop"
+issue: "https://github.com/kburson/aitm/issues/866"
+parent: null
+children: []
+blocked-by: [642]
+priority: "P2"
+estimate: {"hours": null}
+---
+
+[Accepted design](design/story-clock-timing.md) · [Independent design review](design/reviews/independent-design-review.md) · [Delivery checklist](plan/delivery-checklist.md)
