@@ -32,3 +32,7 @@ PR #1048 landed as `287a58ffd17428d9b5cfd47f2c7bb4aeacea96cc` with the verified 
 ## Tooling unit coverage slice
 
 [PR #1049](https://github.com/kburson/aitm/pull/1049) earned an independent off-platform pass at exact head `5eea066b2ba615f2e22b810beee80ed7219fe1a6` and tree `b01c51021ee93b5364aa6aa51cfbf6b367f74e2d`. The reviewer reconciled all 421 new node IDs and ran them with an audit hook rejecting process and socket effects. Authenticated canonical and Core CI, the trusted verifier, and native delivery admission passed. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47673566734/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47673566659/attempts/1) · [Verifier receipt](../attachments/tooling-trusted-ci.json)
+
+PR #1049 landed as `5012a065a42f07f843e18c07489a741584563a62` with the authenticated tree. [Trunk CI](https://github.com/kburson/aitm/actions/runs/47674090997)
+
+The first corrected expanded Linux report published successfully. It measured all five prior TIA gaps and added one target, bringing the per-file acceptance inventory to 162. [Measurement scope and qualified baseline](../attachments/measurement-scope.md)
