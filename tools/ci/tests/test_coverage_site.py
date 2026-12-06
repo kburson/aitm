@@ -358,3 +358,37 @@ def test_preserves_an_existing_output(site):
     sentinel.write_text("existing report\n")
     assert invoke() == 2
     assert sentinel.read_text() == "existing report\n"
+
+
+@pytest.mark.parametrize(
+    "evidence, reason",
+    [
+        (b'{"meta":{},"meta":{}}', "duplicate key"),
+        (b'{"meta":{"branch_coverage":false}}', "must include branch coverage"),
+        (b'{"meta":{"branch_coverage":true},"files":{}}', "has no files"),
+    ],
+)
+def test_report_refuses_ambiguous_or_nonbranch_evidence(evidence, reason):
+    from tools.ci.coverage_site import _report
+
+    with pytest.raises(ValueError, match=reason):
+        _report(evidence, "core", frozenset({CORE}))
+
+
+@pytest.mark.parametrize(
+    "field, value, reason",
+    [
+        ("executed_lines", [0], "invalid coverage line numbers"),
+        ("executed_lines", [1, 1], "duplicate coverage line numbers"),
+        ("executed_branches", [[1, 0]], "invalid coverage branch arcs"),
+        ("executed_branches", [[1, -1], [1, -1]], "duplicate coverage branch arcs"),
+        ("summary", dict.fromkeys(COUNTS, -1), "invalid coverage counts"),
+    ],
+)
+def test_report_refuses_unusable_line_and_arc_counts(field, value, reason):
+    from tools.ci.coverage_site import _report
+
+    record = file_report([1], [], [], [[1, -1]], [])
+    record[field] = value
+    with pytest.raises(ValueError, match=reason):
+        _report(json.dumps(report({CORE: record})).encode(), "core", frozenset({CORE}))

@@ -634,3 +634,66 @@ def test_unit_floor_checks_usage_catalog_and_explicit_cli_smoke(tmp_path):
     )
     with pytest.raises(sweep.Refusal, match="invalid catalog entry"):
         floor.usage_categories([UNIT], catalog, "darwin")
+
+
+def test_unit_floor_refuses_unclassified_category():
+    from tools.ci import unit_test_floor as floor
+
+    with pytest.raises(floor.sweep.Refusal, match="unknown category: unclassified"):
+        floor.count_categories(["fast-unit", "unclassified"])
+
+
+def test_unit_floor_cli_reports_core_and_fails_below_limit(monkeypatch, capsys):
+    import sys
+    from unittest.mock import Mock
+
+    from tools.ci import unit_test_floor as floor
+
+    unit = f"{floor.CORE_TESTS}/unit/test_example.py::test_case"
+    integration = f"{floor.CORE_TESTS}/integration/test_boundary.py::test_case"
+    collect = Mock(side_effect=[[unit], [unit, integration]])
+    monkeypatch.setattr(floor, "collect", collect)
+    monkeypatch.setattr(sys, "argv", ["unit_test_floor", "aitm-core"])
+
+    floor.main()
+    assert "1 unit, 0 integration, 1 total" in capsys.readouterr().out
+    assert collect.call_args.args[1:] == ("aitm-core", [floor.CORE_TESTS])
+    with pytest.raises(SystemExit) as refusal:
+        floor.main()
+    assert refusal.value.code == 1
+    report = capsys.readouterr()
+    assert "1 unit, 1 integration, 2 total" in report.out
+    assert "unit-test floor not met" in report.err
+
+
+@pytest.mark.parametrize("host", ["darwin", "linux"])
+def test_unit_floor_cli_collects_installed_smoke_on_linux_only(
+    monkeypatch, capsys, host
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from tools.ci import unit_test_floor as floor
+
+    nodeids = [
+        f"{floor.USAGE_TESTS}/test_example.py::test_{index}" for index in range(12)
+    ]
+    catalog = dict.fromkeys(nodeids, "fast-unit")
+    collection = nodeids.copy()
+    expected = [floor.USAGE_TESTS]
+    if host == "linux":
+        catalog[floor.CLI_SMOKE] = "systems-integration"
+        collection.append(floor.CLI_SMOKE)
+        expected.append(floor.CLI_TEST)
+    monkeypatch.setattr("sys.argv", ["unit_test_floor", "aitm-usage"])
+    monkeypatch.setattr(floor, "sys", SimpleNamespace(platform=host))
+    monkeypatch.setattr(floor.sweep, "read_catalog", lambda path, host: catalog)
+    collect = Mock(return_value=collection)
+    monkeypatch.setattr(floor, "collect", collect)
+
+    floor.main()
+
+    assert collect.call_args.args[1:] == ("aitm-usage", expected)
+    report = capsys.readouterr().out
+    assert ("Installed CLI smoke counted" in report) == (host == "linux")
+    assert "12 unit" in report

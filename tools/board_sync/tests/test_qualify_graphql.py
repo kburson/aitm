@@ -406,3 +406,145 @@ class Fixture:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QualificationRefusalTests(unittest.TestCase):
+    def test_approval_requires_exclusive_history_and_valid_issue_pins(self):
+        for changes, message in (
+            ({"accept_branch_history": False}, "persistent branch history"),
+            ({"target": {"number": True, "id": "target-node"}}, "exact existing issue"),
+            ({"file_before": "\ud800"}, "isolated fixture coordinates"),
+        ):
+            with (
+                self.subTest(changes=changes),
+                self.assertRaisesRegex(qualify_graphql.QualificationError, message),
+            ):
+                qualify_graphql.Approval.parse(*approved(APPROVAL | changes))
+        bad_json = b"{"
+        with self.assertRaisesRegex(
+            qualify_graphql.QualificationError, "manifest JSON"
+        ):
+            qualify_graphql.Approval.parse(
+                bad_json, hashlib.sha256(bad_json).hexdigest()
+            )
+
+    def test_issue_search_requires_next_page_and_fresh_cursor(self):
+        approval = qualify_graphql.Approval.parse(*approved())
+        for next_page, cursor in ((False, "cursor"), (True, "")):
+            reads = qualify_graphql.QualificationReads(approval, lambda *_: {})
+            repository = {
+                "issues": {
+                    "nodes": [{"number": 17, "id": "target-node", "state": "OPEN"}],
+                    "totalCount": 3,
+                    "pageInfo": {"hasNextPage": next_page, "endCursor": cursor},
+                },
+            }
+            with (
+                self.subTest(next_page=next_page, cursor=cursor),
+                patch.object(reads, "_repository", return_value=repository),
+                self.assertRaisesRegex(
+                    qualify_graphql.QualificationError, "cursor disagrees"
+                ),
+            ):
+                reads.issues()
+
+    def test_target_rejects_ambiguous_fields_and_incomplete_blocker_pages(self):
+        approval = qualify_graphql.Approval.parse(*approved())
+        field = {"field": {"id": "field-node"}, "value": "fixture value"}
+        for fields, count, next_page in (
+            ([field, field], 1, False),
+            ([field], 0, False),
+            ([field], 2, False),
+        ):
+            reads = qualify_graphql.QualificationReads(approval, lambda *_: {})
+            issue = {
+                "number": 17,
+                "id": "target-node",
+                "state": "OPEN",
+                "viewerCanUpdate": True,
+                "viewerCanSetFields": True,
+                "issueFieldValues": {
+                    "nodes": fields,
+                    "pageInfo": {"hasNextPage": False},
+                },
+                "blockedBy": {
+                    "totalCount": count,
+                    "pageInfo": {"hasNextPage": next_page},
+                },
+            }
+            with (
+                self.subTest(count=count, fields=len(fields)),
+                patch.object(reads, "_repository", return_value={"issue": issue}),
+                patch.object(reads.board, "dependency_rows") as dependencies,
+                self.assertRaisesRegex(
+                    qualify_graphql.QualificationError, "nested relationship disagrees"
+                ),
+            ):
+                reads.target()
+            dependencies.assert_not_called()
+
+    def test_cli_reports_preflight_for_the_pinned_repository(self):
+        raw, digest = approved()
+        output = io.StringIO()
+        with (
+            patch.object(
+                qualify_graphql.sys, "stdin", io.TextIOWrapper(io.BytesIO(raw))
+            ),
+            patch.object(qualify_graphql.sys, "stdout", output),
+            patch.dict(
+                qualify_graphql.os.environ,
+                {qualify_graphql.TOKEN_ENV: TOKEN},
+                clear=True,
+            ),
+            patch.object(qualify_graphql, "BoardGraphQLWrites") as transport,
+            patch.object(
+                qualify_graphql.Qualification,
+                "run",
+                return_value=qualify_graphql.Result(),
+            ) as run,
+        ):
+            self.assertEqual(
+                qualify_graphql.main(
+                    ["--gh", "/fixture/gh", "--approval-sha256", digest]
+                ),
+                0,
+            )
+        transport.assert_called_once()
+        run.assert_called_once_with(apply=False)
+        self.assertEqual(
+            json.loads(output.getvalue()),
+            {
+                "status": "preflight",
+                "repository": REPOSITORY,
+                "approval_sha256": digest,
+                "before_head": BEFORE,
+                "restored_head": None,
+            },
+        )
+
+    def test_unacknowledged_unchanged_fixture_needs_no_cleanup_mutation(self):
+        from unittest.mock import Mock
+
+        from tools.ci.github_transport import GitHubTransportError
+
+        approval = qualify_graphql.Approval.parse(*approved())
+        baseline = frozenset({approval.baseline_blocker.number})
+        writes = Mock()
+        failed = GitHubTransportError("timeout", "mutation acknowledgement unavailable")
+        writes.set_field.side_effect = failed
+        writes.add_dependency.side_effect = failed
+        qualification = qualify_graphql.Qualification(approval, writes)
+        qualification.reads = Mock()
+        qualification.reads.target.return_value = (approval.field_before, baseline)
+
+        for operation in (qualification._field, qualification._dependency):
+            with (
+                self.subTest(operation=operation.__name__),
+                self.assertRaises(GitHubTransportError) as caught,
+            ):
+                operation(baseline)
+            self.assertIs(caught.exception, failed)
+        writes.clear_field.assert_not_called()
+        writes.remove_dependency.assert_not_called()
+        writes.set_field.assert_called_once()
+        writes.add_dependency.assert_called_once()
