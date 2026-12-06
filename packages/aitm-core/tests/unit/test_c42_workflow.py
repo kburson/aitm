@@ -252,6 +252,9 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         assert row.pending.workflow == graph.stories[16].workflow_state
         assert row.result is None
     retained = next(row for row in actions.values() if row.pending.owner == "core")
+    _assert_expansion_replay_requires_related_facts(
+        repo, landed, restarted, graph, binding, retro
+    )
     retro.write_text("A later edit is a different closeout.\n")
     assert cli(root, "signoff", *args)["local"] == "refused"
     assert repo.tip() == landed
@@ -297,3 +300,51 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     assert rejected["local"] == "refused", rejected
     assert "The exact closeout batch cannot be reconstructed." in rejected["evidence"]
     assert repo.tip() == missing_action
+
+
+def _assert_expansion_replay_requires_related_facts(
+    repo, landed, result, graph, binding, retro
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import pytest
+
+    identity = result["operation_id"]
+    receipt_path = closeout._close_path(16, identity)
+    receipt = closeout.CloseReceipt.model_validate_json(
+        repo.read_blobs(landed.tree, (receipt_path,))[receipt_path]
+    )
+    request = closeout.RetroInput(
+        story=16,
+        path=receipt.retro,
+        content=retro.read_bytes(),
+        confidence=receipt.confidence,
+        by=receipt.author,
+    )
+    parent_path = story_event_path(receipt.expansion_origin)
+    signed_path = story_event_path(16)
+    for related, message in [
+        ({parent_path: None}, "resolution is missing"),
+        (
+            {parent_path: graph.logs[parent_path].splitlines(keepends=True)[0]},
+            "resolution disagrees",
+        ),
+    ]:
+
+        def read(tree, paths):
+            if paths == (parent_path,):
+                return related
+            return repo.read_blobs(tree, paths)
+
+        view = SimpleNamespace(
+            story=16,
+            repo=SimpleNamespace(read_blobs=Mock(side_effect=read)),
+            snapshot=landed,
+            raw=graph.logs[signed_path],
+            life=graph.stories[16],
+            binding=binding,
+            attempt=current_attempt(graph.states[16]),
+        )
+        with pytest.raises(closeout.SignoffRefused, match=message):
+            closeout._replay(view, request, identity)
