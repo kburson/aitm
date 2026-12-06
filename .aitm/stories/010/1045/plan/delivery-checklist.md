@@ -40,3 +40,11 @@ The first corrected expanded Linux report published successfully. It measured al
 ## Usage unit coverage slice
 
 [PR #1050](https://github.com/kburson/aitm/pull/1050) adds 744 isolated cases. Independent review passed at head `f17cb4b4009e8322c35cfeb475955f449bf48dfd` and tree `896b45cc53675d8c8dd6f8e80573d5f615128ded`. The reviewer reconciled all 744 node IDs and reran 174 cases in three representative suites. The combined local run of changed test files passed 1,079 tests with one platform skip. The local branch measurements overlaid with the pinned Linux baseline clear the strict threshold on all 35 Usage paths. Canonical, Core, and portability checks passed at the authenticated head. Trusted verification and native admission passed. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47674185574/attempts/1) · [Verifier receipt](../attachments/usage-trusted-ci.json)
+
+The 40 tooling targets cleared both applicable thresholds in the published Linux artifact at `5012a065a42f07f843e18c07489a741584563a62`. [Tooling publication](https://github.com/kburson/aitm/actions/runs/47674406174/attempts/1)
+
+PR #1050 landed as `062a613255887ae57a029d28e51533d7c5bea51c` with the authenticated tree. An independent execution audit passed all 744 added cases with process/network effects blocked. The audit allowed the standard asyncio loop's internal wakeup socket pair. [Usage trunk CI](https://github.com/kburson/aitm/actions/runs/47674690515/attempts/1) · [Usage coverage publication](https://github.com/kburson/aitm/actions/runs/47675138645/attempts/1)
+
+## Core unit coverage slice
+
+[PR #1051](https://github.com/kburson/aitm/pull/1051) contains only Core unit-test edits. The exact candidate `7efff2f3c9567cb52bae8a6039ba6ccaf80197ac` passed 2,965 local unit cases and independently clears both applicable metrics on all 87 pinned Core targets. Linux validation and exact candidate review are in progress.
