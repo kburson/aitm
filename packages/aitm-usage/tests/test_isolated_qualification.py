@@ -981,3 +981,235 @@ def test_revocation_is_terminal_and_writer_thread_is_private(
         pilot._install_isolated_profile(issuer, next_proposal, sign(next_proposal))
     with pytest.raises(_LiveSourceUnavailable):
         ScopeState(writer).read_source(SOURCE, native.locator())
+
+
+@pytest.mark.parametrize(
+    "mutation", ["outside", "not-sibling", "duplicate-id", "capture"]
+)
+def test_pilot_layout_refuses_unisolated_roots(monkeypatch, mutation):
+    from types import SimpleNamespace
+
+    from aitm_usage import _isolated_qualification as pilot
+
+    parent = Path("/fixture")
+    paths = [
+        parent / name
+        for name in ("control", "provider", "workspace", "image", "capture")
+    ]
+    if mutation == "outside":
+        paths[2] = Path("/outside/workspace")
+    elif mutation == "not-sibling":
+        paths[2] = paths[1] / "workspace"
+    elif mutation == "capture":
+        paths[4] = paths[2] / "capture"
+    observations = {
+        str(path): SimpleNamespace(path=str(path), identity=(1, index))
+        for index, path in enumerate(paths)
+    }
+    if mutation == "duplicate-id":
+        observations[str(paths[4])].identity = observations[str(paths[0])].identity
+    monkeypatch.setattr(
+        pilot, "_directory", lambda path, *, private: observations[path]
+    )
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        pilot._PilotLayout.create(*paths)
+
+
+def test_pilot_layout_revalidates_directory_identity_and_session_segment(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_usage import _isolated_qualification as pilot
+
+    parent = Path("/fixture")
+    paths = tuple(
+        parent / name
+        for name in ("control", "provider", "workspace", "image", "capture")
+    )
+    observations = {
+        str(path): SimpleNamespace(path=str(path), identity=(1, index))
+        for index, path in enumerate(paths)
+    }
+    monkeypatch.setattr(
+        pilot, "_directory", lambda path, *, private: observations[path]
+    )
+    layout = pilot._PilotLayout.create(*paths)
+    for unsafe_session in ("", ".", "..", "nested/session"):
+        with pytest.raises(LedgerError, match="qualification is unavailable"):
+            layout.native_session(unsafe_session)
+    layout.check()
+    observations[str(layout.capture)].identity = (2, 7)
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        layout.check()
+
+
+@pytest.mark.parametrize("mutation", ["type", "size", "digest"])
+def test_executable_copy_refuses_unstable_input_without_creating_image(
+    monkeypatch, mutation
+):
+    import stat
+    from contextlib import nullcontext
+    from hashlib import sha256
+    from io import BytesIO
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from aitm_usage import _isolated_qualification as pilot
+
+    class Candidate(BytesIO):
+        def fileno(self):
+            return 20
+
+        def seek(self, offset, whence=0):
+            if mutation == "digest" and offset == 0:
+                super().seek(0)
+                self.write(b"other")
+            return super().seek(offset, whence)
+
+    source = Mock()
+    resolved = Path("/fixture/candidate")
+    source.resolve.return_value = resolved
+    target = Path("/fixture/image/candidate")
+    raw = b"image"
+    mode = stat.S_IFDIR if mutation == "type" else stat.S_IFREG
+    info = SimpleNamespace(
+        st_mode=mode, st_size=6 if mutation == "size" else len(raw), st_ino=7, st_dev=1
+    )
+    filesystem = SimpleNamespace(
+        reader=Mock(return_value=nullcontext(Candidate(raw))),
+        open_read_path=Mock(return_value=20),
+        descriptor_info=Mock(return_value=info),
+        path_info=Mock(return_value=info),
+        create_readonly_executable_at=Mock(),
+    )
+    pin = SimpleNamespace(fd=5, filesystem=filesystem)
+    monkeypatch.setattr(pilot, "_pin_directory", lambda path: nullcontext(pin))
+    approval = Mock(return_value=object())
+    monkeypatch.setattr(pilot, "_approved_pilot_tuple", approval)
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        with pilot._OpenedExecutable.copy(source, target):
+            pytest.fail("unverified executable was staged")
+    source.resolve.assert_called_once_with(strict=True)
+    filesystem.open_read_path.assert_called_once_with(resolved)
+    filesystem.create_readonly_executable_at.assert_not_called()
+    if mutation == "digest":
+        approval.assert_called_once_with(sha256(raw).hexdigest())
+
+
+@pytest.mark.parametrize("mutation", ["descriptor", "digest"])
+def test_opened_image_revokes_custody_after_descriptor_or_bytes_change(
+    installed_policy, mutation
+):
+    import stat
+
+    _, _, issuer, _, _, _ = installed_policy
+    image = issuer._image
+    if mutation == "descriptor":
+        image.filesystem.descriptor_info(image.stream.fileno()).st_mode = (
+            stat.S_IFREG | 0o700
+        )
+    else:
+        image.stream.seek(0)
+        image.stream.write(b"changed contents")
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        image.check()
+
+
+@pytest.mark.parametrize(
+    "mutation", ["platform", "wrong-image", "missing-capture", "changed-capture"]
+)
+def test_installation_witness_refuses_missing_or_changed_host_facts(
+    installed_policy, monkeypatch, mutation
+):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from aitm_usage import _isolated_qualification as pilot
+
+    _, _, issuer, _, _, _ = installed_policy
+    layout, image, closure = issuer._layout, issuer._image, issuer._closure
+    monkeypatch.setattr(
+        pilot,
+        "platform",
+        SimpleNamespace(
+            system=lambda: "Linux" if mutation == "platform" else "Darwin",
+            machine=lambda: "arm64",
+        ),
+    )
+    if mutation == "wrong-image":
+        image = replace(image, path=layout.control / "candidate")
+    if mutation in ("missing-capture", "changed-capture"):
+        read = pilot._read_private
+        monkeypatch.setattr(
+            pilot,
+            "_read_private",
+            lambda pin, name: (
+                (None if mutation == "missing-capture" else b"changed")
+                if name == "usage.json"
+                else read(pin, name)
+            ),
+        )
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        pilot._collect_host_installation(layout, image, closure)
+
+
+@pytest.mark.parametrize("public", [b"", b"ssh-rsa " + b"x" * 68, b"ssh-ed25519 short"])
+def test_owner_proof_accepts_only_expected_signing_key_wire_shape(public):
+    from aitm_usage import _isolated_qualification as pilot
+
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        pilot._public_signer(public)
+
+
+@pytest.mark.parametrize("mutation", ["expiry", "disputed-publication"])
+def test_issuer_keeps_activation_uncommitted_when_publication_fails(
+    installed_policy, monkeypatch, mutation
+):
+    from unittest.mock import Mock
+
+    from aitm_usage import _isolated_qualification as pilot
+
+    _, writer, issuer, _, _, sign = installed_policy
+    valid_until = datetime.now(UTC) + timedelta(minutes=5)
+    payload = issuer.proposal("activate", 1, valid_until)
+    publish = Mock(return_value=False)
+    monkeypatch.setattr(pilot, "_publish", publish)
+    if mutation == "expiry":
+        monkeypatch.setattr(pilot, "monotonic", Mock(side_effect=[0.0, 600.0]))
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        pilot._install_isolated_profile(issuer, payload, sign(payload))
+    assert issuer._generation == 0
+    assert writer._live_profile is None
+    assert publish.call_count == (0 if mutation == "expiry" else 1)
+
+
+def test_issuer_refuses_stale_host_witness(installed_policy, monkeypatch):
+    from aitm_usage import _isolated_qualification as pilot
+
+    _, writer, _, activate, _, _ = installed_policy
+    installed = activate()
+    assert writer._live_profile.current(installed)
+    monkeypatch.setattr(
+        pilot, "_collect_host_installation", lambda *_: "changed-witness"
+    )
+    assert not writer._live_profile.current(installed)
+
+
+@pytest.mark.parametrize("mutation", ["already-installed", "unapproved-image"])
+def test_issuer_preparation_requires_fresh_writer_and_verified_image(
+    installed_policy, monkeypatch, mutation
+):
+    from aitm_usage import _isolated_qualification as pilot
+
+    _, writer, issuer, activate, _, _ = installed_policy
+    if mutation == "already-installed":
+        activate()
+    else:
+        monkeypatch.setattr(pilot, "_approved_pilot_tuple", lambda _: None)
+    with pytest.raises(LedgerError, match="qualification is unavailable"):
+        pilot._prepare_isolated_issuer(
+            writer,
+            issuer._layout,
+            issuer._image,
+            issuer._closure,
+            b"ssh-ed25519 " + b"a" * 68,
+        )
