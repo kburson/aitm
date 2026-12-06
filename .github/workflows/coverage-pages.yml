@@ -37,6 +37,7 @@ jobs:
         id: source
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: ${{ matrix.component == 'tooling' && '0' || '1' }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
@@ -71,6 +72,16 @@ jobs:
             -q -c packages/aitm-core/pyproject.toml --rootdir . packages/aitm-core/tests/unit
           uv run --locked --package aitm-core --with coverage==7.17.2 python -m coverage json \
             -o "$RUNNER_TEMP/coverage-measurement/coverage.json"
+      - name: Install pinned GitHub CLI for tooling tests
+        if: matrix.component == 'tooling'
+        run: |
+          out="$RUNNER_TEMP/coverage-measurement"
+          gh_asset=gh_2.97.0_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/cli/cli/releases/download/v2.97.0/$gh_asset" -o "$out/$gh_asset"
+          (cd "$out" && printf '%s  %s\n' a2c9b8497e1f85b1ad0dfcb78b5a622e098801b8e461e459e88e1ee12f018112 "$gh_asset" | sha256sum -c -)
+          tar -xzf "$out/$gh_asset" -C "$out"
+          printf '%s\n' "$out/gh_2.97.0_linux_amd64/bin" >> "$GITHUB_PATH"
       - name: Measure CI, board and dashboard tooling tests
         if: matrix.component == 'tooling'
         env:
