@@ -3,8 +3,14 @@
 - Closure owner: implementing Codex agent. Target: `trunk`. Initial base `a140ff66a7d87d7f3cd4dad0ff43faf46f8c7c55`.
 - Rank 115 and closed dependency #642 verified on GitHub. Native admission returned empty hold, infrastructure and queue. Authenticated observations published in `fca37bf4e93b804db9d4e7a0151243de43097598`.
 - [x] Accept independently reviewed design and plan. [PASS](../design/reviews/independent-design-review.md).
-- [ ] Extend receipt admission and attribution. Test exact occurrence, matching boundaries, duplicates, conflicts and historical compatibility.
-- [ ] Compute and expose measured intervals and coverage. Test the 4-hour reference case and decimal variance, concurrent and overlapping waits, release and resume, incomplete evidence and independently verified cost.
-- [ ] Add validated snapshot and HTML readout. Preserve rendering of earlier valid snapshots. Rebuild dashboard from a pinned planning tree and verify the user-facing case.
+- [x] Extend receipt admission and attribution. Test exact occurrence, matching boundaries, duplicates, conflicts and historical compatibility.
+- [x] Compute and expose measured intervals and coverage. Test the 4-hour reference case and decimal variance, concurrent and overlapping waits, release and resume, incomplete evidence and independently verified cost.
+- [x] Add validated snapshot and HTML readout. Preserve rendering of earlier valid snapshots. Rebuild dashboard from a pinned planning tree and verify the user-facing case.
 - [ ] Publish a draft PR, validate the exact head with local and hosted checks and trusted verifier, and obtain independent source review against passing CI.
 - [ ] Re-run native admission, read back eligibility, merge, verify landed source and write signed retrospective. Apply Linked PR and Agent Cost table, close issue, set Done and verify both.
+
+## Test checkpoint
+
+Draft [PR #1044](https://github.com/kburson/aitm/pull/1044) against `trunk` at `a140ff66a7d87d7f3cd4dad0ff43faf46f8c7c55`. Head `d24934f559df22b7f5d70d3545a916aaebd4a917` and candidate tree `bd2c81f5f69e96ceb5959b9bf16beff9f254242c`.
+
+Local checks passed 1,950 Core unit tests, 112 dashboard and board tests, changed-path Ruff checks, and a Chrome readback of a pinned synthetic planning tree. The Chrome result showed 4 h estimated, 3 h 30 m clock, 20 m engaged, 3 h 10 m idle, 0.3333 agent-hours, 30 m under estimate, $2.95 from a synthetic verified billing fixture, zero unclassified time, and the exact UTC release timestamp. Added seven isolated unit tests and no integration tests. The pre-change Usage and tooling sweep catalog classified 418 of 3,547 items as integration. That catalog excludes Core.

@@ -1,1 +1,2 @@
 {"v": 0, "ts": "2026-12-06T04:58:36Z", "story": 866, "type": "core.state.entered", "data": {"state": "develop", "attempt": "866-1"}}
+{"v": 0, "ts": "2026-12-06T05:08:48Z", "story": 866, "type": "core.state.entered", "data": {"state": "test", "attempt": "866-1", "pr": 1044, "head": "d24934f559df22b7f5d70d3545a916aaebd4a917"}}
