@@ -62,3 +62,9 @@ The owner quit Desktop and reopened the same disposable chat. The detached relea
 Receipt SHA-256 `072f305e194b678b224022d632103af8a882a4ca386f2b14dba1d3a284bd2a3a`. [Protected planning receipt commit](https://github.com/kburson/aitm/commit/874dd5239c43c2c79d621e104eb622cbfc1ba432) · [Delivery candidate](https://github.com/kburson/aitm/pull/1043)
 
 An independent Codex reviewer passed this single ordinary composer restart and closeout witness. The reviewer checked ancestry, the exact receipt bytes at protected planning, its mode, and the single changed path. The broader candidate qualification still needs a fresh supervised child, live re-selection and ambiguous queue handling, the forwarded leg, and a disjoint writer control on protected planning. The registered merge-review tool continues to report its primary registration unavailable.
+
+## Candidate forwarded replay and disjoint writer controls
+
+The exact delivery candidate reread the previously witnessed real forwarded turn and reproduced the same sanitized receipt bytes. The existing writer found the earlier forwarded receipt on the current protected ref and returned the existing tip. No new dispatch was required. [Original live forwarded publication](2026-12-05-idle-forwarded-publication.md)
+
+The ordinary composer cohort was also replayed after a separate planning writer advanced the protected branch. The original publication commit remained an ancestor, the retry returned the advanced tip, and a fresh remote read confirmed that the retry did not create a commit. The exact-candidate concurrent writer fixture separately exercised competing disjoint receipts against an isolated Git remote and preserved both receipts. These tests cover the advanced protected replay and the concurrent writer conflict independently.
