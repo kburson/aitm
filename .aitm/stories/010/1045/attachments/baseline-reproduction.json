@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "commit": "7edfa1c103daff45a568c8cbceed817df5e5fa8c",
+    "report_run_url": "https://github.com/kburson/aitm/actions/runs/47612758581/attempts/1",
+    "source_run_url": "https://github.com/kburson/aitm/actions/runs/47612456907/attempts/1"
+  },
+  "measured_files": 307,
+  "coverage_input_sha256": {
+    "core/coverage.json": "c362b3d6a0bb841d2d1edbfb0ed2b92f763a72baee8d9361875bbfd481143af2",
+    "usage/product-coverage.json": "a87cfb0c8e6046f779d4a8b059521bb0267d2d567304b5578700347100f01402",
+    "usage/helper-coverage.json": "2e69700948197bee39a054268a5db1ca2346e67529ab27e421e4f5b118d5a002",
+    "tooling/coverage.json": "b77e0bbd1cbb3e80eb63750ac25832689e022d9bfec2c96e7577dab6b976d011"
+  },
+  "all_report_data_equal_excluding_generated_timestamp": true
+}
