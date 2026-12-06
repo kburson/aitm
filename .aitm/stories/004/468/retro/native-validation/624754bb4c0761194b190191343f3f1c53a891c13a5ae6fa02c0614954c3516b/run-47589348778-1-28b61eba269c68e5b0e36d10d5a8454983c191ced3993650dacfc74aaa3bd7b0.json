@@ -1,0 +1,83 @@
+{
+  "attempt": 1,
+  "checks": {
+    "darwin-filesystem": {
+      "artifact": 15961698679,
+      "digest": "sha256:02ff94ed64a48a668291b311fba3b0a2e69564140ac50dbf36e23192936db48f",
+      "state": "success",
+      "tests": [
+        "native-tests.test_darwin_acl::test_native_grant_is_refused[ancestor]",
+        "native-tests.test_darwin_acl::test_native_grant_is_refused[file]",
+        "native-tests.test_darwin_acl::test_native_home_ancestry_retains_standard_deny_delete_behavior",
+        "native-tests.test_darwin_watch::test_darwin_busy_consumer_coalesces_without_blocking_callback",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[128]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[1]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[2147483648]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[2]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[32]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[4]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[64]",
+        "native-tests.test_darwin_watch::test_darwin_drop_wrap_and_mount_flags_reconcile[8]",
+        "native-tests.test_darwin_watch::test_darwin_join_timeout_keeps_callback_until_verified_close",
+        "native-tests.test_darwin_watch::test_darwin_last_lost_root_retires_native_owner_without_waiting_for_close",
+        "native-tests.test_darwin_watch::test_darwin_start_failure_retires_owned_resources",
+        "tests.test_host_fs_publication::test_directory_exchange_and_durability",
+        "tests.test_host_fs_publication::test_exchange_reports_failed_parent_sync[exchange-fails]",
+        "tests.test_host_fs_publication::test_exchange_reports_failed_parent_sync[restored]",
+        "tests.test_host_fs_publication::test_exchange_reports_failed_parent_sync[sync-fails]",
+        "tests.test_host_fs_publication::test_existing_destination_survives_noreplace[directory]",
+        "tests.test_host_fs_publication::test_existing_destination_survives_noreplace[file]",
+        "tests.test_host_fs_publication::test_interrupted_exchange_retains_private_restore_stage",
+        "tests.test_host_fs_publication::test_native_directory_exchange_preserves_exact_entries",
+        "tests.test_host_fs_publication::test_native_installer_link_read_is_relative_and_no_follow",
+        "tests.test_host_fs_publication::test_publication_failure_preserves_caller_errors_and_cleans_stage",
+        "tests.test_host_fs_publication::test_publication_requires_leaf_names[..]",
+        "tests.test_host_fs_publication::test_publication_requires_leaf_names[/untrusted]",
+        "tests.test_host_fs_publication::test_publication_requires_leaf_names[]",
+        "tests.test_host_fs_publication::test_publication_requires_leaf_names[child/new]",
+        "tests.test_host_fs_publication::test_publication_requires_leaf_names[new\\x00suffix]",
+        "tests.test_host_fs_publication::test_scoped_receipt_operations_require_leaf_names_before_io",
+        "tests.test_host_fs_publication::test_unavailable_native_binding_fails_closed[darwin]",
+        "tests.test_host_fs_publication::test_unavailable_native_binding_fails_closed[freebsd]",
+        "tests.test_host_fs_publication::test_unavailable_native_binding_fails_closed[linux]",
+        "tests.test_host_fs_publication::test_unsupported_primitive_fails_without_replacement[13]",
+        "tests.test_host_fs_publication::test_unsupported_primitive_fails_without_replacement[22]",
+        "tests.test_host_fs_publication::test_unsupported_primitive_fails_without_replacement[45]",
+        "tests.test_host_fs_publication::test_unsupported_primitive_fails_without_replacement[78]",
+        "tests.test_host_watch::test_close_wakes_blocked_consumer",
+        "tests.test_host_watch::test_losing_one_root_preserves_other_watch_events",
+        "tests.test_host_watch::test_native_watch_opens_directories_and_no_payloads",
+        "tests.test_host_watch::test_native_watch_reports_change_and_retires_resources",
+        "tests.test_host_watch::test_root_loss_and_replacement_are_terminal[None]",
+        "tests.test_host_watch::test_root_loss_and_replacement_are_terminal[directory]",
+        "tests.test_host_watch::test_root_loss_and_replacement_are_terminal[symlink]",
+        "tests.test_host_watch::test_unsafe_and_duplicate_roots_refuse"
+      ]
+    },
+    "windows-ntfs": {
+      "artifact": 15961952280,
+      "digest": "sha256:444c7a7a5816540eca262a44def6b722f953da6fc6d015544c2d7241a22ec3ea",
+      "state": "success",
+      "tests": [
+        "windows-tests.test_effort_ntfs::test_ntfs_installed_report_writes_exact_redirected_bytes",
+        "windows-tests.test_effort_ntfs::test_ntfs_reads_exact_inputs_and_refuses_native_custody"
+      ]
+    },
+    "windows-wheel": {
+      "artifact": 15961952280,
+      "digest": "sha256:444c7a7a5816540eca262a44def6b722f953da6fc6d015544c2d7241a22ec3ea",
+      "state": "success",
+      "tests": [
+        "tests.test_effort_core_export::test_core_export_cli_emits_exact_files_and_sanitizes_key_errors",
+        "tests.test_effort_pinned_amounts::test_pinned_card_requires_expected_digest_and_canonical_bytes",
+        "tests.test_effort_pinned_report::test_public_cli_redirects_canonical_bytes_in_fresh_process"
+      ]
+    }
+  },
+  "clears": [],
+  "observed_at": "2026-12-06T00:44:57Z",
+  "request": "aitm-468-pr-1043-native",
+  "run": 47589348778,
+  "story": 468,
+  "tested": "a140ff66a7d87d7f3cd4dad0ff43faf46f8c7c55"
+}
