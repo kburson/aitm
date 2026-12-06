@@ -707,3 +707,19 @@ def test_policy_refusal_retains_remote_and_bounds_pushes(planning_tree, monkeypa
     assert pushes == [f"{'c' * 40}:{PLANNING}"] * 3
     assert fetches and fetches == cleanup * 4
     assert item.path not in planning_tree.commits[tip]
+
+
+def test_read_only_replay_confirms_existing_receipt_and_cannot_create_one(repo_pair):
+    work, git = repo_pair
+    item = receipt()
+    original = git.tip
+    with pytest.raises(publication.PublicationHold, match="not confirmed"):
+        publish_receipts(work.root, str(git.remote), PROJECT, [item], allow_write=False)
+    assert git.tip == original
+
+    tip = publish_receipts(work.root, str(git.remote), PROJECT, [item])
+    assert (
+        publish_receipts(work.root, str(git.remote), PROJECT, [item], allow_write=False)
+        == tip
+    )
+    assert git.tip == tip

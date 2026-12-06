@@ -585,16 +585,25 @@ def publish_receipts(
     receipts: Sequence[PublicationEntry],
     *,
     git: GitReceiptPublisher | None = None,
+    allow_write: bool = True,
 ) -> str:
     """Use a leased fast-forward planning commit and return a tip with verified receipts.
 
     Git runs from the caller's authorized checkout. Its branch and index are
     untouched. The caller keeps the private batch when publication is on hold.
+    Read-only confirmation can recover a lost acknowledgement without a new push.
     """
     entries = _validated_batch(project_id, receipts)
     git = GitReceiptPublisher(repository) if git is None else git
     fetch_ref = f"refs/aitm/session-publication/{uuid4().hex}"
     try:
+        if not allow_write:
+            tip = git.fetch_tip(remote_url, fetch_ref)
+            if tip is None or _PlanningTree(repository, tip, git=git).missing(entries):
+                raise PublicationHold(
+                    "The exact receipt was not confirmed on protected planning"
+                )
+            return tip
         with tempfile.TemporaryDirectory(
             prefix="aitm-session-publication-"
         ) as directory:
