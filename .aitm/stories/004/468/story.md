@@ -3,15 +3,15 @@ schema: "aitm.story/v0"
 id: 468
 title: "Make session-owned effort capture and closeout routine in everyday chats"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/468"
 parent: null
 children: [1038, 1040, 1041, 1042]
 blocking: []
 blocked-by: []
 created: "2026-11-26T15:04:25Z"
-updated: "2026-12-05T17:01:04Z"
-last-branch: "codex/aitm-468-implementation"
+updated: "2026-12-06T00:47:03Z"
+last-branch: "trunk"
 estimate: {"agent-hours": null, "size": null}
 priority: "P1"
 origin: ".aitm/stories/001/100/story.md"
@@ -72,3 +72,7 @@ The candidate returned to Dev on Project 24 after its [formal source review](att
 The replacement candidate is in Test. The independent review findings were addressed locally and fresh exact-head checks are running. The live supervised-child and Desktop queue checks remain open. [Replacement candidate](https://github.com/kburson/aitm/pull/1043)
 
 The exact replacement candidate passed hosted checks, independent source review, and the live Desktop queue control. Project 24 reflects In review pending verified delivery.
+
+## Delivered
+
+[PR #1043](https://github.com/kburson/aitm/pull/1043) merged into trunk at `a140ff66a7d87d7f3cd4dad0ff43faf46f8c7c55`. The exact landed tree, trunk CI, and macOS and Windows checks passed verification. The issue is Closed and Project 24 is Done. [Signed delivery record](retro/2026-12-05-468-delivery.md)
