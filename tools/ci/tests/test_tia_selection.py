@@ -1,6 +1,6 @@
 import json
 from dataclasses import replace
-from hashlib import sha256
+from hashlib import sha1, sha256
 from pathlib import Path
 
 import pytest
@@ -15,16 +15,27 @@ from tia.selection import (
     select,
 )
 from tia.snapshot import (
+    Change,
+    Entry,
+    GitEndpoint,
+    GitProfile,
     HostedBinding,
+    HostedProvenance,
     HostedRequest,
+    LocalObservation,
+    LocalProvenance,
     LocalRequest,
     ProbeRequest,
+    Snapshot,
+    WorktreeEndpoint,
+    _canonical,
     resolve,
 )
 from tia_git_fixture import TiaRepository, guard_processes
 
 _CI = Path(__file__).resolve().parents[1]
 _SUITES = (_CI / "tia/suites.json").read_bytes()
+_EDGES = (_CI / "tia/edges.json").read_bytes()
 _CI103 = (_CI / "policy.json").read_bytes()
 _PRODUCT = "packages/aitm-usage/tests/"
 _CLI = "tools/ci/tests/test_cli_evidence.py::test_usage_console_help"
@@ -70,15 +81,107 @@ def _write(repo, name, data):
 
 
 @pytest.fixture
-def repo(tmp_path, monkeypatch, request):
+def files():
+    policy = json.loads(_CI103)
+    product = [*policy["required_tests"], _CLI, _OPTIONAL, _NODE]
+    helpers = json.loads(_SUITES)["profiles"]["ci-helpers"]["targets"]
+    return dict.fromkeys([*(node.split("::", 1)[0] for node in product), *helpers], b"")
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch, request, files):
     request.addfinalizer(guard_processes())
     repository = TiaRepository(tmp_path, monkeypatch)
-    policy = json.loads(_CI103)
-    for node in [*policy["required_tests"], _CLI, _OPTIONAL, _NODE]:
-        _write(repository, node.split("::", 1)[0], b"")
-    for helper in json.loads(_SUITES)["profiles"]["ci-helpers"]["targets"]:
-        _write(repository, helper, b"")
+    for path, contents in files.items():
+        _write(repository, path, contents)
     return repository
+
+
+def _git_blob_id(data):
+    return sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def _selection_snapshots(baseline, candidate, role="local-effective"):
+    """Provide the selector with captured endpoints and an in-memory content port."""
+    local = role == "local-effective"
+    old_bytes = {path.encode(): data for path, data in baseline.items()}
+    new_bytes = {path.encode(): data for path, data in candidate.items()}
+    old = {
+        path: Entry(path, "100644", _git_blob_id(data))
+        for path, data in sorted(old_bytes.items())
+    }
+    new = {
+        path: Entry(
+            path, "100644", sha256(data).hexdigest() if local else _git_blob_id(data)
+        )
+        for path, data in sorted(new_bytes.items())
+    }
+    changes = []
+    for path in sorted(old.keys() | new.keys()):
+        if path not in old:
+            changes.append(Change("A", None, new[path]))
+        elif path not in new:
+            changes.append(Change("D", old[path], None))
+        elif old_bytes[path] != new_bytes[path]:
+            changes.append(Change("M", old[path], new[path]))
+    changes = tuple(changes)
+    base = GitEndpoint("1" * 40, "2" * 40)
+    git = GitProfile("2.50.0", "sha1")
+    if local:
+        observation = LocalObservation(
+            base,
+            b"refs/heads/trunk",
+            tuple(old.values()),
+            tuple(sorted(new.keys() - old.keys())),
+            (),
+            (),
+            (),
+            tuple(new.values()),
+            (),
+        )
+        endpoint = WorktreeEndpoint(
+            sha256(_canonical({"version": 1, "observation": observation})).hexdigest()
+        )
+        provenance = LocalProvenance(git, observation, (), (), changes)
+    else:
+        endpoint = GitEndpoint("3" * 40, "4" * 40)
+        is_pr = role == "pr-tested"
+        binding = HostedBinding(
+            _REPO,
+            "refs/pull/142/merge" if is_pr else "refs/heads/trunk",
+            102,
+            3,
+            base.commit,
+            endpoint.commit,
+            endpoint.tree,
+            "5" * 40 if is_pr else None,
+        )
+        provenance = HostedProvenance(binding, git)
+    mode = "local" if local else "hosted"
+    return (
+        Snapshot(
+            _REPO,
+            mode,
+            "baseline",
+            base,
+            base,
+            tuple(old.values()),
+            changes,
+            provenance,
+            lambda entry: old_bytes[entry.path],
+        ),
+        Snapshot(
+            _REPO,
+            mode,
+            role,
+            endpoint,
+            base,
+            tuple(new.values()),
+            changes,
+            provenance,
+            lambda entry: new_bytes[entry.path],
+        ),
+    )
 
 
 def _snapshots(repo, base, role="local-effective"):
@@ -223,10 +326,10 @@ def _reencode_candidate(pair, policy, mutation):
 
 
 @pytest.mark.parametrize("role", ["local-effective", "pr-tested", "trunk-tested"])
-def test_binds_independent_endpoint_inventories(repo, role):
-    base = repo.commit()
-    _write(repo, _TARGET, b"VALUE = 1\n")
-    before, after = _snapshots(repo, base, role)
+def test_binds_independent_endpoint_inventories(files, role):
+    baseline = files.copy()
+    files[_TARGET] = b"VALUE = 1\n"
+    before, after = _selection_snapshots(baseline, files, role)
     pair, policy = _inputs(before, after)
     result = select(before, after, pair, policy)
     assert result.mode == "selected"
@@ -248,10 +351,10 @@ def test_binds_independent_endpoint_inventories(repo, role):
         ("run_attempt", 4),
     ],
 )
-def test_stale_hosted_collection_expectation_is_unavailable(repo, field, value):
-    base = repo.commit()
-    _write(repo, _TARGET, b"VALUE = 1\n")
-    before, after = _snapshots(repo, base, "pr-tested")
+def test_stale_hosted_collection_expectation_is_unavailable(files, field, value):
+    baseline = files.copy()
+    files[_TARGET] = b"VALUE = 1\n"
+    before, after = _selection_snapshots(baseline, files, "pr-tested")
     pair, policy = _inputs(before, after)
     stale = replace(policy.after.collection, **{field: value})
     result = select(
@@ -265,9 +368,9 @@ def test_stale_hosted_collection_expectation_is_unavailable(repo, field, value):
     assert "candidate-inventory" in result.reasons[0]
 
 
-def test_bad_before_expectation_runs_every_candidate_lane(repo):
-    base = repo.commit()
-    before, after = _snapshots(repo, base)
+def test_bad_before_expectation_runs_every_candidate_lane(files):
+    baseline = files.copy()
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     result = select(
         before,
@@ -287,9 +390,9 @@ def test_bad_before_expectation_runs_every_candidate_lane(repo):
 @pytest.mark.parametrize(
     "fault", ["digest", "canonical", "lane", "policy", "mandatory", "row"]
 )
-def test_candidate_inventory_must_be_complete_and_exact(repo, fault):
-    base = repo.commit()
-    before, after = _snapshots(repo, base)
+def test_candidate_inventory_must_be_complete_and_exact(files, fault):
+    baseline = files.copy()
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     if fault == "digest":
         pair = replace(pair, after=pair.after + b"\n")
@@ -392,18 +495,18 @@ def test_renamed_module_selects_former_consumer(repo):
     }
 
 
-def test_direct_and_multihop_exact_witnesses(repo):
-    _write(repo, "src/leaf.py", b"import a\n")
-    _write(repo, "src/a.py", b"import leaf\n")
-    _write(repo, "src/b.py", b"import leaf\n")
-    _write(repo, _PRODUCT + "conftest.py", b"import b\n")
-    _write(repo, _TARGET, b"import a\nimport b\n")
+def test_direct_and_multihop_exact_witnesses(files):
+    files["src/leaf.py"] = b"import a\n"
+    files["src/a.py"] = b"import leaf\n"
+    files["src/b.py"] = b"import leaf\n"
+    files[_PRODUCT + "conftest.py"] = b"import b\n"
+    files[_TARGET] = b"import a\nimport b\n"
     fixture_test = _PRODUCT + "test_claude.py"
     fixture_key = _key(fixture_test + "::test_fixture[two]")
-    _write(repo, fixture_test, b"")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"import a\nVALUE = 2\n")
-    before, after = _snapshots(repo, base)
+    files[fixture_test] = b""
+    baseline = files.copy()
+    files["src/leaf.py"] = b"import a\nVALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     old, old_expected = _inventory(before, extra=(_NODE, fixture_key[3]))
     new, new_expected = _inventory(after, extra=(_NODE, fixture_key[3]))
     pair = InventoryPair(old, new)
@@ -431,14 +534,14 @@ def test_direct_and_multihop_exact_witnesses(repo):
     assert fixture["after"].hops[-1].rules == ("pytest:product",)
 
 
-def test_cross_package_declared_subprocess_path(repo):
+def test_cross_package_declared_subprocess_path(files):
     cli = "packages/aitm-usage/src/aitm_usage/cli.py"
-    _write(repo, cli, b"VALUE = 1\n")
-    base = repo.commit()
-    _write(repo, cli, b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+    files[cli] = b"VALUE = 1\n"
+    baseline = files.copy()
+    files[cli] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
-    manifest = (_CI / "tia/edges.json").read_bytes()
+    manifest = _EDGES
     result = select(before, after, pair, replace(policy, manifest=manifest))
     assert result.mode == "selected"
     witnesses = _witnesses(result, cli.encode(), _key(_CLI))
@@ -455,14 +558,14 @@ def test_cross_package_declared_subprocess_path(repo):
     assert result.provider_policy_sha256
 
 
-def test_deleted_source_keeps_only_surviving_former_witnesses(repo):
+def test_deleted_source_keeps_only_surviving_former_witnesses(files):
     other = _TARGET + "::test_use[two]"
-    _write(repo, "src/retired.py", b"VALUE = 1\n")
-    _write(repo, _TARGET, b"import retired\n")
-    base = repo.commit()
-    (repo.root / "src/retired.py").unlink()
-    _write(repo, _TARGET, b"VALUE = 1\n")
-    before, after = _snapshots(repo, base)
+    files["src/retired.py"] = b"VALUE = 1\n"
+    files[_TARGET] = b"import retired\n"
+    baseline = files.copy()
+    del files["src/retired.py"]
+    files[_TARGET] = b"VALUE = 1\n"
+    before, after = _selection_snapshots(baseline, files)
     old, old_expected = _inventory(before, extra=(_NODE, other))
     new, new_expected = _inventory(after, extra=(_NODE,))
     result = select(
@@ -477,12 +580,12 @@ def test_deleted_source_keeps_only_surviving_former_witnesses(repo):
     assert result.mode == "full"
 
 
-def test_known_edge_plus_unbounded_reader_runs_full(repo):
-    _write(repo, "src/leaf.py", b"VALUE = 1\n")
-    _write(repo, _TARGET, b"import leaf\n")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+def test_known_edge_plus_unbounded_reader_runs_full(files):
+    files["src/leaf.py"] = b"VALUE = 1\n"
+    files[_TARGET] = b"import leaf\n"
+    baseline = files.copy()
+    files["src/leaf.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     suite = json.loads(_SUITES)
     suite["runners"]["second-portable"] = {
         **suite["runners"]["portable"],
@@ -521,14 +624,14 @@ def test_known_edge_plus_unbounded_reader_runs_full(repo):
     "bound,mode", [(b"src/transit.py", "full"), (b"src/transit", "selected")]
 )
 def test_bounded_reader_matches_a_transitive_consumer_by_path_components(
-    repo, bound, mode
+    files, bound, mode
 ):
-    _write(repo, "src/leaf.py", b"VALUE = 1\n")
-    _write(repo, "src/transit.py", b"import leaf\n")
-    _write(repo, _TARGET, b"import transit\n")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+    files["src/leaf.py"] = b"VALUE = 1\n"
+    files["src/transit.py"] = b"import leaf\n"
+    files[_TARGET] = b"import transit\n"
+    baseline = files.copy()
+    files["src/leaf.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     provider = _provider(
         incomplete=(
@@ -545,14 +648,14 @@ def test_bounded_reader_matches_a_transitive_consumer_by_path_components(
     "endpoint,mode", [("src/transit.py", "full"), ("other/file.py", "selected")]
 )
 def test_missing_declaration_only_matters_when_an_endpoint_is_reached(
-    repo, endpoint, mode
+    files, endpoint, mode
 ):
-    _write(repo, "src/leaf.py", b"VALUE = 1\n")
-    _write(repo, "src/transit.py", b"import leaf\n")
-    _write(repo, _TARGET, b"import transit\n")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+    files["src/leaf.py"] = b"VALUE = 1\n"
+    files["src/transit.py"] = b"import leaf\n"
+    files[_TARGET] = b"import transit\n"
+    baseline = files.copy()
+    files["src/leaf.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     manifest = _manifest(edges=[_edge("missing-runtime", endpoint, "absent/data.json")])
     result = select(
@@ -565,11 +668,11 @@ def test_missing_declaration_only_matters_when_an_endpoint_is_reached(
     )
 
 
-def test_changed_test_and_non_test_disposition(repo):
-    _write(repo, "guide.md", b"old")
-    base = repo.commit()
-    _write(repo, "guide.md", b"new")
-    before, after = _snapshots(repo, base)
+def test_changed_test_and_non_test_disposition(files):
+    files["guide.md"] = b"old"
+    baseline = files.copy()
+    files["guide.md"] = b"new"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(
         before, after, extra=(_NODE, _OPTIONAL, _TARGET + "::test_new")
     )
@@ -590,14 +693,14 @@ def test_changed_test_and_non_test_disposition(repo):
 @pytest.mark.parametrize(
     "kind", ["unclassified", "shared-input", "conflicting-non-test"]
 )
-def test_unsupported_no_impact_claims_run_full(repo, kind):
+def test_unsupported_no_impact_claims_run_full(files, kind):
     dependency = "src/test_accounting.py"
-    _write(repo, dependency, b"VALUE = 1\n")
+    files[dependency] = b"VALUE = 1\n"
     if kind == "conflicting-non-test":
-        _write(repo, _TARGET, b"import test_accounting\n")
-    base = repo.commit()
-    _write(repo, dependency, b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+        files[_TARGET] = b"import test_accounting\n"
+    baseline = files.copy()
+    files[dependency] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     rule_kind = "non-test" if kind == "conflicting-non-test" else kind
     rules = (
@@ -628,12 +731,12 @@ def test_no_tests_requires_positive_classification():
 
 
 @pytest.mark.parametrize("changed_policy", [False, True])
-def test_required_row_removal_retains_verified_deleted_source(repo, changed_policy):
+def test_required_row_removal_retains_verified_deleted_source(files, changed_policy):
     removed_source = _PRODUCT + "test_service_process.py"
     removed = removed_source + "::test_real_service_crash_enrollment_and_private_state"
-    base = repo.commit()
-    (repo.root / removed_source).unlink()
-    before, after = _snapshots(repo, base)
+    baseline = files.copy()
+    del files[removed_source]
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     if changed_policy:
         reviewed = json.loads(_CI103)
@@ -659,11 +762,11 @@ def test_required_row_removal_retains_verified_deleted_source(repo, changed_poli
     )
 
 
-def test_allowed_skip_is_kept_and_same_key_disposition_change_runs_full(repo):
-    _write(repo, _PRODUCT + "test_install.py", b"VALUE = 1\n")
-    base = repo.commit()
-    _write(repo, _PRODUCT + "test_install.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+def test_allowed_skip_is_kept_and_same_key_disposition_change_runs_full(files):
+    files[_PRODUCT + "test_install.py"] = b"VALUE = 1\n"
+    baseline = files.copy()
+    files[_PRODUCT + "test_install.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     ci103 = json.loads(_CI103)
     ci103["optional_skips"] = {_OPTIONAL: _SKIP_REASON}
     pair, policy = _inputs(before, after, ci103=_encode(ci103), skip=True)
@@ -680,14 +783,14 @@ def test_allowed_skip_is_kept_and_same_key_disposition_change_runs_full(repo):
     }
 
 
-def test_declared_fixture_cross_package(repo):
+def test_declared_fixture_cross_package(files):
     dependency = "runtime/fixture.json"
     fixture = _PRODUCT + "conftest.py"
-    _write(repo, dependency, b"{}")
-    _write(repo, fixture, b"")
-    base = repo.commit()
-    _write(repo, dependency, b'{"changed":true}')
-    before, after = _snapshots(repo, base)
+    files[dependency] = b"{}"
+    files[fixture] = b""
+    baseline = files.copy()
+    files[dependency] = b'{"changed":true}'
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     manifest = _manifest(
         edges=[_edge("runtime-fixture", fixture, dependency, "fixture")]
@@ -704,12 +807,12 @@ def test_declared_fixture_cross_package(repo):
 @pytest.mark.parametrize(
     "fault", ["duplicate-change", "missing-change", "different-changes"]
 )
-def test_contradictory_pair_cannot_supply_before_witnesses(repo, fault):
-    _write(repo, "src/leaf.py", b"VALUE = 1\n")
-    _write(repo, _TARGET, b"import leaf\n")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+def test_contradictory_pair_cannot_supply_before_witnesses(files, fault):
+    files["src/leaf.py"] = b"VALUE = 1\n"
+    files[_TARGET] = b"import leaf\n"
+    baseline = files.copy()
+    files["src/leaf.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     if fault == "duplicate-change":
         before = replace(before, changes=before.changes * 2)
         after = replace(after, changes=after.changes * 2)
@@ -761,12 +864,12 @@ def test_raw_hosted_path_never_matches_a_display_spelling(repo):
         b'{"schema":"aitm.tia-edges/v1","edges":[],"edges":[],"path_rules":[]}',
     ],
 )
-def test_invalid_manifest_cannot_narrow_selection(repo, manifest):
-    _write(repo, "src/leaf.py", b"VALUE = 1\n")
-    _write(repo, _TARGET, b"import leaf\n")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+def test_invalid_manifest_cannot_narrow_selection(files, manifest):
+    files["src/leaf.py"] = b"VALUE = 1\n"
+    files[_TARGET] = b"import leaf\n"
+    baseline = files.copy()
+    files["src/leaf.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     result = select(before, after, pair, replace(policy, manifest=manifest))
     assert result.mode == "full"
@@ -774,12 +877,12 @@ def test_invalid_manifest_cannot_narrow_selection(repo, manifest):
     assert any(r.startswith("declaration-manifest:") for r in result.reasons)
 
 
-def test_inventory_test_outside_all_qualified_pytest_scopes_forces_full(repo):
-    _write(repo, "src/leaf.py", b"VALUE = 1\n")
-    _write(repo, _TARGET, b"import leaf\n")
-    base = repo.commit()
-    _write(repo, "src/leaf.py", b"VALUE = 2\n")
-    before, after = _snapshots(repo, base)
+def test_inventory_test_outside_all_qualified_pytest_scopes_forces_full(files):
+    files["src/leaf.py"] = b"VALUE = 1\n"
+    files[_TARGET] = b"import leaf\n"
+    baseline = files.copy()
+    files["src/leaf.py"] = b"VALUE = 2\n"
+    before, after = _selection_snapshots(baseline, files)
     pair, policy = _inputs(before, after)
     product, _ = _GRAPH.pytest_scopes
     result = select(
@@ -803,7 +906,7 @@ def test_project_manifest_traces_measured_grok_fixture(repo):
     _write(repo, source, b"")
     _write(repo, fixture, b"[]")
     # The real manifest's other declarations must resolve on both snapshots.
-    manifest = (_CI / "tia/edges.json").read_bytes()
+    manifest = _EDGES
     for declaration in json.loads(manifest)["edges"]:
         for field in ("consumer", "input"):
             endpoint = declaration[field]
