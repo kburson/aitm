@@ -76,3 +76,9 @@ A fresh ordinary Desktop owner turn was bound under #468. The supervisor pre-enr
 Replacement candidate `942aed8e6f24d4be6a2f57e0e24e98545ce41d49` separately resolved and replayed the same real owner and child files, retained original-story attribution and matched the complete token count. The legacy export omitted the managed receipt as intended.
 
 The trusted verifier accepted the exact replacement head, trunk base `571cdea564531944003381e51b64573d1c5da4b8`, and tested merge `b30f025041f6859a0bfe1fccf2de2e71d94288b7` at tree `f0c6f6217bba88770efec737d0c8c8a2bbc7389b`. All hosted checks passed. The exact-head formal re-review and live Desktop queue qualification were then started. [Verified CI attempt](https://github.com/kburson/aitm/actions/runs/47587897084/attempts/1)
+
+## Live Desktop queue and reviewed delivery candidate
+
+On exact head `942aed8e6f24d4be6a2f57e0e24e98545ce41d49`, the ordinary composer attempt bound under #468. While it ran, selection changed to #1042 and the next observer recorded readiness. Desktop queued the second input and launched it with the native `queue` trigger. The observer left that turn unbound and produced zero queued-turn receipts. The first attempt kept its original #468 assignment and produced one local receipt. This qualification used a disposable private store and did not authorize protected publication.
+
+The independent exact-head review passed the source and all three formally requested corrections. The verified GitHub test tree is `f0c6f6217bba88770efec737d0c8c8a2bbc7389b`. Native delivery admission reported no hold or evidence warning. [Independent review](delivery/2026-12-05-pr-1043-source-review.md) · [Verified CI](https://github.com/kburson/aitm/actions/runs/47587897084/attempts/1)

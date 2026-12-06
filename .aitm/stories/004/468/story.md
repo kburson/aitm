@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 468
 title: "Make session-owned effort capture and closeout routine in everyday chats"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/468"
 parent: null
 children: [1038, 1040, 1041, 1042]
@@ -70,3 +70,5 @@ The candidate returned to Dev on Project 24 after its [formal source review](att
 [Draft PR #1043](https://github.com/kburson/aitm/pull/1043) targets trunk. Exact-head hosted checks passed. The [final live evidence](attachments/2026-12-05-marker-free-composer-control.md#final-candidate-restart-to-protected-closeout) verifies automatic same-chat restart recovery and protected publication on the draft candidate. Formal merge review and delivery remain pending.
 
 The replacement candidate is in Test. The independent review findings were addressed locally and fresh exact-head checks are running. The live supervised-child and Desktop queue checks remain open. [Replacement candidate](https://github.com/kburson/aitm/pull/1043)
+
+The exact replacement candidate passed hosted checks, independent source review, and the live Desktop queue control. Project 24 reflects In review pending verified delivery.
