@@ -4,6 +4,8 @@ from hashlib import sha256
 from io import BytesIO
 from uuid import UUID
 
+import pytest
+
 from aitm_usage.effort import Enrollment, Outcome, Role
 from aitm_usage.effort.adapters.claude import ClaudeAdapter
 from aitm_usage.effort.capture import CaptureEvent, CaptureGap, recover
@@ -376,3 +378,218 @@ def test_cancelled_result_cannot_conflict_with_retained_completion():
 
     assert result.receipt is None
     assert result.gap is CaptureGap.MALFORMED
+
+
+def _exact(claude, raw, *, prompt=PROMPT, surface="print"):
+    from aitm_usage.effort.capture import ExactReference
+
+    wanted = claude.native_turn(prompt, surface=surface)
+    return claude.recover(ExactReference(ENROLLMENT, wanted, raw))
+
+
+@pytest.mark.parametrize(
+    ("raw", "gap"),
+    [
+        (b"[]\n", CaptureGap.MALFORMED),
+        (b"{\n", CaptureGap.MALFORMED),
+        (lines(user()).rstrip(b"\n"), CaptureGap.MALFORMED),
+        (lines({**user(), "uuid": "short"}), CaptureGap.MALFORMED),
+        (lines({**user(), "uuid": "g" * 36}), CaptureGap.MALFORMED),
+        (
+            lines({**user(), "uuid": "DEADBEEF-0000-0000-0000-000000000022"}),
+            CaptureGap.MALFORMED,
+        ),
+        (lines({**user(), "timestamp": 3}, assistant()), CaptureGap.MALFORMED),
+        (lines({**user(), "timestamp": "invalid"}, assistant()), CaptureGap.MALFORMED),
+        (
+            lines({**user(), "timestamp": "2026-11-24T18:00:02Z"}, assistant()),
+            CaptureGap.MALFORMED,
+        ),
+        (lines(user(), {**assistant(), "requestId": ""}), CaptureGap.MALFORMED),
+        (
+            lines(user(), {**assistant(), "sessionId": str(UUID(int=40))}),
+            CaptureGap.WRONG_TURN,
+        ),
+        (lines(user(), {**assistant(), "isSidechain": None}), CaptureGap.WRONG_TURN),
+        (lines(user(), user(), assistant()), CaptureGap.WRONG_TURN),
+        (
+            lines(user(), {**user(), "uuid": str(UUID(int=40))}, assistant()),
+            CaptureGap.WRONG_TURN,
+        ),
+        (
+            lines(user(), {**assistant(), "entrypoint": "unknown"}),
+            CaptureGap.UNEXPECTED_HARNESS,
+        ),
+        (lines(user(), assistant(stop=None)), CaptureGap.MISSING),
+        (b"", CaptureGap.MISSING),
+    ],
+)
+def test_exact_retained_transcript_refuses_untrusted_metadata(raw, gap):
+    result = _exact(adapter(raw), raw)
+    assert result.gap is gap
+    assert result.receipt is None
+
+
+@pytest.mark.parametrize(
+    ("change", "value"),
+    [
+        ("thinking", 12),
+        ("input_tokens", True),
+        ("cache_creation_input_tokens", 2051),
+    ],
+)
+def test_retained_transcript_rejects_inconsistent_usage(change, value):
+    answer = assistant()
+    wire = answer["message"]["usage"]
+    if change == "thinking":
+        wire["output_tokens_details"]["thinking_tokens"] = value
+    else:
+        wire[change] = value
+    raw = lines(user(), answer)
+    assert _exact(adapter(raw), raw).gap is CaptureGap.MALFORMED
+
+
+def test_retain_ignores_unrelated_events_and_late_incomplete_or_duplicate_assistant_rows():
+    completed = assistant()
+    incomplete = assistant(identifier=str(UUID(int=30)), stop=None, output=1)
+    duplicate = assistant(identifier=str(UUID(int=31)))
+    sidechain = {**assistant(identifier=str(UUID(int=32))), "isSidechain": True}
+    raw = lines(
+        {"type": "metadata"}, user(), sidechain, completed, incomplete, duplicate
+    )
+    assert _exact(adapter(raw), raw) == _exact(adapter(raw), lines(user(), completed))
+
+
+def test_retain_rejects_conflicting_completed_snapshots_for_same_request():
+    conflicting = assistant(identifier=str(UUID(int=30)), output=12)
+    raw = lines(user(), assistant(), conflicting)
+    assert _exact(adapter(raw), raw).gap is CaptureGap.MALFORMED
+
+
+def test_retain_rejects_duplicate_prompt_interruption():
+    raw = lines(user(), interruption(), {**interruption(), "uuid": str(UUID(int=30))})
+    assert _exact(adapter(raw), raw).gap is CaptureGap.WRONG_TURN
+
+
+def test_retain_ignores_ordinary_user_followup_without_interrupt_marker():
+    followup = {
+        **interruption(),
+        "message": {"content": [{"type": "text", "text": "ok"}]},
+    }
+    raw = lines(user(), assistant(), followup)
+    assert _exact(adapter(raw), raw) == _exact(adapter(raw), lines(user(), assistant()))
+
+
+@pytest.mark.parametrize(
+    ("mutation", "gap"),
+    [
+        ("empty", CaptureGap.MISSING),
+        ("truncated", CaptureGap.EVIDENCE_LIMIT),
+        ("build", CaptureGap.UNEXPECTED_HARNESS),
+        ("init-session", CaptureGap.WRONG_TURN),
+        ("witness-session", CaptureGap.WRONG_TURN),
+        ("duplicate-finish", CaptureGap.MALFORMED),
+        ("no-finish", CaptureGap.MISSING),
+        ("cache-write-total", CaptureGap.MALFORMED),
+        ("unknown-witness", CaptureGap.WRONG_TURN),
+        ("disputed-witness", CaptureGap.WRONG_TURN),
+        ("no-witness", CaptureGap.WRONG_TURN),
+    ],
+)
+def test_headless_rejects_unverified_session_terminal_or_witness(mutation, gap):
+    init, witness, terminal = [json.loads(line) for line in stream().splitlines()]
+    rows = [init, witness, terminal]
+    truncated = frozenset()
+    if mutation == "empty":
+        rows.clear()
+    elif mutation == "truncated":
+        truncated = frozenset({1})
+    elif mutation == "build":
+        init["claude_code_version"] = "other"
+    elif mutation == "init-session":
+        init["session_id"] = str(UUID(int=40))
+    elif mutation == "witness-session":
+        witness["session_id"] = str(UUID(int=40))
+    elif mutation == "duplicate-finish":
+        rows.append(terminal)
+    elif mutation == "no-finish":
+        rows.pop()
+    elif mutation == "cache-write-total":
+        terminal["model_usage_since_last_result"][MODEL]["cacheCreationInputTokens"] = (
+            2051
+        )
+    elif mutation == "unknown-witness":
+        witness["uuid"] = str(UUID(int=41))
+    elif mutation == "disputed-witness":
+        witness["request_id"] = "disputed"
+    elif mutation == "no-witness":
+        rows.remove(witness)
+    claude = adapter(lines(user(), assistant()))
+    result = claude.observe(CaptureEvent(ENROLLMENT, lines(*rows), b"", truncated))
+    assert result.gap is gap
+    assert result.receipt is None
+
+
+@pytest.mark.parametrize(
+    ("mode", "gap"),
+    [
+        ("missing", CaptureGap.MISSING),
+        ("read-failed", CaptureGap.MISSING),
+        ("oversized", CaptureGap.EVIDENCE_LIMIT),
+    ],
+)
+def test_headless_reports_transcript_reader_availability(mode, gap):
+    def unavailable(_):
+        raise OSError("transcript unavailable")
+
+    readers = {
+        "missing": None,
+        "read-failed": unavailable,
+        "oversized": lambda _: BytesIO(b"x" * 2049),
+    }
+    claude = replace(adapter(b""), max_bytes=2048, open_transcript=readers[mode])
+    assert observe(claude, stream()).gap is gap
+
+
+@pytest.mark.parametrize(
+    ("condition", "gap"),
+    [
+        ("oversized", CaptureGap.EVIDENCE_LIMIT),
+        ("not-stop", CaptureGap.MALFORMED),
+        ("incomplete-native-outcome", CaptureGap.WRONG_TURN),
+    ],
+)
+def test_stop_refuses_unqualified_or_noncompleted_witness(condition, gap):
+    raw = lines(
+        {**user(), "entrypoint": "cli"},
+        {**assistant(), "entrypoint": "cli"},
+        {**interruption(), "entrypoint": "cli"},
+    )
+    claude = replace(adapter(raw), max_bytes=2048)
+    callback = {
+        "hook_event_name": "Stop" if condition != "not-stop" else "Start",
+        "prompt_id": PROMPT,
+        "session_id": SESSION,
+        "stop_hook_active": False,
+    }
+    data = b"x" * 2049 if condition == "oversized" else json.dumps(callback).encode()
+    wanted = claude.native_turn(PROMPT, surface="cli")
+    result = claude.observe_stop(ENROLLMENT, expected_turn=wanted, notification=data)
+    assert result.gap is gap
+
+
+def test_exact_recovery_checks_harness_and_byte_bound_before_reading():
+    from aitm_usage.effort.capture import ExactReference
+
+    claude = replace(adapter(b""), max_bytes=64)
+    wanted = claude.native_turn(PROMPT, surface="print")
+    unsupported = replace(wanted, version="older")
+    wrong = claude.recover(ExactReference(ENROLLMENT, unsupported, b""))
+    assert wrong.gap is CaptureGap.UNEXPECTED_HARNESS
+    oversize = claude.recover(ExactReference(ENROLLMENT, wanted, b"x" * 65))
+    assert oversize.gap is CaptureGap.EVIDENCE_LIMIT
+
+
+def test_claude_usage_scope_requires_caller_authority():
+    with pytest.raises(ValueError, match="caller-authorized usage scope"):
+        replace(adapter(b""), scope="claimed")
