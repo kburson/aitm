@@ -479,3 +479,28 @@ def test_description_and_optional_guard_ports_fail_closed(context):
         assert core_guard(
             replace(call, identifier=identifier), **ports
         ) == GuardDecision("unavailable", "qualified-provider-unavailable", identifier)
+
+
+def test_plan_admission_requires_an_installed_kind_policy(context, monkeypatch):
+    from unittest.mock import Mock
+
+    from aitm_core.machine import guards
+
+    story = replay(context).domains["lifecycle"]
+    call = guards.GuardCall(
+        "core.plan.admission-ready",
+        1,
+        "onEnter",
+        context.backend.snapshot(),
+        story,
+        context.profile.ordinary_edges[0],
+        {},
+        context.policy_digest,
+    )
+    for name in ("_design", "_refinement", "_dependencies"):
+        monkeypatch.setattr(
+            guards, name, Mock(return_value=GuardDecision("pass", name))
+        )
+    assert guards.core_guard(
+        call, leaf_hours=4, kind_requirements=None, story_exit_guards=None
+    ) == GuardDecision("unavailable", "qualified-provider-unavailable", call.identifier)

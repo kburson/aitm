@@ -317,3 +317,47 @@ def test_terminal_closure_keeps_attempt_fence_and_clock_atomic(context):
     assert attempt.closed and attempt.clock_mode == "terminal-closed"
     assert len(attempt.clocks) == 2 and attempt.closures[-1].disposition == "abandoned"
     assert observed.domains["lifecycle"].transitions[-1].disposition == "abandoned"
+
+
+@pytest.mark.parametrize(
+    "mode, destination, disposition, reason, expected",
+    [
+        ("enforce", None, "delivered", "Evidence", "only explicit non-delivery"),
+        ("enforce", None, "abandoned", " ", "Record a reason"),
+        ("enforce", "dev", "abandoned", "Evidence", "configured terminal destination"),
+    ],
+)
+def test_non_delivery_rejects_unsupported_authority_before_publishing(
+    context, mode, destination, disposition, reason, expected
+):
+    request = replace(seeded(context), mode=mode, target=destination)
+    snapshot = request.backend.snapshot()
+    result = dispose(DispositionRequest(request, disposition, reason))
+    assert result.command.local == LocalOutcome.REFUSED
+    assert expected in result.reason
+    assert request.backend.snapshot() == snapshot
+
+
+def test_non_delivery_refuses_to_overwrite_a_terminal_disposition(context):
+    request = seeded(context)
+    first = dispose(DispositionRequest(request, "abandoned", "Scope ended"))
+    assert first.command.local == LocalOutcome.COMPLETED
+    second = dispose(DispositionRequest(request, "abandoned", "Repeated"))
+    assert second.command.local == LocalOutcome.REFUSED
+    assert "already has a terminal disposition" in second.reason
+
+
+def test_non_delivery_preserves_snapshot_when_replacement_history_is_wrong(context):
+    from aitm_core.models.operations import story_event_path
+    from tests.unit.test_c71_split import with_history
+
+    request = seeded(context)
+    raw = request.backend.read(request.backend.snapshot(), (PATH,))[PATH]
+    wrong = with_history(request, raw, **{story_event_path(2): raw})
+    snapshot = wrong.backend.snapshot()
+    answer = dispose(
+        DispositionRequest(wrong, "superseded", "New story", replacement=2)
+    )
+    assert answer.command.local == LocalOutcome.INTEGRITY_ERROR
+    assert "replacement history identifies a different story" in answer.reason
+    assert wrong.backend.snapshot() == snapshot

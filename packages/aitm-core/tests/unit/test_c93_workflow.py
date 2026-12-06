@@ -223,3 +223,52 @@ def test_git_store_resolves_all_pickup_bases_and_refuses_stale_or_foreign_proof(
     assert evaluate(501, child, newer).status == "hold"
     assert evaluate(501, child, snapshot).status == "current"
     assert planning.snapshot() == snapshot
+
+
+def test_pickup_admission_holds_for_missing_history_plan_or_wrong_basis():
+    from aitm_core.store.memory_backend import MemoryBackend
+
+    story = 510
+    path = story_event_path(story)
+    source = SourceSnapshot(commit="a" * 40, tree="b" * 40)
+    observed = SourceObservation(Baseline(kind="deliverable", snapshot=source))
+    standalone = StandaloneBasis(POLICY, observed)
+
+    def evaluate(files, basis, number=story):
+        backend = MemoryBackend(files)
+        return evaluate_pickup_basis(
+            backend, backend.snapshot(), PickupBasisRequest(number, POLICY, basis)
+        )
+
+    answer = evaluate({}, standalone)
+    assert (answer.status, answer.reason) == (
+        "unavailable",
+        "story history is unavailable",
+    )
+    wrong = evaluate({path: story_log(511, "draft-511")}, standalone)
+    assert (wrong.status, wrong.reason) == (
+        "hold",
+        "planning snapshot does not identify the requested story",
+    )
+    base = {path: story_log(story, "draft-510")}
+    assert (
+        evaluate(base, EpicBasis(POLICY)).reason == "standalone plan basis is required"
+    )
+    assert evaluate(base, standalone).reason == "current accepted plan is unavailable"
+
+    plan = ".aitm/stories/005/510/plan/pickup.md"
+    raw = (
+        "---\nschema: aitm.doc/v1\nstory: 510\nrole: plan\n"
+        f"source: deliverable:{source.commit}:{source.tree}\n---\nAccepted plan\n"
+    ).encode()
+    acceptance = canonicalize(raw, DocumentSchema())
+    ready = {path: story_log(story, "draft-510", plan=(plan, acceptance)), plan: raw}
+    assert evaluate(ready, standalone).reason == "accepted plan digest changed"
+    basis = replace(standalone, plan_digest=acceptance.canonical_sha256)
+    assert evaluate(ready, basis).reason == "wrong baseline kind for story"
+
+    epic, _ = inputs()
+    pinned = epic.snapshot()
+    parent = story_event_path(PARENT)
+    graph = epic.read(pinned, (DESIGN, PLAN, parent))
+    assert evaluate(graph, basis, PARENT).reason == "epic plan basis is required"

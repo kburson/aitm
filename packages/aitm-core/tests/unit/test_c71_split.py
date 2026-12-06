@@ -364,3 +364,82 @@ def test_configured_design_exit_requires_a_fresh_acceptance_after_split(context)
     assert forward.command.local == LocalOutcome.REFUSED
     assert forward.guards[0].code == "blocked:design-acceptance"
     assert replay(command).workflow_state.state_id == "design"
+
+
+@pytest.mark.parametrize(
+    "options, changes, scope, reason, expected",
+    [
+        ({}, {}, "Original", "Current", "revised authored scope"),
+        ({}, {}, "Different", " ", "Provide a reason"),
+        (
+            {},
+            {"target": "plan"},
+            "Different",
+            "Current",
+            "configured Design destination",
+        ),
+        ({"initial": "design"}, {}, None, "Current", "eligible nonterminal"),
+        ({"initial": "dev"}, {}, None, "Current", "Refine or planning"),
+    ],
+)
+def test_split_and_rework_refusals_preserve_the_snapshot(
+    context, options, changes, scope, reason, expected
+):
+    request = replace(seeded(context, **options), **changes)
+    pinned = request.backend.snapshot()
+    if scope is None:
+        result = rework_design(replace(request, reason=reason))
+    else:
+        result = split_leaf(SplitRequest(request, scope, reason, 4))
+    assert result.command.local == LocalOutcome.REFUSED
+    assert expected in result.reason
+    assert request.backend.snapshot() == pinned
+
+
+@pytest.mark.parametrize("available", [True, False])
+def test_split_refuses_unverified_parent_relationship(context, available):
+    from aitm_core.models.operations import story_event_path
+
+    request = seeded(context)
+    parent = 2
+    raw = request.backend.read(request.backend.snapshot(), (PATH,))[PATH]
+    root, *tail = raw.splitlines(keepends=True)
+    root = loads(root)
+    root["data"]["parent"] = parent
+    child_history = dumps(root).encode() + b"\n"
+    for record in tail:
+        row = loads(record)
+        row["prior_log_digest"] = sha256(child_history).hexdigest()
+        child_history += dumps(row).encode() + b"\n"
+    related = {story_event_path(parent): raw} if available else {}
+    request = with_history(request, child_history, **related)
+    answer = split_leaf(SplitRequest(request, "Aggregate scope", "Oversized", 4))
+    assert answer.command.local == LocalOutcome.REFUSED
+    expected = (
+        "relationships are inconsistent" if available else "evidence is unavailable"
+    )
+    assert expected in answer.reason
+
+
+def test_split_scope_requires_a_current_authored_description(context):
+    from aitm_core.description import description_path
+    from aitm_core.splitting import SplitRefusal, _scope_change
+
+    request = seeded(context)
+    story = replay(request)
+    pinned = request.backend.snapshot()
+    raw = request.backend.read(pinned, (PATH,))[PATH]
+    missing = story.model_copy(update={"description": None})
+    with pytest.raises(SplitRefusal, match="authored description is required"):
+        _scope_change(request, pinned, PATH, raw, missing, "New scope")
+
+    current = description_path(request.story)
+    authored = (
+        b'---\n{"schema":"aitm.doc/v1","story":1,"role":"description",'
+        b'"title":"Changed"}\n---\nNew author edits.\n'
+    )
+    request = with_history(request, raw, **{current: authored})
+    with pytest.raises(SplitRefusal, match="changed since the structured scope"):
+        _scope_change(
+            request, request.backend.snapshot(), PATH, raw, story, "New scope"
+        )

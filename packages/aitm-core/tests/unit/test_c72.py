@@ -254,7 +254,7 @@ def test_c26_port_requires_the_issued_child_and_pins_all_current_provenance():
     doc = DocumentInput(75, ".aitm/stories/000/75/design/design.md", "design", b"")
     port = partial(plan_entry_applicability, design_coverage="own-document")
 
-    def evaluate(**changes):
+    def evaluate(graduation=child, **changes):
         store, _ = inputs(**changes)
         context = ReviewContext(
             store,
@@ -265,7 +265,7 @@ def test_c26_port_requires_the_issued_child_and_pins_all_current_provenance():
             STAMP,
             store.transact,
         )
-        return _applicability(context, child, doc, port)
+        return _applicability(context, graduation, doc, port)
 
     current = evaluate(issuance=issuance)
     assert current.status == "current"
@@ -283,3 +283,72 @@ def test_c26_port_requires_the_issued_child_and_pins_all_current_provenance():
         evaluate(issuance=issuance, plan_body="Parent plan changed").status == "stale"
     )
     assert evaluate().status == "unavailable"
+    assert (
+        evaluate(graduation=child.model_copy(update={"parent": None})).status == "stale"
+    )
+    assert evaluate(
+        graduation=child.model_copy(update={"source_id": "broken"})
+    ).reason == ("malformed child plan entry identity")
+    assert evaluate(
+        graduation=child.model_copy(update={"source_digest": "f" * 64}),
+        issuance=issuance,
+    ).reason == ("retained child issuance disagrees with graduation")
+    assert evaluate(issuance={path: b"not a valid issuance"}).status == "stale"
+
+
+def test_decomposition_requires_current_parent_history_and_plan_identity():
+    from aitm_core.decomposition import DecompositionUnavailable
+
+    store, digest = inputs()
+    snapshot = store.snapshot()
+    empty = MemoryBackend({})
+    with pytest.raises(DecompositionUnavailable, match="acceptance evidence"):
+        prepare_decomposition(empty, empty.snapshot(), PARENT, digest, POLICY)
+    with pytest.raises(DecompositionUnavailable, match="current accepted parent"):
+        prepare_decomposition(store, snapshot, PARENT, digest, "f" * 64)
+    with pytest.raises(ValueError, match="expected plan disagrees"):
+        prepare_decomposition(store, snapshot, PARENT, "f" * 64, POLICY)
+    foreign = MemoryBackend(
+        {
+            story_event_path(23): store.read(snapshot, (story_event_path(PARENT),))[
+                story_event_path(PARENT)
+            ]
+        }
+    )
+    with pytest.raises(ValueError, match="requires the declared parent epic"):
+        prepare_decomposition(foreign, foreign.snapshot(), 23, digest, POLICY)
+
+
+def test_decomposition_pins_accepted_authored_scope():
+    from aitm_core.decomposition import DecompositionUnavailable, pin_accepted_document
+    from aitm_core.events import core_reducers, fold
+
+    store, _ = inputs()
+    path = story_event_path(PARENT)
+    history = store.read(store.snapshot(), (path,))[path]
+    lifecycle = fold(history.splitlines(keepends=True), core_reducers()).domains[
+        "lifecycle"
+    ]
+    design = lifecycle.accepted_documents["design"]
+    with pytest.raises(DecompositionUnavailable, match="document is unavailable"):
+        pin_accepted_document(PARENT, design, None)
+    with pytest.raises(ValueError, match="identity disagrees"):
+        pin_accepted_document(PARENT, design, authored("plan", "Design"))
+    baseline = load()
+    source = prepare_plan_entry(baseline, "second")
+    assert (
+        assess_decomposition(
+            source.model_copy(update={"parent": 23}),
+            baseline,
+            design_coverage="own-document",
+        ).reason
+        == "child belongs to another parent"
+    )
+    assert (
+        assess_decomposition(
+            source.model_copy(update={"entry_key": "missing"}),
+            baseline,
+            design_coverage="own-document",
+        ).reason
+        == "decomposition entry is unavailable"
+    )
