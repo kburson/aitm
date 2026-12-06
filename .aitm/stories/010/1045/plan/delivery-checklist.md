@@ -14,3 +14,7 @@
 Exact hosted source and gate-control disposition **Pass**. Independent readback matched head, base, synthetic merge parents, tree and both hosted runs. Repository trusted verifier passed on the same tree. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47670096449/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47670096451/attempts/1) · [Verifier receipt](../attachments/tia-trusted-ci.json)
 
 Landed [PR #1046](https://github.com/kburson/aitm/pull/1046) at `d80e1b100545f59b7a8b3abbdf1958483f6d9ad0`. The authenticated merge and ancestry agree with the reviewed tree `ad4403fdd68f9c366b1d91d2b07639fd0f2e25b9`. Pre-merge native admission passed. The project remains Dev for the coverage slices.
+
+## Coverage reporting slice
+
+[PR #1047](https://github.com/kburson/aitm/pull/1047) measures the complete CI, board-sync, dashboard and Core tooling suites. Independent source and gate review passed at `60e7f3fded29e9559e3673bf3e03766defa383a6`. The trusted verifier authenticated tested merge `571d00960e592a53e7f280597681ed1d38750f84` and tree `79365df15d18a1d31b4f64ef43a8256e349170e5`. Native admission passed. Coverage-publishing verification requires the post-merge trunk run. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47671554296/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47671554229/attempts/1) · [Verifier receipt](../attachments/reporting-trusted-ci.json)
