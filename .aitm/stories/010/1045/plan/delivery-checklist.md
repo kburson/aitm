@@ -26,3 +26,9 @@ The first expanded publication exposed two runner prerequisites. Two historical 
 The tooling coverage candidate adds 421 isolated cases. The complete local tooling run passed 1,641 tests and 147 subtests, plus 51 Core developer-tooling tests and five platform skips in a separate shard. The combined report exceeds both thresholds on all 39 pinned tooling targets. The newly measured TIA probe also exceeds both thresholds. The exact Linux publication is pending.
 
 An independent review of PR #1048 passed at head `fd0212c193fbe780e2736db9326f887832dce25b` and tree `4adc0d93375d2ed25abada95ce40690236db833f`. The reviewer checked the checksum, workflow permissions, exact external-call guard entry, and authenticated canonical and Core run readback. The registered review CLI was unavailable, so the review was independently performed off-platform. [Core CI](https://github.com/kburson/aitm/actions/runs/47672897347/attempts/1)
+
+PR #1048 landed as `287a58ffd17428d9b5cfd47f2c7bb4aeacea96cc` with the verified tree. [First corrected Linux publication](https://github.com/kburson/aitm/actions/runs/47673884780/attempts/1).
+
+## Tooling unit coverage slice
+
+[PR #1049](https://github.com/kburson/aitm/pull/1049) earned an independent off-platform pass at exact head `5eea066b2ba615f2e22b810beee80ed7219fe1a6` and tree `b01c51021ee93b5364aa6aa51cfbf6b367f74e2d`. The reviewer reconciled all 421 new node IDs and ran them with an audit hook rejecting process and socket effects. Authenticated canonical and Core CI, the trusted verifier, and native delivery admission passed. [Canonical CI](https://github.com/kburson/aitm/actions/runs/47673566734/attempts/1) · [Core CI](https://github.com/kburson/aitm/actions/runs/47673566659/attempts/1) · [Verifier receipt](../attachments/tooling-trusted-ci.json)
