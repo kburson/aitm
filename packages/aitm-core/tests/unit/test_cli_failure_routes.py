@@ -387,3 +387,228 @@ def test_sync_refuses_multiple_scopes_and_resolution_without_reconciliation(
     assert both.local == missing.local == LocalOutcome.INTEGRITY_ERROR
     assert both.evidence == ("Select one story or entity binding scope.",)
     assert missing.evidence == ("Resolution options require --reconcile.",)
+
+
+def test_retry_refuses_when_the_installed_action_port_is_unavailable():
+    result = actions.handle(
+        ("actions", "retry"),
+        ("42", "origin", "owner", "action", "1", "v1"),
+        ports=ServicePorts(action_retry=lambda *_: None),
+    )
+    assert result.local == LocalOutcome.UNAVAILABLE
+    assert "action_retry" in result.evidence[0]
+
+
+@pytest.mark.parametrize("pending", [True, False])
+def test_evidence_reconciliation_exposes_pending_activation_or_qualified_proof(
+    pending, monkeypatch
+):
+    _installed_binding(evidence, monkeypatch)
+    activation = (
+        CommandResult(
+            operation_id="activation",
+            local=LocalOutcome.COMPLETED,
+            publication=PublicationOutcome.PENDING,
+        )
+        if pending
+        else None
+    )
+    monkeypatch.setattr(
+        evidence,
+        "reconcile_evidence",
+        lambda _: SimpleNamespace(
+            activation=SimpleNamespace(command=activation) if pending else None,
+            evidence=SimpleNamespace(
+                requirement=None, proof=SimpleNamespace(digest="exact-proof")
+            ),
+        ),
+    )
+    result = evidence.handle(("reconcile",), ("42", *_BIND))
+    if pending:
+        assert result == activation
+    else:
+        assert result.local == LocalOutcome.COMPLETED
+        assert result.evidence == ("Exact retained delivery exact-proof.",)
+
+
+def test_entity_sync_returns_the_registered_typed_receipt():
+    receipt = CommandResult(
+        operation_id="entity",
+        local=LocalOutcome.COMPLETED,
+        evidence=("captured entity",),
+    )
+    route = ("sync",)
+    arguments = ("--entity", "draft")
+
+    def qualified_route(actual_route, actual_arguments):
+        assert actual_route == route and actual_arguments == arguments
+        return receipt
+
+    assert (
+        sync.handle(route, arguments, ports=ServicePorts(entity_sync=qualified_route))
+        == receipt
+    )
+
+
+@pytest.mark.parametrize(
+    ("route", "message"),
+    [
+        (("unbind",), "requires sync"),
+        (("sync",), "explicit paths"),
+    ],
+)
+def test_reconciliation_checks_scope_and_resolution_inputs_before_writing(
+    route, message, monkeypatch
+):
+    _installed_binding(sync, monkeypatch)
+    monkeypatch.setattr(
+        sync, "Workspace", lambda _: SimpleNamespace(require=lambda *_: object())
+    )
+    result = sync.handle(route, ("42", *_BIND, "--reconcile", "operation", "--resolve"))
+    assert result.local == LocalOutcome.INTEGRITY_ERROR
+    assert message in result.evidence[0]
+
+
+def _planning_binding(module, monkeypatch, binding, preflight):
+    from contextlib import nullcontext
+
+    _installed_binding(module, monkeypatch, SimpleNamespace(store=object()))
+    mock = SimpleNamespace(repo=object(), lock=nullcontext, require=lambda *_: binding)
+    monkeypatch.setattr(module, "Workspace", lambda _: mock)
+    monkeypatch.setattr(module, "preflight_policy", lambda _: preflight)
+    monkeypatch.setattr(
+        module, "backend", lambda *_: SimpleNamespace(read_tree=lambda _: object())
+    )
+
+
+def _ready_planning():
+    return SimpleNamespace(
+        outcome=LocalOutcome.COMPLETED,
+        policy=SimpleNamespace(source=SimpleNamespace(digest="a" * 64)),
+        views=SimpleNamespace(planning=SimpleNamespace(observed_commit="1" * 40)),
+    )
+
+
+def test_estimation_carries_clock_basis_and_exact_scope_to_planning(monkeypatch):
+    from aitm_core.cli import plan
+    from aitm_core.models.attempts import BindingPurpose
+
+    binding = SimpleNamespace(purpose=BindingPurpose.PLANNING, source=None)
+    _planning_binding(plan, monkeypatch, binding, _ready_planning())
+
+    def observe(context, estimate, *, source, rationale):
+        assert context.scope.story == 42
+        assert estimate.basis == "clock" and estimate.agent_hours == 2.5
+        assert (source, rationale) == ("source-plan", "reviewed")
+        return SimpleNamespace(
+            command=CommandResult(
+                operation_id="estimate", local=LocalOutcome.COMPLETED
+            ),
+            reason="retained",
+        )
+
+    monkeypatch.setattr(plan, "run_estimate", observe)
+    result = plan.handle(
+        ("estimate",),
+        (
+            "--story",
+            "42",
+            *_BIND,
+            "--phase",
+            "plan",
+            "--hours",
+            "2.5",
+            "--size",
+            "M",
+            "--priority",
+            "P0",
+            "--source",
+            "source-plan",
+            "--rationale",
+            "reviewed",
+        ),
+    )
+    assert result.local == LocalOutcome.COMPLETED
+    assert result.evidence == ("retained",)
+
+
+@pytest.mark.parametrize(
+    ("case", "outcome", "message"),
+    [
+        ("other holder", LocalOutcome.REFUSED, "current implementation binding"),
+        ("pending preflight", LocalOutcome.CONFLICT, "Policy conflict"),
+        ("missing policy", LocalOutcome.UNAVAILABLE, "policy_refresh"),
+    ],
+)
+def test_attempt_reconcile_checks_holder_and_planning_authority(
+    case, outcome, message, monkeypatch
+):
+    from aitm_core.cli import plan
+    from aitm_core.models.attempts import BindingPurpose
+
+    purpose = (
+        BindingPurpose.PLANNING
+        if case == "other holder"
+        else BindingPurpose.IMPLEMENTATION
+    )
+    binding = SimpleNamespace(purpose=purpose, source=object(), attempt="a1")
+    preflight = _missing_policy() if case == "missing policy" else _blocked_preflight()
+    _planning_binding(plan, monkeypatch, binding, preflight)
+    result = plan.handle(
+        ("attempt", "reconcile"),
+        ("--story", "42", *_BIND, "--attempt", "a1", "--attempt-generation", "1"),
+    )
+    assert result.local == outcome
+    assert message in result.evidence[0]
+
+
+def test_jit_refuses_when_the_bound_source_has_no_current_accepted_plan(monkeypatch):
+    from aitm_core.cli import plan
+    from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
+
+    source = SourceSnapshot(commit="1" * 40, tree="2" * 40)
+    binding = SimpleNamespace(purpose=BindingPurpose.IMPLEMENTATION, source=source)
+    _planning_binding(plan, monkeypatch, binding, _ready_planning())
+    monkeypatch.setattr(
+        plan, "_state", lambda _: (None, None, SimpleNamespace(accepted_documents={}))
+    )
+    result = plan.handle(
+        ("jit",),
+        (
+            "--story",
+            "42",
+            *_BIND,
+            "--attempt",
+            "a1",
+            "--attempt-generation",
+            "1",
+            "--baseline",
+            source.commit,
+            "--coverage",
+            "src/api.py",
+        ),
+    )
+    assert result.local == LocalOutcome.REFUSED
+    assert result.evidence == ("No current accepted plan or baseline.",)
+
+
+@pytest.mark.parametrize("planning_advanced", [False, True])
+def test_pivot_refuses_preflight_or_snapshot_drift_without_loading_graph(
+    planning_advanced, monkeypatch
+):
+    from aitm_core.cli import pivot, trips
+
+    repo = SimpleNamespace(tip=lambda: SimpleNamespace(revision="observed-old"))
+    _installed_binding(trips, monkeypatch, SimpleNamespace(repository=repo))
+    preflight = _ready_planning() if planning_advanced else _blocked_preflight()
+    preflight.publication = PublicationOutcome.PENDING
+    monkeypatch.setattr(trips, "preflight_policy", lambda _: preflight)
+    result = pivot.handle(
+        ("pivot",), ("42", "--reason", "new work", "--scope-change", "accepted intent")
+    )
+    assert result.local == LocalOutcome.CONFLICT
+    assert result.evidence == (
+        ("The planning snapshot advanced.",)
+        if planning_advanced
+        else ("Policy conflict",)
+    )

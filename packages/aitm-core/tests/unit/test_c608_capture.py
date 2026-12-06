@@ -171,3 +171,27 @@ def test_retained_capture_is_unknown_when_custody_cannot_supply_both_files(
         is None
     )
     assert content.call_count == (1 if unreadable else 2)
+
+
+def test_receipt_rejects_selection_qualified_against_another_capture(evidence):
+    from aitm_core.models.selection import SelectionDecision
+
+    receipt, _, _ = evidence
+    selection = SelectionDecision(
+        mode="selected",
+        command="uv run pytest",
+        base=receipt.source,
+        request_digest="1" * 64,
+        capture_manifest="2" * 64,
+        policy_digest=receipt.policy_digest,
+        strategy="selected",
+        provider="fixture",
+        provider_version="1",
+        obligations=("tests/unit",),
+        fallback=False,
+        reason="qualified selector",
+    )
+    with pytest.raises(ValueError, match="selection proof disagree"):
+        receipts.VerificationReceipt.model_validate(
+            receipt.model_dump(by_alias=True) | {"selection": selection}
+        )
