@@ -40,10 +40,9 @@ file can have no branch denominator, zero measured hits, or no
 measurement. The report labels these cases separately.
 
 The commit and CI links at the top identify the exact Linux run. Core
-coverage represents the unit tests. The Core developer-tooling checks
-run separately without instrumentation. Usage coverage comes from the
-full Linux trunk CI suite. Tooling combines the CI helper artifact with
-board and dashboard measurements. Files outside those measurements,
+coverage represents the unit tests. Usage coverage comes from the
+full Linux trunk CI suite. Tooling combines measurements from the CI, board,
+dashboard, and Core developer-tooling test suites. Files outside those measurements,
 including unused tooling paths, are identified in the report. The
 deferred macOS and Windows checks keep their separate receipts.
 

@@ -2296,6 +2296,15 @@ tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_reads_dependenc
 tools/board_sync/tests/test_blocked_by.py::ProjectionTests::test_refuses_a_cycle_or_a_missing_prerequisite	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::PublicationTests::test_publish_same_values_on_both_surfaces_and_skip_equal_values	fast-unit	yes	yes
 tools/board_sync/tests/test_blocked_by.py::PublicationTests::test_read_only_mode_and_no_writes_after_planning_commit_fails	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_cli_projects_from_pinned_planning_and_keeps_default_read_only	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_cli_reports_planning_read_failure_before_transport	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_github_configuration_rejects_nonrepo_and_unqualified_ref	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_issue_projection_refuses_partial_or_ambiguous_field_reads	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_mutation_disagreement_preserves_pacing_and_does_not_retry	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_planning_paths_refuse_empty_and_duplicate_story_numbers	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_publisher_reuses_identical_projection_and_refuses_stale_head	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_selected_planning_git_preserves_depth_pin_and_cleanup	fast-unit	yes	yes
+tools/board_sync/tests/test_blocked_by.py::BoardInputTests::test_story_refuses_missing_identity_and_invalid_blocker_payload	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_absent_changed_or_incomplete_nested_connection_refuses	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_board_read_port_preserves_projection_and_edge_orientation	fast-unit	yes	yes
 tools/board_sync/tests/test_graphql_reads.py::GraphQLReadsTests::test_default_client_selects_bounded_transport_once	fast-unit	yes	yes
@@ -2322,6 +2331,12 @@ tools/board_sync/tests/test_local_sync.py::PublicationTests::test_reconciles_aga
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_replays_and_disjoint_changes_preserve_prior_result	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_single_includes_both_directions_while_batches_use_dependent_state	fast-unit	yes	yes
 tools/board_sync/tests/test_local_sync.py::ScopeTests::test_unselected_drift_is_not_propagated	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_baseline_rejects_invalid_schema_edges_and_duplicates	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_check_projects_added_and_removed_relationships_without_mutation	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_cli_parses_edit_and_prints_read_only_backlog	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_cli_returns_failure_when_sync_is_refused	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_existing_declarations_reject_duplicate_keys_and_invalid_indexes	fast-unit	yes	yes
+tools/board_sync/tests/test_local_sync.py::LocalRefusalTests::test_single_scope_and_unknown_blockers_fail_before_writes	fast-unit	yes	yes
 tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_reads_exact_fetched_planning_and_regular_blobs	fast-unit	yes	yes
 tools/board_sync/tests/test_planning_git.py::PlanningGitTests::test_selected_nonregular_mode_refuses_before_blob_read	fast-unit	yes	yes
 tools/ci/tests/test_ci_advisory.py::test_archive_reader_requires_exact_members	fast-unit	yes	yes
@@ -3086,6 +3101,7 @@ tools/story_dashboard/tests/test_git_adapter.py::NativeDashboardGitTests::test_s
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_make_keeps_fetch_output_and_stops_before_snapshot_on_failure	local-integration	no	yes
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_planning_cli_uses_selected_operation	fast-unit	yes	yes
 tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_planning_git_updates_tracking_ref_offline	local-integration	no	yes
+tools/story_dashboard/tests/test_planning_checkout.py::test_dashboard_module_entrypoint_returns_selected_git_status	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_cli_rejects_output_aliases_and_preserves_input_and_prior_output	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_invalid_used_fields_fail_before_generating_html	local-integration	yes	yes
 tools/story_dashboard/tests/test_render.py::RendererFixture::test_malformed_detail_values_cannot_crash_a_disclosure	local-integration	yes	yes
@@ -3164,6 +3180,14 @@ tools/ci/tests/test_coverage_site.py::test_annotates_physical_lines_and_keeps_ex
 tools/ci/tests/test_coverage_site.py::test_preserves_an_existing_output	fast-unit	yes	yes
 tools/ci/tests/test_coverage_site.py::test_directory_totals_include_each_measured_descendant_once	fast-unit	yes	yes
 tools/ci/tests/test_coverage_site.py::test_distinct_sort_metadata_and_visible_coverage_bands	fast-unit	yes	yes
+"tools/ci/tests/test_coverage_site.py::test_report_refuses_ambiguous_or_nonbranch_evidence[{""meta"":{""branch_coverage"":false}}-must include branch coverage]"	fast-unit	yes	yes
+"tools/ci/tests/test_coverage_site.py::test_report_refuses_ambiguous_or_nonbranch_evidence[{""meta"":{""branch_coverage"":true},""files"":{}}-has no files]"	fast-unit	yes	yes
+"tools/ci/tests/test_coverage_site.py::test_report_refuses_ambiguous_or_nonbranch_evidence[{""meta"":{},""meta"":{}}-duplicate key]"	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_report_refuses_unusable_line_and_arc_counts[executed_branches-value2-invalid coverage branch arcs]	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_report_refuses_unusable_line_and_arc_counts[executed_branches-value3-duplicate coverage branch arcs]	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_report_refuses_unusable_line_and_arc_counts[executed_lines-value0-invalid coverage line numbers]	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_report_refuses_unusable_line_and_arc_counts[executed_lines-value1-duplicate coverage line numbers]	fast-unit	yes	yes
+tools/ci/tests/test_coverage_site.py::test_report_refuses_unusable_line_and_arc_counts[summary-value4-invalid coverage counts]	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_worker_preserves_default_sigint_in_the_service_process	systems-integration	yes	yes
 tools/ci/tests/test_category_sweep.py::test_supervisor_surfaces_real_child_failure	systems-integration	yes	yes
 tools/ci/tests/test_hosted_category_sweep.py::test_hosted_assignment_covers_exact_union_and_runs_native_on_darwin	fast-unit	yes	yes
@@ -3179,6 +3203,10 @@ tools/ci/tests/test_category_sweep.py::test_unit_floor_reads_only_successful_col
 tools/ci/tests/test_category_sweep.py::test_unit_floor_reads_only_successful_collection_receipt[failed-collection]	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_workspace_uses_private_platform_roots[linux]	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_workspace_uses_private_platform_roots[darwin]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_unit_floor_cli_collects_installed_smoke_on_linux_only[darwin]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_unit_floor_cli_collects_installed_smoke_on_linux_only[linux]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_unit_floor_cli_reports_core_and_fails_below_limit	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep.py::test_unit_floor_refuses_unclassified_category	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_charges_late_shim_and_payload_to_originating_phase	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_rejects_sequence_loss_or_live_child	fast-unit	yes	yes
 tools/ci/tests/test_macos_git_observer.py::test_macos_observer_accepts_unrelated_kernel_parent_sentinel	fast-unit	yes	yes
@@ -3533,6 +3561,11 @@ tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_stale_m
 tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unacknowledged_commit_is_not_adopted_as_a_cleanup_head	fast-unit	yes	yes
 tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unacknowledged_field_change_is_observed_and_restored	fast-unit	yes	yes
 tools/board_sync/tests/test_qualify_graphql.py::QualificationTests::test_unexpected_field_readback_stops_without_retrying_cleanup	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationRefusalTests::test_approval_requires_exclusive_history_and_valid_issue_pins	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationRefusalTests::test_cli_reports_preflight_for_the_pinned_repository	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationRefusalTests::test_issue_search_requires_next_page_and_fresh_cursor	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationRefusalTests::test_target_rejects_ambiguous_fields_and_incomplete_blocker_pages	fast-unit	yes	yes
+tools/board_sync/tests/test_qualify_graphql.py::QualificationRefusalTests::test_unacknowledged_unchanged_fixture_needs_no_cleanup_mutation	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_registration_is_retryable_and_preserves_original	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_historical_qualification_attempt_does_not_fulfill_routine_batch	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_hold_survives_nondecisive_attempt_and_clears_on_proven_repair	fast-unit	yes	yes
@@ -3558,3 +3591,31 @@ tools/ci/tests/test_native_validation.py::test_admit_flags_unavailable_history_w
 tools/ci/tests/test_native_validation.py::test_windows_selector_drift_preserves_darwin_assertion_evidence[changed]	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_windows_selector_drift_preserves_darwin_assertion_evidence[removed]	fast-unit	yes	yes
 tools/ci/tests/test_native_validation.py::test_historical_selector_drift_is_resolved_by_newer_verified_coverage	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_existing_artifact_requires_regular_directory_entry	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_prospective_receipt_refuses_bytes_beyond_its_bound	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_failure_recovers_only_the_first_owned_artifact[refuse-foreign-replacement]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_failure_recovers_only_the_first_owned_artifact[remove-new]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_failure_recovers_only_the_first_owned_artifact[restore-prior]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_refuses_directory_identity_drift	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_publication_rejects_path_escape_and_authority_drift_before_opening	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_render_paths_reject_symlink_and_same_file_before_publication	fast-unit	yes	yes
+tools/story_dashboard/tests/test_filesystem_unit.py::test_stage_failure_discards_unpublished_bytes	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_clock_snapshot_accepts_signed_variance_and_unresolved_endpoints	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[idle-object]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[impossible-calendar-day]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[invalid-calibration-eligibility]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[invalid-cost-basis]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[invalid-estimate-size]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[invalid-estimate-source-digest]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[invalid-receipt-digest]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[negative-cost]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[negative-duration]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[negative-idle]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[noninteger-measure]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[noninteger-variance]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[nonutc-evidence-timestamp]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-cost-classification]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-estimate-basis]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-evidence-coverage]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-story-state]	fast-unit	yes	yes
+tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-window-boundary]	fast-unit	yes	yes

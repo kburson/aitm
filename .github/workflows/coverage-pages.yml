@@ -56,8 +56,8 @@ jobs:
             if [[ "$COMPONENT" == core ]]; then
               printf '%s\n' 'source = packages/aitm-core/src/aitm_core'
             else
-              printf '%s\n' 'patch = subprocess' 'source = tools/board_sync, tools/story_dashboard' \
-                'omit = */tests/*, */file-lint/tests/*'
+              printf '%s\n' 'patch = subprocess' 'source = tools/ci, tools/board_sync, tools/story_dashboard' \
+                'omit = */tests/*, */tests_tooling/*, */file-lint/*'
             fi
             printf '%s\n' '[report]' 'include_namespace_packages = True'
           } > "$out/coveragerc"
@@ -71,17 +71,21 @@ jobs:
             -q -c packages/aitm-core/pyproject.toml --rootdir . packages/aitm-core/tests/unit
           uv run --locked --package aitm-core --with coverage==7.17.2 python -m coverage json \
             -o "$RUNNER_TEMP/coverage-measurement/coverage.json"
-      - name: Verify Core developer tooling without instrumentation
-        if: matrix.component == 'core'
-        run: |
-          uv run --locked --no-editable --package aitm-core python -m pytest -q packages/aitm-core/tests_tooling
-      - name: Measure board and dashboard tooling tests
+      - name: Measure CI, board and dashboard tooling tests
         if: matrix.component == 'tooling'
         env:
           PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/tools/ci
         run: |
           uv run --project packages/aitm-usage --locked python -m coverage run -m pytest -q \
-            tools/board_sync/tests tools/story_dashboard/tests
+            tools/ci/tests tools/board_sync/tests tools/story_dashboard/tests
+      - name: Measure Core developer tooling and combine tooling coverage
+        if: matrix.component == 'tooling'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          uv run --locked --no-editable --package aitm-core --with coverage==7.17.2 python -m coverage run -m pytest \
+            -q packages/aitm-core/tests_tooling
+          uv run --project packages/aitm-usage --locked python -m coverage combine
           uv run --project packages/aitm-usage --locked python -m coverage json \
             -o "$RUNNER_TEMP/coverage-measurement/coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -142,7 +146,7 @@ jobs:
             --sha "$SOURCE_SHA" --run-url "$run_url/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" \
             --source-run-url "$run_url/$SOURCE_RUN/attempts/$SOURCE_ATTEMPT" \
             --core "$inputs/core/coverage.json" --usage "$inputs/usage/product-coverage.json" \
-            --tooling "$inputs/usage/helper-coverage.json" "$inputs/tooling/coverage.json"
+            --tooling "$inputs/tooling/coverage.json"
           size=$(du -sk "$RUNNER_TEMP/coverage-site" | cut -f1)
           printf 'Coverage site for %s weighs %s KiB.\n' "$SOURCE_SHA" "$size" >> "$GITHUB_STEP_SUMMARY"
           test "$size" -lt 976562

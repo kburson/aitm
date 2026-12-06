@@ -115,9 +115,16 @@ def test_dashboard_planning_git_updates_tracking_ref_offline(
     ):
         monkeypatch.delenv(name, raising=False)
 
-    assert planning_checkout.main(["fetch"]) == 0
-    fetch = capfd.readouterr()
-    assert "origin/planning" in fetch.err
+    source = Path(__file__).resolve().parents[3]
+    fetch = subprocess.run(
+        [sys.executable, "-m", "tools.story_dashboard.planning_checkout", "fetch"],
+        env=os.environ | {"PYTHONPATH": str(source)},
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert fetch.returncode == 0, fetch.stderr
+    assert "origin/planning" in fetch.stderr
     assert tracking.read_text() == current + "\n"
     assert (
         (caller / ".git/FETCH_HEAD").read_bytes().startswith(current.encode() + b"\t")
@@ -213,3 +220,20 @@ if sys.platform != "linux":
     # Category collection must match the platform's exact catalog entries.
     test_dashboard_planning_git_updates_tracking_ref_offline.__test__ = False
     test_dashboard_make_keeps_fetch_output_and_stops_before_snapshot_on_failure.__test__ = False
+
+
+def test_dashboard_module_entrypoint_returns_selected_git_status(monkeypatch):
+    import runpy
+
+    from tools.story_dashboard import planning_checkout
+
+    run_git = Mock(return_value=Mock(returncode=47))
+    monkeypatch.setattr(sys, "argv", ["planning_checkout", "resolve"])
+    monkeypatch.setattr(subprocess, "run", run_git)
+    with pytest.warns(RuntimeWarning, match="found in sys.modules"):
+        with pytest.raises(SystemExit) as failure:
+            runpy.run_module(planning_checkout.__name__, run_name="__main__")
+    assert failure.value.code == 47
+    run_git.assert_called_once_with(
+        ["git", "rev-parse", "--verify", "refs/remotes/origin/planning"], check=False
+    )

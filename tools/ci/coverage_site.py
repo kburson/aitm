@@ -28,7 +28,7 @@ _SCOPES = {
 _TEST_SCOPES = {
     "core": "Core Linux unit tests",
     "usage": "Usage full Linux trunk CI suite",
-    "tooling": "CI helper tests from Linux trunk CI, plus board and dashboard tests",
+    "tooling": "Linux CI, board, dashboard and Core developer-tooling tests",
 }
 _HELPER_FIXTURES = {
     "tools/ci/tests/tia_git_fixture.py",
