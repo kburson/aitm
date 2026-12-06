@@ -3619,3 +3619,424 @@ tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable
 tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-evidence-coverage]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-story-state]	fast-unit	yes	yes
 tools/story_dashboard/tests/test_render_unit.py::test_dashboard_rejects_unusable_snapshot_fields[unknown-window-boundary]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_artifact_adapter_preserves_exact_observer_and_receipt_bytes	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_base_needs_both_observer_inputs_or_exact_historical_pin[False]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_base_needs_both_observer_inputs_or_exact_historical_pin[True]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_cli_publishes_only_inputs_required_by_lane[pull_request-base-checks]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_cli_publishes_only_inputs_required_by_lane[pull_request-base-full]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_cli_publishes_only_inputs_required_by_lane[pull_request-tested-full]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_bootstrap_cli_publishes_only_inputs_required_by_lane[push-tested-full]	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_historical_blob_refuses_invalid_base64_even_with_matching_oid	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_historical_blob_refuses_malformed_or_unbound_provider_document[[]]	fast-unit	yes	yes
+"tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_historical_blob_refuses_malformed_or_unbound_provider_document[{""sha"":""bad"",""encoding"":""base64"",""content"":""YWJj""}]"	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_push_selection_does_not_request_a_trusted_base	fast-unit	yes	yes
+tools/ci/tests/test_bootstrap_artifact_inputs_unit.py::test_unbound_git_revision_and_partial_pr_inputs_fail_closed	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_an_expected_setup_skip_allows_no_call_phase	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_collection_binds_all_profiles_to_the_checked_out_source[False]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_collection_binds_all_profiles_to_the_checked_out_source[True]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_run_cli_writes_success_outside_checkout_and_refuses_inside[False]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_run_cli_writes_success_outside_checkout_and_refuses_inside[True]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_serial_sweep_uses_one_unsharded_worker_and_verifies_its_plan	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_serial_worker_runs_the_profile_directory_without_a_selection_file	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[darwin-node2-Requires the Linux proc filesystem]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[darwin-packages/aitm-core/tests/integration/test_c37.py::test_linux_containment-requires actual Linux namespaces]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[linux-node6-requires make]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[linux-packages/aitm-core/tests/integration/test_c36.py::test_macos_containment-requires actual macOS sandbox]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[linux-packages/aitm-usage/native-tests/test_darwin_acl.py::test_acl-requires macOS ACLs]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[linux-packages/aitm-usage/native-tests/test_darwin_watch.py::test_watch-requires FSEvents]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_skips_are_bound_to_an_exact_host_and_test[linux-tools/ci/tests/test_tia_snapshot.py::test_local_git_config_and_path_identity-filesystem has no normalization aliases]	fast-unit	yes	yes
+tools/ci/tests/test_category_sweep_orchestration_unit.py::test_worker_cli_dispatches_with_the_plan_and_scoped_output	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_archive_refusal_does_not_return_partial_body	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_authorize_cli_routes_repository_attempt_and_artifact	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_boolean_id_is_refused_for_attempt_and_repository	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_custody_timing_refuses_unverifiable_python_job[jobs0-ambiguous Python lane]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_custody_timing_refuses_unverifiable_python_job[jobs1-invalid provider timing]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_deduplicates_stamp_candidates_without_accepting_expired_or_fork_runs	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_invalid_artifact_pins_do_not_read_provider	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_prior_run_rejects_an_invalid_id_before_provider_read	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_invalid_prior_revision_and_blob	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_invalid_stamp_lookup_response[key1-payload1-invalid full-suite stamp inventory]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_invalid_stamp_lookup_response[key2-payload2-invalid full-suite stamp artifact]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_invalid_stamp_lookup_response[wrong-key-payload0-invalid full-suite stamp key]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_truncated_jobs_pagination[pages0]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_truncated_jobs_pagination[pages1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_unusable_actions_documents[null-invalid Actions document]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_rejects_unusable_actions_documents[{-document unavailable]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_restore_cli_distinguishes_stamp_hits_from_absence[None]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_restore_cli_distinguishes_stamp_hits_from_absence[restored1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_stamp_rejects_mismatched_pull_and_fails_closed_on_candidate_error	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_timing_cli_keeps_provider_failure_out_of_stdout[False]	fast-unit	yes	yes
+tools/ci/tests/test_ci_custody_ports_unit.py::test_timing_cli_keeps_provider_failure_out_of_stdout[True]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_identical_repair_nomination_is_an_idempotent_retry	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_incident_cli_observes_store_command_results[args0-expected0]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_incident_cli_observes_store_command_results[args1-expected1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_incident_cli_observes_store_command_results[args2-expected2]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_incident_cli_propagates_argument_refusal_exit	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_schedule_receipt_requires_exact_green_native_child[0]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_schedule_receipt_requires_exact_green_native_child[1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_scheduled_shadow_cli_exposes_invalid_argument_exit	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_scheduled_shadow_cli_reports_exact_requested_observation[flags0-schedule-None]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_scheduled_shadow_cli_reports_exact_requested_observation[flags1-workflow_dispatch-expected1]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_scheduled_shadow_invalidated_readback_cannot_leave_green	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_scheduled_shadow_missed_deadline_is_incomplete	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_unbound_observation_only_records_a_new_verified_pending_target[incoming0-state0-unverified]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_unbound_observation_only_records_a_new_verified_pending_target[incoming1-state1-duplicate]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_unbound_observation_only_records_a_new_verified_pending_target[incoming2-state2-pending]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_unbound_observation_only_records_a_new_verified_pending_target[incoming3-state3-pending]	fast-unit	yes	yes
+tools/ci/tests/test_ci_receipt_routing_unit.py::test_warning_delivery_with_no_incident_binds_sink_without_publishing	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_cli_rejects_bad_ack_token_before_provider_reads	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_cli_relays_only_explicit_live_infrastructure_confirmation	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_cli_routes_recovery_check_and_acknowledgement[acknowledge-suffix2-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-acknowledged]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_cli_routes_recovery_check_and_acknowledgement[check-suffix0-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ready]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_cli_routes_recovery_check_and_acknowledgement[check-suffix1-None-held]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_known_failure_returns_from_in_memory_state_before_database_read	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_live_reconciliation_binds_reads_to_transaction[None]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_live_reconciliation_binds_reads_to_transaction[evidence]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_live_reconciliation_binds_reads_to_transaction[observation]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_module_entrypoint_refuses_invalid_version_without_opening_a_store	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_proof_refuses_stale_or_incomplete_evidence[artifact]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_proof_refuses_stale_or_incomplete_evidence[incident-version]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_proof_refuses_stale_or_incomplete_evidence[infrastructure]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_proof_refuses_stale_or_incomplete_evidence[observation]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_proof_refuses_stale_or_incomplete_evidence[pending-ref]	fast-unit	yes	yes
+tools/ci/tests/test_ci_recovery_guards_unit.py::test_proof_refuses_stale_or_incomplete_evidence[repair]	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_checkout_identity_binds_both_exact_hosted_merge_parents[False]	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_checkout_identity_binds_both_exact_hosted_merge_parents[True]	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_plan_writes_the_exact_independent_collection	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_reconcile_reports_the_independent_verdict	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_run_launches_only_selected_lane_and_manifest	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_shard_cli_fails_before_identity_without_output[reconcile]	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_shard_cli_fails_before_identity_without_output[run]	fast-unit	yes	yes
+tools/ci/tests/test_core_shard_routing_unit.py::test_core_unit_lane_disables_slow_integration_report_and_seals_receipt	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_cli_reports_missing_executable_before_credential_lookup	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_does_not_run_for_unparseable_endpoint_or_nonpositive_body_budget	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_pagination_refuses_noncanonical_initial_scope[arguments0]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_pagination_refuses_noncanonical_initial_scope[arguments1]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_pagination_refuses_noncanonical_initial_scope[arguments2]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_rest_refuses_malformed_headers_or_failed_provider_command[HTTP/1.1 200 OK\nMalformed header\n\n{}-0-invalid-response]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_rest_refuses_malformed_headers_or_failed_provider_command[HTTP/1.1 200 OK\n\nprivate detail-1-command]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_transport_requires_exact_configuration[updates0-absolute]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_transport_requires_exact_configuration[updates1-repository]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_transport_requires_exact_configuration[updates2-repository ID]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_transport_requires_exact_configuration[updates3-explicitly supplied]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_github_transport_requires_exact_configuration[updates4-limits]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_keychain_result_never_starts_provider_command[reported0-authentication]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_keychain_result_never_starts_provider_command[reported1-authentication]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_keychain_result_never_starts_provider_command[reported2-configuration]	fast-unit	yes	yes
+"tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_pagination_metadata_cannot_start_second_request[<https://[malformed?page=2>; rel=""next""]"	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_pagination_metadata_cannot_start_second_request[<https://api.github.com/repos/example/aitm/issues?page=2>; malformed]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_pagination_metadata_cannot_start_second_request[link2]	fast-unit	yes	yes
+tools/ci/tests/test_github_transport_guards_unit.py::test_invalid_pagination_metadata_cannot_start_second_request[unexpected]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_calibration_requires_fixed_phase_counts_and_one_failed_exec[unexpected]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_calibration_requires_fixed_phase_counts_and_one_failed_exec[valid]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_calibration_requires_fixed_phase_counts_and_one_failed_exec[wrong-count]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_candidate_identity_accepts_only_known_git_object_formats[not-supported]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_candidate_identity_accepts_only_known_git_object_formats[sha1]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides0-pytest_args0-source must be an exact]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides1-pytest_args1-witness must be]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides2-pytest_args2-limit must be nonnegative]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides3-pytest_args3-timeout must be positive]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides4-pytest_args4-select calibration]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides5-pytest_args5-requires the exact R02 witness]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_refuses_unclear_observation_scope_before_making_a_runtime[overrides6-pytest_args6-runtime paths must be absolute]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_writes_scoped_receipt_and_reports_observer_failures[calibrated]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_writes_scoped_receipt_and_reports_observer_failures[observed]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_writes_scoped_receipt_and_reports_observer_failures[over-budget]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_writes_scoped_receipt_and_reports_observer_failures[r02-observed]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_writes_scoped_receipt_and_reports_observer_failures[runtime-failure]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_cli_writes_scoped_receipt_and_reports_observer_failures[wrong-host]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_git_binary_pins_the_opened_executable_and_selected_version[changed-path]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_git_binary_pins_the_opened_executable_and_selected_version[invalid-version]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_git_binary_pins_the_opened_executable_and_selected_version[nonexecutable]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_git_binary_pins_the_opened_executable_and_selected_version[valid]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_helper_images_require_unambiguous_selected_identity[alias-mismatch]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_helper_images_require_unambiguous_selected_identity[digest-mismatch]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_helper_images_require_unambiguous_selected_identity[duplicate]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_helper_images_require_unambiguous_selected_identity[pin]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_helper_images_require_unambiguous_selected_identity[relative]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_helper_images_require_unambiguous_selected_identity[valid]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_import_root_must_resolve_to_the_declared_checkout_path	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_observation_refuses_unproven_process_trees[duplicate-descendant-ambiguous or missing process descendant]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_observation_refuses_unproven_process_trees[exit-mismatch-pytest and trace exit disagree]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_observation_refuses_unproven_process_trees[helper-conflict-executable identities conflict]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_observation_refuses_unproven_process_trees[invalid-ancestry-invalid process ancestry]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_observation_refuses_unproven_process_trees[phase-overlap-overlaps phase boundary]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_observation_refuses_unproven_process_trees[relative-image-unresolved exec path]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_phase_ledger_requires_ordered_typed_marks[invalid]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_phase_ledger_requires_ordered_typed_marks[malformed]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_phase_ledger_requires_ordered_typed_marks[valid]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_runtime_rejects_nonexecutable_binary	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_pairs_resumptions_and_uses_translated_process_ids	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines0-invalid trace record]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines1-invalid trace record]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines2-nonmonotonic trace]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines3-nested unfinished]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines4-unpaired resumed]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines5-unexpected resumed]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines6-no continuation]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines7-unsupported process syscall]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines8-unsupported execution path encoding]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_strace_parser_refuses_incomplete_or_ambiguous_process_records[lines9-unknown process namespace]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_files_require_complete_regular_bounded_data[invalid-encoding]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_files_require_complete_regular_bounded_data[invalid-name]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_files_require_complete_regular_bounded_data[missing]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_files_require_complete_regular_bounded_data[oversized]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_files_require_complete_regular_bounded_data[truncated]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_files_require_complete_regular_bounded_data[valid]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_result_is_bound_to_clean_drain_and_selected_interpreters[ledger-error]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_result_is_bound_to_clean_drain_and_selected_interpreters[native]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_result_is_bound_to_clean_drain_and_selected_interpreters[r02-image-moved]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_result_is_bound_to_clean_drain_and_selected_interpreters[r02]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_result_is_bound_to_clean_drain_and_selected_interpreters[trace-error]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_trace_result_is_bound_to_clean_drain_and_selected_interpreters[wrong-r02]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_transport_helpers_are_bound_to_absolute_selected_directory[/runtime/exec]	fast-unit	yes	yes
+tools/ci/tests/test_linux_git_observer_ports_unit.py::test_transport_helpers_are_bound_to_absolute_selected_directory[relative]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_cli_checks_candidate_before_publishing_observation[changed]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_cli_checks_candidate_before_publishing_observation[observed]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_cli_checks_candidate_before_publishing_observation[over-budget]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_cli_checks_candidate_before_publishing_observation[wrong-host]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_controller_may_fork_an_unrelated_process	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_keep_the_originating_phase_for_grandchildren	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[changed-pid-invalid exec identity]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[duplicate-child-duplicate descendant]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[duplicate-root-ambiguous root process]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[exited-root-event for an exited]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[git-root-Git exec has no owning pytest phase]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[invalid-audit-invalid process identity]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[invalid-clock-invalid Endpoint Security clock]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[invalid-inode-invalid executable identity]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[misplaced-root-image-unexpected pytest root exec]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[missing-field-malformed Endpoint Security event]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[truncated-image-incomplete executable identity]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_endpoint_events_refuse_inconsistent_identity_and_ownership[unexpected-event-unexpected owned process event]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_mach_clock_reads_native_numerator_and_denominator[0]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_mach_clock_reads_native_numerator_and_denominator[5]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_mach_clock_rejects_non_positive_calibration	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_marker_wait_requires_the_exact_binary_and_process[False]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_marker_wait_requires_the_exact_binary_and_process[True]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_native_marker_uses_exact_binary_and_bounded_wait[0]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_native_marker_uses_exact_binary_and_bounded_wait[5]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_observer_stream_parsing_is_bounded_and_ignores_only_incomplete_suffix[                                         -None-capture exceeded]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_observer_stream_parsing_is_bounded_and_ignores_only_incomplete_suffix[[]-None-invalid Endpoint Security record]	fast-unit	yes	yes
+"tools/ci/tests/test_macos_git_observer_ports_unit.py::test_observer_stream_parsing_is_bounded_and_ignores_only_incomplete_suffix[{""sequence"": 1}  {""sequence"":-expected1-None]"	fast-unit	yes	yes
+"tools/ci/tests/test_macos_git_observer_ports_unit.py::test_observer_stream_parsing_is_bounded_and_ignores_only_incomplete_suffix[{""sequence"": 1}-expected2-None]"	fast-unit	yes	yes
+"tools/ci/tests/test_macos_git_observer_ports_unit.py::test_observer_stream_parsing_is_bounded_and_ignores_only_incomplete_suffix[{""sequence"": 1}\n  {""sequence"": 2}\t-expected0-None]"	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pin_uses_opened_image_metadata_and_real_digest[duplicate]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pin_uses_opened_image_metadata_and_real_digest[not-executable]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pin_uses_opened_image_metadata_and_real_digest[relative]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pin_uses_opened_image_metadata_and_real_digest[valid]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pytest_process_uses_own_session_and_cleans_up_timeout[None]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pytest_process_uses_own_session_and_cleans_up_timeout[failed]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_pytest_process_uses_own_session_and_cleans_up_timeout[timeout]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[already-exited]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[drain-failure]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[drain-retry]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[escaped-import]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[force-kill]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[no-import-root]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[pin-changed]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[readiness-failure]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[readiness-retry]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[success]	fast-unit	yes	yes
+tools/ci/tests/test_macos_git_observer_ports_unit.py::test_trace_requires_ready_observer_stable_images_and_fully_drained_tree[wrong-ledger]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_ancestry_refuses_symbolic_refs_and_reuses_exact_prior_comparison[False]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_ancestry_refuses_symbolic_refs_and_reuses_exact_prior_comparison[True]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_deferral_rejects_an_incomplete_request	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_deferral_requires_valid_exact_utc_request[overrides0-must use UTC]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_deferral_requires_valid_exact_utc_request[overrides1-invalid deferred request]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_deferral_requires_valid_exact_utc_request[overrides2-invalid deferred request]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_inspection_rejects_foreign_sources_and_records_infrastructure[foreign-history-success]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_inspection_rejects_foreign_sources_and_records_infrastructure[job-source-success]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_inspection_rejects_foreign_sources_and_records_infrastructure[timeout-timed_out]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_job_inspection_rejects_ambiguous_or_unqualified_steps[duplicate-job]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_job_inspection_rejects_ambiguous_or_unqualified_steps[inconclusive-step]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_cli_preserves_scope_and_does_not_fabricate_observations[admit-held]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_cli_preserves_scope_and_does_not_fabricate_observations[missing-checkout]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_cli_preserves_scope_and_does_not_fabricate_observations[reconcile]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_cli_preserves_scope_and_does_not_fabricate_observations[register]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_cli_preserves_scope_and_does_not_fabricate_observations[status]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_report_requires_exact_archive_metadata_and_usable_test_member[duplicate-row]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_report_requires_exact_archive_metadata_and_usable_test_member[expired]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_report_requires_exact_archive_metadata_and_usable_test_member[inconclusive]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_report_requires_exact_archive_metadata_and_usable_test_member[missing-member]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_report_requires_exact_archive_metadata_and_usable_test_member[missing-row]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_native_report_requires_exact_archive_metadata_and_usable_test_member[oversize-member]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_pytest_xml_rejects_invalid_document_scope[declaration]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_pytest_xml_rejects_invalid_document_scope[unknown-root]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_recent_attempts_never_accept_truncated_provider_history[entries0]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_recent_attempts_never_accept_truncated_provider_history[entries1]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_windows_report_rejects_a_different_tested_revision	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_workflow_blob_lookup_only_treats_an_authoritative_404_as_absence[connection]	fast-unit	yes	yes
+tools/ci/tests/test_native_validation_inputs_unit.py::test_workflow_blob_lookup_only_treats_an_authoritative_404_as_absence[not-found]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_catalog_refuses_to_walk_a_directory_that_became_a_regular_file	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_directory_walk_detects_raced_and_unsupported_parent_components[confirmed-directory]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_directory_walk_detects_raced_and_unsupported_parent_components[opened-directory]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_directory_walk_detects_raced_and_unsupported_parent_components[remembered]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_directory_walk_detects_raced_and_unsupported_parent_components[special-object]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_file_read_refuses_incoherent_entries_and_releases_its_descriptor[final-stat]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_file_read_refuses_incoherent_entries_and_releases_its_descriptor[replaced]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_file_read_refuses_incoherent_entries_and_releases_its_descriptor[short-read]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_file_read_refuses_incoherent_entries_and_releases_its_descriptor[size-limit]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_file_read_refuses_incoherent_entries_and_releases_its_descriptor[special-object]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_listing_fails_closed_on_drift_and_excess_entries[False]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_listing_fails_closed_on_drift_and_excess_entries[True]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_refuses_vanished_exact_entries_and_unlisted_aliases[entries0-FileNotFoundError-observation_drift]	fast-unit	yes	yes
+tools/ci/tests/test_tia_filesystem_drift_unit.py::test_refuses_vanished_exact_entries_and_unlisted_aliases[entries1-response1-unsafe_path]	fast-unit	yes	yes
+tools/ci/tests/test_tia_probe_entrypoints_unit.py::test_accepts_complete_pr_coordinates_and_rechecks_both_resolved_digests	fast-unit	yes	yes
+tools/ci/tests/test_tia_probe_entrypoints_unit.py::test_module_entrypoint_fails_closed_on_incomplete_cli_arguments	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_batch_blob_verification_refuses_wrong_kind_or_framing[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa commit 2\n]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_batch_blob_verification_refuses_wrong_kind_or_framing[missing-trailing-newline]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_blob_only_calls_ignore_gitlinks_when_verifying_tree_but_refuse_direct_reads	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_commit_rejects_malformed_headers_after_pinned_object_read	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_diff_parser_refuses_partial_and_inconsistent_changes[bad-header]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_diff_parser_refuses_partial_and_inconsistent_changes[existing-destination]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_diff_parser_refuses_partial_and_inconsistent_changes[invalid-mode]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_diff_parser_refuses_partial_and_inconsistent_changes[missing-destination]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_diff_parser_refuses_partial_and_inconsistent_changes[not-in-before]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_diff_parser_refuses_partial_and_inconsistent_changes[unknown-status]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_discovery_rejects_a_different_checkout	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_index_reader_refuses_malformed_or_unsupported_entries[100644 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 4\tfile\x00-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_index_reader_refuses_malformed_or_unsupported_entries[160000 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 0\tsubmodule\x00-unsupported_object]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_index_reader_refuses_malformed_or_unsupported_entries[invalid-record\x00-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_index_reader_refuses_malformed_or_unsupported_entries[response2-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_invalid_object_id_is_refused_without_invoking_git	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_membership_rejects_duplicates_and_conflicting_classifications[-file\x00file\x00-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_membership_rejects_duplicates_and_conflicting_classifications[file\x00file\x00--malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_membership_rejects_duplicates_and_conflicting_classifications[folder/\x00--unsupported_object]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_membership_rejects_duplicates_and_conflicting_classifications[folder\x00-folder/\x00-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_merge_base_refuses_unterminated_output_and_removes_graft_environment	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_object_parser_refuses_wrong_identity_kind_or_framing[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa blob 5\nbytes\n-identity_mismatch]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_object_parser_refuses_wrong_identity_kind_or_framing[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa blob 7\nbytes\n-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_object_parser_refuses_wrong_identity_kind_or_framing[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa commit 5\nbytes\n-unsupported_object]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_object_parser_refuses_wrong_identity_kind_or_framing[unexpected header\nbytes\n-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_profile_discovery_preserves_the_reason_for_an_unreadable_runtime	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_ref_reader_refuses_missing_delimiters_and_empty_records[head_oid-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-args2]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_ref_reader_refuses_missing_delimiters_and_empty_records[head_ref-refs/heads/main-args1]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_ref_reader_refuses_missing_delimiters_and_empty_records[nul_records-file\x00\x00-args0]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_ref_reader_refuses_missing_delimiters_and_empty_records[peel_commit-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-args3]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_refuses_relative_explicit_git_and_continues_past_unsuitable_path_candidate	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_tree_enforces_entry_budget_before_returning_a_partial_tree	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_tree_rejects_truncation_duplicates_and_unsupported_modes[100600 file\x00\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa-unsupported_object]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_tree_rejects_truncation_duplicates_and_unsupported_modes[100644 a\x00short-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_tree_rejects_truncation_duplicates_and_unsupported_modes[100644 same\x00\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa100644 same\x00\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_tree_rejects_truncation_duplicates_and_unsupported_modes[100644 sub/file\x00\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa-malformed_data]	fast-unit	yes	yes
+tools/ci/tests/test_tia_snapshot_reader_unit.py::test_unexpected_git_stderr_refuses_even_when_status_is_success	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_hosted_category_receipt_preserves_test_and_child_counts[False]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_hosted_category_receipt_preserves_test_and_child_counts[True]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_hosted_execute_refuses_receipt_inside_checkout_before_worker	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_hosted_matrix_picks_catalogued_linux_lane	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[from importlib import import_module\ndef load(name):\n    return import_module(name)\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[from importlib import import_module\nunrelated = files\ntarget = import_module('policy.model')\n-expected9]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[from ordinary import import_module\nimport_module('policy.model')\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[from ordinary import load as import_module\nimport_module('policy.model')\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[import importlib\nimportlib.import_module('.relative')\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[import importlib\nimportlib.reload('policy.model')\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[import importlib\nimportlib.util.cache_from_source('policy.model')\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[importlib = other\nimportlib.import_module('policy.model')\n-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[source1-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_import_scope_bounds_only_proven_absolute_loader[source2-None]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_phase_ledger_refuses_worker_or_parallel_controller[0-attrs1]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_phase_ledger_refuses_worker_or_parallel_controller[3-attrs0]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_phase_receipt_records_bound_clock_boundaries_without_leaking_nodeid[monotonic]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_phase_receipt_records_bound_clock_boundaries_without_leaking_nodeid[wall]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_evidence_unit.py::test_working_tree_report_refuses_a_local_change_already_in_delivery	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_file_check_refuses_bytes_that_disagree_with_captured_size	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_file_check_refuses_rebound_inode_with_unchanged_size	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_file_check_requires_exact_tracked_spelling_before_stat	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_frozen_pytest_cannot_fall_back_to_ambient_configuration	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_planning_relay_cli_propagates_a_refusal_exit_code	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_planning_relay_refuses_missing_cli_before_transport	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_planning_relay_reports_invalid_transport_without_details	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_pytest_launch_binds_coverage_selection_and_receipt	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_rest_advisory_refuses_invalid_or_reused_rehearsal_marker[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-<!-- AITM REST rehearsal aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -->]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_rest_advisory_refuses_invalid_or_reused_rehearsal_marker[not-a-nonce-initial]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_rest_advisory_refuses_mutation_when_custody_read_fails	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_rest_advisory_requires_an_exact_restored_body	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_runtime_recovery_treats_an_unreadable_receipt_as_missing	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_tia_rejects_an_unconfined_profile_before_opening_scratch[..]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_tia_rejects_an_unconfined_profile_before_opening_scratch[]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_tia_rejects_an_unconfined_profile_before_opening_scratch[outer/inner]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_tia_uv_cache_cannot_live_in_frozen_or_original_source[/project/checkout-sibling/.uv-/project/checkout-sibling/.uv]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_tia_uv_cache_cannot_live_in_frozen_or_original_source[/project/checkout/.uv-/runtime/uv-cache]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_tia_uv_cache_cannot_live_in_frozen_or_original_source[/project/source/.uv-/runtime/uv-cache]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_port_failures_unit.py::test_unpinned_pytest_executable_is_refused_before_launch	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_check_only_candidate_keys_contain_reviewed_base_control_identity	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_malformed_path_map_cannot_narrow_checks[children]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_malformed_path_map_cannot_narrow_checks[full_names]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_malformed_path_map_cannot_narrow_checks[rules]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_nonobject_compare_file_cannot_supply_paths	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_product_shard_cli_refuses_invalid_run_policy[args0---workers must be positive]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_product_shard_cli_refuses_invalid_run_policy[args1---shard-coverage requires --coverage]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_product_shard_requires_exact_collection_and_per_lane_coverage[collection]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_product_shard_requires_exact_collection_and_per_lane_coverage[missing-cov]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_product_shard_requires_exact_collection_and_per_lane_coverage[none]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_product_shard_requires_exact_collection_and_per_lane_coverage[without-per-shard]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_reads_only_the_bound_private_fetch_ref	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_refuses_incomplete_bounded_reads[failed-process-read failed]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_refuses_incomplete_bounded_reads[not-readable-timed out]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_refuses_incomplete_bounded_reads[over-limit-exceeded its limit]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_refuses_incomplete_bounded_reads[read-error-could not complete]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_rejects_unbound_metadata[entries-args2-partial-incomplete tree entries]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_rejects_unbound_metadata[head-args1-forged\n-invalid object ID]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_rejects_unbound_metadata[private_commit-args4--private planning fetch ref]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_rejects_unbound_metadata[tracked_paths-args3-true\nsubdirectory/\n-must be the Git repository root]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_rejects_unbound_metadata[tree-args0--exact Git revision]	fast-unit	yes	yes
+tools/ci/tests/test_tooling_selection_guards_unit.py::test_trusted_git_requires_system_executable	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[cleanup-policy-enforce owned process cleanup-False]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[continue-continue an owned debug event-True]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[deadline-process tree did not drain-False]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[drain-drain the owned process tree-True]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[duplicate-lifetime-ambiguous Windows process lifetime-True]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[event-limit-debugger event limit exceeded-True]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[no-process-handle-ambiguous Windows process lifetime-False]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[unexpected-process-unattributed Windows debugger event-False]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_failure_does_not_return_partial_records_and_terminates_only_owned_handles[unknown-event-unsupported Windows debugger event-True]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_debugger_refuses_non_windows_without_loading_native_libraries	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_drained_debug_tree_reports_owned_images_exits_and_original_breakpoints	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_failed_time_read_reports_only_the_selected_debugger_error	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_image_binds_digest_to_the_actual_executable_handle[-0-identify the loaded executable]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_image_binds_digest_to_the_actual_executable_handle[C:\\bin\\tool.exe-None-unresolved Windows executable path]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_image_binds_digest_to_the_actual_executable_handle[\\\\?\\C:\\bin\\tool.exe-None-None]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_image_binds_digest_to_the_actual_executable_handle[\\\\?\\UNC\\share\\tool.exe-None-unresolved Windows executable path]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_missing_image_handle_never_attempts_a_native_read	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_process_creation_requires_a_valid_timestamp[3456]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_process_creation_requires_a_valid_timestamp[None]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_process_parent_requires_exact_handle_reply[None]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_process_parent_requires_exact_handle_reply[other-process]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_process_parent_requires_exact_handle_reply[provider-status]	fast-unit	yes	yes
+tools/ci/tests/test_windows_debug_process_unit.py::test_process_parent_requires_exact_handle_reply[wrong-size]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_image_pin_hashes_selected_bytes_and_rejects_relative_runtime	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_inconclusive_or_oversized_junit_does_not_create_a_test_result[<broken>]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_inconclusive_or_oversized_junit_does_not_create_a_test_result[<testsuite/>]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_inconclusive_or_oversized_junit_does_not_create_a_test_result[body2]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[cannot-recheck]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[early-refusal]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[qualified]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[source-changed]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[stable-failure]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[unexpected-error]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_main_rechecks_source_and_images_before_reporting_ntfs_evidence[unstable-failure]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_normalization_fails_closed_for_untrusted_record_or_ancestry[events0-unrecognized]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_normalization_fails_closed_for_untrusted_record_or_ancestry[events1-unknown Windows lifetime record]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_normalization_fails_closed_for_untrusted_record_or_ancestry[events2-outside pytest tree]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_output_helpers_read_rejection_and_publish_json	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_runtime_environment_is_bounded_and_pins_each_selected_image	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_runtime_refuses_unsupported_platform_and_checkout_local_windows_git[checkout-image]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_runtime_refuses_unsupported_platform_and_checkout_local_windows_git[relative-git]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_runtime_refuses_unsupported_platform_and_checkout_local_windows_git[wrong-platform]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_source_identity_checks_exact_pins_in_offline_git_environment[2222222222222222222222222222222222222222-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-sha1-git version 2.45.windows--does not match]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_source_identity_checks_exact_pins_in_offline_git_environment[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bad-sha1-git version 2.45.windows--unsupported]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_source_identity_checks_exact_pins_in_offline_git_environment[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-experimental-git version 2.45.windows--unsupported]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_source_identity_checks_exact_pins_in_offline_git_environment[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-sha1-git version 2.45.windows- M pending-differs from the candidate]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_source_identity_checks_exact_pins_in_offline_git_environment[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-sha1-git version 2.45.windows--None]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_source_identity_checks_exact_pins_in_offline_git_environment[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-sha1-malformed--invalid selected Windows Git version]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_git_search_skips_relative_and_checkout_locations[False]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_git_search_skips_relative_and_checkout_locations[True]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[calibrated]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[ntfs-empty]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[ntfs-failure]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[ntfs-no-junit]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[ntfs-pass]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[ntfs-report-mismatch]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[wrong-witness]	fast-unit	yes	yes
+tools/ci/tests/test_windows_git_observer_ports_unit.py::test_wrapper_falls_back_to_the_selected_image_if_no_engine_is_installed	fast-unit	yes	yes
