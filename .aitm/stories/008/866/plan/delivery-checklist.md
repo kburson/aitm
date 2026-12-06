@@ -7,7 +7,7 @@
 - [x] Compute and expose measured intervals and coverage. Test the 4-hour reference case and decimal variance, concurrent and overlapping waits, release and resume, incomplete evidence and independently verified cost.
 - [x] Add validated snapshot and HTML readout. Preserve rendering of earlier valid snapshots. Rebuild dashboard from a pinned planning tree and verify the user-facing case.
 - [x] Publish a draft PR, validate the exact head with local and hosted checks and trusted verifier, and obtain independent source review against passing CI.
-- [ ] Re-run native admission, read back eligibility, merge, verify landed source and write signed retrospective. Apply Linked PR and Agent Cost table, close issue, set Done and verify both.
+- [x] Re-run native admission, read back eligibility, merge, verify landed source and write signed retrospective. Apply Linked PR and Agent Cost table, close issue, set Done and verify both.
 
 ## Test checkpoint
 
@@ -25,4 +25,4 @@ Independent review and the gate-control disposition passed on the exact tested t
 
 ## Landed delivery
 
-The merge and reviewed tree were verified on `origin/trunk`. [Implementer retrospective and Agent Cost](../retro/delivery.md). GitHub closure and the final planning Done checkpoint are pending readback.
+The merge and reviewed tree were verified on `origin/trunk`. [Implementer retrospective and Agent Cost](../retro/delivery.md). GitHub readback confirmed issue #866 closed as Completed at `2026-12-06T05:20:08Z`, project status Done, and native Linked PR #1044. Planning recorded the Done checkpoint at `2026-12-06T05:20:25Z`.
