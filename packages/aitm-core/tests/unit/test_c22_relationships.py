@@ -189,6 +189,15 @@ def test_reparenting_rewrites_reciprocal_links_in_all_three_pinned_stories():
     }
     assert graph.stories[3].relationships.parent == 1
 
+    with pytest.raises(GraphConflict, match="selected epic is not the current parent"):
+        link_changes(
+            graph, LinkRequest(story=3, other=2, relation="parent", remove=True)
+        )
+
+    assert link_changes(
+        graph, LinkRequest(story=3, other=1, relation="parent", remove=True)
+    ) == {1: Relationships(), 3: Relationships()}
+
 
 @pytest.mark.parametrize(
     ("other", "message"), [(1, "itself"), (42, "initialized stories")]

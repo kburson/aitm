@@ -612,3 +612,88 @@ def test_pivot_refuses_preflight_or_snapshot_drift_without_loading_graph(
         if planning_advanced
         else ("Policy conflict",)
     )
+
+
+def test_pivot_carries_human_context_and_limits_write_grant_to_that_operation(
+    monkeypatch,
+):
+    from aitm_core.cli import trips
+    from aitm_core.pivots import HumanContext
+
+    preflight = _ready_planning()
+    preflight.policy.config = SimpleNamespace(
+        enforcement=SimpleNamespace(mode="strict")
+    )
+    snapshot = SimpleNamespace(revision=preflight.views.planning.observed_commit)
+    repo = SimpleNamespace(tip=lambda: snapshot)
+    installation = SimpleNamespace(repository=repo)
+    _installed_binding(trips, monkeypatch, installation)
+    monkeypatch.setattr(trips, "preflight_policy", lambda _: preflight)
+    monkeypatch.setattr(
+        trips, "os", SimpleNamespace(isatty=lambda fd: fd in (0, 1), environ={})
+    )
+    graph, profile, change = object(), object(), object()
+    monkeypatch.setattr(trips, "read_graph", lambda *_: graph)
+    monkeypatch.setattr(trips, "load_profile", lambda _: profile)
+    captured_owner = []
+
+    def prepare(
+        context,
+        observed_graph,
+        observed_profile,
+        mode,
+        owner,
+        digest,
+        story,
+        reason,
+        scope,
+        expansion,
+        *,
+        repository,
+        snapshot,
+    ):
+        assert context == HumanContext(True, False, True)
+        assert (observed_graph, observed_profile, mode) == (graph, profile, "strict")
+        assert owner.actor.kind == "human"
+        assert (digest, story, reason, scope, expansion) == (
+            preflight.policy.source.digest,
+            42,
+            "new intent",
+            "updated scope",
+            "fold",
+        )
+        assert repository is repo and snapshot is repo.tip()
+        captured_owner.append(owner)
+        return SimpleNamespace(change=change)
+
+    expected = CommandResult(operation_id="pivoted", local=LocalOutcome.COMPLETED)
+
+    def mutate(observed_installation, operation, basis, *, ports):
+        assert (observed_installation, operation.change, basis) == (
+            installation,
+            change,
+            snapshot,
+        )
+        (owner,) = captured_owner
+        assert ports.write_authorization(owner, change).allowed
+        assert not ports.write_authorization(owner, object()).allowed
+        return SimpleNamespace(command=expected)
+
+    monkeypatch.setattr(trips, "pivot", prepare)
+    monkeypatch.setattr(trips, "mutate", mutate)
+    assert (
+        trips.handle(
+            ("pivot",),
+            (
+                "42",
+                "--reason",
+                "new intent",
+                "--scope-change",
+                "updated scope",
+                "--as-human",
+                "--expansion",
+                "fold",
+            ),
+        )
+        == expected
+    )
