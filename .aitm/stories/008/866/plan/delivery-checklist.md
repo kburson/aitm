@@ -6,7 +6,7 @@
 - [x] Extend receipt admission and attribution. Test exact occurrence, matching boundaries, duplicates, conflicts and historical compatibility.
 - [x] Compute and expose measured intervals and coverage. Test the 4-hour reference case and decimal variance, concurrent and overlapping waits, release and resume, incomplete evidence and independently verified cost.
 - [x] Add validated snapshot and HTML readout. Preserve rendering of earlier valid snapshots. Rebuild dashboard from a pinned planning tree and verify the user-facing case.
-- [ ] Publish a draft PR, validate the exact head with local and hosted checks and trusted verifier, and obtain independent source review against passing CI.
+- [x] Publish a draft PR, validate the exact head with local and hosted checks and trusted verifier, and obtain independent source review against passing CI.
 - [ ] Re-run native admission, read back eligibility, merge, verify landed source and write signed retrospective. Apply Linked PR and Agent Cost table, close issue, set Done and verify both.
 
 ## Test checkpoint
@@ -22,3 +22,7 @@ The independent preliminary review requested changes on the first candidate. The
 ## Review checkpoint
 
 Independent review and the gate-control disposition passed on the exact tested tree. The delivered verifier authenticated the signed CI run, its exact base and head, and the two coverage floors. Native admission returned an empty hold, infrastructure, and queue. [Independent review](../attachments/delivery/pr-1044-source-review.md) · [Trusted CI receipt](../attachments/delivery/pr-1044-trusted-ci.json)
+
+## Landed delivery
+
+The merge and reviewed tree were verified on `origin/trunk`. [Implementer retrospective and Agent Cost](../retro/delivery.md). GitHub closure and the final planning Done checkpoint are pending readback.
