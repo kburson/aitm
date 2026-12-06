@@ -775,3 +775,184 @@ def test_typed_adopted_producer_cannot_republish_durable_legacy_command(
     assert not memory.monitor.inbox_files
     assert not memory.inbox
     assert ledger.command_receipt(command) == stored
+
+
+@pytest.mark.parametrize(
+    "condition",
+    ["empty-actions", "unknown-action", "credential", "witness", "revision", "format"],
+)
+def test_scope_admission_rejects_malformed_grant_and_protocol_shapes(
+    admission_policy, condition
+):
+    state, _, request = admission_policy
+    record = scope_admission.stored_grant(state.root, GRANT)
+    envelope = scope_admission.seal_request(record, request)
+    mutations = {
+        "empty-actions": ("producer grant", lambda: replace(record.grant, actions=())),
+        "unknown-action": (
+            "producer grant",
+            lambda: replace(record.grant, actions=("unknown",)),
+        ),
+        "credential": (
+            "scope credential",
+            lambda: replace(record, credential="unverified"),
+        ),
+        "witness": ("reader witness", lambda: replace(record.witness, tag="bad")),
+        "revision": (
+            "committed scope grant",
+            lambda: scope_admission._GrantCommit(0, record, "a" * 64),
+        ),
+        "format": (
+            "proposal format",
+            lambda: replace(envelope.body, format="unqualified"),
+        ),
+    }
+    message, mutation = mutations[condition]
+    with pytest.raises(ValueError, match=message):
+        mutation()
+    assert scope_admission.stored_grant(state.root, GRANT) == record
+
+
+def test_scope_handoff_requires_another_project():
+    with pytest.raises(ValueError, match="requires another project"):
+        scope_admission.HandoffRequest(COMMAND, GRANT, PROJECT, Scope(PROJECT), 0)
+
+
+@pytest.mark.parametrize("condition", ["uninitialized", "missing", "size", "replaced"])
+def test_scope_authority_requires_exact_initialized_source_key(monkeypatch, condition):
+    key = b"a" * 32
+    view = RegistryView(
+        source_key_id=None
+        if condition == "uninitialized"
+        else _ServiceEvidence(key).key_id
+    )
+    writer = SimpleNamespace(view=lambda: view)
+    root = object()
+    observed = {"missing": None, "size": b"short", "replaced": b"b" * 32}.get(condition)
+    read = Mock(return_value=observed)
+    monkeypatch.setattr(scope_admission, "_read_private", read)
+    with pytest.raises(LedgerError, match="authority"):
+        scope_admission._authority(writer, root)
+    if condition == "uninitialized":
+        read.assert_not_called()
+    else:
+        read.assert_called_once_with(root, scope_admission._SOURCE_KEY_FILE)
+
+
+@pytest.mark.parametrize(
+    "condition", ["stale-previous", "forged-credential", "publish-conflict"]
+)
+def test_grant_write_preserves_current_authenticated_revision_on_conflict(
+    admission_policy, monkeypatch, condition
+):
+    state, _, request = admission_policy
+    writer = state.writer
+    record = scope_admission.stored_grant(state.root, request.grant_id)
+    grants = state.grant_files(GRANT)
+    snapshot = grants.copy()
+    latest = replace(record, witness=None)
+    previous = record
+    if condition == "stale-previous":
+        previous = None
+    elif condition == "forged-credential":
+        latest = replace(latest, credential="0" * 64)
+    publish = Mock(return_value=False)
+    monkeypatch.setattr(scope_admission, "_publish", publish)
+
+    with pytest.raises(LedgerError, match="grant changed|seal does not match"):
+        scope_admission._write_grant(writer, latest, previous)
+    assert grants == snapshot
+    assert publish.call_count == (condition == "publish-conflict")
+
+
+def test_grant_read_requires_inventory_to_match_selected_revision(
+    admission_policy, monkeypatch
+):
+    state, _, request = admission_policy
+    name, raw = next(iter(state.grant_files(GRANT).items()))
+    read = scope_admission._read_private
+    monkeypatch.setattr(
+        scope_admission,
+        "_read_private",
+        lambda pin, filename: None if filename == name else read(pin, filename),
+    )
+    with pytest.raises(LedgerError, match="grant disappeared"):
+        scope_admission.stored_grant(state.root, request.grant_id)
+    assert state.grant_files(GRANT)[name] == raw
+
+
+@pytest.mark.parametrize("condition", ["uninitialized", "state-changed"])
+def test_producer_grant_rejects_uninitialized_authority_or_changed_project(
+    admission_policy, monkeypatch, condition
+):
+    state, _, _ = admission_policy
+    writer = state.writer
+    if condition == "uninitialized":
+        monkeypatch.setattr(writer, "view", lambda: RegistryView())
+    else:
+        original = scope_admission._directory
+        state_path = writer.view().projects[0].state.path
+
+        def directory(path, **options):
+            if path == state_path:
+                return _PhysicalDirectory(path, (42, 42))
+            return original(path, **options)
+
+        monkeypatch.setattr(scope_admission, "_directory", directory)
+    with pytest.raises(
+        LedgerError, match="authority is not initialized|project identity changed"
+    ):
+        scope_admission.build_grant(
+            writer,
+            GRANT,
+            PROJECT,
+            ("mark",),
+            2,
+            scope_admission.GrantRole.OPERATOR,
+            None,
+        )
+
+
+@pytest.mark.parametrize("condition", ["directory", "ledger"])
+def test_pinned_destination_requires_exact_project_and_current_ledger(
+    monkeypatch, condition
+):
+    from contextlib import nullcontext
+
+    destination = UUID(int=77)
+    state_path = Path("/fixture/destination")
+    physical = _PhysicalDirectory(str(state_path), (1, 3))
+    project = RegisteredProject(destination, physical, "Destination", None, (), None)
+    writer = SimpleNamespace(view=lambda: RegistryView(projects=(project,)))
+    state = SimpleNamespace(path=state_path, check=Mock())
+    first = SimpleNamespace(identity="initial")
+    replacement = SimpleNamespace(identity="changed")
+    open_ledger = Mock(side_effect=[first, replacement])
+    observed = physical if condition == "ledger" else replace(physical, identity=(1, 4))
+    monkeypatch.setattr(scope_admission, "_pin_directory", lambda _: nullcontext(state))
+    monkeypatch.setattr(scope_admission, "_directory", lambda *_, **__: observed)
+    monkeypatch.setattr(scope_admission, "Ledger", SimpleNamespace(open=open_ledger))
+    request = scope_admission.HandoffRequest(
+        COMMAND, GRANT, PROJECT, Scope(destination), 0
+    )
+    with pytest.raises(LedgerError, match="destination (identity|ledger) changed"):
+        with scope_admission.pinned_destination(writer, request) as recheck:
+            recheck()
+    assert open_ledger.call_count == (2 if condition == "ledger" else 0)
+
+
+def test_grok_scope_receipt_store_enforces_bound_and_verified_readback(monkeypatch):
+    directory = object()
+    evidence = _ServiceEvidence(b"a" * 32)
+    publish = Mock(return_value=False)
+    monkeypatch.setattr(scope_admission, "_publish", publish)
+    recheck = Mock()
+    with pytest.raises(LedgerError, match="publication changed"):
+        scope_admission._store_grok_receipts(directory, evidence, (), recheck)
+    assert publish.call_args.kwargs["before_commit"] is recheck
+    recheck.assert_not_called()
+    publish.reset_mock()
+    monkeypatch.setattr(scope_admission, "_MAX_GROK_RECEIPTS_BYTES", 1)
+    with pytest.raises(LedgerError, match="capacity exceeded"):
+        scope_admission._store_grok_receipts(directory, evidence, (), recheck)
+    publish.assert_not_called()

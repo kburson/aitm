@@ -879,3 +879,154 @@ def test_approved_real_locator_can_issue_wake(monkeypatch):
         )
         (work,) = scheduler.take_due(monotonic(), 1)
         assert work.stream == locator.stream_ref
+
+
+def test_hook_sender_refuses_untyped_and_cross_route_payloads(monkeypatch):
+    from pathlib import Path
+    from unittest.mock import Mock
+
+    transport = Mock()
+    sender = hooks.HookSender(Path("/selected"), transport=transport)
+    for invalid in (
+        object(),
+        hooks.HookEvent(hooks.WakeKind.PARK, provider=MonitorProvider.CODEX),
+        hooks.HookEvent(
+            hooks.WakeKind.CHANGE, provider=MonitorProvider.CODEX, locator="😀" * 250
+        ),
+    ):
+        with monkeypatch.context() as patch:
+            patch.setattr(hooks, "_FRAME_BYTES", 2048)
+            assert sender.notify(invalid) is hooks.WakeDisposition.UNAVAILABLE
+    transport.send.assert_not_called()
+
+
+def test_hook_cli_ignores_invalid_frames_and_sends_valid_ones(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    frame = b'{"kind":"stop","locator":"selected","provider":"codex","v":1}\n'
+    read = Mock(side_effect=[OSError("private fd refused"), frame])
+    sender = Mock()
+    monkeypatch.setattr(hooks, "_read_frame", read)
+    monkeypatch.setattr(
+        hooks, "sys", SimpleNamespace(stdin=SimpleNamespace(fileno=lambda: 42))
+    )
+    monkeypatch.setattr(hooks, "HookSender", lambda: sender)
+    assert hooks.main() == 0
+    sender.notify.assert_not_called()
+    assert hooks.main() == 0
+    sender.notify.assert_called_once_with(
+        hooks.HookEvent(hooks.WakeKind.STOP, MonitorProvider.CODEX, "selected")
+    )
+
+
+@pytest.mark.parametrize("duration", [False, float("inf"), 0])
+def test_scheduler_rejects_invalid_lease_duration(wake_policy, duration):
+    _, resolver, _, _ = wake_policy
+    with pytest.raises(ValueError, match="positive wake lease duration"):
+        Scheduler(resolver.writer, lease_ttl=duration)
+
+
+@pytest.mark.parametrize("observed_key", [None, "0" * 64])
+def test_scheduler_requires_consistent_writer_evidence(wake_policy, observed_key):
+    _, resolver, _, _ = wake_policy
+    resolver.writer.view = lambda: RegistryView(source_key_id=observed_key)
+    with pytest.raises(LedgerError):
+        Scheduler(resolver.writer)
+
+
+@pytest.mark.parametrize("mutation", ["publishing", "name", "missing", "seal", "pin"])
+def test_wake_recovery_excludes_unpublished_or_unverified_records(
+    wake_policy, monkeypatch, mutation
+):
+    scheduler, resolver, _, now = wake_policy
+    assert _change(scheduler, resolver)
+    with scheduler._directory() as directory:
+        list_entries = directory.filesystem.list_entries
+        (slot,) = list_entries(directory.fd)
+    read = monitor_scheduler._read_private
+    if mutation == "publishing":
+        list_entries.side_effect = lambda _: (".publishing-interrupted", slot)
+        restarted = Scheduler(resolver.writer, clock=lambda: now[0])
+        (recovered,) = restarted.take_due(now[0], 1)
+        assert recovered.session == resolver.result.facts.session
+        return
+    if mutation == "name":
+        list_entries.side_effect = lambda _: ("unknown-record",)
+    elif mutation == "missing":
+        monkeypatch.setattr(monitor_scheduler, "_read_private", lambda *_: None)
+    elif mutation == "seal":
+        sealed = monitor_scheduler._decode(
+            read(directory, slot), monitor_scheduler._SealedWake
+        )
+        altered = replace(sealed, seal=resolver.result.facts.fact)
+        raw = monitor_scheduler._encode(altered, monitor_scheduler._SealedWake).encode()
+        monkeypatch.setattr(monitor_scheduler, "_read_private", lambda *_: raw)
+    else:
+        monkeypatch.setattr(
+            monitor_scheduler, "_pin_directory", Mock(side_effect=OSError("fixture"))
+        )
+    with pytest.raises(LedgerError):
+        Scheduler(resolver.writer, clock=lambda: now[0])
+
+
+def test_scheduler_refuses_publication_under_a_replaced_writer_key(wake_policy):
+    scheduler, resolver, _, now = wake_policy
+    resolver.writer.view = lambda: RegistryView(source_key_id="0" * 64)
+    with pytest.raises(LedgerError):
+        _change(scheduler, resolver)
+    assert scheduler.take_due(now[0], 1) == ()
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "kind"),
+    [
+        ("current_stop", "untyped", WakeKind.CHANGE),
+        ("provider", MonitorProvider.GROK, WakeKind.CHANGE),
+        ("current_stop", False, WakeKind.STOP),
+        ("turn", None, WakeKind.STOP),
+    ],
+)
+def test_invalid_resolved_wake_creates_no_pending_work(wake_policy, field, value, kind):
+    scheduler, resolver, _, now = wake_policy
+    _new_fact(resolver, **{field: value})
+    assert not _change(scheduler, resolver, kind)
+    assert scheduler.take_due(now[0], 1) == ()
+
+
+def test_changed_stream_for_same_session_turn_does_not_replace_pending_wake(
+    wake_policy,
+):
+    scheduler, resolver, ref, now = wake_policy
+    assert _change(scheduler, resolver)
+    original = resolver.result.facts
+    _new_fact(resolver, stream=ref("different-stream"), fact=ref("different-fact"))
+    assert not _change(scheduler, resolver)
+    (pending,) = scheduler.take_due(now[0], 1)
+    assert pending.stream == original.stream
+
+
+def test_park_is_scoped_to_the_requested_session_and_idempotent(wake_policy):
+    scheduler, resolver, ref, now = wake_policy
+    assert _change(scheduler, resolver)
+    session = resolver.result.facts.session
+    assert not scheduler.park(ref("unrelated-session"))
+    assert scheduler.park(session)
+    (work,) = scheduler.take_due(now[0], 1)
+    assert work.state is ScheduleState.SETTLING
+    assert scheduler.park(session)
+    assert scheduler.take_due(now[0], 1) == ()
+
+
+@pytest.mark.parametrize(
+    ("now", "limit"), [(0, 0), (0, 65), (0, True), (float("nan"), 1)]
+)
+def test_scheduler_rejects_invalid_work_requests_before_consuming_work(
+    wake_policy, now, limit
+):
+    scheduler, resolver, _, clock = wake_policy
+    assert _change(scheduler, resolver)
+    with pytest.raises(ValueError, match="bounded wake work request"):
+        scheduler.take_due(now, limit)
+    (pending,) = scheduler.take_due(clock[0], 1)
+    assert pending.session == resolver.result.facts.session

@@ -664,3 +664,173 @@ def test_exact_retry_resyncs_a_publication_after_directory_sync_fails(
     assert monitor.enqueue(command).status.value == "queued"
     assert state.inbox_files == {name: queued}
     assert queue_syncs == 2
+
+
+@pytest.mark.parametrize(
+    "shape", ["undecodable", "noncanonical", "wrong-identity", "disappeared"]
+)
+def test_monitor_queue_holds_corrupt_or_disappearing_publication(
+    inbox_policy, monkeypatch, shape
+):
+    monitor = inbox_policy.inbox
+    command = ControlCommand(REQUEST, CaptureChange(PROJECT, SOURCE, True))
+    monitor.enqueue(command)
+    name = f"{REQUEST}.json"
+    if shape == "undecodable":
+        inbox_policy.inbox_files[name] = b"invalid"
+    elif shape == "noncanonical":
+        inbox_policy.inbox_files[name] += b"\n"
+    elif shape == "wrong-identity":
+        inbox_policy.inbox_files[f"{SOURCE}.json"] = inbox_policy.inbox_files.pop(name)
+    else:
+        monkeypatch.setattr(monitor_control, "_read_private", lambda *_: None)
+    snapshot = inbox_policy.inbox_files.copy()
+    with monitor.publication() as locked:
+        with pytest.raises(ledger.LedgerError, match="publication"):
+            list(monitor.iter_pending(locked))
+    assert inbox_policy.inbox_files == snapshot
+
+
+def test_monitor_queue_ignores_staging_names_and_refuses_other_inbox_pin(inbox_policy):
+    monitor = inbox_policy.inbox
+    with monitor.publication():
+        inbox_policy.inbox_files.update(
+            {".publishing-scratch.json": b"pending", "notes": b"other"}
+        )
+    command = ControlCommand(REQUEST, CaptureChange(PROJECT, SOURCE, True))
+    monitor.enqueue(command)
+    with monitor.publication() as locked:
+        assert list(monitor.iter_pending(locked)) == [command]
+        unrelated = SimpleNamespace(path=monitor.root / "other", check=Mock())
+        with pytest.raises(ledger.LedgerError, match="inbox does not match"):
+            list(monitor.iter_pending(monitor_control._LockedInbox(unrelated)))
+        unrelated.check.assert_not_called()
+
+
+@pytest.mark.parametrize("publication", ["duplicates", "missing", "oversize"])
+def test_monitor_queue_requires_verified_bytes_when_publication_collides(
+    inbox_policy, monkeypatch, publication
+):
+    monitor = inbox_policy.inbox
+    command = ControlCommand(REQUEST, CaptureChange(PROJECT, SOURCE, True))
+    if publication == "oversize":
+        raw = monitor_control._command_bytes(command)
+        monkeypatch.setattr(monitor_control, "MAX_COMMAND_BYTES", len(raw))
+        with pytest.raises(ValueError, match="publication exceeds"):
+            monitor.enqueue(command)
+        assert inbox_policy.inbox_files == {}
+        monkeypatch.setattr(monitor_control, "MAX_COMMAND_BYTES", len(raw) - 1)
+        with pytest.raises(ValueError, match="command exceeds"):
+            monitor.enqueue(command)
+        return
+
+    def collision(directory, name, raw, **options):
+        if publication == "duplicates":
+            assert inbox_policy.publish(directory, name, raw, **options)
+        return False
+
+    monkeypatch.setattr(monitor_control, "_publish", collision)
+    if publication == "duplicates":
+        queued = monitor.enqueue(command)
+        assert queued.status is ControlStatus.QUEUED
+        assert monitor.status(REQUEST) == queued
+    else:
+        with pytest.raises(ledger.ConflictError, match="publication changed"):
+            monitor.enqueue(command)
+        assert inbox_policy.inbox_files == {}
+
+
+def test_monitor_queue_unsafe_inputs_are_refused_before_effects(
+    inbox_policy, monkeypatch
+):
+    monitor = inbox_policy.inbox
+    with pytest.raises(ValueError, match="command UUID"):
+        monitor.status(str(REQUEST))
+    with pytest.raises(ValueError, match="control command"):
+        monitor.enqueue(object())
+    with pytest.raises(ledger.LedgerError, match="proposal retirement"):
+        monitor.discard(object(), object())
+    command = ControlCommand(REQUEST, CaptureChange(PROJECT, SOURCE, True))
+    monkeypatch.setattr(monitor_control, "_decode", Mock(return_value=None))
+    with pytest.raises(ValueError, match="Invalid monitor command"):
+        monitor.enqueue(command)
+    assert monitor.root / monitor_control.INBOX_NAME not in inbox_policy.files
+
+
+def test_scope_reader_refuses_unbound_inbox_or_unknown_grant(inbox_policy, monkeypatch):
+    monitor = inbox_policy.inbox
+    wrong = SimpleNamespace(root=monitor.root / "other", lease=Mock())
+    with pytest.raises(ledger.LedgerError, match="matching monitor inbox"):
+        monitor_control.ScopeInboxReader(wrong, monitor)
+    reader = monitor_control.ScopeInboxReader(
+        SimpleNamespace(root=monitor.root, lease=Mock()), monitor
+    )
+    monkeypatch.setattr(monitor_control, "stored_grant", Mock(return_value=None))
+    with pytest.raises(ledger.LedgerError, match="producer grant is unavailable"):
+        reader.withdraw(REQUEST)
+    with pytest.raises(ledger.LedgerError, match="reader proof is unavailable"):
+        reader.advertise(object())
+
+
+@pytest.mark.parametrize(
+    ("error", "status"),
+    [
+        (ValueError("fixture private bytes"), "invalid-config"),
+        (ledger.LedgerError("fixture private path"), "state-invalid"),
+    ],
+)
+def test_cli_sanitizes_enqueue_errors(monkeypatch, capsys, error, status):
+    enqueue = Mock(side_effect=error)
+    inbox = SimpleNamespace(enqueue=enqueue)
+    monkeypatch.setattr(monitor_control, "ControlInbox", Mock(return_value=inbox))
+    monkeypatch.setattr(
+        monitor_registry, "default_monitor_root", lambda: Path("/fixture")
+    )
+    assert _run(monkeypatch, *_capture("enable"), "--request-id", str(REQUEST)) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "command_id": str(REQUEST),
+        "status": status,
+    }
+    (command,) = enqueue.call_args.args
+    assert command.command_id == REQUEST
+
+
+def test_cli_reports_pending_reasons_but_sanitizes_status_and_park_errors(
+    monkeypatch, capsys
+):
+    reason = "fixture-pending"
+    receipt = SimpleNamespace(status=ControlStatus.QUEUED, reason=reason)
+    status = Mock(side_effect=[receipt, ledger.LedgerError("private evidence")])
+    monkeypatch.setattr(
+        monitor_control, "ControlInbox", lambda _: SimpleNamespace(status=status)
+    )
+    monkeypatch.setattr(
+        monitor_registry, "default_monitor_root", lambda: Path("/fixture")
+    )
+    assert _status(monkeypatch) == 0
+    assert json.loads(capsys.readouterr().out) == {
+        "command_id": str(REQUEST),
+        "status": "queued",
+        "reason": reason,
+    }
+    assert _status(monkeypatch) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "command_id": str(REQUEST),
+        "status": "state-invalid",
+    }
+    args = SimpleNamespace(session_ref="invalid-private-reference", json=False)
+    assert monitor_control._park_session(args) == 1
+    assert capsys.readouterr().out.strip() == "unavailable"
+
+
+def test_monitor_owner_config_requires_an_object(monkeypatch):
+    filesystem = Mock()
+    filesystem.open_read_path.return_value = 7
+    filesystem.reader.return_value = nullcontext(BytesIO(b"[]"))
+    monkeypatch.setattr(monitor_control, "_filesystem", filesystem)
+    monkeypatch.setattr(
+        monitor_control, "_validated_path", Mock(return_value=((1, 2),))
+    )
+    monkeypatch.setattr(monitor_control, "_PinnedPath", Mock())
+    with pytest.raises(ValueError, match="private configuration object"):
+        monitor_control._owner_document(Path("/fixture/private.json"))

@@ -1177,3 +1177,53 @@ def test_native_marker_cannot_be_applied_by_a_different_scope_owner(
         with scope_admission.grok_mark(f.writer, forged_scope, f.source_id, checkout):
             pytest.fail("foreign owner converted the original receipt")
     assert f.state._snapshot() == before
+
+
+def test_scope_staging_requires_actual_qualification_revision(staged_scope_policy):
+    f, _, command, checkout, process = staged_scope_policy
+    files = f.scope_files.files[f.writer.root]
+    files.pop(scope_admission._GROK_QUALIFICATION_RECORD)
+    with pytest.raises(LedgerError, match="qualification revision changed"):
+        _stage(f, command, checkout, process)
+
+
+def test_scope_binding_cannot_create_missing_receipt_store(staged_scope_policy):
+    f, _, _, checkout, _ = staged_scope_policy
+    selector = f.writer.source_evidence().pseudonymize("grok-scope-attempt", "missing")
+    with pytest.raises(LedgerError, match="Staged Grok scope attempt is unavailable"):
+        scope_admission.bind_grok_prompt(
+            f.writer.root, selector, SESSION, PROMPT_A, checkout
+        )
+    finder = scope_admission.grok_receipt_lookup(f.writer, f.source_id, checkout)
+    assert finder(SESSION, PROMPT_A, "fixture-event") is None
+
+
+@pytest.mark.parametrize("condition", ["large", "not-regular"])
+def test_scope_process_image_must_be_bounded_regular_file(monkeypatch, condition):
+    executable = Path("/fixture/grok")
+    info = SimpleNamespace(
+        st_mode=stat.S_IFDIR if condition == "not-regular" else stat.S_IFREG,
+        st_size=(256 * 1024 * 1024 + 1) if condition == "large" else 10,
+    )
+    observe = Mock(return_value=info)
+    monkeypatch.setattr(Path, "stat", lambda path, **kwargs: observe(path, **kwargs))
+    with pytest.raises(LedgerError, match="bounded regular file"):
+        scope_admission._grok_image_ref(_ServiceEvidence(b"a" * 32), executable)
+    observe.assert_called_once_with(executable, follow_symlinks=False)
+
+
+def test_scope_staging_rechecks_exact_process_image_before_publishing(
+    staged_scope_policy, monkeypatch
+):
+    f, _, command, checkout, process = staged_scope_policy
+    evidence = f.writer.source_evidence()
+    observe = Mock(
+        side_effect=[
+            evidence.pseudonymize("image", "first"),
+            evidence.pseudonymize("image", "replacement"),
+        ]
+    )
+    monkeypatch.setattr(scope_admission, "_grok_image_ref", observe)
+    with pytest.raises(LedgerError, match="native process image changed"):
+        _stage(f, command, checkout, process)
+    assert observe.call_count == 2

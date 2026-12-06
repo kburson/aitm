@@ -263,3 +263,192 @@ def test_public_cli_redirects_canonical_bytes_in_fresh_process(target, pinned_cl
             )
             == expected
         )
+
+
+@pytest.mark.parametrize(
+    "changes,message",
+    [
+        ({"story": 0}, "positive integer"),
+        ({"project": "00000000-0000-0000-0000-00000000000A"}, "canonical project UUID"),
+        ({"rate_sha256": "latest"}, "Invalid rate or evidence pin"),
+        (
+            {"window": WINDOW | {"window_start_utc": "2026-11-25"}},
+            "requires UTC timestamps",
+        ),
+        (
+            {"window": WINDOW | {"window_start_utc": "2026-11-25T12:00:00-08:00"}},
+            "requires UTC timestamps",
+        ),
+        (
+            {"window": WINDOW | {"window_end_utc": "2026-11-23T00:00:00Z"}},
+            "Invalid report window or cutoff",
+        ),
+    ],
+)
+def test_freeze_requires_a_canonical_project_window_and_rate_pin(changes, message):
+    from aitm_usage.effort.store import EffortError
+
+    with pytest.raises(EffortError, match=message):
+        freeze_report(_manifest("1" * 40) | changes, _report())
+
+
+def test_report_artifact_path_requires_full_content_identity():
+    from aitm_usage.effort.store import EffortError
+
+    with pytest.raises(EffortError, match="Report ID must be an exact SHA-256"):
+        report_path(STORY, "latest")
+
+
+@pytest.mark.parametrize(
+    "group,value,message",
+    [
+        ("receipts", {}, "Invalid pinned evidence list"),
+        (
+            "coverage",
+            [{"path": ".aitm/stories/004/458/wrong.json", "sha256": "a" * 64}],
+            "Invalid pinned evidence category path",
+        ),
+        (
+            "timing",
+            [
+                {
+                    "path": ".aitm/stories/004/458/attachments/timing/example.json",
+                    "sha256": "a" * 64,
+                }
+            ]
+            * 2,
+            "Duplicate pinned evidence path",
+        ),
+        (
+            "timing",
+            [
+                {
+                    "path": ".aitm/stories/004/466/attachments/timing/example.json",
+                    "sha256": "a" * 64,
+                }
+            ],
+            "Invalid pinned evidence descriptor",
+        ),
+        (
+            "timing",
+            [
+                {
+                    "path": ".aitm/stories/004/458/../attachments/timing/example.json",
+                    "sha256": "a" * 64,
+                }
+            ],
+            "Unsafe or unsupported pinned report data",
+        ),
+        (
+            "receipts",
+            [
+                {
+                    "path": ".aitm/stories/004/458/not-a-receipt.json",
+                    "sha256": "a" * 64,
+                    "identity": "a" * 64,
+                    "revision": 1,
+                }
+            ],
+            "Invalid exact receipt descriptor",
+        ),
+        (
+            "excluded",
+            [
+                {
+                    "path": f".aitm/stories/004/458/attachments/effort/session/{'a' * 64}-r1.json",
+                    "sha256": "a" * 64,
+                    "identity": "a" * 64,
+                    "revision": 1,
+                    "reason": "two words",
+                }
+            ],
+            "Invalid exclusion reason",
+        ),
+        (
+            "registration",
+            {"path": ".aitm/stories/004/458/copy.jsonl", "sha256": "a" * 64},
+            "Invalid pinned story event path",
+        ),
+    ],
+)
+def test_report_refuses_cross_scope_and_conflicting_evidence_descriptors(
+    group, value, message
+):
+    from aitm_usage.effort.store import EffortError
+
+    manifest = _manifest("1" * 40)
+    manifest["inputs"][group] = value
+    with pytest.raises(EffortError, match=message):
+        freeze_report(manifest, _report())
+
+
+@pytest.mark.parametrize(
+    "changes,message",
+    [
+        ({"private": "unexpected"}, "Unexpected pinned report totals"),
+        (
+            {"tokens": {"cached_input": 100, "new_input": False, "output": 4}},
+            "Invalid report token totals",
+        ),
+        (
+            {"api_estimate_coverage": {"status": "complete", "known_turns": False}},
+            "Invalid report measurement coverage",
+        ),
+        ({"turns": {}}, "Invalid report turn list"),
+        ({"api_estimate_usd": "01"}, "Invalid report API equivalent"),
+        ({"cost_eligible": True}, "Invalid report Cost disposition"),
+        (
+            {"provider_reported_grok_usd_ticks": ["http://private/host"]},
+            "Unsafe or unsupported pinned report data",
+        ),
+        ({"engagement_us": [[[[[[[[[[[[[1]]]]]]]]]]]]]}, "too deeply nested"),
+    ],
+)
+def test_report_refuses_unreconciled_totals_and_unsafe_report_values(changes, message):
+    from aitm_usage.effort.store import EffortError
+
+    with pytest.raises(EffortError, match=message):
+        freeze_report(_manifest("1" * 40), _report() | changes)
+
+
+def test_report_turns_must_match_the_exact_receipt_identifiers():
+    from test_effort_pinned_publication import envelope
+
+    from aitm_usage.effort.store import EffortError
+
+    value = json.loads(envelope("1" * 40))
+    report = value["report"]
+    bad_provider = report["turns"][0] | {"provider": "fixture"}
+    with pytest.raises(EffortError, match="Invalid report turn identifier or role"):
+        freeze_report(value["manifest"], report | {"turns": [bad_provider]})
+    wrong_identity = report["turns"][0] | {"identity": "a" * 64}
+    with pytest.raises(EffortError, match="turns differ from the exact receipt pins"):
+        freeze_report(value["manifest"], report | {"turns": [wrong_identity]})
+
+
+@pytest.mark.parametrize(
+    "fault,message",
+    [
+        ("empty", "byte limit"),
+        ("malformed", "Invalid pinned report envelope"),
+        ("unterminated-text", "Invalid frozen report text"),
+        ("wrong-id", "identity mismatch"),
+    ],
+)
+def test_reopen_refuses_modified_or_malformed_frozen_envelopes(fault, message):
+    from aitm_usage.effort.store import EffortError
+
+    valid = freeze_report(_manifest("1" * 40), _report())
+    if fault == "empty":
+        invalid = b""
+    elif fault == "malformed":
+        invalid = b"{"
+    else:
+        envelope = json.loads(valid)
+        if fault == "unterminated-text":
+            envelope["text"] = envelope["text"].rstrip("\n")
+        else:
+            envelope["report_id"] = "a" * 64
+        invalid = canonical(envelope)
+    with pytest.raises(EffortError, match=message):
+        validate_envelope(invalid)

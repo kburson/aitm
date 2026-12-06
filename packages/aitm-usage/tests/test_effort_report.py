@@ -227,3 +227,64 @@ def test_report_preserves_grok_native_zero_without_claiming_billing():
         in text
     )
     assert "Clock domains: 2" in text
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "count",
+        "source",
+        "basis",
+        "partial-estimate",
+        "unknown-estimate",
+        "manifest-basis",
+        "duplicate",
+        "coverage",
+    ],
+)
+def test_legacy_export_refuses_inconsistent_authority_and_totals(fault):
+    from aitm_usage.effort import EffortError
+    from aitm_usage.effort.export import read_legacy
+
+    basis = f"standard-api-USD:2026-11-09:sha256:{'a' * 64}"
+    row = {
+        "source": f"hmac-sha256:{'b' * 64}",
+        "observation_revision": 1,
+        "provider": "codex",
+        "availability": "complete",
+        "tokens": {"total_tokens": 10},
+        "price": {
+            "availability": "complete",
+            "currency": "USD",
+            "rate_basis": basis,
+            "usd": "0.01",
+        },
+    }
+    if fault == "count":
+        row["observation_revision"] = 0
+    elif fault == "source":
+        row["source"] = "fixture-private-source"
+    elif fault == "basis":
+        row["price"]["currency"] = "EUR"
+    elif fault == "partial-estimate":
+        row["availability"] = "partial"
+    elif fault == "unknown-estimate":
+        row["price"]["availability"] = "unknown"
+    data = (json.dumps(row) + "\n").encode()
+    if fault == "duplicate":
+        data *= 2
+    manifest = {
+        "schema": "aitm.usage.export/v1",
+        "project_id": str(PROJECT),
+        "cutoff": 44,
+        "row_count": 2 if fault in {"duplicate", "coverage"} else 1,
+        "rate_basis": "unverified" if fault == "manifest-basis" else basis,
+        "sha256": sha256(data).hexdigest(),
+        "coverage": {"complete": 1, "partial": 0, "unknown": 0},
+    }
+    directory = Path("approved-export")
+    filesystem = ExportFilesystem(
+        directory, {"manifest.json": json.dumps(manifest).encode(), "usage.jsonl": data}
+    )
+    with pytest.raises(EffortError, match="Invalid legacy usage snapshot"):
+        read_legacy(directory, PROJECT, filesystem=filesystem)

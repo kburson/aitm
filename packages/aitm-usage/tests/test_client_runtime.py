@@ -53,3 +53,46 @@ def test_native_client_launch_preserves_callback_stream_and_reaps(
                 raise RuntimeError("fixture interrupted")
         assert child.poll() is not None
         assert read_process_identity(child.pid) is None
+
+
+@pytest.mark.parametrize("relative", ["executable", "directory"])
+def test_client_launcher_refuses_relative_launch_paths(monkeypatch, relative):
+    from unittest.mock import Mock
+
+    from aitm_usage import client_runtime
+
+    process = Mock()
+    monkeypatch.setattr(client_runtime.subprocess, "Popen", process)
+    executable = Path("client") if relative == "executable" else Path("/fixture/client")
+    directory = Path("workspace") if relative == "directory" else Path("/fixture")
+    command = client_runtime.ClientCommand(executable, (), directory, {})
+    with pytest.raises(ValueError, match="explicitly selected absolute paths"):
+        with client_runtime.NativeClientLauncher().start(
+            command, io.BytesIO(), io.BytesIO()
+        ):
+            pytest.fail("invalid launch unexpectedly started")
+    process.assert_not_called()
+
+
+def test_callback_rejects_negative_bound_before_reading():
+    from unittest.mock import Mock
+
+    from aitm_usage.client_runtime import NativeCallbackInput
+
+    stream = Mock()
+    with pytest.raises(ValueError, match="Invalid client callback input limit"):
+        NativeCallbackInput().read(stream, -1)
+    stream.read.assert_not_called()
+
+
+def test_oversized_owner_proof_is_refused_at_input_boundary(monkeypatch):
+    from unittest.mock import Mock
+
+    from aitm_usage import client_runtime
+
+    scratch = Mock()
+    monkeypatch.setattr(client_runtime, "TemporaryDirectory", scratch)
+    assert not client_runtime.SshOwnerProof.verify(
+        Path("/fixture"), b"owner", b"payload", b"s" * 4097
+    )
+    scratch.assert_not_called()

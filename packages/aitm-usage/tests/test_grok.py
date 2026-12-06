@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
@@ -645,3 +646,278 @@ def test_rewind_and_copy_cannot_add_a_second_identity(grok_policy, monkeypatch):
     assert fresh.observations[0].key == first.observations[0].key
     unproven = read(s.rows[:5], origin=replace(s.origin, lineage_id=None))
     assert not unproven.observations and not unproven.cursor
+
+
+def _row_change(raw, *, wrapper=None, params=None, update=None):
+    row = json.loads(raw)
+    row.update(wrapper or {})
+    row["params"].update(params or {})
+    row["params"]["update"].update(update or {})
+    return json.dumps(row).encode() + b"\n"
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    [
+        ("foreign-session", DiagnosticCode.BOUNDARY_UNVERIFIED),
+        ("wrong-method", DiagnosticCode.MALFORMED_USAGE),
+        ("unsupported-update", DiagnosticCode.UNSUPPORTED_FORMAT),
+        ("unsupported-hook", DiagnosticCode.UNSUPPORTED_FORMAT),
+        ("invalid-identifier", DiagnosticCode.MALFORMED_USAGE),
+        ("different-prompt", DiagnosticCode.OVERLAP_UNVERIFIED),
+        ("duplicate-input", DiagnosticCode.OVERLAP_UNVERIFIED),
+        ("invalid-model", DiagnosticCode.MALFORMED_USAGE),
+    ],
+)
+def test_native_reader_holds_unqualified_or_unbound_frames(
+    grok_policy, mutation, expected
+):
+    s = grok_policy
+    hook, user, _, _, completed = s.rows[:5]
+    if mutation == "foreign-session":
+        rows = [_row_change(hook, params={"sessionId": PROMPT_B})]
+    elif mutation == "wrong-method":
+        rows = [_row_change(user, wrapper={"method": "other"})]
+    elif mutation == "unsupported-update":
+        rows = [_row_change(hook, update={"sessionUpdate": "new_unqualified_frame"})]
+    elif mutation == "unsupported-hook":
+        rows = [_row_change(hook, update={"event_name": "post_turn"})]
+    elif mutation == "invalid-identifier":
+        rows = [_row_change(hook, update={"prompt_id": "invalid"})]
+    elif mutation == "different-prompt":
+        rows = [hook, _row_change(completed, update={"prompt_id": PROMPT_B})]
+    elif mutation == "duplicate-input":
+        rows = [user, user, completed]
+    else:
+        usage = json.loads(completed)["params"]["update"]["usage"]
+        ((_, detail),) = usage["modelUsage"].items()
+        rows = [hook, _set_usage(completed, modelUsage={"": detail}, primaryModelId="")]
+    result = _unit_batch(s, rows)
+    assert expected in _codes(result)
+    assert result.observations == ()
+
+
+@pytest.mark.parametrize("model", ["grok-4.7", "unknown-fixture-model"])
+def test_native_model_and_missing_reasoning_preserve_qualified_fields(
+    grok_policy, model
+):
+    s = grok_policy
+    record = json.loads(s.rows[4])
+    usage = record["params"]["update"]["usage"]
+    ((_, model_usage),) = usage["modelUsage"].items()
+    model_usage.pop("reasoningTokens")
+    usage.update(modelUsage={model: model_usage}, primaryModelId=model)
+    usage.pop("reasoningTokens")
+    result = _unit_batch(s, [s.rows[0], json.dumps(record).encode() + b"\n"])
+    (observed,) = result.observations
+    assert observed.usage.model is (
+        monitor_types.MonitorModel.GROK_4_7
+        if model == "grok-4.7"
+        else monitor_types.MonitorModel.UNKNOWN
+    )
+    assert observed.usage.tokens.reasoning_output_tokens is None
+
+
+@pytest.mark.parametrize(
+    ("change", "diagnostic"),
+    [
+        (None, None),
+        ({"usage_is_incomplete": True, "usage": {}}, None),
+        ({"cost_is_partial": "yes"}, DiagnosticCode.MALFORMED_USAGE),
+        ({"requestId": PROMPT_B}, DiagnosticCode.IDENTITY_CONFLICT),
+        ({"total_cost_usd_ticks": 1}, DiagnosticCode.IDENTITY_CONFLICT),
+    ],
+)
+def test_headless_corroboration_is_optional_but_explicit_conflict_holds_turn(
+    grok_policy, change, diagnostic
+):
+    s = grok_policy
+    record = None if change is None else s.headless[0] | change
+    result = _unit_batch(s, s.rows[:5], headless=Mock(return_value=record))
+    if diagnostic is None:
+        assert len(result.observations) == 1
+    else:
+        assert diagnostic in _codes(result)
+        assert result.observations == ()
+
+
+@pytest.mark.parametrize("value", [None, "2026-02-11T13:00:00", "2025-01-01T00:00:00Z"])
+def test_snapshot_without_eligible_time_never_changes_native_accounting(
+    grok_policy, value
+):
+    s = grok_policy
+    changed = json.loads(json.dumps(s.snapshot))
+    changed["turns"][0]["endedAt"] = value
+    result = _unit_batch(s, s.rows, changed)
+    assert len(result.observations) == 2
+    assert DiagnosticCode.UNRECONCILED_USAGE in _codes(result)
+    assert DiagnosticCode.IDENTITY_CONFLICT not in _codes(result)
+
+
+@pytest.mark.parametrize(
+    "condition", ["snapshot-overflow", "native-turn-overflow", "inherited-overflow"]
+)
+def test_native_replay_holds_when_inventory_exceeds_qualified_bound(
+    grok_policy, monkeypatch, condition
+):
+    s = grok_policy
+    max_turns = 1 if condition == "native-turn-overflow" else 0
+    if condition == "snapshot-overflow":
+        max_turns = 1
+    monkeypatch.setattr(s.module, "_MAX_TURNS", max_turns)
+    raw = s.rows[:5] if condition == "snapshot-overflow" else s.rows
+    origin = (
+        replace(s.origin, inherited_prompt_ids=(PROMPT_B,))
+        if condition == "inherited-overflow"
+        else s.origin
+    )
+    snapshot = s.snapshot if condition == "snapshot-overflow" else None
+    result = _unit_batch(s, raw, snapshot, origin=origin)
+    assert DiagnosticCode.COVERAGE_GAP in _codes(result)
+    assert result.observations == ()
+
+
+def test_retained_reader_rejects_truncated_snapshot_before_verification(
+    grok_policy, monkeypatch
+):
+    s = grok_policy
+    path = s.directory / "updates.jsonl"
+    stream = BytesIO(b"short")
+    open_snapshot = Mock(
+        return_value=nullcontext(
+            (stream, SimpleNamespace(stat=SimpleNamespace(st_size=10)))
+        )
+    )
+    verify = Mock()
+    monkeypatch.setattr(s.module, "_open_snapshot", open_snapshot)
+    monkeypatch.setattr(s.module, "_verify_snapshot", verify)
+    with pytest.raises(s.module._Held) as error:
+        s.module._read_file(path, ((1, 1),), 15)
+    assert error.value.code is DiagnosticCode.SOURCE_REPLACED
+    open_snapshot.assert_called_once_with(path, identity_prefix=((1, 1),))
+    verify.assert_not_called()
+
+
+def test_discovery_only_accepts_grok_rollouts_with_current_root_ancestry(
+    grok_policy, monkeypatch
+):
+    s = grok_policy
+    good = s.directory / "updates.jsonl"
+    wrong_name = s.directory / "unrelated.jsonl"
+    vanished, outside = (
+        s.directory / label / good.name for label in ("vanished", "moved")
+    )
+    identity = ((1, 2),)
+    directory = object()
+    open_directory = Mock(return_value=nullcontext((directory, identity, ())))
+    paths = Mock(return_value=iter((wrong_name, vanished, outside, good)))
+    probe = Mock(
+        side_effect=[
+            FileNotFoundError(),
+            SimpleNamespace(identity=((1, 5),)),
+            SimpleNamespace(identity=(*identity, (1, 3))),
+        ]
+    )
+    verify = Mock(return_value=s.origin)
+    monkeypatch.setattr(s.module, "_directory", open_directory)
+    monkeypatch.setattr(s.module, "_transcripts", paths)
+    monkeypatch.setattr(s.module, "_probe", probe)
+    reader = s.module.GrokAdapter(verify)
+    (locator,) = reader.discover(s.root)
+    assert locator._source.path == good
+    assert [call.args for call in probe.call_args_list] == [
+        (vanished,),
+        (outside,),
+        (good,),
+    ]
+    verify.assert_called_once_with(good)
+    open_directory.side_effect = OSError("fixture")
+    assert list(reader.discover(s.root)) == []
+
+
+def test_inventory_rejects_untyped_origin_and_rotates_parser_when_verifier_changes(
+    grok_policy,
+):
+    s = grok_policy
+    path = s.directory / "updates.jsonl"
+    witness = s.key.pseudonymize("inventory", "fixture")
+    reader = s.module.GrokAdapter(
+        lambda _: s.origin, inventory_witness=lambda _: witness
+    )
+    former = reader._inventory_parser
+    reader.verify_origin = Mock(return_value=object())
+
+    def origins(root, evidence, identity, load, *, layout_name, witness):
+        assert (root, layout_name) == (s.root.path, "updates.jsonl")
+        assert identity[1] is not former and witness()
+        return iter([(path, None, load(path, None))])
+
+    inventory = SimpleNamespace(_origins=origins)
+    with pytest.raises(s.module._InventoryUnavailable, match="origin is unavailable"):
+        list(reader._inventory_discover(s.root, inventory, profile=object()))
+    reader.verify_origin.assert_called_once_with(path)
+
+
+@pytest.mark.parametrize(
+    "condition", ["wrong-adapter", "unsupported", "replaced", "invalid-prefix"]
+)
+def test_capture_material_rechecks_native_origin_and_prefix_bounds(
+    grok_policy, condition
+):
+    s = grok_policy
+    reader = _reader(s, None, None, None)
+    with _policy_locator(s, s.rows[:5], None) as locator:
+        if condition == "wrong-adapter":
+            locator = adapter.SourceLocator(object())
+        elif condition == "unsupported":
+            reader.verify_origin = Mock(return_value=None)
+        elif condition == "replaced":
+            reader.verify_origin = Mock(side_effect=[s.origin, None])
+        if condition == "invalid-prefix":
+            material = reader._capture_material(locator, reader.verify_receipt)
+            assert isinstance(material.prefix(0), SourceRef)
+            with pytest.raises(ValueError, match="outside the verified native file"):
+                material.prefix(material.complete + 1)
+        else:
+            with pytest.raises(s.module._Held) as error:
+                reader._capture_material(locator, reader.verify_receipt)
+            expected = (
+                DiagnosticCode.SOURCE_REPLACED
+                if condition == "replaced"
+                else DiagnosticCode.UNSUPPORTED_FORMAT
+            )
+            assert error.value.code is expected
+
+
+@pytest.mark.parametrize(
+    "condition", ["foreign-cursor", "out-of-range-limit", "naive-cutoff", "read-error"]
+)
+def test_incremental_native_reader_refuses_wrong_custody_and_bounds(
+    grok_policy, condition
+):
+    s = grok_policy
+    reader = _reader(s, None, None, None)
+    with _policy_locator(s, s.rows[:5], None) as locator:
+        cursor, kwargs = None, {}
+        ref = s.key.pseudonymize("pre-grok", "fixture")
+        expected = DiagnosticCode.SOURCE_REPLACED
+        if condition == "foreign-cursor":
+            legacy = SourceCheckpoint(
+                SourceCursor(ref, ref, ref, 0, ref), ProviderCheckpoint(Provider.CODEX)
+            )
+            cursor = adapter.StreamCursor(legacy)
+        elif condition == "out-of-range-limit":
+            kwargs["_capture_limit"] = -1
+        elif condition == "naive-cutoff":
+            old = locator._source
+            locator = adapter.SourceLocator(
+                replace(old, root=replace(s.root, cutoff=datetime(2026, 1, 1)))
+            )
+            expected = DiagnosticCode.MALFORMED_USAGE
+        elif condition == "read-error":
+            s.monkeypatch.setattr(
+                s.module, "_read_file", Mock(side_effect=OSError("fixture"))
+            )
+        result = reader.read_delta(locator, cursor, **kwargs)
+    assert expected in _codes(result)
+    assert result.observations == () and result.cursor == cursor

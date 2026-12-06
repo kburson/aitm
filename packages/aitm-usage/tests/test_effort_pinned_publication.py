@@ -875,3 +875,124 @@ def test_cost_projection_does_not_trust_eligibility_without_reconciled_coverage(
     selector, proof = selector_and_proof(data, "a" * 40)
     result = cost_candidate(data, selector, proof)
     assert result == {"status": "held", "reasons": ["invalid-complete-cost"]}
+
+
+@pytest.mark.parametrize("fault", ["nonrecord", "wrong-rate", "invalid-clock"])
+def test_cost_projection_refuses_unbound_selector_or_clock(fault):
+    from aitm_usage.effort.pinned_cost import cost_candidate
+
+    data = envelope("1" * 40)
+    selector, proof = selector_and_proof(data, "a" * 40)
+    if fault == "nonrecord":
+        selector = None
+    elif fault == "wrong-rate":
+        selector["rate_card"] = "0" * 64
+    else:
+        proof["verified_at_utc"] = "invalid"
+    assert cost_candidate(data, selector, proof) == {
+        "status": "held",
+        "reasons": ["unverified-cost-source"],
+    }
+
+
+@pytest.mark.parametrize("coverage", [{"admission": "open"}, {"expected_turns": None}])
+def test_cost_projection_requires_closed_nonnegative_expectations(coverage):
+    from aitm_usage.effort.pinned_cost import cost_candidate
+
+    data = envelope("1" * 40, coverage_override=coverage)
+    selector, proof = selector_and_proof(data, "a" * 40)
+    assert cost_candidate(data, selector, proof) == {
+        "status": "held",
+        "reasons": ["invalid-complete-cost"],
+    }
+
+
+@pytest.mark.parametrize(
+    "details", ["missing", "nonregular", "unterminated", "malformed", "nondictionary"]
+)
+def test_pinned_registration_refuses_unusable_event_stream(details):
+    from aitm_usage.effort.pinned_publication import _registration_exists
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    entry = (
+        None
+        if details == "missing"
+        else (b"120000" if details == "nonregular" else b"100644", "object")
+    )
+    bodies = {"unterminated": b"{}", "malformed": b"{\n", "nondictionary": b"[]\n"}
+    tree = SimpleNamespace(entry=lambda _: entry, blob=lambda _: bodies[details])
+    with pytest.raises(PublicationHold, match="event stream"):
+        _registration_exists(
+            tree, STORY, {"report_id": "fixture", "path": "attachments/fixture.json"}
+        )
+
+
+@pytest.mark.parametrize("obstruction", ["symlink-parent", "wrong-story-id"])
+def test_pinned_publication_tree_requires_regular_directories_and_exact_story(
+    obstruction,
+):
+    from aitm_usage.effort.pinned_publication import _validate_tree
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    def entry(path):
+        if path.endswith("/story.md"):
+            return b"100644", "header"
+        if path == STORY_ROOT and obstruction == "symlink-parent":
+            return b"120000", "link"
+        return b"040000", "directory"
+
+    tree = SimpleNamespace(entry=entry, blob=lambda _: b"---\nid: 7\n---\n")
+    message = (
+        "normal tree directories"
+        if obstruction == "symlink-parent"
+        else "story does not match"
+    )
+    with pytest.raises(PublicationHold, match=message):
+        _validate_tree(tree, STORY, f"{STORY_ROOT}/attachments/fixture.json")
+
+
+def test_pinned_publication_refuses_an_abbreviated_object_name_before_ancestry():
+    from unittest.mock import Mock
+
+    from aitm_usage.effort.pinned_publication import _require_ancestor
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    git = Mock()
+    with pytest.raises(PublicationHold, match="exact planning commit"):
+        _require_ancestor(git, "a" * 12, "b" * 40)
+    git.is_ancestor.assert_not_called()
+
+
+def test_pinned_publication_readback_requires_a_normal_artifact_file():
+    from unittest.mock import Mock
+
+    from aitm_usage.effort.pinned_publication import _require_bytes
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    git = Mock()
+    tree = SimpleNamespace(entry=lambda _: (b"120000", "symlink"), git=git)
+    with pytest.raises(PublicationHold, match="unexpected artifact mode"):
+        _require_bytes(
+            tree, "attachments/fixture.json", b"canonical", "unexpected artifact mode"
+        )
+    git.blob_matches.assert_not_called()
+
+
+def test_pinned_registration_rejects_invalid_time_before_connecting(monkeypatch):
+    from unittest.mock import Mock
+
+    from aitm_usage.effort import pinned_publication
+    from aitm_usage.effort.session_publication import PublicationHold
+
+    publisher = Mock()
+    monkeypatch.setattr(pinned_publication, "GitReceiptPublisher", publisher)
+    with pytest.raises(PublicationHold, match="operator or recording time"):
+        pinned_publication.prepare_report_registration(
+            Path("/fixture"),
+            "origin",
+            envelope("1" * 40),
+            "a" * 40,
+            operator_ref="verified",
+            recorded_at_utc="invalid-clock",
+        )
+    publisher.assert_not_called()

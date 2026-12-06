@@ -4040,3 +4040,747 @@ tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation
 tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[ntfs-report-mismatch]	fast-unit	yes	yes
 tools/ci/tests/test_windows_git_observer_ports_unit.py::test_windows_observation_calibrates_and_retains_only_matching_ntfs_results[wrong-witness]	fast-unit	yes	yes
 tools/ci/tests/test_windows_git_observer_ports_unit.py::test_wrapper_falls_back_to_the_selected_image_if_no_engine_is_installed	fast-unit	yes	yes
+packages/aitm-usage/tests/test_client_runtime.py::test_callback_rejects_negative_bound_before_reading	fast-unit	yes	yes
+packages/aitm-usage/tests/test_client_runtime.py::test_client_launcher_refuses_relative_launch_paths[directory]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_client_runtime.py::test_client_launcher_refuses_relative_launch_paths[executable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_client_runtime.py::test_oversized_owner_proof_is_refused_at_input_boundary	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_discards_provider_evidence_for_the_wrong_assignment[attempt-wrong-attempt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_discards_provider_evidence_for_the_wrong_assignment[outcome-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_refuses_unbound_command_paths[argv0-cwd0-absolute path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_refuses_unbound_command_paths[argv1-cwd1-absolute harness working directory]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_rejects_limits_that_cannot_bound_work[options0-positive byte limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_rejects_limits_that_cannot_bound_work[options1-positive finite timeout]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_skips_adapter_when_bound_evidence_is_missing[None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_skips_adapter_when_bound_evidence_is_missing[]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_capture_skips_adapter_when_bound_evidence_is_missing[read_effect2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_explicit_launcher_failure_never_reports_an_observed_turn	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_capture.py::test_native_runner_maps_process_launch_refusal	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_claude_usage_scope_requires_caller_authority	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_recovery_checks_harness_and_byte_bound_before_reading	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[[]\n-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw10-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw11-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw12-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw13-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw14-unexpected-harness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw15-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw2-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw3-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw4-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw5-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw6-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw7-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw8-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[raw9-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_exact_retained_transcript_refuses_untrusted_metadata[{\n-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[build-unexpected-harness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[cache-write-total-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[disputed-witness-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[duplicate-finish-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[empty-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[init-session-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[no-finish-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[no-witness-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[truncated-evidence-limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[unknown-witness-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_rejects_unverified_session_terminal_or_witness[witness-session-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_reports_transcript_reader_availability[missing-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_reports_transcript_reader_availability[oversized-evidence-limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_headless_reports_transcript_reader_availability[read-failed-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retain_ignores_ordinary_user_followup_without_interrupt_marker	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retain_ignores_unrelated_events_and_late_incomplete_or_duplicate_assistant_rows	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retain_rejects_conflicting_completed_snapshots_for_same_request	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retain_rejects_duplicate_prompt_interruption	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retained_transcript_rejects_inconsistent_usage[cache_creation_input_tokens-2051]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retained_transcript_rejects_inconsistent_usage[input_tokens-True]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_retained_transcript_rejects_inconsistent_usage[thinking-12]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_stop_refuses_unqualified_or_noncompleted_witness[incomplete-native-outcome-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_stop_refuses_unqualified_or_noncompleted_witness[not-stop-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude.py::test_stop_refuses_unqualified_or_noncompleted_witness[oversized-evidence-limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed10-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed11-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed12-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed13-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed14-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed15-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed2-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed3-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed4-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed5-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed6-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed7-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed8-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed9-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_wrong_harness_account_and_large_evidence	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_failure_without_counter_does_not_guess_usage	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_refuses_nonrepresentable_usage[counts0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_refuses_nonrepresentable_usage[counts1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_refuses_nonrepresentable_usage[counts2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_rejects_unbound_session_and_unstarted_completion[rows0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_rejects_unbound_session_and_unstarted_completion[rows1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_headless_rejects_unbound_session_and_unstarted_completion[rows2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_live_rollout_requires_exact_session_surface_and_recorded_completion[disputed-terminal-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_live_rollout_requires_exact_session_surface_and_recorded_completion[no-finished-turn-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_live_rollout_requires_exact_session_surface_and_recorded_completion[reader-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_live_rollout_requires_exact_session_surface_and_recorded_completion[resume-prefix-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_live_rollout_requires_exact_session_surface_and_recorded_completion[session-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_live_rollout_requires_exact_session_surface_and_recorded_completion[surface-unexpected-harness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_codex.py::test_tui_notification_is_bounded_before_recovery	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_binds_file_identity_across_a_bounded_read[before read]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_binds_file_identity_across_a_bounded_read[during read]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_binds_file_identity_across_a_bounded_read[path rebound]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_binds_file_identity_across_a_bounded_read[stable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_rejects_aliases_and_reparse_points[directory-alias]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_rejects_aliases_and_reparse_points[file-reparse]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_rejects_paths_outside_the_canonical_volume_contract[C:Report-canonical]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_rejects_paths_outside_the_canonical_volume_contract[C:\\..\\Report-canonical]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_rejects_paths_outside_the_canonical_volume_contract[C:\\Report:alternate-canonical]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_input_rejects_paths_outside_the_canonical_volume_contract[\\\\server\\share\\Report-local Windows]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_filesystem_unit.py::test_windows_platform_selects_exact_path_reader	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_recovery_rejects_unqualified_provider_and_bounded_read	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[[0]-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[raw1-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[raw2-wrong-turn]	fast-unit	yes	yes
+"packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[{""sessionId"": ""00000000-0000-0000-0000-00000000000a"", ""turns"": {}}-malformed]"	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[{broken-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_refuses_wrong_or_incomplete_evidence[{}-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row4]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row5]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row6]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row7]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_exact_retained_usage_rejects_malformed_turn_fields[invalid_row8]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_grok_usage_scope_requires_caller_authority	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_accepts_progress_before_terminal_and_requires_one_new_ordinal	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout0-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout1-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout3-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout4-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout5-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout6-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[stdout7-missing]	fast-unit	yes	yes
+"packages/aitm-usage/tests/test_effort_grok.py::test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage[{""type"":""begin""}\n-missing]"	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_usage_reports_source_availability_distinctly[empty-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_usage_reports_source_availability_distinctly[harness-unexpected-harness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_usage_reports_source_availability_distinctly[large-evidence-limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_usage_reports_source_availability_distinctly[not-configured-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_usage_reports_source_availability_distinctly[read-error-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_grok.py::test_headless_usage_reports_source_availability_distinctly[truncated-evidence-limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_coverage_admission_requires_canonical_wire_bytes[empty]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_coverage_admission_requires_canonical_wire_bytes[noncanonical]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_coverage_joins_pin_public_attempt_and_distinct_waits	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_report_requires_possible_ordered_utc_window[window0-complete UTC reporting window]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_report_requires_possible_ordered_utc_window[window1-start before end]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_report_requires_possible_ordered_utc_window[window2-exact UTC timestamp]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes0-admission evidence fields]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes1-explicit admission identifiers]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes2-Duplicate explicit admission]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes3-observed attempt cannot]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes4-understates unresolved]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes5-Invalid no-work declaration]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes6-Invalid admission timing joins]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_store_reconciliation_rejects_an_overstated_admission_claim[changes7-Invalid admission timing joins]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_verified_no_work_cannot_claim_an_open_window	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[duplicate-attempt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[empty-closed-without-no-work]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[foreign-schema]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[missing-story]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[negative-unattributed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[noncanonical-project]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[unattested-closed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[unknown-state]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[untyped-no-work]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_coverage.py::test_wire_coverage_cannot_claim_authority_or_attempts_outside_its_schema[untyped-project]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_refuses_unbound_selector_or_clock[invalid-clock]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_refuses_unbound_selector_or_clock[nonrecord]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_refuses_unbound_selector_or_clock[wrong-rate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_requires_closed_nonnegative_expectations[coverage0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_cost_projection_requires_closed_nonnegative_expectations[coverage1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_publication_readback_requires_a_normal_artifact_file	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_publication_refuses_an_abbreviated_object_name_before_ancestry	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_publication_tree_requires_regular_directories_and_exact_story[symlink-parent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_publication_tree_requires_regular_directories_and_exact_story[wrong-story-id]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_registration_refuses_unusable_event_stream[malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_registration_refuses_unusable_event_stream[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_registration_refuses_unusable_event_stream[nondictionary]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_registration_refuses_unusable_event_stream[nonregular]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_registration_refuses_unusable_event_stream[unterminated]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_publication.py::test_pinned_registration_rejects_invalid_time_before_connecting	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_freeze_requires_a_canonical_project_window_and_rate_pin[changes0-positive integer]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_freeze_requires_a_canonical_project_window_and_rate_pin[changes1-canonical project UUID]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_freeze_requires_a_canonical_project_window_and_rate_pin[changes2-Invalid rate or evidence pin]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_freeze_requires_a_canonical_project_window_and_rate_pin[changes3-requires UTC timestamps]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_freeze_requires_a_canonical_project_window_and_rate_pin[changes4-requires UTC timestamps]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_freeze_requires_a_canonical_project_window_and_rate_pin[changes5-Invalid report window or cutoff]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_refuses_modified_or_malformed_frozen_envelopes[empty-byte limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_refuses_modified_or_malformed_frozen_envelopes[malformed-Invalid pinned report envelope]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_refuses_modified_or_malformed_frozen_envelopes[unterminated-text-Invalid frozen report text]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_reopen_refuses_modified_or_malformed_frozen_envelopes[wrong-id-identity mismatch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_artifact_path_requires_full_content_identity	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[coverage-value1-Invalid pinned evidence category path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[excluded-value6-Invalid exclusion reason]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[receipts-value0-Invalid pinned evidence list]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[receipts-value5-Invalid exact receipt descriptor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[registration-value7-Invalid pinned story event path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[timing-value2-Duplicate pinned evidence path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[timing-value3-Invalid pinned evidence descriptor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_cross_scope_and_conflicting_evidence_descriptors[timing-value4-Unsafe or unsupported pinned report data]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes0-Unexpected pinned report totals]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes1-Invalid report token totals]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes2-Invalid report measurement coverage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes3-Invalid report turn list]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes4-Invalid report API equivalent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes5-Invalid report Cost disposition]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes6-Unsafe or unsupported pinned report data]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_refuses_unreconciled_totals_and_unsafe_report_values[changes7-too deeply nested]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_pinned_report.py::test_report_turns_must_match_the_exact_receipt_identifiers	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[basis]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[count]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[coverage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[duplicate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[manifest-basis]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[partial-estimate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[source]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_report.py::test_legacy_export_refuses_inconsistent_authority_and_totals[unknown-estimate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_review_receipts.py::test_review_identity_requires_review_enrollment_and_opaque_reviewer	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_review_receipts.py::test_review_reconciliation_refuses_unenrolled_or_conflicting_attempt	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_bound_child_and_recovery_commands_defer_to_explicit_dependencies	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_callback_path_and_identity_guard_precede_recovery[Interrupt-/fixture/rollouts/owner.jsonl-3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_callback_path_and_identity_guard_precede_recovery[PreCompact-None-0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_callback_path_and_identity_guard_precede_recovery[Stop-None-3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_callback_path_and_identity_guard_precede_recovery[SubagentStop-/fixture/rollouts/child.jsonl-3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_callback_path_and_identity_guard_precede_recovery[other-thread-None-0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_callback_rejects_oversized_input_without_parsing_or_store_mutation	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_child_expectation_is_bound_to_worker_and_exact_parent	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_coverage_export_passes_exact_window_and_optional_caller_evidence[False]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_coverage_export_passes_exact_window_and_optional_caller_evidence[True]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_frozen_batch_filters_story_and_rejects_foreign_and_managed_entries	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_inline_watch_command_does_not_select_or_spawn_another_session	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_publication_requires_exact_closeout_before_using_authority_options	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_restart_command_passes_exact_owner_through_inline_and_detached_routes	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_select_detached_binds_exact_story_and_watcher_options[3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_select_detached_binds_exact_story_and_watcher_options[None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_select_foreground_arms_watcher_for_the_selected_session	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_select_requires_explicit_watcher_authorization	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_cli_unit.py::test_session_bind_and_settle_read_only_caller_selected_private_inputs	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_callback_files_resolve_authorized_exact_file_and_refuse_replacement	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_error_terminal_retains_only_authenticated_partial_usage	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[duplicated-header-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[duplicated-start-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[invalid-attribution-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[invalid-response-id-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[no-header-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[terminal-before-start-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[unqualified-build-unexpected-harness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[unqualified-origin-unexpected-harness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[wrong-token-thread-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_refuses_disputed_retained_owner_evidence[wrong-turn-context-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_requires_exact_readable_pinned_bytes[file-unavailable-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_requires_exact_readable_pinned_bytes[invalid-limit-malformed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_requires_exact_readable_pinned_bytes[partial-line-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_requires_exact_readable_pinned_bytes[replaced-inode-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_desktop_recovery_requires_exact_readable_pinned_bytes[rewritten-prefix-wrong-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence[absent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence[duplicate-start]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence[parent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence[read-error]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence[relative]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence[source]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_hook_refuses_untrusted_metadata_and_bounded_payload[patch0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_hook_refuses_untrusted_metadata_and_bounded_payload[patch1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_hook_refuses_untrusted_metadata_and_bounded_payload[patch2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex.py::test_hook_refuses_untrusted_metadata_and_bounded_payload[patch3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_dispatch_refuses_unbound_owner_before_store_mutation	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_accepts_bound_receipt_without_inventing_a_rate	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_pin_refuses_edited_prefix_before_binding	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_preserves_pending_without_publication[partial-header]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_preserves_pending_without_publication[unproved-parent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_preserves_pending_without_publication[unsettled-receipt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_refuses_inconsistent_dispatch_binding[different-parent-different direct parent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_refuses_inconsistent_dispatch_binding[missing-root-verified owner dispatch root]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_child_unit.py::test_settlement_refuses_inconsistent_dispatch_binding[same-session-authorized dispatch enrollment]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_log_discovery_uses_both_calendar_days_and_excludes_symlink_and_shape	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_process_inspection_selects_exact_executable_and_bounds_io[failed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_process_inspection_selects_exact_executable_and_bounds_io[matched]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_process_inspection_selects_exact_executable_and_bounds_io[timeout]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_observer_times_out_with_original_process	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_reads_only_new_launch_and_waits_for_complete_matching_line	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_setup_refuses_unqualified_or_unbound_desktop_before_observing[ambiguous-process-Expected one running]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_setup_refuses_unqualified_or_unbound_desktop_before_observing[indeterminate-bundle-Could not verify]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_setup_refuses_unqualified_or_unbound_desktop_before_observing[unbound-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_setup_refuses_unqualified_or_unbound_desktop_before_observing[unsupported-build-outside the qualified build]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_restart_setup_refuses_unqualified_or_unbound_desktop_before_observing[unsupported-platform-qualified only on macOS]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_accepts_exact_armed_timestamp	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_requires_current_complete_success_for_armed_session[line0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_requires_current_complete_success_for_armed_session[line1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_requires_current_complete_success_for_armed_session[line2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_requires_current_complete_success_for_armed_session[line3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_requires_current_complete_success_for_armed_session[line4]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_codex_restart_unit.py::test_resume_signal_requires_current_complete_success_for_armed_session[line5]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_callback_retention_requires_existing_immutable_evidence	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_coverage_snapshot_reports_only_exact_eligible_story_observations[invalid-sessions]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_coverage_snapshot_reports_only_exact_eligible_story_observations[outside]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_coverage_snapshot_reports_only_exact_eligible_story_observations[pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_coverage_snapshot_reports_only_exact_eligible_story_observations[unassigned]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_coverage_snapshot_reports_only_exact_eligible_story_observations[withdrawn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_coverage_snapshot_reports_only_exact_eligible_story_observations[wrong-story]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_expectation_refuses_unverified_or_conflicting_enrollment[already-enrolled]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_expectation_refuses_unverified_or_conflicting_enrollment[conflict]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_expectation_refuses_unverified_or_conflicting_enrollment[disallowed-defer]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_expectation_refuses_unverified_or_conflicting_enrollment[unselected]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_native_binding_requires_supported_provider_story_and_unique_turn[provider]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_native_binding_requires_supported_provider_story_and_unique_turn[reused-native]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_native_binding_requires_supported_provider_story_and_unique_turn[unassigned]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_parent_attachment_preserves_original_assignment[already-attached]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_parent_attachment_preserves_original_assignment[conflicting-parent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_parent_attachment_preserves_original_assignment[invalid-parent-role]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_and_rate_payloads_require_bounded_canonical_content	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes0-receipt schema or provider]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes1-positive story and revision]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes2-revision lineage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes3-provider model]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes4-require a verified model]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes5-coverage-only]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes6-observation interval]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes7-requires a time basis]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_public_receipt_refuses_invalid_metadata_without_serializing[changes8-reported Grok usage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_receipt_rate_replay_does_not_replace_immutable_rate_evidence	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_recover_uses_exact_bound_turn_and_rejects_unbound_before_read	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_remote_lookup_requires_existing_selection	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_run_owned_validates_custody_before_dispatch_or_receipt[already-bound]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_run_owned_validates_custody_before_dispatch_or_receipt[pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_run_owned_validates_custody_before_dispatch_or_receipt[unassigned]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_run_owned_validates_custody_before_dispatch_or_receipt[wrong-launch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_select_refuses_invalid_remote_without_mutating_project[ /fixture/planning.git]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_select_refuses_invalid_remote_without_mutating_project[None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_select_refuses_invalid_remote_without_mutating_project[]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_select_refuses_invalid_remote_without_mutating_project[line\nbreak]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_unit.py::test_settlement_does_not_invent_rates_for_missing_or_unqualified_model	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[malformed-thread read timed out]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[missing-path-no retained path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[outside-root-outside the authorized rollout root]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[overflow-thread read timed out]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[partial-thread read timed out]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[process-exited-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[symlink-outside the authorized rollout root]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[timeout-thread read timed out]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[valid-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[wrong-basename-outside the authorized rollout root]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[wrong-project-outside the authorized project]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[wrong-response-unexpected response]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_app_server_resolves_only_authorized_thread_with_bounded_protocol[wrong-thread-exact authorized thread]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_binding_requires_verified_unexpired_observer_row[expired]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_binding_requires_verified_unexpired_observer_row[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_binding_requires_verified_unexpired_observer_row[unverified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_bounded_rollout_read_rechecks_identity_before_read[changed-identity changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_bounded_rollout_read_rechecks_identity_before_read[empty-is empty]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_bounded_rollout_read_rechecks_identity_before_read[oversize-supported size]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_bounded_rollout_read_rechecks_identity_before_read[valid-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[changed-actor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[changed-remote]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[finished]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[idempotent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[missing-start]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[unbound]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[unrelated-child]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_closeout_authorization_requires_current_active_bound_turn_and_cohort[valid]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_composer_lineage_checks_resume_offsets_and_terminal_identity	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_detached_worker_starts_exact_invocation_and_restricts_log[nt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_detached_worker_starts_exact_invocation_and_restricts_log[posix]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_retry_preserves_frozen_cohort_and_concurrent_batches[foreign-cohort]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_retry_preserves_frozen_cohort_and_concurrent_batches[new-batch-concurrent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_retry_preserves_frozen_cohort_and_concurrent_batches[no-batch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_status_ignores_unmanaged_intents_and_absent_table	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[actor-missing-expected writer actor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[gh-actor-authorization did not match]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[invalid-actor-authorized GitHub SSH]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[invalid-endpoint-authorized GitHub SSH]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[local-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[not-permitted-authorization did not match]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[protected-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[ssh-actor-authorization did not match]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[ssh-command-identity could not be verified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[ssh-variant-identity could not be verified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_publication_writer_checks_literal_endpoint_identity_and_repository_permission[timeout-identity check timed out]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[missing-owner]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[missing-row]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[no-authority]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[no-table]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[other-child]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[owner-not-ready]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[unchanged]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_ready_publication_requires_exact_cohort_and_available_owner[wrong-story]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_record_intent_holds_stale_or_duplicate_readiness_and_keeps_unrelated_records[already-armed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_record_intent_holds_stale_or_duplicate_readiness_and_keeps_unrelated_records[changed-prefix]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_record_intent_holds_stale_or_duplicate_readiness_and_keeps_unrelated_records[old-path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_record_intent_holds_stale_or_duplicate_readiness_and_keeps_unrelated_records[stale-selection]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_record_intent_holds_stale_or_duplicate_readiness_and_keeps_unrelated_records[update]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[changed-path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[expired]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[missing-receipt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[missing-terminal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[no-rate-or-publication]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[rate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[unbound-changed-prefix]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[unbound-new-turn]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[unbound-pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[unverified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[wrong-project]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_recover_composer_preserves_bound_turn_file_and_publication_contract[wrong-start]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_retained_boundary_rejects_invalid_rows_or_changed_prefix	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[admission-timeout]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[bad-meta]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[edited-prefix]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[invalid-window]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[partial-header]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[pending-then-complete]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[terminal-timeout]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[unsupported-meta]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_session_watch_unit.py::test_watch_qualifies_readiness_before_enrolling_and_bounds_polling[wrong-thread]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_assignment_model_preserves_distinct_attempt_authority	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_handoff_requires_a_different_native_session	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_late_attribution_requires_an_explicit_story	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_scope_marker_requires_a_typed_kind_and_timezone[clock]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_scope_marker_requires_a_typed_kind_and_timezone[kind]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes0-positive receipt revision]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes1-require a predecessor digest]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes2-Unsupported receipt schema]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes3-Expected native Grok usage fields]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes4-timezone-aware receipt times]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes5-require a known basis]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_usage_receipt_rejects_contradictory_public_evidence[changes6-end precedes start]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_trail.py::test_v1_receipt_rejects_a_smuggled_native_price	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_capture_material_rechecks_native_origin_and_prefix_bounds[invalid-prefix]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_capture_material_rechecks_native_origin_and_prefix_bounds[replaced]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_capture_material_rechecks_native_origin_and_prefix_bounds[unsupported]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_capture_material_rechecks_native_origin_and_prefix_bounds[wrong-adapter]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_discovery_only_accepts_grok_rollouts_with_current_root_ancestry	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_headless_corroboration_is_optional_but_explicit_conflict_holds_turn[None-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_headless_corroboration_is_optional_but_explicit_conflict_holds_turn[change1-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_headless_corroboration_is_optional_but_explicit_conflict_holds_turn[change2-malformed-usage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_headless_corroboration_is_optional_but_explicit_conflict_holds_turn[change3-identity-conflict]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_headless_corroboration_is_optional_but_explicit_conflict_holds_turn[change4-identity-conflict]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_incremental_native_reader_refuses_wrong_custody_and_bounds[foreign-cursor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_incremental_native_reader_refuses_wrong_custody_and_bounds[naive-cutoff]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_incremental_native_reader_refuses_wrong_custody_and_bounds[out-of-range-limit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_incremental_native_reader_refuses_wrong_custody_and_bounds[read-error]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_inventory_rejects_untyped_origin_and_rotates_parser_when_verifier_changes	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_model_and_missing_reasoning_preserve_qualified_fields[grok-4.7]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_model_and_missing_reasoning_preserve_qualified_fields[unknown-fixture-model]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[different-prompt-overlap-unverified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[duplicate-input-overlap-unverified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[foreign-session-boundary-unverified]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[invalid-identifier-malformed-usage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[invalid-model-malformed-usage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[unsupported-hook-unsupported-format]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[unsupported-update-unsupported-format]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_reader_holds_unqualified_or_unbound_frames[wrong-method-malformed-usage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_replay_holds_when_inventory_exceeds_qualified_bound[inherited-overflow]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_replay_holds_when_inventory_exceeds_qualified_bound[native-turn-overflow]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_native_replay_holds_when_inventory_exceeds_qualified_bound[snapshot-overflow]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_retained_reader_rejects_truncated_snapshot_before_verification	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_snapshot_without_eligible_time_never_changes_native_accounting[2025-01-01T00:00:00Z]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_snapshot_without_eligible_time_never_changes_native_accounting[2026-02-11T13:00:00]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok.py::test_snapshot_without_eligible_time_never_changes_native_accounting[None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok_scope_receipts.py::test_scope_binding_cannot_create_missing_receipt_store	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok_scope_receipts.py::test_scope_process_image_must_be_bounded_regular_file[large]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok_scope_receipts.py::test_scope_process_image_must_be_bounded_regular_file[not-regular]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok_scope_receipts.py::test_scope_staging_rechecks_exact_process_image_before_publishing	fast-unit	yes	yes
+packages/aitm-usage/tests/test_grok_scope_receipts.py::test_scope_staging_requires_actual_qualification_revision	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_executable_copy_refuses_unstable_input_without_creating_image[digest]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_executable_copy_refuses_unstable_input_without_creating_image[size]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_executable_copy_refuses_unstable_input_without_creating_image[type]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_installation_witness_refuses_missing_or_changed_host_facts[changed-capture]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_installation_witness_refuses_missing_or_changed_host_facts[missing-capture]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_installation_witness_refuses_missing_or_changed_host_facts[platform]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_installation_witness_refuses_missing_or_changed_host_facts[wrong-image]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_issuer_keeps_activation_uncommitted_when_publication_fails[disputed-publication]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_issuer_keeps_activation_uncommitted_when_publication_fails[expiry]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_issuer_preparation_requires_fresh_writer_and_verified_image[already-installed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_issuer_preparation_requires_fresh_writer_and_verified_image[unapproved-image]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_issuer_refuses_stale_host_witness	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_opened_image_revokes_custody_after_descriptor_or_bytes_change[descriptor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_opened_image_revokes_custody_after_descriptor_or_bytes_change[digest]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_owner_proof_accepts_only_expected_signing_key_wire_shape[]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_owner_proof_accepts_only_expected_signing_key_wire_shape[ssh-ed25519 short]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_owner_proof_accepts_only_expected_signing_key_wire_shape[ssh-rsa xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_layout_refuses_unisolated_roots[capture]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_layout_refuses_unisolated_roots[duplicate-id]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_layout_refuses_unisolated_roots[not-sibling]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_layout_refuses_unisolated_roots[outside]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_isolated_qualification.py::test_pilot_layout_revalidates_directory_identity_and_session_segment	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_listen_preserves_an_unverified_replacement[after-mode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_listen_preserves_an_unverified_replacement[before-mode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_listen_preserves_an_unverified_replacement[bind]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_listen_preserves_an_unverified_replacement[mode-unsupported]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_peer_uid_requires_successful_kernel_credentials[darwin-refused]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_peer_uid_requires_successful_kernel_credentials[darwin]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_peer_uid_requires_successful_kernel_credentials[linux-invalid]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_peer_uid_requires_successful_kernel_credentials[linux]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_peer_uid_requires_successful_kernel_credentials[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_peer_uid_requires_successful_kernel_credentials[unavailable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_read_frame_has_end_to_end_deadline_and_retries_transient_read[interrupted]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_read_frame_has_end_to_end_deadline_and_retries_transient_read[not-ready]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_read_frame_has_end_to_end_deadline_and_retries_transient_read[timeout]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_reclaim_refuses_to_unlink_changed_endpoint_after_refused_probe	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_send_refuses_incomplete_or_unowned_wake_without_signal[changed-inode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_send_refuses_incomplete_or_unowned_wake_without_signal[elapsed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_send_refuses_incomplete_or_unowned_wake_without_signal[oversize]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_send_refuses_incomplete_or_unowned_wake_without_signal[public-mode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_send_refuses_incomplete_or_unowned_wake_without_signal[zero-write]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_listener_binds_private_endpoint_before_listen	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_requires_exact_response_from_same_private_endpoint[bytes]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_requires_exact_response_from_same_private_endpoint[inode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_requires_exact_response_from_same_private_endpoint[io-error]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_requires_exact_response_from_same_private_endpoint[matching]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_requires_exact_response_from_same_private_endpoint[mode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_requires_exact_response_from_same_private_endpoint[peer]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_server_keeps_private_response_behind_peer_check[foreign]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_server_keeps_private_response_behind_peer_check[no-payload]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_server_keeps_private_response_behind_peer_check[payload]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_server_keeps_private_response_behind_peer_check[timeout]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_local_ipc_unit.py::test_status_server_keeps_private_response_behind_peer_check[unavailable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_cli_reports_pending_reasons_but_sanitizes_status_and_park_errors	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_cli_sanitizes_enqueue_errors[error0-invalid-config]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_cli_sanitizes_enqueue_errors[error1-state-invalid]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_owner_config_requires_an_object	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_holds_corrupt_or_disappearing_publication[disappeared]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_holds_corrupt_or_disappearing_publication[noncanonical]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_holds_corrupt_or_disappearing_publication[undecodable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_holds_corrupt_or_disappearing_publication[wrong-identity]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_ignores_staging_names_and_refuses_other_inbox_pin	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_requires_verified_bytes_when_publication_collides[duplicates]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_requires_verified_bytes_when_publication_collides[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_requires_verified_bytes_when_publication_collides[oversize]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_monitor_queue_unsafe_inputs_are_refused_before_effects	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_control.py::test_scope_reader_refuses_unbound_inbox_or_unknown_grant	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_acknowledgment_rejects_unverified_identity_without_advancing_commit[changed-ack]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_acknowledgment_rejects_unverified_identity_without_advancing_commit[changed-claim]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_acknowledgment_rejects_unverified_identity_without_advancing_commit[invalid-proof]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_acknowledgment_rejects_unverified_identity_without_advancing_commit[readback]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_acknowledgment_rejects_unverified_identity_without_advancing_commit[wrong-coordinator]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_build_settlement_refuses_unproven_or_conflicting_pair_history[changed-committed-evidence]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_build_settlement_refuses_unproven_or_conflicting_pair_history[historical-proposal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_build_settlement_refuses_unproven_or_conflicting_pair_history[no-dispute]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_build_settlement_refuses_unproven_or_conflicting_pair_history[overlapping-history]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_cursor_and_historical_reads_require_committed_same_stream_frontier	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_delivery_replay_preserves_durable_ack_on_inconsistent_readback[commit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_delivery_replay_preserves_durable_ack_on_inconsistent_readback[duplicate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_delivery_replay_preserves_durable_ack_on_inconsistent_readback[seal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_delivery_replay_preserves_durable_ack_on_inconsistent_readback[sequence]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_destination_reservation_rejects_unqualified_claim_state[invalid-revision]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_destination_reservation_rejects_unqualified_claim_state[schema]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_destination_reservation_rejects_unqualified_claim_state[wrong-owner]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_journal_capacity_and_custody_reject_wrong_constructor_inputs	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_native_claim_refuses_unrouted_usage_and_holds_successor_without_genesis	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_ownership_dispute_read_refuses_missing_or_noncanonical_first_claim	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_paired_settlement_verifies_independent_sides_and_both_readbacks[committed-readback]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_paired_settlement_verifies_independent_sides_and_both_readbacks[transactional-readback]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_paired_settlement_verifies_independent_sides_and_both_readbacks[wrong-side]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_prepare_preserves_prior_on_read_identity_or_snapshot_drift[concurrent-cursor]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_prepare_preserves_prior_on_read_identity_or_snapshot_drift[cursor-changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_prepare_preserves_prior_on_read_identity_or_snapshot_drift[registry-changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_prepare_preserves_prior_on_read_identity_or_snapshot_drift[source-changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_route_disposition_cannot_change_hold_between_verification_and_commit	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_history_requires_exact_commit_progress_and_unique_claim_custody[missing-commit]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_history_requires_exact_commit_progress_and_unique_claim_custody[missing-dispute]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_history_requires_exact_commit_progress_and_unique_claim_custody[missing-progress]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_history_requires_exact_commit_progress_and_unique_claim_custody[repeated-pair]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[conflicted-extra]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[different-claim]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[excluded-extra]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[nonadvancing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[other-hold]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[other-receipt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[overlap]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[pending-extra]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[preexisting-only]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[replay-changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_progress_advances_only_after_every_native_obligation_is_accounted[unrouted-extra]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_side_requires_one_exact_routed_native_obligation[missing-obligation]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_side_requires_one_exact_routed_native_obligation[missing-terminal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_journal_unit.py::test_settlement_side_requires_one_exact_routed_native_obligation[wrong-route]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_export_intent_requires_held_fence_to_clear_and_exact_witness[bad-digest]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_export_intent_requires_held_fence_to_clear_and_exact_witness[held]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_export_intent_requires_held_fence_to_clear_and_exact_witness[missing-verifier]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_export_intent_requires_held_fence_to_clear_and_exact_witness[wrong-seal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_fence_readback_of_occupied_witness_requires_exact_sealed_bytes[False]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_fence_readback_of_occupied_witness_requires_exact_sealed_bytes[True]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_fence_refuses_duplicate_journal_members	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_one_receiver_can_open_independent_intents_for_different_publications	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_receiver_absence_proof_replay_is_read_only_and_replacement_is_held	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_keeps_held_for_empty_invalid_or_changed_anchor	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_rechecks_original_same_commit_membership	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_rejects_broken_witness_inventory[missing-file]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_rejects_broken_witness_inventory[skipped-ordinal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_recovery_fence.py::test_recovery_rejects_broken_witness_inventory[unknown-name]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_capture_epochs_refuse_invalid_gaps_and_classify_enabled_span[empty-span]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_capture_epochs_refuse_invalid_gaps_and_classify_enabled_span[gap-start]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_capture_epochs_refuse_invalid_gaps_and_classify_enabled_span[open-gap]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_capture_epochs_refuse_invalid_gaps_and_classify_enabled_span[same-enabled]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_collection_progress_requires_admitted_source_tuple_and_exact_prefix[invalid-checkpoint]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_collection_progress_requires_admitted_source_tuple_and_exact_prefix[not-admitted]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_collection_progress_requires_admitted_source_tuple_and_exact_prefix[outside-bound]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_collection_progress_requires_admitted_source_tuple_and_exact_prefix[wrong-source-tuple]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_direct_capture_mutation_rejects_conflict_with_original_writer_state[already-enrolled]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_direct_capture_mutation_rejects_conflict_with_original_writer_state[multi-stream]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_direct_capture_mutation_rejects_conflict_with_original_writer_state[pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_direct_capture_mutation_rejects_conflict_with_original_writer_state[untyped-enrollment]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_direct_capture_mutation_rejects_conflict_with_original_writer_state[untyped-permission]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_directory_requires_qualified_absolute_path_before_physical_read[/fixture/../other]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_directory_requires_qualified_absolute_path_before_physical_read[/fixture/\x00bad]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_directory_requires_qualified_absolute_path_before_physical_read[relative/path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_grok_armed_capture_withholds_span_until_exact_cut	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_grok_grant_readback_requires_applied_enable_and_matching_witness[armed-with-epoch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_grok_grant_readback_requires_applied_enable_and_matching_witness[frozen-without-epoch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_grok_grant_readback_requires_applied_enable_and_matching_witness[missing-enable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_inbox_replay_never_retires_unverified_commands_or_progress[changed-receipt-receipt changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_inbox_replay_never_retires_unverified_commands_or_progress[different-bytes-conflicting bytes]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_inbox_replay_never_retires_unverified_commands_or_progress[duplicate-progress-Duplicate persisted]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_inbox_replay_never_retires_unverified_commands_or_progress[invalid-progress-Invalid persisted]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_inbox_replay_never_retires_unverified_commands_or_progress[lease-matching coordinator lease]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_legacy_mutation_never_opens_unrelated_or_unverified_project[adopted-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_legacy_mutation_never_opens_unrelated_or_unverified_project[unrelated-missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_legacy_mutation_never_opens_unrelated_or_unverified_project[unrelated-visible]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_monitor_metadata_inventory_holds_key_and_approval_for_its_lifetime	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_physical_directory_and_ancestry_refuse_changed_observations	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[cut]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[digest]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[duplicate]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[epoch]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[installation]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[offer]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[pending]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_private_grok_records_require_one_exact_fenced_lineage[witness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_project_registration_refuses_unverified_project_identity_without_writes[changed-adopted-key-Adopted project key changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_project_registration_refuses_unverified_project_identity_without_writes[changed-state-state identity changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_project_registration_refuses_unverified_project_identity_without_writes[driver-default provider]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_project_registration_refuses_unverified_project_identity_without_writes[empty-name-display name]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_project_registration_refuses_unverified_project_identity_without_writes[nested-state-separate from project state]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_project_registration_refuses_unverified_project_identity_without_writes[shared-state-already registered]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_read_state_retries_only_raced_unlinked_descriptor_and_bounds_bytes[one-replacement-None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_read_state_retries_only_raced_unlinked_descriptor_and_bounds_bytes[retired-mismatch-changed during read]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_read_state_retries_only_raced_unlinked_descriptor_and_bounds_bytes[retired-mode-changed-identity changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_noncanonical_identity_inventory_and_caps_snapshot[duplicate-project]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_noncanonical_identity_inventory_and_caps_snapshot[queued-receipt]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_noncanonical_identity_inventory_and_caps_snapshot[too-large]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_noncanonical_identity_inventory_and_caps_snapshot[write-bound]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_unrecognized_persisted_wire_shapes[<lambda>-command digest]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_unrecognized_persisted_wire_shapes[<lambda>-control command]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_unrecognized_persisted_wire_shapes[<lambda>-directory identity]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_unrecognized_persisted_wire_shapes[<lambda>-registry version]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_registry_rejects_unrecognized_persisted_wire_shapes[<lambda>-source key identity]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_source_approval_refuses_unqualified_tuple_and_duplicate_installation	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_source_evidence_never_replaces_established_monitor_key[changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_source_evidence_never_replaces_established_monitor_key[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_source_evidence_never_replaces_established_monitor_key[race]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_source_evidence_never_replaces_established_monitor_key[short]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_registry_unit.py::test_source_reference_requires_bound_namespace_and_keyed_value	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_changed_stream_for_same_session_turn_does_not_replace_pending_wake	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_hook_cli_ignores_invalid_frames_and_sends_valid_ones	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_hook_sender_refuses_untyped_and_cross_route_payloads	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_invalid_resolved_wake_creates_no_pending_work[current_stop-False-stop]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_invalid_resolved_wake_creates_no_pending_work[current_stop-untyped-change]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_invalid_resolved_wake_creates_no_pending_work[provider-grok-change]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_invalid_resolved_wake_creates_no_pending_work[turn-None-stop]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_park_is_scoped_to_the_requested_session_and_idempotent	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_refuses_publication_under_a_replaced_writer_key	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_lease_duration[0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_lease_duration[False]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_lease_duration[inf]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_work_requests_before_consuming_work[0-0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_work_requests_before_consuming_work[0-65]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_work_requests_before_consuming_work[0-True]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_rejects_invalid_work_requests_before_consuming_work[nan-1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_requires_consistent_writer_evidence[0000000000000000000000000000000000000000000000000000000000000000]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_scheduler_requires_consistent_writer_evidence[None]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_recovery_excludes_unpublished_or_unverified_records[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_recovery_excludes_unpublished_or_unverified_records[name]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_recovery_excludes_unpublished_or_unverified_records[pin]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_recovery_excludes_unpublished_or_unverified_records[publishing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_scheduler.py::test_wake_recovery_excludes_unpublished_or_unverified_records[seal]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_completion_rejects_inconsistent_evidence[options0-Invalid Grok snapshot dispute]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_completion_rejects_inconsistent_evidence[options1-can retain only lineage]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_completion_rejects_inconsistent_evidence[options2-evidence disagrees]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_completion_rejects_inconsistent_evidence[options3-evidence disagrees]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_observation_refuses_an_unqualified_surface_or_clock[options0-Invalid Grok provider]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_observation_refuses_an_unqualified_surface_or_clock[options1-time and time basis disagree]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_grok_observation_refuses_an_unqualified_surface_or_clock[options2-time and time basis disagree]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_monitor_observation_rejects_mismatched_evidence[options0-native surface disagree]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_monitor_observation_rejects_mismatched_evidence[options1-requires a Grok observation]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_monitor_observation_rejects_mismatched_evidence[options2-time and time basis disagree]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_monitor_revision_rejects_other_wire_formats	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_native_grok_boundary_is_a_provider_turn	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_types_unit.py::test_unknown_grok_clock_is_retained_without_a_timestamp	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_writer_unit.py::test_delivery_readback_rejects_receipts_from_different_write	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_writer_unit.py::test_delivery_rechecks_the_durable_claim_before_writing	fast-unit	yes	yes
+packages/aitm-usage/tests/test_monitor_writer_unit.py::test_delivery_refuses_an_identity_changed_after_attachment	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_darwin_executable_refuses_nonregular_image	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_executable_rejects_unsafe_path_or_a_disagreeing_descriptor[different-inode]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_executable_rejects_unsafe_path_or_a_disagreeing_descriptor[relative-image]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_observation_holds_when_either_process_pin_changes[changed-image]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_observation_holds_when_either_process_pin_changes[changed-process]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_observation_holds_when_either_process_pin_changes[foreign-proc]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_observation_holds_when_either_process_pin_changes[missing-first]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_process_clock_requires_observed_boot_time	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_process_hop_refuses_unqualified_identity[credentials]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_process_hop_refuses_unqualified_identity[namespace]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_linux_process_hop_refuses_unqualified_identity[stat]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_process_identity_unit.py::test_process_observer_refuses_invalid_ids_and_unavailable_observations	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_grant_read_requires_inventory_to_match_selected_revision	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_grant_write_preserves_current_authenticated_revision_on_conflict[forged-credential]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_grant_write_preserves_current_authenticated_revision_on_conflict[publish-conflict]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_grant_write_preserves_current_authenticated_revision_on_conflict[stale-previous]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_grok_scope_receipt_store_enforces_bound_and_verified_readback	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_pinned_destination_requires_exact_project_and_current_ledger[directory]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_pinned_destination_requires_exact_project_and_current_ledger[ledger]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_producer_grant_rejects_uninitialized_authority_or_changed_project[state-changed]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_producer_grant_rejects_uninitialized_authority_or_changed_project[uninitialized]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_admission_rejects_malformed_grant_and_protocol_shapes[credential]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_admission_rejects_malformed_grant_and_protocol_shapes[empty-actions]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_admission_rejects_malformed_grant_and_protocol_shapes[format]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_admission_rejects_malformed_grant_and_protocol_shapes[revision]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_admission_rejects_malformed_grant_and_protocol_shapes[unknown-action]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_admission_rejects_malformed_grant_and_protocol_shapes[witness]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_authority_requires_exact_initialized_source_key[missing]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_authority_requires_exact_initialized_source_key[replaced]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_authority_requires_exact_initialized_source_key[size]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_authority_requires_exact_initialized_source_key[uninitialized]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_scope_admission.py::test_scope_handoff_requires_another_project	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_active_owner_read_fails_after_bounded_retries[absent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_active_owner_read_fails_after_bounded_retries[invalid]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_active_owner_read_fails_after_bounded_retries[unstable]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_bootstrap_failure_does_not_leave_a_new_process_reservation[disabled-registration is absent or disabled]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_bootstrap_failure_does_not_leave_a_new_process_reservation[missing-registration is absent or disabled]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_bootstrap_failure_does_not_leave_a_new_process_reservation[spawn-error-fixture launcher failure]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_bootstrap_failure_does_not_leave_a_new_process_reservation[stale-record-PID record is stale]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_bootstrap_failure_does_not_leave_a_new_process_reservation[wrong-path-Unexpected service registration path]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_idle_supervisor_requires_no_stop_marker_or_disabled_cleanup	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_legacy_launchagent_path_depends_on_effective_account[/fixture/user]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_legacy_launchagent_path_depends_on_effective_account[home2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_legacy_launchagent_path_depends_on_effective_account[home3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_legacy_launchagent_path_depends_on_effective_account[relative]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_mismatched_service_label_cannot_resolve_private_files	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_owner_observes_lifetime_custody_before_starting_or_retiring_child[changed-registration]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_owner_observes_lifetime_custody_before_starting_or_retiring_child[disabled]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_owner_observes_lifetime_custody_before_starting_or_retiring_child[no-reservation]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_owner_observes_lifetime_custody_before_starting_or_retiring_child[reaped]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_owner_observes_lifetime_custody_before_starting_or_retiring_child[retired]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_invalid_identity_and_preserves_evidence[record0]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_invalid_identity_and_preserves_evidence[record1]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_invalid_identity_and_preserves_evidence[record2]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_invalid_identity_and_preserves_evidence[record3]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_invalid_identity_and_preserves_evidence[record4]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_invalid_identity_and_preserves_evidence[record5]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_noncanonical_and_duplicate_publication	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_stop_reports_unconfirmed_reaping_and_keeps_exact_stop_intent[False-vanished before reaping]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_supervisor_unit.py::test_stop_reports_unconfirmed_reaping_and_keeps_exact_stop_intent[True-did not confirm shutdown]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_transcript_directory_unit.py::test_posix_transcript_anchor_refuses_nonroot_before_opening	fast-unit	yes	yes
