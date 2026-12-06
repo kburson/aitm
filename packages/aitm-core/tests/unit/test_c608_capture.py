@@ -132,3 +132,42 @@ def test_missing_changed_or_wrong_context_cannot_supply_manifest(evidence):
     assert qualify((receipt, content + b" ", execution)) is None
     assert qualify(evidence, story=43) is None
     assert qualify(evidence, policy="0" * 64) is None
+
+
+def test_retained_capture_does_not_read_without_a_canonical_execution_identity(
+    evidence, monkeypatch
+):
+    receipt, _, execution = evidence
+    storage = Mock()
+    monkeypatch.setattr(receipts, "state_directory", storage)
+    invalid = execution.model_copy(update={"execution_id": "noncanonical-id"})
+    assert (
+        receipts.read_retained_capture(
+            object(), invalid, story=42, policy=receipt.policy_digest
+        )
+        is None
+    )
+    storage.assert_not_called()
+
+
+@pytest.mark.parametrize("unreadable", [False, True])
+def test_retained_capture_is_unknown_when_custody_cannot_supply_both_files(
+    evidence, unreadable, monkeypatch
+):
+    from pathlib import Path
+
+    receipt, _, execution = evidence
+    monkeypatch.setattr(receipts, "state_directory", lambda _: Path("/fake/state"))
+    content = (
+        Mock(side_effect=OSError("unreadable"))
+        if unreadable
+        else Mock(side_effect=[receipt.model_dump_json().encode(), None])
+    )
+    monkeypatch.setattr(receipts, "read_workspace", content)
+    assert (
+        receipts.read_retained_capture(
+            object(), execution, story=42, policy=receipt.policy_digest
+        )
+        is None
+    )
+    assert content.call_count == (1 if unreadable else 2)

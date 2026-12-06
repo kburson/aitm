@@ -76,3 +76,11 @@ def test_archive_requires_the_exact_approved_acceptance(archive, changed):
 def test_archive_is_unavailable_without_registered_observation(archive):
     target, review, _ = archive
     assert observe_archive(review, target, None).status == "unavailable"
+
+
+def test_archive_proof_refuses_git_authority(archive):
+    target, review, observation = archive
+    result = observe_archive(review, target, lambda *_: observation)
+    wire = result.proof.model_dump(by_alias=True)
+    with pytest.raises(ValueError, match="disagrees with reviewed deliverable"):
+        type(result.proof).model_validate(wire | {"authority": "ordinary-git"})
