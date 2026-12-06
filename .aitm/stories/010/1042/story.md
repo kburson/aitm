@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1042
 title: "[Spike] Measure same-chat Desktop recovery across restart for #468"
 kind: "spike"
-state: "backlog"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1042"
 parent: 468
 children: []
 blocking: []
 blocked-by: []
 created: "2026-12-05T13:53:47Z"
-updated: "2026-12-05T13:53:47Z"
+updated: "2026-12-06T04:54:32Z"
 last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: null
