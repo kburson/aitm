@@ -1,0 +1,12 @@
+{
+  "commit": "8dfaae66b90775b3166184cdbbfc5a12c199f01d",
+  "generated_at": "2026-12-06T16:56:26Z",
+  "report_run_url": "https://github.com/kburson/aitm/actions/runs/47675928663/attempts/1",
+  "source_run_url": "https://github.com/kburson/aitm/actions/runs/47675597647/attempts/1",
+  "tree": "8881396cd4c0027a340ac7e7ccaf9f4d176e3e37",
+  "coverage_json_sha256": "0e3f5aa07b7236bf9521c25d5c6d4e9f087c2ea4aec245bd13866095c785b8e9",
+  "targets_verified": 162,
+  "line_metrics_applicable": 162,
+  "branch_metrics_applicable": 161,
+  "denominators_changed": 0
+}

@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1045
 title: "Raise low per-file line and branch coverage above 90%"
 kind: "story"
-state: "review"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/1045"
 parent: null
 children: []
@@ -21,3 +21,5 @@ Bring both applicable metrics strictly above 90% per file for the 161 files belo
 [Integration inventory audit](attachments/integration-audit.md) · [Integration decisions by test](attachments/integration-dispositions.tsv)
 
 [Delivery design](design/coverage-recovery.md) · [Delivery checklist](plan/delivery-checklist.md)
+
+[Linked PR #1051](https://github.com/kburson/aitm/pull/1051) · [Delivery retrospective and Agent Cost](retro/delivery.md) · [Per-file before-and-after evidence](attachments/coverage-before-after.csv) · [Final suite inventory](attachments/suite-landed-inventory.json)

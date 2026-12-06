@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "timestamp": "2026-12-06T15:03:49.558Z",
+    "event_sha256": "4202711b3aca8bb5bbeb1c5f2a992e36e9382835a48ea4ba29531b3b30bc538d"
+  },
+  "cutoff": {
+    "timestamp": "2026-12-06T16:57:52.794Z",
+    "event_sha256": "0805af0fa9668224038683b521d6a5c0e35272d1a82a8c05969c39fe1a1f4f8c"
+  },
+  "cached_input_tokens": 86732800,
+  "new_input_tokens": 450415,
+  "output_tokens": 146432,
+  "verified_billed_usd": null
+}

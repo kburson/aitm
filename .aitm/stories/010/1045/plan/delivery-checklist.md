@@ -3,9 +3,9 @@
 - [x] Accept independent design and plan check. Initial trunk `7edfa1c103daff45a568c8cbceed817df5e5fa8c`. Native admission reports empty hold, infrastructure, and queue.
 - [x] Isolate TIA selector policy. Hold stable node identities, run existing API contract witnesses, and record the full-suite ratio using reconciled candidate collection and audit classifications.
 - [x] Publish a first-slice PR and verify exact candidate gates and landed tree. Keep #1045 open.
-- [ ] Verify the pinned 161-file baseline, then cover Core, Usage, and tooling in reviewed slices. Track line, branch and measurement gaps by path. Protect external API witnesses and the suite-level cap.
-- [ ] Reproduce the final Linux report and verify both applicable metrics are above 90% for every target. Verify the aggregate integration share at or below 8%.
-- [ ] Capture retrospective, linked PR and Agent Cost evidence. Verify closed issue and Done board status.
+- [x] Verify the pinned 161-file baseline, then cover Core, Usage, and tooling in reviewed slices. Track line, branch and measurement gaps by path. Protect external API witnesses and the suite-level cap.
+- [x] Reproduce the final Linux report and verify both applicable metrics are above 90% for every target. Verify the aggregate integration share at or below 8%.
+- [x] Capture retrospective, linked PR and Agent Cost evidence. Verify closed issue and Done board status.
 
 ## First slice candidate
 
@@ -56,3 +56,5 @@ The independent reviewer passed the exact Core candidate. The registered review 
 PR #1051 landed as `8dfaae66b90775b3166184cdbbfc5a12c199f01d`. Remote ancestry and the merged tree match the exact reviewed candidate. [Trunk CI](https://github.com/kburson/aitm/actions/runs/47675597647/attempts/1)
 
 Rebuilt the original 307-file Linux report with the exact original source and archived Core, Usage, CI-helper and board/dashboard inputs. All counters, missing lines and branch arcs, and scope records matched the original. The rebuild generated a new timestamp. [Baseline reproduction receipt](../attachments/baseline-reproduction.json)
+
+The exact landed Linux publication passed. All 162 files met the strict floor, and no affected file changed its coverage denominator. An independent rebuild at the landed commit reproduced all report data except the generated timestamp. The final suite inventory confirms 430 integration cases in 7,843 total. [Landed report](https://github.com/kburson/aitm/actions/runs/47675928663/attempts/1) · [Landed reproduction receipt](../attachments/landed-reproduction.json) · [Closeout](../retro/delivery.md)

@@ -2,3 +2,4 @@
 {"v": 0, "ts": "2026-12-06T15:53:24.717668+00:00", "story": 1045, "type": "core.state.entered", "data": {"state": "develop", "attempt": "1045-1"}}
 {"v": 0, "ts": "2026-12-06T16:47:42.005898+00:00", "story": 1045, "type": "core.state.entered", "data": {"state": "test", "attempt": "1045-1", "candidate": "7efff2f3c9567cb52bae8a6039ba6ccaf80197ac"}}
 {"v": 0, "ts": "2026-12-06T16:51:33.724999+00:00", "story": 1045, "type": "core.state.entered", "data": {"state": "review", "attempt": "1045-1", "candidate": "7efff2f3c9567cb52bae8a6039ba6ccaf80197ac", "review": "pass"}}
+{"v": 0, "ts": "2026-12-06T16:57:52.862582+00:00", "story": 1045, "type": "core.state.entered", "data": {"state": "done", "attempt": "1045-1", "pull_request": 1051, "landed": "8dfaae66b90775b3166184cdbbfc5a12c199f01d", "coverage_run": 47675928663}}
