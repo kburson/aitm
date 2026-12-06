@@ -7,14 +7,15 @@ import os
 import re
 import subprocess
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
 from typing import Any
 
 from .attribution import resolve_timing
-from .evidence import STATES, TOKEN, Event, Gap, PlanningTree, read_tree
+from .evidence import STATES, TOKEN, Estimate, Event, Gap, PlanningTree, read_tree
 from .filesystem import DashboardFilesystem
-from .timing import DurationMeasure, StoryTiming, project_timing
-from .usage import ReportSelector, UsageMeasure, select_usage
+from .timing import ClockTiming, DurationMeasure, StoryTiming, _stamp, project_timing
+from .usage import ReportSelector, UsageMeasure, select_clock_costs, select_usage
 
 _FILESYSTEM = DashboardFilesystem()
 
@@ -204,17 +205,130 @@ def _estimate_bases(events: tuple[Event, ...]) -> dict[str, str]:
     return bases
 
 
+def _variance_ms(estimate: Estimate | None, timing: StoryTiming) -> int | None:
+    if estimate is None or estimate.agent_hours is None:
+        return None
+    actual = None
+    if estimate.measure_basis == "clock" and timing.clock.coverage == "complete":
+        windows = timing.clock.windows
+        matches = (
+            (
+                estimate.phase is None
+                or {row.scope.phase for row in windows} == {estimate.phase}
+            )
+            and (
+                estimate.roles is None
+                or {row.scope.role for row in windows} == set(estimate.roles)
+            )
+            and (
+                estimate.occurred_at is None
+                or estimate.occurred_at <= _stamp(windows[0].start_ms)
+            )
+        )
+        if matches:
+            actual = timing.clock.clock_ms
+    elif estimate.measure_basis == "effort" and (
+        timing.calibration.eligible
+        or estimate.whole_story
+        and timing.actual.coverage == "complete"
+    ):
+        actual = timing.actual.milliseconds
+    if actual is None or estimate.agent_hours > Decimal(2**54) / 3_600_000:
+        return None
+    planned = (estimate.agent_hours * Decimal(3_600_000)).to_integral_value(
+        rounding=ROUND_HALF_EVEN
+    )
+    variance = actual - int(planned)
+    return variance if abs(variance) <= 2**53 - 1 else None
+
+
+def _clock_scope(clock: ClockTiming) -> tuple[str, datetime, datetime] | None:
+    projects = {row.scope.project for row in clock.windows}
+    if clock.assignment_elapsed_ms is None or len(projects) != 1 or None in projects:
+        return None
+    start = _stamp(clock.windows[0].start_ms)
+    return next(iter(projects)), start, _stamp(max(row.end_ms for row in clock.windows))
+
+
+def _boundary_utc(milliseconds: int | None) -> str | None:
+    if milliseconds is None:
+        return None
+    return (
+        _stamp(milliseconds).isoformat(timespec="milliseconds").removesuffix("+00:00")
+        + "Z"
+    )
+
+
+def _clock_payload(
+    commit: str,
+    timing: StoryTiming,
+    estimate: Estimate | None,
+    cost: UsageMeasure,
+    sources: dict[str, dict],
+) -> dict:
+    clock = timing.clock
+    return {
+        "measure": _duration(
+            commit,
+            clock.evidence
+            or DurationMeasure(None, "unknown", None, (), (), clock.reasons),
+        ),
+        "engaged_ms": clock.engaged_ms,
+        "effort_ms": clock.effort_ms,
+        "idle": [
+            {"reasons": list(reasons), "milliseconds": milliseconds}
+            for reasons, milliseconds in clock.idle_by_reason_ms.items()
+        ],
+        "unclassified_ms": clock.unclassified_ms,
+        "assignment_elapsed_ms": clock.assignment_elapsed_ms,
+        "delivery_elapsed_ms": clock.delivery_elapsed_ms,
+        "variance_ms": _variance_ms(estimate, timing),
+        "windows": [
+            {
+                "actor": row.scope.actor,
+                "id": row.identity,
+                "opened_by": row.opened_by,
+                "start_utc": _boundary_utc(row.start_ms),
+                "release_utc": _boundary_utc(row.end_ms),
+            }
+            for row in clock.windows
+        ],
+        "waits": [
+            {
+                "actor": row.scope.actor,
+                "reason": row.reason,
+                "start_utc": _boundary_utc(row.start_ms),
+                "end_utc": _boundary_utc(row.end_ms),
+                "coverage": row.coverage,
+            }
+            for row in clock.waits
+        ],
+        "cost": _cost(commit, cost, sources) | {"kind": cost.cost_kind},
+    }
+
+
 def _build(
     tree: PlanningTree, selector: ReportSelector | None
 ) -> tuple[Snapshot, dict]:
     facts = resolve_timing(tree)
     timing = project_timing(tree, facts)
     usage = select_usage(tree, selector)
+    clock_costs = select_clock_costs(
+        tree,
+        {
+            story: scope
+            for story, metrics in timing.items()
+            if (scope := _clock_scope(metrics.clock)) is not None
+        },
+    )
+    cost_digests = set(usage.resolved_receipt_digests)
+    for cost in clock_costs.values():
+        cost_digests.update(cost.receipt_digests)
     progress = _last_progress(tree.events)
     estimate_bases = _estimate_bases(tree.events)
     receipt_sources = {}
     for item in tree.registrations:
-        if item.sha256 in usage.resolved_receipt_digests:
+        if item.sha256 in cost_digests:
             path = f".aitm/stories/{item.story // 100:03d}/{item.story}/{item.path}"
             receipt_sources[item.sha256] = _evidence(tree.commit, path) | {
                 "receipt_sha256": item.sha256
@@ -242,8 +356,14 @@ def _build(
                 if estimate is None
                 else {
                     "agent_hours": None
+                    if estimate.agent_hours is None or estimate.measure_basis == "clock"
+                    else str(estimate.agent_hours),
+                    "hours": None
                     if estimate.agent_hours is None
                     else str(estimate.agent_hours),
+                    "measure_basis": estimate.measure_basis
+                    if estimate.agent_hours is not None
+                    else None,
                     "size": estimate.size,
                     "phase": estimate.phase,
                     "roles": None if estimate.roles is None else list(estimate.roles),
@@ -251,6 +371,13 @@ def _build(
                     "evidence": _evidence(tree.commit, estimate.source),
                 },
                 "timing": _timing(tree.commit, timing[number]),
+                "clock": _clock_payload(
+                    tree.commit,
+                    timing[number],
+                    estimate,
+                    clock_costs.get(number, UsageMeasure()),
+                    receipt_sources,
+                ),
                 "cost": {
                     "direct": _cost(tree.commit, cost.direct, receipt_sources),
                     "inclusive": _cost(tree.commit, cost.inclusive, receipt_sources),

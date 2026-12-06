@@ -101,3 +101,13 @@ For a verified monitor export, embed `verification` with:
 | `sanitized_data_sha256` | SHA-256 of the direct `usage` object as compact, sorted UTF-8 JSON with no trailing newline. |
 
 The operator compares the private source with the sanitized payload and the registration. The validator checks shape and binding. The later usage projector also checks source assurance and selection before admitting Cost. An unverified receipt, a self-asserted flag, or a missing price cannot establish complete Cost.
+
+## Assignment clock and blocked wait
+
+Record `clock-start` at pickup with only `start_utc` and `clock-release` at release or reassignment with only `end_utc`. Use the same `turn` value for the paired assignment boundaries and use the same project, actor, attempt, phase, and role on both. That `turn` value identifies the assignment window. Use `clock-resume` and a fresh assignment window ID when the agent picks the story back up. Keep working turn IDs distinct. Use null phase or role on both boundaries for an assignment that spans phases or roles. Retain a missing release as unavailable evidence.
+
+Record an evidenced passive wait as `blocked-wait` with both UTC bounds and `wait_reason` set to `user`, `tool`, `ci`, `review`, or `other`. The end records the resumption boundary. A scoped wait overrides the matching actor's overlapping engagement. An active assigned agent still makes the story engaged for that interval. When all assigned agents are waiting, simultaneous reasons appear together and share the same idle interval. An activity gap alone cannot prove a wait. Use `workflow-delivered` for the verified delivery time when it differs from the agent release.
+
+Use a retained #457 session-owned receipt digest as a source when it independently supports a turn's scope and time bounds. Use separate evidence for passive waits or release when those facts are absent from the session receipt. Record only bounded, evidenced active spans as `agent-turn` observations. Where a receipt gives a broad turn envelope and no activity classification, retain the missing classification explicitly.
+
+For clock-view cost, use the registered usage receipt with a report window covering the assignment envelope. Set `usage.cost_kind` to `verified-billed` with `verification.source_kind` of `billing-statement` or `invoice` only when the operator verifies story attribution and amount against that independent source. Bind the private source SHA-256 and hash the complete `usage` object including `cost_kind`. Use `estimated` with `usage-and-rates` when usage and pricing establish an estimate. Existing verified `api-equivalent` reports also qualify as estimates. A complete verified bill takes priority. Unresolved evidence remains Unknown in the clock view.

@@ -347,3 +347,64 @@ class UsageSelection(unittest.TestCase):
         ):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 self.project(tree, invalid)
+
+
+def test_clock_cost_prefers_verified_billing_and_surfaces_conflicting_bills():
+    from dataclasses import replace
+
+    import test_timing as timing_fixture
+
+    from tools.story_dashboard import evidence, usage
+
+    def receipt(name, cost_kind, price, source_kind):
+        value = fixture.usage(name)
+        value["selector"] |= {"report_id": name}
+        value["usage"] |= {"priced_usd": price, "cost_kind": cost_kind}
+        value["verification"] |= {
+            "selector": value["selector"],
+            "source_report_id": name,
+            "source_kind": source_kind,
+            "sanitized_data_sha256": fixture.digest(fixture.raw(value["usage"])),
+        }
+        payload = fixture.raw(value)
+        raw_event = fixture.event(
+            186,
+            "core.evidence.recorded",
+            {
+                "kind": "story-usage-receipt",
+                "path": f"attachments/timing/{name}-186.json",
+                "sha256": fixture.digest(payload),
+                "scope": {"story": 186, "project": "aitm"},
+            },
+        )
+        event = evidence._event(raw_event, 186, f"events.jsonl:{name}")
+        registration = evidence._registration(event)
+        return event, registration, evidence.validate_receipt(payload, registration)
+
+    estimated = receipt("estimated", "estimated", "2.50", "usage-and-rates")
+    billed = receipt("billed", "verified-billed", "2.95", "billing-statement")
+    conflicting = receipt("conflict", "verified-billed", "3.01", "invoice")
+    report_start = datetime.fromisoformat("2026-11-10T19:01:00+00:00")
+    report_end = datetime.fromisoformat("2026-11-10T19:59:00+00:00")
+
+    def project(*reports):
+        events, registrations, receipts = zip(*reports, strict=True)
+        planning = replace(
+            timing_fixture.tree(states={186: "done"}, descendants={186: ()}),
+            as_of=fixture.AS_OF,
+            events=events,
+            registrations=registrations,
+            receipts=receipts,
+        )
+        return usage.select_clock_costs(
+            planning, {186: ("aitm", report_start, report_end)}
+        )[186]
+
+    assert project(estimated).priced_usd == Decimal("2.50")
+    assert project(estimated, billed).priced_usd == Decimal("2.95")
+    assert project(estimated, billed).cost_kind == "verified-billed"
+    assert project(estimated, billed, conflicting).priced_usd is None
+    assert (
+        project(estimated, billed, conflicting).gaps[0].code
+        == "conflicting-clock-cost-reports"
+    )

@@ -27,7 +27,14 @@ SCHEMAS = {"story-timing-receipt": TIMING_SCHEMA, "story-usage-receipt": USAGE_S
 LEGACY_PATH = "attachments/2026-11-10-actual-backfill.json"
 LEGACY_SHA256 = "8d619b606cfd0142c46da7402ee52c20b95d3a78725894c12cc385309342b139"
 COVERAGES = {"complete", "partial", "unknown"}
-KINDS = {
+CLOCK_BOUNDARIES = {"clock-start", "clock-resume", "clock-release"}
+COST_SOURCE_KINDS = {
+    "verified-billed": {"billing-statement", "invoice"},
+    "estimated": {"usage-and-rates"},
+}
+WAIT_REASONS = {"user", "tool", "ci", "review", "other"}
+KINDS = CLOCK_BOUNDARIES | {
+    "blocked-wait",
     "agent-turn",
     "tool",
     "owner-wait",
@@ -92,6 +99,9 @@ class Estimate:
     phase: str | None
     roles: tuple[str, ...] | None
     source: str
+    measure_basis: str = "effort"
+    whole_story: bool = False
+    occurred_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -233,7 +243,14 @@ def _timing(row, recorded):
             "start_utc",
             "end_utc",
         ),
-        ("turn", "attempt", "source", "missing_reason", "recorded_at_utc"),
+        (
+            "turn",
+            "attempt",
+            "source",
+            "missing_reason",
+            "recorded_at_utc",
+            "wait_reason",
+        ),
     )
     for key in ("observation_id", "actor", "basis"):
         _check(_pattern(row[key], TOKEN), "invalid observation identity or basis")
@@ -264,8 +281,23 @@ def _timing(row, recorded):
             all(bound is None or bound <= row_time for bound in (start, end)),
             "observation occurs after its recording",
         )
+    if row["kind"] in CLOCK_BOUNDARIES:
+        _check(row.get("turn") is not None, "clock boundary requires a window ID")
+        release = row["kind"] == "clock-release"
+        _check(
+            start is None if release else end is None,
+            "invalid clock boundary timestamp",
+        )
+    if row["kind"] == "blocked-wait":
+        reason = row.get("wait_reason")
+        _check(
+            isinstance(reason, str) and reason in WAIT_REASONS,
+            "invalid blocked wait reason",
+        )
+    else:
+        _check("wait_reason" not in row, "unexpected wait reason")
     if start is None or end is None:
-        boundary = row["kind"] in {
+        boundary = row["kind"] in CLOCK_BOUNDARIES | {
             "owner-request",
             "owner-response",
             "workflow-start",
@@ -304,7 +336,14 @@ def _selector(obj, project):
 
 def _usage(obj, registration):
     direct = obj["usage"]
-    _fields(direct, ("tokens", "priced_usd"))
+    _fields(direct, ("tokens", "priced_usd"), ("cost_kind",))
+    kind = direct.get("cost_kind")
+    _check(
+        "cost_kind" not in direct
+        or isinstance(kind, str)
+        and kind in COST_SOURCE_KINDS,
+        "invalid cost kind",
+    )
     _check(
         isinstance(direct["tokens"], dict)
         and all(
@@ -322,6 +361,15 @@ def _usage(obj, registration):
     _coverage(obj["coverage"])
     cutoff = _selector(obj["selector"], registration.project)
     record = obj.get("verification")
+    if kind is not None:
+        _check(
+            isinstance(record, dict), "tagged cost requires independent verification"
+        )
+        source_kind = record.get("source_kind")
+        _check(
+            isinstance(source_kind, str) and source_kind in COST_SOURCE_KINDS[kind],
+            "cost kind requires matching verification source",
+        )
     if record is not None:
         _fields(
             record,
@@ -336,6 +384,7 @@ def _usage(obj, registration):
                 "coverage",
                 "sanitized_data_sha256",
             ),
+            ("source_kind",) if kind is not None else (),
         )
         _check(_pattern(record["operator_ref"], TOKEN), "invalid operator reference")
         _check(
@@ -678,9 +727,20 @@ def _event(row, story, source):
     )
 
 
-def _estimate(obj, key, source):
+def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
     _check(isinstance(obj, dict), "invalid estimate")
-    hours, size, scope = obj.get(key), obj.get("size"), obj.get("scope")
+    _check(not ("hours" in obj and key in obj), "ambiguous estimate hours")
+    modern = "hours" in obj
+    hours, size, scope = (
+        obj.get("hours" if modern else key),
+        obj.get("size"),
+        obj.get("scope"),
+    )
+    basis = obj.get("basis", "clock" if modern else "effort")
+    _check(
+        isinstance(basis, str) and basis in {"clock", "effort"},
+        "invalid estimate basis",
+    )
     _check(
         hours is None
         or (
@@ -705,6 +765,9 @@ def _estimate(obj, key, source):
         phase,
         None if roles is None else tuple(sorted(set(roles))),
         source,
+        basis,
+        isinstance(scope, dict) and scope.get("measure_scope") == "story",
+        occurred_at,
     )
 
 
@@ -826,7 +889,9 @@ def _facts(git, blobs, as_of, gaps):
                     gaps.append(Gap(story, "invalid-state", row.source))
             elif row.kind == "core.estimate.set":
                 try:
-                    estimates[story] = _estimate(row.data, "agent_hours", row.source)
+                    estimates[story] = _estimate(
+                        row.data, "agent_hours", row.source, occurred_at=row.timestamp
+                    )
                 except ValueError:
                     estimates.pop(story, None)
                     gaps.append(Gap(story, "invalid-estimate", row.source))

@@ -3117,6 +3117,15 @@ tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_usage_receipt_ga
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_wait_scope_conflict_and_missing_exclusion_stay_partial	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_wait_watermark_missing_response_and_exact_start_pending	fast-unit	yes	yes
 tools/story_dashboard/tests/test_timing.py::TimingMetrics::test_wholly_held_turn_gap_does_not_change_independent_coverage	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_reference_case_reconciles_the_agent_assignment	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_unions_retries_and_waits_only_when_all_assigned_agents_are_idle	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_retains_released_gap_and_unclassified_observation_time	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_keeps_only_closed_windows_when_release_or_actor_scope_is_unknown	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_estimate_variance_uses_only_complete_clock_time	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_delivery_requires_the_final_assignment_project_and_attempt	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_never_uses_the_wrong_endpoint_as_a_release	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_variance_requires_matching_scope_and_pre_assignment_estimate	fast-unit	yes	yes
+tools/story_dashboard/tests/test_timing.py::test_clock_retains_open_wait_evidence_without_classifying_idle	fast-unit	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_conflicting_verified_source_digests_hold_report	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_missing_or_mismatched_verification_holds_cost	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_price_coverage_and_decimal_precision_are_independent	local-integration	yes	yes
@@ -3125,6 +3134,7 @@ tools/story_dashboard/tests/test_usage.py::UsageSelection::test_select_one_regis
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_selector_identity_includes_every_dimension	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_supersession_requires_one_same_scope_chronological_chain	local-integration	yes	yes
 tools/story_dashboard/tests/test_usage.py::UsageSelection::test_usage_and_graph_gaps_do_not_inherit_timing_coverage	local-integration	yes	yes
+tools/story_dashboard/tests/test_usage.py::test_clock_cost_prefers_verified_billing_and_surfaces_conflicting_bills	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_coverage_runtime_binds_exact_arguments_and_stops_after_combine_failure	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_partition_preserves_collection_order_and_empty_categories	fast-unit	yes	yes
 tools/ci/tests/test_category_sweep.py::test_inventory_drift_or_duplicate_refuses	fast-unit	yes	yes

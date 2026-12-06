@@ -435,3 +435,38 @@ def test_in_process_attempt_reconcile_obeys_transaction_preflight(monkeypatch):
     final = fold(persisted.splitlines(keepends=True), core_reducers())
     assert b'"outcome":"hold"' in persisted
     assert final.domains["lifecycle"].jit is None
+
+
+def test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort():
+    from aitm_core.cli.plan import _parse_arguments
+
+    arguments = (
+        "--story",
+        "866",
+        "--phase",
+        "plan",
+        "--hours",
+        "4",
+        "--size",
+        "M",
+        "--priority",
+        "P2",
+        "--source",
+        "story",
+        "--rationale",
+        "planning",
+        "--binding",
+        "active",
+        "--generation",
+        "1",
+        "--session",
+        "estimate",
+    )
+    assert _parse_arguments("estimate", arguments).basis == "clock"
+    assert (
+        _parse_arguments("estimate", (*arguments, "--basis", "effort")).basis
+        == "effort"
+    )
+    assert (
+        Estimate(phase="plan", agent_hours=4, size="M", priority="P2").basis == "effort"
+    )
