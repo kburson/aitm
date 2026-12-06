@@ -879,3 +879,42 @@ def test_approved_real_locator_can_issue_wake(monkeypatch):
         )
         (work,) = scheduler.take_due(monotonic(), 1)
         assert work.stream == locator.stream_ref
+
+
+def test_hook_sender_refuses_untyped_and_cross_route_payloads(monkeypatch):
+    from pathlib import Path
+    from unittest.mock import Mock
+
+    transport = Mock()
+    sender = hooks.HookSender(Path("/selected"), transport=transport)
+    for invalid in (
+        object(),
+        hooks.HookEvent(hooks.WakeKind.PARK, provider=MonitorProvider.CODEX),
+        hooks.HookEvent(
+            hooks.WakeKind.CHANGE, provider=MonitorProvider.CODEX, locator="😀" * 250
+        ),
+    ):
+        with monkeypatch.context() as patch:
+            patch.setattr(hooks, "_FRAME_BYTES", 2048)
+            assert sender.notify(invalid) is hooks.WakeDisposition.UNAVAILABLE
+    transport.send.assert_not_called()
+
+
+def test_hook_cli_ignores_invalid_frames_and_sends_valid_ones(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    frame = b'{"kind":"stop","locator":"selected","provider":"codex","v":1}\n'
+    read = Mock(side_effect=[OSError("private fd refused"), frame])
+    sender = Mock()
+    monkeypatch.setattr(hooks, "_read_frame", read)
+    monkeypatch.setattr(
+        hooks, "sys", SimpleNamespace(stdin=SimpleNamespace(fileno=lambda: 42))
+    )
+    monkeypatch.setattr(hooks, "HookSender", lambda: sender)
+    assert hooks.main() == 0
+    sender.notify.assert_not_called()
+    assert hooks.main() == 0
+    sender.notify.assert_called_once_with(
+        hooks.HookEvent(hooks.WakeKind.STOP, MonitorProvider.CODEX, "selected")
+    )

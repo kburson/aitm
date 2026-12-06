@@ -875,3 +875,33 @@ def test_cost_projection_does_not_trust_eligibility_without_reconciled_coverage(
     selector, proof = selector_and_proof(data, "a" * 40)
     result = cost_candidate(data, selector, proof)
     assert result == {"status": "held", "reasons": ["invalid-complete-cost"]}
+
+
+@pytest.mark.parametrize("fault", ["nonrecord", "wrong-rate", "invalid-clock"])
+def test_cost_projection_refuses_unbound_selector_or_clock(fault):
+    from aitm_usage.effort.pinned_cost import cost_candidate
+
+    data = envelope("1" * 40)
+    selector, proof = selector_and_proof(data, "a" * 40)
+    if fault == "nonrecord":
+        selector = None
+    elif fault == "wrong-rate":
+        selector["rate_card"] = "0" * 64
+    else:
+        proof["verified_at_utc"] = "invalid"
+    assert cost_candidate(data, selector, proof) == {
+        "status": "held",
+        "reasons": ["unverified-cost-source"],
+    }
+
+
+@pytest.mark.parametrize("coverage", [{"admission": "open"}, {"expected_turns": None}])
+def test_cost_projection_requires_closed_nonnegative_expectations(coverage):
+    from aitm_usage.effort.pinned_cost import cost_candidate
+
+    data = envelope("1" * 40, coverage_override=coverage)
+    selector, proof = selector_and_proof(data, "a" * 40)
+    assert cost_candidate(data, selector, proof) == {
+        "status": "held",
+        "reasons": ["invalid-complete-cost"],
+    }
