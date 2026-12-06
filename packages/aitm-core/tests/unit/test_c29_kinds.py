@@ -361,3 +361,150 @@ def test_non_delivery_preserves_snapshot_when_replacement_history_is_wrong(conte
     assert answer.command.local == LocalOutcome.INTEGRITY_ERROR
     assert "replacement history identifies a different story" in answer.reason
     assert wrong.backend.snapshot() == snapshot
+
+
+def test_kind_pickup_conveys_pinned_source_and_distinguishes_child_authority(
+    context, monkeypatch
+):
+    from unittest.mock import Mock
+
+    from aitm_core.machine import kinds
+    from aitm_core.machine.guards import GuardCall
+    from aitm_core.models.attempts import SourceSnapshot
+    from aitm_core.models.operations import ReadExpectation
+
+    story = replay(seeded(context))
+    source = SourceSnapshot(commit="a" * 40, tree="b" * 40)
+    call = GuardCall(
+        "core.plan.pickup-basis-current",
+        1,
+        "onExit",
+        context.backend.snapshot(),
+        story,
+        context.profile.ordinary_edges[0],
+        {},
+        context.policy_digest,
+    )
+
+    def evaluate(request, observed=source):
+        return kinds.evaluate_kind_guard(request, source=observed, aggregate=None)
+
+    assert evaluate(call).code == "kind-evidence-unavailable"
+    plan = story.accepted_documents["design"].model_copy(update={"role": "plan"})
+    story = story.model_copy(update={"accepted_documents": {"plan": plan}})
+    pinned = replace(call, story=story)
+    read = ReadExpectation(path=plan.path, digest="c" * 64)
+    pin = Mock(return_value=({"source": f"source:{source.commit}:{source.tree}"}, read))
+    monkeypatch.setattr(kinds, "pin_accepted_document", pin)
+    accepted = evaluate(pinned)
+    assert (accepted.status, accepted.source, accepted.reads) == (
+        "pass",
+        source,
+        (read,),
+    )
+    assert accepted.plan_generation == plan.plan_generation
+    assert evaluate(pinned, None).code == "accepted-plan-source-drifted"
+
+    child = story.model_copy(
+        update={
+            "graduation": story.graduation.model_copy(
+                update={"source_kind": "plan-entry"}
+            )
+        }
+    )
+    assert (
+        evaluate(replace(pinned, story=child)).code
+        == "qualified-child-jit-port-unavailable"
+    )
+    assert evaluate(replace(pinned, identifier="core.unregistered")).code == (
+        "kind-capability-unavailable"
+    )
+
+
+def test_kind_spike_and_aggregate_keep_missing_evidence_classified(
+    context, monkeypatch
+):
+    from unittest.mock import Mock
+
+    from aitm_core.machine import kinds
+    from aitm_core.machine.guards import GuardCall
+
+    snapshot = context.backend.snapshot()
+    epic = replay(seeded(context, kind="epic"))
+    call = GuardCall(
+        "core.closeout.complete",
+        1,
+        "onExit",
+        snapshot,
+        epic,
+        context.profile.ordinary_edges[0],
+        {},
+        context.policy_digest,
+    )
+    denied = GuardDecision("blocked", "scope-drift")
+    scope = Mock(side_effect=[denied, GuardDecision("pass", "scope-current")])
+    monkeypatch.setattr(kinds, "_aggregate_scope", scope)
+    assert kinds.evaluate_kind_guard(call, source=None, aggregate=None) == denied
+    assert kinds.evaluate_kind_guard(call, source=None, aggregate=None).code == (
+        "aggregate-evidence-port-unavailable"
+    )
+    spike = seeded(context, kind="spike")
+    request = replace(call, story=replay(spike))
+    assert kinds.evaluate_kind_guard(request, source=None, aggregate=None).code == (
+        "deliverable-history-unavailable"
+    )
+    raw = spike.backend.read(spike.backend.snapshot(), (PATH,))[PATH]
+    assert (
+        kinds.evaluate_kind_guard(
+            replace(request, blobs={PATH: raw}), source=None, aggregate=None
+        ).code
+        == "deliverable-attempt-unavailable"
+    )
+
+
+def test_non_delivery_checks_required_replacement_and_current_workflow(context):
+    request = seeded(context)
+    answer = dispose(DispositionRequest(request, "abandoned", "Expired", replacement=2))
+    assert answer.command.local == LocalOutcome.REFUSED
+    assert "does not take a replacement" in answer.reason
+
+    raw = request.backend.read(request.backend.snapshot(), (PATH,))[PATH]
+    root, *tail = raw.splitlines(keepends=True)
+    from hashlib import sha256
+    from json import dumps
+
+    from tests.unit.test_c71_split import with_history
+
+    event = loads(root)
+    event["data"]["initial_state"]["revision"] = "0" * 64
+    foreign = dumps(event).encode() + b"\n"
+    for line in tail:
+        event = loads(line)
+        event["prior_log_digest"] = sha256(foreign).hexdigest()
+        foreign += dumps(event).encode() + b"\n"
+    mismatched = with_history(request, foreign)
+    answer = dispose(DispositionRequest(mismatched, "abandoned", "Expired"))
+    assert answer.command.local == LocalOutcome.INTEGRITY_ERROR
+    assert "valid current workflow profile" in answer.reason
+
+
+def test_terminal_attempt_closure_requires_a_clock_and_emits_only_remaining_events(
+    context,
+):
+    from types import SimpleNamespace
+
+    from aitm_core.dispositions import _closure
+
+    request = DispositionRequest(seeded(context), "abandoned", "Expired")
+    active = SimpleNamespace(
+        closed=False,
+        clock_mode=None,
+        started=SimpleNamespace(attempt="active"),
+        generation=1,
+    )
+    with pytest.raises(ValueError, match="lacks its atomic clock"):
+        _closure(request, active)
+    active.clock_mode = "terminal-closed"
+    facts = _closure(request, active)
+    assert [name for name, _, _ in facts] == ["core.attempt.closed"]
+    assert facts[0][2].from_clock == "terminal-closed"

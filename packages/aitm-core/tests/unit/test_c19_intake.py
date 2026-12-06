@@ -374,3 +374,71 @@ def test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity(
     assert with_body.entity == entity
     assert (added.entity, added.publication) == (entity, PublicationOutcome.VERIFIED)
     assert listed.entities == (entity,)
+
+
+@pytest.mark.parametrize(
+    "request_data", [CreateEntity(" "), CreateEntity("Draft", tags=(" ",))]
+)
+def test_draft_create_refuses_blank_title_or_tag_before_writing(
+    intake_boundary, request_data
+):
+    intake, objects = intake_boundary
+    with pytest.raises(ValueError, match="title and nonempty tags"):
+        intake.create_draft(request_data)
+    assert not objects.operations
+
+
+def test_draft_creation_exposes_the_exact_failed_mutation(intake_boundary, monkeypatch):
+    from unittest.mock import Mock
+
+    intake, objects = intake_boundary
+    denied = CommandResult(operation_id="blocked", local=LocalOutcome.REFUSED)
+    apply = Mock(return_value=OperationResult(denied, objects.snapshot))
+    monkeypatch.setattr(drafts, "mutate", apply)
+    with pytest.raises(drafts.CreationFailed) as caught:
+        intake.create_draft(CreateEntity("One idea"))
+    assert caught.value.command == denied
+
+
+def test_live_draft_listing_ignores_foreign_documents_and_rejects_incomplete_intake(
+    intake_boundary,
+):
+    intake, objects = intake_boundary
+    objects.blobs[FIRST] = b"not an authored document"
+    objects.blobs[SECOND] = b'---\n{"schema":"foreign/v1"}\n---\nForeign\n'
+    objects.include_draft(REPLACEMENT, "available")
+    assert [item.identity for item in intake.list_entities("draft")] == ["available"]
+    assert intake.resolve_entity("draft", "available").document == REPLACEMENT
+    with pytest.raises(drafts.BindingConflict, match="No live draft"):
+        intake.resolve_entity("draft", "missing")
+    objects.include_draft(FIRST, "another")
+    with pytest.raises(drafts.BindingConflict, match="Ambiguous draft"):
+        intake.resolve_entity("draft", "one-idea")
+    objects.blobs[SECOND] = (
+        b'---\n{"schema":"aitm.intake/v1","title":"Incomplete"}\n---\nDraft\n'
+    )
+    with pytest.raises(ValueError, match="Incomplete intake metadata"):
+        intake.list_entities("draft")
+
+
+def test_discard_rejects_an_empty_reason_without_mutating(intake_boundary):
+    intake, objects = intake_boundary
+    with pytest.raises(ValueError, match="nonempty reason"):
+        intake.discard_draft("missing", " ")
+    assert not objects.operations
+
+
+@pytest.mark.parametrize("problem", ["different-commit", "wrong-operation"])
+def test_discard_retry_refuses_inconsistent_retained_receipt(intake_boundary, problem):
+    intake, objects = intake_boundary
+    objects.include_receipt()
+    record_path = _record_path("original-discard")
+    if problem == "different-commit":
+        objects.origins[record_path] = objects.snapshot
+    else:
+        record = loads(objects.blobs[record_path])
+        record["command"]["operation_id"] = "unexpected"
+        objects.blobs[record_path] = dumps(record).encode()
+    with pytest.raises(ValueError, match="operation receipt"):
+        intake.discard_draft("discarded-draft", "Superseded")
+    assert not objects.operations
