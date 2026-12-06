@@ -40,3 +40,18 @@ Research child of #468. This spike records evidence before adapter implementatio
 ## Evidence
 
 [Research findings](attachments/2026-12-05-current-child-format.md).
+
+
+## Research closeout
+
+The fresh child used the current retained format alongside a copied older owner header. One independent owner dispatch and one native request reconciled to 67,052 tokens. The research identified the mismatched-root and copied-ancestry holds implemented by #468.
+
+The research is complete. [#468 delivery](../../004/468/retro/2026-12-05-468-delivery.md) used these results. [Linked implementation PR #1043](https://github.com/kburson/aitm/pull/1043)
+
+### Agent Cost
+
+| Measured scope | Cached input tokens | New input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| One measured direct-child request | 66,176 | 863 | 13 |
+
+The copied owner history and compatibility mirror did not add another child request. Overall Estimate, Actual, and billed cost are unknown. This table covers the stated witness and excludes unmeasured research and coordination.

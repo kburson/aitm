@@ -40,3 +40,18 @@ Research child of #468. Make no production changes and publish no synthetic rece
 ## Evidence
 
 [Research findings and pending live control](attachments/2026-12-05-composer-observations.md).
+
+
+## Research closeout
+
+The pre-armed observer detected the exact ordinary Desktop terminal in 15.4 ms and verified fixture receipt bytes in 1.978 seconds. Exact fixture replay preserved the tip. A later marker-free control confirmed the same route without reading prompt text.
+
+The research is complete. [#468 delivery](../../004/468/retro/2026-12-05-468-delivery.md) used these results. [Linked implementation PR #1043](https://github.com/kburson/aitm/pull/1043)
+
+### Agent Cost
+
+| Measured scope | Cached input tokens | New input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| Ordinary composer fixture turn | 82,816 | 229 | 17 |
+
+The fixture’s native turn lasted 1.425 seconds. Detection and publication timings are elapsed measurements. Overall Estimate, Actual, and billed cost are unknown. This table covers the stated witness and excludes unmeasured research and coordination.

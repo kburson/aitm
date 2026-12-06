@@ -40,3 +40,18 @@ Research child of #468. No production activation, hook trust changes or syntheti
 ## Evidence
 
 [Research findings](attachments/2026-12-05-restart-boundaries.md).
+
+
+## Research closeout
+
+The detached observer survived a real Desktop quit and reopen, matched the same chat and recovered the original story after re-selection without another prompt. Fixture replay preserved the original bytes. #468 subsequently repeated the recovery on a prospectively enrolled exact turn and reached protected planning.
+
+The research is complete. [#468 delivery](../../004/468/retro/2026-12-05-468-delivery.md) used these results. [Linked implementation PR #1043](https://github.com/kburson/aitm/pull/1043)
+
+### Agent Cost
+
+| Measured scope | Cached input tokens | New input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| Restart and replay of the existing receipt | 0 | 0 | 0 |
+
+The zero counts are incremental tokens for the restart and replay operation. The original model turn is already accounted for in its composer evidence. Overall Estimate, Actual, and billed cost are unknown. This table covers the stated witness and excludes unmeasured research and coordination.
