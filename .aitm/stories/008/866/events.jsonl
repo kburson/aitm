@@ -1,2 +1,3 @@
 {"v": 0, "ts": "2026-12-06T04:58:36Z", "story": 866, "type": "core.state.entered", "data": {"state": "develop", "attempt": "866-1"}}
 {"v": 0, "ts": "2026-12-06T05:08:48Z", "story": 866, "type": "core.state.entered", "data": {"state": "test", "attempt": "866-1", "pr": 1044, "head": "d24934f559df22b7f5d70d3545a916aaebd4a917"}}
+{"v": 0, "ts": "2026-12-06T05:18:03Z", "story": 866, "type": "core.state.entered", "data": {"state": "review", "attempt": "866-1", "pr": 1044, "head": "55f1150e006a921f011387bb499e145228f912e9", "tree": "a36d7a14e4a6cc1ae42e44400abc00ba4c8f53c4"}}

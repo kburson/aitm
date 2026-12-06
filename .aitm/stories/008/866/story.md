@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 866
 title: "Report story clock time, idle time, agent effort, and cost"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/866"
 parent: null
 children: []
