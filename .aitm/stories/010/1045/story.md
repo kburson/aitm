@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 1045
 title: "Raise low per-file line and branch coverage above 90%"
 kind: "story"
-state: "test"
+state: "review"
 issue: "https://github.com/kburson/aitm/issues/1045"
 parent: null
 children: []

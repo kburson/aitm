@@ -1,0 +1,40 @@
+{
+  "source_commit": "7efff2f3c9567cb52bae8a6039ba6ccaf80197ac",
+  "original_cases": 5602,
+  "original_integration_cases": 468,
+  "converted_tia_cases": 38,
+  "new_catalog_unit_cases": 1226,
+  "new_core_unit_cases": 1016,
+  "new_unit_node_ids": 2242,
+  "net_new_unit_cases": 2241,
+  "parametrized_existing_unit": {
+    "former_node_id": "packages/aitm-core/tests/unit/test_c37.py::test_selected_helper_probes_through_bounded_process_port",
+    "current_node_ids": [
+      "packages/aitm-core/tests/unit/test_c37.py::test_selected_helper_probes_through_bounded_process_port[bad proof-None-could not enforce]",
+      "packages/aitm-core/tests/unit/test_c37.py::test_selected_helper_probes_through_bounded_process_port[qualified-contained-qualified]",
+      "packages/aitm-core/tests/unit/test_c37.py::test_selected_helper_probes_through_bounded_process_port[read error-None-FileNotFoundError]",
+      "packages/aitm-core/tests/unit/test_c37.py::test_selected_helper_probes_through_bounded_process_port[timeout-None-probe unavailable: timeout]"
+    ]
+  },
+  "final_integration_cases": 430,
+  "final_unique_test_cases": 7843,
+  "final_integration_percent": 5.482595945429045,
+  "final_categories": {
+    "fast-unit": 7413,
+    "local-integration": 281,
+    "systems-integration": 149
+  },
+  "core_collection_darwin": 2965,
+  "core_collection_linux": 2965,
+  "catalog_reconciled_darwin_and_linux": true,
+  "file_sha256": {
+    "baseline": "d8ad9af34aeb145836de54b81533fa10c9fcc5ed0d2453c7df46afe9f480b26a",
+    "catalog": "102d06b4558b69fc85f4c19e4016b63bcf45b6aa1884ca2a447cda74e4c72a72",
+    "core_darwin": "4427f5947b116d3abf73f4dcd3e3b1c63fe7ecbefcaf0f12fdb5a59e114dd76f",
+    "core_linux": "85e96fa67c651d0cc1cd1f3423c2e8679b48822dcf66a22b5fbd9056d1bf52da",
+    "tooling_darwin": "38a551724dbbcb3001a14879f54e9914e14f371b372f39d7e156796ab24b4a9f",
+    "tooling_linux": "b259470e0a2e1ac38cc7b66bd078e6067b6ff08a123e8232464e43570c2ea933",
+    "usage_darwin": "66dc46a47b41acf607551468b46e3f5bee7ba845a953e317e04c7831221c1511",
+    "usage_linux": "3ba90fd43251cb9941a36ce96a5ca322c216157cfc28a7562ac60fe8c4f9f180"
+  }
+}
