@@ -18,3 +18,7 @@ Local checks passed 1,950 Core unit tests, 112 dashboard and board tests, change
 ## Replacement candidate
 
 The independent preliminary review requested changes on the first candidate. The replacement head is `55f1150e006a921f011387bb499e145228f912e9`. Local dashboard and board verification passed 116 tests. The synthetic Chrome readback passed again. [Source findings and rework](../attachments/delivery/pr-1044-source-review.md)
+
+## Review checkpoint
+
+Independent review and the gate-control disposition passed on the exact tested tree. The delivered verifier authenticated the signed CI run, its exact base and head, and the two coverage floors. Native admission returned an empty hold, infrastructure, and queue. [Independent review](../attachments/delivery/pr-1044-source-review.md) · [Trusted CI receipt](../attachments/delivery/pr-1044-trusted-ci.json)
