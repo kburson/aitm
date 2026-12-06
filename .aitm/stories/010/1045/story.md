@@ -1,0 +1,19 @@
+---
+schema: "aitm.story/v0"
+id: 1045
+title: "Raise low per-file line and branch coverage above 90%"
+kind: "story"
+state: "backlog"
+issue: "https://github.com/kburson/aitm/issues/1045"
+parent: null
+children: []
+blocked-by: []
+priority: "P0"
+estimate: {"hours": null}
+---
+
+# Raise low per-file line and branch coverage above 90%
+
+Bring both applicable metrics strictly above 90% per file for the 161 files below 80% on either metric at the pinned Linux baseline. Use isolated unit tests for behavior and keep integration tests at external API boundaries. Verify the full automation suite remains within the 8% integration limit.
+
+[Per-file coverage baseline](attachments/coverage-below-80.md) · [Machine-readable counts](attachments/coverage-below-80.csv)
