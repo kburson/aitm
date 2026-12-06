@@ -1,0 +1,13 @@
+{
+  "baseline_integration": 468,
+  "candidate_integration": 430,
+  "unique_cases": 5602,
+  "percent": 7.6758300606926095,
+  "darwin_collected": 3546,
+  "darwin_catalog_differences": 0,
+  "categories": {
+    "systems-integration": 149,
+    "fast-unit": 5172,
+    "local-integration": 281
+  }
+}
