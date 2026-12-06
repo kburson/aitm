@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 468
 title: "Make session-owned effort capture and closeout routine in everyday chats"
 kind: "story"
-state: "develop"
+state: "test"
 issue: "https://github.com/kburson/aitm/issues/468"
 parent: null
 children: [1038, 1040, 1041, 1042]
@@ -68,3 +68,5 @@ This story qualifies the Codex Desktop route described in the approved evidence.
 The candidate returned to Dev on Project 24 after its [formal source review](attachments/delivery/2026-12-05-pr-1043-source-review.md) requested changes. The [ordinary composer pilot](attachments/2026-12-05-marker-free-composer-control.md) verified an idle final-turn receipt on protected planning. The delivery candidate adds explicit authorization after exact binding, packaged restart recovery and supervised child settlement. The isolated closeout reached the existing Git writer and replayed without creating another commit. The packaged child and recovery commands also operated on the exact retained Desktop evidence in private stores.
 
 [Draft PR #1043](https://github.com/kburson/aitm/pull/1043) targets trunk. Exact-head hosted checks passed. The [final live evidence](attachments/2026-12-05-marker-free-composer-control.md#final-candidate-restart-to-protected-closeout) verifies automatic same-chat restart recovery and protected publication on the draft candidate. Formal merge review and delivery remain pending.
+
+The replacement candidate is in Test. The independent review findings were addressed locally and fresh exact-head checks are running. The live supervised-child and Desktop queue checks remain open. [Replacement candidate](https://github.com/kburson/aitm/pull/1043)
