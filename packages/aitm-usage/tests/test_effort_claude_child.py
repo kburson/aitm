@@ -1125,6 +1125,21 @@ def second_turn(agent="a0second", *, status="completed"):
     ]
 
 
+def second_child(*, shared=False):
+    """The child file of ``second_turn``, under its own prompt.
+
+    With ``shared`` it reuses the first child's request and message ids.
+    """
+    rows = child_rows(agent="a0second")
+    for row in rows:
+        if "promptId" in row:
+            row["promptId"] = SECOND_PROMPT
+        if "requestId" in row and not shared:
+            row["requestId"] += "_second"
+            row["message"]["id"] += "_second"
+    return rows
+
+
 def multi(parent, files, enrollment=CHILD_ENROLLMENT):
     def open_child(session, agent):
         if agent not in files:
@@ -1152,10 +1167,18 @@ def test_two_children_sharing_native_requests_are_refused():
     assert exact(worker, worker.child_turn(SECOND_PROMPT, "a0second"), data).gap is (
         CaptureGap.WRONG_TURN
     )
+    # A later child under its own prompt recovers when its earlier sibling
+    # is readable and disjoint, and refuses when they share request ids.
+    later = lines(*second_child())
+    files = {AGENT: lines(*child_rows()), "a0second": later}
+    both = multi(data, files)
+    turn = both.child_turn(SECOND_PROMPT, "a0second")
+    assert exact(both, turn, data).receipt.coverage is Availability.COMPLETE
+    shared = multi(data, {**files, "a0second": lines(*second_child(shared=True))})
+    assert exact(shared, turn, data).gap is CaptureGap.WRONG_TURN
     # An unreadable earlier sibling cannot be shown disjoint, so it stays a gap.
-    unread = multi(data, {"a0second": lines(*child_rows(agent="a0second"))})
-    turn = unread.child_turn(SECOND_PROMPT, "a0second")
-    assert exact(unread, turn, data).receipt is None
+    unread = multi(data, {"a0second": later})
+    assert exact(unread, turn, data).gap is CaptureGap.MISSING
 
 
 def test_an_unread_later_child_does_not_block_an_earlier_pair():
@@ -1169,7 +1192,7 @@ def test_an_unread_later_child_does_not_block_an_earlier_pair():
     parent = exact(worker, worker.native_turn(PROMPT, surface="print"), data)
     assert parent.receipt is not None
     # Readable later evidence is still compared, so a duplicate refuses.
-    duplicate = lines(*child_rows(agent="a0second"))
+    duplicate = lines(*second_child(shared=True))
     both = multi(data, {AGENT: lines(*child_rows()), "a0second": duplicate})
     assert exact(both, both.child_turn(PROMPT, AGENT), data).gap is (
         CaptureGap.WRONG_TURN
