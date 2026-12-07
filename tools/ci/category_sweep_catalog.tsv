@@ -4794,3 +4794,4 @@ tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicabl
 tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines2-arcs2-expected2]	fast-unit	yes	yes
 tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines3-arcs3-expected3]	fast-unit	yes	yes
 tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines4-arcs4-expected4]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_target_manifest_refuses_a_same_size_replacement	fast-unit	yes	yes

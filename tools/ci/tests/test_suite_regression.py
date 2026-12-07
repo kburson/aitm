@@ -72,3 +72,16 @@ def test_suite_counts_unique_nodes_and_preserves_boundary_classification():
     collections["darwin"]["catalog"] = []
     with pytest.raises(ValueError, match="collection drift"):
         suite_counts(collections, catalogs, {tooling: "fast-unit"})
+
+
+def test_target_manifest_refuses_a_same_size_replacement():
+    substitute = (
+        "component,path\n"
+        + "".join(
+            f"core,packages/aitm-core/src/aitm_core/other_{n}.py\n" for n in range(162)
+        )
+    ).encode()
+    from tools.ci.suite_regression import _protected_paths
+
+    with pytest.raises(ValueError, match="pinned #1045 inventory"):
+        _protected_paths(substitute)

@@ -4,11 +4,14 @@ import argparse
 import csv
 import json
 from collections.abc import Callable
+from hashlib import sha256
 from pathlib import Path
 
 from tools.ci.category_sweep import CATEGORIES
-from tools.ci.coverage_site import ReportFilesystem, _inventory, _report, _scope
+from tools.ci.coverage_site import ReportFilesystem, _COMMIT, _inventory, _report
 
+# SHA-256 of the component/path columns from the #1045 landed coverage inventory.
+TARGETS_SHA256 = "bafbaa82346b942b9371a8fc33e23dbf44d6a1fe11ff0688561a46e05446fb96"
 HOSTS = ("darwin", "linux")
 COMPONENTS = ("core", "usage", "tooling")
 GROUPS = ("catalog", "core", "core-tooling", "boundary")
@@ -113,26 +116,15 @@ def _classifications(raw, *, catalog):
 
 
 def _protected_paths(raw):
-    reader = csv.DictReader(raw.decode().splitlines())
-    if reader.fieldnames != ["component", "path"]:
-        raise ValueError("unexpected #1045 target columns")
-    targets = []
-    for row in reader:
-        component, path = row["component"], row["path"]
-        if (
-            None in row
-            or component not in COMPONENTS
-            or not path
-            or not _scope(path, component)
-        ):
-            raise ValueError(f"invalid #1045 coverage target: {component} {path}")
-        targets.append((component, path))
-    if len(targets) != 162 or len(set(targets)) != len(targets):
-        raise ValueError("expected all 162 distinct #1045 coverage targets")
-    return targets
+    if sha256(raw).hexdigest() != TARGETS_SHA256:
+        raise ValueError("coverage targets do not match the pinned #1045 inventory")
+    return [
+        (row["component"], row["path"])
+        for row in csv.DictReader(raw.decode().splitlines())
+    ]
 
 
-def _collections(directory, attempt, read):
+def _collections(directory, source, read):
     results = {host: dict.fromkeys(GROUPS, ()) for host in HOSTS}
     for host, groups in results.items():
         for name, group in (
@@ -146,7 +138,7 @@ def _collections(directory, attempt, read):
             ("boundary", "boundary"),
         ):
             receipt = json.loads(
-                read(directory / f"suite-inventory-{host}-a{attempt}" / f"{name}.json")
+                read(directory / f"suite-inventory-{host}-{source}-pr" / f"{name}.json")
             )
             items = receipt["collected"]
             if (
@@ -173,11 +165,13 @@ def main(argv=None, *, read: Callable[[Path], bytes] | None = None):
         *COMPONENTS,
     ):
         parser.add_argument(f"--{option}", type=Path, required=True)
-    parser.add_argument("--attempt", type=int, required=True)
+    parser.add_argument("--source", required=True)
     args = parser.parse_args(argv)
     if read is None:
         read = ReportFilesystem().input
     try:
+        if not _COMMIT.fullmatch(args.source):
+            raise ValueError("expected the full test source commit")
         inventory = _inventory(read(args.inventory))
         targets = _protected_paths(read(args.targets))
         reports = {
@@ -188,7 +182,7 @@ def main(argv=None, *, read: Callable[[Path], bytes] | None = None):
         catalog = _classifications(read(args.catalog), catalog=True)
         tooling = _classifications(read(args.core_tooling), catalog=False)
         integration, total = suite_counts(
-            _collections(args.collections, args.attempt, read),
+            _collections(args.collections, args.source, read),
             {
                 host: {
                     node: row["category"]
