@@ -122,7 +122,11 @@ def _workdir(path: Path) -> Path:
 
 
 def _root(path: Path) -> Path:
-    return path.resolve(strict=True)
+    # Use the root as given: the descriptor opens it no-follow, so a symbolic
+    # link there is refused rather than resolved.
+    if not path.is_absolute():
+        raise SystemExit("--projects-root must be an absolute path")
+    return path
 
 
 def _store(args) -> SessionStore:

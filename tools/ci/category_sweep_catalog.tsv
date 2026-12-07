@@ -4166,6 +4166,10 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_dispatch_refuses_a_c
 packages/aitm-usage/tests/test_effort_claude_child.py::test_every_retained_child_row_is_part_of_the_parent_proof	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_generic_recovery_never_publishes_a_child	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_unrelated_earlier_turn_does_not_block_child_recovery	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_generic_recovery_never_disputes_a_live_parent	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_child_is_not_published_beside_a_disputed_parent	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_malformed_claim_in_another_turn_does_not_block_the_child	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_open_child_is_keyword_only	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes

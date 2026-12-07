@@ -497,7 +497,9 @@ def _agents(transcript: _Transcript) -> dict[str, str | None]:
             continue
         agent = details["agentId"]
         if not isinstance(agent, str):
-            raise _Invalid(CaptureGap.WRONG_TURN)
+            # A malformed claim names no child; the owning turn's own
+            # lineage check refuses it, and it blocks no other turn.
+            continue
         if agents.setdefault(agent, node.root) != node.root:
             raise _Invalid(CaptureGap.WRONG_TURN)
     return agents
@@ -653,9 +655,11 @@ class ClaudeAdapter:
     pseudonymize: Callable[[str, str], SourceRef] = field(repr=False)
     session: str = field(repr=False)
     open_transcript: Callable[[str], BinaryIO] | None = field(default=None, repr=False)
-    open_child: Callable[[str, str], BinaryIO] | None = field(default=None, repr=False)
     max_bytes: int = 1 << 20
     scope: UsageScope = UsageScope.UNKNOWN
+    open_child: Callable[[str, str], BinaryIO] | None = field(
+        default=None, repr=False, kw_only=True
+    )
 
     def __post_init__(self) -> None:
         _uuid(self.session)
@@ -1098,6 +1102,41 @@ class ClaudeAdapter:
         except _MALFORMED:
             return Observation(gap=CaptureGap.MALFORMED)
 
+    def recover_parent(self, exact_ref: ExactReference) -> Observation:
+        """Recover a parent with Agent calls from its transcript alone.
+
+        Only the live result proves the parent-plus-child aggregate, so the
+        result is partial; the caller compares it with the settled revision.
+        """
+        try:
+            self._check(exact_ref.enrollment)
+            wanted = exact_ref.turn
+            if len(exact_ref.evidence) > self.max_bytes:
+                raise _Invalid(CaptureGap.EVIDENCE_LIMIT)
+            if (
+                wanted.provider != "claude"
+                or wanted.version != _VERSION
+                or (wanted.surface not in _ENTRYPOINTS)
+            ):
+                raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
+            transcript, prompt, retained = self._parent(wanted, exact_ref.evidence)
+            if retained.outcome is Outcome.UNKNOWN:
+                raise _Invalid(CaptureGap.MISSING)
+            children, _ = self._settle_children(transcript, prompt, retained)
+            proven = not retained.children and retained.unresolved_children == 0
+            return self._observation(
+                wanted,
+                retained,
+                retained.outcome,
+                retained.usage,
+                _parent_digest(retained, children, proven),
+                children_complete=proven,
+            )
+        except _Invalid as error:
+            return Observation(gap=error.gap)
+        except _MALFORMED:
+            return Observation(gap=CaptureGap.MALFORMED)
+
     def recover(self, exact_ref: ExactReference) -> Observation:
         try:
             self._check(exact_ref.enrollment)
@@ -1120,6 +1159,11 @@ class ClaudeAdapter:
                 surface = wanted.surface
                 if wanted == self.native_turn(prompt, surface=surface):
                     retained = _requests(transcript, prompt, surface)
+                    if retained.children or retained.unresolved_children:
+                        # Only the live result or recover_parent, which checks
+                        # the settled revision first, may settle a parent with
+                        # Agent calls; generic recovery never disputes it.
+                        raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
                     if retained.outcome is Outcome.UNKNOWN:
                         raise _Invalid(CaptureGap.MISSING)
                     children, _ = self._settle_children(transcript, prompt, retained)

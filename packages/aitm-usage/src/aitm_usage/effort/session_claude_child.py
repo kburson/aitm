@@ -1,13 +1,12 @@
 """Exact settlement for explicitly supervised Claude Code foreground Agent children."""
 
-import io
 from uuid import UUID
 
 from ..types import Availability
 from .adapters.claude import ClaudeAdapter
-from .capture import ExactReference, Observation, _checked_observation, recover
+from .capture import ExactReference, Observation, _checked_observation
 from .receipts import Enrollment, Role
-from .session import _MODELS, RateEvidence, SessionStore
+from .session import _MODELS, RateEvidence, SessionStore, _coverage_state
 from .store import Disposition, EffortError
 
 _PARENT_SURFACES = ("print", "cli")
@@ -72,12 +71,12 @@ def recover_claude_parent(
     if expected.native is None or expected.native.surface not in _PARENT_SURFACES:
         raise EffortError("Claude parent has no exact native binding")
     _require(adapter, expected.enrollment)
-    observation = recover(
-        adapter,
-        enrollment=expected.enrollment,
-        expected_turn=expected.native,
-        evidence=io.BytesIO(evidence),
-        max_bytes=max(len(evidence), 1),
+    observation = _checked_observation(
+        adapter.recover_parent(
+            ExactReference(expected.enrollment, expected.native, evidence)
+        ),
+        expected.enrollment,
+        expected.native,
     )
     candidate = observation.receipt
     if candidate is None:
@@ -176,7 +175,12 @@ def settle_claude_child(
             settled is None
             or settled.coverage is not Availability.COMPLETE
             or settled.source_sha256 != proof
+            or _coverage_state(
+                db, str(enrollment.parent_attempt_id), native, settled, None
+            )
+            != "observed"
         ):
+            # A disputed or otherwise unsettled parent proves nothing.
             return None
         if current.native is None:
             if db.execute(

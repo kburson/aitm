@@ -306,11 +306,11 @@ def exact(claude, turn, evidence):
             ExactReference(claude.enrollment, turn, evidence)
         )
         return _checked_observation(found, claude.enrollment, turn)
-    return recover(
-        claude,
-        enrollment=claude.enrollment,
-        expected_turn=turn,
-        evidence=BytesIO(evidence),
+    # A parent with Agent calls recovers through its own partial route.
+    return _checked_observation(
+        claude.recover_parent(ExactReference(claude.enrollment, turn, evidence)),
+        claude.enrollment,
+        turn,
     )
 
 
@@ -1014,3 +1014,76 @@ def test_an_unrelated_earlier_turn_does_not_block_child_recovery():
     observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
     assert observed.gap is None
     assert observed.receipt.coverage is Availability.COMPLETE
+
+
+def test_generic_recovery_never_disputes_a_live_parent(tmp_path):
+    from aitm_usage.effort.session_claude_child import settle_claude_child
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    owner_adapter = claude(owner, parent, child)
+    store._settle_capture(session, observe(owner_adapter, stream()))
+    before = store.public_receipts(session)
+    turn = owner_adapter.native_turn(PROMPT, surface="print")
+    assert exact_generic(owner_adapter, turn, parent).gap is (
+        CaptureGap.UNEXPECTED_HARNESS
+    )
+    assert store.recover(session, owner, owner_adapter, parent).receipt is None
+    assert store.status(session)[owner] == "observed"
+    assert store.public_receipts(session) == before
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, child),
+            parent,
+        ).value
+        == "inserted"
+    )
+
+
+def test_child_is_not_published_beside_a_disputed_parent(tmp_path):
+    from aitm_usage.effort.session_claude_child import settle_claude_child
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    owner_adapter = claude(owner, parent, child)
+    live = observe(owner_adapter, stream())
+    store._settle_capture(session, live)
+    # A conflicting first revision of the same observation disputes it.
+    conflicting = replace(live.receipt, source_sha256="0" * 64)
+    assert store.accept(session, conflicting).value == "conflicted"
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "disputed"
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, child),
+            parent,
+        )
+        is None
+    )
+    assert store.status(session)[worker] == "pending-binding"
+
+
+def test_a_malformed_claim_in_another_turn_does_not_block_the_child():
+    rows = other_turn(agent=AGENT)
+    rows[-1]["toolUseResult"]["agentId"] = ["not", "a", "name"]
+    data = lines(*parent_rows(), *rows)
+    worker = adapter(data, lines(*child_rows()), CHILD_ENROLLMENT)
+    observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
+    assert observed.receipt.coverage is Availability.COMPLETE
+
+
+def test_open_child_is_keyword_only():
+    # Existing positional callers keep their byte limit.
+    claude = ClaudeAdapter(
+        CHILD_ENROLLMENT, ref("account", "fixture"), ref, SESSION, None, 131072
+    )
+    assert claude.max_bytes == 131072
+    assert claude.open_child is None
