@@ -55,21 +55,29 @@ class _Transcripts:
     adapter's byte limit.
     """
 
-    def __init__(self, root: Path, session: str) -> None:
-        self.session = session
-        # Walk the absolute root from "/" one no-follow component at a time,
-        # so no symbolic link anywhere in it is followed.
-        self.root = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
+    @staticmethod
+    def pin(root: Path) -> int:
+        """Open the absolute root from "/" one no-follow component at a time.
+
+        The caller pins the root before dispatch, so a root that cannot be
+        opened this way never consumes the one-shot launch.
+        """
+        directory = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
         for part in root.parts[1:]:
             try:
                 inner = os.open(
                     part,
                     os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
-                    dir_fd=self.root,
+                    dir_fd=directory,
                 )
             finally:
-                os.close(self.root)
-            self.root = inner
+                os.close(directory)
+            directory = inner
+        return directory
+
+    def __init__(self, root: int, session: str) -> None:
+        self.session = session
+        self.root = os.dup(root)
         matches = []
         with os.scandir(self.root) as entries:
             for entry in entries:
@@ -216,6 +224,8 @@ def _summary(store, args) -> dict:
 
 
 def run(args) -> int:
+    # Pin the projects root before anything is enrolled or dispatched.
+    pinned = _Transcripts.pin(_root(args.projects_root))
     store = _store(args)
     store.select(args.pilot_session, args.story, args.remote, epic=args.epic)
     launch = store.reference("launch", _PARENT_LAUNCH)
@@ -252,9 +262,7 @@ def run(args) -> int:
     def lazy(kind):
         def opener(*key):
             if "t" not in holder:
-                holder["t"] = _Transcripts(
-                    _root(args.projects_root), args.claude_session
-                )
+                holder["t"] = _Transcripts(pinned, args.claude_session)
             return getattr(holder["t"], kind)(*key)
 
         return opener
@@ -296,7 +304,7 @@ def run(args) -> int:
         return 3
     # Settle the child through the same pinned root the parent capture used.
     if "t" not in holder:
-        holder["t"] = _Transcripts(_root(args.projects_root), args.claude_session)
+        holder["t"] = _Transcripts(pinned, args.claude_session)
     transcripts = holder["t"]
     child = settle_claude_child(
         store,
@@ -323,7 +331,9 @@ def recover(args) -> int:
         args.pilot_session, args.switch_story, before.remote(), epic=args.epic
     )
     store = _store(args)  # a separate store, as a fresh process would open
-    transcripts = _Transcripts(_root(args.projects_root), args.claude_session)
+    transcripts = _Transcripts(
+        _Transcripts.pin(_root(args.projects_root)), args.claude_session
+    )
     evidence = transcripts.parent_bytes()
     first = store.public_receipts(args.pilot_session)
     parent = recover_claude_parent(

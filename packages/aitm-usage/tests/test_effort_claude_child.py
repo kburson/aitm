@@ -833,7 +833,7 @@ def test_malformed_lineage_types_are_gaps_not_errors():
     data = lines(*rows)
     owner = adapter(data, lines(*child_rows()))
     turn = owner.native_turn(PROMPT, surface="print")
-    assert exact(owner, turn, data).gap is CaptureGap.MALFORMED
+    assert exact(owner, turn, data).gap is CaptureGap.WRONG_TURN
     assert owner.child_turns(turn, data) == ()
     assert owner.parent_proof(turn, data) is None
 
@@ -1160,9 +1160,55 @@ def test_two_children_sharing_native_requests_are_refused():
 def test_an_ambiguous_unrelated_agent_does_not_block_the_child():
     first, second = other_turn(agent="a0other"), second_turn("a0other")
     data = lines(*parent_rows(), *first, *second)
+    other = child_rows(agent="a0other")
+    for row in other:
+        if "requestId" in row:
+            row["requestId"] += "_other"
+            row["message"]["id"] += "_other"
+    files = {AGENT: lines(*child_rows()), "a0other": lines(*other)}
+    worker = multi(data, files)
+    observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
+    assert observed.receipt.coverage is Availability.COMPLETE
+    # A completed claim that cannot be read cannot be shown disjoint.
+    del files["a0other"]
+    assert exact(worker, worker.child_turn(PROMPT, AGENT), data).receipt is None
+
+
+def test_a_failed_unread_agent_elsewhere_does_not_block_the_child():
+    data = lines(*parent_rows(), *second_turn("a0failed", status="failed"))
     worker = multi(data, {AGENT: lines(*child_rows())})
     observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
     assert observed.receipt.coverage is Availability.COMPLETE
+
+
+def test_a_published_child_later_made_ambiguous_still_blocks_reuse():
+    claim = other_turn(agent=AGENT)
+    data = lines(*parent_rows(), *claim, *second_turn())
+    files = {
+        AGENT: lines(*child_rows()),
+        "a0second": lines(*child_rows(agent="a0second")),
+    }
+    worker = multi(data, files)
+    assert exact(worker, worker.child_turn(SECOND_PROMPT, "a0second"), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
+
+
+def test_an_agent_result_row_without_any_result_block_never_disputes(tmp_path):
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    before = store.public_receipts(session)
+    rows = parent_rows()
+    rows[2]["message"]["content"] = []
+    rows[4]["message"]["content"] = []
+    broken = lines(*rows)
+    assert store.recover(
+        session, owner, claude(owner, broken, child), broken
+    ).receipt is (None)
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    assert store.public_receipts(session) == before
 
 
 def test_an_agent_result_without_its_call_never_disputes_the_parent(tmp_path):

@@ -336,6 +336,18 @@ def _children(nodes: list[_Node]) -> tuple[tuple[_Child, ...], int]:
     settled: set[str] = set()
     for node in nodes:
         row = node.row
+        details = row.get("toolUseResult")
+        if isinstance(details, dict) and "agentId" in details:
+            # Any Agent result must answer a known Agent call of this turn;
+            # one without its call, or without a result block, is broken
+            # lineage wherever it sits.
+            named = [b.get("tool_use_id") for b in _tool_blocks(row, "tool_result")]
+            if (
+                row.get("type") != "user"
+                or not named
+                or not all(isinstance(t, str) and t in calls for t in named)
+            ):
+                raise _Invalid(CaptureGap.WRONG_TURN)
         if row.get("type") != "user":
             continue
         for block in _tool_blocks(row, "tool_result"):
@@ -343,10 +355,6 @@ def _children(nodes: list[_Node]) -> tuple[tuple[_Child, ...], int]:
             if not isinstance(tool, str):
                 raise _Invalid()
             if tool not in calls:
-                details = row.get("toolUseResult")
-                if isinstance(details, dict) and "agentId" in details:
-                    # An Agent result without its call is broken lineage.
-                    raise _Invalid(CaptureGap.WRONG_TURN)
                 continue
             caller, foreground = calls[tool]
             details = row.get("toolUseResult")
@@ -514,6 +522,17 @@ def _agents(transcript: _Transcript) -> dict[str, object]:
         if agents.setdefault(agent, node.root) != node.root:
             agents[agent] = _AMBIGUOUS
     return agents
+
+
+def _completed_claims(transcript: _Transcript) -> set[str]:
+    """Every agentId the session reports as a completed Agent result."""
+    return {
+        details["agentId"]
+        for node in transcript.nodes.values()
+        if isinstance(details := node.row.get("toolUseResult"), dict)
+        and isinstance(details.get("agentId"), str)
+        and details.get("status") == "completed"
+    }
 
 
 def _native_ids(evidence: bytes) -> tuple[set[str], set[str]]:
@@ -824,19 +843,23 @@ class ClaudeAdapter:
             child,
             _owned(transcript),
         )
-        # Every other child the session reports must be readable and share
-        # no request or message with this one, so no request is counted twice.
+        # Every other child the session reports, ambiguous or not, shares no
+        # request or message with this one, so no request is counted twice.
+        # A completed claim must be readable to show that; any other claim
+        # was never publishable, so only its readable evidence is compared.
         requests = {request for request, _ in verified.requests}
         messages = {message for _, message in verified.requests}
-        for agent, owner in agents.items():
-            # An ambiguous claim is never published, so it counts nothing.
-            if (
-                agent == child.agent
-                or owner is _AMBIGUOUS
-                or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent)
-            ):
+        completed = _completed_claims(transcript)
+        for agent in agents:
+            if agent == child.agent or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent):
                 continue
-            other_requests, other_messages = _native_ids(self._child_lookup(agent))
+            try:
+                evidence = self._child_lookup(agent)
+            except _Invalid:
+                if agent in completed:
+                    raise
+                continue
+            other_requests, other_messages = _native_ids(evidence)
             if requests & other_requests or messages & other_messages:
                 raise _Invalid(CaptureGap.WRONG_TURN)
         return verified
