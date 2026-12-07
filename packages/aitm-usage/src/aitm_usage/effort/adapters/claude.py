@@ -197,15 +197,21 @@ class _Node:
 class _Transcript:
     nodes: dict[str, _Node] = field(repr=False)
     prompts: dict[str, str] = field(repr=False)
+    # Prompts any row links to an Agent result, rooted or not.
+    agent_prompts: frozenset = frozenset()
 
 
 def _transcript(evidence: bytes, session: str) -> _Transcript:
     nodes = {}
     prompts = {}
+    agent_prompts = set()
     for line, row in _rows(evidence):
         native_session = row.get("sessionId")
         if native_session is not None and native_session != session:
             raise _Invalid(CaptureGap.WRONG_TURN)
+        details = row.get("toolUseResult")
+        if isinstance(details, dict) and "agentId" in details:
+            agent_prompts.add(row.get("promptId"))
         if "uuid" not in row or row.get("isSidechain") is True:
             continue
         identifier = _uuid(row.get("uuid"))
@@ -227,7 +233,7 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
                 raise _Invalid(CaptureGap.WRONG_TURN)
             prompts[root] = identifier
         nodes[identifier] = _Node(line, row, root)
-    return _Transcript(nodes, prompts)
+    return _Transcript(nodes, prompts, frozenset(agent_prompts))
 
 
 @dataclass(frozen=True, slots=True)
@@ -1224,10 +1230,17 @@ class ClaudeAdapter:
                 surface = wanted.surface
                 if wanted == self.native_turn(prompt, surface=surface):
                     retained = _requests(transcript, prompt, surface)
-                    if retained.children or retained.unresolved_children:
+                    if (
+                        retained.children
+                        or retained.unresolved_children
+                        or prompt in transcript.agent_prompts
+                    ):
                         # Only the live result or recover_parent, which checks
                         # the settled revision first, may settle a parent with
-                        # Agent calls; generic recovery never disputes it.
+                        # Agent calls; generic recovery never disputes it. A
+                        # transcript rewritten so that no row links the turn to
+                        # an Agent result is changed evidence, which the store
+                        # records as a dispute, as for any other adapter.
                         raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
                     if retained.outcome is Outcome.UNKNOWN:
                         raise _Invalid(CaptureGap.MISSING)

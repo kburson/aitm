@@ -1256,3 +1256,26 @@ def test_parent_replay_never_races_ahead_of_live_settlement(tmp_path):
         ).value
         == "inserted"
     )
+
+
+@pytest.mark.parametrize("variant", ["missing-uuid", "unrooted"])
+def test_an_unlinked_agent_result_still_marks_the_turn(tmp_path, variant):
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    before = store.public_receipts(session)
+    rows = parent_rows()
+    rows[2]["message"]["content"] = []
+    rows[4]["message"]["content"] = []
+    rows[5]["parentUuid"] = rows[2]["uuid"]
+    if variant == "missing-uuid":
+        del rows[4]["uuid"]
+    else:
+        rows[4]["parentUuid"] = None
+    broken = lines(*rows)
+    assert store.recover(
+        session, owner, claude(owner, broken, child), broken
+    ).receipt is (None)
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    assert store.public_receipts(session) == before
