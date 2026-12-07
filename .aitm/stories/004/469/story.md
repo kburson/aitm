@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": null, "size": null}
 priority: "P2"
 origin: ".aitm/stories/001/100/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-07-claude-review-pricing.md"], "plan": ["plan/2026-12-07-claude-review-pricing-plan.md"], "attachments": ["attachments/qualification/469-independent-document-review.md"]}
 expansions: []
 trips: []
 ---
