@@ -4784,3 +4784,14 @@ packages/aitm-usage/tests/test_supervisor_unit.py::test_pid_record_rejects_nonca
 packages/aitm-usage/tests/test_supervisor_unit.py::test_stop_reports_unconfirmed_reaping_and_keeps_exact_stop_intent[False-vanished before reaping]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_supervisor_unit.py::test_stop_reports_unconfirmed_reaping_and_keeps_exact_stop_intent[True-did not confirm shutdown]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_transcript_directory_unit.py::test_posix_transcript_anchor_refuses_nonroot_before_opening	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_integration_cap_is_inclusive[8-100-False]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_integration_cap_is_inclusive[801-10000-True]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_integration_cap_is_inclusive[9-100-True]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_missing_protected_file_is_a_failure	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_suite_counts_unique_nodes_and_preserves_boundary_classification	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines0-arcs0-expected0]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines1-arcs1-expected1]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines2-arcs2-expected2]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines3-arcs3-expected3]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_threshold_uses_unrounded_applicable_metrics[lines4-arcs4-expected4]	fast-unit	yes	yes
+tools/ci/tests/test_suite_regression.py::test_target_manifest_refuses_a_same_size_replacement	fast-unit	yes	yes
