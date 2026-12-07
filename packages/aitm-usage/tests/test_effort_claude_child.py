@@ -23,7 +23,7 @@ from aitm_usage.effort.capture import (
     recover,
 )
 from aitm_usage.effort.receipts import UsageScope
-from aitm_usage.effort.store import EffortError
+from aitm_usage.effort.store import Disposition, EffortError
 from aitm_usage.types import Availability, SourceRef, TokenCounts
 
 SESSION = str(UUID(int=0x467))
@@ -1370,3 +1370,66 @@ def test_a_later_parent_claiming_the_same_agent_cannot_recount_its_requests():
     owner = multi(data, {AGENT: lines(*child_rows())}, OWNER_ENROLLMENT)
     later = owner.native_turn(SECOND_PROMPT, surface="print")
     assert exact(owner, later, data).gap is CaptureGap.WRONG_TURN
+
+
+def test_a_parent_interrupted_after_its_child_replays_without_dispute(tmp_path):
+    from aitm_usage.effort.session_claude_child import (
+        recover_claude_parent,
+        settle_claude_child,
+    )
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    rows = parent_rows()
+    rows[5] = {
+        **base(FINAL, RESULT, "user", 9),
+        "promptId": PROMPT,
+        "message": {
+            "role": "user",
+            "content": [{"type": "text", "text": "[Request interrupted by user]"}],
+        },
+    }
+    parent, child = lines(*rows), lines(*child_rows())
+    events = stream().splitlines(keepends=True)
+    result = json.loads(events[-1])
+    result.update(
+        terminal_reason="aborted_streaming",
+        model_usage_since_last_result={
+            MODEL: {
+                "inputTokens": 6,
+                "outputTokens": 263,
+                "cacheReadInputTokens": 32563,
+                "cacheCreationInputTokens": 78231,
+                "cacheCreationEphemeral5mInputTokens": 36442,
+                "cacheCreationEphemeral1hInputTokens": 41789,
+                "thinkingTokens": 0,
+            }
+        },
+    )
+    # The interrupted parent never streams its final answer.
+    interrupted = b"".join(events[:-2]) + lines(result)
+    live = observe(claude(owner, parent, child), interrupted)
+    assert live.outcome is Outcome.INTERRUPTED
+    assert live.receipt.coverage is Availability.PARTIAL
+    store._settle_capture(session, live)
+    before = store.public_receipts(session)
+    assert (
+        recover_claude_parent(
+            store, session, owner, claude(owner, parent, child), parent
+        )
+        is Disposition.REPLAYED
+    )
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    assert store.public_receipts(session) == before
+    # The child never settles beside a parent that did not complete.
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, child),
+            parent,
+        )
+        is None
+    )

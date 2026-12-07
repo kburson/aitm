@@ -1200,7 +1200,12 @@ class ClaudeAdapter:
                 retained,
                 outcome,
                 retained.usage,
-                _parent_digest(retained, children, complete),
+                # Only a completed parent can be the complete revision a child
+                # settles beside; any other outcome keeps the one partial
+                # digest a transcript replay of the same turn also yields.
+                _parent_digest(
+                    retained, children, complete and outcome is Outcome.COMPLETED
+                ),
                 children_complete=complete,
             )
         except _Invalid as error:
