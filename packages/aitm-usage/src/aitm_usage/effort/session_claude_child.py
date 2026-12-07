@@ -5,7 +5,7 @@ from uuid import UUID
 from ..types import Availability
 from .adapters.claude import ClaudeAdapter
 from .capture import ExactReference, Observation, _checked_observation
-from .receipts import Enrollment, Role
+from .receipts import Enrollment, Role, UsageReceipt
 from .session import _MODELS, RateEvidence, SessionStore, _coverage_state
 from .store import Disposition, EffortError
 
@@ -83,6 +83,7 @@ def recover_claude_parent(
         return None
     with store._transaction() as db:
         effective = store._effective(db, candidate.observation_id)
+    _same_scope(effective, adapter)
     if effective is None and candidate.coverage is Availability.PARTIAL:
         # Only the live result may settle the first revision of a parent with
         # Agent calls, so a replay never races ahead of live settlement.
@@ -110,6 +111,16 @@ def _settle(
     if observation.model in _MODELS[receipt.turn.provider]:
         rates = RateEvidence(observation.model, observation.request_usage)
     return store.accept(session, receipt, rates)
+
+
+def _same_scope(settled: UsageReceipt | None, adapter: ClaudeAdapter) -> None:
+    """A replay keeps the usage scope its pair was first settled under.
+
+    The scope is part of each receipt's digest, so the same evidence replayed
+    under another scope would otherwise dispute a settled receipt.
+    """
+    if settled is not None and settled.scope is not adapter.scope:
+        raise EffortError("Claude replay scope does not match the settled receipt")
 
 
 def _require(adapter: ClaudeAdapter, enrollment: Enrollment) -> None:
@@ -186,6 +197,8 @@ def settle_claude_child(
         ):
             # A disputed or otherwise unsettled parent proves nothing.
             return None
+        # The child keeps its parent's scope, before anything is bound.
+        _same_scope(settled, adapter)
         if current.native is None:
             if db.execute(
                 "SELECT 1 FROM session_expectations WHERE observation=?",
