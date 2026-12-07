@@ -12,6 +12,10 @@ from verify_pr import Hold  # noqa: E402
 START = "2026-11-21T04:02:12Z"
 END = "2026-11-21T04:07:11Z"
 SHA = "a" * 40
+SHARED_WORKFLOW_BLOB = "6a6c6d5d0082a98701ce9fe5a53ae85727147de6"
+BOOTSTRAP_PATH = "tools/ci/gh_release.py"
+ATTRIBUTES_BLOB = "57efa47b2a356febe68c8378525a5f70bebe1ab9"
+TRANSPORT_PATH = "tools/ci/github_transport.py"
 BINDING = {
     "issue_number": 999,
     "issue_id": 1000,
@@ -57,12 +61,58 @@ def decision(run, state):
     }
 
 
+def tree_entry(path, *, mode="100644", sha=SHA):
+    return {
+        "path": path,
+        "type": "tree" if mode == "040000" else "blob",
+        "mode": mode,
+        "sha": sha,
+    }
+
+
+def shared_bootstrap_tree():
+    entries = [
+        tree_entry(path, mode="040000")
+        for path in (
+            ".github",
+            ".github/workflows",
+            "docs",
+            "packages",
+            "tools",
+            "tools/ci",
+        )
+    ]
+    entries.extend(
+        tree_entry(path)
+        for path in (
+            ".gitignore",
+            "LICENSE",
+            "Makefile",
+            "README.md",
+            "pyproject.toml",
+            "uv.lock",
+            "tools/ci/unrelated.py",
+        )
+    )
+    entries.extend(
+        [
+            tree_entry(".gitattributes", sha=ATTRIBUTES_BLOB),
+            tree_entry(flag.WORKFLOW, sha=SHARED_WORKFLOW_BLOB),
+            tree_entry(BOOTSTRAP_PATH, sha="77e8b816415f17ccce9c11b178d5bd20693a5671"),
+            tree_entry(TRANSPORT_PATH, sha="0ae82888751c6f4a1f76c76f9bd623067e053a3c"),
+        ]
+    )
+    return {"truncated": False, "sha": SHA, "tree": entries}
+
+
 class Provider:
     def __init__(self, *runs):
         self.runs = {run["id"]: run for run in runs}
         self.listed = deepcopy(list(runs))
         self.original_attempts = []
         self.workflow_blob = flag.WORKFLOW_BLOB
+        self.tree = shared_bootstrap_tree()
+        self.tree_sources = []
         self.job_passing = True
         self.app = {"slug": "github-actions", "id": 12}
         self.attempt_error = set()
@@ -107,6 +157,12 @@ class Provider:
 
     def workflow_content(self, source):
         return {"sha": self.workflow_blob, "type": "file"}
+
+    def source_tree(self, source):
+        self.tree_sources.append(source)
+        if self.tree is None:
+            raise Hold("source tree unavailable")
+        return self.tree
 
     def check_suite(self, suite_id):
         assert suite_id == 50
@@ -157,7 +213,9 @@ def test_failure_refresh_clear_and_replayed_notification():
     assert store.record == decision(first, "active")
     assert flag.publish(Provider(first, newer), store) == "active"
     assert store.record == decision(newer, "active")
-    assert flag.publish(Provider(newer, first, passed), store) == "clear"
+    github = Provider(newer, first, passed)
+    assert flag.publish(github, store) == "clear"
+    assert not github.tree_sources
     assert store.record == decision(passed, "clear")
     incomplete_index = Provider(first, newer, passed)
     incomplete_index.listed.pop()
@@ -229,6 +287,146 @@ def test_unverified_success_never_clears(defect):
     with pytest.raises(Hold):
         flag.publish(github, store)
     assert not store.writes
+
+
+def test_shared_bootstrap_success_clears_the_advisory():
+    first, passed = attempt(5, "failure"), attempt(8, "success")
+    github = Provider(first, passed)
+    github.workflow_blob = SHARED_WORKFLOW_BLOB
+    store = Store(decision(first, "active"))
+
+    assert flag.publish(github, store) == "clear"
+    assert store.record == decision(passed, "clear")
+    assert github.tree_sources == [passed["head_sha"]]
+
+
+@pytest.mark.parametrize(
+    "bad_path,mode",
+    [
+        ("shutil.py", "100644"),
+        ("tools.py", "100644"),
+        ("tools/__init__.py", "100644"),
+        ("tools/__Init__.py", "100644"),
+        ("tools/Ci", "040000"),
+        ("tools/ci/Gh_release.py", "100644"),
+        ("tools/ci/Github_transport.py", "100644"),
+        ("tools/ci/résumé.py", "100644"),
+        ("tools/.gitattributes", "100644"),
+        ("tools/ci/.GitAttributes", "100644"),
+        ("tools/ci.py", "100644"),
+        ("tools/ci/__init__.pyc", "100644"),
+        ("tools/ci/gh_release", "040000"),
+        ("tools/ci/github_transport.cpython-313-x86_64-linux-gnu.so", "100644"),
+    ],
+)
+def test_shared_bootstrap_rejects_shadow_imports(bad_path, mode):
+    first, passed = attempt(5, "failure"), attempt(8, "success")
+    github = Provider(first, passed)
+    github.workflow_blob = SHARED_WORKFLOW_BLOB
+    github.tree["tree"].append(tree_entry(bad_path, mode=mode))
+    store = Store(decision(first, "active"))
+
+    with pytest.raises(Hold, match="reviewed bootstrap"):
+        flag.publish(github, store)
+    assert not store.writes
+
+
+@pytest.mark.parametrize(
+    "path,defect",
+    [
+        (flag.WORKFLOW, "wrong-blob"),
+        (".gitattributes", "wrong-blob"),
+        (BOOTSTRAP_PATH, "wrong-blob"),
+        (TRANSPORT_PATH, "missing"),
+        (BOOTSTRAP_PATH, "symlink"),
+        (TRANSPORT_PATH, "duplicate"),
+        ("tools/ci", "symlink"),
+    ],
+)
+def test_shared_bootstrap_rejects_unverified_tree_inputs(path, defect):
+    first, passed = attempt(5, "failure"), attempt(8, "success")
+    github = Provider(first, passed)
+    github.workflow_blob = SHARED_WORKFLOW_BLOB
+    entries = github.tree["tree"]
+    entry = next(row for row in entries if row["path"] == path)
+    if defect == "missing":
+        entries.remove(entry)
+    elif defect == "wrong-blob":
+        entry["sha"] = SHA
+    elif defect == "symlink":
+        entry.update(type="blob", mode="120000")
+    else:
+        entries.append(deepcopy(entry))
+    store = Store(decision(first, "active"))
+
+    with pytest.raises(Hold, match="source tree|reviewed bootstrap"):
+        flag.publish(github, store)
+    assert not store.writes
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "unavailable",
+        "truncated",
+        "invalid-digest",
+        "bad-list",
+        "bad-entry",
+        "bad-path",
+        "bad-mode",
+    ],
+)
+def test_shared_bootstrap_unavailable_tree_preserves_warning(defect):
+    first, passed = attempt(5, "failure"), attempt(8, "success")
+    github = Provider(first, passed)
+    github.workflow_blob = SHARED_WORKFLOW_BLOB
+    if defect == "unavailable":
+        github.tree = None
+    elif defect == "truncated":
+        github.tree["truncated"] = True
+    elif defect == "invalid-digest":
+        github.tree["sha"] = "not-a-sha"
+    elif defect == "bad-list":
+        github.tree["tree"] = None
+    elif defect == "bad-entry":
+        github.tree["tree"].append(None)
+    elif defect == "bad-path":
+        github.tree["tree"].append(tree_entry("tools/ci/../__init__.py"))
+    else:
+        github.tree["tree"].append(tree_entry("tools/ci/test", mode="bad"))
+    store = Store(decision(first, "active"))
+
+    with pytest.raises(Hold, match="source tree"):
+        flag.publish(github, store)
+    assert not store.writes
+
+
+def test_shared_bootstrap_still_requires_the_original_reconcile_witness():
+    first, passed = attempt(5, "failure"), attempt(8, "success")
+    github = Provider(first, passed)
+    github.workflow_blob = SHARED_WORKFLOW_BLOB
+    github.job_passing = False
+    store = Store(decision(first, "active"))
+
+    with pytest.raises(Hold, match="lacks one exact reconcile job"):
+        flag.publish(github, store)
+    assert github.tree_sources == [passed["head_sha"]]
+    assert not store.writes
+
+
+def test_sweep_provider_fetches_only_the_tree_at_the_original_source(monkeypatch):
+    provider = flag.SweepGitHub("/usr/bin/gh", flag.REPO, "fake-token")
+    requests = []
+
+    def document(path):
+        requests.append(path)
+        return shared_bootstrap_tree()
+
+    monkeypatch.setattr(provider, "_document", document)
+    assert provider.source_tree(SHA) == shared_bootstrap_tree()
+    with pytest.raises(Hold, match="invalid scheduled workflow source"):
+        provider.source_tree("trunk")
+    assert requests == [f"git/trees/{SHA}?recursive=1"]
 
 
 def test_unstable_listing_stops_before_writing(monkeypatch):

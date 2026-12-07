@@ -22,6 +22,39 @@ BRANCH = "trunk"
 WORKFLOW = ".github/workflows/category-full-sweep.yml"
 WORKFLOW_ID = 425235652
 WORKFLOW_BLOB = "b4f3f4bc22c9f93d4e7e02f7c012da7dbe20ae52"
+SHARED_WORKFLOW_BLOB = "6a6c6d5d0082a98701ce9fe5a53ae85727147de6"
+SHARED_BOOTSTRAP_BLOBS = {
+    ".gitattributes": "57efa47b2a356febe68c8378525a5f70bebe1ab9",
+    WORKFLOW: SHARED_WORKFLOW_BLOB,
+    "tools/ci/gh_release.py": "77e8b816415f17ccce9c11b178d5bd20693a5671",
+    "tools/ci/github_transport.py": "0ae82888751c6f4a1f76c76f9bd623067e053a3c",
+}
+# The shared bootstrap uses python -m from the checkout. Its namespace packages
+# and stdlib imports must remain free of additional import candidates.
+BOOTSTRAP_ROOT_MODES = {
+    ".gitattributes": "100644",
+    ".github": "040000",
+    ".gitignore": "100644",
+    "LICENSE": "100644",
+    "Makefile": "100644",
+    "README.md": "100644",
+    "docs": "040000",
+    "packages": "040000",
+    "pyproject.toml": "100644",
+    "tools": "040000",
+    "uv.lock": "100644",
+}
+BOOTSTRAP_IMPORT_NAMES = {
+    "tools": {"__init__", "__pycache__", "ci"},
+    "tools/ci": {"__init__", "__pycache__", "gh_release", "github_transport"},
+}
+TREE_ENTRY_TYPES = {
+    "040000": "tree",
+    "100644": "blob",
+    "100755": "blob",
+    "120000": "blob",
+    "160000": "commit",
+}
 FLOOR = 4
 FLOOR_RUN = 44864075824
 FLOOR_SHA = "8ab84ba0590286d4655ea94e4d9de99f25ea1f2e"
@@ -360,6 +393,10 @@ class SweepGitHub(GhTransport):
         require(digest(source), "invalid scheduled workflow source")
         return self._document(f"contents/{WORKFLOW}?ref={source}")
 
+    def source_tree(self, source: str) -> dict[str, Any]:
+        require(digest(source), "invalid scheduled workflow source")
+        return self._document(f"git/trees/{source}?recursive=1")
+
     def attempt_jobs(self, run_id: int) -> list[dict[str, Any]]:
         return self._pages(f"{attempt_route(run_id)}/jobs?per_page=100", "jobs")
 
@@ -486,12 +523,73 @@ def history(github, observed_at):
     raise Hold("scheduled history exceeded the reconciliation window budget")
 
 
+def verify_shared_bootstrap(github, source):
+    result = github.source_tree(source)
+    rows = result.get("tree")
+    require(
+        result.get("truncated") is False
+        and digest(result.get("sha"))
+        and isinstance(rows, list),
+        "incomplete sweep source tree",
+    )
+    entries = {}
+    for row in rows:
+        require(isinstance(row, dict), "invalid sweep source tree entry")
+        path = row.get("path")
+        mode = row.get("mode")
+        require(
+            isinstance(path, str)
+            and not {"", ".", ".."}.intersection(path.split("/"))
+            and path not in entries
+            and isinstance(mode, str)
+            and mode in TREE_ENTRY_TYPES
+            and row.get("type") == TREE_ENTRY_TYPES[mode]
+            and digest(row.get("sha")),
+            "invalid sweep source tree entry",
+        )
+        entries[path] = (mode, row["sha"])
+
+    root_modes = {path: mode for path, (mode, _) in entries.items() if "/" not in path}
+    require(
+        root_modes == BOOTSTRAP_ROOT_MODES, "reviewed bootstrap root entries differ"
+    )
+    require(
+        entries.get("tools/ci", (None,))[0] == "040000",
+        "reviewed bootstrap package is not a tree",
+    )
+    for path, sha in SHARED_BOOTSTRAP_BLOBS.items():
+        require(
+            entries.get(path) == ("100644", sha),
+            f"reviewed bootstrap source differs: {path}",
+        )
+    for path in entries:
+        parent, _, name = path.rpartition("/")
+        import_names = BOOTSTRAP_IMPORT_NAMES.get(parent.lower())
+        if import_names is None:
+            continue
+        # The macOS checkout can resolve differently cased names to one entry.
+        require(name.isascii(), f"reviewed bootstrap import path is not ASCII: {path}")
+        folded = name.lower()
+        require(
+            folded != ".gitattributes",
+            f"reviewed bootstrap has unexpected checkout attributes: {path}",
+        )
+        if folded.partition(".")[0] in import_names:
+            require(
+                path == "tools/ci" or path in SHARED_BOOTSTRAP_BLOBS,
+                f"reviewed bootstrap has an unexpected import candidate: {path}",
+            )
+
+
 def verify_success(github, run, attempt):
     blob = github.workflow_content(run.source)
+    sha = blob.get("sha")
     require(
-        blob["type"] == "file" and blob["sha"] == WORKFLOW_BLOB,
+        blob.get("type") == "file" and sha in (WORKFLOW_BLOB, SHARED_WORKFLOW_BLOB),
         "sweep source lacks the reviewed reconciliation contract",
     )
+    if sha == SHARED_WORKFLOW_BLOB:
+        verify_shared_bootstrap(github, run.source)
     jobs = github.attempt_jobs(run.run_id)
     matches = [job for job in jobs if job["name"] == "reconcile"]
     require(len(matches) == 1, "successful sweep lacks one exact reconcile job")
