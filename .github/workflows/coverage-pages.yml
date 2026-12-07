@@ -1,6 +1,8 @@
 name: Publish code coverage
 
 on:
+  pull_request:
+    branches: [trunk]
   workflow_run:
     workflows: [CI]
     types: [completed]
@@ -9,7 +11,7 @@ on:
 permissions: {}
 
 env:
-  SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
   SOURCE_RUN: ${{ github.event.workflow_run.id }}
   SOURCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
   PYTHON_VERSION: '3.13.9'
@@ -19,25 +21,26 @@ jobs:
   measure:
     name: Measure ${{ matrix.component }} coverage
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.workflow_id == 412848571 &&
-      github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'trunk' &&
-      github.event.workflow_run.head_repository.id == github.event.repository.id
+      github.event_name == 'pull_request' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.workflow_id == 412848571 &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'trunk' &&
+       github.event.workflow_run.head_repository.id == github.event.repository.id)
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        component: [core, tooling]
+        component: ${{ fromJSON(github.event_name == 'pull_request' && '["core","tooling","usage"]' || '["core","tooling"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: source
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: ${{ matrix.component == 'tooling' && '0' || '1' }}
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: ${{ matrix.component == 'core' && '1' || '0' }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
@@ -45,6 +48,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: false
       - name: Prepare exact source and branch coverage
+        if: matrix.component != 'usage'
         env:
           COMPONENT: ${{ matrix.component }}
           CHECKED_OUT: ${{ steps.source.outputs.commit }}
@@ -99,14 +103,156 @@ jobs:
           uv run --project packages/aitm-usage --locked python -m coverage combine
           uv run --project packages/aitm-usage --locked python -m coverage json \
             -o "$RUNNER_TEMP/coverage-measurement/coverage.json"
+      - name: Measure the full Usage suite for the pull request
+        if: matrix.component == 'usage'
+        env:
+          CHECKED_OUT: ${{ steps.source.outputs.commit }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/tools/ci
+          AITM_CI_CHILD_EVIDENCE: '1'
+        run: |
+          test "$CHECKED_OUT" = "$SOURCE_SHA"
+          root=$(pwd -P)
+          fixtures=$(mktemp -d /var/tmp/aitm-coverage-fixtures.XXXXXXXX)
+          export UV_PYTHON_INSTALL_DIR="$fixtures/python"
+          out="$RUNNER_TEMP/coverage-measurement"
+          mkdir -p "$out/evidence"
+          export COVERAGE_FILE="$out/.product"
+          cd packages/aitm-usage
+          uv sync --locked --python "$PYTHON_VERSION"
+          uv run --locked python -m tools.ci.product_shards --root "$root" --output "$out" \
+            --fixtures "$fixtures/pytest" --workers 3 --coverage --shard-coverage \
+            --label full tests "$root/tools/ci/tests/test_cli_evidence.py"
+          uv run --locked python - "$out" <<'PYTHON'
+          import json
+          import sys
+          from pathlib import Path
+          from python_gate import collect_child_coverage
+
+          root = Path(sys.argv[1])
+          evidence = json.loads((root / "evidence/pytest.json").read_text(encoding="utf-8"))
+          collect_child_coverage(evidence, root / ".product")
+          PYTHON
+          uv run --locked coverage combine --keep
+          uv run --locked coverage json -o "$out/coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: measured-${{ matrix.component }}-${{ github.event.workflow_run.head_sha }}-a${{ github.run_attempt }}
+          name: measured-${{ matrix.component }}-${{ env.SOURCE_SHA }}-a${{ github.run_attempt }}
           path: ${{ runner.temp }}/coverage-measurement/coverage.json
           if-no-files-found: error
           retention-days: 7
 
+  inventory:
+    name: Collect full test inventory (${{ matrix.host }})
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: linux
+            runner: ubuntu-24.04
+          - host: darwin
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Collect pytest node IDs from the exact pull request tree
+        env:
+          CHECKED_OUT: ${{ steps.source.outputs.commit }}
+          AITM_CI_CHILD_EVIDENCE: '0'
+          AITM_GIT_OBSERVER_CALIBRATION_BINARY: /usr/bin/git
+          AITM_WINDOWS_GIT_CALIBRATION_BINARY: /usr/bin/git
+        run: |
+          test "$CHECKED_OUT" = "$SOURCE_SHA"
+          out="$RUNNER_TEMP/full-test-inventory"
+          mkdir "$out"
+          collect() {
+            local receipt="$1"
+            local package="$2"
+            shift 2
+            AITM_CI_PYTEST_EVIDENCE="$out/$receipt.json" uv run --project "packages/$package" \
+              --locked python -m pytest -q -p tools.ci.pytest_evidence --rootdir . --collect-only "$@"
+          }
+          export PYTHONPATH="$PWD:$PWD/tools/ci:$PWD/packages/aitm-usage/tests"
+          collect product aitm-usage packages/aitm-usage/tests
+          collect ci aitm-usage tools/ci/tests
+          collect board aitm-usage tools/board_sync/tests
+          collect dashboard aitm-usage tools/story_dashboard/tests
+          collect native aitm-usage packages/aitm-usage/native-tests
+          collect boundary aitm-usage packages/aitm-usage/windows-tests tools/ci/file-lint/tests \
+            tools/ci/tests/fixtures/git_observer_calibration.py \
+            tools/ci/tests/fixtures/macos_git_observer_calibration.py \
+            tools/ci/tests/fixtures/windows_git_calibration.py
+          export PYTHONPATH="$PWD"
+          collect core aitm-core -c packages/aitm-core/pyproject.toml packages/aitm-core/tests
+          collect core-tooling aitm-core packages/aitm-core/tests_tooling
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-inventory-${{ matrix.host }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full-test-inventory
+          if-no-files-found: error
+          retention-days: 7
+
+  suite-regression:
+    name: Integration cap and #1045 coverage floor
+    if: always() && !cancelled() && github.event_name == 'pull_request'
+    needs: [measure, inventory]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful measurement and inventory
+        if: needs.measure.result != 'success' || needs.inventory.result != 'success'
+        run: |
+          echo 'Full test inventory or coverage measurement failed.'
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: source
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*-a${{ github.run_attempt }}'
+          path: ${{ runner.temp }}/suite-regression
+          digest-mismatch: error
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - name: Enforce exact integration and per-file coverage thresholds
+        env:
+          CHECKED_OUT: ${{ steps.source.outputs.commit }}
+        shell: bash
+        run: |
+          test "$CHECKED_OUT" = "$SOURCE_SHA"
+          inputs="$RUNNER_TEMP/suite-regression"
+          git ls-files -z > "$inputs/inventory"
+          uv run --no-project --python "$PYTHON_VERSION" python -m tools.ci.suite_regression \
+            --inventory "$inputs/inventory" --targets tools/ci/coverage_1045_targets.csv \
+            --catalog tools/ci/category_sweep_catalog.tsv \
+            --core-tooling tools/ci/core_tooling_categories.tsv \
+            --collections "$inputs" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --core "$inputs/measured-core-$SOURCE_SHA-a$GITHUB_RUN_ATTEMPT/coverage.json" \
+            --usage "$inputs/measured-usage-$SOURCE_SHA-a$GITHUB_RUN_ATTEMPT/coverage.json" \
+            --tooling "$inputs/measured-tooling-$SOURCE_SHA-a$GITHUB_RUN_ATTEMPT/coverage.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
   build:
+    if: github.event_name == 'workflow_run'
     name: Build and archive the HTML coverage report
     needs: measure
     permissions:
