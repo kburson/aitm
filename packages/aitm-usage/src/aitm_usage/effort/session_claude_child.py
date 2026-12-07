@@ -5,7 +5,7 @@ from uuid import UUID
 
 from ..types import Availability
 from .adapters.claude import ClaudeAdapter
-from .capture import Observation, recover
+from .capture import ExactReference, Observation, _checked_observation, recover
 from .receipts import Enrollment, Role
 from .session import _MODELS, RateEvidence, SessionStore
 from .store import Disposition, EffortError
@@ -35,7 +35,12 @@ def expect_claude_child(
         child = store._expect(
             db, session, attempt, Role.WORKER, reference, parent=parent
         ).enrollment
-        if child.parent_attempt_id != parent:
+        if (
+            child.role is not Role.WORKER
+            or child.parent_attempt_id != parent
+            or (child.story, child.epic) != (owner.story, owner.epic)
+            or child.project_id != owner.project_id
+        ):
             raise EffortError("Claude child dispatch must share its owner's story")
         old = db.execute(
             "SELECT parent FROM session_parent_links WHERE child=?", (str(attempt),)
@@ -59,8 +64,9 @@ def recover_claude_parent(
 
     Only the live result proves the parent-plus-child aggregate, so a
     transcript-only replay of such a parent is partial. When the store already
-    holds the complete live revision with the same counts, that replay is the
-    same observation and is not offered as a competing revision.
+    holds the complete live revision, the replay is the same observation only
+    if the current child evidence proves exactly that revision's digest; any
+    other replay returns None and is not offered as a competing revision.
     """
     expected = store.expected(session, attempt)
     if expected.native is None or expected.native.surface not in _PARENT_SURFACES:
@@ -78,15 +84,18 @@ def recover_claude_parent(
         return None
     with store._transaction() as db:
         effective = store._effective(db, candidate.observation_id)
-    if (
-        effective is not None
-        and effective.digest != candidate.digest
-        and effective.attempt_id == candidate.attempt_id
-        and effective.tokens == candidate.tokens
-        and effective.coverage is Availability.COMPLETE
-        and candidate.coverage is Availability.PARTIAL
-    ):
-        return Disposition.REPLAYED
+    if effective is not None and effective.coverage is Availability.COMPLETE:
+        if (
+            effective.digest != candidate.digest
+            and effective.attempt_id == candidate.attempt_id
+            and effective.tokens == candidate.tokens
+            and candidate.coverage is Availability.PARTIAL
+            and adapter.parent_proof(expected.native, evidence)
+            == effective.source_sha256
+        ):
+            return Disposition.REPLAYED
+        if effective.digest != candidate.digest:
+            return None
     return _settle(store, session, observation)
 
 
@@ -112,13 +121,15 @@ def settle_claude_child(
     launch: str,
     adapter: ClaudeAdapter,
     parent_evidence: bytes,
-) -> int:
+) -> Disposition | None:
     """Bind and settle a child only from its exact parent turn's native lineage.
 
-    Returns 3 and leaves the child pending when the parent turn has no single
-    completed foreground child, so missing or ambiguous lineage stays an
-    explicit coverage gap rather than a guess. A bound child is revalidated
-    against the same lineage on every replay.
+    Returns None and leaves the child pending when the parent turn has no
+    single completed foreground child, or when the parent's settled complete
+    revision is not the one this child's evidence proves, so missing or
+    ambiguous lineage stays an explicit coverage gap rather than a guess. A
+    bound child is revalidated against the same lineage on every replay, and
+    the store's disposition is returned unchanged.
     """
     expected = store.expected(session, attempt)
     enrollment = expected.enrollment
@@ -142,14 +153,29 @@ def settle_claude_child(
     _require(adapter, enrollment)
     turns = adapter.child_turns(native, parent_evidence)
     if len(turns) != 1:
-        return 3
+        return None
     (turn,) = turns
     if expected.native is None:
         for other in store.status(session):
             if other != attempt and store.expected(session, other).native == turn:
-                return 3
+                return None
         store.bind(session, attempt, reference, turn)
     elif expected.native != turn:
         raise EffortError("Claude child binding no longer matches its parent lineage")
-    observation = store.recover(session, attempt, adapter, parent_evidence)
-    return 0 if observation.receipt is not None else 3
+    found, proof = adapter.recover_child(
+        ExactReference(enrollment, turn, parent_evidence)
+    )
+    observation = _checked_observation(found, enrollment, turn)
+    if observation.receipt is None or proof is None:
+        return None
+    # Publish the child only from the bytes that proved the parent's settled
+    # complete aggregate; any other child evidence stays a coverage gap.
+    with store._transaction() as db:
+        settled = store._effective(db, native.identity)
+    if (
+        settled is None
+        or settled.coverage is not Availability.COMPLETE
+        or settled.source_sha256 != proof
+    ):
+        return None
+    return _settle(store, session, observation)

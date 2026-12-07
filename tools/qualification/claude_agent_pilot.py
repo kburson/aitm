@@ -48,26 +48,37 @@ _MAX_BYTES = 8 << 20
 class _Transcripts:
     """Resolve the one parent transcript and its child under a pinned root.
 
-    Every directory and file below the root is opened without following
-    symbolic links, must be the expected kind, and is read within the
+    The root is opened once, and discovery and every later open go through
+    that one descriptor. Every directory and file below it is opened without
+    following symbolic links, a leaf open never blocks on a special file, its
+    kind is checked on the opened descriptor, and it is read within the
     adapter's byte limit.
     """
 
     def __init__(self, root: Path, session: str) -> None:
-        self.root = root
         self.session = session
-        matches = [
-            entry.name
-            for entry in os.scandir(root)
-            if entry.is_dir(follow_symlinks=False)
-            and os.path.lexists(root / entry.name / f"{session}.jsonl")
-        ]
+        self.root = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        matches = []
+        with os.scandir(self.root) as entries:
+            for entry in entries:
+                if not entry.is_dir(follow_symlinks=False):
+                    continue
+                try:
+                    os.stat(
+                        f"{entry.name}/{session}.jsonl",
+                        dir_fd=self.root,
+                        follow_symlinks=False,
+                    )
+                except FileNotFoundError:
+                    continue
+                matches.append(entry.name)
         if len(matches) != 1:
+            os.close(self.root)
             raise SystemExit(f"expected one parent transcript, found {len(matches)}")
         self.project = matches[0]
 
     def _open(self, *parts: str):
-        directory = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        directory = os.dup(self.root)
         try:
             for part in parts[:-1]:
                 inner = os.open(
@@ -76,13 +87,16 @@ class _Transcripts:
                 os.close(directory)
                 directory = inner
             descriptor = os.open(
-                parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory
+                parts[-1],
+                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                dir_fd=directory,
             )
         finally:
             os.close(directory)
         if not stat.S_ISREG(os.fstat(descriptor).st_mode):
             os.close(descriptor)
             raise OSError("expected a regular transcript file")
+        os.set_blocking(descriptor, True)
         return os.fdopen(descriptor, "rb")
 
     def open_parent(self, _session: str):
@@ -138,15 +152,21 @@ def _effective(published: list[dict]) -> list[dict]:
 
 
 def _qualified(store, args, effective: list[dict]) -> bool:
-    """Both receipts are complete, completed and on the parent's dispatch story."""
+    """Both receipts are complete, completed and on the parent's dispatch story.
+
+    The story's own coverage view must also see both attempts as observed, so
+    a disputed revision never passes.
+    """
     story = store.expected(args.pilot_session, args.parent).enrollment.story
     roles = sorted((item["role"], item["surface"]) for item in effective)
+    states, _ = store.coverage_snapshot([args.pilot_session], story)
     return (
         roles == [("orchestrator", "print"), ("worker", "agent")]
         and all(item["story"] == story for item in effective)
         and all(item["coverage"] == "complete" for item in effective)
         and all(item["outcome"] == "completed" for item in effective)
         and set(store.status(args.pilot_session).values()) == {"observed"}
+        and states == {args.parent: "observed", args.child: "observed"}
     )
 
 
@@ -259,7 +279,7 @@ def run(args) -> int:
     if observation.receipt is None:
         return 3
     transcripts = _Transcripts(_root(args.projects_root), args.claude_session)
-    code = settle_claude_child(
+    child = settle_claude_child(
         store,
         args.pilot_session,
         args.child,
@@ -268,12 +288,17 @@ def run(args) -> int:
         transcripts.parent_bytes(),
     )
     summary = _summary(store, args)
-    print(json.dumps({"child": code, **summary}, indent=2))
-    return code or (0 if summary["qualified"] else 4)
+    summary["child"] = None if child is None else child.value
+    print(json.dumps(summary, indent=2))
+    ok = child is Disposition.INSERTED and summary["qualified"]
+    return 0 if ok else 4
 
 
 def recover(args) -> int:
     before = _store(args)
+    dispatch = before.expected(args.pilot_session, args.parent).enrollment.story
+    if args.switch_story == dispatch:
+        raise SystemExit("--switch-story must differ from the dispatch story")
     before.select(
         args.pilot_session, args.switch_story, before.remote(), epic=args.epic
     )
@@ -288,7 +313,7 @@ def recover(args) -> int:
         _adapter(store, args, args.parent, transcripts),
         evidence,
     )
-    code = settle_claude_child(
+    child = settle_claude_child(
         store,
         args.pilot_session,
         args.child,
@@ -298,10 +323,11 @@ def recover(args) -> int:
     )
     summary = _summary(store, args)
     summary["parent"] = None if parent is None else parent.value
+    summary["child"] = None if child is None else child.value
     summary["replay_unchanged"] = store.public_receipts(args.pilot_session) == first
-    print(json.dumps({"child": code, **summary}, indent=2))
+    print(json.dumps(summary, indent=2))
     ok = (
-        code == 0
+        child is Disposition.REPLAYED
         and parent is Disposition.REPLAYED
         and summary["replay_unchanged"]
         and summary["qualified"]

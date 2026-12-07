@@ -215,7 +215,13 @@ def aggregate(*, extra_output=0):
     }
 
 
-def stream(*, model_usage=None, child_request="req_child_read"):
+def stream(
+    *,
+    model_usage=None,
+    child_request="req_child_read",
+    child_agent=AGENT,
+    child_uuid=CHILD_CALL,
+):
     def streamed(row, parent_tool=None, **extra):
         # Streamed usage is a snapshot; only the retained transcript is final.
         message = {**row["message"], "stop_reason": None}
@@ -232,7 +238,7 @@ def stream(*, model_usage=None, child_request="req_child_read"):
 
     parent = parent_rows()
     child = child_rows()
-    child_answer = {**child[2], "requestId": child_request}
+    child_answer = {**child[2], "requestId": child_request, "uuid": child_uuid}
     return lines(
         {
             "type": "system",
@@ -242,7 +248,7 @@ def stream(*, model_usage=None, child_request="req_child_read"):
         },
         streamed(parent[2]),
         {"type": "system", "subtype": "task_started", "session_id": SESSION},
-        streamed(child_answer, TOOL, agent_id=AGENT),
+        streamed(child_answer, TOOL, agent_id=child_agent),
         {
             "type": "user",
             "session_id": SESSION,
@@ -421,7 +427,7 @@ def test_missing_or_ambiguous_child_keeps_an_explicit_coverage_gap(variant):
     assert live.receipt.digest == observed.receipt.digest
 
     worker = adapter(parent, child, CHILD_ENROLLMENT)
-    child_turn = worker.child_turn(AGENT)
+    child_turn = worker.child_turn(PROMPT, AGENT)
     recovered = exact(worker, child_turn, parent)
     assert recovered.receipt is None
     if variant in ("background", "failed", "unresolved"):
@@ -432,7 +438,7 @@ def test_child_recovery_refuses_wrong_parent_turn_and_unknown_agent():
     parent, child = lines(*parent_rows()), lines(*child_rows())
     worker = adapter(parent, child, CHILD_ENROLLMENT)
     assert (
-        exact(worker, worker.child_turn("a0unknown"), parent).gap
+        exact(worker, worker.child_turn(PROMPT, "a0unknown"), parent).gap
         is CaptureGap.WRONG_TURN
     )
     owner = adapter(parent, child)
@@ -465,7 +471,7 @@ def test_duplicate_child_agent_or_request_collision_is_refused():
     assert (
         exact(
             adapter(parent, lines(*child), CHILD_ENROLLMENT),
-            adapter(parent, None).child_turn(AGENT),
+            adapter(parent, None).child_turn(PROMPT, AGENT),
             parent,
         ).gap
         is CaptureGap.WRONG_TURN
@@ -539,7 +545,7 @@ def test_supervised_parent_and_child_keep_dispatch_story_across_restart(tmp_path
         settle_claude_child(
             reopened, session, worker, "child-launch", claude(child_enrollment), parent
         )
-        == 0
+        is Disposition.INSERTED
     )
     first = reopened.public_receipts(session)
     # Identical replay adds neither receipts nor usage.
@@ -547,7 +553,7 @@ def test_supervised_parent_and_child_keep_dispatch_story_across_restart(tmp_path
         settle_claude_child(
             reopened, session, worker, "child-launch", claude(child_enrollment), parent
         )
-        == 0
+        is Disposition.REPLAYED
     )
     # A transcript-only replay cannot weaken or dispute the live revision.
     assert (
@@ -598,7 +604,7 @@ def test_child_settlement_leaves_ambiguous_lineage_pending(tmp_path):
         settle_claude_child(
             store, session, worker, "child-launch", claude(worker), parent
         )
-        == 3
+        is None
     )
     assert store.status(session)[worker] == "pending-binding"
     with pytest.raises(EffortError, match="enrolled owner"):
@@ -663,7 +669,10 @@ def test_more_than_one_child_is_outside_the_qualified_route():
     assert owner.child_turns(turn, data) == ()
     assert exact(owner, turn, data).receipt.coverage is Availability.PARTIAL
     worker = adapter(data, lines(*child_rows()), CHILD_ENROLLMENT)
-    assert exact(worker, worker.child_turn(AGENT), data).gap is CaptureGap.WRONG_TURN
+    assert (
+        exact(worker, worker.child_turn(PROMPT, AGENT), data).gap
+        is CaptureGap.WRONG_TURN
+    )
 
 
 def test_partial_live_parent_replays_without_a_revision_conflict(tmp_path):
@@ -725,3 +734,215 @@ def test_refused_dispatch_after_a_story_switch_leaves_no_enrollment(tmp_path):
     with pytest.raises(EffortError, match="not enrolled"):
         store.expected(session, worker)
     assert worker not in store.status(session)
+
+
+OTHER_PROMPT = str(UUID(int=0x490))
+
+
+def other_turn(*, agent=None, request="req_other_turn", message="msg_other_turn"):
+    """A later parent turn in the same session, optionally reusing child names."""
+    rows = [
+        {
+            **base(str(UUID(int=0x491)), FINAL, "user", 20),
+            "promptId": OTHER_PROMPT,
+            "turnPromptId": OTHER_PROMPT,
+        },
+        answer(
+            str(UUID(int=0x492)),
+            str(UUID(int=0x491)),
+            request,
+            message,
+            PARENT_FINAL,
+            "end_turn",
+            21,
+        ),
+    ]
+    if agent is not None:
+        rows.append(
+            {
+                **base(str(UUID(int=0x493)), str(UUID(int=0x492)), "user", 22),
+                "promptId": OTHER_PROMPT,
+                "toolUseResult": {"status": "completed", "agentId": agent},
+            }
+        )
+    return rows
+
+
+def test_child_turn_is_bound_to_its_parent_prompt():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    worker = adapter(parent, child, CHILD_ENROLLMENT)
+    assert worker.child_turn(PROMPT, AGENT) != worker.child_turn(OTHER_PROMPT, AGENT)
+    observed = exact(worker, worker.child_turn(OTHER_PROMPT, AGENT), parent)
+    assert observed.gap is CaptureGap.WRONG_TURN
+
+
+def test_an_agent_reported_by_another_turn_is_ambiguous_lineage():
+    data = lines(*parent_rows(), *other_turn(agent=AGENT))
+    owner = adapter(data, lines(*child_rows()))
+    turn = owner.native_turn(PROMPT, surface="print")
+    assert owner.child_turns(turn, data) == ()
+    assert exact(owner, turn, data).receipt.coverage is Availability.PARTIAL
+    worker = adapter(data, lines(*child_rows()), CHILD_ENROLLMENT)
+    assert exact(worker, worker.child_turn(PROMPT, AGENT), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
+
+
+@pytest.mark.parametrize("field", ["request", "message"])
+def test_child_request_owned_by_another_parent_turn_is_refused(field):
+    names = {"request": "req_child_done"} if field == "request" else {}
+    if field == "message":
+        names["message"] = "msg_child_done"
+    data = lines(*parent_rows(), *other_turn(**names))
+    worker = adapter(data, lines(*child_rows()), CHILD_ENROLLMENT)
+    assert exact(worker, worker.child_turn(PROMPT, AGENT), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
+    owner = adapter(data, lines(*child_rows()))
+    turn = owner.native_turn(PROMPT, surface="print")
+    assert exact(owner, turn, data).receipt.coverage is Availability.PARTIAL
+
+
+@pytest.mark.parametrize("variant", ["agent", "uuid"])
+def test_streamed_child_row_must_be_a_retained_row_of_the_named_child(variant):
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    kwargs = (
+        {"child_agent": "a0other"}
+        if variant == "agent"
+        else {"child_uuid": str(UUID(int=0x997))}
+    )
+    observed = observe(adapter(parent, child), stream(**kwargs))
+    assert observed.gap is CaptureGap.WRONG_TURN
+
+
+def test_malformed_lineage_types_are_gaps_not_errors():
+    rows = parent_rows()
+    rows[4]["message"]["content"][0]["tool_use_id"] = [TOOL]
+    data = lines(*rows)
+    owner = adapter(data, lines(*child_rows()))
+    turn = owner.native_turn(PROMPT, surface="print")
+    assert exact(owner, turn, data).gap is CaptureGap.MALFORMED
+    assert owner.child_turns(turn, data) == ()
+    assert owner.parent_proof(turn, data) is None
+
+    parent = lines(*parent_rows())
+    rows = child_rows()
+    rows[2]["parentUuid"] = [CHILD_PROMPT]
+    worker = adapter(parent, lines(*rows), CHILD_ENROLLMENT)
+    assert exact(worker, worker.child_turn(PROMPT, AGENT), parent).receipt is None
+    live = observe(adapter(parent, lines(*rows)), stream())
+    assert live.receipt.coverage is Availability.PARTIAL
+
+
+def _pair(tmp_path):
+    """A dispatched owner bound to its turn and its enrolled child."""
+    from aitm_usage.effort.session_claude_child import expect_claude_child
+
+    session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
+    store = _session(tmp_path)
+    store.select(session, 467, "https://example.invalid/planning.git", epic=297)
+    launch = store.reference("launch", "parent-launch")
+    store.expect(session, owner, Role.ORCHESTRATOR, launch)
+    expect_claude_child(store, session, worker, owner, "child-launch")
+
+    def claude(attempt, parent, child):
+        return ClaudeAdapter(
+            store.expected(session, attempt).enrollment,
+            store.reference("claude-account", "fixture"),
+            store.reference,
+            SESSION,
+            open_transcript=lambda _: BytesIO(parent),
+            open_child=lambda _, agent: BytesIO(child),
+            scope=UsageScope.BOUNDED,
+        )
+
+    turn = claude(owner, b"", b"").native_turn(PROMPT, surface="print")
+    store.bind(session, owner, launch, turn)
+    return store, session, owner, worker, claude
+
+
+def test_child_publishes_only_from_the_bytes_that_proved_the_parent(tmp_path):
+    from aitm_usage.effort.session_claude_child import (
+        recover_claude_parent,
+        settle_claude_child,
+    )
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    live = observe(claude(owner, parent, child), stream())
+    assert live.receipt.coverage is Availability.COMPLETE
+    store._settle_capture(session, live)
+    before = store.public_receipts(session)
+
+    # Same counts, different child bytes: not the evidence that settled the parent.
+    rows = child_rows()
+    rows[4]["timestamp"] = "2026-12-07T12:00:07Z"
+    changed = lines(*rows)
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, changed),
+            parent,
+        )
+        is None
+    )
+    assert store.status(session)[worker] == "pending-evidence"
+    assert (
+        recover_claude_parent(
+            store, session, owner, claude(owner, parent, changed), parent
+        )
+        is None
+    )
+    assert store.public_receipts(session) == before
+
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, child),
+            parent,
+        ).value
+        == "inserted"
+    )
+
+
+def test_child_is_not_published_beside_a_partial_parent(tmp_path):
+    from aitm_usage.effort.session_claude_child import settle_claude_child
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    partial = observe(claude(owner, parent, b""), stream())
+    assert partial.receipt.coverage is Availability.PARTIAL
+    store._settle_capture(session, partial)
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, child),
+            parent,
+        )
+        is None
+    )
+    assert store.status(session)[worker] == "pending-evidence"
+
+
+def test_dispatch_refuses_a_child_already_enrolled_elsewhere(tmp_path):
+    from aitm_usage.effort.session_claude_child import expect_claude_child
+
+    session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
+    store = _session(tmp_path)
+    remote = "https://example.invalid/planning.git"
+    store.select(session, 468, remote)
+    store.expect(session, worker, Role.WORKER, store.reference("launch", "c"))
+    store.select(session, 467, remote)
+    store.expect(session, owner, Role.ORCHESTRATOR, store.reference("launch", "p"))
+    with pytest.raises(EffortError):
+        expect_claude_child(store, session, worker, owner, "c")
+    assert store.expected(session, worker).enrollment.story == 468

@@ -4153,6 +4153,16 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_a_second_result_for_
 packages/aitm-usage/tests/test_effort_claude_child.py::test_more_than_one_child_is_outside_the_qualified_route	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_partial_live_parent_replays_without_a_revision_conflict	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_refused_dispatch_after_a_story_switch_leaves_no_enrollment	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_child_turn_is_bound_to_its_parent_prompt	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_an_agent_reported_by_another_turn_is_ambiguous_lineage	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_child_request_owned_by_another_parent_turn_is_refused[request]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_child_request_owned_by_another_parent_turn_is_refused[message]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_streamed_child_row_must_be_a_retained_row_of_the_named_child[agent]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_streamed_child_row_must_be_a_retained_row_of_the_named_child[uuid]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_malformed_lineage_types_are_gaps_not_errors	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_child_publishes_only_from_the_bytes_that_proved_the_parent	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_child_is_not_published_beside_a_partial_parent	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_dispatch_refuses_a_child_already_enrolled_elsewhere	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes
