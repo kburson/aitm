@@ -35,6 +35,7 @@ _RESUME_PROMPT = "Read fixture.txt again and reply with only its third word."
 _FRESH_LAUNCH = "claude-cli-pilot-fresh"
 _RESUME_LAUNCH = "claude-cli-pilot-resume"
 _CASES = ("fresh", "resume")
+_ORDER = {case: index for index, case in enumerate(_CASES)}
 
 
 def _host() -> dict:
@@ -173,21 +174,25 @@ def _summary(store, args, evidence: bytes | None) -> dict:
             for a, s in store.status(args.pilot_session).items()
         },
         "receipts_sha256": sha256(b"".join(receipts)).hexdigest(),
-        "receipts": [
-            {
-                "case": names.get(item["attempt"], "other"),
-                "story": item["story"],
-                "role": item["role"],
-                "surface": item["surface"],
-                "version": item["version"],
-                "coverage": item["coverage"],
-                "outcome": item["outcome"],
-                "model": item["model"],
-                "tokens": item["tokens"],
-                "revision": item["revision"],
-            }
-            for item in published
-        ],
+        # Store order follows opaque observation digests; report case order.
+        "receipts": sorted(
+            (
+                {
+                    "case": names.get(item["attempt"], "other"),
+                    "story": item["story"],
+                    "role": item["role"],
+                    "surface": item["surface"],
+                    "version": item["version"],
+                    "coverage": item["coverage"],
+                    "outcome": item["outcome"],
+                    "model": item["model"],
+                    "tokens": item["tokens"],
+                    "revision": item["revision"],
+                }
+                for item in published
+            ),
+            key=lambda r: (_ORDER.get(r["case"], len(_ORDER)), r["revision"]),
+        ),
         "transcript_tally": tally,
         "tally_matches": bool(matches),
         "story_total_tokens": sum(i["tokens"]["total_tokens"] for i in effective),
