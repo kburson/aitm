@@ -560,3 +560,30 @@ def test_child_settlement_leaves_ambiguous_lineage_pending(tmp_path):
     assert store.status(session)[worker] == "pending-binding"
     with pytest.raises(EffortError, match="enrolled owner"):
         expect_claude_child(store, session, UUID(int=9), worker, "nested")
+
+
+def test_startup_hook_rows_before_init_are_accepted_for_the_same_session():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    hook = {"type": "system", "subtype": "hook_started", "session_id": SESSION}
+    answer_row = {**hook, "subtype": "hook_response", "outcome": "success"}
+    hooked = lines(hook, answer_row) + stream()
+    assert observe(adapter(parent, child), hooked) == observe(
+        adapter(parent, child), stream()
+    )
+    foreign = lines({**hook, "session_id": str(UUID(int=0x999))}) + stream()
+    assert observe(adapter(parent, child), foreign).gap is CaptureGap.WRONG_TURN
+    only_hooks = lines(hook)
+    assert observe(adapter(parent, child), only_hooks).gap is (
+        CaptureGap.UNEXPECTED_HARNESS
+    )
+
+
+def test_closing_task_summary_after_the_result_is_accepted():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    summary = {"type": "system", "subtype": "task_summary", "session_id": SESSION}
+    closed = stream() + lines(summary)
+    assert observe(adapter(parent, child), closed) == observe(
+        adapter(parent, child), stream()
+    )
+    late = stream() + lines({"type": "assistant", "session_id": SESSION})
+    assert observe(adapter(parent, child), late).gap is CaptureGap.MALFORMED

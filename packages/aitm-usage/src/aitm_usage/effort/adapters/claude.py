@@ -31,6 +31,8 @@ _VERSION = "2.1.331"
 _ENTRYPOINTS = {"print": "sdk-cli", "cli": "cli"}
 _INTERRUPTION = [{"type": "text", "text": "[Request interrupted by user]"}]
 _AGENT_SURFACE = "agent"
+_STARTUP_HOOKS = {("system", "hook_started"), ("system", "hook_response")}
+_AFTER_RESULT = {("system", "task_summary"), *_STARTUP_HOOKS}
 # A resumed, background, isolated or team Agent call is not a foreground child.
 _NOT_FOREGROUND = ("resume", "isolation", "team_name")
 
@@ -774,6 +776,11 @@ class ClaudeAdapter:
                 raise _Invalid(CaptureGap.MISSING)
             rows = _rows(event.stdout)
             _, init = next(rows)
+            # Configured SessionStart hooks report before init on 2.1.331.
+            while (init.get("type"), init.get("subtype")) in _STARTUP_HOOKS:
+                if init.get("session_id") != self.session:
+                    raise _Invalid(CaptureGap.WRONG_TURN)
+                _, init = next(rows, (b"", {}))
             if (
                 init.get("type"),
                 init.get("subtype"),
@@ -792,9 +799,13 @@ class ClaudeAdapter:
             for line, row in rows:
                 if row.get("session_id") != self.session:
                     raise _Invalid(CaptureGap.WRONG_TURN)
-                if terminal is not None:
-                    raise _Invalid()
                 kind = row.get("type")
+                if terminal is not None:
+                    # 2.1.331 may report a closing task summary after the result;
+                    # no conversational row may follow it.
+                    if (kind, row.get("subtype")) not in _AFTER_RESULT:
+                        raise _Invalid()
+                    continue
                 if kind == "result":
                     terminal = (line, row)
                 if kind in ("assistant", "user"):
