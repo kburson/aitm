@@ -15,7 +15,13 @@ import pytest
 
 from aitm_usage.effort import Enrollment, Outcome, Role
 from aitm_usage.effort.adapters.claude import ClaudeAdapter
-from aitm_usage.effort.capture import CaptureEvent, CaptureGap, recover
+from aitm_usage.effort.capture import (
+    CaptureEvent,
+    CaptureGap,
+    ExactReference,
+    _checked_observation,
+    recover,
+)
 from aitm_usage.effort.receipts import UsageScope
 from aitm_usage.effort.store import EffortError
 from aitm_usage.types import Availability, SourceRef, TokenCounts
@@ -294,6 +300,12 @@ def observe(claude, stdout):
 
 
 def exact(claude, turn, evidence):
+    if turn.surface == "agent":
+        # A child recovers only with the parent proof from the same bytes.
+        found, _ = claude.recover_child(
+            ExactReference(claude.enrollment, turn, evidence)
+        )
+        return _checked_observation(found, claude.enrollment, turn)
     return recover(
         claude,
         enrollment=claude.enrollment,
@@ -889,7 +901,7 @@ def test_child_publishes_only_from_the_bytes_that_proved_the_parent(tmp_path):
         )
         is None
     )
-    assert store.status(session)[worker] == "pending-evidence"
+    assert store.status(session)[worker] == "pending-binding"
     assert (
         recover_claude_parent(
             store, session, owner, claude(owner, parent, changed), parent
@@ -930,7 +942,7 @@ def test_child_is_not_published_beside_a_partial_parent(tmp_path):
         )
         is None
     )
-    assert store.status(session)[worker] == "pending-evidence"
+    assert store.status(session)[worker] == "pending-binding"
 
 
 def test_dispatch_refuses_a_child_already_enrolled_elsewhere(tmp_path):
@@ -946,3 +958,59 @@ def test_dispatch_refuses_a_child_already_enrolled_elsewhere(tmp_path):
     with pytest.raises(EffortError):
         expect_claude_child(store, session, worker, owner, "c")
     assert store.expected(session, worker).enrollment.story == 468
+
+
+def test_every_retained_child_row_is_part_of_the_parent_proof():
+    parent = lines(*parent_rows())
+    rows = child_rows()
+    moved = str(UUID(int=0x996))
+    rows[3]["uuid"], rows[4]["parentUuid"] = moved, moved
+    worker = adapter(parent, lines(*child_rows()), CHILD_ENROLLMENT)
+    other = adapter(parent, lines(*rows), CHILD_ENROLLMENT)
+    turn = worker.child_turn(PROMPT, AGENT)
+    first = worker.recover_child(ExactReference(CHILD_ENROLLMENT, turn, parent))
+    second = other.recover_child(ExactReference(CHILD_ENROLLMENT, turn, parent))
+    assert first[0].receipt.tokens == second[0].receipt.tokens
+    assert first[1] != second[1]
+
+
+def test_generic_recovery_never_publishes_a_child(tmp_path):
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    live = observe(claude(owner, parent, child), stream())
+    store._settle_capture(session, live)
+    before = store.public_receipts(session)
+    child_adapter = claude(worker, parent, child)
+    turn = child_adapter.child_turn(PROMPT, AGENT)
+    assert exact_generic(child_adapter, turn, parent).gap is (
+        CaptureGap.UNEXPECTED_HARNESS
+    )
+    store.bind(session, worker, store.reference("launch", "child-launch"), turn)
+    assert store.recover(session, worker, child_adapter, parent).receipt is None
+    assert store.public_receipts(session) == before
+
+
+def exact_generic(claude, turn, evidence):
+    return recover(
+        claude,
+        enrollment=claude.enrollment,
+        expected_turn=turn,
+        evidence=BytesIO(evidence),
+    )
+
+
+def test_an_unrelated_earlier_turn_does_not_block_child_recovery():
+    earlier = [
+        {
+            **base(str(UUID(int=0x4A1)), None, "user", 0),
+            "version": "2.1.330",
+            "promptId": OTHER_PROMPT,
+            "turnPromptId": OTHER_PROMPT,
+        }
+    ]
+    rows = parent_rows()
+    data = lines(rows[0], *earlier, *rows[1:])
+    worker = adapter(data, lines(*child_rows()), CHILD_ENROLLMENT)
+    observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
+    assert observed.gap is None
+    assert observed.receipt.coverage is Availability.COMPLETE

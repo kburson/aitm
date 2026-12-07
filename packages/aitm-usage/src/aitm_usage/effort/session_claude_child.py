@@ -155,27 +155,38 @@ def settle_claude_child(
     if len(turns) != 1:
         return None
     (turn,) = turns
-    if expected.native is None:
-        for other in store.status(session):
-            if other != attempt and store.expected(session, other).native == turn:
-                return None
-        store.bind(session, attempt, reference, turn)
-    elif expected.native != turn:
+    if expected.native is not None and expected.native != turn:
         raise EffortError("Claude child binding no longer matches its parent lineage")
     found, proof = adapter.recover_child(
         ExactReference(enrollment, turn, parent_evidence)
     )
     observation = _checked_observation(found, enrollment, turn)
-    if observation.receipt is None or proof is None:
+    receipt = observation.receipt
+    if receipt is None or proof is None:
         return None
-    # Publish the child only from the bytes that proved the parent's settled
-    # complete aggregate; any other child evidence stays a coverage gap.
-    with store._transaction() as db:
+    rates = None
+    if observation.model in _MODELS[receipt.turn.provider]:
+        rates = RateEvidence(observation.model, observation.request_usage)
+    # Check the proof, bind and settle in one transaction: evidence that does
+    # not prove the parent's settled complete revision binds nothing.
+    with store._transaction(write=True) as db:
+        current = store._expected(db, session, attempt)
         settled = store._effective(db, native.identity)
-    if (
-        settled is None
-        or settled.coverage is not Availability.COMPLETE
-        or settled.source_sha256 != proof
-    ):
-        return None
-    return _settle(store, session, observation)
+        if (
+            settled is None
+            or settled.coverage is not Availability.COMPLETE
+            or settled.source_sha256 != proof
+        ):
+            return None
+        if current.native is None:
+            if db.execute(
+                "SELECT 1 FROM session_expectations WHERE observation=?",
+                (turn.identity,),
+            ).fetchone():
+                return None
+            store._bind(db, current, reference, turn)
+        elif current.native != turn:
+            raise EffortError(
+                "Claude child binding no longer matches its parent lineage"
+            )
+        return store._accept(db, session, receipt, rates)

@@ -57,7 +57,9 @@ class _Transcripts:
 
     def __init__(self, root: Path, session: str) -> None:
         self.session = session
-        self.root = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        # The caller passes an already resolved root, so its final component
+        # is not followed either.
+        self.root = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         matches = []
         with os.scandir(self.root) as entries:
             for entry in entries:
@@ -278,7 +280,10 @@ def run(args) -> int:
     )
     if observation.receipt is None:
         return 3
-    transcripts = _Transcripts(_root(args.projects_root), args.claude_session)
+    # Settle the child through the same pinned root the parent capture used.
+    if "t" not in holder:
+        holder["t"] = _Transcripts(_root(args.projects_root), args.claude_session)
+    transcripts = holder["t"]
     child = settle_claude_child(
         store,
         args.pilot_session,
@@ -289,9 +294,10 @@ def run(args) -> int:
     )
     summary = _summary(store, args)
     summary["child"] = None if child is None else child.value
+    # Qualified only when this settlement itself succeeded.
+    summary["qualified"] = child is Disposition.INSERTED and summary["qualified"]
     print(json.dumps(summary, indent=2))
-    ok = child is Disposition.INSERTED and summary["qualified"]
-    return 0 if ok else 4
+    return 0 if summary["qualified"] else 4
 
 
 def recover(args) -> int:
@@ -325,14 +331,15 @@ def recover(args) -> int:
     summary["parent"] = None if parent is None else parent.value
     summary["child"] = None if child is None else child.value
     summary["replay_unchanged"] = store.public_receipts(args.pilot_session) == first
-    print(json.dumps(summary, indent=2))
-    ok = (
+    # Qualified only when both replays themselves succeeded unchanged.
+    summary["qualified"] = (
         child is Disposition.REPLAYED
         and parent is Disposition.REPLAYED
         and summary["replay_unchanged"]
         and summary["qualified"]
     )
-    return 0 if ok else 4
+    print(json.dumps(summary, indent=2))
+    return 0 if summary["qualified"] else 4
 
 
 def main(argv=None) -> int:

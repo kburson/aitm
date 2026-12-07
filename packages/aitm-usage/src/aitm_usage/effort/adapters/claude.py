@@ -568,13 +568,14 @@ def _child_requests(
         raise _Invalid(CaptureGap.WRONG_TURN)
     usage: dict[str, _Usage] = {}
     request_usage = []
-    sources = [child.line, nodes[0].line]
+    # The child digest covers every retained child row, so any row a live
+    # stream can name is part of the proof the parent revision rests on.
+    sources = [child.line, *(node.line for node in nodes)]
     for request, node in collected.final.items():
         observed = _Usage.from_request(node.row["message"].get("usage"))
         model = collected.seen[request][1]
         usage[model] = usage.get(model, _ZERO) + observed
         request_usage.append(observed.tokens())
-        sources.append(node.line)
     last = next(reversed(collected.final.values()))
     stops = [
         node.row["message"].get("stop_reason") for node in collected.final.values()
@@ -747,7 +748,13 @@ class ClaudeAdapter:
             if not exact_ref.evidence:
                 raise _Invalid(CaptureGap.MISSING)
             transcript = _transcript(exact_ref.evidence, self.session)
-            for prompt in transcript.prompts:
+            # Match the exact child identity first, so no other turn of the
+            # session is validated on this child's behalf.
+            for agent, prompt in _agents(transcript).items():
+                if prompt is None or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent):
+                    continue
+                if self.child_turn(prompt, agent) != wanted:
+                    continue
                 for surface in _ENTRYPOINTS:
                     found = self._recover_child(wanted, transcript, prompt, surface)
                     if found is not None:
@@ -1098,8 +1105,11 @@ class ClaudeAdapter:
             if (
                 wanted.provider != "claude"
                 or wanted.version != _VERSION
-                or wanted.surface not in (*_ENTRYPOINTS, _AGENT_SURFACE)
+                or wanted.surface not in _ENTRYPOINTS
             ):
+                # A child settles only through recover_child, with the parent
+                # proof its receipt must match; generic recovery never
+                # publishes one.
                 raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
             if len(exact_ref.evidence) > self.max_bytes:
                 raise _Invalid(CaptureGap.EVIDENCE_LIMIT)
@@ -1107,19 +1117,8 @@ class ClaudeAdapter:
                 raise _Invalid(CaptureGap.MISSING)
             transcript = _transcript(exact_ref.evidence, self.session)
             for prompt in transcript.prompts:
-                surfaces = (
-                    tuple(_ENTRYPOINTS)
-                    if wanted.surface == _AGENT_SURFACE
-                    else (wanted.surface,)
-                )
-                for surface in surfaces:
-                    if wanted.surface == _AGENT_SURFACE:
-                        found = self._recover_child(wanted, transcript, prompt, surface)
-                        if found is not None:
-                            return found[0]
-                        continue
-                    if wanted != self.native_turn(prompt, surface=surface):
-                        continue
+                surface = wanted.surface
+                if wanted == self.native_turn(prompt, surface=surface):
                     retained = _requests(transcript, prompt, surface)
                     if retained.outcome is Outcome.UNKNOWN:
                         raise _Invalid(CaptureGap.MISSING)

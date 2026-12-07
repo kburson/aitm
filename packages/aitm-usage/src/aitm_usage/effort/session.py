@@ -517,29 +517,36 @@ class SessionStore(EffortStore):
         self, session: UUID, receipt: UsageReceipt, rates: RateEvidence | None = None
     ) -> Disposition:
         with self._transaction(write=True) as db:
-            expected = self._expected(db, session, receipt.attempt_id)
-            if expected.native != receipt.turn:
-                raise EffortError("Receipt does not match the exact bound native turn")
-            disposition = self._ingest(db, receipt)
-            if (
-                disposition
-                in (Disposition.INSERTED, Disposition.REFINED, Disposition.PENDING)
-                and rates
-            ):
-                db.execute(
-                    "INSERT INTO session_rate_evidence VALUES (?, ?)",
-                    (receipt.digest, _encode(rates, RateEvidence)),
-                )
-            if disposition is Disposition.REPLAYED and rates:
-                row = db.execute(
-                    "SELECT payload FROM session_rate_evidence WHERE digest=?",
-                    (receipt.digest,),
-                ).fetchone()
-                if row is None or row[0] != _encode(rates, RateEvidence):
-                    raise EffortError(
-                        "Conflicting rate evidence for an immutable revision"
-                    )
-            return disposition
+            return self._accept(db, session, receipt, rates)
+
+    def _accept(
+        self,
+        db,
+        session: UUID,
+        receipt: UsageReceipt,
+        rates: RateEvidence | None = None,
+    ) -> Disposition:
+        expected = self._expected(db, session, receipt.attempt_id)
+        if expected.native != receipt.turn:
+            raise EffortError("Receipt does not match the exact bound native turn")
+        disposition = self._ingest(db, receipt)
+        if (
+            disposition
+            in (Disposition.INSERTED, Disposition.REFINED, Disposition.PENDING)
+            and rates
+        ):
+            db.execute(
+                "INSERT INTO session_rate_evidence VALUES (?, ?)",
+                (receipt.digest, _encode(rates, RateEvidence)),
+            )
+        if disposition is Disposition.REPLAYED and rates:
+            row = db.execute(
+                "SELECT payload FROM session_rate_evidence WHERE digest=?",
+                (receipt.digest,),
+            ).fetchone()
+            if row is None or row[0] != _encode(rates, RateEvidence):
+                raise EffortError("Conflicting rate evidence for an immutable revision")
+        return disposition
 
     def _settle_capture(self, session: UUID, observation: Observation) -> None:
         receipt = observation.receipt
