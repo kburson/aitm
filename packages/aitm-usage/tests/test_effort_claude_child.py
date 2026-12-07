@@ -1336,3 +1336,37 @@ def test_supervised_replay_refuses_unresolved_agent_evidence(tmp_path):
     store._settle_capture(session, observe(claude(owner, parent, child), stream()))
     states, _ = store.coverage_snapshot([session], 467)
     assert states[owner] == "observed"
+
+
+def test_a_later_parent_sees_an_earlier_claim_without_its_own_uuid():
+    rows = parent_rows()
+    del rows[4]["uuid"]
+    del rows[4]["promptId"]
+    names = {"request": "req_child_done", "message": "msg_child_done"}
+    data = lines(*rows, *other_turn(**names))
+    owner = adapter(data, lines(*child_rows()))
+    later = owner.native_turn(OTHER_PROMPT, surface="print")
+    assert exact_generic(owner, later, data).gap is CaptureGap.WRONG_TURN
+
+
+def test_a_later_parent_claiming_the_same_agent_cannot_recount_its_requests():
+    second = second_turn(AGENT)
+    second[1]["requestId"] = "req_child_read"
+    second[1]["message"]["id"] = "msg_child_read"
+    second.append(
+        {
+            **answer(
+                str(UUID(int=0x4C0)),
+                second[2]["uuid"],
+                "req_second_final",
+                "msg_second_final",
+                PARENT_FINAL,
+                "end_turn",
+                39,
+            ),
+        }
+    )
+    data = lines(*parent_rows(), *second)
+    owner = multi(data, {AGENT: lines(*child_rows())}, OWNER_ENROLLMENT)
+    later = owner.native_turn(SECOND_PROMPT, surface="print")
+    assert exact(owner, later, data).gap is CaptureGap.WRONG_TURN

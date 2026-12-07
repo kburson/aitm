@@ -4182,6 +4182,8 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_an_unlinked_agent_re
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_later_parent_reusing_a_child_request_is_refused	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_agent_result_linked_only_by_ancestry_still_marks_the_turn	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_supervised_replay_refuses_unresolved_agent_evidence	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_later_parent_sees_an_earlier_claim_without_its_own_uuid	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_later_parent_claiming_the_same_agent_cannot_recount_its_requests	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes

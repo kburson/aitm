@@ -199,6 +199,9 @@ class _Transcript:
     prompts: dict[str, str] = field(repr=False)
     # Prompts any row links to an Agent result, rooted or not.
     agent_prompts: frozenset = frozenset()
+    # Every Agent result row in the file, rooted or not:
+    # (agentId, owning prompt or None, completed).
+    claims: tuple = ()
 
 
 def _transcript(evidence: bytes, session: str) -> _Transcript:
@@ -206,6 +209,7 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
     prompts = {}
     agent_prompts = set()
     agent_links = []
+    raw_claims = []
     for line, row in _rows(evidence):
         native_session = row.get("sessionId")
         if native_session is not None and native_session != session:
@@ -214,9 +218,12 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
         if isinstance(details, dict) and "agentId" in details:
             # Any field that can tie an Agent result to a turn marks it.
             agent_prompts.add(row.get("promptId"))
-            agent_links.extend(
-                row.get(key) for key in ("parentUuid", "sourceToolAssistantUUID")
-            )
+            links = [
+                row.get(key)
+                for key in ("uuid", "parentUuid", "sourceToolAssistantUUID")
+            ]
+            agent_links.extend(links[1:])
+            raw_claims.append((details, row.get("promptId"), links))
         if "uuid" not in row or row.get("isSidechain") is True:
             continue
         identifier = _uuid(row.get("uuid"))
@@ -241,7 +248,24 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
     for link in agent_links:
         if isinstance(link, str) and link in nodes:
             agent_prompts.add(nodes[link].root)
-    return _Transcript(nodes, prompts, frozenset(agent_prompts))
+    claims = []
+    for details, prompt, links in raw_claims:
+        agent = details["agentId"]
+        if not isinstance(agent, str):
+            # A malformed claim names no child; the owning turn's own
+            # lineage check refuses it, and it blocks no other turn.
+            continue
+        roots = {
+            nodes[link].root
+            for link in links
+            if isinstance(link, str) and link in nodes
+        }
+        if isinstance(prompt, str) and prompt in prompts:
+            roots.add(prompt)
+        roots.discard(None)
+        root = roots.pop() if len(roots) == 1 else None
+        claims.append((agent, root, details.get("status") == "completed"))
+    return _Transcript(nodes, prompts, frozenset(agent_prompts), tuple(claims))
 
 
 def _linked_without_children(transcript: _Transcript, prompt: str, retained) -> bool:
@@ -533,29 +557,17 @@ def _agents(transcript: _Transcript) -> dict[str, object]:
     refuses only that agent, never an unrelated child.
     """
     agents: dict[str, object] = {}
-    for node in transcript.nodes.values():
-        details = node.row.get("toolUseResult")
-        if not isinstance(details, dict) or "agentId" not in details:
-            continue
-        agent = details["agentId"]
-        if not isinstance(agent, str):
-            # A malformed claim names no child; the owning turn's own
-            # lineage check refuses it, and it blocks no other turn.
-            continue
-        if agents.setdefault(agent, node.root) != node.root:
+    for agent, root, _ in transcript.claims:
+        # A claim whose turn cannot be resolved owns nothing, so it makes
+        # any other claim of the same agentId ambiguous.
+        if agents.setdefault(agent, root) != root or root is None:
             agents[agent] = _AMBIGUOUS
     return agents
 
 
 def _completed_claims(transcript: _Transcript) -> set[str]:
     """Every agentId the session reports as a completed Agent result."""
-    return {
-        details["agentId"]
-        for node in transcript.nodes.values()
-        if isinstance(details := node.row.get("toolUseResult"), dict)
-        and isinstance(details.get("agentId"), str)
-        and details.get("status") == "completed"
-    }
+    return {agent for agent, _, completed in transcript.claims if completed}
 
 
 def _native_ids(evidence: bytes) -> tuple[set[str], set[str]]:
@@ -880,6 +892,7 @@ class ClaudeAdapter:
         requests: set[str],
         messages: set[str],
         skip: set[str],
+        unread_ok: frozenset[str] = frozenset(),
     ) -> None:
         """Refuse any request or message another session child also names.
 
@@ -895,7 +908,7 @@ class ClaudeAdapter:
             try:
                 evidence = self._child_lookup(agent)
             except _Invalid:
-                if agent in completed:
+                if agent in completed and agent not in unread_ok:
                     raise
                 continue
             other_requests, other_messages = _native_ids(evidence)
@@ -908,11 +921,20 @@ class ClaudeAdapter:
         """A parent turn's Agent lineage resolves and its requests are its own."""
         if _linked_without_children(transcript, prompt, retained):
             raise _Invalid(CaptureGap.WRONG_TURN)
+        # Compare with every session child, its own included: an agentId
+        # also claimed by another turn may name evidence counted elsewhere.
+        # Only its own unambiguous children may be unread, leaving it partial.
+        agents = _agents(transcript)
         self._disjoint(
             transcript,
             {request for request, _ in retained.requests},
             {message for _, message in retained.requests},
-            {child.agent for child in retained.children},
+            set(),
+            frozenset(
+                child.agent
+                for child in retained.children
+                if agents.get(child.agent) == prompt
+            ),
         )
 
     def _settle_children(
