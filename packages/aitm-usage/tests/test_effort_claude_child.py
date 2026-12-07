@@ -857,7 +857,7 @@ def _pair(tmp_path):
     store.expect(session, owner, Role.ORCHESTRATOR, launch)
     expect_claude_child(store, session, worker, owner, "child-launch")
 
-    def claude(attempt, parent, child):
+    def claude(attempt, parent, child, scope=UsageScope.BOUNDED):
         return ClaudeAdapter(
             store.expected(session, attempt).enrollment,
             store.reference("claude-account", "fixture"),
@@ -865,7 +865,7 @@ def _pair(tmp_path):
             SESSION,
             open_transcript=lambda _: BytesIO(parent),
             open_child=lambda _, agent: BytesIO(child),
-            scope=UsageScope.BOUNDED,
+            scope=scope,
         )
 
     turn = claude(owner, b"", b"").native_turn(PROMPT, surface="print")
@@ -1125,6 +1125,21 @@ def second_turn(agent="a0second", *, status="completed"):
     ]
 
 
+def second_child(*, shared=False):
+    """The child file of ``second_turn``, under its own prompt.
+
+    With ``shared`` it reuses the first child's request and message ids.
+    """
+    rows = child_rows(agent="a0second")
+    for row in rows:
+        if "promptId" in row:
+            row["promptId"] = SECOND_PROMPT
+        if "requestId" in row and not shared:
+            row["requestId"] += "_second"
+            row["message"]["id"] += "_second"
+    return rows
+
+
 def multi(parent, files, enrollment=CHILD_ENROLLMENT):
     def open_child(session, agent):
         if agent not in files:
@@ -1152,9 +1167,36 @@ def test_two_children_sharing_native_requests_are_refused():
     assert exact(worker, worker.child_turn(SECOND_PROMPT, "a0second"), data).gap is (
         CaptureGap.WRONG_TURN
     )
-    # An unreadable sibling cannot be shown disjoint, so it stays a gap.
-    unread = multi(data, {AGENT: lines(*child_rows())})
-    assert exact(unread, unread.child_turn(PROMPT, AGENT), data).receipt is None
+    # A later child under its own prompt recovers when its earlier sibling
+    # is readable and disjoint, and refuses when they share request ids.
+    later = lines(*second_child())
+    files = {AGENT: lines(*child_rows()), "a0second": later}
+    both = multi(data, files)
+    turn = both.child_turn(SECOND_PROMPT, "a0second")
+    assert exact(both, turn, data).receipt.coverage is Availability.COMPLETE
+    shared = multi(data, {**files, "a0second": lines(*second_child(shared=True))})
+    assert exact(shared, turn, data).gap is CaptureGap.WRONG_TURN
+    # An unreadable earlier sibling cannot be shown disjoint, so it stays a gap.
+    unread = multi(data, {"a0second": later})
+    assert exact(unread, turn, data).gap is CaptureGap.MISSING
+
+
+def test_an_unread_later_child_does_not_block_an_earlier_pair():
+    # The earlier pair settled before the later child existed, so the later
+    # child was never part of its proof (#1055).
+    data = lines(*parent_rows(), *second_turn())
+    worker = multi(data, {AGENT: lines(*child_rows())})
+    observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
+    assert observed.receipt.coverage is Availability.COMPLETE
+    assert observed.receipt.tokens == CHILD_TOKENS
+    parent = exact(worker, worker.native_turn(PROMPT, surface="print"), data)
+    assert parent.receipt is not None
+    # Readable later evidence is still compared, so a duplicate refuses.
+    duplicate = lines(*second_child(shared=True))
+    both = multi(data, {AGENT: lines(*child_rows()), "a0second": duplicate})
+    assert exact(both, both.child_turn(PROMPT, AGENT), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
 
 
 def test_an_ambiguous_unrelated_agent_does_not_block_the_child():
@@ -1169,9 +1211,10 @@ def test_an_ambiguous_unrelated_agent_does_not_block_the_child():
     worker = multi(data, files)
     observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
     assert observed.receipt.coverage is Availability.COMPLETE
-    # A completed claim that cannot be read cannot be shown disjoint.
+    # Both claims are in later turns, so an unread copy no longer blocks it.
     del files["a0other"]
-    assert exact(worker, worker.child_turn(PROMPT, AGENT), data).receipt is None
+    observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
+    assert observed.receipt.coverage is Availability.COMPLETE
 
 
 def test_a_failed_unread_agent_elsewhere_does_not_block_the_child():
@@ -1433,3 +1476,87 @@ def test_a_parent_interrupted_after_its_child_replays_without_dispute(tmp_path):
         )
         is None
     )
+
+
+def test_a_replay_under_another_scope_never_disputes_the_pair(tmp_path):
+    from aitm_usage.effort.session_claude_child import (
+        recover_claude_parent,
+        settle_claude_child,
+    )
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    before = store.public_receipts(session)
+
+    def settle(scope):
+        adapter = claude(worker, parent, child, scope)
+        return settle_claude_child(
+            store, session, worker, "child-launch", adapter, parent
+        )
+
+    # The child keeps the scope its parent settled under (#1055).
+    with pytest.raises(EffortError, match="scope"):
+        settle(UsageScope.UNKNOWN)
+    assert store.status(session)[worker] == "pending-binding"
+    assert store.public_receipts(session) == before
+    assert settle(UsageScope.BOUNDED) is Disposition.INSERTED
+    settled = store.public_receipts(session)
+
+    with pytest.raises(EffortError, match="scope"):
+        settle(UsageScope.UNKNOWN)
+    unknown = claude(owner, parent, child, UsageScope.UNKNOWN)
+    with pytest.raises(EffortError, match="scope"):
+        recover_claude_parent(store, session, owner, unknown, parent)
+    assert store.public_receipts(session) == settled
+    assert store.status(session)[worker] == "observed"
+    assert store.status(session)[owner] == "observed"
+    assert settle(UsageScope.BOUNDED) is Disposition.REPLAYED
+
+
+@pytest.mark.parametrize("variant", ["smaller", "model"])
+def test_a_partial_parent_above_the_aggregate_is_refused(variant):
+    # Without the child file, the parent's own requests must still fit in
+    # the reported aggregate for every model (#1055).
+    reported = aggregate()
+    if variant == "smaller":
+        reported[MODEL]["outputTokens"] = 100
+    else:
+        reported = {"claude-other-model": reported[MODEL]}
+    owner = adapter(lines(*parent_rows()), None)
+    observed = observe(owner, stream(model_usage=reported))
+    assert observed.receipt is None
+    assert observed.gap is CaptureGap.MALFORMED
+    # The reported aggregate itself still yields a partial parent.
+    partial = observe(owner, stream())
+    assert partial.receipt.coverage is Availability.PARTIAL
+    assert partial.receipt.tokens == PARENT_TOKENS
+
+
+def test_a_child_settled_before_the_scope_pin_replays_under_its_own_scope(
+    tmp_path, monkeypatch
+):
+    from aitm_usage.effort import session_claude_child
+    from aitm_usage.effort.session_claude_child import settle_claude_child
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+
+    def settle(scope):
+        adapter = claude(worker, parent, child, scope)
+        return settle_claude_child(
+            store, session, worker, "child-launch", adapter, parent
+        )
+
+    # Before #1055 a child could settle under another scope than its parent.
+    with monkeypatch.context() as patched:
+        patched.setattr(session_claude_child, "_same_scope", lambda *_: None)
+        assert settle(UsageScope.INCLUSIVE) is Disposition.INSERTED
+    settled = store.public_receipts(session)
+
+    assert settle(UsageScope.INCLUSIVE) is Disposition.REPLAYED
+    with pytest.raises(EffortError, match="scope"):
+        settle(UsageScope.BOUNDED)
+    assert store.public_receipts(session) == settled
+    assert store.status(session)[worker] == "observed"

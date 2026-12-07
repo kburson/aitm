@@ -4171,6 +4171,7 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_child_is_not_publish
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_malformed_claim_in_another_turn_does_not_block_the_child	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_open_child_is_keyword_only	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_two_children_sharing_native_requests_are_refused	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_an_unread_later_child_does_not_block_an_earlier_pair	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_ambiguous_unrelated_agent_does_not_block_the_child	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_agent_result_without_its_call_never_disputes_the_parent	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_parent_replay_never_races_ahead_of_live_settlement	local-integration	yes	yes
@@ -4185,6 +4186,10 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_supervised_replay_re
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_later_parent_sees_an_earlier_claim_without_its_own_uuid	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_later_parent_claiming_the_same_agent_cannot_recount_its_requests	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_parent_interrupted_after_its_child_replays_without_dispute	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_replay_under_another_scope_never_disputes_the_pair	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_partial_parent_above_the_aggregate_is_refused[smaller]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_partial_parent_above_the_aggregate_is_refused[model]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_child_settled_before_the_scope_pin_replays_under_its_own_scope	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes

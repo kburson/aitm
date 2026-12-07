@@ -3,7 +3,7 @@
 import json
 import re
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import BinaryIO
@@ -186,6 +186,14 @@ class _Usage:
 _ZERO = _Usage(0, 0, 0, 0, 0, 0)
 
 
+def _within(part: _Usage, whole: _Usage) -> bool:
+    """Every counter of ``part`` is at most the same counter of ``whole``."""
+    return all(
+        getattr(part, name) <= getattr(whole, name)
+        for name in (f.name for f in fields(_Usage))
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class _Node:
     line: bytes = field(repr=False)
@@ -200,8 +208,10 @@ class _Transcript:
     # Prompts any row links to an Agent result, rooted or not.
     agent_prompts: frozenset = frozenset()
     # Every Agent result row in the file, rooted or not:
-    # (agentId, owning prompt or None, completed).
+    # (agentId, owning prompt or None, completed, row position).
     claims: tuple = ()
+    # The position of each prompt's last rooted row.
+    ends: dict[str, int] = field(default_factory=dict, repr=False)
 
 
 def _transcript(evidence: bytes, session: str) -> _Transcript:
@@ -210,7 +220,8 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
     agent_prompts = set()
     agent_links = []
     raw_claims = []
-    for line, row in _rows(evidence):
+    ends = {}
+    for position, (line, row) in enumerate(_rows(evidence)):
         native_session = row.get("sessionId")
         if native_session is not None and native_session != session:
             raise _Invalid(CaptureGap.WRONG_TURN)
@@ -223,7 +234,7 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
                 for key in ("uuid", "parentUuid", "sourceToolAssistantUUID")
             ]
             agent_links.extend(links[1:])
-            raw_claims.append((details, row.get("promptId"), links))
+            raw_claims.append((details, row.get("promptId"), links, position))
         if "uuid" not in row or row.get("isSidechain") is True:
             continue
         identifier = _uuid(row.get("uuid"))
@@ -245,11 +256,13 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
                 raise _Invalid(CaptureGap.WRONG_TURN)
             prompts[root] = identifier
         nodes[identifier] = _Node(line, row, root)
+        if root is not None:
+            ends[root] = position
     for link in agent_links:
         if isinstance(link, str) and link in nodes:
             agent_prompts.add(nodes[link].root)
     claims = []
-    for details, prompt, links in raw_claims:
+    for details, prompt, links, position in raw_claims:
         agent = details["agentId"]
         if not isinstance(agent, str):
             # A malformed claim names no child; the owning turn's own
@@ -264,8 +277,8 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
             roots.add(prompt)
         roots.discard(None)
         root = roots.pop() if len(roots) == 1 else None
-        claims.append((agent, root, details.get("status") == "completed"))
-    return _Transcript(nodes, prompts, frozenset(agent_prompts), tuple(claims))
+        claims.append((agent, root, details.get("status") == "completed", position))
+    return _Transcript(nodes, prompts, frozenset(agent_prompts), tuple(claims), ends)
 
 
 def _linked_without_children(transcript: _Transcript, prompt: str, retained) -> bool:
@@ -557,7 +570,7 @@ def _agents(transcript: _Transcript) -> dict[str, object]:
     refuses only that agent, never an unrelated child.
     """
     agents: dict[str, object] = {}
-    for agent, root, _ in transcript.claims:
+    for agent, root, _, _ in transcript.claims:
         # A claim whose turn cannot be resolved owns nothing, so it makes
         # any other claim of the same agentId ambiguous.
         if agents.setdefault(agent, root) != root or root is None:
@@ -565,9 +578,18 @@ def _agents(transcript: _Transcript) -> dict[str, object]:
     return agents
 
 
-def _completed_claims(transcript: _Transcript) -> set[str]:
-    """Every agentId the session reports as a completed Agent result."""
-    return {agent for agent, _, completed in transcript.claims if completed}
+def _completed_claims(transcript: _Transcript, prompt: str) -> set[str]:
+    """Every agentId reported completed no later than ``prompt``'s turn ends.
+
+    The live settlement of a turn read the session as it stood when that turn
+    ended, so a child completed after it never belonged to that proof.
+    """
+    end = transcript.ends.get(prompt, -1)
+    return {
+        agent
+        for agent, _, completed, position in transcript.claims
+        if completed and position <= end
+    }
 
 
 def _native_ids(evidence: bytes) -> tuple[set[str], set[str]]:
@@ -880,6 +902,7 @@ class ClaudeAdapter:
         )
         self._disjoint(
             transcript,
+            prompt,
             {request for request, _ in verified.requests},
             {message for _, message in verified.requests},
             {child.agent},
@@ -889,6 +912,7 @@ class ClaudeAdapter:
     def _disjoint(
         self,
         transcript: _Transcript,
+        prompt: str,
         requests: set[str],
         messages: set[str],
         skip: set[str],
@@ -897,11 +921,13 @@ class ClaudeAdapter:
         """Refuse any request or message another session child also names.
 
         Every child the session reports, ambiguous or not, is compared, so no
-        native request is counted twice across parents and children. A
-        completed claim must be readable to show that; any other claim was
-        never publishable, so only its readable evidence is compared.
+        native request is counted twice across parents and children. A claim
+        completed by the end of ``prompt``'s turn must be readable to show
+        that; any other claim, including a child completed in a later turn,
+        was never part of this turn's proof, so only its readable evidence is
+        compared.
         """
-        completed = _completed_claims(transcript)
+        completed = _completed_claims(transcript, prompt)
         for agent in _agents(transcript):
             if agent in skip or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent):
                 continue
@@ -927,6 +953,7 @@ class ClaudeAdapter:
         agents = _agents(transcript)
         self._disjoint(
             transcript,
+            prompt,
             {request for request, _ in retained.requests},
             {message for _, message in retained.requests},
             set(),
@@ -1184,6 +1211,11 @@ class ClaudeAdapter:
                         aggregate[model] = aggregate.get(model, _ZERO) + counted
             else:
                 aggregate = None
+                # The result still aggregates the parent's own requests, so a
+                # partial parent may not hold more of any model than it does.
+                for model, own in retained.usage.items():
+                    if not _within(own, usage.get(model, _ZERO)):
+                        raise _Invalid()
             if aggregate is not None and aggregate != usage:
                 if outcome is not Outcome.INTERRUPTED or retained.usage:
                     raise _Invalid()
