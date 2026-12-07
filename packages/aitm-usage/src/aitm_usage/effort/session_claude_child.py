@@ -197,8 +197,11 @@ def settle_claude_child(
         ):
             # A disputed or otherwise unsettled parent proves nothing.
             return None
-        # The child keeps its parent's scope, before anything is bound.
-        _same_scope(settled, adapter)
+        # A settled child replays under its own stored scope, which a child
+        # settled before #1055 may not share with its parent; a first
+        # settlement takes the parent's scope, before anything is bound.
+        own = store._effective(db, receipt.observation_id)
+        _same_scope(own or settled, adapter)
         if current.native is None:
             if db.execute(
                 "SELECT 1 FROM session_expectations WHERE observation=?",

@@ -1508,3 +1508,32 @@ def test_a_partial_parent_above_the_aggregate_is_refused(variant):
     partial = observe(owner, stream())
     assert partial.receipt.coverage is Availability.PARTIAL
     assert partial.receipt.tokens == PARENT_TOKENS
+
+
+def test_a_child_settled_before_the_scope_pin_replays_under_its_own_scope(
+    tmp_path, monkeypatch
+):
+    from aitm_usage.effort import session_claude_child
+    from aitm_usage.effort.session_claude_child import settle_claude_child
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+
+    def settle(scope):
+        adapter = claude(worker, parent, child, scope)
+        return settle_claude_child(
+            store, session, worker, "child-launch", adapter, parent
+        )
+
+    # Before #1055 a child could settle under another scope than its parent.
+    with monkeypatch.context() as patched:
+        patched.setattr(session_claude_child, "_same_scope", lambda *_: None)
+        assert settle(UsageScope.INCLUSIVE) is Disposition.INSERTED
+    settled = store.public_receipts(session)
+
+    assert settle(UsageScope.INCLUSIVE) is Disposition.REPLAYED
+    with pytest.raises(EffortError, match="scope"):
+        settle(UsageScope.BOUNDED)
+    assert store.public_receipts(session) == settled
+    assert store.status(session)[worker] == "observed"

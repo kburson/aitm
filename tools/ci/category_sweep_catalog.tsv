@@ -4189,6 +4189,7 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_a_parent_interrupted
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_replay_under_another_scope_never_disputes_the_pair	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_partial_parent_above_the_aggregate_is_refused[smaller]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_a_partial_parent_above_the_aggregate_is_refused[model]	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_child_settled_before_the_scope_pin_replays_under_its_own_scope	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes
