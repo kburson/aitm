@@ -83,7 +83,10 @@ def _summary(store, args) -> dict:
     receipts = store.public_receipts(args.pilot_session)
     published = [json.loads(item) for item in receipts]
     return {
-        "status": {str(k): v for k, v in store.status(args.pilot_session).items()},
+        "status": {
+            {args.parent: "parent", args.child: "child"}.get(k, "other"): v
+            for k, v in store.status(args.pilot_session).items()
+        },
         "receipts_sha256": sha256(b"".join(receipts)).hexdigest(),
         "receipts": [
             {
