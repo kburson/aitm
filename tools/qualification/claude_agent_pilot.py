@@ -54,6 +54,13 @@ class _Transcripts:
     def open_child(self, _session: str, agent: str):
         return (self.children / f"agent-{agent}.jsonl").open("rb")
 
+    def parent_bytes(self) -> bytes:
+        return self.parent.read_bytes()
+
+
+def _workdir(path: Path) -> Path:
+    return path.resolve(strict=True)
+
 
 def _store(args) -> SessionStore:
     return SessionStore(args.database, args.project)
@@ -124,7 +131,7 @@ def run(args) -> int:
             "--",
             _PROMPT,
         ),
-        args.workdir.resolve(strict=True),
+        _workdir(args.workdir),
         frozenset(args.inherit_env),
     )
     # The transcripts only exist after launch; resolve them lazily.
@@ -180,7 +187,7 @@ def run(args) -> int:
         args.child,
         _CHILD_LAUNCH,
         _adapter(store, args, args.child, transcripts),
-        transcripts.parent.read_bytes(),
+        transcripts.parent_bytes(),
     )
     print(json.dumps({"child": code, **_summary(store, args)}, indent=2))
     return code
@@ -193,7 +200,7 @@ def recover(args) -> int:
     )
     store = _store(args)  # a separate store, as a fresh process would open
     transcripts = _Transcripts(args.projects_root, args.claude_session)
-    evidence = transcripts.parent.read_bytes()
+    evidence = transcripts.parent_bytes()
     first = store.public_receipts(args.pilot_session)
     store.recover(
         args.pilot_session,
