@@ -1279,3 +1279,60 @@ def test_an_unlinked_agent_result_still_marks_the_turn(tmp_path, variant):
     states, _ = store.coverage_snapshot([session], 467)
     assert states[owner] == "observed"
     assert store.public_receipts(session) == before
+
+
+def test_a_later_parent_reusing_a_child_request_is_refused():
+    names = {"request": "req_child_done", "message": "msg_child_done"}
+    data = lines(*parent_rows(), *other_turn(**names))
+    owner = adapter(data, lines(*child_rows()))
+    later = owner.native_turn(OTHER_PROMPT, surface="print")
+    assert exact_generic(owner, later, data).gap is CaptureGap.WRONG_TURN
+    assert exact(owner, later, data).gap is CaptureGap.WRONG_TURN
+    # Without the child's evidence the reuse cannot be ruled out either.
+    unread = adapter(data, None)
+    assert exact_generic(unread, later, data).receipt is None
+
+
+def _unlinked_rows():
+    rows = parent_rows()
+    rows[2]["message"]["content"] = []
+    rows[4]["message"]["content"] = []
+    del rows[4]["uuid"]
+    del rows[4]["promptId"]
+    rows[5]["parentUuid"] = rows[2]["uuid"]
+    return rows
+
+
+def test_an_agent_result_linked_only_by_ancestry_still_marks_the_turn(tmp_path):
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    before = store.public_receipts(session)
+    broken = lines(*_unlinked_rows())
+    assert store.recover(
+        session, owner, claude(owner, broken, child), broken
+    ).receipt is (None)
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    assert store.public_receipts(session) == before
+
+
+def test_supervised_replay_refuses_unresolved_agent_evidence(tmp_path):
+    from aitm_usage.effort.session_claude_child import recover_claude_parent
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    child = lines(*child_rows())
+    rows = _unlinked_rows()
+    rows[4]["promptId"] = PROMPT
+    broken = lines(*rows)
+    assert (
+        recover_claude_parent(
+            store, session, owner, claude(owner, broken, child), broken
+        )
+        is None
+    )
+    assert not store.public_receipts(session)
+    parent = lines(*parent_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"

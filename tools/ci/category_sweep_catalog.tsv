@@ -4179,6 +4179,9 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_a_published_child_la
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_agent_result_row_without_any_result_block_never_disputes	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_unlinked_agent_result_still_marks_the_turn[missing-uuid]	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_claude_child.py::test_an_unlinked_agent_result_still_marks_the_turn[unrooted]	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_a_later_parent_reusing_a_child_request_is_refused	fast-unit	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_an_agent_result_linked_only_by_ancestry_still_marks_the_turn	local-integration	yes	yes
+packages/aitm-usage/tests/test_effort_claude_child.py::test_supervised_replay_refuses_unresolved_agent_evidence	local-integration	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_codex_usage_scope_requires_caller_authority	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[[]\n-malformed]	fast-unit	yes	yes
 packages/aitm-usage/tests/test_effort_codex.py::test_exact_rollout_rejects_unbound_or_incomplete_evidence[malformed1-malformed]	fast-unit	yes	yes

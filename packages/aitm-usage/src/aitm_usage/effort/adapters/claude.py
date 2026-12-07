@@ -205,13 +205,18 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
     nodes = {}
     prompts = {}
     agent_prompts = set()
+    agent_links = []
     for line, row in _rows(evidence):
         native_session = row.get("sessionId")
         if native_session is not None and native_session != session:
             raise _Invalid(CaptureGap.WRONG_TURN)
         details = row.get("toolUseResult")
         if isinstance(details, dict) and "agentId" in details:
+            # Any field that can tie an Agent result to a turn marks it.
             agent_prompts.add(row.get("promptId"))
+            agent_links.extend(
+                row.get(key) for key in ("parentUuid", "sourceToolAssistantUUID")
+            )
         if "uuid" not in row or row.get("isSidechain") is True:
             continue
         identifier = _uuid(row.get("uuid"))
@@ -233,7 +238,19 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
                 raise _Invalid(CaptureGap.WRONG_TURN)
             prompts[root] = identifier
         nodes[identifier] = _Node(line, row, root)
+    for link in agent_links:
+        if isinstance(link, str) and link in nodes:
+            agent_prompts.add(nodes[link].root)
     return _Transcript(nodes, prompts, frozenset(agent_prompts))
+
+
+def _linked_without_children(transcript: _Transcript, prompt: str, retained) -> bool:
+    """The turn carries Agent evidence but no resolvable Agent call."""
+    return (
+        prompt in transcript.agent_prompts
+        and not retained.children
+        and not retained.unresolved_children
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -849,15 +866,31 @@ class ClaudeAdapter:
             child,
             _owned(transcript),
         )
-        # Every other child the session reports, ambiguous or not, shares no
-        # request or message with this one, so no request is counted twice.
-        # A completed claim must be readable to show that; any other claim
-        # was never publishable, so only its readable evidence is compared.
-        requests = {request for request, _ in verified.requests}
-        messages = {message for _, message in verified.requests}
+        self._disjoint(
+            transcript,
+            {request for request, _ in verified.requests},
+            {message for _, message in verified.requests},
+            {child.agent},
+        )
+        return verified
+
+    def _disjoint(
+        self,
+        transcript: _Transcript,
+        requests: set[str],
+        messages: set[str],
+        skip: set[str],
+    ) -> None:
+        """Refuse any request or message another session child also names.
+
+        Every child the session reports, ambiguous or not, is compared, so no
+        native request is counted twice across parents and children. A
+        completed claim must be readable to show that; any other claim was
+        never publishable, so only its readable evidence is compared.
+        """
         completed = _completed_claims(transcript)
-        for agent in agents:
-            if agent == child.agent or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent):
+        for agent in _agents(transcript):
+            if agent in skip or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent):
                 continue
             try:
                 evidence = self._child_lookup(agent)
@@ -868,7 +901,19 @@ class ClaudeAdapter:
             other_requests, other_messages = _native_ids(evidence)
             if requests & other_requests or messages & other_messages:
                 raise _Invalid(CaptureGap.WRONG_TURN)
-        return verified
+
+    def _parent_checks(
+        self, transcript: _Transcript, prompt: str, retained: _Retained
+    ) -> None:
+        """A parent turn's Agent lineage resolves and its requests are its own."""
+        if _linked_without_children(transcript, prompt, retained):
+            raise _Invalid(CaptureGap.WRONG_TURN)
+        self._disjoint(
+            transcript,
+            {request for request, _ in retained.requests},
+            {message for _, message in retained.requests},
+            {child.agent for child in retained.children},
+        )
 
     def _settle_children(
         self, transcript: _Transcript, prompt: str, retained: _Retained
@@ -1097,6 +1142,7 @@ class ClaudeAdapter:
                 raise _Invalid(CaptureGap.WRONG_TURN)
             if retained.outcome != outcome:
                 raise _Invalid()
+            self._parent_checks(transcript, prompt, retained)
             children, complete = self._settle_children(transcript, prompt, retained)
             if complete:
                 # The result aggregates parent and child requests; only the
@@ -1193,6 +1239,7 @@ class ClaudeAdapter:
             transcript, prompt, retained = self._parent(wanted, exact_ref.evidence)
             if retained.outcome is Outcome.UNKNOWN:
                 raise _Invalid(CaptureGap.MISSING)
+            self._parent_checks(transcript, prompt, retained)
             children, _ = self._settle_children(transcript, prompt, retained)
             proven = not retained.children and retained.unresolved_children == 0
             return self._observation(
@@ -1244,6 +1291,7 @@ class ClaudeAdapter:
                         raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
                     if retained.outcome is Outcome.UNKNOWN:
                         raise _Invalid(CaptureGap.MISSING)
+                    self._parent_checks(transcript, prompt, retained)
                     children, _ = self._settle_children(transcript, prompt, retained)
                     # Only the live result proves the parent-plus-child
                     # aggregate, so a transcript-only parent stays partial.
