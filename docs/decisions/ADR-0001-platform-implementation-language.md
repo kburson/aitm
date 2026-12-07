@@ -162,8 +162,10 @@ Python 3.15 lazy imports alone meet the latency budget.
    "Python and Go learning goals".
 2. [ ] Add tagging guidance for conformance-candidate tests to the test-suite
    refactor (coordinate with the in-flight Codex work; no mid-refactor churn).
-3. [ ] Draft master-plan amendments: Windows in C5 and the full-install gate,
-   hook latency budget, distribution route.
+3. [x] Draft master-plan amendments: Windows in C5 and the full-install gate,
+   hook latency budget, distribution route. See the
+   [amendment draft](../../.aitm/stories/000/1/plan/2026-12-04-master-plan-amendment-draft.md)
+   (MPA-1 to MPA-8, awaiting owner decisions).
 4. [ ] Go learning spike (non-shipping): recorded-payload hook decision and one
    read-only MCP tool; measure p95 on three OSes.
 5. [ ] Schedule the checkpoint as an entry criterion of M3 section design.

@@ -79,6 +79,9 @@ authorized adoption on aitm itself.
 
 ## 4. Gaps in the master plan against the new owner goals
 
+Drafted as concrete edits in the
+[master plan amendment draft](../.aitm/stories/000/1/plan/2026-12-04-master-plan-amendment-draft.md).
+
 | Gap | Why it matters now | Proposed amendment |
 |---|---|---|
 | **Windows** | Open-source adoption target is macOS, Linux and Windows. C5 qualifies only macOS and Linux. The `aitm-usage` native monitor has no Windows watcher | Add Windows to C5 and the full-install gate for core and harness. Declare native usage monitoring macOS and Linux only, with portable reports everywhere |
