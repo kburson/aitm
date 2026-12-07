@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Stray local tool state (e.g. gh device-id written when HOME points at the checkout)
+.local/
