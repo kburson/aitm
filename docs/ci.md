@@ -30,6 +30,24 @@ The same sweep supports manual platform and release qualification.
 See [AITM Usage platform requirements](platform-requirements.md) for the user
 requirements behind these checks and the supported package boundaries.
 
+## Integration and per-file coverage checks
+
+Pull requests targeting trunk run **Integration cap and #1045 coverage floor**
+against GitHub's tested merge tree. Linux and macOS supply pytest collection
+receipts for the category catalog, Core, Core developer tooling, and standalone
+platform, linter, and observer cases. CI reconciles the receipts with the
+classifications and counts each node ID once across platforms. Update the
+[category catalog](../tools/ci/category_sweep_catalog.tsv) and
+[Core tooling classifications](../tools/ci/core_tooling_categories.tsv) when
+their test inventories change. The check fails above 8% integration, using the
+integer counts before rounding.
+
+The check runs the full Linux coverage suites for Core, Usage, and tooling.
+Every applicable line and branch metric for the
+[162 files from #1045](../tools/ci/coverage_1045_targets.csv) must exceed 90%.
+Missing coverage fails the check. A metric with zero eligible lines or branches
+is inapplicable. Coverage publication continues from successful trunk CI.
+
 ## Browse Linux code coverage
 
 Open the [AITM coverage report](https://kburson.github.io/aitm/) and use
