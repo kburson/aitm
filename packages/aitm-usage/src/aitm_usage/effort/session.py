@@ -51,7 +51,7 @@ _ROUTES = {
         "0.171.0-alpha.13.2": {"exec", "cli", "desktop", "desktop-subagent"},
         "0.174.0-alpha.17": {"desktop-subagent"},
     },
-    "claude": {"2.1.331": {"print", "cli"}},
+    "claude": {"2.1.331": {"print", "cli", "agent"}},
     "grok": {"1.0.92": {"usage"}},
 }
 _MODELS = {

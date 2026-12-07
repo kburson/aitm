@@ -1,0 +1,562 @@
+"""Claude Code 2.1.331 foreground Agent parent and child accounting.
+
+The fixture mirrors the sanitized shape of the #467 native probe: the parent
+transcript holds the Agent call and its completed result, the child transcript
+sits beside it under the child's agentId, and the stream result aggregates both.
+"""
+
+import json
+from dataclasses import replace
+from hashlib import sha256
+from io import BytesIO
+from uuid import UUID
+
+import pytest
+
+from aitm_usage.effort import Enrollment, Outcome, Role
+from aitm_usage.effort.adapters.claude import ClaudeAdapter
+from aitm_usage.effort.capture import CaptureEvent, CaptureGap, recover
+from aitm_usage.effort.receipts import UsageScope
+from aitm_usage.effort.store import EffortError
+from aitm_usage.types import Availability, SourceRef, TokenCounts
+
+SESSION = str(UUID(int=0x467))
+PROMPT = str(UUID(int=0x470))
+ROOT = str(UUID(int=0x471))
+CALL = str(UUID(int=0x472))
+RESULT = str(UUID(int=0x473))
+FINAL = str(UUID(int=0x474))
+CHILD_PROMPT = str(UUID(int=0x480))
+CHILD_CALL = str(UUID(int=0x481))
+CHILD_RESULT = str(UUID(int=0x482))
+CHILD_FINAL = str(UUID(int=0x483))
+AGENT = "a0fixture467"
+TOOL = "toolu_agent_fixture"
+VERSION = "2.1.331"
+MODEL = "claude-sonnet-5-5"
+OWNER_ENROLLMENT = Enrollment(UUID(int=1), UUID(int=2), UUID(int=3), Role.ORCHESTRATOR)
+CHILD_ENROLLMENT = Enrollment(UUID(int=1), UUID(int=2), UUID(int=4), Role.WORKER)
+
+
+def ref(namespace, value):
+    digest = sha256(f"{namespace}:{value}".encode()).hexdigest()
+    return SourceRef(f"hmac-sha256:{digest}:{'0' * 64}")
+
+
+def lines(*rows):
+    return b"".join(json.dumps(row).encode() + b"\n" for row in rows)
+
+
+def usage(uncached, read, write_5m, write_1h, output):
+    return {
+        "input_tokens": uncached,
+        "cache_read_input_tokens": read,
+        "cache_creation_input_tokens": write_5m + write_1h,
+        "cache_creation": {
+            "ephemeral_5m_input_tokens": write_5m,
+            "ephemeral_1h_input_tokens": write_1h,
+        },
+        "output_tokens": output,
+        "output_tokens_details": {"thinking_tokens": 0},
+    }
+
+
+PARENT_CALL = usage(2, 0, 0, 41789, 178)
+PARENT_FINAL = usage(2, 41789, 0, 476, 5)
+CHILD_READ = usage(2, 0, 32563, 0, 80)
+CHILD_DONE = usage(2, 32563, 3879, 0, 5)
+
+
+def base(uuid, parent, kind, second, *, child=False):
+    row = {
+        "type": kind,
+        "sessionId": SESSION,
+        "version": VERSION,
+        "entrypoint": "sdk-cli",
+        "isSidechain": child,
+        "uuid": uuid,
+        "parentUuid": parent,
+        "timestamp": f"2026-12-07T12:00:{second:02d}Z",
+    }
+    if child:
+        row["agentId"] = AGENT
+    return row
+
+
+def answer(
+    uuid, parent, request, message, counts, stop, second, *, child=False, content=()
+):
+    return {
+        **base(uuid, parent, "assistant", second, child=child),
+        "requestId": request,
+        "message": {
+            "id": message,
+            "model": MODEL,
+            "stop_reason": stop,
+            "content": list(content),
+            "usage": counts,
+        },
+    }
+
+
+def agent_call(**arguments):
+    return {
+        "type": "tool_use",
+        "name": "Agent",
+        "id": TOOL,
+        "input": {
+            "description": "fixture",
+            "prompt": "fixture",
+            "run_in_background": False,
+            "subagent_type": "general-purpose",
+            **arguments,
+        },
+    }
+
+
+def parent_rows(*, reported=CHILD_DONE, status="completed", call=None):
+    return [
+        {"type": "session-owner", "sessionId": SESSION},
+        {
+            **base(ROOT, None, "user", 0),
+            "promptId": PROMPT,
+            "turnPromptId": PROMPT,
+        },
+        answer(
+            CALL,
+            ROOT,
+            "req_parent_call",
+            "msg_parent_call",
+            PARENT_CALL,
+            "tool_use",
+            1,
+            content=[call or agent_call()],
+        ),
+        {"type": "api-request", "sessionId": SESSION, "id": "ref"},
+        {
+            **base(RESULT, CALL, "user", 8),
+            "promptId": PROMPT,
+            "sourceToolAssistantUUID": CALL,
+            "message": {
+                "role": "user",
+                "content": [{"type": "tool_result", "tool_use_id": TOOL}],
+            },
+            "toolUseResult": {
+                "status": status,
+                "agentId": AGENT,
+                "totalTokens": 36449,
+                "usage": reported,
+            },
+        },
+        answer(
+            FINAL,
+            RESULT,
+            "req_parent_final",
+            "msg_parent_final",
+            PARENT_FINAL,
+            "end_turn",
+            9,
+        ),
+        {"type": "cost-state", "sessionId": SESSION},
+    ]
+
+
+def child_rows(*, last=CHILD_DONE, agent=AGENT):
+    rows = [
+        {**base(CHILD_PROMPT, None, "user", 2, child=True), "promptId": PROMPT},
+        {"type": "api-request", "sessionId": SESSION, "agentId": AGENT, "id": "ref"},
+        answer(
+            CHILD_CALL,
+            CHILD_PROMPT,
+            "req_child_read",
+            "msg_child_read",
+            CHILD_READ,
+            "tool_use",
+            3,
+            child=True,
+        ),
+        {
+            **base(CHILD_RESULT, CHILD_CALL, "user", 4, child=True),
+            "promptId": PROMPT,
+        },
+        answer(
+            CHILD_FINAL,
+            CHILD_RESULT,
+            "req_child_done",
+            "msg_child_done",
+            last,
+            "end_turn",
+            6,
+            child=True,
+        ),
+    ]
+    for row in rows:
+        if "agentId" in row:
+            row["agentId"] = agent
+    return rows
+
+
+def aggregate(*, extra_output=0):
+    return {
+        MODEL: {
+            "inputTokens": 8,
+            "outputTokens": 268 + extra_output,
+            "cacheReadInputTokens": 74352,
+            "cacheCreationInputTokens": 78707,
+            "cacheCreationEphemeral5mInputTokens": 36442,
+            "cacheCreationEphemeral1hInputTokens": 42265,
+            "thinkingTokens": 0,
+        }
+    }
+
+
+def stream(*, model_usage=None, child_request="req_child_read"):
+    def streamed(row, parent_tool=None, **extra):
+        # Streamed usage is a snapshot; only the retained transcript is final.
+        message = {**row["message"], "stop_reason": None}
+        message["usage"] = {**message["usage"], "output_tokens": 16}
+        return {
+            "type": "assistant",
+            "session_id": SESSION,
+            "uuid": row["uuid"],
+            "request_id": row["requestId"],
+            "message": message,
+            "parent_tool_use_id": parent_tool,
+            **extra,
+        }
+
+    parent = parent_rows()
+    child = child_rows()
+    child_answer = {**child[2], "requestId": child_request}
+    return lines(
+        {
+            "type": "system",
+            "subtype": "init",
+            "session_id": SESSION,
+            "claude_code_version": VERSION,
+        },
+        streamed(parent[2]),
+        {"type": "system", "subtype": "task_started", "session_id": SESSION},
+        streamed(child_answer, TOOL, agent_id=AGENT),
+        {
+            "type": "user",
+            "session_id": SESSION,
+            "uuid": RESULT,
+            "parent_tool_use_id": None,
+        },
+        streamed(parent[5]),
+        {
+            "type": "result",
+            "session_id": SESSION,
+            "terminal_reason": "completed",
+            "subtype": "success",
+            "is_error": False,
+            "usage": PARENT_FINAL,
+            "modelUsage": aggregate(),
+            "model_usage_since_last_result": model_usage or aggregate(),
+        },
+    )
+
+
+def adapter(parent, child, enrollment=OWNER_ENROLLMENT):
+    children = {AGENT: child} if child is not None else {}
+
+    def open_child(session, agent):
+        assert session == SESSION
+        if agent not in children:
+            raise FileNotFoundError(agent)
+        return BytesIO(children[agent])
+
+    return ClaudeAdapter(
+        enrollment,
+        ref("account", "fixture"),
+        ref,
+        SESSION,
+        open_transcript=lambda _: BytesIO(parent),
+        open_child=open_child,
+        scope=UsageScope.BOUNDED,
+    )
+
+
+def observe(claude, stdout):
+    return claude.observe(CaptureEvent(claude.enrollment, stdout, b"", frozenset()))
+
+
+def exact(claude, turn, evidence):
+    return recover(
+        claude,
+        enrollment=claude.enrollment,
+        expected_turn=turn,
+        evidence=BytesIO(evidence),
+    )
+
+
+PARENT_TOKENS = TokenCounts(41793, 41789, 0, 42265, 183, 0, 84241)
+CHILD_TOKENS = TokenCounts(32567, 32563, 36442, 0, 85, 0, 69094)
+
+
+def test_parent_receipt_counts_only_its_own_requests_and_reconciles_the_aggregate():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    claude = adapter(parent, child)
+    observed = observe(claude, stream())
+
+    assert observed.gap is None
+    assert observed.outcome is Outcome.COMPLETED
+    assert observed.receipt.coverage is Availability.COMPLETE
+    assert observed.receipt.tokens == PARENT_TOKENS
+    assert observed.request_usage == (
+        TokenCounts(2, 0, 0, 41789, 178, 0, 41969),
+        TokenCounts(41791, 41789, 0, 476, 5, 0, 42272),
+    )
+    # A fresh process reaches the identical parent revision from the transcript.
+    turn = claude.native_turn(PROMPT, surface="print")
+    assert exact(adapter(parent, child), turn, parent) == observed
+
+
+def test_child_receipt_is_its_own_turn_and_counts_each_request_once():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    owner = adapter(parent, child)
+    (turn,) = owner.child_turns(owner.native_turn(PROMPT, surface="print"), parent)
+    assert turn.surface == "agent"
+    assert turn.session == owner.native_turn(PROMPT, surface="print").session
+
+    worker = adapter(parent, child, CHILD_ENROLLMENT)
+    observed = exact(worker, turn, parent)
+    assert observed.gap is None
+    assert observed.receipt.coverage is Availability.COMPLETE
+    assert observed.receipt.tokens == CHILD_TOKENS
+    assert observed.model == MODEL
+    assert len(observed.request_usage) == 2
+    started, ended = observed.receipt.started_at, observed.receipt.ended_at
+    assert (started.second, ended.second) == (2, 6)
+
+    parent_total = observe(owner, stream()).receipt.tokens.total_tokens
+    # The native aggregate (parent and child) is the sum of the two receipts.
+    assert (
+        parent_total + observed.receipt.tokens.total_tokens == 8 + 268 + 74352 + 78707
+    )
+
+
+def test_aggregate_that_does_not_reconcile_is_refused():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    observed = observe(
+        adapter(parent, child), stream(model_usage=aggregate(extra_output=1))
+    )
+    assert observed.receipt is None
+    assert observed.gap is CaptureGap.MALFORMED
+
+
+def test_streamed_child_request_must_belong_to_the_named_child():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    observed = observe(adapter(parent, child), stream(child_request="req_other"))
+    assert observed.gap is CaptureGap.WRONG_TURN
+
+
+@pytest.mark.parametrize(
+    "variant",
+    ["missing", "reported", "agent", "background", "failed", "session"],
+)
+def test_missing_or_ambiguous_child_keeps_an_explicit_coverage_gap(variant):
+    parent_kwargs, child = {}, lines(*child_rows())
+    if variant == "missing":
+        child = None
+    elif variant == "reported":
+        parent_kwargs["reported"] = CHILD_READ
+    elif variant == "agent":
+        child = lines(*child_rows(agent="a0other"))
+    elif variant == "background":
+        parent_kwargs["call"] = agent_call(run_in_background=True)
+    elif variant == "failed":
+        parent_kwargs["status"] = "failed"
+    elif variant == "session":
+        rows = child_rows()
+        rows[2]["sessionId"] = str(UUID(int=0x999))
+        child = lines(*rows)
+    parent = lines(*parent_rows(**parent_kwargs))
+    owner = adapter(parent, child)
+    turn = owner.native_turn(PROMPT, surface="print")
+    complete = exact(
+        adapter(lines(*parent_rows()), lines(*child_rows())),
+        turn,
+        lines(*parent_rows()),
+    )
+
+    observed = exact(owner, turn, parent)
+    # The parent's own requests stay exact, but the turn is not fully covered.
+    assert observed.receipt.tokens == PARENT_TOKENS
+    assert observed.receipt.coverage is Availability.PARTIAL
+    assert observed.receipt.digest != complete.receipt.digest
+    assert observe(owner, stream()).receipt.coverage is Availability.PARTIAL
+
+    worker = adapter(parent, child, CHILD_ENROLLMENT)
+    child_turn = worker.child_turn(AGENT)
+    recovered = exact(worker, child_turn, parent)
+    assert recovered.receipt is None
+    if variant in ("background", "failed"):
+        assert owner.child_turns(turn, parent) == ()
+
+
+def test_child_recovery_refuses_wrong_parent_turn_and_unknown_agent():
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    worker = adapter(parent, child, CHILD_ENROLLMENT)
+    assert (
+        exact(worker, worker.child_turn("a0unknown"), parent).gap
+        is CaptureGap.WRONG_TURN
+    )
+    owner = adapter(parent, child)
+    wrong = replace(owner.native_turn(PROMPT, surface="print"), version="2.1.300")
+    assert owner.child_turns(wrong, parent) == ()
+
+
+def test_duplicate_child_agent_or_request_collision_is_refused():
+    parent = parent_rows()
+    second = {**agent_call(), "id": "toolu_second"}
+    parent[2]["message"]["content"].append(second)
+    duplicate = {
+        **parent[4],
+        "uuid": str(UUID(int=0x475)),
+        "message": {
+            "role": "user",
+            "content": [{"type": "tool_result", "tool_use_id": "toolu_second"}],
+        },
+    }
+    parent.insert(5, duplicate)
+    data = lines(*parent)
+    owner = adapter(data, lines(*child_rows()))
+    assert exact(owner, owner.native_turn(PROMPT, surface="print"), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
+
+    child = child_rows()
+    child[2]["requestId"] = "req_parent_call"
+    parent = lines(*parent_rows())
+    assert (
+        exact(
+            adapter(parent, lines(*child), CHILD_ENROLLMENT),
+            adapter(parent, None).child_turn(AGENT),
+            parent,
+        ).gap
+        is CaptureGap.WRONG_TURN
+    )
+
+
+def _session(tmp_path):
+    from aitm_usage.effort.session import SessionStore
+
+    return SessionStore(tmp_path / "effort.db", UUID(int=1))
+
+
+def test_supervised_parent_and_child_keep_dispatch_story_across_restart(tmp_path):
+    from aitm_usage.effort.session import SessionStore
+    from aitm_usage.effort.session_claude_child import (
+        expect_claude_child,
+        settle_claude_child,
+    )
+
+    session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
+    remote = "https://example.invalid/owner/planning.git"
+    store = _session(tmp_path)
+    store.select(session, 467, remote, epic=297)
+    launch = store.reference("launch", "parent-launch")
+    owner_enrollment = store.expect(
+        session, owner, Role.ORCHESTRATOR, launch
+    ).enrollment
+    expect_claude_child(store, session, worker, owner, "child-launch")
+    child_enrollment = store.expected(session, worker).enrollment
+    assert (child_enrollment.story, child_enrollment.parent_attempt_id) == (467, owner)
+
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+
+    def claude(enrollment):
+        return ClaudeAdapter(
+            enrollment,
+            store.reference("claude-account", "fixture"),
+            store.reference,
+            SESSION,
+            open_transcript=lambda _: BytesIO(parent),
+            open_child=lambda _, agent: BytesIO(child),
+            scope=UsageScope.BOUNDED,
+        )
+
+    # The parent's own launch is not yet bound, so the child cannot settle.
+    with pytest.raises(EffortError, match="exact parent binding"):
+        settle_claude_child(
+            store, session, worker, "child-launch", claude(child_enrollment), parent
+        )
+    parent_adapter = claude(owner_enrollment)
+    store.bind(
+        session, owner, launch, parent_adapter.native_turn(PROMPT, surface="print")
+    )
+    assert store.recover(session, owner, parent_adapter, parent).receipt is not None
+    with pytest.raises(EffortError, match="authorized dispatch"):
+        settle_claude_child(
+            store, session, worker, "other", claude(child_enrollment), parent
+        )
+
+    # Switch the active story, then recover both in a fresh process.
+    store.select(session, 468, remote, epic=297)
+    reopened = SessionStore(tmp_path / "effort.db", UUID(int=1))
+    owner_enrollment = reopened.expected(session, owner).enrollment
+    child_enrollment = reopened.expected(session, worker).enrollment
+    assert (
+        settle_claude_child(
+            reopened, session, worker, "child-launch", claude(child_enrollment), parent
+        )
+        == 0
+    )
+    first = reopened.public_receipts(session)
+    # Identical replay adds neither receipts nor usage.
+    assert (
+        settle_claude_child(
+            reopened, session, worker, "child-launch", claude(child_enrollment), parent
+        )
+        == 0
+    )
+    reopened.recover(session, owner, claude(owner_enrollment), parent)
+    assert reopened.public_receipts(session) == first
+    published = [json.loads(item) for item in first]
+    assert {item["story"] for item in published} == {467}
+    assert sorted(item["surface"] for item in published) == ["agent", "print"]
+    assert sorted(item["role"] for item in published) == ["orchestrator", "worker"]
+    assert sum(item["tokens"]["total_tokens"] for item in published) == (
+        PARENT_TOKENS.total_tokens + CHILD_TOKENS.total_tokens
+    )
+    assert reopened.status(session) == {owner: "observed", worker: "observed"}
+
+
+def test_child_settlement_leaves_ambiguous_lineage_pending(tmp_path):
+    from aitm_usage.effort.session_claude_child import (
+        expect_claude_child,
+        settle_claude_child,
+    )
+
+    session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
+    store = _session(tmp_path)
+    store.select(session, 467, "https://example.invalid/planning.git")
+    launch = store.reference("launch", "parent-launch")
+    store.expect(session, owner, Role.ORCHESTRATOR, launch)
+    expect_claude_child(store, session, worker, owner, "child-launch")
+    parent = lines(*parent_rows(call=agent_call(run_in_background=True)))
+
+    def claude(attempt):
+        return ClaudeAdapter(
+            store.expected(session, attempt).enrollment,
+            store.reference("claude-account", "fixture"),
+            store.reference,
+            SESSION,
+            open_child=lambda _, agent: BytesIO(lines(*child_rows())),
+            scope=UsageScope.BOUNDED,
+        )
+
+    store.bind(
+        session, owner, launch, claude(owner).native_turn(PROMPT, surface="print")
+    )
+    assert (
+        settle_claude_child(
+            store, session, worker, "child-launch", claude(worker), parent
+        )
+        == 3
+    )
+    assert store.status(session)[worker] == "pending-binding"
+    with pytest.raises(EffortError, match="enrolled owner"):
+        expect_claude_child(store, session, UUID(int=9), worker, "nested")

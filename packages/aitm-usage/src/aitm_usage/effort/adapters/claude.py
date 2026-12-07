@@ -1,6 +1,7 @@
 """Claude Code usage from a configured invocation and its exact transcript."""
 
 import json
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -29,6 +30,9 @@ from ..receipts import (
 _VERSION = "2.1.331"
 _ENTRYPOINTS = {"print": "sdk-cli", "cli": "cli"}
 _INTERRUPTION = [{"type": "text", "text": "[Request interrupted by user]"}]
+_AGENT_SURFACE = "agent"
+# A resumed, background, isolated or team Agent call is not a foreground child.
+_NOT_FOREGROUND = ("resume", "isolation", "team_name")
 
 
 class _Invalid(ValueError):
@@ -70,6 +74,14 @@ def _uuid(value: object) -> str:
 def _key(value: object) -> str:
     if not isinstance(value, str) or not 0 < len(value) <= 256:
         raise _Invalid()
+    return value
+
+
+def _agent(value: object) -> str:
+    # The caller opens the child transcript by this name, so it stays a plain
+    # file-name component rather than any path the evidence could steer.
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
+        raise _Invalid(CaptureGap.WRONG_TURN)
     return value
 
 
@@ -215,6 +227,16 @@ def _transcript(evidence: bytes, session: str) -> _Transcript:
 
 
 @dataclass(frozen=True, slots=True)
+class _Child:
+    """One foreground Agent call and its completed parent-side result."""
+
+    tool: str
+    agent: str
+    reported: _Usage | None
+    line: bytes = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class _Retained:
     usage: dict[str, _Usage]
     requests: frozenset[tuple[str, str]]
@@ -223,32 +245,25 @@ class _Retained:
     started: datetime
     ended: datetime
     digest: str
+    entrypoint: str = ""
+    children: tuple[_Child, ...] = ()
+    unresolved_children: int = 0
 
 
-def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
-    root = transcript.prompts.get(prompt)
-    if root is None:
-        raise _Invalid(CaptureGap.WRONG_TURN)
-    start = transcript.nodes[root]
-    seen = {}
-    message_owners = {}
-    final = {}
-    interruption = None
-    for node in transcript.nodes.values():
-        if node.root != prompt:
-            continue
+@dataclass(frozen=True, slots=True)
+class _Requests:
+    seen: dict[str, tuple[str, str]]
+    owners: dict[str, str]
+    final: dict[str, _Node]
+
+
+def _collect(nodes: Iterator[_Node]) -> _Requests:
+    """Keep each request's final retained snapshot and refuse conflicting identity."""
+    seen: dict[str, tuple[str, str]] = {}
+    owners: dict[str, str] = {}
+    final: dict[str, _Node] = {}
+    for node in nodes:
         row = node.row
-        if (
-            row.get("version") != _VERSION
-            or row.get("entrypoint") != _ENTRYPOINTS[surface]
-        ):
-            raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
-        if row.get("type") == "user" and row.get("turnPromptId") is None:
-            message = row.get("message")
-            if isinstance(message, dict) and message.get("content") == _INTERRUPTION:
-                if interruption is not None or row.get("promptId") != prompt:
-                    raise _Invalid(CaptureGap.WRONG_TURN)
-                interruption = node
         if row.get("type") != "assistant" or row.get("requestId") is None:
             continue
         message = _object(row.get("message"))
@@ -257,7 +272,7 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
         model = _key(message.get("model"))
         if (
             seen.setdefault(request, (message_id, model)) != (message_id, model)
-            or message_owners.setdefault(message_id, request) != request
+            or owners.setdefault(message_id, request) != request
         ):
             raise _Invalid(CaptureGap.WRONG_TURN)
         previous = final.get(request)
@@ -273,6 +288,104 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
                     raise _Invalid()
                 continue
         final[request] = node
+    return _Requests(seen, owners, final)
+
+
+def _tool_blocks(row: dict, kind: str) -> list[dict]:
+    message = row.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if not isinstance(content, list):
+        return []
+    return [
+        block
+        for block in content
+        if isinstance(block, dict) and block.get("type") == kind
+    ]
+
+
+def _children(nodes: list[_Node]) -> tuple[tuple[_Child, ...], int]:
+    """Join foreground Agent calls to their completed results by exact tool id.
+
+    The parent-side result names the child transcript through its agentId and
+    reports only the child's last metered request, never its total.
+    """
+    calls: dict[str, tuple[str, bool]] = {}
+    for node in nodes:
+        if node.row.get("type") != "assistant":
+            continue
+        for block in _tool_blocks(node.row, "tool_use"):
+            if block.get("name") != "Agent":
+                continue
+            tool = _key(block.get("id"))
+            arguments = block.get("input")
+            foreground = (
+                isinstance(arguments, dict)
+                and arguments.get("run_in_background", False) is False
+                and not any(key in arguments for key in _NOT_FOREGROUND)
+            )
+            if calls.setdefault(tool, (node.row["uuid"], foreground)) != (
+                node.row["uuid"],
+                foreground,
+            ):
+                raise _Invalid(CaptureGap.WRONG_TURN)
+    children: dict[str, _Child] = {}
+    for node in nodes:
+        row = node.row
+        if row.get("type") != "user":
+            continue
+        for block in _tool_blocks(row, "tool_result"):
+            tool = block.get("tool_use_id")
+            if tool not in calls:
+                continue
+            caller, foreground = calls[tool]
+            details = row.get("toolUseResult")
+            if (
+                tool in children
+                or row.get("sourceToolAssistantUUID") != caller
+                or not foreground
+                or block.get("is_error") is True
+                or not isinstance(details, dict)
+                or details.get("status") != "completed"
+            ):
+                continue
+            agent = _agent(details.get("agentId"))
+            if any(child.agent == agent for child in children.values()):
+                raise _Invalid(CaptureGap.WRONG_TURN)
+            try:
+                reported = _Usage.from_request(details.get("usage"))
+            except _Invalid:
+                reported = None
+            children[tool] = _Child(tool, agent, reported, node.line)
+    # Calls without a verified completed foreground result stay explicit gaps.
+    return tuple(children.values()), len(calls) - len(children)
+
+
+def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
+    root = transcript.prompts.get(prompt)
+    if root is None:
+        raise _Invalid(CaptureGap.WRONG_TURN)
+    start = transcript.nodes[root]
+    interruption = None
+    owned = [node for node in transcript.nodes.values() if node.root == prompt]
+    for node in owned:
+        row = node.row
+        if (
+            row.get("version") != _VERSION
+            or row.get("entrypoint") != _ENTRYPOINTS[surface]
+        ):
+            raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
+        if row.get("type") == "user" and row.get("turnPromptId") is None:
+            message = row.get("message")
+            if isinstance(message, dict) and message.get("content") == _INTERRUPTION:
+                if interruption is not None or row.get("promptId") != prompt:
+                    raise _Invalid(CaptureGap.WRONG_TURN)
+                interruption = node
+    collected = _collect(iter(owned))
+    seen, message_owners, final = (
+        collected.seen,
+        collected.owners,
+        collected.final,
+    )
 
     for node in transcript.nodes.values():
         row = node.row
@@ -316,6 +429,7 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
     started, ended = (_moment(node.row.get("timestamp")) for node in (start, last))
     if ended < started:
         raise _Invalid()
+    children, unresolved = _children(owned)
     return _Retained(
         usage,
         frozenset((request, pair[0]) for request, pair in seen.items()),
@@ -324,7 +438,126 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
         started,
         ended,
         sha256(b"".join(sources)).hexdigest(),
+        _ENTRYPOINTS[surface],
+        children,
+        unresolved,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class _ChildRetained:
+    usage: dict[str, _Usage]
+    requests: frozenset[tuple[str, str]]
+    request_usage: tuple[TokenCounts, ...]
+    outcome: Outcome
+    started: datetime
+    ended: datetime
+    digest: str
+
+
+def _child_requests(
+    evidence: bytes,
+    session: str,
+    prompt: str,
+    parent: _Retained,
+    child: _Child,
+) -> _ChildRetained:
+    """Verify one foreground child transcript against its parent-side result.
+
+    Claude Code 2.1.331 writes the child beside the parent transcript. Every
+    child row names the parent session and the child's agentId, and the child's
+    rows carry the parent's promptId. The parent's result reports the child's
+    last metered request, which must equal the retained final request.
+    """
+    nodes = []
+    identifiers = set()
+    for line, row in _rows(evidence):
+        if row.get("sessionId") not in (None, session) or row.get("agentId") not in (
+            None,
+            child.agent,
+        ):
+            raise _Invalid(CaptureGap.WRONG_TURN)
+        if "uuid" not in row:
+            continue
+        identifier = _uuid(row.get("uuid"))
+        if (
+            identifier in identifiers
+            or row.get("sessionId") != session
+            or row.get("agentId") != child.agent
+            or row.get("isSidechain") is not True
+        ):
+            raise _Invalid(CaptureGap.WRONG_TURN)
+        if row.get("version") != _VERSION or row.get("entrypoint") != parent.entrypoint:
+            raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
+        if "promptId" in row and row["promptId"] != prompt:
+            raise _Invalid(CaptureGap.WRONG_TURN)
+        if not nodes and (
+            row.get("parentUuid") is not None or row.get("type") != "user"
+        ):
+            raise _Invalid(CaptureGap.WRONG_TURN)
+        identifiers.add(identifier)
+        nodes.append(_Node(line, row, prompt))
+    if not nodes:
+        raise _Invalid(CaptureGap.MISSING)
+    collected = _collect(iter(nodes))
+    if not collected.final:
+        raise _Invalid(CaptureGap.MISSING)
+    parent_messages = {message for _, message in parent.requests}
+    if set(collected.seen) & {request for request, _ in parent.requests} or any(
+        message in parent_messages for message in collected.owners
+    ):
+        raise _Invalid(CaptureGap.WRONG_TURN)
+    usage: dict[str, _Usage] = {}
+    request_usage = []
+    sources = [child.line, nodes[0].line]
+    for request, node in collected.final.items():
+        observed = _Usage.from_request(node.row["message"].get("usage"))
+        model = collected.seen[request][1]
+        usage[model] = usage.get(model, _ZERO) + observed
+        request_usage.append(observed.tokens())
+        sources.append(node.line)
+    last = next(reversed(collected.final.values()))
+    stops = [
+        node.row["message"].get("stop_reason") for node in collected.final.values()
+    ]
+    if (
+        child.reported is None
+        or _Usage.from_request(last.row["message"].get("usage")) != child.reported
+    ):
+        raise _Invalid()
+    outcome = (
+        Outcome.COMPLETED
+        if all(isinstance(stop, str) for stop in stops)
+        and stops[-1] in ("end_turn", "stop_sequence", "max_tokens")
+        else Outcome.UNKNOWN
+    )
+    started, ended = (_moment(node.row.get("timestamp")) for node in (nodes[0], last))
+    if ended < started:
+        raise _Invalid()
+    return _ChildRetained(
+        usage,
+        frozenset((request, pair[0]) for request, pair in collected.seen.items()),
+        tuple(request_usage),
+        outcome,
+        started,
+        ended,
+        sha256(b"".join(sources)).hexdigest(),
+    )
+
+
+def _parent_digest(
+    retained: _Retained, children: dict[str, _ChildRetained], complete: bool
+) -> str:
+    """Bind a parent revision to the exact child evidence that settled it."""
+    if not retained.children and retained.unresolved_children == 0:
+        return retained.digest
+    parts = [retained.digest, "complete" if complete else "partial"]
+    parts.extend(
+        children[child.tool].digest
+        for child in retained.children
+        if child.tool in children
+    )
+    return sha256(json.dumps(parts).encode()).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -336,6 +569,13 @@ class ClaudeAdapter:
     permissions. On the qualified macOS sign-in, the caller set USER in the
     HarnessCommand environment allowlist; no credential variable was needed.
     Use the independently armed NativeTurn for a Stop hook or an exact read.
+
+    A foreground Agent child is its own exact turn on the ``agent`` surface.
+    ``open_child`` opens the caller-authorized child transcript for one
+    agentId beside the parent session. The adapter passes only an agentId it
+    validated as a plain name; the caller still owns the directory it opens.
+    The parent receipt counts only the parent's own requests, so a child is
+    counted once, in its own receipt.
     """
 
     enrollment: Enrollment
@@ -343,6 +583,7 @@ class ClaudeAdapter:
     pseudonymize: Callable[[str, str], SourceRef] = field(repr=False)
     session: str = field(repr=False)
     open_transcript: Callable[[str], BinaryIO] | None = field(default=None, repr=False)
+    open_child: Callable[[str, str], BinaryIO] | None = field(default=None, repr=False)
     max_bytes: int = 1 << 20
     scope: UsageScope = UsageScope.UNKNOWN
 
@@ -361,6 +602,70 @@ class ClaudeAdapter:
             self.pseudonymize("claude-session", self.session),
             self.pseudonymize("claude-prompt", f"{self.session}:{_uuid(prompt)}"),
         )
+
+    def child_turn(self, agent: str) -> NativeTurn:
+        return NativeTurn(
+            "claude",
+            _VERSION,
+            _AGENT_SURFACE,
+            self.account,
+            self.pseudonymize("claude-session", self.session),
+            self.pseudonymize("claude-agent", f"{self.session}:{_agent(agent)}"),
+        )
+
+    def child_turns(
+        self, parent: NativeTurn, evidence: bytes
+    ) -> tuple[NativeTurn, ...]:
+        """Return the completed foreground children of one exact parent turn."""
+        try:
+            if (
+                parent.provider != "claude"
+                or parent.version != _VERSION
+                or parent.surface not in _ENTRYPOINTS
+                or len(evidence) > self.max_bytes
+            ):
+                raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
+            transcript = _transcript(evidence, self.session)
+            for prompt in transcript.prompts:
+                if parent == self.native_turn(prompt, surface=parent.surface):
+                    retained = _requests(transcript, prompt, parent.surface)
+                    return tuple(self.child_turn(c.agent) for c in retained.children)
+        except _Invalid:
+            pass
+        return ()
+
+    def _child_lookup(self, agent: str) -> bytes:
+        if self.open_child is None:
+            raise _Invalid(CaptureGap.MISSING)
+        try:
+            with self.open_child(self.session, agent) as evidence:
+                result = _read_evidence(evidence, self.max_bytes)
+        except OSError:
+            raise _Invalid(CaptureGap.MISSING) from None
+        if isinstance(result, CaptureGap):
+            raise _Invalid(result)
+        return result
+
+    def _settle_children(
+        self, prompt: str, retained: _Retained
+    ) -> tuple[dict[str, _ChildRetained], bool]:
+        """Read every child; any missing or ambiguous child is a coverage gap."""
+        verified = {}
+        for child in retained.children:
+            try:
+                verified[child.tool] = _child_requests(
+                    self._child_lookup(child.agent),
+                    self.session,
+                    prompt,
+                    retained,
+                    child,
+                )
+            except _Invalid:
+                continue
+        complete = retained.unresolved_children == 0 and len(verified) == len(
+            retained.children
+        )
+        return verified, complete
 
     def _check(self, enrollment: Enrollment) -> None:
         if enrollment != self.enrollment:
@@ -385,6 +690,8 @@ class ClaudeAdapter:
         outcome: Outcome,
         usage: dict[str, _Usage],
         digest: str,
+        *,
+        children_complete: bool = True,
     ) -> Observation:
         if not usage:
             return Observation(outcome, gap=CaptureGap.MISSING)
@@ -400,7 +707,7 @@ class ClaudeAdapter:
                 retained.ended,
                 1,
                 Availability.COMPLETE
-                if outcome is Outcome.COMPLETED
+                if outcome is Outcome.COMPLETED and children_complete
                 else Availability.PARTIAL,
                 outcome,
                 total.tokens(),
@@ -415,6 +722,47 @@ class ClaudeAdapter:
             if model and retained.usage == usage
             else None,
         )
+
+    def _recover_child(
+        self, wanted: NativeTurn, transcript: _Transcript, prompt: str, surface: str
+    ) -> Observation | None:
+        """Recover one child from its exact parent turn and its own transcript."""
+        root = transcript.nodes[transcript.prompts[prompt]]
+        if root.row.get("entrypoint") != _ENTRYPOINTS[surface]:
+            return None
+        retained = _requests(transcript, prompt, surface)
+        for child in retained.children:
+            if self.child_turn(child.agent) != wanted:
+                continue
+            verified = _child_requests(
+                self._child_lookup(child.agent), self.session, prompt, retained, child
+            )
+            if verified.outcome is not Outcome.COMPLETED:
+                raise _Invalid(CaptureGap.MISSING)
+            total = sum(verified.usage.values(), _ZERO)
+            model = next(iter(verified.usage)) if len(verified.usage) == 1 else None
+            return Observation(
+                verified.outcome,
+                UsageReceipt(
+                    self.enrollment.project_id,
+                    self.enrollment.attempt_id,
+                    wanted,
+                    verified.digest,
+                    verified.ended,
+                    1,
+                    Availability.COMPLETE,
+                    verified.outcome,
+                    total.tokens(),
+                    scope=self.scope,
+                    schema=UsageReceipt.schema_for(self.scope),
+                    started_at=verified.started,
+                    ended_at=verified.ended,
+                    time_basis=TimeBasis.NATIVE,
+                ),
+                model=model,
+                request_usage=verified.request_usage if model else None,
+            )
+        return None
 
     def observe(self, event: CaptureEvent) -> Observation:
         outcome = Outcome.UNKNOWN
@@ -439,6 +787,7 @@ class ClaudeAdapter:
             if init.get("session_id") != self.session:
                 raise _Invalid(CaptureGap.WRONG_TURN)
             witnesses = []
+            nested = []
             terminal = None
             for line, row in rows:
                 if row.get("session_id") != self.session:
@@ -448,11 +797,17 @@ class ClaudeAdapter:
                 kind = row.get("type")
                 if kind == "result":
                     terminal = (line, row)
-                if (
-                    kind in ("assistant", "user")
-                    and row.get("parent_tool_use_id") is None
-                ):
-                    witnesses.append(row)
+                if kind in ("assistant", "user"):
+                    if row.get("parent_tool_use_id") is None:
+                        witnesses.append(row)
+                    elif kind == "assistant":
+                        nested.append(
+                            (
+                                _key(row.get("parent_tool_use_id")),
+                                _key(row.get("request_id")),
+                                _key(_object(row.get("message")).get("id")),
+                            )
+                        )
             if terminal is None:
                 raise _Invalid(CaptureGap.MISSING)
             line, result = terminal
@@ -503,18 +858,41 @@ class ClaudeAdapter:
                 raise _Invalid(CaptureGap.WRONG_TURN)
             if retained.outcome != outcome:
                 raise _Invalid()
-            if retained.usage != usage:
+            children, complete = self._settle_children(prompt, retained)
+            if complete:
+                # The result aggregates parent and child requests; only the
+                # parent's own share belongs to the parent receipt. A streamed
+                # child request must belong to the child its stream row names.
+                for tool, request, message_id in nested:
+                    if (
+                        tool not in children
+                        or (request, message_id) not in children[tool].requests
+                    ):
+                        raise _Invalid(CaptureGap.WRONG_TURN)
+                aggregate = dict(retained.usage)
+                for verified in children.values():
+                    for model, counted in verified.usage.items():
+                        aggregate[model] = aggregate.get(model, _ZERO) + counted
+            else:
+                aggregate = None
+            if aggregate is not None and aggregate != usage:
                 if outcome is not Outcome.INTERRUPTED or retained.usage:
                     raise _Invalid()
                 digest = sha256(bytes.fromhex(retained.digest) + line).hexdigest()
-            else:
-                digest = retained.digest
+                return self._observation(
+                    self.native_turn(prompt, surface="print"),
+                    retained,
+                    outcome,
+                    usage,
+                    digest,
+                )
             return self._observation(
                 self.native_turn(prompt, surface="print"),
                 retained,
                 outcome,
-                usage,
-                digest,
+                retained.usage,
+                _parent_digest(retained, children, complete),
+                children_complete=complete,
             )
         except _Invalid as error:
             return Observation(outcome, gap=error.gap)
@@ -557,7 +935,7 @@ class ClaudeAdapter:
             if (
                 wanted.provider != "claude"
                 or wanted.version != _VERSION
-                or wanted.surface not in _ENTRYPOINTS
+                or wanted.surface not in (*_ENTRYPOINTS, _AGENT_SURFACE)
             ):
                 raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
             if len(exact_ref.evidence) > self.max_bytes:
@@ -566,16 +944,32 @@ class ClaudeAdapter:
                 raise _Invalid(CaptureGap.MISSING)
             transcript = _transcript(exact_ref.evidence, self.session)
             for prompt in transcript.prompts:
-                if wanted == self.native_turn(prompt, surface=wanted.surface):
-                    retained = _requests(transcript, prompt, wanted.surface)
+                surfaces = (
+                    tuple(_ENTRYPOINTS)
+                    if wanted.surface == _AGENT_SURFACE
+                    else (wanted.surface,)
+                )
+                for surface in surfaces:
+                    if wanted.surface == _AGENT_SURFACE:
+                        observed = self._recover_child(
+                            wanted, transcript, prompt, surface
+                        )
+                        if observed is not None:
+                            return observed
+                        continue
+                    if wanted != self.native_turn(prompt, surface=surface):
+                        continue
+                    retained = _requests(transcript, prompt, surface)
                     if retained.outcome is Outcome.UNKNOWN:
                         raise _Invalid(CaptureGap.MISSING)
+                    children, complete = self._settle_children(prompt, retained)
                     return self._observation(
                         wanted,
                         retained,
                         retained.outcome,
                         retained.usage,
-                        retained.digest,
+                        _parent_digest(retained, children, complete),
+                        children_complete=complete,
                     )
             raise _Invalid(CaptureGap.WRONG_TURN)
         except _Invalid as error:
