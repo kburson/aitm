@@ -331,6 +331,7 @@ def _children(nodes: list[_Node]) -> tuple[tuple[_Child, ...], int]:
             ):
                 raise _Invalid(CaptureGap.WRONG_TURN)
     children: dict[str, _Child] = {}
+    settled: set[str] = set()
     for node in nodes:
         row = node.row
         if row.get("type") != "user":
@@ -341,9 +342,12 @@ def _children(nodes: list[_Node]) -> tuple[tuple[_Child, ...], int]:
                 continue
             caller, foreground = calls[tool]
             details = row.get("toolUseResult")
+            if tool in children or tool in settled:
+                # A second result for one call is ambiguous lineage.
+                raise _Invalid(CaptureGap.WRONG_TURN)
+            settled.add(tool)
             if (
-                tool in children
-                or row.get("sourceToolAssistantUUID") != caller
+                row.get("sourceToolAssistantUUID") != caller
                 or not foreground
                 or block.get("is_error") is True
                 or not isinstance(details, dict)
@@ -493,9 +497,16 @@ def _child_requests(
             raise _Invalid(CaptureGap.UNEXPECTED_HARNESS)
         if "promptId" in row and row["promptId"] != prompt:
             raise _Invalid(CaptureGap.WRONG_TURN)
-        if not nodes and (
-            row.get("parentUuid") is not None or row.get("type") != "user"
-        ):
+        if not nodes:
+            # The child root carries the parent's prompt link natively.
+            if (
+                row.get("parentUuid") is not None
+                or row.get("type") != "user"
+                or row.get("promptId") != prompt
+            ):
+                raise _Invalid(CaptureGap.WRONG_TURN)
+        elif row.get("parentUuid") not in identifiers:
+            # Every later row must descend from that root within this file.
             raise _Invalid(CaptureGap.WRONG_TURN)
         identifiers.add(identifier)
         nodes.append(_Node(line, row, prompt))
@@ -547,18 +558,23 @@ def _child_requests(
     )
 
 
+def _qualified(retained: _Retained) -> bool:
+    """The qualified route is at most one completed foreground child per turn."""
+    return retained.unresolved_children == 0 and len(retained.children) <= 1
+
+
 def _parent_digest(
     retained: _Retained, children: dict[str, _ChildRetained], complete: bool
 ) -> str:
     """Bind a parent revision to the exact child evidence that settled it."""
     if not retained.children and retained.unresolved_children == 0:
         return retained.digest
-    parts = [retained.digest, "complete" if complete else "partial"]
-    parts.extend(
-        children[child.tool].digest
-        for child in retained.children
-        if child.tool in children
-    )
+    if not complete:
+        # Every unreconciled view of one parent is the same partial revision,
+        # whatever child evidence happened to be readable at the time.
+        return sha256(json.dumps([retained.digest, "partial"]).encode()).hexdigest()
+    parts = [retained.digest, "complete"]
+    parts.extend(children[child.tool].digest for child in retained.children)
     return sha256(json.dumps(parts).encode()).hexdigest()
 
 
@@ -631,6 +647,8 @@ class ClaudeAdapter:
             for prompt in transcript.prompts:
                 if parent == self.native_turn(prompt, surface=parent.surface):
                     retained = _requests(transcript, prompt, parent.surface)
+                    if not _qualified(retained):
+                        return ()
                     return tuple(self.child_turn(c.agent) for c in retained.children)
         except _Invalid:
             pass
@@ -664,8 +682,10 @@ class ClaudeAdapter:
                 )
             except _Invalid:
                 continue
-        complete = retained.unresolved_children == 0 and len(verified) == len(
-            retained.children
+        complete = (
+            _qualified(retained)
+            and len(verified) == len(retained.children)
+            and all(child.outcome is Outcome.COMPLETED for child in verified.values())
         )
         return verified, complete
 
@@ -736,6 +756,8 @@ class ClaudeAdapter:
         for child in retained.children:
             if self.child_turn(child.agent) != wanted:
                 continue
+            if not _qualified(retained):
+                raise _Invalid(CaptureGap.WRONG_TURN)
             verified = _child_requests(
                 self._child_lookup(child.agent), self.session, prompt, retained, child
             )
@@ -973,14 +995,17 @@ class ClaudeAdapter:
                     retained = _requests(transcript, prompt, surface)
                     if retained.outcome is Outcome.UNKNOWN:
                         raise _Invalid(CaptureGap.MISSING)
-                    children, complete = self._settle_children(prompt, retained)
+                    children, _ = self._settle_children(prompt, retained)
+                    # Only the live result proves the parent-plus-child
+                    # aggregate, so a transcript-only parent stays partial.
+                    proven = not retained.children and retained.unresolved_children == 0
                     return self._observation(
                         wanted,
                         retained,
                         retained.outcome,
                         retained.usage,
-                        _parent_digest(retained, children, complete),
-                        children_complete=complete,
+                        _parent_digest(retained, children, proven),
+                        children_complete=proven,
                     )
             raise _Invalid(CaptureGap.WRONG_TURN)
         except _Invalid as error:

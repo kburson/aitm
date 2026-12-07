@@ -114,7 +114,12 @@ def agent_call(**arguments):
     }
 
 
-def parent_rows(*, reported=CHILD_DONE, status="completed", call=None):
+def parent_rows(
+    *, reported=CHILD_DONE, status="completed", call=None, extra_call=False
+):
+    calls = [call or agent_call()]
+    if extra_call:
+        calls.append({**agent_call(), "id": "toolu_unresolved"})
     return [
         {"type": "session-owner", "sessionId": SESSION},
         {
@@ -130,7 +135,7 @@ def parent_rows(*, reported=CHILD_DONE, status="completed", call=None):
             PARENT_CALL,
             "tool_use",
             1,
-            content=[call or agent_call()],
+            content=calls,
         ),
         {"type": "api-request", "sessionId": SESSION, "id": "ref"},
         {
@@ -308,9 +313,13 @@ def test_parent_receipt_counts_only_its_own_requests_and_reconciles_the_aggregat
         TokenCounts(2, 0, 0, 41789, 178, 0, 41969),
         TokenCounts(41791, 41789, 0, 476, 5, 0, 42272),
     )
-    # A fresh process reaches the identical parent revision from the transcript.
+    # Only the live result proves the aggregate: a transcript-only replay
+    # keeps the same counts but stays partial.
     turn = claude.native_turn(PROMPT, surface="print")
-    assert exact(adapter(parent, child), turn, parent) == observed
+    replay = exact(adapter(parent, child), turn, parent)
+    assert replay.receipt.tokens == observed.receipt.tokens
+    assert replay.receipt.coverage is Availability.PARTIAL
+    assert replay.receipt.digest != observed.receipt.digest
 
 
 def test_child_receipt_is_its_own_turn_and_counts_each_request_once():
@@ -354,7 +363,18 @@ def test_streamed_child_request_must_belong_to_the_named_child():
 
 @pytest.mark.parametrize(
     "variant",
-    ["missing", "reported", "agent", "background", "failed", "session"],
+    [
+        "missing",
+        "reported",
+        "agent",
+        "background",
+        "failed",
+        "session",
+        "ancestry",
+        "root",
+        "unclosed",
+        "unresolved",
+    ],
 )
 def test_missing_or_ambiguous_child_keeps_an_explicit_coverage_gap(variant):
     parent_kwargs, child = {}, lines(*child_rows())
@@ -372,27 +392,39 @@ def test_missing_or_ambiguous_child_keeps_an_explicit_coverage_gap(variant):
         rows = child_rows()
         rows[2]["sessionId"] = str(UUID(int=0x999))
         child = lines(*rows)
+    elif variant == "ancestry":
+        rows = child_rows()
+        rows[2]["parentUuid"] = str(UUID(int=0x998))
+        child = lines(*rows)
+    elif variant == "root":
+        rows = child_rows()
+        del rows[0]["promptId"]
+        child = lines(*rows)
+    elif variant == "unclosed":
+        rows = child_rows()
+        rows[4]["message"]["stop_reason"] = None
+        child = lines(*rows)
+    elif variant == "unresolved":
+        parent_kwargs["extra_call"] = True
     parent = lines(*parent_rows(**parent_kwargs))
     owner = adapter(parent, child)
     turn = owner.native_turn(PROMPT, surface="print")
-    complete = exact(
-        adapter(lines(*parent_rows()), lines(*child_rows())),
-        turn,
-        lines(*parent_rows()),
-    )
+    complete = observe(adapter(lines(*parent_rows()), lines(*child_rows())), stream())
 
     observed = exact(owner, turn, parent)
     # The parent's own requests stay exact, but the turn is not fully covered.
     assert observed.receipt.tokens == PARENT_TOKENS
     assert observed.receipt.coverage is Availability.PARTIAL
     assert observed.receipt.digest != complete.receipt.digest
-    assert observe(owner, stream()).receipt.coverage is Availability.PARTIAL
+    live = observe(owner, stream())
+    assert live.receipt.coverage is Availability.PARTIAL
+    assert live.receipt.digest == observed.receipt.digest
 
     worker = adapter(parent, child, CHILD_ENROLLMENT)
     child_turn = worker.child_turn(AGENT)
     recovered = exact(worker, child_turn, parent)
     assert recovered.receipt is None
-    if variant in ("background", "failed"):
+    if variant in ("background", "failed", "unresolved"):
         assert owner.child_turns(turn, parent) == ()
 
 
@@ -450,8 +482,10 @@ def test_supervised_parent_and_child_keep_dispatch_story_across_restart(tmp_path
     from aitm_usage.effort.session import SessionStore
     from aitm_usage.effort.session_claude_child import (
         expect_claude_child,
+        recover_claude_parent,
         settle_claude_child,
     )
+    from aitm_usage.effort.store import Disposition
 
     session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
     remote = "https://example.invalid/owner/planning.git"
@@ -487,7 +521,10 @@ def test_supervised_parent_and_child_keep_dispatch_story_across_restart(tmp_path
     store.bind(
         session, owner, launch, parent_adapter.native_turn(PROMPT, surface="print")
     )
-    assert store.recover(session, owner, parent_adapter, parent).receipt is not None
+    # The live result settles the parent, as run_owned does after launch.
+    live = observe(parent_adapter, stream())
+    assert live.receipt.coverage is Availability.COMPLETE
+    store._settle_capture(session, live)
     with pytest.raises(EffortError, match="authorized dispatch"):
         settle_claude_child(
             store, session, worker, "other", claude(child_enrollment), parent
@@ -512,7 +549,13 @@ def test_supervised_parent_and_child_keep_dispatch_story_across_restart(tmp_path
         )
         == 0
     )
-    reopened.recover(session, owner, claude(owner_enrollment), parent)
+    # A transcript-only replay cannot weaken or dispute the live revision.
+    assert (
+        recover_claude_parent(
+            reopened, session, owner, claude(owner_enrollment), parent
+        )
+        is Disposition.REPLAYED
+    )
     assert reopened.public_receipts(session) == first
     published = [json.loads(item) for item in first]
     assert {item["story"] for item in published} == {467}
@@ -587,3 +630,98 @@ def test_closing_task_summary_after_the_result_is_accepted():
     )
     late = stream() + lines({"type": "assistant", "session_id": SESSION})
     assert observe(adapter(parent, child), late).gap is CaptureGap.MALFORMED
+
+
+def test_a_second_result_for_one_agent_call_is_ambiguous():
+    rows = parent_rows()
+    rows.insert(5, {**rows[4], "uuid": str(UUID(int=0x476))})
+    rows[5]["toolUseResult"] = {**rows[4]["toolUseResult"], "agentId": "a0other"}
+    data = lines(*rows)
+    owner = adapter(data, lines(*child_rows()))
+    turn = owner.native_turn(PROMPT, surface="print")
+    assert exact(owner, turn, data).gap is CaptureGap.WRONG_TURN
+    assert owner.child_turns(turn, data) == ()
+
+
+def test_more_than_one_child_is_outside_the_qualified_route():
+    rows = parent_rows()
+    second = {**agent_call(), "id": "toolu_second"}
+    rows[2]["message"]["content"].append(second)
+    result = {
+        **rows[4],
+        "uuid": str(UUID(int=0x477)),
+        "message": {
+            "role": "user",
+            "content": [{"type": "tool_result", "tool_use_id": "toolu_second"}],
+        },
+        "toolUseResult": {**rows[4]["toolUseResult"], "agentId": "a0second"},
+    }
+    rows.insert(5, result)
+    data = lines(*rows)
+    owner = adapter(data, lines(*child_rows()))
+    turn = owner.native_turn(PROMPT, surface="print")
+    assert owner.child_turns(turn, data) == ()
+    assert exact(owner, turn, data).receipt.coverage is Availability.PARTIAL
+    worker = adapter(data, lines(*child_rows()), CHILD_ENROLLMENT)
+    assert exact(worker, worker.child_turn(AGENT), data).gap is CaptureGap.WRONG_TURN
+
+
+def test_partial_live_parent_replays_without_a_revision_conflict(tmp_path):
+    from aitm_usage.effort.session_claude_child import (
+        expect_claude_child,
+        recover_claude_parent,
+    )
+    from aitm_usage.effort.store import Disposition
+
+    session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
+    store = _session(tmp_path)
+    store.select(session, 467, "https://example.invalid/planning.git")
+    launch = store.reference("launch", "parent-launch")
+    enrollment = store.expect(session, owner, Role.ORCHESTRATOR, launch).enrollment
+    expect_claude_child(store, session, worker, owner, "child-launch")
+    parent = lines(*parent_rows())
+
+    def claude(child):
+        return ClaudeAdapter(
+            enrollment,
+            store.reference("claude-account", "fixture"),
+            store.reference,
+            SESSION,
+            open_transcript=lambda _: BytesIO(parent),
+            open_child=lambda _, agent: BytesIO(child),
+            scope=UsageScope.BOUNDED,
+        )
+
+    store.bind(session, owner, launch, claude(b"").native_turn(PROMPT, surface="print"))
+    # The child was unreadable when the live result arrived.
+    partial = observe(claude(b""), stream())
+    assert partial.receipt.coverage is Availability.PARTIAL
+    store._settle_capture(session, partial)
+    late = recover_claude_parent(
+        store, session, owner, claude(lines(*child_rows())), parent
+    )
+    assert late is Disposition.REPLAYED
+    assert store.status(session)[owner] == "observed"
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    (published,) = [
+        json.loads(item)
+        for item in store.public_receipts(session)
+        if json.loads(item)["role"] == "orchestrator"
+    ]
+    assert (published["revision"], published["coverage"]) == (1, "partial")
+
+
+def test_refused_dispatch_after_a_story_switch_leaves_no_enrollment(tmp_path):
+    from aitm_usage.effort.session_claude_child import expect_claude_child
+
+    session, owner, worker = UUID(int=2), UUID(int=3), UUID(int=4)
+    store = _session(tmp_path)
+    store.select(session, 467, "https://example.invalid/planning.git")
+    store.expect(session, owner, Role.ORCHESTRATOR, store.reference("launch", "p"))
+    store.select(session, 468, "https://example.invalid/planning.git")
+    with pytest.raises(EffortError, match="owner's story"):
+        expect_claude_child(store, session, worker, owner, "child-launch")
+    with pytest.raises(EffortError, match="not enrolled"):
+        store.expected(session, worker)
+    assert worker not in store.status(session)

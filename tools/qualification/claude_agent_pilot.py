@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
+import stat
 import sys
 from hashlib import sha256
 from pathlib import Path
@@ -26,8 +28,10 @@ from aitm_usage.effort.receipts import Role, UsageScope
 from aitm_usage.effort.session import SessionStore
 from aitm_usage.effort.session_claude_child import (
     expect_claude_child,
+    recover_claude_parent,
     settle_claude_child,
 )
+from aitm_usage.effort.store import Disposition
 
 _PROMPT = (
     "Use the Agent tool exactly once, in the foreground, with the general-purpose "
@@ -38,27 +42,70 @@ _PARENT_LAUNCH = "claude-agent-pilot-parent"
 _CHILD_LAUNCH = "claude-agent-pilot-child"
 
 
+_MAX_BYTES = 8 << 20
+
+
 class _Transcripts:
-    """Resolve the one parent transcript and its children for an exact session."""
+    """Resolve the one parent transcript and its child under a pinned root.
+
+    Every directory and file below the root is opened without following
+    symbolic links, must be the expected kind, and is read within the
+    adapter's byte limit.
+    """
 
     def __init__(self, root: Path, session: str) -> None:
-        matches = sorted(root.glob(f"*/{session}.jsonl"))
+        self.root = root
+        self.session = session
+        matches = [
+            entry.name
+            for entry in os.scandir(root)
+            if entry.is_dir(follow_symlinks=False)
+            and os.path.lexists(root / entry.name / f"{session}.jsonl")
+        ]
         if len(matches) != 1:
             raise SystemExit(f"expected one parent transcript, found {len(matches)}")
-        self.parent = matches[0]
-        self.children = self.parent.with_suffix("") / "subagents"
+        self.project = matches[0]
+
+    def _open(self, *parts: str):
+        directory = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            for part in parts[:-1]:
+                inner = os.open(
+                    part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory
+                )
+                os.close(directory)
+                directory = inner
+            descriptor = os.open(
+                parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory
+            )
+        finally:
+            os.close(directory)
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            os.close(descriptor)
+            raise OSError("expected a regular transcript file")
+        return os.fdopen(descriptor, "rb")
 
     def open_parent(self, _session: str):
-        return self.parent.open("rb")
+        return self._open(self.project, f"{self.session}.jsonl")
 
     def open_child(self, _session: str, agent: str):
-        return (self.children / f"agent-{agent}.jsonl").open("rb")
+        return self._open(
+            self.project, self.session, "subagents", f"agent-{agent}.jsonl"
+        )
 
     def parent_bytes(self) -> bytes:
-        return self.parent.read_bytes()
+        with self.open_parent(self.session) as stream:
+            data = stream.read(_MAX_BYTES + 1)
+        if len(data) > _MAX_BYTES:
+            raise SystemExit("parent transcript exceeds the evidence limit")
+        return data
 
 
 def _workdir(path: Path) -> Path:
+    return path.resolve(strict=True)
+
+
+def _root(path: Path) -> Path:
     return path.resolve(strict=True)
 
 
@@ -74,15 +121,41 @@ def _adapter(store, args, attempt, transcripts) -> ClaudeAdapter:
         args.claude_session,
         open_transcript=transcripts.open_parent if transcripts else None,
         open_child=transcripts.open_child if transcripts else None,
-        max_bytes=8 << 20,
+        max_bytes=_MAX_BYTES,
         scope=UsageScope.BOUNDED,
+    )
+
+
+def _effective(published: list[dict]) -> list[dict]:
+    latest: dict[str, dict] = {}
+    for item in published:
+        if (
+            item["revision"]
+            >= latest.get(item["identity"], {"revision": 0})["revision"]
+        ):
+            latest[item["identity"]] = item
+    return list(latest.values())
+
+
+def _qualified(store, args, effective: list[dict]) -> bool:
+    """Both receipts are complete, completed and on the parent's dispatch story."""
+    story = store.expected(args.pilot_session, args.parent).enrollment.story
+    roles = sorted((item["role"], item["surface"]) for item in effective)
+    return (
+        roles == [("orchestrator", "print"), ("worker", "agent")]
+        and all(item["story"] == story for item in effective)
+        and all(item["coverage"] == "complete" for item in effective)
+        and all(item["outcome"] == "completed" for item in effective)
+        and set(store.status(args.pilot_session).values()) == {"observed"}
     )
 
 
 def _summary(store, args) -> dict:
     receipts = store.public_receipts(args.pilot_session)
     published = [json.loads(item) for item in receipts]
+    effective = _effective(published)
     return {
+        "qualified": _qualified(store, args, effective),
         "status": {
             {args.parent: "parent", args.child: "child"}.get(k, "other"): v
             for k, v in store.status(args.pilot_session).items()
@@ -102,7 +175,7 @@ def _summary(store, args) -> dict:
             }
             for item in published
         ],
-        "story_total_tokens": sum(i["tokens"]["total_tokens"] for i in published),
+        "story_total_tokens": sum(i["tokens"]["total_tokens"] for i in effective),
     }
 
 
@@ -143,7 +216,9 @@ def run(args) -> int:
     def lazy(kind):
         def opener(*key):
             if "t" not in holder:
-                holder["t"] = _Transcripts(args.projects_root, args.claude_session)
+                holder["t"] = _Transcripts(
+                    _root(args.projects_root), args.claude_session
+                )
             return getattr(holder["t"], kind)(*key)
 
         return opener
@@ -155,7 +230,7 @@ def run(args) -> int:
         args.claude_session,
         open_transcript=lazy("open_parent"),
         open_child=lazy("open_child"),
-        max_bytes=8 << 20,
+        max_bytes=_MAX_BYTES,
         scope=UsageScope.BOUNDED,
     )
     result = asyncio.run(
@@ -165,7 +240,7 @@ def run(args) -> int:
             launch,
             parent,
             command,
-            CaptureLimits(timeout_seconds=args.timeout, stdout_bytes=8 << 20),
+            CaptureLimits(timeout_seconds=args.timeout, stdout_bytes=_MAX_BYTES),
         )
     )
     observation = result.observation
@@ -183,7 +258,7 @@ def run(args) -> int:
     )
     if observation.receipt is None:
         return 3
-    transcripts = _Transcripts(args.projects_root, args.claude_session)
+    transcripts = _Transcripts(_root(args.projects_root), args.claude_session)
     code = settle_claude_child(
         store,
         args.pilot_session,
@@ -192,8 +267,9 @@ def run(args) -> int:
         _adapter(store, args, args.child, transcripts),
         transcripts.parent_bytes(),
     )
-    print(json.dumps({"child": code, **_summary(store, args)}, indent=2))
-    return code
+    summary = _summary(store, args)
+    print(json.dumps({"child": code, **summary}, indent=2))
+    return code or (0 if summary["qualified"] else 4)
 
 
 def recover(args) -> int:
@@ -202,10 +278,11 @@ def recover(args) -> int:
         args.pilot_session, args.switch_story, before.remote(), epic=args.epic
     )
     store = _store(args)  # a separate store, as a fresh process would open
-    transcripts = _Transcripts(args.projects_root, args.claude_session)
+    transcripts = _Transcripts(_root(args.projects_root), args.claude_session)
     evidence = transcripts.parent_bytes()
     first = store.public_receipts(args.pilot_session)
-    store.recover(
+    parent = recover_claude_parent(
+        store,
         args.pilot_session,
         args.parent,
         _adapter(store, args, args.parent, transcripts),
@@ -220,9 +297,16 @@ def recover(args) -> int:
         evidence,
     )
     summary = _summary(store, args)
+    summary["parent"] = None if parent is None else parent.value
     summary["replay_unchanged"] = store.public_receipts(args.pilot_session) == first
     print(json.dumps({"child": code, **summary}, indent=2))
-    return code
+    ok = (
+        code == 0
+        and parent is Disposition.REPLAYED
+        and summary["replay_unchanged"]
+        and summary["qualified"]
+    )
+    return 0 if ok else 4
 
 
 def main(argv=None) -> int:
