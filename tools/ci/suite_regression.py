@@ -8,7 +8,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from tools.ci.category_sweep import CATEGORIES
-from tools.ci.coverage_site import ReportFilesystem, _COMMIT, _inventory, _report
+from tools.ci.coverage_site import _COMMIT, ReportFilesystem, _inventory, _report
 
 # SHA-256 of the component/path columns from the #1045 landed coverage inventory.
 TARGETS_SHA256 = "bafbaa82346b942b9371a8fc33e23dbf44d6a1fe11ff0688561a46e05446fb96"
