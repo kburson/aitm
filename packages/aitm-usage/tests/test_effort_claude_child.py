@@ -1087,3 +1087,126 @@ def test_open_child_is_keyword_only():
     )
     assert claude.max_bytes == 131072
     assert claude.open_child is None
+
+
+SECOND_PROMPT = str(UUID(int=0x4B0))
+
+
+def second_turn(agent="a0second", *, status="completed"):
+    """A later turn of the session with its own foreground Agent child."""
+    root, call, result = (str(UUID(int=0x4B1 + i)) for i in range(3))
+    tool = "toolu_second_turn"
+    return [
+        {
+            **base(root, FINAL, "user", 30),
+            "promptId": SECOND_PROMPT,
+            "turnPromptId": SECOND_PROMPT,
+        },
+        answer(
+            call,
+            root,
+            "req_second_call",
+            "msg_second_call",
+            PARENT_CALL,
+            "tool_use",
+            31,
+            content=[{**agent_call(), "id": tool}],
+        ),
+        {
+            **base(result, call, "user", 38),
+            "promptId": SECOND_PROMPT,
+            "sourceToolAssistantUUID": call,
+            "message": {
+                "role": "user",
+                "content": [{"type": "tool_result", "tool_use_id": tool}],
+            },
+            "toolUseResult": {"status": status, "agentId": agent, "usage": CHILD_DONE},
+        },
+    ]
+
+
+def multi(parent, files, enrollment=CHILD_ENROLLMENT):
+    def open_child(session, agent):
+        if agent not in files:
+            raise FileNotFoundError(agent)
+        return BytesIO(files[agent])
+
+    return ClaudeAdapter(
+        enrollment,
+        ref("account", "fixture"),
+        ref,
+        SESSION,
+        open_transcript=lambda _: BytesIO(parent),
+        open_child=open_child,
+        scope=UsageScope.BOUNDED,
+    )
+
+
+def test_two_children_sharing_native_requests_are_refused():
+    data = lines(*parent_rows(), *second_turn())
+    duplicate = lines(*child_rows(agent="a0second"))
+    worker = multi(data, {AGENT: lines(*child_rows()), "a0second": duplicate})
+    assert exact(worker, worker.child_turn(PROMPT, AGENT), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
+    assert exact(worker, worker.child_turn(SECOND_PROMPT, "a0second"), data).gap is (
+        CaptureGap.WRONG_TURN
+    )
+    # An unreadable sibling cannot be shown disjoint, so it stays a gap.
+    unread = multi(data, {AGENT: lines(*child_rows())})
+    assert exact(unread, unread.child_turn(PROMPT, AGENT), data).receipt is None
+
+
+def test_an_ambiguous_unrelated_agent_does_not_block_the_child():
+    first, second = other_turn(agent="a0other"), second_turn("a0other")
+    data = lines(*parent_rows(), *first, *second)
+    worker = multi(data, {AGENT: lines(*child_rows())})
+    observed = exact(worker, worker.child_turn(PROMPT, AGENT), data)
+    assert observed.receipt.coverage is Availability.COMPLETE
+
+
+def test_an_agent_result_without_its_call_never_disputes_the_parent(tmp_path):
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    before = store.public_receipts(session)
+    rows = parent_rows()
+    rows[2]["message"]["content"] = []
+    orphaned = lines(*rows)
+    owner_adapter = claude(owner, orphaned, child)
+    assert store.recover(session, owner, owner_adapter, orphaned).receipt is None
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    assert store.public_receipts(session) == before
+
+
+def test_parent_replay_never_races_ahead_of_live_settlement(tmp_path):
+    from aitm_usage.effort.session_claude_child import (
+        recover_claude_parent,
+        settle_claude_child,
+    )
+
+    store, session, owner, worker, claude = _pair(tmp_path)
+    parent, child = lines(*parent_rows()), lines(*child_rows())
+    # Bound but not yet settled, as between run_owned's bind and accept.
+    assert (
+        recover_claude_parent(
+            store, session, owner, claude(owner, parent, child), parent
+        )
+        is None
+    )
+    assert not store.public_receipts(session)
+    store._settle_capture(session, observe(claude(owner, parent, child), stream()))
+    states, _ = store.coverage_snapshot([session], 467)
+    assert states[owner] == "observed"
+    assert (
+        settle_claude_child(
+            store,
+            session,
+            worker,
+            "child-launch",
+            claude(worker, parent, child),
+            parent,
+        ).value
+        == "inserted"
+    )

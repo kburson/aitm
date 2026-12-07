@@ -83,6 +83,10 @@ def recover_claude_parent(
         return None
     with store._transaction() as db:
         effective = store._effective(db, candidate.observation_id)
+    if effective is None and candidate.coverage is Availability.PARTIAL:
+        # Only the live result may settle the first revision of a parent with
+        # Agent calls, so a replay never races ahead of live settlement.
+        return None
     if effective is not None and effective.coverage is Availability.COMPLETE:
         if (
             effective.digest != candidate.digest

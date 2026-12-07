@@ -57,9 +57,19 @@ class _Transcripts:
 
     def __init__(self, root: Path, session: str) -> None:
         self.session = session
-        # The caller passes an already resolved root, so its final component
-        # is not followed either.
-        self.root = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        # Walk the absolute root from "/" one no-follow component at a time,
+        # so no symbolic link anywhere in it is followed.
+        self.root = os.open("/", os.O_RDONLY | os.O_DIRECTORY)
+        for part in root.parts[1:]:
+            try:
+                inner = os.open(
+                    part,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                    dir_fd=self.root,
+                )
+            finally:
+                os.close(self.root)
+            self.root = inner
         matches = []
         with os.scandir(self.root) as entries:
             for entry in entries:
@@ -370,6 +380,9 @@ def main(argv=None) -> int:
     parser.add_argument("--inherit-env", action="append", default=["HOME", "USER"])
     args = parser.parse_args(argv)
     args.claude_session = str(UUID(args.claude_session))
+    # Validate before anything is dispatched: a launch happens at most once.
+    if not args.projects_root.is_absolute():
+        parser.error("--projects-root must be an absolute path")
     if args.command == "run":
         if None in (args.story, args.remote, args.claude, args.workdir):
             parser.error("run needs --story, --remote, --claude and --workdir")

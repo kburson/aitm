@@ -343,6 +343,10 @@ def _children(nodes: list[_Node]) -> tuple[tuple[_Child, ...], int]:
             if not isinstance(tool, str):
                 raise _Invalid()
             if tool not in calls:
+                details = row.get("toolUseResult")
+                if isinstance(details, dict) and "agentId" in details:
+                    # An Agent result without its call is broken lineage.
+                    raise _Invalid(CaptureGap.WRONG_TURN)
                 continue
             caller, foreground = calls[tool]
             details = row.get("toolUseResult")
@@ -488,9 +492,16 @@ def _owned(transcript: _Transcript) -> _Owned:
     return _Owned(frozenset(requests), frozenset(messages))
 
 
-def _agents(transcript: _Transcript) -> dict[str, str | None]:
-    """Map every agentId the session reports to the one prompt that owns it."""
-    agents: dict[str, str | None] = {}
+_AMBIGUOUS = object()
+
+
+def _agents(transcript: _Transcript) -> dict[str, object]:
+    """Map every agentId the session reports to the one prompt that owns it.
+
+    An agentId claimed under more than one root maps to ``_AMBIGUOUS``, which
+    refuses only that agent, never an unrelated child.
+    """
+    agents: dict[str, object] = {}
     for node in transcript.nodes.values():
         details = node.row.get("toolUseResult")
         if not isinstance(details, dict) or "agentId" not in details:
@@ -501,8 +512,20 @@ def _agents(transcript: _Transcript) -> dict[str, str | None]:
             # lineage check refuses it, and it blocks no other turn.
             continue
         if agents.setdefault(agent, node.root) != node.root:
-            raise _Invalid(CaptureGap.WRONG_TURN)
+            agents[agent] = _AMBIGUOUS
     return agents
+
+
+def _native_ids(evidence: bytes) -> tuple[set[str], set[str]]:
+    """Every request and message id another child transcript names."""
+    requests, messages = set(), set()
+    for _, row in _rows(evidence):
+        if isinstance(row.get("requestId"), str):
+            requests.add(row["requestId"])
+        message = row.get("message")
+        if isinstance(message, dict) and isinstance(message.get("id"), str):
+            messages.add(message["id"])
+    return requests, messages
 
 
 def _child_requests(
@@ -755,7 +778,9 @@ class ClaudeAdapter:
             # Match the exact child identity first, so no other turn of the
             # session is validated on this child's behalf.
             for agent, prompt in _agents(transcript).items():
-                if prompt is None or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent):
+                if not isinstance(prompt, str) or not re.fullmatch(
+                    r"[A-Za-z0-9_-]{1,128}", agent
+                ):
                     continue
                 if self.child_turn(prompt, agent) != wanted:
                     continue
@@ -788,9 +813,10 @@ class ClaudeAdapter:
         retained: _Retained,
         child: _Child,
     ) -> _ChildRetained:
-        if _agents(transcript).get(child.agent) != prompt:
+        agents = _agents(transcript)
+        if agents.get(child.agent) != prompt:
             raise _Invalid(CaptureGap.WRONG_TURN)
-        return _child_requests(
+        verified = _child_requests(
             self._child_lookup(child.agent),
             self.session,
             prompt,
@@ -798,6 +824,22 @@ class ClaudeAdapter:
             child,
             _owned(transcript),
         )
+        # Every other child the session reports must be readable and share
+        # no request or message with this one, so no request is counted twice.
+        requests = {request for request, _ in verified.requests}
+        messages = {message for _, message in verified.requests}
+        for agent, owner in agents.items():
+            # An ambiguous claim is never published, so it counts nothing.
+            if (
+                agent == child.agent
+                or owner is _AMBIGUOUS
+                or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", agent)
+            ):
+                continue
+            other_requests, other_messages = _native_ids(self._child_lookup(agent))
+            if requests & other_requests or messages & other_messages:
+                raise _Invalid(CaptureGap.WRONG_TURN)
+        return verified
 
     def _settle_children(
         self, transcript: _Transcript, prompt: str, retained: _Retained
