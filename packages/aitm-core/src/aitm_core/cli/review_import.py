@@ -249,12 +249,15 @@ def _accept(role, arguments: argparse.Namespace, identity: str) -> CommandResult
             if record is not None:
                 records.append(record)
             proof_paths.extend(paths)
+        from aitm_core.decomposition import installed_plan_entry_applicability
+
         result = accept_document(
             role,
             tuple(records),
             DocumentInput(arguments.story, arguments.doc, role, raw),
             policy,
             context=context,
+            applicability=installed_plan_entry_applicability,
             proof_paths=tuple(dict.fromkeys(proof_paths)),
             identity_mapping=raw_mapping,
             legacy_session_namespace=arguments.legacy_session_namespace,

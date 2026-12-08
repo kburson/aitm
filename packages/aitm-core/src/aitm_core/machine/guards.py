@@ -3,15 +3,39 @@
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
+from aitm_core.ext.api import CapabilitySlot
+from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
+from aitm_core.models.evidence import CandidateAdmissionEvidence, SourceCommitEvidence
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.store.backend import Blobs, Snapshot
 
 type GuardStatus = Literal["pass", "blocked", "unavailable"]
 type GuardPhase = Literal["onExit", "prepare", "edge", "onEnter"]
+
+
+CORE_GUARDS = (
+    "core.story.identity-recorded",
+    "core.story.description-complete",
+    "core.design.accepted-current",
+    "core.refine.complete",
+    "core.plan.admission-ready",
+    "core.plan.capacity-current",
+    HOSTED_DELIVERY.pickup_guard,
+    HOSTED_DELIVERY.binding_guard,
+    HOSTED_DELIVERY.candidate_guard,
+    HOSTED_DELIVERY.rework_guard,
+    HOSTED_DELIVERY.closeout_guard,
+    HOSTED_DELIVERY.terminal_guard,
+    HOSTED_DELIVERY.delivered_guard,
+)
+BUILTIN_GUARDS = tuple(
+    CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
+    for rule in CORE_GUARDS
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +61,8 @@ class GuardDecision:
     plan_generation: int | None = None
     source: SourceSnapshot | None = None
     binding: ImplementationBinding | None = None
+    source_commits: SourceCommitEvidence | None = None
+    candidate_admission: CandidateAdmissionEvidence | None = None
 
 
 @dataclass(frozen=True, slots=True)

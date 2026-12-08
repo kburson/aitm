@@ -23,6 +23,7 @@ ROUTES = MappingProxyType(
         ("graduate",): "aitm_core.cli.stories",
         ("graduate", "resume"): "aitm_core.cli.stories",
         ("decompose",): "aitm_core.cli.decompose",
+        ("decompose", "reconcile"): "aitm_core.cli.decompose",
         ("describe",): "aitm_core.cli.describe",
         ("link",): "aitm_core.cli.stories",
         ("discuss",): "aitm_core.cli.read",

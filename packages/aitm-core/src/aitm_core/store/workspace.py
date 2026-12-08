@@ -425,6 +425,16 @@ class Workspace:
         with ref_gate(self.repo, RefIdentity(self.repo.ref), RefMutationKind.PLANNING):
             branch, source, authority = self._source(request, previous, root)
             tip, blobs = self._plan(request, previous)
+            if request.purpose == BindingPurpose.IMPLEMENTATION:
+                from aitm_core.machine.delivery_fence import implementation_binding_hold
+                from aitm_core.store.backend import _replay
+
+                assert isinstance(request.scope, StoryRef)
+                story = request.scope.story
+                path = story_event_path(story)
+                raw = self.repo.read_blobs(tip.tree, (path,))[path]
+                if raw and (reason := implementation_binding_hold(_replay(story, raw))):
+                    raise AuthorityUnavailable(reason)
             bases = []
             same_worktree = previous is not None and (
                 previous.worktree,

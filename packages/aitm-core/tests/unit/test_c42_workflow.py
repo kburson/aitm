@@ -3,27 +3,39 @@
 from hashlib import sha256
 from json import dumps, loads
 
+import pytest
+
 from aitm_core import signoff as closeout
+from aitm_core.cli import lifecycle
 from aitm_core.cli.evidence import handle
 from aitm_core.cli.lifecycle import handle as transition
 from aitm_core.delivery.record import delivery_proof_path, read_delivery_proof
 from aitm_core.evidence import EvidenceRequirement
 from aitm_core.ext.api import CapabilitySlot, Extension
-from aitm_core.machine.guards import GuardDecision
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.config import DeliveryTarget
+from aitm_core.models.evidence import CandidateAdmissionEvidence
 from aitm_core.models.operations import story_event_path
-from aitm_core.relationships import read_graph
+from aitm_core.relationships import EventContext, read_graph
 from aitm_core.rules.trips import current_attempt
 from aitm_core.services import ServicePorts, preflight_policy
 from aitm_core.setup.init import _record_installation
+from aitm_core.verification.guards import (
+    CandidateVerification,
+    HostedCandidate,
+    LocalCandidateProof,
+    VerificationBasis,
+)
+from tests.integration.test_c22 import OWNER, STAMP
 from tests.integration.test_c28 import PROFILE
 from tests.integration.test_c42 import (
+    append_fixture,
     publish_fixture,
     seed_activated_review,
     seed_managed_run,
     seed_related_expansion,
+    superseding_managed_run,
 )
 from tests.support.c07 import DEFAULT, WORKFLOW, installation, settings_at
 from tests.support.c41 import _seed_binding
@@ -31,8 +43,22 @@ from tests.support.replay import VERIFICATION, ReplayRepository
 from tests.support.replay import replay_commands as replay_commands
 
 
+@pytest.mark.parametrize(
+    "defect",
+    [
+        None,
+        "pending",
+        "failed",
+        "hosted-subject",
+        "admitted-execution",
+        "source-drift",
+        "capture-drift",
+        "missing-terminal-action",
+        "preexisting-retro",
+    ],
+)
 def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
-    replay_commands, tmp_path, monkeypatch
+    replay_commands, tmp_path, monkeypatch, defect
 ):
     repo = ReplayRepository(tmp_path / "worktree")
     root = repo.root
@@ -78,9 +104,10 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     repo.refs[VERIFICATION] = base.revision
     repo.head = VERIFICATION
     repo.checkouts[root] = VERIFICATION
-    candidate = repo.create_commit(
-        base, {"feature.md": b"reviewed bytes\n"}, "Review candidate"
+    candidate = repo._commit(
+        base, {"feature.md": b"reviewed bytes\n"}, "[#16] Review candidate"
     )
+    repo.available.add(candidate.revision)
     repo.refs[VERIFICATION] = candidate.revision
     source = SourceSnapshot(commit=candidate.revision, tree=candidate.tree)
     coordinates = (
@@ -101,24 +128,128 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     policy = preflight_policy(anchor).policy
     manifest, execution = seed_managed_run(repo, binding, source, policy)
 
-    def fixture_guard(call):
+    admission = CandidateAdmissionEvidence(
+        attempt=binding.attempt,
+        generation=binding.generation,
+        candidate=execution.candidate,
+        execution_id=execution.execution_id,
+        execution_proof=execution.proof,
+        pull_request=123,
+        repository=target.repository,
+        target=target.ref,
+        base=previous.revision,
+        hosted_tested=source,
+    )
+
+    hosted = HostedCandidate(
+        target.repository, 123, target.ref, previous.revision, source, source
+    )
+    basis = VerificationBasis(
+        16,
+        binding.attempt,
+        binding.generation,
+        execution.candidate,
+        policy.source.digest,
+        "story-tagged",
+        True,
+        hosted,
+    )
+    candidate_verification = CandidateVerification(
+        lambda _: basis,
+        lambda _: LocalCandidateProof(
+            16,
+            binding.attempt,
+            binding.generation,
+            execution.candidate,
+            policy.source.digest,
+            "passed",
+        ),
+        lambda selected: (selected, "passed"),
+    )
+
+    source_observations = []
+    capture_observations = []
+
+    def source_observation(installation, selected, _policy):
+        assert installation.repository is repo and selected.identity == binding.identity
+        source_observations.append(selected.identity)
+        if defect == "source-drift" and len(source_observations) == 2:
+            return source.model_copy(update={"tree": "d" * 40})
+        return source
+
+    def applicable(installation, selected, _policy, capture):
+        capture_observations.append(selected.identity)
+        if defect == "capture-drift" and len(capture_observations) == 2:
+            return False
         return (
-            GuardDecision("pass", "explicit-fixture-c76")
-            if call.identifier == "core.dev.review-candidate-current"
-            else GuardDecision("unavailable", "unregistered")
+            installation.repository is repo
+            and selected.identity == binding.identity
+            and capture == manifest
         )
 
-    entered = transition(
-        ("promote",),
-        ("16", *coordinates),
-        ports=ServicePorts(
-            extension_declarations=(extension,), story_exit_guards=fixture_guard
-        ),
-    )
-    assert entered.local == LocalOutcome.COMPLETED, entered
+    with monkeypatch.context() as patch:
+        patch.setattr(lifecycle, "_source", source_observation)
+        patch.setattr(lifecycle, "manifest_applicable", applicable)
+        entered = transition(
+            ("promote",),
+            ("16", *coordinates),
+            ports=ServicePorts(
+                extension_declarations=(extension,),
+                candidate_verification=candidate_verification,
+            ),
+        )
+    if defect in {"source-drift", "capture-drift"}:
+        assert entered.local == LocalOutcome.CONFLICT, entered
+        assert any("changed before mutation" in item for item in entered.evidence)
+        assert read_graph(repo, repo.tip()).stories[16].workflow_state.state_id == "dev"
+        return
+    assert entered.local == LocalOutcome.COMPLETED, "\n".join(entered.evidence)
+
+    def append_run(*rows):
+        current = repo.tip()
+        graph = read_graph(repo, current)
+        context = EventContext(
+            f"newer-{rows[-1].phase}", OWNER, STAMP, policy.source.digest
+        )
+        raw = append_fixture(
+            context,
+            graph,
+            16,
+            [("core.execution.recorded", row, row.phase) for row in rows],
+        )
+        publish_fixture(repo, current, {story_event_path(16): raw}, context.operation)
+
+    prepared, admitted, started, failed = superseding_managed_run(execution)
+    if defect == "pending":
+        append_run(prepared)
+    if defect == "failed":
+        append_run(prepared, admitted, started)
+    activation_admission = admission
+    if defect == "hosted-subject":
+        activation_admission = admission.model_copy(
+            update={
+                "hosted_tested": SourceSnapshot(commit="a" * 40, tree="b" * 40),
+            }
+        )
+    if defect == "admitted-execution":
+        activation_admission = admission.model_copy(
+            update={
+                "execution_id": "different-execution",
+                "execution_proof": "different-proof",
+            }
+        )
     seed_activated_review(
-        repo, binding, policy, manifest, execution, target, previous.revision
+        repo,
+        binding,
+        policy,
+        manifest,
+        execution,
+        target,
+        previous.revision,
+        candidate_admission=activation_admission,
     )
+    if defect == "failed":
+        append_run(failed)
     seed_related_expansion(repo, binding, policy)
     merged = repo.create_commit(
         previous, {"feature.md": b"reviewed bytes\n"}, "Ordinary merge"
@@ -153,6 +284,37 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     relative = retro.relative_to(root).as_posix()
     args = ("16", "--retro", relative, "--confidence", "4", *coordinates)
     exact_delivery_tip = repo.tip()
+    if defect == "missing-terminal-action":
+        refused = handle(("signoff",), args, ports=ServicePorts())
+        assert refused.local == LocalOutcome.REFUSED, refused
+        assert any(
+            "Terminal action is unavailable" in item for item in refused.evidence
+        )
+        assert repo.tip() == exact_delivery_tip
+        return
+    if defect == "preexisting-retro":
+        retained = retro.read_bytes()
+        publish_fixture(
+            repo, exact_delivery_tip, {relative: retained}, "prior-retrospective"
+        )
+        recorded = handle(("signoff",), args, ports=close_ports)
+        assert recorded.local == LocalOutcome.COMPLETED, recorded
+        assert repo.read_blobs(repo.tip().tree, (relative,))[relative] == retained
+        return
+    if defect is not None:
+        reconciled = cli(root, "evidence", "reconcile", "16", *coordinates)
+        reason = (
+            EvidenceRequirement.MANAGED_RERUN
+            if defect in {"pending", "failed"}
+            else EvidenceRequirement.CANDIDATE
+        )
+        assert reconciled["pending"] == [reason.value], reconciled
+        held = cli(root, "signoff", *args)
+        assert held["local"] in {"refused", "unavailable"}, held
+        assert repo.tip() == exact_delivery_tip
+        assert repo.read_blobs(exact_delivery_tip.tree, (relative,))[relative] is None
+        return
+
     retained_graph = read_graph(repo, exact_delivery_tip)
     verified_fact = (
         retained_graph.states[16]
@@ -169,6 +331,7 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     assert proof.previous_target == previous.revision
     assert proof.merge_base == base.revision
     assert proof.result == SourceSnapshot(commit=merged.revision, tree=merged.tree)
+    assert proof.result.tree != admission.hosted_tested.tree
     assert proof.ordered_parents == (previous.revision, candidate.revision)
     assert proof.mapping[0].source == source
     assert set(repo.merge_checks) == {

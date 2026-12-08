@@ -122,7 +122,9 @@ class ServicePorts:
             raise UnavailablePort(port)
         return implementation
 
-    def workflow_guard_ports(self, source):
+    def workflow_guard_ports(
+        self, source, *, ordinary_source=None, managed_capture=None
+    ):
         """Compose the installed kind policy with any qualified provider ports."""
         from aitm_core.machine.kinds import KIND_EXIT_RULES, evaluate_kind_guard
 
@@ -145,7 +147,17 @@ class ServicePorts:
                 call.identifier == "core.dev.review-candidate-current"
                 and self.candidate_verification is not None
             ):
-                return self.candidate_verification(call)
+                if ordinary_source is None and managed_capture is None:
+                    return self.candidate_verification(call)
+                return self.candidate_verification(
+                    call,
+                    ordinary_source=(
+                        None
+                        if ordinary_source is None
+                        else lambda basis: ordinary_source(call, basis)
+                    ),
+                    managed_capture=managed_capture,
+                )
             if callable(self.story_exit_guards):
                 return self.story_exit_guards(call)
             return kind(call)
@@ -423,11 +435,15 @@ def prepare_mutation(
 def installed_attempt_observation(repository, context, profile, mode, ports, at):
     """Resolve qualified observations and pinned attempt facts for C31."""
     from aitm_core.activity import ActivityEvidence, retained_activity
+    from aitm_core.machine.delivery_fence import admit_after_delivery_observation
     from aitm_core.models.operations import PreflightOutcome, PreflightResult
     from aitm_core.relationships import read_graph
     from aitm_core.rules.trips import TripResult, facts, preflight_attempt
 
     graph = read_graph(repository, context.snapshot)
+    delivery = admit_after_delivery_observation(graph.states, context.operation)
+    if delivery.outcome in (PreflightOutcome.BLOCKED, PreflightOutcome.UNAVAILABLE):
+        return TripResult(delivery), graph
     fence = ports.post_delivery_fence
     if callable(fence):
         admission = fence(context)
@@ -440,6 +456,8 @@ def installed_attempt_observation(repository, context, profile, mode, ports, at)
             PreflightOutcome.UNAVAILABLE,
         ):
             return TripResult(admission), graph
+    if delivery.outcome == PreflightOutcome.PASSED:
+        return TripResult(delivery), graph
     probe = ports.activity_observations
     observations = tuple(probe(context)) if callable(probe) else None
     if observations is not None and not all(

@@ -14,6 +14,7 @@ from aitm_core.execution.admission import ExecutionRequest
 from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.profile import load_profile
+from aitm_core.machine.source_guards import evaluate_source_exit
 from aitm_core.machine.transitions import TransitionRequest, transition
 from aitm_core.models.attempts import (
     ExecutionCandidate,
@@ -60,10 +61,11 @@ from aitm_core.verification.guards import (
     LocalCandidateProof,
     VerificationBasis,
 )
-from aitm_core.verification.receipts import VerificationReceipt
+from aitm_core.verification.receipts import VerificationReceipt, read_retained_capture
 from tests.integration.test_c22 import OWNER, STAMP, with_attempt
 from tests.integration.test_c28 import PROFILE
 from tests.integration.test_c32 import overrun_activity
+from tests.integration.test_c42 import superseding_managed_run
 from tests.support.c07 import DEFAULT, PLANNING, installation
 from tests.unit.test_c15 import graduated
 from tests.unit.test_c73 import review as review
@@ -283,13 +285,36 @@ class ReviewStore:
         assert args == ("check-ref-format", DEFAULT)
         return b""
 
+    def replay_revisions(self, baseline, candidate):
+        assert (baseline, candidate) == (
+            self.code_baseline.commit,
+            self.code_source.commit,
+        )
+        return [candidate]
+
+    def commit_header_parents(self, revision):
+        assert revision == self.code_source.commit
+        return (self.code_baseline.commit,)
+
+    def read_commit_message(self, revision):
+        assert revision == self.code_source.commit
+        return b"[#16] Verify prepared inputs\n"
+
     def _oid(self, oid):
         assert oid in self.versions
         return oid
 
     def _run(self, *args):
-        assert args == ("show-ref", "--verify", "--hash", "refs/heads/verification")
-        return SimpleNamespace(returncode=0, stdout=b"1" * 40 + b"\n")
+        branch = "refs/heads/verification"
+        if args == ("symbolic-ref", "-q", branch):
+            return SimpleNamespace(returncode=1, stderr=b"")
+        assert args in (
+            ("show-ref", "--verify", "--hash", branch),
+            ("rev-parse", "--verify", "--quiet", branch),
+        )
+        return SimpleNamespace(
+            returncode=0, stdout=self.code_source.commit.encode() + b"\n"
+        )
 
     def state(self):
         raw = self.files[self.current.tree][REVIEW_STORY]
@@ -372,7 +397,8 @@ def add_facts(raw, owner, digest, operation, *rows):
 
 
 @pytest.fixture
-def source_boundary(tmp_path, monkeypatch):
+def source_boundary(tmp_path, monkeypatch, request):
+    interleave = getattr(request, "param", False)
     policy = policy_snapshot(PROFILE)
     policy.source = SimpleNamespace(digest="e" * 64)
     policy.config.test = SimpleNamespace(inputs=())
@@ -399,6 +425,9 @@ def source_boundary(tmp_path, monkeypatch):
     raw = dumps(seed).encode() + b"\n"
     repo = ReviewStore(tmp_path, {REVIEW_STORY: raw})
     repo.profile = profile
+    repo.code_baseline, repo.code_source = baseline, source
+    for code in (baseline, source):
+        repo.versions[code.commit] = Snapshot("review-memory", code.commit, code.tree)
     anchor = installation(repo, repo.tip().revision)
     anchor = replace(
         anchor, store=anchor.store.model_copy(update={"planning_remote": "fixture"})
@@ -524,6 +553,15 @@ def source_boundary(tmp_path, monkeypatch):
             "started",
         ),
     )
+    if interleave:
+        newer, *_ = superseding_managed_run(execution)
+        raw = add_facts(
+            raw,
+            owner,
+            policy.source.digest,
+            "overlap",
+            ("core.execution.recorded", newer, "prepared"),
+        )
     raw = add_facts(
         raw,
         owner,
@@ -749,7 +787,18 @@ def source_boundary(tmp_path, monkeypatch):
             registry=registry,
             policy_digest=policy.source.digest,
             mode="enforce",
-            guard=verification,
+            guard=lambda call: verification(
+                call,
+                ordinary_source=lambda basis: evaluate_source_exit(
+                    call, repo, binding, basis.candidate.source
+                ),
+                managed_capture=lambda row: (
+                    read_retained_capture(
+                        repo, row, story=16, policy=policy.source.digest
+                    )
+                    is not None
+                ),
+            ),
             allowance_millis=3000,
             target="review",
             transact=lambda operation, pin: repo.mutate(
@@ -758,6 +807,29 @@ def source_boundary(tmp_path, monkeypatch):
         )
         return transition(request).command
 
+    def supersede(outcome):
+        snapshot = repo.tip()
+        raw = repo.read_blobs(snapshot.tree, (REVIEW_STORY,))[REVIEW_STORY]
+        prepared, admitted, started, failed = superseding_managed_run(
+            repo.state()
+            .domains["attempts"]
+            .attempts[binding.attempt]
+            .executions[execution.execution_id][-1]
+        )
+        entries = (
+            (prepared,)
+            if outcome == "pending"
+            else (prepared, admitted, started, failed)
+        )
+        updated = add_facts(
+            raw,
+            owner,
+            policy.source.digest,
+            "newer-verification",
+            *(("core.execution.recorded", row, row.phase) for row in entries),
+        )
+        repo.publish({**repo.files[snapshot.tree], REVIEW_STORY: updated})
+
     return SimpleNamespace(
         repo=repo,
         binding=binding,
@@ -765,6 +837,7 @@ def source_boundary(tmp_path, monkeypatch):
         ports=ports,
         review=review,
         enter_review=enter_review,
+        supersede=supersede,
         hosted=hosted,
         checks=checks,
         answer=answer,
@@ -773,6 +846,80 @@ def source_boundary(tmp_path, monkeypatch):
         envelope=envelope,
         manifest=custody / "manifest.json",
     )
+
+
+def test_review_entry_retains_the_exact_tagged_source_lineage(source_boundary):
+    b = source_boundary
+    assert b.enter_review().local == LocalOutcome.COMPLETED
+    guards = b.repo.state().domains["evidence"].facts["core.guard.evaluated"]
+    decision = next(
+        row.payload
+        for row in guards
+        if row.payload.guard == "core.dev.review-candidate-current"
+    )
+    retained = decision.source_commits
+    assert retained.baseline == b.binding.source
+    assert retained.candidate == b.hosted.source
+    assert retained.commits == (b.hosted.source.commit,)
+    admission = decision.candidate_admission
+    assert admission.attempt == b.binding.attempt
+    assert admission.generation == b.binding.generation
+    assert admission.candidate.source == b.hosted.source
+    assert admission.pull_request == b.hosted.pull_request
+    assert admission.hosted_tested == b.hosted.tested
+    assert b.review().local == LocalOutcome.COMPLETED
+    (active,) = b.repo.state().domains["evidence"].effective_reviews.values()
+    assert active.candidate_admission == admission
+    assert admission.execution_proof in active.proof_refs
+
+
+@pytest.mark.parametrize("outcome", ["pending", "failed"])
+def test_review_activation_refuses_superseded_admission(source_boundary, outcome):
+    b = source_boundary
+    assert b.enter_review().local == LocalOutcome.COMPLETED
+    b.supersede(outcome)
+    result = b.review()
+    state = b.repo.state()
+    assert result.local == LocalOutcome.UNAVAILABLE, result
+    assert not state.domains["evidence"].effective_reviews
+    assert trips.current_attempt(state).clock_mode == "active"
+
+
+@pytest.mark.parametrize("source_boundary", [True], indirect=True)
+def test_dev_admission_refuses_older_run_that_finishes_after_newer_preparation(
+    source_boundary,
+):
+    b = source_boundary
+    before = b.repo.tip()
+    assert b.enter_review().local == LocalOutcome.REFUSED
+    assert b.repo.tip() == before
+    assert not b.checks
+
+
+def test_dev_admission_refuses_noncanonical_managed_capture(source_boundary):
+    b = source_boundary
+    b.manifest.write_bytes(b.manifest.read_bytes() + b" ")
+    before = b.repo.tip()
+    assert b.enter_review().local == LocalOutcome.REFUSED
+    assert b.repo.tip() == before
+    assert not b.checks
+
+
+def test_review_activation_refuses_changed_hosted_tested_tree(source_boundary):
+    b = source_boundary
+    assert b.enter_review().local == LocalOutcome.COMPLETED
+    provider = b.ports.candidate_verification
+    mixed = replace(
+        b.hosted, tested=b.hosted.tested.model_copy(update={"tree": "d" * 40})
+    )
+    alternate = replace(
+        provider,
+        basis=lambda call: replace(provider.basis(call), hosted=mixed),
+        hosted=lambda subject: (subject, "passed"),
+    )
+    result = b.review(selected=replace(b.ports, candidate_verification=alternate))
+    assert result.local == LocalOutcome.UNAVAILABLE, result
+    assert not b.repo.state().domains["evidence"].effective_reviews
 
 
 def assert_review_published(result):

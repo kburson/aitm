@@ -55,6 +55,10 @@ class ReplayRepository(CapturedRepository):
         worker.pushes = []
         return worker
 
+    def replay_revisions(self, baseline, candidate):
+        assert self.parents[candidate] == baseline
+        return [candidate]
+
     def _run(self, *args, data=None):
         def ok(content):
             return CompletedProcess(args, 0, content, b"")

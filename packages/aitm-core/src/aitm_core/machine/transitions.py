@@ -105,6 +105,7 @@ class TransitionExplanation:
     guards: tuple[GuardEvaluated, ...] = ()
     outcome: LocalOutcome = LocalOutcome.COMPLETED
     reason: str | None = None
+    pending_actions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,7 +193,7 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
         ("onExit", profile_states[source].on_exit if edge.kind != "rework" else ()),
         ("prepare", edge.prepare),
         ("edge", edge.guards),
-        ("onEnter", profile_states[target].on_enter),
+        ("onEnter", profile_states[target].on_enter if edge.kind != "rework" else ()),
     )
     observation = WorkflowObservation(
         workflow_id=request.profile.id,
@@ -365,6 +366,8 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
                     else f"{decision.status}:{decision.code}",
                     reason=decision.reason,
                     mode=request.mode,
+                    source_commits=decision.source_commits,
+                    candidate_admission=decision.candidate_admission,
                 )
             )
     reads = tuple(reads_by_path.values())
@@ -437,6 +440,7 @@ def _make_operation(
     guards,
     plan_generation,
     binding,
+    rework_events=(),
 ):
     failed = any(not guard.ok for guard in guards)
     if any(not guard.ok and guard.slot == "prepare" for guard in guards):
@@ -445,20 +449,28 @@ def _make_operation(
             LocalOutcome.UNAVAILABLE,
             "prepared transition evidence is unavailable",
         )
-    if observation.terminal or edge.kind == "rework":
+    if observation.terminal:
         return (
             None,
             LocalOutcome.UNAVAILABLE,
             "dedicated transition operation is unavailable",
         )
-    if edge.operation not in (None, request.contract.start):
+    if edge.kind == "rework" and failed:
+        refusal = next(guard for guard in guards if not guard.ok)
+        outcome = (
+            LocalOutcome.UNAVAILABLE
+            if refusal.code.startswith("unavailable:")
+            else LocalOutcome.REFUSED
+        )
+        return None, outcome, refusal.reason or refusal.code
+    if edge.operation not in (None, request.contract.start, request.contract.rework):
         return (
             None,
             LocalOutcome.UNAVAILABLE,
             "configured edge operation is unavailable",
         )
 
-    append: list[tuple[str, str, BaseModel]] = []
+    append: list[tuple[str, str, BaseModel]] = list(rework_events)
     attempts = state.domains.get("attempts")
     current = (
         attempts.attempts.get(attempts.current_attempt)
@@ -588,7 +600,7 @@ def _make_operation(
                 ("core.guard.evaluated", f"{request.operation_id}:guard:{index}", guard)
             )
         append.append(("core.state.changed", f"{request.operation_id}:state", change))
-        if not failed:
+        if not failed and edge.kind != "rework":
             target = next(
                 item for item in request.profile.states if item.id == edge.target
             )
@@ -758,6 +770,20 @@ def _evaluate(request: TransitionRequest, snapshot: Snapshot) -> _Evaluation:
                         )
                     )
             attempt = None
+        rework_events = ()
+        if edge.kind == "rework":
+            from aitm_core.machine.rework import evaluate_rework, last_review_exit
+
+            rework, rework_events = evaluate_rework(
+                request, state, last_exit=last_review_exit(raw, request.contract.review)
+            )
+            fallback = request.guard
+            rework_guard = request.contract.rework_guard
+
+            def guarded(call):
+                return rework if call.identifier == rework_guard else fallback(call)
+
+            request = replace(request, guard=guarded)
         reads, digest, observation, guards, generation, binding = _facts(
             request, snapshot, lifecycle, edge, raw, path, attempt, custody
         )
@@ -773,6 +799,7 @@ def _evaluate(request: TransitionRequest, snapshot: Snapshot) -> _Evaluation:
             guards,
             generation,
             binding,
+            rework_events,
         )
         return _Evaluation(
             TransitionExplanation(
@@ -783,6 +810,12 @@ def _evaluate(request: TransitionRequest, snapshot: Snapshot) -> _Evaluation:
                 guards,
                 outcome,
                 reason,
+                tuple(
+                    value.removeprefix(f"{request.operation_id}:action:")
+                    for value in operation.pending_actions
+                )
+                if operation is not None
+                else (),
             ),
             edge,
             operation,

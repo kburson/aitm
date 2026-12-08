@@ -90,17 +90,26 @@ class OperationEvaluation:
     record: bool = False
 
 
-def _read_attempts(blobs: Blobs) -> tuple[AttemptRecord, ...]:
-    attempts = []
+def _read_story_states(blobs: Blobs) -> dict[int, StoryState]:
+    states = {}
     for path, data in blobs.items():
         story = story_scope(path)
-        if story is None or path != story_event_path(story) or not data:
-            continue
-        state = _replay(story, data)
+        if story is not None and path == story_event_path(story) and data:
+            states[story] = _replay(story, data)
+    return states
+
+
+def _current_attempts(states: Mapping[int, StoryState]) -> tuple[AttemptRecord, ...]:
+    attempts = []
+    for state in states.values():
         attempt = state.domains.get("attempts")
         if isinstance(attempt, AttemptState) and attempt.current_attempt is not None:
             attempts.append(attempt.attempts[attempt.current_attempt])
     return tuple(attempts)
+
+
+def _read_attempts(blobs: Blobs) -> tuple[AttemptRecord, ...]:
+    return _current_attempts(_read_story_states(blobs))
 
 
 def _replay(story: int, data: bytes) -> StoryState:
@@ -281,13 +290,21 @@ def evaluate_operation(
             LocalOutcome.UNAVAILABLE, "extension-write-authority-unqualified"
         )
 
+    from aitm_core.machine.delivery_fence import admit_after_delivery_observation
+
     try:
-        context = OperationContext(op, snapshot, _read_attempts(blobs))
+        states = _read_story_states(blobs)
+        context = OperationContext(op, snapshot, _current_attempts(states))
+        delivery = admit_after_delivery_observation(states, op)
     except UnavailableReducer as error:
         return OperationEvaluation(LocalOutcome.UNAVAILABLE, str(error))
     except ValueError as error:
         return OperationEvaluation(LocalOutcome.INTEGRITY_ERROR, str(error))
-    preflight = _preflight(context, ports)
+    preflight = (
+        delivery
+        if delivery.outcome in (PreflightOutcome.UNAVAILABLE, PreflightOutcome.BLOCKED)
+        else _preflight(context, ports)
+    )
     if preflight.outcome in (PreflightOutcome.UNAVAILABLE, PreflightOutcome.BLOCKED):
         outcome = (
             LocalOutcome.UNAVAILABLE
