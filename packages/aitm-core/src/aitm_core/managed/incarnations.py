@@ -7,10 +7,15 @@ from typing import Literal, Self
 from uuid import uuid4
 
 import rfc8785
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from aitm_core.managed.claims import Custody as Custody
 from aitm_core.managed.claims import Effect, EffectClaim, EffectProof
+from aitm_core.managed.claims import ManagedConflict as ManagedConflict
+from aitm_core.managed.retirement_fence import (
+    RetirementState,
+    check_retirement_successor,
+)
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.config import DeliveryTarget, Name, Oid
 from aitm_core.models.events import EventActor
@@ -42,10 +47,6 @@ Action = Literal[
 
 def _digest(value: object) -> str:
     return sha256(rfc8785.dumps(value)).hexdigest()
-
-
-class ManagedConflict(ValueError):
-    """A managed operation lacks current, published authority."""
 
 
 class ManagedPublicationPending(ManagedConflict):
@@ -106,10 +107,26 @@ class IncarnationRecord(OperationFact):
     revision: Positive = 1
     branch: EffectClaim | None = None
     draft: EffectClaim | None = None
+    retirement: RetirementState = Field(
+        default_factory=RetirementState,
+        exclude_if=lambda value: not (value.fence or value.admissions),
+    )
 
     @property
     def path(self) -> str:
         return f"{_slot_root(self.incarnation.key)}/revision-{self.revision}.json"
+
+    @property
+    def settled_branch_proof(self) -> EffectProof | None:
+        branch = self.branch
+        if (
+            branch is not None
+            and branch.state == "settled"
+            and branch.proof is not None
+            and branch.proof.result == self.incarnation.source.ref
+        ):
+            return branch.proof
+        return None
 
     @model_validator(mode="after")
     def check_claim_scope(self) -> Self:
@@ -119,6 +136,20 @@ class IncarnationRecord(OperationFact):
                 or claim.identity != self.incarnation.claim_identity(effect)
             ):
                 raise ValueError("claim belongs to a different resource effect")
+        parents = [admission.parent for admission in self.retirement.admissions]
+        if self.retirement.fence is not None:
+            parents.append(self.retirement.fence.parent)
+        if any(
+            parent.source != self.incarnation.source
+            or parent.incarnation != self.incarnation.identity
+            for parent in parents
+        ) or any(
+            admission.dependent.story == self.incarnation.key.story
+            for admission in self.retirement.admissions
+        ):
+            raise ValueError(
+                "retirement records must match the exact parent and an external dependent"
+            )
         return self
 
 
@@ -155,6 +186,15 @@ def _check_successor(previous: IncarnationRecord, current: IncarnationRecord) ->
         )
         if old != new
     )
+    if previous.retirement != current.retirement:
+        if previous.settled_branch_proof is None:
+            raise ValueError("retirement requires its settled parent branch receipt")
+        if changed or previous.custody != current.custody:
+            raise ValueError("retirement cannot change custody or the parent's effects")
+        check_retirement_successor(
+            previous.retirement, current.retirement, current.custody
+        )
+        return
     if previous.custody != current.custody:
         if changed or not previous.custody.can_transfer_to(current.custody):
             raise ValueError("invalid resource custody transfer")
@@ -219,6 +259,8 @@ def validate_managed_record(
             or record.branch is not None
             or record.draft is not None
             or record.custody.kind != "provisioning"
+            or record.retirement.admissions
+            or record.retirement.fence is not None
         ):
             raise ValueError("an initial reservation requires its exact source owner")
         return
