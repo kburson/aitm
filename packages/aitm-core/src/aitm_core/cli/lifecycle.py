@@ -6,9 +6,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import GuardDecision, core_guard
+from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.rework import resume_implementation_for_rework
@@ -43,26 +42,6 @@ from aitm_core.verification.capture import (
     manifest_applicable,
 )
 from aitm_core.verification.receipts import read_retained_capture
-
-CORE_GUARDS = (
-    "core.story.identity-recorded",
-    "core.story.description-complete",
-    "core.design.accepted-current",
-    "core.refine.complete",
-    "core.plan.admission-ready",
-    "core.plan.capacity-current",
-    HOSTED_DELIVERY.pickup_guard,
-    HOSTED_DELIVERY.binding_guard,
-    HOSTED_DELIVERY.candidate_guard,
-    HOSTED_DELIVERY.rework_guard,
-    HOSTED_DELIVERY.closeout_guard,
-    HOSTED_DELIVERY.terminal_guard,
-    HOSTED_DELIVERY.delivered_guard,
-)
-BUILTINS = tuple(
-    CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
-    for rule in CORE_GUARDS
-)
 
 
 def _run(route, args, identity, ports):
@@ -100,7 +79,7 @@ def _run(route, args, identity, ports):
     store = backend(workspace.repo, installation.store, ports=ports)
     profile = load_profile(policy)
     registry = load_extensions(
-        policy, ports.extension_declarations, builtins=(*BUILTINS, PROJECTION)
+        policy, ports.extension_declarations, builtins=(*BUILTIN_GUARDS, PROJECTION)
     )
     owner = OperationOwner(
         actor=EventActor(kind="tool", harness="aitm-cli", session=args.session),
