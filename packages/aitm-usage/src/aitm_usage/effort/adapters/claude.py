@@ -30,6 +30,15 @@ from ..receipts import (
 
 _VERSION = "2.1.331"
 _ENTRYPOINTS = {"print": "sdk-cli", "cli": "cli"}
+_TERMINAL_RATE_STOPS = (
+    "end_turn",
+    "max_tokens",
+    "stop_sequence",
+    "tool_use",
+    "pause_turn",
+    "refusal",
+    "model_context_window_exceeded",
+)
 _INTERRUPTION = [{"type": "text", "text": "[Request interrupted by user]"}]
 _AGENT_SURFACE = "agent"
 _RATE_ROUTE = {
@@ -514,8 +523,7 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
         observed = _Usage.from_request(native_usage)
         standard_global &= (
             model == OPUS_REVIEW_MODEL
-            and isinstance(message.get("stop_reason"), str)
-            and bool(message["stop_reason"])
+            and message.get("stop_reason") in _TERMINAL_RATE_STOPS
             and all(
                 native_usage.get(key) == value for key, value in _RATE_ROUTE.items()
             )
@@ -1275,7 +1283,8 @@ class ClaudeAdapter:
                 ),
                 children_complete=complete,
                 rate_route=retained.rate_route
-                if event.first_party_claude_review and self.scope == UsageScope.BOUNDED
+                if event.first_party_claude_session == self.session
+                and self.scope == UsageScope.BOUNDED
                 else None,
             )
         except _Invalid as error:

@@ -6,7 +6,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from uuid import UUID
 
 import pytest
@@ -460,6 +460,16 @@ def test_native_runner_maps_process_launch_refusal(monkeypatch):
         (b"{}", "timed-out", None, False),
         (b"{}", "exited", 1, False),
     ],
+    ids=(
+        "first-party",
+        "logged-out",
+        "cloud",
+        "managed-account",
+        "invalid-json",
+        "oversize",
+        "timeout",
+        "nonzero",
+    ),
 )
 def test_claude_review_preflight_only_passes_allowlisted_evidence(
     monkeypatch, status_body, state, returncode, wanted
@@ -469,7 +479,9 @@ def test_claude_review_preflight_only_passes_allowlisted_evidence(
     command = claude_review.claude_review_command(
         Path("/trusted/claude"), Path("/fixture"), UUID(int=5), "review"
     )
-    monkeypatch.setattr(claude_review, "_controlled_settings", lambda: True)
+    monkeypatch.setattr(
+        claude_review, "_controlled_settings", AsyncMock(return_value=True)
+    )
     seen = []
 
     class Process:
@@ -505,7 +517,9 @@ def test_claude_review_preflight_only_passes_allowlisted_evidence(
 
     class Adapter(FixtureAdapter):
         def observe(self, event):
-            assert event.first_party_claude_review is wanted
+            assert event.first_party_claude_session == (
+                str(UUID(int=5)) if wanted else None
+            )
             assert b"private-canary" not in event.stdout
             return super().observe(event)
 
@@ -533,7 +547,9 @@ def test_claude_review_prefers_unpriced_capture_for_uncontrolled_launch(
         Path("/trusted/claude"), Path("/fixture"), UUID(int=5), "review"
     )
     monkeypatch.setattr(
-        claude_review, "_controlled_settings", lambda: override != "unknown-settings"
+        claude_review,
+        "_controlled_settings",
+        AsyncMock(return_value=override != "unknown-settings"),
     )
     enrollment = replace(ENROLLMENT, role=Role.REVIEWER)
     if override == "endpoint":
@@ -560,7 +576,7 @@ def test_claude_review_prefers_unpriced_capture_for_uncontrolled_launch(
 
     class Adapter(FixtureAdapter):
         def observe(self, event):
-            assert event.first_party_claude_review is False
+            assert event.first_party_claude_session is None
             return super().observe(event)
 
     assert (
@@ -588,13 +604,19 @@ def test_claude_review_prefers_unpriced_capture_for_uncontrolled_launch(
 def test_claude_review_excludes_unknown_or_managed_macos_settings(
     monkeypatch, platform_name, managed, probe, expected
 ):
-    from subprocess import CompletedProcess
-
     from aitm_usage.effort import claude_review
 
     monkeypatch.setattr(claude_review.sys, "platform", platform_name)
     monkeypatch.setattr(claude_review, "_absent", lambda _: not managed)
-    probe_process = Mock(return_value=CompletedProcess((), 0, probe, b""))
-    monkeypatch.setattr(claude_review.subprocess, "run", probe_process)
-    assert claude_review._controlled_settings() is expected
-    assert probe_process.called is (platform_name == "darwin" and not managed)
+    captured = effort_capture.CapturedStreams(
+        effort_capture.ProcessStatus(
+            effort_capture.ProcessState.EXITED,
+            0,
+            effort_capture.DescendantState.UNKNOWN,
+        ),
+        probe,
+    )
+    run = AsyncMock(return_value=captured)
+    monkeypatch.setattr(claude_review.NativeProcessCapture, "run", run)
+    assert asyncio.run(claude_review._controlled_settings(Path("/fixture"))) is expected
+    assert run.called is (platform_name == "darwin" and not managed)

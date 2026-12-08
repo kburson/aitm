@@ -619,7 +619,11 @@ def test_bounded_print_preserves_usage_and_requires_exact_rate_route(
     row["message"]["usage"].update(change)
     claude = replace(adapter(lines(user(), row)), scope=UsageScope.BOUNDED)
     event = CaptureEvent(
-        ENROLLMENT, stream(row=row), b"", frozenset(), first_party_claude_review=proof
+        ENROLLMENT,
+        stream(row=row),
+        b"",
+        frozenset(),
+        first_party_claude_session=SESSION if proof else None,
     )
     result = claude.observe(event)
     assert result.receipt.tokens.cache_write_1h_tokens == 2050
@@ -645,8 +649,119 @@ def test_conflicting_claude_route_snapshots_keep_usage_unpriced(monkeypatch):
             stream(row=first),
             b"",
             frozenset(),
-            first_party_claude_review=True,
+            first_party_claude_session=SESSION,
         )
     )
     assert result.receipt.tokens.output_tokens == 11
     assert result.rate_route is None
+
+
+def test_claude_route_proof_must_match_native_session(monkeypatch):
+    from aitm_usage.effort.receipts import UsageScope
+
+    monkeypatch.setitem(globals(), "MODEL", "claude-opus-5-5")
+    row = assistant()
+    row["message"]["usage"].update(
+        speed="standard", service_tier="standard", inference_geo="global"
+    )
+    claude = replace(adapter(lines(user(), row)), scope=UsageScope.BOUNDED)
+    event = CaptureEvent(
+        ENROLLMENT,
+        stream(row=row),
+        b"",
+        frozenset(),
+        first_party_claude_session=str(UUID(int=100)),
+    )
+    result = claude.observe(event)
+    assert result.receipt.tokens.output_tokens == 11
+    assert result.rate_route is None
+
+
+def test_unrecognized_native_request_stop_remains_measured_without_route(monkeypatch):
+    from aitm_usage.effort.receipts import UsageScope
+
+    monkeypatch.setitem(globals(), "MODEL", "claude-opus-5-5")
+    row = assistant(stop="unknown_stop")
+    row["message"]["usage"].update(
+        speed="standard", service_tier="standard", inference_geo="global"
+    )
+    claude = replace(
+        adapter(lines(user(), row, interruption())), scope=UsageScope.BOUNDED
+    )
+    event = CaptureEvent(
+        ENROLLMENT,
+        stream(row=row, terminal="aborted_streaming", user_interrupt=True),
+        b"",
+        frozenset(),
+        first_party_claude_session=SESSION,
+    )
+    result = claude.observe(event)
+    assert result.receipt.tokens.output_tokens == 11
+    assert result.rate_route is None
+
+
+def test_owned_review_binds_preflight_to_enrolled_public_receipt(monkeypatch, tmp_path):
+    import asyncio
+
+    from aitm_usage.effort import capture, claude_review, session
+    from aitm_usage.effort.receipts import UsageScope
+    from aitm_usage.effort.store import EffortError
+
+    monkeypatch.setitem(globals(), "MODEL", "claude-opus-5-5")
+    database = tmp_path / "local.db"
+    owner, attempt = UUID(int=90), UUID(int=91)
+    store = session.SessionStore(database, UUID(int=1))
+    store.select(owner, 469, "https://example.invalid/project.git")
+    launch = store.reference("launch", "qualified")
+    enrollment = store.expect(owner, attempt, Role.REVIEWER, launch).enrollment
+    command = claude_review.claude_review_command(
+        tmp_path / "claude", tmp_path, UUID(SESSION), "review"
+    )
+    row = assistant()
+    row["message"]["usage"].update(
+        speed="standard", service_tier="standard", inference_geo="global"
+    )
+    claude = replace(
+        adapter(lines(user(), row)), enrollment=enrollment, scope=UsageScope.BOUNDED
+    )
+    launches = []
+
+    class Native:
+        async def run(self, configured, limits):
+            launches.append(configured.argv[1:])
+            output = (
+                stream(row=row)
+                if configured == command
+                else b'{"loggedIn":true,"apiProvider":"firstParty","authMethod":"claude.ai","subscriptionType":"pro","email":"private-auth-canary"}'
+            )
+            return capture.CapturedStreams(
+                capture.ProcessStatus(
+                    capture.ProcessState.EXITED, 0, capture.DescendantState.UNKNOWN
+                ),
+                output,
+            )
+
+    async def capture_for_test(adapter, **options):
+        return await capture.capture(adapter, process=Native(), **options)
+
+    async def controlled_settings(cwd):
+        return cwd == tmp_path
+
+    monkeypatch.setattr(session, "capture", capture_for_test)
+    monkeypatch.setattr(claude_review, "_controlled_settings", controlled_settings)
+    with pytest.raises(EffortError, match="Launch does not match"):
+        asyncio.run(
+            store.run_owned(
+                owner, attempt, store.reference("launch", "wrong"), claude, command
+            )
+        )
+    assert launches == []
+    asyncio.run(store.run_owned(owner, attempt, launch, claude, command))
+    assert len(launches) == 2
+    (public,) = store.public_receipts(owner)
+    assert (
+        session.validate_public_receipt(public)["rate_route"]
+        == "claude-api-standard-global"
+    )
+    assert b"private-auth-canary" not in public
+    assert b"private-auth-canary" not in database.read_bytes()

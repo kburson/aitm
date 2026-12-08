@@ -1,14 +1,18 @@
 """Preflight for the controlled, first-party Claude Code review comparison."""
 
 import json
-import os
-import subprocess
 import sys
 from pathlib import Path
 from uuid import UUID
 
 from ..types import _unique_fields
-from .capture import CaptureLimits, HarnessCommand, ProcessCapture, ProcessState
+from .capture import (
+    CaptureLimits,
+    HarnessCommand,
+    NativeProcessCapture,
+    ProcessCapture,
+    ProcessState,
+)
 
 OPUS_REVIEW_MODEL = "claude-opus-5-5"
 CLAUDE_STANDARD_GLOBAL = "claude-api-standard-global"
@@ -65,14 +69,14 @@ def _absent(filename: Path) -> bool:
     return False
 
 
-def _controlled_settings() -> bool:
+async def _controlled_settings(cwd: Path) -> bool:
     """Check the supported individual-account macOS environment before launch."""
     if sys.platform != "darwin":
         return False
     domain = "com.anthropic.claudecode.plist"
     preferences = Path("/Library/Managed Preferences")
-    home = Path.home()
     try:
+        home = Path.home()
         for filename in (
             Path("/Library/Application Support/ClaudeCode/managed-settings.json"),
             Path("/Library/Application Support/ClaudeCode/managed-settings.d"),
@@ -83,24 +87,23 @@ def _controlled_settings() -> bool:
         ):
             if not _absent(filename):
                 return False
-        profiles = subprocess.run(
-            ("/usr/bin/profiles", "status", "-type", "enrollment"),
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            check=False,
-            timeout=3,
-            env={"PATH": os.defpath, "LC_ALL": "C"},
-        )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, RuntimeError):
         return False
-    return profiles.returncode == 0 and profiles.stdout.splitlines() == [
-        b"Enrolled via DEP: No",
-        b"MDM enrollment: No",
-    ]
+    profiles = await NativeProcessCapture({"LC_ALL": "C"}).run(
+        HarnessCommand(("/usr/bin/profiles", "status", "-type", "enrollment"), cwd),
+        CaptureLimits(timeout_seconds=3, stdout_bytes=1024, stderr_bytes=1024),
+    )
+    return (
+        profiles.process.state == ProcessState.EXITED
+        and profiles.process.returncode == 0
+        and not profiles.truncated_streams
+        and profiles.stdout.splitlines()
+        == [b"Enrolled via DEP: No", b"MDM enrollment: No"]
+    )
 
 
 async def first_party_review(command: HarnessCommand, runner: ProcessCapture) -> bool:
-    if not _controlled_settings():
+    if not await _controlled_settings(command.cwd):
         return False
     probe = HarnessCommand(
         (command.argv[0], *_SETTINGS, "auth", "status", "--json"),

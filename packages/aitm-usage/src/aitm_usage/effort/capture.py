@@ -102,7 +102,7 @@ class CaptureEvent:
     stdout: bytes = field(repr=False)
     stderr: bytes = field(repr=False)
     truncated_streams: frozenset[int]
-    first_party_claude_review: bool = False
+    first_party_claude_session: str | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -283,7 +283,11 @@ async def capture(
     """
     from .claude_review import first_party_review, is_controlled_review
 
-    controlled = enrollment.role == Role.REVIEWER and is_controlled_review(command)
+    controlled = (
+        enrollment.role == Role.REVIEWER
+        and enrollment.parent_attempt_id is None
+        and is_controlled_review(command)
+    )
     runner = process
     if runner is None:
         runner = NativeProcessCapture(dict(os.environ) if controlled else None)
@@ -296,7 +300,7 @@ async def capture(
         streams.stdout,
         streams.stderr,
         streams.truncated_streams,
-        first_party,
+        command.argv[-3] if first_party else None,
     )
     return CaptureResult(
         streams.process, _checked_observation(adapter.observe(event), enrollment)
