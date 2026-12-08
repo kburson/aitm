@@ -25,6 +25,7 @@ from aitm_core.machine.preparation import (
     qualified_shared_preparation,
 )
 from aitm_core.machine.profile import ProfileUnavailable, load_profile
+from aitm_core.managed.incarnations import ManagedConflict, _View
 from aitm_core.managed.provision import (
     ProvisioningService,
     ProvisionRequest,
@@ -120,7 +121,11 @@ def _component_reads(
 
 
 def prepare_integration_resource(request: IntegrationResourceRequest) -> ResourceResult:
-    """Admit branch and draft provisioning without starting a transition or attempt."""
+    """Admit branch and draft provisioning without starting a transition or attempt.
+
+    A published send token survives scope drift. C83 must positively reconcile
+    that exact dispatch before a fresh Plan admission can send the claim again.
+    """
     service, provision = request.provisioning, request.provision
     installation = service.managed.installation
     resource = provision.incarnation
@@ -150,9 +155,8 @@ def prepare_integration_resource(request: IntegrationResourceRequest) -> Resourc
             problems = ", ".join(
                 f"{problem.location}: {problem.code}" for problem in validation.problems
             )
-            raise ValueError(
-                f"The committed workflow does not qualify the Plan resource action: {problems}."
-            )
+            reason = f"The committed workflow does not qualify the Plan resource action: {problems}."
+            return ProvisionResult("pending" if validation.valid else "refused", reason)
         snapshot = service.managed.repo.read_tree(
             prepared.views.planning.observed_commit
         )
@@ -226,6 +230,16 @@ def prepare_integration_resource(request: IntegrationResourceRequest) -> Resourc
                 issued.reason or "Current owner issuance is unavailable."
             )
 
+        view = _View(snapshot, policy.source.digest, profile.source.digest)
+        reservation = service.managed._read(view, resource.key)
+        if reservation is not None and (
+            reservation.incarnation != resource
+            or reservation.custody != provision.custody
+        ):
+            raise ValueError(
+                "The request conflicts with the current integration reservation or custody."
+            )
+
         reads = [*provision.preconditions, owner_read, *frozen.reads, *issued.reads]
         for number in owner.relationships.blocked_by:
             _, blocker, read = _story(store, snapshot, number)
@@ -253,6 +267,7 @@ def prepare_integration_resource(request: IntegrationResourceRequest) -> Resourc
         )
     except (
         DecompositionUnavailable,
+        ManagedConflict,
         ProfileUnavailable,
         UnavailableReducer,
         GitCommandError,

@@ -218,6 +218,7 @@ def test_plan_owner_restarts_and_unlocks_current_head_for_exact_child(scope):
         "wrong-plan",
         "missing-parent",
         "foreign-resource",
+        "wrong-custody",
         "session",
     ],
 )
@@ -249,14 +250,24 @@ def test_resource_gate_rejects_unqualified_plan_routes(scope, defect):
             PARENT_RESOURCE.model_copy(update={"identity": "another-reservation"}),
             CUSTODY,
         )
-    result = prepare(
-        provision, plan, resource, custody=SESSION if defect == "session" else CUSTODY
+    custody = SESSION if defect == "session" else CUSTODY
+    if defect == "wrong-custody":
+        provision.managed.reserve(PARENT_RESOURCE, CUSTODY)
+        custody = CUSTODY.model_copy(update={"principal": "foreign-service"})
+    result = prepare(provision, plan, resource, custody=custody)
+    expected = (
+        "pending"
+        if defect in {"unrelated", "unclassified", "missing-parent"}
+        else "refused"
     )
-    assert result.status in {"pending", "refused"}
+    assert result.status == expected, result.reason
     assert not host.transmissions
     retained = provision.managed.read(resource.key)
     if defect == "foreign-resource":
         assert retained.incarnation.identity == "another-reservation"
+        assert retained.branch is None and retained.draft is None
+    elif defect == "wrong-custody":
+        assert retained.custody == CUSTODY
         assert retained.branch is None and retained.draft is None
     else:
         assert retained is None
@@ -321,44 +332,133 @@ def test_committed_workflow_is_checked_again_in_the_branch_dispatch(scope, monke
     assert managed.read(PARENT_RESOURCE.key).branch.state == "prepared"
 
 
-@pytest.mark.parametrize("guard", [b"", b'["core.unknown.slot"]'])
-def test_resource_route_refuses_invalid_or_unresolved_pickup_profile(scope, guard):
-    workflow = FLOW.replace(b'["core.plan.pickup-basis-current"]', guard or b"[]")
+@pytest.mark.parametrize(
+    ("guards", "expected"),
+    [
+        (b"[]", "refused"),
+        (b'["core.unknown.slot"]', "refused"),
+        (b'["core.plan.pickup-basis-current", "core.unknown.slot"]', "pending"),
+    ],
+)
+def test_resource_route_reports_invalid_and_unresolved_profiles(
+    scope, guards, expected
+):
+    workflow = FLOW.replace(b'["core.plan.pickup-basis-current"]', guards)
     plan, _, host, provision, _ = scope(workflow=workflow)
-    assert prepare(provision, plan).status != "verified"
+    assert prepare(provision, plan).status == expected
     assert not host.transmissions
 
 
-def test_workflow_drift_during_send_publication_holds_the_sent_token(
-    scope, monkeypatch
+@pytest.mark.parametrize("effect", ["branch", "draft"])
+def test_workflow_drift_during_send_publication_recovers_only_after_fenced_absence(
+    scope, monkeypatch, effect
 ):
+    from aitm_core.managed.claims import EffectProof
+    from aitm_core.managed.incarnations import IncarnationRecord, _slot_root
     from aitm_core.store.publication import Publisher
 
-    plan, _, host, provision, _ = scope()
+    plan, files, host, provision, cold = scope()
     repo = provision.managed.repo
     push = Publisher._push
+    drifted = False
 
     def publish(self, tip, expected):
+        nonlocal drifted
         result = push(self, tip, expected)
-        record_path = PARENT_RESOURCE.key.digest
-        sent = any(
-            b'"state":"sent"' in raw
+        prefix = f"{_slot_root(PARENT_RESOURCE.key)}/revision-"
+        records = [
+            IncarnationRecord.model_validate_json(raw)
             for path, raw in repo.trees[repo.read_tree(tip).tree].items()
-            if path.startswith(f".aitm/managed/{record_path}/")
-        )
-        if sent:
-            repo.code = repo.create_commit(
-                repo.code,
-                {WORKFLOW: FLOW.replace(b"Prepare work", b"Changed Plan")},
-                "Change committed workflow during dispatch publication",
-            )
+            if path.startswith(prefix)
+        ]
+        if records:
+            claim = getattr(max(records, key=lambda row: row.revision), effect)
+            if not drifted and claim is not None and claim.state == "sent":
+                drifted = True
+                repo.code = repo.create_commit(
+                    repo.code,
+                    {WORKFLOW: FLOW.replace(b"Prepare work", b"Changed Plan")},
+                    "Change committed workflow during dispatch publication",
+                )
         return result
 
-    monkeypatch.setattr(Publisher, "_push", publish)
-    result = prepare(provision, plan)
-    assert result.status == "pending", result.reason
-    assert not host.transmissions
-    assert provision.managed.read(PARENT_RESOURCE.key).branch.state == "sent"
+    with monkeypatch.context() as publication:
+        publication.setattr(Publisher, "_push", publish)
+        result = prepare(provision, plan)
+    assert result.status == "pending" and "scope drift" in result.reason
+    preceding = [] if effect == "branch" else ["branch"]
+    assert [stage for stage, _ in host.transmissions] == preceding
+    held = getattr(provision.managed.read(PARENT_RESOURCE.key), effect)
+    assert held.state == "sent" and held.dispatch
+    assert prepare(cold(), plan).status == "refused"
+    assert [stage for stage, _ in host.transmissions] == preceding
+
+    # Restore the accepted workflow bytes and requalify the current authoring
+    # stream. This keeps the real workflow observation valid while the pinned
+    # planning prerequisite digest differs from the held dispatch.
+    repo.code = repo.create_commit(
+        repo.code, {WORKFLOW: FLOW}, "Restore accepted workflow"
+    )
+    refreshed_owner = append(
+        files[OWNER_PATH],
+        "core.estimate.set",
+        {
+            "phase": "refine",
+            "agent_hours": 2,
+            "size": "S",
+            "priority": "P1",
+            "source": "fixture",
+        },
+    )
+    repo.shared = repo.create_commit(
+        repo.shared, {OWNER_PATH: refreshed_owner}, "Publish checked Plan inputs"
+    )
+
+    unknown = prepare(cold(), plan)
+    assert unknown.status == "pending" and "ambiguous" in unknown.reason
+    assert getattr(cold().managed.read(PARENT_RESOURCE.key), effect) == held
+    assert [stage for stage, _ in host.transmissions] == preceding
+
+    observed = host.observe
+    proof = EffectProof(
+        claim=held.identity,
+        dispatch=held.dispatch,
+        kind="fenced-absence",
+        evidence="fixture:provider-confirmed-no-effect-and-old-token-fenced",
+    )
+
+    def observe(resource, claim):
+        if resource == PARENT_RESOURCE and claim == held:
+            return proof
+        return observed(resource, claim)
+
+    host.observe = observe
+    recovered = prepare(cold(), plan)
+    assert (
+        recovered.status == "pending"
+        and "resume under the same claim" in recovered.reason
+    )
+    ready = getattr(cold().managed.read(PARENT_RESOURCE.key), effect)
+    assert (ready.identity, ready.state, ready.dispatch, ready.proof) == (
+        held.identity,
+        "prepared",
+        None,
+        proof,
+    )
+    assert [stage for stage, _ in host.transmissions] == preceding
+
+    verified = prepare(cold(), plan)
+    assert verified.status == "verified", verified.reason
+    resumed = getattr(cold().managed.read(PARENT_RESOURCE.key), effect)
+    assert resumed.identity == held.identity and resumed.dispatch != held.dispatch
+    assert [stage for stage, _ in host.transmissions] == ["branch", "draft"]
+    assert (effect, resumed.dispatch) in host.transmissions
+    assert (effect, held.dispatch) not in host.transmissions
+    assert prepare(cold(), plan) == verified
+    assert [stage for stage, _ in host.transmissions] == ["branch", "draft"]
+    assert (
+        repo.read_blobs(repo.shared.tree, (OWNER_PATH,))[OWNER_PATH] == refreshed_owner
+    )
 
 
 @pytest.mark.parametrize("ownership", ["current", "foreign", "missing"])
