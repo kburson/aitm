@@ -126,7 +126,7 @@ class _View:
     binding: Binding
     state: StoryState
     life: LifecycleState
-    attempt: AttemptRecord
+    attempt: AttemptRecord | None
     evidence: EvidenceState
     raw: bytes
     capsules: dict[str, tuple[bytes, ReviewCapsule]]
@@ -141,10 +141,14 @@ class _View:
         return self.authority.workspace.repo
 
 
-def _load(authority: ReviewAuthority, *, allow_closed: bool = False) -> _View:
+def _load(
+    authority: ReviewAuthority, *, allow_closed: bool = False, allow_epic: bool = False
+) -> _View:
     workspace = authority.workspace
     bind = authority.require()
-    if bind.purpose != BindingPurpose.IMPLEMENTATION:
+    if bind.purpose != BindingPurpose.IMPLEMENTATION and not (
+        allow_epic and bind.purpose == BindingPurpose.PLANNING
+    ):
         raise SourceReviewRefusal(
             "Source review requires a current implementation binding."
         )
@@ -174,8 +178,32 @@ def _load(authority: ReviewAuthority, *, allow_closed: bool = False) -> _View:
     state = fold(raw.splitlines(keepends=True), core_reducers())
     life = state.domains.get("lifecycle")
     attempt = current_attempt(state)
+    if allow_epic and isinstance(life, LifecycleState) and life.kind == "epic":
+        if (
+            state.story_id != authority.story
+            or bind.purpose != BindingPurpose.PLANNING
+            or bind.attempt is not None
+            or attempt is not None
+        ):
+            raise SourceReviewRefusal(
+                "Epic sign-off requires its current planning binding."
+            )
+        return _View(
+            authority,
+            stage.policy,
+            snapshot,
+            bind,
+            state,
+            life,
+            None,
+            state.domains.get("evidence", EvidenceState(authority.story)),
+            raw,
+            {},
+            publication,
+        )
     if (
-        not isinstance(life, LifecycleState)
+        bind.purpose != BindingPurpose.IMPLEMENTATION
+        or not isinstance(life, LifecycleState)
         or attempt is None
         or (attempt.closed and not allow_closed)
     ):

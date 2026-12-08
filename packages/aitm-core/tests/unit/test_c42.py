@@ -279,7 +279,7 @@ def test_closeout_preserves_retrospective_and_checks_for_replay_conflict(monkeyp
     )
     view = NS(
         story=16,
-        life=NS(workflow_state=NS(terminal=False)),
+        life=NS(workflow_state=NS(terminal=False), kind="story"),
         attempt=NS(closed=False, clock_mode="review-stopped", executions={}),
         state=NS(domains={}),
         snapshot=NS(tree="snapshot"),
