@@ -11,12 +11,15 @@ import rfc8785
 from pydantic import ConfigDict, Field, model_validator
 
 from aitm_core.activity import retained_activity
+from aitm_core.aggregation import delivery_evidence_paths
+from aitm_core.epic_metrics import build_report, report_path
 from aitm_core.evidence import CloseEvidence, inspect_close_evidence
 from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.actions import PROJECTION, pending_scope
 from aitm_core.machine.completion_guards import evaluate_completion_exit
 from aitm_core.machine.guards import GuardCall, GuardDecision
+from aitm_core.machine.kinds import KIND_EXIT_RULES, evaluate_kind_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.models.attempts import AttemptFact, ClockChanged, Positive
@@ -25,6 +28,7 @@ from aitm_core.models.events import DIGEST, validate_envelope
 from aitm_core.models.evidence import (
     ActionScope,
     ExpansionResolved,
+    GuardEvaluated,
     OutcomeRecorded,
     SessionEnded,
 )
@@ -111,7 +115,7 @@ class CloseReceipt(AttemptFact):
     )
     operation: str
     story: Positive
-    attempt: str
+    attempt: str | None
     generation: Positive
     policy: DIGEST
     workflow: WorkflowObservation
@@ -123,6 +127,9 @@ class CloseReceipt(AttemptFact):
     delivery_digest: DIGEST | None
     proof_refs: tuple[str, ...]
     expansion_origin: Positive | None = None
+    epic_metrics_digest: DIGEST | None = Field(
+        default=None, exclude_if=lambda digest: digest is None
+    )
     pending_actions: tuple[ActionScope, ...] = Field(
         default=(), exclude_if=lambda actions: not actions
     )
@@ -133,17 +140,29 @@ class CloseReceipt(AttemptFact):
 
 
 def _identity(view, retro: RetroInput) -> str:
+    attempt, generation = _coordinates(view)
     wire = (
         retro.story,
-        view.attempt.started.attempt,
-        view.attempt.generation,
+        attempt,
+        generation,
         retro.path,
         retro.digest,
         retro.confidence,
         retro.by.model_dump(mode="json"),
         retro.advisory_unverified,
     )
+    if attempt is None:
+        wire = (*wire, view.binding.identity)
     return "closeout-" + sha256(rfc8785.dumps(wire)).hexdigest()
+
+
+def _coordinates(view) -> tuple[str | None, int]:
+    attempt = view.attempt
+    return (
+        (attempt.started.attempt, attempt.generation)
+        if attempt is not None
+        else (None, view.binding.generation)
+    )
 
 
 def _close_path(story: int, operation: str) -> str:
@@ -176,16 +195,31 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
             "The terminal story was closed by another request or its proof changed."
         )
     receipt = CloseReceipt.model_validate_json(blobs[path])
+    if receipt.epic_metrics_digest is not None:
+        metrics_path = report_path(view.story)
+        metrics = view.repo.read_blobs(view.snapshot.tree, (metrics_path,))[
+            metrics_path
+        ]
+        if (
+            metrics is None
+            or sha256(metrics).hexdigest() != receipt.epic_metrics_digest
+        ):
+            raise SignoffRefused(
+                "The retained epic metrics report is missing or changed."
+            )
     rows = [validate_envelope(raw) for raw in view.raw.splitlines(keepends=True)]
     batch = [row for row in rows if row.operation_id == identity]
-    expected = {
-        "core.signoff.recorded",
-        "core.outcome.recorded",
-        "core.state.changed",
-        "core.attempt.closed",
-        "core.attempt.clock.changed",
-        "core.session.ended",
-    }
+    expected = {"core.signoff.recorded", "core.outcome.recorded", "core.state.changed"}
+    attempt, generation = _coordinates(view)
+    if attempt is not None:
+        expected.update(
+            ("core.attempt.closed", "core.attempt.clock.changed", "core.session.ended")
+        )
+    else:
+        expected.add("core.guard.evaluated")
+        if receipt.epic_metrics_digest is None:
+            raise SignoffRefused("Epic sign-off has no retained metrics receipt.")
+
     ordinary = [row for row in batch if row.type != "core.action.pending"]
     by_type = {row.type: row for row in ordinary}
     if not expected.issubset(by_type) or len(by_type) != len(ordinary):
@@ -203,7 +237,33 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
     outcome = OutcomeRecorded.model_validate_json(
         dumps(by_type["core.outcome.recorded"].data)
     )
-    ended = SessionEnded.model_validate_json(dumps(by_type["core.session.ended"].data))
+    if attempt is None:
+        guard = GuardEvaluated.model_validate_json(
+            dumps(by_type["core.guard.evaluated"].data)
+        )
+        session_exact = (
+            guard.ok
+            and guard.operation == identity
+            and guard.policy_digest == receipt.policy
+            and guard.guard == HOSTED_DELIVERY.terminal_guard
+            and guard.workflow == receipt.workflow
+        )
+    else:
+        ended = SessionEnded.model_validate_json(
+            dumps(by_type["core.session.ended"].data)
+        )
+        session_exact = (
+            ended.session,
+            ended.binding,
+            ended.generation,
+            ended.attempt,
+        ) == (
+            view.binding.session,
+            view.binding.identity,
+            receipt.generation,
+            receipt.attempt,
+        )
+
     receipt_ref = f"close-receipt:{sha256(receipt.content).hexdigest()}"
     if (
         (signed.retro, signed.confidence, signed.by)
@@ -217,13 +277,7 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
             receipt.disposition,
             (*receipt.proof_refs, receipt_ref),
         )
-        or (ended.session, ended.binding, ended.generation, ended.attempt)
-        != (
-            view.binding.session,
-            view.binding.identity,
-            receipt.generation,
-            receipt.attempt,
-        )
+        or not session_exact
         or (
             receipt.operation,
             receipt.story,
@@ -236,8 +290,8 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
         != (
             identity,
             view.story,
-            view.attempt.started.attempt,
-            view.attempt.generation,
+            attempt,
+            generation,
             retro.by,
             retro.digest,
             retro.confidence,
@@ -310,7 +364,16 @@ def _workflow(view):
     return profile, edge, destination
 
 
-def _guards(view, profile, edge, basis: CloseEvidence, disposition, retro: RetroInput):
+def _guards(
+    view,
+    profile,
+    edge,
+    basis: CloseEvidence,
+    disposition,
+    retro: RetroInput,
+    *,
+    aggregate=None,
+):
     previous = next(row for row in profile.states if row.id == edge.source)
     target = next(row for row in profile.states if row.id == edge.target)
     story_path = story_event_path(view.story)
@@ -324,7 +387,11 @@ def _guards(view, profile, edge, basis: CloseEvidence, disposition, retro: Retro
     )
     reads = []
     for phase, identifier in requested:
-        builtin = evaluate_completion_exit(identifier, basis, disposition, retro)
+        builtin = (
+            aggregate
+            if aggregate is not None and identifier in KIND_EXIT_RULES
+            else evaluate_completion_exit(identifier, basis, disposition, retro)
+        )
         if builtin is not None:
             if builtin.status == "blocked":
                 raise SignoffRefused(builtin.code)
@@ -350,6 +417,42 @@ def _guards(view, profile, edge, basis: CloseEvidence, disposition, retro: Retro
             )
         reads.extend(result.reads)
     return tuple(reads)
+
+
+def _aggregate_close(view, edge) -> GuardDecision:
+    paths = tuple(
+        dict.fromkeys(
+            (
+                story_event_path(view.story),
+                *(item.path for item in view.life.accepted_documents.values()),
+                *(
+                    story_event_path(number)
+                    for number in view.life.relationships.children
+                ),
+            )
+        )
+    )
+    blobs = dict(view.repo.read_blobs(view.snapshot.tree, paths))
+    proof_paths = delivery_evidence_paths(view.life, blobs)
+    blobs.update(view.repo.read_blobs(view.snapshot.tree, proof_paths))
+    call = GuardCall(
+        HOSTED_DELIVERY.terminal_guard,
+        1,
+        "edge",
+        view.snapshot,
+        view.life,
+        edge,
+        blobs,
+        view.policy.source.digest,
+    )
+    result = evaluate_kind_guard(
+        call, source=None, aggregate=view.authority.ports.aggregate_evidence
+    )
+    if result.status == "blocked":
+        raise SignoffRefused(result.code)
+    if result.status != "pass":
+        raise ReviewUnavailable(result.code)
+    return result
 
 
 def _related(view, context, disposition, rows, close_path):
@@ -493,28 +596,44 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         return _replay(view, retro, identity)
     attempt = view.attempt
     if (
-        attempt.closed
-        or attempt.clock_mode not in ("active", "review-stopped")
-        or _pending_authority(view.state)
-        or any(rows[-1].phase != "finished" for rows in attempt.executions.values())
-    ):
+        attempt is not None
+        and (
+            attempt.closed
+            or attempt.clock_mode not in ("active", "review-stopped")
+            or any(rows[-1].phase != "finished" for rows in attempt.executions.values())
+        )
+    ) or _pending_authority(view.state):
         raise SignoffRefused(
             "Unresolved attempt or execution authority fences sign-off."
         )
     profile, edge, destination = _workflow(view)
-    basis = inspect_close_evidence(view)
     mode = view.policy.config.enforcement.mode
-    disposition = _disposition(basis, mode, retro.advisory_unverified)
-    if disposition is None:
-        assert basis.requirement is not None
-        return _result(
-            view,
-            identity,
-            LocalOutcome.UNAVAILABLE,
-            basis.requirement.value,
-            (basis.requirement.value,),
+    aggregate = None
+    if view.life.kind == "epic":
+        if attempt is not None or retro.advisory_unverified:
+            raise SignoffRefused(
+                "Epic sign-off requires verified aggregate delivery without an implementation attempt."
+            )
+        aggregate = _aggregate_close(view, edge)
+        basis = CloseEvidence(
+            reads=aggregate.reads, proof_refs=(f"aggregate:{aggregate.code}",)
         )
-    guard_reads = _guards(view, profile, edge, basis, disposition, retro)
+        disposition = "delivered"
+    else:
+        basis = inspect_close_evidence(view)
+        disposition = _disposition(basis, mode, retro.advisory_unverified)
+        if disposition is None:
+            assert basis.requirement is not None
+            return _result(
+                view,
+                identity,
+                LocalOutcome.UNAVAILABLE,
+                basis.requirement.value,
+                (basis.requirement.value,),
+            )
+    guard_reads = _guards(
+        view, profile, edge, basis, disposition, retro, aggregate=aggregate
+    )
     context = EventContext(
         identity,
         view.authority.owner,
@@ -522,7 +641,17 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         view.policy.source.digest,
     )
     close_path = _close_path(view.story, identity)
-    prior = view.repo.read_blobs(view.snapshot.tree, (retro.path, close_path))
+    metrics_path = report_path(view.story) if view.life.kind == "epic" else None
+    if metrics_path == retro.path:
+        raise SignoffRefused(
+            "Epic-aggregate-metrics.md is reserved for generated metrics."
+        )
+    prior_paths = (
+        (retro.path, close_path, metrics_path)
+        if metrics_path
+        else (retro.path, close_path)
+    )
+    prior = view.repo.read_blobs(view.snapshot.tree, prior_paths)
     if prior[close_path] is not None or prior[retro.path] not in (None, retro.content):
         raise SignoffRefused(
             "The retrospective or close receipt already has conflicting bytes."
@@ -535,24 +664,53 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             *references,
             f"estimate:{sha256(rfc8785.dumps(estimate.model_dump(mode='json'))).hexdigest()}",
         )
-    report = engagement(
-        attempt,
-        tuple(
-            item
-            for fact in facts(view.state, "core.activity.recorded")
-            if (item := retained_activity(fact)) is not None
-        ),
-        as_of=datetime.fromisoformat(context.stamp),
+    attempt_key, generation = _coordinates(view)
+    report = (
+        engagement(
+            attempt,
+            tuple(
+                item
+                for fact in facts(view.state, "core.activity.recorded")
+                if (item := retained_activity(fact)) is not None
+            ),
+            as_of=datetime.fromisoformat(context.stamp),
+        )
+        if attempt is not None
+        else None
     )
     outcome = build_close_outcome(
         CloseOutcomeInput(
             destination,
             disposition,
-            report.measured_millis,
-            not report.unknown,
+            report.measured_millis if report is not None else None,
+            report is not None and not report.unknown,
             references,
         )
     )
+    metrics = None
+    metrics_reads = ()
+    retired_metrics = None
+    if metrics_path is not None:
+        metrics, metrics_reads = build_report(
+            view, outcome, datetime.fromisoformat(context.stamp)
+        )
+        previous_metrics = prior[metrics_path]
+        if previous_metrics is not None and previous_metrics != metrics:
+            previous_digest = sha256(previous_metrics).hexdigest()
+            archive = str(
+                PurePosixPath(metrics_path).parent
+                / "epic-metrics-history"
+                / f"{previous_digest}.md"
+            )
+            archived = view.repo.read_blobs(view.snapshot.tree, (archive,))[archive]
+            if archived not in (None, previous_metrics):
+                raise SignoffRefused(
+                    "Prior epic metrics has a conflicting history entry."
+                )
+            prior[archive] = archived
+            if archived is None:
+                retired_metrics = BlobWrite(path=archive, content=previous_metrics)
+        references = (*references, metrics_path)
     sign = Signoff(
         retro=retro.path,
         confidence=retro.confidence,
@@ -570,23 +728,24 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             kind="terminal",
         ),
         mode=mode,
-        attempt=attempt.started.attempt,
+        attempt=attempt_key,
         disposition=disposition,
-    )
-    ended = SessionEnded(
-        session=view.binding.session,
-        generation=attempt.generation,
-        attempt=attempt.started.attempt,
-        binding=view.binding.identity,
-        reason="signoff",
     )
     rows = [
         ("core.signoff.recorded", sign, "signoff"),
         ("core.outcome.recorded", outcome, "outcome"),
         ("core.state.changed", terminal, "done"),
-        *_stop_rows(context, view.story, attempt, "signoff", disposition),
-        ("core.session.ended", ended, "end-session"),
     ]
+    if attempt is not None:
+        rows.extend(_stop_rows(context, view.story, attempt, "signoff", disposition))
+        ended = SessionEnded(
+            session=view.binding.session,
+            generation=generation,
+            attempt=attempt_key,
+            binding=view.binding.identity,
+            reason="signoff",
+        )
+        rows.append(("core.session.ended", ended, "end-session"))
     pending = []
     action_scopes = []
     if disposition == "delivered":
@@ -615,7 +774,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
                     registry,
                     registration,
                     identity,
-                    attempt.started.attempt,
+                    attempt_key,
                     destination,
                 )
                 rows.append(("core.action.pending", scope, label))
@@ -627,8 +786,8 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
     receipt = CloseReceipt(
         operation=identity,
         story=view.story,
-        attempt=attempt.started.attempt,
-        generation=attempt.generation,
+        attempt=attempt_key,
+        generation=generation,
         policy=context.policy_digest,
         workflow=destination,
         disposition=disposition,
@@ -639,6 +798,9 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         delivery_digest=basis.proof.digest if basis.proof is not None else None,
         proof_refs=references,
         expansion_origin=origin,
+        epic_metrics_digest=sha256(metrics).hexdigest()
+        if metrics is not None
+        else None,
         pending_actions=tuple(action_scopes),
     )
     outcome = outcome.model_copy(
@@ -665,11 +827,37 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             *basis.reads,
             *related_reads,
             *guard_reads,
+            *metrics_reads,
         )
     )
     writes = (BlobWrite(path=close_path, content=receipt.content),)
     if prior[retro.path] is None:
         writes = (*writes, BlobWrite(path=retro.path, content=retro.content))
+    if (
+        metrics_path is not None
+        and metrics is not None
+        and prior[metrics_path] != metrics
+    ):
+        writes = (*writes, BlobWrite(path=metrics_path, content=metrics))
+    if retired_metrics is not None:
+        writes = (*writes, retired_metrics)
+    guards = ()
+    if aggregate is not None:
+        guard = GuardEvaluated(
+            operation=identity,
+            read_set_digest=RelatedWriteSet(read_set=reads).read_set_digest,
+            policy_digest=context.policy_digest,
+            workflow=destination,
+            slot="edge",
+            guard=HOSTED_DELIVERY.terminal_guard,
+            guard_version="1",
+            ok=True,
+            code=aggregate.code,
+            reason=aggregate.reason,
+            mode=mode,
+        )
+        guards = (guard,)
+        rows.insert(2, ("core.guard.evaluated", guard, "aggregate-close"))
     operation = Operation(
         operation_id=identity,
         owner=view.authority.owner,
@@ -690,6 +878,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             ),
         ),
         pending_actions=tuple(pending),
+        guards=guards,
     )
 
     def authorize(owner, change):
@@ -715,7 +904,7 @@ def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
         )
     with authority.workspace.lock():
         for _ in range(3):
-            view = _load(authority, allow_closed=True)
+            view = _load(authority, allow_closed=True, allow_epic=True)
             result = _sign(view, retro, _identity(view, retro))
             if (
                 result.command.local != LocalOutcome.CONFLICT
