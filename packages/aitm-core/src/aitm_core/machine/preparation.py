@@ -140,6 +140,25 @@ class PreparationReceipt:
 
     intent_digest: str
     evidence: tuple[str, ...]
+    reads: tuple[ReadExpectation, ...] = ()
+
+    def is_current(self, backend: Backend, snapshot: Snapshot) -> bool:
+        if not isinstance(self.reads, tuple) or any(
+            not isinstance(read, ReadExpectation) for read in self.reads
+        ):
+            return False
+        blobs = backend.read(
+            snapshot, tuple(dict.fromkeys(read.path for read in self.reads))
+        )
+        return all(
+            (
+                sha256(blob).hexdigest()
+                if (blob := blobs[read.path]) is not None
+                else None
+            )
+            == read.digest
+            for read in self.reads
+        )
 
 
 type PreparationPort = Callable[[PreparationIntent], PreparationReceipt | None]
@@ -261,6 +280,13 @@ def prepare_transition(request: PreparationRequest) -> PreparationResult:
     after = request.repin()
     if failure := _verify(request, intent, after):
         return failure
+    if not receipt.is_current(request.backend, after.snapshot):
+        return PreparationResult(
+            after.snapshot,
+            LocalOutcome.CONFLICT,
+            PublicationOutcome.VERIFIED,
+            "transition-preparation-proof-changed",
+        )
     return PreparationResult(
         after.snapshot,
         LocalOutcome.COMPLETED,

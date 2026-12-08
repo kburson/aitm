@@ -573,6 +573,12 @@ def test_ordinary_preparation_reuses_original_receipts_at_an_advanced_owner_head
     receipt = adapter(intent)
     if ownership == "current":
         assert receipt is not None and receipt.evidence == original.evidence
+        reads = {read.path: read.digest for read in receipt.reads}
+        current = service.managed.read(PARENT_RESOURCE.key)
+        successor = current.model_copy(update={"revision": current.revision + 1}).path
+        assert reads[current.path] is not None
+        assert successor in reads and reads[successor] is None
+        assert all(reads[path] is not None for path in original.evidence)
     else:
         assert receipt is None
     assert repo.shared == before

@@ -31,6 +31,7 @@ from aitm_core.machine.preparation import (
     PreparationIntent,
     PreparationPin,
     PreparationPort,
+    PreparationReceipt,
     PreparationRequest,
     PreparationScope,
     prepare_transition,
@@ -191,6 +192,7 @@ def _facts(
     *,
     preparing=False,
     prepared: PreparationIntent | None = None,
+    receipt: PreparationReceipt | None = None,
 ):
     source, target = edge.source, edge.target
     profile_states = {entry.id: entry for entry in request.profile.states}
@@ -224,6 +226,22 @@ def _facts(
         paths = delivery_evidence_paths(lifecycle, inputs)
         if paths:
             inputs.update(request.backend.read(snapshot, paths))
+    if prepared is not None and receipt is not None:
+        proof_reads = (prepared.retained_read, *receipt.reads)
+        proof = request.backend.read(
+            snapshot, tuple(dict.fromkeys(read.path for read in proof_reads))
+        )
+        for read in proof_reads:
+            blob = proof[read.path]
+            if read.digest != (sha256(blob).hexdigest() if blob is not None else None):
+                raise ValueError(
+                    f"preparation proof does not match pinned evidence: {read.path}"
+                )
+            if read.path in inputs and inputs[read.path] != blob:
+                raise ValueError(
+                    f"preparation proof conflicts with guard input: {read.path}"
+                )
+            inputs[read.path] = blob
     pinned_blobs = MappingProxyType(inputs)
     initial_reads = tuple(
         ReadExpectation(
@@ -435,9 +453,6 @@ def _facts(
                     candidate_admission=decision.candidate_admission,
                 )
             )
-    if prepared is not None:
-        read = prepared.retained_read
-        reads_by_path[read.path] = read
     reads = tuple(reads_by_path.values())
     read_digest = RelatedWriteSet(read_set=reads).read_set_digest
     guards = tuple(
@@ -743,6 +758,7 @@ def _evaluate(
     *,
     preparing: bool = False,
     prepared: PreparationIntent | None = None,
+    receipt: PreparationReceipt | None = None,
 ) -> _Evaluation:
     try:
         path, raw, state, lifecycle = _read(request, snapshot)
@@ -876,6 +892,7 @@ def _evaluate(
             custody,
             preparing=bool(actions),
             prepared=prepared,
+            receipt=receipt,
         )
         if actions:
             detail = TransitionExplanation(
@@ -1206,6 +1223,7 @@ def transition(request: TransitionRequest) -> OperationResult:
 
     pinned_edge = None
     prepared = None
+    prepared_receipt = None
     snapshot = _snapshot(request)
     for _ in range(3):
         if prepared is None:
@@ -1242,8 +1260,14 @@ def transition(request: TransitionRequest) -> OperationResult:
                             ),
                         )
                     )
-                preparation.extend(result.receipt.evidence)
-                evaluation = _evaluate(request, result.snapshot, prepared=prepared)
+                prepared_receipt = result.receipt
+                preparation.extend(prepared_receipt.evidence)
+                evaluation = _evaluate(
+                    request,
+                    result.snapshot,
+                    prepared=prepared,
+                    receipt=prepared_receipt,
+                )
         else:
             # After a failed CAS reuse the receipt only on the same retained scope.
             pin = repin()
@@ -1262,7 +1286,21 @@ def transition(request: TransitionRequest) -> OperationResult:
                         request,
                     )
                 )
-            evaluation = _evaluate(request, pin.snapshot, prepared=prepared)
+            assert prepared_receipt is not None
+            if not prepared_receipt.is_current(request.backend, pin.snapshot):
+                return include_preparation(
+                    _result(
+                        TransitionExplanation(
+                            pin.snapshot,
+                            outcome=LocalOutcome.CONFLICT,
+                            reason="transition-preparation-proof-changed",
+                        ),
+                        request,
+                    )
+                )
+            evaluation = _evaluate(
+                request, pin.snapshot, prepared=prepared, receipt=prepared_receipt
+            )
         if evaluation.operation is None:
             return include_preparation(_result(evaluation.details, request))
         if pinned_edge is None:
