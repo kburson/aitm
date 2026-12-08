@@ -11,6 +11,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
+from typing import ClassVar
 from uuid import UUID
 
 from ..types import Availability, SourceRef, TokenCounts, _decode, _encode
@@ -24,6 +25,7 @@ from .capture import (
     capture,
     recover,
 )
+from .claude_review import CLAUDE_STANDARD_GLOBAL, OPUS_REVIEW_MODEL
 from .receipts import (
     Enrollment,
     NativeTurn,
@@ -45,6 +47,7 @@ from .review_receipts import (
 from .store import Disposition, EffortError, EffortStore
 
 _SCHEMA = "aitm.session-turn/v1"
+_SCHEMA_V2 = "aitm.session-turn/v2"
 _ROUTES = {
     "codex": {
         "0.171.0-alpha.13": {"exec", "cli"},
@@ -116,6 +119,27 @@ class RateEvidence:
             raise EffortError("Rate evidence must contain at least one request")
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RateEvidenceV2(RateEvidence):
+    rate_route: str
+
+    def __post_init__(self):
+        RateEvidence.__post_init__(self)
+        if (
+            self.model != OPUS_REVIEW_MODEL
+            or self.rate_route != CLAUDE_STANDARD_GLOBAL
+            or not self.requests
+        ):
+            raise EffortError("Invalid Claude rate evidence")
+
+
+def _decode_rate(payload: str) -> RateEvidence:
+    try:
+        return _decode(payload, RateEvidence)
+    except ValueError:
+        return _decode(payload, RateEvidenceV2)
+
+
 def _label(value: str) -> None:
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._+-]{0,95}", value):
         raise EffortError("Invalid public provider metadata")
@@ -123,6 +147,8 @@ def _label(value: str) -> None:
 
 @dataclass(frozen=True, slots=True)
 class PublicReceipt:
+    wire_schema: ClassVar[str] = _SCHEMA
+
     schema: str
     project: UUID
     story: int
@@ -149,7 +175,7 @@ class PublicReceipt:
     grok_cache_creation_tokens: int | None
 
     def __post_init__(self):
-        if self.schema != _SCHEMA or self.provider not in _ROUTES:
+        if self.schema != self.wire_schema or self.provider not in _ROUTES:
             raise EffortError("Unexpected publication receipt schema or provider")
         if type(self.story) is not int or self.story < 1 or self.revision < 1:
             raise EffortError("Expected a positive story and revision")
@@ -186,14 +212,40 @@ class PublicReceipt:
             raise EffortError("Invalid reported Grok usage")
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PublicReceiptV2(PublicReceipt):
+    wire_schema: ClassVar[str] = _SCHEMA_V2
+
+    rate_route: str
+
+    def __post_init__(self):
+        PublicReceipt.__post_init__(self)
+        if (
+            self.rate_route != CLAUDE_STANDARD_GLOBAL
+            or self.model != OPUS_REVIEW_MODEL
+            or (self.provider, self.surface) != ("claude", "print")
+            or self.usage_scope != UsageScope.BOUNDED
+            or self.role != Role.REVIEWER
+            or self.coverage == Availability.UNKNOWN
+            or not self.rate_inputs
+        ):
+            raise EffortError("Invalid Claude comparison receipt")
+
+
 def validate_public_receipt(data: bytes) -> dict:
     """Validate the closed receipt shape and canonical bytes before publication."""
     if len(data) > _MAX_PUBLIC_BYTES:
         raise EffortError("Publication receipt exceeds its byte limit")
-    value = _decode(data, PublicReceipt)
-    if data != _encode(value, PublicReceipt).encode():
+    try:
+        payload = json.loads(data)
+    except (ValueError, RecursionError):
+        raise EffortError("Invalid publication receipt") from None
+    schema = payload.get("schema") if isinstance(payload, dict) else None
+    receipt_type = PublicReceiptV2 if schema == _SCHEMA_V2 else PublicReceipt
+    value = _decode(data, receipt_type)
+    if data != _encode(value, receipt_type).encode():
         raise EffortError("Expected a canonical publication receipt")
-    return json.loads(data)
+    return payload
 
 
 def _outside_markers(
@@ -529,6 +581,14 @@ class SessionStore(EffortStore):
         expected = self._expected(db, session, receipt.attempt_id)
         if expected.native != receipt.turn:
             raise EffortError("Receipt does not match the exact bound native turn")
+        if isinstance(rates, RateEvidenceV2) and (
+            (receipt.turn.provider, receipt.turn.surface) != ("claude", "print")
+            or receipt.scope != UsageScope.BOUNDED
+            or expected.enrollment.role != Role.REVIEWER
+            or expected.enrollment.parent_attempt_id is not None
+            or receipt.coverage == Availability.UNKNOWN
+        ):
+            raise EffortError("Rate route does not match the enrolled turn")
         disposition = self._ingest(db, receipt)
         if (
             disposition
@@ -537,14 +597,21 @@ class SessionStore(EffortStore):
         ):
             db.execute(
                 "INSERT INTO session_rate_evidence VALUES (?, ?)",
-                (receipt.digest, _encode(rates, RateEvidence)),
+                (receipt.digest, _encode(rates, type(rates))),
             )
-        if disposition is Disposition.REPLAYED and rates:
+        if disposition is Disposition.REPLAYED:
             row = db.execute(
                 "SELECT payload FROM session_rate_evidence WHERE digest=?",
                 (receipt.digest,),
             ).fetchone()
-            if row is None or row[0] != _encode(rates, RateEvidence):
+            stored = _decode_rate(row[0]) if row else None
+            if isinstance(stored, RateEvidenceV2):
+                matches = stored == rates
+            elif rates is None:
+                matches = True
+            else:
+                matches = stored == RateEvidence(rates.model, rates.requests)
+            if not matches:
                 raise EffortError("Conflicting rate evidence for an immutable revision")
         return disposition
 
@@ -553,7 +620,14 @@ class SessionStore(EffortStore):
         if receipt is not None:
             rates = None
             if observation.model in _MODELS[receipt.turn.provider]:
-                rates = RateEvidence(observation.model, observation.request_usage)
+                if observation.rate_route is None:
+                    rates = RateEvidence(observation.model, observation.request_usage)
+                else:
+                    rates = RateEvidenceV2(
+                        observation.model,
+                        observation.request_usage,
+                        rate_route=observation.rate_route,
+                    )
             self.accept(session, receipt, rates)
 
     async def run_owned(
@@ -790,11 +864,7 @@ class SessionStore(EffortStore):
                 if str(native.attempt_id) in excluded:
                     continue
                 assignment = _decode(enrollment, Enrollment)
-                rate = (
-                    None
-                    if rate_payload is None
-                    else _decode(rate_payload, RateEvidence)
-                )
+                rate = None if rate_payload is None else _decode_rate(rate_payload)
                 scope = markers.get(native.observation_id, {})
                 start, end = scope.get("start"), scope.get("end")
                 effective = UsageReceipt.from_json(effective_payload)
@@ -812,8 +882,18 @@ class SessionStore(EffortStore):
                 if rate is not None and rate.model not in _MODELS[native.turn.provider]:
                     rate = None
                 identity = self._pseudonym("publication", native.observation_id)
-                public = PublicReceipt(
-                    _SCHEMA,
+                receipt_type = (
+                    PublicReceiptV2
+                    if isinstance(rate, RateEvidenceV2)
+                    else PublicReceipt
+                )
+                route_fields = (
+                    {"rate_route": rate.rate_route}
+                    if isinstance(rate, RateEvidenceV2)
+                    else {}
+                )
+                public = receipt_type(
+                    receipt_type.wire_schema,
                     self.project_id,
                     assignment.story,
                     identity,
@@ -837,8 +917,9 @@ class SessionStore(EffortStore):
                     None if rate is None else rate.requests,
                     None if coverage_only else native.grok_cost_usd_ticks,
                     None if coverage_only else native.grok_cache_creation_tokens,
+                    **route_fields,
                 )
-                data = _encode(public, PublicReceipt).encode()
+                data = _encode(public, receipt_type).encode()
                 previous[identity] = hashlib.sha256(data).hexdigest()
                 results.append(data)
             return tuple(results)

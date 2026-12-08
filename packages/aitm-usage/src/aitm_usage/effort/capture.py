@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import BinaryIO, Protocol
 
 from ..types import TokenCounts
-from .receipts import Enrollment, NativeTurn, Outcome, UsageReceipt
+from .receipts import Enrollment, NativeTurn, Outcome, Role, UsageReceipt
 
 _DEFAULT_ENV = frozenset(
     {
@@ -102,6 +102,7 @@ class CaptureEvent:
     stdout: bytes = field(repr=False)
     stderr: bytes = field(repr=False)
     truncated_streams: frozenset[int]
+    first_party_claude_review: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +121,7 @@ class Observation:
     gap: CaptureGap | None = None
     model: str | None = None
     request_usage: tuple[TokenCounts, ...] | None = None
+    rate_route: str | None = None
 
 
 class CaptureAdapter(Protocol):
@@ -208,13 +210,17 @@ def _checked_observation(
 class NativeProcessCapture:
     """Own the direct child, bounded pipe reads and reaping."""
 
+    def __init__(self, environment: dict[str, str] | None = None) -> None:
+        self._environment = environment
+
     async def run(
         self, command: HarnessCommand, limits: CaptureLimits
     ) -> CapturedStreams:
+        source = os.environ if self._environment is None else self._environment
         env = {
-            key: os.environ[key]
+            key: source[key]
             for key in _DEFAULT_ENV | command.inherit_env
-            if key in os.environ
+            if key in source
         }
         loop = asyncio.get_running_loop()
         pipes = _BoundedPipes(limits)
@@ -275,12 +281,22 @@ async def capture(
     Timeout or overflow closes the pipes and stops the directly launched
     process. Its descendants remain unverified.
     """
-    runner = NativeProcessCapture() if process is None else process
+    from .claude_review import first_party_review, is_controlled_review
+
+    controlled = enrollment.role == Role.REVIEWER and is_controlled_review(command)
+    runner = process
+    if runner is None:
+        runner = NativeProcessCapture(dict(os.environ) if controlled else None)
+    first_party = controlled and await first_party_review(command, runner)
     streams = await runner.run(command, limits)
     if streams.process.state is ProcessState.LAUNCH_FAILED:
         return CaptureResult(streams.process, Observation(gap=CaptureGap.MISSING))
     event = CaptureEvent(
-        enrollment, streams.stdout, streams.stderr, streams.truncated_streams
+        enrollment,
+        streams.stdout,
+        streams.stderr,
+        streams.truncated_streams,
+        first_party,
     )
     return CaptureResult(
         streams.process, _checked_observation(adapter.observe(event), enrollment)

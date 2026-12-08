@@ -18,6 +18,7 @@ from ..capture import (
     _read_evidence,
     _validate_byte_limit,
 )
+from ..claude_review import CLAUDE_STANDARD_GLOBAL, OPUS_REVIEW_MODEL
 from ..receipts import (
     Enrollment,
     NativeTurn,
@@ -31,6 +32,11 @@ _VERSION = "2.1.331"
 _ENTRYPOINTS = {"print": "sdk-cli", "cli": "cli"}
 _INTERRUPTION = [{"type": "text", "text": "[Request interrupted by user]"}]
 _AGENT_SURFACE = "agent"
+_RATE_ROUTE = {
+    "speed": "standard",
+    "service_tier": "standard",
+    "inference_geo": "global",
+}
 _STARTUP_HOOKS = {("system", "hook_started"), ("system", "hook_response")}
 _AFTER_RESULT = {("system", "task_summary"), *_STARTUP_HOOKS}
 # A resumed, background, isolated or team Agent call is not a foreground child.
@@ -312,6 +318,7 @@ class _Retained:
     entrypoint: str = ""
     children: tuple[_Child, ...] = ()
     unresolved_children: int = 0
+    rate_route: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -319,6 +326,7 @@ class _Requests:
     seen: dict[str, tuple[str, str]]
     owners: dict[str, str]
     final: dict[str, _Node]
+    rate_route_conflict: bool
 
 
 def _collect(nodes: Iterator[_Node]) -> _Requests:
@@ -326,6 +334,7 @@ def _collect(nodes: Iterator[_Node]) -> _Requests:
     seen: dict[str, tuple[str, str]] = {}
     owners: dict[str, str] = {}
     final: dict[str, _Node] = {}
+    route_conflict = False
     for node in nodes:
         row = node.row
         if row.get("type") != "assistant" or row.get("requestId") is None:
@@ -345,14 +354,25 @@ def _collect(nodes: Iterator[_Node]) -> _Requests:
             if prior.get("stop_reason") is not None:
                 if message.get("stop_reason") is None:
                     continue
-                if (prior.get("stop_reason"), prior.get("usage")) != (
-                    message.get("stop_reason"),
-                    message.get("usage"),
-                ):
+                earlier_usage = _object(prior.get("usage"))
+                later_usage = _object(message.get("usage"))
+                if prior["stop_reason"] != message["stop_reason"] or {
+                    key: value
+                    for key, value in earlier_usage.items()
+                    if key not in _RATE_ROUTE
+                } != {
+                    key: value
+                    for key, value in later_usage.items()
+                    if key not in _RATE_ROUTE
+                }:
                     raise _Invalid()
+                route_conflict |= any(
+                    earlier_usage.get(key) != later_usage.get(key)
+                    for key in _RATE_ROUTE
+                )
                 continue
         final[request] = node
-    return _Requests(seen, owners, final)
+    return _Requests(seen, owners, final, route_conflict)
 
 
 def _tool_blocks(row: dict, kind: str) -> list[dict]:
@@ -483,11 +503,23 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
 
     usage = {}
     request_usage = []
+    standard_global = (
+        surface == "print" and bool(final) and not collected.rate_route_conflict
+    )
     sources = [start.line]
     for request, node in final.items():
         message = node.row["message"]
         model = seen[request][1]
-        observed = _Usage.from_request(message.get("usage"))
+        native_usage = _object(message.get("usage"))
+        observed = _Usage.from_request(native_usage)
+        standard_global &= (
+            model == OPUS_REVIEW_MODEL
+            and isinstance(message.get("stop_reason"), str)
+            and bool(message["stop_reason"])
+            and all(
+                native_usage.get(key) == value for key, value in _RATE_ROUTE.items()
+            )
+        )
         usage[model] = usage.get(model, _ZERO) + observed
         request_usage.append(observed.tokens())
         sources.append(node.line)
@@ -523,6 +555,7 @@ def _requests(transcript: _Transcript, prompt: str, surface: str) -> _Retained:
         _ENTRYPOINTS[surface],
         children,
         unresolved,
+        CLAUDE_STANDARD_GLOBAL if standard_global else None,
     )
 
 
@@ -1008,6 +1041,7 @@ class ClaudeAdapter:
         digest: str,
         *,
         children_complete: bool = True,
+        rate_route: str | None = None,
     ) -> Observation:
         if not usage:
             return Observation(outcome, gap=CaptureGap.MISSING)
@@ -1037,6 +1071,7 @@ class ClaudeAdapter:
             request_usage=retained.request_usage
             if model and retained.usage == usage
             else None,
+            rate_route=rate_route,
         )
 
     def _recover_child(
@@ -1239,6 +1274,9 @@ class ClaudeAdapter:
                     retained, children, complete and outcome is Outcome.COMPLETED
                 ),
                 children_complete=complete,
+                rate_route=retained.rate_route
+                if event.first_party_claude_review and self.scope == UsageScope.BOUNDED
+                else None,
             )
         except _Invalid as error:
             return Observation(outcome, gap=error.gap)

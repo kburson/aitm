@@ -663,3 +663,61 @@ def test_late_scope_proof_redacts_historical_usage_without_losing_lineage(
     row = session_api.validate_public_receipt(final)
     assert row["tokens"]["input_tokens"] == 12
     assert row["previous_receipt_sha256"] == sha256(redacted).hexdigest()
+
+
+def test_rate_route_keeps_legacy_receipt_and_publishes_only_native_refinement(
+    session_api,
+    tmp_path,
+):
+    import json
+
+    store = session_api.SessionStore(tmp_path / "effort.db", PROJECT)
+    store.select(SESSION, 469, REMOTE)
+    launch = store.reference("launch", "private-launch")
+    store.expect(SESSION, OWNER, Role.REVIEWER, launch)
+    turn = NativeTurn(
+        "claude",
+        "2.1.331",
+        "print",
+        *(store.reference("test", item) for item in ("account", "session", "turn")),
+    )
+    store.bind(SESSION, OWNER, launch, turn)
+    counts = TokenCounts(4, 3, 2, 1, 5, 1, 12)
+    receipt = UsageReceipt(
+        PROJECT,
+        OWNER,
+        turn,
+        "a" * 64,
+        STAMP,
+        1,
+        Availability.PARTIAL,
+        Outcome.COMPLETED,
+        counts,
+        scope=UsageScope.BOUNDED,
+    )
+    legacy = session_api.RateEvidence("claude-opus-5-5", (counts,))
+    marked = session_api.RateEvidenceV2(
+        "claude-opus-5-5", (counts,), rate_route="claude-api-standard-global"
+    )
+    assert store.accept(SESSION, receipt, legacy) is Disposition.INSERTED
+    (before,) = store.public_receipts(SESSION)
+    assert "rate_route" not in json.loads(before)
+    assert store.accept(SESSION, receipt, marked) is Disposition.REPLAYED
+    assert store.public_receipts(SESSION) == (before,)
+    refined = replace(
+        receipt,
+        revision=2,
+        source_sha256="b" * 64,
+        coverage=Availability.COMPLETE,
+        previous_digest=receipt.digest,
+    )
+    assert store.accept(SESSION, refined, marked) is Disposition.REFINED
+    old, new = store.public_receipts(SESSION)
+    assert old == before
+    parsed = session_api.validate_public_receipt(new)
+    assert parsed["schema"] == "aitm.session-turn/v2"
+    assert parsed["rate_route"] == "claude-api-standard-global"
+    assert parsed["previous_receipt_sha256"] == sha256(old).hexdigest()
+    with pytest.raises(EffortError, match="Conflicting rate evidence"):
+        store.accept(SESSION, refined, legacy)
+    assert store.public_receipts(SESSION) == (old, new)

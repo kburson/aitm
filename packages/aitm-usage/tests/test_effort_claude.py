@@ -593,3 +593,60 @@ def test_exact_recovery_checks_harness_and_byte_bound_before_reading():
 def test_claude_usage_scope_requires_caller_authority():
     with pytest.raises(ValueError, match="caller-authorized usage scope"):
         replace(adapter(b""), scope="claimed")
+
+
+@pytest.mark.parametrize(
+    "proof,change,expected",
+    [
+        (True, {}, "claude-api-standard-global"),
+        (False, {}, None),
+        (True, {"speed": "fast"}, None),
+        (True, {"service_tier": "priority"}, None),
+        (True, {"inference_geo": "us"}, None),
+        (True, {"inference_geo": None}, None),
+    ],
+)
+def test_bounded_print_preserves_usage_and_requires_exact_rate_route(
+    monkeypatch, proof, change, expected
+):
+    monkeypatch.setitem(globals(), "MODEL", "claude-opus-5-5")
+    from aitm_usage.effort.receipts import UsageScope
+
+    row = assistant()
+    row["message"]["usage"].update(
+        speed="standard", service_tier="standard", inference_geo="global"
+    )
+    row["message"]["usage"].update(change)
+    claude = replace(adapter(lines(user(), row)), scope=UsageScope.BOUNDED)
+    event = CaptureEvent(
+        ENROLLMENT, stream(row=row), b"", frozenset(), first_party_claude_review=proof
+    )
+    result = claude.observe(event)
+    assert result.receipt.tokens.cache_write_1h_tokens == 2050
+    assert result.rate_route == expected
+
+
+def test_conflicting_claude_route_snapshots_keep_usage_unpriced(monkeypatch):
+    from aitm_usage.effort.receipts import UsageScope
+
+    monkeypatch.setitem(globals(), "MODEL", "claude-opus-5-5")
+    first = assistant()
+    first["message"]["usage"].update(
+        speed="standard", service_tier="standard", inference_geo="global"
+    )
+    second = assistant(identifier=str(UUID(int=31)))
+    second["message"]["usage"].update(
+        speed="fast", service_tier="standard", inference_geo="global"
+    )
+    claude = replace(adapter(lines(user(), first, second)), scope=UsageScope.BOUNDED)
+    result = claude.observe(
+        CaptureEvent(
+            ENROLLMENT,
+            stream(row=first),
+            b"",
+            frozenset(),
+            first_party_claude_review=True,
+        )
+    )
+    assert result.receipt.tokens.output_tokens == 11
+    assert result.rate_route is None
