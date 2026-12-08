@@ -723,3 +723,52 @@ def test_read_only_replay_confirms_existing_receipt_and_cannot_create_one(repo_p
         == tip
     )
     assert git.tip == tip
+
+
+def test_publication_replays_marked_claude_without_rewriting_legacy_receipt(repo_pair):
+    from dataclasses import asdict
+
+    from aitm_usage.effort.session import PublicReceiptV2
+    from aitm_usage.types import _decode
+
+    checkout, git = repo_pair
+    base = receipt()
+    legacy = asdict(_decode(base.data, PublicReceipt))
+    counts = TokenCounts(4, 3, 2, 1, 5, 1, 12)
+    legacy.update(
+        provider="claude",
+        model="claude-opus-5-5",
+        version="2.1.331",
+        surface="print",
+        role=Role.REVIEWER,
+        coverage=Availability.PARTIAL,
+        outcome=Outcome.COMPLETED,
+        tokens=counts,
+        rate_inputs=(counts,),
+    )
+    first = PublicationEntry(
+        base.story,
+        base.identity,
+        1,
+        _encode(PublicReceipt(**legacy), PublicReceipt).encode(),
+    )
+    legacy.update(
+        schema="aitm.session-turn/v2",
+        coverage=Availability.COMPLETE,
+        rate_route="claude-api-standard-global",
+        revision=2,
+        previous_receipt_sha256=hashlib.sha256(first.data).hexdigest(),
+    )
+    second = PublicationEntry(
+        first.story,
+        first.identity,
+        2,
+        _encode(PublicReceiptV2(**legacy), PublicReceiptV2).encode(),
+    )
+    tip = publish_receipts(checkout.root, str(git.remote), PROJECT, [first, second])
+    assert git.read(tip, first.path) == first.data
+    assert git.read(tip, second.path) == second.data
+    assert (
+        publish_receipts(checkout.root, str(git.remote), PROJECT, [first, second])
+        == tip
+    )

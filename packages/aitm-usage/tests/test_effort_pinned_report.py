@@ -1,6 +1,7 @@
 """Pinned report reopening follows the requested immutable artifact."""
 
 import json
+from dataclasses import replace
 from hashlib import sha256
 from importlib.resources import files
 from pathlib import Path
@@ -9,8 +10,33 @@ from uuid import UUID
 import pytest
 from pinned_cli_fixture import pinned_cli as pinned_cli
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
+from test_effort_codex import FIRST as CODEX_TURN
+from test_effort_codex import adapter as codex_adapter
+from test_effort_codex import exact as recover_codex
+from test_effort_codex import header as codex_header
+from test_effort_codex import turn as codex_turn
+from test_effort_core_export import (
+    CARD,
+    CLAUDE_CARD,
+    GROK_ATTEMPT,
+    GROK_ID,
+    OPUS_ATTEMPT,
+    UNPRICED_ATTEMPT,
+    UNPRICED_ID,
+    add_opus_receipt,
+    artifact,
+    roster,
+)
+from test_effort_core_export import PROJECT as PRICING_PROJECT
+from test_effort_core_export import STORY as PRICING_ROOT
+from test_effort_core_export import STORY_ID as PRICING_STORY
+from test_effort_core_export import WINDOW as PRICING_WINDOW
+from test_effort_grok import adapter as grok_adapter
+from test_effort_grok import exact as recover_grok
+from test_effort_grok import retained as grok_retained
+from test_effort_grok import row as grok_row
+from test_effort_pinned_inputs import add_receipt, at, write
 from test_effort_pinned_inputs import pin as pin_evidence
-from test_effort_pinned_inputs import write
 
 from aitm_usage.effort.cli import main
 from aitm_usage.effort.pinned_report import (
@@ -21,6 +47,7 @@ from aitm_usage.effort.pinned_report import (
     report_path,
     validate_envelope,
 )
+from aitm_usage.effort.receipts import UsageScope
 
 PROJECT = UUID(int=451)
 STORY = 458
@@ -263,6 +290,215 @@ def test_public_cli_redirects_canonical_bytes_in_fresh_process(target, pinned_cl
             )
             == expected
         )
+
+
+def _copy_native_usage(repo, observation, **fields):
+    native = observation.receipt
+    assert native is not None
+    return add_receipt(
+        repo,
+        provider=native.turn.provider,
+        version=native.turn.version,
+        surface=native.turn.surface,
+        evidence_sha256=native.source_sha256,
+        coverage=native.coverage,
+        outcome=native.outcome,
+        usage_scope=native.scope,
+        model=observation.model,
+        rate_inputs=observation.request_usage,
+        tokens=native.tokens,
+        reported_grok_usd_ticks=native.grok_cost_usd_ticks,
+        grok_cache_creation_tokens=native.grok_cache_creation_tokens,
+        **fields,
+    )
+
+
+def _add_native_codex(repo, model="gpt-6.2-sol", **fields):
+    counts = (100, 10, 20, 1)
+    native_turn = codex_turn(CODEX_TURN, counts, counts).replace(
+        b'"synthetic"', json.dumps(model).encode()
+    )
+    retained = codex_header() + native_turn
+    adapter = codex_adapter(retained, scope=UsageScope.BOUNDED)
+    observation = recover_codex(adapter, retained, CODEX_TURN)
+    assert observation.receipt.source_sha256 == sha256(native_turn).hexdigest()
+    return _copy_native_usage(repo, observation, **fields)
+
+
+def _add_native_grok(repo):
+    row = grok_row()
+    retained = grok_retained(row)
+    adapter = replace(grok_adapter(retained), scope=UsageScope.BOUNDED)
+    observation = recover_grok(adapter, row["turnNumber"], retained)
+    expected_source = canonical(row).rstrip(b"\n")
+    assert observation.receipt.source_sha256 == sha256(expected_source).hexdigest()
+    return _copy_native_usage(repo, observation, identity=GROK_ID, attempt=GROK_ATTEMPT)
+
+
+def _build_pricing_report(invoke, repo, planning, window, card):
+    return invoke(
+        repo,
+        "--project",
+        str(PRICING_PROJECT),
+        "story-report-build",
+        str(PRICING_STORY),
+        "--repository",
+        str(repo),
+        "--planning-commit",
+        planning,
+        "--window-start",
+        window["window_start_utc"],
+        "--window-end",
+        window["window_end_utc"],
+        "--cutoff",
+        window["cutoff_utc"],
+        "--rate-card",
+        str(card),
+        "--rate-sha256",
+        sha256(card.read_bytes()).hexdigest(),
+    )
+
+
+def test_mixed_report_prices_native_usage_at_pinned_rates_and_preserves_old_bytes(
+    pinned_evidence, pinned_cli
+):
+    repo = pinned_evidence(PRICING_ROOT, PRICING_STORY)
+    sol = _add_native_codex(repo)
+    opus = add_opus_receipt(repo)
+    unpriced = _add_native_codex(
+        repo, "gpt-6.2-astra", identity=UNPRICED_ID, attempt=UNPRICED_ATTEMPT
+    )
+    grok = _add_native_grok(repo)
+    attempts = tuple(
+        {"attempt": attempt, "state": "observed"}
+        for attempt in (OPUS_ATTEMPT, UNPRICED_ATTEMPT, GROK_ATTEMPT)
+    )
+    roster(repo, additional=attempts)
+    planning = repo.pin()
+    original = _build_pricing_report(pinned_cli, repo, planning, PRICING_WINDOW, CARD)
+    original_envelope = validate_envelope(original)
+    report_id = original_envelope["report_id"]
+    original_path = report_path(PRICING_STORY, report_id)
+    repo.write(original_path, original)
+    artifact_commit = repo.pin()
+
+    repriced = validate_envelope(
+        _build_pricing_report(pinned_cli, repo, planning, PRICING_WINDOW, CLAUDE_CARD)
+    )
+    assert repriced["report_id"] != report_id
+    assert repriced["manifest"]["window"] == original_envelope["manifest"]["window"]
+    assert repriced["manifest"]["inputs"] == original_envelope["manifest"]["inputs"]
+    assert {item["sha256"] for item in repriced["manifest"]["inputs"]["receipts"]} == {
+        sol,
+        opus,
+        unpriced,
+        grok,
+    }
+    report = repriced["report"]
+    assert [
+        (row["provider"], row["model"], row["api_estimate_usd"])
+        for row in report["turns"]
+    ] == [
+        ("codex", "gpt-6.2-sol", "0.000381"),
+        ("claude", "claude-opus-5-5", "0.0302258"),
+        ("codex", "gpt-6.2-astra", None),
+        ("grok", "grok-4.7-build-fast", None),
+    ]
+    assert report["turns"][2]["api_estimate_gap"] == "unsupported-rate-model"
+    assert report["turns"][2]["tokens"] == {
+        "cached_input": 10,
+        "new_input": 90,
+        "output": 20,
+    }
+    assert report["api_estimate_usd"] == "0.0306068"
+    assert report["api_estimate_coverage"] == {"known_turns": 2, "status": "partial"}
+    assert report["provider_reported_grok_usd_ticks"] == 170544001
+    assert report["verified_billed_usd"] is None
+    assert report["verified_billed_coverage"] == {"known_turns": 0, "status": "unknown"}
+    assert report["cost_eligible"] is False
+    assert report["cost_hold_reasons"] == ["incomplete-pricing"]
+    assert (
+        "Standard API equivalent USD: 0.0306068 (partial, 2 known turns)"
+        in repriced["text"]
+    )
+    assert "Project Cost: held" in repriced["text"]
+
+    later_window = PRICING_WINDOW | {"cutoff_utc": "2026-11-25T02:05:00Z"}
+    late_id, late_attempt = "e" * 64, "9" * 64
+    _add_native_codex(
+        repo, identity=late_id, attempt=late_attempt, observed_at=at(2, 5)
+    )
+    roster(
+        repo,
+        window=later_window,
+        additional=(
+            *attempts,
+            {"attempt": late_attempt, "state": "observed"},
+        ),
+    )
+    later = validate_envelope(
+        _build_pricing_report(pinned_cli, repo, repo.pin(), later_window, CLAUDE_CARD)
+    )
+    assert len({report_id, repriced["report_id"], later["report_id"]}) == 3
+    assert later["report"]["api_estimate_usd"] == "0.0309878"
+    assert later["report"]["turns"][-1]["identity"] == late_id
+    assert (
+        _build_pricing_report(pinned_cli, repo, planning, PRICING_WINDOW, CARD)
+        == original
+    )
+    assert (
+        canonical(
+            reopen_pinned_report(
+                repo, artifact_commit, PRICING_PROJECT, PRICING_STORY, report_id
+            )
+        )
+        == original
+    )
+    for view, expected in (
+        ("json", canonical(original_envelope["report"])),
+        ("text", original_envelope["text"].encode()),
+    ):
+        assert (
+            pinned_cli(
+                repo,
+                "--project",
+                str(PRICING_PROJECT),
+                "story-report-open",
+                str(PRICING_STORY),
+                report_id,
+                "--repository",
+                str(repo),
+                "--artifact-commit",
+                artifact_commit,
+                "--format",
+                view,
+            )
+            == expected
+        )
+
+
+def test_complete_sol_and_opus_prices_still_require_closed_reconciled_coverage(
+    pinned_evidence,
+):
+    for admission, eligible in (("open", False), ("closed", True)):
+        repo = pinned_evidence(PRICING_ROOT, PRICING_STORY)
+        _add_native_codex(repo)
+        add_opus_receipt(repo)
+        roster(
+            repo,
+            admission=admission,
+            additional=({"attempt": OPUS_ATTEMPT, "state": "observed"},),
+            additional_timing=(OPUS_ATTEMPT,),
+        )
+        _, _, raw = artifact(repo, rate_card=CLAUDE_CARD)
+        report = validate_envelope(raw)["report"]
+        assert report["api_estimate_usd"] == "0.0306068"
+        assert report["api_estimate_coverage"] == {
+            "known_turns": 2,
+            "status": "complete" if eligible else "partial",
+        }
+        assert report["cost_eligible"] is eligible
+        assert report["verified_billed_usd"] is None
 
 
 @pytest.mark.parametrize(
