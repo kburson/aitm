@@ -566,8 +566,11 @@ class ManagedAuthority:
         *,
         preconditions: tuple[ReadExpectation, ...] = (),
         workflow_digest: str | None = None,
+        policy_digest: str | None = None,
     ) -> T | None:
         view = self._view()
+        if policy_digest is not None and view.policy != policy_digest:
+            raise ManagedConflict("The committed provisioning policy changed.")
         if workflow_digest is not None and view.workflow_digest != workflow_digest:
             raise ManagedConflict("The committed provisioning workflow changed.")
         current = self._require(view, key, custody, "dispatch")
@@ -585,14 +588,17 @@ class ManagedAuthority:
             **{effect: sent},
         )
         if newly_published:
-            if workflow_digest is not None:
+            if workflow_digest is not None or policy_digest is not None:
                 published = self._view()
                 retained = self._require(published, key, custody, "dispatch")
                 bodies = self.repo.read_blobs(
                     published.snapshot.tree, tuple(pin.path for pin in preconditions)
                 )
                 if (
-                    published.workflow_digest != workflow_digest
+                    (
+                        workflow_digest is not None
+                        and published.workflow_digest != workflow_digest
+                    )
                     or published.policy != view.policy
                     or retained.incarnation != current.incarnation
                     or getattr(retained, effect) != sent

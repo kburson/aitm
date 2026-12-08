@@ -1,7 +1,10 @@
 """Verify scoped preparation publication at the external Git boundary."""
 
+from dataclasses import replace
 from hashlib import sha256
 from json import dumps, loads
+
+import pytest
 
 from aitm_core.machine.preparation import (
     PreparationAction,
@@ -20,7 +23,9 @@ from aitm_core.models.operations import (
     WriteAuthorization,
 )
 from aitm_core.services import ServicePorts, backend, mutate, preflight_policy
-from aitm_core.store.publication import Publisher
+from aitm_core.store.git_backend import _record_path
+from aitm_core.store.objects import Repository
+from aitm_core.store.publication import Publisher, ReplayConflict
 from tests.integration.test_c08 import git
 from tests.integration.test_c08 import topology as topology
 from tests.support.c07 import PLANNING
@@ -110,9 +115,70 @@ def test_published_intent_is_visible_to_second_clone_while_source_remains_plan(
     assert not seen and store.snapshot() != pending.snapshot
     assert git(topology.planning, "rev-parse", "HEAD") == pending.snapshot.revision
 
-    request = PreparationRequest(repin(), store, publish, repin, effect)
-    result = prepare_transition(request)
-    assert result.outcome == LocalOutcome.COMPLETED, result.reason
+    def lost_effect_ack(published):
+        effect(published)
+        raise OSError("lost effect acknowledgement after verified publication")
+
+    result = prepare_transition(
+        PreparationRequest(repin(), store, publish, repin, lost_effect_ack)
+    )
+    assert result.outcome == LocalOutcome.UNAVAILABLE
     assert result.publication == PublicationOutcome.VERIFIED
     assert seen == [intent.identity]
-    assert store.read(result.snapshot, (EVENTS,))[EVENTS] == history
+    observed = result.snapshot
+    assert store.read(observed, (EVENTS,))[EVENTS] == history
+
+    shared = f"refs/remotes/origin/{PLANNING.removeprefix('refs/heads/')}"
+    operation_record = loads(
+        git(
+            topology.planning,
+            "show",
+            f"{shared}:{_record_path(operation.operation_id)}",
+        )
+    )
+    assert operation_record["request_digest"] == operation.request_digest
+    assert git(topology.planning, "rev-parse", shared) == observed.revision
+
+    # A cold process on the same authorized writer can recover using the authenticated
+    # shared operation alone. Discard the fixture's process-local request ref.
+    publisher = Publisher(installation)
+    git(
+        topology.local,
+        "update-ref",
+        "-d",
+        publisher._request_ref(operation.operation_id),
+    )
+    cold_repo = Repository(topology.local, PLANNING)
+    cold = replace(installation, repository=cold_repo)
+    with pytest.raises(ReplayConflict):
+        Publisher(cold).request(operation.operation_id)
+    cold_store = backend(cold_repo, cold.store)
+    restored = PreparationIntent.model_validate_json(
+        cold_store.read(cold_store.snapshot(), (intent.path,))[intent.path]
+    )
+    assert restored.operation() == operation
+    assert cold_repo is not repo and cold_store is not store
+
+    def cold_repin():
+        latest = preflight_policy(cold)
+        assert latest.outcome == LocalOutcome.COMPLETED, latest
+        return PreparationPin(
+            cold_store.read_tree(latest.views.planning.observed_commit), restored
+        )
+
+    def cold_publish(candidate, expected):
+        assert candidate == operation
+        assert cold_store.read(expected, (intent.path,))[intent.path] == intent.content
+        replayed = mutate(cold, candidate, expected, ports=ports)
+        assert replayed.command.operation_id == operation.operation_id
+        assert replayed.command.publication == PublicationOutcome.VERIFIED
+        return replayed
+
+    recovered = prepare_transition(
+        PreparationRequest(cold_repin(), cold_store, cold_publish, cold_repin, effect)
+    )
+    assert recovered.outcome == LocalOutcome.COMPLETED, recovered.reason
+    assert recovered.publication == PublicationOutcome.VERIFIED
+    assert seen == [intent.identity, intent.identity]
+    assert cold_store.snapshot().revision == observed.revision
+    assert cold_store.read(recovered.snapshot, (EVENTS,))[EVENTS] == history

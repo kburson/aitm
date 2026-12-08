@@ -178,6 +178,13 @@ class _Scope:
     reuse: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class _ParentLink:
+    resource: ParentResource
+    dependent: Dependent
+    receipts: tuple[ReadExpectation, ...]
+
+
 class _Refusal(ValueError):
     pass
 
@@ -425,11 +432,11 @@ class ProvisioningService:
                 "The literal target is absent, changed or unverified."
             )
 
-    def _parent(
-        self, request: ProvisionRequest, scope: _Scope, *, admit: bool
-    ) -> tuple[ReadExpectation, ...]:
+    def _parent_link(
+        self, request: ProvisionRequest, scope: _Scope
+    ) -> _ParentLink | None:
         if scope.parent is None:
-            return ()
+            return None
         if self.retirement is None:
             raise ManagedConflict("The managed parent admission route is unavailable.")
         incarnation = request.incarnation
@@ -455,13 +462,49 @@ class ProvisioningService:
             operation=incarnation.operation,
             route="provision",
         )
-        if admit:
-            self.retirement.admit(scope.parent, head, dependent, request.custody)
+        return _ParentLink(
+            head,
+            dependent,
+            (
+                _expectation(branch.path, branch.content),
+                _expectation(proof.path, proof.content),
+            ),
+        )
+
+    def _parent(
+        self,
+        request: ProvisionRequest,
+        scope: _Scope,
+        *,
+        reserved: IncarnationRecord | None = None,
+    ) -> tuple[ReadExpectation, ...]:
+        link = self._parent_link(request, scope)
+        if link is None:
+            return ()
+        assert self.retirement is not None and scope.parent is not None
+        if reserved is not None:
+            self.retirement.admit(
+                scope.parent,
+                link.resource,
+                link.dependent,
+                request.custody,
+                preconditions=tuple(
+                    dict.fromkeys(
+                        (
+                            *scope.pins,
+                            *link.receipts,
+                            *self._reservation_pins(scope.view, reserved),
+                        )
+                    )
+                ),
+            )
         return (
-            _expectation(branch.path, branch.content),
-            _expectation(proof.path, proof.content),
+            *link.receipts,
             *self.retirement.admission_preconditions(
-                scope.parent, head, dependent, request.custody
+                scope.parent,
+                link.resource,
+                link.dependent,
+                request.custody,
             ),
         )
 
@@ -654,6 +697,8 @@ class ProvisioningService:
         claim = self.managed.prepare(key, custody, effect)
         if claim.state == "prepared":
             scope = self._scope(request)
+            if scope.view.policy != intent.qualification.policy:
+                raise ManagedConflict("Provisioning policy changed before dispatch.")
             self._check_target(resource)
             intent_raw = intent.model_dump_json().encode()
             if self._blob(scope.view, intent.path) != intent_raw:
@@ -663,7 +708,7 @@ class ProvisioningService:
             pins = (
                 *scope.pins,
                 _expectation(intent.path, intent_raw),
-                *self._parent(request, scope, admit=False),
+                *self._parent(request, scope),
             )
             if effect == "branch":
                 send = self.host.send_branch
@@ -692,6 +737,7 @@ class ProvisioningService:
                 send,
                 preconditions=tuple(dict.fromkeys(pins)),
                 workflow_digest=request.workflow_digest,
+                policy_digest=intent.qualification.policy,
             )
 
         view = self.managed._view()
@@ -825,13 +871,28 @@ class ProvisioningService:
             raise ManagedConflict(
                 "The integration branch or draft is no longer current."
             )
-        parent_pins = self._parent(request, scope, admit=False)
+        parent_pins = self._parent(request, scope)
         if self._scope(request) != scope:
             raise ManagedConflict(
                 "Integration pickup authority changed during observation."
             )
         return self._verified_proof(
             scope, current, original, branch, draft, parent_pins
+        )
+
+    def _reservation_pins(
+        self, view: _View, current: IncarnationRecord
+    ) -> tuple[ReadExpectation, ...]:
+        successor = current.model_copy(update={"revision": current.revision + 1})
+        ownership = _SourceOwner.from_incarnation(current.incarnation)
+        revision = self._blob(view, current.path)
+        owner = self._blob(view, ownership.path)
+        if revision is None or owner is None:
+            raise ManagedConflict("Verified managed resource authority is unavailable.")
+        return (
+            _expectation(current.path, revision),
+            _expectation(successor.path, None),
+            _expectation(ownership.path, owner),
         )
 
     def _verified_proof(
@@ -843,20 +904,12 @@ class ProvisioningService:
         draft: ProvisionReadback,
         parent_pins: tuple[ReadExpectation, ...],
     ) -> ProvisionResult:
-        successor = current.model_copy(update={"revision": current.revision + 1})
-        ownership = _SourceOwner.from_incarnation(current.incarnation)
-        revision = self._blob(scope.view, current.path)
-        owner = self._blob(scope.view, ownership.path)
-        if revision is None or owner is None:
-            raise ManagedConflict("Verified managed resource authority is unavailable.")
         reads = tuple(
             dict.fromkeys(
                 (
                     *scope.pins,
                     *parent_pins,
-                    _expectation(current.path, revision),
-                    _expectation(successor.path, None),
-                    _expectation(ownership.path, owner),
+                    *self._reservation_pins(scope.view, current),
                     _expectation(intent.path, intent.model_dump_json().encode()),
                     _expectation(branch.path, branch.content),
                     _expectation(draft.path, draft.content),
@@ -882,23 +935,31 @@ class ProvisioningService:
             if scope.reuse:
                 return self._reuse(request, scope)
             intent = self._intent(request, scope)
-            self._parent(request, scope, admit=True)
-            scope = self._scope(request)
-            record = self.managed.read(request.incarnation.key)
+            self._parent_link(request, scope)
+            record = self.managed._read(scope.view, request.incarnation.key)
             if record is None:
                 self.managed.reserve(request.incarnation, request.custody)
-            elif (
-                record.incarnation != request.incarnation
+            scope = self._scope(request)
+            record = self.managed._read(scope.view, request.incarnation.key)
+            if (
+                record is None
+                or record.incarnation != request.incarnation
                 or record.custody != request.custody
             ):
                 raise ManagedConflict(
                     "The request differs from current managed custody."
                 )
-            scope = self._scope(request)
             if scope.view.policy != intent.qualification.policy:
                 raise ManagedConflict(
                     "Provisioning policy changed before intent publication."
                 )
+            if scope.parent is not None:
+                self._parent(request, scope, reserved=record)
+                scope = self._scope(request)
+                if scope.view.policy != intent.qualification.policy:
+                    raise ManagedConflict(
+                        "Provisioning policy changed before intent publication."
+                    )
             self._publish(
                 scope.view, intent.path, intent.model_dump_json().encode(), scope.pins
             )
@@ -906,7 +967,7 @@ class ProvisioningService:
             draft = self._effect(request, intent, "draft")
             final = self._scope(request)
             self._check_target(request.incarnation)
-            parent_pins = self._parent(request, final, admit=False)
+            parent_pins = self._parent(request, final)
             current = self.managed._require(
                 final.view, request.incarnation.key, request.custody, "reconcile"
             )
