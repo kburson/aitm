@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 237
 title: "[Core C83] Published branch and draft provisioning"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1069"
 issue: "https://github.com/kburson/aitm/issues/237"
 parent: 485
 children: []
 blocking: [238, 239, 508, 510]
 blocked-by: [235, 236, 502, 509]
 created: "2026-11-11T15:58:16Z"
-updated: "2026-12-08T15:53:54Z"
+updated: "2026-12-08T15:58:38Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
@@ -72,3 +73,7 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-review-admission.md) · [Native readback](plan/2026-12-08-review-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-237-delivery.md) · [Agent Cost](retro/2026-12-08-237-agent-cost.md).
