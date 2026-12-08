@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 236
 title: "[Core C84] Dependent admission and retirement fence"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1068"
 issue: "https://github.com/kburson/aitm/issues/236"
 parent: 485
 children: []
 blocking: [237, 241]
 blocked-by: [234]
 created: "2026-11-11T15:58:16Z"
-updated: "2026-12-08T15:32:05Z"
+updated: "2026-12-08T15:34:59Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P1"
@@ -80,3 +81,7 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-review-retry-admission.md) · [Native readback](plan/2026-12-08-review-retry-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-236-delivery.md) · [Agent Cost](retro/2026-12-08-236-agent-cost.md).
