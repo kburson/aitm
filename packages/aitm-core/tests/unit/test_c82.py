@@ -93,14 +93,20 @@ def seed(boundary, target=None):
     return repo
 
 
-def run(installation, candidate, *, observed=None, authorized=True):
+def run(
+    installation, candidate, *, observed=None, authorized=True, source_observed=None
+):
     from aitm_core.managed.targets import backfill_target
 
     return backfill_target(
         installation,
         candidate,
         authorize=Mock(return_value=authorized),
-        observe=Mock(return_value=observed),
+        observe=Mock(
+            side_effect=lambda ref: (
+                observed if ref == candidate.target else source_observed
+            )
+        ),
     )
 
 
@@ -147,8 +153,21 @@ def test_no_backfill_is_published_for_unqualified_targets(
     assert before == repo.shared.revision
 
 
-def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
-    boundary, no_processes
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "child",
+        "wrong-issuance",
+        "unreserved",
+        "reserved-absent",
+        "reserved-foreign",
+        "sent",
+        "idempotency-only",
+        "settled",
+    ],
+)
+def test_branch_backfill_requires_current_owner_and_pinned_scope(
+    boundary, no_processes, scenario
 ):
     from json import dumps, loads
 
@@ -178,7 +197,10 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
     )
     owner_path = story_event_path(17)
     owner_log = loads(files[owner_path])
-    owner_log["data"]["delivery_target"] = TARGET.model_dump()
+    if scenario in {"child", "wrong-issuance"}:
+        owner_log["data"]["delivery_target"] = TARGET.model_dump()
+    else:
+        owner_log["data"].pop("delivery_target", None)
     files[owner_path] = dumps(owner_log).encode() + b"\n"
     subject_path = story_event_path(18)
     subject_log = loads(files[subject_path])
@@ -198,7 +220,8 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
     parent_log = fold(
         files[story_event_path(16)].splitlines(keepends=True), core_reducers()
     )
-    plan = parent_log.domains["lifecycle"].accepted_documents["plan"]
+    parent = parent_log.domains["lifecycle"]
+    plan = parent.accepted_documents["plan"]
     store = backend(repo, installation.store)
     frozen = prepare_decomposition(
         store, repo.shared, 16, plan.canonical_digest, policy
@@ -215,7 +238,10 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
                 parent=16,
                 delivery_target=TARGET if number == 17 else branch,
             ),
-            issue=IssueRef(issuer=installation.issuer, number=number),
+            issue=IssueRef(
+                issuer=installation.issuer,
+                number=99 if scenario == "wrong-issuance" and number == 17 else number,
+            ),
             operation=f"issued-{number}",
             workflow_digest=policy,
         )
@@ -225,6 +251,12 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
     authority = ManagedAuthority(installation, lambda *_: True)
     key = ResourceKey(story=17, repository=TARGET.repository, role="working")
     custody = Custody(kind="provisioning", principal="service", generation=1)
+    owner_request = replace(request(), story=17, source=branch)
+    if scenario == "unreserved":
+        before = repo.shared
+        result = run(installation, owner_request, observed=observation())
+        assert result.local == LocalOutcome.UNAVAILABLE and repo.shared == before
+        return
     authority.reserve(
         Incarnation(
             key=key,
@@ -237,9 +269,50 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
         ),
         custody,
     )
+    if scenario.startswith("reserved-"):
+        before = repo.shared
+        branch_tip = None if scenario == "reserved-absent" else TIP
+        result = run(
+            installation,
+            owner_request,
+            observed=observation(),
+            source_observed=observation(branch, commit=branch_tip),
+        )
+        if scenario == "reserved-foreign":
+            assert result.local == LocalOutcome.UNAVAILABLE and repo.shared == before
+        else:
+            assert result.local == LocalOutcome.COMPLETED, result
+            assert authority.read(key).branch is None
+            owner_stream = repo.read_blobs(repo.shared.tree, (owner_path,))[owner_path]
+            owner_state = fold(owner_stream.splitlines(keepends=True), core_reducers())
+            assert owner_state.domains["lifecycle"].target_backfill.source_absence
+        return
     authority.prepare(key, custody, "branch")
     authority.dispatch(key, custody, "branch", lambda *_: None)
     sent = authority.read(key).branch
+    if scenario in {"sent", "idempotency-only"}:
+        if scenario == "idempotency-only":
+            authority.reconcile(
+                key,
+                custody,
+                "branch",
+                EffectProof(
+                    claim=sent.identity,
+                    dispatch=sent.dispatch,
+                    kind="provider-idempotency",
+                    evidence="fixture:idempotency",
+                ),
+                lambda *_: True,
+            )
+        before = repo.shared
+        result = run(
+            installation,
+            owner_request,
+            observed=observation(),
+            source_observed=observation(branch, commit=None),
+        )
+        assert result.local == LocalOutcome.UNAVAILABLE and repo.shared == before
+        return
     authority.reconcile(
         key,
         custody,
@@ -255,6 +328,12 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
         lambda *_: True,
     )
     managed = authority.read(key)
+    if scenario == "settled":
+        result = run(installation, owner_request, observed=observation())
+        assert result.local == LocalOutcome.COMPLETED, result
+        operation = boundary.transactions[-1][2]
+        assert managed.path in {read.path for read in operation.change.read_set}
+        return
     candidate = replace(
         request(),
         story=18,
@@ -300,6 +379,10 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
         replace(candidate, target_incarnation="live-generation"),
         observed=observation(branch),
     )
+    if scenario == "wrong-issuance":
+        assert result.local == LocalOutcome.UNAVAILABLE
+        assert "issuance" in result.evidence[0]
+        return
     assert (result.local, result.publication) == (
         LocalOutcome.COMPLETED,
         PublicationOutcome.VERIFIED,
@@ -308,6 +391,10 @@ def test_managed_parent_requires_exact_incarnation_and_pins_the_next_revision(
     next_path = managed.model_copy(update={"revision": managed.revision + 1}).path
     pins = {item.path: item.digest for item in operation.change.read_set}
     assert pins[managed.path] is not None
+    assert pins[parent_path] is not None
+    assert pins[plan.path] is not None
+    assert pins[parent.accepted_documents["design"].path] is not None
+    assert pins[graduation_path(prepare_plan_entry(frozen, "first"))] is not None
     assert next_path in pins and pins[next_path] is None
 
 

@@ -56,6 +56,12 @@ class TargetBackfillRequest:
     role: str = "working"
 
 
+@dataclass(frozen=True, slots=True)
+class _IntegrationSource:
+    incarnation: str
+    requires_absence: bool
+
+
 type AuthorizeTarget = Callable[[TargetBackfillRequest, Snapshot, str], bool]
 type ObserveTarget = Callable[[DeliveryTarget], FetchResult | None]
 
@@ -88,7 +94,9 @@ def _managed_scope(
     snapshot: Snapshot,
     policy: str,
     request: TargetBackfillRequest,
-) -> tuple["IncarnationRecord | None", tuple[ReadExpectation, ...]]:
+) -> tuple[
+    "IncarnationRecord | None", "IncarnationRecord | None", tuple[ReadExpectation, ...]
+]:
     """Read C81's owner and append-only slot at the same pinned frontier."""
     from aitm_core.managed.incarnations import (
         ManagedAuthority,
@@ -139,7 +147,14 @@ def _managed_scope(
         if resource.source != request.source:
             raise ValueError("The source differs from the reserved ref.")
         if any(
-            claim is not None and claim.state == "sent"
+            claim is not None
+            and (
+                claim.state == "sent"
+                or (
+                    claim.proof is not None
+                    and claim.proof.kind == "provider-idempotency"
+                )
+            )
             for claim in (own.branch, own.draft)
         ):
             raise TargetUnavailable("Earlier resource effects require reconciliation.")
@@ -152,7 +167,7 @@ def _managed_scope(
     if target_blob is None:
         if request.target_incarnation is not None:
             raise TargetUnavailable("The declared target incarnation is unavailable.")
-        return None, tuple(reads)
+        return own, None, tuple(reads)
 
     ownership = _SourceOwner.model_validate_json(target_blob)
     target = record(ownership.key)
@@ -170,7 +185,7 @@ def _managed_scope(
         or target.branch.state != "settled"
     ):
         raise TargetUnavailable("The exact current target incarnation is unavailable.")
-    return target, tuple(dict.fromkeys(reads))
+    return own, target, tuple(dict.fromkeys(reads))
 
 
 def _parent_scope(
@@ -179,13 +194,14 @@ def _parent_scope(
     policy: str,
     request: TargetBackfillRequest,
     life: LifecycleState,
+    own: "IncarnationRecord | None",
     target: "IncarnationRecord | None",
-) -> tuple[ReadExpectation, ...]:
+) -> tuple[tuple[ReadExpectation, ...], _IntegrationSource | None]:
     parent_number = life.relationships.parent
     if parent_number is None:
         if target is not None:
             raise ValueError("An unrelated managed ref cannot be a delivery target.")
-        return ()
+        return (), None
 
     _, parent, parent_read = _story(store, snapshot, parent_number)
     if parent.kind != "epic" or request.story not in parent.relationships.children:
@@ -199,7 +215,7 @@ def _parent_scope(
     if scope.integration_owner is None:
         if target is not None:
             raise ValueError("A pure aggregate supplies no managed target.")
-        return parent_read, plan_read
+        return (parent_read, plan_read), None
 
     frozen = prepare_decomposition(
         store, snapshot, parent_number, plan.canonical_digest, policy
@@ -208,6 +224,7 @@ def _parent_scope(
     frozen.entry(scope.integration_owner)
     if scope.integration_owner in scope.scope_resolutions:
         raise ValueError("The integration owner is outside the current delivery scope.")
+    integration_source = None
     if life.graduation.source_id == owner_source:
         if request.target != scope.upstream or (
             target is not None
@@ -215,6 +232,14 @@ def _parent_scope(
         ):
             raise ValueError("The integration owner's explicit upstream differs.")
         owner = life
+        if own is None or own.custody.kind == "terminal":
+            raise TargetUnavailable(
+                "The integration owner requires its current reservation."
+            )
+        settled = own.branch is not None and own.branch.state == "settled"
+        if not settled and own.draft is not None and own.draft.state == "settled":
+            raise TargetUnavailable("The existing draft requires a verified branch.")
+        integration_source = _IntegrationSource(own.incarnation.identity, not settled)
     else:
         if target is None:
             raise TargetUnavailable(
@@ -237,7 +262,24 @@ def _parent_scope(
         raise TargetUnavailable(
             issued.reason or "Integration owner issuance is unavailable."
         )
-    return issued.reads
+    # Keep the scope pins explicit even though current issuance repeats them.
+    reads = tuple(dict.fromkeys((parent_read, plan_read, *issued.reads)))
+    return reads, integration_source
+
+
+def _observe_ref(observe: ObserveTarget, ref: DeliveryTarget) -> FetchResult:
+    observed = observe(ref)
+    if not isinstance(observed, FetchResult):
+        raise TargetUnavailable("The exact literal ref observation is unavailable.")
+    result = FetchResult.model_validate(observed)
+    if (
+        result.target.repository != ref.repository
+        or result.target.ref.name != ref.ref
+        or result.observation is None
+        or not result.evidence
+    ):
+        raise TargetUnavailable("The exact literal ref observation is unavailable.")
+    return result
 
 
 def _recover_target(
@@ -247,6 +289,7 @@ def _recover_target(
     request: TargetBackfillRequest,
     policy: str,
     reads: tuple[ReadExpectation, ...],
+    integration_source: _IntegrationSource | None,
 ) -> CommandResult | None:
     local = installation.repository.tip()
     if local == snapshot:
@@ -284,6 +327,10 @@ def _recover_target(
         or event.data != fact.model_dump(mode="json", exclude_none=True)
         or (fact.source, fact.target, fact.target_incarnation)
         != (request.source, request.target, request.target_incarnation)
+        or fact.source_incarnation
+        != (integration_source.incarnation if integration_source is not None else None)
+        or bool(fact.source_absence)
+        != (integration_source is not None and integration_source.requires_absence)
     ):
         raise ReplayConflict("The retained fact conflicts with the requested target.")
     published = publisher.publish(request.operation_id)
@@ -368,29 +415,32 @@ def backfill_target(
         if life.workflow_state.terminal:
             raise ValueError("A terminal story cannot acquire a delivery target.")
 
-        target, managed_reads = _managed_scope(
+        own, target, managed_reads = _managed_scope(
             installation, store, snapshot, policy, request
         )
-        parent_reads = _parent_scope(store, snapshot, policy, request, life, target)
+        parent_reads, integration_source = _parent_scope(
+            store, snapshot, policy, request, life, own, target
+        )
+        source_absence = ()
+        if integration_source is not None and integration_source.requires_absence:
+            source = _observe_ref(observe, request.source)
+            assert source.observation is not None
+            if source.observation.observed_commit is not None:
+                raise TargetUnavailable(
+                    "The reserved source ref lacks verified absence."
+                )
+            source_absence = source.evidence
+
         reads = tuple(dict.fromkeys((story_read, *managed_reads, *parent_reads)))
         recovered = _recover_target(
-            installation, ports, snapshot, request, policy, reads
+            installation, ports, snapshot, request, policy, reads, integration_source
         )
         if recovered is not None:
             return recovered
-        observed = observe(request.target)
-        if not isinstance(observed, FetchResult):
-            raise TargetUnavailable(
-                "The literal target could not be positively observed."
-            )
-        result = FetchResult.model_validate(observed)
-        if (
-            result.target.repository != request.target.repository
-            or result.target.ref.name != request.target.ref
-            or result.observation is None
-            or result.observation.observed_commit is None
-            or not result.evidence
-        ):
+
+        result = _observe_ref(observe, request.target)
+        assert result.observation is not None
+        if result.observation.observed_commit is None:
             raise TargetUnavailable(
                 "The literal target could not be positively observed."
             )
@@ -400,6 +450,10 @@ def backfill_target(
             observed_commit=result.observation.observed_commit,
             evidence=result.evidence,
             target_incarnation=request.target_incarnation,
+            source_incarnation=integration_source.incarnation
+            if integration_source is not None
+            else None,
+            source_absence=source_absence,
         )
         context = EventContext(request.operation_id, request.owner, request.at, policy)
         event = context.encode(

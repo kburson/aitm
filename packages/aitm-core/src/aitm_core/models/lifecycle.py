@@ -76,6 +76,10 @@ class TargetBackfilled(LifecycleFact):
     observed_commit: Oid
     evidence: Annotated[tuple[Text, ...], Field(min_length=1)]
     target_incarnation: Text | None = None
+    source_incarnation: Text | None = None
+    source_absence: tuple[Text, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
 
 class PlanEntryReconciled(LifecycleFact):
