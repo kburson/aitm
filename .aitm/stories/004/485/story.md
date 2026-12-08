@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 485
 title: "[Epic] Core — Managed branch and draft resources"
 kind: "epic"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1064"
 issue: "https://github.com/kburson/aitm/issues/485"
 parent: 1
 children: [234, 235, 236, 237, 508, 509]
 blocking: []
 blocked-by: [15, 27, 58, 81, 500, 502, 504]
 created: "2026-11-27T04:48:52Z"
-updated: "2026-12-08T17:32:47Z"
+updated: "2026-12-08T17:41:13Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 22.0, "size": "Feature"}
@@ -73,3 +74,7 @@ Estimate: **22 implementation agent-hours**, including verification and review. 
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-aggregate-retry-review-admission.md) · [Native readback](plan/2026-12-08-aggregate-retry-review-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-485-delivery.md) · [Agent Cost](retro/2026-12-08-485-agent-cost.md).
