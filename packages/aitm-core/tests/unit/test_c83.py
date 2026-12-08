@@ -685,3 +685,37 @@ def test_unverified_child_reservation_publication_leaves_no_parent_admission(
     assert observer.managed.read(child.incarnation.key) is None
     assert observer.managed.read(parent.incarnation.key) == before
     assert len(host.transmissions) == 2
+
+
+def test_policy_change_after_published_send_marker_leaves_no_host_send(
+    scope, monkeypatch
+):
+    host, service, _ = scope
+    managed = service.managed
+    repo = managed.repo
+    previous = managed._view().policy
+    original = managed._advance
+    published = []
+
+    def drift(view, prior, **changes):
+        result = original(view, prior, **changes)
+        if changes.get("dispatch_effect") == "branch":
+            assert result[1]
+            published.append(result[0].branch)
+            settings_path = ".aitm.toml"
+            old = repo.read_blobs(repo.code.tree, (settings_path,))[settings_path]
+            new = old.replace(b'mode = "enforce"', b'mode = "advisory"')
+            assert new != old
+            repo.code = repo.create_commit(
+                repo.code, {settings_path: new}, "Changed policy"
+            )
+        return result
+
+    monkeypatch.setattr(managed, "_advance", drift)
+    result = service.provision(ProvisionRequest(DEFAULT, CUSTODY))
+    assert managed._view().policy != previous
+    assert len(published) == 1
+    assert managed.read(DEFAULT.key).branch == published[0]
+    assert managed.read(DEFAULT.key).draft is None
+    assert result.status == "pending"
+    assert not host.transmissions

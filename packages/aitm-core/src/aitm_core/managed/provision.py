@@ -737,6 +737,7 @@ class ProvisioningService:
                 send,
                 preconditions=tuple(dict.fromkeys(pins)),
                 workflow_digest=request.workflow_digest,
+                policy_digest=intent.qualification.policy,
             )
 
         view = self.managed._view()
