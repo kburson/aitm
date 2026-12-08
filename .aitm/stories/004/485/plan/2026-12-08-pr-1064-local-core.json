@@ -1,0 +1,10 @@
+{
+  "base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
+  "candidate": "6cb381a997cfe07966875f33518b7b7e68503b54",
+  "composition_tree": "c0ddd57ec92ddb483a0f55c37739254f28e55d43",
+  "core": {
+    "status": "pass",
+    "summary": "3212 passed, 1 skipped in 246.91s (0:04:06)"
+  },
+  "scope": "Core full local suite"
+}
