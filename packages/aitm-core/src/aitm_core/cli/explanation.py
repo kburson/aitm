@@ -1,0 +1,199 @@
+"""Read one transition from the pinned workflow without dispatching any operation."""
+
+from datetime import UTC, datetime
+from pathlib import Path
+from shlex import join
+
+from aitm_core.cli.read import ExplainEvidence, ExplainGuard
+from aitm_core.config import PolicyUnavailable
+from aitm_core.ext.registry import load_extensions
+from aitm_core.machine.actions import PROJECTION
+from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
+from aitm_core.machine.obligations import HOSTED_DELIVERY
+from aitm_core.machine.profile import load_profile
+from aitm_core.machine.transitions import (
+    TransitionExplanation,
+    TransitionRequest,
+    explain,
+)
+from aitm_core.models.attempts import BindingPurpose
+from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.events import EventActor
+from aitm_core.models.operations import OperationOwner
+from aitm_core.services import ServicePorts, backend, policy
+from aitm_core.store.backend import Snapshot
+from aitm_core.store.fetch import Freshness, RefreshedViews
+from aitm_core.store.installation import Installation
+from aitm_core.store.workspace import BindingConflict, Workspace
+
+
+def _command(story: int, details: TransitionExplanation, binding: Binding | None):
+    if details.target is None or details.operation not in (
+        None,
+        HOSTED_DELIVERY.start,
+        HOSTED_DELIVERY.finalize,
+    ):
+        return (), ()
+    closing = details.operation == HOSTED_DELIVERY.finalize
+    words = ("aitm", "signoff" if closing else "promote", str(story))
+    required = ()
+    if not closing:
+        words += ("--target", details.target)
+    allowed_purposes = (
+        (BindingPurpose.IMPLEMENTATION,)
+        if closing
+        else (BindingPurpose.PLANNING, BindingPurpose.IMPLEMENTATION)
+    )
+    if binding is None or binding.purpose not in allowed_purposes:
+        words += (
+            "--binding",
+            "<binding>",
+            "--generation",
+            "<generation>",
+            "--session",
+            "<session>",
+        )
+        required += ("binding", "generation", "session")
+    else:
+        words += (
+            "--binding",
+            binding.identity,
+            "--generation",
+            str(binding.generation),
+            "--session",
+            binding.session,
+        )
+    if closing:
+        words += ("--retro", "<retrospective>", "--confidence", "<confidence>")
+        required += ("retrospective", "confidence")
+    return words, required
+
+
+def explain_installed(
+    identity: str,
+    story: int,
+    snapshot: Snapshot,
+    installation: Installation,
+    views: RefreshedViews,
+) -> tuple[ExplainEvidence | None, tuple[str, ...]]:
+    try:
+        selected = policy(installation, views)
+        profile = load_profile(selected)
+    except (PolicyUnavailable, ValueError) as error:
+        return None, (f"Transition explanation is unavailable. {error}",)
+    try:
+        binding = Workspace(installation).lookup(StoryRef(story=story))
+    except BindingConflict:
+        binding = None
+    repo = installation.repository
+    if binding is not None and (
+        not binding.active or Path(binding.worktree).resolve() != repo.root.resolve()
+    ):
+        binding = None
+    source = None
+    if (
+        binding is not None
+        and binding.source is not None
+        and binding.branch is not None
+        and not selected.writes_fenced
+        and views.code_freshness in (Freshness.FRESH, Freshness.LOCAL_ONLY)
+        and repo.try_read_exact_ref(binding.branch) == binding.source.commit
+        and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
+    ):
+        source = binding.source
+    ports = ServicePorts()
+    registry = load_extensions(
+        selected, ports.extension_declarations, builtins=(*BUILTIN_GUARDS, PROJECTION)
+    )
+    kind, exit_guard = ports.workflow_guard_ports(source)
+
+    def guard(call):
+        if (
+            call.identifier == HOSTED_DELIVERY.pickup_guard
+            and call.story.kind != "epic"
+            and source is None
+        ):
+            return GuardDecision("unavailable", "current-bound-source-unavailable")
+        return core_guard(
+            call,
+            leaf_hours=selected.config.limits.leaf_agent_hours,
+            kind_requirements=kind,
+            story_exit_guards=exit_guard,
+        )
+
+    details = explain(
+        TransitionRequest(
+            story=story,
+            operation_id=identity,
+            owner=OperationOwner(
+                actor=EventActor(
+                    kind="tool",
+                    harness="aitm-cli",
+                    session=binding.session if binding is not None else None,
+                ),
+                binding=binding.identity if binding is not None else None,
+                generation=binding.generation if binding is not None else None,
+            ),
+            at=datetime.now(UTC).isoformat(),
+            backend=backend(installation.repository, installation.store),
+            profile=profile,
+            registry=registry,
+            policy_digest=selected.source.digest,
+            mode=selected.config.enforcement.mode,
+            guard=guard,
+            allowance_millis=max(
+                1, round(selected.config.limits.leaf_agent_hours * 3_600_000)
+            ),
+            source=source,
+            binding_ref=binding.branch if binding is not None else None,
+            binding_attempt=binding.attempt if binding is not None else None,
+            deliverable_binding=binding
+            if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
+            else None,
+            latest_snapshot=lambda: snapshot,
+        )
+    )
+    guards = tuple(
+        ExplainGuard(
+            guard=row.guard,
+            slot=row.slot,
+            status="pass"
+            if row.ok
+            else "unknown"
+            if row.code.startswith("unavailable:")
+            else "fail",
+            code=row.code if row.ok else row.code.partition(":")[2],
+            reason=row.reason,
+        )
+        for row in details.guards
+    )
+    command, required = _command(story, details, binding)
+    result = ExplainEvidence(
+        workflow=profile.id,
+        workflow_revision=profile.source.digest,
+        policy_revision=selected.revision,
+        policy_digest=selected.source.digest,
+        mode=selected.config.enforcement.mode,
+        source=details.source,
+        target=details.target,
+        operation=details.operation,
+        outcome=details.outcome,
+        reason=details.reason,
+        guards=guards,
+        pending_actions=details.pending_actions,
+        next_command=command,
+        required_inputs=required,
+    )
+    messages = ()
+    if details.target is not None:
+        messages += (f"Pinned transition {details.source} → {details.target}.",)
+    messages += tuple(
+        f"{item.guard} {item.status} ({item.reason or item.code})." for item in guards
+    )
+    if details.reason:
+        messages += (details.reason,)
+    if command:
+        messages += (f"Next command {join(command)}",)
+    if details.pending_actions:
+        messages += ("Actions after promotion: " + ", ".join(details.pending_actions),)
+    return result, messages

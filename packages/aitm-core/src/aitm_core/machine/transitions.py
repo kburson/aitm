@@ -105,6 +105,7 @@ class TransitionExplanation:
     guards: tuple[GuardEvaluated, ...] = ()
     outcome: LocalOutcome = LocalOutcome.COMPLETED
     reason: str | None = None
+    pending_actions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -809,6 +810,12 @@ def _evaluate(request: TransitionRequest, snapshot: Snapshot) -> _Evaluation:
                 guards,
                 outcome,
                 reason,
+                tuple(
+                    value.removeprefix(f"{request.operation_id}:action:")
+                    for value in operation.pending_actions
+                )
+                if operation is not None
+                else (),
             ),
             edge,
             operation,
