@@ -1,0 +1,27 @@
+{
+  "isDraft": false,
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "ReadyForReviewEvent",
+        "createdAt": "2026-11-30T16:51:38Z"
+      },
+      {
+        "__typename": "ConvertToDraftEvent",
+        "createdAt": "2026-11-30T16:57:39Z"
+      },
+      {
+        "__typename": "ReadyForReviewEvent",
+        "createdAt": "2026-12-08T04:46:16Z"
+      },
+      {
+        "__typename": "ConvertToDraftEvent",
+        "createdAt": "2026-12-08T04:54:16Z"
+      },
+      {
+        "__typename": "ReadyForReviewEvent",
+        "createdAt": "2026-12-08T05:56:42Z"
+      }
+    ]
+  }
+}

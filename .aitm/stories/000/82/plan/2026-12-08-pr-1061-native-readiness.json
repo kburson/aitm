@@ -1,0 +1,11 @@
+{
+  "isDraft": false,
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "ReadyForReviewEvent",
+        "createdAt": "2026-12-08T06:20:29Z"
+      }
+    ]
+  }
+}

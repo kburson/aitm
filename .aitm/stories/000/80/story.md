@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 80
 title: "[Core C79] Test and Review exit composites with atomic signoff"
 kind: "story"
-state: dev
+state: done
 issue: "https://github.com/kburson/aitm/issues/80"
 parent: 484
 children: []
 blocking: [61, 62, 65, 66, 81, 82, 238, 239, 510]
 blocked-by: [42, 45, 46, 49, 63, 79, 497, 503, 506, 507]
 created: "2026-11-09T13:42:11Z"
-updated: "2026-11-30T16:58:29.372Z"
+updated: "2026-12-08T06:02:19Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -101,3 +101,7 @@ New dependent leaves [C85 / #238](../../002/238/story.md), [C86 / #239](../../00
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **40** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #484 with scope entry **C79**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP15 delivery
+
+[Linked PR #630](https://github.com/kburson/aitm/pull/630) · [Delivery receipt](plan/2026-12-08-pr-630-current-base-delivery.json) · [Agent Cost](retro/2026-12-08-80-agent-cost.md).

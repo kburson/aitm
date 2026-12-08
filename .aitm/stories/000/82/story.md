@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 82
 title: "[Core C75] Plan-entry graduation and provenance reconciliation"
 kind: "story"
-state: ready-for-plan
+state: done
 issue: "https://github.com/kburson/aitm/issues/82"
 parent: 484
 children: []
 blocking: [66, 69, 235]
 blocked-by: [26, 27, 37, 40, 58, 64, 75, 79, 80]
 created: "2026-11-09T13:42:14Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-08T06:26:15Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -99,3 +99,7 @@ New dependent leaves [C82 / #235](../../002/235/story.md).
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **50** · **P1/S** · **3.5 agent-hours**. Design accepted for this manual workflow through issue #484 with scope entry **C75**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP15 delivery
+
+[Linked PR #1061](https://github.com/kburson/aitm/pull/1061) · [Delivery receipt](plan/2026-12-08-pr-1061-delivery.json) · [Agent Cost](retro/2026-12-08-82-agent-cost.md).
