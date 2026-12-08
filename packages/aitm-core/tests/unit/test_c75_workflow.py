@@ -261,3 +261,24 @@ def test_identity_source_check_rejects_parent_drift_before_dispatch(parent_store
     with pytest.raises(IdentityConflict, match="accepted parent plan"):
         authority.dispatch_or_observe(reservation)
     assert repo.tip() == before
+
+
+def test_plan_entry_acceptance_requires_the_child_story_in_the_pin(parent_store):
+    repo, parent, policy, expected, cli, _other, service = parent_store
+    issued = cli(str(parent), "--entry", "first", "--expected-plan", expected)
+    graph = read_graph(repo, repo.tip())
+    child = graph.stories[issued["issue"]]
+    store = backend(repo, service.installation.store)
+    context = ReviewContext(
+        store,
+        repo.tip(),
+        OWNER,
+        policy.source.digest,
+        "fixture",
+        STAMP,
+        lambda *_: pytest.fail("Applicability inspection must be read-only"),
+    )
+    missing = DocumentInput(987, ".aitm/stories/009/987/plan/plan.md", "plan", b"")
+    decision = installed_plan_entry_applicability(context, child.graduation, missing)
+    assert decision.status == "unavailable"
+    assert decision.reason == "child story is unavailable"
