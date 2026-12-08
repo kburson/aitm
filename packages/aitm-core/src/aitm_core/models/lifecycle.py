@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.events import EventActor
+from aitm_core.models.plan_entry import PlanEntrySource
 
 Text = Annotated[str, Field(min_length=1)]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -67,6 +68,12 @@ class Graduation(LifecycleFact):
     source_intent: Text | None = None
     initial_state: WorkflowObservation
     delivery_target: DeliveryTarget | None = None
+
+
+class PlanEntryReconciled(LifecycleFact):
+    previous: PlanEntrySource
+    current: PlanEntrySource
+    dependencies: tuple[Positive, ...]
 
 
 class KindSplit(LifecycleFact):
@@ -190,6 +197,8 @@ class LifecycleState(LifecycleFact):
     jit: JitEvidence | None = None
     deliverables: dict[str, Deliverable] = Field(default_factory=dict)
     signoffs: tuple[Signoff, ...] = ()
+
+    plan_entry_reconciliations: tuple[PlanEntryReconciled, ...] = ()
 
     @property
     def state_history(self) -> tuple[WorkflowObservation, ...]:
