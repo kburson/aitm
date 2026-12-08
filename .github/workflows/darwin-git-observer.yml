@@ -50,6 +50,25 @@ jobs:
             | tee "$receipts/g02.log"
           jq -e '.status == "observed" and (.starts | length) > 0' \
             < <(tail -n 1 "$receipts/g02.log")
+      - name: Measure the optional G05 Usage pinned-input witness
+        if: ${{ !inputs.qualification }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$DARWIN_GIT_PAYLOAD"
+          receipts="$RUNNER_TEMP/darwin-git"
+          node=packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_native_pinned_git_reads_exact_bytes
+          node_digest="$(printf '%s' "$node" | shasum -a 256 | cut -d ' ' -f 1)"
+          uv sync --locked --project packages/aitm-usage
+          packages/aitm-usage/.venv/bin/python -m tools.ci.macos_git_observer \
+            --source "$GITHUB_SHA" --witness G05 --max-git-starts 9 \
+            --git-image "$payload" --git-image /usr/bin/git \
+            -- -q --rootdir . "$node" | tee "$receipts/G05.log"
+          jq -e --arg source "$GITHUB_SHA" --arg payload "$payload" --arg node "$node_digest" \
+            '.status == "observed" and .source.commit == $source and .witness == "G05" and
+             (.starts | length) == 5 and
+             all(.starts[]; .executable == $payload and .phase == "call" and .node == $node)' \
+            < <(tail -n 1 "$receipts/G05.log")
       - name: Complete required macOS file transport and hook witnesses
         if: inputs.qualification
         shell: bash
