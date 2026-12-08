@@ -1,10 +1,26 @@
 {
   "base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
-  "candidate": "6cb381a997cfe07966875f33518b7b7e68503b54",
-  "composition_tree": "c0ddd57ec92ddb483a0f55c37739254f28e55d43",
+  "candidate": "512aa34ef02d682cf048de20dac119f1b6b37a15",
+  "composition_tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
   "core": {
     "status": "pass",
-    "summary": "3212 passed, 1 skipped in 246.91s (0:04:06)"
+    "summary": "3225 passed, 1 skipped",
+    "observed": {
+      "schema": "aitm.local-composition-verification/v1",
+      "story": 508,
+      "commit": "512aa34ef02d682cf048de20dac119f1b6b37a15",
+      "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+      "execution_base": "726e2a716220adb633b6d5104cb6a483ee349941",
+      "source_basis": "The worktree contained the candidate diff when pytest started. The same candidate bytes were staged and committed while the run continued. No source or test edits occurred after pytest started. Tracked worktree was clean at verification readback.",
+      "scope": "full Core tests",
+      "command": "PYTHONPATH=\"$PWD\" uv run --frozen --package aitm-core pytest -q -c packages/aitm-core/pyproject.toml --rootdir . packages/aitm-core/tests",
+      "exit_status": 0,
+      "passed": 3225,
+      "failed": 0,
+      "skipped": 1,
+      "elapsed_seconds": 264.55,
+      "terminal_output": "3225 passed, 1 skipped in 264.55s (0:04:24)"
+    }
   },
   "scope": "Core full local suite"
 }

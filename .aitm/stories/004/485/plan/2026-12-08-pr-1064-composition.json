@@ -1,7 +1,7 @@
 {
   "verified_trunk_base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
-  "integration_head": "b28309b944b68593af18376e34e746268d94a8fc",
-  "composed_tree": "c0ddd57ec92ddb483a0f55c37739254f28e55d43",
+  "integration_head": "c63d2e83f764034e30c86c766da9fdbf845a3689",
+  "composed_tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
   "children": [
     {
       "parents": [
@@ -69,5 +69,15 @@
       "pr": 1070,
       "native": "OPEN//In review"
     }
-  ]
+  ],
+  "correction": {
+    "parents": [
+      "b28309b944b68593af18376e34e746268d94a8fc",
+      "512aa34ef02d682cf048de20dac119f1b6b37a15"
+    ],
+    "sha": "c63d2e83f764034e30c86c766da9fdbf845a3689",
+    "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+    "issue": 508,
+    "pr": 1071
+  }
 }
