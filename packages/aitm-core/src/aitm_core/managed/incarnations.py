@@ -277,6 +277,7 @@ def validate_managed_record(
 class _View:
     snapshot: Snapshot
     policy: str
+    workflow_digest: str | None = None
 
 
 class ManagedAuthority:
@@ -306,7 +307,9 @@ class ManagedAuthority:
         ):
             raise ManagedConflict("Verified shared resource authority is unavailable.")
         return _View(
-            self.repo.read_tree(shared.valid_tip), prepared.policy.source.digest
+            self.repo.read_tree(shared.valid_tip),
+            prepared.policy.source.digest,
+            prepared.policy.workflow.digest,
         )
 
     def _read(self, view: _View, key: ResourceKey) -> IncarnationRecord | None:
@@ -562,8 +565,11 @@ class ManagedAuthority:
         send: Callable[[Incarnation, EffectClaim], T],
         *,
         preconditions: tuple[ReadExpectation, ...] = (),
+        workflow_digest: str | None = None,
     ) -> T | None:
         view = self._view()
+        if workflow_digest is not None and view.workflow_digest != workflow_digest:
+            raise ManagedConflict("The committed provisioning workflow changed.")
         current = self._require(view, key, custody, "dispatch")
         claim = getattr(current, effect)
         if custody.kind == "terminal" or claim is None or claim.policy != view.policy:
@@ -579,6 +585,30 @@ class ManagedAuthority:
             **{effect: sent},
         )
         if newly_published:
+            if workflow_digest is not None:
+                published = self._view()
+                retained = self._require(published, key, custody, "dispatch")
+                bodies = self.repo.read_blobs(
+                    published.snapshot.tree, tuple(pin.path for pin in preconditions)
+                )
+                if (
+                    published.workflow_digest != workflow_digest
+                    or published.policy != view.policy
+                    or retained.incarnation != current.incarnation
+                    or getattr(retained, effect) != sent
+                    or any(
+                        (
+                            sha256(raw).hexdigest()
+                            if (raw := bodies[pin.path]) is not None
+                            else None
+                        )
+                        != pin.digest
+                        for pin in preconditions
+                    )
+                ):
+                    raise ManagedConflict(
+                        "Published dispatch requires reconciliation after scope drift."
+                    )
             return send(current.incarnation, sent)
         return None
 

@@ -67,6 +67,7 @@ class ProvisionRequest:
     parent_key: ResourceKey | None = None
     preparation: PreparationIntent | None = None
     preconditions: tuple[ReadExpectation, ...] = ()
+    workflow_digest: str | None = None
 
 
 class ProvisionQualification(OperationFact):
@@ -173,6 +174,7 @@ class _Scope:
     view: _View
     pins: tuple[ReadExpectation, ...]
     parent: ResourceKey | None
+    reuse: bool = False
 
 
 class _Refusal(ValueError):
@@ -254,6 +256,11 @@ class ProvisioningService:
         incarnation = request.incarnation
         view = self.managed._view()
         if (
+            request.workflow_digest is not None
+            and view.workflow_digest != request.workflow_digest
+        ):
+            raise ManagedConflict("The committed provisioning workflow changed.")
+        if (
             incarnation.key.repository != self.managed.installation.code_repository
             or request.custody.kind == "terminal"
             or self.authorize(request, view.snapshot, view.policy) is not True
@@ -316,7 +323,7 @@ class ProvisioningService:
 
         store = backend(self.managed.repo, self.managed.installation.store)
         own = self.managed._read(view, incarnation.key)
-        parent_reads, _ = pin_target_parent(
+        parent_reads, integration_source = pin_target_parent(
             store,
             view.snapshot,
             view.policy,
@@ -329,11 +336,19 @@ class ProvisioningService:
         )
         pins.extend((*parent_reads, *request.preconditions))
         intent = request.preparation
+        reuse = False
         if intent is not None:
-            self._check_preparation(request, intent, view, story)
+            reuse = self._check_preparation(
+                request,
+                intent,
+                view,
+                story,
+                integration_source is not None
+                and not integration_source.requires_absence,
+            )
             pins.extend((*intent.reads, intent.retained_read))
         self._check_pins(view, tuple(pins))
-        return _Scope(view, tuple(dict.fromkeys(pins)), parent_key)
+        return _Scope(view, tuple(dict.fromkeys(pins)), parent_key, reuse)
 
     def _check_preparation(
         self,
@@ -341,7 +356,8 @@ class ProvisioningService:
         intent: PreparationIntent,
         view: _View,
         story: LifecycleState,
-    ) -> None:
+        existing_integration: bool,
+    ) -> bool:
         resource = request.incarnation
         scope = intent.scope
         if (
@@ -364,7 +380,9 @@ class ProvisioningService:
             or scope.target != resource.target
             or scope.branch != resource.source.ref
             or scope.source is None
-            or scope.source.commit != resource.source_head
+            or (
+                scope.source.commit != resource.source_head and not existing_integration
+            )
             or self.managed.repo.commit_tree_oid(scope.source.commit)
             != scope.source.tree
             or not any(
@@ -376,6 +394,7 @@ class ProvisioningService:
             raise _Refusal(
                 "The retained transition preparation names different coordinates."
             )
+        return scope.source.commit != resource.source_head
 
     def _check_pins(self, view: _View, pins: tuple[ReadExpectation, ...]) -> None:
         blobs = self.managed.repo.read_blobs(
@@ -664,7 +683,12 @@ class ProvisioningService:
                     self.host.send_draft(incarnation, claim, branch)
 
             self.managed.dispatch(
-                key, custody, effect, send, preconditions=tuple(dict.fromkeys(pins))
+                key,
+                custody,
+                effect,
+                send,
+                preconditions=tuple(dict.fromkeys(pins)),
+                workflow_digest=request.workflow_digest,
             )
 
         view = self.managed._view()
@@ -727,12 +751,98 @@ class ProvisioningService:
         )
         return actual
 
+    def _reuse(self, request: ProvisionRequest, scope: _Scope) -> ProvisionResult:
+        """Read an integration branch's current head without changing creation proof."""
+        resource = request.incarnation
+        current = self.managed._require(
+            scope.view, resource.key, request.custody, "reconcile"
+        )
+        if current.incarnation != resource or current.retirement.fence is not None:
+            raise ManagedConflict(
+                "The original integration reservation has changed or is retiring."
+            )
+        branch = self._retained_readback(scope.view, current, "branch")
+        draft = self._retained_readback(scope.view, current, "draft")
+        qualification = self.host.qualify(resource, scope.view.policy)
+        if (
+            not isinstance(qualification, ProvisionQualification)
+            or qualification.repository != resource.key.repository
+            or qualification.policy != scope.view.policy
+            or not qualification.evidence
+        ):
+            raise _Unsupported(
+                "The host has no current scoped provisioning qualification."
+            )
+        path = _ProvisionIntent(incarnation=resource, qualification=qualification).path
+        raw = self._blob(scope.view, path)
+        if raw is None:
+            raise ManagedConflict(
+                "The original integration provisioning intent is unavailable."
+            )
+        original = _ProvisionIntent.model_validate_json(raw)
+        if (
+            original.path != path
+            or original.incarnation != resource
+            or original.qualification.policy != qualification.policy
+            or original.qualification.mode != qualification.mode
+            or not original.qualification.evidence
+            or (
+                request.bootstrap is not None
+                and (
+                    original.bootstrap is None
+                    or original.bootstrap.commit != request.bootstrap
+                )
+            )
+        ):
+            raise ManagedConflict(
+                "The retained integration provenance differs from current authority."
+            )
+
+        assert (
+            request.preparation is not None
+            and request.preparation.scope.source is not None
+        )
+        if self.retirement is None:
+            raise ManagedConflict(
+                "Current integration branch attribution is unavailable."
+            )
+        share = ParentResource(
+            source=resource.source,
+            incarnation=resource.identity,
+            head=request.preparation.scope.source.commit,
+        )
+        live, retained = self.retirement._checked_parent(resource.key, share)
+        if (
+            live != scope.view
+            or retained != current
+            or not _same_observed_effect(
+                self.host.observe(resource, current.draft), draft
+            )
+        ):
+            raise ManagedConflict(
+                "The integration branch or draft is no longer current."
+            )
+        self._parent(request, scope, admit=False)
+        if self._scope(request) != scope:
+            raise ManagedConflict(
+                "Integration pickup authority changed during observation."
+            )
+        return ProvisionResult(
+            "verified",
+            branch=branch,
+            draft=draft,
+            bootstrap=original.bootstrap,
+            provenance=path,
+        )
+
     def provision(self, request: ProvisionRequest) -> ProvisionResult:
         """Return readiness only after exact branch and draft readback and repin."""
         branch = None
         try:
             scope = self._scope(request)
             self._check_target(request.incarnation)
+            if scope.reuse:
+                return self._reuse(request, scope)
             intent = self._intent(request, scope)
             self._parent(request, scope, admit=True)
             scope = self._scope(request)
