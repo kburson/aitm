@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 508
 title: "[Core C96] Provision an integration resource in Plan"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1070"
 issue: "https://github.com/kburson/aitm/issues/508"
 parent: 485
 children: []
 blocking: [240, 486, 489, 490, 513]
 blocked-by: [63, 237, 502]
 created: "2026-11-27T04:49:13Z"
-updated: "2026-12-08T17:22:39Z"
+updated: "2026-12-08T17:40:56Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -78,3 +79,7 @@ Parent: #485. Core coordination: #2. State: Ready for Planning.
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-aggregate-correction-review-admission.md) · [Native readback](plan/2026-12-08-aggregate-correction-review-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-508-delivery.md) · [Agent Cost](retro/2026-12-08-508-agent-cost.md).
