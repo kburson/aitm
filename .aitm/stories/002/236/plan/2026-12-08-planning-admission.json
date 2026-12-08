@@ -1,0 +1,37 @@
+{
+  "issue": 236,
+  "project": 24,
+  "before": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhH31mw",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Ready for Planning",
+        "optionId": "08afe404"
+      }
+    },
+    "state": "OPEN"
+  },
+  "after": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhH31mw",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Planning",
+        "optionId": "658d1445"
+      }
+    },
+    "state": "OPEN"
+  },
+  "mutation": {
+    "request_at": "2026-12-08T14:48:09Z",
+    "response_at": "2026-12-08T14:48:09Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T14:48:10Z"
+  }
+}
