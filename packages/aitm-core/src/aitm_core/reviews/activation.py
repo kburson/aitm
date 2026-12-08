@@ -7,6 +7,10 @@ from uuid import uuid4
 
 from aitm_core.config import PolicySnapshot
 from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.machine.completion_guards import (
+    candidate_admission_matches,
+    prior_review_entry,
+)
 from aitm_core.machine.guards import GuardCall
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
@@ -20,7 +24,12 @@ from aitm_core.models.attempts import (
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventActor
-from aitm_core.models.evidence import ReviewActivated, ReviewInvalidated, ReviewRecorded
+from aitm_core.models.evidence import (
+    CandidateAdmissionEvidence,
+    ReviewActivated,
+    ReviewInvalidated,
+    ReviewRecorded,
+)
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import (
     AuthorityOrigin,
@@ -65,7 +74,11 @@ from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.workspace import Workspace
 from aitm_core.verification.capture import manifest_applicable
-from aitm_core.verification.guards import VerificationBasis, candidate_guard
+from aitm_core.verification.guards import (
+    VerificationBasis,
+    candidate_guard,
+    latest_managed_pre_push,
+)
 from aitm_core.verification.receipts import read_retained_capture
 
 
@@ -284,7 +297,9 @@ def _executions(view: _View, generation: int, source: CodeReviewSource):
 
 
 def _capture(view: _View, source: CodeReviewSource) -> tuple[ExecutionRecorded, bytes]:
-    for execution in _executions(view, view.attempt.generation, source):
+    latest = latest_managed_pre_push(view.attempt)
+    execution = next(_executions(view, view.attempt.generation, source), None)
+    if execution is not None and execution == latest:
         raw = read_retained_capture(
             view.repo, execution, story=view.story, policy=view.policy.source.digest
         )
@@ -517,7 +532,7 @@ def _independent(view, record, holder, mapping):
 
 def _qualify_retained(
     view: _View, identity: str, basis: VerificationBasis, source: CodeReviewSource
-) -> tuple[ReviewRecorded, tuple[str, ...]]:
+) -> tuple[ReviewRecorded, tuple[str, ...], CandidateAdmissionEvidence | None]:
     _, capsule = view.capsules[identity]
     recorded = view.evidence.reviews[identity]
     record = SourceReviewRecord.model_validate_json(capsule.record)
@@ -530,6 +545,32 @@ def _qualify_retained(
         )
     current_execution, raw_capture = _capture(view, source)
     generation = view.attempt.generation
+    predecessor = prior_review_entry(view)
+    admission = (
+        predecessor.payload.candidate_admission if predecessor is not None else None
+    )
+    if predecessor is not None and (
+        not candidate_admission_matches(
+            predecessor.payload,
+            source,
+            attempt=view.attempt.started.attempt,
+            generation=generation,
+            candidate=basis.candidate,
+        )
+        or (
+            admission is not None
+            and (
+                basis.hosted is None
+                or (admission.pull_request, admission.hosted_tested)
+                != (basis.hosted.pull_request, basis.hosted.tested)
+                or (admission.execution_id, admission.execution_proof)
+                != (current_execution.execution_id, current_execution.proof)
+            )
+        )
+    ):
+        raise ReviewUnavailable(
+            "The exact candidate has changed since Review admission."
+        )
     recovery = None
     if recorded.generation != generation:
         original = CaptureManifest.model_validate_json(capsule.source_bytes)
@@ -601,9 +642,8 @@ def _qualify_retained(
     if guard.status != "pass":
         raise ReviewUnavailable(guard.reason or guard.code)
     assert current_execution.proof is not None
-    return recorded, tuple(
-        dict.fromkeys((*recorded.proof_refs, current_execution.proof))
-    )
+    proofs = tuple(dict.fromkeys((*recorded.proof_refs, current_execution.proof)))
+    return recorded, proofs, admission
 
 
 def _clock_rows(view: _View, fact: ReviewActivated, target: str):
@@ -743,13 +783,14 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
             )
         if preferred is not None and preferred != identity:
             continue
-        recorded, proofs = _qualify_retained(view, identity, basis, source)
+        recorded, proofs, admission = _qualify_retained(view, identity, basis, source)
         generation = view.attempt.generation
         active = ReviewActivated(
             review_id=identity,
             attempt=recorded.attempt,
             generation=generation,
             activation_capture=source.input_manifest,
+            candidate_admission=admission,
             reviewed_generation=recorded.generation
             if recorded.generation != generation
             else None,
@@ -767,7 +808,7 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
                     source,
                 ) and _qualify_retained(
                     view, identity, latest_basis, latest_source
-                ) == (recorded, proofs)
+                ) == (recorded, proofs, admission)
             except (ReviewUnavailable, SourceReviewRefusal):
                 return False
 

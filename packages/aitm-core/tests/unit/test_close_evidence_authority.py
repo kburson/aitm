@@ -7,6 +7,7 @@ import pytest
 from aitm_core import evidence
 from aitm_core.delivery.proofs import RevisionMapping, VerifiedDeliveryProof
 from aitm_core.delivery.record import _verified_fact
+from aitm_core.machine import completion_guards
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from tests.unit.test_c39 import archive as archive
@@ -24,6 +25,7 @@ def retained_closeout(git_delivery, monkeypatch):
         generation=review.generation,
         policy_digest=review.policy_digest,
         activation_capture=review.activation_capture,
+        candidate_admission=None,
         source=source,
         proof_refs=review.proof_refs,
     )
@@ -117,7 +119,11 @@ def retained_closeout(git_delivery, monkeypatch):
         ),
     )
     monkeypatch.setattr(evidence, "expansion_child", lambda *_: None)
-    monkeypatch.setattr(evidence, "_prior_review_entry", lambda *_: "required-entry")
+    predecessor = SimpleNamespace(
+        envelope=SimpleNamespace(id="required-entry"),
+        payload=SimpleNamespace(candidate_admission=None, source_commits=None),
+    )
+    monkeypatch.setattr(evidence, "prior_review_entry", lambda *_: predecessor)
     monkeypatch.setattr(
         evidence,
         "CaptureManifest",
@@ -181,7 +187,7 @@ def test_closeout_reports_specific_missing_evidence_before_accepting_delivery(
         (active_review,) = view.evidence.effective_reviews.values()
         active_review.activation_capture = "e" * 64
     elif case == "prior review entry missing":
-        monkeypatch.setattr(evidence, "_prior_review_entry", lambda *_: None)
+        monkeypatch.setattr(evidence, "prior_review_entry", lambda *_: None)
     elif case == "old delivery event":
         view.evidence.facts["core.delivery.verified"][0].envelope.sequence = 1
     else:
@@ -222,8 +228,8 @@ def test_prior_review_entry_requires_current_policy_and_actual_review_state(
             }
         },
     )
-    monkeypatch.setattr(evidence, "validate_envelope", lambda _: transition)
-    assert evidence._prior_review_entry(view, 3) is None
+    monkeypatch.setattr(completion_guards, "validate_envelope", lambda _: transition)
+    assert completion_guards.prior_review_entry(view, 3) is None
 
 
 @pytest.mark.parametrize("settled", [True, False])

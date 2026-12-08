@@ -364,7 +364,7 @@ def test_reconciliation_requires_current_independent_pass_to_stop_time(
     elif mode == "missing-capsule":
         view.capsules.clear()
     basis = Mock(return_value=("basis", CODE))
-    qualify = Mock(return_value=(view.evidence.reviews[RECORD_ID], ("proof",)))
+    qualify = Mock(return_value=(view.evidence.reviews[RECORD_ID], ("proof",), None))
     monkeypatch.setattr(review, "_basis", basis)
     monkeypatch.setattr(review, "_qualify_retained", qualify)
     monkeypatch.setattr(review, "_in_review", lambda _: True)
@@ -492,6 +492,7 @@ def test_retained_review_rechecks_capture_and_replacement_authority(
             )
         ),
     )
+    monkeypatch.setattr(review, "prior_review_entry", lambda _: None)
     retained = Mock(return_value=() if mode == "lost-execution" else (execution,))
     monkeypatch.setattr(review, "_executions", retained)
     monkeypatch.setattr(review, "implementation_participants", Mock(return_value=None))
@@ -528,7 +529,10 @@ def test_retained_review_rechecks_capture_and_replacement_authority(
         with pytest.raises(ValueError, match=message):
             review._qualify_retained(view, RECORD_ID, "basis", CODE)
     else:
-        recorded, proofs = review._qualify_retained(view, RECORD_ID, "basis", CODE)
+        recorded, proofs, admission = review._qualify_retained(
+            view, RECORD_ID, "basis", CODE
+        )
+        assert admission is None
         assert recorded == RECORDED
         assert proofs == ("proof", "new-proof")
         retained.assert_called_once_with(view, reviewed_generation, CODE)

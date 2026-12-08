@@ -5,6 +5,7 @@ from hashlib import sha256
 from json import dumps, loads
 
 from aitm_core.events import core_reducers, fold
+from aitm_core.execution.admission import ExecutionRequest
 from aitm_core.models.attempts import (
     AttemptStarted,
     ClockChanged,
@@ -31,6 +32,8 @@ from aitm_core.relationships import EventContext, read_graph
 from aitm_core.reviews.source import ReviewCapsule, capsule_path
 from aitm_core.reviews.topology import IdentityMapping, Participant
 from aitm_core.rules.trips import _append
+from aitm_core.setup.journal import state_directory
+from aitm_core.verification.receipts import VerificationReceipt
 from tests.integration.test_c22 import OWNER, STAMP
 from tests.unit.test_c15 import graduated
 
@@ -69,19 +72,30 @@ def seed_managed_run(repo, binding, source, policy):
         output_roots=(),
         entries=(),
     )
-    qualified = ExecutionRecorded(
+    request = ExecutionRequest(
+        story=16,
         attempt=binding.attempt,
         generation=binding.generation,
-        execution_id="fixture-managed-run",
+        binding=binding.identity,
+        session=binding.session,
         request_id="fixture-request",
         action_key="core.verify.local-pre-push",
         executor="fixture-executor",
+        candidate=ExecutionCandidate(source=source, capture_manifest=manifest.digest),
+    )
+    qualified = ExecutionRecorded(
+        attempt=binding.attempt,
+        generation=binding.generation,
+        execution_id=request.execution_id,
+        request_id=request.request_id,
+        action_key=request.action_key,
+        executor=request.executor,
         authority_store=binding.anchor.store_uuid,
         authority_ref=repo.ref,
         expected_prior_version=snapshot.revision,
         source=binding.source,
         phase="prepared",
-        candidate=ExecutionCandidate(source=source, capture_manifest=manifest.digest),
+        candidate=request.candidate,
     )
     admitted = qualified.model_copy(
         update={"phase": "admitted", "proof": "admission:fixture"}
@@ -93,11 +107,30 @@ def seed_managed_run(repo, binding, source, policy):
             "proof": "dispatch:fixture",
         }
     )
+    receipt = VerificationReceipt(
+        request=request,
+        admission_commit=snapshot.revision,
+        source=source,
+        capture_manifest=manifest.digest,
+        policy_digest=policy.source.digest,
+        environment_identity="b" * 64,
+        environment_inventory="c" * 64,
+        selected_assurance="captured-export",
+        proven_assurance="captured-export",
+        command=("fixture-verification",),
+        result="passed",
+        exit_code=0,
+        stdout_sha256="d" * 64,
+        stderr_sha256="e" * 64,
+    )
+    custody = state_directory(repo) / "verification" / "runs" / request.execution_id
+    custody.mkdir(parents=True)
+    receipt.retain(custody / "receipt.json", manifest)
     finished = started.model_copy(
         update={
             "phase": "finished",
             "outcome": "passed",
-            "proof": f"verification-receipt:{'e' * 64}",
+            "proof": receipt.proof,
         }
     )
     rows = [
@@ -117,8 +150,48 @@ def seed_managed_run(repo, binding, source, policy):
     return manifest, finished
 
 
+def superseding_managed_run(execution):
+    prepared = execution.model_copy(
+        update={
+            "execution_id": "superseding-verification",
+            "request_id": "superseding-request",
+            "phase": "prepared",
+            "outcome": None,
+            "admission_commit": None,
+            "proof": None,
+        }
+    )
+    admitted = prepared.model_copy(
+        update={"phase": "admitted", "proof": "new-admission"}
+    )
+    started = admitted.model_copy(
+        update={
+            "phase": "started",
+            "admission_commit": execution.admission_commit,
+            "proof": "new-dispatch",
+        }
+    )
+    failed = started.model_copy(
+        update={
+            "phase": "finished",
+            "outcome": "failed",
+            "proof": "new-failed-proof",
+        }
+    )
+    return prepared, admitted, started, failed
+
+
 def seed_activated_review(
-    repo, binding, policy, manifest, execution, target, previous, *, findings=()
+    repo,
+    binding,
+    policy,
+    manifest,
+    execution,
+    target,
+    previous,
+    *,
+    findings=(),
+    candidate_admission=None,
 ):
     snapshot = repo.tip()
     graph = read_graph(repo, snapshot)
@@ -188,6 +261,7 @@ def seed_activated_review(
         source=source,
         review_id="pass",
         activation_capture=manifest.digest,
+        candidate_admission=candidate_admission,
         policy_digest=policy.source.digest,
         proof_refs=recognized.proof_refs,
         reason="fixture qualified",

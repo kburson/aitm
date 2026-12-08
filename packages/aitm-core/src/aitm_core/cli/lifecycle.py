@@ -18,11 +18,12 @@ from aitm_core.machine.transitions import (
     preflight_transition,
     transition,
 )
-from aitm_core.models.attempts import BindingPurpose
+from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import EventActor
 from aitm_core.models.operations import AuthorityOrigin, WriteAuthorization
+from aitm_core.models.verification import CaptureManifest
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -36,7 +37,12 @@ from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.sync import PathSelection, sync
 from aitm_core.store.workspace import BindingConflict, Workspace
-from aitm_core.verification.capture import CaptureUnavailable, _source
+from aitm_core.verification.capture import (
+    CaptureUnavailable,
+    _source,
+    manifest_applicable,
+)
+from aitm_core.verification.receipts import read_retained_capture
 
 CORE_GUARDS = (
     "core.story.identity-recorded",
@@ -134,6 +140,28 @@ def _run(route, args, identity, ports):
                 # The attempt preflight still runs before the rework guard refuses.
                 pass
 
+    captured: dict[str, ExecutionRecorded] = {}
+
+    def capture_current(execution, current):
+        if (execution.authority_store, execution.authority_ref) != (
+            current.anchor.store_uuid,
+            workspace.repo.ref,
+        ):
+            return False
+        raw = read_retained_capture(
+            workspace.repo, execution, story=scope.story, policy=policy.source.digest
+        )
+        return raw is not None and manifest_applicable(
+            installation, current, policy, CaptureManifest.model_validate_json(raw)
+        )
+
+    def managed_capture(execution):
+        with workspace.lock():
+            if not capture_current(execution, binding()):
+                return False
+            captured[execution.execution_id] = execution
+            return True
+
     def apply(operation, expected):
         with workspace.lock():
             current = binding()
@@ -177,6 +205,13 @@ def _run(route, args, identity, ports):
                             "Pinned candidate source changed before mutation."
                         )
 
+                if evidence.ok and evidence.candidate_admission is not None:
+                    execution = captured.get(evidence.candidate_admission.execution_id)
+                    if execution is None or not capture_current(execution, current):
+                        raise BindingConflict(
+                            "Pinned managed verification capture changed before mutation."
+                        )
+
             def authorize(candidate, change):
                 return WriteAuthorization(
                     allowed=candidate == owner and change == operation.change,
@@ -212,7 +247,7 @@ def _run(route, args, identity, ports):
             return evaluate_source_exit(call, workspace.repo, lease, current_source)
 
     kind_guard, exit_guard = ports.workflow_guard_ports(
-        lease.source, ordinary_source=ordinary_source
+        lease.source, ordinary_source=ordinary_source, managed_capture=managed_capture
     )
 
     def guard(call):
