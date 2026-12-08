@@ -6,7 +6,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from uuid import UUID
 
 import pytest
@@ -426,3 +426,198 @@ def test_native_runner_maps_process_launch_refusal(monkeypatch):
             effort_capture.DescendantState.NOT_STARTED,
         )
     )
+
+
+@pytest.mark.parametrize(
+    "status_body,state,returncode,wanted",
+    [
+        (
+            b'{"loggedIn":true,"apiProvider":"firstParty","authMethod":"claude.ai","subscriptionType":"pro","email":"private-canary"}',
+            "exited",
+            0,
+            True,
+        ),
+        (
+            b'{"loggedIn":false,"apiProvider":"firstParty","authMethod":"claude.ai","subscriptionType":"pro"}',
+            "exited",
+            0,
+            False,
+        ),
+        (
+            b'{"loggedIn":true,"apiProvider":"bedrock","authMethod":"claude.ai","subscriptionType":"pro"}',
+            "exited",
+            0,
+            False,
+        ),
+        (
+            b'{"loggedIn":true,"apiProvider":"firstParty","authMethod":"claude.ai","subscriptionType":"team"}',
+            "exited",
+            0,
+            False,
+        ),
+        (b"not-json", "exited", 0, False),
+        (b" " * (16 << 10) + b"{}", "exited", 0, False),
+        (b"{}", "timed-out", None, False),
+        (b"{}", "exited", 1, False),
+    ],
+    ids=(
+        "first-party",
+        "logged-out",
+        "cloud",
+        "managed-account",
+        "invalid-json",
+        "oversize",
+        "timeout",
+        "nonzero",
+    ),
+)
+def test_claude_review_preflight_only_passes_allowlisted_evidence(
+    monkeypatch, status_body, state, returncode, wanted
+):
+    from aitm_usage.effort import claude_review
+
+    command = claude_review.claude_review_command(
+        Path("/trusted/claude"), Path("/fixture"), UUID(int=5), "review"
+    )
+    monkeypatch.setattr(
+        claude_review, "_controlled_settings", AsyncMock(return_value=True)
+    )
+    seen = []
+
+    class Process:
+        async def run(self, current, limits):
+            if not seen:
+                assert current.argv == (
+                    command.argv[0],
+                    "--setting-sources",
+                    "",
+                    "auth",
+                    "status",
+                    "--json",
+                )
+                assert current.cwd == command.cwd
+                assert current.inherit_env == command.inherit_env == frozenset({"USER"})
+                status = effort_capture.ProcessStatus(
+                    effort_capture.ProcessState(state),
+                    returncode,
+                    effort_capture.DescendantState.UNKNOWN,
+                )
+                seen.append(current)
+                return effort_capture.CapturedStreams(status, status_body)
+            assert current == command
+            seen.append(current)
+            return effort_capture.CapturedStreams(
+                effort_capture.ProcessStatus(
+                    effort_capture.ProcessState.EXITED,
+                    0,
+                    effort_capture.DescendantState.UNKNOWN,
+                ),
+                b'{"terminal":"completed","tokens":2}',
+            )
+
+    class Adapter(FixtureAdapter):
+        def observe(self, event):
+            assert event.first_party_claude_session == (
+                str(UUID(int=5)) if wanted else None
+            )
+            assert b"private-canary" not in event.stdout
+            return super().observe(event)
+
+    result = asyncio.run(
+        effort_capture.capture(
+            Adapter(),
+            enrollment=replace(ENROLLMENT, role=Role.REVIEWER),
+            command=command,
+            process=Process(),
+        )
+    )
+    assert result.observation.receipt.tokens.total_tokens == 2
+    assert len(seen) == 2
+
+
+@pytest.mark.parametrize(
+    "override", ["endpoint", "settings", "unknown-settings", "other-role"]
+)
+def test_claude_review_prefers_unpriced_capture_for_uncontrolled_launch(
+    monkeypatch, override
+):
+    from aitm_usage.effort import claude_review
+
+    command = claude_review.claude_review_command(
+        Path("/trusted/claude"), Path("/fixture"), UUID(int=5), "review"
+    )
+    monkeypatch.setattr(
+        claude_review,
+        "_controlled_settings",
+        AsyncMock(return_value=override != "unknown-settings"),
+    )
+    enrollment = replace(ENROLLMENT, role=Role.REVIEWER)
+    if override == "endpoint":
+        command = replace(command, inherit_env=frozenset({"ANTHROPIC_BASE_URL"}))
+    if override == "settings":
+        command = replace(
+            command,
+            argv=(*command.argv[:-2], "--settings", '{"env":{}}', *command.argv[-2:]),
+        )
+    if override == "other-role":
+        enrollment = ENROLLMENT
+
+    class Process:
+        async def run(self, current, limits):
+            assert current == command
+            return effort_capture.CapturedStreams(
+                effort_capture.ProcessStatus(
+                    effort_capture.ProcessState.EXITED,
+                    0,
+                    effort_capture.DescendantState.UNKNOWN,
+                ),
+                b'{"terminal":"completed","tokens":2}',
+            )
+
+    class Adapter(FixtureAdapter):
+        def observe(self, event):
+            assert event.first_party_claude_session is None
+            return super().observe(event)
+
+    assert (
+        asyncio.run(
+            effort_capture.capture(
+                Adapter(),
+                enrollment=enrollment,
+                command=command,
+                process=Process(),
+            )
+        ).observation.receipt.tokens.total_tokens
+        == 2
+    )
+
+
+@pytest.mark.parametrize(
+    ("platform_name", "managed", "probe", "expected"),
+    [
+        ("linux", False, b"", False),
+        ("darwin", True, b"", False),
+        ("darwin", False, b"Enrolled via DEP: No\nMDM enrollment: Yes\n", False),
+        ("darwin", False, b"Enrolled via DEP: No\nMDM enrollment: No\n", True),
+    ],
+    ids=("unsupported-os", "managed-file", "mdm-enrolled", "unmanaged"),
+)
+def test_claude_review_excludes_unknown_or_managed_macos_settings(
+    monkeypatch, platform_name, managed, probe, expected
+):
+    from aitm_usage.effort import claude_review
+
+    monkeypatch.setattr(claude_review.sys, "platform", platform_name)
+    monkeypatch.setattr(claude_review, "_absent", lambda _: not managed)
+    captured = effort_capture.CapturedStreams(
+        effort_capture.ProcessStatus(
+            effort_capture.ProcessState.EXITED,
+            0,
+            effort_capture.DescendantState.UNKNOWN,
+        ),
+        probe,
+    )
+    run = AsyncMock(return_value=captured)
+    monkeypatch.setattr(claude_review.NativeProcessCapture, "run", run)
+    assert asyncio.run(claude_review._controlled_settings(Path("/fixture"))) is expected
+    assert run.called is (platform_name == "darwin" and not managed)

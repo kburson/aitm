@@ -447,8 +447,7 @@ def _validated_batch(
             raise PublicationHold("Invalid publication entry")
         payload = _decode_receipt(entry.data)
         if (
-            payload["schema"] != "aitm.session-turn/v1"
-            or payload["project"] != str(project_id)
+            payload["project"] != str(project_id)
             or payload["story"] != entry.story
             or payload["identity"] != entry.identity
             or payload["revision"] != entry.revision

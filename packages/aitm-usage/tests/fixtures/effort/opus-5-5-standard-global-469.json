@@ -1,0 +1,188 @@
+{
+  "captured_source_sha256": "56e0725c185e007bab3af698a4fed96987ecadfbf556f4074be9a65ef54db6eb",
+  "first_party_controlled_print": true,
+  "reconstructed_stream": [
+    {
+      "claude_code_version": "2.1.331",
+      "session_id": "00000000-0000-0000-0000-000000001252",
+      "subtype": "init",
+      "type": "system"
+    },
+    {
+      "message": {
+        "id": "fixture-opus-message"
+      },
+      "parent_tool_use_id": null,
+      "request_id": "fixture-opus-request",
+      "session_id": "00000000-0000-0000-0000-000000001252",
+      "type": "assistant",
+      "uuid": "00000000-0000-0000-0000-000000001263"
+    },
+    {
+      "is_error": false,
+      "model_usage_since_last_result": {
+        "claude-opus-5-5": {
+          "cacheCreationEphemeral1hInputTokens": 2581,
+          "cacheCreationEphemeral5mInputTokens": 0,
+          "cacheCreationInputTokens": 2581,
+          "cacheReadInputTokens": 649,
+          "inputTokens": 2,
+          "outputTokens": 472,
+          "thinkingTokens": 291
+        }
+      },
+      "session_id": "00000000-0000-0000-0000-000000001252",
+      "terminal_reason": "completed",
+      "type": "result"
+    }
+  ],
+  "sanitized_source_sha256": "8132a993fd79155b827488cc04f896a2bf663a4d264428a29ab33a3db2e215e7",
+  "transcript": [
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": null,
+      "promptId": "00000000-0000-0000-0000-000000001253",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T00:05:00Z",
+      "turnPromptId": "00000000-0000-0000-0000-000000001253",
+      "type": "user",
+      "uuid": "00000000-0000-0000-0000-00000000125c",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-00000000125c",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-00000000125d",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-00000000125d",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-00000000125e",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-00000000125e",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-00000000125f",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-00000000125f",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-000000001260",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-000000001260",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-000000001261",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-000000001261",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-000000001262",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "message": {
+        "id": "fixture-opus-message",
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 2581,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 2581,
+          "cache_read_input_tokens": 649,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 472,
+          "output_tokens_details": {
+            "thinking_tokens": 291
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      },
+      "parentUuid": "00000000-0000-0000-0000-000000001262",
+      "requestId": "fixture-opus-request",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "assistant",
+      "uuid": "00000000-0000-0000-0000-000000001263",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "message": {
+        "id": "fixture-opus-message",
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 2581,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 2581,
+          "cache_read_input_tokens": 649,
+          "inference_geo": "global",
+          "input_tokens": 2,
+          "output_tokens": 472,
+          "output_tokens_details": {
+            "thinking_tokens": 291
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      },
+      "parentUuid": "00000000-0000-0000-0000-000000001263",
+      "requestId": "fixture-opus-request",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "assistant",
+      "uuid": "00000000-0000-0000-0000-000000001264",
+      "version": "2.1.331"
+    },
+    {
+      "entrypoint": "sdk-cli",
+      "isSidechain": false,
+      "parentUuid": "00000000-0000-0000-0000-000000001264",
+      "sessionId": "00000000-0000-0000-0000-000000001252",
+      "timestamp": "2026-11-25T01:00:00Z",
+      "type": "attachment",
+      "uuid": "00000000-0000-0000-0000-000000001265",
+      "version": "2.1.331"
+    }
+  ]
+}
