@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS",
+  "model": "grok-4.7-build",
+  "model_calls": 3,
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 101413,
+    "cache_read_input_tokens": 102912,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 16607,
+    "reasoning_tokens": 14931,
+    "total_tokens": 220932
+  },
+  "packet_sha256": "48305c697b919cac1498f6810de81bc5310f07455da80b05be6daa84c3295853",
+  "packet_bytes": 341063,
+  "head": "8e1b97c29b5c2e5eb3d6bb207e6b85c3984845b0",
+  "base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
+  "merge": "4c75bb5d7510aad5150c5d3c7d6029560d241ca4",
+  "tree": "04426bf907ad67e735602698e8dea34ba1913b35",
+  "ordered_parents": [
+    "cb44090915a338f37ed6a7f91197acafaba40c3e",
+    "8e1b97c29b5c2e5eb3d6bb207e6b85c3984845b0"
+  ],
+  "readiness_at": "2026-12-08T17:32:34Z",
+  "started_at": "2026-12-08T17:32:35Z",
+  "returned_at": "2026-12-08T17:34:50Z",
+  "source_review_session": "01a256b6-e451-7e53-b1df-97229dac504a"
+}
