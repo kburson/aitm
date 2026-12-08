@@ -1,0 +1,32 @@
+{
+  "verdict": null,
+  "outcome": "First invocation exhausted its single-turn transport budget while the CLI offloaded parts of the exact diff",
+  "stop_reason": "max_turn_requests",
+  "observed_usage": {
+    "input_tokens": 35460,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 469,
+    "reasoning_tokens": 142,
+    "total_tokens": 44761
+  },
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 35460,
+      "outputTokens": 469,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.026571
+    }
+  },
+  "source_review_session": "01a2569f-0ec6-7020-9282-d664fc3d73c3",
+  "packet_sha256": "b2cd54b7fc0ac600cb68642d60e57fcb24111d11d47e7950f709f560cceffcb6",
+  "packet_bytes": 322266,
+  "started_at": "2026-12-08T17:06:33Z",
+  "base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
+  "head": "c63d2e83f764034e30c86c766da9fdbf845a3689",
+  "merge": "68c88bf3685a5599a854a30745ecd315abed0ba4",
+  "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+  "recovery": "Repeat on unchanged exact candidate with read-only access to the offloaded packet and enough turns to verify the entire delta"
+}
