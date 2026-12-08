@@ -18,4 +18,6 @@ Each host built and installed the dependency-free Python wheel, exercised the in
 
 Hosted Linux and Windows coverage is installed-wheel and fixture coverage. Live provider qualification on those hosts remains a follow-on when the configured provider surfaces can be exercised. Interactive coverage applies to configured routes with exact native authority. Verified billed amounts remain unknown. The release scope is the portable package on trunk. Existing #100 production activation follows its own gates.
 
+Claude Code 2.1.331 headless print, fresh and resumed with exact recovery, is also qualified live on Ubuntu 24.04 aarch64 in Docker. [#466 Linux evidence](../../466/attachments/linux-claude-qualification.md)
+
 The [pilot results](pilot-results.md) record exact rollup parity, zero duplicates, explicit gaps, restart and replay, private raw custody, and observed overhead.
