@@ -1,0 +1,31 @@
+{
+  "tree": "d2db3b2128db563f05540d325c1c7614de53d5d9",
+  "route": "production execution reducer, Dev capture selector, and Review execution iterator",
+  "scope": "Seeded reducer and selector check. Full Review activation and sign-off were not executed.",
+  "observations": [
+    {
+      "newer_B_phase": "prepared",
+      "newer_B_outcome": null,
+      "execution_order": [
+        "A",
+        "B"
+      ],
+      "dev_selector": null,
+      "review_execution_candidates": [
+        "A"
+      ]
+    },
+    {
+      "newer_B_phase": "finished",
+      "newer_B_outcome": "failed",
+      "execution_order": [
+        "A",
+        "B"
+      ],
+      "dev_selector": null,
+      "review_execution_candidates": [
+        "A"
+      ]
+    }
+  ]
+}
