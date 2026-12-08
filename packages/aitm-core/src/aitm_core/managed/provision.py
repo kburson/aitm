@@ -144,6 +144,7 @@ class ProvisionResult:
     provenance: str | None = None
     operation_id: str | None = None
     recovery_ref: str | None = None
+    reads: tuple[ReadExpectation, ...] = ()
 
     @property
     def pull_request(self) -> str | None:
@@ -437,6 +438,7 @@ class ProvisioningService:
             raise ManagedConflict(
                 "The parent lacks verified managed branch provenance."
             )
+        branch = self._retained_readback(scope.view, record, "branch")
         proof = self._retained_readback(scope.view, record, "draft")
         if not _same_observed_effect(
             self.host.observe(record.incarnation, record.draft), proof
@@ -456,6 +458,7 @@ class ProvisioningService:
         if admit:
             self.retirement.admit(scope.parent, head, dependent, request.custody)
         return (
+            _expectation(branch.path, branch.content),
             _expectation(proof.path, proof.content),
             *self.retirement.admission_preconditions(
                 scope.parent, head, dependent, request.custody
@@ -822,17 +825,52 @@ class ProvisioningService:
             raise ManagedConflict(
                 "The integration branch or draft is no longer current."
             )
-        self._parent(request, scope, admit=False)
+        parent_pins = self._parent(request, scope, admit=False)
         if self._scope(request) != scope:
             raise ManagedConflict(
                 "Integration pickup authority changed during observation."
             )
+        return self._verified_proof(
+            scope, current, original, branch, draft, parent_pins
+        )
+
+    def _verified_proof(
+        self,
+        scope: _Scope,
+        current: IncarnationRecord,
+        intent: _ProvisionIntent,
+        branch: ProvisionReadback,
+        draft: ProvisionReadback,
+        parent_pins: tuple[ReadExpectation, ...],
+    ) -> ProvisionResult:
+        successor = current.model_copy(update={"revision": current.revision + 1})
+        ownership = _SourceOwner.from_incarnation(current.incarnation)
+        revision = self._blob(scope.view, current.path)
+        owner = self._blob(scope.view, ownership.path)
+        if revision is None or owner is None:
+            raise ManagedConflict("Verified managed resource authority is unavailable.")
+        reads = tuple(
+            dict.fromkeys(
+                (
+                    *scope.pins,
+                    *parent_pins,
+                    _expectation(current.path, revision),
+                    _expectation(successor.path, None),
+                    _expectation(ownership.path, owner),
+                    _expectation(intent.path, intent.model_dump_json().encode()),
+                    _expectation(branch.path, branch.content),
+                    _expectation(draft.path, draft.content),
+                )
+            )
+        )
+        self._check_pins(scope.view, reads)
         return ProvisionResult(
             "verified",
             branch=branch,
             draft=draft,
-            bootstrap=original.bootstrap,
-            provenance=path,
+            bootstrap=intent.bootstrap,
+            provenance=intent.path,
+            reads=reads,
         )
 
     def provision(self, request: ProvisionRequest) -> ProvisionResult:
@@ -868,7 +906,7 @@ class ProvisioningService:
             draft = self._effect(request, intent, "draft")
             final = self._scope(request)
             self._check_target(request.incarnation)
-            self._parent(request, final, admit=False)
+            parent_pins = self._parent(request, final, admit=False)
             current = self.managed._require(
                 final.view, request.incarnation.key, request.custody, "reconcile"
             )
@@ -881,12 +919,8 @@ class ProvisioningService:
                     raise ManagedConflict(
                         "Provisioning readback changed before pickup."
                     )
-            return ProvisionResult(
-                "verified",
-                branch=branch,
-                draft=draft,
-                bootstrap=intent.bootstrap,
-                provenance=intent.path,
+            return self._verified_proof(
+                final, current, intent, branch, draft, parent_pins
             )
         except ManagedPublicationPending as error:
             return ProvisionResult(
@@ -923,8 +957,8 @@ def preparation_adapter(
         if request is None:
             return None
         result = service.provision(replace(request, preparation=intent))
-        if result.status != "verified":
+        if result.status != "verified" or not result.reads:
             return None
-        return PreparationReceipt(intent.digest, result.evidence)
+        return PreparationReceipt(intent.digest, result.evidence, result.reads)
 
     return prepare

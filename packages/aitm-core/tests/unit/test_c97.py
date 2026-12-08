@@ -654,3 +654,97 @@ def test_unqualified_literal_work_branch_never_publishes_or_dispatches(
     assert result.command.local == LocalOutcome.UNAVAILABLE
     assert result.reason == "qualified-implementation-lease-unavailable"
     assert not effects and not publications
+
+
+@pytest.mark.parametrize("when", ["after-effect", "after-cas-conflict", "unchanged"])
+@pytest.mark.parametrize(
+    ("path", "initially_present"),
+    [
+        (".aitm/managed/" + "1" * 64 + "/revision-8.json", True),
+        (".aitm/managed/" + "1" * 64 + "/revision-9.json", False),
+        (".aitm/managed/" + "2" * 64 + "/revision-5.json", False),
+        (".aitm/stories/000/1/evidence/provisioning/draft.json", True),
+    ],
+)
+def test_managed_preparation_proof_must_remain_current_until_entry(
+    prepared_context, when, path, initially_present
+):
+    request, _, effects, publications = prepared_context
+    final_attempts = []
+    original = b"verified managed proof"
+    proof = ReadExpectation(
+        path=path, digest=sha256(original).hexdigest() if initially_present else None
+    )
+
+    def write(expected, content, identity):
+        from aitm_core.models.operations import story_event_path
+
+        snapshot = request.backend.snapshot()
+        pins = (expected,)
+        if "/stories/" in path:
+            story = story_event_path(request.story)
+            raw = request.backend.read(snapshot, (story,))[story]
+            pins = (*pins, ReadExpectation(path=story, digest=sha256(raw).hexdigest()))
+        publication = publications[0]
+        proposed = publication.model_copy(
+            update={
+                "operation_id": identity,
+                "intent": publication.intent.model_copy(
+                    update={"related_preconditions": pins}
+                ),
+                "change": RelatedWriteSet(
+                    read_set=pins, writes=(BlobWrite(path=path, content=content),)
+                ),
+            }
+        )
+        changed = request.backend.transact(proposed, snapshot)
+        assert changed.command.local == LocalOutcome.COMPLETED
+
+    def effect(intent):
+        receipt = request.preparation(intent)
+        if initially_present:
+            write(ReadExpectation(path=path, digest=None), original, "managed-proof")
+        if when == "after-effect":
+            write(proof, b"changed", "changed-managed-proof")
+        return replace(receipt, reads=(proof, proof))
+
+    def apply(operation, expected):
+        if operation.intent.kind != PREPARATION_INTENT:
+            final_attempts.append(operation)
+            if when == "after-cas-conflict" and len(final_attempts) == 1:
+                write(proof, b"changed", "changed-managed-proof")
+        return request.transact(operation, expected)
+
+    result = transition(replace(request, preparation=effect, transact=apply))
+    assert len(effects) == 1
+    assert len(final_attempts) == (0 if when == "after-effect" else 1)
+    if when == "unchanged":
+        assert result.command.local == LocalOutcome.COMPLETED
+        assert "attempts" in replay(request).domains
+    else:
+        assert result.command.local == LocalOutcome.CONFLICT
+        assert result.reason == "transition-preparation-proof-changed"
+        assert replay(request).domains["lifecycle"].workflow_state.state_id == "plan"
+        assert "attempts" not in replay(request).domains
+    if final_attempts:
+        change = final_attempts[0].change
+        assert change.read_set.count(proof) == 1
+        assert all(
+            guard.read_set_digest == change.read_set_digest
+            for guard in final_attempts[0].guards
+        )
+
+
+def test_contradictory_preparation_read_digests_hold_before_entry(prepared_context):
+    request, trace, _, _ = prepared_context
+
+    def effect(intent):
+        receipt = request.preparation(intent)
+        conflicting = ReadExpectation(path=intent.path, digest=None)
+        return replace(receipt, reads=(intent.retained_read, conflicting))
+
+    result = transition(replace(request, preparation=effect))
+    assert result.command.local == LocalOutcome.CONFLICT
+    assert result.reason == "transition-preparation-proof-changed"
+    assert "enter" not in trace
+    assert "attempts" not in replay(request).domains

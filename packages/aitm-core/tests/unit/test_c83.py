@@ -318,7 +318,14 @@ def test_managed_child_waits_for_parent_draft_then_uses_ordered_admission(bounda
     assert service.provision(parent).status == "verified"
     result = service.provision(candidate)
     assert result.status == "verified", result.reason
-    (admission,) = managed.read(parent_resource.key).retirement.admissions
+    parent_slot = managed.read(parent_resource.key)
+    (admission,) = parent_slot.retirement.admissions
+    proof_reads = {read.path: read.digest for read in result.reads}
+    parent_successor = parent_slot.model_copy(
+        update={"revision": parent_slot.revision + 1}
+    ).path
+    assert proof_reads[parent_slot.path] is not None
+    assert parent_successor in proof_reads and proof_reads[parent_successor] is None
     assert admission.dependent.operation == child.operation
     assert (admission.parent.source, admission.parent.incarnation) == (
         SOURCE,
@@ -434,7 +441,7 @@ def test_c97_adapter_consumes_retained_backfilled_scope_only(boundary, monkeypat
         OperationOwner,
         WriteAuthorization,
     )
-    from aitm_core.services import ServicePorts, mutate
+    from aitm_core.services import ServicePorts, backend, mutate
     from tests.unit.test_c82 import request as backfill_request
     from tests.unit.test_c82 import run
 
@@ -496,7 +503,21 @@ def test_c97_adapter_consumes_retained_backfilled_scope_only(boundary, monkeypat
     proof = adapter(intent)
     assert proof.intent_digest == intent.digest
     assert len(proof.evidence) == 3
+    pins = {read.path: read.digest for read in proof.reads}
+    own = managed.read(DEFAULT.key)
+    successor = own.model_copy(update={"revision": own.revision + 1}).path
+    assert pins[own.path] is not None
+    assert successor in pins and pins[successor] is None
+    artifacts = repo.read_blobs(repo.tip().tree, proof.evidence)
+    for path, content in artifacts.items():
+        assert pins[path] == sha256(content).hexdigest()
     assert repo.read_blobs(repo.tip().tree, (PATH,))[PATH] == history
+    store = backend(repo, installation.store)
+    assert proof.is_current(store, managed._view().snapshot)
+    managed.rebind(DEFAULT.key, CUSTODY, SESSION)
+    changed = managed._view().snapshot
+    assert intent.is_retained(store, changed)
+    assert not proof.is_current(store, changed)
     assert len(host.transmissions) == 2
 
 
