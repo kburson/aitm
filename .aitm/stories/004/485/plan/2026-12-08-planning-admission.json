@@ -1,0 +1,49 @@
+{
+  "issue": 485,
+  "project": 24,
+  "before": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxX4",
+      "project": {
+        "id": "PVT_kwHOABCEY84Bq1hZ",
+        "number": 24
+      },
+      "rank": {
+        "number": 160
+      },
+      "status": {
+        "name": "Ready for Planning",
+        "optionId": "08afe404"
+      }
+    },
+    "state": "OPEN",
+    "stateReason": null
+  },
+  "after": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxX4",
+      "project": {
+        "id": "PVT_kwHOABCEY84Bq1hZ",
+        "number": 24
+      },
+      "rank": {
+        "number": 160
+      },
+      "status": {
+        "name": "Planning",
+        "optionId": "658d1445"
+      }
+    },
+    "state": "OPEN",
+    "stateReason": null
+  },
+  "mutation": {
+    "request_at": "2026-12-08T14:19:43Z",
+    "response_at": "2026-12-08T14:19:44Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T14:19:44Z"
+  },
+  "trunk": "cb44090915a338f37ed6a7f91197acafaba40c3e",
+  "planning": "dfc04080917b678f4d13a23b61375cd400629e9d"
+}
