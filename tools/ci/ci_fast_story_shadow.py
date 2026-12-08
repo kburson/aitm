@@ -8,15 +8,21 @@ import stat
 import subprocess
 import tarfile
 from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass
 from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Protocol
 
 from ci_advisory import REPO, REPOSITORY_ID, TARGET
+from path_map import TrustedGit
+from pytest_launcher import PytestOptions, PytestRuntime
 from python_gate import _outcomes
+from tia.process import UvRuntime
 from verify_pr import (
-    GitHub,
+    EvidenceGitHub,
     blob,
     commit,
     digest,
@@ -102,34 +108,71 @@ def phase_evidence(document, expected, child_labels):
     return outcomes
 
 
-def verify_admission_signature(raw, signature):
-    with TemporaryDirectory(prefix="aitm-shadow-review-") as directory:
-        folder = Path(directory)
-        signers = folder / "allowed-signers"
-        signers.write_text(f"{PRINCIPAL} {SIGNER.strip()}\n")
-        detached = folder / "manifest.sig"
-        detached.write_bytes(signature)
-        result = subprocess.run(
-            [
-                "/usr/bin/ssh-keygen",
-                "-Y",
-                "verify",
-                "-f",
-                str(signers),
-                "-I",
-                PRINCIPAL,
-                "-n",
-                NAMESPACE,
-                "-s",
-                str(detached),
-            ],
-            input=raw,
-            capture_output=True,
-        )
-    require(result.returncode == 0, "independent admission signature is invalid")
+class SSHSignatureVerifier(Protocol):
+    def verify(
+        self,
+        raw: bytes,
+        signature: bytes,
+        *,
+        principal: str,
+        signer: str,
+        namespace: str,
+    ) -> bool: ...
 
 
-def admission_from_planning(github, planning_commit):
+class NativeSSHSignatureVerifier:
+    """Verify detached signatures with the host SSH runtime and private scratch."""
+
+    def verify(
+        self,
+        raw: bytes,
+        signature: bytes,
+        *,
+        principal: str,
+        signer: str,
+        namespace: str,
+    ) -> bool:
+        with TemporaryDirectory(prefix="aitm-shadow-review-") as directory:
+            folder = Path(directory)
+            signers = folder / "allowed-signers"
+            signers.write_bytes(f"{principal} {signer.strip()}\n".encode())
+            detached = folder / "manifest.sig"
+            detached.write_bytes(signature)
+            result = subprocess.run(
+                [
+                    "/usr/bin/ssh-keygen",
+                    "-Y",
+                    "verify",
+                    "-f",
+                    str(signers),
+                    "-I",
+                    principal,
+                    "-n",
+                    namespace,
+                    "-s",
+                    str(detached),
+                ],
+                input=raw,
+                capture_output=True,
+            )
+        return result.returncode == 0
+
+
+def verify_admission_signature(
+    raw: bytes, signature: bytes, *, verifier: SSHSignatureVerifier | None = None
+) -> None:
+    selected = NativeSSHSignatureVerifier() if verifier is None else verifier
+    require(
+        selected.verify(
+            raw, signature, principal=PRINCIPAL, signer=SIGNER, namespace=NAMESPACE
+        ),
+        "independent admission signature is invalid",
+    )
+
+
+def admission_from_planning(
+    github, planning_commit, *, verifier: SSHSignatureVerifier | None = None
+):
     require(digest(planning_commit), "invalid planning revision")
     branch = github.document("branches/planning")
     require(
@@ -148,7 +191,7 @@ def admission_from_planning(github, planning_commit):
     entries = tree_entries(github, tree)
     raw = blob(github, regular_blob(entries, f"{PLAN}/shadow-admission.json"))
     signed = blob(github, regular_blob(entries, f"{PLAN}/shadow-admission.json.sig"))
-    verify_admission_signature(raw, signed)
+    verify_admission_signature(raw, signed, verifier=verifier)
     review = blob(github, regular_blob(entries, f"{PLAN}/shadow-admission-review.md"))
     return reviewed_tuple(json.loads(raw), review)
 
@@ -162,7 +205,7 @@ def verify_live_subject(github, subject):
         "repository identity changed",
     )
     branch = github.document(f"branches/{TARGET}")
-    pull = github.document(f"pulls/{subject['pr']}")
+    pull = github.pull_request(subject["pr"])
     require(
         branch["protected"] is True
         and branch["commit"]["sha"] == subject["base"]
@@ -177,8 +220,82 @@ def verify_live_subject(github, subject):
     )
 
 
-def git(root, *command):
-    return subprocess.check_output(["git", "-C", str(root), *command])
+class FastShadowMergeFetch:
+    """Fetch only the reviewed pull request's merge ref into FETCH_HEAD."""
+
+    def fetch_merge(self, root: Path, pull_number: int) -> None:
+        require(positive(pull_number), "invalid pull request number")
+        subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(root),
+                "fetch",
+                "--no-tags",
+                "origin",
+                f"refs/pull/{pull_number}/merge",
+            ]
+        )
+
+
+class FastShadowEvidenceFilesystem:
+    """Read selected policy and receipt bytes, and write the final receipt."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def write_receipt(self, path: Path, contents: str) -> None:
+        path.write_text(contents)
+
+
+merge_fetch = FastShadowMergeFetch()
+evidence_filesystem = FastShadowEvidenceFilesystem()
+
+
+@dataclass(frozen=True, slots=True)
+class WorkspaceEntry:
+    name: bytes
+    mode: int
+    content: bytes
+
+
+class FastShadowWorkspaceFilesystem:
+    """Own the private shadow workspace and its materialized source bytes."""
+
+    def prepare(self, work: Path) -> None:
+        for directory in ("source", "fixtures", "receipts", "home", "temp"):
+            (work / directory).mkdir()
+
+    def materialize(self, checkout: Path, contents: bytes) -> None:
+        with tarfile.open(fileobj=BytesIO(contents)) as archive:
+            archive.extractall(checkout, filter="data")
+
+    def checkout_entries(self, root: Path) -> Iterator[WorkspaceEntry]:
+        for path in root.rglob("*"):
+            if path.is_symlink():
+                mode, content = stat.S_IFLNK, os.fsencode(os.readlink(path))
+            elif path.is_dir():
+                continue
+            else:
+                mode = path.lstat().st_mode
+                content = path.read_bytes() if stat.S_ISREG(mode) else b""
+            yield WorkspaceEntry(os.fsencode(path.relative_to(root)), mode, content)
+
+    def digest_entries(self, root: Path) -> Iterator[WorkspaceEntry]:
+        for path in sorted(root.rglob("*")):
+            if path.is_dir() and not path.is_symlink():
+                continue
+            name = os.fsencode(path.relative_to(root))
+            content = (
+                os.fsencode(os.readlink(path))
+                if path.is_symlink()
+                else path.read_bytes()
+            )
+            yield WorkspaceEntry(name, path.lstat().st_mode, content)
+
+
+workspace_filesystem = FastShadowWorkspaceFilesystem()
+workspace_uv = UvRuntime()
 
 
 def verify_checkout(root, entries):
@@ -189,20 +306,16 @@ def verify_checkout(root, entries):
         require(kind == b"blob", "archive contains an unsupported Git entry")
         expected[name] = mode, oid
     actual = {}
-    for path in root.rglob("*"):
-        if path.is_symlink():
-            mode, value = b"120000", os.fsencode(os.readlink(path))
-        elif path.is_dir():
-            continue
+    for entry in workspace_filesystem.checkout_entries(root):
+        if stat.S_ISLNK(entry.mode):
+            mode = b"120000"
         else:
-            info = path.lstat()
-            require(stat.S_ISREG(info.st_mode), "archive contains a nonregular file")
-            mode = b"100755" if info.st_mode & stat.S_IXUSR else b"100644"
-            value = path.read_bytes()
-        header = f"blob {len(value)}\0".encode()
-        actual[os.fsencode(path.relative_to(root))] = (
+            require(stat.S_ISREG(entry.mode), "archive contains a nonregular file")
+            mode = b"100755" if entry.mode & stat.S_IXUSR else b"100644"
+        header = f"blob {len(entry.content)}\0".encode()
+        actual[entry.name] = (
             mode,
-            sha1(header + value).hexdigest().encode(),
+            sha1(header + entry.content).hexdigest().encode(),
         )
     require(
         actual == expected,
@@ -212,57 +325,48 @@ def verify_checkout(root, entries):
 
 def source_digest(root):
     result = sha256()
-    for path in sorted(root.rglob("*")):
-        if path.is_dir() and not path.is_symlink():
-            continue
-        name = os.fsencode(path.relative_to(root))
-        content = (
-            os.fsencode(os.readlink(path)) if path.is_symlink() else path.read_bytes()
-        )
+    for entry in workspace_filesystem.digest_entries(root):
         result.update(
             b"\0".join(
-                (name, str(path.lstat().st_mode).encode(), sha256(content).digest())
+                (entry.name, str(entry.mode).encode(), sha256(entry.content).digest())
             )
         )
     return result.hexdigest()
 
 
-def collect_or_execute(root, cwd, scratch, python, environment, name, args):
+def collect_or_execute(
+    root, cwd, scratch, python, environment, name, targets, *, collect
+):
     output = scratch / f"{name}.json"
     env = {
         **environment,
         "PYTHONPATH": f"{root / 'tools/ci'}:{cwd / PRODUCT / 'src'}",
-        "AITM_CI_PYTEST_EVIDENCE": str(output),
         "AITM_CI_CHILD_EVIDENCE": "1",
     }
-    command = subprocess.run(
-        [
-            str(python),
-            "-m",
-            "pytest",
-            "-c",
-            str(cwd / PRODUCT / "pyproject.toml"),
-            "--rootdir",
-            str(cwd),
-            "-p",
-            "pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "--basetemp",
-            str(scratch.parent / "fixtures" / name),
-            "--tb=long",
-            "-q",
-            *args,
-        ],
+    pytest = PytestRuntime(
+        root=cwd,
+        observer="pytest_evidence",
+        config=cwd / PRODUCT / "pyproject.toml",
         cwd=cwd,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
+        executable=python,
+    )
+    invoke = pytest.collect if collect else pytest.run
+    command = invoke(
+        targets,
+        output,
+        options=PytestOptions(
+            fixtures=scratch.parent / "fixtures" / name,
+            traceback="long",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            check=False,
+        ),
+        environment=env,
     )
     if command.returncode or name == "selected":
         print(command.stdout.decode(errors="replace"), end="", flush=True)
     command.check_returncode()
-    document = json.loads(output.read_bytes())
+    document = json.loads(evidence_filesystem.read(output))
     print(f"{name} reported {len(document['collected'])} collected IDs", flush=True)
     return document
 
@@ -284,12 +388,11 @@ def collection(document):
 
 
 def execute(root, work, tested):
-    for directory in ("source", "fixtures", "receipts", "home", "temp"):
-        (work / directory).mkdir()
+    workspace_filesystem.prepare(work)
     candidate = work / "source"
-    with tarfile.open(fileobj=BytesIO(git(root, "archive", tested))) as archive:
-        archive.extractall(candidate, filter="data")
-    verify_checkout(candidate, git(root, "ls-tree", "-rz", "--full-tree", tested))
+    reader = TrustedGit(root)
+    workspace_filesystem.materialize(candidate, reader.archive(tested))
+    verify_checkout(candidate, reader.raw_tree(tested))
     before = source_digest(candidate)
     env = {
         name: os.environ[name]
@@ -303,24 +406,13 @@ def execute(root, work, tested):
         PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
         UV_PROJECT_ENVIRONMENT=str(work / "venv"),
     )
-    subprocess.run(
-        [
-            "uv",
-            "sync",
-            "--locked",
-            "--python",
-            "3.13.9",
-            "--project",
-            str(candidate / PRODUCT),
-        ],
-        cwd=candidate,
-        env=env,
-        check=True,
+    workspace_uv.sync_locked_workspace(
+        candidate, candidate / PRODUCT, "3.13.9", environment=env
     )
     python = work / "venv/bin/python"
     receipts = work / "receipts"
     trusted = collect_or_execute(
-        root, root, receipts, python, env, "trusted", ("--collect-only", *PROFILES)
+        root, root, receipts, python, env, "trusted", PROFILES, collect=True
     )
     tested_inventory = collect_or_execute(
         root,
@@ -329,18 +421,21 @@ def execute(root, work, tested):
         python,
         env,
         "tested",
-        ("--collect-only", *PROFILES),
+        PROFILES,
+        collect=True,
     )
     inventory = collection(trusted)
     require(
         collection(tested_inventory) == inventory,
         "trusted and candidate collections disagree",
     )
-    policy = json.loads((root / "tools/ci/policy.json").read_bytes())
+    policy = json.loads(evidence_filesystem.read(root / "tools/ci/policy.json"))
     mandatory = set(policy["required_tests"]) | {CLI}
     chosen = [row for row in inventory if row in mandatory]
     require(set(chosen) == mandatory, "mandatory inventory incomplete")
-    raw = collect_or_execute(root, candidate, receipts, python, env, "selected", chosen)
+    raw = collect_or_execute(
+        root, candidate, receipts, python, env, "selected", chosen, collect=False
+    )
     outcomes = phase_evidence(raw, chosen, policy["required_children"])
     require(
         source_digest(candidate) == before, "tested source mutated during execution"
@@ -355,7 +450,9 @@ def execute(root, work, tested):
     }
 
 
-def run(github, root, work, planning_commit):
+def run(
+    github, root, work, planning_commit, *, verifier: SSHSignatureVerifier | None = None
+):
     require(
         os.environ.get("GITHUB_REPOSITORY") == REPO
         and os.environ.get("GITHUB_REF") == f"refs/heads/{TARGET}"
@@ -364,25 +461,24 @@ def run(github, root, work, planning_commit):
         == f"{REPO}/{PATH}@refs/heads/{TARGET}",
         "untrusted shadow workflow route",
     )
-    subject = admission_from_planning(github, planning_commit)
+    subject = admission_from_planning(github, planning_commit, verifier=verifier)
     verify_live_subject(github, subject)
+    reader = TrustedGit(root)
     require(
-        git(root, "rev-parse", "HEAD").decode().strip() == subject["base"]
+        reader.head() == subject["base"]
         and os.environ.get("GITHUB_SHA") == subject["base"]
         and os.environ.get("GITHUB_WORKFLOW_SHA") == subject["base"],
         "controller checkout differs from current protected base",
     )
-    git(root, "fetch", "--no-tags", "origin", f"refs/pull/{subject['pr']}/merge")
+    merge_fetch.fetch_merge(root, subject["pr"])
     tested = subject["tested"]
     require(
-        git(root, "rev-parse", "FETCH_HEAD").decode().strip() == tested
-        and git(root, "show", "-s", "--format=%P", tested).decode().split()
-        == [subject["base"], subject["head"]]
-        and git(root, "rev-parse", f"{tested}^{{tree}}").decode().strip()
-        == subject["tree"],
+        reader.fetched_commit() == tested
+        and reader.parents(tested) == (subject["base"], subject["head"])
+        and reader.tree(tested) == subject["tree"],
         "synthetic tested commit disagrees with reviewed subject",
     )
-    raw = git(root, "diff", "--raw", "-z", "--no-renames", subject["base"], tested)
+    raw = reader.raw_diff(subject["base"], tested)
     changed = classify_diff(raw)
     result = execute(root, work, tested) if changed else None
     verify_live_subject(github, subject)
@@ -400,15 +496,19 @@ def run(github, root, work, planning_commit):
     }
 
 
-def main():
+def main(*, verifier: SSHSignatureVerifier | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("admission")
     parser.add_argument("work", type=Path)
     parser.add_argument("receipt", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    decision = run(GitHub(REPO), root, args.work, args.admission)
-    args.receipt.write_text(json.dumps(decision, indent=2, sort_keys=True) + "\n")
+    decision = run(
+        EvidenceGitHub(REPO), root, args.work, args.admission, verifier=verifier
+    )
+    evidence_filesystem.write_receipt(
+        args.receipt, json.dumps(decision, indent=2, sort_keys=True) + "\n"
+    )
     print(
         f"Fast story shadow for PR {decision['subject']['pr']} returned {decision['mode']}"
     )

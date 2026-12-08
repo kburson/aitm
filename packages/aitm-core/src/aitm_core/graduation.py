@@ -600,7 +600,7 @@ class GraduationService:
             raise GraduationConflict(
                 "The delivery target is outside the anchored code repository."
             )
-        repo._git("check-ref-format", delivery.ref)
+        repo.validate_ref_name(delivery.ref)
         if (
             delivery.ref
             not in {
@@ -641,9 +641,7 @@ class GraduationService:
         source = DraftSource(
             entity=entity,
             snapshot=SourceSnapshot(commit=snapshot.revision, tree=snapshot.tree),
-            draft_tree=repo._git("rev-parse", f"{snapshot.tree}:{folder}")
-            .decode()
-            .strip(),
+            draft_tree=repo.subtree_oid(snapshot.tree, folder),
             document_digest=sha256(raw).hexdigest(),
         )
         return GraduationIntent(

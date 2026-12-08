@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import datetime
 from io import BytesIO
@@ -222,8 +222,8 @@ def anchor_policy(collector_policy, monkeypatch, capsys):
         entries[name] = data
         return True
 
-    def unlink(name, *, dir_fd):
-        del files[dir_fd][name]
+    def unlink(directory, name):
+        del files[directory][name]
 
     class ObservedDirectory:
         def __init__(self, path):
@@ -250,9 +250,11 @@ def anchor_policy(collector_policy, monkeypatch, capsys):
     monkeypatch.setattr(scopes, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(
         scopes,
-        "os",
+        "_filesystem",
         SimpleNamespace(
-            listdir=lambda fd: tuple(files[fd]), unlink=unlink, fsync=Mock()
+            list_entries=lambda fd: tuple(files[fd]),
+            unlink_entry_at=unlink,
+            sync=Mock(),
         ),
     )
     monkeypatch.setattr(service, "drain_inbox", scopes.drain_inbox)
@@ -354,6 +356,54 @@ def _codex_transcript(checkout):
     ]
 
 
+def test_abandoned_publications_counts_names_under_existing_mutex(monkeypatch):
+    root = Path("/fixture/private-project")
+    project = Mock()
+    filesystem = Mock()
+    inbox = SimpleNamespace(fd=19, filesystem=filesystem)
+    pin = Mock(return_value=nullcontext(project))
+    child = Mock(side_effect=(nullcontext(None), nullcontext(inbox)))
+    events = []
+    names = (
+        ".publishing-" + "a" * 32,
+        ".publishing-" + "0" * 32,
+        ".publishing-" + "A" * 32,
+        ".publishing-" + "a" * 31,
+        ".publishing-" + "a" * 32 + ".json",
+        "receipt.json",
+    )
+
+    @contextmanager
+    def publication(directory):
+        assert directory is inbox
+        events.append("lock")
+        try:
+            yield
+        finally:
+            events.append("unlock")
+
+    def list_entries(fd):
+        assert fd == inbox.fd and events == ["lock"]
+        events.append("list")
+        return names
+
+    filesystem.list_entries.side_effect = list_entries
+    monkeypatch.setattr(service, "_pin_directory", pin)
+    monkeypatch.setattr(service, "_private_child", child)
+    monkeypatch.setattr(service, "_publication", publication)
+
+    assert service._abandoned_publications(root) == 0
+    assert not events
+    filesystem.list_entries.assert_not_called()
+    assert service._abandoned_publications(root) == 2
+    assert events == ["lock", "list", "unlock"]
+    filesystem.list_entries.assert_called_once_with(inbox.fd)
+    assert len(filesystem.mock_calls) == 1
+    for call in child.call_args_list:
+        assert call.args == (project, service.INBOX_NAME)
+        assert call.kwargs == {"create": False}
+
+
 def test_service_commands_and_coverage(collector_policy, monkeypatch):
     from datetime import timedelta
 
@@ -387,6 +437,28 @@ def test_service_commands_and_coverage(collector_policy, monkeypatch):
     assert status["heartbeat"] is not None
     assert status["producer_mode"] == "one-shot"
     assert status["producer_pid"] == 123
+    heartbeat = datetime.fromisoformat(status["heartbeat"])
+    projected = Mock()
+    with monkeypatch.context() as status_command:
+        status_command.setattr(cli, "open_project", lambda _: ledger)
+        status_command.setattr(cli, "status_report", lambda *_: dict(status))
+        status_command.setattr(cli, "_print_result", projected)
+        status_command.setattr(
+            cli,
+            "datetime",
+            SimpleNamespace(
+                now=lambda _: heartbeat + timedelta(seconds=10),
+                fromisoformat=datetime.fromisoformat,
+            ),
+        )
+        assert (
+            cli._status_command(
+                SimpleNamespace(legacy_state_dir=ledger.root, json=True)
+            )
+            == 0
+        )
+    payload = projected.call_args.args[0]
+    assert (payload["producer_pid"], payload["heartbeat_age_seconds"]) == (123, 10)
     assert status["collector_version"] == "1.2.3"
     assert status["collector_interpreter_version"] == "3.13.9"
     assert not status["read_gap"]
@@ -1216,7 +1288,9 @@ def test_unstaged_typed_anchor_command_cannot_enroll(collector_policy, monkeypat
     monkeypatch.setattr(scopes, "_read_private", lambda _, name: queued_bytes.get(name))
     monkeypatch.setattr(scopes, "_publish", publish)
     monkeypatch.setattr(
-        scopes, "os", SimpleNamespace(listdir=lambda _: tuple(queued_bytes))
+        scopes,
+        "_filesystem",
+        SimpleNamespace(list_entries=lambda _: tuple(queued_bytes)),
     )
     monkeypatch.setattr(
         ledger_module.Ledger,

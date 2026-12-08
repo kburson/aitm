@@ -192,3 +192,24 @@ def test_describe_cli_missing_anchor_reports_typed_unavailable(tmp_path):
     response = loads(result.output)
     assert response["local"] == "unavailable"
     assert "--anchor" in response["evidence"][0]
+
+
+def test_describe_rejects_uninitialized_lifecycle_when_event_log_has_a_valid_header():
+    record = loads(graduated())
+    record["type"] = "example.draft.observed"
+    record["data"] = {"path": ".aitm/drafts/draft-16/draft.md"}
+    target = DescriptionTarget(
+        16,
+        {EVENTS: dumps(record).encode(), DESCRIPTION: None},
+        OWNER,
+        POLICY,
+        "describe",
+        STAMP,
+    )
+    with pytest.raises(ValueError, match="must be an initialized story"):
+        describe(target, FIELDS)
+
+
+def test_description_input_refuses_whitespace_only_scope():
+    with pytest.raises(ValueError, match="require content"):
+        DescriptionInput.model_validate(FIELDS.model_dump() | {"scope": "  \n"})

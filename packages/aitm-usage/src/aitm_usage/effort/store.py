@@ -8,6 +8,7 @@ from enum import StrEnum
 from pathlib import Path
 from uuid import UUID
 
+from ..sqlite_storage import EFFORT_SQLITE, AccessMode
 from ..types import Availability, _decode, _encode
 from .assignments import Attribution, Handoff, MarkerKind, ScopeMarker
 from .receipts import Enrollment, Outcome, UsageReceipt, UsageScope
@@ -130,7 +131,7 @@ class EffortStore:
         if read_only:
             return
         with self._transaction(write=True, initialize=True) as connection:
-            app_id = connection.execute("PRAGMA application_id").fetchone()[0]
+            app_id = EFFORT_SQLITE.application_id(connection)
             if app_id != _APPLICATION_ID:
                 if (
                     app_id != 0
@@ -141,7 +142,7 @@ class EffortStore:
                     raise EffortError("Existing file is not an effort database")
                 for statement in _SCHEMA:
                     connection.execute(statement)
-                connection.execute(f"PRAGMA application_id={_APPLICATION_ID}")
+                EFFORT_SQLITE.set_application_id(connection, _APPLICATION_ID)
                 connection.execute(
                     "INSERT INTO metadata VALUES (1, ?, 1, 0)",
                     (str(self.project_id),),
@@ -155,29 +156,23 @@ class EffortStore:
         self, *, write: bool = False, initialize: bool = False
     ) -> Iterator[sqlite3.Connection]:
         # Subsequent opens must not silently create a replacement store.
-        target = self.database.absolute().as_uri()
+        if self._read_only and (write or initialize):
+            raise EffortError("Cannot write to a read-only effort store")
+        mode = AccessMode.EXISTING
         if self._read_only:
-            if write or initialize:
-                raise EffortError("Cannot write to a read-only effort store")
-            target += "?mode=ro"
-        elif not initialize:
-            target += "?mode=rw"
-        connection = sqlite3.connect(target, uri=True, isolation_level=None, timeout=10)
-        try:
-            connection.execute("PRAGMA foreign_keys=ON")
-            connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            mode = AccessMode.READ_ONLY
+        elif initialize:
+            mode = AccessMode.CREATE
+        with (
+            EFFORT_SQLITE.open(self.database, mode) as connection,
+            EFFORT_SQLITE.transaction(connection, write=write),
+        ):
             if not initialize:
                 self._generation(connection)
             yield connection
-            connection.commit()
-        except BaseException:
-            connection.rollback()
-            raise
-        finally:
-            connection.close()
 
     def _generation(self, connection: sqlite3.Connection) -> int:
-        if connection.execute("PRAGMA application_id").fetchone()[0] != _APPLICATION_ID:
+        if EFFORT_SQLITE.application_id(connection) != _APPLICATION_ID:
             raise EffortError("Existing file is not an effort database")
         row = connection.execute(
             "SELECT project, schema_version, generation FROM metadata"

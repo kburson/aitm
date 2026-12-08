@@ -9,11 +9,21 @@ permissions:
 
 jobs:
   dispatch:
-    if: github.repository == 'kburson/aitm' && github.ref == 'refs/heads/planning'
+    if: >-
+      github.repository == 'kburson/aitm' &&
+      github.repository_id == '1450406435' &&
+      github.ref == 'refs/heads/planning' &&
+      github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Check out the reviewed relay
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: __LANDED_RELAY_COMMIT__
+          persist-credentials: false
+          path: trusted-relay
       - name: Dispatch to the default branch
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/kburson/aitm/dispatches -f event_type=aitm-planning-dependencies-changed
+        run: python3 trusted-relay/tools/ci/planning_relay.py

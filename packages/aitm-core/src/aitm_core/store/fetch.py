@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import os
 import re
 from dataclasses import dataclass, fields, replace
 from enum import StrEnum
 from hashlib import new as new_hash
 from hashlib import sha256
-from pathlib import Path
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict
@@ -32,6 +30,10 @@ from aitm_core.store.gate import (
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.refs import ContinuityRefState, GitRefAdapter
+from aitm_core.store.remote import GitRemoteAdapter, RemoteRefFailure
+from aitm_core.store.remote import read_direct_ref as _direct_ref
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import (
     ForwardRepairVerifier,
     ValidationReport,
@@ -105,91 +107,40 @@ class _Journal:
     pending_marker: str | None
 
 
-def _direct_ref(repository: Repository, name: str) -> str | None:
-    symbolic = repository._run("symbolic-ref", "-q", name)
-    if symbolic.returncode == 0:
-        raise ValidationRejected(f"refresh ref must be direct: {name}")
-    if symbolic.returncode != 1:
-        raise GitCommandError("symbolic-ref", symbolic.stderr)
-    result = repository._run("rev-parse", "--verify", "--quiet", name)
-    if result.returncode == 1:
-        return None
-    if result.returncode:
-        raise GitCommandError("rev-parse", result.stderr)
-    return repository._oid(result.stdout.strip().decode("ascii"))
-
-
 def _is_ancestor(repository: Repository, old: str, new: str) -> bool | None:
-    result = repository._run(
-        "merge-base", "--is-ancestor", repository._oid(old), repository._oid(new)
-    )
-    return {0: True, 1: False}.get(result.returncode)
+    return Repository.is_ancestor(repository, old, new)
 
 
 def _fetch(repository: Repository, route: str, target: str, lane: str) -> _Fetched:
-    repository._git("check-ref-format", f"refs/remotes/{route}/HEAD")
-    repository._git("check-ref-format", target)
-    endpoint = repository._run("remote", "get-url", "--", route)
-    if endpoint.returncode:
-        return _Fetched(reason=f"configured {lane} remote is unavailable")
-    url = os.fsdecode(endpoint.stdout.removesuffix(b"\n"))
-    observation = repository._run(
-        "ls-remote", "--refs", "--exit-code", "--", url, target
-    )
-    if observation.returncode == 2:
+    adapter = GitRemoteAdapter(repository)
+    observation = adapter.observe_ref(route, target)
+    if observation is RemoteRefFailure.MISSING:
         return _Fetched(RefObservation(ref=target, remote=route, observed_commit=None))
-    if observation.returncode:
+    if observation is RemoteRefFailure.ROUTE_UNAVAILABLE:
+        return _Fetched(reason=f"configured {lane} remote is unavailable")
+    if observation is RemoteRefFailure.UNAVAILABLE:
         return _Fetched(reason=f"cannot observe anchored {lane} remote")
-    try:
-        (line,) = observation.stdout.decode("utf-8").splitlines()
-        revision, witnessed_ref = line.split("\t")
-        if witnessed_ref != target:
-            raise ValueError("ref mismatch")
-        repository._oid(revision)
-    except ValueError:
+    if observation is RemoteRefFailure.INVALID:
         return _Fetched(
             reason=f"ambiguous anchored {lane} remote observation", invalid=True
         )
 
     candidate_ref = f"refs/aitm/candidates/{lane}-{uuid4().hex}"
-    fetched = repository._run(
-        "-c",
-        "fetch.prune=false",
-        "-c",
-        "fetch.pruneTags=false",
-        "fetch",
-        "--no-tags",
-        "--no-recurse-submodules",
-        "--no-write-fetch-head",
-        "--no-auto-maintenance",
-        "--refmap=",
-        "--",
-        url,
-        f"+{target}:{candidate_ref}",
-    )
-    if fetched.returncode or _direct_ref(repository, candidate_ref) != revision:
+    if not adapter.fetch_candidate(observation, candidate_ref):
         return _Fetched(
             ref=candidate_ref,
             reason=f"anchored {lane} ref changed or could not be fetched",
         )
     return _Fetched(
-        RefObservation(ref=target, remote=route, observed_commit=revision),
+        RefObservation(ref=target, remote=route, observed_commit=observation.revision),
         candidate_ref,
-    )
-
-
-def _write_ref(
-    repository: Repository, name: str, value: str, previous: str | None
-) -> None:
-    repository._git(
-        "update-ref", "--no-deref", name, value, previous or "0" * repository.oid_length
     )
 
 
 def _keep(repository: Repository, name: str, revision: str) -> None:
     before = _direct_ref(repository, name)
     if before is None:
-        _write_ref(repository, name, revision, None)
+        GitRefAdapter(repository).compare_and_swap_refresh_pin(name, revision, None)
     elif before != revision:
         raise ValidationRejected(f"retained refresh pin moved: {name}")
 
@@ -200,9 +151,7 @@ def _code_pin(repository: Repository, revision: str) -> str:
 
 def _drop_candidate(repository: Repository, fetched: _Fetched) -> None:
     if fetched.ref is not None:
-        revision = _direct_ref(repository, fetched.ref)
-        if revision is not None:
-            repository._git("update-ref", "--no-deref", "-d", fetched.ref, revision)
+        GitRemoteAdapter(repository).release_candidate(fetched.ref)
 
 
 def _read_code(installation: Installation) -> _Code:
@@ -305,7 +254,9 @@ def _admit_code(installation: Installation, cached: _Code, fetched: _Fetched) ->
     target = installation.validated_code_ref
     assert target is not None
     if revision != cached.observation.observed_commit:
-        _write_ref(repository, target, revision, cached.observation.observed_commit)
+        GitRefAdapter(repository).compare_and_swap_refresh_pin(
+            target, revision, cached.observation.observed_commit
+        )
     return _Code(candidate, Freshness.FRESH)
 
 
@@ -315,6 +266,7 @@ class _ContinuityStore:
         self.installation = policy.installation
         self.repository = self.installation.repository
         self.store = self.installation.store
+        self.filesystem = STATE_FILESYSTEM
         self.route = sha256(
             "\0".join(
                 (
@@ -326,10 +278,7 @@ class _ContinuityStore:
                 )
             ).encode()
         ).hexdigest()
-        directory = self.repository._git(
-            "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
-        self.state = Path(os.fsdecode(directory.removesuffix(b"\n"))) / "aitm"
+        self.state = self.repository.common_directory() / "aitm"
         self.journal = self.state / "continuity" / f"{self.route}.jsonl"
         prefix = f"refs/aitm/planning/{self.route}"
         self.marker_ref = f"{prefix}/journal"
@@ -416,7 +365,7 @@ class _ContinuityStore:
         checkpoint = _direct_ref(repository, self.checkpoint_ref)
         valid = _direct_ref(repository, self.valid_ref)
         try:
-            payload = self.journal.read_bytes()
+            payload = self.filesystem.read(self.journal)
         except FileNotFoundError:
             if marker is not None or checkpoint is not None or valid is not None:
                 raise ValueError(
@@ -506,27 +455,12 @@ class _ContinuityStore:
 
     def append(self, entry: _JournalEntry) -> str:
         raw = entry.model_dump_json().encode() + b"\n"
-        marker = (
-            self.repository._git("hash-object", "-w", "--stdin", data=raw)
-            .strip()
-            .decode("ascii")
-        )
+        marker = self.repository.write_blob(raw)
         if marker != self._oid(raw):
             raise ValueError(
                 "continuity journal marker does not identify its exact bytes"
             )
-        self.journal.parent.mkdir(parents=True, exist_ok=True)
-        new = not self.journal.exists()
-        with self.journal.open("ab") as writer:
-            writer.write(raw)
-            writer.flush()
-            os.fsync(writer.fileno())
-        if new:
-            directory = os.open(self.journal.parent, os.O_RDONLY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+        self.filesystem.append(self.journal, raw)
         return marker
 
     def publish(
@@ -552,31 +486,20 @@ class _ContinuityStore:
             gate(before, candidate)
 
         old = journal.accepted.frontier if journal.accepted else None
-        changes = (
-            (
-                self.checkpoint_ref,
-                old.checkpoint if old else None,
-                entry.frontier.checkpoint,
-            ),
-            (self.valid_ref, old.valid_tip if old else None, entry.frontier.valid_tip),
-            (self.store.planning_ref, entry.writer_before, entry.writer_after),
-            (self.marker_ref, journal.marker, marker),
+        expected = ContinuityRefState(
+            checkpoint=old.checkpoint if old else None,
+            valid=old.valid_tip if old else None,
+            writer=entry.writer_before,
+            marker=journal.marker,
         )
-        zero = "0" * repository.oid_length
-        commands = ["start"]
-        for ref, prior, current in changes:
-            commands.append("option no-deref")
-            if prior == current:
-                commands.append(f"verify {ref} {prior or zero}")
-            elif current is None:
-                commands.append(f"delete {ref} {prior}")
-            else:
-                commands.append(f"update {ref} {current} {prior or zero}")
-        commands.extend(("prepare", "commit", ""))
+        proposed = ContinuityRefState(
+            checkpoint=entry.frontier.checkpoint,
+            valid=entry.frontier.valid_tip,
+            writer=entry.writer_after,
+            marker=marker,
+        )
         gate.assert_excluded()
-        repository._git(
-            "update-ref", "--stdin", data="\n".join(commands).encode("utf-8")
-        )
+        GitRefAdapter(repository).publish_continuity(self.route, expected, proposed)
 
     def recover(
         self, journal: _Journal, writer: RefObservation, gate: Gate
@@ -750,7 +673,7 @@ def cached_refs(policy: RefreshPolicy) -> RefreshedViews:
         current = state.read()
         persisted = current.accepted
         target = RefIdentity(state.store.planning_ref)
-        if _receipt_path(state.state, target).exists():
+        if state.filesystem.exists(_receipt_path(state.state, target)):
             raise ValidationRejected(
                 "planning ref is fenced pending explicit checkout reconciliation"
             )

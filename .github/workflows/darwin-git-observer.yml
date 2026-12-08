@@ -1,0 +1,98 @@
+name: Darwin Git process observation
+
+on:
+  workflow_call:
+    inputs:
+      qualification:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    if: github.repository == 'kburson/aitm' && github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.10.6'
+          python-version: '3.13.9'
+          enable-cache: false
+      - name: Calibrate and measure the native linked checkout witness
+        run: |
+          set -euo pipefail
+          payload="$(xcrun --find git)"
+          printf 'DARWIN_GIT_PAYLOAD=%s\n' "$payload" >> "$GITHUB_ENV"
+          receipts="$RUNNER_TEMP/darwin-git"
+          mkdir -p "$receipts"
+          uv run --locked --package aitm-core python -m pytest -q --rootdir . tools/ci/tests/test_macos_git_observer.py
+          uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
+            --source "$GITHUB_SHA" --witness darwin-calibration --max-git-starts 4 \
+            --git-image /usr/bin/git --git-image "$payload" \
+            --non-git-image /usr/bin/true --non-git-image /usr/bin/xcrun \
+            -- -q --rootdir . tools/ci/tests/fixtures/macos_git_observer_calibration.py \
+            | tee "$receipts/calibration.log"
+          jq -e 'select(type == "object") | .status == "observed" and
+            (.starts | length) == 4 and
+            ([.starts[] | select(.phase == "call" and .after_root_exit)] | length) == 2' \
+            < <(tail -n 1 "$receipts/calibration.log")
+          uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
+            --source "$GITHUB_SHA" --witness G02 --max-git-starts 9 --git-image "$payload" \
+            -- -q --rootdir . \
+            packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file \
+            | tee "$receipts/g02.log"
+          jq -e '.status == "observed" and (.starts | length) > 0' \
+            < <(tail -n 1 "$receipts/g02.log")
+      - name: Complete required macOS file transport and hook witnesses
+        if: inputs.qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$DARWIN_GIT_PAYLOAD"
+          helper_dir="$("$payload" --exec-path)"
+          receipts="$RUNNER_TEMP/darwin-git"
+          uv sync --locked --project packages/aitm-usage
+          images=(--git-image "$payload" --git-image /usr/bin/git)
+          for dir in /usr/bin "$helper_dir"; do
+            for name in git-upload-pack git-receive-pack git-upload-archive git-pack-objects git-unpack-objects git-index-pack; do
+              if test -x "$dir/$name"; then
+                images+=(--git-image "$dir/$name")
+              fi
+            done
+          done
+          for image in /bin/sh /bin/bash /bin/zsh /usr/bin/env /usr/bin/true /usr/bin/xcrun; do
+            if test -x "$image"; then
+              images+=(--non-git-image "$image")
+            fi
+          done
+          probe() {
+            local runner="$1" witness="$2" node="$3" log
+            log="$receipts/$witness.log"
+            "$runner" -m tools.ci.macos_git_observer --source "$GITHUB_SHA" \
+              --witness "$witness" --max-git-starts 9 --import-root tools/ci \
+              "${images[@]}" -- -q --rootdir . "$node" | tee "$log" || return 1
+            tail -n 1 "$log" | jq -e --arg witness "$witness" --arg source "$GITHUB_SHA" \
+              '.status == "observed" and .source.commit == $source and .witness == $witness and
+               (.starts | length) > 0 and (.starts | length) < 10'
+          }
+          failed=0
+          probe .venv/bin/python G03-fetch \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private || failed=1
+          probe packages/aitm-usage/.venv/bin/python G06 \
+            packages/aitm-usage/tests/test_effort_session_publication.py::test_native_receipt_git_leased_file_push || failed=1
+          probe .venv/bin/python R02 \
+            packages/aitm-core/tests/integration/test_c12.py::test_hook_chain || failed=1
+          test "$failed" -eq 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: darwin-git-${{ github.sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/darwin-git
+          if-no-files-found: ignore

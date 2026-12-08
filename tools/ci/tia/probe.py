@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import tempfile
 from pathlib import Path
 
 from .local import (
@@ -10,7 +9,7 @@ from .local import (
     _capabilities,
     _plan,
     _recheck,
-    _scratch_root,
+    _scratch_workspace,
     _unavailable,
 )
 from .snapshot import ProbeRequest, SnapshotUncertain, resolve
@@ -48,10 +47,7 @@ def main(argv=None):
         request = _request(args)
         repo = args.repo.resolve(strict=True)
         before, after = resolve(repo, request)
-        with tempfile.TemporaryDirectory(
-            prefix="aitm-tia-probe-", dir=_scratch_root(repo)
-        ) as directory:
-            private = Path(directory)
+        with _scratch_workspace(repo, prefix="aitm-tia-probe-") as private:
             _capabilities(private)
             plan, _ = _plan(before, after, private, inspected_checkout=repo)
             _recheck(repo, request, (before.digest, after.digest))

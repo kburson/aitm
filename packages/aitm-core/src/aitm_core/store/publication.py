@@ -5,7 +5,6 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 from hashlib import sha256
 from json import dumps, loads
-from os import fsdecode
 
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.operations import Operation
@@ -20,6 +19,8 @@ from aitm_core.store.git_backend import (
 )
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
+from aitm_core.store.refs import GitRefAdapter, RefIdentity
+from aitm_core.store.remote import GitRemoteAdapter, LeasedPushStatus
 
 
 class PublicationStatus(StrEnum):
@@ -66,23 +67,17 @@ class Publisher:
         return f"refs/aitm/publication/{self.namespace}/{digest}"
 
     def _retain_ref(self, ref: str, oid: str) -> None:
-        repo = self.repository
-        created = repo._run("update-ref", "--no-deref", ref, oid, "0" * repo.oid_length)
-        if created.returncode:
-            existing = repo._git("show-ref", "--hash", "--verify", ref).strip()
-            if existing != oid.encode("ascii"):
-                raise ReplayConflict(
-                    "retained publication identity disagrees with the request"
-                )
+        if not self.repository.retain_ref_at_object(ref, oid):
+            raise ReplayConflict(
+                "retained publication identity disagrees with the request"
+            )
 
     def retain_request(self, operation: Operation) -> None:
         if self.remote is None:
             return
         data = operation.model_dump_json().encode()
-        oid = self.repository._git("hash-object", "-w", "--stdin", data=data)
-        self._retain_ref(
-            self._request_ref(operation.operation_id), oid.decode().strip()
-        )
+        oid = self.repository.write_blob(data)
+        self._retain_ref(self._request_ref(operation.operation_id), oid)
 
     def retain_supersession(
         self, original: Operation, replacement: Operation, retained_revision: str
@@ -101,10 +96,8 @@ class Publisher:
             sort_keys=True,
             separators=(",", ":"),
         ).encode()
-        oid = self.repository._git("hash-object", "-w", "--stdin", data=lineage)
-        self._retain_ref(
-            self._lineage_ref(replacement.operation_id), oid.decode().strip()
-        )
+        oid = self.repository.write_blob(lineage)
+        self._retain_ref(self._lineage_ref(replacement.operation_id), oid)
 
     def _lineage_ref(self, identity: str) -> str:
         return self._request_ref(identity).replace(
@@ -113,7 +106,9 @@ class Publisher:
 
     def request(self, identity: str) -> Operation:
         try:
-            raw = self.repository._git("cat-file", "blob", self._request_ref(identity))
+            raw = GitRefAdapter(self.repository).read_blob(
+                RefIdentity(self._request_ref(identity))
+            )
             wire = loads(raw)
             wire["intent"]["payload"] = b64decode(
                 wire["intent"]["payload"], altchars=b"-_", validate=True
@@ -179,23 +174,12 @@ class Publisher:
         repo = self.repository
         original_ref = self._recovery_ref(original.revision)
         self._retain_ref(original_ref, original.revision)
-        revisions = (
-            repo._git(
-                "rev-list",
-                "--first-parent",
-                "--reverse",
-                f"{shared.revision}..{original.revision}",
-            )
-            .decode()
-            .splitlines()
-        )
+        revisions = repo.replay_revisions(shared.revision, original.revision)
         registry = load_extensions(policy, self.ports.extension_declarations)
         current = shared
         for revision in revisions:
             old = repo.read_tree(revision)
-            subject = (
-                repo._git("show", "-s", "--format=%s", revision).decode().rstrip("\n")
-            )
+            subject = repo.commit_subject(revision)
             prefix = "AITM operation "
             if not subject.startswith(prefix):
                 raise ReplayConflict("local history contains an unqualified operation")
@@ -275,24 +259,12 @@ class Publisher:
             )
         return current, original_ref
 
-    def _push(self, tip: str, expected_shared: str) -> None:
+    def _push(self, tip: str, expected_shared: str) -> LeasedPushStatus:
         assert self.remote is not None
         repo = self.repository
-        if repo._run("merge-base", "--is-ancestor", expected_shared, tip).returncode:
+        if repo.is_ancestor(expected_shared, tip) is not True:
             raise ReplayConflict("publication must extend the observed shared tip")
-        endpoint = fsdecode(
-            repo._git("remote", "get-url", "--", self.remote).removesuffix(b"\n")
-        )
-        # The lease binds the observed ref across the transport race. The checked
-        # ancestry above ensures every update admitted by the lease is a fast-forward.
-        repo._run(
-            "push",
-            "--porcelain",
-            f"--force-with-lease={repo.ref}:{expected_shared}",
-            "--",
-            endpoint,
-            f"{tip}:{repo.ref}",
-        )
+        return GitRemoteAdapter(repo).push_with_lease(self.remote, tip, expected_shared)
 
     def publish(self, operation_id: str) -> PublicationResult:
         if self.remote is None:
@@ -372,9 +344,7 @@ class Publisher:
                     if self.record(local, operation) is None:
                         raise ReplayConflict("no matching local operation to publish")
                     candidate = local
-                    if repo._run(
-                        "merge-base", "--is-ancestor", shared_tip, local.revision
-                    ).returncode:
+                    if repo.is_ancestor(shared_tip, local.revision) is not True:
                         recovery = self._recovery_ref(local.revision)
                         candidate, recovery = self._replay(
                             target, local, published, observed.policy
@@ -386,6 +356,8 @@ class Publisher:
                             raise ReplayConflict(
                                 "local planning moved during publication replay"
                             )
+                    # The next preflight verifies publication even when Git
+                    # acknowledges the push.
                     self._push(candidate.revision, shared_tip)
             return PublicationResult(
                 operation_id,

@@ -1,9 +1,5 @@
 """Verify Python and pytest edges from exact endpoint inputs."""
 
-import os
-import shutil
-import subprocess
-import sys
 from dataclasses import replace
 from hashlib import sha256
 
@@ -16,6 +12,7 @@ from tia.python_graph import (
     build_graph,
 )
 from tia.snapshot import Entry, LocalRequest, SnapshotUncertain, resolve
+from tia_git_fixture import TiaRepository, guard_processes
 
 
 class Endpoint:
@@ -335,33 +332,15 @@ def test_reviewed_package_dependencies_require_exact_endpoints():
     )
 
 
-def test_graph_binds_real_snapshot_pair(tmp_path):
-    executable = "/usr/bin/git" if sys.platform == "darwin" else shutil.which("git")
-    assert executable is not None
-    env = {
-        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-    }
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-
-    def git(*args):
-        return subprocess.run(
-            [executable, "-C", str(tmp_path), *args],
-            check=True,
-            capture_output=True,
-            env=env,
-        ).stdout
-
-    git("init", "-q", "-b", "trunk")
-    git("config", "user.name", "Fixture")
-    git("config", "user.email", "fixture@example.test")
+def test_graph_binds_real_snapshot_pair(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
+    repo = TiaRepository(tmp_path, monkeypatch)
     (tmp_path / "src").mkdir()
     (tmp_path / "src/old.py").write_text("VALUE = 1\n", encoding="utf-8")
     consumer = tmp_path / "src/consumer.py"
     consumer.write_text("import old\n", encoding="utf-8")
-    git("add", "--all")
-    git("commit", "-q", "-m", "fixture")
-    base = git("rev-parse", "HEAD").decode().strip()
-    git("mv", "src/old.py", "src/new.py")
+    base = repo.commit()
+    repo.rename("src/old.py", "src/new.py")
     consumer.write_text("import new\n", encoding="utf-8")
 
     before, after = resolve(

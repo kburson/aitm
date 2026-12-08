@@ -168,7 +168,7 @@ def classify_planning_path(path: str) -> PlanningPath:
 
 
 def _entries(repository: Repository, snapshot: Snapshot) -> dict[str, _Entry]:
-    raw = repository._git("ls-tree", "-r", "-z", "--full-tree", snapshot.tree)
+    raw = repository.read_tree_entries(snapshot.tree)
     entries = {}
     for line in raw.split(b"\0"):
         if line:
@@ -340,16 +340,6 @@ def _check_tree(
         )
 
 
-def _commit_parents(repository: Repository, revision: str) -> tuple[str, ...]:
-    raw = repository._git("cat-file", "commit", repository._oid(revision))
-    headers = raw.partition(b"\n\n")[0]
-    return tuple(
-        line.removeprefix(b"parent ").decode("ascii")
-        for line in headers.splitlines()
-        if line.startswith(b"parent ")
-    )
-
-
 def _walk(
     anchor: StoreAnchor,
     tip: str,
@@ -363,36 +353,20 @@ def _walk(
             "anchor does not identify the configured planning and code refs"
         )
     revision = repository._oid(tip)
-    if repository._git("rev-parse", "--is-shallow-repository").strip() == b"true":
+    if repository.is_shallow():
         return ValidationReport(
             LocalOutcome.UNAVAILABLE, revision, "complete-planning-history-required"
         )
     anchor_root = repository._oid(anchor.root_commit)
-    code = (
-        repository._git(
-            "rev-parse", "--verify", f"{anchor.code_default_ref}^{{commit}}"
-        )
-        .strip()
-        .decode("ascii")
-    )
-    shared = repository._run("merge-base", revision, code)
-    if shared.returncode == 0:
+    code = repository.resolve_commit_ref(anchor.code_default_ref)
+    if repository.has_common_ancestor(revision, code):
         return ValidationReport(LocalOutcome.INTEGRITY_ERROR, revision, "code-ancestry")
-    if shared.returncode != 1:
-        raise GitCommandError("merge-base", shared.stderr)
 
-    history = [
-        row.split()
-        for row in repository._git(
-            "rev-list", "--reverse", "--topo-order", "--parents", revision
-        )
-        .decode("ascii")
-        .splitlines()
-    ]
+    history = repository.history_with_parents(revision)
     if (
         not history
         or history[0] != [anchor_root]
-        or _commit_parents(repository, anchor_root)
+        or repository.commit_header_parents(anchor_root)
     ):
         return ValidationReport(
             LocalOutcome.INTEGRITY_ERROR, revision, "planning-root-mismatch"
@@ -402,7 +376,7 @@ def _walk(
         return ValidationReport(
             LocalOutcome.INTEGRITY_ERROR, revision, "nonempty-planning-root"
         )
-    message = repository._git("show", "-s", "--format=%B", root.revision)
+    message = repository.read_commit_message(root.revision)
     if _ROOT_MARKER not in message.splitlines():
         return ValidationReport(
             LocalOutcome.INTEGRITY_ERROR, revision, "planning-root-marker-missing"
@@ -414,9 +388,9 @@ def _walk(
     first_invalid = reason = None
     repair_refused = False
     for commit, *parents in history[1:]:
-        if parents != [previous.revision] or _commit_parents(repository, commit) != (
-            previous.revision,
-        ):
+        if parents != [previous.revision] or repository.commit_header_parents(
+            commit
+        ) != (previous.revision,):
             return ValidationReport(
                 LocalOutcome.INTEGRITY_ERROR,
                 revision,

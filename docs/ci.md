@@ -20,22 +20,70 @@ go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 
 To verify a hosted PR run, read the authenticated PR, workflow, latest attempt and jobs. Verify the attempt archive and signed subject against the ordinary PR merge ref. Compare the signed source and invocation with the live base and head, workflow and policy controls, and both raw line floors. The signed artifact contains sanitized evidence and creates a public GitHub attestation and Sigstore transparency record.
 
-The isolated Ubuntu base lane uses the delivered observer and policy from the exact target. It uses a private scratch directory under the sticky system temporary directory for custody fixtures and their pinned interpreter. The [hosted base qualification](https://github.com/kburson/aitm/actions/runs/43726916730) compares serial and parallel outcomes from the same source and runner image. On initial bootstrap it uses the independently reviewed and digest-pinned standalone blobs. The signer downloads only the exact collector archive, verifies the raw digest and allowed member, and signs the fixed evidence file without candidate checkout or executable input.
+The isolated Ubuntu base lane uses the delivered observer and policy from the exact target. It uses a private scratch directory under the sticky system temporary directory for custody fixtures and their pinned interpreter. The [hosted base qualification](https://github.com/kburson/aitm/actions/runs/43726916730) compares serial and parallel outcomes from the same source and runner image. On initial bootstrap it uses the independently reviewed and digest-pinned standalone blobs. The signer downloads only the exact collector archive, verifies the raw digest and allowed member, and signs the fixed evidence file without candidate checkout or executable input. The runner fetches the independently landed Actions custody program and transport without credentials and verifies both SHA-256 pins. Credentialed reads execute the checked program in isolated system Python. The pinned artifact download and attestation actions retain their existing permissions and validation rules.
 
 ## Platform lanes
 
 Ubuntu runs the signed PR gate and the shared installed-wheel effort suite.
-The path-triggered macOS and Windows workflows cover specific platform behavior.
-They can also be dispatched manually for platform and release qualification.
+The isolated macOS and Windows sweep covers native platform behavior.
+The same sweep supports manual platform and release qualification.
 See [AITM Usage platform requirements](platform-requirements.md) for the user
 requirements behind these checks and the supported package boundaries.
+
+## Integration and per-file coverage checks
+
+Pull requests targeting trunk run **Integration cap and #1045 coverage floor**
+against GitHub's tested merge tree. Linux and macOS supply pytest collection
+receipts for the category catalog, Core, Core developer tooling, and standalone
+platform, linter, and observer cases. CI reconciles the receipts with the
+classifications and counts each node ID once across platforms. Update the
+[category catalog](../tools/ci/category_sweep_catalog.tsv) and
+[Core tooling classifications](../tools/ci/core_tooling_categories.tsv) when
+their test inventories change. The check fails above 8% integration, using the
+integer counts before rounding.
+
+The check runs the full Linux coverage suites for Core, Usage, and tooling.
+Every applicable line and branch metric for the
+[162 files from #1045](../tools/ci/coverage_1045_targets.csv) must exceed 90%.
+Missing coverage fails the check. A metric with zero eligible lines or branches
+is inapplicable. Coverage publication continues from successful trunk CI.
+
+## Browse Linux code coverage
+
+Open the [AITM coverage report](https://kburson.github.io/aitm/) and use
+the file search or jump to Core, Usage, or Tooling. Each measured file
+shows covered and total lines and branches separately. Open the file
+to see annotated source and the destinations of missed branches. A
+file can have no branch denominator, zero measured hits, or no
+measurement. The report labels these cases separately.
+
+The commit and CI links at the top identify the exact Linux run. Core
+coverage represents the unit tests. Usage coverage comes from the
+full Linux trunk CI suite. Tooling combines measurements from the CI, board,
+dashboard, and Core developer-tooling test suites. Files outside those measurements,
+including unused tooling paths, are identified in the report. The
+deferred macOS and Windows checks keep their separate receipts.
+
+After a successful complete CI run on trunk, [Publish code coverage](https://github.com/kburson/aitm/actions/workflows/coverage-pages.yml)
+builds the report and publishes it to Pages. Download the
+`coverage-site-<commit>-a<attempt>` artifact from that publication run
+to browse the matching HTML offline or inspect `coverage.json`. The
+Pages environment restricts deployment to trunk.
+
+When a publication fails, open its run and inspect the failed job. The
+last successful site remains available. Use **Re-run all jobs** on the
+publication workflow when the source artifact is available. If the
+upstream CI attempt lacks a complete artifact, use **Re-run all jobs**
+on that trunk CI run. Complete retries keep the measurements and
+artifacts together by attempt. A superseded commit remains available
+through its report artifact while the deployment job skips it.
 
 ## Verify a pull request from the target
 
 Run the delivered verifier from a clean checkout of the current declared target with GitHub CLI 2.97.0.
 
 ```sh
-python tools/ci/verify_pr.py --repo kburson/aitm --pr 123 --target trunk --output /tmp/aitm-ci-readback.json
+python -E -s tools/ci/verify_pr.py --repo kburson/aitm --pr 123 --target trunk --output /tmp/aitm-ci-readback.json
 ```
 
 The verifier reads GitHub and writes the local result. For a reviewed gate-control change, pass `--reviewed-tree <tested-tree-sha>` from the existing source review. A stale run, incomplete attempt, invalid bundle or mismatched merge holds the result. The verifier does not change branch protection or merge the PR.
@@ -196,12 +244,11 @@ active run finishes, and GitHub can replace the one pending run with a newer
 request. To disable the daily trigger, remove the `schedule` block through a
 PR and keep `workflow_dispatch`.
 
-The workflow publishes one separate job per nonempty category and host
-assignment, then verifies the exact union. Ubuntu owns shared IDs and
-Linux-only IDs. Darwin owns the opt-in native cases and Darwin-only IDs. Each
-job collects its full host inventory to detect drift before running its
-assigned profile slices. Workers retain the same pinned historical planning
-fixture used by the local sweep.
+The workflow publishes one Ubuntu job per nonempty category, then
+verifies the exact Linux assignment. Each job collects the full Linux
+inventory to detect drift before running its assigned slices. Workers
+retain the same pinned historical planning fixture used by the local
+sweep. The separate native platform sweep owns Darwin execution.
 
 The reconcile job requires every planned receipt for its source and workflow
 attempt. A passing run uploads `category-verdict.json`, including the empty
@@ -225,6 +272,78 @@ when there is no corresponding scheduled run and note any later arrival. For a
 registered run, use its run ID and attempt to find the expected worker
 artifacts and `category-verdict-a<attempt>`. A failed, cancelled or incomplete
 attempt has no passing verdict. A manual run has its own event and receipts.
+
+### Native platform sweep
+
+The native workflow runs on trunk daily at 23:41 UTC. Manual recovery
+dispatches that workflow on trunk and uses the same concurrency group.
+The workflow refuses other refs before requesting native runners.
+Both jobs verify their checkout against the Actions source SHA and
+include that SHA and the attempt in artifact names. The macOS job
+publishes its filesystem pytest report. The Windows job publishes its
+wheel and NTFS reports and calibrated Git observation when available.
+The macOS job retains the existing macOS 15 filesystem runtime. It
+covers the native directory and Darwin-specific rename test variants
+previously assigned to the category sweep. To run only the Darwin
+Git process diagnostic, select its option when dispatching the same
+workflow on trunk.
+
+Native runner allocation and results are independent of required
+Linux CI and the scheduled category verdict. Use the sweep run URL,
+tested trunk SHA, and attempt when attaching deferred native evidence.
+
+For C04 Git process qualification, manually dispatch the native
+workflow on trunk with the C04 qualification option. The run uses one
+macOS observer job for G02, G03 private fetch, G06, and R02, and one
+Windows job that runs installed NTFS once under the calibrated observer.
+Ordinary schedules
+use the existing native checks. Match the qualification run's exact
+source to the Linux roster and zero-workflow receipts. Require every
+named witness below ten starts, zero workflow starts, and at most 100
+starts across the required lanes.
+
+### Deferred native requests and delivery admission
+
+From the source checkout, use the native validation command with a current
+planning checkout. At story closure, put the request fields in a JSON file and
+run the registration command. Commit the returned receipt on planning and link
+it from the delivery PR and the story.
+
+```sh
+python3 -m tools.ci.native_validation --planning ../planning register request.json
+python3 -m tools.ci.native_validation --planning ../planning reconcile STORY REQUEST RUN ATTEMPT
+python3 -m tools.ci.native_validation --planning ../planning status
+python3 -m tools.ci.native_validation --planning ../planning admit ordinary
+```
+
+The request JSON contains `id`, `story`, `pr`, `landed` (the full trunk SHA),
+`registered_at` and `slot` (UTC timestamps), `owner` (triage and repair contact),
+and `checks` (an array of affected selector IDs). The selector IDs are
+`darwin-filesystem`, `windows-wheel`, `windows-ntfs`, and `windows-observer`.
+On retry, use the original request ID, schedule and registration time.
+
+Triage each new attempt in the isolated sweep against the affected receipts.
+The reconciler authenticates the run and attempt with the GitHub CLI, checks its
+trunk ancestry and recorded job and test evidence, and writes an observation
+beside the receipt. Commit observations on planning so the next maintainer
+can see them. The receipt stays pending for skipped or unverified checks.
+Review pending infrastructure failures and requests that are still pending 24
+hours after their scheduled slot. Recover through the same sweep.
+
+Use the admission check immediately before starting or accepting ordinary
+story work, after pulling current planning. Admission reads completed sweep
+attempts through the authenticated CLI and adds new observations. Publish
+them on planning before starting or accepting the story. Exit 1 means an
+active verified failure holds ordinary work. Exit 2 means the admission
+command could not authenticate the required history or selector definition.
+Resolve that evidence problem and rerun admission. A later authenticated
+result for the same selector can resolve a recorded definition mismatch.
+Queued, skipped and
+infrastructure-only native checks preserve the previous hold decision. Repair and revalidation use their
+corresponding admission purposes. After the repair lands on trunk, reconcile a
+passing sweep with `--repair REPAIR_TRUNK_SHA`. Clearing evidence identifies
+the original failure and includes the previously failing tests. Reopen a
+completed story only when the evidence attributes the failure to its delivery.
 
 ### Scheduled sweep advisory
 
@@ -288,3 +407,183 @@ through a reviewed replacement binding. Set its `activation_floor` at or
 above the last verified run number. If that number cannot be established, require a verified
 scheduled run registered after the publisher was paused before initializing
 the replacement. Run the same reconciliation after restoring the binding.
+
+## Core workspace filesystem
+
+Core binds confined worktree reads, directory scans, and file publication to
+the selected `WorkspaceFilesystem`. The native implementation requires macOS
+or Linux and descriptor-relative filesystem operations. The Core integration
+suite exercises symlink refusal, destination preservation, and exact bytes
+on a real filesystem.
+
+Create-only publication never overwrites an existing destination. Replacement
+checks the observed bytes before an atomic rename. POSIX does not combine that
+check and rename into a compare-and-swap against unrelated writers.
+
+## External call guard
+
+File checks scan tracked production Python, repository shell scripts and
+Makefile recipes, and GitHub Actions run blocks, including the planning
+relay template. The guard recognizes direct Git and GitHub CLI launches,
+common Python HTTP client calls, raw Git wrappers, and inline GitHub
+Script API calls. It also detects recognizable Python native file operations,
+process launches, and SQLite connection calls. A Python finding is bound to its file, scope, family,
+and normalized call. A workflow finding is bound to its path, job, step,
+family, and logical line. The check counts repeated identical calls.
+
+The checked-in policy lists adapter permissions and exact runner
+operations. Candidate policy files containing a legacy allowlist are
+rejected. The guard can read historical policies on an exact trusted base
+during a transition. Each call in the tested merge must belong to an
+approved adapter boundary or match an exact runner operation. Native
+operations may share an invocation with a Git or HTTP finding. Changes
+to the policy or check are CI control changes and require exact-tree review.
+
+This is a static regression check. Dynamic execution and receiver
+resolution remain review obligations. The operation inventory describes
+which external behavior each adapter must qualify.
+
+## GitHub read transport
+
+### GitHub REST qualification
+
+The qualification command defaults to read-only and runs outside PR CI.
+Use a pre-provisioned private fixture approved by its owner. The command
+requires the manifest digest, verifies the repository name and database
+ID, and excludes AITM's production repository by both identifiers.
+
+The `aitm.github-rest-fixtures/v1` manifest binds the following values.
+
+- `repository`, `repository_id`, and `gh_sha256`
+- `workflow_id`, `run_id`, `attempt`, `head_sha`, and the two `job_ids`
+  of an existing run attempt
+- `artifact_id` and `archive_sha256` for that run's bounded ZIP
+- `issue_number`, `issue_id`, and `issue_body_sha256` for an existing
+  open advisory issue, plus a distinct approved `missing_issue_number`
+
+Supply the approved API credential through `AITM_REST_QUALIFICATION_TOKEN`.
+The command uses that explicit value for every provider call. An operator
+can supply the existing owner's GitHub CLI credential in the process
+environment.
+
+```sh
+python tools/ci/github_rest_qualification.py \
+  --scope "$APPROVED_SCOPE" --scope-sha256 "$APPROVED_SCOPE_SHA256" \
+  --gh "$APPROVED_ABSOLUTE_GH"
+```
+
+A successful read-only run reports `read_status: passed` and exits 2.
+For complete qualification, use the `aitm.github-rest-fixtures/v2`
+manifest with all the same fields and `exclusive_fixture: true`, and
+pass `--apply`. The owner must reserve the disposable repository for
+this run with no concurrent writers. The command checks that the sole
+collaborator is the owner, that the credential has administrative access
+to the fixture, and that no repository webhooks are configured.
+
+GitHub issue PATCH lacks a documented conditional-write contract. In the
+exclusive fixture, the command changes only the advisory body and
+independently verifies the change and exact restoration. Unexpected
+readback or an uncertain acknowledgement stops advisory writes and
+records unverified cleanup for operator inspection. The command then
+temporarily archives the fixture, verifies an authenticated HTTP 403 for
+an issue PATCH with the original body, and verifies the repository and
+issue after unarchiving. That witness covers repository policy denial.
+[GitHub REST request guidance](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#use-conditional-requests)
+
+A complete run exits 0 and reports `status: qualified` only after both
+checks and cleanup succeed. Retain the receipt with the exact revision.
+The receipt omits credentials, response bodies, and archive contents.
+
+### Transport behavior
+
+Repository tooling can construct `GhTransport` with an absolute `gh`
+executable, an owner/repository, an explicit token, and request limits.
+REST reads preserve response bytes. REST pagination follows continuation
+links on the same GitHub API host and repository resource within one deadline,
+page limit, and byte limit. Supply `repository_id` from trusted configuration
+when GitHub returns numeric repository links. It must identify the configured
+owner/repository. Requests continue through the original owner/repository path.
+GraphQL sends query variables in a JSON body and
+refuses partial responses. Transport failures carry a typed kind and
+optional HTTP status.
+
+The selected transport uses POSIX subprocess pipes. Credentialless CI
+uses fixture responses or a local Python child and exercises the same
+CLI entry points. The live trunk advisory and incident intake share the
+typed REST client for protected-branch readback, Actions run attempts,
+jobs, checks, and bounded archive reads. Their policy checks bind the
+archive and its source to the exact branch and attempt. The PR verifier
+retains its pinned CLI invocation for attestation verification.
+
+Authenticated REST and GraphQL qualification used the existing account
+against the approved disposable repository. The sanitized receipts cover
+readback and restoration with the selected GitHub CLI. Every later live
+or scheduled run requires approval for its own target and operations.
+See the [external runtime qualification matrix](platform-requirements.md#external-runtime-qualification)
+for host results, exact operation scope, and fixture-only capabilities.
+
+## Core Git host providers
+
+Installed extensions or injected Core ports supply Git host behavior. Core's
+provider tests cover declared selection, lazy factories, exact branch-protection
+requests, and managed capability qualification with local fakes. The installed
+extension fixture covers discovery and registration. Authenticated behavior of
+external extensions requires separate provider-specific evidence.
+
+For recognized direct `gh` and HTTP calls in Core, file checks accept ownership
+only at an exact symbol inside a provider adapter. The fake-backed workflow
+tests audit Python network events and child launches on the exercised paths.
+
+## Calibrate Linux Git process observation
+
+The Core Linux containment job runs its existing native tests unobserved,
+then calibrates a separate observer with the unchanged Bubblewrap capability
+probe. The calibration uses unprivileged, parent-launched strace. It follows
+process creation through the last traced exit and sees absolute Git execs
+even when a child discards its environment. A missing executable, a
+non-Git child and a Git child that outlives pytest are included in the
+calibration. The traced Bubblewrap probe runs its usual Python child. Git
+starts in this calibration use the host executable outside Bubblewrap.
+
+On an exact clean Linux checkout with strace 6.6 or newer and the Core
+environment:
+
+```sh
+python -m tools.ci.linux_git_observer \
+  --git /usr/bin/git --source "$CANDIDATE_COMMIT" \
+  --witness linux-observer-calibration --calibrate --require-native \
+  --output /tmp/git-observer-calibration.json
+```
+
+The normalized `aitm.linux-git-processes/v1` receipt binds the checkout
+commit and tree, host, selected Git executable digest and version, and
+checkout object format. Start records contain the binary digest, phase,
+Git ancestry and process exit. Test node names are represented by their
+SHA-256 digest. Raw argv, environment and traces are discarded.
+
+For an explicitly scoped serial run, supply a stable witness identifier
+and pytest arguments after `--` in place of `--calibrate`. Add the absolute
+paths of its reviewed non-Git executables with `--non-git`. The observer
+refuses unknown images, incomplete or unattributed process trees,
+ambiguous phase boundaries and disagreement with pytest's exit. Use
+trusted operating-system binary paths whose executable identity is consistent
+across the observed process tree. Each lane that mounts a different Git
+executable needs its own binary qualification. The observer allows up to 120
+seconds to drain by default. On timeout, the tracer and its tracees are killed
+and the receipt is unqualified. A refusal or an unavailable native probe also
+leaves the requested run unqualified.
+
+The same hosted Linux job publishes a separate `core-linux-git-file-transport`
+receipt for the four unchanged Core remote observation, private fetch, and
+leased-push witnesses. The observer selects the Git runtime before launching
+pytest. With `--file-transport-helpers`, it binds exact helper names in the
+selected runtime's Git exec directory to the selected image's SHA-256. A
+different helper image needs a reviewed path and digest via
+`--pin-git-helper PATH SHA256`. An explicit `--git-helper PATH` must share
+the selected image's device and inode. Git starts retain their observed
+executable path, fixture phase, and descendant attribution. The observer rechecks named paths, device/inode and digest
+after the trace drains. Unknown images and changed or conflicting
+identities keep the receipt unqualified. The receipt records actual counts
+without applying a budget.
+For signed helper suites that need them, explicitly request checkout import
+roots with `--import-root . --import-root tools/ci`.

@@ -1,7 +1,6 @@
 """Durable, cursor-free scheduling hints for the private monitor."""
 
 import json
-import os
 import re
 from bisect import bisect_right
 from collections import defaultdict, deque
@@ -14,7 +13,7 @@ from pathlib import Path
 from time import monotonic
 from typing import Protocol
 
-from .ledger import LedgerError, _pin_directory, _PinnedPath
+from .ledger import LedgerError, _filesystem, _pin_directory, _PinnedPath
 from .monitor_registry import Registry
 from .monitor_types import MonitorProvider
 from .scopes import _private_child, _publication, _publish, _read_private
@@ -131,7 +130,10 @@ class Scheduler:
         self._last_stream_by_group: dict[str, str] = {}
         self._generation = 0
         with self._directory() as directory:
-            for name in os.listdir(directory.fd):
+            selected = (
+                _filesystem if directory.filesystem is None else directory.filesystem
+            )
+            for name in selected.list_entries(directory.fd):
                 if name.startswith(".publishing-"):
                     continue
                 if not _SLOT.fullmatch(name):
@@ -152,7 +154,7 @@ class Scheduler:
                     raise LedgerError(_UNAVAILABLE)
                 self._records[name] = value
                 self._generation = max(self._generation, value.generation)
-            os.fsync(directory.fd)
+            selected.sync(directory.fd)
             directory.check()
         now = self._clock()
         self._due = {
@@ -175,7 +177,9 @@ class Scheduler:
         try:
             with (
                 _pin_directory(self.root) as root,
-                _private_child(root, _WAKE_DIRECTORY, create=True) as directory,
+                _private_child(
+                    root, _WAKE_DIRECTORY, create=True, filesystem=root.filesystem
+                ) as directory,
             ):
                 assert directory is not None
                 with _publication(directory):
@@ -224,7 +228,12 @@ class Scheduler:
         with self._directory() as directory:
             actual = _read_private(directory, name)
             if actual == data:
-                os.fsync(directory.fd)
+                selected = (
+                    _filesystem
+                    if directory.filesystem is None
+                    else directory.filesystem
+                )
+                selected.sync(directory.fd)
                 directory.check()
             elif actual != expected or not _publish(
                 directory, name, data, replace_pending=actual is not None

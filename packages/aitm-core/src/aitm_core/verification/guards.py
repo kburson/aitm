@@ -97,13 +97,9 @@ def candidate_guard(
     return GuardDecision("pass", "exact-candidate-verification-current")
 
 
-def _current_managed_capture(
-    attempt: AttemptRecord,
-    candidate: ExecutionCandidate,
-    applicable: Callable[[ExecutionRecorded], bool],
-) -> ExecutionRecorded | None:
-    """Qualify the newest pre-push execution in the current generation."""
-    latest = next(
+def latest_managed_pre_push(attempt: AttemptRecord) -> ExecutionRecorded | None:
+    """Select by opening order, regardless of the latest run's phase or result."""
+    return next(
         (
             row
             for history in reversed(attempt.executions.values())
@@ -112,6 +108,15 @@ def _current_managed_capture(
         ),
         None,
     )
+
+
+def _current_managed_capture(
+    attempt: AttemptRecord,
+    candidate: ExecutionCandidate,
+    applicable: Callable[[ExecutionRecorded], bool],
+) -> ExecutionRecorded | None:
+    """Qualify the newest pre-push execution in the current generation."""
+    latest = latest_managed_pre_push(attempt)
     if (
         latest is None
         or latest.phase != "finished"

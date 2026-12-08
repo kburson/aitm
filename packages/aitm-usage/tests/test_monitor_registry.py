@@ -941,7 +941,11 @@ def test_replay_syncs_existing_registry_receipt_before_retiring_queue(
             return original_discard(*args)
 
         with monkeypatch.context() as patch:
-            patch.setattr(module, "os", SimpleNamespace(fsync=record_sync))
+            patch.setattr(
+                module,
+                "_snapshot_filesystem",
+                lambda _: SimpleNamespace(sync=record_sync),
+            )
             patch.setattr(inbox, "discard", discard_after_sync)
             assert writer.apply_pending(inbox, writer.lease, None) == ()
     assert inbox.status(command.command_id).status is module.ControlStatus.APPLIED

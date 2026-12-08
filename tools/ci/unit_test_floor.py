@@ -1,8 +1,6 @@
 """Enforce each package's unit-test floor from an independent full collection."""
 
 import argparse
-import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -10,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from tools.ci import category_sweep as sweep
 from tools.ci.product_shards import partition
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
 FLOOR = 92
 CORE_TESTS = "packages/aitm-core/tests"
@@ -74,35 +73,25 @@ def usage_categories(nodes, catalog_path, host):
 def collect(root, package, targets):
     with TemporaryDirectory(prefix="aitm-unit-floor-") as temp:
         receipt = Path(temp) / "collection.json"
-        env = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt))
-        env.pop("PYTEST_ADDOPTS", None)
-        result = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "-p",
-                "tools.ci.pytest_evidence",
-                "-p",
-                "no:cacheprovider",
-                "--rootdir",
-                str(root),
-                "-c",
-                str(root / "packages" / package / "pyproject.toml"),
-                "--collect-only",
-                "-q",
-                *targets,
-            ],
+        runtime = PytestRuntime(
+            root,
+            config=root / "packages" / package / "pyproject.toml",
             cwd=root,
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            check=False,
+            clear_addopts=True,
+        )
+        result = runtime.collect(
+            targets,
+            receipt,
+            options=PytestOptions(
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                check=False,
+            ),
         )
         if result.returncode:
             raise sweep.Refusal(f"pytest collection failed:\n{result.stdout}")
-        observed = json.loads(receipt.read_bytes())
+        observed = sweep.read(receipt)
         sweep.require(
             observed["schema"] == sweep.PYTEST_SCHEMA
             and observed["exit_code"] == 0

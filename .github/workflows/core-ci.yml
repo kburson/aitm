@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [unit, git-1, git-2, git-3, git-4, git-5]
+        lane: [unit, git-1, git-2, git-3, git-4]
     env:
       CORE_LANE: ${{ matrix.lane }}
     steps:
@@ -93,20 +93,113 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  linux-containment:
+    name: Core Linux containment
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      AITM_REQUIRE_LINUX_CONTAINMENT: '1'
+    steps:
+      - name: Install the Ubuntu Bubblewrap package
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap apparmor-profiles strace
+          if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
+             [[ $(< /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]; then
+            sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: core-test-plan
+          path: ${{ runner.temp }}
+      - name: Require actual Bubblewrap containment on the exact merge tree
+        run: |
+          test "$(id -u)" -ne 0
+          uname -srmo
+          /usr/bin/bwrap --version
+          sha256sum /usr/bin/bwrap
+          uv --version
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.core_shards run "$RUNNER_TEMP/core-plan.json" \
+            --lane linux-containment --output "$RUNNER_TEMP/core-shards"
+      - name: Calibrate Git start observation without changing containment
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness linux-observer-calibration --calibrate --require-native \
+            --output "$RUNNER_TEMP/git-observer-calibration.json"
+      - name: Enforce the named G03 file-transport Git budget
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness G03-file-transport --file-transport-helpers --non-git /bin/sh \
+            --max-git-starts 9 --output "$RUNNER_TEMP/git-observer-g03.json" -- -q --rootdir . \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_observes_exact_ref_without_local_writes \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_fetch_keeps_candidate_private
+      - name: Enforce the named G11 leased file-transport Git budget
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness G11-leased-file-transport --file-transport-helpers --non-git /bin/sh \
+            --max-git-starts 9 --output "$RUNNER_TEMP/git-observer-g11.json" -- -q --rootdir . \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_publishes_with_exact_lease \
+            packages/aitm-core/tests/integration/test_git_remote_adapter.py::test_native_remote_rejects_stale_lease_and_reads_exact_winner
+      - name: Enforce the named R02 relative-hook Git budget
+        run: |
+          uv run --locked --no-editable --python "$PYTHON_VERSION" --package aitm-core \
+            python -m tools.ci.linux_git_observer --git /usr/bin/git --source "$GITHUB_SHA" \
+            --witness R02-relative-hook --r02-relative-hook --file-transport-helpers --non-git /bin/sh \
+            --max-git-starts 9 --output "$RUNNER_TEMP/git-observer-r02.json" -- -q --rootdir . \
+            packages/aitm-core/tests/integration/test_c12.py::test_hook_chain
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: core-linux-git-file-transport
+          path: |
+            ${{ runner.temp }}/git-observer-g03.json
+            ${{ runner.temp }}/git-observer-g11.json
+            ${{ runner.temp }}/git-observer-r02.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: core-linux-git-observer-calibration
+          path: ${{ runner.temp }}/git-observer-calibration.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-result-linux-containment
+          path: ${{ runner.temp }}/core-shards/linux-containment
+          if-no-files-found: error
+          overwrite: true
+
   core-python:
     name: Core Python
     if: always() && github.event.pull_request.head.repo.full_name == github.repository
-    needs: [plan, shard]
+    needs: [plan, shard, linux-containment]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       PLAN_RESULT: ${{ needs.plan.result }}
       SHARD_RESULT: ${{ needs.shard.result }}
+      CONTAINMENT_RESULT: ${{ needs.linux-containment.result }}
     steps:
       - name: Require every prerequisite to pass
         run: |
           test "$PLAN_RESULT" = success
           test "$SHARD_RESULT" = success
+          test "$CONTAINMENT_RESULT" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}

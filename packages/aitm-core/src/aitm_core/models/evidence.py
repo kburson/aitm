@@ -306,6 +306,9 @@ class ReviewRecorded(SourceObservation):
 
 class ReviewActivated(SourceObservation):
     review_id: Text
+    candidate_admission: CandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     activation_capture: Digest | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

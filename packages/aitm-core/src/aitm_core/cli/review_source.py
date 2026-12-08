@@ -17,6 +17,7 @@ from aitm_core.reviews.activation import (
 from aitm_core.services import ServicePorts, UnavailablePort
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, Workspace, read_workspace
 
 
@@ -38,7 +39,7 @@ def handle(
     try:
         args = parser.parse_args(arguments)
         root = args.evidence.resolve(strict=True).parent
-        raw = args.evidence.read_bytes()
+        raw = STATE_FILESYSTEM.read(args.evidence)
         record = SourceReviewRecord.model_validate_json(raw)
         if record.story != args.story or record.verdict != route[-1]:
             raise ValueError(

@@ -14,91 +14,23 @@ BASELINE = ".aitm/board/dependency-baseline.json"
 SCHEMA = "aitm.dependency-baseline/v1"
 Edge = tuple[int, int]
 
-RELATIONSHIPS = (
-    """
-query($endCursor: String, $owner: String!, $name: String!) {
-  repository(owner: $owner, name: $name) {
-    issues(first: 40, after: $endCursor) {
-      totalCount pageInfo { endCursor hasNextPage }
-      nodes {
-        number
-        blockedBy(first: 40) { """
-    + """
-          totalCount pageInfo { endCursor hasNextPage }
-          nodes { number repository { nameWithOwner } }
-        }
-      }
-    }
-  }
-}
-"""
-)
-MORE = """
-query($issue: ID!, $after: String!) {
-  node(id: $issue) {
-    ... on Issue {
-      blockedBy(first: 100, after: $after) {
-        totalCount pageInfo { endCursor hasNextPage }
-        nodes { number repository { nameWithOwner } }
-      }
-    }
-  }
-}
-"""
-ADD = """
-mutation($issue: ID!, $blocker: ID!) {
-  addBlockedBy(input: {issueId: $issue, blockingIssueId: $blocker}) {
-    issue { id } blockingIssue { id }
-  }
-}
-"""
-REMOVE = ADD.replace("addBlockedBy", "removeBlockedBy")
-
 
 class GitHub(board.GitHub):
     def relationships(self, issues: dict[int, board.Issue]) -> set[Edge]:
-        pages = [
-            row["repository"]["issues"]
-            for row in self.graphql(RELATIONSHIPS, self.repo_vars, paginate=True)
-        ]
-        nodes = [node for page in pages for node in page["nodes"]]
-        numbers = {node["number"] for node in nodes}
-        if (
-            pages[-1]["pageInfo"]["hasNextPage"]
-            or {page["totalCount"] for page in pages} != {len(nodes)}
-            or len(numbers) != len(nodes)
-            or issues.keys() - numbers
-        ):
+        nodes = self.reads.relationship_rows()
+        if issues.keys() - {node["number"] for node in nodes}:
             raise RuntimeError("Incomplete GitHub relationship scan")
         edges = set()
         for node in nodes:
             number = node["number"]
             if number not in issues:
                 continue
-            connection = node["blockedBy"]
-            total = connection["totalCount"]
-            dependencies = list(connection["nodes"])
-            cursors = set()
-            while connection["pageInfo"]["hasNextPage"]:
-                cursor = connection["pageInfo"]["endCursor"]
-                if not cursor or cursor in cursors:
-                    raise RuntimeError(
-                        f"Incomplete relationship pagination for #{number}"
-                    )
-                cursors.add(cursor)
-                connection = self.graphql(
-                    MORE, {"issue": issues[number].node_id, "after": cursor}
-                )["node"]["blockedBy"]
-                if connection["totalCount"] != total:
-                    raise RuntimeError(
-                        f"Relationships changed during pagination for #{number}"
-                    )
-                dependencies.extend(connection["nodes"])
+            dependencies = self.reads.dependency_rows(
+                issues[number].node_id, node["blockedBy"]
+            )
             distinct = {item["number"] for item in dependencies}
             if (
-                len(distinct) != len(dependencies)
-                or len(dependencies) != total
-                or any(
+                any(
                     item["repository"]["nameWithOwner"].lower()
                     != self.repository.lower()
                     for item in dependencies
@@ -113,12 +45,10 @@ class GitHub(board.GitHub):
 
     def change_relationship(self, issue: str, blocker: str, *, add: bool) -> None:
         self.pace_write()
-        mutation, key = (ADD, "addBlockedBy") if add else (REMOVE, "removeBlockedBy")
-        changed = self.graphql(mutation, {"issue": issue, "blocker": blocker})[key]
-        if changed != {"issue": {"id": issue}, "blockingIssue": {"id": blocker}}:
-            raise RuntimeError(
-                f"GitHub did not confirm the relationship change for {issue}"
-            )
+        if add:
+            self.writes.add_dependency(issue, blocker)
+        else:
+            self.writes.remove_dependency(issue, blocker)
 
 
 def in_scope(

@@ -1,8 +1,10 @@
 import copy
 import json
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
+import python_gate as gate
 from python_gate import check_jobs, evaluate, main
 
 
@@ -266,7 +268,9 @@ def test_child_shards_use_exact_process_and_product_lines(tmp_path):
     ]
 
 
-def test_cli_checks_identity_and_supplies_exit_code(tmp_path, inputs, capsys):
+def test_cli_checks_identity_and_supplies_exit_code(
+    tmp_path, inputs, capsys, monkeypatch
+):
     names = {
         "policy": "policy",
         "inventory": "candidate",
@@ -282,7 +286,10 @@ def test_cli_checks_identity_and_supplies_exit_code(tmp_path, inputs, capsys):
     }
     from hashlib import sha256
 
-    policy_digest = sha256(json.dumps(inputs["base_policy"]).encode()).hexdigest()
+    selected = Mock(wraps=gate.PythonGateFilesystem())
+    monkeypatch.setattr(gate, "_FILESYSTEM", selected)
+    policy_bytes = json.dumps(inputs["base_policy"]).encode()
+    policy_digest = sha256(policy_bytes).hexdigest()
     inputs["base"]["identity"]["policy"] = policy_digest
     inputs["expected_base"]["policy"] = policy_digest
     args = ["--mode", "pr"]
@@ -294,9 +301,35 @@ def test_cli_checks_identity_and_supplies_exit_code(tmp_path, inputs, capsys):
     assert (
         json.loads(capsys.readouterr().out)["coverage"]["product"]["covered_lines"] == 9
     )
+    base_policy = tmp_path / "base-policy"
+    selected.read_policy_bytes.assert_called_once_with(base_policy)
+    assert base_policy in [
+        call.args[0] for call in selected.read_input_text.call_args_list
+    ]
+
+    base_policy.write_bytes(policy_bytes + b"\n")
+    assert json.loads(base_policy.read_text()) == inputs["base_policy"]
+    assert main(args) == 1
+    assert (
+        "base policy digest disagrees with trusted identity" in capsys.readouterr().out
+    )
+    base_policy.write_bytes(policy_bytes)
+
     (tmp_path / "inventory").write_text('{"collected":[]}')
     assert main(args) == 1
     assert "disagree" in capsys.readouterr().out
+
+    selected.reset_mock()
+    (tmp_path / "policy").write_text('{"same":1,"same":2}')
+    assert main(args) == 1
+    assert "invalid policy: duplicate JSON object member" in capsys.readouterr().out
+    selected.read_input_text.assert_called_once_with(tmp_path / "policy")
+    selected.read_policy_bytes.assert_not_called()
+
+    selected.reset_mock()
+    with pytest.raises(ValueError, match="required input is absent"):
+        gate._read(None)
+    selected.read_input_text.assert_not_called()
 
 
 def test_an_omitted_product_module_cannot_raise_coverage(inputs):

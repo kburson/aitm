@@ -1,9 +1,7 @@
 """Installed read routes for a pinned planning snapshot."""
 
 import argparse
-import sqlite3
 from collections.abc import Callable
-from os import fsdecode
 from pathlib import Path
 from uuid import uuid4
 
@@ -14,9 +12,11 @@ from aitm_core.events import UnavailableReducer
 from aitm_core.index.build import IndexView, index_snapshot
 from aitm_core.index.query import Query, query
 from aitm_core.index.schema import IndexRow
+from aitm_core.index.storage import SQLITE_INDEX, IndexStorage, IndexStorageError
 from aitm_core.models.common import CommandResult, LocalOutcome, StoreAnchor
 from aitm_core.services import load_installation, refresh
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 type Explain = Callable[[IndexRow, IndexView], tuple[str, ...]]
 
@@ -44,6 +44,7 @@ def handle(
     arguments: tuple[str, ...],
     *,
     explanation: Explain | None = None,
+    storage: IndexStorage | None = None,
 ) -> CommandResult:
     identity = uuid4().hex
     action = route[-1]
@@ -66,14 +67,20 @@ def handle(
                 local=LocalOutcome.UNAVAILABLE,
                 evidence=("Supply the trusted store anchor with --anchor.",),
             )
-        return _read(identity, action, options, explanation)
+        return _read(
+            identity,
+            action,
+            options,
+            explanation,
+            SQLITE_INDEX if storage is None else storage,
+        )
     except (argparse.ArgumentError, ValueError) as error:
         outcome = LocalOutcome.INTEGRITY_ERROR
         message = str(error)
     except (
         GitCommandError,
         OSError,
-        sqlite3.DatabaseError,
+        IndexStorageError,
         UnavailableReducer,
     ) as error:
         outcome = LocalOutcome.UNAVAILABLE
@@ -82,12 +89,16 @@ def handle(
 
 
 def _read(
-    identity: str, action: str, options: argparse.Namespace, explanation: Explain | None
+    identity: str,
+    action: str,
+    options: argparse.Namespace,
+    explanation: Explain | None,
+    storage: IndexStorage,
 ) -> CommandResult:
     story = getattr(options, "story", None)
     if story is not None and story < 1:
         raise ValueError("query requires a positive story ID")
-    anchor = StoreAnchor.model_validate_json(options.anchor.read_bytes())
+    anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
     repository = Repository(options.repository, anchor.planning_ref)
     installation = load_installation(repository, anchor, options.installation)
     views = refresh(installation, cached=not options.refresh)
@@ -99,11 +110,12 @@ def _read(
             evidence=("No local planning snapshot is available.",),
         )
     snapshot = repository.read_tree(revision)
-    common = repository._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    database = Path(fsdecode(common.removesuffix(b"\n"))) / "aitm" / "index.sqlite"
-    view = IndexView(snapshot, repository, database)
+    database = repository.common_directory() / "aitm" / "index.sqlite"
+    view = IndexView(snapshot, repository, database, storage=storage)
     if action == "rebuild":
-        view = index_snapshot(snapshot, repository=repository, database=database)
+        view = index_snapshot(
+            snapshot, repository=repository, database=database, storage=storage
+        )
 
     search = " ".join(options.terms) if action == "search" else None
     result = query(view, Query(text=search, story=story, stories_only=action == "list"))

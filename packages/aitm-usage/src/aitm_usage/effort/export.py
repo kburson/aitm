@@ -16,10 +16,12 @@ from ..types import (
     TokenCounts,
     _unique_fields,
 )
+from .filesystem import LegacyExportFilesystem, PortableEffortFilesystem
 from .store import EffortError
 
 LEGACY_SCHEMA = "aitm.usage.export/v1"
 REPORT_SCHEMA = "aitm.effort.report/v1"
+_LEGACY_FILESYSTEM = PortableEffortFilesystem()
 
 
 def render_export(report: dict) -> str:
@@ -92,7 +94,12 @@ def _row(row: dict, basis: str) -> LegacyRow:
     )
 
 
-def read_legacy(directory: Path, project_id: UUID) -> LegacySnapshot:
+def read_legacy(
+    directory: Path,
+    project_id: UUID,
+    *,
+    filesystem: LegacyExportFilesystem = _LEGACY_FILESYSTEM,
+) -> LegacySnapshot:
     """Read an approved v1 export, validating the fields used by the report.
 
     The digest detects byte changes. Approval of the source and authorization
@@ -100,7 +107,8 @@ def read_legacy(directory: Path, project_id: UUID) -> LegacySnapshot:
     """
     try:
         manifest = json.loads(
-            (directory / "manifest.json").read_bytes(), object_pairs_hook=_unique_fields
+            filesystem.load_bytes(directory / "manifest.json"),
+            object_pairs_hook=_unique_fields,
         )
         if manifest["schema"] != LEGACY_SCHEMA or manifest["project_id"] != str(
             project_id
@@ -114,7 +122,7 @@ def read_legacy(directory: Path, project_id: UUID) -> LegacySnapshot:
         if match is None:
             raise ValueError("Invalid legacy rate basis")
         RateBasis(*match.groups(), Currency.USD)
-        data = (directory / "usage.jsonl").read_bytes()
+        data = filesystem.load_bytes(directory / "usage.jsonl")
         digest = sha256(data).hexdigest()
         if digest != manifest["sha256"] or (data and not data.endswith(b"\n")):
             raise ValueError("Invalid legacy usage bytes")

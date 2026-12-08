@@ -16,7 +16,7 @@ from test_tia_inventory import (
     _collection,
     _project,
 )
-from test_tia_snapshot import blob, commit, git, hosted_request, tree
+from test_tia_snapshot import blob, commit, hosted_request
 from tia.controls import (
     ControlApprovals,
     ControlCandidate,
@@ -36,6 +36,7 @@ from tia.controls import (
 )
 from tia.inventory import SuitePolicy
 from tia.snapshot import GitEndpoint, resolve
+from tia_git_fixture import TiaRepository, guard_processes
 from verify_pr import gate_controls
 
 _CONFIG_DIR = b"packages/aitm-usage/src/aitm_usage"
@@ -45,30 +46,15 @@ _TARGET = "refs/heads/trunk"
 
 
 @pytest.fixture
-def repo(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    git(repo, "init", "-q", "-b", "trunk")
-    git(repo, "config", "user.name", "Fixture")
-    git(repo, "config", "user.email", "fixture@example.test")
-    return repo
+def repo(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
+    return TiaRepository(tmp_path, monkeypatch)
 
 
 def git_tree(repo, files):
-    def entries(files):
-        direct = []
-        directories = {}
-        for path, (mode, content) in files.items():
-            name, slash, tail = path.partition(b"/")
-            if slash:
-                directories.setdefault(name, {})[tail] = (mode, content)
-            else:
-                direct.append((name, mode, "blob", blob(repo, content)))
-        for name, children in directories.items():
-            direct.append((name, "040000", "tree", entries(children)))
-        return tree(repo, direct)
-
-    return entries(files)
+    return repo.seed_tree(
+        {path: (mode, blob(repo, content)) for path, (mode, content) in files.items()}
+    )
 
 
 def full_lanes():
@@ -85,7 +71,7 @@ def control_pair(repo, before, after):
     base = commit(repo, base_tree, message="trusted base")
     head = commit(repo, tested_tree, base, message="proposed head")
     tested = commit(repo, tested_tree, base, head, message="hosted merge")
-    old, new = resolve(repo, hosted_request(base, tested, tested_tree, head))
+    old, new = resolve(repo.root, hosted_request(base, tested, tested_tree, head))
     policy = SuitePolicy(_SUITES.read_bytes(), _CI103.read_bytes(), "full")
     scope = Scope(
         "full",
@@ -165,6 +151,7 @@ def test_control_changes_keep_raw_rename_and_mode_type_identity(repo):
         b"tools/ci/mode.py": ("100755", b"executable"),
         b"tools/ci/link.py": ("120000", b"target.py"),
     }
+    repo.declare_rename(old_path, new_path)
     base, candidate = control_pair(repo, before, after)
     result = qualify_controls(base, candidate, ControlApprovals())
     observed = {(change.old or change.new).path: change for change in result.changes}

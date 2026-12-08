@@ -4,14 +4,17 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from time import monotonic
+from typing import Any
 from urllib.parse import urlencode
 
-from verify_pr import GitHub, Hold, decode_json, digest, positive, require, timestamp
+from file_check_filesystem import FileCheckFilesystem
+from github_transport import GhTransport, GitHubTransportError, Runner, run_bounded
+from verify_pr import Hold, decode_json, digest, positive, require, timestamp
 
 REPO = "kburson/aitm"
 REPO_ID = 1450406435
@@ -19,6 +22,39 @@ BRANCH = "trunk"
 WORKFLOW = ".github/workflows/category-full-sweep.yml"
 WORKFLOW_ID = 425235652
 WORKFLOW_BLOB = "b4f3f4bc22c9f93d4e7e02f7c012da7dbe20ae52"
+SHARED_WORKFLOW_BLOB = "6a6c6d5d0082a98701ce9fe5a53ae85727147de6"
+SHARED_BOOTSTRAP_BLOBS = {
+    ".gitattributes": "57efa47b2a356febe68c8378525a5f70bebe1ab9",
+    WORKFLOW: SHARED_WORKFLOW_BLOB,
+    "tools/ci/gh_release.py": "77e8b816415f17ccce9c11b178d5bd20693a5671",
+    "tools/ci/github_transport.py": "0ae82888751c6f4a1f76c76f9bd623067e053a3c",
+}
+# The shared bootstrap uses python -m from the checkout. Its namespace packages
+# and stdlib imports must remain free of additional import candidates.
+BOOTSTRAP_ROOT_MODES = {
+    ".gitattributes": "100644",
+    ".github": "040000",
+    ".gitignore": "100644",
+    "LICENSE": "100644",
+    "Makefile": "100644",
+    "README.md": "100644",
+    "docs": "040000",
+    "packages": "040000",
+    "pyproject.toml": "100644",
+    "tools": "040000",
+    "uv.lock": "100644",
+}
+BOOTSTRAP_IMPORT_NAMES = {
+    "tools": {"__init__", "__pycache__", "ci"},
+    "tools/ci": {"__init__", "__pycache__", "gh_release", "github_transport"},
+}
+TREE_ENTRY_TYPES = {
+    "040000": "tree",
+    "100644": "blob",
+    "100755": "blob",
+    "120000": "blob",
+    "160000": "commit",
+}
 FLOOR = 4
 FLOOR_RUN = 44864075824
 FLOOR_SHA = "8ab84ba0590286d4655ea94e4d9de99f25ea1f2e"
@@ -26,6 +62,7 @@ SCHEDULE_DEPLOYED = datetime(2026, 11, 20, 23, 8, 52, tzinfo=timezone.utc)
 SCHEMA = "aitm.scheduled-sweep-flag/v1"
 TITLE = "Scheduled category full sweep advisory"
 BINDING_PATH = Path(__file__).with_suffix(".json")
+_BINDING_FILESYSTEM = FileCheckFilesystem()
 BINDING_FIELDS = {
     "issue_number",
     "issue_id",
@@ -55,7 +92,17 @@ JOB_FIELDS = (
 )
 MAX_BODY = 8192
 HISTORY_CAP = 1000
-READ_ERRORS = (ValueError, TypeError, KeyError, AttributeError, OSError, RecursionError)
+READ_ERRORS = (
+    ValueError,
+    TypeError,
+    KeyError,
+    AttributeError,
+    OSError,
+    RecursionError,
+    GitHubTransportError,
+)
+ADVISORY_LIMIT = 65536
+ATTEMPT_TIMEOUT = 30
 HISTORY_LIST = f"actions/workflows/{WORKFLOW_ID}/runs"
 ISSUE_QUERY = """
 query($number: Int!) {
@@ -180,8 +227,9 @@ def parse_body(body):
     return record
 
 
-def load_binding():
-    binding = decode_json(BINDING_PATH.read_bytes())
+def load_binding(*, filesystem: FileCheckFilesystem = _BINDING_FILESYSTEM):
+    raw = filesystem.read_regular(BINDING_PATH.parent, Path(BINDING_PATH.name))
+    binding = decode_json(raw)
     require(
         isinstance(binding, dict)
         and set(binding) == BINDING_FIELDS
@@ -232,91 +280,174 @@ def validate_snapshot(repo, binding):
 
 
 class IssueStore:
-    def __init__(self, github, binding):
+    def __init__(
+        self, github: "SweepGitHub", binding: dict[str, int], *, writable: bool = False
+    ):
         self.github = github
         self.binding = binding
+        self.writable = writable
 
-    def read(self):
-        response = decode_json(
-            self.github.command(
-                [
-                    "api",
-                    "graphql",
-                    "--hostname",
-                    "github.com",
-                    "-f",
-                    f"query={ISSUE_QUERY}",
-                    "-F",
-                    f"number={self.binding['issue_number']}",
-                ],
-                65536,
-            )
-        )
-        require("errors" not in response, "advisory issue query failed")
-        return validate_snapshot(response["data"]["repository"], self.binding)
-
-    def write(self, body):
-        self.github.command(
-            [
-                "api",
-                "--hostname",
-                "github.com",
-                "--method",
-                "PATCH",
-                f"repos/{REPO}/issues/{self.binding['issue_number']}",
-                "--raw-field",
-                f"body={body}",
-            ],
-            65536,
+    def read(self) -> Snapshot:
+        return validate_snapshot(
+            self.github.read_issue(self.binding["issue_number"]), self.binding
         )
 
+    def write(self, body: str) -> None:
+        require(self.writable, "advisory write is unavailable")
+        self.github.update_issue_body(self.binding["issue_number"], body)
 
-class SweepGitHub(GitHub):
-    def optional_attempt(self, run_id):
-        """Distinguish a missing cached link from an unavailable GitHub API."""
+
+class SweepGitHub(GhTransport):
+    """GitHub operations on the fixed advisory repository and scheduled workflow."""
+
+    def __init__(
+        self,
+        executable: str | Path,
+        repository: str,
+        token: str,
+        *,
+        runner: Runner = run_bounded,
+        max_bytes: int = 16 * 1024 * 1024,
+    ):
+        require(repository == REPO, "scheduled sweep repository binding disagrees")
+        super().__init__(
+            executable,
+            repository,
+            token,
+            repository_id=REPO_ID,
+            runner=runner,
+            max_bytes=max_bytes,
+        )
+
+    def _document(self, endpoint: str = "") -> dict[str, Any]:
         try:
-            response = subprocess.run(
-                [
-                    "gh",
-                    "api",
-                    "--hostname",
-                    "github.com",
-                    "--method",
-                    "GET",
-                    "--include",
-                    f"repos/{REPO}/actions/runs/{run_id}/attempts/1",
-                ],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-                timeout=30,
-                check=False,
+            result = decode_json(self.rest(endpoint))
+        except GitHubTransportError as exc:
+            raise Hold(
+                f"GitHub read failed for {endpoint or 'repository'}: {exc}"
+            ) from None
+        require(isinstance(result, dict), "invalid GitHub document")
+        return result
+
+    def _pages(self, endpoint: str, key: str) -> list[dict[str, Any]]:
+        try:
+            pages = self.rest_pages(endpoint)
+        except GitHubTransportError as exc:
+            raise Hold(f"GitHub read failed for {endpoint}: {exc}") from None
+        require(all(isinstance(page, dict) for page in pages), f"invalid {key} pages")
+        total = pages[0].get("total_count")
+        require(type(total) is int and total >= 0, f"invalid {key} count")
+        entries = []
+        for page in pages:
+            rows = page.get(key)
+            count = page.get("total_count")
+            require(
+                type(count) is int and count == total and isinstance(rows, list),
+                f"inconsistent {key} pagination",
             )
-        except (OSError, subprocess.SubprocessError):
+            entries.extend(rows)
+        require(len(entries) == total, f"incomplete {key} pagination")
+        return entries
+
+    def repository(self) -> dict[str, Any]:
+        return self._document()
+
+    def workflow(self) -> dict[str, Any]:
+        return self._document(f"actions/workflows/{WORKFLOW_ID}")
+
+    def history_count(self, start: datetime, end: datetime) -> int:
+        count = self._document(history_route(start, end, 1)).get("total_count")
+        require(type(count) is int and count >= 0, "invalid scheduled history count")
+        return count
+
+    def history_runs(self, start: datetime, end: datetime) -> list[dict[str, Any]]:
+        return self._pages(history_route(start, end, 100), "workflow_runs")
+
+    def original_attempt(self, run_id: int) -> dict[str, Any]:
+        return self._document(attempt_route(run_id))
+
+    def optional_attempt(self, run_id: int) -> dict[str, Any] | None:
+        """Only a provider's definite 404 may retire a cached link."""
+        try:
+            response, _ = self._request(
+                "GET",
+                self._endpoint(attempt_route(run_id)),
+                monotonic() + ATTEMPT_TIMEOUT,
+                ADVISORY_LIMIT,
+            )
+        except GitHubTransportError as exc:
+            if exc.kind == "not-found" and exc.status == 404 and exc.returncode:
+                return None
             raise Hold("cached attempt unavailable") from None
-        headers, separator, body = response.stdout.partition("\n\n")
-        status = headers.splitlines()[0].split() if headers else []
-        if response.returncode != 0 and status[1:2] == ["404"]:
-            return None
+        try:
+            result = decode_json(response.body)
+        except (ValueError, RecursionError):
+            raise Hold("cached attempt unavailable") from None
         require(
-            response.returncode == 0
-            and status[1:2] == ["200"]
-            and separator
-            and len(body.encode()) <= 65536,
+            response.status == 200 and isinstance(result, dict),
             "cached attempt unavailable",
         )
-        return decode_json(body)
+        return result
+
+    def workflow_content(self, source: str) -> dict[str, Any]:
+        require(digest(source), "invalid scheduled workflow source")
+        return self._document(f"contents/{WORKFLOW}?ref={source}")
+
+    def source_tree(self, source: str) -> dict[str, Any]:
+        require(digest(source), "invalid scheduled workflow source")
+        return self._document(f"git/trees/{source}?recursive=1")
+
+    def attempt_jobs(self, run_id: int) -> list[dict[str, Any]]:
+        return self._pages(f"{attempt_route(run_id)}/jobs?per_page=100", "jobs")
+
+    def check_suite(self, suite_id: int) -> dict[str, Any]:
+        require(positive(suite_id), "invalid scheduled check suite")
+        return self._document(f"check-suites/{suite_id}")
+
+    def check_run(self, job_id: int) -> dict[str, Any]:
+        require(positive(job_id), "invalid scheduled check run")
+        return self._document(f"check-runs/{job_id}")
+
+    def read_issue(self, number: int) -> dict[str, Any] | None:
+        require(positive(number), "invalid advisory issue number")
+        try:
+            data = self.graphql(ISSUE_QUERY, {"number": number}, limit=ADVISORY_LIMIT)
+        except GitHubTransportError:
+            raise Hold("advisory issue query failed") from None
+        return data["repository"]
+
+    def update_issue_body(self, number: int, body: str) -> None:
+        require(positive(number), "invalid advisory issue number")
+        try:
+            self._request(
+                "PATCH",
+                self._endpoint(f"issues/{number}"),
+                monotonic() + self._timeout,
+                ADVISORY_LIMIT,
+                json.dumps({"body": body}).encode(),
+            )
+        except GitHubTransportError:
+            raise Hold("advisory issue update could not be confirmed") from None
+
+
+def history_route(start: datetime, end: datetime, per_page: int) -> str:
+    options = {
+        "event": "schedule",
+        "branch": BRANCH,
+        "created": f"{utc_string(start)}..{utc_string(end)}",
+    }
+    return f"{HISTORY_LIST}?{urlencode(options)}&per_page={per_page}"
 
 
 def verify_target(github):
-    repo = github.document("")
+    repo = github.repository()
     require(
         repo["id"] == REPO_ID
         and repo["full_name"] == REPO
         and repo["default_branch"] == BRANCH,
         "scheduled sweep repository or default branch disagrees",
     )
-    workflow = github.document(f"actions/workflows/{WORKFLOW_ID}")
+    workflow = github.workflow()
     require(
         workflow["id"] == WORKFLOW_ID
         and workflow["path"] == WORKFLOW
@@ -355,7 +486,6 @@ def identity(raw):
 
 def history(github, observed_at):
     """Read the complete visible provider range with bounded subdivision at the search cap."""
-    base = {"event": "schedule", "branch": BRANCH}
     windows = [(SCHEDULE_DEPLOYED, observed_at)]
     by_id = {}
     by_number = {}
@@ -363,10 +493,7 @@ def history(github, observed_at):
         if not windows:
             return by_number
         start, end = windows.pop()
-        options = dict(base, created=f"{utc_string(start)}..{utc_string(end)}")
-        route = f"{HISTORY_LIST}?{urlencode(options)}"
-        count = github.document(f"{route}&per_page=1")["total_count"]
-        require(type(count) is int and count >= 0, "invalid scheduled history count")
+        count = github.history_count(start, end)
         if count >= HISTORY_CAP:
             seconds = int((end - start).total_seconds())
             require(
@@ -376,7 +503,7 @@ def history(github, observed_at):
             middle = start + timedelta(seconds=seconds // 2)
             windows.extend([(start, middle), (middle, end)])
             continue
-        rows = github.pages(f"{route}&per_page=100", "workflow_runs")
+        rows = github.history_runs(start, end)
         require(len(rows) == count, "scheduled history changed while paging")
         seen = set()
         for row in rows:
@@ -396,13 +523,74 @@ def history(github, observed_at):
     raise Hold("scheduled history exceeded the reconciliation window budget")
 
 
-def verify_success(github, run, attempt, route):
-    blob = github.document(f"contents/{WORKFLOW}?ref={run.source}")
+def verify_shared_bootstrap(github, source):
+    result = github.source_tree(source)
+    rows = result.get("tree")
     require(
-        blob["type"] == "file" and blob["sha"] == WORKFLOW_BLOB,
+        result.get("truncated") is False
+        and digest(result.get("sha"))
+        and isinstance(rows, list),
+        "incomplete sweep source tree",
+    )
+    entries = {}
+    for row in rows:
+        require(isinstance(row, dict), "invalid sweep source tree entry")
+        path = row.get("path")
+        mode = row.get("mode")
+        require(
+            isinstance(path, str)
+            and not {"", ".", ".."}.intersection(path.split("/"))
+            and path not in entries
+            and isinstance(mode, str)
+            and mode in TREE_ENTRY_TYPES
+            and row.get("type") == TREE_ENTRY_TYPES[mode]
+            and digest(row.get("sha")),
+            "invalid sweep source tree entry",
+        )
+        entries[path] = (mode, row["sha"])
+
+    root_modes = {path: mode for path, (mode, _) in entries.items() if "/" not in path}
+    require(
+        root_modes == BOOTSTRAP_ROOT_MODES, "reviewed bootstrap root entries differ"
+    )
+    require(
+        entries.get("tools/ci", (None,))[0] == "040000",
+        "reviewed bootstrap package is not a tree",
+    )
+    for path, sha in SHARED_BOOTSTRAP_BLOBS.items():
+        require(
+            entries.get(path) == ("100644", sha),
+            f"reviewed bootstrap source differs: {path}",
+        )
+    for path in entries:
+        parent, _, name = path.rpartition("/")
+        import_names = BOOTSTRAP_IMPORT_NAMES.get(parent.lower())
+        if import_names is None:
+            continue
+        # The macOS checkout can resolve differently cased names to one entry.
+        require(name.isascii(), f"reviewed bootstrap import path is not ASCII: {path}")
+        folded = name.lower()
+        require(
+            folded != ".gitattributes",
+            f"reviewed bootstrap has unexpected checkout attributes: {path}",
+        )
+        if folded.partition(".")[0] in import_names:
+            require(
+                path == "tools/ci" or path in SHARED_BOOTSTRAP_BLOBS,
+                f"reviewed bootstrap has an unexpected import candidate: {path}",
+            )
+
+
+def verify_success(github, run, attempt):
+    blob = github.workflow_content(run.source)
+    sha = blob.get("sha")
+    require(
+        blob.get("type") == "file" and sha in (WORKFLOW_BLOB, SHARED_WORKFLOW_BLOB),
         "sweep source lacks the reviewed reconciliation contract",
     )
-    jobs = github.pages(f"{route}/jobs?per_page=100", "jobs")
+    if sha == SHARED_WORKFLOW_BLOB:
+        verify_shared_bootstrap(github, run.source)
+    jobs = github.attempt_jobs(run.run_id)
     matches = [job for job in jobs if job["name"] == "reconcile"]
     require(len(matches) == 1, "successful sweep lacks one exact reconcile job")
     job = matches[0]
@@ -421,8 +609,8 @@ def verify_success(github, run, attempt, route):
         <= utc_timestamp(attempt["updated_at"]),
         "reconcile job is unverified for this attempt",
     )
-    suite = github.document(f"check-suites/{attempt['check_suite_id']}")
-    check = github.document(f"check-runs/{job['id']}")
+    suite = github.check_suite(attempt["check_suite_id"])
+    check = github.check_run(job["id"])
     require(
         suite["id"] == attempt["check_suite_id"] == check["check_suite"]["id"]
         and suite["head_sha"] == run.source
@@ -435,7 +623,8 @@ def verify_success(github, run, attempt, route):
     )
 
 
-def attempt_route(run_id):
+def attempt_route(run_id: int) -> str:
+    require(positive(run_id), "invalid scheduled run ID")
     return f"actions/runs/{run_id}/attempts/1"
 
 
@@ -467,7 +656,7 @@ def record_for_attempt(github, run, attempt):
     if conclusion in IGNORED:
         return None
     if conclusion == "success":
-        verify_success(github, run, attempt, attempt_route(run.run_id))
+        verify_success(github, run, attempt)
     return validate_record(
         {
             "schema": SCHEMA,
@@ -491,7 +680,7 @@ def select_record(github, runs, activation_floor):
         if number < activation_floor:
             break
         run = runs[number]
-        attempt = github.document(attempt_route(run.run_id))
+        attempt = github.original_attempt(run.run_id)
         decision = record_for_attempt(github, run, attempt)
         if decision:
             return decision
@@ -577,7 +766,7 @@ def check_record(github, store, *, activation_floor=FLOOR):
     if run["run_number"] < activation_floor:
         return unavailable("invalid-record")
     try:
-        attempt = github.document(attempt_route(run["run_id"]))
+        attempt = github.original_attempt(run["run_id"])
         try:
             linked = identity(attempt)
         except Hold:
@@ -599,7 +788,7 @@ def check_record(github, store, *, activation_floor=FLOOR):
 def run_check(as_json):
     try:
         binding = load_binding()
-        github = SweepGitHub(REPO)
+        github = SweepGitHub.from_cli(REPO)
         result = check_record(
             github,
             IssueStore(github, binding),
@@ -637,12 +826,12 @@ def main(argv=None):
         if args.operation == "bootstrap-body":
             print(render_body(None), end="")
         else:
-            github = SweepGitHub(REPO)
             require(
                 os.environ.get("GH_TOKEN"), "authenticated Actions token unavailable"
             )
+            github = SweepGitHub.from_cli(REPO)
             binding = load_binding()
-            store = IssueStore(github, binding)
+            store = IssueStore(github, binding, writable=True)
             result = publish(
                 github, store, activation_floor=binding["activation_floor"]
             )

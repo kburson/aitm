@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from aitm_core.cli.review_turns import _mapping
+from aitm_core.cli.review_turns import _mapping_from_bytes
 from aitm_core.events import UnavailableReducer
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import StoryRef
@@ -34,8 +34,10 @@ from aitm_core.services import (
     preflight_policy,
 )
 from aitm_core.setup.init import _active_installation
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, Workspace, read_workspace
 
 _RECORD = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -129,11 +131,8 @@ def _review_policy(arguments):
         raise ValueError(
             "supply an explicit identity mapping to qualify review participants"
         )
-    raw = arguments.identity_map.read_bytes()
-    with TemporaryDirectory(prefix="aitm-review-identities-") as tmp:
-        frozen = Path(tmp) / "identities.json"
-        frozen.write_bytes(raw)
-        mapping = _mapping(frozen)
+    raw = STATE_FILESYSTEM.read(arguments.identity_map)
+    mapping = _mapping_from_bytes(raw)
     return ReviewPolicy(
         _SUPPORTED_DOC_ASSURANCES,
         mapping,
@@ -189,16 +188,7 @@ def _retained_review(workspace, context, story, path, record_id, policy):
     if _RECORD.fullmatch(record_id) is None:
         raise ValueError("review evidence must identify a retained capsule")
     capsule = LevelRecord(context, story, record_id, path, "sar").capsule
-    raw_paths = workspace.repo._git(
-        "ls-tree",
-        "-r",
-        "--name-only",
-        "-z",
-        context.snapshot.tree,
-        "--",
-        f"{capsule}/",
-    )
-    paths = tuple(value.decode("utf-8") for value in raw_paths.split(b"\0") if value)
+    paths = workspace.repo.tree_path_names_under(context.snapshot.tree, capsule)
     if not paths:
         raise ReviewConflict("retained review capsule is unavailable")
     blobs = context.backend.read(context.snapshot, paths)
@@ -212,12 +202,10 @@ def _retained_review(workspace, context, story, path, record_id, policy):
             repository_path(file)
             if file == "base.md" or file.startswith("timing/"):
                 continue
-            target = root / file
             value = blobs[name]
             if value is None:
                 raise ReviewConflict("retained review collateral changed")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(value)
+            BUNDLE_FILESYSTEM.write_retained_review_file(root, file, value)
         if reconstruct_bundle(root).manifest.outcome == "round-cap":
             return None, paths
         review = validate_bundle(root, policy)

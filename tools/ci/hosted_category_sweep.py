@@ -37,6 +37,15 @@ def allocate(linux, darwin):
     return assignments
 
 
+def category_assignments(linux, darwin):
+    """Keep native tests outside the scheduled category verdict."""
+    return {
+        slot: profiles
+        for slot, profiles in allocate(linux, darwin).items()
+        if slot[0] == "linux"
+    }
+
+
 def slot_name(slot):
     return "-".join(slot)
 
@@ -124,7 +133,7 @@ def execute(repository, source, context, catalog, slot, profiles, output):
     signal.signal(signal.SIGINT, signal.default_int_handler)
     setup_start = monotonic()
     plan = slot_plan(source, slot, profiles, context)
-    output.mkdir(mode=0o700)
+    sweep.scratch_filesystem.create(output)
     with sweep.isolated_roots() as (scratch, short_scratch):
         collections = sweep.collect_profiles(repository, source, scratch, short_scratch)
         sweep.assign(collections, catalog)
@@ -137,7 +146,7 @@ def execute(repository, source, context, catalog, slot, profiles, output):
         "setup_seconds": round(collection_seconds + worker_setup_seconds, 3),
         "execution_seconds": round(execution_seconds, 3),
     }
-    (output / "timing.json").write_bytes(sweep.encoded(timing))
+    sweep.receipt_filesystem.write(output / "timing.json", sweep.encoded(timing))
 
 
 def main():
@@ -153,14 +162,14 @@ def main():
     collect.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
-        repository = Path(sweep.git(Path.cwd(), "rev-parse", "--show-toplevel"))
+        repository = sweep.checkout_git.root(Path.cwd())
         source = sweep.identity(repository)
         context = github_context(source)
         catalog = {
             host: sweep.read_catalog(repository / sweep.CATALOG, host)
             for host in RUNNERS
         }
-        assignments = allocate(catalog["linux"], catalog["darwin"])
+        assignments = category_assignments(catalog["linux"], catalog["darwin"])
         if args.command == "matrix":
             print(
                 json.dumps(
@@ -195,7 +204,7 @@ def main():
             )
         else:
             result = aggregate(assignments, source, context, args.artifacts)
-            args.output.write_bytes(sweep.encoded(result))
+            sweep.receipt_filesystem.write(args.output, sweep.encoded(result))
             print(
                 f"Verified {result['tested']} exact test IDs in {len(result['slots'])} hosted jobs."
             )

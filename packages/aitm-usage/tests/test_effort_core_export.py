@@ -1,19 +1,22 @@
 """Qualify the pinned planning producer against the unchanged v1 receiver."""
 
 import json
-import subprocess
-import sys
 from hashlib import sha256
 from importlib.resources import files
+from io import BytesIO
+from pathlib import Path
 from uuid import UUID
 
 import pytest
 from fixtures.receiver import ImportInterrupted, Receiver, ReceiverConflict
+from pinned_cli_fixture import pinned_cli as pinned_cli
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
+from test_effort_claude import ref as claude_ref
 from test_effort_pinned_inputs import add_receipt, append, at, pin, write
-from test_effort_session_publication import PROJECT, STORY
-from test_effort_session_publication import repo_pair as repo_pair
+from test_effort_session_publication import PROJECT, STORY, receipt
 
+from aitm_usage.effort.adapters.claude import ClaudeAdapter
+from aitm_usage.effort.capture import CaptureEvent
 from aitm_usage.effort.cli import main
 from aitm_usage.effort.pinned_amounts import load_comparison_rates
 from aitm_usage.effort.pinned_coverage import canonical as canonical_record
@@ -24,14 +27,23 @@ from aitm_usage.effort.pinned_report import (
     report_path,
     validate_envelope,
 )
-from aitm_usage.effort.receipts import Outcome, UsageScope
+from aitm_usage.effort.receipts import Enrollment, Outcome, Role, UsageScope
 from aitm_usage.effort.store import EffortError
 from aitm_usage.types import Availability, TokenCounts
 
 CARD = files("aitm_usage").joinpath("rates/effort/2026-11-25-sol-standard.json")
+CLAUDE_CARD = files("aitm_usage").joinpath(
+    "rates/effort/2026-12-07-codex-claude-standard-global.json"
+)
 STORY_ID = 457
 SOURCE = "hmac-sha256:" + "a" * 64
 ATTEMPT = "5" * 64
+OPUS_ID = "b" * 64
+OPUS_ATTEMPT = "6" * 64
+UNPRICED_ID = "c" * 64
+UNPRICED_ATTEMPT = "7" * 64
+GROK_ID = "d" * 64
+GROK_ATTEMPT = "8" * 64
 SECRET = b"fixed-sensitive-core-fixture-key"
 ACTOR = "ACTOR-PRIVATE-CANARY"
 WINDOW = {
@@ -89,6 +101,7 @@ def roster(
     supersedes=None,
     additional=(),
     ambiguous=False,
+    additional_timing=(),
 ):
     scope = {"project": str(PROJECT), "story": STORY_ID}
     record = {
@@ -104,6 +117,11 @@ def roster(
     }
     if phase is not None:
         path = f"attachments/timing/fixture-{STORY_ID}.json"
+        scoped_attempts = (ATTEMPT, *additional_timing)
+        observations = {
+            attempt: "fixture.turn" if attempt == ATTEMPT else f"fixture.{attempt[:8]}"
+            for attempt in scoped_attempts
+        }
         timing = canonical_record(
             {
                 "schema": "aitm.story-timing-receipt/v1",
@@ -114,7 +132,7 @@ def roster(
                 "source": {"ref": "manual:fixture"},
                 "observations": [
                     {
-                        "observation_id": "fixture.turn",
+                        "observation_id": observations[attempt],
                         "kind": "agent-turn",
                         "coverage": "complete",
                         "basis": "verified-turn-boundaries",
@@ -123,6 +141,7 @@ def roster(
                         "start_utc": at(0, 5).isoformat(),
                         "end_utc": at(1).isoformat(),
                     }
+                    for attempt in scoped_attempts
                 ],
             }
         )
@@ -136,14 +155,15 @@ def roster(
         )
         record["timing"] = [
             {
-                "attempt": ATTEMPT,
+                "attempt": attempt,
                 "path": path,
                 "sha256": sha256(timing).hexdigest(),
                 "project": "aitm",
-                "observation": "fixture.turn",
-                "clock": "f" * 64,
+                "observation": observations[attempt],
+                "clock": "f" * 64 if attempt == ATTEMPT else attempt,
                 "waits": [],
             }
+            for attempt in scoped_attempts
         ]
     if ambiguous:
         record["timing"].append(record["timing"][0] | {"clock": "c" * 64})
@@ -190,8 +210,20 @@ def materialize(path, outputs):
     return path
 
 
-def test_core_export_derives_pinned_rows_and_provenance(repo_pair, tmp_path):
-    repo, _ = repo_pair
+@pytest.fixture
+def export_evidence(pinned_evidence):
+    repo = pinned_evidence(STORY, STORY_ID)
+    for story in (457, 458):
+        repo.write(
+            f".aitm/stories/004/{story}/story.md",
+            f'---\nid: {story}\ntitle: "test"\n---\n'.encode(),
+        )
+    repo.pin()
+    return repo
+
+
+def test_core_export_derives_pinned_rows_and_provenance(export_evidence, tmp_path):
+    repo = export_evidence
     receipt_digest = exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -317,9 +349,9 @@ def test_core_export_refuses_foreign_forged_and_wrong_rate(pinned_evidence, tmp_
 
 
 def test_fixture_reprices_and_refuses_scope_key_change_at_same_cutoff(
-    repo_pair, tmp_path
+    export_evidence, tmp_path
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -359,9 +391,9 @@ def test_fixture_reprices_and_refuses_scope_key_change_at_same_cutoff(
 
 
 def test_fixture_reconciles_correction_and_retains_acceptance_after_dispute(
-    repo_pair, tmp_path
+    export_evidence, tmp_path
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     digest = exact_receipt(repo)
     roster(repo)
     original = export(repo, artifact(repo))
@@ -425,9 +457,9 @@ def _fixture_readback(reader, source, expected_digest, *, controlled_rollback=Fa
 
 
 def test_fixture_proves_ambiguous_acceptance_or_absence_before_identical_retry(
-    repo_pair, tmp_path
+    export_evidence, tmp_path
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -471,7 +503,7 @@ def test_fixture_proves_ambiguous_acceptance_or_absence_before_identical_retry(
         assert reopened.accepted == {SOURCE: original_digest}
 
 
-def core_cli(repo, pair, key):
+def core_cli(repo, pair, key, rate_card=CARD):
     return [
         "--project",
         str(PROJECT),
@@ -483,16 +515,16 @@ def core_cli(repo, pair, key):
         "--artifact-commit",
         pair[0],
         "--rate-card",
-        str(CARD),
+        str(rate_card),
         "--scope-key",
         str(key),
     ]
 
 
 def test_core_export_cli_emits_exact_files_and_sanitizes_key_errors(
-    repo_pair, tmp_path, capsys
+    export_evidence, tmp_path, capsys, pinned_cli
 ):
-    repo, _ = repo_pair
+    repo = export_evidence
     exact_receipt(repo)
     roster(repo)
     pair = artifact(repo)
@@ -509,10 +541,9 @@ def test_core_export_cli_emits_exact_files_and_sanitizes_key_errors(
     key.write_bytes(SECRET)
     assert main(core_cli(repo, (pair[0], "b" * 64), key)) == 2
     assert "report unavailable" in capsys.readouterr().err
-    command = [sys.executable, "-m", "aitm_usage.effort.cli", *args]
-    raw = subprocess.check_output(command)
+    raw = pinned_cli(repo, *args)
     bundle = json.loads(raw)
-    assert raw == subprocess.check_output(command) and raw.endswith(b"\n")
+    assert raw == pinned_cli(repo, *args) and raw.endswith(b"\n")
     assert bundle["schema"] == "aitm.story-core-export-bundle/v1"
     assert {
         name: rendered.encode() for name, rendered in bundle["files"].items()
@@ -578,4 +609,184 @@ def test_fixture_keeps_unpriced_complete_usage_and_partial_usage_separate(
                 controlled_rollback=True,
             )
             == "held"
+        )
+
+
+def add_opus_receipt(repo):
+    # Preserve the measured request and terminal duplicate from the controlled
+    # review. The stream witnesses and result are reconstructed from that
+    # transcript and its published counters with synthetic identifiers.
+    fixture = Path(__file__).with_name("fixtures") / "effort"
+    sample = json.loads((fixture / "opus-5-5-standard-global-469.json").read_bytes())
+    assert sample["captured_source_sha256"] == (
+        "56e0725c185e007bab3af698a4fed96987ecadfbf556f4074be9a65ef54db6eb"
+    )
+    transcript = b"".join(canonical_record(row) + b"\n" for row in sample["transcript"])
+    stream = b"".join(
+        canonical_record(row) + b"\n" for row in sample["reconstructed_stream"]
+    )
+    enrollment = Enrollment(PROJECT, UUID(int=469), UUID(int=1), Role.REVIEWER)
+    claude = ClaudeAdapter(
+        enrollment,
+        claude_ref("account", "fixture"),
+        claude_ref,
+        sample["transcript"][0]["sessionId"],
+        open_transcript=lambda _: BytesIO(transcript),
+        scope=UsageScope.BOUNDED,
+    )
+    observed = claude.observe(
+        CaptureEvent(
+            enrollment,
+            stream,
+            b"",
+            frozenset(),
+            first_party_claude_session=claude.session
+            if sample["first_party_controlled_print"]
+            else None,
+        )
+    )
+    native = observed.receipt
+    assert native is not None
+    assert native.source_sha256 == sample["sanitized_source_sha256"]
+    assert native.tokens == TokenCounts(651, 649, 0, 2581, 472, 291, 3704)
+    assert observed.request_usage == (native.tokens,)
+    assert observed.rate_route == "claude-api-standard-global"
+    entry = receipt(OPUS_ID)
+    add_receipt(
+        repo,
+        OPUS_ID,
+        attempt=OPUS_ATTEMPT,
+        role=Role.REVIEWER,
+        provider=native.turn.provider,
+        version=native.turn.version,
+        surface=native.turn.surface,
+        model=observed.model,
+        started_at=native.started_at,
+        ended_at=native.ended_at,
+        evidence_sha256=native.source_sha256,
+        coverage=native.coverage,
+        outcome=native.outcome,
+        tokens=native.tokens,
+        rate_inputs=observed.request_usage,
+    )
+    value = json.loads(repo.work[entry.path])
+    value["schema"] = "aitm.session-turn/v2"
+    value["rate_route"] = observed.rate_route
+    raw = canonical_record(value)
+    write(repo, entry.path, raw)
+    return sha256(raw).hexdigest()
+
+
+def test_opus_repricing_reconciles_at_same_cutoff_without_duplicate_usage(
+    pinned_evidence, pinned_cli, tmp_path
+):
+    receiver_file = Path(__file__).with_name("fixtures") / "receiver.py"
+    assert sha256(receiver_file.read_bytes()).hexdigest() == (
+        "eb1da4e1441bdad0d436b9282d5b67e1e6b3dad8e3215e77443de5e211b91c74"
+    )
+    repo = pinned_evidence(STORY, STORY_ID)
+    sol_digest = exact_receipt(repo)
+    opus_digest = add_opus_receipt(repo)
+    unpriced_digest = add_receipt(
+        repo,
+        UNPRICED_ID,
+        attempt=UNPRICED_ATTEMPT,
+        coverage=Availability.PARTIAL,
+        outcome=Outcome.INTERRUPTED,
+        tokens=TokenCounts(input_tokens=7),
+    )
+    roster(
+        repo,
+        additional=(
+            {"attempt": OPUS_ATTEMPT, "state": "observed"},
+            {"attempt": UNPRICED_ATTEMPT, "state": "observed"},
+        ),
+        additional_timing=(OPUS_ATTEMPT,),
+    )
+    pinned = pin(repo)
+    key = tmp_path / "scope-key"
+    key.write_bytes(SECRET)
+    packets = []
+    for card in (CARD, CLAUDE_CARD):
+        pair = artifact(repo, source_pin=pinned, rate_card=card)
+        packet = export(repo, pair, card)
+        args = core_cli(repo, pair, key, card)
+        wire = pinned_cli(repo, *args)
+        assert wire == pinned_cli(repo, *args)
+        assert {
+            name: raw.encode() for name, raw in json.loads(wire)["files"].items()
+        } == packet
+        packets.append(packet)
+
+    first, second = packets
+    first_rows, second_rows = (
+        [json.loads(raw) for raw in packet["usage.jsonl"].splitlines()]
+        for packet in packets
+    )
+    assert [
+        {key: value for key, value in row.items() if key != "price"}
+        for row in first_rows
+    ] == [
+        {key: value for key, value in row.items() if key != "price"}
+        for row in second_rows
+    ]
+    assert [row["price"]["usd"] for row in first_rows] == ["0.000381", None, None]
+    assert [row["price"]["usd"] for row in second_rows] == [
+        "0.000381",
+        "0.0302258",
+        None,
+    ]
+    old_manifest, new_manifest = (
+        json.loads(packet["manifest.json"]) for packet in packets
+    )
+    assert new_manifest["cutoff"] == old_manifest["cutoff"]
+    digest = sha256(CLAUDE_CARD.read_bytes()).hexdigest()
+    basis = f"standard-api-USD:2026-12-07:sha256:{digest}"
+    assert new_manifest["rate_basis"] == basis
+    assert all(row["price"]["rate_basis"] == basis for row in second_rows)
+    proof = json.loads(second["provenance.json"])
+    assert proof["rate_sha256"] == digest
+    assert proof["cost_eligible"] is False
+    assert [
+        (row["status"], row["revision"], row["receipt_sha256"]) for row in proof["rows"]
+    ] == [
+        ("compatible", 1, sol_digest),
+        ("compatible", 1, opus_digest),
+        ("pending", 1, unpriced_digest),
+    ]
+
+    original, repriced = (
+        materialize(tmp_path / name, packet)
+        for name, packet in zip(("original", "repriced"), packets, strict=True)
+    )
+    opus_source = "hmac-sha256:" + OPUS_ID
+    pending = "hmac-sha256:" + UNPRICED_ID
+    add_receipt(
+        repo,
+        UNPRICED_ID,
+        attempt=UNPRICED_ATTEMPT,
+        coverage=Availability.PARTIAL,
+        outcome=Outcome.INTERRUPTED,
+        tokens=TokenCounts(input_tokens=8),
+    )
+    changed_pair = artifact(repo, rate_card=CLAUDE_CARD)
+    changed = materialize(tmp_path / "changed", export(repo, changed_pair, CLAUDE_CARD))
+    with Receiver(tmp_path / "receiver.db", PROJECT) as receiver:
+        assert receiver.import_snapshot(original) == "imported"
+        accepted = receiver.accepted
+        assert set(accepted) == {SOURCE, opus_source}
+        assert receiver.pending == {pending}
+        assert receiver.import_snapshot(repriced) == "imported"
+        assert receiver.accepted == accepted
+        assert receiver.pending == {pending}
+        assert receiver.reconciliation == {SOURCE: 1, opus_source: 1}
+        with pytest.raises(ReceiverConflict, match="Different usage projection"):
+            receiver.import_snapshot(changed)
+        assert receiver.accepted == accepted
+        assert receiver.pending == {pending}
+        assert receiver.reconciliation == {SOURCE: 1, opus_source: 1}
+        assert (
+            receiver.import_snapshot(original)
+            == receiver.import_snapshot(repriced)
+            == "duplicate"
         )

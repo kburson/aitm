@@ -244,3 +244,149 @@ def test_malformed_completeness_flag_cannot_settle_usage():
 
     assert result.gap is CaptureGap.MALFORMED
     assert result.receipt is None
+
+
+@pytest.mark.parametrize(
+    "invalid_row",
+    [
+        [],
+        row(0),
+        {**row(), "modelCalls": True},
+        {**row(), "endedAt": 42},
+        {**row(), "endedAt": "2026-11-24T19:52:49"},
+        {**row(), "modelUsage": {}},
+        {
+            **row(),
+            "modelUsage": {MODEL: {**row()["modelUsage"][MODEL], "modelCalls": 0}},
+        },
+        {**row(), "primaryModelId": "different-model"},
+        {**row(), "costUsdTicks": TICKS + 1},
+    ],
+)
+def test_exact_retained_usage_rejects_malformed_turn_fields(invalid_row):
+    assert (
+        exact(adapter(retained()), 17, retained(invalid_row)).gap
+        is CaptureGap.MALFORMED
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "gap"),
+    [
+        (b"{}", CaptureGap.WRONG_TURN),
+        (retained(row(), row()), CaptureGap.WRONG_TURN),
+        (retained({**row(), "turnCount": 2}), CaptureGap.WRONG_TURN),
+        (
+            json.dumps({"sessionId": SESSION, "turns": {}}).encode(),
+            CaptureGap.MALFORMED,
+        ),
+        (b"[0]", CaptureGap.MALFORMED),
+        (b"{broken", CaptureGap.MALFORMED),
+        (b"", CaptureGap.MISSING),
+    ],
+)
+def test_exact_retained_usage_refuses_wrong_or_incomplete_evidence(raw, gap):
+    from aitm_usage.effort.capture import ExactReference
+
+    grok = adapter(retained())
+    assert (
+        grok.recover(ExactReference(ENROLLMENT, grok.native_turn(17), raw)).gap is gap
+    )
+
+
+@pytest.mark.parametrize(
+    ("stdout", "gap"),
+    [
+        (terminal().rstrip(b"\n"), CaptureGap.MALFORMED),
+        (terminal() + terminal(), CaptureGap.MALFORMED),
+        (b'{"type":"begin"}\n', CaptureGap.MISSING),
+        (
+            terminal().replace(SESSION.encode(), str(UUID(int=40)).encode()),
+            CaptureGap.WRONG_TURN,
+        ),
+        (
+            terminal().replace(str(UUID(int=19)).encode(), b"invalid"),
+            CaptureGap.MALFORMED,
+        ),
+        (terminal().replace(b"end_turn", b"unknown"), CaptureGap.MALFORMED),
+        (
+            terminal().replace(b'"num_turns": 1', b'"num_turns": 2'),
+            CaptureGap.MALFORMED,
+        ),
+        (
+            terminal().replace(
+                b'"num_turns"', b'"usage_is_incomplete": true, "num_turns"'
+            ),
+            CaptureGap.MISSING,
+        ),
+    ],
+)
+def test_headless_rejects_malformed_or_nonterminal_stdout_before_reading_usage(
+    stdout, gap
+):
+    def unexpected_read(_):
+        pytest.fail("unverified stdout must not reach retained usage")
+
+    grok = replace(adapter(retained()), open_usage=unexpected_read)
+    result = observe(grok, stdout)
+    assert result.gap is gap
+    assert result.receipt is None
+
+
+def test_headless_accepts_progress_before_terminal_and_requires_one_new_ordinal():
+    unchanged = retained(row())
+    progress = b'{"type":"begin"}\n'
+    grok = adapter(unchanged, baseline=unchanged)
+    assert observe(grok, progress + terminal()).gap is CaptureGap.MISSING
+    assert observe(adapter(unchanged), progress + terminal()).receipt is not None
+
+
+@pytest.mark.parametrize(
+    ("status", "gap"),
+    [
+        ("not-configured", CaptureGap.MISSING),
+        ("read-error", CaptureGap.MISSING),
+        ("empty", CaptureGap.MISSING),
+        ("large", CaptureGap.EVIDENCE_LIMIT),
+        ("truncated", CaptureGap.EVIDENCE_LIMIT),
+        ("harness", CaptureGap.UNEXPECTED_HARNESS),
+    ],
+)
+def test_headless_usage_reports_source_availability_distinctly(status, gap):
+    def offline(_):
+        raise OSError("retained provider evidence unavailable")
+
+    grok = replace(adapter(retained()), max_bytes=2048)
+    truncated = frozenset()
+    if status == "not-configured":
+        grok = replace(grok, open_usage=None)
+    elif status == "read-error":
+        grok = replace(grok, open_usage=offline)
+    elif status == "empty":
+        grok = replace(grok, open_usage=lambda _: BytesIO(b""))
+    elif status == "large":
+        grok = replace(grok, open_usage=lambda _: BytesIO(b"x" * 2049))
+    elif status == "truncated":
+        truncated = frozenset({1})
+    elif status == "harness":
+        grok = replace(grok, harness_version="older")
+    result = grok.observe(CaptureEvent(ENROLLMENT, terminal(), b"", truncated))
+    assert result.gap is gap
+    assert result.receipt is None
+
+
+def test_exact_recovery_rejects_unqualified_provider_and_bounded_read():
+    from aitm_usage.effort.capture import ExactReference
+
+    grok = replace(adapter(retained()), max_bytes=1024)
+    turn = grok.native_turn(17)
+    unsupported = replace(turn, version="outside-qualified-version")
+    result = grok.recover(ExactReference(ENROLLMENT, unsupported, b""))
+    assert result.gap is CaptureGap.UNEXPECTED_HARNESS
+    result = grok.recover(ExactReference(ENROLLMENT, turn, b"x" * 1025))
+    assert result.gap is CaptureGap.EVIDENCE_LIMIT
+
+
+def test_grok_usage_scope_requires_caller_authority():
+    with pytest.raises(ValueError, match="caller-authorized usage scope"):
+        replace(adapter(retained()), scope="claimed")

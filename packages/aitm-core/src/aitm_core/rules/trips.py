@@ -409,20 +409,7 @@ def admission_commit(repository, snapshot, graph, story, execution):
             "The admitted execution does not have a unique retained envelope."
         )
     event = retained[0]
-    commits = (
-        repository._git(
-            "log",
-            "--first-parent",
-            "--format=%H",
-            "-S",
-            event.id,
-            snapshot.revision,
-            "--",
-            path,
-        )
-        .decode()
-        .splitlines()
-    )
+    commits = repository.search_first_parent_history(snapshot.revision, path, event.id)
     for commit in reversed(commits):
         current = repository.read_tree(commit)
         raw = repository.read_blobs(current.tree, (path,))[path]
@@ -729,14 +716,9 @@ def stopped_custody_inputs(repository, snapshot, state, attempt):
                 raise ValueError(
                     "The provider reservation no longer matches stopped custody."
                 )
-            records = repository._git(
-                "ls-tree", "-r", "--name-only", "-z", snapshot.tree, root
-            )
+            names = repository.scoped_tree_path_names(snapshot.tree, root)
             claim_paths = tuple(
-                path
-                for raw in records.split(b"\0")
-                if raw
-                if (path := raw.decode()).startswith(f"{root}/claim-")
+                name for name in names if name.startswith(f"{root}/claim-")
             )
             claims = repository.read_blobs(snapshot.tree, claim_paths)
             latest = max(

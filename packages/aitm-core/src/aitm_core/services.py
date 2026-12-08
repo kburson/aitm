@@ -5,11 +5,11 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from json import dumps, loads
-from os import fsdecode
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 if TYPE_CHECKING:
     from aitm_core.config import PolicySnapshot
@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from aitm_core.machine.kinds import AggregateEvidence
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
+    from aitm_core.providers.githost import BranchProtectionProvider
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
     from aitm_core.store.fetch import RefreshedViews
     from aitm_core.store.gate import Gate
@@ -94,7 +95,7 @@ class ServicePorts:
     init_hooks: object | None = None
     init_doctor: object | None = None
     init_provider: object | None = None
-    init_git_host: object | None = None
+    init_git_host: BranchProtectionProvider | None = None
     workflow_cutover: object | None = None
     action_retry: object | None = INSTALLED_PENDING_ACTIONS
     resident_actions: tuple[ActionAdapter, ...] = ()
@@ -819,11 +820,10 @@ def load_installation(
     from aitm_core.store.installation import Installation
 
     if descriptor is None:
-        common = repository._git(
-            "rev-parse", "--path-format=absolute", "--git-common-dir"
-        ).removesuffix(b"\n")
-        descriptor = Path(fsdecode(common)) / "aitm" / "installation.json"
-    settings = loads(descriptor.read_bytes(), object_pairs_hook=_unique_coordinates)
+        descriptor = repository.common_directory() / "aitm" / "installation.json"
+    settings = loads(
+        STATE_FILESYSTEM.read(descriptor), object_pairs_hook=_unique_coordinates
+    )
     if not isinstance(settings, dict):
         raise ValueError("Installation coordinates require a JSON object.")
     required = {"code_repository", "planning_repository", "bootstrap_source"}

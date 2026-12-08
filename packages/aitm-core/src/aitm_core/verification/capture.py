@@ -1,12 +1,10 @@
 """Capture exact tracked and extra bytes in a private, read-only export."""
 
 import os
-import shutil
 import stat
 from collections.abc import Iterator
 from hashlib import sha256
 from pathlib import Path, PurePosixPath
-from tempfile import gettempdir, mkdtemp
 from typing import Literal
 
 from aitm_core.config import PolicySnapshot, resolve_policy
@@ -15,10 +13,12 @@ from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import RefObservation, RefreshResult
 from aitm_core.models.operations import repository_path
 from aitm_core.models.verification import CapturedInput, CapturedInputs, CaptureManifest
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.fetch import _direct_ref, _is_ancestor
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
-from aitm_core.store.workspace import Workspace, _parent, read_workspace
+from aitm_core.store.workspace import Workspace, read_stable_workspace
+from aitm_core.store.workspace_filesystem import ChangedFile, FileInfo, NotRegularFile
 
 
 class CaptureUnavailable(ValueError):
@@ -48,8 +48,10 @@ def _check_outputs(path: str, roots: tuple[str, ...]) -> None:
 def _outside_worktrees(installation: Installation, path: Path) -> None:
     repo = installation.repository
     worktrees = (
-        Path(os.fsdecode(row.removeprefix(b"worktree "))).resolve()
-        for row in repo._git("worktree", "list", "--porcelain", "-z").split(b"\0")
+        BUNDLE_FILESYSTEM.resolve(
+            Path(os.fsdecode(row.removeprefix(b"worktree "))), strict=False
+        )
+        for row in repo.read_worktree_records().split(b"\0")
         if row.startswith(b"worktree ")
     )
     if any(path.is_relative_to(worktree) for worktree in worktrees):
@@ -102,7 +104,7 @@ def _source(
         raise CaptureUnavailable(
             "Capture requires the exact bound branch and source lineage."
         )
-    tracked = repo._git("ls-files", "-v", "-z").split(b"\0")
+    tracked = repo.read_index_status_records().split(b"\0")
     if (
         any(row[:1] == b"S" or row[:1].islower() for row in tracked)
         or repo._run(
@@ -122,7 +124,7 @@ def _source(
 
 
 def _tracked(installation: Installation, source: SourceSnapshot) -> dict[str, bool]:
-    tree = installation.repository._git("ls-tree", "-r", "-z", source.tree)
+    tree = installation.repository.read_tree_entries(source.tree, full_tree=False)
     paths = {}
     for raw in tree.split(b"\0"):
         if not raw:
@@ -156,9 +158,9 @@ def _extra_paths(installation: Installation, declarations: tuple[str, ...]) -> s
     patterns = tuple(_relative(pattern) for pattern in declarations)
     paths = tuple(
         PurePosixPath(row.decode())
-        for row in installation.repository._git(
-            "ls-files", "--cached", "--others", "-z"
-        ).split(b"\0")
+        for row in installation.repository.read_cached_and_untracked_names().split(
+            b"\0"
+        )
         if row
     )
     selected = set()
@@ -174,36 +176,13 @@ def _extra_paths(installation: Installation, declarations: tuple[str, ...]) -> s
     return selected
 
 
-def _fingerprint(row: os.stat_result) -> tuple:
-    return (
-        row.st_dev,
-        row.st_ino,
-        row.st_mode,
-        row.st_size,
-        row.st_mtime_ns,
-        row.st_ctime_ns,
-    )
-
-
 def _read_extra(root: Path, path: str) -> tuple[bytes, bool]:
     try:
-        with _parent(root, path) as (parent, name):
-            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            fd = os.open(name, flags, dir_fd=parent)
-            with os.fdopen(fd, "rb") as stream:
-                before = os.fstat(stream.fileno())
-                if not stat.S_ISREG(before.st_mode):
-                    raise CaptureUnavailable(
-                        f"Expected a regular extra file at {path}."
-                    )
-                data = stream.read()
-                after = os.fstat(stream.fileno())
-                current = os.stat(name, dir_fd=parent, follow_symlinks=False)
-                if _fingerprint(before) != _fingerprint(after) or _fingerprint(
-                    after
-                ) != _fingerprint(current):
-                    raise CaptureUnavailable(f"Declared extra input changed at {path}.")
-                return data, bool(before.st_mode & stat.S_IXUSR)
+        return read_stable_workspace(root, path)
+    except NotRegularFile as error:
+        raise CaptureUnavailable(f"Expected a regular extra file at {path}.") from error
+    except ChangedFile as error:
+        raise CaptureUnavailable(f"Declared extra input changed at {path}.") from error
     except OSError as error:
         raise CaptureUnavailable(
             f"Cannot read a contained regular extra file at {path}."
@@ -211,11 +190,7 @@ def _read_extra(root: Path, path: str) -> tuple[bytes, bool]:
 
 
 def _write(root: Path, path: str, data: bytes, executable: bool) -> None:
-    target = root.joinpath(*PurePosixPath(path).parts)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("xb") as stream:
-        stream.write(data)
-    target.chmod(0o555 if executable else 0o444)
+    BUNDLE_FILESYSTEM.write(root, path, data, mode=0o555 if executable else 0o444)
 
 
 def _entry(
@@ -236,15 +211,8 @@ def _stable_extras(installation, binding, declarations, tracked, expected):
             raise CaptureUnavailable(f"Declared extra input changed at {path}.")
 
 
-def _seal(root: Path) -> None:
-    for directory, _, _ in os.walk(root, topdown=False):
-        Path(directory).chmod(0o555)
-
-
 def _discard(directory: Path) -> None:
-    for path, _, _ in os.walk(directory):
-        Path(path).chmod(0o700)
-    shutil.rmtree(directory)
+    BUNDLE_FILESYSTEM.discard(directory)
 
 
 def _manifest(
@@ -283,8 +251,8 @@ def capture_inputs(
     """Copy and seal inputs from the exact bound worktree without admitting execution."""
     directory = None
     try:
-        parent = (parent if parent is not None else Path(gettempdir())).resolve(
-            strict=True
+        parent = BUNDLE_FILESYSTEM.resolve(
+            parent if parent is not None else BUNDLE_FILESYSTEM.temp_parent()
         )
         _outside_worktrees(installation, parent)
         roots = tuple(sorted({_relative(root) for root in output_roots}))
@@ -295,9 +263,8 @@ def capture_inputs(
             extras = _extra_paths(installation, declarations) - tracked.keys()
             for path in {*tracked, *extras}:
                 _check_outputs(path, roots)
-            directory = Path(mkdtemp(prefix="aitm-capture-", dir=parent))
+            directory = BUNDLE_FILESYSTEM.create_capture(parent)
             exported = directory / "source"
-            exported.mkdir()
             entries = {}
             for entry, data in _tracked_files(installation, source, tracked):
                 _write(exported, entry.path, data, entry.executable)
@@ -324,7 +291,7 @@ def capture_inputs(
                 tuple(entries[path] for path in sorted(entries)),
             )
             _write(directory, "manifest.json", manifest.content, False)
-            _seal(exported)
+            BUNDLE_FILESYSTEM.seal(exported)
             return CapturedInputs(directory, manifest)
     except (OSError, GitCommandError, ValueError) as error:
         if directory is not None:
@@ -332,48 +299,43 @@ def capture_inputs(
         raise CaptureUnavailable(str(error)) from error
 
 
+def _sealed_file(info: FileInfo, mode: int) -> bool:
+    return (
+        stat.S_ISREG(info.mode) and info.links == 1 and stat.S_IMODE(info.mode) == mode
+    )
+
+
 def _check_export(capture: CapturedInputs) -> bool:
-    root = capture.source_directory
-    if not stat.S_ISDIR(root.lstat().st_mode):
-        return False
-    files = set()
     expected_directories = {
         part.as_posix()
         for entry in capture.manifest.entries
         for part in PurePosixPath(entry.path).parents
         if part.parts
     }
-    found_directories = set()
-
-    def fail(error):
-        raise error
-
-    for parent, directories, names in os.walk(root, onerror=fail):
-        base = Path(parent)
-        for name in directories:
-            child = base / name
-            mode = child.lstat().st_mode
-            if not stat.S_ISDIR(mode) or mode & 0o222:
-                return False
-            found_directories.add(child.relative_to(root).as_posix())
-        files.update((base / name).relative_to(root).as_posix() for name in names)
-    if (
-        files != {entry.path for entry in capture.manifest.entries}
-        or found_directories != expected_directories
-        or root.stat().st_mode & 0o222
-    ):
-        return False
-    for entry in capture.manifest.entries:
-        state = (root / entry.path).lstat()
-        data = read_workspace(root, entry.path)
+    with BUNDLE_FILESYSTEM.open(capture.source_directory) as exported:
+        if exported.info.mode & 0o222:
+            return False
+        inventory = exported.inventory()
+        directories = {
+            path for path, info in inventory.items() if stat.S_ISDIR(info.mode)
+        }
         if (
-            not stat.S_ISREG(state.st_mode)
-            or state.st_nlink != 1
-            or stat.S_IMODE(state.st_mode) != (0o555 if entry.executable else 0o444)
-            or data is None
-            or sha256(data).hexdigest() != entry.digest
+            directories != expected_directories
+            or inventory.keys() - directories
+            != {entry.path for entry in capture.manifest.entries}
+            or any(inventory[path].mode & 0o222 for path in directories)
         ):
             return False
+        for entry in capture.manifest.entries:
+            expected = inventory[entry.path]
+            if not _sealed_file(expected, 0o555 if entry.executable else 0o444):
+                return False
+            observed = exported.read(entry.path)
+            if (
+                observed.info != expected
+                or sha256(observed.data).hexdigest() != entry.digest
+            ):
+                return False
     return True
 
 
@@ -430,17 +392,18 @@ def capture_applicable(
         manifest = capture.manifest
         roots = manifest.output_roots if output_roots is None else output_roots
         roots = tuple(sorted({_relative(root) for root in roots}))
-        receipt = (capture.directory / "manifest.json").lstat()
-        if (
-            capture.directory.resolve(strict=True) != capture.directory
-            or not stat.S_ISDIR(capture.directory.lstat().st_mode)
-            or capture.directory.stat().st_mode & 0o077
-            or not stat.S_ISREG(receipt.st_mode)
-            or receipt.st_nlink != 1
-            or stat.S_IMODE(receipt.st_mode) != 0o444
-            or read_workspace(capture.directory, "manifest.json") != manifest.content
-            or not _check_export(capture)
-        ):
+        if BUNDLE_FILESYSTEM.resolve(capture.directory) != capture.directory:
+            return False
+        with BUNDLE_FILESYSTEM.open(capture.directory) as directory:
+            if directory.info.mode & 0o077:
+                return False
+            receipt = directory.read("manifest.json")
+            if (
+                not _sealed_file(receipt.info, 0o444)
+                or receipt.data != manifest.content
+            ):
+                return False
+        if not _check_export(capture):
             return False
         _outside_worktrees(installation, capture.directory)
         return _manifest_matches(installation, binding, policy, manifest, roots, source)

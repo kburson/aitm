@@ -88,6 +88,7 @@ class UsageMeasure:
     evidence_through: datetime | None = None
     receipt_digests: tuple[str, ...] = ()
     gaps: tuple[Gap, ...] = ()
+    cost_kind: str | None = None
 
 
 @dataclass(frozen=True)
@@ -221,6 +222,16 @@ def _effective_receipt(rows: dict[str, Receipt]) -> Receipt | None:
     return head if len(seen) == len(rows) else None
 
 
+def _cost_kind(receipt: Receipt) -> str | None:
+    kind = (receipt.usage or {}).get("cost_kind")
+    if (
+        kind is None
+        and (receipt.selector or {}).get("pricing_basis") == "api-equivalent"
+    ):
+        return "estimated"
+    return kind
+
+
 def _direct(
     story: Story,
     selector: ReportSelector,
@@ -262,11 +273,15 @@ def _direct(
         selector.cutoff_utc,
         (claim.sha256,),
         _ordered_gaps(gaps),
+        _cost_kind(effective),
     )
 
 
 def _inclusive(
-    rows: list[UsageMeasure], ancestry: list[Gap], selector: ReportSelector
+    story: Story,
+    rows: list[UsageMeasure],
+    ancestry: list[Gap],
+    selector: ReportSelector,
 ) -> UsageMeasure:
     if len(rows) == 1 and not ancestry:
         return rows[0]
@@ -275,6 +290,10 @@ def _inclusive(
     gaps = _ordered_gaps(ancestry + [gap for row in rows for gap in row.gaps])
     if not prices:
         return UsageMeasure(receipt_digests=digests, gaps=gaps)
+    kinds = {row.cost_kind for row in rows if row.priced_usd is not None}
+    if len(kinds) != 1:
+        mixed = Gap(story.id, "mixed-cost-kinds", story.path)
+        return UsageMeasure(receipt_digests=digests, gaps=_ordered_gaps([*gaps, mixed]))
     # A01 bounds each amount to 20 whole and 18 fractional digits.
     arithmetic = Context(prec=38 + len(str(len(prices))))
     total = Decimal(0)
@@ -286,7 +305,13 @@ def _inclusive(
         else "complete"
     )
     return UsageMeasure(
-        total, coverage, selector.pricing_basis, selector.cutoff_utc, digests, gaps
+        total,
+        coverage,
+        selector.pricing_basis,
+        selector.cutoff_utc,
+        digests,
+        gaps,
+        next(iter(kinds)),
     )
 
 
@@ -339,6 +364,7 @@ def select_usage(tree: PlanningTree, selector: ReportSelector | None) -> UsageVi
     for story_id, measure in direct.items():
         scope = sorted({story_id, *tree.descendants.get(story_id, ())})
         inclusive = _inclusive(
+            tree.stories[story_id],
             [direct[member] for member in scope],
             [gap for member in scope for gap in graph_gaps[member]],
             selector,
@@ -350,3 +376,69 @@ def select_usage(tree: PlanningTree, selector: ReportSelector | None) -> UsageVi
     return UsageView(
         selector, verified[digests[0]] if digests else None, digests, stories
     )
+
+
+def select_clock_costs(
+    tree: PlanningTree,
+    scopes: dict[int, tuple[str, datetime, datetime]],
+) -> dict[int, UsageMeasure]:
+    """Select independently verified direct cost for a story's assignment envelope."""
+    offered = defaultdict(set)
+    for row in tree.receipts:
+        scope = scopes.get(row.registration.story)
+        if scope is None or _cost_kind(row) is None:
+            continue
+        project, first, last = scope
+        selector = ReportSelector.from_dict(row.selector)
+        if (
+            selector.project == project
+            and selector.window_start_utc <= first <= last <= selector.window_end_utc
+        ):
+            offered[row.registration.story].add(selector)
+
+    results = {}
+    views: dict[ReportSelector, UsageView] = {}
+    for story in scopes:
+        choices = defaultdict(list)
+        for selector in sorted(
+            offered[story],
+            key=lambda row: (
+                row.cutoff_utc,
+                row.report_id,
+                row.rate_card,
+                row.pricing_basis,
+            ),
+        ):
+            if selector not in views:
+                views[selector] = select_usage(tree, selector)
+            measure = views[selector].stories[story].direct
+            if measure.priced_usd is not None:
+                choices[measure.coverage, measure.cost_kind].append(measure)
+        for classification in (
+            ("complete", "verified-billed"),
+            ("complete", "estimated"),
+            ("partial", "estimated"),
+        ):
+            candidates = choices[classification]
+            if not candidates:
+                continue
+            if len(candidates) == 1:
+                results[story] = candidates[0]
+            else:
+                results[story] = UsageMeasure(
+                    gaps=(
+                        Gap(
+                            story,
+                            "conflicting-clock-cost-reports",
+                            tree.stories[story].path,
+                        ),
+                    )
+                )
+            break
+        else:
+            results[story] = UsageMeasure(
+                gaps=(
+                    Gap(story, "missing-clock-cost-evidence", tree.stories[story].path),
+                )
+            )
+    return results

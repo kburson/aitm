@@ -2,22 +2,30 @@ import base64
 import gzip
 import json
 import sys
+from contextlib import nullcontext
 from hashlib import sha1, sha256
 from io import BytesIO
+from os import linesep
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 from zipfile import ZipFile, ZipInfo
 
+import ci_recovery as recovery
 import pytest
+import verify_pr as verifier_module
+from github_transport import GhTransport, GitHubTransportError, ProcessOutput
+from path_map import GitTreeEntry
 from verify_pr import (
     VERIFIER,
-    GitHub,
+    EvidenceGitHub,
     Hold,
     checked_out_base,
+    complete_pages,
     live_pull,
     main,
     read_attempt,
     read_evidence_archive,
-    run_bounded,
     verify_pr,
 )
 
@@ -41,37 +49,36 @@ ARCHIVE = "actions/artifacts/13766658345/zip"
 WORKFLOW = "actions/workflows/ci.yml"
 
 
-class FixtureGitHub(GitHub):
-    def __init__(self):
+class FixtureGitHub(EvidenceGitHub):
+    def __init__(self, *, verified):
         super().__init__(REPO)
         self.documents = json.loads(
             gzip.decompress((FIXTURES / "proof-api.json.gz").read_bytes())
         )
         self.raw_archive = (FIXTURES / "proof-archive.zip").read_bytes()
-        self.verified = None
+        self.verified = verified
 
-    def api(self, endpoint, *, paginate=False, limit=None):
-        if endpoint == ARCHIVE:
-            return self.raw_archive
-        document = self.documents.get(endpoint)
-        if document is None:
+    def document(self, endpoint):
+        if endpoint not in self.documents:
             raise Hold(f"missing fixture API {endpoint}")
-        assert isinstance(document, list) is paginate
-        return json.dumps(document).encode()
+        return json.loads(json.dumps(self.documents[endpoint]))
 
-    def command(self, args, maximum):
-        if args[:2] == ["attestation", "verify"]:
-            if self.verified is not None:
-                return json.dumps(self.verified).encode()
-            args = [
-                *args,
-                "--custom-trusted-root",
-                str(FIXTURES / "public-trusted-root.jsonl"),
-            ]
-        return super().command(args, maximum)
+    def _pages(self, endpoint, key, repository_id):
+        assert repository_id == REPO_ID
+        return complete_pages(self.document(endpoint), key)
+
+    def artifact_archive(self, artifact, limit):
+        assert f"actions/artifacts/{artifact}/zip" == ARCHIVE
+        assert len(self.raw_archive) <= limit
+        return self.raw_archive
+
+    def verify(self, subject, bundle, claim):
+        return self.verified
 
     def check(self, *, checkout=BASE, reviewed_tree=None):
-        return verify_pr(self, PR, TARGET, checkout, reviewed_tree=reviewed_tree)
+        return verify_pr(
+            self, PR, TARGET, checkout, reviewed_tree=reviewed_tree, attestor=self
+        )
 
 
 def rewritten_archive(entries):
@@ -121,15 +128,13 @@ def replace_policy(client, transform):
 
 
 @pytest.fixture
-def client():
-    return FixtureGitHub()
+def client(verified_signature):
+    return FixtureGitHub(verified=verified_signature)
 
 
 @pytest.fixture(scope="module")
 def verified_signature():
-    client = FixtureGitHub()
-    subject, bundle = read_evidence_archive(client.raw_archive)
-    return client.attestation(subject, bundle, f"refs/pull/{PR}/merge", MERGE)
+    return json.loads((FIXTURES / "verified-claims.json").read_bytes())
 
 
 @pytest.fixture
@@ -193,7 +198,7 @@ def test_rerun_start_cannot_predate_original_run(client, attempt_records):
         read_attempt(client, pull, selected["workflow_id"], selected)
 
 
-def test_authentic_canonical_proof_passes_with_offline_signature(client):
+def test_canonical_proof_projects_the_verified_evidence(client):
     result = client.check()
     assert result["run_id"] == RUN
     assert result["run_attempt"] == 1
@@ -205,19 +210,112 @@ def test_authentic_canonical_proof_passes_with_offline_signature(client):
     assert result["verified_at"].endswith("+00:00")
 
 
-def test_authentic_bootstrap_archive_verifies_as_its_own_signature(client):
-    subject, bundle = read_evidence_archive(
-        (FIXTURES / "bootstrap-archive.zip").read_bytes()
+def test_pinned_gh_verifies_offline_bundle_and_refuses_a_different_subject():
+    with ZipFile(FIXTURES / "bootstrap-archive.zip") as archive:
+        subject = archive.read("candidate.json")
+        bundle = archive.read("attestation.sigstore.json")
+    claim = verifier_module.AttestationClaim(
+        repository=REPO,
+        workflow=".github/workflows/ci.yml",
+        issuer="https://token.actions.githubusercontent.com",
+        predicate="https://slsa.dev/provenance/v1",
+        ref="refs/pull/107/merge",
+        digest="96ab651324a28198d58b8c75c8448d07763fa2a9",
     )
-    result = client.attestation(
-        subject,
-        bundle,
-        "refs/pull/107/merge",
-        "96ab651324a28198d58b8c75c8448d07763fa2a9",
+    adapter = verifier_module.GhAttestation(
+        trusted_root=FIXTURES / "public-trusted-root.jsonl",
     )
-    certificate = result[0]["verificationResult"]["signature"]["certificate"]
-    assert certificate["runInvocationURI"].endswith("/42819951099/attempts/1")
+    result = adapter.verify(subject, bundle, claim)
+    [verified] = result
+    certificate = verified["verificationResult"]["signature"]["certificate"]
+    assert certificate["runInvocationURI"] == (
+        f"https://github.com/{REPO}/actions/runs/42819951099/attempts/1"
+    )
     assert certificate["sourceRepositoryIdentifier"] == str(REPO_ID)
+    assert certificate["sourceRepositoryDigest"] == claim.digest
+
+    with pytest.raises(
+        Hold, match="signature verification failed with pinned GitHub CLI"
+    ):
+        adapter.verify(subject + b" ", bundle, claim)
+
+
+@pytest.fixture
+def pinned_gh_executable(tmp_path, monkeypatch):
+    selected = tmp_path / "gh"
+    selected.touch(mode=0o700)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    return selected
+
+
+def test_pinned_gh_uses_the_same_absolute_executable_after_path_changes(
+    pinned_gh_executable, monkeypatch, tmp_path
+):
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "gh").touch(mode=0o700)
+    launched = []
+
+    def run(argv, *, body, credentials, timeout, limit):
+        launched.append(argv)
+        if argv[-1] == "--version":
+            monkeypatch.setenv("PATH", str(other))
+            return ProcessOutput(0, f"gh version {verifier_module.GH_VERSION}".encode())
+        return ProcessOutput(0, b"[]")
+
+    monkeypatch.setattr(verifier_module, "run_github_cli", run)
+    claim = verifier_module.AttestationClaim(
+        REPO,
+        ".github/workflows/ci.yml",
+        verifier_module.ISSUER,
+        verifier_module.PREDICATE,
+        "refs/pull/108/merge",
+        MERGE,
+    )
+    assert verifier_module.GhAttestation().verify(b"subject", b"bundle", claim) == []
+    pinned = str(pinned_gh_executable.resolve())
+    assert launched[0] == (pinned, "--version")
+    assert launched[1][:3] == (pinned, "attestation", "verify")
+    assert len(launched) == 2
+
+
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        ("timeout", "trusted command timed out"),
+        ("byte-limit", "trusted command output exceeds limit"),
+        ("command", "trusted command could not complete"),
+        ("missing", "trusted command could not complete"),
+        ("exit", "trusted command failed"),
+        ("version", "use pinned GitHub CLI"),
+    ],
+)
+def test_pinned_gh_refuses_launch_or_version_failure(
+    monkeypatch, pinned_gh_executable, failure, reason
+):
+    def fail(argv, *, body, credentials, timeout, limit):
+        assert argv == (str(pinned_gh_executable.resolve()), "--version")
+        assert (body, timeout, limit) == (None, 90, 4096)
+        assert credentials is verifier_module.os.environ
+        if failure == "exit":
+            return ProcessOutput(1, b"")
+        if failure == "version":
+            return ProcessOutput(0, b"gh version 2.96.0")
+        raise GitHubTransportError(failure, "fixture failure")
+
+    monkeypatch.setattr(verifier_module, "run_github_cli", fail)
+    if failure == "missing":
+        pinned_gh_executable.unlink()
+    claim = verifier_module.AttestationClaim(
+        REPO,
+        ".github/workflows/ci.yml",
+        verifier_module.ISSUER,
+        verifier_module.PREDICATE,
+        "refs/pull/108/merge",
+        MERGE,
+    )
+    with pytest.raises(Hold, match=reason):
+        verifier_module.GhAttestation().verify(b"subject", b"bundle", claim)
 
 
 @pytest.mark.parametrize(
@@ -325,21 +423,119 @@ def test_older_run_in_second_page_does_not_replace_current(client):
 
 
 def test_unchanged_candidate_recheck_detects_movement(client, verified_signature):
-    read = client.api
+    read = client.pull_request
+    signed = False
 
-    def move_on_second_read(endpoint, **kwargs):
-        if endpoint == "pulls/108" and client.verified is not None:
-            client.documents[endpoint]["merge_commit_sha"] = "f" * 40
-        return read(endpoint, **kwargs)
+    def move_on_second_read(number):
+        if number == PR and signed:
+            client.documents[f"pulls/{number}"]["merge_commit_sha"] = "f" * 40
+        return read(number)
 
-    def verify_then_move(subject, bundle, ref, merge):
-        client.verified = verified_signature
+    def verify_then_move(subject, bundle, claim):
+        nonlocal signed
+        signed = True
         return verified_signature
 
-    client.api = move_on_second_read
-    client.attestation = verify_then_move
+    client.pull_request = move_on_second_read
+    client.verify = verify_then_move
     with pytest.raises(Hold, match="merge ref"):
         client.check()
+
+
+@pytest.mark.parametrize(
+    "moved_ref",
+    [None, "target", "merge"],
+    ids=["unchanged", "target-moved", "merge-moved"],
+)
+def test_final_verifier_reads_use_typed_rest_routes(client, moved_ref):
+    routes = []
+    target_ref = f"git/ref/heads/{TARGET}"
+    merge_ref = f"git/ref/pull/{PR}/merge"
+    ref_routes = {"target": target_ref, "merge": merge_ref}
+    subject, bundle = read_evidence_archive(client.raw_archive)
+
+    def runner(argv, *, body, **_options):
+        assert argv[:-1] == (
+            "/fixture/gh",
+            "api",
+            "--hostname",
+            "github.com",
+            "--include",
+            "--method",
+            "GET",
+            "--",
+        )
+        assert body is None
+        prefix = f"repos/{REPO}"
+        assert argv[-1] == prefix or argv[-1].startswith(prefix + "/")
+        route = argv[-1].removeprefix(prefix).removeprefix("/")
+        routes.append(route)
+        if route == ARCHIVE:
+            payload = client.raw_archive
+        else:
+            document = client.document(route)
+            if route == ref_routes.get(moved_ref) and routes.count(route) == 2:
+                document["object"]["sha"] = "f" * 40
+            if isinstance(document, list):
+                [document] = document
+            payload = json.dumps(document).encode()
+        return ProcessOutput(0, b"HTTP/2 200\r\n\r\n" + payload)
+
+    github = EvidenceGitHub(
+        REPO,
+        transport=GhTransport("/fixture/gh", REPO, "fixture-token", runner=runner),
+    )
+    methods = (
+        "repository",
+        "git_ref",
+        "ci_workflow",
+        "git_commit",
+        "git_tree_entries",
+        "git_blob",
+    )
+    for name in methods:
+        setattr(github, name, Mock(wraps=getattr(github, name)))
+
+    def attest(actual_subject, actual_bundle, claim):
+        assert (actual_subject, actual_bundle) == (subject, bundle)
+        assert (claim.ref, claim.digest) == (f"refs/pull/{PR}/merge", MERGE)
+        return client.verified
+
+    attestor = SimpleNamespace(verify=attest)
+    if moved_ref is None:
+        proof = verify_pr(github, PR, TARGET, BASE, attestor=attestor)
+        assert (proof["base"], proof["head"], proof["tested"]) == (BASE, HEAD, MERGE)
+    else:
+        context = {"target": "target", "merge": "merge ref"}[moved_ref]
+        with pytest.raises(Hold, match=f"live {context} moved"):
+            verify_pr(github, PR, TARGET, BASE, attestor=attestor)
+
+    prefix = ["", f"pulls/{PR}", target_ref, merge_ref]
+    assert routes[:5] == [*prefix, WORKFLOW]
+    after_attestation = {
+        None: [*prefix, WORKFLOW, RUN_LIST],
+        "target": prefix[:3],
+        "merge": prefix,
+    }
+    assert routes[routes.index(ARCHIVE) + 1 :] == after_attestation[moved_ref]
+    assert github.repository.call_count == 2
+    assert github.git_ref.call_args_list == [
+        call(f"refs/heads/{TARGET}"),
+        call(f"refs/pull/{PR}/merge"),
+        call(f"refs/heads/{TARGET}"),
+        *([] if moved_ref == "target" else [call(f"refs/pull/{PR}/merge")]),
+    ]
+    assert github.ci_workflow.call_count == (2 if moved_ref is None else 1)
+    assert github.git_commit.call_args_list == [call(MERGE), call(BASE)]
+    assert github.git_tree_entries.call_args_list == [
+        call(client.documents[f"git/commits/{sha}"]["tree"]["sha"])
+        for sha in (BASE, MERGE)
+    ]
+    assert {item.args[0] for item in github.git_blob.call_args_list} == {
+        route.removeprefix("git/blobs/")
+        for route in client.documents
+        if route.startswith("git/blobs/")
+    }
 
 
 @pytest.mark.parametrize(
@@ -642,18 +838,34 @@ def test_reviewed_candidate_binds_added_verifier_blob(client, verified_signature
     assert client.check(reviewed_tree=tree_id)["controls"]["verifier"] == verifier_id
 
 
-def test_archive_rejects_tampered_subject_with_real_signature(client):
+def test_archive_forwards_exact_subject_and_bundle_and_propagates_verifier_hold(client):
     subject, bundle = read_evidence_archive(client.raw_archive)
+    changed = subject + b" "
     with_archive(
         client,
         rewritten_archive(
             [
-                ("candidate.json", subject + b" "),
+                ("candidate.json", changed),
                 ("attestation.sigstore.json", bundle),
             ]
         ),
     )
-    with pytest.raises(Hold, match="signature"):
+
+    def reject(received_subject, received_bundle, claim):
+        assert received_subject == changed
+        assert received_bundle == bundle
+        assert claim == verifier_module.AttestationClaim(
+            repository=REPO,
+            workflow=".github/workflows/ci.yml",
+            issuer="https://token.actions.githubusercontent.com",
+            predicate="https://slsa.dev/provenance/v1",
+            ref="refs/pull/108/merge",
+            digest=MERGE,
+        )
+        raise Hold("fixture rejected signature")
+
+    client.verify = reject
+    with pytest.raises(Hold, match="fixture rejected signature"):
         client.check()
 
 
@@ -694,49 +906,126 @@ def test_archive_rejects_malformed_zip():
 
 
 def test_bounded_command_rejects_overlarge_output_and_failure():
-    assert run_bounded([sys.executable, "-c", "print('abc')"], 4) == b"abc\n"
+    outputs = iter(
+        (
+            ProcessOutput(0, b"HTTP/2 200\r\n\r\nabc\n"),
+            ProcessOutput(0, b"HTTP/2 200\r\n\r\nabcd\n"),
+            ProcessOutput(1, b""),
+        )
+    )
+    transport = GhTransport(
+        "/fixture/gh",
+        REPO,
+        "fixture-token",
+        runner=lambda *_args, **_options: next(outputs),
+    )
+    client = EvidenceGitHub(REPO, transport=transport)
+    assert client.artifact_archive(13766658345, 4) == b"abc\n"
     with pytest.raises(Hold, match="limit"):
-        run_bounded([sys.executable, "-c", "print('abcd')"], 4)
+        client.artifact_archive(13766658345, 4)
     with pytest.raises(Hold, match="command"):
-        run_bounded([sys.executable, "-c", "raise SystemExit(1)"], 4)
+        client.artifact_archive(13766658345, 4)
+
+
+class TrustedCheckout:
+    def __init__(self, root):
+        self.root = root
+        self.tracked = root / "tracked"
+        self.tracked.write_text("initial")
+        self.executable = root / VERIFIER
+        self.executable.parent.mkdir(parents=True)
+        self.revision = None
+        self.files = {}
+        self.assume_unchanged = set()
+
+    @staticmethod
+    def oid(kind, data):
+        return sha1(f"{kind} {len(data)}\0".encode() + data).hexdigest()
+
+    def commit(self):
+        self.files = {
+            path.relative_to(self.root).as_posix(): self.oid("blob", path.read_bytes())
+            for path in (self.tracked, self.executable)
+            if path.exists()
+        }
+        tree = b"100644 tracked\0" + bytes.fromhex(self.files["tracked"])
+        if VERIFIER in self.files:
+            nested = self.oid(
+                "tree", b"100644 verify_pr.py\0" + bytes.fromhex(self.files[VERIFIER])
+            )
+            tools = self.oid("tree", b"40000 ci\0" + bytes.fromhex(nested))
+            tree = b"40000 tools\0" + bytes.fromhex(tools) + tree
+        tree_oid = self.oid("tree", tree)
+        identity = b"Fixture <fixture@example.invalid> 1795622400 +0000"
+        self.revision = self.oid(
+            "commit",
+            f"tree {tree_oid}\n".encode()
+            + b"author "
+            + identity
+            + b"\ncommitter "
+            + identity
+            + b"\n\nfixture\n",
+        )
+        return self.revision
+
+    def status(self):
+        return b"".join(
+            f" M {path}\n".encode()
+            for path, oid in sorted(self.files.items())
+            if path not in self.assume_unchanged
+            and self.oid("blob", (self.root / path).read_bytes()) != oid
+        )
+
+    def head(self):
+        return self.revision
+
+    def entries(self, revision, path, *, maximum):
+        assert revision == self.revision and path == VERIFIER and maximum == 4096
+        if path in self.files:
+            return (GitTreeEntry(path.encode(), "100644", "blob", self.files[path]),)
+        return ()
+
+    def hash_file(self, path):
+        assert path == self.executable
+        return self.oid("blob", path.read_bytes())
 
 
 @pytest.fixture
-def local_checkout(tmp_path):
-    import subprocess
+def local_checkout(tmp_path, monkeypatch, request):
+    active = True
 
-    def git(*args):
-        return subprocess.check_output(["git", "-C", str(tmp_path), *args])
+    def reject(event, _args):
+        if active and event in {
+            "subprocess.Popen",
+            "os.exec",
+            "os.posix_spawn",
+            "os.spawn",
+            "os.system",
+        }:
+            raise AssertionError(f"Unexpected process during verifier fixture: {event}")
 
-    def commit():
-        git("add", "--all")
-        git(
-            "-c",
-            "user.name=Fixture",
-            "-c",
-            "user.email=fixture@example.invalid",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "-qm",
-            "fixture",
-        )
-        return git("rev-parse", "HEAD").decode().strip()
+    def finish():
+        nonlocal active
+        active = False
 
-    git("init", "-q")
-    tracked = tmp_path / "tracked"
-    tracked.write_text("initial")
-    executable = tmp_path / VERIFIER
-    executable.parent.mkdir(parents=True)
-    return git, commit, tracked, executable
+    sys.addaudithook(reject)
+    request.addfinalizer(finish)
+    checkout = TrustedCheckout(tmp_path)
+
+    def selected(root):
+        assert root == checkout.root
+        return checkout
+
+    monkeypatch.setattr(verifier_module, "TrustedGit", selected)
+    return checkout
 
 
 def test_dirty_trusted_checkout_is_refused(tmp_path, local_checkout):
-    _, commit, tracked, executable = local_checkout
+    executable = local_checkout.executable
     executable.write_text("delivered verifier")
-    head = commit()
+    head = local_checkout.commit()
     assert checked_out_base(tmp_path, executable) == head
-    tracked.write_text("changed")
+    local_checkout.tracked.write_text("changed")
     with pytest.raises(Hold, match="clean"):
         checked_out_base(tmp_path, executable)
 
@@ -744,25 +1033,32 @@ def test_dirty_trusted_checkout_is_refused(tmp_path, local_checkout):
 def test_untracked_executable_cannot_impersonate_delivered_verifier(
     tmp_path, local_checkout
 ):
-    _, commit, _, executable = local_checkout
-    commit()
+    executable = local_checkout.executable
+    local_checkout.commit()
     executable.write_text("untracked verifier")
+    assert local_checkout.status() == b""
     with pytest.raises(Hold, match="delivered verifier"):
         checked_out_base(tmp_path, executable)
 
 
 def test_executing_bytes_are_compared_to_trusted_git_blob(tmp_path, local_checkout):
-    git, commit, _, executable = local_checkout
+    executable = local_checkout.executable
     executable.write_text("delivered verifier")
-    commit()
-    git("update-index", "--assume-unchanged", VERIFIER)
+    local_checkout.commit()
+    local_checkout.assume_unchanged.add(VERIFIER)
     executable.write_text("substitute verifier")
+    assert local_checkout.status() == b""
     with pytest.raises(Hold, match="executing verifier bytes"):
         checked_out_base(tmp_path, executable)
+    local_checkout.assume_unchanged.remove(VERIFIER)
+    assert local_checkout.status() == f" M {VERIFIER}\n".encode()
 
 
-def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path):
+def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path, monkeypatch, capsys):
     output = tmp_path / "result.json"
+    filesystem = verifier_module._RECEIPT_FILESYSTEM
+    selected = Mock(wraps=filesystem.write)
+    monkeypatch.setattr(filesystem, "write", selected)
     assert (
         main(
             [
@@ -778,7 +1074,11 @@ def test_cli_writes_dated_blocker_for_invalid_repo(tmp_path):
         )
         == 1
     )
-    result = json.loads(output.read_text())
+    result = json.loads(output.read_bytes())
+    text = json.dumps(result, sort_keys=True, indent=2) + "\n"
+    selected.assert_called_once_with(output, text)
+    assert output.read_bytes() == text.replace("\n", linesep).encode("utf-8")
+    assert capsys.readouterr().out == json.dumps(result, sort_keys=True) + "\n"
     assert result["status"] == "hold"
     assert "repository" in result["reason"]
     assert result["verified_at"].endswith("+00:00")
@@ -857,3 +1157,303 @@ def test_first_attempt_can_be_persisted_one_second_after_the_run(
     assert path == ATTEMPT
     assert started.isoformat() == "2026-11-11T16:25:48+00:00"
     assert suite["id"] == SUITE
+
+
+def test_evidence_rest_reads_repository_bound_pages_and_missing_resources():
+    routes = []
+
+    def runner(argv, *, body, credentials, timeout, limit):
+        assert body is None and credentials["GH_TOKEN"] == "fixture-token"
+        assert argv[:7] == (
+            "/fixture/gh",
+            "api",
+            "--hostname",
+            "github.com",
+            "--include",
+            "--method",
+            "GET",
+        )
+        route = argv[-1]
+        routes.append(route)
+        responses = {
+            "repos/kburson/aitm/pulls/108": b'HTTP/2 200\r\n\r\n{"number": 108}',
+            "repos/kburson/aitm/actions/runs/7/attempts/2": b'HTTP/2 200\r\n\r\n{"id":7}',
+            "repos/kburson/aitm/actions/runs/7/attempts/2/jobs?per_page=100": (
+                b"HTTP/2 200\r\nLink: <https://api.github.com/repositories/1450406435/"
+                b'actions/runs/7/attempts/2/jobs?page=2&per_page=100>; rel="next"\r\n\r\n'
+                b'{"total_count":2,"jobs":[{"id":9}]}'
+            ),
+            "repos/kburson/aitm/actions/runs/7/attempts/2/jobs?page=2&per_page=100": (
+                b'HTTP/2 200\r\n\r\n{"total_count":2,"jobs":[{"id":10}]}'
+            ),
+            "repos/kburson/aitm/actions/runs/7/artifacts?per_page=100": (
+                b'HTTP/2 200\r\n\r\n{"total_count":1,"artifacts":[{"id":12}]}'
+            ),
+            "repos/kburson/aitm/actions/artifacts/12/zip": b"HTTP/2 200\r\n\r\nPK\x00\xff",
+        }
+        if route == "repos/kburson/aitm/pulls/404":
+            return ProcessOutput(1, b'HTTP/2 404\r\n\r\n{"message":"private"}')
+        return ProcessOutput(0, responses[route])
+
+    transport = GhTransport("/fixture/gh", REPO, "fixture-token", runner=runner)
+    client = EvidenceGitHub(REPO, transport=transport)
+    assert client.pull_request(PR) == {"number": PR}
+    assert client.attempt(7, 2) == {"id": 7}
+    assert client.attempt_jobs(7, 2, REPO_ID) == [{"id": 9}, {"id": 10}]
+    assert client.run_artifacts(7, REPO_ID) == [{"id": 12}]
+    assert client.artifact_archive(12, 4) == b"PK\x00\xff"
+    with pytest.raises(Hold, match="not-found"):
+        client.pull_request(404)
+    with pytest.raises(Hold, match="byte limit"):
+        client.artifact_archive(12, 3)
+    with pytest.raises(Hold, match="invalid artifact"):
+        client.artifact_archive(True, 4)
+    assert len(routes) == 8
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "repositories/1/actions/workflows/12/runs?event=schedule&per_page=100&page=2",
+        "repositories/1450406435/actions/workflows/12/runs?event=push&per_page=100&page=2",
+        "repositories/1450406435/actions/workflows/12/runs?event=schedule&per_page=100&page=3",
+        "repositories/1450406435/actions/workflows/12/runs?event=schedule&per_page=100&page=2&page=3",
+    ],
+    ids=["wrong-repository", "changed-run-filter", "skipped-page", "duplicate-page"],
+)
+def test_evidence_rest_refuses_changed_pagination_context(path):
+    calls = []
+
+    def runner(argv, **_options):
+        calls.append(argv[-1])
+        return ProcessOutput(
+            0,
+            (
+                f'HTTP/2 200\r\nLink: <https://api.github.com/{path}>; rel="next"\r\n\r\n'
+                '{"total_count":1,"workflow_runs":[]}'
+            ).encode(),
+        )
+
+    transport = GhTransport("/fixture/gh", REPO, "fixture-token", runner=runner)
+    with pytest.raises(Hold, match="pagination"):
+        EvidenceGitHub(REPO, transport=transport).workflow_runs(
+            12, REPO_ID, event="schedule"
+        )
+    assert calls == [
+        f"repos/{REPO}/actions/workflows/12/runs?event=schedule&per_page=100"
+    ]
+
+
+REPAIR = "6" * 40
+REPAIR_WHEN = "2026-11-13T09:01:00Z"
+
+
+def repair_documents(repo):
+    plan, current = "1" * 40, "2" * 40
+    plan_tree = "3" * 40
+    delivery = {
+        "status": "accepted",
+        "target": recovery.intake.TARGET,
+        "repository": repo,
+        "repository_id": recovery.intake.REPOSITORY_ID,
+        "workflow_id": recovery.intake.WORKFLOW_ID,
+        "issue": 777,
+        "pr": 22,
+        "run_id": 31,
+        "run_attempt": 2,
+        "artifact_id": 41,
+        "archive_digest": "a" * 64,
+        "subject_digest": "b" * 64,
+        "base": "4" * 40,
+        "head": "5" * 40,
+        "tested": "7" * 40,
+        "tree": "8" * 40,
+        "reviewed_tree": "8" * 40,
+        "merge": REPAIR,
+        "review": "plan/reviews/formal-review.md",
+    }
+    directory = ".aitm/stories/007/777/plan"
+    receipt = f"{directory}/delivery.json"
+    review = (
+        "**Verdict: ACCEPTED.**\n"
+        + " ".join(delivery[k] for k in ("base", "head", "tested", "tree"))
+        + " [PR](/pull/22) [attempt](/actions/runs/31/attempts/2)"
+    ).encode()
+    delivery["review_sha256"] = sha256(review).hexdigest()
+    raw = json.dumps(delivery).encode()
+    verifier = {"status": "pass", **{key: delivery[key] for key in recovery.TUPLE}}
+    compare_route = f"compare/{plan}...{current}"
+    documents = {
+        "branches/planning": {
+            "name": "planning",
+            "protected": True,
+            "commit": {"sha": current},
+        },
+        compare_route: {
+            "status": "ahead",
+            "merge_base_commit": {"sha": plan},
+            "base_commit": {"sha": plan},
+        },
+        f"git/commits/{plan}": {"sha": plan, "tree": {"sha": plan_tree}},
+    }
+    tree_route = f"git/trees/{plan_tree}?recursive=1"
+    entries = []
+    documents[tree_route] = {"sha": plan_tree, "truncated": False, "tree": entries}
+    for path, payload in (
+        (receipt, raw),
+        (f"{directory}/reviews/formal-review.md", review),
+        (f"{directory}/premerge-verifier.json", json.dumps(verifier).encode()),
+    ):
+        identity = sha1(f"blob {len(payload)}\0".encode() + payload).hexdigest()
+        entries.append(
+            {"path": path, "mode": "100644", "type": "blob", "sha": identity}
+        )
+        documents[f"git/blobs/{identity}"] = {
+            "encoding": "base64",
+            "content": base64.encodebytes(payload).decode(),
+            "sha": identity,
+            "size": len(payload),
+        }
+    documents["pulls/22"] = {
+        "number": 22,
+        "merged": True,
+        "state": "closed",
+        "base": {"ref": delivery["target"], "repo": {"id": delivery["repository_id"]}},
+        "head": {"sha": delivery["head"], "repo": {"id": delivery["repository_id"]}},
+        "merge_commit_sha": REPAIR,
+        "merged_at": REPAIR_WHEN,
+    }
+    for identity in (delivery["tested"], REPAIR):
+        documents[f"git/commits/{identity}"] = {
+            "sha": identity,
+            "tree": {"sha": delivery["tree"]},
+            "parents": [{"sha": delivery["base"]}, {"sha": delivery["head"]}],
+        }
+    return documents, (
+        plan,
+        receipt,
+        sha256(raw).hexdigest(),
+        delivery["review_sha256"],
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        None,
+        "wrong-ancestry",
+        "wrong-compared-base",
+        "incomplete-tree",
+        "mismatched-merge",
+    ],
+    ids=[
+        "exact",
+        "wrong-ancestry",
+        "wrong-compared-base",
+        "incomplete-tree",
+        "mismatched-merge",
+    ],
+)
+def test_repair_authentication_rest_routes(monkeypatch, fault):
+    repo = "fixture-owner/fixture-repository"
+    monkeypatch.setattr(recovery.intake, "REPO", repo)
+    documents, evidence = repair_documents(repo)
+    routes = list(documents)
+    if fault in {"wrong-ancestry", "wrong-compared-base"}:
+        key = "merge_base_commit" if fault == "wrong-ancestry" else "base_commit"
+        documents[routes[1]][key]["sha"] = "9" * 40
+        expected_error = "absent from protected planning"
+        routes = routes[:2]
+    elif fault == "incomplete-tree":
+        documents[routes[3]]["truncated"] = True
+        expected_error = "incomplete authenticated source tree"
+        routes = routes[:4]
+    elif fault == "mismatched-merge":
+        documents[routes[-1]]["tree"]["sha"] = "9" * 40
+        expected_error = "differs from reviewed tree and parents"
+
+    calls = []
+
+    def runner(argv, *, body, **_options):
+        assert argv[:7] == (
+            "/fixture/gh",
+            "api",
+            "--hostname",
+            "github.com",
+            "--include",
+            "--method",
+            "GET",
+        )
+        assert body is None
+        prefix = f"repos/{repo}/"
+        assert argv[-1].startswith(prefix)
+        route = argv[-1].removeprefix(prefix)
+        calls.append(route)
+        return ProcessOutput(
+            0, b"HTTP/2 200\r\n\r\n" + json.dumps(documents[route]).encode()
+        )
+
+    transport = GhTransport("/fixture/gh", repo, "fixture-token", runner=runner)
+
+    def client(github):
+        assert github.repo == repo
+        return transport
+
+    transaction = object()
+    observation = object()
+    store = SimpleNamespace(
+        provenance="live", transaction=lambda: nullcontext(transaction)
+    )
+
+    def reconcile(
+        actual_store, db, version, observed, repair, actor, token, *, evidence_ok
+    ):
+        assert (actual_store, db, version, observed) == (
+            store,
+            transaction,
+            1,
+            observation,
+        )
+        assert (actor, token, evidence_ok) == (None, None, fault is None)
+        return repair
+
+    monkeypatch.setattr(EvidenceGitHub, "_client", client)
+    monkeypatch.setattr(recovery.intake, "observe_live", lambda: observation)
+    monkeypatch.setattr(recovery, "_reconcile", reconcile)
+    repair, problem = recovery.live_reconcile(store, 1, evidence)
+
+    if fault is None:
+        assert problem is None
+        assert repair == {
+            "pr": 22,
+            "sha": REPAIR,
+            "landed_at": REPAIR_WHEN,
+            "receipt": evidence[2],
+            "review": evidence[3],
+            "planning": evidence[0],
+            "head": "5" * 40,
+            "tree": "8" * 40,
+        }
+    else:
+        assert repair is None and expected_error in problem
+    assert calls == routes
+
+
+def test_repair_evidence_requires_exact_git_object_identifiers():
+    repo = "fixture-owner/fixture-repository"
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("invalid Git identifier reached REST transport")
+
+    client = EvidenceGitHub(
+        repo,
+        transport=GhTransport("/fixture/gh", repo, "fixture-token", runner=unexpected),
+    )
+    sha = "1" * 40
+    with pytest.raises(Hold, match="invalid comparison commit"):
+        client.compare_commits("planning", sha)
+    with pytest.raises(Hold, match="invalid comparison commit"):
+        client.compare_commits(sha, "trunk")
+    for read in (client.git_commit, client.git_tree_entries, client.git_blob):
+        with pytest.raises(Hold, match="invalid Git object"):
+            read(sha[:-1])

@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 import re
-import stat
 import subprocess
 from collections import defaultdict
 from dataclasses import dataclass
@@ -14,6 +13,13 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .filesystem import DashboardFilesystem
+else:
+    from filesystem import DashboardFilesystem
+
+_FILESYSTEM = DashboardFilesystem()
+
 MAX_BLOB = 2 * 1024 * 1024
 TIMING_SCHEMA = "aitm.story-timing-receipt/v1"
 USAGE_SCHEMA = "aitm.story-usage-receipt/v1"
@@ -21,7 +27,14 @@ SCHEMAS = {"story-timing-receipt": TIMING_SCHEMA, "story-usage-receipt": USAGE_S
 LEGACY_PATH = "attachments/2026-11-10-actual-backfill.json"
 LEGACY_SHA256 = "8d619b606cfd0142c46da7402ee52c20b95d3a78725894c12cc385309342b139"
 COVERAGES = {"complete", "partial", "unknown"}
-KINDS = {
+CLOCK_BOUNDARIES = {"clock-start", "clock-resume", "clock-release"}
+COST_SOURCE_KINDS = {
+    "verified-billed": {"billing-statement", "invoice"},
+    "estimated": {"usage-and-rates"},
+}
+WAIT_REASONS = {"user", "tool", "ci", "review", "other"}
+KINDS = CLOCK_BOUNDARIES | {
+    "blocked-wait",
     "agent-turn",
     "tool",
     "owner-wait",
@@ -86,6 +99,9 @@ class Estimate:
     phase: str | None
     roles: tuple[str, ...] | None
     source: str
+    measure_basis: str = "effort"
+    whole_story: bool = False
+    occurred_at: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -227,7 +243,14 @@ def _timing(row, recorded):
             "start_utc",
             "end_utc",
         ),
-        ("turn", "attempt", "source", "missing_reason", "recorded_at_utc"),
+        (
+            "turn",
+            "attempt",
+            "source",
+            "missing_reason",
+            "recorded_at_utc",
+            "wait_reason",
+        ),
     )
     for key in ("observation_id", "actor", "basis"):
         _check(_pattern(row[key], TOKEN), "invalid observation identity or basis")
@@ -258,8 +281,23 @@ def _timing(row, recorded):
             all(bound is None or bound <= row_time for bound in (start, end)),
             "observation occurs after its recording",
         )
+    if row["kind"] in CLOCK_BOUNDARIES:
+        _check(row.get("turn") is not None, "clock boundary requires a window ID")
+        release = row["kind"] == "clock-release"
+        _check(
+            start is None if release else end is None,
+            "invalid clock boundary timestamp",
+        )
+    if row["kind"] == "blocked-wait":
+        reason = row.get("wait_reason")
+        _check(
+            isinstance(reason, str) and reason in WAIT_REASONS,
+            "invalid blocked wait reason",
+        )
+    else:
+        _check("wait_reason" not in row, "unexpected wait reason")
     if start is None or end is None:
-        boundary = row["kind"] in {
+        boundary = row["kind"] in CLOCK_BOUNDARIES | {
             "owner-request",
             "owner-response",
             "workflow-start",
@@ -298,7 +336,14 @@ def _selector(obj, project):
 
 def _usage(obj, registration):
     direct = obj["usage"]
-    _fields(direct, ("tokens", "priced_usd"))
+    _fields(direct, ("tokens", "priced_usd"), ("cost_kind",))
+    kind = direct.get("cost_kind")
+    _check(
+        "cost_kind" not in direct
+        or isinstance(kind, str)
+        and kind in COST_SOURCE_KINDS,
+        "invalid cost kind",
+    )
     _check(
         isinstance(direct["tokens"], dict)
         and all(
@@ -316,6 +361,15 @@ def _usage(obj, registration):
     _coverage(obj["coverage"])
     cutoff = _selector(obj["selector"], registration.project)
     record = obj.get("verification")
+    if kind is not None:
+        _check(
+            isinstance(record, dict), "tagged cost requires independent verification"
+        )
+        source_kind = record.get("source_kind")
+        _check(
+            isinstance(source_kind, str) and source_kind in COST_SOURCE_KINDS[kind],
+            "cost kind requires matching verification source",
+        )
     if record is not None:
         _fields(
             record,
@@ -330,6 +384,7 @@ def _usage(obj, registration):
                 "coverage",
                 "sanitized_data_sha256",
             ),
+            ("source_kind",) if kind is not None else (),
         )
         _check(_pattern(record["operator_ref"], TOKEN), "invalid operator reference")
         _check(
@@ -504,8 +559,11 @@ class _Blob:
 
 
 class _Git:
-    def __init__(self, repo):
+    def __init__(self, repo: Path, *, executable: Path | None = None):
         self.repo = repo.resolve(strict=True)
+        if executable is not None and not executable.is_absolute():
+            raise ValueError("Expected an absolute dashboard Git executable")
+        self.executable = "git" if executable is None else str(executable)
         self.env = {
             key: val for key, val in os.environ.items() if not key.startswith("GIT_")
         }
@@ -543,7 +601,7 @@ class _Git:
 
     def run(self, *args):
         result = subprocess.run(
-            ["git", "-C", str(self.repo), *args],
+            [self.executable, "-C", str(self.repo), *args],
             env=self.env,
             capture_output=True,
             check=False,
@@ -553,6 +611,17 @@ class _Git:
             f"Git could not read {args[0]} from the supplied repository",
         )
         return result.stdout
+
+    def commit_bytes(self, pin: str) -> bytes:
+        _check(
+            self.run("cat-file", "-t", pin) == b"commit\n",
+            "expected a direct commit object",
+        )
+        _check(
+            int(self.run("cat-file", "-s", pin)) <= MAX_BLOB,
+            "commit exceeds byte limit",
+        )
+        return self.run("cat-file", "commit", pin)
 
     def tree(self, pin):
         result = {}
@@ -658,9 +727,20 @@ def _event(row, story, source):
     )
 
 
-def _estimate(obj, key, source):
+def _estimate(obj, key, source, *, occurred_at: datetime | None = None):
     _check(isinstance(obj, dict), "invalid estimate")
-    hours, size, scope = obj.get(key), obj.get("size"), obj.get("scope")
+    _check(not ("hours" in obj and key in obj), "ambiguous estimate hours")
+    modern = "hours" in obj
+    hours, size, scope = (
+        obj.get("hours" if modern else key),
+        obj.get("size"),
+        obj.get("scope"),
+    )
+    basis = obj.get("basis", "clock" if modern else "effort")
+    _check(
+        isinstance(basis, str) and basis in {"clock", "effort"},
+        "invalid estimate basis",
+    )
     _check(
         hours is None
         or (
@@ -685,6 +765,9 @@ def _estimate(obj, key, source):
         phase,
         None if roles is None else tuple(sorted(set(roles))),
         source,
+        basis,
+        isinstance(scope, dict) and scope.get("measure_scope") == "story",
+        occurred_at,
     )
 
 
@@ -806,7 +889,9 @@ def _facts(git, blobs, as_of, gaps):
                     gaps.append(Gap(story, "invalid-state", row.source))
             elif row.kind == "core.estimate.set":
                 try:
-                    estimates[story] = _estimate(row.data, "agent_hours", row.source)
+                    estimates[story] = _estimate(
+                        row.data, "agent_hours", row.source, occurred_at=row.timestamp
+                    )
                 except ValueError:
                     estimates.pop(story, None)
                     gaps.append(Gap(story, "invalid-estimate", row.source))
@@ -962,22 +1047,17 @@ def _registered(git, blobs, events, as_of, gaps):
     )
 
 
-def read_tree(repo: Path, commit: str, as_of: datetime) -> PlanningTree:
+def read_tree(
+    repo: Path, commit: str, as_of: datetime, *, git_executable: Path | None = None
+) -> PlanningTree:
     """Read only eligible story evidence from a full pinned Git commit."""
     _check(_pattern(commit, SHA1), "expected a full lowercase 40-hex commit")
     _check(
         isinstance(as_of, datetime) and as_of.utcoffset() == UTC.utcoffset(as_of),
         "expected a UTC cutoff",
     )
-    git = _Git(repo)
-    _check(
-        git.run("cat-file", "-t", commit) == b"commit\n",
-        "expected a direct commit object",
-    )
-    _check(
-        int(git.run("cat-file", "-s", commit)) <= MAX_BLOB, "commit exceeds byte limit"
-    )
-    raw = git.run("cat-file", "commit", commit)
+    git = _Git(repo, executable=git_executable)
+    raw = git.commit_bytes(commit)
     header = raw.split(b"\n\n", 1)[0]
     match = re.search(rb"^committer [^\n]+ ([0-9]+) [+-][0-9]{4}$", header, re.M)
     _check(match, "invalid commit timestamp")
@@ -1009,19 +1089,6 @@ def read_tree(repo: Path, commit: str, as_of: datetime) -> PlanningTree:
         claims,
         blobs,
     )
-
-
-def _local_bytes(path):
-    # Don't block on a pipe or follow a symlink supplied as a prospective evidence file.
-    with os.fdopen(
-        os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb"
-    ) as handle:
-        info = os.fstat(handle.fileno())
-        _check(
-            stat.S_ISREG(info.st_mode) and info.st_size <= MAX_BLOB,
-            "expected a bounded regular local file",
-        )
-        return handle.read(MAX_BLOB + 1)
 
 
 def _prospective(repo, tree, raw, event_bytes):
@@ -1100,8 +1167,8 @@ def main(argv=None):
             receipt = _prospective(
                 args.repo,
                 tree,
-                _local_bytes(args.receipt),
-                _local_bytes(args.registration),
+                _FILESYSTEM.read_prospective(args.receipt, MAX_BLOB),
+                _FILESYSTEM.read_prospective(args.registration, MAX_BLOB),
             )
             report["prospective"] = _receipt_summary(receipt)
     except (ValueError, OSError, RecursionError) as exc:

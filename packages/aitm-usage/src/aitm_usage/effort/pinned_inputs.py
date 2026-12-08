@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from collections import Counter
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from hashlib import sha256
@@ -27,6 +28,7 @@ from .session_publication import _GIT_TIMEOUT, _RECEIPT_PATH
 from .store import EffortError
 
 _MAX_INPUT_TOTAL = 64 << 20
+_MAX_TREE_ENTRY = 4096
 _FULL_COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 _COVERAGE_PATH = re.compile(r"attachments/effort/coverage/[0-9a-f]{64}\.json")
 _SHA = re.compile(r"[0-9a-f]{64}")
@@ -40,13 +42,28 @@ def _matches(value: object, pattern: re.Pattern) -> bool:
 class PinnedTree:
     """Read bounded regular blobs from an exact Git commit without a checkout."""
 
-    def __init__(self, repository: Path, commit: str):
+    def __init__(
+        self,
+        repository: Path,
+        commit: str,
+        *,
+        git_executable: Path | None = None,
+        start_process: Callable[..., subprocess.Popen[bytes]] | None = None,
+    ):
         if not _matches(commit, _FULL_COMMIT):
             raise EffortError("Expected a full immutable Git commit ID")
+        if git_executable is not None and not git_executable.is_absolute():
+            raise EffortError("Expected an absolute Git executable path")
         self.repository = repository
         self.commit = commit
+        self._git_executable = (
+            str(git_executable) if git_executable is not None else "git"
+        )
+        self._start_process = (
+            subprocess.Popen if start_process is None else start_process
+        )
         self.total = 0
-        self._entries: dict[str, tuple[bytes, str] | None] = {}
+        self._entries: dict[str, tuple[bytes, str, int | None] | None] = {}
         self._env = {
             key: value
             for key, value in os.environ.items()
@@ -69,20 +86,8 @@ class PinnedTree:
         if resolved.strip() != commit.encode():
             raise EffortError("Expected a full immutable Git commit ID")
 
-    def _entry(self, path: str) -> tuple[bytes, str] | None:
-        if path not in self._entries:
-            raw = self._read("ls-tree", "-z", self.commit, "--", path, limit=4096)
-            entry = None
-            if raw:
-                details, name = raw[:-1].split(b"\t", 1)
-                mode, _, object_id = details.split(b" ")
-                if name != path.encode():
-                    raise EffortError("Unexpected path in pinned evidence tree")
-                entry = mode, object_id.decode("ascii")
-            self._entries[path] = entry
-        return self._entries[path]
-
-    def _roots(self, path: str, *, directory: bool = False) -> bool:
+    @staticmethod
+    def _relative(path: str) -> PurePosixPath:
         relative = PurePosixPath(path)
         if (
             relative.is_absolute()
@@ -90,29 +95,100 @@ class PinnedTree:
             or relative.as_posix() != path
         ):
             raise EffortError("Invalid pinned evidence path")
-        parents = (*relative.parents, relative) if directory else relative.parents
+        return relative
+
+    def _entry(self, relative: PurePosixPath) -> tuple[bytes, str, int | None] | None:
+        path = relative.as_posix()
+        if path in self._entries:
+            return self._entries[path]
+        candidates = {
+            name.as_posix().encode(): name.as_posix()
+            for name in (relative, *relative.parents)
+            if name != PurePosixPath(".") or name == relative
+        }
+        # A literal path query gives the exact entry and its traversed tree
+        # prefixes. The long form includes each blob's uncompressed size.
+        raw = self._read(
+            "ls-tree",
+            "-ztl",
+            self.commit,
+            "--",
+            path,
+            limit=_MAX_TREE_ENTRY * len(candidates),
+        )
+        records = raw.split(b"\0")
+        if records.pop():
+            raise EffortError("Invalid pinned evidence tree entry")
+        entries = {}
+        for record in records:
+            details, tab, name = record.partition(b"\t")
+            if (
+                not tab
+                or name not in candidates
+                or candidates[name] in entries
+                or len(record) >= _MAX_TREE_ENTRY
+            ):
+                raise EffortError("Unexpected path in pinned evidence tree")
+            fields = details.split()
+            if len(fields) != 4:
+                raise EffortError("Invalid pinned evidence tree entry")
+            mode, kind, oid, length = fields
+            object_id = oid.decode("ascii", errors="replace")
+            if len(object_id) != len(self.commit) or not _matches(
+                object_id, _FULL_COMMIT
+            ):
+                raise EffortError("Invalid pinned evidence object ID")
+            if kind == b"blob" and length.isdigit():
+                size = int(length)
+            elif kind in (b"tree", b"commit") and length == b"-":
+                size = None
+            else:
+                raise EffortError("Invalid pinned evidence object size")
+            entries[candidates[name]] = mode, object_id, size
+        self._entries.update(entries)
+        return self._entries.setdefault(path, None)
+
+    def _roots(
+        self,
+        relative: PurePosixPath,
+        *,
+        directory: bool = False,
+        cached_only: bool = False,
+    ) -> bool:
+        parents = [*reversed(relative.parents)]
+        if directory:
+            parents.append(relative)
         for parent in parents:
             if parent == PurePosixPath("."):
                 continue
-            found = self._entry(parent.as_posix())
+            # A traversal can omit a symlink, regular file, or gitlink in
+            # place of a directory. Resolve omitted prefixes on a full check.
+            found = (
+                self._entries.get(parent.as_posix())
+                if cached_only
+                else self._entry(parent)
+            )
             if found is None:
                 return False
-            if found[0] != b"040000":
+            if found[0] != b"040000" or found[2] is not None:
                 raise EffortError("Expected a normal pinned evidence directory")
         return True
 
     def read(
         self, path: str, *, limit: int = MAX_INPUT_BLOB_BYTES, optional: bool = False
     ) -> bytes | None:
-        entry = self._entry(path) if self._roots(path) else None
-        if entry is None:
+        relative = self._relative(path)
+        # Refuse a descendant of an already verified non-tree before querying it.
+        # A cache miss still requires the literal query and full prefix checks.
+        self._roots(relative, cached_only=True)
+        entry = self._entry(relative)
+        if not self._roots(relative) or entry is None:
             if optional:
                 return None
             raise EffortError("Pinned evidence file is unavailable")
-        mode, object_id = entry
-        if mode != b"100644":
+        mode, object_id, size = entry
+        if mode != b"100644" or size is None:
             raise EffortError("Expected a normal pinned evidence file")
-        size = int(self._read("cat-file", "-s", object_id, limit=256))
         if size > limit or self.total + size > _MAX_INPUT_TOTAL:
             raise EffortError("Pinned evidence exceeds read limits")
         self.total += size
@@ -122,7 +198,10 @@ class PinnedTree:
         return data
 
     def paths(self, root: str) -> tuple[bytes, ...]:
-        if not self._roots(root, directory=True):
+        relative = self._relative(root)
+        if relative != PurePosixPath("."):
+            self._entry(relative)
+        if not self._roots(relative, directory=True):
             return ()
         data = self._read(
             "ls-tree",
@@ -137,7 +216,7 @@ class PinnedTree:
         return tuple(data.split(b"\0")[:-1])
 
     def _read(self, *args: str, limit: int, operation: str = "Git read") -> bytes:
-        command = ["git", "-C", str(self.repository), *args]
+        command = [self._git_executable, "-C", str(self.repository), *args]
         deadline = monotonic() + _GIT_TIMEOUT
 
         def read_pipe(pipe):
@@ -150,7 +229,7 @@ class PinnedTree:
             raise EffortError(f"Pinned {operation} exceeds read limits")
 
         with (
-            subprocess.Popen(
+            self._start_process(
                 command,
                 env=self._env,
                 stdin=subprocess.DEVNULL,

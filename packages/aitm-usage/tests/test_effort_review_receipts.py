@@ -212,3 +212,31 @@ def test_pending_usage_restores_lineage_without_changing_decision(records):
     assert settled.decision == decision
     assert settled.usage == successor and settled.pending_usage_revisions == 0
     assert settled.usage.tokens == first.tokens
+
+
+def test_review_identity_requires_review_enrollment_and_opaque_reviewer(records):
+    attempt, decision, _ = records[0]
+    identity = attempt.identity
+    with pytest.raises(EffortError, match="enrolled reviewer"):
+        replace(identity, enrollment=replace(identity.enrollment, review=None))
+    with pytest.raises(EffortError, match="opaque verified reviewer"):
+        replace(identity, reviewer="display-name")
+    with pytest.raises(EffortError, match="sealed verdict"):
+        replace(decision, verdict="PASS")
+
+
+def test_review_reconciliation_refuses_unenrolled_or_conflicting_attempt(records):
+    from aitm_usage.effort.review_receipts import reconcile_review_receipts
+
+    attempt, decision, usage = records[0]
+    with pytest.raises(EffortError, match="does not match the project enrollment"):
+        reconcile_review_receipts(snapshot_for(), [attempt], [decision])
+    different = replace(
+        attempt, identity=replace(attempt.identity, reviewer=ref("other-participant"))
+    )
+    with pytest.raises(EffortError, match="Conflicting review attempt bindings"):
+        reconcile_review_receipts(
+            snapshot_for(attempt.identity.enrollment, usage=(usage,)),
+            [attempt, different],
+            [decision],
+        )

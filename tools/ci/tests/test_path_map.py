@@ -1,5 +1,9 @@
 import json
+import os
+from hashlib import sha1
 from pathlib import Path
+from struct import pack
+from zlib import compress
 
 import pytest
 from path_map import (
@@ -124,22 +128,83 @@ def test_compare_limit_cannot_narrow_the_suite(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["reason"] == "invalid trusted path map"
 
 
+def test_cli_reads_map_before_mode_inputs_and_tree_validation(monkeypatch, capsys):
+    from unittest.mock import Mock, call
+
+    import path_map
+
+    policy, changed, compare = map(Path, ("map.json", "changed.txt", "compare.json"))
+    contents = {
+        policy: json.dumps(MAP),
+        changed: "docs/café.md\n",
+        compare: json.dumps({"files": [{"filename": "docs/café.md"}]}),
+    }
+    operations = Mock()
+    filesystem = operations.filesystem
+    filesystem.read_utf8.side_effect = contents.__getitem__
+    read_tree = operations.read_tree
+    select_candidate = Mock(return_value={"mode": "full"})
+    monkeypatch.setattr(path_map, "_filesystem", filesystem)
+    monkeypatch.setattr(path_map, "read_tree", read_tree)
+    monkeypatch.setattr(path_map, "select_candidate", select_candidate)
+
+    for flag, input_path in (("--changed-from", changed), ("--compare", compare)):
+        operations.reset_mock()
+        assert main(["--map", str(policy), flag, str(input_path)]) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result["paths"][0]["path"] == "docs/café.md"
+        assert operations.mock_calls == [
+            call.filesystem.read_utf8(policy),
+            call.filesystem.read_utf8(input_path),
+        ]
+
+    operations.reset_mock()
+    base, candidate = "a" * 40, "b" * 40
+    with pytest.raises(SystemExit) as missing:
+        main(["--map", str(policy), "--base", base])
+    assert missing.value.code == 2
+    assert "--base requires --candidate and --pull-number" in capsys.readouterr().err
+    assert operations.mock_calls == [call.filesystem.read_utf8(policy)]
+    select_candidate.assert_not_called()
+
+    operations.reset_mock()
+    assert (
+        main(
+            [
+                "--map",
+                str(policy),
+                "--base",
+                base,
+                "--candidate",
+                candidate,
+                "--pull-number",
+                "7",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out) == {"mode": "full"}
+    assert operations.mock_calls == [
+        call.filesystem.read_utf8(policy),
+        call.read_tree(base),
+        call.read_tree(candidate),
+    ]
+
+
 def test_workflow_uses_the_base_selector_and_cancels_a_superseded_run():
     assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in WORKFLOW
-    assert 'git show "$BASE:tools/ci/path_map.py"' in WORKFLOW
-    assert 'git show "$BASE:tools/ci/path_map.json"' in WORKFLOW
-    assert WORKFLOW.count('--base "$BASE" --candidate "$GITHUB_SHA"') == 2
+    assert "ref: ${{ env.CI_BOOTSTRAP_REVISION }}" in WORKFLOW
+    assert 'test "$CHECKED_OUT" = "$CI_BOOTSTRAP_REVISION"' in WORKFLOW
+    assert 'test "$BASE_CHECKED_OUT" = "$BASE"' in WORKFLOW
+    assert 'test "$CHECKED_OUT" = "$GITHUB_SHA"' in WORKFLOW
+    assert WORKFLOW.count('ci_bootstrap.py"') == 2
+    assert '--repository "$RUNNER_TEMP/aitm-ci-tested"' in WORKFLOW
+    assert '--base "$BASE" --head "$PR_HEAD"' in WORKFLOW
     assert WORKFLOW.index("Restore the full-suite stamp") < WORKFLOW.index(
         "Run parallel behavior suite and retain exact coverage"
     )
     assert "steps.full-once.outputs.hit != 'true'" in WORKFLOW
     assert "steps.qualify.outputs.cache_key" in WORKFLOW
-    diff = "git diff --name-only --no-renames --diff-filter=ACDMRTUXB"
-    assert WORKFLOW.count(diff) == 2
-    assert f'{diff} "$BASE" FETCH_HEAD' in WORKFLOW
-    assert f'{diff} "$BASE" HEAD' in WORKFLOW
-    assert "refs/pull/${PR_NUMBER}/merge" in WORKFLOW
-    assert 'test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"' in WORKFLOW
     assert "compare/${BASE}" not in WORKFLOW
 
 
@@ -274,13 +339,194 @@ def test_landed_shared_controls_expire_the_consumer_audit(audit, control):
     assert result["paths"][0]["reason"] == "audited consumer scope changed"
 
 
-def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run():
+def test_stamp_is_published_after_attested_success_and_bound_to_a_completed_run(
+    monkeypatch, capsys
+):
+    import sys
+    from types import SimpleNamespace
+
     assert WORKFLOW.index("- name: Publish the full-suite stamp") > WORKFLOW.index(
         "Copy the bundle to the evidence directory"
     )
-    assert "actions/artifacts?name=" in WORKFLOW
-    assert '.status == "completed" and .conclusion == "success"' in WORKFLOW
-    assert (
-        "prior_workflow" in WORKFLOW
-        and '"$prior_workflow" == "$trusted_workflow"' in WORKFLOW
+    restore = WORKFLOW.split("- name: Restore the full-suite stamp", 1)[1].split(
+        "\n      - ", 1
+    )[0]
+    assert "restore-stamp" in restore
+    assert "from tools.ci.path_map import TrustedGit" in restore
+    assert '"$RUNNER_TEMP/aitm-ci-bootstrap" "$BASE"' in restore
+    assert "git rev-parse" not in restore
+    program = restore.split("<<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+    program = "\n".join(
+        line.removeprefix("          ") for line in program.splitlines()
     )
+    base, oid = "a" * 40, "b" * 40
+    entry = SimpleNamespace(
+        path=b".github/workflows/ci.yml", kind="blob", mode="100644", object_id=oid
+    )
+    calls = []
+
+    class FixtureGit:
+        def __init__(self, root):
+            assert root == Path.cwd()
+
+        def entries(self, revision, path, *, maximum):
+            calls.append((revision, path, maximum))
+            return (entry,)
+
+    monkeypatch.setattr(sys, "argv", ["-", "/runner/pinned-bootstrap", base])
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setitem(
+        sys.modules, "tools.ci.path_map", SimpleNamespace(TrustedGit=FixtureGit)
+    )
+    exec(program, {})
+    assert capsys.readouterr().out == oid + "\n"
+    assert calls == [(base, ".github/workflows/ci.yml", 4096)]
+    entry.mode = "120000"
+    with pytest.raises(SystemExit, match="regular blob"):
+        exec(program, {})
+    assert (
+        '"$STAMP_KEY" "$PR_NUMBER" "$BASE" "$GITHUB_BASE_REF" "$GITHUB_HEAD_REF" "$trusted_workflow"'
+        in restore
+    )
+
+
+def _seed_trusted_git_checkout(repo: Path, name: bytes, content: bytes) -> None:
+    """Seed a single-file SHA-1 checkout and a checksum-valid Git v2 index."""
+    metadata = repo / ".git"
+    objects = metadata / "objects"
+    objects.mkdir(parents=True)
+    refs = metadata / "refs" / "heads"
+    refs.mkdir(parents=True)
+    (metadata / "HEAD").write_bytes(b"ref: refs/heads/trunk\n")
+    (metadata / "config").write_bytes(
+        b"[core]\nrepositoryformatversion = 0\nbare = false\n"
+    )
+
+    def write_object(kind: bytes, body: bytes) -> bytes:
+        raw = kind + b" " + str(len(body)).encode("ascii") + b"\0" + body
+        oid = sha1(raw)
+        location = objects / oid.hexdigest()[:2] / oid.hexdigest()[2:]
+        location.parent.mkdir(exist_ok=True)
+        location.write_bytes(compress(raw))
+        return oid.digest()
+
+    blob = write_object(b"blob", content)
+    tree = write_object(b"tree", b"100644 " + name + b"\0" + blob)
+    identity = b"Fixture <fixture@example.invalid> 1700000000 +0000"
+    commit = write_object(
+        b"commit",
+        b"tree "
+        + tree.hex().encode("ascii")
+        + b"\nauthor "
+        + identity
+        + b"\ncommitter "
+        + identity
+        + b"\n\nfixture\n",
+    )
+    (refs / "trunk").write_bytes(commit.hex().encode("ascii") + b"\n")
+    (repo / os.fsdecode(name)).write_bytes(content)
+
+    # Index stat fields are unset. Git reads this stage-zero entry by its mode,
+    # size, object ID and name length. NULs terminate and align the entry.
+    stat_fields = (0, 0, 0, 0, 0, 0, 0o100644, 0, 0, len(content))
+    entry = pack(">10I20sH", *stat_fields, blob, len(name)) + name
+    padding = b"\0" * (8 - len(entry) % 8)
+    index = pack(">4sII", b"DIRC", 2, 1) + entry + padding
+    (metadata / "index").write_bytes(index + sha1(index).digest())
+
+
+def test_trusted_git_reads_exact_bytes_and_ignores_ambient_runtime(
+    tmp_path, monkeypatch
+):
+    from path_map import TrustedGit
+
+    repo = tmp_path / "checkout"
+    name = os.fsencode("tracked-é.txt")
+    _seed_trusted_git_checkout(repo, name, b"exact\x00bytes\n")
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+    shadow = candidate / "git"
+    shadow.write_text("#!/bin/sh\nexit 99\n")
+    shadow.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{candidate}{os.pathsep}{os.defpath}")
+    monkeypatch.setenv("PYTHONPATH", str(candidate))
+    monkeypatch.setenv("GIT_DIR", str(candidate))
+
+    adapter = TrustedGit(repo)
+    commit = adapter.head()
+    tree = adapter.tree(commit)
+    (entry,) = adapter.entries(commit)
+    blob = sha1(b"blob 12\0exact\x00bytes\n").digest()
+    tree_bytes = b"100644 " + name + b"\0" + blob
+    assert tree == sha1(f"tree {len(tree_bytes)}\0".encode() + tree_bytes).hexdigest()
+    assert entry.path == name and entry.mode == "100644" and entry.kind == "blob"
+    assert adapter.blob(entry.object_id) == b"exact\x00bytes\n"
+    assert adapter.tracked_paths() == (name,)
+
+
+def test_copied_base_selector_runs_in_isolated_python(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    import sys
+
+    base = tmp_path / "trusted-base"
+    base.mkdir()
+    raw = Path(__file__).resolve().parents[1]
+    copied = base / "selector.py"
+    policy = base / "path_map.json"
+    shutil.copyfile(raw / "path_map.py", copied)
+    shutil.copyfile(raw / "path_map.json", policy)
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+    (candidate / "json.py").write_text("raise RuntimeError('unexpected import')\n")
+    changed = base / "changed"
+    changed.write_bytes(
+        "tools/ci/path_map.py\r\ndocs/café.md\rREADME.md\n".encode("utf-8")
+    )
+    monkeypatch.setenv("PYTHONPATH", str(candidate))
+
+    from path_map import _PathMapFilesystem
+
+    assert (
+        _PathMapFilesystem.read_utf8(changed)
+        == "tools/ci/path_map.py\ndocs/café.md\nREADME.md\n"
+    )
+    assert WORKFLOW.count('python3 -I "$RUNNER_TEMP/aitm-ci-bootstrap/') == 2
+
+    def run(flags, *, source="--changed-from", input_path=changed):
+        return subprocess.run(
+            [sys.executable, *flags, copied, "--map", policy, source, input_path],
+            cwd=candidate,
+            capture_output=True,
+            check=False,
+        )
+
+    for flags in (("-I",), ("-E", "-s")):
+        result = run(flags)
+        assert result.returncode == 0, result.stderr
+        selection = json.loads(result.stdout)
+        assert selection["schema"] == "aitm.path-selection/v2"
+        assert {item["path"] for item in selection["paths"]} == {
+            "tools/ci/path_map.py",
+            "docs/café.md",
+            "README.md",
+        }
+
+    policy.write_bytes(b"\xff")
+    malformed = run(("-E", "-s"))
+    assert malformed.returncode == 0
+    assert json.loads(malformed.stdout)["reason"] == "invalid trusted path map"
+    policy.unlink()
+    missing_policy = run(("-E", "-s"))
+    assert missing_policy.returncode == 0
+    assert json.loads(missing_policy.stdout) == json.loads(malformed.stdout)
+
+    missing_input = run(("-E", "-s"), input_path=base / "missing")
+    assert missing_input.returncode == 1
+    assert not missing_input.stdout and b"FileNotFoundError" in missing_input.stderr
+
+    compare = base / "compare.json"
+    compare.write_bytes(b"{")
+    malformed_input = run(("-E", "-s"), source="--compare", input_path=compare)
+    assert malformed_input.returncode == 1
+    assert not malformed_input.stdout and b"JSONDecodeError" in malformed_input.stderr

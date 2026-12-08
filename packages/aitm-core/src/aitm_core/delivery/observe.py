@@ -92,9 +92,7 @@ def _local_observation(
     if observed.returncode:
         return DeliveryResult("unavailable", "The literal target ref is unavailable.")
     result = repo._oid(observed.stdout.decode().strip())
-    rows = repo._git(
-        "reflog", "show", "-n", "2", "--format=%H%x00%gs", ref
-    ).splitlines()
+    rows = repo.reflog_rows(ref, limit=2)
     if len(rows) != 2:
         return DeliveryResult(
             "unavailable", "The target ref has no observed ordinary edge."

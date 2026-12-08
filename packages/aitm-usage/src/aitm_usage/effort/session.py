@@ -11,6 +11,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
+from typing import ClassVar
 from uuid import UUID
 
 from ..types import Availability, SourceRef, TokenCounts, _decode, _encode
@@ -24,6 +25,7 @@ from .capture import (
     capture,
     recover,
 )
+from .claude_review import CLAUDE_STANDARD_GLOBAL, OPUS_REVIEW_MODEL
 from .receipts import (
     Enrollment,
     NativeTurn,
@@ -45,12 +47,14 @@ from .review_receipts import (
 from .store import Disposition, EffortError, EffortStore
 
 _SCHEMA = "aitm.session-turn/v1"
+_SCHEMA_V2 = "aitm.session-turn/v2"
 _ROUTES = {
     "codex": {
         "0.171.0-alpha.13": {"exec", "cli"},
         "0.171.0-alpha.13.2": {"exec", "cli", "desktop", "desktop-subagent"},
+        "0.174.0-alpha.17": {"desktop-subagent"},
     },
-    "claude": {"2.1.331": {"print", "cli"}},
+    "claude": {"2.1.331": {"print", "cli", "agent"}},
     "grok": {"1.0.92": {"usage"}},
 }
 _MODELS = {
@@ -67,10 +71,17 @@ _STATEMENTS = (
     """CREATE TABLE IF NOT EXISTS session_selections (
         session TEXT PRIMARY KEY, story INTEGER NOT NULL, epic INTEGER
     )""",
+    """CREATE TABLE IF NOT EXISTS session_selection_generations (
+        session TEXT PRIMARY KEY REFERENCES session_selections(session),
+        generation INTEGER NOT NULL
+    )""",
     """CREATE TABLE IF NOT EXISTS session_expectations (
         attempt TEXT PRIMARY KEY REFERENCES enrollments(attempt),
         session TEXT NOT NULL REFERENCES session_selections(session),
         launch TEXT NOT NULL, native TEXT, observation TEXT UNIQUE
+    )""",
+    """CREATE TABLE IF NOT EXISTS session_exact_closeout_attempts (
+        attempt TEXT PRIMARY KEY REFERENCES session_expectations(attempt)
     )""",
     """CREATE TABLE IF NOT EXISTS session_parent_links (
         child TEXT PRIMARY KEY REFERENCES session_expectations(attempt),
@@ -108,6 +119,27 @@ class RateEvidence:
             raise EffortError("Rate evidence must contain at least one request")
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RateEvidenceV2(RateEvidence):
+    rate_route: str
+
+    def __post_init__(self):
+        RateEvidence.__post_init__(self)
+        if (
+            self.model != OPUS_REVIEW_MODEL
+            or self.rate_route != CLAUDE_STANDARD_GLOBAL
+            or not self.requests
+        ):
+            raise EffortError("Invalid Claude rate evidence")
+
+
+def _decode_rate(payload: str) -> RateEvidence:
+    try:
+        return _decode(payload, RateEvidence)
+    except ValueError:
+        return _decode(payload, RateEvidenceV2)
+
+
 def _label(value: str) -> None:
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._+-]{0,95}", value):
         raise EffortError("Invalid public provider metadata")
@@ -115,6 +147,8 @@ def _label(value: str) -> None:
 
 @dataclass(frozen=True, slots=True)
 class PublicReceipt:
+    wire_schema: ClassVar[str] = _SCHEMA
+
     schema: str
     project: UUID
     story: int
@@ -141,7 +175,7 @@ class PublicReceipt:
     grok_cache_creation_tokens: int | None
 
     def __post_init__(self):
-        if self.schema != _SCHEMA or self.provider not in _ROUTES:
+        if self.schema != self.wire_schema or self.provider not in _ROUTES:
             raise EffortError("Unexpected publication receipt schema or provider")
         if type(self.story) is not int or self.story < 1 or self.revision < 1:
             raise EffortError("Expected a positive story and revision")
@@ -178,14 +212,40 @@ class PublicReceipt:
             raise EffortError("Invalid reported Grok usage")
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PublicReceiptV2(PublicReceipt):
+    wire_schema: ClassVar[str] = _SCHEMA_V2
+
+    rate_route: str
+
+    def __post_init__(self):
+        PublicReceipt.__post_init__(self)
+        if (
+            self.rate_route != CLAUDE_STANDARD_GLOBAL
+            or self.model != OPUS_REVIEW_MODEL
+            or (self.provider, self.surface) != ("claude", "print")
+            or self.usage_scope != UsageScope.BOUNDED
+            or self.role != Role.REVIEWER
+            or self.coverage == Availability.UNKNOWN
+            or not self.rate_inputs
+        ):
+            raise EffortError("Invalid Claude comparison receipt")
+
+
 def validate_public_receipt(data: bytes) -> dict:
     """Validate the closed receipt shape and canonical bytes before publication."""
     if len(data) > _MAX_PUBLIC_BYTES:
         raise EffortError("Publication receipt exceeds its byte limit")
-    value = _decode(data, PublicReceipt)
-    if data != _encode(value, PublicReceipt).encode():
+    try:
+        payload = json.loads(data)
+    except (ValueError, RecursionError):
+        raise EffortError("Invalid publication receipt") from None
+    schema = payload.get("schema") if isinstance(payload, dict) else None
+    receipt_type = PublicReceiptV2 if schema == _SCHEMA_V2 else PublicReceipt
+    value = _decode(data, receipt_type)
+    if data != _encode(value, receipt_type).encode():
         raise EffortError("Expected a canonical publication receipt")
-    return json.loads(data)
+    return payload
 
 
 def _outside_markers(
@@ -274,6 +334,13 @@ class SessionStore(EffortStore):
     def select(
         self, session: UUID, story: int, remote: str, *, epic: int | None = None
     ) -> None:
+        with self._transaction(write=True) as db:
+            self._select(db, session, story, remote, epic=epic)
+
+    @staticmethod
+    def _select(
+        db, session: UUID, story: int, remote: str, *, epic: int | None
+    ) -> None:
         require_item(story)
         require_item(epic)
         if (
@@ -283,18 +350,28 @@ class SessionStore(EffortStore):
             or any(ord(c) < 32 for c in remote)
         ):
             raise EffortError("Expected a story and configured planning remote")
-        with self._transaction(write=True) as db:
-            previous = db.execute("SELECT remote FROM session_project").fetchone()[0]
-            if previous not in (None, remote):
-                raise EffortError(
-                    "Planning remote does not match the configured project"
-                )
-            db.execute("UPDATE session_project SET remote=?", (remote,))
-            db.execute(
-                "INSERT INTO session_selections VALUES (?, ?, ?) "
-                "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
-                (str(session), story, epic),
-            )
+        previous = db.execute("SELECT remote FROM session_project").fetchone()[0]
+        if previous not in (None, remote):
+            raise EffortError("Planning remote does not match the configured project")
+        db.execute("UPDATE session_project SET remote=?", (remote,))
+        db.execute(
+            "INSERT INTO session_selections VALUES (?, ?, ?) "
+            "ON CONFLICT(session) DO UPDATE SET story=excluded.story, epic=excluded.epic",
+            (str(session), story, epic),
+        )
+        db.execute(
+            """INSERT INTO session_selection_generations VALUES (?, 1)
+               ON CONFLICT(session) DO UPDATE SET generation=generation+1""",
+            (str(session),),
+        )
+
+    @staticmethod
+    def _selection_generation(db, session: UUID) -> int:
+        row = db.execute(
+            "SELECT generation FROM session_selection_generations WHERE session=?",
+            (str(session),),
+        ).fetchone()
+        return row[0] if row is not None else 0
 
     def remote(self) -> str:
         with self._transaction() as db:
@@ -319,40 +396,63 @@ class SessionStore(EffortStore):
         ):
             raise EffortError("Only a verified desktop child may defer its story")
         with self._transaction(write=True) as db:
-            selection = db.execute(
-                "SELECT story, epic FROM session_selections WHERE session=?",
-                (str(session),),
-            ).fetchone()
-            if selection is None:
-                raise EffortError("Select a story for this session first")
-            old = db.execute(
-                "SELECT session, launch, native FROM session_expectations WHERE attempt=?",
-                (str(attempt),),
-            ).fetchone()
-            if old is not None:
-                old_session, old_launch, _ = old
-                expected = self._expected(db, session, attempt)
-                enrolled = expected.enrollment
-                if (
-                    old_session != str(session)
-                    or old_launch != launch.value
-                    or enrolled.role != role
-                    or (not defer_story and enrolled.parent_attempt_id != parent)
-                    or enrolled.review != review
-                ):
-                    raise EffortError("Conflicting attempt enrollment")
-                return expected
-            story, epic = (None, None) if defer_story else selection
-            enrollment = Enrollment(
-                self.project_id, session, attempt, role, story, epic, parent, review
+            return self._expect(
+                db,
+                session,
+                attempt,
+                role,
+                launch,
+                parent=parent,
+                review=review,
+                defer_story=defer_story,
             )
-            if self._enroll(db, enrollment) is not Disposition.INSERTED:
-                raise EffortError("Attempt already belongs to another enrollment")
-            db.execute(
-                "INSERT INTO session_expectations VALUES (?, ?, ?, NULL, NULL)",
-                (str(attempt), str(session), launch.value),
-            )
-            return Expectation(enrollment, launch, None)
+
+    def _expect(
+        self,
+        db,
+        session: UUID,
+        attempt: UUID,
+        role: Role,
+        launch: SourceRef,
+        *,
+        parent: UUID | None = None,
+        review: ReviewBinding | None = None,
+        defer_story: bool = False,
+    ) -> Expectation:
+        selection = db.execute(
+            "SELECT story, epic FROM session_selections WHERE session=?",
+            (str(session),),
+        ).fetchone()
+        if selection is None:
+            raise EffortError("Select a story for this session first")
+        old = db.execute(
+            "SELECT session, launch, native FROM session_expectations WHERE attempt=?",
+            (str(attempt),),
+        ).fetchone()
+        if old is not None:
+            old_session, old_launch, _ = old
+            expected = self._expected(db, session, attempt)
+            enrolled = expected.enrollment
+            if (
+                old_session != str(session)
+                or old_launch != launch.value
+                or enrolled.role != role
+                or (not defer_story and enrolled.parent_attempt_id != parent)
+                or enrolled.review != review
+            ):
+                raise EffortError("Conflicting attempt enrollment")
+            return expected
+        story, epic = (None, None) if defer_story else selection
+        enrollment = Enrollment(
+            self.project_id, session, attempt, role, story, epic, parent, review
+        )
+        if self._enroll(db, enrollment) is not Disposition.INSERTED:
+            raise EffortError("Attempt already belongs to another enrollment")
+        db.execute(
+            "INSERT INTO session_expectations VALUES (?, ?, ?, NULL, NULL)",
+            (str(attempt), str(session), launch.value),
+        )
+        return Expectation(enrollment, launch, None)
 
     def _expected(self, db, session: UUID, attempt: UUID) -> Expectation:
         row = db.execute(
@@ -469,36 +569,65 @@ class SessionStore(EffortStore):
         self, session: UUID, receipt: UsageReceipt, rates: RateEvidence | None = None
     ) -> Disposition:
         with self._transaction(write=True) as db:
-            expected = self._expected(db, session, receipt.attempt_id)
-            if expected.native != receipt.turn:
-                raise EffortError("Receipt does not match the exact bound native turn")
-            disposition = self._ingest(db, receipt)
-            if (
-                disposition
-                in (Disposition.INSERTED, Disposition.REFINED, Disposition.PENDING)
-                and rates
-            ):
-                db.execute(
-                    "INSERT INTO session_rate_evidence VALUES (?, ?)",
-                    (receipt.digest, _encode(rates, RateEvidence)),
-                )
-            if disposition is Disposition.REPLAYED and rates:
-                row = db.execute(
-                    "SELECT payload FROM session_rate_evidence WHERE digest=?",
-                    (receipt.digest,),
-                ).fetchone()
-                if row is None or row[0] != _encode(rates, RateEvidence):
-                    raise EffortError(
-                        "Conflicting rate evidence for an immutable revision"
-                    )
-            return disposition
+            return self._accept(db, session, receipt, rates)
+
+    def _accept(
+        self,
+        db,
+        session: UUID,
+        receipt: UsageReceipt,
+        rates: RateEvidence | None = None,
+    ) -> Disposition:
+        expected = self._expected(db, session, receipt.attempt_id)
+        if expected.native != receipt.turn:
+            raise EffortError("Receipt does not match the exact bound native turn")
+        if isinstance(rates, RateEvidenceV2) and (
+            (receipt.turn.provider, receipt.turn.surface) != ("claude", "print")
+            or receipt.scope != UsageScope.BOUNDED
+            or expected.enrollment.role != Role.REVIEWER
+            or expected.enrollment.parent_attempt_id is not None
+            or receipt.coverage == Availability.UNKNOWN
+        ):
+            raise EffortError("Rate route does not match the enrolled turn")
+        disposition = self._ingest(db, receipt)
+        if (
+            disposition
+            in (Disposition.INSERTED, Disposition.REFINED, Disposition.PENDING)
+            and rates
+        ):
+            db.execute(
+                "INSERT INTO session_rate_evidence VALUES (?, ?)",
+                (receipt.digest, _encode(rates, type(rates))),
+            )
+        if disposition is Disposition.REPLAYED:
+            row = db.execute(
+                "SELECT payload FROM session_rate_evidence WHERE digest=?",
+                (receipt.digest,),
+            ).fetchone()
+            stored = _decode_rate(row[0]) if row else None
+            if isinstance(stored, RateEvidenceV2):
+                matches = stored == rates
+            elif rates is None:
+                matches = True
+            else:
+                matches = stored == RateEvidence(rates.model, rates.requests)
+            if not matches:
+                raise EffortError("Conflicting rate evidence for an immutable revision")
+        return disposition
 
     def _settle_capture(self, session: UUID, observation: Observation) -> None:
         receipt = observation.receipt
         if receipt is not None:
             rates = None
             if observation.model in _MODELS[receipt.turn.provider]:
-                rates = RateEvidence(observation.model, observation.request_usage)
+                if observation.rate_route is None:
+                    rates = RateEvidence(observation.model, observation.request_usage)
+                else:
+                    rates = RateEvidenceV2(
+                        observation.model,
+                        observation.request_usage,
+                        rate_route=observation.rate_route,
+                    )
             self.accept(session, receipt, rates)
 
     async def run_owned(
@@ -675,8 +804,41 @@ class SessionStore(EffortStore):
                     states[UUID(attempt)] = state
             return states, unresolved
 
-    def public_receipts(self, session: UUID) -> tuple[bytes, ...]:
+    @staticmethod
+    def _manage_closeout(db, attempt: UUID) -> None:
+        db.execute(
+            "INSERT OR IGNORE INTO session_exact_closeout_attempts VALUES (?)",
+            (str(attempt),),
+        )
+
+    @staticmethod
+    def _managed_closeout_attempts(db) -> set[str]:
+        attempts = {
+            row[0]
+            for row in db.execute("SELECT attempt FROM session_exact_closeout_attempts")
+        }
+        # Earlier Desktop candidates persisted these same attempts in their native tables.
+        for table in ("session_codex_watch", "session_codex_child_sources"):
+            if db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+            ).fetchone():
+                attempts.update(
+                    row[0] for row in db.execute(f"SELECT attempt FROM {table}")
+                )
+        return attempts
+
+    def managed_closeout_references(self) -> set[str]:
         with self._transaction() as db:
+            return {
+                self.public_attempt(UUID(attempt))
+                for attempt in self._managed_closeout_attempts(db)
+            }
+
+    def public_receipts(
+        self, session: UUID, *, include_managed: bool = True
+    ) -> tuple[bytes, ...]:
+        with self._transaction() as db:
+            excluded = set() if include_managed else self._managed_closeout_attempts(db)
             results = []
             previous = {}
             story_scopes = (UsageScope.BOUNDED, UsageScope.INCLUSIVE)
@@ -699,12 +861,10 @@ class SessionStore(EffortStore):
                 (str(session),),
             ):
                 native = UsageReceipt.from_json(payload)
+                if str(native.attempt_id) in excluded:
+                    continue
                 assignment = _decode(enrollment, Enrollment)
-                rate = (
-                    None
-                    if rate_payload is None
-                    else _decode(rate_payload, RateEvidence)
-                )
+                rate = None if rate_payload is None else _decode_rate(rate_payload)
                 scope = markers.get(native.observation_id, {})
                 start, end = scope.get("start"), scope.get("end")
                 effective = UsageReceipt.from_json(effective_payload)
@@ -722,8 +882,18 @@ class SessionStore(EffortStore):
                 if rate is not None and rate.model not in _MODELS[native.turn.provider]:
                     rate = None
                 identity = self._pseudonym("publication", native.observation_id)
-                public = PublicReceipt(
-                    _SCHEMA,
+                receipt_type = (
+                    PublicReceiptV2
+                    if isinstance(rate, RateEvidenceV2)
+                    else PublicReceipt
+                )
+                route_fields = (
+                    {"rate_route": rate.rate_route}
+                    if isinstance(rate, RateEvidenceV2)
+                    else {}
+                )
+                public = receipt_type(
+                    receipt_type.wire_schema,
                     self.project_id,
                     assignment.story,
                     identity,
@@ -747,8 +917,9 @@ class SessionStore(EffortStore):
                     None if rate is None else rate.requests,
                     None if coverage_only else native.grok_cost_usd_ticks,
                     None if coverage_only else native.grok_cache_creation_tokens,
+                    **route_fields,
                 )
-                data = _encode(public, PublicReceipt).encode()
+                data = _encode(public, receipt_type).encode()
                 previous[identity] = hashlib.sha256(data).hexdigest()
                 results.append(data)
             return tuple(results)

@@ -97,6 +97,52 @@ def test_switch_restart_and_replay_keep_the_dispatch_story(session_api, tmp_path
     assert data["model"] is None and data["rate_inputs"] is None
 
 
+def test_native_session_store_reopens_exact_retained_callback(session_api, tmp_path):
+    database = tmp_path / "effort.db"
+    store, launch, turn = layout(session_api, database)
+    callback = '{"hook_event_name": "SubagentStop", "fixture": "exact native callback"}'
+    store.retain_codex_callback(SESSION, CHILD, callback)
+
+    reopened = session_api.SessionStore(database, PROJECT)
+    assert reopened.codex_callback(SESSION, CHILD) == callback.encode()
+    reopened.retain_codex_callback(SESSION, CHILD, callback)
+    with pytest.raises(EffortError, match="Conflicting Codex terminal callback"):
+        reopened.retain_codex_callback(SESSION, CHILD, "{}")
+    assert reopened.codex_callback(SESSION, CHILD) == callback.encode()
+
+    reopened.bind(SESSION, CHILD, launch, turn)
+    count = TokenCounts(input_tokens=1)
+    usage = UsageReceipt(
+        PROJECT,
+        CHILD,
+        turn,
+        "a" * 64,
+        STAMP,
+        1,
+        Availability.COMPLETE,
+        Outcome.COMPLETED,
+        TokenCounts(input_tokens=2),
+        scope=UsageScope.BOUNDED,
+    )
+    rates = session_api.RateEvidence("gpt-6.2-sol", (count, count))
+    assert reopened.accept(SESSION, usage, rates) is Disposition.INSERTED
+    fresh = session_api.SessionStore(database, PROJECT)
+    assert fresh.accept(SESSION, usage, rates) is Disposition.REPLAYED
+    (raw,) = fresh.public_receipts(SESSION)
+    public = session_api.validate_public_receipt(raw)
+    assert (
+        public["story"],
+        public["role"],
+        public["model"],
+        len(public["rate_inputs"]),
+    ) == (
+        457,
+        "worker",
+        "gpt-6.2-sol",
+        2,
+    )
+
+
 def test_revision_publication_whitelists_and_waits_for_predecessor(
     session_api, tmp_path
 ):
@@ -474,8 +520,8 @@ def test_frozen_batch_survives_story_and_revision_changes():
     first = receipt()
     rows = (first.data,)
 
-    def public_receipts(session):
-        assert session == SESSION
+    def public_receipts(session, *, include_managed):
+        assert session == SESSION and include_managed is False
         return rows
 
     store = SimpleNamespace(
@@ -488,7 +534,9 @@ def test_frozen_batch_survives_story_and_revision_changes():
     )
     assert _batch(store, SESSION, 457) != frozen
     handoff = SimpleNamespace(open=lambda mode: BytesIO(frozen))
-    other_writer = SimpleNamespace(project_id=publication_project)
+    other_writer = SimpleNamespace(
+        project_id=publication_project, managed_closeout_references=set
+    )
     (entry,) = _read_batch(handoff, other_writer, 457)
     assert entry.revision == 1
     assert entry.data == rows[0]
@@ -615,3 +663,61 @@ def test_late_scope_proof_redacts_historical_usage_without_losing_lineage(
     row = session_api.validate_public_receipt(final)
     assert row["tokens"]["input_tokens"] == 12
     assert row["previous_receipt_sha256"] == sha256(redacted).hexdigest()
+
+
+def test_rate_route_keeps_legacy_receipt_and_publishes_only_native_refinement(
+    session_api,
+    tmp_path,
+):
+    import json
+
+    store = session_api.SessionStore(tmp_path / "effort.db", PROJECT)
+    store.select(SESSION, 469, REMOTE)
+    launch = store.reference("launch", "private-launch")
+    store.expect(SESSION, OWNER, Role.REVIEWER, launch)
+    turn = NativeTurn(
+        "claude",
+        "2.1.331",
+        "print",
+        *(store.reference("test", item) for item in ("account", "session", "turn")),
+    )
+    store.bind(SESSION, OWNER, launch, turn)
+    counts = TokenCounts(4, 3, 2, 1, 5, 1, 12)
+    receipt = UsageReceipt(
+        PROJECT,
+        OWNER,
+        turn,
+        "a" * 64,
+        STAMP,
+        1,
+        Availability.PARTIAL,
+        Outcome.COMPLETED,
+        counts,
+        scope=UsageScope.BOUNDED,
+    )
+    legacy = session_api.RateEvidence("claude-opus-5-5", (counts,))
+    marked = session_api.RateEvidenceV2(
+        "claude-opus-5-5", (counts,), rate_route="claude-api-standard-global"
+    )
+    assert store.accept(SESSION, receipt, legacy) is Disposition.INSERTED
+    (before,) = store.public_receipts(SESSION)
+    assert "rate_route" not in json.loads(before)
+    assert store.accept(SESSION, receipt, marked) is Disposition.REPLAYED
+    assert store.public_receipts(SESSION) == (before,)
+    refined = replace(
+        receipt,
+        revision=2,
+        source_sha256="b" * 64,
+        coverage=Availability.COMPLETE,
+        previous_digest=receipt.digest,
+    )
+    assert store.accept(SESSION, refined, marked) is Disposition.REFINED
+    old, new = store.public_receipts(SESSION)
+    assert old == before
+    parsed = session_api.validate_public_receipt(new)
+    assert parsed["schema"] == "aitm.session-turn/v2"
+    assert parsed["rate_route"] == "claude-api-standard-global"
+    assert parsed["previous_receipt_sha256"] == sha256(old).hexdigest()
+    with pytest.raises(EffortError, match="Conflicting rate evidence"):
+        store.accept(SESSION, refined, legacy)
+    assert store.public_receipts(SESSION) == (old, new)

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import ctypes
 import hmac
 import json
 import os
@@ -21,7 +20,6 @@ from uuid import uuid4
 
 from aitm_usage._isolated_qualification import (
     _GROK_DIGEST,
-    _NAMESPACE,
     _canonical,
     _install_isolated_profile,
     _NativeClosure,
@@ -29,7 +27,14 @@ from aitm_usage._isolated_qualification import (
     _PilotLayout,
     _prepare_isolated_issuer,
 )
-from aitm_usage.install import _BSDProcessInfo, _libproc, _process_identity
+from aitm_usage.client_runtime import (
+    CALLBACK_INPUT,
+    CLIENT_LAUNCHER,
+    OWNER_PROOF,
+    ClientCommand,
+    ClientLauncher,
+)
+from aitm_usage.host_fs import private_filesystem as _filesystem
 from aitm_usage.ledger import (
     LedgerError,
     _check_acl,
@@ -38,6 +43,7 @@ from aitm_usage.ledger import (
 )
 from aitm_usage.monitor_registry import Registry, SourceApprovalRequest
 from aitm_usage.monitor_scope import ScopeState
+from aitm_usage.process_identity import read_process_hop, read_process_identity
 from aitm_usage.scopes import _publish, _read_private
 from aitm_usage.sources.adapter import GrokOrigin, SourceRoot
 from aitm_usage.sources.grok import GrokAdapter, _update
@@ -64,24 +70,17 @@ def _load(root: Path, name: str) -> bytes:
 def _under_process(child: int) -> bool:
     current = os.getpid()
     for _ in range(24):
-        info = _BSDProcessInfo()
-        size = ctypes.sizeof(info)
-        if (
-            _libproc().proc_pidinfo(current, 3, 0, ctypes.byref(info), size) != size
-            or info.pid != current
-            or info.uid != os.geteuid()
-            or info.parent_pid < 2
-            or info.parent_pid == current
-        ):
+        hop = read_process_hop(current)
+        if hop is None or hop[0] < 2 or hop[0] == current:
             return False
-        if info.parent_pid == child:
+        if hop[0] == child:
             return True
-        current = info.parent_pid
+        current = hop[0]
     return False
 
 
 def _hook(control: Path) -> None:
-    row = json.loads(sys.stdin.buffer.read(65536))
+    row = json.loads(CALLBACK_INPUT.read(sys.stdin.buffer, 65536))
     pending = json.loads(_load(control, "pending.json"))
     event, session, prompt = (
         row.get(key) for key in ("hookEventName", "sessionId", "promptId")
@@ -101,7 +100,7 @@ def _hook(control: Path) -> None:
     while not (control / "child.json").exists() and monotonic() < deadline:
         sleep(0.02)
     child = json.loads(_load(control, "child.json"))["pid"]
-    process = _process_identity(child)
+    process = read_process_identity(child)
     if (
         process is None
         or str(process.executable) != pending["image"]
@@ -192,11 +191,13 @@ def _capture(
     session: str,
     provider: Path,
     workspace: Path,
+    *,
+    launcher: ClientLauncher = CLIENT_LAUNCHER,
 ) -> _NativeClosure:
     control = layout.control
     hook_root = workspace / ".grok" / "hooks"
-    hook_root.parent.mkdir(mode=0o700)
-    hook_root.mkdir(mode=0o700)
+    _filesystem.make_directory(hook_root.parent)
+    _filesystem.make_directory(hook_root)
     command = shlex.join(
         (sys.executable, str(Path(__file__).resolve()), "--hook", str(control))
     )
@@ -251,8 +252,7 @@ def _capture(
     }
     layout.check()
     image.check()
-    arguments = [
-        str(image.path),
+    arguments = (
         "--leader-socket",
         str(provider / "pilot.sock"),
         "--session-id",
@@ -267,52 +267,43 @@ def _capture(
         "streaming-json",
         "-p",
         "Reply with the single word ready. Do not use any tools.",
-    ]
+    )
+    command = ClientCommand(image.path, arguments, workspace, env)
     with (
         (control / "stdout").open("xb") as stdout,
         (control / "stderr").open("xb") as stderr,
     ):
-        with subprocess.Popen(
-            arguments,
-            env=env,
-            cwd=workspace,
-            stdin=subprocess.DEVNULL,
-            stdout=stdout,
-            stderr=stderr,
-            umask=0o077,
-        ) as child:
-            try:
-                identity = None
-                deadline = monotonic() + 4
-                while (
-                    identity is None and monotonic() < deadline and child.poll() is None
-                ):
-                    current = _process_identity(child.pid)
-                    if current is not None and current.executable == image.path:
-                        identity = current
-                    else:
-                        sleep(0.02)
-                if identity is None:
-                    raise _fail("opened executable observation")
-                _put_private(
-                    control,
-                    "child.json",
-                    _canonical(
-                        {
-                            "pid": identity.pid,
-                            "started": identity.started.isoformat(),
-                        }
-                    ),
-                )
-                if child.wait(timeout=90) != 0:
-                    raise _fail("native process completion")
-            finally:
-                if child.poll() is None:
-                    child.kill()
-                    child.wait()
+        with launcher.start(command, stdout, stderr) as child:
+            identity = None
+            deadline = monotonic() + 4
+            while identity is None and monotonic() < deadline and child.poll() is None:
+                current = read_process_identity(child.pid)
+                if current is not None and current.executable == image.path:
+                    identity = current
+                else:
+                    sleep(0.02)
+            if identity is None:
+                raise _fail("opened executable observation")
+            _put_private(
+                control,
+                "child.json",
+                _canonical(
+                    {"pid": identity.pid, "started": identity.started.isoformat()}
+                ),
+            )
+            if child.wait(timeout=90) != 0:
+                raise _fail("native process completion")
     layout.check()
     image.check()
     return _completed_carrier(layout, session)
+
+
+class _PilotProofFilesystem:
+    def read_owner_public(self, owner_key: Path) -> bytes:
+        return owner_key.with_suffix(".pub").read_bytes()
+
+
+_PROOF_FILESYSTEM = _PilotProofFilesystem()
 
 
 def _prove(
@@ -322,27 +313,16 @@ def _prove(
     closure: _NativeClosure,
 ) -> dict[str, object]:
     key = layout.control / "owner"
-    subprocess.run(
-        ["/usr/bin/ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)],
-        check=True,
-        timeout=10,
-        capture_output=True,
-    )
+    OWNER_PROOF.create_key(key)
     issuer = _prepare_isolated_issuer(
-        writer, layout, image, closure, key.with_suffix(".pub").read_bytes()
+        writer, layout, image, closure, _PROOF_FILESYSTEM.read_owner_public(key)
     )
 
     def commit(operation: str, generation: int):
         proposal = issuer.proposal(
             operation, generation, datetime.now(UTC) + timedelta(minutes=5)
         )
-        signature = subprocess.run(
-            ["/usr/bin/ssh-keygen", "-Y", "sign", "-n", _NAMESPACE, "-f", str(key)],
-            input=proposal,
-            check=True,
-            timeout=10,
-            capture_output=True,
-        ).stdout
+        signature = OWNER_PROOF.sign(key, proposal)
         if operation == "revoke":
             issuer.revoke(proposal, signature)
         else:
@@ -428,57 +408,81 @@ def _prove(
     }
 
 
-def _source_binding() -> dict[str, str]:
-    runner = Path(__file__).resolve()
+class PilotSourceGit:
+    """Read the approved checkout through the pilot's fixed Git executable."""
+
+    def tracked_status(self, repo: Path) -> bytes:
+        return subprocess.run(
+            [
+                "/usr/bin/git",
+                "-C",
+                str(repo),
+                "status",
+                "--porcelain",
+                "--untracked-files=no",
+            ],
+            capture_output=True,
+            check=True,
+            timeout=10,
+        ).stdout
+
+    def head_tree(self, repo: Path) -> tuple[str, str]:
+        head, tree = subprocess.run(
+            ["/usr/bin/git", "-C", str(repo), "rev-parse", "HEAD", "HEAD^{tree}"],
+            capture_output=True,
+            check=True,
+            timeout=10,
+            text=True,
+        ).stdout.splitlines()
+        return head, tree
+
+
+class PilotSourceFilesystem:
+    """Resolve and read the runner and issuer source files for exact binding."""
+
+    def resolve(self, path: Path) -> Path:
+        return path.resolve()
+
+    def source_bytes(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+
+def _source_binding(
+    *,
+    git: PilotSourceGit = PilotSourceGit(),
+    filesystem: PilotSourceFilesystem = PilotSourceFilesystem(),
+) -> dict[str, str]:
+    runner = filesystem.resolve(Path(__file__))
     repo = runner.parents[2]
     package = repo / "packages" / "aitm-usage" / "src" / "aitm_usage"
     module = sys.modules[_install_isolated_profile.__module__]
-    issuer = Path(module.__file__).resolve()
-    with_source = subprocess.run(
-        [
-            "/usr/bin/git",
-            "-C",
-            str(repo),
-            "status",
-            "--porcelain",
-            "--untracked-files=no",
-        ],
-        capture_output=True,
-        check=True,
-        timeout=10,
-    ).stdout
-    if with_source or issuer.parent != package:
+    issuer = filesystem.resolve(Path(module.__file__))
+    if git.tracked_status(repo) or issuer.parent != package:
         raise _fail("exact source binding")
-    head, tree = subprocess.run(
-        ["/usr/bin/git", "-C", str(repo), "rev-parse", "HEAD", "HEAD^{tree}"],
-        capture_output=True,
-        check=True,
-        timeout=10,
-        text=True,
-    ).stdout.splitlines()
+    head, tree = git.head_tree(repo)
     return {
         "commit": head,
         "tree": tree,
-        "runner_sha256": sha256(runner.read_bytes()).hexdigest(),
-        "issuer_sha256": sha256(issuer.read_bytes()).hexdigest(),
+        "runner_sha256": sha256(filesystem.source_bytes(runner)).hexdigest(),
+        "issuer_sha256": sha256(filesystem.source_bytes(issuer)).hexdigest(),
     }
 
 
 def _read_login(auth_file: Path) -> bytes:
-    validate_private_path(auth_file)
-    with os.fdopen(
-        os.open(auth_file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb"
-    ) as secret:
-        info = os.fstat(secret.fileno())
-        _check_acl(secret.fileno())
+    filesystem = _filesystem
+    validate_private_path(auth_file, filesystem=filesystem)
+    with filesystem.reader(filesystem.open_read_path(auth_file)) as secret:
+        descriptor = secret.fileno()
+        info = filesystem.descriptor_info(descriptor)
+        _check_acl(descriptor, filesystem=filesystem)
         content = secret.read(65537)
         if (
-            not os.path.samestat(info, auth_file.lstat())
+            not os.path.samestat(info, filesystem.path_info(auth_file))
             or not content
             or len(content) > 65536
         ):
             raise _fail("owner-authorized login custody")
-        validate_private_path(auth_file)
+        validate_private_path(auth_file, filesystem=filesystem)
         return content
 
 
@@ -494,7 +498,7 @@ def _pilot(binary: Path, auth_file: Path) -> dict[str, object]:
         )
         capture = provider / "sessions"
         for directory in (control, provider, workspace, images, capture):
-            directory.mkdir(mode=0o700)
+            _filesystem.make_directory(directory)
         layout = _PilotLayout.create(control, provider, workspace, images, capture)
         # Only the already authorized login state is copied. It dies with the scratch root.
         _put_private(provider, "auth.json", _read_login(auth_file))

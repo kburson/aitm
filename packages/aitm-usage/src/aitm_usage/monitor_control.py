@@ -1,23 +1,18 @@
 """Private owner-command publication and enqueue-only monitor CLI handlers."""
 
 import argparse
-import ctypes
-import errno
 import json
-import os
-import socket
 import sqlite3
-import stat
-import sys
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from dataclasses import MISSING, dataclass, field, fields, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from time import monotonic
 from uuid import UUID, uuid4
 
 from . import monitor_registry
+from .host_fs import PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     ConflictError,
     Ledger,
@@ -29,6 +24,7 @@ from .ledger import (
     _project_path,
     _validated_path,
 )
+from .local_ipc import NativeWakeTransport, WakeListener, WakeTransport
 from .monitor_registry import (
     AnchorRequest,
     CaptureChange,
@@ -70,16 +66,11 @@ from .scopes import (
     _read_private,
 )
 from .sources.hooks import (
-    _SOCKET,
-    _SOCKET_SECONDS,
     HookEvent,
     HookSender,
     WakeDisposition,
     WakeKind,
-    _endpoint,
     _parse_frame,
-    _read_frame,
-    _socket_entry,
 )
 from .types import (
     InboxCommand,
@@ -130,9 +121,13 @@ def _decode_publication(name: str, data: bytes) -> _QueuedCommand:
     raise LedgerError("Invalid private monitor publication")
 
 
+def _inbox_filesystem(inbox: _PinnedPath) -> PrivateFilesystem:
+    return _filesystem if inbox.filesystem is None else inbox.filesystem
+
+
 def _pending(inbox: _PinnedPath) -> dict[int, tuple[_InboxCommand, bytes]]:
     pending = {}
-    for name in os.listdir(inbox.fd):
+    for name in _inbox_filesystem(inbox).list_entries(inbox.fd):
         if name.startswith(".") or not name.endswith(".json"):
             continue
         data = _read_private(inbox, name)
@@ -193,8 +188,9 @@ class ControlInbox:
             or _read_private(inbox, name) != captured[1]
         ):
             raise ConflictError("Private monitor publication changed")
-        os.unlink(name, dir_fd=inbox.fd)
-        os.fsync(inbox.fd)
+        filesystem = _inbox_filesystem(inbox)
+        filesystem.unlink_entry_at(inbox.fd, name)
+        filesystem.sync(inbox.fd)
         inbox.check()
 
     def _enqueue_locked(
@@ -239,7 +235,7 @@ class ControlInbox:
             ):
                 raise ConflictError("Monitor command ID has conflicting bytes")
             # A prior publication may have reached rename before directory sync.
-            os.fsync(inbox.fd)
+            _inbox_filesystem(inbox).sync(inbox.fd)
         if before_scope_commit is not None:
             before_scope_commit()
         return ControlReceipt(command.command_id, ControlStatus.QUEUED, digest)
@@ -459,7 +455,7 @@ def _queued_bytes(root: _PinnedPath, name: str) -> bytes | None:
             # Retirement may remove the name or drop the opened link count.
             inbox.check()
             try:
-                os.stat(name, dir_fd=inbox.fd, follow_symlinks=False)
+                _inbox_filesystem(inbox).entry_info(inbox.fd, name)
             except FileNotFoundError:
                 return None
             raise
@@ -474,10 +470,11 @@ class _AnchorConfig:
 
 def _owner_document(path: Path) -> dict:
     path = _project_path(path)
-    identities = _validated_path(path, directory=False)
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as handle:
-        pin = _PinnedPath(path, fd, False, identities)
+    filesystem = _filesystem
+    identities = _validated_path(path, directory=False, filesystem=filesystem)
+    fd = filesystem.open_read_path(path)
+    with filesystem.reader(fd) as handle:
+        pin = _PinnedPath(path, fd, False, identities, filesystem)
         pin.check()
         raw = handle.read(MAX_COMMAND_BYTES + 1)
         pin.check()
@@ -603,84 +600,19 @@ def _submission(
     parser.set_defaults(handler=_enqueue_command, payload_factory=factory)
 
 
-class _LinuxPeer(ctypes.Structure):
-    _fields_ = [("pid", ctypes.c_int), ("uid", ctypes.c_uint), ("gid", ctypes.c_uint)]
-
-
-def _peer_uid(connection: socket.socket) -> int:
-    try:
-        libc = ctypes.CDLL(None, use_errno=True)
-        if sys.platform == "darwin":
-            function = libc.getpeereid
-            function.argtypes = [
-                ctypes.c_int,
-                ctypes.POINTER(ctypes.c_uint),
-                ctypes.POINTER(ctypes.c_uint),
-            ]
-            function.restype = ctypes.c_int
-            uid, gid = ctypes.c_uint(), ctypes.c_uint()
-            if function(connection.fileno(), ctypes.byref(uid), ctypes.byref(gid)) == 0:
-                return uid.value
-        elif sys.platform == "linux":
-            function = libc.getsockopt
-            function.argtypes = [
-                ctypes.c_int,
-                ctypes.c_int,
-                ctypes.c_int,
-                ctypes.c_void_p,
-                ctypes.POINTER(ctypes.c_uint),
-            ]
-            function.restype = ctypes.c_int
-            peer = _LinuxPeer()
-            expected = ctypes.sizeof(peer)
-            size = ctypes.c_uint(expected)
-            if (
-                function(
-                    connection.fileno(),
-                    socket.SOL_SOCKET,
-                    socket.SO_PEERCRED,
-                    ctypes.byref(peer),
-                    ctypes.byref(size),
-                )
-                == 0
-                and size.value == expected
-                and peer.pid > 0
-            ):
-                return peer.uid
-    except (AttributeError, OSError):
-        pass
-    raise LedgerError("Private wake peer credentials are unavailable")
-
-
 @dataclass(frozen=True, slots=True)
 class _WakeListener:
     scheduler: Scheduler
     resolver: WakeResolver
-    directory: _PinnedPath
-    server: socket.socket
-    identity: os.stat_result
+    connection: WakeListener
 
     def serve_once(self) -> bool:
-        """Handle one bounded connection, without creating native scope."""
+        """Admit one decoded wake under the scheduler's authorization."""
         try:
-            lease = self.scheduler.lease
-            current = _socket_entry(self.directory)
-            if (
-                not os.path.samestat(self.identity, current)
-                or stat.S_IMODE(current.st_mode) != 0o600
-            ):
-                return False
-            client, _ = self.server.accept()
-            with client:
-                if _peer_uid(client) != os.geteuid():
-                    return False
-                client.setblocking(False)
-                event = _parse_frame(
-                    _read_frame(client.fileno(), monotonic() + _SOCKET_SECONDS)
-                )
-            lease.check()
-            self.directory.check()
-            return self.scheduler._admit(event, self.resolver)
+            frame = self.connection.receive()
+            return frame is not None and self.scheduler._admit(
+                _parse_frame(frame), self.resolver
+            )
         except (LedgerError, OSError, ValueError):
             return False
 
@@ -688,75 +620,23 @@ class _WakeListener:
 class WakeIngress:
     """The dormant same-account endpoint for a leased coordinator."""
 
-    def __init__(self, scheduler: Scheduler, resolver: WakeResolver) -> None:
+    def __init__(
+        self,
+        scheduler: Scheduler,
+        resolver: WakeResolver,
+        *,
+        transport: WakeTransport | None = None,
+    ) -> None:
         self._scheduler = scheduler
         self._resolver = resolver
+        self._transport = NativeWakeTransport() if transport is None else transport
 
     @contextmanager
     def listen(self) -> Iterator[_WakeListener]:
-        lease = self._scheduler.lease
-        with (
-            _pin_directory(self._scheduler.root) as directory,
-            socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server,
-        ):
-            address = _endpoint(directory)
-            try:
-                self._reclaim(directory, lease, address)
-                lease.check()
-                directory.check()
-                server.bind(address)
-                created = _socket_entry(directory)
-            except (OSError, ValueError):
-                raise LedgerError("Private wake socket is unavailable") from None
-            try:
-                try:
-                    if not os.path.samestat(created, _socket_entry(directory)):
-                        raise LedgerError("Private wake socket changed")
-                    os.chmod(_SOCKET, 0o600, dir_fd=directory.fd, follow_symlinks=False)
-                    current = _socket_entry(directory)
-                    if (
-                        not os.path.samestat(created, current)
-                        or stat.S_IMODE(current.st_mode) != 0o600
-                    ):
-                        raise LedgerError("Private wake socket changed")
-                    lease.check()
-                    server.listen(8)
-                    server.setblocking(False)
-                except (NotImplementedError, OSError, ValueError):
-                    raise LedgerError("Private wake socket is unavailable") from None
-                yield _WakeListener(
-                    self._scheduler, self._resolver, directory, server, created
-                )
-            finally:
-                self._retire(directory, lease, created)
-
-    @staticmethod
-    def _retire(
-        directory: _PinnedPath, lease: _PinnedPath, created: os.stat_result
-    ) -> None:
-        with suppress(OSError, LedgerError):
-            lease.check()
-            if os.path.samestat(created, _socket_entry(directory)):
-                os.unlink(_SOCKET, dir_fd=directory.fd)
-                os.fsync(directory.fd)
-
-    @staticmethod
-    def _reclaim(directory: _PinnedPath, lease: _PinnedPath, address: str) -> None:
-        try:
-            previous = _socket_entry(directory)
-        except FileNotFoundError:
-            return
-        if stat.S_IMODE(previous.st_mode) != 0o600:
-            raise LedgerError("Unverified wake socket requires owner removal")
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
-            probe.setblocking(False)
-            if probe.connect_ex(address) != errno.ECONNREFUSED:
-                raise LedgerError("Private wake endpoint is active or unavailable")
-        if not os.path.samestat(previous, _socket_entry(directory)):
-            raise LedgerError("Private wake socket changed")
-        lease.check()
-        os.unlink(_SOCKET, dir_fd=directory.fd)
-        os.fsync(directory.fd)
+        with self._transport.listen(
+            self._scheduler.root, self._scheduler.lease.check
+        ) as connection:
+            yield _WakeListener(self._scheduler, self._resolver, connection)
 
 
 def _park_session(args: argparse.Namespace) -> int:

@@ -30,6 +30,18 @@ _MONITOR_DEFAULT_VERSION = "2026-11-10"
 _GROK_STANDARD_INPUT_LIMIT = 200_000
 
 
+class _InstalledRateResources:
+    """Read a validated version from one of the two fixed package directories."""
+
+    @staticmethod
+    def read(version: str, *, monitor: bool) -> bytes:
+        directory = ("rates", "monitor") if monitor else ("rates",)
+        return files("aitm_usage").joinpath(*directory, f"{version}.json").read_bytes()
+
+
+_rate_resources = _InstalledRateResources()
+
+
 class _RateSource(StrEnum):
     ASTRA = "https://developers.openai.com/api/docs/models/gpt-6-astra#pricing"
     SOL = "https://developers.openai.com/api/docs/models/gpt-6.1-sol#pricing"
@@ -137,7 +149,7 @@ class RateCard:
 def load_rate_card(version: str = _DEFAULT_VERSION) -> RateCard:
     """Load a versioned card from the installed package."""
     _rate_version(version)
-    data = files("aitm_usage").joinpath("rates", f"{version}.json").read_bytes()
+    data = _rate_resources.read(version, monitor=False)
     card = RateCard.from_json(data)
     if card.version != version:
         raise ValueError("Rate card version does not match its resource")
@@ -277,9 +289,7 @@ class MonitorRateCard:
 def load_monitor_rate_card(version: str = _MONITOR_DEFAULT_VERSION) -> MonitorRateCard:
     """Load a monitor-only card from the installed package."""
     _rate_version(version)
-    data = (
-        files("aitm_usage").joinpath("rates", "monitor", f"{version}.json").read_bytes()
-    )
+    data = _rate_resources.read(version, monitor=True)
     card = MonitorRateCard.from_json(data)
     if card.version != version:
         raise ValueError("Monitor rate card version does not match its resource")

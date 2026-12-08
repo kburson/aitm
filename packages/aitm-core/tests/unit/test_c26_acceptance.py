@@ -372,3 +372,188 @@ def test_identity_mapping_is_pinned_and_retained_with_acceptance(policy, collisi
     snapshot = replace(memory_snapshot, revision="1" * 40)
     result = accept(replace(context, snapshot=snapshot, operation_id="retry"))
     assert result.command.local is LocalOutcome.CONFLICT
+
+
+@pytest.mark.parametrize(
+    "case", ["unauthored path", "empty identity", "conflicting identity"]
+)
+def test_acceptance_rejects_unauthored_targets_and_ambiguous_review_identities(
+    policy, case
+):
+    doc = document("reviewed")
+    first = record("sar", "reviewed")
+    records = (first,)
+    if case == "unauthored path":
+        doc = replace(doc, path=".aitm/stories/000/17/design/other.md")
+        reason = "authored design or plan of this story"
+    else:
+        reason = "review record identity is empty or conflicting"
+        if case == "empty identity":
+            records = (replace(first, record_id="  "),)
+        else:
+            records = (
+                first,
+                replace(record("sar", "different"), record_id=first.record_id),
+            )
+    result = evaluate_acceptance(doc, policy, records)
+    assert result.outcome == LocalOutcome.INTEGRITY_ERROR
+    assert result.reason is not None and reason in result.reason
+
+
+@pytest.mark.parametrize(
+    ("case", "message"),
+    [
+        ("completion absent", "matching retained review completion"),
+        ("malformed identity", "invalid review capsule identity"),
+        ("outside manifest", "manifest is outside its capsule"),
+        ("duplicate originals", "review originals overlap"),
+        ("original manifest absent", "lacks its original manifest"),
+        ("wrong response digest", "response disagrees with retained turn provenance"),
+    ],
+)
+def test_review_proofs_retain_only_exact_capsule_and_turn_bytes(policy, case, message):
+    from types import SimpleNamespace
+
+    from aitm_core.reviews.acceptance import _proofs
+
+    coordinates = {"path": PLAN_PATH, "role": "plan"}
+    doc = document("reviewed", **coordinates)
+    item = record("sar", "reviewed", **coordinates)
+    if case == "malformed identity":
+        item = replace(item, record_id="capsule/other")
+    evaluation = evaluate_acceptance(doc, policy, (item,))
+    directory = f".aitm/stories/000/16/evidence/reviews/{item.record_id}"
+    manifest_path = f"{directory}/review-manifest.md"
+    manifest = Original("review-manifest.md", b"manifest")
+    response = Original("response.md", b"response")
+    originals = (manifest, response)
+    if case == "duplicate originals":
+        originals += (manifest,)
+    elif case == "original manifest absent":
+        originals = (response,)
+    item = replace(
+        item,
+        review=replace(
+            item.review, record=replace(item.review.record, originals=originals)
+        ),
+    )
+    completion = SimpleNamespace(
+        level="sar",
+        path=doc.path,
+        outcome="exhausted",
+        rounds=1,
+        base_digest=evaluation.canonical_digest,
+        final_digest=evaluation.canonical_digest,
+        manifest_path="foreign/manifest.md"
+        if case == "outside manifest"
+        else manifest_path,
+    )
+    turn = SimpleNamespace(
+        response_path=f"{directory}/response.md", source_digest="f" * 64
+    )
+    entry = SimpleNamespace(completion=completion, turns={1: turn})
+    retained = {} if case == "completion absent" else {item.record_id: entry}
+    with pytest.raises(ValueError, match=message):
+        _proofs(doc, retained, evaluation, (item,))
+
+
+@pytest.mark.parametrize(
+    ("case", "outcome", "reason"),
+    [
+        ("wrong role", LocalOutcome.INTEGRITY_ERROR, "role differs"),
+        ("authored content moved", LocalOutcome.CONFLICT, "authored document changed"),
+        ("missing event log", LocalOutcome.UNAVAILABLE, "event stream is unavailable"),
+        (
+            "uninitialized story",
+            LocalOutcome.INTEGRITY_ERROR,
+            "requires an initialized story",
+        ),
+        (
+            "legacy mapping absent",
+            LocalOutcome.INTEGRITY_ERROR,
+            "requires retained identity mapping",
+        ),
+        ("review input moved", LocalOutcome.CONFLICT, "acceptance inputs changed"),
+        ("missing proof", LocalOutcome.UNAVAILABLE, "acceptance proof is unavailable"),
+        (
+            "changed applicability",
+            LocalOutcome.CONFLICT,
+            "applicability inputs changed",
+        ),
+        ("read port unavailable", LocalOutcome.UNAVAILABLE, "review-store"),
+    ],
+)
+def test_acceptance_checks_retained_read_set_before_publishing(
+    policy, case, outcome, reason, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from aitm_core.models.operations import ReadExpectation
+    from aitm_core.reviews import acceptance
+    from aitm_core.services import UnavailablePort
+
+    doc = document("reviewed", role="plan", path=PLAN_PATH)
+    item = record("sar", "reviewed", role="plan", path=PLAN_PATH)
+    story_log = story_event_path(doc.story)
+    proof_path = ".aitm/stories/000/16/evidence/reviews/proof/review-manifest.md"
+    original = b"reviewed proof"
+    raw_log = graduated()
+    if case == "changed applicability":
+        first = loads(raw_log)
+        first["data"].update(source_kind="plan-entry", parent=10)
+        raw_log = dumps(first).encode() + b"\n"
+    elif case == "uninitialized story":
+        raw_log = b""
+    snapshot = SimpleNamespace(revision="f" * 40)
+    reads = []
+
+    def read(basis, paths):
+        assert basis is snapshot
+        reads.append(paths)
+        if case == "read port unavailable":
+            raise UnavailablePort("review-store")
+        content = {
+            doc.path: b"older content" if case == "authored content moved" else doc.raw,
+            story_log: None if case == "missing event log" else raw_log,
+            proof_path: b"unreviewed replacement"
+            if case == "review input moved"
+            else None,
+            "entry.json": b"changed applicability evidence",
+        }
+        return {path: content[path] for path in paths}
+
+    context = ReviewContext(
+        SimpleNamespace(read=read),
+        snapshot,
+        OperationOwner(actor=EventActor(kind="tool", harness="test")),
+        "a" * 64,
+        "accept-read-set",
+        "2026-11-27T12:30:00Z",
+        lambda *_: pytest.fail("unqualified document acceptance reached publication"),
+    )
+    monkeypatch.setattr(
+        acceptance,
+        "_proofs",
+        lambda *_: (
+            (),
+            {proof_path: original} if case == "review input moved" else {},
+        ),
+    )
+    cases_requiring_proof = {"missing proof", "review input moved"}
+    result = accept_document(
+        "design" if case == "wrong role" else "plan",
+        (item,),
+        doc,
+        policy,
+        context=context,
+        proof_paths=(proof_path,) if case in cases_requiring_proof else (),
+        applicability=lambda *_: ApplicabilityResult(
+            "current", (ReadExpectation(path="entry.json", digest="e" * 64),)
+        ),
+        legacy_session_namespace="terminal"
+        if case == "legacy mapping absent"
+        else None,
+    )
+    assert result.command.local == outcome and reason in result.reason
+    if case == "wrong role":
+        assert not reads

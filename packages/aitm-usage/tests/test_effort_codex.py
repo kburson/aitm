@@ -499,3 +499,187 @@ def test_installed_patch_build_preserves_exact_receipt_identity():
         )
         == observed
     )
+
+
+@pytest.mark.parametrize(
+    ("malformed", "gap"),
+    [
+        (b"[]" + bytes([10]), CaptureGap.MALFORMED),
+        (header().rstrip(bytes([10])), CaptureGap.MALFORMED),
+        (header("z" * 36), CaptureGap.MALFORMED),
+        (header("DEADBEEF-0000-0000-0000-000000000020"), CaptureGap.MALFORMED),
+        (lines(native("task_complete", turn_id=FIRST)), CaptureGap.MALFORMED),
+        (
+            lines(
+                row(
+                    "session_meta",
+                    id=THREAD,
+                    session_id=OTHER,
+                    cli_version=BUILD,
+                    source="exec",
+                )
+            ),
+            CaptureGap.WRONG_TURN,
+        ),
+        (header() + header(), CaptureGap.WRONG_TURN),
+        (
+            header() + lines(native("task_started", turn_id=FIRST, timestamp=None)),
+            CaptureGap.MALFORMED,
+        ),
+        (
+            header()
+            + lines(
+                native("task_started", turn_id=FIRST, timestamp="2026-12-06T00:00:00")
+            ),
+            CaptureGap.MALFORMED,
+        ),
+        (
+            header()
+            + lines(native("task_started", turn_id=FIRST, timestamp="unknown")),
+            CaptureGap.MALFORMED,
+        ),
+        (
+            header() + lines(native("task_started", turn_id=FIRST)) * 2,
+            CaptureGap.WRONG_TURN,
+        ),
+        (
+            header() + lines(native("task_complete", turn_id=FIRST)),
+            CaptureGap.WRONG_TURN,
+        ),
+        (header() + lines(native("token_count", info={})), CaptureGap.WRONG_TURN),
+        (
+            header()
+            + lines(
+                native("task_started", turn_id=FIRST), native("token_count", info={})
+            ),
+            CaptureGap.WRONG_TURN,
+        ),
+        (
+            header() + lines(explicit_record(FIRST, FIRST_USE, FIRST_USE, FIRST_USE)),
+            CaptureGap.WRONG_TURN,
+        ),
+        (
+            header()
+            + lines(
+                native("task_started", turn_id=FIRST),
+                native(
+                    "task_complete", turn_id=FIRST, timestamp="2026-11-24T17:59:00Z"
+                ),
+            ),
+            CaptureGap.MALFORMED,
+        ),
+    ],
+)
+def test_exact_rollout_rejects_unbound_or_incomplete_evidence(malformed, gap):
+    result = exact(adapter(), malformed, FIRST)
+    assert result.gap is gap
+    assert result.receipt is None
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        {**usage(FIRST_USE), "input_tokens": True},
+        {**usage(FIRST_USE), "cached_input_tokens": FIRST_USE[0] + 1},
+        {**usage(FIRST_USE), "cache_write_input_tokens": 1},
+    ],
+)
+def test_headless_refuses_nonrepresentable_usage(counts):
+    stdout = lines(
+        {"type": "thread.started", "thread_id": THREAD},
+        {"type": "turn.started"},
+        {"type": "turn.completed", "usage": counts},
+    )
+    assert observe(adapter(), stdout).gap is CaptureGap.MALFORMED
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [{"type": "thread.started", "thread_id": THREAD}] * 2,
+        [
+            {"type": "thread.started", "thread_id": THREAD},
+            {"type": "turn.completed", "usage": {}},
+        ],
+        [{"type": "progress"}],
+    ],
+)
+def test_headless_rejects_unbound_session_and_unstarted_completion(rows):
+    assert observe(adapter(), lines(*rows)).gap is CaptureGap.WRONG_TURN
+
+
+def test_headless_failure_without_counter_does_not_guess_usage():
+    stdout = lines(
+        {"type": "thread.started", "thread_id": THREAD},
+        {"type": "turn.started"},
+        {"type": "progress"},
+        {"type": "turn.failed"},
+    )
+    failure = header() + turn(FIRST, terminal="task_complete", error="fixture failure")
+    result = observe(adapter(failure), stdout)
+    assert result.outcome is Outcome.FAILED
+    assert result.receipt.tokens == TokenCounts()
+    assert result.gap is CaptureGap.MISSING
+
+
+@pytest.mark.parametrize(
+    ("failure", "gap"),
+    [
+        ("reader", CaptureGap.MISSING),
+        ("session", CaptureGap.WRONG_TURN),
+        ("surface", CaptureGap.UNEXPECTED_HARNESS),
+        ("resume-prefix", CaptureGap.WRONG_TURN),
+        ("no-finished-turn", CaptureGap.MISSING),
+        ("disputed-terminal", CaptureGap.MALFORMED),
+    ],
+)
+def test_live_rollout_requires_exact_session_surface_and_recorded_completion(
+    failure, gap
+):
+    def unavailable(_):
+        raise OSError("fixture rollout unavailable")
+
+    valid = header() + turn(FIRST, FIRST_USE, FIRST_USE)
+    codex = adapter(valid)
+    if failure == "reader":
+        codex = replace(codex, open_rollout=unavailable)
+    elif failure == "session":
+        codex = adapter(header(OTHER) + turn(FIRST, FIRST_USE, FIRST_USE))
+    elif failure == "surface":
+        codex = adapter(header(surface="cli") + turn(FIRST, FIRST_USE, FIRST_USE))
+    elif failure == "resume-prefix":
+        codex = adapter(valid, resume=CodexResume(THREAD, header(OTHER)))
+    elif failure == "no-finished-turn":
+        codex = adapter(header() + lines(native("task_started", turn_id=FIRST)))
+    else:
+        codex = adapter(header() + turn(FIRST, FIRST_USE, FIRST_USE, error="fixture"))
+    result = observe(codex, stream())
+    assert result.gap is gap
+    assert result.receipt is None
+
+
+def test_exact_rollout_rejects_wrong_harness_account_and_large_evidence():
+    from aitm_usage.effort.capture import ExactReference
+
+    codex = adapter(max_bytes=128)
+    wanted = codex.native_turn(THREAD, FIRST, surface="exec")
+    for turn, raw, expected in (
+        (replace(wanted, version="unqualified"), b"", CaptureGap.UNEXPECTED_HARNESS),
+        (replace(wanted, account=ref("account", "other")), b"", CaptureGap.WRONG_TURN),
+        (wanted, b"x" * 129, CaptureGap.EVIDENCE_LIMIT),
+    ):
+        assert codex.recover(ExactReference(ENROLLMENT, turn, raw)).gap is expected
+
+
+def test_tui_notification_is_bounded_before_recovery():
+    codex = adapter(max_bytes=128)
+    wanted = codex.native_turn(THREAD, FIRST, surface="cli")
+    result = codex.observe_notification(
+        ENROLLMENT, expected_turn=wanted, notification=b"x" * 129
+    )
+    assert result.gap is CaptureGap.EVIDENCE_LIMIT
+
+
+def test_codex_usage_scope_requires_caller_authority():
+    with pytest.raises(ValueError, match="caller-authorized usage scope"):
+        adapter(scope="claimed")

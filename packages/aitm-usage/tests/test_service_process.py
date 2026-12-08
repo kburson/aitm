@@ -17,6 +17,7 @@ from uuid import UUID
 import test_claude as claude
 import test_codex as codex
 
+from aitm_usage import cli
 from aitm_usage.export import MANIFEST_NAME, USAGE_NAME
 from aitm_usage.ledger import Ledger
 from aitm_usage.pricing import load_rate_card
@@ -66,7 +67,9 @@ MALFORMED_MARKER = "u12-malformed-marker-79d0c3"
 
 
 class _Project:
-    def __init__(self, base):
+    def __init__(self, base, monkeypatch, capsys):
+        self.monkeypatch = monkeypatch
+        self.capsys = capsys
         self.root = base / "project"
         self.control = base / "control"
         self.logs = base / "logs"
@@ -89,20 +92,21 @@ class _Project:
         ]
 
     def command(self, *args, expected=0):
-        result = subprocess.run(
-            self.args(*args),
-            env=self.env,
-            capture_output=True,
-            timeout=TIMEOUT,
-            check=False,
-        )
-        # Persist the same bytes that a launcher would capture for privacy QA.
+        # Only the process that owns the writer and crash barriers needs to launch.
+        with self.monkeypatch.context() as invocation:
+            invocation.setenv("CODEX_THREAD_ID", str(codex.SESSION))
+            invocation.setattr(
+                sys, "argv", [str(CONSOLE), "--project", str(self.root), *args]
+            )
+            code = cli.main()
+            captured = self.capsys.readouterr()
+        stdout, stderr = captured.out.encode(), captured.err.encode()
         with (self.logs / "cli.stdout").open("ab") as output:
-            output.write(result.stdout)
+            output.write(stdout)
         with (self.logs / "cli.stderr").open("ab") as output:
-            output.write(result.stderr)
-        assert result.returncode == expected, args[0]
-        return result.stdout if result.stdout else result.stderr
+            output.write(stderr)
+        assert code == expected, args[0]
+        return stdout or stderr
 
     def json(self, *args, expected=0):
         return json.loads(self.command(*args, "--json", expected=expected))
@@ -384,9 +388,9 @@ ledger.apply(LedgerBatch(
         assert stored.cursor.offset == path.stat().st_size
 
 
-def test_real_service_crash_enrollment_and_private_state(tmp_path, monkeypatch):
+def test_real_service_crash_enrollment_and_private_state(tmp_path, monkeypatch, capsys):
     base = tmp_path.resolve()
-    project = _Project(base)
+    project = _Project(base, monkeypatch, capsys)
     monkeypatch.setattr("aitm_usage.ledger._control_root", lambda: project.control)
     ledger = Ledger.initialize(project.root, PROJECT)
     sources, approved, reviewer, earlier, later = (

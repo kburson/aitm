@@ -1,14 +1,17 @@
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, call, patch
+
+import pytest
+from dashboard_git_fixture import ChildLauncher, DashboardGit
 
 from tools.story_dashboard import evidence
 
@@ -16,6 +19,120 @@ STAMP = "2026-11-10T21:00:00Z"
 AS_OF = datetime.fromisoformat(STAMP)
 EARLIER = "2026-11-10T20:00:00Z"
 FUTURE = "2026-11-10T22:00:00Z"
+
+
+def test_prospective_cli_routes_exact_inputs_through_selected_filesystem(
+    tmp_path, monkeypatch, capsys
+):
+    repo = tmp_path / "checkout"
+    receipt = tmp_path / "receipt.json"
+    registration = tmp_path / "registration.json"
+    commit_id = "a" * 40
+    tree = SimpleNamespace(
+        commit=commit_id,
+        commit_time=AS_OF,
+        as_of=AS_OF,
+        stories={},
+        events=(),
+        receipts=(),
+        legacy_seed=None,
+        gaps=(),
+    )
+    filesystem = Mock()
+    filesystem.read_prospective.side_effect = [b"receipt bytes", b"registration bytes"]
+    prospective = Mock()
+    monkeypatch.setattr(evidence, "_FILESYSTEM", filesystem)
+    monkeypatch.setattr(evidence, "read_tree", Mock(return_value=tree))
+    monkeypatch.setattr(evidence, "_prospective", prospective)
+    monkeypatch.setattr(evidence, "_receipt_summary", Mock(return_value={"story": 186}))
+    arguments = [
+        "--repo",
+        str(repo),
+        "--commit",
+        commit_id,
+        "--as-of",
+        STAMP,
+        "--receipt",
+        str(receipt),
+        "--registration",
+        str(registration),
+    ]
+
+    assert evidence.main(arguments) == 0
+    assert json.loads(capsys.readouterr().out)["prospective"] == {"story": 186}
+    assert filesystem.read_prospective.call_args_list == [
+        call(receipt, evidence.MAX_BLOB),
+        call(registration, evidence.MAX_BLOB),
+    ]
+    prospective.assert_called_once_with(
+        repo, tree, b"receipt bytes", b"registration bytes"
+    )
+
+    filesystem.reset_mock()
+    prospective.reset_mock()
+    filesystem.read_prospective.side_effect = ValueError(
+        "expected a bounded regular local file"
+    )
+    with pytest.raises(SystemExit) as refused:
+        evidence.main(arguments)
+    assert refused.value.code == 2
+    assert "expected a bounded regular local file" in capsys.readouterr().err
+    filesystem.read_prospective.assert_called_once_with(receipt, evidence.MAX_BLOB)
+    prospective.assert_not_called()
+
+
+if sys.platform == "linux":
+
+    def test_prospective_filesystem_reads_bounded_bytes_and_refuses_unsafe_leaves(
+        tmp_path, monkeypatch
+    ):
+        from tools.story_dashboard.filesystem import DashboardFilesystem
+
+        selected = DashboardFilesystem()
+        source = tmp_path / "real"
+        source.mkdir()
+        receipt = source / "receipt.json"
+        receipt.write_bytes(b"\0\xff\n")
+        ancestor_alias = tmp_path / "parent-alias"
+        ancestor_alias.symlink_to(source, target_is_directory=True)
+        assert (
+            selected.read_prospective(ancestor_alias / receipt.name, 3) == b"\0\xff\n"
+        )
+
+        symlink = tmp_path / "symlink"
+        symlink.symlink_to(receipt)
+        with pytest.raises(OSError):
+            selected.read_prospective(symlink, 3)
+
+        fifo = tmp_path / "fifo"
+        os.mkfifo(fifo)
+        native_open = os.open
+
+        def checked_open(path, flags):
+            assert flags & os.O_NOFOLLOW
+            assert flags & os.O_NONBLOCK
+            return native_open(path, flags)
+
+        with monkeypatch.context() as patches:
+            patches.setattr(os, "open", checked_open)
+            with pytest.raises(
+                ValueError, match="expected a bounded regular local file"
+            ):
+                selected.read_prospective(fifo, 3)
+
+        with pytest.raises(ValueError, match="expected a bounded regular local file"):
+            selected.read_prospective(receipt, 2)
+
+        native_fstat = os.fstat
+
+        def fstat_then_grow(fd):
+            initial = native_fstat(fd)
+            receipt.write_bytes(b"growing content")
+            return initial
+
+        with monkeypatch.context() as patches:
+            patches.setattr(os, "fstat", fstat_then_grow)
+            assert selected.read_prospective(receipt, 3) == b"grow"
 
 
 def raw(value):
@@ -103,23 +220,11 @@ class PlanningFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.repo = Path(tmp.name)
-        self.git("init", "-q")
-        self.git("config", "user.name", "Planning Fixture")
-        self.git("config", "user.email", "fixture@example.invalid")
-
-    def git(self, *args):
-        env = {
-            key: value
-            for key, value in os.environ.items()
-            if not key.startswith("GIT_")
-        }
-        env.update(GIT_AUTHOR_DATE=STAMP, GIT_COMMITTER_DATE=STAMP)
-        return (
-            subprocess.check_output(["git", "-C", str(self.repo), *args], env=env)
-            .decode()
-            .strip()
-        )
+        root = Path(tmp.name)
+        self.transport = DashboardGit(STAMP)
+        self.repo = self.transport.checkout(root / "checkout")
+        self.child = ChildLauncher(self, root / "child-planning-facts.json")
+        self.transport.attach(self)
 
     def root(self, story):
         return self.repo / ".aitm" / "stories" / f"{story // 100:03d}" / str(story)
@@ -162,26 +267,21 @@ class PlanningFixture(unittest.TestCase):
         return record
 
     def commit(self):
-        self.git("add", ".")
-        self.git("commit", "-qm", "fixture", "--allow-empty")
-        return self.git("rev-parse", "HEAD")
+        return self.transport.commit(self.repo)
+
+    def invoke_cli(self, module, *args, env=None):
+        return self.child.run(self.transport, module, *args, env=env)
 
     def cli(self, pin, *args):
-        return subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "tools.story_dashboard.evidence",
-                "--repo",
-                str(self.repo),
-                "--commit",
-                pin,
-                "--as-of",
-                STAMP,
-                *map(str, args),
-            ],
-            capture_output=True,
-            text=True,
+        return self.invoke_cli(
+            "tools.story_dashboard.evidence",
+            "--repo",
+            self.repo,
+            "--commit",
+            pin,
+            "--as-of",
+            STAMP,
+            *args,
         )
 
     def test_pinned_tree_and_receipt_registration(self):
@@ -305,19 +405,19 @@ class PlanningFixture(unittest.TestCase):
                 path.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
             self.append(186, row)
         pin = self.commit()
-        self.git("tag", "-am", "tag", "release")
+        tag = self.transport.tag(self.repo, "release", pin)
         bogus = "f" * 40
-        self.git("update-ref", f"refs/heads/{bogus}", pin)
+        self.transport.set_ref(self.repo, f"refs/heads/{bogus}", pin)
         self.append(186, event(186, "core.state.entered", {"state": "done"}))
         replacement = self.commit()
-        self.git("replace", pin, replacement)
+        self.transport.replace(self.repo, pin, replacement)
         for invalid in (
             "HEAD",
             bogus,
             pin[:12],
             pin.upper(),
-            self.git("rev-parse", "HEAD^{tree}"),
-            self.git("rev-parse", "release"),
+            self.transport.commits[replacement],
+            tag,
         ):
             with self.subTest(pin=invalid), self.assertRaises(ValueError):
                 evidence.read_tree(self.repo, invalid, AS_OF)
@@ -328,8 +428,10 @@ class PlanningFixture(unittest.TestCase):
             tree = evidence.read_tree(self.repo, pin, AS_OF)
         self.assertEqual({gap.code for gap in tree.gaps}, {"receipt-blob"})
         self.assertEqual(tree.stories[186].state, "backlog")
-        self.git("config", "remote.upstream.promisor", "true")
-        self.git("config", "remote.upstream.url", "https://invalid.example")
+        self.transport.set_config(self.repo, "remote.upstream.promisor", "true")
+        self.transport.set_config(
+            self.repo, "remote.upstream.url", "https://invalid.example"
+        )
         with self.assertRaisesRegex(ValueError, "partial or promisor"):
             evidence.read_tree(self.repo, pin, AS_OF)
 

@@ -15,11 +15,19 @@ import tempfile
 import time
 from bisect import bisect_left
 from collections.abc import Callable
-from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 
+from .filesystem import (
+    SnapshotFilesystem,
+    SnapshotUncertain,
+    _check_path,
+    _CheckedTree,
+    _LocalFile,
+)
+
 _GIT_TIMEOUT = 30
+_FILESYSTEM = SnapshotFilesystem()
 _GIT_OUTPUT_LIMIT = 128 * 1024 * 1024
 _ENTRY_LIMIT = 200_000
 _WORKTREE_LIMIT = 256 * 1024 * 1024
@@ -52,15 +60,6 @@ _GIT_FLAGS = (
     "-c",
     "protocol.allow=never",
 )
-
-
-class SnapshotUncertain(Exception):
-    """An exact observation could not be established."""
-
-    def __init__(self, mode: str, reason: str):
-        self.mode = mode
-        self.reason = reason
-        super().__init__(f"{mode}: {reason}")
 
 
 @dataclass(frozen=True)
@@ -263,59 +262,17 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _check_path(path: bytes, mode: str) -> None:
-    if (
-        not isinstance(path, bytes)
-        or b"\0" in path
-        or any(part.lower() in (b"", b".", b"..", b".git") for part in path.split(b"/"))
+class GitReader:
+    """Read typed Git facts using one bounded, offline executable profile."""
+
+    def __init__(
+        self,
+        repo: Path,
+        mode: str,
+        *,
+        executable: Path | None = None,
+        discover_root: bool = False,
     ):
-        raise SnapshotUncertain(mode, "unsafe_path")
-
-
-def _run_git(repo, command, env, data=None):
-    """Drain both pipes within one timeout and output budget."""
-    with tempfile.TemporaryFile() as input_file:
-        if data is not None:
-            input_file.write(data)
-            input_file.seek(0)
-        with (
-            subprocess.Popen(
-                command,
-                cwd=repo,
-                env=env,
-                stdin=input_file if data is not None else subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            ) as process,
-            selectors.DefaultSelector() as selector,
-        ):
-            output = bytearray()
-            errors = bytearray()
-            selector.register(process.stdout, selectors.EVENT_READ, output)
-            selector.register(process.stderr, selectors.EVENT_READ, errors)
-            deadline = time.monotonic() + _GIT_TIMEOUT
-            try:
-                while selector.get_map():
-                    events = selector.select(max(0, deadline - time.monotonic()))
-                    if not events or time.monotonic() >= deadline:
-                        raise subprocess.TimeoutExpired(command, _GIT_TIMEOUT)
-                    for key, _ in events:
-                        chunk = os.read(key.fd, 65536)
-                        if not chunk:
-                            selector.unregister(key.fd)
-                            continue
-                        if len(output) + len(errors) + len(chunk) > _GIT_OUTPUT_LIMIT:
-                            raise OverflowError
-                        key.data.extend(chunk)
-                code = process.wait(timeout=max(0, deadline - time.monotonic()))
-            except BaseException:
-                process.kill()
-                raise
-        return subprocess.CompletedProcess(command, code, bytes(output), bytes(errors))
-
-
-class _Git:
-    def __init__(self, repo: Path, mode: str):
         self.mode = mode
         try:
             self.root = repo.resolve(strict=True)
@@ -334,28 +291,50 @@ class _Git:
             GIT_TERMINAL_PROMPT="0",
             LC_ALL="C",
         )
-        version = self._resolve_git()
-        root = self.run("rev-parse", "--show-toplevel", failure="unreadable_input")
-        if not root.endswith(b"\n") or os.path.realpath(root[:-1]) != os.fsencode(
-            self.root
+        version = self._resolve_git(executable)
+        discovery = self.run(
+            "rev-parse",
+            "--show-object-format",
+            "--show-toplevel",
+            failure="unreadable_input",
+        )
+        # The format is one line. A root name can contain newlines of its own.
+        object_format, _, raw_root = discovery.partition(b"\n")
+        root_bytes = raw_root.removesuffix(b"\n")
+        if (
+            not raw_root.endswith(b"\n")
+            or b"\0" in root_bytes
+            or not os.path.isabs(root_bytes)
         ):
             self.refuse("unsafe_path")
-        object_format = self.run("rev-parse", "--show-object-format")
-        if object_format not in (b"sha1\n", b"sha256\n"):
+        root = Path(os.fsdecode(os.path.realpath(root_bytes)))
+        if discover_root and self.root.is_relative_to(root):
+            self.root = root
+        elif root != self.root:
+            self.refuse("unsafe_path")
+        if object_format not in (b"sha1", b"sha256"):
             self.refuse("unsupported_profile")
         self.profile = GitProfile(
-            version[:-1].decode("ascii"), object_format[:-1].decode("ascii")
+            version[:-1].decode("ascii"), object_format.decode("ascii")
         )
         self.oid_size = hashlib.new(self.profile.object_format).digest_size
         self.oid_pattern = re.compile(rf"[0-9a-f]{{{self.oid_size * 2}}}")
 
-    def _resolve_git(self) -> bytes:
-        # A PATH entry can contain Git without the mandatory offline controls.
-        for directory in dict.fromkeys(os.get_exec_path()):
-            executable = shutil.which("git", path=directory or ".")
-            if executable is None:
+    def _resolve_git(self, executable: Path | None) -> bytes:
+        if executable is not None:
+            if not executable.is_absolute():
+                self.refuse("unsupported_profile")
+            candidates = (executable,)
+        else:
+            # Some PATH entries contain Git without the mandatory offline controls.
+            candidates = (
+                shutil.which("git", path=directory or ".")
+                for directory in dict.fromkeys(os.get_exec_path())
+            )
+        for candidate in candidates:
+            if candidate is None:
                 continue
-            self.command = (os.path.abspath(executable), *_GIT_FLAGS)
+            self.command = (os.path.abspath(candidate), *_GIT_FLAGS)
             try:
                 version = self.run("--version", failure="unsupported_profile")
             except SnapshotUncertain as error:
@@ -369,11 +348,62 @@ class _Git:
     def refuse(self, reason: str):
         raise SnapshotUncertain(self.mode, reason)
 
+    @staticmethod
+    def _run_git(repo, command, env, data=None):
+        """Drain both pipes within one timeout and output budget."""
+        with tempfile.TemporaryFile() as input_file:
+            if data is not None:
+                input_file.write(data)
+                input_file.seek(0)
+            with (
+                subprocess.Popen(
+                    command,
+                    cwd=repo,
+                    env=env,
+                    stdin=input_file if data is not None else subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                ) as process,
+                selectors.DefaultSelector() as selector,
+            ):
+                output = bytearray()
+                errors = bytearray()
+                selector.register(process.stdout, selectors.EVENT_READ, output)
+                selector.register(process.stderr, selectors.EVENT_READ, errors)
+                deadline = time.monotonic() + _GIT_TIMEOUT
+                try:
+                    while selector.get_map():
+                        events = selector.select(max(0, deadline - time.monotonic()))
+                        if not events or time.monotonic() >= deadline:
+                            raise subprocess.TimeoutExpired(command, _GIT_TIMEOUT)
+                        for key, _ in events:
+                            chunk = os.read(key.fd, 65536)
+                            if not chunk:
+                                selector.unregister(key.fd)
+                                continue
+                            if (
+                                len(output) + len(errors) + len(chunk)
+                                > _GIT_OUTPUT_LIMIT
+                            ):
+                                raise OverflowError
+                            key.data.extend(chunk)
+                    code = process.wait(timeout=max(0, deadline - time.monotonic()))
+                except BaseException:
+                    process.kill()
+                    raise
+            return subprocess.CompletedProcess(
+                command, code, bytes(output), bytes(errors)
+            )
+
     def run(
-        self, *args: str, data: bytes | None = None, failure: str = "command_failure"
+        self,
+        *args: str,
+        data: bytes | None = None,
+        failure: str = "command_failure",
+        absent_ok: bool = False,
     ) -> bytes:
         try:
-            result = _run_git(self.root, (*self.command, *args), self.env, data)
+            result = self._run_git(self.root, (*self.command, *args), self.env, data)
         except subprocess.TimeoutExpired:
             self.refuse("command_timeout")
         except OverflowError:
@@ -381,6 +411,12 @@ class _Git:
         except OSError:
             self.refuse(failure)
         if result.returncode:
+            if (
+                absent_ok
+                and result.returncode == 1
+                and not (result.stdout or result.stderr)
+            ):
+                return b""
             self.refuse(failure)
         if result.stderr:
             if b"rename detection" in result.stderr.lower():
@@ -594,6 +630,124 @@ class _Git:
         )
         return self.changes(data, before, after)
 
+    def peel_commit(self, reference: str) -> str:
+        raw = self.run(
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            reference + "^{commit}",
+            failure="missing_object",
+        )
+        if not raw.endswith(b"\n"):
+            self.refuse("malformed_data")
+        return self.oid(self.text(raw[:-1]))
+
+    def origin_url(self) -> str:
+        return (
+            self.run("config", "--get", "remote.origin.url", absent_ok=True)
+            .decode("utf-8", errors="replace")
+            .strip()
+        )
+
+    def head_ref(self) -> bytes:
+        ref = self.run("rev-parse", "--symbolic-full-name", "HEAD")
+        if not ref.endswith(b"\n") or not ref[:-1] or b"\n" in ref[:-1]:
+            self.refuse("malformed_data")
+        return ref
+
+    def index_changes(
+        self,
+        base: GitEndpoint,
+        before: tuple[Entry, ...],
+        after: tuple[Entry, ...],
+        *,
+        reject_intent: bool = False,
+    ) -> tuple[Change, ...]:
+        def diff(flag):
+            return self.run(
+                "diff-index", "--cached", flag, "-r", *_DIFF_FLAGS, base.tree
+            )
+
+        visible = diff("--ita-visible-in-index")
+        if reject_intent and visible != diff("--ita-invisible-in-index"):
+            self.refuse("intent_to_add")
+        return self.changes(visible, before, after)
+
+    def head_oid(self) -> str:
+        result = self.run("rev-parse", "--verify", "HEAD", failure="missing_object")
+        if not result.endswith(b"\n"):
+            self.refuse("malformed_data")
+        return self.oid(self.text(result[:-1]))
+
+    def index_entries(self) -> tuple[Entry, ...]:
+        result = {}
+        for record in self.nul_records(self.run("ls-files", "--stage", "-z")):
+            header, separator, path = record.partition(b"\t")
+            if not separator or len(header.split(b" ")) != 3:
+                self.refuse("malformed_data")
+            mode, oid, stage = map(self.text, header.split(b" "))
+            _check_path(path, self.mode)
+            if stage in ("1", "2", "3"):
+                self.refuse("unmerged_index")
+            if stage != "0" or path in result:
+                self.refuse("malformed_data")
+            if mode not in _BLOB_MODES:
+                self.refuse("unsupported_object")
+            result[path] = Entry(path, mode, self.oid(oid))
+        return tuple(result[path] for path in sorted(result))
+
+    def membership(self) -> tuple[set[bytes], set[bytes], set[bytes]]:
+        options = ("ls-files", "--others", "--exclude-per-directory=.gitignore", "-z")
+        untracked_records = self.nul_records(self.run(*options))
+        ignored_records = self.nul_records(
+            self.run(*options, "--ignored", "--directory")
+        )
+        untracked, ignored, ignored_dirs = set(), set(), set()
+        for record in untracked_records:
+            if record.endswith(b"/"):
+                self.refuse("unsupported_object")
+            _check_path(record, self.mode)
+            if record in untracked:
+                self.refuse("malformed_data")
+            untracked.add(record)
+        for record in ignored_records:
+            directory = record.endswith(b"/")
+            path = record[:-1] if directory else record
+            _check_path(path, self.mode)
+            target = ignored_dirs if directory else ignored
+            if path in target:
+                self.refuse("malformed_data")
+            target.add(path)
+        if untracked & (ignored | ignored_dirs) or ignored & ignored_dirs:
+            self.refuse("malformed_data")
+        return untracked, ignored, ignored_dirs
+
+    def merge_base(self, parent: str, head: str) -> GitEndpoint:
+        if self.run("rev-parse", "--is-shallow-repository") != b"false\n":
+            self.refuse("shallow_history")
+        # Ignore grafts when computing the divergence from native Git commits.
+        self.env["GIT_GRAFT_FILE"] = os.devnull
+        try:
+            bases = self.run(
+                "-c",
+                "advice.graftFileDeprecated=false",
+                "merge-base",
+                "--all",
+                parent,
+                head,
+                failure="missing_merge_base",
+            )
+        finally:
+            del self.env["GIT_GRAFT_FILE"]
+        if not bases.endswith(b"\n"):
+            self.refuse("malformed_data")
+        candidates = tuple(
+            self.oid(self.text(line)) for line in bases[:-1].split(b"\n")
+        )
+        if len(candidates) != 1:
+            self.refuse("ambiguous_merge_base")
+        return self.commit(candidates[0])[0]
+
 
 def _modified(old_mode: str, new_mode: str) -> str:
     return "M" if old_mode[:3] == new_mode[:3] else "T"
@@ -658,7 +812,7 @@ def _hosted(repo: Path, request: HostedRequest) -> tuple[Snapshot, Snapshot]:
         raise SnapshotUncertain("hosted", "identity_mismatch")
     if is_pr and not request.pr_head:
         raise SnapshotUncertain("hosted", "missing_authority")
-    git = _Git(repo, "hosted")
+    git = GitReader(repo, "hosted")
     baseline, _ = git.commit(git.oid(request.base_commit, "identity_mismatch"))
     tested, parents = git.commit(git.oid(request.tested_commit, "identity_mismatch"))
     if tested.tree != request.tested_tree or (
@@ -700,183 +854,6 @@ def _hosted(repo: Path, request: HostedRequest) -> tuple[Snapshot, Snapshot]:
     )
 
 
-def _witness(info: os.stat_result) -> tuple[int, ...]:
-    return (
-        info.st_dev,
-        info.st_ino,
-        info.st_mode,
-        info.st_size,
-        info.st_mtime_ns,
-        info.st_ctime_ns,
-    )
-
-
-@dataclass(frozen=True)
-class _LocalFile:
-    mode: str
-    data: bytes
-    witness: tuple[int, ...]
-
-
-class _CheckedTree:
-    """Read by exact directory-entry spelling beneath a pinned descriptor."""
-
-    def __init__(self, root: Path, fd: int):
-        self.root = root
-        self.fd = fd
-        self.names: dict[tuple[int, ...], frozenset[bytes]] = {}
-        self.accessed: dict[bytes, tuple[int, ...] | None] = {}
-
-    def check_root(self) -> None:
-        by_name = self.root.stat(follow_symlinks=False)
-        if not os.path.samestat(by_name, os.fstat(self.fd)):
-            raise SnapshotUncertain("local", "observation_drift")
-
-    def _names(self, directory: int) -> frozenset[bytes]:
-        witness = _witness(os.fstat(directory))
-        if witness not in self.names:
-            names = frozenset(map(os.fsencode, os.listdir(directory)))
-            if _witness(os.fstat(directory)) != witness:
-                raise SnapshotUncertain("local", "observation_drift")
-            if len(names) > _ENTRY_LIMIT:
-                raise SnapshotUncertain("local", "output_limit")
-            self.names[witness] = names
-        return self.names[witness]
-
-    def _stat(self, directory: int, name: bytes) -> os.stat_result | None:
-        exact = name in self._names(directory)
-        try:
-            info = os.stat(name, dir_fd=directory, follow_symlinks=False)
-        except FileNotFoundError:
-            if exact:
-                raise SnapshotUncertain("local", "observation_drift") from None
-            return None
-        if not exact:
-            raise SnapshotUncertain("local", "unsafe_path")
-        return info
-
-    @contextmanager
-    def _directory(self, path: bytes):
-        with ExitStack() as stack:
-            parent = self.fd
-            guards = []
-            prefix = b""
-            for name in path.split(b"/") if path else ():
-                prefix = prefix + b"/" + name if prefix else name
-                info = self._stat(parent, name)
-                if info is None:
-                    self._remember(prefix, None)
-                    parent = None
-                    break
-                witness = _witness(info)
-                self._remember(prefix, witness)
-                guards.append((parent, name, witness))
-                if stat.S_ISREG(info.st_mode):
-                    parent = None
-                    break
-                if not stat.S_ISDIR(info.st_mode):
-                    raise SnapshotUncertain("local", "unsafe_path")
-                child = os.open(
-                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent
-                )
-                stack.callback(os.close, child)
-                if _witness(os.fstat(child)) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-                parent = child
-            yield parent
-            for directory, name, witness in guards:
-                current = self._stat(directory, name)
-                if current is None or _witness(current) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-
-    def _remember(self, path: bytes, witness: tuple[int, ...] | None) -> None:
-        if path in self.accessed and self.accessed[path] != witness:
-            raise SnapshotUncertain("local", "observation_drift")
-        self.accessed[path] = witness
-
-    def read(self, path: bytes) -> _LocalFile | None:
-        _check_path(path, "local")
-        parent, _, name = path.rpartition(b"/")
-        with self._directory(parent) as directory:
-            if directory is None:
-                return None
-            info = self._stat(directory, name)
-            if info is None:
-                return None
-            witness = _witness(info)
-            if stat.S_ISLNK(info.st_mode):
-                data = os.readlink(name, dir_fd=directory)
-                mode = "120000"
-            elif stat.S_ISREG(info.st_mode):
-                mode = "100755" if info.st_mode & stat.S_IXUSR else "100644"
-                if info.st_size > _GIT_OUTPUT_LIMIT:
-                    raise SnapshotUncertain("local", "output_limit")
-                descriptor = os.open(
-                    name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
-                )
-                with os.fdopen(descriptor, "rb") as stream:
-                    if _witness(os.fstat(descriptor)) != witness:
-                        raise SnapshotUncertain("local", "observation_drift")
-                    data = stream.read(info.st_size + 1)
-                    if (
-                        len(data) != info.st_size
-                        or _witness(os.fstat(descriptor)) != witness
-                    ):
-                        raise SnapshotUncertain("local", "observation_drift")
-            elif stat.S_ISDIR(info.st_mode):
-                mode, data = "040000", b""
-                self._remember(path, witness)
-            else:
-                raise SnapshotUncertain("local", "unsupported_object")
-            current = self._stat(directory, name)
-            if current is None or _witness(current) != witness:
-                raise SnapshotUncertain("local", "observation_drift")
-            return _LocalFile(mode, data, witness)
-
-    def catalog(
-        self, pruned: set[bytes], covered: set[bytes]
-    ) -> tuple[tuple[bytes, tuple[int, ...]], ...]:
-        """Check membership and find every directory with consulted ignore rules."""
-        remaining = set(pruned)
-        visited = {}
-        pending = [b""]
-        total = 0
-        while pending:
-            path = pending.pop()
-            with self._directory(path) as directory:
-                if directory is None:
-                    raise SnapshotUncertain("local", "observation_drift")
-                witness = _witness(os.fstat(directory))
-                visited[path] = witness
-                for name in self._names(directory):
-                    if not path and name == b".git":
-                        continue
-                    child = path + b"/" + name if path else name
-                    _check_path(child, "local")
-                    info = self._stat(directory, name)
-                    if info is None:
-                        raise SnapshotUncertain("local", "observation_drift")
-                    total += 1
-                    if total > _ENTRY_LIMIT:
-                        raise SnapshotUncertain("local", "output_limit")
-                    if stat.S_ISDIR(info.st_mode):
-                        if child in pruned:
-                            remaining.remove(child)
-                        else:
-                            pending.append(child)
-                    elif child not in covered:
-                        if not (
-                            stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
-                        ):
-                            raise SnapshotUncertain("local", "unsupported_object")
-                        raise SnapshotUncertain("local", "observation_drift")
-                if _witness(os.fstat(directory)) != witness:
-                    raise SnapshotUncertain("local", "observation_drift")
-        if remaining:
-            raise SnapshotUncertain("local", "observation_drift")
-        return tuple(sorted(visited.items()))
-
-
 @dataclass(frozen=True)
 class _LocalCapture:
     observation: LocalObservation
@@ -884,24 +861,6 @@ class _LocalCapture:
     staged: tuple[Change, ...]
     witnesses: tuple
     contents: dict[bytes, _LocalFile] = field(compare=False)
-
-
-def _index(git: _Git) -> tuple[Entry, ...]:
-    result = {}
-    for record in git.nul_records(git.run("ls-files", "--stage", "-z")):
-        header, separator, path = record.partition(b"\t")
-        if not separator or len(header.split(b" ")) != 3:
-            git.refuse("malformed_data")
-        mode, oid, stage = map(git.text, header.split(b" "))
-        _check_path(path, git.mode)
-        if stage in ("1", "2", "3"):
-            git.refuse("unmerged_index")
-        if stage != "0" or path in result:
-            git.refuse("malformed_data")
-        if mode not in _BLOB_MODES:
-            git.refuse("unsupported_object")
-        result[path] = Entry(path, mode, git.oid(oid))
-    return tuple(result[path] for path in sorted(result))
 
 
 def _ancestors(paths: set[bytes]) -> set[bytes]:
@@ -912,31 +871,6 @@ def _ancestors(paths: set[bytes]) -> set[bytes]:
             result.add(parent)
             parent = parent.rpartition(b"/")[0]
     return result
-
-
-def _membership(git: _Git) -> tuple[set[bytes], set[bytes], set[bytes]]:
-    options = ("ls-files", "--others", "--exclude-per-directory=.gitignore", "-z")
-    untracked_records = git.nul_records(git.run(*options))
-    ignored_records = git.nul_records(git.run(*options, "--ignored", "--directory"))
-    untracked, ignored, ignored_dirs = set(), set(), set()
-    for record in untracked_records:
-        if record.endswith(b"/"):
-            git.refuse("unsupported_object")
-        _check_path(record, git.mode)
-        if record in untracked:
-            git.refuse("malformed_data")
-        untracked.add(record)
-    for record in ignored_records:
-        directory = record.endswith(b"/")
-        path = record[:-1] if directory else record
-        _check_path(path, git.mode)
-        target = ignored_dirs if directory else ignored
-        if path in target:
-            git.refuse("malformed_data")
-        target.add(path)
-    if untracked & (ignored | ignored_dirs) or ignored & ignored_dirs:
-        git.refuse("malformed_data")
-    return untracked, ignored, ignored_dirs
 
 
 def _link_target(
@@ -961,34 +895,18 @@ def _link_target(
 
 
 def _observe_local(
-    git: _Git, worktree: _CheckedTree, request: LocalRequest
+    git: GitReader, worktree: _CheckedTree, request: LocalRequest
 ) -> _LocalCapture:
     worktree.names.clear()
     worktree.accessed.clear()
     worktree.check_root()
-    head_id = git.run("rev-parse", "--verify", "HEAD", failure="missing_object")
-    if not head_id.endswith(b"\n"):
-        git.refuse("malformed_data")
-    head, _ = git.commit(git.oid(git.text(head_id[:-1])))
-    head_ref = git.run("rev-parse", "--symbolic-full-name", "HEAD")
-    if not head_ref.endswith(b"\n") or not head_ref[:-1] or b"\n" in head_ref[:-1]:
-        git.refuse("malformed_data")
+    head, _ = git.commit(git.head_oid())
+    head_ref = git.head_ref()
     head_entries = git.tree_entries(head.tree)
-    index = _index(git)
+    index = git.index_entries()
     git.require_blobs(head_entries, index)
-    staged = git.changes(
-        git.run(
-            "diff-index",
-            "--cached",
-            "--ita-visible-in-index",
-            "-r",
-            *_DIFF_FLAGS,
-            head.tree,
-        ),
-        head_entries,
-        index,
-    )
-    untracked, ignored, ignored_dirs = _membership(git)
+    staged = git.index_changes(head, head_entries, index)
+    untracked, ignored, ignored_dirs = git.membership()
     tracked = {entry.path for entry in (*head_entries, *index)}
     covered = tracked | untracked | ignored
     pruned = ignored_dirs - _ancestors(covered | ignored_dirs)
@@ -1083,7 +1001,7 @@ def _rename_origins(*layers: tuple[Change, ...]) -> dict[bytes, bytes]:
 
 
 def _effective_changes(
-    git: _Git,
+    git: GitReader,
     original: tuple[Entry, ...],
     captured: _LocalCapture,
     origins: dict[bytes, bytes] | None = None,
@@ -1109,7 +1027,9 @@ def _effective_changes(
     return _sorted_changes(result)
 
 
-def _local(repo: Path, request: LocalRequest) -> tuple[Snapshot, Snapshot]:
+def _local(
+    repo: Path, request: LocalRequest, *, reader: GitReader | None = None
+) -> tuple[Snapshot, Snapshot]:
     if not request.base_commit:
         raise SnapshotUncertain("local", "missing_baseline")
     if not request.repository:
@@ -1124,15 +1044,14 @@ def _local(repo: Path, request: LocalRequest) -> tuple[Snapshot, Snapshot]:
         _check_path(path, "local")
     if len(set(request.relevant_ignored)) != len(request.relevant_ignored):
         raise SnapshotUncertain("local", "unsafe_path")
-    git = _Git(repo, "local")
+    git = GitReader(repo, "local") if reader is None else reader
     baseline, _ = git.commit(git.oid(request.base_commit, "identity_mismatch"))
     old_entries = git.tree_entries(baseline.tree)
     git.require_blobs(old_entries)
     try:
-        root = os.open(git.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        with ExitStack() as stack:
-            stack.callback(os.close, root)
-            worktree = _CheckedTree(git.root, root)
+        with _FILESYSTEM.checked_tree(
+            git.root, entry_limit=_ENTRY_LIMIT, byte_limit=_GIT_OUTPUT_LIMIT
+        ) as worktree:
             first = _observe_local(git, worktree, request)
             committed = git.tree_changes(
                 baseline, first.observation.head, old_entries, first.head_entries
@@ -1184,50 +1103,6 @@ def _local(repo: Path, request: LocalRequest) -> tuple[Snapshot, Snapshot]:
     )
 
 
-def _probe_head(git: _Git) -> str:
-    result = git.run("rev-parse", "--verify", "HEAD", failure="missing_object")
-    if not result.endswith(b"\n"):
-        git.refuse("malformed_data")
-    return git.oid(git.text(result[:-1]))
-
-
-def _probe_merge_base(git: _Git, parent: str, head: str) -> GitEndpoint:
-    if git.run("rev-parse", "--is-shallow-repository") != b"false\n":
-        git.refuse("shallow_history")
-    # Ignore grafts when computing the divergence from native Git commits.
-    git.env["GIT_GRAFT_FILE"] = os.devnull
-    try:
-        bases = git.run(
-            "-c",
-            "advice.graftFileDeprecated=false",
-            "merge-base",
-            "--all",
-            parent,
-            head,
-            failure="missing_merge_base",
-        )
-    finally:
-        del git.env["GIT_GRAFT_FILE"]
-    if not bases.endswith(b"\n"):
-        git.refuse("malformed_data")
-    candidates = tuple(git.oid(git.text(line)) for line in bases[:-1].split(b"\n"))
-    if len(candidates) != 1:
-        git.refuse("ambiguous_merge_base")
-    return git.commit(candidates[0])[0]
-
-
-def _probe_index(git: _Git, base: GitEndpoint, old: tuple[Entry, ...]):
-    entries = _index(git)
-
-    def diff(flag):
-        return git.run("diff-index", "--cached", flag, "-r", *_DIFF_FLAGS, base.tree)
-
-    visible = diff("--ita-visible-in-index")
-    if visible != diff("--ita-invisible-in-index"):
-        git.refuse("intent_to_add")
-    return entries, git.changes(visible, old, entries)
-
-
 def _probe(repo: Path, request: ProbeRequest) -> tuple[Snapshot, Snapshot]:
     kind = request.input_kind
     pr_values = (request.pr_head, request.tested_commit, request.tested_tree)
@@ -1243,15 +1118,15 @@ def _probe(repo: Path, request: ProbeRequest) -> tuple[Snapshot, Snapshot]:
     ):
         raise SnapshotUncertain("local", "identity_mismatch")
 
-    git = _Git(repo, "local")
+    git = GitReader(repo, "local")
     parent, _ = git.commit(git.oid(request.parent_commit, "identity_mismatch"))
     head_oid = (
         git.oid(request.pr_head, "identity_mismatch")
         if kind == "pr"
-        else _probe_head(git)
+        else git.head_oid()
     )
     head, _ = git.commit(head_oid)
-    divergence = _probe_merge_base(git, parent.commit, head.commit)
+    divergence = git.merge_base(parent.commit, head.commit)
 
     base = parent if kind == "pr" else divergence
     old = git.tree_entries(base.tree)
@@ -1271,18 +1146,24 @@ def _probe(repo: Path, request: ProbeRequest) -> tuple[Snapshot, Snapshot]:
     elif kind == "head":
         endpoint = head
     else:
-        entries, changes = _probe_index(git, base, old)
+        entries = git.index_entries()
+        changes = git.index_changes(base, old, entries, reject_intent=True)
         endpoint = IndexEndpoint(_sha256(_canonical({"entries": entries})))
 
     if kind != "index":
         entries = git.tree_entries(endpoint.tree) if endpoint.tree != base.tree else old
         changes = git.tree_changes(base, endpoint, old, entries)
     git.require_blobs(old, entries)
-    if kind == "index" and _probe_index(git, base, old) != (entries, changes):
+    if kind == "index":
+        refreshed = git.index_entries()
+        if (
+            refreshed,
+            git.index_changes(base, old, refreshed, reject_intent=True),
+        ) != (entries, changes):
+            git.refuse("observation_drift")
+    if kind != "pr" and git.head_oid() != head_oid:
         git.refuse("observation_drift")
-    if kind != "pr" and _probe_head(git) != head_oid:
-        git.refuse("observation_drift")
-    if _probe_merge_base(git, parent.commit, head_oid) != divergence:
+    if git.merge_base(parent.commit, head_oid) != divergence:
         git.refuse("observation_drift")
 
     agreement = None

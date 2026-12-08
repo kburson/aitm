@@ -19,6 +19,7 @@ from ._monitor_journal_store import (
     _DELIVERY_SCHEMA_VERSION,
     _PAIRED_SCHEMA_VERSION,
     JournalStore,
+    JournalTransaction,
 )
 from ._monitor_qualification import _LiveExclusion, _LiveSourceUnavailable
 from .ledger import ConflictError, LedgerError, _DeliveryReceipt
@@ -72,6 +73,7 @@ from .sources.adapter import (
 from .sources.codex import codex_request_boundary_reference
 from .sources.grok import _VerifiedGrokHookless, _VerifiedGrokMark
 from .sources.scan import CandidateSource, _capture_position, _CaptureDiscontinuity
+from .sqlite_storage import LEDGER_SQLITE
 from .types import (
     BoundaryKind,
     Eligibility,
@@ -597,7 +599,7 @@ def _check_distinct_sides(pair: _PairedSettlement) -> None:
         )
 
 
-def _tip(connection: sqlite3.Connection) -> int:
+def _tip(connection: JournalTransaction) -> int:
     return connection.execute(
         "SELECT coalesce(max(sequence), 0) FROM commits"
     ).fetchone()[0]
@@ -703,7 +705,7 @@ def _stored_revision(
 
 
 def _revision_head(
-    connection: sqlite3.Connection,
+    connection: JournalTransaction,
     key: SourceRef,
     sequence: int,
     evidence: _ServiceEvidence,
@@ -718,7 +720,7 @@ def _revision_head(
 
 
 def _revision_by_material(
-    connection: sqlite3.Connection,
+    connection: JournalTransaction,
     key: SourceRef,
     material: SourceRef,
     evidence: _ServiceEvidence,
@@ -741,7 +743,7 @@ def _same_revision(revision: _StoredRevision, witness: _NativeRevisionWitness) -
 
 
 def _distinct_accepted_child(
-    connection: sqlite3.Connection,
+    connection: JournalTransaction,
     key: SourceRef,
     common: SourceRef,
     usage: UsageObservation,
@@ -885,7 +887,7 @@ def _accepted_edge(revision: _StoredRevision, origin: ClaimEvidence) -> _Content
 
 
 def _stored_content_dispute(
-    connection: sqlite3.Connection,
+    connection: JournalTransaction,
     key: SourceRef,
     original: ClaimEvidence,
     sequence: int,
@@ -1021,7 +1023,7 @@ def _verified_ownership_change(row: tuple, evidence: _ServiceEvidence) -> Journa
 
 
 def _verified_content_change(
-    connection: sqlite3.Connection, row: tuple, evidence: _ServiceEvidence
+    connection: JournalTransaction, row: tuple, evidence: _ServiceEvidence
 ) -> JournalChange:
     key, project, first, first_digest, sequence, raw = row
     key = SourceRef(key)
@@ -1077,7 +1079,7 @@ class RoutingJournal:
         self._batches: WeakValueDictionary[int, PreparedRouting] = WeakValueDictionary()
 
     def _cursor(
-        self, connection: sqlite3.Connection, stream: _Stream
+        self, connection: JournalTransaction, stream: _Stream
     ) -> StreamCursor | None:
         row = connection.execute(
             "SELECT cursor FROM progress WHERE (source,surface,stream,locator,incarnation)"
@@ -1260,7 +1262,7 @@ class RoutingJournal:
 
     def _dispute_changes_in(
         self,
-        connection: sqlite3.Connection,
+        connection: JournalTransaction,
         sequence: int,
         key: SourceRef | None = None,
     ) -> tuple[JournalChange, ...]:
@@ -1405,12 +1407,12 @@ class RoutingJournal:
                 raise ConflictError("Journal changed before delivery schema upgrade")
             self._store._enable_delivery(conn)
 
-    def _require_delivery_schema(self, conn: sqlite3.Connection) -> None:
+    def _require_delivery_schema(self, conn: JournalTransaction) -> None:
         if self._store._current_version(conn) != _DELIVERY_SCHEMA_VERSION:
             raise _DeliveryRefused("Destination delivery is unavailable")
 
     def _delivery_claim(
-        self, conn: sqlite3.Connection, key: SourceRef, revision: int
+        self, conn: JournalTransaction, key: SourceRef, revision: int
     ) -> _DeliveryClaim:
         evidence = self._store.evidence
         evidence.validate_source_ref(key)
@@ -1514,7 +1516,7 @@ class RoutingJournal:
         return result
 
     def _acknowledged(
-        self, conn: sqlite3.Connection, project: UUID, key: SourceRef, revision: int
+        self, conn: JournalTransaction, project: UUID, key: SourceRef, revision: int
     ) -> _DeliveryAck | None:
         entries = conn.execute(
             _DELIVERY_ACK_ROWS + " WHERE (a.project,a.claim_key,a.revision)=(?,?,?)",
@@ -1525,7 +1527,7 @@ class RoutingJournal:
         return self._stored_ack(entries[0]) if entries else None
 
     def _require_destination_in(
-        self, conn: sqlite3.Connection, project: UUID, destination_key: str
+        self, conn: JournalTransaction, project: UUID, destination_key: str
     ) -> None:
         self._require_delivery_schema(conn)
         if any(
@@ -1633,11 +1635,9 @@ class RoutingJournal:
             return 0 if top is None else self._stored_ack(top).receipt.claim_sequence
 
     def _delivery_capacity(
-        self, conn: sqlite3.Connection, project: UUID, replaces: SourceRef | None = None
+        self, conn: JournalTransaction, project: UUID, replaces: SourceRef | None = None
     ) -> bool:
-        if conn.execute("PRAGMA user_version").fetchone() != (
-            _DELIVERY_SCHEMA_VERSION,
-        ):
+        if LEDGER_SQLITE.schema_version(conn) != _DELIVERY_SCHEMA_VERSION:
             return True
         count, already_pending = 0, False
         evidence = self._store.evidence
@@ -1683,7 +1683,7 @@ class RoutingJournal:
         return already_pending or count < self._pending_per_project
 
     def _fresh_view(
-        self, connection: sqlite3.Connection, read: _Read, *, confirm: bool = True
+        self, connection: JournalTransaction, read: _Read, *, confirm: bool = True
     ) -> tuple[ScopeView, RegistryView]:
         self._writer.lease
         releases, conflicts = self._effective_releases(connection)
@@ -1852,7 +1852,7 @@ class RoutingJournal:
         return self._boundaries_settled(read, view)
 
     @staticmethod
-    def _record_sequence(connection: sqlite3.Connection, sequence: int) -> None:
+    def _record_sequence(connection: JournalTransaction, sequence: int) -> None:
         connection.execute("INSERT OR IGNORE INTO commits VALUES (?)", (sequence,))
 
     def _grok_claim_evidence(
@@ -1906,7 +1906,7 @@ class RoutingJournal:
 
     def _claim(
         self,
-        connection: sqlite3.Connection,
+        connection: JournalTransaction,
         candidate: RoutedRevision,
         proof: _ObservationProof,
         registry: RegistryView,
@@ -2014,7 +2014,7 @@ class RoutingJournal:
 
     def _reserve_revision(
         self,
-        connection: sqlite3.Connection,
+        connection: JournalTransaction,
         candidate: RoutedRevision,
         position: ClaimEvidence,
         registry: RegistryView,
@@ -2130,7 +2130,7 @@ class RoutingJournal:
 
     def _record_content_dispute(
         self,
-        connection: sqlite3.Connection,
+        connection: JournalTransaction,
         candidate: RoutedRevision,
         position: ClaimEvidence,
         registry: RegistryView,
@@ -2194,7 +2194,7 @@ class RoutingJournal:
         return ClaimDisposition(ClaimStatus.DISPUTED, key, owner, sequence)
 
     def _write_progress(
-        self, connection: sqlite3.Connection, read: _Read, sequence: int
+        self, connection: JournalTransaction, read: _Read, sequence: int
     ) -> None:
         evidence = self._store.evidence
         if read.grok is not None:
@@ -2333,7 +2333,7 @@ class RoutingJournal:
             return written
 
     def _settlements(
-        self, connection: sqlite3.Connection, limit: int
+        self, connection: JournalTransaction, limit: int
     ) -> tuple[JournalChange, ...]:
         if self._store._current_version(connection) < _PAIRED_SCHEMA_VERSION:
             return ()
@@ -2386,7 +2386,7 @@ class RoutingJournal:
         return tuple(changes)
 
     def _effective_releases(
-        self, connection: sqlite3.Connection
+        self, connection: JournalTransaction
     ) -> tuple[tuple[_JournalScopeRelease, ...], frozenset[UUID]]:
         releases = []
         conflicts: set[UUID] = set()
@@ -2406,7 +2406,7 @@ class RoutingJournal:
         return tuple(releases), frozenset(conflicts)
 
     def _validate_settlement_claims(
-        self, connection: sqlite3.Connection, pair: _PairedSettlement
+        self, connection: JournalTransaction, pair: _PairedSettlement
     ) -> None:
         owner, rival = pair.owner, pair.rival
         first = connection.execute(
@@ -2503,7 +2503,7 @@ class RoutingJournal:
 
     def _advance_settlement_side(
         self,
-        connection: sqlite3.Connection,
+        connection: JournalTransaction,
         key: SourceRef,
         side: _VerifiedSettlementSide,
         settled: _SettledSide,
@@ -2578,7 +2578,7 @@ class RoutingJournal:
 
     def _build_settlement_change(
         self,
-        connection: sqlite3.Connection,
+        connection: JournalTransaction,
         key: SourceRef,
         owner: _VerifiedSettlementSide,
         rival: _VerifiedSettlementSide,

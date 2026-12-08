@@ -1,10 +1,9 @@
 """SQLite custody for the coordinator's private routing journal."""
 
 import hmac
-import os
 import sqlite3
 from collections.abc import Iterator
-from contextlib import ExitStack, closing, contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from functools import cache
 from hashlib import sha256
@@ -26,6 +25,7 @@ from .ledger import (
 )
 from .monitor_registry import _SOURCE_KEY_FILE, Registry, _ServiceEvidence
 from .scopes import _read_private
+from .sqlite_storage import LEDGER_SQLITE, SQLiteQueries
 
 _STORE = "routing-journal-v1"
 _DATABASE = "journal.sqlite3"
@@ -150,7 +150,7 @@ def _supported_schema(version: int) -> tuple[tuple[str, str, str, str | None], .
         _DELIVERY_SCHEMA_VERSION,
     }:
         raise LedgerError("Unsupported routing journal schema version")
-    with closing(sqlite3.connect(":memory:")) as conn:
+    with LEDGER_SQLITE.memory() as conn:
         conn.executescript(_SCHEMA)
         if version >= _REVISION_SCHEMA_VERSION:
             conn.execute(_REVISION_SCHEMA)
@@ -169,12 +169,12 @@ def _supported_schema(version: int) -> tuple[tuple[str, str, str, str | None], .
 
 
 def _validate_identity(
-    conn: sqlite3.Connection, key_id: str, *, version: int | None = _SCHEMA_VERSION
+    conn: SQLiteQueries, key_id: str, *, version: int | None = _SCHEMA_VERSION
 ) -> int:
     try:
-        if conn.execute("PRAGMA application_id").fetchone() != (_APPLICATION_ID,):
+        if LEDGER_SQLITE.application_id(conn) != _APPLICATION_ID:
             raise LedgerError("Unrecognized routing journal application")
-        stored = conn.execute("PRAGMA user_version").fetchone()
+        stored = (LEDGER_SQLITE.schema_version(conn),)
         if stored not in {
             (_LEGACY_SCHEMA_VERSION,),
             (_REVISION_SCHEMA_VERSION,),
@@ -186,7 +186,7 @@ def _validate_identity(
         } or (version is not None and stored != (version,)):
             raise LedgerError("Unsupported routing journal schema version")
         stored_version = stored[0]
-        if conn.execute("PRAGMA journal_mode").fetchone() != ("wal",):
+        if not LEDGER_SQLITE.is_wal(conn):
             raise LedgerError("Routing journal requires WAL")
         if _schema_objects(conn) != _supported_schema(stored_version):
             raise LedgerError("Invalid routing journal table schema")
@@ -199,8 +199,8 @@ def _validate_identity(
         raise LedgerError("Invalid routing journal database") from None
 
 
-def _validate_foreign_keys(conn: sqlite3.Connection) -> None:
-    if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+def _validate_foreign_keys(conn: SQLiteQueries) -> None:
+    if not LEDGER_SQLITE.foreign_keys_valid(conn):
         raise LedgerError("Invalid routing journal foreign key references")
 
 
@@ -226,20 +226,19 @@ class _StoreIdentity:
             raise LedgerError("Pinned routing journal storage changed")
 
     def sync(self, directory: _PinnedPath) -> None:
+        filesystem = _selected_filesystem(directory)
         for name, identity in zip(_FILES, self.files, strict=True):
-            fd = os.open(
-                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory.fd
-            )
+            fd = filesystem.open_read_at(directory.fd, name)
             try:
-                info = os.fstat(fd)
-                _private(info)
-                _check_acl(fd)
+                info = filesystem.descriptor_info(fd)
+                _private(info, filesystem=directory.filesystem)
+                _check_acl(fd, filesystem=directory.filesystem)
                 if _path_id(info) != identity:
                     raise LedgerError("Pinned routing journal file changed")
-                os.fsync(fd)
+                filesystem.sync(fd)
             finally:
-                os.close(fd)
-        os.fsync(directory.fd)
+                filesystem.close(fd)
+        filesystem.sync(directory.fd)
         self.check(directory)
 
 
@@ -253,38 +252,36 @@ def _open(database: Path, *, write: bool) -> Iterator[sqlite3.Connection]:
         yield conn
 
 
+def _selected_filesystem(pin: _PinnedPath) -> host_fs.PrivateFilesystem:
+    return host_fs.private_filesystem if pin.filesystem is None else pin.filesystem
+
+
 def _initialize_database(staging: _PinnedPath, key_id: str) -> _StoreIdentity:
     database = staging.path / _DATABASE
-    fd = os.open(
-        _DATABASE,
-        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-        0o600,
-        dir_fd=staging.fd,
-    )
+    filesystem = _selected_filesystem(staging)
+    fd = filesystem.create_file_at(staging.fd, _DATABASE)
     try:
-        os.fchmod(fd, 0o600)
-        info = os.fstat(fd)
-        _private(info)
-        _check_acl(fd)
+        filesystem.enforce_file_mode(fd)
+        info = filesystem.descriptor_info(fd)
+        _private(info, filesystem=staging.filesystem)
+        _check_acl(fd, filesystem=staging.filesystem)
         created = _path_id(info)
     finally:
-        os.close(fd)
+        filesystem.close(fd)
     staging.check()
     if _file_identity(database) != created:
         raise LedgerError("Staged routing journal database changed")
     with _open(database, write=True) as conn:
         if _file_identity(database) != created:
             raise LedgerError("Staged routing journal database changed")
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA)
-        conn.execute(_REVISION_SCHEMA)
-        conn.execute(_CONTENT_DISPUTE_SCHEMA)
-        conn.execute(_ROUTE_DISPOSITION_SCHEMA)
-        conn.execute(f"PRAGMA application_id = {_APPLICATION_ID}")
-        conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
-        conn.execute("INSERT INTO identity VALUES (1, ?)", (key_id,))
-        conn.commit()
-        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
+        with LEDGER_SQLITE.initialize_ledger(conn, _SCHEMA, checkpoint=False):
+            conn.execute(_REVISION_SCHEMA)
+            conn.execute(_CONTENT_DISPUTE_SCHEMA)
+            conn.execute(_ROUTE_DISPOSITION_SCHEMA)
+            LEDGER_SQLITE.set_application_id(conn, _APPLICATION_ID)
+            LEDGER_SQLITE.set_schema_version(conn, _SCHEMA_VERSION)
+            conn.execute("INSERT INTO identity VALUES (1, ?)", (key_id,))
+        if not LEDGER_SQLITE.checkpoint(conn):
             raise LedgerError("Unable to checkpoint new routing journal")
         _validate_identity(conn, key_id)
     identity = _StoreIdentity.capture(staging)
@@ -292,6 +289,37 @@ def _initialize_database(staging: _PinnedPath, key_id: str) -> _StoreIdentity:
         raise LedgerError("Staged routing journal database changed")
     identity.sync(staging)
     return identity
+
+
+@dataclass(frozen=True, slots=True)
+class JournalRows:
+    _cursor: sqlite3.Cursor
+
+    def fetchone(self) -> tuple | None:
+        return self._cursor.fetchone()
+
+    def fetchall(self) -> list[tuple]:
+        return self._cursor.fetchall()
+
+    def __iter__(self) -> Iterator[tuple]:
+        for row in self._cursor:
+            yield row
+
+
+@dataclass(frozen=True, slots=True)
+class JournalTransaction:
+    """Journal queries within store-owned transaction and custody checks."""
+
+    _connection: sqlite3.Connection
+
+    @property
+    def in_transaction(self) -> bool:
+        return self._connection.in_transaction
+
+    def execute(self, statement: str, parameters: tuple | None = None) -> JournalRows:
+        if parameters is None:
+            return JournalRows(self._connection.execute(statement))
+        return JournalRows(self._connection.execute(statement, parameters))
 
 
 class JournalStore:
@@ -324,7 +352,7 @@ class JournalStore:
                     self._upgrade(root, directory, version)
                 # Confirm a validated store even if a prior publisher lost its sync.
                 try:
-                    os.fsync(root.fd)
+                    _selected_filesystem(root).sync(root.fd)
                 except OSError:
                     raise LedgerError(
                         "Unable to synchronize routing journal publication"
@@ -401,11 +429,11 @@ class JournalStore:
         self, root: _PinnedPath, directory: _PinnedPath, *, write: bool
     ) -> Iterator[sqlite3.Connection]:
         self._check_store(root, directory)
-        with _open(directory.path / _DATABASE, write=write) as conn, conn:
+        with _open(directory.path / _DATABASE, write=write) as conn:
             self._check_store(root, directory)
-            conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-            yield conn
-            self._check_store(root, directory)
+            with LEDGER_SQLITE.transaction(conn, write=write):
+                yield conn
+                self._check_store(root, directory)
 
     def _upgrade(self, root: _PinnedPath, directory: _PinnedPath, version: int) -> None:
         try:
@@ -429,23 +457,23 @@ class JournalStore:
                             "Invalid routing journal intermediate table schema"
                         )
                 conn.execute(_ROUTE_DISPOSITION_SCHEMA)
-                conn.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
+                LEDGER_SQLITE.set_schema_version(conn, _SCHEMA_VERSION)
                 _validate_identity(conn, self._key_id)
                 _validate_foreign_keys(conn)
         except sqlite3.Error:
             raise LedgerError("Unable to upgrade private routing journal") from None
 
-    def _enable_paired(self, conn: sqlite3.Connection) -> None:
+    def _enable_paired(self, conn: sqlite3.Connection | JournalTransaction) -> None:
         if not conn.in_transaction:
             raise LedgerError("Paired settlement requires a journal transaction")
         version = self._current_version(conn)
         if version == _SCHEMA_VERSION:
             _validate_foreign_keys(conn)
             conn.execute(_PAIRED_SCHEMA)
-            conn.execute(f"PRAGMA user_version = {_PAIRED_SCHEMA_VERSION}")
+            LEDGER_SQLITE.set_schema_version(conn, _PAIRED_SCHEMA_VERSION)
             _validate_identity(conn, self._key_id, version=_PAIRED_SCHEMA_VERSION)
 
-    def _enable_coverage(self, conn: sqlite3.Connection) -> None:
+    def _enable_coverage(self, conn: sqlite3.Connection | JournalTransaction) -> None:
         self._writer.lease
         if not conn.in_transaction:
             raise LedgerError("Source coverage requires a journal transaction")
@@ -456,11 +484,11 @@ class JournalStore:
         if version == _SCHEMA_VERSION:
             conn.execute(_PAIRED_SCHEMA)
         conn.execute(_COVERAGE_SCHEMA)
-        conn.execute(f"PRAGMA user_version = {_COVERAGE_SCHEMA_VERSION}")
+        LEDGER_SQLITE.set_schema_version(conn, _COVERAGE_SCHEMA_VERSION)
         _validate_identity(conn, self._key_id, version=_COVERAGE_SCHEMA_VERSION)
         _validate_foreign_keys(conn)
 
-    def _enable_delivery(self, conn: sqlite3.Connection) -> None:
+    def _enable_delivery(self, conn: sqlite3.Connection | JournalTransaction) -> None:
         self._writer.lease
         if not conn.in_transaction:
             raise LedgerError("Delivery requires a journal write transaction")
@@ -472,18 +500,18 @@ class JournalStore:
         _validate_foreign_keys(conn)
         for statement in _DELIVERY_SCHEMA:
             conn.execute(statement)
-        conn.execute(f"PRAGMA user_version = {_DELIVERY_SCHEMA_VERSION}")
+        LEDGER_SQLITE.set_schema_version(conn, _DELIVERY_SCHEMA_VERSION)
         _validate_identity(conn, self._key_id, version=_DELIVERY_SCHEMA_VERSION)
         _validate_foreign_keys(conn)
 
-    def _current_version(self, conn: sqlite3.Connection) -> int:
+    def _current_version(self, conn: SQLiteQueries) -> int:
         version = _validate_identity(conn, self._key_id, version=None)
         if version < _SCHEMA_VERSION:
             raise LedgerError("Unsupported routing journal schema version")
         return version
 
     @contextmanager
-    def transaction(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+    def transaction(self, *, write: bool = False) -> Iterator[JournalTransaction]:
         self._writer.lease
         with (
             _pin_directory(self._writer.root) as root,
@@ -491,5 +519,5 @@ class JournalStore:
             self._pinned_transaction(root, directory, write=write) as conn,
         ):
             self._current_version(conn)
-            yield conn
+            yield JournalTransaction(conn)
             self._current_version(conn)

@@ -34,6 +34,7 @@ from aitm_core.services import (
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.sync import PathSelection, sync
 from aitm_core.store.workspace import BindingConflict, Workspace
 from aitm_core.verification.capture import (
@@ -123,18 +124,9 @@ def _run(route, args, identity, ports):
     def implementation_head_is_current():
         if lease.branch is None or lease.source is None:
             return False
-        observed = workspace.repo._run("show-ref", "--verify", "--hash", lease.branch)
-        if (
-            observed.returncode != 0
-            or observed.stdout.strip().decode() != lease.source.commit
-        ):
+        if workspace.repo.try_read_exact_ref(lease.branch) != lease.source.commit:
             return False
-        return (
-            workspace.repo._git("rev-parse", f"{lease.source.commit}^{{tree}}")
-            .strip()
-            .decode()
-            == lease.source.tree
-        )
+        return workspace.repo.commit_tree_oid(lease.source.commit) == lease.source.tree
 
     rework_route = (
         route == ("demote",) and args.target != profile.recovery.design_rework
@@ -324,7 +316,7 @@ def _run(route, args, identity, ports):
 
         if lease.purpose != BindingPurpose.PLANNING:
             raise BindingConflict("A current planning binding is required for split.")
-        scope_text = Path(args.scope_file).read_bytes().decode("utf-8")
+        scope_text = STATE_FILESYSTEM.read(Path(args.scope_file)).decode("utf-8")
         return split_leaf(
             SplitRequest(
                 request,

@@ -1,54 +1,36 @@
-"""Exercise the working-tree report against actual Git repositories."""
+"""Exercise advisory report policy, committed evidence and CLI custody."""
 
 import json
 import os
 import subprocess
 import sys
 import tracemalloc
-from hashlib import sha256
+from hashlib import sha1, sha256
 from pathlib import Path
+from unittest.mock import Mock, call
 
 import pytest
+from tia_git_fixture import TiaRepository, guard_processes
+from tia_report_cli_fixture import ReportCli, seed_history
 
 from tools.ci import path_map
+from tools.ci.tia import snapshot as report_snapshot
 from tools.ci.tia import working_tree_report as report
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "packages/aitm-usage/src/aitm_usage/sources/grok_scope_hook.py"
 MODULE = "packages/aitm-usage/tests/test_grok_scope_receipts.py"
 ANCHOR = "8799c5a445dd4b51d499132e9a314b64796ae918"
+SUPERVISOR_ANCHOR = "4ae28dba1493c2171bd8097e58195198c4001a51"
 INVENTORY_SHA = "812bc918dd9da7b413786454906d2ec8f486b5624bc8d1deecf9d546928d48e6"
+HISTORICAL_SELECTOR_SHA = (
+    "39bbbe45018fec922a304ae8fcf50bc452f5f28e2c6acc19870adaa0319c03ed"
+)
 TOOL_FILES = (
     "tools/ci/tia/working_tree_report.py",
     "tools/ci/tia/working_tree_obligations.json",
     "tools/ci/tests/test_tia_working_tree_report.py",
 )
-
-
-def git(repo, *args):
-    env = {key: val for key, val in os.environ.items() if not key.startswith("GIT_")}
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    return (
-        subprocess.check_output(
-            [
-                "git",
-                "-C",
-                str(repo),
-                "-c",
-                "user.name=Test Fixture",
-                "-c",
-                "user.email=fixture@example.test",
-                "-c",
-                "commit.gpgsign=false",
-                "-c",
-                "core.hooksPath=/dev/null",
-                *args,
-            ],
-            env=env,
-        )
-        .decode()
-        .strip()
-    )
 
 
 def write(repo, path, data):
@@ -58,18 +40,19 @@ def write(repo, path, data):
     return target
 
 
-@pytest.fixture
-def sandbox(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    git(repo, "init", "-q")
+def local_blob_id(path):
+    data = path.read_bytes()
+    return sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def seed_sandbox(repo, blob_id):
     write(repo, SOURCE, b"LIMIT = 10\n")
     write(repo, MODULE, b"def test_pinned():\n    assert True\n")
     write(repo, "docs/ci.md", b"# Fixtures\n")
     write(repo, "unrelated.txt", b"original\n")
     selector = Path(path_map.__file__).read_bytes()
     write(repo, path_map.SELECTOR_PATH, selector)
-    module = {"mode": "100644", "type": "blob", "sha": git(repo, "hash-object", MODULE)}
+    module = {"mode": "100644", "type": "blob", "sha": blob_id(MODULE)}
     rules = {
         "schema": path_map.MAP_SCHEMA,
         "full_names": [],
@@ -88,14 +71,45 @@ def sandbox(tmp_path, monkeypatch):
     }
     map_bytes = json.dumps(rules).encode()
     write(repo, path_map.MAP_PATH, map_bytes)
-    git(repo, "add", ".")
-    git(repo, "commit", "-qm", "Witness base")
-    anchor = git(repo, "rev-parse", "HEAD")
+    return map_bytes, selector
+
+
+def bind_sandbox(monkeypatch, anchor, tree, map_bytes, selector):
     monkeypatch.setattr(report, "_ANCHOR_COMMIT", anchor)
-    monkeypatch.setattr(report, "_ANCHOR_TREE", git(repo, "rev-parse", "HEAD^{tree}"))
+    monkeypatch.setattr(report, "_ANCHOR_TREE", tree)
     monkeypatch.setattr(report, "_MAP_SHA256", sha256(map_bytes).hexdigest())
     monkeypatch.setattr(report, "_SELECTOR_SHA256", sha256(selector).hexdigest())
-    return repo, anchor
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    repository = TiaRepository(repo, monkeypatch, git_module=report_snapshot)
+    map_bytes, selector = seed_sandbox(repo, lambda name: local_blob_id(repo / name))
+    anchor = repository.commit()
+    bind_sandbox(monkeypatch, anchor, repository.tree(anchor), map_bytes, selector)
+    return repository, anchor
+
+
+@pytest.fixture
+def cli_sandbox(tmp_path, monkeypatch, request):
+    cli = ReportCli(
+        tmp_path / "repo", tmp_path / "report-state.json", monkeypatch, request
+    )
+    repo = cli.fixture.root
+    map_bytes, selector = seed_sandbox(repo, lambda name: local_blob_id(repo / name))
+    anchor = cli.fixture.commit()
+    bind_sandbox(monkeypatch, anchor, cli.fixture.tree(anchor), map_bytes, selector)
+    return cli, anchor
+
+
+@pytest.fixture
+def historical_cli(tmp_path, monkeypatch, request):
+    return ReportCli(
+        tmp_path / "target", tmp_path / "report-state.json", monkeypatch, request
+    )
 
 
 def append(repo, suffix, *, path=SOURCE):
@@ -114,10 +128,11 @@ def unavailable(result, reason):
 
 @pytest.mark.parametrize("stage", ["unstaged", "staged", "mixed"])
 def test_audited_comment_report_binds_effective_bytes(sandbox, stage):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b" \t\n\t# local note\n")
     if stage != "unstaged":
-        git(repo, "add", SOURCE)
+        repository.stage(SOURCE)
     if stage == "mixed":
         append(repo, b"# worktree-only note\n")
 
@@ -125,7 +140,7 @@ def test_audited_comment_report_binds_effective_bytes(sandbox, stage):
     assert result["mode"] == "pinned-mapped-obligations"
     assert (result["base_commit"], result["base_tree"]) == (
         base,
-        git(repo, "rev-parse", "HEAD^{tree}"),
+        repository.tree(base),
     )
     assert result["path"] == SOURCE and result["file_mode"] == "100644"
     assert result["content_sha256"] == sha256((repo / SOURCE).read_bytes()).hexdigest()
@@ -159,7 +174,8 @@ def test_audited_comment_report_binds_effective_bytes(sandbox, stage):
     ],
 )
 def test_nonqualifying_suffix_never_reports_ids(sandbox, suffix):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, suffix)
     unavailable(report.build_report(repo, base), "unsupported-change")
 
@@ -177,21 +193,26 @@ def test_multiline_comment_validation_limits_temporary_memory():
 
 
 def test_base_without_lf_refuses_comment_suffix(sandbox, monkeypatch):
-    repo, _ = sandbox
+    repository, _ = sandbox
+    repo = repository.root
     write(repo, SOURCE, b"LIMIT = 10")
-    git(repo, "commit", "-qam", "No terminal LF")
-    base = git(repo, "rev-parse", "HEAD")
+    base = repository.commit()
     monkeypatch.setattr(report, "_ANCHOR_COMMIT", base)
-    monkeypatch.setattr(report, "_ANCHOR_TREE", git(repo, "rev-parse", "HEAD^{tree}"))
+    monkeypatch.setattr(report, "_ANCHOR_TREE", repository.tree(base))
     append(repo, b"\n# would append a new line\n")
     unavailable(report.build_report(repo, base), "unsupported-change")
 
 
 def test_remote_url_does_not_supply_authority_or_change_snapshot(sandbox):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     initial = report.build_report(repo, base)
-    git(repo, "remote", "add", "origin", "https://example.test/other/project.git")
+    write(
+        repo,
+        ".git/config",
+        b'[remote "origin"]\n    url = https://example.test/other/project.git\n',
+    )
     assert report.build_report(repo, base) == initial
 
 
@@ -199,13 +220,14 @@ def test_remote_url_does_not_supply_authority_or_change_snapshot(sandbox):
     "change", ["extra-untracked", "index-only", "rename", "delete", "symlink", "mode"]
 )
 def test_unqualified_changed_scope_refuses(sandbox, change):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     if change == "extra-untracked":
         write(repo, "extra.txt", b"new\n")
     elif change == "index-only":
         write(repo, "unrelated.txt", b"staged new value\n")
-        git(repo, "add", "unrelated.txt")
+        repository.stage("unrelated.txt")
         write(repo, "unrelated.txt", b"original\n")
     elif change == "rename":
         (repo / SOURCE).rename(repo / "renamed.py")
@@ -222,27 +244,25 @@ def test_unqualified_changed_scope_refuses(sandbox, change):
 
 
 def test_baseline_and_clean_refusals(sandbox):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     unavailable(report.build_report(repo, "HEAD"), "invalid-arguments")
     unavailable(report.build_report(repo, "0" * 40), "unqualified-base")
     unavailable(report.build_report(repo, base), "no-local-change")
     write(repo, "unrelated.txt", b"new committed value\n")
-    git(repo, "commit", "-qam", "Unqualified baseline")
+    unrelated = repository.commit()
     append(repo, b"# working\n")
     unavailable(report.build_report(repo, base), "unqualified-base")
-    unavailable(
-        report.build_report(repo, git(repo, "rev-parse", "HEAD")), "unqualified-base"
-    )
+    unavailable(report.build_report(repo, unrelated), "unqualified-base")
 
 
 def test_report_works_on_qualified_delivery_tree(sandbox):
-    repo, anchor = sandbox
+    repository, anchor = sandbox
+    repo = repository.root
     for path in TOOL_FILES:
         write(repo, path, b"# Fixture file; candidate tooling stays unread\n")
     append(repo, b"\nQualified additions.\n", path="docs/ci.md")
-    git(repo, "add", ".")
-    git(repo, "commit", "-qm", "The four delivery paths")
-    base = git(repo, "rev-parse", "HEAD")
+    base = repository.commit()
     append(repo, b"# working\n")
     result = report.build_report(repo, base)
     assert result["mode"] == "pinned-mapped-obligations"
@@ -253,7 +273,8 @@ def test_report_works_on_qualified_delivery_tree(sandbox):
 
 
 def test_drift_refuses_after_initial_snapshot(sandbox, monkeypatch):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
     resolve = report.resolve
 
@@ -267,15 +288,44 @@ def test_drift_refuses_after_initial_snapshot(sandbox, monkeypatch):
 
 
 def test_inventory_and_selector_custody(sandbox, monkeypatch, tmp_path):
-    repo, base = sandbox
+    repository, base = sandbox
+    repo = repository.root
     append(repo, b"# working\n")
+    selected = report.WorkingTreeReportFilesystem()
+    filesystem = Mock(wraps=selected)
+    monkeypatch.setattr(report, "_FILESYSTEM", filesystem)
+    selector = Path(path_map.__file__)
+
+    fixture = tmp_path / "exact-bytes"
+    payload = b"exact\x00\xff\r\n"
+    fixture.write_bytes(payload)
+    assert selected.read(fixture) == payload
+    assert report.build_report(repo, base)["mode"] == "pinned-mapped-obligations"
+    assert filesystem.read.call_args_list == [
+        call(selector),
+        call(report._INVENTORY_PATH),
+    ]
+
     malformed = tmp_path / "invalid-inventory.json"
-    malformed.write_text('["unexpected"]')
+    malformed.write_bytes(b'["unexpected"]\r\n')
     with monkeypatch.context() as context:
         context.setattr(report, "_INVENTORY_PATH", malformed)
+        context.setattr(
+            report, "_INVENTORY_SHA256", sha256(malformed.read_bytes()).hexdigest()
+        )
+        filesystem.reset_mock()
         unavailable(report.build_report(repo, base), "inventory-unavailable")
+        assert filesystem.read.call_args_list == [call(selector), call(malformed)]
+
+    filesystem.reset_mock()
+    filesystem.read.return_value = selector.read_bytes() + b"\n"
+    unavailable(report.build_report(repo, base), "selector-unavailable")
+    filesystem.read.assert_called_once_with(selector)
+
+    filesystem.reset_mock()
     monkeypatch.setattr(report, "_SELECTOR_SHA256", "0" * 64)
     unavailable(report.build_report(repo, base), "selector-unavailable")
+    filesystem.read.assert_not_called()
 
 
 def run_cli(*args, tracing=False, cwd=ROOT):
@@ -321,14 +371,15 @@ def assert_report_imports(trace):
         )
 
 
-def test_exact_cli_has_no_public_fixture_seam(sandbox):
-    repo, base = sandbox
+def test_exact_cli_has_no_public_fixture_seam(cli_sandbox):
+    cli, base = cli_sandbox
+    repo = cli.fixture.root
     args = ["--repo", str(repo), "--base", base]
-    child = run_cli(*args)
+    child = cli.run(*args)
     assert child.returncode == 2
     unavailable(json.loads(child.stdout), "snapshot-unavailable")
 
-    trace = run_cli(*args, tracing=True)
+    trace = cli.run(*args, tracing=True)
     assert trace.returncode == 2
     assert_report_imports(trace)
 
@@ -342,6 +393,7 @@ def test_help_is_human_readable():
 def test_cli_startup_leaves_a_fresh_tooling_checkout_unchanged(tmp_path):
     for path in (
         "tools/ci/path_map.py",
+        "tools/ci/tia/filesystem.py",
         "tools/ci/tia/snapshot.py",
         "tools/ci/tia/working_tree_report.py",
     ):
@@ -354,26 +406,30 @@ def test_cli_startup_leaves_a_fresh_tooling_checkout_unchanged(tmp_path):
     assert {path.relative_to(tmp_path) for path in tmp_path.rglob("*")} == before
 
 
-def test_exact_cli_on_production_anchor(tmp_path):
-    target = tmp_path / "target"
-    subprocess.run(
-        ["git", "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(target)],
-        check=True,
-        capture_output=True,
-    )
-    git(target, "checkout", "-q", "--detach", ANCHOR)
+def test_exact_cli_on_production_anchor(historical_cli):
+    fixture = historical_cli.fixture
+    target = fixture.root
+    seed_history(fixture, (ANCHOR, SUPERVISOR_ANCHOR), ANCHOR)
+    reader = report_snapshot.GitReader(target, "local")
     args = ["--repo", str(target), "--base", ANCHOR]
-    bad_base = run_cli("--repo", str(target), "--base", "0" * 40)
+    bad_base = historical_cli.run("--repo", str(target), "--base", "0" * 40)
     assert bad_base.returncode == 2
     unavailable(json.loads(bad_base.stdout), "unqualified-base")
-    initial = run_cli(*args)
+    initial = historical_cli.run(*args)
     assert initial.returncode == 2
     unavailable(json.loads(initial.stdout), "no-local-change")
 
     append(target, b"\n# Scratch-only local selection probe for #352.\n")
-    before = git(target, "status", "--porcelain=v1")
+    before = reader.run("status", "--porcelain").decode().strip()
     body = (target / SOURCE).read_bytes()
-    child = run_cli(*args)
+    if (
+        sha256(Path(path_map.__file__).read_bytes()).hexdigest()
+        != HISTORICAL_SELECTOR_SHA
+    ):
+        child = historical_cli.run(*args)
+        assert child.returncode == 2
+        unavailable(json.loads(child.stdout), "selector-unavailable")
+    child = historical_cli.run(*args, historical_selector=HISTORICAL_SELECTOR_SHA)
     assert child.returncode == 0, child.stderr
     result = json.loads(child.stdout)
     assert result["mode"] == "pinned-mapped-obligations"
@@ -381,22 +437,32 @@ def test_exact_cli_on_production_anchor(tmp_path):
     assert len(result["node_ids"]) == 30
     assert all(node.startswith(MODULE + "::") for node in result["node_ids"])
     assert result["authority"]["anchor_commit"] == ANCHOR
-    trace = run_cli(*args, tracing=True)
+    trace = historical_cli.run(
+        *args, tracing=True, historical_selector=HISTORICAL_SELECTOR_SHA
+    )
     assert trace.returncode == 0 and json.loads(trace.stdout) == result
     assert_report_imports(trace)
-    assert git(target, "rev-parse", "HEAD") == ANCHOR
-    assert git(target, "status", "--porcelain=v1") == before == f"M {SOURCE}"
+    assert reader.run("rev-parse", "--verify", "HEAD").decode().strip() == ANCHOR
+    assert (
+        reader.run("status", "--porcelain").decode().strip() == before == f"M {SOURCE}"
+    )
     assert (target / SOURCE).read_bytes() == body
 
 
-def test_exact_cli_qualifies_post_supervisor_anchor(tmp_path):
-    target = tmp_path / "target"
-    git(tmp_path, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(target))
-    anchor = "4ae28dba1493c2171bd8097e58195198c4001a51"
-    git(target, "checkout", "-q", "--detach", anchor)
+def test_exact_cli_qualifies_post_supervisor_anchor(historical_cli):
+    fixture = historical_cli.fixture
+    target = fixture.root
+    anchor = SUPERVISOR_ANCHOR
+    seed_history(fixture, (ANCHOR, SUPERVISOR_ANCHOR), anchor)
 
     append(target, b"\n# Requalification probe.\n")
-    child = run_cli("--repo", str(target), "--base", anchor)
+    child = historical_cli.run(
+        "--repo",
+        str(target),
+        "--base",
+        anchor,
+        historical_selector=HISTORICAL_SELECTOR_SHA,
+    )
     assert child.returncode == 0, child.stdout
     result = json.loads(child.stdout)
     assert result["authority"]["anchor_commit"] == anchor
@@ -407,9 +473,11 @@ def test_exact_cli_qualifies_post_supervisor_anchor(tmp_path):
     assert all(node.startswith(MODULE + "::") for node in result["node_ids"])
 
     write(target, "unrelated.txt", b"Not part of the qualified release.\n")
-    git(target, "add", "unrelated.txt")
-    git(target, "commit", "-qm", "Unrelated committed path")
-    child = run_cli("--repo", str(target), "--base", git(target, "rev-parse", "HEAD"))
+    fixture.stage("unrelated.txt")
+    fixture.head = fixture.commit_tree(
+        fixture.write_tree(), (anchor,), "Unrelated committed path"
+    )
+    child = historical_cli.run("--repo", str(target), "--base", fixture.head)
     assert child.returncode == 2
     unavailable(json.loads(child.stdout), "unqualified-base")
 

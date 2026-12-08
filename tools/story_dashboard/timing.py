@@ -1,12 +1,13 @@
 """Project attributed story evidence into independent workflow timing measures."""
 
-from collections import defaultdict
-from collections.abc import Iterable
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from itertools import chain
 
 from .attribution import Span, TimingFacts, TimingObservation, TimingScope, TimingSource
-from .evidence import STATES, TOKEN, Event, PlanningTree
+from .evidence import CLOCK_BOUNDARIES, STATES, TOKEN, Event, PlanningTree
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MS = timedelta(milliseconds=1)
@@ -89,6 +90,46 @@ class Calibration:
 
 
 @dataclass(frozen=True)
+class AssignmentWindow:
+    scope: TimingScope
+    identity: str
+    opened_by: str | None
+    start_ms: int | None
+    end_ms: int | None
+
+
+@dataclass(frozen=True)
+class ClockWait:
+    scope: TimingScope
+    reason: str
+    start_ms: int | None
+    end_ms: int | None
+    coverage: str
+
+
+@dataclass(frozen=True)
+class ClockTiming:
+    clock_ms: int | None = None
+    engaged_ms: int | None = None
+    effort_ms: int | None = None
+    idle_by_reason_ms: dict[tuple[str, ...], int] = field(default_factory=dict)
+    unclassified_ms: int | None = None
+    assignment_elapsed_ms: int | None = None
+    delivery_elapsed_ms: int | None = None
+    windows: tuple[AssignmentWindow, ...] = ()
+    waits: tuple[ClockWait, ...] = ()
+    evidence: DurationMeasure | None = None
+
+    @property
+    def coverage(self) -> str:
+        return self.evidence.coverage if self.evidence else "unknown"
+
+    @property
+    def reasons(self) -> tuple[str, ...]:
+        return self.evidence.reasons if self.evidence else ("missing-clock-boundaries",)
+
+
+@dataclass(frozen=True)
 class StoryTiming:
     direct_actual: DurationMeasure
     descendant_actual: DurationMeasure
@@ -102,6 +143,7 @@ class StoryTiming:
     implementation_age: DurationMeasure
     contributions: tuple[WorkContribution, ...]
     calibration: Calibration
+    clock: ClockTiming
 
 
 def _millis(stamp: datetime) -> int:
@@ -408,6 +450,7 @@ def _owner_wait(rows: list[TimingObservation], as_of: datetime) -> _Wait:
 @dataclass
 class _Work:
     spans: list[Span] = field(default_factory=list)
+    engagement: list[tuple[TimingScope, Span]] = field(default_factory=list)
     contributions: dict[TimingScope, int] = field(
         default_factory=lambda: defaultdict(int)
     )
@@ -417,7 +460,9 @@ class _Work:
 
     def add(self, span: Span, scopes: Iterable[TimingScope]) -> None:
         self.spans.append(span)
-        self.contributions[_agreed_scope(scopes)] += span[1] - span[0]
+        scope = _agreed_scope(scopes)
+        self.engagement.append((scope, span))
+        self.contributions[scope] += span[1] - span[0]
 
 
 def _may_overlap(row: TimingObservation, span: Span, cutoff: int) -> bool:
@@ -516,7 +561,7 @@ def _working(rows: list[TimingObservation], wait: _Wait, as_of: datetime) -> _Wo
     for row in rows:
         if row.kind in {"agent-turn", "tool"}:
             actors[row.scope.actor_key].append(row)
-        elif row.kind == "idle":
+        elif row.kind in {"idle", "blocked-wait"}:
             span = _bounded(row, _millis(as_of))
             if span is not None:
                 exclusions[row.scope.actor_key].append((row.scope, span, (row,)))
@@ -527,6 +572,326 @@ def _working(rows: list[TimingObservation], wait: _Wait, as_of: datetime) -> _Wo
     if not work.measured:
         work.evidence.reasons.add("missing-work-evidence")
     return work
+
+
+def _assignment_boundary(
+    row: TimingObservation, cutoff: int, *, release: bool
+) -> int | None:
+    expected, opposite = (
+        (row.end_ms, row.start_ms) if release else (row.start_ms, row.end_ms)
+    )
+    if (
+        opposite is None
+        and expected is not None
+        and row.coverage != "unknown"
+        and expected <= cutoff
+    ):
+        return expected
+    return None
+
+
+def _assignment_windows(
+    rows: Sequence[TimingObservation], as_of: datetime, evidence: _Evidence
+) -> tuple[AssignmentWindow, ...]:
+    groups = defaultdict(list)
+    for row in rows:
+        if row.kind in CLOCK_BOUNDARIES:
+            groups[row.scope.actor_key, row.turn].append(row)
+            evidence.observe(row, as_of)
+    windows = []
+    cutoff = _millis(as_of)
+    for (_, identity), marks in groups.items():
+        starts = {
+            (row.kind, _assignment_boundary(row, cutoff, release=False))
+            for row in marks
+            if row.kind != "clock-release"
+        }
+        releases = {
+            _assignment_boundary(row, cutoff, release=True)
+            for row in marks
+            if row.kind == "clock-release"
+        }
+        scopes = {row.scope for row in marks}
+        scope = _agreed_scope(scopes)
+        opened_by, start = next(iter(starts)) if len(starts) == 1 else (None, None)
+        end = next(iter(releases)) if len(releases) == 1 else None
+        if (
+            identity is None
+            or len(scopes) != 1
+            or start is None
+            or end is None
+            or end < start
+        ):
+            evidence.reasons.add("unresolved-assignment")
+            end = None
+        windows.append(
+            AssignmentWindow(scope, identity or "unknown", opened_by, start, end)
+        )
+    return tuple(
+        sorted(
+            windows,
+            key=lambda row: (
+                row.start_ms is None,
+                row.start_ms or 0,
+                _scope_order(row.scope),
+                row.identity,
+            ),
+        )
+    )
+
+
+def _clock_waits(
+    rows: Sequence[TimingObservation],
+    owner_wait: _Wait,
+    as_of: datetime,
+    evidence: _Evidence,
+) -> tuple[ClockWait, ...]:
+    waits = []
+    evidence.absorb(owner_wait.evidence)
+    evidence.reasons.discard("missing-owner-wait-evidence")
+    cutoff = _millis(as_of)
+    for scope, (start, end), observations in owner_wait.exclusions:
+        complete = all(
+            row.coverage == "complete" and row.kind != "pending-wait"
+            for row in observations
+        )
+        pending = any(row.kind == "pending-wait" for row in observations)
+        waits.append(
+            ClockWait(
+                scope,
+                "user",
+                start,
+                None if pending else end,
+                "complete" if complete else "partial",
+            )
+        )
+    for row in owner_wait.uncertain:
+        if row.kind == "owner-request":
+            waits.append(
+                ClockWait(row.scope, "user", _boundary(row, cutoff), None, "partial")
+            )
+        elif row.kind == "owner-response":
+            waits.append(
+                ClockWait(row.scope, "user", None, _boundary(row, cutoff), "partial")
+            )
+    for row in rows:
+        if row.kind in {"idle", "blocked-wait"}:
+            evidence.observe(row, as_of)
+            span = _bounded(row, cutoff)
+            start, end = span if span is not None else (row.start_ms, row.end_ms)
+            waits.append(
+                ClockWait(
+                    row.scope, row.wait_reason or "other", start, end, row.coverage
+                )
+            )
+    return tuple(
+        sorted(
+            set(waits),
+            key=lambda row: (
+                row.start_ms is None,
+                row.start_ms or 0,
+                row.end_ms is None,
+                row.end_ms or 0,
+                _scope_order(row.scope),
+                row.reason,
+                row.coverage,
+            ),
+        )
+    )
+
+
+def _clock_partition(
+    windows: Sequence[AssignmentWindow],
+    engagement: Sequence[tuple[TimingScope, Span]],
+    waits: Sequence[ClockWait],
+    evidence: _Evidence,
+) -> tuple[int, int, int, dict[tuple[str, ...], int], int]:
+    changes = defaultdict(list)
+    by_actor = defaultdict(list)
+
+    def add(actor, span, state, reason=None):
+        if span[0] != span[1]:
+            changes[span[0]].append((actor, state, reason, 1))
+            changes[span[1]].append((actor, state, reason, -1))
+
+    closed = [window for window in windows if window.end_ms is not None]
+    earliest = min(window.start_ms for window in closed)
+    latest = max(window.end_ms for window in closed)
+    for window in windows:
+        actor = window.scope.actor_key
+        if window.end_ms is None:
+            start = (
+                earliest if window.start_ms is None else max(earliest, window.start_ms)
+            )
+            if start < latest:
+                add(actor, (start, latest), "unconfirmed")
+            continue
+        span = window.start_ms, window.end_ms
+        if any(_intersects(span, previous) for _, previous in by_actor[actor]):
+            evidence.reasons.add("overlapping-assignments")
+        by_actor[actor].append((window.scope, span))
+        add(actor, span, "assignment")
+
+    classified_waits = (
+        (wait.scope, (wait.start_ms, wait.end_ms), wait.reason)
+        for wait in waits
+        if wait.coverage == "complete"
+        and wait.start_ms is not None
+        and wait.end_ms is not None
+    )
+    for scope, span, reason in chain(
+        ((scope, span, None) for scope, span in engagement), classified_waits
+    ):
+        actor = scope.actor_key
+        clipped = _union(
+            (max(span[0], window[0]), min(span[1], window[1]))
+            for assignment, window in by_actor[actor]
+            if _intersects(span, window)
+            and _exclusion_matches(assignment, scope) is True
+        )
+        if _total(clipped) != span[1] - span[0]:
+            evidence.reasons.add("activity-outside-assignment")
+        for interval in clipped:
+            add(actor, interval, "work" if reason is None else "wait", reason)
+
+    assigned, working, unconfirmed = Counter(), Counter(), Counter()
+    states = {"assignment": assigned, "work": working, "unconfirmed": unconfirmed}
+    waiting = defaultdict(Counter)
+    clock = engaged = effort = unclassified = 0
+    idle = defaultdict(int)
+    previous = None
+    for point, deltas in sorted(changes.items()):
+        if assigned:
+            duration = point - previous
+            clock += duration
+            if working:
+                engaged += duration
+                effort += duration * len(working)
+            elif not unconfirmed and assigned.keys() <= waiting.keys():
+                reasons = tuple(
+                    sorted(
+                        {reason for reasons in waiting.values() for reason in reasons}
+                    )
+                )
+                idle[reasons] += duration
+            else:
+                unclassified += duration
+        for actor, state, reason, delta in deltas:
+            counts = states.get(state)
+            if counts is None:
+                counts = waiting[actor]
+                counts[reason] += delta
+                if not counts[reason]:
+                    del counts[reason]
+                if not counts:
+                    del waiting[actor]
+            else:
+                counts[actor] += delta
+                if not counts[actor]:
+                    del counts[actor]
+        previous = point
+    return clock, engaged, effort, dict(sorted(idle.items())), unclassified
+
+
+def _delivery_elapsed(
+    rows: Sequence[TimingObservation],
+    events: Sequence[Event],
+    closed: Sequence[AssignmentWindow],
+    first: int,
+    last: int,
+    as_of: datetime,
+    evidence: _Evidence,
+) -> int | None:
+    final_scopes = {
+        (window.scope.project, window.scope.attempt): window.start_ms
+        for window in sorted(closed, key=lambda item: item.start_ms)
+        if window.end_ms == last
+    }
+    deliveries = set()
+    cutoff = _millis(as_of)
+    for row in rows:
+        scope = row.scope.project, row.scope.attempt
+        start = final_scopes.get(scope)
+        if (
+            row.kind != "workflow-delivered"
+            or start is None
+            or row.coverage != "complete"
+        ):
+            continue
+        when = _boundary(row, cutoff)
+        if when is not None and start <= when:
+            deliveries.add(when)
+            evidence.observe(row, as_of)
+    for event in events:
+        if event.kind != "core.delivery.verified" or event.version != 1:
+            continue
+        attempt = event.data.get("attempt")
+        bounds = [
+            start for (project, key), start in final_scopes.items() if key == attempt
+        ]
+        when = _millis(event.timestamp)
+        if (
+            isinstance(attempt, str)
+            and len(bounds) == 1
+            and bounds[0] <= when <= cutoff
+            and isinstance(event.data.get("proof_refs"), list)
+            and event.data["proof_refs"]
+        ):
+            deliveries.add(when)
+            evidence.event(event, "workflow-delivery-verified")
+    if len(deliveries) > 1:
+        evidence.reasons.add("conflicting-clock-delivery-boundaries")
+    return next(iter(deliveries)) - first if len(deliveries) == 1 else None
+
+
+def _clock(
+    rows: Sequence[TimingObservation],
+    work: _Work,
+    wait: _Wait,
+    events: Sequence[Event],
+    as_of: datetime,
+    gaps: _Evidence,
+) -> ClockTiming:
+    evidence = _Evidence()
+    windows = _assignment_windows(rows, as_of, evidence)
+    if not windows:
+        return ClockTiming()
+    evidence.absorb(gaps)
+    waits = _clock_waits(rows, wait, as_of, evidence)
+    closed = tuple(window for window in windows if window.end_ms is not None)
+    if not closed:
+        return ClockTiming(
+            windows=windows, waits=waits, evidence=evidence.measure(None)
+        )
+
+    evidence.absorb(work.evidence)
+    # All-wait coverage can prove zero work even when no turn receipt exists.
+    evidence.reasons.discard("missing-work-evidence")
+    clock, engaged, effort, idle, unclassified = _clock_partition(
+        windows, work.engagement, waits, evidence
+    )
+    if unclassified:
+        evidence.reasons.add("unclassified-clock-time")
+    first = min(window.start_ms for window in closed)
+    last = max(window.end_ms for window in closed)
+    envelope = last - first if len(closed) == len(windows) else None
+    delivery = (
+        _delivery_elapsed(rows, events, closed, first, last, as_of, evidence)
+        if envelope is not None
+        else None
+    )
+    return ClockTiming(
+        clock_ms=clock,
+        engaged_ms=engaged,
+        effort_ms=effort,
+        idle_by_reason_ms=idle,
+        unclassified_ms=unclassified,
+        assignment_elapsed_ms=envelope,
+        delivery_elapsed_ms=delivery,
+        windows=windows,
+        waits=waits,
+        evidence=evidence.measure(clock),
+    )
 
 
 @dataclass(frozen=True)
@@ -848,6 +1213,7 @@ class _Direct:
     work: _Work
     wait: _Wait
     workflow: _Workflow
+    clock: ClockTiming
 
 
 def _usage_sources(tree: PlanningTree) -> set[str]:
@@ -906,7 +1272,7 @@ def _gap_evidence(
             targets = (work,)
         elif kind in _WAIT_KINDS:
             targets = (wait,)
-        elif kind in _WORKFLOW_KINDS:
+        elif kind in _WORKFLOW_KINDS | CLOCK_BOUNDARIES:
             targets = (workflow,)
         elif kind is None or kind == "missing":
             targets = (work, wait, workflow)
@@ -985,7 +1351,10 @@ def project_timing(tree: PlanningTree, facts: TimingFacts) -> dict[int, StoryTim
         wait.evidence.absorb(wait_gaps[story])
         work.evidence.absorb(work_gaps[story])
         workflow = _workflow(story, rows, events[story], tree, workflow_gaps[story])
-        direct[story] = _Direct(work, wait, workflow)
+        clock = _clock(
+            rows, work, wait, events[story], tree.as_of, workflow_gaps[story]
+        )
+        direct[story] = _Direct(work, wait, workflow, clock)
 
     results = {}
     for story, row in direct.items():
@@ -1024,6 +1393,7 @@ def project_timing(tree: PlanningTree, facts: TimingFacts) -> dict[int, StoryTim
             all_phase_age=row.workflow.all_phase_age,
             implementation_age=row.workflow.implementation_age,
             contributions=contributions,
+            clock=row.clock,
             calibration=_calibration(
                 story,
                 tree,

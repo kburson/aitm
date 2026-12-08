@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 
 from .evidence import (
+    CLOCK_BOUNDARIES,
     LEGACY_PATH,
     LEGACY_SHA256,
     TIMING_SCHEMA,
@@ -18,7 +19,7 @@ from .evidence import (
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MILLISECOND = timedelta(milliseconds=1)
-_BOUNDARY_KINDS = {
+_BOUNDARY_KINDS = CLOCK_BOUNDARIES | {
     "owner-request",
     "owner-response",
     "workflow-start",
@@ -66,6 +67,7 @@ class TimingObservation:
     basis: str
     missing_reason: str | None
     sources: tuple[TimingSource, ...]
+    wait_reason: str | None = None
 
     @property
     def recorded_at(self) -> datetime | None:
@@ -171,6 +173,7 @@ def _v1(receipt: Receipt, story_path: str) -> list[TimingObservation]:
                         else None,
                     ),
                 ),
+                wait_reason=row.get("wait_reason"),
             )
         )
     return result

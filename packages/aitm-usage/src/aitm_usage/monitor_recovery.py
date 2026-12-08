@@ -1,6 +1,5 @@
 """Private write-ahead evidence for report and export publication."""
 
-import os
 import re
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -10,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from ._monitor_journal_store import _STORE as _JOURNAL_STORE
+from .host_fs import private_filesystem as _filesystem
 from .ledger import LedgerError, _physical_ancestry, _pin_directory, _PinnedPath
 from .monitor_journal import PublicationCandidate, RoutingJournal, _CandidateBasis
 from .monitor_registry import _ServiceEvidence
@@ -169,7 +169,8 @@ def _intent_matches(
 
 
 def _confirm_readback(directory: _PinnedPath) -> None:
-    os.fsync(directory.fd)
+    selected = _filesystem if directory.filesystem is None else directory.filesystem
+    selected.sync(directory.fd)
     directory.check()
 
 
@@ -180,8 +181,11 @@ def _seal(record: _Record, evidence: _ServiceEvidence) -> SourceRef:
 
 
 def _records(directory: _PinnedPath, evidence: _ServiceEvidence) -> Iterator[_Envelope]:
+    selected = _filesystem if directory.filesystem is None else directory.filesystem
     names = [
-        name for name in os.listdir(directory.fd) if not name.startswith(".publishing-")
+        name
+        for name in selected.list_entries(directory.fd)
+        if not name.startswith(".publishing-")
     ]
     if not all(_ENTRY.fullmatch(name) for name in names):
         raise LedgerError(_HELD)

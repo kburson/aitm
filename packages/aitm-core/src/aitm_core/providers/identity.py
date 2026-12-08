@@ -224,10 +224,7 @@ class IdentityAuthority:
 
     def _state(self, view: _View, key: str) -> _State:
         root = reservation_root(key)
-        names = self.repo._git(
-            "ls-tree", "-r", "--name-only", "-z", view.snapshot.tree, root
-        )
-        paths = tuple(part.decode() for part in names.split(b"\0") if part)
+        paths = self.repo.scoped_tree_path_names(view.snapshot.tree, root)
         blobs = self.repo.read_blobs(view.snapshot.tree, paths)
         reservation = None
         claims = {}
@@ -292,7 +289,7 @@ class IdentityAuthority:
             raise IdentityConflict(
                 "Graduation requires a prepared source and delivery target."
             )
-        self.repo._git("check-ref-format", intent.delivery_target.ref)
+        self.repo.validate_ref_name(intent.delivery_target.ref)
         if isinstance(source, DraftSource):
             folder = str(PurePosixPath(source.entity.document).parent)
             original = self.repo.read_tree(source.snapshot.commit)
@@ -493,12 +490,10 @@ class IdentityAuthority:
         self, reservation: IdentityReservation, claim: DispatchClaim
     ) -> IssuedRecord | None:
         reference = self._observation_ref(reservation, claim)
-        observed = self.repo._run("rev-parse", "--verify", "--quiet", reference)
-        if observed.returncode == 1:
+        oid = self.repo.resolve_retained_ref(reference)
+        if oid is None:
             return None
-        if observed.returncode:
-            raise GitCommandError("rev-parse", observed.stderr)
-        raw = self.repo._git("cat-file", "blob", observed.stdout.decode().strip())
+        raw = self.repo.read_blob_object(oid)
         record = IssuedRecord.model_validate_json(raw)
         if (
             record.claim != claim.token
@@ -519,15 +514,13 @@ class IdentityAuthority:
         record = IssuedRecord(claim=claim.token, result=result)
         retained = self._retained_observation(reservation, claim)
         if retained is None:
-            oid = self.repo._git(
-                "hash-object", "-w", "--stdin", data=record.model_dump_json().encode()
-            )
+            oid = self.repo.write_blob(record.model_dump_json().encode())
             reference = self._observation_ref(reservation, claim)
             created = self.repo._run(
                 "update-ref",
                 "--no-deref",
                 reference,
-                oid.decode().strip(),
+                oid,
                 "0" * self.repo.oid_length,
             )
             if created.returncode:

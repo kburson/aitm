@@ -1,6 +1,5 @@
 """Import only generation-bound authored data through Core's normal store service."""
 
-import os
 from dataclasses import dataclass, replace
 from json import loads
 from pathlib import Path, PurePosixPath
@@ -42,10 +41,7 @@ from aitm_core.store.reconcile import Resolution, reconcile
 from aitm_core.store.workspace import (
     BindingConflict,
     Workspace,
-    _materialize,
-    _parent,
     digest,
-    read_workspace,
 )
 
 CATEGORIES = {("workspace-sync", 1): OperationCategory.AUTHORED_SYNC}
@@ -125,31 +121,11 @@ def _diagnostics(
         prefix = str(PurePosixPath(binding.scope.document).parent)
     known = {entry.path for entry in binding.paths}
 
-    def visit(directory: int, relative: str):
-        with os.scandir(directory) as entries:
-            children = sorted(
-                (entry.name, entry.is_dir(follow_symlinks=False)) for entry in entries
-            )
-        for name, is_directory in children:
-            path = f"{relative}/{name}"
-            if is_directory:
-                child = os.open(
-                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory
-                )
-                try:
-                    yield from visit(child, path)
-                finally:
-                    os.close(child)
-            elif path not in known:
-                yield path
-
-    try:
-        with _parent(root, f"{prefix}/.aitm-scan") as (directory, _):
-            others = tuple(visit(directory, prefix))
-    except FileNotFoundError:
-        return ()
-    except OSError as error:
-        raise BindingConflict("Cannot inspect the contained authored scope.") from error
+    others = tuple(
+        path
+        for path in workspace.filesystem.list_files(root, prefix)
+        if path not in known
+    )
     valid = []
     evidence = []
     for path in others:
@@ -166,7 +142,7 @@ def _diagnostics(
     committed = workspace.repo.read_blobs(current.tree, others)
     for path in others:
         try:
-            actual = read_workspace(root, path)
+            actual = workspace.filesystem.read(root, path)
         except BindingConflict:
             actual = object()
         if actual != committed[path]:
@@ -181,12 +157,12 @@ def _recovery(
     identity: str,
 ) -> Path:
     root = workspace.state / "sync-recovery" / binding.identity / identity
-    root.mkdir(parents=True, exist_ok=False)
+    workspace.sync_receipts.create_directory(root)
     manifest = {}
     for path, (local, shared) in versions.items():
         for label, data in (("local", local), ("shared", shared)):
             if data is not None:
-                _materialize(root, f"{label}/{path}", data)
+                workspace.filesystem.materialize(root, f"{label}/{path}", data)
         manifest[path] = {"local": digest(local), "shared": digest(shared)}
     _atomic_write(
         root / "receipt.json",
@@ -195,6 +171,7 @@ def _recovery(
             "generation": binding.generation,
             "paths": manifest,
         },
+        filesystem=workspace.sync_receipts,
     )
     return root
 
@@ -282,7 +259,8 @@ def _pin(workspace: Workspace, binding: Binding, paths: Iterable[str]) -> Bindin
             update={"digest": digest(data[item.path]), "revision": current.revision}
         )
         if item.path in paths
-        and read_workspace(Path(binding.worktree), item.path) == data[item.path]
+        and workspace.filesystem.read(Path(binding.worktree), item.path)
+        == data[item.path]
         else item
         for item in binding.paths
     )
@@ -361,9 +339,11 @@ def _retry_pending(
     workspace: Workspace, binding: Binding, ports: ServicePorts
 ) -> SyncResult | None:
     pending = _receipt(workspace, binding)
-    if not pending.exists():
+    try:
+        content = workspace.sync_receipts.read(pending)
+    except FileNotFoundError:
         return None
-    data = loads(pending.read_bytes())
+    data = loads(content)
     identity = data["operation"]
     publisher = Publisher(workspace.installation, _ports(binding, ports), CATEGORIES)
     operation = publisher.request(identity)
@@ -378,7 +358,9 @@ def _retry_pending(
             "recovery"
         ):
             _atomic_write(
-                pending, {"operation": identity, "recovery": result.recovery_ref}
+                pending,
+                {"operation": identity, "recovery": result.recovery_ref},
+                filesystem=workspace.sync_receipts,
             )
         return SyncResult(
             CommandResult(
@@ -396,7 +378,7 @@ def _retry_pending(
     updated = _pin(
         workspace, binding, (write.path for write in operation.change.writes)
     )
-    pending.unlink()
+    workspace.sync_receipts.remove(pending)
     return SyncResult(
         CommandResult(
             operation_id=identity,
@@ -504,7 +486,7 @@ def _sync(
     conflicts = {}
     writes = {}
     for path in paths:
-        local = read_workspace(root, path)
+        local = workspace.filesystem.read(root, path)
         if path in selected.deletions and local is not None:
             return SyncResult(
                 CommandResult(
@@ -580,6 +562,7 @@ def _sync(
         _atomic_write(
             _receipt(workspace, binding),
             {"operation": identity, "recovery": command.recovery},
+            filesystem=workspace.sync_receipts,
         )
         command = command.model_copy(
             update={"pending": (*command.pending, "publication")}
@@ -649,7 +632,7 @@ def _unbind(
             return outcome
         remaining = Path(binding.worktree)
         if any(
-            digest(read_workspace(remaining, item.path)) != item.digest
+            digest(workspace.filesystem.read(remaining, item.path)) != item.digest
             for item in outcome.binding.paths
         ):
             return replace(
@@ -742,7 +725,7 @@ def _reconcile_sync(
                 "Reconciliation requires the current verified shared tip."
             )
         if retained is None:
-            intent = loads(_receipt(workspace, binding).read_bytes())
+            intent = loads(workspace.sync_receipts.read(_receipt(workspace, binding)))
             reference = intent.get("recovery")
             if intent.get("operation") != original_id or not isinstance(reference, str):
                 raise BindingConflict(
@@ -750,15 +733,12 @@ def _reconcile_sync(
                 )
             if not reference.startswith("refs/aitm/recovery/"):
                 raise BindingConflict("The retained recovery ref is not recognized.")
-            retained = (
-                repo._git("show-ref", "--verify", "--hash", reference).strip().decode()
-            )
+            retained = repo.read_exact_ref(reference)
         kept = repo.read_tree(retained)
         published = repo.read_tree(frontier.valid_tip)
         retained_ref = publisher._recovery_ref(kept.revision)
         if (
-            repo._git("show-ref", "--verify", "--hash", retained_ref).strip().decode()
-            != kept.revision
+            repo.read_exact_ref(retained_ref) != kept.revision
             or publisher.record(kept, original) is None
         ):
             raise BindingConflict(
@@ -795,7 +775,7 @@ def _reconcile_sync(
             )
         writes = {}
         for path in sorted(paths):
-            content = read_workspace(Path(binding.worktree), path)
+            content = workspace.filesystem.read(Path(binding.worktree), path)
             if content is not None and path in selected.deletions:
                 raise BindingConflict(
                     f"Remove the workspace file before selecting its deletion at {path}."
@@ -826,9 +806,12 @@ def _reconcile_sync(
             _atomic_write(
                 _receipt(workspace, binding),
                 {"operation": identity, "recovery": outcome.command.recovery},
+                filesystem=workspace.sync_receipts,
             )
         else:
-            _receipt(workspace, binding).unlink(missing_ok=True)
+            workspace.sync_receipts.remove(
+                _receipt(workspace, binding), missing_ok=True
+            )
             binding = _pin(workspace, binding, paths)
         return SyncResult(
             outcome.command,

@@ -37,13 +37,18 @@ from aitm_core.services import (
     preflight_policy,
 )
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
 _RECORD = re.compile(r"review-([1-9][0-9]*)-[0-9a-f]{24}")
 
 
 def _mapping(source: Path) -> IdentityMapping:
+    return _mapping_from_bytes(STATE_FILESYSTEM.read(source))
+
+
+def _mapping_from_bytes(raw: bytes) -> IdentityMapping:
     try:
-        value = json.loads(source.read_bytes())
+        value = json.loads(raw)
         entries = tuple(
             IdentityBinding(
                 Participant(**item["participant"]),
@@ -72,7 +77,7 @@ def _mapping(source: Path) -> IdentityMapping:
 
 
 def _apply(command: str, arguments: argparse.Namespace, identity: str) -> CommandResult:
-    anchor = StoreAnchor.model_validate_json(arguments.anchor.read_bytes())
+    anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(arguments.anchor))
     repo = Repository(arguments.repository, anchor.planning_ref)
     installation = load_installation(repo, anchor, arguments.installation)
     prepared = preflight_policy(installation)
@@ -124,7 +129,7 @@ def _apply(command: str, arguments: argparse.Namespace, identity: str) -> Comman
                 arguments.story,
                 arguments.doc,
                 arguments.level,
-                document.read_bytes(),
+                STATE_FILESYSTEM.read(document),
             )
         )
         assert level.result is not None
@@ -135,7 +140,7 @@ def _apply(command: str, arguments: argparse.Namespace, identity: str) -> Comman
             raise ValueError("expected a live review capsule record ID")
         level = load_level(context, int(record[1]), arguments.record)
         if command == "turn":
-            result = record_turn(level, arguments.response.read_bytes())
+            result = record_turn(level, STATE_FILESYSTEM.read(arguments.response))
         else:
             policies = prepared.policy.config.review.documents
             policy = ReviewPolicy(policies.assurances, _mapping(arguments.identity_map))

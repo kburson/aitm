@@ -543,3 +543,70 @@ def test_handoff_rejects_wrong_project_time_and_conflicting_relink(tmp_path):
         store.handoff(replace(handoff, project_id=uuid4()))
     assert store.handoff(handoff) == Disposition.INSERTED
     assert store.handoff(replace(handoff, proof=ref("new"))) == Disposition.CONFLICTED
+
+
+def test_late_attribution_requires_an_explicit_story():
+    from aitm_usage.effort import Attribution
+
+    _, receipt = evidence("late")
+    with pytest.raises(ValueError, match="requires a story"):
+        Attribution(PROJECT, receipt.observation_id, 435, None, ref("authorization"))
+
+
+@pytest.mark.parametrize("invalid", ["kind", "clock"])
+def test_scope_marker_requires_a_typed_kind_and_timezone(invalid):
+    _, receipt = evidence("marker")
+    bound = marker(receipt, MarkerKind.START, 1000)
+    values = {"kind": "start"} if invalid == "kind" else {"at": datetime(2026, 12, 6)}
+    with pytest.raises(ValueError, match="timezone-aware start or end"):
+        replace(bound, **values)
+
+
+def test_handoff_requires_a_different_native_session():
+    _, first = evidence("predecessor")
+    _, second = evidence("successor")
+    assert first.turn.turn != second.turn.turn
+    with pytest.raises(ValueError, match="different native session"):
+        Handoff(PROJECT, first.turn, second.turn, ref("handoff"))
+
+
+@pytest.mark.parametrize(
+    "changes,message",
+    [
+        ({"revision": 0}, "positive receipt revision"),
+        ({"revision": 2}, "require a predecessor digest"),
+        ({"schema": "fixture-unknown"}, "Unsupported receipt schema"),
+        ({"schema": "aitm.effort.receipt/v2"}, "Expected native Grok usage fields"),
+        ({"observed_at": datetime(2026, 12, 6)}, "timezone-aware receipt times"),
+        ({"time_basis": TimeBasis.UNKNOWN}, "require a known basis"),
+        ({"ended_at": instant(0)}, "end precedes start"),
+    ],
+)
+def test_usage_receipt_rejects_contradictory_public_evidence(changes, message):
+    _, receipt = evidence("unverified")
+    with pytest.raises(ValueError, match=message):
+        replace(receipt, **changes)
+
+
+def test_v1_receipt_rejects_a_smuggled_native_price():
+    _, receipt = evidence("historical")
+    raw = json.loads(receipt.to_json())
+    raw["grok_cost_usd_ticks"] = 1
+    with pytest.raises(ValueError, match="Invalid allowlisted usage envelope"):
+        UsageReceipt.from_json(json.dumps(raw))
+
+
+def test_assignment_model_preserves_distinct_attempt_authority():
+    from aitm_usage.effort import ReviewBinding
+
+    enrollment, receipt = evidence("worker")
+    with pytest.raises(ValueError, match="positive backlog item number"):
+        replace(enrollment, story=False)
+    with pytest.raises(ValueError, match="Expected a review round"):
+        ReviewBinding(ref("review"), None)
+    with pytest.raises(ValueError, match="own parent"):
+        replace(enrollment, parent_attempt_id=enrollment.attempt_id)
+    with pytest.raises(ValueError, match="Only reviewer attempts"):
+        replace(enrollment, review=ReviewBinding(ref("review"), 1))
+    with pytest.raises(ValueError, match="Invalid harness metadata"):
+        replace(receipt.turn, provider="unexpected provider")

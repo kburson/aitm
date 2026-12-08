@@ -5,6 +5,7 @@ from decimal import Decimal, localcontext
 from hashlib import sha256
 from importlib.resources import files
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
@@ -52,8 +53,14 @@ def _grok_usage(**token_changes):
     )
 
 
-def test_grok_rate_classes_do_not_use_claude_defaults():
+def test_grok_rate_classes_do_not_use_claude_defaults(monkeypatch):
+    selected = Mock(wraps=pricing._rate_resources)
+    monkeypatch.setattr(pricing, "_rate_resources", selected)
+    with pytest.raises(ValueError):
+        pricing.load_monitor_rate_card("2026-02-30")
+    selected.read.assert_not_called()
     card = _monitor_card()
+    selected.read.assert_called_once_with("2026-11-10", monitor=True)
     (entry,) = card.entries
     assert (entry.uncached_input, entry.cache_read, entry.output) == (
         Decimal("2.00"),

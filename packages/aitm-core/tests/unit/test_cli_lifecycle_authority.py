@@ -1,0 +1,199 @@
+"""Qualify lifecycle command routing and source fences before state changes."""
+
+from contextlib import nullcontext
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+
+from aitm_core import splitting
+from aitm_core.cli import lifecycle
+from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
+from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+from aitm_core.services import ServicePorts
+
+
+@pytest.fixture
+def qualified_lifecycle(monkeypatch):
+    source = SourceSnapshot(commit="1" * 40, tree="2" * 40)
+    lease = SimpleNamespace(
+        purpose=BindingPurpose.PLANNING,
+        source=source,
+        branch="refs/heads/work",
+        attempt="attempt",
+    )
+    repo = SimpleNamespace(
+        try_read_exact_ref=lambda _: source.commit,
+        commit_tree_oid=lambda _: source.tree,
+    )
+    workspace = SimpleNamespace(repo=repo, lock=nullcontext, require=lambda *_: lease)
+    installation = SimpleNamespace(store=object())
+    digest = "a" * 64
+    selected_policy = SimpleNamespace(
+        revision="current-policy",
+        source=SimpleNamespace(digest=digest),
+        workflow=SimpleNamespace(digest=digest),
+        config=SimpleNamespace(
+            limits=SimpleNamespace(leaf_agent_hours=1),
+            enforcement=SimpleNamespace(mode="strict"),
+        ),
+    )
+    prepared = SimpleNamespace(
+        outcome=LocalOutcome.COMPLETED,
+        policy=selected_policy,
+        publication=PublicationOutcome.VERIFIED,
+        evidence=(),
+        views=SimpleNamespace(planning=SimpleNamespace(observed_commit="planning-tip")),
+    )
+    profile = SimpleNamespace(
+        source=SimpleNamespace(digest=digest),
+        recovery=SimpleNamespace(design_rework="design"),
+    )
+    monkeypatch.setattr(lifecycle, "Repository", lambda *_: repo)
+    monkeypatch.setattr(
+        lifecycle, "_active_installation", lambda _: (installation, None)
+    )
+    monkeypatch.setattr(lifecycle, "Workspace", lambda _: workspace)
+    monkeypatch.setattr(lifecycle, "preflight_policy", lambda _, *, ports: prepared)
+    monkeypatch.setattr(lifecycle, "load_profile", lambda _: profile)
+    monkeypatch.setattr(lifecycle, "load_extensions", lambda *_, **__: object())
+    monkeypatch.setattr(
+        lifecycle,
+        "backend",
+        lambda *_, **__: SimpleNamespace(read_tree=lambda rev: rev),
+    )
+    monkeypatch.setattr(
+        lifecycle, "mutate", lambda *_, **__: pytest.fail("unqualified mutation")
+    )
+    args = ("42", "--binding", "binding", "--generation", "1", "--session", "session")
+    return workspace, lease, prepared, args
+
+
+@pytest.mark.parametrize(
+    ("case", "route", "arguments", "outcome", "reason"),
+    [
+        (
+            "wrong purpose",
+            "promote",
+            (),
+            LocalOutcome.CONFLICT,
+            "planning or implementation binding",
+        ),
+        (
+            "preflight refused",
+            "promote",
+            (),
+            LocalOutcome.UNAVAILABLE,
+            "authority unavailable",
+        ),
+        (
+            "split implementation",
+            "split",
+            ("--scope-file", "scope.md", "--reason", "split"),
+            LocalOutcome.CONFLICT,
+            "binding is required for split",
+        ),
+        (
+            "rework implementation",
+            "demote",
+            ("--target", "design"),
+            LocalOutcome.CONFLICT,
+            "required for Design rework",
+        ),
+    ],
+)
+def test_lifecycle_route_requires_current_authority_for_requested_action(
+    qualified_lifecycle, case, route, arguments, outcome, reason
+):
+    _, lease, prepared, args = qualified_lifecycle
+    if case == "wrong purpose":
+        lease.purpose = BindingPurpose.EVIDENCE
+    elif case == "preflight refused":
+        prepared.outcome = LocalOutcome.UNAVAILABLE
+        prepared.evidence = (reason,)
+    else:
+        lease.purpose = BindingPurpose.IMPLEMENTATION
+    result = lifecycle.handle((route,), (*args, *arguments))
+    assert result.local == outcome
+    assert reason in result.evidence[0]
+
+
+@pytest.mark.parametrize(
+    ("case", "outcome", "reason"),
+    [
+        ("policy drift", LocalOutcome.UNAVAILABLE, "policy_refresh"),
+        ("binding changed", LocalOutcome.CONFLICT, "binding changed before mutation"),
+        ("missing source", LocalOutcome.CONFLICT, "source changed before mutation"),
+        ("source moved", LocalOutcome.CONFLICT, "source changed before mutation"),
+        ("current source", LocalOutcome.COMPLETED, "recorded"),
+    ],
+)
+def test_lifecycle_mutation_rechecks_source_and_limits_registered_write_grant(
+    qualified_lifecycle, case, outcome, reason, monkeypatch
+):
+    workspace, lease, prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    expected = CommandResult(
+        operation_id="recorded", local=LocalOutcome.COMPLETED, evidence=("recorded",)
+    )
+    change = object()
+
+    def run(request):
+        assert request.story == 42 and request.direction == "forward"
+        assert request.latest_snapshot() == "planning-tip"
+        if case == "policy drift":
+            prepared.views.planning.observed_commit = None
+            request.latest_snapshot()
+        if case == "binding changed":
+            workspace.require = lambda *_: SimpleNamespace(
+                **(vars(lease) | {"attempt": "other"})
+            )
+        elif case == "source moved":
+            workspace.repo.try_read_exact_ref = lambda _: "3" * 40
+        elif case == "missing source":
+            lease.branch = None
+        operation = SimpleNamespace(
+            guards=(
+                SimpleNamespace(
+                    guard=lifecycle.HOSTED_DELIVERY.binding_guard,
+                    ok=True,
+                    source_commits=None,
+                    candidate_admission=None,
+                ),
+            ),
+            change=change,
+            owner=request.owner,
+        )
+        return request.transact(operation, "planning-tip")
+
+    def mutate(installation, operation, snapshot, *, ports):
+        assert snapshot == "planning-tip"
+        assert ports.write_authorization(operation.owner, change).allowed
+        assert not ports.write_authorization(operation.owner, object()).allowed
+        return SimpleNamespace(command=expected)
+
+    monkeypatch.setattr(lifecycle, "transition", run)
+    if case == "current source":
+        monkeypatch.setattr(lifecycle, "mutate", mutate)
+    result = lifecycle.handle(("promote",), args)
+    assert result.local == outcome
+    assert reason in result.evidence[0]
+
+
+def test_design_rework_routes_through_specialized_planning_operation(
+    qualified_lifecycle, monkeypatch
+):
+    _, _, _, args = qualified_lifecycle
+    selected = CommandResult(operation_id="design-rework", local=LocalOutcome.COMPLETED)
+    ports = replace(ServicePorts(), attempt_preflight=None)
+
+    def rework(request):
+        assert request.story == 42 and request.target == "design"
+        assert request.direction == "rework"
+        return SimpleNamespace(command=selected)
+
+    monkeypatch.setattr(splitting, "rework_design", rework)
+    assert (
+        lifecycle.handle(("demote",), (*args, "--target", "design"), ports=ports)
+        == selected
+    )

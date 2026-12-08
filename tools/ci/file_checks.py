@@ -5,16 +5,21 @@ import codecs
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from typing import Protocol
 
 from aitm_usage.pricing import RateCard
 from aitm_usage.qualification import decode_activation_receipt
+from file_check_filesystem import FileCheckFilesystem
+from path_map import TrustedGit
 from python_gate import _policy_error
 from verify_pr import decode_json
+
+_FILESYSTEM = FileCheckFilesystem()
 
 FILE_TOOLS = Path("tools/ci/file-lint")
 TOOL_MANIFEST = FILE_TOOLS / "package.json"
@@ -32,26 +37,31 @@ DEPENDENCY_FIELDS = (
 )
 
 
-def tracked_files(root):
-    location = subprocess.run(
-        ["git", "rev-parse", "--is-inside-work-tree", "--show-prefix"],
-        cwd=root,
-        check=True,
-        stdout=subprocess.PIPE,
-    )
-    if location.stdout != b"true\n\n":
-        raise ValueError("--root must be the Git repository root")
-    result = subprocess.run(
-        ["git", "ls-files", "-z", "--cached"],
-        cwd=root,
-        check=True,
-        stdout=subprocess.PIPE,
-    )
-    return [Path(os.fsdecode(name)) for name in result.stdout.split(b"\0") if name]
+class FileCheckInputs(Protocol):
+    def inventory(self) -> Sequence[Path]: ...
+
+    def require_regular(self, path: Path) -> None: ...
+
+    def read_tracked(self, path: Path) -> bytes: ...
 
 
-def read_json(root, path):
-    raw = (root / path).read_bytes()
+class TrackedCheckout:
+    def __init__(self, root: Path):
+        self.root = root
+
+    def inventory(self) -> list[Path]:
+        return [
+            Path(os.fsdecode(name)) for name in TrustedGit(self.root).tracked_paths()
+        ]
+
+    def require_regular(self, path: Path) -> None:
+        _FILESYSTEM.require_regular(self.root, path)
+
+    def read_tracked(self, path: Path) -> bytes:
+        return _FILESYSTEM.read_regular(self.root, path)
+
+
+def read_json(raw: bytes, path: Path):
     # Decode explicitly so the evidence parser cannot auto-detect UTF-16 or UTF-32.
     try:
         document = decode_json(raw.decode("utf-8"))
@@ -100,50 +110,86 @@ def typescript_manifest(path, document):
     return False
 
 
-def lint(root, tool, command, files):
-    if not files:
-        return []
-    try:
-        subprocess.run(
-            [*command, *files],
-            cwd=root,
-            check=True,
-        )
-    except subprocess.CalledProcessError as exc:
-        return [f"{tool} exited {exc.returncode}"]
-    except OSError as exc:
-        return [f"could not run {tool}: {exc}"]
-    return []
+@dataclass(frozen=True)
+class LinterFailure:
+    tool: str
+    exit_code: int | None = None
+    error: str | None = None
+    during_preparation: bool = False
+
+    def __str__(self) -> str:
+        if self.exit_code is not None:
+            return f"{self.tool} exited {self.exit_code}"
+        if self.during_preparation:
+            return f"could not prepare tracked Markdown: {self.error}"
+        return f"could not run {self.tool}: {self.error}"
 
 
-def lint_markdown(root, executable, files):
-    if not files:
-        return []
-    try:
-        # The CLI discovers local and nested configs even with --config.
-        with TemporaryDirectory(prefix="aitm-markdown-") as directory:
-            workspace = Path(directory)
-            for path in files:
-                copied = workspace / path
-                copied.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(root / path, copied)
-            return lint(
-                workspace,
-                "markdownlint",
-                [
-                    executable,
-                    "--no-globs",
-                    "--config",
-                    root / FILE_TOOLS / ".markdownlint-cli2.yaml",
-                ],
-                [f":{path}" for path in files],
+class FileLinters(Protocol):
+    def markdown(self, files: Sequence[Path]) -> LinterFailure | None: ...
+
+    def yaml(self, files: Sequence[Path]) -> LinterFailure | None: ...
+
+
+class LinterCli:
+    """Invoke the selected executables with the repository's pinned configurations."""
+
+    def __init__(self, root: Path, markdown: Path, yaml: Path):
+        self.root = root
+        self.markdown_executable = markdown
+        self.yaml_executable = yaml
+
+    def _run(
+        self, root: Path, tool: str, command: Sequence[str | Path]
+    ) -> LinterFailure | None:
+        try:
+            # Stream the tool's diagnostics directly to the invoking terminal.
+            result = subprocess.run(command, cwd=root, check=False)
+        except OSError as exc:
+            return LinterFailure(tool, error=str(exc))
+        if result.returncode:
+            return LinterFailure(tool, exit_code=result.returncode)
+        return None
+
+    def markdown(self, files: Sequence[Path]) -> LinterFailure | None:
+        if not files:
+            return None
+        try:
+            # The CLI discovers local and nested configs even with --config.
+            with _FILESYSTEM.markdown_workspace(self.root, files) as workspace:
+                return self._run(
+                    workspace,
+                    "markdownlint",
+                    [
+                        self.markdown_executable,
+                        "--no-globs",
+                        "--config",
+                        self.root / FILE_TOOLS / ".markdownlint-cli2.yaml",
+                        *(f":{path}" for path in files),
+                    ],
+                )
+        except OSError as exc:
+            return LinterFailure(
+                "markdownlint", error=str(exc), during_preparation=True
             )
-    except OSError as exc:
-        return [f"could not prepare tracked Markdown: {exc}"]
+
+    def yaml(self, files: Sequence[Path]) -> LinterFailure | None:
+        if not files:
+            return None
+        return self._run(
+            self.root,
+            "yamllint",
+            [
+                self.yaml_executable,
+                "--strict",
+                "--config-file",
+                FILE_TOOLS / "yamllint.yaml",
+                *(f"./{path}" for path in files),
+            ],
+        )
 
 
-def yaml_lint_disabled(path):
-    raw = path.read_bytes()
+def yaml_lint_disabled(raw: bytes) -> bool:
     # Match yamllint's YAML encodings, including wide ASCII headers without a BOM.
     if raw.startswith((codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE)):
         encoding = "utf-32"
@@ -163,9 +209,9 @@ def yaml_lint_disabled(path):
     return re.fullmatch(r"#\s*yamllint disable-file\s*", first_line) is not None
 
 
-def check_files(root, markdownlint, yamllint):
+def check_files(inputs: FileCheckInputs, linters: FileLinters) -> list[str]:
     try:
-        tracked = tracked_files(root)
+        tracked = inputs.inventory()
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         return [f"could not inventory tracked files: {exc}"]
 
@@ -182,18 +228,15 @@ def check_files(root, markdownlint, yamllint):
 
         if suffix not in MARKDOWN_SUFFIXES | YAML_SUFFIXES | {".json"}:
             continue
-        full_path = root / path
-        if full_path.is_symlink() or not full_path.is_file():
-            failures.append(f"{path}: expected a regular tracked file")
-            continue
         try:
             if suffix in MARKDOWN_SUFFIXES:
+                inputs.require_regular(path)
                 markdown.append(path)
             elif suffix in YAML_SUFFIXES:
-                if yaml_lint_disabled(full_path):
+                if yaml_lint_disabled(inputs.read_tracked(path)):
                     raise ValueError("yamllint disable-file would skip this file")
-                yaml.append(f"./{path}")
-            elif typescript_manifest(path, read_json(root, path)):
+                yaml.append(path)
+            elif typescript_manifest(path, read_json(inputs.read_tracked(path), path)):
                 typescript.append(path)
         except (OSError, ValueError, RecursionError) as exc:
             failures.append(f"{path}: {exc}")
@@ -204,15 +247,9 @@ def check_files(root, markdownlint, yamllint):
     else:
         print("TypeScript: not applicable (no tracked product TypeScript detected)")
 
-    failures.extend(lint_markdown(root, markdownlint, markdown))
-    failures.extend(
-        lint(
-            root,
-            "yamllint",
-            [yamllint, "--strict", "--config-file", FILE_TOOLS / "yamllint.yaml"],
-            yaml,
-        )
-    )
+    for diagnostic in (linters.markdown(markdown), linters.yaml(yaml)):
+        if diagnostic is not None:
+            failures.append(str(diagnostic))
     return failures
 
 
@@ -222,8 +259,10 @@ def main(argv=None):
     parser.add_argument("--markdownlint", type=Path, required=True)
     parser.add_argument("--yamllint", type=Path, required=True)
     args = parser.parse_args(argv)
+    root = args.root.resolve()
     failures = check_files(
-        args.root.resolve(), args.markdownlint.resolve(), args.yamllint.resolve()
+        TrackedCheckout(root),
+        LinterCli(root, args.markdownlint.resolve(), args.yamllint.resolve()),
     )
     for failure in failures:
         print(f"File checks: {failure}", file=sys.stderr)

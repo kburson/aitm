@@ -1,6 +1,5 @@
 """A private, project-bound SQLite history and per-source ingest checkpoints."""
 
-import fcntl
 import hashlib
 import hmac
 import os
@@ -10,16 +9,22 @@ import sqlite3
 import stat
 import unicodedata
 from collections.abc import Iterator
-from contextlib import closing, contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, account_control_root, check_private_acl
+from .host_fs import (
+    HostFilesystemError,
+    PrivateFilesystem,
+)
+from .host_fs import (
+    private_filesystem as _filesystem,
+)
 from .monitor_types import MonitorLedgerView, MonitorRevision
 from .relationships import relationship_decision
+from .sqlite_storage import LEDGER_SQLITE, AccessMode, SQLiteQueries
 from .types import (
     CommandDigest,
     CommandReceipt,
@@ -137,7 +142,13 @@ class LedgerIdentity:
     schema_version: int = SCHEMA_VERSION
 
 
-def _private(info: os.stat_result, *, directory: bool = False) -> None:
+def _private(
+    info: os.stat_result,
+    *,
+    directory: bool = False,
+    filesystem: PrivateFilesystem | None = None,
+) -> None:
+    selected = _filesystem if filesystem is None else filesystem
     if directory:
         valid = stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700
     else:
@@ -146,13 +157,19 @@ def _private(info: os.stat_result, *, directory: bool = False) -> None:
             and stat.S_IMODE(info.st_mode) == 0o600
             and info.st_nlink == 1
         )
-    if not valid or info.st_uid != os.geteuid():
+    if not valid or info.st_uid != selected.effective_uid():
         raise LedgerError("Unsafe private ledger path")
 
 
-def _check_acl(target: Path | int, *, ancestor: bool = False) -> None:
+def _check_acl(
+    target: Path | int,
+    *,
+    ancestor: bool = False,
+    filesystem: PrivateFilesystem | None = None,
+) -> None:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        check_private_acl(target, ancestor=ancestor)
+        selected.check_acl(target, ancestor=ancestor)
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 
@@ -168,9 +185,10 @@ def _path_id(info: os.stat_result) -> tuple[int, int]:
     return info.st_dev, info.st_ino
 
 
-def _path_exists(path: Path) -> bool:
+def _path_exists(path: Path, *, filesystem: PrivateFilesystem | None = None) -> bool:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        path.lstat()
+        selected.path_info(path)
     except FileNotFoundError:
         return False
     except OSError:
@@ -178,12 +196,18 @@ def _path_exists(path: Path) -> bool:
     return True
 
 
-def _check_path(path: Path, *, directory: bool = False) -> os.stat_result:
+def _check_path(
+    path: Path,
+    *,
+    directory: bool = False,
+    filesystem: PrivateFilesystem | None = None,
+) -> os.stat_result:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        info = path.lstat()
-        _private(info, directory=directory)
-        _check_acl(path)
-        if not os.path.samestat(info, path.lstat()):
+        info = selected.path_info(path)
+        _private(info, directory=directory, filesystem=filesystem)
+        _check_acl(path, filesystem=filesystem)
+        if not os.path.samestat(info, selected.path_info(path)):
             raise LedgerError("Private ledger path changed")
     except OSError:
         raise LedgerError("Private ledger path is unavailable") from None
@@ -191,23 +215,28 @@ def _check_path(path: Path, *, directory: bool = False) -> os.stat_result:
 
 
 def _validated_path(
-    path: Path, *, directory: bool, allow_missing: bool = False
+    path: Path,
+    *,
+    directory: bool,
+    allow_missing: bool = False,
+    filesystem: PrivateFilesystem | None = None,
 ) -> tuple[tuple[int, int], ...]:
+    selected = _filesystem if filesystem is None else filesystem
     path = _project_path(path)
     identities = []
     for ancestor in reversed(path.parents):
         try:
-            info = ancestor.lstat()
+            info = selected.path_info(ancestor)
             # Root-owned sticky directories protect each trusted owner's child.
             sticky_system = info.st_uid == 0 and info.st_mode & stat.S_ISVTX
             if (
                 not stat.S_ISDIR(info.st_mode)
-                or info.st_uid not in (0, os.geteuid())
+                or info.st_uid not in (0, selected.effective_uid())
                 or (info.st_mode & 0o022 and not sticky_system)
             ):
                 raise LedgerError("Unsafe private ledger ancestry")
-            _check_acl(ancestor, ancestor=True)
-            if not os.path.samestat(info, ancestor.lstat()):
+            _check_acl(ancestor, ancestor=True, filesystem=filesystem)
+            if not os.path.samestat(info, selected.path_info(ancestor)):
                 raise LedgerError("Private ledger ancestor changed")
         except FileNotFoundError:
             if allow_missing:
@@ -216,16 +245,23 @@ def _validated_path(
         except OSError:
             raise LedgerError("Private ledger ancestry is unavailable") from None
         identities.append(_path_id(info))
-    if not allow_missing or _path_exists(path):
-        identities.append(_path_id(_check_path(path, directory=directory)))
+    if not allow_missing or _path_exists(path, filesystem=filesystem):
+        identities.append(
+            _path_id(_check_path(path, directory=directory, filesystem=filesystem))
+        )
     return tuple(identities)
 
 
 def validate_private_path(
-    path: Path, *, directory: bool = False, allow_missing: bool = False
+    path: Path,
+    *,
+    directory: bool = False,
+    allow_missing: bool = False,
+    filesystem: PrivateFilesystem | None = None,
 ) -> None:
     """Validate trusted ancestry and any existing destination before private I/O."""
-    _validated_path(path, directory=directory, allow_missing=allow_missing)
+    options = {} if filesystem is None else {"filesystem": filesystem}
+    _validated_path(path, directory=directory, allow_missing=allow_missing, **options)
 
 
 def _ensure_private_directory(path: Path) -> None:
@@ -233,7 +269,7 @@ def _ensure_private_directory(path: Path) -> None:
     if not _path_exists(path.parent):
         _ensure_private_directory(path.parent)
     try:
-        path.mkdir(mode=0o700)
+        _filesystem.make_directory(path)
     except FileExistsError:
         validate_private_path(path, directory=True)
     except OSError:
@@ -243,14 +279,11 @@ def _ensure_private_directory(path: Path) -> None:
         _sync_directory(path.parent)
 
 
-def _sync_directory(path: Path) -> None:
+def _sync_directory(path: Path, *, filesystem: PrivateFilesystem | None = None) -> None:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        fd = os.open(path, os.O_DIRECTORY | os.O_NOFOLLOW)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
-    except OSError:
+        selected.sync_directory(path)
+    except (OSError, HostFilesystemError):
         raise LedgerError("Unable to synchronize private ledger directory") from None
 
 
@@ -260,81 +293,91 @@ class _PinnedPath:
     fd: int
     directory: bool
     identities: tuple[tuple[int, int], ...]
+    filesystem: PrivateFilesystem | None = field(
+        default=None, compare=False, repr=False
+    )
 
     def check(self) -> None:
+        selected = _filesystem if self.filesystem is None else self.filesystem
         try:
-            info = os.fstat(self.fd)
-            _private(info, directory=self.directory)
-            _check_acl(self.fd)
+            info = selected.descriptor_info(self.fd)
+            _private(info, directory=self.directory, filesystem=self.filesystem)
+            _check_acl(self.fd, filesystem=self.filesystem)
         except OSError:
             raise LedgerError("Private ledger descriptor is unavailable") from None
-        if self.identities[-1] != _path_id(info) or self.identities != _validated_path(
-            self.path, directory=self.directory
-        ):
+        if self.identities[-1] != _path_id(info):
+            raise LedgerError("Pinned private ledger path changed")
+        if self.filesystem is None:
+            current = _validated_path(self.path, directory=self.directory)
+        else:
+            current = _validated_path(
+                self.path, directory=self.directory, filesystem=self.filesystem
+            )
+        if self.identities != current:
             raise LedgerError("Pinned private ledger path changed")
 
 
 @contextmanager
-def _pin_directory(path: Path) -> Iterator[_PinnedPath]:
-    identities = _validated_path(path, directory=True)
+def _pin_directory(
+    path: Path, *, filesystem: PrivateFilesystem | None = None
+) -> Iterator[_PinnedPath]:
+    if filesystem is None:
+        selected = _filesystem
+        identities = _validated_path(path, directory=True)
+    else:
+        selected = filesystem
+        identities = _validated_path(path, directory=True, filesystem=selected)
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    except OSError:
+        fd = selected.open_directory(path)
+    except (OSError, HostFilesystemError):
         raise LedgerError("Private ledger directory is unavailable") from None
     try:
-        pin = _PinnedPath(path, fd, True, identities)
+        pin = _PinnedPath(path, fd, True, identities, filesystem)
         pin.check()
         yield pin
     finally:
-        os.close(fd)
+        selected.close(fd)
 
 
 @contextmanager
 def _lease(path: Path, *, create: bool = False) -> Iterator[_PinnedPath]:
     validate_private_path(path, allow_missing=create)
-    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
-    created = False
     try:
-        if create:
-            try:
-                fd = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o600)
-                created = True
-            except FileExistsError:
-                fd = os.open(path, flags)
-        else:
-            fd = os.open(path, flags)
-    except OSError:
+        fd, created = _filesystem.open_lease(path, create=create)
+    except (OSError, HostFilesystemError):
         raise LedgerError("Writer lease file is unavailable") from None
 
     try:
         pin = _PinnedPath(path, fd, False, _validated_path(path, directory=False))
         pin.check()
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _filesystem.lock_lease(fd)
         except BlockingIOError:
             raise WriterActive("writer-active") from None
         pin.check()
         if created:
             try:
-                os.fsync(fd)
+                _filesystem.sync(fd)
             except OSError:
                 raise LedgerError("Unable to synchronize writer lease") from None
             _sync_directory(path.parent)
         yield pin
     finally:
-        os.close(fd)
+        _filesystem.close(fd)
 
 
-def _control_root() -> Path:
+def _control_root(*, filesystem: PrivateFilesystem | None = None) -> Path:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        return account_control_root(os.geteuid())
+        return selected.account_control_root(selected.effective_uid())
     except HostFilesystemError as exc:
         raise LedgerError(str(exc)) from None
 
 
 def _physical_ancestry(
-    path: Path,
+    path: Path, *, filesystem: PrivateFilesystem | None = None
 ) -> tuple[tuple[tuple[int, int], tuple[str, ...]], ...]:
+    options = {} if filesystem is None else {"filesystem": filesystem}
     # Each existing directory anchors the remaining path, including a missing tail.
     components = tuple(
         unicodedata.normalize("NFC", part).casefold() for part in path.parts
@@ -342,18 +385,24 @@ def _physical_ancestry(
     return tuple(
         (identity, components[depth:])
         for depth, identity in enumerate(
-            _validated_path(path, directory=True, allow_missing=True), start=1
+            _validated_path(path, directory=True, allow_missing=True, **options),
+            start=1,
         )
     )
 
 
-def _guard_path(root: Path, project_id: UUID) -> Path:
+def _guard_path(
+    root: Path, project_id: UUID, *, filesystem: PrivateFilesystem | None = None
+) -> Path:
     if type(project_id) is not UUID:
         raise LedgerError("A project UUID is required")
-    control = _project_path(_control_root())
-    project_ancestry = _physical_ancestry(root)
+    options = {} if filesystem is None else {"filesystem": filesystem}
+    control = _project_path(
+        _control_root() if filesystem is _filesystem else _control_root(**options)
+    )
+    project_ancestry = _physical_ancestry(root, **options)
     # Different spellings can resolve to the same physical ancestor.
-    for control_identity, control_tail in _physical_ancestry(control):
+    for control_identity, control_tail in _physical_ancestry(control, **options):
         for project_identity, project_tail in project_ancestry:
             if control_identity == project_identity:
                 length = min(len(control_tail), len(project_tail))
@@ -390,15 +439,22 @@ def _database_path(root: Path) -> Path:
     return root / STORE_NAME / DATABASE_NAME
 
 
-def _read_key(root: Path, project_id: UUID, expected: tuple[int, int]) -> bytes:
+def _read_key(
+    root: Path,
+    project_id: UUID,
+    expected: tuple[int, int],
+    *,
+    filesystem: PrivateFilesystem | None = None,
+) -> bytes:
+    selected = _filesystem if filesystem is None else filesystem
     try:
-        fd = os.open(_key_path(root), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    except OSError:
+        fd = selected.open_read(_key_path(root))
+    except (OSError, HostFilesystemError):
         raise LedgerError("Private pseudonym key is unavailable") from None
-    with os.fdopen(fd, "rb") as handle:
-        info = os.fstat(handle.fileno())
-        _private(info)
-        _check_acl(fd)
+    with selected.reader(fd) as handle:
+        info = selected.descriptor_info(fd)
+        _private(info, filesystem=filesystem)
+        _check_acl(fd, filesystem=filesystem)
         if _path_id(info) != expected:
             raise LedgerError("Private pseudonym key changed")
         payload = handle.read(16 + KEY_SIZE + 1)
@@ -415,7 +471,9 @@ def _identity(
     )
 
 
-def _state_files(root: Path) -> tuple[tuple[int, int], ...]:
+def _state_files(
+    root: Path, *, filesystem: PrivateFilesystem | None = None
+) -> tuple[tuple[int, int], ...]:
     database = _database_path(root)
     files = (
         database,
@@ -423,17 +481,22 @@ def _state_files(root: Path) -> tuple[tuple[int, int], ...]:
         database.with_name(database.name + "-shm"),
         _key_path(root),
     )
-    return tuple(_path_id(_check_path(path)) for path in files)
+    if filesystem is None:
+        return tuple(_path_id(_check_path(path)) for path in files)
+    return tuple(_path_id(_check_path(path, filesystem=filesystem)) for path in files)
 
 
-def _validate_storage(root: Path, project_id: UUID) -> bytes:
-    guard = _guard_path(root, project_id)
-    validate_private_path(guard.parent, directory=True)
-    _check_path(guard)
-    validate_private_path(root, directory=True)
-    _check_path(root / LOCK_NAME)
-    _check_path(root / STORE_NAME, directory=True)
-    return _read_key(root, project_id, _state_files(root)[-1])
+def _validate_storage(
+    root: Path, project_id: UUID, *, filesystem: PrivateFilesystem | None = None
+) -> bytes:
+    options = {} if filesystem is None else {"filesystem": filesystem}
+    guard = _guard_path(root, project_id, **options)
+    validate_private_path(guard.parent, directory=True, **options)
+    _check_path(guard, **options)
+    validate_private_path(root, directory=True, **options)
+    _check_path(root / LOCK_NAME, **options)
+    _check_path(root / STORE_NAME, directory=True, **options)
+    return _read_key(root, project_id, _state_files(root, **options)[-1], **options)
 
 
 @dataclass(frozen=True, slots=True)
@@ -449,24 +512,15 @@ class _WritePaths:
             raise LedgerError("Pinned private ledger files changed")
 
 
-@contextmanager
-def _connection(database: Path, *, write: bool) -> Iterator[sqlite3.Connection]:
-    # Retain WAL/SHM across connection closes. A mode=ro opener otherwise
-    # may need to create sidecars the next time it reads an idle WAL database.
-    mode = "rw" if write else "ro"
-    with closing(
-        sqlite3.connect(f"{database.as_uri()}?mode={mode}", uri=True, timeout=1)
-    ) as conn:
-        conn.setconfig(sqlite3.SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, True)
-        conn.setconfig(sqlite3.SQLITE_DBCONFIG_TRUSTED_SCHEMA, False)
-        if write:
-            conn.execute("PRAGMA foreign_keys=ON")
-            conn.execute("PRAGMA synchronous=FULL")
-        yield conn
+def _connection(
+    database: Path, *, write: bool
+) -> AbstractContextManager[sqlite3.Connection]:
+    mode = AccessMode.EXISTING if write else AccessMode.READ_ONLY
+    return LEDGER_SQLITE.open(database, mode)
 
 
 def _schema_objects(
-    conn: sqlite3.Connection,
+    conn: SQLiteQueries,
 ) -> tuple[tuple[str, str, str, str | None], ...]:
     return tuple(
         conn.execute(
@@ -485,7 +539,7 @@ def _supported_schema(
     version: int = SCHEMA_VERSION,
 ) -> tuple[tuple[str, str, str, str | None], ...]:
     _require_schema_version(version)
-    with closing(sqlite3.connect(":memory:")) as conn:
+    with LEDGER_SQLITE.memory() as conn:
         conn.executescript(_SCHEMA)
         if version >= MONITOR_SCHEMA_VERSION:
             for statement in _MONITOR_SCHEMA:
@@ -497,11 +551,11 @@ def _supported_schema(
 
 def _validate_identity(conn: sqlite3.Connection, identity: LedgerIdentity) -> None:
     _require_schema_version(identity.schema_version)
-    if conn.execute("PRAGMA user_version").fetchone() != (identity.schema_version,):
+    if LEDGER_SQLITE.schema_version(conn) != identity.schema_version:
         raise LedgerError("Unsupported ledger schema")
-    if conn.execute("PRAGMA application_id").fetchone() != (APPLICATION_ID,):
+    if LEDGER_SQLITE.application_id(conn) != APPLICATION_ID:
         raise LedgerError("Unrecognized ledger application")
-    if conn.execute("PRAGMA journal_mode").fetchone() != ("wal",):
+    if not LEDGER_SQLITE.is_wal(conn):
         raise LedgerError("Ledger requires WAL")
     if _schema_objects(conn) != _supported_schema(identity.schema_version):
         raise LedgerError("Invalid ledger table schema")
@@ -514,12 +568,15 @@ def _validate_identity(conn: sqlite3.Connection, identity: LedgerIdentity) -> No
 
 @contextmanager
 def _read_snapshot(
-    root: Path, project_id: UUID
+    root: Path, project_id: UUID, *, filesystem: PrivateFilesystem | None = None
 ) -> Iterator[tuple[sqlite3.Connection, LedgerIdentity, bytes]]:
-    key = _validate_storage(root, project_id)
-    with _connection(_database_path(root), write=False) as conn, conn:
-        conn.execute("BEGIN")
-        version = conn.execute("PRAGMA user_version").fetchone()[0]
+    options = {} if filesystem is None else {"filesystem": filesystem}
+    key = _validate_storage(root, project_id, **options)
+    with (
+        _connection(_database_path(root), write=False) as conn,
+        LEDGER_SQLITE.transaction(conn, write=False),
+    ):
+        version = LEDGER_SQLITE.schema_version(conn)
         identity = _identity(project_id, key, version)
         _validate_identity(conn, identity)
         yield conn, identity, key
@@ -528,42 +585,41 @@ def _read_snapshot(
 def _create_store(root: Path, project_id: UUID, pins: tuple[_PinnedPath, ...]) -> None:
     # Publish the initialized key, database and WAL sidecars in one rename.
     # A crash before that rename leaves no partial canonical ledger.
-    with TemporaryDirectory(prefix=".initializing-", dir=root) as name:
+    with _filesystem.staging_directory(root) as name:
         staging = Path(name)
         _check_path(staging, directory=True)
         key = secrets.token_bytes(KEY_SIZE)
         key_file = staging / KEY_NAME
-        key_fd = os.open(key_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(key_fd, "wb") as handle:
-            os.fchmod(handle.fileno(), 0o600)
-            _private(os.fstat(handle.fileno()))
+        key_fd = _filesystem.create_file(key_file)
+        with _filesystem.writer(key_fd) as handle:
+            _filesystem.enforce_file_mode(handle.fileno())
+            _private(_filesystem.descriptor_info(handle.fileno()))
             _check_acl(handle.fileno())
             handle.write(project_id.bytes + key)
             handle.flush()
-            os.fsync(handle.fileno())
+            _filesystem.sync(handle.fileno())
         database = staging / DATABASE_NAME
-        fd = os.open(database, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        fd = _filesystem.create_file(database)
         try:
-            os.fchmod(fd, 0o600)
+            _filesystem.enforce_file_mode(fd)
         finally:
-            os.close(fd)
-        with _connection(database, write=True) as conn:
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.executescript("BEGIN IMMEDIATE;\n" + _SCHEMA)
-            conn.execute(f"PRAGMA application_id = {APPLICATION_ID}")
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            _filesystem.close(fd)
+        with (
+            _connection(database, write=True) as conn,
+            LEDGER_SQLITE.initialize_ledger(conn, _SCHEMA),
+        ):
+            LEDGER_SQLITE.set_application_id(conn, APPLICATION_ID)
+            LEDGER_SQLITE.set_schema_version(conn, SCHEMA_VERSION)
             conn.execute(
                 "INSERT INTO identity VALUES (1, ?, ?)",
                 (str(project_id), _identity(project_id, key).key_id),
             )
-            conn.commit()
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         for suffix in ("", "-wal", "-shm"):
             _check_path(database.with_name(database.name + suffix))
         _sync_directory(staging)
         for pin in pins:
             pin.check()
-        staging.rename(root / STORE_NAME)
+        _filesystem.publish_directory(staging, root / STORE_NAME)
         _sync_directory(root)
 
 
@@ -717,6 +773,9 @@ class Ledger:
     _key: bytes = field(repr=False, compare=False)
     _writer: sqlite3.Connection | None = field(default=None, repr=False, compare=False)
     _write_paths: _WritePaths | None = field(default=None, repr=False, compare=False)
+    _read_filesystem: PrivateFilesystem | None = field(
+        default=None, repr=False, compare=False, kw_only=True
+    )
 
     @property
     def database_path(self) -> Path:
@@ -750,10 +809,18 @@ class Ledger:
                 return cls.open(root, project_id)
 
     @classmethod
-    def open(cls, root: Path, project_id: UUID) -> "Ledger":
+    def open(
+        cls,
+        root: Path,
+        project_id: UUID,
+        *,
+        filesystem: PrivateFilesystem | None = None,
+    ) -> "Ledger":
+        """Open a ledger with optional filesystem custody for snapshot reads."""
         root = _project_path(root)
-        with _read_snapshot(root, project_id) as (_, identity, key):
-            return cls(root, identity, key)
+        options = {} if filesystem is None else {"filesystem": filesystem}
+        with _read_snapshot(root, project_id, **options) as (_, identity, key):
+            return cls(root, identity, key, _read_filesystem=filesystem)
 
     def pseudonymize(self, namespace: str, raw_reference: str) -> SourceRef:
         """Derive a stable private reference with a domain specific to its use."""
@@ -917,7 +984,13 @@ class Ledger:
     @contextmanager
     def reader(self) -> Iterator[sqlite3.Connection]:
         """Open a read-only snapshot for status, exports and SQLite backups."""
-        with _read_snapshot(self.root, self.identity.project_id) as (conn, identity, _):
+        filesystem = self._read_filesystem
+        options = {} if filesystem is None else {"filesystem": filesystem}
+        with _read_snapshot(self.root, self.identity.project_id, **options) as (
+            conn,
+            identity,
+            _,
+        ):
             if identity != self.identity:
                 raise LedgerError("Ledger identity changed")
             yield conn
@@ -968,8 +1041,7 @@ class Ledger:
         key = _read_key(self.root, self.identity.project_id, paths.files[-1])
         if not hmac.compare_digest(key, self._key):
             raise LedgerError("Ledger identity changed")
-        with conn:
-            conn.execute("BEGIN IMMEDIATE")
+        with LEDGER_SQLITE.transaction(conn, write=True):
             _validate_identity(conn, self.identity)
             yield conn
 
@@ -985,7 +1057,7 @@ class Ledger:
             if revisions_changed or checkpoint_changed:
                 self.require_writer()
                 return sequence
-            conn.rollback()
+            LEDGER_SQLITE.rollback(conn)
             return head
 
     def upgrade_monitor_schema(self, expected_sequence: int) -> LedgerIdentity:
@@ -1002,7 +1074,7 @@ class Ledger:
                 return self.identity
             for statement in _MONITOR_SCHEMA:
                 conn.execute(statement)
-            conn.execute(f"PRAGMA user_version = {MONITOR_SCHEMA_VERSION}")
+            LEDGER_SQLITE.set_schema_version(conn, MONITOR_SCHEMA_VERSION)
             identity = replace(self.identity, schema_version=MONITOR_SCHEMA_VERSION)
             _validate_identity(conn, identity)
             self.require_writer()
@@ -1022,10 +1094,10 @@ class Ledger:
                 return self.identity
             if self.identity.schema_version != MONITOR_SCHEMA_VERSION:
                 raise LedgerError("Delivery upgrade requires monitor ledger schema")
-            if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            if not LEDGER_SQLITE.foreign_keys_valid(conn):
                 raise LedgerError("Invalid project delivery foreign keys")
             conn.execute(_DELIVERY_SCHEMA)
-            conn.execute(f"PRAGMA user_version = {DELIVERY_SCHEMA_VERSION}")
+            LEDGER_SQLITE.set_schema_version(conn, DELIVERY_SCHEMA_VERSION)
             identity = replace(self.identity, schema_version=DELIVERY_SCHEMA_VERSION)
             _validate_identity(conn, identity)
             self.require_writer()
@@ -1172,7 +1244,7 @@ class Ledger:
                 "INSERT INTO monitor_delivery_receipts(key,revision,sequence,payload,seal) VALUES (?,?,?,?,?)",
                 (row.key.value, row.revision, sequence, raw, seal),
             )
-            if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            if not LEDGER_SQLITE.foreign_keys_valid(conn):
                 raise LedgerError("Invalid project delivery foreign keys")
             self.require_writer()
             return receipt

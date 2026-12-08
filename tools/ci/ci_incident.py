@@ -7,13 +7,14 @@ import re
 import sqlite3
 import stat
 import sys
-from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import Protocol
 
 import ci_advisory
-from verify_pr import GitHub, digest, positive, require, timestamp
+from ci_incident_sqlite import IncidentSQLite
+from verify_pr import digest, positive, require, timestamp
 
 SCHEMA = 1
 INITIAL = {"version": 0, "incident": None, "latest": None, "pending_sha": None}
@@ -87,6 +88,17 @@ def warning(key, observed, retained, provenance):
     ).encode()
 
 
+class ReplayFilesystem(Protocol):
+    def read(self, path: Path) -> bytes: ...
+
+
+class NativeReplayFilesystem:
+    """Read the operator's explicit replay path using ordinary path resolution."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+
 class DirectorySink:
     """Publish one warning per attempt and acknowledge the persisted content."""
 
@@ -144,10 +156,11 @@ class DirectorySink:
 
 
 class Store:
-    def __init__(self, database, provenance):
+    def __init__(self, database, provenance, *, transactions=None):
         require(provenance in {"live", "shadow"}, "invalid incident provenance")
         self.database = Path(database)
         self.provenance = provenance
+        self._transactions = IncidentSQLite() if transactions is None else transactions
         with self.transaction() as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS state "
@@ -178,19 +191,8 @@ class Store:
                 "(name TEXT PRIMARY KEY, body BLOB NOT NULL, delivered TEXT)"
             )
 
-    @contextmanager
     def transaction(self):
-        db = sqlite3.connect(self.database, timeout=15, isolation_level=None)
-        try:
-            db.execute("PRAGMA synchronous = FULL")
-            db.execute("BEGIN IMMEDIATE")
-            yield db
-            db.commit()
-        except BaseException:
-            db.rollback()
-            raise
-        finally:
-            db.close()
+        return self._transactions.transaction(self.database)
 
     @staticmethod
     def _load(db):
@@ -223,7 +225,7 @@ class Store:
     def observe_live(self):
         require(self.provenance == "live", "live GitHub intake requires live store")
         with self.transaction() as db:
-            return self._observe(db, ci_advisory.observe(GitHub(ci_advisory.REPO)))
+            return self._observe(db, ci_advisory.observe_live())
 
     def _observe(self, db, decision):
         key = identity(decision, self.provenance)
@@ -443,7 +445,7 @@ class Store:
         return delivered
 
 
-def main(argv=None):
+def main(argv=None, *, replay_filesystem: ReplayFilesystem | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--shadow", action="store_true")
@@ -466,7 +468,9 @@ def main(argv=None):
         store = Store(args.database, "shadow" if args.shadow else "live")
         if args.command == "observe":
             if args.shadow:
-                decision = ci_advisory.decode_json(args.replay.read_bytes())
+                if replay_filesystem is None:
+                    replay_filesystem = NativeReplayFilesystem()
+                decision = ci_advisory.decode_json(replay_filesystem.read(args.replay))
                 result = {"decision": store.observe(decision)}
             else:
                 result = {"decision": store.observe_live()}
