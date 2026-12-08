@@ -12,6 +12,7 @@ from aitm_core.managed.incarnations import (
     Incarnation,
     ManagedAuthority,
     ManagedConflict,
+    ManagedPublicationPending,
     ResourceKey,
 )
 from aitm_core.models.common import LocalOutcome, RefObservation
@@ -281,3 +282,43 @@ def test_history_refuses_a_rebinding_that_replaces_the_incarnation(authorities):
         left.installation.store, candidate.revision, repository=repo
     )
     assert report.outcome == LocalOutcome.INTEGRITY_ERROR
+
+
+@pytest.mark.parametrize("action", ["reserve", "dispatch"])
+def test_restart_recovers_exact_pending_planning_publication(
+    authorities, monkeypatch, action
+):
+    left, right, _ = authorities
+    send = Mock()
+    if action == "dispatch":
+        left.reserve(PROPOSAL, CUSTODY)
+        left.prepare(KEY, CUSTODY, "branch")
+
+    def operate(service):
+        if action == "reserve":
+            return service.reserve(PROPOSAL, CUSTODY)
+        return service.dispatch(KEY, CUSTODY, "branch", send)
+
+    shared_before = left.repo.shared
+
+    def link_unavailable(*_):
+        raise OSError("planning transport unavailable before update")
+
+    with monkeypatch.context() as offline:
+        offline.setattr(Publisher, "_push", link_unavailable)
+        with pytest.raises(ManagedPublicationPending) as pending:
+            operate(left)
+    local_pending = left.repo.tip()
+    assert left.repo.commit_subject(local_pending.revision) == (
+        f"AITM operation {pending.value.operation_id}"
+    )
+    assert left.repo.shared == shared_before
+    assert local_pending.revision != shared_before.revision
+    restarted = ManagedAuthority(left.installation, left.authorize)
+    result = operate(restarted)
+    assert left.repo.shared == local_pending
+    assert right.read(KEY).incarnation == PROPOSAL
+    if action == "dispatch":
+        assert result is None
+        assert right.read(KEY).branch.state == "sent"
+    send.assert_not_called()

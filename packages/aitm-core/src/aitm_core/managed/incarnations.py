@@ -32,6 +32,7 @@ from aitm_core.store.backend import Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.fetch import Freshness
 from aitm_core.store.installation import Installation
+from aitm_core.store.publication import PublicationStatus, Publisher, ReplayConflict
 from aitm_core.store.refs import RefIdentity
 
 Action = Literal[
@@ -45,6 +46,15 @@ def _digest(value: object) -> str:
 
 class ManagedConflict(ValueError):
     """A managed operation lacks current, published authority."""
+
+
+class ManagedPublicationPending(ManagedConflict):
+    """An exact managed operation is retained for publication recovery."""
+
+    def __init__(self, operation_id: str, recovery_ref: str | None) -> None:
+        super().__init__(f"Managed planning publication is pending for {operation_id}.")
+        self.operation_id = operation_id
+        self.recovery_ref = recovery_ref
 
 
 class ResourceKey(OperationFact):
@@ -299,13 +309,51 @@ class ManagedAuthority:
             raise ManagedConflict("The request lacks current managed custody.")
         return current
 
+    def _pending(
+        self, view: _View, record: IncarnationRecord, effect: Effect | None
+    ) -> tuple[IncarnationRecord, str] | None:
+        local = self.repo.tip()
+        if local.revision == view.snapshot.revision:
+            return None
+        raw = self.repo.read_blobs(local.tree, (record.path,))[record.path]
+        if raw is None:
+            return None
+        retained = IncarnationRecord.model_validate_json(raw)
+        if effect is not None:
+            proposed = getattr(record, effect)
+            current = getattr(retained, effect)
+            if current is not None and current.dispatch is not None:
+                record = record.model_copy(
+                    update={
+                        effect: proposed.model_copy(
+                            update={"dispatch": current.dispatch}
+                        )
+                    }
+                )
+        if retained != record:
+            raise ManagedConflict(
+                "Another local managed change is awaiting publication."
+            )
+        origin = self.repo.record_origin(local, record.path)
+        subject = self.repo.commit_subject(origin.revision)
+        prefix = "AITM operation "
+        if not subject.startswith(prefix):
+            raise ManagedConflict("The managed change lacks a retained operation.")
+        return retained, subject.removeprefix(prefix)
+
     def _write(
         self,
         view: _View,
         record: IncarnationRecord,
         previous: IncarnationRecord | None,
         preconditions: tuple[ReadExpectation, ...] = (),
-    ) -> bool:
+        effect: Effect | None = None,
+    ) -> Literal["published", "recovered"] | None:
+        pending = self._pending(view, record, effect)
+        if pending is None:
+            operation_id = uuid4().hex
+        else:
+            record, operation_id = pending
         payload = record.model_dump_json().encode()
         writes = {record.path: payload}
         ownership = _SourceOwner.from_incarnation(record.incarnation)
@@ -319,7 +367,7 @@ class ManagedAuthority:
         )
         bodies = self.repo.read_blobs(view.snapshot.tree, paths)
         if any(bodies[path] is not None for path in writes):
-            return False
+            return None
         reads = tuple(
             ReadExpectation(
                 path=path, digest=sha256(raw).hexdigest() if raw is not None else None
@@ -327,7 +375,7 @@ class ManagedAuthority:
             for path, raw in bodies.items()
         )
         if not set(preconditions).issubset(reads):
-            return False
+            return None
         change = RelatedWriteSet(
             read_set=reads,
             writes=tuple(
@@ -336,7 +384,7 @@ class ManagedAuthority:
         )
         owner = OperationOwner(actor=EventActor(kind="tool", harness="core-managed"))
         operation = Operation(
-            operation_id=uuid4().hex,
+            operation_id=operation_id,
             owner=owner,
             policy_digest=view.policy,
             category=OperationCategory.NORMAL,
@@ -355,16 +403,29 @@ class ManagedAuthority:
                 origin=AuthorityOrigin.REGISTERED,
             )
 
+        ports = ServicePorts(write_authorization=authorize)
+        if pending is not None:
+            publisher = Publisher(self.installation, ports)
+            try:
+                retained = publisher.request(operation_id)
+            except ReplayConflict as error:
+                raise ManagedConflict(str(error)) from error
+            if retained != operation:
+                raise ManagedConflict(
+                    "The retained operation does not match current authority."
+                )
+            published = publisher.publish(operation_id)
+            if published.status is PublicationStatus.PUBLISHED:
+                return "recovered"
+            raise ManagedPublicationPending(operation_id, published.recovery_ref)
         result = mutate(
-            self.installation,
-            operation,
-            view.snapshot,
-            ports=ServicePorts(write_authorization=authorize),
+            self.installation, operation, view.snapshot, ports=ports
         ).command
-        return (
-            result.local == LocalOutcome.COMPLETED
-            and result.publication == PublicationOutcome.VERIFIED
-        )
+        if result.local == LocalOutcome.COMPLETED:
+            if result.publication == PublicationOutcome.VERIFIED:
+                return "published"
+            raise ManagedPublicationPending(operation_id, result.recovery)
+        return None
 
     def reserve(self, incarnation: Incarnation, custody: Custody) -> IncarnationRecord:
         view = self._view()
@@ -393,14 +454,16 @@ class ManagedAuthority:
         previous: IncarnationRecord,
         *,
         preconditions: tuple[ReadExpectation, ...] = (),
+        dispatch_effect: Effect | None = None,
         **change,
-    ) -> IncarnationRecord:
+    ) -> tuple[IncarnationRecord, bool]:
         successor = IncarnationRecord.model_validate(
             {**previous.model_dump(), "revision": previous.revision + 1, **change}
         )
-        if not self._write(view, successor, previous, preconditions):
+        outcome = self._write(view, successor, previous, preconditions, dispatch_effect)
+        if outcome is None:
             raise ManagedConflict("The managed authority changed before publication.")
-        return successor
+        return successor, outcome == "published"
 
     def rebind(
         self, key: ResourceKey, custody: Custody, replacement: Custody
@@ -415,7 +478,8 @@ class ManagedAuthority:
             is not True
         ):
             raise ManagedConflict("The replacement lacks a current custody grant.")
-        return self._advance(view, current, custody=replacement)
+        updated, _ = self._advance(view, current, custody=replacement)
+        return updated
 
     def prepare(
         self, key: ResourceKey, custody: Custody, effect: Effect
@@ -465,8 +529,16 @@ class ManagedAuthority:
         if claim.state != "prepared":
             return None
         sent = claim.mark_sent(uuid4().hex, custody)
-        self._advance(view, current, preconditions=preconditions, **{effect: sent})
-        return send(current.incarnation, sent)
+        _, newly_published = self._advance(
+            view,
+            current,
+            preconditions=preconditions,
+            dispatch_effect=effect,
+            **{effect: sent},
+        )
+        if newly_published:
+            return send(current.incarnation, sent)
+        return None
 
     def reconcile(
         self,
