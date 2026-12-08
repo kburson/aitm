@@ -1,0 +1,8 @@
+{
+  "job": "https://github.com/kburson/aitm/actions/runs/48003686602/job/147265805608",
+  "integration": 453,
+  "total": 8127,
+  "integration_percent": 5.57,
+  "covered_file_minimum_exclusive_percent": 90,
+  "conclusion": "success"
+}

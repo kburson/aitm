@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 484
 title: "[Epic] Core — Installed lifecycle guards and recovery"
 kind: "epic"
-state: dev
+state: review
 issue: "https://github.com/kburson/aitm/issues/484"
 parent: 1
 children: [79, 80, 81, 82, 506, 507]
 blocking: []
 blocked-by: [15, 23, 27, 31, 48, 58, 497, 502, 504, 505]
 created: "2026-11-27T04:48:51Z"
-updated: "2026-11-30T14:43:27.233Z"
+updated: "2026-12-08T06:41:00Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 21.5, "size": "Feature"}

@@ -1,0 +1,9 @@
+{
+  "base": "120a648e0ff5b26674e4e3170ab34202dd4f8803",
+  "head": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8",
+  "merge": "f0e172a88eea806268291f6800b729926c3f6ed6",
+  "original_packet_bytes": 1013488,
+  "original_packet_sha256": "ad1ad779bb3f7e8c517b0bc432199cef18ae04631def2af2f594c5aaa4625017",
+  "outcome": "stopped after automatic compaction began, before a source acceptance verdict",
+  "retry": "complete exact delta retained, reduced duplicate baseline context"
+}
