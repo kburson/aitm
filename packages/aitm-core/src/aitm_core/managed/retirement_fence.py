@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import model_validator
 
-from aitm_core.managed.claims import Custody, ManagedConflict
+from aitm_core.managed.claims import Custody, EffectProof, ManagedConflict
 from aitm_core.models.config import DeliveryTarget, Name, Oid
+from aitm_core.models.events import DIGEST
 from aitm_core.models.operations import OperationFact, Positive, ReadExpectation
 from aitm_core.store.refs import RefIdentity
 
@@ -58,6 +59,25 @@ class ParentResource(OperationFact):
     @model_validator(mode="after")
     def check_literal_ref(self) -> Self:
         RefIdentity(self.source.ref)
+        return self
+
+
+class ParentBranchObservation(OperationFact):
+    """Qualified host attribution of a current branch to its provision receipt."""
+
+    parent: ParentResource
+    status: Literal["owned", "foreign", "unknown"]
+    claim: DIGEST | None = None
+    dispatch: Name | None = None
+    receipt_digest: DIGEST | None = None
+    evidence: Name | None = None
+
+    @model_validator(mode="after")
+    def check_attribution(self) -> Self:
+        if self.status == "owned" and not all(
+            (self.claim, self.dispatch, self.receipt_digest, self.evidence)
+        ):
+            raise ValueError("owned branch readback requires qualified attribution")
         return self
 
 
@@ -163,6 +183,8 @@ class HostControlProof(OperationFact):
     evidence: Name
     routes: tuple[HostRoute, ...]
     deletion: Literal["expected-oid", "exclusive-writer"]
+    receipt_digest: DIGEST | None = None
+    retention: Literal["continuous", "unknown"] = "unknown"
 
 
 class RetirementReadiness(OperationFact):
@@ -226,12 +248,14 @@ class RetirementAuthority:
         authorize: Callable[
             [FenceAction, ParentResource, Custody, Dependent | None, str], bool
         ],
-        observe_head: Callable[[ParentResource], str | None],
+        observe_branch: Callable[
+            [ParentResource, EffectProof], ParentBranchObservation | None
+        ],
     ) -> None:
-        # The trusted observation returns None when literal host readback is unavailable.
+        # The verifier attributes current host ownership to the retained provision receipt.
         self.managed = managed
         self.authorize = authorize
-        self.observe_head = observe_head
+        self.observe_branch = observe_branch
 
     def _checked_parent(
         self, key: ResourceKey, parent: ParentResource
@@ -242,11 +266,24 @@ class RetirementAuthority:
             record is None
             or record.incarnation.source != parent.source
             or record.incarnation.identity != parent.incarnation
-            or self.observe_head(parent) != parent.head
         ):
+            raise ManagedConflict("The requested parent incarnation is unavailable.")
+        receipt = record.settled_branch_proof
+        if receipt is None:
             raise ManagedConflict(
-                "The exact parent incarnation and head are unverified."
+                "The parent branch lacks its settled provision receipt."
             )
+        observation = self.observe_branch(parent, receipt)
+        if (
+            not isinstance(observation, ParentBranchObservation)
+            or observation.status != "owned"
+            or observation.parent != parent
+            or observation.claim != receipt.claim
+            or observation.dispatch != receipt.dispatch
+            or observation.receipt_digest != receipt.receipt_digest
+            or not observation.evidence
+        ):
+            raise ManagedConflict("Current parent branch ownership is unverified.")
         return view, record
 
     def _require(
@@ -418,7 +455,11 @@ class RetirementAuthority:
         proof: HostControlProof | None,
         verify: Callable[[RetirementFence, HostControlProof], bool],
     ) -> RetirementReadiness:
-        """Return the pinned fence after verification of all applicable host routes."""
+        """Qualify host routes and continuous branch retention through deletion.
+
+        Even an OID-conditioned deletion needs control that excludes replacing
+        the owned branch with a foreign branch at the same ref and OID.
+        """
         try:
             view, record = self._checked_parent(key, parent)
         except ManagedConflict:
@@ -446,9 +487,13 @@ class RetirementAuthority:
             for claim in (record.branch, record.draft)
         ):
             return RetirementReadiness(status="held", reason="effects-unresolved")
+        receipt = record.settled_branch_proof
+        assert receipt is not None
         if (
             proof is None
             or proof.fence != fence
+            or proof.receipt_digest != receipt.receipt_digest
+            or proof.retention != "continuous"
             or frozenset(proof.routes) != HOST_ROUTES
             or verify(fence, proof) is not True
         ):

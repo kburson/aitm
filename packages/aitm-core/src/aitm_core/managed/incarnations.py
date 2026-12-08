@@ -116,6 +116,18 @@ class IncarnationRecord(OperationFact):
     def path(self) -> str:
         return f"{_slot_root(self.incarnation.key)}/revision-{self.revision}.json"
 
+    @property
+    def settled_branch_proof(self) -> EffectProof | None:
+        branch = self.branch
+        if (
+            branch is not None
+            and branch.state == "settled"
+            and branch.proof is not None
+            and branch.proof.result == self.incarnation.source.ref
+        ):
+            return branch.proof
+        return None
+
     @model_validator(mode="after")
     def check_claim_scope(self) -> Self:
         for effect, claim in (("branch", self.branch), ("draft", self.draft)):
@@ -175,6 +187,8 @@ def _check_successor(previous: IncarnationRecord, current: IncarnationRecord) ->
         if old != new
     )
     if previous.retirement != current.retirement:
+        if previous.settled_branch_proof is None:
+            raise ValueError("retirement requires its settled parent branch receipt")
         if changed or previous.custody != current.custody:
             raise ValueError("retirement cannot change custody or the parent's effects")
         check_retirement_successor(

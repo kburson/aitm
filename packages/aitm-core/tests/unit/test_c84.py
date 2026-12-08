@@ -8,13 +8,18 @@ from aitm_core.managed.claims import Custody, EffectProof
 from aitm_core.managed.incarnations import ManagedAuthority, ManagedConflict
 from aitm_core.managed.retirement_fence import (
     Dependent,
+    DependentAdmission,
     DependentResolution,
     HostControlProof,
+    ParentBranchObservation,
     ParentResource,
     RetirementAuthority,
+    RetirementState,
 )
+from aitm_core.models.common import LocalOutcome
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.store.publication import Publisher
+from aitm_core.store.validation import validate_history
 from tests.unit.test_c20_workflow import boundary as boundary
 from tests.unit.test_c81 import CUSTODY, KEY, PROPOSAL
 
@@ -32,6 +37,33 @@ DESTINATION = ParentResource(
 )
 
 
+def owned_branch(parent, receipt):
+    return ParentBranchObservation(
+        parent=parent,
+        status="owned",
+        claim=receipt.claim,
+        dispatch=receipt.dispatch,
+        receipt_digest=receipt.receipt_digest,
+        evidence="current-host-owned-branch",
+    )
+
+
+def settle_parent_branch(managed):
+    managed.reserve(PROPOSAL, CUSTODY)
+    managed.prepare(KEY, CUSTODY, "branch")
+    managed.dispatch(KEY, CUSTODY, "branch", lambda *_: None)
+    sent = managed.read(KEY).branch
+    adopted = EffectProof(
+        claim=sent.identity,
+        dispatch=sent.dispatch,
+        kind="adopted",
+        evidence="exact-managed-source-ownership",
+        result=PARENT.source.ref,
+        receipt_digest="e" * 64,
+    )
+    managed.reconcile(KEY, CUSTODY, "branch", adopted, lambda *_: True)
+
+
 @pytest.fixture
 def authorities(boundary):
     def build(identity):
@@ -40,11 +72,11 @@ def authorities(boundary):
             authorize=lambda _action, _parent, custody, _dependent, _policy: (
                 custody in (CHILD, TERMINAL)
             ),
-            observe_head=lambda _parent: PROPOSAL.source_head,
+            observe_branch=owned_branch,
         )
 
     left, right = build(boundary.sender), build(boundary.observer)
-    left.managed.reserve(PROPOSAL, CUSTODY)
+    settle_parent_branch(left.managed)
     left.managed.rebind(KEY, CUSTODY, TERMINAL)
     return left, right, lambda: build(boundary.cold())
 
@@ -71,6 +103,8 @@ def control(fence):
             "host-closure",
         ),
         deletion="expected-oid",
+        receipt_digest="e" * 64,
+        retention="continuous",
     )
 
 
@@ -183,7 +217,9 @@ def test_uncontrolled_host_routes_and_stale_parent_hold(authorities):
         == "host-control-unverified"
     )
     restarted = cold()
-    restarted.observe_head = lambda _parent: "f" * 40
+    restarted.observe_branch = lambda parent, receipt: owned_branch(
+        parent.model_copy(update={"head": "f" * 40}), receipt
+    )
     assert (
         restarted.readiness(KEY, PARENT, TERMINAL, control(fence), provider).reason
         == "parent-unverified"
@@ -223,11 +259,11 @@ def test_parent_revision_pin_prevents_outdated_child_dispatch(authorities):
 
 def test_parent_send_remains_pending_until_attributed_after_terminal_fence(boundary):
     managed = ManagedAuthority(boundary.sender.installation, lambda *_: True)
-    service = RetirementAuthority(managed, lambda *_: True, lambda _: PARENT.head)
-    managed.reserve(PROPOSAL, CUSTODY)
-    managed.prepare(KEY, CUSTODY, "branch")
-    managed.dispatch(KEY, CUSTODY, "branch", Mock())
-    sent = managed.read(KEY).branch
+    service = RetirementAuthority(managed, lambda *_: True, owned_branch)
+    settle_parent_branch(managed)
+    managed.prepare(KEY, CUSTODY, "draft")
+    managed.dispatch(KEY, CUSTODY, "draft", Mock())
+    sent = managed.read(KEY).draft
     managed.rebind(KEY, CUSTODY, TERMINAL)
     fence = service.begin_retirement(KEY, PARENT, TERMINAL)
     qualify = Mock(return_value=True)
@@ -240,11 +276,11 @@ def test_parent_send_remains_pending_until_attributed_after_terminal_fence(bound
         claim=sent.identity,
         dispatch=sent.dispatch,
         kind="adopted",
-        evidence="exact-managed-source-ownership",
-        result=PARENT.source.ref,
-        receipt_digest="e" * 64,
+        evidence="exact-managed-draft-ownership",
+        result="PR-4",
+        receipt_digest="d" * 64,
     )
-    managed.reconcile(KEY, TERMINAL, "branch", adopted, lambda *_: True)
+    managed.reconcile(KEY, TERMINAL, "draft", adopted, lambda *_: True)
     assert (
         service.readiness(KEY, PARENT, TERMINAL, control(fence), qualify).status
         == "ready"
@@ -267,3 +303,98 @@ def test_terminal_dependent_evidence_cannot_clear_another_operation(authorities)
     right.resolve(KEY, PARENT, child, CHILD, proof, verify)
     state = cold().readiness(KEY, PARENT, TERMINAL, control(fence), lambda *_: True)
     assert state.dependents == (another,)
+
+
+def test_same_oid_does_not_admit_a_reserved_but_unprovisioned_parent(boundary):
+    managed = ManagedAuthority(boundary.sender.installation, lambda *_: True)
+    managed.reserve(PROPOSAL, CUSTODY)
+    observer = Mock(side_effect=owned_branch)
+    service = RetirementAuthority(managed, lambda *_: True, observer)
+    with pytest.raises(ManagedConflict):
+        service.admit(KEY, PARENT, dependent(), CHILD)
+    observer.assert_not_called()
+
+
+def test_same_oid_without_current_ownership_attribution_holds_retirement(authorities):
+    left, right, _ = authorities
+    fence = left.begin_retirement(KEY, PARENT, TERMINAL)
+    right.observe_branch = lambda *_: PARENT.head
+    verify = Mock(return_value=True)
+    result = right.readiness(KEY, PARENT, TERMINAL, control(fence), verify)
+    assert result.reason == "parent-unverified"
+    verify.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"status": "foreign"},
+        {"status": "unknown"},
+        {"dispatch": "another-send"},
+        {"receipt_digest": "f" * 64},
+    ],
+)
+def test_same_head_with_unqualified_or_foreign_ownership_is_refused(
+    authorities, changes
+):
+    left, right, _ = authorities
+    fence = left.begin_retirement(KEY, PARENT, TERMINAL)
+    right.observe_branch = lambda parent, receipt: owned_branch(
+        parent, receipt
+    ).model_copy(update=changes)
+    with pytest.raises(ManagedConflict):
+        right.admit(KEY, PARENT, dependent(), CHILD)
+    verify = Mock(return_value=True)
+    assert (
+        right.readiness(KEY, PARENT, TERMINAL, control(fence), verify).reason
+        == "parent-unverified"
+    )
+    verify.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"retention": "unknown"},
+        {"receipt_digest": "f" * 64},
+    ],
+)
+def test_expected_oid_deletion_requires_continuous_exact_branch_retention(
+    authorities, changes
+):
+    left, right, _ = authorities
+    fence = left.begin_retirement(KEY, PARENT, TERMINAL)
+    supplied = control(fence).model_copy(update=changes)
+    verify = Mock(return_value=True)
+    assert (
+        right.readiness(KEY, PARENT, TERMINAL, supplied, verify).reason
+        == "host-control-unverified"
+    )
+    verify.assert_not_called()
+
+
+def test_history_rejects_an_admission_without_a_settled_branch_receipt(boundary):
+    managed = ManagedAuthority(boundary.sender.installation, lambda *_: True)
+    reserved = managed.reserve(PROPOSAL, CUSTODY)
+    forged = reserved.model_copy(
+        update={
+            "revision": 2,
+            "retirement": RetirementState(
+                admissions=(
+                    DependentAdmission(
+                        parent=PARENT, dependent=dependent(), custody=CHILD
+                    ),
+                ),
+            ),
+        }
+    )
+    repo = managed.repo
+    candidate = repo.create_commit(
+        repo.shared, {forged.path: forged.model_dump_json().encode()}, "Early admission"
+    )
+    assert (
+        validate_history(
+            managed.installation.store, candidate.revision, repository=repo
+        ).outcome
+        == LocalOutcome.INTEGRITY_ERROR
+    )
