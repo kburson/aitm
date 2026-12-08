@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 80d67d96223cb6fa32599438f540d24814426de0
+          ref: ec67f75dfaa8bbf197cabe2203822a797a1e8398
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
@@ -31,7 +31,7 @@ jobs:
           mkdir -p "$receipts"
           uv run --locked --package aitm-core python -m pytest -q --rootdir . tools/ci/tests/test_macos_git_observer.py
           uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
-            --source "80d67d96223cb6fa32599438f540d24814426de0" --witness darwin-calibration --max-git-starts 4 \
+            --source "ec67f75dfaa8bbf197cabe2203822a797a1e8398" --witness darwin-calibration --max-git-starts 4 \
             --git-image /usr/bin/git --git-image "$payload" \
             --non-git-image /usr/bin/true --non-git-image /usr/bin/xcrun \
             -- -q --rootdir . tools/ci/tests/fixtures/macos_git_observer_calibration.py \
@@ -41,7 +41,7 @@ jobs:
             ([.starts[] | select(.phase == "call" and .after_root_exit)] | length) == 2' \
             < <(tail -n 1 "$receipts/calibration.log")
           uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
-            --source "80d67d96223cb6fa32599438f540d24814426de0" --witness G02 --max-git-starts 9 --git-image "$payload" \
+            --source "ec67f75dfaa8bbf197cabe2203822a797a1e8398" --witness G02 --max-git-starts 9 --git-image "$payload" \
             -- -q --rootdir . \
             packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file \
             | tee "$receipts/g02.log"
@@ -57,10 +57,10 @@ jobs:
           node_digest="$(printf '%s' "$node" | shasum -a 256 | cut -d ' ' -f 1)"
           uv sync --locked --project packages/aitm-usage
           packages/aitm-usage/.venv/bin/python -m tools.ci.macos_git_observer \
-            --source "80d67d96223cb6fa32599438f540d24814426de0" --witness G05 --max-git-starts 9 \
+            --source "ec67f75dfaa8bbf197cabe2203822a797a1e8398" --witness G05 --max-git-starts 9 \
             --git-image "$payload" --git-image /usr/bin/git \
             -- -q --rootdir . "$node" | tee "$receipts/G05.log"
-          jq -e --arg source "80d67d96223cb6fa32599438f540d24814426de0" --arg payload "$payload" --arg node "$node_digest" \
+          jq -e --arg source "ec67f75dfaa8bbf197cabe2203822a797a1e8398" --arg payload "$payload" --arg node "$node_digest" \
             '.status == "observed" and .source.commit == $source and .witness == "G05" and
              (.starts | length) == 5 and
              all(.starts[]; .executable == $payload and .phase == "call" and .node == $node)' \
