@@ -1,0 +1,73 @@
+name: Issue 876 hosted Darwin proof
+
+on:
+  push:
+    branches: [codex/876-darwin-usage-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    if: github.repository == 'kburson/aitm'
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 80d67d96223cb6fa32599438f540d24814426de0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.10.6'
+          python-version: '3.13.9'
+          enable-cache: false
+      - name: Calibrate and measure the native linked checkout witness
+        run: |
+          set -euo pipefail
+          payload="$(xcrun --find git)"
+          printf 'DARWIN_GIT_PAYLOAD=%s\n' "$payload" >> "$GITHUB_ENV"
+          receipts="$RUNNER_TEMP/darwin-git"
+          mkdir -p "$receipts"
+          uv run --locked --package aitm-core python -m pytest -q --rootdir . tools/ci/tests/test_macos_git_observer.py
+          uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
+            --source "80d67d96223cb6fa32599438f540d24814426de0" --witness darwin-calibration --max-git-starts 4 \
+            --git-image /usr/bin/git --git-image "$payload" \
+            --non-git-image /usr/bin/true --non-git-image /usr/bin/xcrun \
+            -- -q --rootdir . tools/ci/tests/fixtures/macos_git_observer_calibration.py \
+            | tee "$receipts/calibration.log"
+          jq -e 'select(type == "object") | .status == "observed" and
+            (.starts | length) == 4 and
+            ([.starts[] | select(.phase == "call" and .after_root_exit)] | length) == 2' \
+            < <(tail -n 1 "$receipts/calibration.log")
+          uv run --locked --package aitm-core python -m tools.ci.macos_git_observer \
+            --source "80d67d96223cb6fa32599438f540d24814426de0" --witness G02 --max-git-starts 9 --git-image "$payload" \
+            -- -q --rootdir . \
+            packages/aitm-core/tests/integration/test_c08_git_adapter.py::test_git_ref_transaction_preserves_linked_checkout_index_and_dirty_file \
+            | tee "$receipts/g02.log"
+          jq -e '.status == "observed" and (.starts | length) > 0' \
+            < <(tail -n 1 "$receipts/g02.log")
+      - name: Measure the optional G05 Usage pinned-input witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          payload="$DARWIN_GIT_PAYLOAD"
+          receipts="$RUNNER_TEMP/darwin-git"
+          node=packages/aitm-usage/tests/test_effort_pinned_inputs.py::test_native_pinned_git_reads_exact_bytes
+          node_digest="$(printf '%s' "$node" | shasum -a 256 | cut -d ' ' -f 1)"
+          uv sync --locked --project packages/aitm-usage
+          packages/aitm-usage/.venv/bin/python -m tools.ci.macos_git_observer \
+            --source "80d67d96223cb6fa32599438f540d24814426de0" --witness G05 --max-git-starts 9 \
+            --git-image "$payload" --git-image /usr/bin/git \
+            -- -q --rootdir . "$node" | tee "$receipts/G05.log"
+          jq -e --arg source "80d67d96223cb6fa32599438f540d24814426de0" --arg payload "$payload" --arg node "$node_digest" \
+            '.status == "observed" and .source.commit == $source and .witness == "G05" and
+             (.starts | length) == 5 and
+             all(.starts[]; .executable == $payload and .phase == "call" and .node == $node)' \
+            < <(tail -n 1 "$receipts/G05.log")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: darwin-git-${{ github.sha }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/darwin-git
+          if-no-files-found: ignore
