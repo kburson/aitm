@@ -1,0 +1,20 @@
+{
+  "schema": "aitm.469-controlled-publication/v1",
+  "receipt_sha256": "b7f15c54094a4ca55bc55141f935b836489340070789689d47157d61bb84ad26",
+  "published_commit": "725ec6c15086a8a710539939358483102eca248b",
+  "publication": "exact-bytes",
+  "replay": "same-tip",
+  "route": "claude-api-standard-global",
+  "model": "claude-opus-5-5",
+  "version": "2.1.331",
+  "evidence_sha256": "99688c59ae4af47c996ceb0e104388b6c0dc7152d1802b0bce7a3a816a63b2b5",
+  "tokens": {
+    "cache_write_1h_tokens": 2583,
+    "cache_write_5m_tokens": 0,
+    "cached_input_tokens": 649,
+    "input_tokens": 651,
+    "output_tokens": 444,
+    "reasoning_output_tokens": 265,
+    "total_tokens": 3678
+  }
+}
