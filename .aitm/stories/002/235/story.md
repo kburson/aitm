@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 235
 title: "[Core C82] Explicit target backfill for graduated stories"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1067"
 issue: "https://github.com/kburson/aitm/issues/235"
 parent: 485
 children: []
 blocking: [237, 240]
 blocked-by: [82, 234]
 created: "2026-11-11T15:58:15Z"
-updated: "2026-12-08T15:18:45Z"
+updated: "2026-12-08T15:21:17Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
@@ -80,3 +81,7 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-review-retry-admission.md) · [Native readback](plan/2026-12-08-review-retry-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-235-delivery.md) · [Agent Cost](retro/2026-12-08-235-agent-cost.md).
