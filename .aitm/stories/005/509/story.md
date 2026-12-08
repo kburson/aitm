@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 509
 title: "[Core C97] Durable transition preparation and repin"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1066"
 issue: "https://github.com/kburson/aitm/issues/509"
 parent: 485
 children: []
 blocking: [237, 240, 513]
 blocked-by: [37, 50, 503]
 created: "2026-11-27T04:49:14Z"
-updated: "2026-12-08T14:52:37Z"
+updated: "2026-12-08T14:57:02Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
@@ -52,3 +53,7 @@ Parent: #485. Core coordination: #2. State: Ready for Planning.
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-review-admission.md) · [Native readback](plan/2026-12-08-review-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-509-delivery.md) · [Agent Cost](retro/2026-12-08-509-agent-cost.md).
