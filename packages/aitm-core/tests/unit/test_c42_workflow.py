@@ -44,7 +44,18 @@ from tests.support.replay import replay_commands as replay_commands
 
 
 @pytest.mark.parametrize(
-    "defect", [None, "pending", "failed", "hosted-subject", "admitted-execution"]
+    "defect",
+    [
+        None,
+        "pending",
+        "failed",
+        "hosted-subject",
+        "admitted-execution",
+        "source-drift",
+        "capture-drift",
+        "missing-terminal-action",
+        "preexisting-retro",
+    ],
 )
 def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     replay_commands, tmp_path, monkeypatch, defect
@@ -156,11 +167,20 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
         lambda selected: (selected, "passed"),
     )
 
+    source_observations = []
+    capture_observations = []
+
     def source_observation(installation, selected, _policy):
         assert installation.repository is repo and selected.identity == binding.identity
+        source_observations.append(selected.identity)
+        if defect == "source-drift" and len(source_observations) == 2:
+            return source.model_copy(update={"tree": "d" * 40})
         return source
 
     def applicable(installation, selected, _policy, capture):
+        capture_observations.append(selected.identity)
+        if defect == "capture-drift" and len(capture_observations) == 2:
+            return False
         return (
             installation.repository is repo
             and selected.identity == binding.identity
@@ -178,7 +198,12 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
                 candidate_verification=candidate_verification,
             ),
         )
-    assert entered.local == LocalOutcome.COMPLETED, entered
+    if defect in {"source-drift", "capture-drift"}:
+        assert entered.local == LocalOutcome.CONFLICT, entered
+        assert any("changed before mutation" in item for item in entered.evidence)
+        assert read_graph(repo, repo.tip()).stories[16].workflow_state.state_id == "dev"
+        return
+    assert entered.local == LocalOutcome.COMPLETED, "\n".join(entered.evidence)
 
     def append_run(*rows):
         current = repo.tip()
@@ -259,6 +284,23 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     relative = retro.relative_to(root).as_posix()
     args = ("16", "--retro", relative, "--confidence", "4", *coordinates)
     exact_delivery_tip = repo.tip()
+    if defect == "missing-terminal-action":
+        refused = handle(("signoff",), args, ports=ServicePorts())
+        assert refused.local == LocalOutcome.REFUSED, refused
+        assert any(
+            "Terminal action is unavailable" in item for item in refused.evidence
+        )
+        assert repo.tip() == exact_delivery_tip
+        return
+    if defect == "preexisting-retro":
+        retained = retro.read_bytes()
+        publish_fixture(
+            repo, exact_delivery_tip, {relative: retained}, "prior-retrospective"
+        )
+        recorded = handle(("signoff",), args, ports=close_ports)
+        assert recorded.local == LocalOutcome.COMPLETED, recorded
+        assert repo.read_blobs(repo.tip().tree, (relative,))[relative] == retained
+        return
     if defect is not None:
         reconciled = cli(root, "evidence", "reconcile", "16", *coordinates)
         reason = (

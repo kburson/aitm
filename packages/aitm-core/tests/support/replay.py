@@ -55,6 +55,10 @@ class ReplayRepository(CapturedRepository):
         worker.pushes = []
         return worker
 
+    def replay_revisions(self, baseline, candidate):
+        assert self.parents[candidate] == baseline
+        return [candidate]
+
     def _run(self, *args, data=None):
         def ok(content):
             return CompletedProcess(args, 0, content, b"")
@@ -63,28 +67,6 @@ class ReplayRepository(CapturedRepository):
             case ("ls-tree", "-r", "--full-tree", "--name-only", "-z", tree):
                 names = sorted(self.trees[tree])
                 return ok(b"".join(name.encode() + b"\0" for name in names))
-            case (
-                "log",
-                "--first-parent",
-                "-z",
-                "--format=%H%x00%T%x00%P%x00%B",
-                bounds,
-                "--",
-            ):
-                previous, source = bounds.split("..")
-                assert self.parents[source] == previous
-                return ok(
-                    b"\0".join(
-                        value.encode()
-                        for value in (
-                            source,
-                            self.read_tree(source).tree,
-                            previous,
-                            self.subjects[source],
-                            "",
-                        )
-                    )
-                )
             case ("reflog", "show", "-n", "2", "--format=%H%x00%gs", ref):
                 assert ref == DEFAULT
                 return ok(
