@@ -98,6 +98,7 @@ class Dependent(OperationFact):
 class DependentResolution(OperationFact):
     parent: ParentResource
     dependent: Dependent
+    custody: Custody
     kind: Literal["terminal", "governed-retarget"]
     evidence: Name
     destination: ParentResource | None = None
@@ -125,12 +126,20 @@ class DependentAdmission(OperationFact):
 
     @model_validator(mode="after")
     def check_proof(self) -> Self:
+        if (
+            self.resolution_custody is not None
+            and self.resolution_custody != self.custody
+        ):
+            raise ValueError("resolution custody must match the admitted custody")
         if self.resolution is not None and (
             self.resolution_custody is None
             or self.resolution.parent != self.parent
             or self.resolution.dependent != self.dependent
+            or self.resolution.custody != self.resolution_custody
         ):
-            raise ValueError("dependent resolution does not match the admitted route")
+            raise ValueError(
+                "dependent resolution does not match the admitted route and custody"
+            )
         return self
 
 
@@ -385,7 +394,8 @@ class RetirementAuthority:
     ) -> DependentAdmission:
         """Release only after verified terminal or governed migration evidence.
 
-        The verifier must rule out delayed writes against the old parent.
+        The verifier must rule out delayed writes against the exact admitted parent.
+        A restart must retain the custody that published the resolution mark.
         """
         view, record = self._checked_parent(key, parent)
         self._require("resolve-dependent", view, parent, custody, dependent)
@@ -394,11 +404,15 @@ class RetirementAuthority:
         if (
             admitted is None
             or admitted.dependent != dependent
-            or proof.parent != admitted.parent
+            or admitted.parent != parent
+            or admitted.custody != custody
+            or admitted.resolution_custody not in (None, custody)
+            or proof.parent != parent
             or proof.dependent != dependent
+            or proof.custody != custody
         ):
             raise ManagedConflict(
-                "The proof belongs to a different dependent admission."
+                "The proof must match the exact admitted parent, dependent and custody."
             )
         if admitted.resolution == proof:
             return admitted
@@ -415,14 +429,22 @@ class RetirementAuthority:
             self._require("resolve-dependent", view, parent, custody, dependent)
             state = record.retirement
             admitted = state.admission(dependent.operation)
-            if admitted is not None and admitted.resolution == proof:
+            if admitted == marked.model_copy(update={"resolution": proof}):
                 return admitted
             if admitted != marked:
                 raise ManagedConflict("The dependent changed during recovery.")
         if verify(admitted, proof) is not True:
             raise ManagedConflict("The dependent effect remains unresolved.")
+        current_view, current_record = self._checked_parent(key, parent)
+        self._require("resolve-dependent", current_view, parent, custody, dependent)
+        if current_record != record or current_view.policy != view.policy:
+            raise ManagedConflict(
+                "The parent authority changed during proof verification."
+            )
         settled = admitted.model_copy(update={"resolution": proof})
-        self.managed._advance(view, record, retirement=state.update_admission(settled))
+        self.managed._advance(
+            current_view, current_record, retirement=state.update_admission(settled)
+        )
         return settled
 
     def begin_retirement(

@@ -171,6 +171,7 @@ def test_ambiguous_migration_keeps_old_parent_until_verified_retarget(authoritie
     proof = DependentResolution(
         parent=PARENT,
         dependent=item,
+        custody=CHILD,
         kind="governed-retarget",
         destination=DESTINATION,
         evidence="candidate-retarget",
@@ -294,7 +295,11 @@ def test_terminal_dependent_evidence_cannot_clear_another_operation(authorities)
     left.admit(KEY, PARENT, another, CHILD)
     fence = right.begin_retirement(KEY, PARENT, TERMINAL)
     proof = DependentResolution(
-        parent=PARENT, dependent=child, kind="terminal", evidence="qualified-close"
+        parent=PARENT,
+        dependent=child,
+        custody=CHILD,
+        kind="terminal",
+        evidence="qualified-close",
     )
     verify = Mock(return_value=True)
     with pytest.raises(ManagedConflict):
@@ -397,4 +402,152 @@ def test_history_rejects_an_admission_without_a_settled_branch_receipt(boundary)
             managed.installation.store, candidate.revision, repository=repo
         ).outcome
         == LocalOutcome.INTEGRITY_ERROR
+    )
+
+
+@pytest.mark.parametrize("change", ["head", "custody", "both"])
+def test_resolution_rejects_a_different_head_or_custody_before_writes(
+    authorities, change
+):
+    left, _, _ = authorities
+    item = dependent()
+    left.admit(KEY, PARENT, item, CHILD)
+    proof = DependentResolution(
+        parent=PARENT,
+        dependent=item,
+        custody=CHILD,
+        kind="terminal",
+        evidence="qualified-close",
+    )
+    caller_parent = (
+        PARENT.model_copy(update={"head": "f" * 40})
+        if change in ("head", "both")
+        else PARENT
+    )
+    caller_custody = (
+        CHILD.model_copy(update={"generation": 2, "principal": "rebound-child"})
+        if change in ("custody", "both")
+        else CHILD
+    )
+    observation = Mock(side_effect=owned_branch)
+    left.observe_branch = observation
+    left.authorize = Mock(return_value=True)
+    verify = Mock(return_value=True)
+    snapshot = left.managed.repo.shared
+    local = left.managed.repo.tip()
+    with pytest.raises(ManagedConflict):
+        left.resolve(KEY, caller_parent, item, caller_custody, proof, verify)
+    observation.assert_called_once()
+    left.authorize.assert_called_once()
+    verify.assert_not_called()
+    assert left.managed.repo.shared == snapshot
+    assert left.managed.repo.tip() == local
+
+
+def test_resolution_mark_can_only_resume_for_exact_admitted_custody(authorities):
+    left, right, cold = authorities
+    item = dependent()
+    left.admit(KEY, PARENT, item, CHILD)
+    fence = right.begin_retirement(KEY, PARENT, TERMINAL)
+    proof = DependentResolution(
+        parent=PARENT,
+        dependent=item,
+        custody=CHILD,
+        kind="terminal",
+        evidence="qualified-close",
+    )
+    with pytest.raises(ManagedConflict):
+        left.resolve(KEY, PARENT, item, CHILD, proof, lambda *_: False)
+    snapshot = left.managed.repo.shared
+    restarted = cold()
+    restarted.authorize = Mock(return_value=True)
+    changed = CHILD.model_copy(update={"generation": 2, "principal": "rebound-child"})
+    verify = Mock(return_value=True)
+    with pytest.raises(ManagedConflict):
+        restarted.resolve(KEY, PARENT, item, changed, proof, verify)
+    assert restarted.managed.repo.shared == snapshot
+    verify.assert_not_called()
+    assert (
+        restarted.readiness(
+            KEY, PARENT, TERMINAL, control(fence), lambda *_: True
+        ).reason
+        == "dependents-unresolved"
+    )
+    result = restarted.resolve(KEY, PARENT, item, CHILD, proof, verify)
+    assert result.resolution == proof
+    verify.assert_called_once()
+
+
+def test_history_rejects_resolution_mark_with_different_custody(authorities):
+    left, _, _ = authorities
+    admitted = left.admit(KEY, PARENT, dependent(), CHILD)
+    current = left.managed.read(KEY)
+    changed = CHILD.model_copy(update={"generation": 2, "principal": "rebound-child"})
+    forged = current.model_copy(
+        update={
+            "revision": current.revision + 1,
+            "retirement": RetirementState.model_construct(
+                admissions=(
+                    admitted.model_copy(update={"resolution_custody": changed}),
+                )
+            ),
+        }
+    )
+    repo = left.managed.repo
+    candidate = repo.create_commit(
+        repo.shared, {forged.path: forged.model_dump_json().encode()}, "Wrong custody"
+    )
+    assert (
+        validate_history(
+            left.managed.installation.store, candidate.revision, repository=repo
+        ).outcome
+        == LocalOutcome.INTEGRITY_ERROR
+    )
+
+
+def test_resolution_proof_cannot_name_different_custody(authorities):
+    left, _, _ = authorities
+    item = dependent()
+    left.admit(KEY, PARENT, item, CHILD)
+    proof = DependentResolution(
+        parent=PARENT,
+        dependent=item,
+        custody=CHILD.model_copy(update={"generation": 2}),
+        kind="terminal",
+        evidence="qualified-close",
+    )
+    verify = Mock(return_value=True)
+    snapshot = left.managed.repo.shared
+    with pytest.raises(ManagedConflict):
+        left.resolve(KEY, PARENT, item, CHILD, proof, verify)
+    assert left.managed.repo.shared == snapshot
+    verify.assert_not_called()
+
+
+def test_resolution_rechecks_the_admitted_head_after_verifying_proof(authorities):
+    left, _, _ = authorities
+    item = dependent()
+    left.admit(KEY, PARENT, item, CHILD)
+    proof = DependentResolution(
+        parent=PARENT,
+        dependent=item,
+        custody=CHILD,
+        kind="terminal",
+        evidence="qualified-close",
+    )
+    with pytest.raises(ManagedConflict):
+        left.resolve(KEY, PARENT, item, CHILD, proof, lambda *_: False)
+    pinned = left.managed.repo.shared
+
+    def verify(_admission, _proof):
+        left.observe_branch = lambda parent, receipt: owned_branch(
+            parent.model_copy(update={"head": "f" * 40}), receipt
+        )
+        return True
+
+    with pytest.raises(ManagedConflict):
+        left.resolve(KEY, PARENT, item, CHILD, proof, verify)
+    assert left.managed.repo.shared == pinned
+    assert (
+        left.managed.read(KEY).retirement.admission(item.operation).resolution is None
     )
