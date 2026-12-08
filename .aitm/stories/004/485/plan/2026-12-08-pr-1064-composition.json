@@ -1,7 +1,7 @@
 {
   "verified_trunk_base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
-  "integration_head": "c63d2e83f764034e30c86c766da9fdbf845a3689",
-  "composed_tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+  "integration_head": "8e1b97c29b5c2e5eb3d6bb207e6b85c3984845b0",
+  "composed_tree": "04426bf907ad67e735602698e8dea34ba1913b35",
   "children": [
     {
       "parents": [
@@ -70,14 +70,26 @@
       "native": "OPEN//In review"
     }
   ],
-  "correction": {
-    "parents": [
-      "b28309b944b68593af18376e34e746268d94a8fc",
-      "512aa34ef02d682cf048de20dac119f1b6b37a15"
-    ],
-    "sha": "c63d2e83f764034e30c86c766da9fdbf845a3689",
-    "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
-    "issue": 508,
-    "pr": 1071
-  }
+  "corrections": [
+    {
+      "parents": [
+        "b28309b944b68593af18376e34e746268d94a8fc",
+        "512aa34ef02d682cf048de20dac119f1b6b37a15"
+      ],
+      "sha": "c63d2e83f764034e30c86c766da9fdbf845a3689",
+      "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+      "issue": 508,
+      "pr": 1071
+    },
+    {
+      "parents": [
+        "c63d2e83f764034e30c86c766da9fdbf845a3689",
+        "5714ad618cad97517ec8baf100ec87af54e95fac"
+      ],
+      "sha": "8e1b97c29b5c2e5eb3d6bb207e6b85c3984845b0",
+      "tree": "04426bf907ad67e735602698e8dea34ba1913b35",
+      "issue": 508,
+      "pr": 1072
+    }
+  ]
 }

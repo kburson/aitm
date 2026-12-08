@@ -1,25 +1,25 @@
 {
   "base": "cb44090915a338f37ed6a7f91197acafaba40c3e",
-  "candidate": "512aa34ef02d682cf048de20dac119f1b6b37a15",
-  "composition_tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+  "candidate": "5714ad618cad97517ec8baf100ec87af54e95fac",
+  "composition_tree": "04426bf907ad67e735602698e8dea34ba1913b35",
   "core": {
     "status": "pass",
-    "summary": "3225 passed, 1 skipped",
+    "summary": "3229 passed, 1 skipped",
     "observed": {
       "schema": "aitm.local-composition-verification/v1",
       "story": 508,
-      "commit": "512aa34ef02d682cf048de20dac119f1b6b37a15",
-      "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
-      "execution_base": "726e2a716220adb633b6d5104cb6a483ee349941",
-      "source_basis": "The worktree contained the candidate diff when pytest started. The same candidate bytes were staged and committed while the run continued. No source or test edits occurred after pytest started. Tracked worktree was clean at verification readback.",
+      "commit": "5714ad618cad97517ec8baf100ec87af54e95fac",
+      "tree": "04426bf907ad67e735602698e8dea34ba1913b35",
+      "execution_base": "c63d2e83f764034e30c86c766da9fdbf845a3689",
+      "source_basis": "The candidate commit was checked before and after the test command, and the tracked checkout was clean at verification readback.",
       "scope": "full Core tests",
       "command": "PYTHONPATH=\"$PWD\" uv run --frozen --package aitm-core pytest -q -c packages/aitm-core/pyproject.toml --rootdir . packages/aitm-core/tests",
       "exit_status": 0,
-      "passed": 3225,
+      "passed": 3229,
       "failed": 0,
       "skipped": 1,
-      "elapsed_seconds": 264.55,
-      "terminal_output": "3225 passed, 1 skipped in 264.55s (0:04:24)"
+      "elapsed_seconds": 213.74,
+      "terminal_output": "3229 passed, 1 skipped in 213.74s (0:03:33)"
     }
   },
   "scope": "Core full local suite"
