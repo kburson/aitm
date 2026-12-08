@@ -92,9 +92,7 @@ def _common(tmp_path):
     ]
 
 
-def test_fresh_resume_and_recovery_qualify_on_fixture(
-    pilot, tmp_path, monkeypatch, capsys
-):
+def _setup(tmp_path, monkeypatch):
     fake = tmp_path / "claude"
     fake.write_text(f"#!{sys.executable}\n{_FAKE}")
     fake.chmod(0o755)
@@ -102,11 +100,11 @@ def test_fresh_resume_and_recovery_qualify_on_fixture(
     work = tmp_path / "work"
     work.mkdir()
     monkeypatch.setenv("FAKE_CLAUDE_ROOT", str(tmp_path / "projects"))
-    run = _common(tmp_path) + [
+    return _common(tmp_path) + [
         "--story",
         "466",
         "--remote",
-        "https://example.invalid/planning.git",
+        _REMOTE,
         "--claude",
         str(fake),
         "--workdir",
@@ -115,18 +113,43 @@ def test_fresh_resume_and_recovery_qualify_on_fixture(
         "FAKE_CLAUDE_ROOT",
     ]
 
+
+_REMOTE = "https://example.invalid/planning.git"
+
+
+def _vector(cached, output, total, *, write_1h=200):
+    return {
+        "input_tokens": cached + 3,
+        "cached_input_tokens": cached,
+        "cache_write_5m_tokens": 0,
+        "cache_write_1h_tokens": write_1h,
+        "output_tokens": output,
+        "reasoning_output_tokens": 0,
+        "total_tokens": total,
+    }
+
+
+def test_fresh_resume_and_recovery_qualify_on_fixture(
+    pilot, tmp_path, monkeypatch, capsys
+):
+    run = _setup(tmp_path, monkeypatch)
+
     assert pilot.main(["run", *run]) == 0
     live = json.loads(capsys.readouterr().out)
     assert live["qualified"] and live["tally_matches"]
     assert [r["case"] for r in live["receipts"]] == ["fresh", "resume"]
     assert {r["story"] for r in live["receipts"]} == {466}
     assert live["transcript_tally"] == [
-        {"requests": 1, "total_tokens": 1208, "output_tokens": 5},
-        {"requests": 1, "total_tokens": 2209, "output_tokens": 6},
+        {"requests": 1, "tokens": _vector(1000, 5, 1208)},
+        {"requests": 1, "tokens": _vector(2000, 6, 2209)},
+    ]
+    assert [r["tokens"] for r in live["receipts"]] == [
+        _vector(1000, 5, 1208),
+        _vector(2000, 6, 2209),
     ]
     assert live["story_total_tokens"] == 3417
 
-    recover = _common(tmp_path) + ["--switch-story", "467"]
+    recover = _common(tmp_path) + ["--story", "466", "--switch-story", "467"]
     assert pilot.main(["recover", *recover]) == 0
     replay = json.loads(capsys.readouterr().out)
     assert replay["replays"] == {"fresh": "replayed", "resume": "replayed"}
@@ -135,37 +158,152 @@ def test_fresh_resume_and_recovery_qualify_on_fixture(
     assert {r["story"] for r in replay["receipts"]} == {466}
 
 
-def test_tally_attributes_requests_to_their_opening_prompt(pilot):
-    def row(uuid, parent, **extra):
-        return json.dumps({"uuid": uuid, "parentUuid": parent, **extra}).encode()
+def test_run_refuses_attempts_enrolled_on_another_story(pilot, tmp_path, monkeypatch):
+    from aitm_usage.effort.receipts import Role
+    from aitm_usage.effort.session import SessionStore
 
-    usage = {
+    run = _setup(tmp_path, monkeypatch)
+    store = SessionStore(tmp_path / "effort.db", UUID(int=1))
+    store.select(UUID(int=2), 465, _REMOTE)
+    for attempt, launch in ((3, pilot._FRESH_LAUNCH), (4, pilot._RESUME_LAUNCH)):
+        store.expect(
+            UUID(int=2),
+            UUID(int=attempt),
+            Role.WORKER,
+            store.reference("launch", launch),
+        )
+
+    with pytest.raises(SystemExit, match="different story"):
+        pilot.main(["run", *run])
+    assert not (tmp_path / "projects" / "proj").exists()
+
+
+def test_recovery_that_changes_the_settled_revision_is_not_a_replay(
+    pilot, tmp_path, monkeypatch, capsys
+):
+    run = _setup(tmp_path, monkeypatch)
+    assert pilot.main(["run", *run]) == 0
+    live = json.loads(capsys.readouterr().out)
+    transcript = tmp_path / "projects" / "proj" / f"{UUID(int=5)}.jsonl"
+    rows = [json.loads(line) for line in transcript.read_text().splitlines()]
+    # Same counters, so the tally still agrees; only the retained model moves.
+    rows[1]["message"]["model"] = "claude-unrecognized"
+    transcript.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    recover = _common(tmp_path) + ["--story", "466", "--switch-story", "467"]
+    assert pilot.main(["recover", *recover]) == 4
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["replays"]["fresh"] != "replayed"
+    assert replay["replays"]["resume"] == "replayed"
+    assert not replay["qualified"]
+    assert replay["receipts_sha256"] == live["receipts_sha256"]
+
+
+def _usage(read=2, output=4, write_1h=3, thinking=0):
+    return {
         "input_tokens": 1,
-        "cache_read_input_tokens": 2,
-        "cache_creation_input_tokens": 3,
-        "output_tokens": 4,
+        "cache_read_input_tokens": read,
+        "cache_creation_input_tokens": write_1h,
+        "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": write_1h,
+        },
+        "output_tokens": output,
+        "output_tokens_details": {"thinking_tokens": thinking},
     }
+
+
+def _row(uuid, parent, **extra):
+    return json.dumps({"uuid": uuid, "parentUuid": parent, **extra}).encode()
+
+
+def _assistant(uuid, parent, request, usage, stop="end_turn", **extra):
+    message = {"usage": usage, "stop_reason": stop}
+    return _row(
+        uuid, parent, type="assistant", requestId=request, message=message, **extra
+    )
+
+
+def test_tally_attributes_requests_to_their_opening_prompt(pilot):
     evidence = b"\n".join(
         [
-            row("a", None, type="user", turnPromptId="p1"),
-            row("b", "a", type="assistant", requestId="r1", message={"usage": usage}),
-            row("c", "b", type="user", turnPromptId=None),
-            row("d", "c", type="assistant", requestId="r2", message={"usage": usage}),
-            row("e", "d", type="assistant", requestId="r2", message={"usage": usage}),
-            row("f", "e", type="user", turnPromptId="p2"),
-            row("g", "f", type="assistant", requestId="r3", message={"usage": usage}),
-            row(
-                "h",
-                "g",
-                type="assistant",
-                isSidechain=True,
-                requestId="r4",
-                message={"usage": usage},
-            ),
+            _row("a", None, type="user", turnPromptId="p1"),
+            _assistant("b", "a", "r1", _usage(), stop="tool_use"),
+            _row("c", "b", type="user", turnPromptId=None),
+            _assistant("d", "c", "r2", _usage(output=1), stop=None),
+            _assistant("e", "d", "r2", _usage(thinking=2)),
+            _row("f", "e", type="user", turnPromptId="p2"),
+            _assistant("g", "f", "r3", _usage()),
+            _assistant("h", "g", "r4", _usage(read=50), isSidechain=True),
         ]
     )
 
-    assert pilot._tally(evidence) == [
-        {"requests": 2, "total_tokens": 20, "output_tokens": 8},
-        {"requests": 1, "total_tokens": 10, "output_tokens": 4},
-    ]
+    first, second = pilot._tally(evidence)
+    assert first["tokens"] == {
+        "input_tokens": 6,
+        "cached_input_tokens": 4,
+        "cache_write_5m_tokens": 0,
+        "cache_write_1h_tokens": 6,
+        "output_tokens": 8,
+        "reasoning_output_tokens": 2,
+        "total_tokens": 20,
+    }
+    assert len(first["requests"]) == 2
+    assert second["tokens"]["total_tokens"] == 10
+    assert len(second["requests"]) == 1
+
+
+def test_tally_keeps_the_terminal_snapshot_over_a_later_interim_row(pilot):
+    evidence = b"\n".join(
+        [
+            _row("a", None, type="user", turnPromptId="p1"),
+            _assistant("b", "a", "r1", _usage()),
+            _assistant("c", "b", "r1", _usage(read=900), stop=None),
+            _assistant("d", "c", "r1", _usage()),
+        ]
+    )
+
+    (tally,) = pilot._tally(evidence)
+    assert tally["tokens"]["cached_input_tokens"] == 2
+
+
+@pytest.mark.parametrize(
+    ("rows", "message"),
+    [
+        (
+            [
+                _assistant("b", "a", "r1", _usage()),
+                _assistant("c", "b", "r1", _usage(read=9)),
+            ],
+            "conflicting terminal",
+        ),
+        ([_assistant("b", "a", "r1", _usage(), stop=None)], "no terminal"),
+        (
+            [
+                _assistant("b", "a", "r1", _usage()),
+                _row("c", "b", type="user", turnPromptId="p2"),
+                _assistant("d", "c", "r1", _usage()),
+            ],
+            "two prompts",
+        ),
+    ],
+    ids=["conflicting-terminal", "no-terminal", "two-prompts"],
+)
+def test_tally_refuses_ambiguous_request_evidence(pilot, rows, message):
+    evidence = b"\n".join([_row("a", None, type="user", turnPromptId="p1"), *rows])
+
+    with pytest.raises(SystemExit, match=message):
+        pilot._tally(evidence)
+
+
+def test_every_counter_and_rate_input_must_match(pilot):
+    vector = _vector(1000, 5, 1208)
+    tally = {"requests": [vector], "tokens": vector}
+    receipt = {"tokens": dict(vector), "rate_inputs": [dict(vector)]}
+    assert pilot._matches(receipt, tally)
+
+    # Total and output stay the same while another counter moves.
+    shifted = {**vector, "cached_input_tokens": 999, "input_tokens": 1002}
+    assert not pilot._matches({**receipt, "tokens": shifted}, tally)
+    assert not pilot._matches({**receipt, "rate_inputs": [shifted]}, tally)
+    assert not pilot._matches({**receipt, "rate_inputs": [vector, vector]}, tally)

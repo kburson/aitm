@@ -26,8 +26,7 @@ from uuid import UUID, uuid4
 from aitm_usage.effort.adapters.claude import ClaudeAdapter
 from aitm_usage.effort.capture import CaptureLimits, HarnessCommand
 from aitm_usage.effort.receipts import Role, UsageScope
-from aitm_usage.effort.session import _MODELS, RateEvidence, SessionStore
-from aitm_usage.effort.store import Disposition
+from aitm_usage.effort.session import SessionStore
 from claude_agent_pilot import _MAX_BYTES, _Transcripts, _root, _workdir
 
 _FRESH_PROMPT = "Read fixture.txt and reply with only its second word."
@@ -72,13 +71,58 @@ def _adapter(store, args, attempt, transcripts) -> ClaudeAdapter:
     )
 
 
+_FIELDS = (
+    "input_tokens",
+    "cached_input_tokens",
+    "cache_write_5m_tokens",
+    "cache_write_1h_tokens",
+    "output_tokens",
+    "reasoning_output_tokens",
+    "total_tokens",
+)
+
+
+def _vector(usage: dict) -> dict:
+    """Convert one native request usage to the full receipt token vector.
+
+    Written from the 2.1.331 transcript fields, not from the adapter: input
+    counts uncached plus cache-read tokens, the two cache-write tiers must
+    add up to the reported cache creation, and thinking is part of output.
+    """
+    cache = usage.get("cache_creation") or {}
+    write_5m = cache.get("ephemeral_5m_input_tokens", 0)
+    write_1h = cache.get("ephemeral_1h_input_tokens", 0)
+    if write_5m + write_1h != usage["cache_creation_input_tokens"]:
+        raise SystemExit("cache-write tiers disagree with cache creation")
+    read = usage["cache_read_input_tokens"]
+    output = usage["output_tokens"]
+    thinking = (usage.get("output_tokens_details") or {}).get("thinking_tokens", 0)
+    if thinking > output:
+        raise SystemExit("thinking exceeds output")
+    vector = {
+        "input_tokens": usage["input_tokens"] + read,
+        "cached_input_tokens": read,
+        "cache_write_5m_tokens": write_5m,
+        "cache_write_1h_tokens": write_1h,
+        "output_tokens": output,
+        "reasoning_output_tokens": thinking,
+    }
+    vector["total_tokens"] = (
+        vector["input_tokens"] + write_5m + write_1h + vector["output_tokens"]
+    )
+    return vector
+
+
 def _tally(evidence: bytes) -> list[dict]:
     """Count each prompt's own requests straight from the transcript.
 
     This is deliberately independent of the adapter: walk each main-thread
     assistant row up its parentUuid chain to the user row that opened its
-    turn (the one carrying turnPromptId), keep the last row of each distinct
-    request, and return one entry per prompt in transcript order.
+    turn (the one carrying turnPromptId). Each request counts its terminal
+    snapshot (non-null stop_reason); a later interim snapshot is ignored, a
+    second terminal snapshot must agree, and a request without one, or one
+    claimed by two prompts, refuses the tally. Returns one entry per prompt
+    in transcript order, with the per-request vectors and their sum.
     """
     rows = {}
     order = []
@@ -88,7 +132,8 @@ def _tally(evidence: bytes) -> list[dict]:
             if isinstance(row.get("uuid"), str) and not row.get("isSidechain"):
                 rows[row["uuid"]] = row
                 order.append(row)
-    prompts: dict[str, dict[str, dict]] = {}
+    prompts: dict[str, dict[str, tuple[bool, dict]]] = {}
+    owners: dict[str, str] = {}
     for row in order:
         if row.get("type") == "user" and isinstance(row.get("turnPromptId"), str):
             prompts.setdefault(row["turnPromptId"], {})
@@ -102,24 +147,47 @@ def _tally(evidence: bytes) -> list[dict]:
             node = rows.get(node.get("parentUuid"))
         if node is None:
             raise SystemExit("assistant row outside any prompt")
-        prompts.setdefault(node["turnPromptId"], {})[row["requestId"]] = row["message"][
-            "usage"
-        ]
+        prompt, request = node["turnPromptId"], row["requestId"]
+        if owners.setdefault(request, prompt) != prompt:
+            raise SystemExit("one request is claimed by two prompts")
+        message = row["message"]
+        terminal = message.get("stop_reason") is not None
+        vector = _vector(message["usage"])
+        requests = prompts.setdefault(prompt, {})
+        previous = requests.get(request)
+        if previous is not None and previous[0]:
+            if terminal and previous[1] != vector:
+                raise SystemExit("conflicting terminal snapshots for one request")
+            continue
+        requests[request] = (terminal, vector)
     tallies = []
     for requests in prompts.values():
         if not requests:
             continue
-        totals = {"requests": len(requests), "total_tokens": 0, "output_tokens": 0}
-        for usage in requests.values():
-            totals["output_tokens"] += usage["output_tokens"]
-            totals["total_tokens"] += (
-                usage["input_tokens"]
-                + usage["cache_read_input_tokens"]
-                + usage["cache_creation_input_tokens"]
-                + usage["output_tokens"]
-            )
-        tallies.append(totals)
+        if not all(terminal for terminal, _ in requests.values()):
+            raise SystemExit("a request has no terminal snapshot")
+        vectors = [vector for _, vector in requests.values()]
+        tallies.append(
+            {
+                "requests": vectors,
+                "tokens": {f: sum(v[f] for v in vectors) for f in _FIELDS},
+            }
+        )
     return tallies
+
+
+def _canonical(vectors) -> list[str]:
+    return sorted(
+        json.dumps({f: v.get(f) for f in _FIELDS}, sort_keys=True)
+        for v in vectors or ()
+    )
+
+
+def _matches(receipt: dict, tally: dict) -> bool:
+    """Every token counter, and every per-request rate input, agrees."""
+    return {f: receipt["tokens"].get(f) for f in _FIELDS} == tally[
+        "tokens"
+    ] and _canonical(receipt["rate_inputs"]) == _canonical(tally["requests"])
 
 
 def _effective(published: list[dict]) -> dict[str, dict]:
@@ -133,42 +201,34 @@ def _effective(published: list[dict]) -> dict[str, dict]:
     return latest
 
 
-def _summary(store, args, evidence: bytes | None) -> dict:
+def _summary(store, args, story: int, evidence: bytes) -> dict:
     receipts = store.public_receipts(args.pilot_session)
     published = [json.loads(item) for item in receipts]
     effective = list(_effective(published).values())
     attempts = _attempts(args)
     names = {store.public_attempt(v): k for k, v in attempts.items()}
-    story = store.expected(args.pilot_session, args.fresh).enrollment.story
     states, _ = store.coverage_snapshot([args.pilot_session], story)
-    tally = _tally(evidence) if evidence is not None else None
+    tally = _tally(evidence)
     by_case = {names.get(item["attempt"], "other"): item for item in effective}
     matches = (
-        tally is not None
-        and [
-            {
-                "requests": len(by_case[c]["rate_inputs"] or ()),
-                "total_tokens": by_case[c]["tokens"]["total_tokens"],
-                "output_tokens": by_case[c]["tokens"]["output_tokens"],
-            }
-            for c in _CASES
-            if c in by_case
-        ]
-        == tally
+        sorted(by_case) == sorted(_CASES)
+        and len(effective) == len(_CASES)
+        and len(tally) == len(_CASES)
+        and all(_matches(by_case[c], t) for c, t in zip(_CASES, tally, strict=True))
     )
     qualified = (
-        sorted(by_case) == sorted(_CASES)
+        matches
         and all(item["story"] == story for item in effective)
         and all(item["surface"] == "print" for item in effective)
         and all(item["coverage"] == "complete" for item in effective)
         and all(item["outcome"] == "completed" for item in effective)
         and set(store.status(args.pilot_session).values()) == {"observed"}
         and states == {a: "observed" for a in attempts.values()}
-        and bool(matches)
     )
     return {
         "qualified": qualified,
         "host": _host(),
+        "story": story,
         "status": {
             {v: k for k, v in attempts.items()}.get(a, "other"): s
             for a, s in store.status(args.pilot_session).items()
@@ -187,14 +247,17 @@ def _summary(store, args, evidence: bytes | None) -> dict:
                     "outcome": item["outcome"],
                     "model": item["model"],
                     "tokens": item["tokens"],
+                    "requests": len(item["rate_inputs"] or ()),
                     "revision": item["revision"],
                 }
                 for item in published
             ),
             key=lambda r: (_ORDER.get(r["case"], len(_ORDER)), r["revision"]),
         ),
-        "transcript_tally": tally,
-        "tally_matches": bool(matches),
+        "transcript_tally": [
+            {"requests": len(t["requests"]), "tokens": t["tokens"]} for t in tally
+        ],
+        "tally_matches": matches,
         "story_total_tokens": sum(i["tokens"]["total_tokens"] for i in effective),
     }
 
@@ -239,6 +302,9 @@ def run(args) -> int:
     attempts = _attempts(args)
     for case in _CASES:
         store.expect(args.pilot_session, attempts[case], Role.WORKER, launches[case])
+    # An attempt enrolled earlier keeps its own story; refuse to launch unless
+    # both are on the story this run was asked to qualify.
+    _require_story(store, args, args.story)
     holder: dict[str, _Transcripts] = {}
 
     def transcripts() -> _Transcripts:
@@ -271,16 +337,46 @@ def run(args) -> int:
         if result.observation.receipt is None:
             print(json.dumps(processes), file=sys.stderr)
             return 3
-    summary = _summary(store, args, transcripts().parent_bytes())
+    summary = _summary(store, args, args.story, transcripts().parent_bytes())
     summary["processes"] = processes
     print(json.dumps(summary, indent=2))
     return 0 if summary["qualified"] else 4
 
 
+def _require_story(store, args, story: int) -> None:
+    for attempt in _attempts(args).values():
+        if store.expected(args.pilot_session, attempt).enrollment.story != story:
+            raise SystemExit("an attempt is enrolled on a different story")
+
+
+def _settled(store, attempt: UUID) -> dict:
+    """The attempt's effective revision, its rate evidence and the store's
+    conflict and pending counts, read straight from the settled store."""
+    with store._transaction() as db:
+        rows = db.execute(
+            """SELECT r.digest, r.payload FROM effective e
+               JOIN revisions r USING (observation, revision) WHERE e.attempt=?""",
+            (str(attempt),),
+        ).fetchall()
+        if len(rows) != 1:
+            raise SystemExit("attempt has no single effective revision")
+        digest, payload = rows[0]
+        rate = db.execute(
+            "SELECT payload FROM session_rate_evidence WHERE digest=?", (digest,)
+        ).fetchall()
+        return {
+            "digest": digest,
+            "payload": payload,
+            "rates": rate,
+            "conflicts": db.execute("SELECT count(*) FROM conflicts").fetchone()[0],
+            "pending": db.execute("SELECT count(*) FROM pending").fetchone()[0],
+        }
+
+
 def recover(args) -> int:
     before = _store(args)
-    dispatch = before.expected(args.pilot_session, args.fresh).enrollment.story
-    if args.switch_story == dispatch:
+    _require_story(before, args, args.story)
+    if args.switch_story == args.story:
         raise SystemExit("--switch-story must differ from the dispatch story")
     before.select(
         args.pilot_session, args.switch_story, before.remote(), epic=args.epic
@@ -293,6 +389,9 @@ def recover(args) -> int:
     first = store.public_receipts(args.pilot_session)
     replays = {}
     for case, attempt in _attempts(args).items():
+        settled = _settled(store, attempt)
+        # The shipped recovery settles the receipt itself; it refuses rate
+        # evidence that differs from the settled revision's.
         observation = store.recover(
             args.pilot_session,
             attempt,
@@ -303,16 +402,19 @@ def recover(args) -> int:
         if receipt is None:
             replays[case] = None if observation.gap is None else observation.gap.value
             continue
-        rates = None
-        if observation.model in _MODELS["claude"]:
-            rates = RateEvidence(observation.model, observation.request_usage)
-        # Offering the recovered receipt again must be an exact replay.
-        replays[case] = store.accept(args.pilot_session, receipt, rates).value
-    summary = _summary(store, args, evidence)
+        # An exact replay is the settled revision itself, and recovery left
+        # the revision, its rate evidence, conflicts and pending untouched.
+        exact = (
+            receipt.digest == settled["digest"]
+            and receipt.to_json() == settled["payload"]
+            and _settled(store, attempt) == settled
+        )
+        replays[case] = "replayed" if exact else "changed"
+    summary = _summary(store, args, args.story, evidence)
     summary["replays"] = replays
     summary["replay_unchanged"] = store.public_receipts(args.pilot_session) == first
     summary["qualified"] = (
-        all(v == Disposition.REPLAYED.value for v in replays.values())
+        all(v == "replayed" for v in replays.values())
         and summary["replay_unchanged"]
         and summary["qualified"]
     )
@@ -352,8 +454,8 @@ def main(argv=None) -> int:
         if None in (args.story, args.remote, args.claude, args.workdir):
             parser.error("run needs --story, --remote, --claude and --workdir")
         return run(args)
-    if args.switch_story is None:
-        parser.error("recover needs --switch-story")
+    if None in (args.story, args.switch_story):
+        parser.error("recover needs --story (the dispatch story) and --switch-story")
     return recover(args)
 
 
