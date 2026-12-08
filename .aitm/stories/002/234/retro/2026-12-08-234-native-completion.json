@@ -1,0 +1,65 @@
+{
+  "before": {
+    "closedAt": null,
+    "closedByPullRequestsReferences": {
+      "nodes": []
+    },
+    "id": "I_kwDOVnNyI88AAAABeW15hw",
+    "item": {
+      "disposition": {},
+      "id": "PVTI_lAHOABCEY84Bq1hZzhH31l4",
+      "project": {
+        "number": 24
+      },
+      "pulls": null,
+      "status": {
+        "name": "In review"
+      }
+    },
+    "state": "OPEN",
+    "stateReason": null
+  },
+  "after": {
+    "closedAt": "2026-12-08T14:47:09Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 1065
+        }
+      ]
+    },
+    "id": "I_kwDOVnNyI88AAAABeW15hw",
+    "item": {
+      "disposition": {},
+      "id": "PVTI_lAHOABCEY84Bq1hZzhH31l4",
+      "project": {
+        "number": 24
+      },
+      "pulls": {
+        "pullRequests": {
+          "nodes": [
+            {
+              "number": 1065
+            }
+          ]
+        }
+      },
+      "status": {
+        "name": "Done"
+      }
+    },
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T14:47:10Z"
+  },
+  "landing": {
+    "parents": [
+      "27065e22bc3fa5d8c24811f90f38f3b3ea1d2c08",
+      "ce4dc7640f9f408df976f88c8b29dc05189e0469"
+    ],
+    "sha": "0de963560d64789a07661bf6808c17aab2d8f007",
+    "tree": "3518ccdb56615bc5f8c217048180f2df3c6b4d1f"
+  }
+}

@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 234
 title: "[Core C81] Managed incarnation reservation and effect claims"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1065"
 issue: "https://github.com/kburson/aitm/issues/234"
 parent: 485
 children: []
 blocking: [235, 236]
 blocked-by: [21, 25, 26, 50, 58, 233]
 created: "2026-11-11T15:58:15Z"
-updated: "2026-12-08T14:38:12Z"
+updated: "2026-12-08T14:47:10Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
@@ -72,3 +73,7 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## In review admission — 2026-12-08
 
 [Admission record](plan/2026-12-08-review-admission.md) · [Native readback](plan/2026-12-08-review-admission.json).
+
+## Verified delivery — 2026-12-08
+
+[Delivery evidence](retro/2026-12-08-234-delivery.md) · [Agent Cost](retro/2026-12-08-234-agent-cost.md).
