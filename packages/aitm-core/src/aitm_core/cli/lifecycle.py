@@ -7,10 +7,9 @@ from pathlib import Path
 from uuid import uuid4
 
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
+from aitm_core.machine.guards import GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.preparation import (
-    BINDING_PREPARATION,
     qualified_shared_preparation,
 )
 from aitm_core.machine.profile import load_profile
@@ -21,6 +20,7 @@ from aitm_core.machine.transitions import (
     preflight_transition,
     transition,
 )
+from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
 from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
@@ -49,7 +49,6 @@ from aitm_core.verification.receipts import read_retained_capture
 
 
 def _run(route, args, identity, ports):
-    from aitm_core.machine.actions import PROJECTION
     from aitm_core.models.operations import OperationOwner
 
     installation, _ = _active_installation(
@@ -85,7 +84,7 @@ def _run(route, args, identity, ports):
     registry = load_extensions(
         policy,
         ports.extension_declarations,
-        builtins=(*BUILTIN_GUARDS, BINDING_PREPARATION, PROJECTION),
+        builtins=WORKFLOW_BUILTINS,
     )
     owner = OperationOwner(
         actor=EventActor(kind="tool", harness="aitm-cli", session=args.session),
