@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 469
 title: "Extend pinned effort pricing to the Claude models used for reviews"
 kind: "story"
-state: "backlog"
+state: "done"
 issue: "https://github.com/kburson/aitm/issues/469"
 parent: null
 children: []
 blocking: []
 blocked-by: []
 created: "2026-11-26T15:04:26Z"
-updated: "2026-11-26T15:06:19.931Z"
-last-branch: "planning"
+updated: "2026-12-08T02:34:43.098258+00:00"
+last-branch: "trunk"
 estimate: {"agent-hours": null, "size": null}
 priority: "P2"
 origin: ".aitm/stories/001/100/story.md"
-files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-07-claude-review-pricing.md"], "plan": ["plan/2026-12-07-claude-review-pricing-plan.md"], "attachments": ["attachments/qualification/469-independent-document-review.md"]}
+files: {"draft": null, "events": "events.jsonl", "design": ["design/2026-12-07-claude-review-pricing.md"], "plan": ["plan/2026-12-07-claude-review-pricing-plan.md"], "attachments": ["attachments/qualification/469-independent-document-review.md", "attachments/qualification/469-controlled-claude-qualification.md", "attachments/qualification/469-controlled-publication.json", "attachments/qualification/469-independent-source-review.md", "attachments/qualification/469-trusted-ci.json"]}
 expansions: []
 trips: []
 ---
@@ -35,3 +35,26 @@ Extend the shipped pinned story effort report beyond Codex GPT-6.2 Sol Standard,
 Live Core receiver qualification stays in #230. Provider billing reconciliation and broad model catalog coverage are outside scope.
 
 [Pinned reports #458](https://github.com/kburson/aitm/issues/458) · [Core export #459](https://github.com/kburson/aitm/issues/459) · [Superseded epic #100](https://github.com/kburson/aitm/issues/100)
+
+
+## Delivery
+
+**Linked PR** [#1059](https://github.com/kburson/aitm/pull/1059). Merged to trunk and verified Done. [Delivery sign-off](retro/2026-12-07-delivery-sign-off.md)
+
+## Agent Cost
+
+New input includes cache creation when reported. CLI-reported Grok amounts and Claude API-equivalent comparisons use different bases. Verified billed spend and total story Actual are unknown.
+
+| Activity | Provider / model | Cached input tokens | New input tokens | Output tokens | USD and basis | Verified billing |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| Implementation and internal task reviews | Codex / multiple sessions | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Superseded document review attempt | Grok 4.7 | 1,586,048 | 289,213 | 46,162 | 0.56046348 provider reported | Unknown |
+| Document review | Grok 4.7 | 8,832 | 17,460 | 32,495 | 0.07966404 provider reported | Unknown |
+| Document review, first round | Claude Sonnet 5.5 | 649 | 14,068 | 18,858 | Unknown | Unknown |
+| Document review, corrected plan | Claude Sonnet 5.5 | 14,715 | 22,532 | 2,427 | Unknown | Unknown |
+| Controlled review, sanitized fixture sample | Claude Opus 5.5 | 649 | 2,583 | 472 | 0.0302258 Standard Global API equivalent | Unknown |
+| Controlled review, candidate confirmation | Claude Opus 5.5 | 649 | 2,585 | 444 | 0.0296818 Standard Global API equivalent | Unknown |
+| Independent source review, initial pass | Claude Sonnet 5.5 | 649 | 51,766 | 29,031 | Unknown | Unknown |
+| Independent source review, exact final candidate | Claude Sonnet 5.5 | 52,413 | 39,203 | 5,087 | Unknown | Unknown |
+
+[Document acceptance](attachments/qualification/469-independent-document-review.md) · [Controlled review evidence](attachments/qualification/469-controlled-claude-qualification.md) · [Source review](attachments/qualification/469-independent-source-review.md)
