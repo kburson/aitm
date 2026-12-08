@@ -1,0 +1,30 @@
+{
+  "verdict": "FAIL",
+  "usage": {
+    "input_tokens": 23479,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 9972,
+    "reasoning_tokens": 9233,
+    "total_tokens": 42283
+  },
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 23479,
+      "outputTokens": 9972,
+      "cacheReadInputTokens": 8832,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.03781004
+    }
+  },
+  "sessionId": "01a2562d-3d84-74c1-a812-514487837354",
+  "stopReason": "end_turn",
+  "packet_sha256": "95a56c8847fe4741c9ff1b1fc18f4c0045abb91ce67009aca3773b43f4390f13",
+  "base": "19bb4ec49a0711ad2fec9bb3e4642079334b654b",
+  "head": "2b3552cc914d187db871b3b024151192aae7163d",
+  "merge": "ca95c587248073ab6130237b010c0729dc168327",
+  "tree": "cff575bb22990e9952ad7197e6d5b52a546ee4d1",
+  "started_at": "2026-12-08T15:02:14Z",
+  "returned_at": "2026-12-08T15:04:36Z"
+}
