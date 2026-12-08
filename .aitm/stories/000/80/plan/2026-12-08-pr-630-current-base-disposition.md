@@ -1,0 +1,7 @@
+# #80 source acceptance on the synchronized base
+
+The previous hosted candidate was held after the external Git call rule rejected #79’s source-history read on the then-current trunk policy. The integration branch now uses the existing repository adapter to read the same first-parent lineage. The repaired #80 candidate also exercises changed source and managed capture between evaluation and publication, unavailable terminal action, and preservation of a preexisting retrospective. All 87 targeted Core files met the strict coverage floor in the local unit measurement. The final local Core suite reported 3,069 passed and one skipped.
+
+The exact reviewed head is `424c077073f998a73e98cbefe86e130139a6108a`, based on `abb229a07b983a026a9dfe091fe117cea041167c`. The hosted CI, Core CI, independent Grok 4.7 PASS, and final trusted verification cover the tested merge `8db4607b39c89bea978d52aca92d86837db2c0e6` and tree `f3b1024c7d3dc035f8b93cc52b19d27b04f0ee9c`. All ten prerequisite issues were verified Completed and Done, and their retained deliveries are ancestors of the base. The coordinator accepts this exact tree for the integration branch subject to merge-time PR and branch readback.
+
+[Independent review](2026-12-08-pr-630-current-base-source-sar.md) · [Review receipt](2026-12-08-pr-630-current-base-source-sar.json) · [Trusted verifier](2026-12-08-pr-630-current-base-verifier-premerge.json) · [Prerequisite readback](2026-12-08-pr-630-current-base-prerequisites.json)
