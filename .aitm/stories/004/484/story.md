@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 484
 title: "[Epic] Core — Installed lifecycle guards and recovery"
 kind: "epic"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/484"
 parent: 1
 children: [79, 80, 81, 82, 506, 507]
 blocking: []
 blocked-by: [15, 23, 27, 31, 48, 58, 497, 502, 504, 505]
 created: "2026-11-27T04:48:51Z"
-updated: "2026-12-08T06:41:00Z"
+updated: "2026-12-08T06:50:13Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/.codex/worktrees/ep484-planning/trunk"
 estimate: {"agent-hours": 21.5, "size": "Feature"}
@@ -53,3 +53,9 @@ Estimate: **21.5 implementation agent-hours**, including verification and review
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **150** · **P1/Feature** · **21.5 agent-hours**. Design accepted for this manual workflow through issue #1 with scope entry **EP15**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP15 delivery
+
+[Linked PR #624](https://github.com/kburson/aitm/pull/624) · [Delivery receipt](plan/2026-12-08-pr-624-delivery.json) · [Agent Cost](retro/2026-12-08-484-agent-cost.md).
+
+[Verified trunk landing and push checks](plan/2026-12-08-pr-624-trunk-landing.md).
