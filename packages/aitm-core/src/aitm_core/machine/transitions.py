@@ -909,7 +909,7 @@ def _evaluate(
                     ),
                     edge,
                 )
-            target = lifecycle.graduation.delivery_target
+            target = lifecycle.delivery_target
             if any(
                 action.identifier == BINDING_PREPARATION.id for action in actions
             ) and not (
