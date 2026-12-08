@@ -6,23 +6,29 @@ from hashlib import sha256
 
 from aitm_core.delivery.proofs import VerifiedDeliveryProof
 from aitm_core.delivery.record import delivery_proof_path, read_delivery_proof
+from aitm_core.machine.completion_guards import (
+    candidate_admission_matches,
+    prior_review_entry,
+)
 from aitm_core.machine.obligations import HOSTED_DELIVERY
+from aitm_core.models.attempts import ExecutionCandidate
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
-from aitm_core.models.events import validate_envelope
-from aitm_core.models.evidence import DeliveryVerified, GuardEvaluated
+from aitm_core.models.evidence import DeliveryVerified
 from aitm_core.models.operations import ReadExpectation
-from aitm_core.models.source_review import SourceReviewRecord
+from aitm_core.models.source_review import CodeReviewSource, SourceReviewRecord
 from aitm_core.models.verification import CaptureManifest
 from aitm_core.reviews.activation import ReviewAuthority, _load, reconcile_review
 from aitm_core.reviews.source import capsule_path
 from aitm_core.rules.trips import expansion_child
 from aitm_core.store.backend import OperationResult
+from aitm_core.verification.guards import latest_managed_pre_push
 
 
 class EvidenceRequirement(StrEnum):
     MANAGED_RERUN = "managed-verification-rerun-required"
     EFFECTIVE_REVIEW = "effective-independent-review-required"
     LIFECYCLE = "prior-lifecycle-evidence-required"
+    CANDIDATE = "review-admission-candidate-mismatch"
     DELIVERY = "verified-delivery-required"
     EXPANSION = "expansion-resolution-required"
 
@@ -35,36 +41,6 @@ class CloseEvidence:
     proof_refs: tuple[str, ...] = ()
 
 
-def _prior_review_entry(view, activation_sequence):
-    stamps = tuple(row for row in view.raw.splitlines(keepends=True) if row)
-    evaluated = view.evidence.facts.get("core.guard.evaluated", ())
-    for raw in reversed(stamps):
-        event = validate_envelope(raw)
-        if event.sequence >= activation_sequence or event.type != "core.state.changed":
-            continue
-        entered = event.data.get("to", {})
-        if entered.get("state_id") != HOSTED_DELIVERY.review:
-            continue
-        if entered.get("revision") != view.policy.workflow.digest:
-            return None
-        if event.policy_digest != view.policy.source.digest:
-            return None
-        return next(
-            (
-                guard.envelope.id
-                for guard in reversed(evaluated)
-                if isinstance(guard.payload, GuardEvaluated)
-                and guard.envelope.operation_id == event.operation_id
-                and guard.payload.guard == HOSTED_DELIVERY.candidate_guard
-                and guard.payload.ok
-                and guard.payload.policy_digest == view.policy.source.digest
-                and guard.envelope.sequence < event.sequence
-            ),
-            None,
-        )
-    return None
-
-
 def inspect_close_evidence(view) -> CloseEvidence:
     """Resolve a single eligible ordinary delivery from the same attempt and review."""
     active = view.attempt
@@ -72,6 +48,17 @@ def inspect_close_evidence(view) -> CloseEvidence:
     policy = view.policy.source.digest
     if expansion_child(view.state, key) is not None:
         return CloseEvidence(requirement=EvidenceRequirement.EXPANSION)
+    latest = latest_managed_pre_push(active)
+    if (
+        latest is None
+        or (latest.phase, latest.outcome) != ("finished", "passed")
+        or latest.candidate is None
+        or latest.candidate.capture_manifest is None
+        or latest.proof is None
+        or (latest.authority_store, latest.authority_ref)
+        != (view.binding.anchor.store_uuid, view.repo.ref)
+    ):
+        return CloseEvidence(requirement=EvidenceRequirement.MANAGED_RERUN)
     matched = [
         item
         for item in view.evidence.effective_reviews.values()
@@ -79,23 +66,7 @@ def inspect_close_evidence(view) -> CloseEvidence:
         == (key, active.generation, policy)
     ]
     if len(matched) != 1 or active.clock_mode != "review-stopped":
-        verified = any(
-            (last := rows[-1]).phase == "finished"
-            and last.outcome == "passed"
-            and last.generation == active.generation
-            and last.candidate is not None
-            and last.candidate.capture_manifest is not None
-            and last.action_key == "core.verify.local-pre-push"
-            and (last.authority_store, last.authority_ref)
-            == (view.binding.anchor.store_uuid, view.repo.ref)
-            for rows in active.executions.values()
-        )
-        requirement = (
-            EvidenceRequirement.EFFECTIVE_REVIEW
-            if verified
-            else EvidenceRequirement.MANAGED_RERUN
-        )
-        return CloseEvidence(requirement=requirement)
+        return CloseEvidence(requirement=EvidenceRequirement.EFFECTIVE_REVIEW)
     review = matched[0]
     held = view.capsules.get(review.review_id)
     recorded = view.evidence.reviews.get(review.review_id)
@@ -142,21 +113,35 @@ def inspect_close_evidence(view) -> CloseEvidence:
         or manifest.authority_store != view.binding.anchor.store_uuid
     ):
         return CloseEvidence(requirement=EvidenceRequirement.MANAGED_RERUN)
-    if not any(
-        (last := history[-1]).generation == active.generation
-        and last.phase == "finished"
-        and last.outcome == "passed"
-        and last.proof in review.proof_refs
-        and last.candidate is not None
-        and last.candidate.source == review.source
-        and last.candidate.capture_manifest == review.activation_capture
-        and last.action_key == "core.verify.local-pre-push"
-        for history in active.executions.values()
+    if (
+        latest.proof not in review.proof_refs
+        or latest.candidate.source != review.source
+        or latest.candidate.capture_manifest != review.activation_capture
     ):
         return CloseEvidence(requirement=EvidenceRequirement.MANAGED_RERUN)
-    predecessor = _prior_review_entry(view, activated.envelope.sequence)
+    predecessor = prior_review_entry(view, activated.envelope.sequence)
     if predecessor is None:
         return CloseEvidence(requirement=EvidenceRequirement.LIFECYCLE)
+    candidate = ExecutionCandidate(
+        source=review.source, capture_manifest=review.activation_capture
+    )
+    if not isinstance(
+        source.source, CodeReviewSource
+    ) or not candidate_admission_matches(
+        predecessor.payload,
+        source.source,
+        attempt=key,
+        generation=active.generation,
+        candidate=candidate,
+    ):
+        return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
+    admission = predecessor.payload.candidate_admission
+    if review.candidate_admission != admission or (
+        admission is not None
+        and (latest.execution_id, latest.proof, latest.candidate)
+        != (admission.execution_id, admission.execution_proof, admission.candidate)
+    ):
+        return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
     receipts = []
     for row in view.evidence.facts.get("core.delivery.verified", ()):
         fact = row.payload
@@ -204,9 +189,9 @@ def inspect_close_evidence(view) -> CloseEvidence:
         return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
     proof, path, event_id = receipts[0]
     references = (
-        f"review-entry:{predecessor}",
+        f"review-entry:{predecessor.envelope.id}",
         f"review-activation:{activated.envelope.id}",
-        capsule.execution_proof,
+        latest.proof,
         f"delivery:{event_id}",
         path,
     )

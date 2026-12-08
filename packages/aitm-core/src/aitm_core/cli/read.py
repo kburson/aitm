@@ -3,9 +3,10 @@
 import argparse
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from aitm_core.context import ContextPacket, discuss
 from aitm_core.events import UnavailableReducer
@@ -21,6 +22,35 @@ from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 type Explain = Callable[[IndexRow, IndexView], tuple[str, ...]]
 
 
+class ExplainGuard(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    guard: str
+    slot: str
+    status: Literal["pass", "fail", "unknown"]
+    code: str
+    reason: str | None = None
+
+
+class ExplainEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    workflow: str
+    workflow_revision: str
+    policy_revision: str
+    policy_digest: str
+    mode: str
+    source: str | None
+    target: str | None
+    operation: str | None
+    outcome: LocalOutcome
+    reason: str | None
+    guards: tuple[ExplainGuard, ...]
+    pending_actions: tuple[str, ...]
+    next_command: tuple[str, ...]
+    required_inputs: tuple[str, ...]
+
+
 class ReadEvidence(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -33,6 +63,9 @@ class ReadEvidence(BaseModel):
     source: str
     rows: tuple[IndexRow, ...] = ()
     context: ContextPacket | None = None
+    transition: ExplainEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ReadResult(CommandResult):
@@ -43,7 +76,7 @@ def handle(
     route: tuple[str, ...],
     arguments: tuple[str, ...],
     *,
-    explanation: Explain | None = None,
+    explanation: Explain | Literal["installed"] | None = "installed",
     storage: IndexStorage | None = None,
 ) -> CommandResult:
     identity = uuid4().hex
@@ -92,7 +125,7 @@ def _read(
     identity: str,
     action: str,
     options: argparse.Namespace,
-    explanation: Explain | None,
+    explanation: Explain | Literal["installed"] | None,
     storage: IndexStorage,
 ) -> CommandResult:
     story = getattr(options, "story", None)
@@ -152,7 +185,19 @@ def _read(
         messages = (f"Story {story} is absent from the pinned planning tree.",)
     elif action == "explain":
         assert explanation is not None
-        messages = explanation(result.rows[0], view)
+        if explanation == "installed":
+            from aitm_core.cli.explanation import explain_installed
+
+            assert story is not None
+            transition, messages = explain_installed(
+                identity, story, snapshot, installation, views
+            )
+            if transition is None:
+                outcome = LocalOutcome.UNAVAILABLE
+            else:
+                details = details.model_copy(update={"transition": transition})
+        else:
+            messages = explanation(result.rows[0], view)
     elif action == "discuss":
         assert story is not None
         packet = discuss(story, view)

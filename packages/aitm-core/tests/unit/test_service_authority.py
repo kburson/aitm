@@ -195,13 +195,21 @@ def test_installed_attempt_observations_honor_fences_and_registered_activity(
     case, monkeypatch
 ):
     from aitm_core import activity, relationships
+    from aitm_core.machine import delivery_fence
     from aitm_core.rules import trips
 
     snapshot = object()
     attempt = SimpleNamespace(
         started=SimpleNamespace(attempt="attempt"), activity_generations=((1, "lease"),)
     )
-    context = SimpleNamespace(snapshot=snapshot, attempts=(attempt,))
+    context = SimpleNamespace(
+        snapshot=snapshot, attempts=(attempt,), operation=object()
+    )
+    monkeypatch.setattr(
+        delivery_fence,
+        "admit_after_delivery_observation",
+        lambda *_: PreflightResult(outcome=PreflightOutcome.NOT_APPLICABLE),
+    )
     repository = object()
     graph = SimpleNamespace(states={16: object()})
     monkeypatch.setattr(

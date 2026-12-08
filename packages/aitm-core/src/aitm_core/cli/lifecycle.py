@@ -6,21 +6,23 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from aitm_core.ext.api import CapabilitySlot
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import core_guard
+from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
+from aitm_core.machine.rework import resume_implementation_for_rework
+from aitm_core.machine.source_guards import evaluate_source_exit
 from aitm_core.machine.transitions import (
     TransitionRequest,
     preflight_transition,
     transition,
 )
-from aitm_core.models.attempts import BindingPurpose
+from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import EventActor
 from aitm_core.models.operations import AuthorityOrigin, WriteAuthorization
+from aitm_core.models.verification import CaptureManifest
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -34,26 +36,12 @@ from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.sync import PathSelection, sync
 from aitm_core.store.workspace import BindingConflict, Workspace
-
-CORE_GUARDS = (
-    "core.story.identity-recorded",
-    "core.story.description-complete",
-    "core.design.accepted-current",
-    "core.refine.complete",
-    "core.plan.admission-ready",
-    "core.plan.capacity-current",
-    HOSTED_DELIVERY.pickup_guard,
-    HOSTED_DELIVERY.binding_guard,
-    HOSTED_DELIVERY.candidate_guard,
-    HOSTED_DELIVERY.rework_guard,
-    HOSTED_DELIVERY.closeout_guard,
-    HOSTED_DELIVERY.terminal_guard,
-    HOSTED_DELIVERY.delivered_guard,
+from aitm_core.verification.capture import (
+    CaptureUnavailable,
+    _source,
+    manifest_applicable,
 )
-BUILTINS = tuple(
-    CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
-    for rule in CORE_GUARDS
-)
+from aitm_core.verification.receipts import read_retained_capture
 
 
 def _run(route, args, identity, ports):
@@ -91,7 +79,7 @@ def _run(route, args, identity, ports):
     store = backend(workspace.repo, installation.store, ports=ports)
     profile = load_profile(policy)
     registry = load_extensions(
-        policy, ports.extension_declarations, builtins=(*BUILTINS, PROJECTION)
+        policy, ports.extension_declarations, builtins=(*BUILTIN_GUARDS, PROJECTION)
     )
     owner = OperationOwner(
         actor=EventActor(kind="tool", harness="aitm-cli", session=args.session),
@@ -119,6 +107,40 @@ def _run(route, args, identity, ports):
             return False
         return workspace.repo.commit_tree_oid(lease.source.commit) == lease.source.tree
 
+    rework_route = (
+        route == ("demote",) and args.target != profile.recovery.design_rework
+    )
+    rework_source = None
+    if rework_route and lease.purpose == BindingPurpose.IMPLEMENTATION:
+        with workspace.lock():
+            try:
+                rework_source = _source(installation, binding(), policy)
+            except CaptureUnavailable:
+                # The attempt preflight still runs before the rework guard refuses.
+                pass
+
+    captured: dict[str, ExecutionRecorded] = {}
+
+    def capture_current(execution, current):
+        if (execution.authority_store, execution.authority_ref) != (
+            current.anchor.store_uuid,
+            workspace.repo.ref,
+        ):
+            return False
+        raw = read_retained_capture(
+            workspace.repo, execution, story=scope.story, policy=policy.source.digest
+        )
+        return raw is not None and manifest_applicable(
+            installation, current, policy, CaptureManifest.model_validate_json(raw)
+        )
+
+    def managed_capture(execution):
+        with workspace.lock():
+            if not capture_current(execution, binding()):
+                return False
+            captured[execution.execution_id] = execution
+            return True
+
     def apply(operation, expected):
         with workspace.lock():
             current = binding()
@@ -137,6 +159,37 @@ def _run(route, args, identity, ports):
                     raise BindingConflict(
                         "Pinned implementation source changed before mutation."
                     )
+
+            if rework_source is not None and any(
+                guard.guard == HOSTED_DELIVERY.rework_guard and guard.ok
+                for guard in operation.guards
+            ):
+                try:
+                    latest_source = _source(installation, current, policy)
+                except CaptureUnavailable as error:
+                    raise BindingConflict(str(error)) from error
+                if latest_source != rework_source:
+                    raise BindingConflict(
+                        "Pinned rework source changed before mutation."
+                    )
+
+            for evidence in operation.guards:
+                if evidence.ok and evidence.source_commits is not None:
+                    try:
+                        current_source = _source(installation, current, policy)
+                    except CaptureUnavailable as error:
+                        raise BindingConflict(str(error)) from error
+                    if current_source != evidence.source_commits.candidate:
+                        raise BindingConflict(
+                            "Pinned candidate source changed before mutation."
+                        )
+
+                if evidence.ok and evidence.candidate_admission is not None:
+                    execution = captured.get(evidence.candidate_admission.execution_id)
+                    if execution is None or not capture_current(execution, current):
+                        raise BindingConflict(
+                            "Pinned managed verification capture changed before mutation."
+                        )
 
             def authorize(candidate, change):
                 return WriteAuthorization(
@@ -160,7 +213,21 @@ def _run(route, args, identity, ports):
             return None
         return ports.implementation_binding(call, lease)
 
-    kind_guard, exit_guard = ports.workflow_guard_ports(lease.source)
+    def ordinary_source(call, basis):
+        with workspace.lock():
+            try:
+                current_source = _source(installation, binding(), policy)
+            except CaptureUnavailable as error:
+                return GuardDecision(
+                    "unavailable", "candidate-source-unavailable", str(error)
+                )
+            if current_source != basis.candidate.source:
+                return GuardDecision("blocked", "candidate-source-stale")
+            return evaluate_source_exit(call, workspace.repo, lease, current_source)
+
+    kind_guard, exit_guard = ports.workflow_guard_ports(
+        lease.source, ordinary_source=ordinary_source, managed_capture=managed_capture
+    )
 
     def guard(call):
         return core_guard(
@@ -192,7 +259,7 @@ def _run(route, args, identity, ports):
         direction="forward" if route == ("promote",) else "rework",
         target=args.target,
         reason=args.reason,
-        source=lease.source,
+        source=rework_source if rework_route else lease.source,
         binding_ref=lease.branch,
         binding_attempt=lease.attempt,
         deliverable_binding=lease
@@ -245,6 +312,8 @@ def _run(route, args, identity, ports):
                 "A current planning binding is required for Design rework."
             )
         return rework_design(request).command
+    if route == ("demote",):
+        return resume_implementation_for_rework(request).command
     return transition(request).command
 
 
