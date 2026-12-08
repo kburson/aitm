@@ -25,6 +25,16 @@ from aitm_core.machine.obligations import (
     DeliveryContract,
     validate_profile,
 )
+from aitm_core.machine.preparation import (
+    BINDING_PREPARATION,
+    PreparationAction,
+    PreparationIntent,
+    PreparationPin,
+    PreparationPort,
+    PreparationRequest,
+    PreparationScope,
+    prepare_transition,
+)
 from aitm_core.machine.profile import WorkflowEdge, WorkflowProfile
 from aitm_core.models.attempts import (
     AttemptStarted,
@@ -94,6 +104,9 @@ class TransitionRequest:
     before_sync: Phase | None = None
     sync: Phase | None = None
     transact: Callable[[Operation, Snapshot], OperationResult] | None = None
+    preparation: PreparationPort | None = None
+    preparation_preflight: Phase | None = None
+    preparation_snapshot: Callable[[], Snapshot] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +126,7 @@ class _Evaluation:
     details: TransitionExplanation
     edge: WorkflowEdge | None = None
     operation: Operation | None = None
+    preparation: PreparationIntent | None = None
 
 
 def _read(request: TransitionRequest, snapshot: Snapshot):
@@ -146,7 +160,38 @@ def _find_edge(request: TransitionRequest, current: str) -> WorkflowEdge | None:
     return eligible[0] if len(eligible) == 1 else None
 
 
-def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=None):
+def _preparation_actions(request, lifecycle, edge):
+    lane = kind_requirements(lifecycle.kind, "implementation")
+    actions = []
+    for identifier in edge.prepare:
+        if (
+            identifier == BINDING_PREPARATION.id
+            and lane.binding != BindingPurpose.IMPLEMENTATION
+        ):
+            continue
+        slot = request.registry.resolve(identifier).registration
+        if slot is None:
+            # Retain unavailable slots so the ordinary explanation can name them.
+            return None
+        if slot.scope.story_kinds and lifecycle.kind not in slot.scope.story_kinds:
+            continue
+        actions.append(PreparationAction(identifier=identifier, version=slot.version))
+    return tuple(actions)
+
+
+def _facts(
+    request,
+    snapshot,
+    lifecycle,
+    edge,
+    raw,
+    path,
+    attempt,
+    extra_inputs=None,
+    *,
+    preparing=False,
+    prepared: PreparationIntent | None = None,
+):
     source, target = edge.source, edge.target
     profile_states = {entry.id: entry for entry in request.profile.states}
     lane = kind_requirements(lifecycle.kind, "implementation")
@@ -195,6 +240,12 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
         ("edge", edge.guards),
         ("onEnter", profile_states[target].on_enter if edge.kind != "rework" else ()),
     )
+    if preparing:
+        phases = tuple(
+            (phase, identifiers)
+            for phase, identifiers in phases
+            if phase in ("onExit", "edge")
+        )
     observation = WorkflowObservation(
         workflow_id=request.profile.id,
         revision=request.profile.source.digest,
@@ -219,7 +270,7 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
                 continue
             if (
                 phase == "prepare"
-                and identifier == "core.dev.prepare-binding"
+                and identifier == BINDING_PREPARATION.id
                 and lane.binding != BindingPurpose.IMPLEMENTATION
             ):
                 continue
@@ -252,6 +303,20 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
                     "deliverable-binding-current"
                     if qualified
                     else "deliverable-binding-unavailable",
+                )
+                version = str(slot.version) if slot is not None else "unavailable"
+            elif phase == "prepare":
+                complete = prepared is not None and any(
+                    action.identifier == identifier and action.version == slot.version
+                    for action in prepared.actions
+                    if slot is not None
+                )
+                decision = GuardDecision(
+                    "pass" if complete else "unavailable",
+                    "transition-preparation-verified"
+                    if complete
+                    else "transition-preparation-required",
+                    prepared.identity if complete else None,
                 )
                 version = str(slot.version) if slot is not None else "unavailable"
             elif slot is None:
@@ -370,6 +435,9 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
                     candidate_admission=decision.candidate_admission,
                 )
             )
+    if prepared is not None:
+        read = prepared.retained_read
+        reads_by_path[read.path] = read
     reads = tuple(reads_by_path.values())
     read_digest = RelatedWriteSet(read_set=reads).read_set_digest
     guards = tuple(
@@ -426,6 +494,17 @@ def event_records(
         records.append(event)
 
     return tuple(records)
+
+
+def _plan_generation(request, lifecycle, recorded):
+    plan = lifecycle.accepted_documents.get("plan")
+    if (
+        recorded is None
+        and plan is not None
+        and plan.policy_digest == request.policy_digest
+    ):
+        return plan.plan_generation
+    return recorded
 
 
 def _make_operation(
@@ -503,12 +582,7 @@ def _make_operation(
                 "existing attempt requires qualified recovery",
             )
         plan = lifecycle.accepted_documents.get("plan")
-        if (
-            plan_generation is None
-            and plan is not None
-            and plan.policy_digest == request.policy_digest
-        ):
-            plan_generation = plan.plan_generation
+        plan_generation = _plan_generation(request, lifecycle, plan_generation)
         if current is not None and current.closed and current.closures:
             stopped = current.closures[-1]
             if stopped.disposition in {"trip", "pivot"}:
@@ -663,7 +737,13 @@ def _make_operation(
     return operation, outcome, None if transition_allowed else "guard-refused"
 
 
-def _evaluate(request: TransitionRequest, snapshot: Snapshot) -> _Evaluation:
+def _evaluate(
+    request: TransitionRequest,
+    snapshot: Snapshot,
+    *,
+    preparing: bool = False,
+    prepared: PreparationIntent | None = None,
+) -> _Evaluation:
     try:
         path, raw, state, lifecycle = _read(request, snapshot)
         current = lifecycle.workflow_state
@@ -784,9 +864,137 @@ def _evaluate(request: TransitionRequest, snapshot: Snapshot) -> _Evaluation:
                 return rework if call.identifier == rework_guard else fallback(call)
 
             request = replace(request, guard=guarded)
+        actions = _preparation_actions(request, lifecycle, edge) if preparing else ()
         reads, digest, observation, guards, generation, binding = _facts(
-            request, snapshot, lifecycle, edge, raw, path, attempt, custody
+            request,
+            snapshot,
+            lifecycle,
+            edge,
+            raw,
+            path,
+            attempt,
+            custody,
+            preparing=bool(actions),
+            prepared=prepared,
         )
+        if actions:
+            detail = TransitionExplanation(
+                snapshot, edge.source, edge.target, edge.operation, guards
+            )
+            refusal = next((guard for guard in guards if not guard.ok), None)
+            if refusal is not None:
+                return _Evaluation(
+                    replace(
+                        detail,
+                        outcome=LocalOutcome.UNAVAILABLE
+                        if refusal.code.startswith("unavailable:")
+                        else LocalOutcome.REFUSED,
+                        reason=refusal.reason or refusal.code,
+                    ),
+                    edge,
+                )
+            if (
+                request.preparation is None
+                or request.transact is None
+                or request.latest_snapshot is None
+                or edge.kind != "normal"
+                or observation.terminal
+                or edge.operation not in (None, request.contract.start)
+            ):
+                return _Evaluation(
+                    replace(
+                        detail,
+                        outcome=LocalOutcome.UNAVAILABLE,
+                        reason="qualified-transition-preparation-unavailable",
+                    ),
+                    edge,
+                )
+            target = lifecycle.graduation.delivery_target
+            if any(
+                action.identifier == BINDING_PREPARATION.id for action in actions
+            ) and not (
+                request.source
+                and request.owner.binding
+                and request.binding_attempt
+                and request.binding_attempt.strip()
+                and request.binding_ref
+                and request.binding_ref.startswith("refs/heads/")
+                and target is not None
+                and request.binding_ref != target.ref
+            ):
+                return _Evaluation(
+                    replace(
+                        detail,
+                        outcome=LocalOutcome.UNAVAILABLE,
+                        reason="qualified-implementation-lease-unavailable",
+                    ),
+                    edge,
+                )
+            if edge.operation == request.contract.start and attempt is not None:
+                return _Evaluation(
+                    replace(
+                        detail,
+                        outcome=LocalOutcome.REFUSED,
+                        reason="existing attempt requires qualified recovery",
+                    ),
+                    edge,
+                )
+            preparation = PreparationIntent(
+                scope=PreparationScope(
+                    store=snapshot.store,
+                    story=request.story,
+                    owner=request.owner,
+                    policy=request.policy_digest,
+                    workflow=lifecycle.workflow_state,
+                    destination=edge.target,
+                    operation=edge.operation,
+                    source=request.source,
+                    target=target,
+                    branch=request.binding_ref,
+                    attempt=request.binding_attempt,
+                    plan_generation=_plan_generation(request, lifecycle, generation),
+                    mode=request.mode,
+                ),
+                actions=actions,
+                reads=tuple(sorted(reads, key=lambda item: item.path)),
+            )
+            return _Evaluation(detail, edge, preparation=preparation)
+        if prepared is not None and (
+            prepared.scope.plan_generation
+            != _plan_generation(request, lifecycle, generation)
+            or not set(prepared.reads).issubset(reads)
+        ):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.CONFLICT,
+                    "transition-preparation-scope-changed",
+                ),
+                edge,
+            )
+        if (
+            prepared is not None
+            and (refusal := next((guard for guard in guards if not guard.ok), None))
+            is not None
+        ):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.UNAVAILABLE
+                    if refusal.code.startswith("unavailable:")
+                    else LocalOutcome.REFUSED,
+                    refusal.reason or refusal.code,
+                ),
+                edge,
+            )
         operation, outcome, reason = _make_operation(
             request,
             edge,
@@ -960,9 +1168,101 @@ def transition(request: TransitionRequest) -> OperationResult:
         preparation.extend(receipt.evidence)
 
     apply = request.transact or request.backend.transact
+
+    def repin() -> PreparationPin:
+        if request.preparation_preflight is not None:
+            receipt = request.preparation_preflight()
+            if receipt is not None:
+                snapshot = _snapshot(request)
+                return PreparationPin(
+                    snapshot,
+                    None,
+                    OperationResult(
+                        receipt, snapshot, "transition preflight held preparation"
+                    ),
+                )
+        try:
+            current_snapshot = (
+                request.preparation_snapshot()
+                if request.preparation_snapshot is not None
+                else _snapshot(request)
+            )
+        except UnavailablePort as error:
+            current_snapshot = request.backend.snapshot()
+            return PreparationPin(
+                current_snapshot,
+                None,
+                _result(
+                    TransitionExplanation(
+                        current_snapshot,
+                        outcome=LocalOutcome.UNAVAILABLE,
+                        reason=str(error),
+                    ),
+                    request,
+                ),
+            )
+        current = _evaluate(request, current_snapshot, preparing=True)
+        return PreparationPin(current.details.snapshot, current.preparation)
+
     pinned_edge = None
+    prepared = None
+    snapshot = _snapshot(request)
     for _ in range(3):
-        evaluation = _evaluate(request, _snapshot(request))
+        if prepared is None:
+            evaluation = _evaluate(request, snapshot, preparing=True)
+            if evaluation.preparation is not None:
+                assert request.preparation is not None
+                prepared = evaluation.preparation
+                result = prepare_transition(
+                    PreparationRequest(
+                        PreparationPin(snapshot, prepared),
+                        request.backend,
+                        apply,
+                        repin,
+                        request.preparation,
+                    )
+                )
+                if result.failure is not None:
+                    return include_preparation(result.failure)
+                if result.receipt is None:
+                    blocked = _result(
+                        replace(
+                            evaluation.details,
+                            snapshot=result.snapshot,
+                            outcome=result.outcome,
+                            reason=result.reason,
+                        ),
+                        request,
+                    )
+                    return include_preparation(
+                        replace(
+                            blocked,
+                            command=blocked.command.model_copy(
+                                update={"publication": result.publication}
+                            ),
+                        )
+                    )
+                preparation.extend(result.receipt.evidence)
+                evaluation = _evaluate(request, result.snapshot, prepared=prepared)
+        else:
+            # After a failed CAS reuse the receipt only on the same retained scope.
+            pin = repin()
+            if pin.failure is not None:
+                return include_preparation(pin.failure)
+            if pin.intent != prepared or not prepared.is_retained(
+                request.backend, pin.snapshot
+            ):
+                return include_preparation(
+                    _result(
+                        TransitionExplanation(
+                            pin.snapshot,
+                            outcome=LocalOutcome.CONFLICT,
+                            reason="transition-preparation-scope-changed",
+                        ),
+                        request,
+                    )
+                )
+            evaluation = _evaluate(request, pin.snapshot, prepared=prepared)
         if evaluation.operation is None:
             return include_preparation(_result(evaluation.details, request))
         if pinned_edge is None:
@@ -981,4 +1281,6 @@ def transition(request: TransitionRequest) -> OperationResult:
         outcome = apply(evaluation.operation, evaluation.details.snapshot)
         if outcome.command.local != LocalOutcome.CONFLICT:
             return include_preparation(outcome)
+        if prepared is None:
+            snapshot = _snapshot(request)
     return include_preparation(outcome)

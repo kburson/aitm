@@ -10,6 +10,7 @@ from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.actions import PROJECTION
 from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
+from aitm_core.machine.preparation import BINDING_PREPARATION
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.transitions import (
     TransitionExplanation,
@@ -103,7 +104,9 @@ def explain_installed(
         source = binding.source
     ports = ServicePorts()
     registry = load_extensions(
-        selected, ports.extension_declarations, builtins=(*BUILTIN_GUARDS, PROJECTION)
+        selected,
+        ports.extension_declarations,
+        builtins=(*BUILTIN_GUARDS, BINDING_PREPARATION, PROJECTION),
     )
     kind, exit_guard = ports.workflow_guard_ports(source)
 
