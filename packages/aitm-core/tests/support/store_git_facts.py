@@ -55,6 +55,12 @@ class StoreGitFacts(RefreshRepository):
             assert index.parent.name.startswith("aitm-planning-index-")
             assert args[0] in {"read-tree", "update-index", "write-tree"}
         match args:
+            case ("rev-list", "--first-parent", "--reverse", revision_range):
+                shared, original = revision_range.split("..", 1)
+                revisions = self.replay_revisions(shared, original)
+                return reply(
+                    b"".join(f"{revision}\n".encode() for revision in revisions)
+                )
             case (
                 "rev-parse",
                 "--show-object-format",
