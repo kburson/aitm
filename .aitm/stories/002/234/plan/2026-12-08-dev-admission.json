@@ -1,0 +1,47 @@
+{
+  "issue": 234,
+  "project": 24,
+  "before": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhH31l4",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Planning",
+        "optionId": "658d1445"
+      }
+    },
+    "state": "OPEN"
+  },
+  "after": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhH31l4",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Dev",
+        "optionId": "47fc9ee4"
+      }
+    },
+    "state": "OPEN"
+  },
+  "mutation": {
+    "request_at": "2026-12-08T14:23:02Z",
+    "response_at": "2026-12-08T14:23:03Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T14:23:03Z"
+  },
+  "pull_request": {
+    "baseRefName": "codex/core-485-integration",
+    "baseRefOid": "27065e22bc3fa5d8c24811f90f38f3b3ea1d2c08",
+    "headRefOid": "c0101115ce4edc83d13d32d02799eed46e4c6dc1",
+    "isDraft": true,
+    "state": "OPEN",
+    "url": "https://github.com/kburson/aitm/pull/1065"
+  },
+  "resource_tree": "eaca9125f487af671f6d72effcbce8bc4c5f127e",
+  "planning_admission": "e9f9734c543aa9a4b9b2f2a0380a27172bfae4f1"
+}
