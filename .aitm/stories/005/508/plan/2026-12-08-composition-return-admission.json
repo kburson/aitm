@@ -1,0 +1,40 @@
+{
+  "issue": 508,
+  "project": 24,
+  "before": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxko",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "In review",
+        "optionId": "4cc61d42"
+      }
+    },
+    "state": "OPEN"
+  },
+  "after": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxko",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Dev",
+        "optionId": "47fc9ee4"
+      }
+    },
+    "state": "OPEN"
+  },
+  "mutation": {
+    "request_at": "2026-12-08T16:39:08Z",
+    "response_at": "2026-12-08T16:39:10Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T16:39:10Z"
+  },
+  "aggregate": 1064,
+  "integration_owner_pr": 1070,
+  "composition": "c0ddd57ec92ddb483a0f55c37739254f28e55d43"
+}
