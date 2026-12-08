@@ -188,14 +188,17 @@ def _managed_scope(
     return own, target, tuple(dict.fromkeys(reads))
 
 
-def _parent_scope(
+def pin_target_parent(
     store: Backend,
     snapshot: Snapshot,
     policy: str,
-    request: TargetBackfillRequest,
+    story_number: int,
+    requested_target: DeliveryTarget,
     life: LifecycleState,
     own: "IncarnationRecord | None",
     target: "IncarnationRecord | None",
+    *,
+    requires_source_reservation: bool = True,
 ) -> tuple[tuple[ReadExpectation, ...], _IntegrationSource | None]:
     parent_number = life.relationships.parent
     if parent_number is None:
@@ -204,7 +207,7 @@ def _parent_scope(
         return (), None
 
     _, parent, parent_read = _story(store, snapshot, parent_number)
-    if parent.kind != "epic" or request.story not in parent.relationships.children:
+    if parent.kind != "epic" or story_number not in parent.relationships.children:
         raise ValueError("The current parent relationship is not reciprocal.")
     plan = parent.accepted_documents.get("plan")
     if plan is None or plan.policy_digest != policy:
@@ -226,20 +229,30 @@ def _parent_scope(
         raise ValueError("The integration owner is outside the current delivery scope.")
     integration_source = None
     if life.graduation.source_id == owner_source:
-        if request.target != scope.upstream or (
+        if requested_target != scope.upstream or (
             target is not None
             and target.incarnation.key.story in parent.relationships.children
         ):
             raise ValueError("The integration owner's explicit upstream differs.")
         owner = life
-        if own is None or own.custody.kind == "terminal":
-            raise TargetUnavailable(
-                "The integration owner requires its current reservation."
+        if own is None:
+            if requires_source_reservation:
+                raise TargetUnavailable(
+                    "The integration owner requires its current reservation."
+                )
+        else:
+            if own.custody.kind == "terminal":
+                raise TargetUnavailable(
+                    "The integration owner's reservation is terminal."
+                )
+            settled = own.branch is not None and own.branch.state == "settled"
+            if not settled and own.draft is not None and own.draft.state == "settled":
+                raise TargetUnavailable(
+                    "The existing draft requires a verified branch."
+                )
+            integration_source = _IntegrationSource(
+                own.incarnation.identity, not settled
             )
-        settled = own.branch is not None and own.branch.state == "settled"
-        if not settled and own.draft is not None and own.draft.state == "settled":
-            raise TargetUnavailable("The existing draft requires a verified branch.")
-        integration_source = _IntegrationSource(own.incarnation.identity, not settled)
     else:
         if target is None:
             raise TargetUnavailable(
@@ -418,8 +431,8 @@ def backfill_target(
         own, target, managed_reads = _managed_scope(
             installation, store, snapshot, policy, request
         )
-        parent_reads, integration_source = _parent_scope(
-            store, snapshot, policy, request, life, own, target
+        parent_reads, integration_source = pin_target_parent(
+            store, snapshot, policy, request.story, request.target, life, own, target
         )
         source_absence = ()
         if integration_source is not None and integration_source.requires_absence:

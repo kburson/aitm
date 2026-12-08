@@ -24,6 +24,7 @@ from aitm_core.store import fetch
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.workspace import Workspace
 from tests.integration.test_c28 import PLAN, PROFILE
+from tests.integration.test_c29 import append
 from tests.support.c07 import WORKFLOW
 from tests.support.lifecycle_workflows import lifecycle_workspace as lifecycle_workspace
 from tests.support.workspace_publication import (
@@ -93,7 +94,7 @@ def prepared_context(context):
             context.owner.generation,
             "refs/heads/story/one",
             SOURCE,
-            call.story.graduation.delivery_target,
+            call.story.delivery_target,
             "prepared-attempt",
         )
         return GuardDecision("pass", "binding-current", binding=proof)
@@ -357,17 +358,18 @@ def test_pre_effect_repin_prevents_dispatch_after_publish_drift(prepared_context
 
 
 @pytest.mark.parametrize(
-    ("lease_mode", "frontier"),
+    ("lease_mode", "frontier", "backfilled"),
     [
-        ("planning", None),
-        ("implementation", None),
-        ("implementation", ContinuityStatus.STALE),
-        ("implementation", ContinuityStatus.UNKNOWN),
-        ("implementation", "stale-ref"),
+        ("planning", None, False),
+        ("implementation", None, False),
+        ("implementation", None, True),
+        ("implementation", ContinuityStatus.STALE, False),
+        ("implementation", ContinuityStatus.UNKNOWN, False),
+        ("implementation", "stale-ref", False),
     ],
 )
 def test_installed_promote_uses_only_current_scoped_preparation(
-    lifecycle_worktree, monkeypatch, lease_mode, frontier
+    lifecycle_worktree, monkeypatch, lease_mode, frontier, backfilled
 ):
     raw_profile = PROFILE.replace(
         b'operation = "core.attempt.begin-or-resume"',
@@ -385,7 +387,24 @@ def test_installed_promote_uses_only_current_scoped_preparation(
         "repository": "destination",
         "ref": "refs/heads/trunk",
     }
+    target = initial["data"]["delivery_target"]
+    if backfilled:
+        initial["data"].pop("delivery_target")
     history = dumps(initial).encode() + b"\n"
+    if backfilled:
+        history = append(
+            history,
+            "core.delivery.target-backfilled",
+            {
+                "source": {
+                    "repository": "destination",
+                    "ref": "refs/heads/story/prepared",
+                },
+                "target": target,
+                "observed_commit": "a" * 40,
+                "evidence": ["fixture:authorized-backfill"],
+            },
+        )
     fixture = lifecycle_worktree({EVENTS: history, PLAN: b"Shared plan\n"})
     repository = fixture.repo
     repository.code = repository.create_commit(
@@ -451,6 +470,7 @@ def test_installed_promote_uses_only_current_scoped_preparation(
         current = repository.read_blobs(repository.shared.tree, (EVENTS, intent.path))
         assert current[EVENTS] == history
         assert current[intent.path] == intent.content
+        assert intent.scope.target.model_dump() == target
         calls.append(intent.identity)
         return PreparationReceipt(intent.digest, ("qualified-effect",))
 
@@ -463,7 +483,7 @@ def test_installed_promote_uses_only_current_scoped_preparation(
             lease.generation,
             lease.branch,
             lease.source,
-            call.story.graduation.delivery_target,
+            call.story.delivery_target,
             lease.attempt,
         )
 
