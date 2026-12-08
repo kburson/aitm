@@ -1,0 +1,11 @@
+[
+  {
+    "workflow": "CI",
+    "id": 48005059167,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/kburson/aitm/actions/runs/48005059167",
+    "head_sha": "47f2bdaff020029e0e04a8e8a3857cb93b738c44",
+    "event": "push"
+  }
+]
