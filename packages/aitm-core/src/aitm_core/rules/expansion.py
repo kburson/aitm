@@ -621,7 +621,7 @@ def expand(
                     "External identity authority is unavailable.",
                 ).command
             )
-        target = view.graph.stories[origin].graduation.delivery_target
+        target = view.graph.stories[origin].delivery_target
         if target is None:
             installation = service.installation
             target = DeliveryTarget(
