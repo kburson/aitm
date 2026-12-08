@@ -1,0 +1,13 @@
+{
+  "landing": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8",
+  "merged_at": "2026-12-08T06:36:52Z",
+  "target_ref": "codex/core-484-integration",
+  "synthetic_merge": "f16dba8bee84d5958bc59680b36b43a0baf2ef2b",
+  "tree": "0ec1a47fed9c2fdcdf9f4d10302e84b5f8dfb56b",
+  "ordered_parents": [
+    "6b8afe406f0241b325149849b8de8408ee735e2f",
+    "d0c595cc1325077e6850bcfe64b421e89ba6f247"
+  ],
+  "verified_at": "2026-12-08T06:36:55Z",
+  "github_and_git_verified": true
+}

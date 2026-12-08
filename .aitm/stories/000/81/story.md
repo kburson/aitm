@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 81
 title: "[Core C78] Installed transition explanation and unknown guards"
 kind: "story"
-state: ready-for-plan
+state: done
 issue: "https://github.com/kburson/aitm/issues/81"
 parent: 484
 children: []
 blocking: [65, 66, 485, 486, 487, 488, 489, 490, 491, 514]
 blocked-by: [23, 37, 38, 63, 79, 80, 499]
 created: "2026-11-09T13:42:12Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-08T06:37:00Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -92,3 +92,7 @@ The current accepted parent section is published `bd4adf06c90fcf02bf0930bbdec5d4
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **60** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #484 with scope entry **C78**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## EP15 delivery
+
+[Linked PR #1062](https://github.com/kburson/aitm/pull/1062) · [Delivery receipt](plan/2026-12-08-pr-1062-delivery.json) · [Agent Cost](retro/2026-12-08-81-agent-cost.md).
