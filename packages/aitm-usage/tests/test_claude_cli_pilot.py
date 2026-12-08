@@ -31,11 +31,12 @@ rows = [json.loads(l) for l in transcript.read_text().splitlines()] if transcrip
 if flag == "--resume" and not rows:
     sys.exit(2)
 turn = len([r for r in rows if r.get("turnPromptId")]) + 1
+counters = 1 if os.environ.get("FAKE_EQUAL_TURNS") else turn
 prompt, root, reply = (str(uuid.uuid4()) for _ in range(3))
-output = 4 + turn
+output = 4 + counters
 usage = {
     "input_tokens": 3,
-    "cache_read_input_tokens": 1000 * turn,
+    "cache_read_input_tokens": 1000 * counters,
     "cache_creation_input_tokens": 200,
     "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 200},
     "output_tokens": output,
@@ -51,7 +52,7 @@ assistant = {**common, "type": "assistant", "uuid": reply, "parentUuid": root,
 with transcript.open("a") as f:
     for row in (user, assistant):
         f.write(json.dumps(row) + "\n")
-since = {model: {"inputTokens": 3, "cacheReadInputTokens": 1000 * turn,
+since = {model: {"inputTokens": 3, "cacheReadInputTokens": 1000 * counters,
                  "cacheCreationInputTokens": 200, "cacheCreationEphemeral5mInputTokens": 0,
                  "cacheCreationEphemeral1hInputTokens": 200, "outputTokens": output,
                  "thinkingTokens": 0}}
@@ -199,6 +200,43 @@ def test_recovery_that_changes_the_settled_revision_is_not_a_replay(
     assert replay["receipts_sha256"] == live["receipts_sha256"]
 
 
+def test_recovery_refuses_swapped_case_arguments(pilot, tmp_path, monkeypatch):
+    # Equal usage in both turns, so only the dispatch launch tells them apart.
+    monkeypatch.setenv("FAKE_EQUAL_TURNS", "1")
+    run = _setup(tmp_path, monkeypatch)
+    assert pilot.main(["run", *run]) == 0
+    swapped = _common(tmp_path)
+    fresh, resume = swapped.index("--fresh") + 1, swapped.index("--resume") + 1
+    swapped[fresh], swapped[resume] = swapped[resume], swapped[fresh]
+
+    with pytest.raises(SystemExit, match="dispatched as another case"):
+        pilot.main(["recover", *swapped, "--story", "466", "--switch-story", "467"])
+
+
+def test_recovery_without_rate_evidence_is_not_a_replay(
+    pilot, tmp_path, monkeypatch, capsys
+):
+    from dataclasses import replace
+
+    from aitm_usage.effort.session import SessionStore
+
+    run = _setup(tmp_path, monkeypatch)
+    assert pilot.main(["run", *run]) == 0
+    capsys.readouterr()
+    original = SessionStore.recover
+
+    def stripped(self, *args, **kwargs):
+        observation = original(self, *args, **kwargs)
+        return replace(observation, model=None, request_usage=())
+
+    monkeypatch.setattr(SessionStore, "recover", stripped)
+    recover = _common(tmp_path) + ["--story", "466", "--switch-story", "467"]
+    assert pilot.main(["recover", *recover]) == 4
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["replays"] == {"fresh": "changed", "resume": "changed"}
+    assert not replay["qualified"]
+
+
 def _usage(read=2, output=4, write_1h=3, thinking=0):
     return {
         "input_tokens": 1,
@@ -254,12 +292,22 @@ def test_tally_attributes_requests_to_their_opening_prompt(pilot):
 
 
 def test_tally_keeps_the_terminal_snapshot_over_a_later_interim_row(pilot):
+    no_usage = json.dumps(
+        {
+            "uuid": "e",
+            "parentUuid": "d",
+            "type": "assistant",
+            "requestId": "r1",
+            "message": {"stop_reason": None},
+        }
+    ).encode()
     evidence = b"\n".join(
         [
             _row("a", None, type="user", turnPromptId="p1"),
             _assistant("b", "a", "r1", _usage()),
             _assistant("c", "b", "r1", _usage(read=900), stop=None),
             _assistant("d", "c", "r1", _usage()),
+            no_usage,
         ]
     )
 

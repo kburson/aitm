@@ -26,7 +26,8 @@ from uuid import UUID, uuid4
 from aitm_usage.effort.adapters.claude import ClaudeAdapter
 from aitm_usage.effort.capture import CaptureLimits, HarnessCommand
 from aitm_usage.effort.receipts import Role, UsageScope
-from aitm_usage.effort.session import SessionStore
+from aitm_usage.effort.session import RateEvidence, RateEvidenceV2, SessionStore
+from aitm_usage.types import _decode
 from claude_agent_pilot import _MAX_BYTES, _Transcripts, _root, _workdir
 
 _FRESH_PROMPT = "Read fixture.txt and reply with only its second word."
@@ -132,7 +133,7 @@ def _tally(evidence: bytes) -> list[dict]:
             if isinstance(row.get("uuid"), str) and not row.get("isSidechain"):
                 rows[row["uuid"]] = row
                 order.append(row)
-    prompts: dict[str, dict[str, tuple[bool, dict]]] = {}
+    prompts: dict[str, dict[str, dict | None]] = {}
     owners: dict[str, str] = {}
     for row in order:
         if row.get("type") == "user" and isinstance(row.get("turnPromptId"), str):
@@ -150,23 +151,23 @@ def _tally(evidence: bytes) -> list[dict]:
         prompt, request = node["turnPromptId"], row["requestId"]
         if owners.setdefault(request, prompt) != prompt:
             raise SystemExit("one request is claimed by two prompts")
-        message = row["message"]
-        terminal = message.get("stop_reason") is not None
-        vector = _vector(message["usage"])
         requests = prompts.setdefault(prompt, {})
-        previous = requests.get(request)
-        if previous is not None and previous[0]:
-            if terminal and previous[1] != vector:
-                raise SystemExit("conflicting terminal snapshots for one request")
+        requests.setdefault(request, None)
+        message = row["message"]
+        if message.get("stop_reason") is None:
+            # An interim snapshot never counts, so its usage is not read.
             continue
-        requests[request] = (terminal, vector)
+        vector = _vector(message["usage"])
+        if requests[request] is not None and requests[request] != vector:
+            raise SystemExit("conflicting terminal snapshots for one request")
+        requests[request] = vector
     tallies = []
     for requests in prompts.values():
         if not requests:
             continue
-        if not all(terminal for terminal, _ in requests.values()):
+        if any(vector is None for vector in requests.values()):
             raise SystemExit("a request has no terminal snapshot")
-        vectors = [vector for _, vector in requests.values()]
+        vectors = list(requests.values())
         tallies.append(
             {
                 "requests": vectors,
@@ -304,7 +305,7 @@ def run(args) -> int:
         store.expect(args.pilot_session, attempts[case], Role.WORKER, launches[case])
     # An attempt enrolled earlier keeps its own story; refuse to launch unless
     # both are on the story this run was asked to qualify.
-    _require_story(store, args, args.story)
+    _require_dispatch(store, args, args.story)
     holder: dict[str, _Transcripts] = {}
 
     def transcripts() -> _Transcripts:
@@ -343,10 +344,33 @@ def run(args) -> int:
     return 0 if summary["qualified"] else 4
 
 
-def _require_story(store, args, story: int) -> None:
-    for attempt in _attempts(args).values():
-        if store.expected(args.pilot_session, attempt).enrollment.story != story:
+def _require_dispatch(store, args, story: int) -> None:
+    """Each attempt is enrolled on the given story with its own case's launch.
+
+    The launch reference is what tells the fresh attempt from the resumed
+    one, so swapped --fresh and --resume arguments are refused.
+    """
+    launches = {"fresh": _FRESH_LAUNCH, "resume": _RESUME_LAUNCH}
+    for case, attempt in _attempts(args).items():
+        expected = store.expected(args.pilot_session, attempt)
+        if expected.enrollment.story != story:
             raise SystemExit("an attempt is enrolled on a different story")
+        if expected.launch != store.reference("launch", launches[case]):
+            raise SystemExit(f"the {case} attempt was dispatched as another case")
+
+
+def _rates_match(observation, payload: str) -> bool:
+    """The recovered rate evidence is present and equals the settled one."""
+    settled = json.loads(payload)
+    model = RateEvidenceV2 if "rate_route" in settled else RateEvidence
+    stored = _decode(payload, model)
+    return (
+        observation.model is not None
+        and bool(observation.request_usage)
+        and stored.model == observation.model
+        and tuple(stored.requests or ()) == tuple(observation.request_usage)
+        and getattr(stored, "rate_route", None) == observation.rate_route
+    )
 
 
 def _settled(store, attempt: UUID) -> dict:
@@ -375,7 +399,7 @@ def _settled(store, attempt: UUID) -> dict:
 
 def recover(args) -> int:
     before = _store(args)
-    _require_story(before, args, args.story)
+    _require_dispatch(before, args, args.story)
     if args.switch_story == args.story:
         raise SystemExit("--switch-story must differ from the dispatch story")
     before.select(
@@ -405,7 +429,9 @@ def recover(args) -> int:
         # An exact replay is the settled revision itself, and recovery left
         # the revision, its rate evidence, conflicts and pending untouched.
         exact = (
-            receipt.digest == settled["digest"]
+            len(settled["rates"]) == 1
+            and _rates_match(observation, settled["rates"][0][0])
+            and receipt.digest == settled["digest"]
             and receipt.to_json() == settled["payload"]
             and _settled(store, attempt) == settled
         )

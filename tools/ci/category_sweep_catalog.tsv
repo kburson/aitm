@@ -4285,6 +4285,8 @@ packages/aitm-usage/tests/test_effort_claude_child.py::test_a_child_settled_befo
 packages/aitm-usage/tests/test_claude_cli_pilot.py::test_fresh_resume_and_recovery_qualify_on_fixture	local-integration	yes	yes
 packages/aitm-usage/tests/test_claude_cli_pilot.py::test_run_refuses_attempts_enrolled_on_another_story	local-integration	yes	yes
 packages/aitm-usage/tests/test_claude_cli_pilot.py::test_recovery_that_changes_the_settled_revision_is_not_a_replay	local-integration	yes	yes
+packages/aitm-usage/tests/test_claude_cli_pilot.py::test_recovery_refuses_swapped_case_arguments	local-integration	yes	yes
+packages/aitm-usage/tests/test_claude_cli_pilot.py::test_recovery_without_rate_evidence_is_not_a_replay	local-integration	yes	yes
 packages/aitm-usage/tests/test_claude_cli_pilot.py::test_tally_attributes_requests_to_their_opening_prompt	fast-unit	yes	yes
 packages/aitm-usage/tests/test_claude_cli_pilot.py::test_tally_keeps_the_terminal_snapshot_over_a_later_interim_row	fast-unit	yes	yes
 packages/aitm-usage/tests/test_claude_cli_pilot.py::test_tally_refuses_ambiguous_request_evidence[conflicting-terminal]	fast-unit	yes	yes
