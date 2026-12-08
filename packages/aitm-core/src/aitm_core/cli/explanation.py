@@ -7,8 +7,7 @@ from shlex import join
 from aitm_core.cli.read import ExplainEvidence, ExplainGuard
 from aitm_core.config import PolicyUnavailable
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.actions import PROJECTION
-from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
+from aitm_core.machine.guards import GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.transitions import (
@@ -16,6 +15,7 @@ from aitm_core.machine.transitions import (
     TransitionRequest,
     explain,
 )
+from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.events import EventActor
@@ -103,7 +103,9 @@ def explain_installed(
         source = binding.source
     ports = ServicePorts()
     registry = load_extensions(
-        selected, ports.extension_declarations, builtins=(*BUILTIN_GUARDS, PROJECTION)
+        selected,
+        ports.extension_declarations,
+        builtins=WORKFLOW_BUILTINS,
     )
     kind, exit_guard = ports.workflow_guard_ports(source)
 

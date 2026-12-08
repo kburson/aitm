@@ -114,9 +114,7 @@ def retained_closeout(git_delivery, monkeypatch):
             ref="refs/heads/planning",
             read_blobs=lambda _, paths: dict.fromkeys(paths, proof.content),
         ),
-        life=SimpleNamespace(
-            graduation=SimpleNamespace(delivery_target=request.target)
-        ),
+        life=SimpleNamespace(delivery_target=request.target),
     )
     monkeypatch.setattr(evidence, "expansion_child", lambda *_: None)
     predecessor = SimpleNamespace(
@@ -191,7 +189,7 @@ def test_closeout_reports_specific_missing_evidence_before_accepting_delivery(
     elif case == "old delivery event":
         view.evidence.facts["core.delivery.verified"][0].envelope.sequence = 1
     else:
-        view.life.graduation.delivery_target = proof.target.model_copy(
+        view.life.delivery_target = proof.target.model_copy(
             update={"ref": "refs/heads/different"}
         )
     result = evidence.inspect_close_evidence(view)

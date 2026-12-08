@@ -163,7 +163,7 @@ class CandidateVerification:
             return GuardDecision("blocked", "candidate-attempt-or-expansion-stale")
         source_commits = None
         if ordinary_source is not None and current.hosted is not None:
-            target = call.story.graduation.delivery_target
+            target = call.story.delivery_target
             if target is None or (current.hosted.repository, current.hosted.target) != (
                 target.repository,
                 target.ref,
