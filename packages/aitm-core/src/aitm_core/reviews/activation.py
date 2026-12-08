@@ -270,7 +270,7 @@ def _basis(view: _View) -> tuple[VerificationBasis, CodeReviewSource]:
     )
     basis = provider.basis(call)
     hosted = basis.hosted if basis is not None else None
-    target = view.life.graduation.delivery_target
+    target = view.life.delivery_target
     if basis is None or hosted is None or target is None:
         raise ReviewUnavailable(
             "Literal target and exact review candidate are unavailable."

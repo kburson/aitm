@@ -182,7 +182,7 @@ def inspect_close_evidence(view) -> CloseEvidence:
             review.activation_capture,
             source.source,
             review.proof_refs,
-        ) or proof.target != view.life.graduation.delivery_target:
+        ) or proof.target != view.life.delivery_target:
             continue
         receipts.append((proof, path, row.envelope.id))
     if len(receipts) != 1:

@@ -327,8 +327,8 @@ def _facts(request, snapshot, lifecycle, edge, raw, path, attempt, extra_inputs=
                     and candidate.branch == request.binding_ref
                     and candidate.branch.startswith("refs/heads/")
                     and candidate.source == request.source
-                    and lifecycle.graduation.delivery_target is not None
-                    and candidate.target == lifecycle.graduation.delivery_target
+                    and lifecycle.delivery_target is not None
+                    and candidate.target == lifecycle.delivery_target
                     and candidate.branch != candidate.target.ref
                     and candidate.attempt == request.binding_attempt
                     and bool(candidate.attempt.strip())

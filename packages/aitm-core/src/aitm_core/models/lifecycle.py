@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from aitm_core.models.attempts import SourceSnapshot
-from aitm_core.models.config import DeliveryTarget
+from aitm_core.models.config import DeliveryTarget, Oid
 from aitm_core.models.events import EventActor
 from aitm_core.models.plan_entry import PlanEntrySource
 
@@ -68,6 +68,14 @@ class Graduation(LifecycleFact):
     source_intent: Text | None = None
     initial_state: WorkflowObservation
     delivery_target: DeliveryTarget | None = None
+
+
+class TargetBackfilled(LifecycleFact):
+    source: DeliveryTarget
+    target: DeliveryTarget
+    observed_commit: Oid
+    evidence: Annotated[tuple[Text, ...], Field(min_length=1)]
+    target_incarnation: Text | None = None
 
 
 class PlanEntryReconciled(LifecycleFact):
@@ -188,6 +196,7 @@ class LifecycleState(LifecycleFact):
     kind: StoryKind
     relationships: Relationships = Field(default_factory=Relationships)
     split: KindSplit | None = None
+    target_backfill: TargetBackfilled | None = None
     transitions: tuple[StateChange, ...] = ()
     description: Description | None = None
     estimates: dict[EstimatePhase, Estimate] = Field(default_factory=dict)
@@ -199,6 +208,12 @@ class LifecycleState(LifecycleFact):
     signoffs: tuple[Signoff, ...] = ()
 
     plan_entry_reconciliations: tuple[PlanEntryReconciled, ...] = ()
+
+    @property
+    def delivery_target(self) -> DeliveryTarget | None:
+        if self.target_backfill is not None:
+            return self.target_backfill.target
+        return self.graduation.delivery_target
 
     @property
     def state_history(self) -> tuple[WorkflowObservation, ...]:

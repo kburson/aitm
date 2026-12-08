@@ -76,7 +76,7 @@ def _verified_fact(proof: VerifiedDeliveryProof) -> DeliveryVerified:
 
 
 def _effective(view, review_id: str) -> DeliveryReview:
-    target = view.life.graduation.delivery_target
+    target = view.life.delivery_target
     current = view.evidence.effective_reviews.get(review_id)
     recorded = view.evidence.reviews.get(review_id)
     retained = view.capsules.get(review_id)
@@ -255,7 +255,7 @@ def record_delivery(
         review = _effective(view, review_id)
         source = review.reviewed
         assert isinstance(source, CodeReviewSource)
-        target = view.life.graduation.delivery_target
+        target = view.life.delivery_target
         assert target is not None
         inputs = DeliveryInputs(
             target=target,
