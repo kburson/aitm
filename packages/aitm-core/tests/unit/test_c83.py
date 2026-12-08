@@ -1,5 +1,6 @@
 """C83 provisions an exact branch and draft with independently recoverable effects."""
 
+from dataclasses import replace
 from hashlib import sha256
 from json import dumps, loads
 
@@ -286,7 +287,7 @@ def seed_parent_delivery(boundary, *, substitute=False):
     repo.observe_shared()
 
 
-def test_managed_child_waits_for_parent_draft_then_uses_ordered_admission(boundary):
+def managed_parent_and_child(boundary):
     from aitm_core.managed.retirement_fence import RetirementAuthority
     from tests.unit.test_c84 import owned_branch
 
@@ -305,11 +306,24 @@ def test_managed_child_waits_for_parent_draft_then_uses_ordered_admission(bounda
         }
     )
     host = Host()
-    managed = ManagedAuthority(boundary.sender.installation, lambda *_: True)
-    retirement = RetirementAuthority(managed, lambda *_: True, owned_branch)
-    service = ProvisioningService(managed, host, lambda *_: True, retirement=retirement)
+
+    def service_for(identity):
+        managed = ManagedAuthority(identity.installation, lambda *_: True)
+        retirement = RetirementAuthority(managed, lambda *_: True, owned_branch)
+        return ProvisioningService(
+            managed, host, lambda *_: True, retirement=retirement
+        )
+
     parent = ProvisionRequest(parent_resource, CUSTODY)
     candidate = ProvisionRequest(child, CUSTODY, parent_key=parent_resource.key)
+    return host, service_for, parent, candidate
+
+
+def test_managed_child_waits_for_parent_draft_then_uses_ordered_admission(boundary):
+    host, service_for, parent, candidate = managed_parent_and_child(boundary)
+    service = service_for(boundary.sender)
+    managed = service.managed
+    parent_resource, child = parent.incarnation, candidate.incarnation
 
     host.lost = {"draft"}
     assert service.provision(parent).status == "pending"
@@ -573,3 +587,101 @@ def test_same_ref_and_head_lookalike_at_draft_send_cannot_create_a_draft(scope):
     assert cold().managed.read(DEFAULT.key).draft.state == "sent"
     assert cold().provision(request).status == "pending"
     assert len(host.transmissions) == 1
+
+
+def test_competing_child_proposals_leave_only_winner_admitted_and_sent(
+    boundary, monkeypatch
+):
+    host, service_for, parent, candidate = managed_parent_and_child(boundary)
+    loser = service_for(boundary.sender)
+    winner = service_for(boundary.observer)
+    assert winner.provision(parent).status == "verified"
+    child = candidate.incarnation
+    losing = replace(
+        candidate,
+        incarnation=child.model_copy(
+            update={"identity": "losing-incarnation", "operation": "losing-pickup"}
+        ),
+    )
+    sends = []
+    send = host.send
+
+    def record_send(incarnation, claim):
+        sends.append((incarnation.identity, claim.effect))
+        return send(incarnation, claim)
+
+    host.send = record_send
+    original = loser.managed.reserve
+    won = []
+
+    def compete(incarnation, custody):
+        # The second clone wins after the first has validated its scope.
+        won.append(winner.provision(candidate))
+        return original(incarnation, custody)
+
+    monkeypatch.setattr(loser.managed, "reserve", compete)
+    result = loser.provision(losing)
+    assert result.status == "pending"
+    (winning_result,) = won
+    assert winning_result.status == "verified", winning_result.reason
+    parent_record = winner.managed.read(parent.incarnation.key)
+    assert winner.managed.read(child.key).incarnation == child
+    assert [
+        admission.dependent.operation
+        for admission in parent_record.retirement.admissions
+    ] == [child.operation]
+    assert sends == [(child.identity, "branch"), (child.identity, "draft")]
+
+
+def test_rebind_between_child_reservation_and_parent_admission_fences_stale_scope(
+    boundary, monkeypatch
+):
+    host, service_for, parent, child = managed_parent_and_child(boundary)
+    service = service_for(boundary.sender)
+    other = service_for(boundary.observer)
+    assert service.provision(parent).status == "verified"
+    sends_before = len(host.transmissions)
+    original_admit = service.retirement.admit
+
+    def change_custody(*args, **kwargs):
+        assert (
+            other.managed.read(child.incarnation.key).incarnation == child.incarnation
+        )
+        other.managed.rebind(child.incarnation.key, CUSTODY, SESSION)
+        return original_admit(*args, **kwargs)
+
+    monkeypatch.setattr(service.retirement, "admit", change_custody)
+    result = service.provision(child)
+    assert result.status == "pending"
+    assert other.managed.read(child.incarnation.key).custody == SESSION
+    assert not other.managed.read(parent.incarnation.key).retirement.admissions
+    assert len(host.transmissions) == sends_before
+
+
+def test_unverified_child_reservation_publication_leaves_no_parent_admission(
+    boundary, monkeypatch
+):
+    from aitm_core.managed.incarnations import _slot_root
+    from aitm_core.store.publication import Publisher
+
+    host, service_for, parent, child = managed_parent_and_child(boundary)
+    service = service_for(boundary.sender)
+    observer = service_for(boundary.observer)
+    assert service.provision(parent).status == "verified"
+    before = service.managed.read(parent.incarnation.key)
+    slot = f"{_slot_root(child.incarnation.key)}/revision-1.json"
+    push = Publisher._push
+
+    def fail_at_reservation(publisher, candidate, expected):
+        repo = publisher.repository
+        tree = repo.read_tree(candidate).tree
+        if repo is service.managed.repo and repo.read_blobs(tree, (slot,))[slot]:
+            raise OSError("lost shared planning transport before reservation publish")
+        return push(publisher, candidate, expected)
+
+    monkeypatch.setattr(Publisher, "_push", fail_at_reservation)
+    result = service.provision(child)
+    assert result.status == "pending" and result.operation_id
+    assert observer.managed.read(child.incarnation.key) is None
+    assert observer.managed.read(parent.incarnation.key) == before
+    assert len(host.transmissions) == 2

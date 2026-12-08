@@ -331,7 +331,10 @@ class RetirementAuthority:
         parent: ParentResource,
         dependent: Dependent,
         custody: Custody,
+        *,
+        preconditions: tuple[ReadExpectation, ...] = (),
     ) -> DependentAdmission:
+        """Order a dependent admission with its caller's exact reservation pins."""
         view, record = self._checked_parent(key, parent)
         self._require("admit-dependent", view, parent, custody, dependent)
         if dependent.story == key.story:
@@ -356,7 +359,9 @@ class RetirementAuthority:
         successor = state.model_copy(
             update={"admissions": (*state.admissions, admitted)}
         )
-        self.managed._advance(view, record, retirement=successor)
+        self.managed._advance(
+            view, record, preconditions=preconditions, retirement=successor
+        )
         return admitted
 
     def admission_preconditions(
