@@ -600,6 +600,7 @@ def test_claude_review_prefers_unpriced_capture_for_uncontrolled_launch(
         ("darwin", False, b"Enrolled via DEP: No\nMDM enrollment: Yes\n", False),
         ("darwin", False, b"Enrolled via DEP: No\nMDM enrollment: No\n", True),
     ],
+    ids=("unsupported-os", "managed-file", "mdm-enrolled", "unmanaged"),
 )
 def test_claude_review_excludes_unknown_or_managed_macos_settings(
     monkeypatch, platform_name, managed, probe, expected

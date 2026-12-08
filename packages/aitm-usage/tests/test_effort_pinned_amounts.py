@@ -1,13 +1,13 @@
 import json
 from hashlib import sha256
+from importlib.resources import files
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-_CARD = (
-    Path(__file__).parents[1]
-    / "src/aitm_usage/rates/effort/2026-11-25-sol-standard.json"
+_CARD = Path(
+    str(files("aitm_usage").joinpath("rates", "effort", "2026-11-25-sol-standard.json"))
 )
 _BUNDLE = _CARD.with_name("2026-12-07-codex-claude-standard-global.json")
 _CLAUDE_SOURCE = _CARD.with_name(
@@ -414,6 +414,31 @@ def test_packaged_bundle_uses_exact_sol_card_and_reviewed_claude_extract():
         (("cards", "claude", "cache_write_1h_per_million"), "8.0000001"),
         (("cards", "claude", "output_per_million"), 20),
     ],
+    ids=(
+        "schema",
+        "outer-extra",
+        "date-format",
+        "bundle-predates-claude",
+        "cards-shape",
+        "extra-provider",
+        "missing-claude",
+        "missing-codex",
+        "bundle-predates-codex",
+        "claude-extra",
+        "provider",
+        "model",
+        "tier",
+        "region",
+        "currency",
+        "url",
+        "date-order",
+        "invalid-date",
+        "zero-rate",
+        "negative-rate",
+        "exponent",
+        "precision",
+        "numeric-rate",
+    ),
 )
 def test_bundle_rejects_invalid_members(path, replacement):
     source = _canonical(_CLAUDE_EXTRACT)
@@ -461,6 +486,22 @@ def test_bundle_rejects_noncanonical_duplicate_or_wrong_digest():
         ("output_per_million", "20.01"),
         ("unexpected", True),
     ],
+    ids=(
+        "provider",
+        "model",
+        "tier",
+        "region",
+        "currency",
+        "url",
+        "effective-date",
+        "observed-date",
+        "uncached",
+        "read",
+        "write-5m",
+        "write-1h",
+        "output",
+        "extra-field",
+    ),
 )
 def test_bundle_rejects_source_field_mismatch_even_with_matching_digest(key, value):
     source = _canonical(_CLAUDE_EXTRACT | {key: value})
