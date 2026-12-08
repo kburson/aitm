@@ -1,0 +1,94 @@
+{
+  "issue": 508,
+  "project": 24,
+  "before": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxko",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Dev",
+        "optionId": "47fc9ee4"
+      }
+    },
+    "state": "OPEN"
+  },
+  "after": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxko",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "In review",
+        "optionId": "4cc61d42"
+      }
+    },
+    "state": "OPEN"
+  },
+  "mutation": {
+    "request_at": "2026-12-08T16:55:29Z",
+    "response_at": "2026-12-08T16:55:30Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T16:55:30Z"
+  },
+  "verifier": {
+    "archive_digest": "sha256:88569fb6aeda8d9cd014135a06e49bd479a659286dd5a74d54cf1ab41e2920bc",
+    "artifact_id": 16189164127,
+    "base": "b28309b944b68593af18376e34e746268d94a8fc",
+    "controls": {
+      "gate": "b5146780f81fbbd7ba915e58a9e6f816673ef916",
+      "lock": "49097d5364f13bc3c72059125a76aa0709d49a0d",
+      "observer": "b382b1a8754f8105243f478065ffce2d2bac5cca",
+      "policy": "a7148ae1daf4649cb366454c580163c40d8fad22",
+      "verifier": "d9d3bbca96dcaabbfdf431833438184ee1d218cd",
+      "workflow": "ef1bde35bad37a16cbe1bda723460d599329edd0"
+    },
+    "coverage": {
+      "helpers": {
+        "covered_lines": 1287,
+        "num_statements": 1367
+      },
+      "product": {
+        "covered_lines": 22245,
+        "num_statements": 23222
+      }
+    },
+    "head": "512aa34ef02d682cf048de20dac119f1b6b37a15",
+    "jobs": {
+      "aitm-ci": 147635547402,
+      "collect-evidence": 147635363744,
+      "file-checks": 147633436423,
+      "python": 147633436939,
+      "python-base": 147633437057,
+      "quality": 147633437132
+    },
+    "pr": 1071,
+    "repository": "kburson/aitm",
+    "repository_id": 1450406435,
+    "reviewed_tree": null,
+    "run": "https://github.com/kburson/aitm/actions/runs/48110375110/attempts/1",
+    "run_attempt": 1,
+    "run_id": 48110375110,
+    "status": "pass",
+    "subject_digest": "fc60c6d1b18e20956bdd43d27b6311f3ba91a4f87cbca53b21e8bae15df164ec",
+    "target": "codex/core-485-integration",
+    "tested": "c3ac7ce096918b79c95f92dd7dfaffd2dd3df8e6",
+    "tree": "f096cc8174f0554acc02be7cb2589fd2f28bbb37",
+    "verified_at": "2026-12-08T16:54:51.923228+00:00",
+    "workflow_id": 412848571
+  },
+  "ready": {
+    "baseRefOid": "b28309b944b68593af18376e34e746268d94a8fc",
+    "headRefOid": "512aa34ef02d682cf048de20dac119f1b6b37a15",
+    "isDraft": false,
+    "mergeStateStatus": "CLEAN",
+    "potentialMergeCommit": {
+      "oid": "c3ac7ce096918b79c95f92dd7dfaffd2dd3df8e6"
+    },
+    "state": "OPEN"
+  },
+  "readiness_observed_at": "2026-12-08T16:54:54Z"
+}
