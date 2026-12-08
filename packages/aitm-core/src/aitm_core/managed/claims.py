@@ -11,6 +11,10 @@ from aitm_core.models.operations import OperationFact, Positive
 Effect = Literal["branch", "draft"]
 
 
+class ManagedConflict(ValueError):
+    """A managed operation lacks current, published authority."""
+
+
 class Custody(OperationFact):
     kind: Literal["provisioning", "session", "terminal"]
     principal: Name
