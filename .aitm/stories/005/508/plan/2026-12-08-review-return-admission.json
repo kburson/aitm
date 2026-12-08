@@ -1,0 +1,67 @@
+{
+  "issue": 508,
+  "project": 24,
+  "before": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxko",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "In review",
+        "optionId": "4cc61d42"
+      }
+    },
+    "state": "OPEN"
+  },
+  "after": {
+    "item": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxko",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Dev",
+        "optionId": "47fc9ee4"
+      }
+    },
+    "state": "OPEN"
+  },
+  "mutation": {
+    "request_at": "2026-12-08T16:20:35Z",
+    "response_at": "2026-12-08T16:20:36Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-08T16:20:36Z"
+  },
+  "review": {
+    "verdict": "FAIL",
+    "usage": {
+      "input_tokens": 23302,
+      "cache_read_input_tokens": 8832,
+      "cache_creation_input_tokens": 0,
+      "output_tokens": 16491,
+      "reasoning_tokens": 15824,
+      "total_tokens": 48625
+    },
+    "modelUsage": {
+      "grok-4.7-build": {
+        "inputTokens": 23302,
+        "outputTokens": 16491,
+        "cacheReadInputTokens": 8832,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 1,
+        "costUSD": 0.05098844
+      }
+    },
+    "sessionId": "01a25672-4a86-73d1-8c09-4ad007d8d84d",
+    "stopReason": "end_turn",
+    "packet_sha256": "94790595ff42c0cc9d9ef8e2110f9c840166a7384906850367287c5aa1f1a74c",
+    "base": "5299c092c8f3557393733ebcd87cc6fb1346abaa",
+    "head": "a77b95b58f027aa3992ac17dd18c7be21f0df1eb",
+    "merge": "574d576946576d688cafbe3ef585057989862be6",
+    "tree": "c9556fc05033705ff03bfd8740e24504f5a3dd8a",
+    "started_at": "2026-12-08T16:17:39Z",
+    "returned_at": "2026-12-08T16:20:04Z"
+  }
+}
