@@ -56,6 +56,6 @@ Estimate: **21.5 implementation agent-hours**, including verification and review
 
 ## EP15 delivery
 
-[Linked PR #624](https://github.com/kburson/aitm/pull/624) · [Delivery receipt](plan/2026-12-08-pr-624-delivery.json) · [Agent Cost](retro/2026-12-08-484-agent-cost.md).
+[Linked PR #624](https://github.com/kburson/aitm/pull/624) · [Delivery receipt](plan/2026-12-08-pr-624-delivery.json) · [Direct Agent Cost](retro/2026-12-08-484-agent-cost.md) · [Epic aggregate metrics](retro/Epic-aggregate-metrics.md).
 
 [Verified trunk landing and push checks](plan/2026-12-08-pr-624-trunk-landing.md).
