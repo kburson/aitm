@@ -7,6 +7,8 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validat
 
 from aitm_core.models.attempts import (
     BindingPurpose,
+    ExecutionCandidate,
+    ObjectId,
     RecoveryBinding,
     SourceSnapshot,
 )
@@ -51,6 +53,25 @@ class DraftObserved(EvidenceFact):
     reason: Text | None = None
 
 
+class SourceCommitEvidence(EvidenceFact):
+    baseline: SourceSnapshot
+    candidate: SourceSnapshot
+    commits: Annotated[tuple[ObjectId, ...], Field(min_length=1)]
+
+
+class CandidateAdmissionEvidence(EvidenceFact):
+    attempt: Text
+    generation: Positive
+    candidate: ExecutionCandidate
+    execution_id: Text
+    execution_proof: Text
+    pull_request: Positive
+    repository: Text
+    target: Text
+    base: ObjectId
+    hosted_tested: SourceSnapshot
+
+
 class GuardEvaluated(EvidenceFact):
     operation: Text
     read_set_digest: Digest
@@ -63,6 +84,12 @@ class GuardEvaluated(EvidenceFact):
     code: Text
     reason: Text | None = None
     mode: Literal["enforce", "advisory"]
+    source_commits: SourceCommitEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    candidate_admission: CandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ActionScope(EvidenceFact):
@@ -279,6 +306,9 @@ class ReviewRecorded(SourceObservation):
 
 class ReviewActivated(SourceObservation):
     review_id: Text
+    candidate_admission: CandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     activation_capture: Digest | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

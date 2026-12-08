@@ -110,6 +110,9 @@ class CandidateFinalization:
     snapshot: Snapshot
     events: EventContext
     tails: Mapping[int, StoryState]
+    records: Mapping[int, tuple[bytes, ...]] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
 
 
 Finalizer = Callable[[FinalizationIntent, int, Snapshot], RelatedWriteSet]
@@ -487,7 +490,11 @@ def build_graduation(
             {append.story: _fold_append(graph, append) for append in events[1:]}
         )
         candidate_context = CandidateFinalization(
-            number, snapshot, context, MappingProxyType(tails)
+            number,
+            snapshot,
+            context,
+            MappingProxyType(tails),
+            MappingProxyType({append.story: append.records for append in events}),
         )
     related = registry.materialize_finalization(
         finalization, number, snapshot, candidate=candidate_context

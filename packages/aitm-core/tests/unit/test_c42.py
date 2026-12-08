@@ -136,17 +136,21 @@ def test_closeout_guard_requires_registered_and_passing_extension_ports():
         authority=NS(ports=ports),
     )
     view.repo.read_blobs.return_value = {read.path: b"history"}
-    with pytest.raises(signoff.SignoffRefused, match="requires verified delivery"):
-        signoff._guards(view, profile, edge, CloseEvidence(), "unverified")
+    retro = NS(advisory_unverified=True)
+    delivered = CloseEvidence(proof=object())
+    with pytest.raises(signoff.SignoffRefused, match="verified-delivery-required"):
+        signoff._guards(view, profile, edge, CloseEvidence(), "unverified", retro)
     with pytest.raises(signoff.ReviewUnavailable, match="fixture.closeout"):
-        signoff._guards(view, profile, edge, CloseEvidence(), "delivered")
+        signoff._guards(view, profile, edge, delivered, "delivered", retro)
     ports.story_exit_guards = Mock(return_value=GuardDecision("blocked", "expired"))
     with pytest.raises(signoff.ReviewUnavailable, match="fixture.closeout"):
-        signoff._guards(view, profile, edge, CloseEvidence(), "delivered")
+        signoff._guards(view, profile, edge, delivered, "delivered", retro)
     ports.story_exit_guards.return_value = GuardDecision(
         "pass", "current", reads=(read,)
     )
-    assert signoff._guards(view, profile, edge, CloseEvidence(), "delivered") == (read,)
+    assert signoff._guards(view, profile, edge, delivered, "delivered", retro) == (
+        read,
+    )
     assert ports.story_exit_guards.call_args.args[0].phase == "onEnter"
 
 

@@ -19,6 +19,7 @@ from aitm_core.models.lifecycle import (
     LifecycleFact,
     LifecycleState,
     LinkChange,
+    PlanEntryReconciled,
     Relationships,
     Signoff,
     StateChange,
@@ -28,6 +29,7 @@ _SCHEMAS: dict[str, type[LifecycleFact]] = {
     "core.story.graduated": Graduation,
     "core.kind.changed": KindSplit,
     "core.design.invalidated": DesignInvalidated,
+    "core.plan-entry.reconciled": PlanEntryReconciled,
     "core.state.changed": StateChange,
     "core.link.changed": LinkChange,
     "core.description.set": Description,
@@ -124,6 +126,39 @@ def _invalidate(
     )
 
 
+def _reconcile_entry(
+    state: LifecycleState, fact: PlanEntryReconciled
+) -> LifecycleState:
+    graduation = state.graduation
+    history = state.plan_entry_reconciliations
+    prior = history[-1].current if history else None
+    if (
+        state.workflow_state.terminal
+        or graduation.source_kind != "plan-entry"
+        or fact.previous.identity != graduation.source_id
+        or fact.previous.parent != graduation.parent
+        or fact.current.identity != fact.previous.identity
+        or fact.current == fact.previous
+        or (prior is not None and fact.previous != prior)
+        or (prior is None and fact.previous.entry_digest != graduation.source_digest)
+        or tuple(sorted(set(fact.dependencies))) != fact.dependencies
+        or state.story_id in fact.dependencies
+    ):
+        raise LifecycleIntegrityError(
+            "plan-entry reconciliation disagrees with issuance"
+        )
+    return state.model_copy(
+        update={
+            "plan_entry_reconciliations": (*history, fact),
+            "description": state.description
+            if fact.previous.descriptor == fact.current.descriptor
+            else None,
+            "accepted_documents": {},
+            "jit": None,
+        }
+    )
+
+
 def _update(
     state: LifecycleState, fact: LifecycleFact, event: EventEnvelope
 ) -> LifecycleState:
@@ -132,6 +167,8 @@ def _update(
             return _split(state, fact)
         case DesignInvalidated():
             return _invalidate(state, fact)
+        case PlanEntryReconciled():
+            return _reconcile_entry(state, fact)
         case StateChange():
             return _transition(state, fact, event.story)
         case LinkChange():

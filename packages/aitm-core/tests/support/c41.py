@@ -12,7 +12,7 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from aitm_core.cli import deliver, lifecycle
+from aitm_core.cli import deliver, evidence, lifecycle
 from aitm_core.delivery.intent import DeliveryClaim, DeliveryIntent, TargetMutationGrant
 from aitm_core.delivery.reconcile import read_claim
 from aitm_core.delivery.record import _effective
@@ -49,10 +49,10 @@ VERIFICATION = "refs/heads/verification"
 class DeliveryRepository(DiscardRepository):
     """Answer literal Git requests and retain the observed effects of ref updates."""
 
-    def __init__(self, directory, racer):
+    def __init__(self, directory, racer, *, profile=PROFILE):
         super().__init__(directory, {})
         self.racer = racer
-        self.code = self._commit(self.code, {WORKFLOW: PROFILE}, "Delivery policy")
+        self.code = self._commit(self.code, {WORKFLOW: profile}, "Delivery policy")
         self.base = self.code
         self.reviewed = self._commit(
             self.base, {"feature.md": b"reviewed bytes\n"}, "Reviewed changes"
@@ -112,6 +112,8 @@ class DeliveryRepository(DiscardRepository):
         self.reflog.insert(0, (new, marker))
         if self.failure == "lost-ack":
             raise OSError("target CAS acknowledgement lost")
+        if self.failure is None:
+            return
         assert self.failure == "interference"
         self.target_checked_out = True
 
@@ -157,6 +159,14 @@ class DeliveryRepository(DiscardRepository):
                     (
                         self.read_tree(coordinate.removesuffix("^{tree}")).tree + "\n"
                     ).encode()
+                )
+            case ("check-ref-format", "refs/heads/competing-work"):
+                return ok()
+            case ("symbolic-ref", "-q", ref) if ref.startswith("refs/heads/"):
+                return CompletedProcess(args, 1, b"", b"")
+            case ("ls-tree", "-r", "--full-tree", "--name-only", "-z", tree):
+                return ok(
+                    b"".join(path.encode() + b"\0" for path in sorted(self.trees[tree]))
                 )
             case ("worktree", "list", "--porcelain", "-z"):
                 return ok(self._worktree_bytes())
@@ -296,14 +306,14 @@ def delivery_boundary(tmp_path, monkeypatch):
 
     sys.addaudithook(guard)
 
-    def setup(failure):
+    def setup(failure=None, *, profile=PROFILE, seed_attempt=None, findings=()):
         root = tmp_path / "code"
         racer = tmp_path / "racer"
         root.mkdir()
         racer.mkdir()
         untouched = racer / "untracked.txt"
         untouched.write_bytes(b"preserve this\n")
-        repo = DeliveryRepository(root, racer)
+        repo = DeliveryRepository(root, racer, profile=profile)
         repo.failure = failure
         anchor = installation(repo, repo.genesis.revision)
         anchor = replace(
@@ -334,6 +344,7 @@ def delivery_boundary(tmp_path, monkeypatch):
             assert ref in (
                 "refs/heads/aitm-delivery-probe",
                 "refs/heads/aitm-lifecycle-probe",
+                "refs/heads/aitm-closeout-probe",
             )
             return repo
 
@@ -342,15 +353,37 @@ def delivery_boundary(tmp_path, monkeypatch):
             return anchor, repo.base.revision
 
         monkeypatch.setattr(fetch, "refresh_refs", refresh)
-        for cli in (lifecycle, deliver):
+        monkeypatch.setattr(fetch, "cached_refs", refresh)
+        for cli in (lifecycle, deliver, evidence):
             monkeypatch.setattr(cli, "Repository", select_repo)
             monkeypatch.setattr(cli, "_active_installation", active_installation)
         monkeypatch.chdir(root)
         policy = preflight_policy(anchor).policy
         assert policy is not None and policy.revision == repo.base.revision
         target = DeliveryTarget(repository=anchor.code_repository, ref=DEFAULT)
-        binding = _seed_binding(repo, anchor, target, policy)
+        binding = _seed_binding(repo, anchor, target, policy, profile=profile)
+        if seed_attempt is not None:
+            seed_attempt(repo, binding, policy)
+            repo.shared = repo.tip()
         source = SourceSnapshot(commit=repo.reviewed.revision, tree=repo.reviewed.tree)
+
+        def source_observation(installation, selected, selected_policy):
+            assert installation is anchor
+            assert selected.identity == binding.identity
+            assert selected_policy.revision == repo.code.revision
+            return source
+
+        def verify_binding_worktree(workspace, selected):
+            assert workspace.repo is repo and selected.identity == binding.identity
+            assert workspace._coordinates() == (
+                selected.worktree,
+                selected.git_directory,
+            )
+
+        monkeypatch.setattr(lifecycle, "_source", source_observation)
+        monkeypatch.setattr(
+            Workspace, "verify_binding_worktree", verify_binding_worktree
+        )
         manifest, execution = seed_managed_run(repo, binding, source, policy)
         repo.shared = repo.tip()
 
@@ -373,7 +406,14 @@ def delivery_boundary(tmp_path, monkeypatch):
         )
         assert entered.local == LocalOutcome.COMPLETED, entered
         seed_activated_review(
-            repo, binding, policy, manifest, execution, target, repo.base.revision
+            repo,
+            binding,
+            policy,
+            manifest,
+            execution,
+            target,
+            repo.base.revision,
+            findings=findings,
         )
         repo.shared = repo.tip()
 

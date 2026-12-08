@@ -157,6 +157,8 @@ def test_lifecycle_mutation_rechecks_source_and_limits_registered_write_grant(
                 SimpleNamespace(
                     guard=lifecycle.HOSTED_DELIVERY.binding_guard,
                     ok=True,
+                    source_commits=None,
+                    candidate_admission=None,
                 ),
             ),
             change=change,

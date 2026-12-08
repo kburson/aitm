@@ -224,6 +224,64 @@ def plan_entry_applicability(
         return ApplicabilityResult("stale", reason=str(error))
 
 
+def effective_entry_source(
+    issuance: GraduatedRecord, lifecycle: LifecycleState
+) -> PlanEntrySource | None:
+    issued = issuance.intent.source
+    graduation = lifecycle.graduation
+    if (
+        not isinstance(issued, PlanEntrySource)
+        or issuance.issue.number != lifecycle.story_id
+        or issuance.intent.kind != graduation.kind
+        or issued.parent != graduation.parent
+        or issued.identity != graduation.source_id
+        or issued.entry_digest != graduation.source_digest
+    ):
+        return None
+    history = lifecycle.plan_entry_reconciliations
+    if not history:
+        return issued
+    return history[-1].current if history[0].previous == issued else None
+
+
+def installed_plan_entry_applicability(
+    context: ReviewContext, graduation: Graduation, document: DocumentInput
+) -> ApplicabilityResult:
+    if document.role == "design":
+        return plan_entry_applicability(
+            context, graduation, document, design_coverage="own-document"
+        )
+    path = story_event_path(document.story)
+    raw = context.backend.read(context.snapshot, (path,))[path]
+    if raw is None:
+        return ApplicabilityResult("unavailable", reason="child story is unavailable")
+    life = fold(raw.splitlines(keepends=True), core_reducers()).domains.get("lifecycle")
+    accepted = (
+        life.accepted_documents.get("design")
+        if isinstance(life, LifecycleState)
+        else None
+    )
+    if accepted is None or accepted.policy_digest != context.policy_digest:
+        return ApplicabilityResult(
+            "unavailable", reason="current child design acceptance is required"
+        )
+    try:
+        design = context.backend.read(context.snapshot, (accepted.path,))[accepted.path]
+        _, read = pin_accepted_document(document.story, accepted, design)
+    except DecompositionUnavailable as error:
+        return ApplicabilityResult("unavailable", reason=str(error))
+    except ValueError as error:
+        return ApplicabilityResult("stale", reason=str(error))
+    decision = plan_entry_applicability(
+        context, graduation, document, design_coverage="own-document"
+    )
+    return (
+        ApplicabilityResult("current", (*decision.reads, read))
+        if decision.status == "current"
+        else decision
+    )
+
+
 def assess_issued_entry(
     store: Backend,
     parent: FrozenDecomposition,
@@ -266,13 +324,37 @@ def assess_issued_entry(
             return ApplicabilityResult(
                 "stale", reason="retained child issuance disagrees with graduation"
             )
+        child_path = story_event_path(story)
+        child_raw = store.read(parent.snapshot, (child_path,))[child_path]
+        if child_raw is not None:
+            life = fold(
+                child_raw.splitlines(keepends=True), core_reducers()
+            ).domains.get("lifecycle")
+            if not isinstance(life, LifecycleState) or life.graduation != graduation:
+                return ApplicabilityResult(
+                    "stale", reason="child graduation is no longer current"
+                )
+            effective = effective_entry_source(record, life)
+            if effective is None:
+                return ApplicabilityResult(
+                    "stale", reason="child reconciliation disagrees with issuance"
+                )
+            issued = effective
         decision = assess_decomposition(issued, parent, design_coverage=design_coverage)
         if decision.status != "current":
             return decision
+        child_reads = (
+            ()
+            if child_raw is None
+            else (
+                ReadExpectation(path=child_path, digest=sha256(child_raw).hexdigest()),
+            )
+        )
         return ApplicabilityResult(
             "current",
             (
                 *decision.reads,
+                *child_reads,
                 ReadExpectation(path=path, digest=sha256(raw).hexdigest()),
             ),
         )

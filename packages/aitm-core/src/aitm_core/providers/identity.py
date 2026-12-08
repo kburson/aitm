@@ -322,6 +322,19 @@ class IdentityAuthority:
                         "The current draft differs from its frozen source."
                     )
 
+        elif (
+            intent.finalization is not None
+            and intent.finalization.kind == "core.graduation.plan-entry"
+        ):
+            from aitm_core.decompose import validate_entry_authority
+
+            try:
+                validate_entry_authority(
+                    self.installation, view.snapshot, view.policy, intent
+                )
+            except ValueError as error:
+                raise IdentityConflict(str(error)) from error
+
     def _write(
         self,
         view: _View,
