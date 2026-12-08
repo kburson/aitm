@@ -39,37 +39,25 @@ def capture_source_commits(
         if candidate.tree == baseline.tree:
             return GuardDecision("blocked", "candidate-source-empty")
 
-        history_bytes = repo._git(
-            "log",
-            "--first-parent",
-            "-z",
-            "--format=%H%x00%T%x00%P%x00%B",
-            f"{baseline.commit}..{candidate.commit}",
-            "--",
-        )
+        parent = baseline.commit
+        parent_tree = baseline.tree
+        commits = []
+        for revision in repo.replay_revisions(parent, candidate.commit):
+            parents = repo.commit_header_parents(revision)
+            if not parents or parents[0] != parent:
+                return GuardDecision("blocked", "candidate-source-lineage")
+            tree = repo.read_tree(revision).tree
+            if (
+                len(parents) == 1
+                and tree != parent_tree
+                and _has_story_subject(repo.read_commit_message(revision), story)
+            ):
+                commits.append(revision)
+            parent, parent_tree = revision, tree
     except (GitCommandError, UnknownTree, ValidationRejected):
         return GuardDecision("unavailable", "candidate-source-unavailable")
 
-    if not history_bytes:
-        return GuardDecision("blocked", "candidate-source-lineage")
-    rows = history_bytes.removesuffix(b"\0").split(b"\0")
-    if len(rows) % 4:
-        return GuardDecision("unavailable", "candidate-source-history-invalid")
-    history = list(zip(rows[::4], rows[1::4], rows[2::4], rows[3::4], strict=True))
-    parent, parent_tree = baseline.commit.encode("ascii"), baseline.tree.encode("ascii")
-    commits = []
-    for commit, tree, parents, message in reversed(history):
-        first_parent, _, other_parents = parents.partition(b" ")
-        if first_parent != parent:
-            return GuardDecision("blocked", "candidate-source-lineage")
-        if (
-            not other_parents
-            and tree != parent_tree
-            and _has_story_subject(message, story)
-        ):
-            commits.append(commit.decode("ascii"))
-        parent, parent_tree = commit, tree
-    if parent != candidate.commit.encode("ascii"):
+    if parent != candidate.commit:
         return GuardDecision("blocked", "candidate-source-lineage")
     if not commits:
         return GuardDecision("blocked", "candidate-source-tag-missing")

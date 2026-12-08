@@ -281,26 +281,23 @@ class ReviewStore:
     def _git(self, *args):
         if args == ("rev-parse", "--path-format=absolute", "--git-common-dir"):
             return str(self.directory).encode() + b"\n"
-        if args == (
-            "log",
-            "--first-parent",
-            "-z",
-            "--format=%H%x00%T%x00%P%x00%B",
-            f"{self.code_baseline.commit}..{self.code_source.commit}",
-            "--",
-        ):
-            return b"\0".join(
-                part.encode()
-                for part in (
-                    self.code_source.commit,
-                    self.code_source.tree,
-                    self.code_baseline.commit,
-                    "[#16] Verify prepared inputs\n",
-                    "",
-                )
-            )
         assert args == ("check-ref-format", DEFAULT)
         return b""
+
+    def replay_revisions(self, baseline, candidate):
+        assert (baseline, candidate) == (
+            self.code_baseline.commit,
+            self.code_source.commit,
+        )
+        return [candidate]
+
+    def commit_header_parents(self, revision):
+        assert revision == self.code_source.commit
+        return (self.code_baseline.commit,)
+
+    def read_commit_message(self, revision):
+        assert revision == self.code_source.commit
+        return b"[#16] Verify prepared inputs\n"
 
     def _oid(self, oid):
         assert oid in self.versions
