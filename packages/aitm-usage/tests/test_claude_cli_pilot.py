@@ -30,6 +30,15 @@ transcript = project / f"{session}.jsonl"
 rows = [json.loads(l) for l in transcript.read_text().splitlines()] if transcript.exists() else []
 if flag == "--resume" and not rows:
     sys.exit(2)
+if flag == "--resume" and os.environ.get("FAKE_REKEY_FIRST_PROMPT"):
+    # Give the settled first turn a different prompt id, same lineage and counters.
+    old = rows[0]["promptId"]
+    new = str(uuid.uuid4())
+    for row in rows:
+        for key in ("promptId", "turnPromptId"):
+            if row.get(key) == old:
+                row[key] = new
+    transcript.write_text("".join(json.dumps(row) + "\n" for row in rows))
 turn = len([r for r in rows if r.get("turnPromptId")]) + 1
 counters = 1 if os.environ.get("FAKE_EQUAL_TURNS") else turn
 prompt, root, reply = (str(uuid.uuid4()) for _ in range(3))
@@ -93,7 +102,7 @@ def _common(tmp_path):
     ]
 
 
-def _setup(tmp_path, monkeypatch):
+def _setup(tmp_path, monkeypatch, *inherit):
     fake = tmp_path / "claude"
     fake.write_text(f"#!{sys.executable}\n{_FAKE}")
     fake.chmod(0o755)
@@ -112,6 +121,7 @@ def _setup(tmp_path, monkeypatch):
         str(work),
         "--inherit-env",
         "FAKE_CLAUDE_ROOT",
+        *(arg for name in inherit for arg in ("--inherit-env", name)),
     ]
 
 
@@ -200,11 +210,15 @@ def test_recovery_that_changes_the_settled_revision_is_not_a_replay(
     assert replay["receipts_sha256"] == live["receipts_sha256"]
 
 
-def test_recovery_refuses_swapped_case_arguments(pilot, tmp_path, monkeypatch):
+def test_recovery_refuses_swapped_case_arguments(pilot, tmp_path, monkeypatch, capsys):
     # Equal usage in both turns, so only the dispatch launch tells them apart.
     monkeypatch.setenv("FAKE_EQUAL_TURNS", "1")
-    run = _setup(tmp_path, monkeypatch)
+    run = _setup(tmp_path, monkeypatch, "FAKE_EQUAL_TURNS")
     assert pilot.main(["run", *run]) == 0
+    fresh_tokens, resume_tokens = (
+        r["tokens"] for r in json.loads(capsys.readouterr().out)["receipts"]
+    )
+    assert fresh_tokens == resume_tokens == _vector(1000, 5, 1208)
     swapped = _common(tmp_path)
     fresh, resume = swapped.index("--fresh") + 1, swapped.index("--resume") + 1
     swapped[fresh], swapped[resume] = swapped[resume], swapped[fresh]
@@ -235,6 +249,21 @@ def test_recovery_without_rate_evidence_is_not_a_replay(
     replay = json.loads(capsys.readouterr().out)
     assert replay["replays"] == {"fresh": "changed", "resume": "changed"}
     assert not replay["qualified"]
+
+
+def test_run_binds_each_tally_to_the_receipts_own_prompt(
+    pilot, tmp_path, monkeypatch, capsys
+):
+    # The fresh turn's prompt id changes after settlement; its counters and
+    # lineage stay, so only the prompt binding can tell.
+    monkeypatch.setenv("FAKE_REKEY_FIRST_PROMPT", "1")
+    run = _setup(tmp_path, monkeypatch, "FAKE_REKEY_FIRST_PROMPT")
+
+    assert pilot.main(["run", *run]) == 4
+    live = json.loads(capsys.readouterr().out)
+    assert not live["qualified"]
+    assert not live["tally_matches"]
+    assert not live["evidence_reproduces_receipts"]
 
 
 def _usage(read=2, output=4, write_1h=3, thinking=0):

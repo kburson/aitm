@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import io
 import json
 import platform
 import sys
@@ -25,6 +26,7 @@ from uuid import UUID, uuid4
 
 from aitm_usage.effort.adapters.claude import ClaudeAdapter
 from aitm_usage.effort.capture import CaptureLimits, HarnessCommand
+from aitm_usage.effort.capture import recover as recover_turn
 from aitm_usage.effort.receipts import Role, UsageScope
 from aitm_usage.effort.session import RateEvidence, RateEvidenceV2, SessionStore
 from aitm_usage.types import _decode
@@ -162,7 +164,7 @@ def _tally(evidence: bytes) -> list[dict]:
             raise SystemExit("conflicting terminal snapshots for one request")
         requests[request] = vector
     tallies = []
-    for requests in prompts.values():
+    for prompt, requests in prompts.items():
         if not requests:
             continue
         if any(vector is None for vector in requests.values()):
@@ -170,6 +172,7 @@ def _tally(evidence: bytes) -> list[dict]:
         vectors = list(requests.values())
         tallies.append(
             {
+                "prompt": prompt,
                 "requests": vectors,
                 "tokens": {f: sum(v[f] for v in vectors) for f in _FIELDS},
             }
@@ -202,6 +205,45 @@ def _effective(published: list[dict]) -> dict[str, dict]:
     return latest
 
 
+def _bound_tallies(store, args, attempt: UUID, tally: list[dict]) -> list[dict]:
+    """The tallies whose prompt is the native turn this attempt is bound to."""
+    native = store.expected(args.pilot_session, attempt).native
+    if native is None:
+        return []
+    adapter = _adapter(store, args, attempt, None)
+    found = []
+    for entry in tally:
+        try:
+            canonical = str(UUID(entry["prompt"])) == entry["prompt"]
+        except ValueError:
+            canonical = False
+        if canonical and (
+            adapter.native_turn(entry["prompt"], surface=native.surface) == native
+        ):
+            found.append(entry)
+    return found
+
+
+def _reproduces(store, args, attempt: UUID, evidence: bytes) -> bool:
+    """The final pinned bytes alone reproduce the settled receipt digest.
+
+    This reads the transcript through the shipped recovery without touching
+    the ledger.
+    """
+    expected = store.expected(args.pilot_session, attempt)
+    if expected.native is None:
+        return False
+    observation = recover_turn(
+        _adapter(store, args, attempt, lambda _session: io.BytesIO(evidence)),
+        enrollment=expected.enrollment,
+        expected_turn=expected.native,
+        evidence=io.BytesIO(evidence),
+        max_bytes=max(len(evidence), 1),
+    )
+    receipt = observation.receipt
+    return receipt is not None and receipt.digest == _settled(store, attempt)["digest"]
+
+
 def _summary(store, args, story: int, evidence: bytes) -> dict:
     receipts = store.public_receipts(args.pilot_session)
     published = [json.loads(item) for item in receipts]
@@ -211,14 +253,20 @@ def _summary(store, args, story: int, evidence: bytes) -> dict:
     states, _ = store.coverage_snapshot([args.pilot_session], story)
     tally = _tally(evidence)
     by_case = {names.get(item["attempt"], "other"): item for item in effective}
+    # Pair each receipt with the tally of the very prompt its attempt is
+    # bound to, never by transcript position.
+    bound = {c: _bound_tallies(store, args, attempts[c], tally) for c in _CASES}
     matches = (
         sorted(by_case) == sorted(_CASES)
         and len(effective) == len(_CASES)
         and len(tally) == len(_CASES)
-        and all(_matches(by_case[c], t) for c, t in zip(_CASES, tally, strict=True))
+        and all(len(bound[c]) == 1 for c in _CASES)
+        and all(_matches(by_case[c], bound[c][0]) for c in _CASES)
     )
+    reproducible = all(_reproduces(store, args, attempts[c], evidence) for c in _CASES)
     qualified = (
         matches
+        and reproducible
         and all(item["story"] == story for item in effective)
         and all(item["surface"] == "print" for item in effective)
         and all(item["coverage"] == "complete" for item in effective)
@@ -256,9 +304,12 @@ def _summary(store, args, story: int, evidence: bytes) -> dict:
             key=lambda r: (_ORDER.get(r["case"], len(_ORDER)), r["revision"]),
         ),
         "transcript_tally": [
-            {"requests": len(t["requests"]), "tokens": t["tokens"]} for t in tally
+            {"requests": len(t["requests"]), "tokens": t["tokens"]}
+            for c in _CASES
+            for t in bound[c]
         ],
         "tally_matches": matches,
+        "evidence_reproduces_receipts": reproducible,
         "story_total_tokens": sum(i["tokens"]["total_tokens"] for i in effective),
     }
 
