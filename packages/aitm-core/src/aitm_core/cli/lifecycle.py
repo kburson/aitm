@@ -9,6 +9,10 @@ from uuid import uuid4
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import BUILTIN_GUARDS, GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
+from aitm_core.machine.preparation import (
+    BINDING_PREPARATION,
+    qualified_shared_preparation,
+)
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.rework import resume_implementation_for_rework
 from aitm_core.machine.source_guards import evaluate_source_exit
@@ -79,7 +83,9 @@ def _run(route, args, identity, ports):
     store = backend(workspace.repo, installation.store, ports=ports)
     profile = load_profile(policy)
     registry = load_extensions(
-        policy, ports.extension_declarations, builtins=(*BUILTIN_GUARDS, PROJECTION)
+        policy,
+        ports.extension_declarations,
+        builtins=(*BUILTIN_GUARDS, BINDING_PREPARATION, PROJECTION),
     )
     owner = OperationOwner(
         actor=EventActor(kind="tool", harness="aitm-cli", session=args.session),
@@ -87,7 +93,7 @@ def _run(route, args, identity, ports):
         generation=args.generation,
     )
 
-    def latest():
+    def latest(*, preparation=False):
         prepared = preflight_policy(installation, ports=ports)
         revision = prepared.views.planning.observed_commit
         if (
@@ -98,6 +104,8 @@ def _run(route, args, identity, ports):
             or prepared.policy.workflow.digest != profile.source.digest
         ):
             raise UnavailablePort("policy_refresh")
+        if preparation and not qualified_shared_preparation(prepared.views):
+            raise UnavailablePort("transition_preparation")
         return store.read_tree(revision)
 
     def implementation_head_is_current():
@@ -141,16 +149,20 @@ def _run(route, args, identity, ports):
             captured[execution.execution_id] = execution
             return True
 
+    def current_binding():
+        current = binding()
+        if (current.purpose, current.source, current.branch, current.attempt) != (
+            lease.purpose,
+            lease.source,
+            lease.branch,
+            lease.attempt,
+        ):
+            raise BindingConflict("Transition binding changed before mutation.")
+        return current
+
     def apply(operation, expected):
         with workspace.lock():
-            current = binding()
-            if (current.purpose, current.source, current.branch, current.attempt) != (
-                lease.purpose,
-                lease.source,
-                lease.branch,
-                lease.attempt,
-            ):
-                raise BindingConflict("Transition binding changed before mutation.")
+            current = current_binding()
             if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
                 guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok
                 for guard in operation.guards
@@ -244,6 +256,18 @@ def _run(route, args, identity, ports):
     def authored():
         return sync(workspace, binding(), PathSelection(), ports=ports).command
 
+    def preparation_preflight():
+        with workspace.lock():
+            current = current_binding()
+            if (
+                current.purpose == BindingPurpose.IMPLEMENTATION
+                and not implementation_head_is_current()
+            ):
+                raise BindingConflict(
+                    "Pinned implementation source changed before preparation."
+                )
+        return preflight_transition(request, ports.attempt_preflight)
+
     request = TransitionRequest(
         story=scope.story,
         operation_id=identity,
@@ -268,6 +292,9 @@ def _run(route, args, identity, ports):
         latest_snapshot=latest,
         sync=authored,
         transact=apply,
+        preparation=ports.transition_preparation,
+        preparation_preflight=preparation_preflight,
+        preparation_snapshot=lambda: latest(preparation=True),
     )
     request = replace(
         request,

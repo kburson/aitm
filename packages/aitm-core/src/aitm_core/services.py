@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from aitm_core.machine.actions import ActionAdapter
     from aitm_core.machine.guards import GuardCall, GuardDecision
     from aitm_core.machine.kinds import AggregateEvidence
+    from aitm_core.machine.preparation import PreparationPort
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
@@ -56,6 +57,7 @@ ServicePortName = Literal[
     "kind_requirements",
     "planning_capacity",
     "implementation_binding",
+    "transition_preparation",
     "aggregate_evidence",
     "story_exit_guards",
     "candidate_verification",
@@ -103,6 +105,7 @@ class ServicePorts:
     kind_requirements: object | None = None
     planning_capacity: object | None = None
     implementation_binding: object | None = None
+    transition_preparation: PreparationPort | None = None
     aggregate_evidence: AggregateEvidence | None = installed_aggregate_evidence
     story_exit_guards: object | None = None
     extension_declarations: tuple[Extension, ...] | None = None
