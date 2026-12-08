@@ -1,0 +1,62 @@
+name: Native platform sweep
+
+on:
+  schedule:
+    - cron: '41 23 * * *'
+  workflow_dispatch:
+    inputs:
+      darwin-git-observation:
+        description: Run only the Darwin Git process diagnostic
+        type: boolean
+        default: false
+      c04-git-qualification:
+        description: Run the approved macOS and Windows Git qualification witnesses
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-platform-sweep-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  require-trunk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the trunk default branch
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DARWIN_DIAGNOSTIC: ${{ inputs.darwin-git-observation }}
+          C04_QUALIFICATION: ${{ inputs.c04-git-qualification }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/trunk
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+            test "$DEFAULT_BRANCH" = trunk
+            if [[ "$DARWIN_DIAGNOSTIC" == true && "$C04_QUALIFICATION" == true ]]; then
+              printf '%s\n' 'Select one native sweep mode.'
+              exit 1
+            fi
+          fi
+
+  macos:
+    if: github.event_name == 'schedule' || (!inputs.darwin-git-observation && !inputs.c04-git-qualification)
+    needs: require-trunk
+    uses: ./.github/workflows/native-macos.yml
+
+  windows:
+    if: github.event_name == 'schedule' || !inputs.darwin-git-observation
+    needs: require-trunk
+    uses: ./.github/workflows/effort-windows.yml
+    with:
+      qualification: ${{ github.event_name == 'workflow_dispatch' && inputs.c04-git-qualification }}
+
+  darwin-git:
+    if: github.event_name == 'workflow_dispatch' && (inputs.darwin-git-observation || inputs.c04-git-qualification)
+    needs: require-trunk
+    uses: ./.github/workflows/darwin-git-observer.yml
+    with:
+      qualification: ${{ inputs.c04-git-qualification }}

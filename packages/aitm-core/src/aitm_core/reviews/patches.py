@@ -1,10 +1,10 @@
 """Apply a portable, single-document Git text patch in a private workspace."""
 
-import os
 import re
-import subprocess
 from collections.abc import Iterator
 from pathlib import Path
+
+from aitm_core.store.objects import GitRuntime
 
 _INDEX = re.compile(rb"index [0-9a-f]+\.\.[0-9a-f]+(?: 100644)?")
 _HUNK = re.compile(rb"@@ -[0-9]+(?:,([0-9]+))? \+[0-9]+(?:,([0-9]+))? @@(?: .*)?")
@@ -78,21 +78,4 @@ def validate_patch(raw: bytes, artifact: str, *, create: bool) -> None:
 
 def apply_patch(workspace: Path, artifact: str, raw: bytes) -> None:
     """Replay validated patch bytes without discovering a caller's repository or config."""
-    result = subprocess.run(
-        ["git", "apply", "--whitespace=nowarn", "--", "-"],
-        cwd=workspace,
-        input=raw,
-        capture_output=True,
-        check=False,
-        env={
-            "PATH": os.environ.get("PATH", os.defpath),
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CEILING_DIRECTORIES": str(workspace.parent),
-            "LC_ALL": "C",
-        },
-    )
-    if result.returncode:
-        raise ValueError(
-            f"Git apply rejected {artifact}: {result.stderr.decode(errors='replace').strip()}"
-        )
+    GitRuntime().apply_patch(workspace, artifact, raw)

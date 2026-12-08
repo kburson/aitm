@@ -1,7 +1,6 @@
 """Recover a managed delivery from its durable claim and positive Git history."""
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Literal
 
 from aitm_core.delivery.intent import DeliveryClaim, DeliveryIntent
@@ -73,7 +72,7 @@ def read_claim(view, intent: DeliveryIntent) -> DeliveryClaim | None:
 
 
 def target_tip(repo: Repository, ref: str) -> str | None:
-    repo._git("check-ref-format", ref)
+    repo.validate_ref_name(ref)
     if repo._run("symbolic-ref", "-q", ref).returncode != 1:
         raise ValueError("Managed delivery requires a direct literal target ref.")
     tip = repo._run("show-ref", "--verify", "--hash", ref)
@@ -90,7 +89,7 @@ def observed_proof(
     tip = target_tip(repo, ref)
     if tip is None:
         return None
-    rows = repo._git("reflog", "show", "--format=%H%x00%gs", ref).splitlines()
+    rows = repo.reflog_rows(ref)
     if not rows or rows[0].split(b"\0", 1)[0].decode() != tip:
         return None
     marker = f"aitm-managed-delivery:{intent.digest}".encode("ascii")
@@ -102,7 +101,7 @@ def observed_proof(
     index = matches[0]
     if index + 1 >= len(rows):
         return None
-    history = repo._git("rev-list", "--first-parent", tip).splitlines()
+    history = repo.first_parent_history(tip)
     positions = {commit: order for order, commit in enumerate(history)}
     if (
         rows[index].partition(b"\0")[0].decode() != intent.result.commit
@@ -166,7 +165,7 @@ def observed_proof(
         else tuple(row.result for row in mapping)
     )
     if any(
-        repo._git("cat-file", "commit", result.commit) != material.raw
+        repo.read_commit_object(result.commit) != material.raw
         for result, material in zip(commits, plan.construction, strict=True)
     ):
         return None
@@ -192,11 +191,7 @@ def observed_proof(
 
 
 def _fenced(repo: Repository, ref: str) -> bool:
-    common = Path(
-        repo._git("rev-parse", "--path-format=absolute", "--git-common-dir")
-        .decode()
-        .strip()
-    )
+    common = repo.common_directory(strip_whitespace=True)
     return _receipt_path(common / "aitm", RefIdentity(ref)).exists()
 
 

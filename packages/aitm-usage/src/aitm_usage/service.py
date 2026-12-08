@@ -16,6 +16,7 @@ from uuid import UUID
 
 from . import monitor_registry
 from .accounting import account_observations
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     STORE_NAME,
     ConflictError,
@@ -262,10 +263,17 @@ def register_project(root: Path, config_path: Path) -> Registration:
         raise
 
 
+def _pin_registration_directory(ledger: Ledger):
+    filesystem = ledger._read_filesystem
+    if filesystem is None:
+        return _pin_directory(ledger.root)
+    return _pin_directory(ledger.root, filesystem=filesystem)
+
+
 def _authorized_config(
     ledger: Ledger, view: LedgerView
 ) -> tuple[_Config, ProjectRegistration]:
-    with _pin_directory(ledger.root) as project:
+    with _pin_registration_directory(ledger) as project:
         raw = _read_private(project, REGISTRATION_NAME)
     if raw is None:
         raise LedgerError("Project registration is unavailable")
@@ -310,7 +318,7 @@ def _anchor_revision(ledger: Ledger, payload: SourceAnchorCommand) -> Revision:
 
 def _staged_anchor(ledger: Ledger, payload: SourceAnchorCommand) -> Path | None:
     with (
-        _pin_directory(ledger.root) as project,
+        _pin_registration_directory(ledger) as project,
         _private_child(project, ANCHORS_NAME, create=False) as staged,
     ):
         raw = (
@@ -422,7 +430,7 @@ def _has_anchor_attestation(
 ) -> bool:
     name, expected = _anchor_attestation(ledger, command, effect, sequence)
     with (
-        _pin_directory(ledger.root) as project,
+        _pin_registration_directory(ledger) as project,
         _private_child(project, ANCHORS_NAME, create=False) as staged,
     ):
         return staged is not None and _read_private(staged, name) == expected
@@ -679,9 +687,10 @@ def _abandoned_publications(root: Path) -> int:
         # Active publishers hold this mutex until their temporary name is gone.
         # Count abandoned names without opening or disclosing their contents.
         with _publication(inbox):
+            filesystem = _filesystem if inbox.filesystem is None else inbox.filesystem
             return sum(
                 re.fullmatch(r"\.publishing-[0-9a-f]{32}", name) is not None
-                for name in os.listdir(inbox.fd)
+                for name in filesystem.list_entries(inbox.fd)
             )
 
 

@@ -1,15 +1,21 @@
 import json
+import os
+import shutil
+import subprocess
+import sys
+import zlib
 from dataclasses import replace
 from datetime import UTC, datetime
-from hashlib import sha256
+from hashlib import sha1, sha256
+from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from pinned_evidence_fixture import PinnedEvidence
 from pinned_evidence_fixture import pinned_evidence as pinned_evidence
 from test_effort_pinned_coverage import WINDOW
 from test_effort_session_publication import PROJECT, STORY, git, receipt
-from test_effort_session_publication import repo_pair as repo_pair
 
 from aitm_usage.effort import pinned_inputs
 from aitm_usage.effort.pinned_coverage import MAX_INPUT_BLOB_BYTES, canonical
@@ -201,19 +207,16 @@ def test_refuses_broken_lineage_and_inexact_commit(pinned_evidence):
 
 
 @pytest.mark.parametrize("problem", ["path", "mode", "size", "project", "placement"])
-def test_pin_refuses_invalid_target_receipt_evidence(pinned_evidence, problem, request):
+def test_pin_refuses_invalid_target_receipt_evidence(pinned_evidence, problem):
     entry = receipt()
+    repo = pinned_evidence(STORY, 457)
     if problem == "mode":
-        repo, _ = request.getfixturevalue("repo_pair")
-        link_value = write(repo, "link-fixture", b"private-target")
-        oid = git(repo, "hash-object", "-w", str(link_value))
-        git(repo, "update-index", "--add", "--cacheinfo", f"120000,{oid},{entry.path}")
-        git(repo, "commit", "-m", "pin special mode")
+        write(repo, "link-fixture", b"private-target")
+        repo.write(entry.path, b"private-target", mode="120000")
         with pytest.raises(EffortError, match="normal pinned evidence file"):
-            read_inputs(repo, PROJECT, 457, git(repo, "rev-parse", "HEAD"), WINDOW)
+            read_inputs(repo, PROJECT, 457, pin(repo), WINDOW)
         return
 
-    repo = pinned_evidence(STORY, 457)
     if problem == "path":
         write(repo, entry.path + "~", b"disallowed")
     elif problem == "size":
@@ -238,13 +241,224 @@ def test_coverage_fork_and_cutoff_crossing_lineage_remain_explicit(pinned_eviden
     assert set(result.gaps) == {"coverage-conflict", "cutoff-lineage"}
 
 
-def test_pin_bounds_recursive_path_stream(repo_pair, monkeypatch):
-    repo, _ = repo_pair
+def test_pinned_git_refuses_relative_executable_before_launch(tmp_path):
+    def unexpected_launch(*_, **options):
+        del options
+        pytest.fail("Git launched before validating the selected executable")
+
+    with pytest.raises(EffortError, match="absolute Git executable path"):
+        pinned_inputs.PinnedTree(
+            tmp_path,
+            "1" * 40,
+            git_executable=Path("tools") / "git",
+            start_process=unexpected_launch,
+        )
+
+
+def test_pin_bounds_recursive_path_stream(monkeypatch):
+    repo = PinnedEvidence(STORY, 457)
     add_receipt(repo)
     commit = pin(repo)
+    coordinate = SimpleNamespace(repository=repo.path, commit=commit)
+    listing = ("ls-tree", "-rz", "--name-only", commit, "--", STORY)
+    executable = repo.path / "alternate git"
+    monkeypatch.setenv("GIT_DIR", "/foreign")
+    monkeypatch.setenv("GIT_TRACE2_EVENT", "/foreign/trace")
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "https:ssh")
+    pipes = {}
+    listing_reads = []
+    killed = []
+
+    class Child:
+        def __init__(self, command, stdout):
+            self.command = command
+            self.stdout = stdout
+            self.status = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def wait(self, *, timeout):
+            assert timeout > 0
+            self.status = 0
+            return self.status
+
+        def poll(self):
+            return self.status
+
+        def kill(self):
+            assert self.status is None
+            killed.append(self.command)
+            self.status = -9
+
+    def popen(command, *, env, stdin, stdout, stderr):
+        assert command[:3] == [str(executable), "-C", str(repo.path)]
+        assert (stdin, stdout, stderr) == (
+            subprocess.DEVNULL,
+            subprocess.PIPE,
+            subprocess.DEVNULL,
+        )
+        assert {key: value for key, value in env.items() if key.startswith("GIT_")} == {
+            "GIT_NO_REPLACE_OBJECTS": "1",
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_OPTIONAL_LOCKS": "0",
+            "GIT_TERMINAL_PROMPT": "0",
+            "GIT_ALLOW_PROTOCOL": "",
+            "GIT_LITERAL_PATHSPECS": "1",
+        }
+        args = tuple(command[3:])
+        raw = repo.response(coordinate, *args, limit=4096)
+        fd = len(pipes)
+        pipes[fd] = (args, BytesIO(raw))
+        return Child(args, SimpleNamespace(fileno=lambda: fd))
+
+    def read_pipe(fd, size):
+        args, reader = pipes[fd]
+        if args == listing:
+            listing_reads.append(size)
+        return reader.read(size)
+
+    monkeypatch.setattr(
+        pinned_inputs, "os", SimpleNamespace(environ=os.environ, read=read_pipe)
+    )
     monkeypatch.setattr(pinned_inputs, "_MAX_INPUT_TOTAL", 1)
     with pytest.raises(EffortError, match="listing exceeds"):
-        pinned_inputs.PinnedTree(repo, commit).paths(STORY)
+        pinned_inputs.PinnedTree(
+            repo.path, commit, git_executable=executable, start_process=popen
+        ).paths(STORY)
+    assert listing_reads == [2]
+    assert killed == [listing]
+
+
+def test_pinned_git_refuses_only_verified_cached_non_tree_ancestors(monkeypatch):
+    repo = PinnedEvidence("reports", 457)
+    repo.write("reports/link", b"document.bin", mode="120000")
+    repo.write("reports/document.bin", b"exact file")
+    repo.write("reports/cold/leaf.bin", b"exact descendant")
+    commit = repo.pin()
+    calls = []
+
+    def read(tree, *args, **kwargs):
+        calls.append(args)
+        return repo.response(tree, *args, **kwargs)
+
+    monkeypatch.setattr(pinned_inputs.PinnedTree, "_read", read)
+    pinned = pinned_inputs.PinnedTree(repo.path, commit)
+    with pytest.raises(EffortError, match="normal pinned evidence directory"):
+        pinned.read("reports/link/first", optional=True)
+    assert calls[1:] == [
+        ("ls-tree", "-ztl", commit, "--", "reports/link/first"),
+        ("ls-tree", "-ztl", commit, "--", "reports/link"),
+    ]
+
+    assert pinned.read("reports/document.bin") == b"exact file"
+    calls.clear()
+    for descendant in ("reports/link/second", "reports/document.bin/child"):
+        with pytest.raises(EffortError, match="normal pinned evidence directory"):
+            pinned.read(descendant, optional=True)
+    assert calls == []
+
+    assert pinned.read("reports/cold/leaf.bin") == b"exact descendant"
+    assert calls[0] == ("ls-tree", "-ztl", commit, "--", "reports/cold/leaf.bin")
+
+    assert pinned.read("reports/absent", optional=True) is None
+    calls.clear()
+    assert pinned.read("reports/absent/leaf.bin", optional=True) is None
+    assert calls == [("ls-tree", "-ztl", commit, "--", "reports/absent/leaf.bin")]
+
+
+def test_native_pinned_git_reads_exact_bytes(tmp_path, monkeypatch):
+    search_path = "/usr/bin" if sys.platform == "darwin" else None
+    git = shutil.which("git", path=search_path)
+    assert git is not None
+    executable = Path(git).absolute()
+
+    metadata = tmp_path / ".git"
+    (metadata / "objects").mkdir(parents=True)
+    (metadata / "refs" / "heads").mkdir(parents=True)
+    (metadata / "HEAD").write_bytes(b"ref: refs/heads/trunk\n")
+    (metadata / "config").write_bytes(
+        b"[core]\nrepositoryformatversion = 0\nbare = false\n"
+    )
+
+    def seed(kind, body):
+        content = kind + b" " + str(len(body)).encode() + b"\0" + body
+        oid = sha1(content).hexdigest()
+        folder = metadata / "objects" / oid[:2]
+        folder.mkdir(exist_ok=True)
+        (folder / oid[2:]).write_bytes(zlib.compress(content))
+        return oid
+
+    exact = b"\x00\xfffirst\r\nsecond\n"
+    path = "reports/[draft].bin"
+    blob = seed(b"blob", exact)
+    symlink = seed(b"blob", b"[draft].bin")
+    subtree = seed(
+        b"tree",
+        b"100644 [draft].bin\0"
+        + bytes.fromhex(blob)
+        + b"120000 linked\0"
+        + bytes.fromhex(symlink),
+    )
+    tree = seed(b"tree", b"40000 reports\0" + bytes.fromhex(subtree))
+    fixture = b"Fixture <fixture@example.invalid> 1795622400 +0000"
+    commit = seed(
+        b"commit",
+        b"tree "
+        + tree.encode()
+        + b"\nauthor "
+        + fixture
+        + b"\ncommitter "
+        + fixture
+        + b"\n\nfixture\n",
+    )
+    (metadata / "refs" / "heads" / "trunk").write_bytes(commit.encode() + b"\n")
+
+    working = tmp_path / path
+    working.parent.mkdir()
+    working.write_bytes(b"uncommitted workspace bytes")
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "wrong repository"))
+    trace = tmp_path / "git-trace.jsonl"
+
+    def start_process(command, *, env, **kwargs):
+        return subprocess.Popen(
+            command,
+            env=env
+            | {
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_TRACE2_EVENT": str(trace),
+            },
+            **kwargs,
+        )
+
+    pinned = pinned_inputs.PinnedTree(
+        tmp_path, commit, git_executable=executable, start_process=start_process
+    )
+    assert pinned.read(path) == exact
+    assert pinned.read("reports/missing.bin", optional=True) is None
+    with pytest.raises(EffortError, match="normal pinned evidence file"):
+        pinned.read("reports/linked", optional=True)
+    with pytest.raises(EffortError, match="normal pinned evidence directory"):
+        pinned.read("reports/linked/child", optional=True)
+    with pytest.raises(EffortError, match="normal pinned evidence directory"):
+        pinned.read(f"{path}/child", optional=True)
+    with pytest.raises(EffortError, match="exceeds read limits"):
+        pinned.read(path, limit=len(exact) - 1)
+    assert working.read_bytes() == b"uncommitted workspace bytes"
+    events = [json.loads(line) for line in trace.read_bytes().splitlines()]
+    starts = [event["argv"][3:] for event in events if event["event"] == "start"]
+    assert starts == [
+        ["rev-parse", "--verify", f"{commit}^{{commit}}"],
+        ["ls-tree", "-ztl", commit, "--", path],
+        ["cat-file", "blob", blob],
+        ["ls-tree", "-ztl", commit, "--", "reports/missing.bin"],
+        ["ls-tree", "-ztl", commit, "--", "reports/linked"],
+    ]
+    assert not any(event["event"] == "child_start" for event in events)
 
 
 @pytest.mark.parametrize(

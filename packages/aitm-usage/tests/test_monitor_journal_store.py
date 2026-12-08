@@ -529,7 +529,14 @@ def test_genesis_is_private_and_retains_exact_identity_on_reopen(tmp_path):
         assert store.evidence == evidence
         assert _sequences(store) == []
         with store.transaction(write=True) as conn:
+            assert not hasattr(conn, "commit")
+            assert not hasattr(conn, "backup")
             conn.execute("INSERT INTO commits VALUES (1)")
+            rows = conn.execute("SELECT sequence FROM commits ORDER BY sequence")
+            assert not hasattr(rows, "connection")
+            iterator = iter(rows)
+            assert not hasattr(iterator, "connection")
+            assert list(iterator) == [(1,)]
         directory = _directory(registry)
         files = tuple(sorted(directory.iterdir()))
         assert {path.name for path in files} == {
@@ -643,7 +650,7 @@ def test_preexisting_empty_store_is_never_replaced(
     assert memory.files[memory.store] is competitor
     assert all(path.parent not in {staging_path, memory.store} for path in memory.files)
     memory.open_database.assert_not_called()
-    journal.os.fsync.assert_not_called()
+    memory.control.filesystem.sync.assert_not_called()
 
 
 def _assert_native_competing_store_preserved(registry, writer, monkeypatch):
@@ -666,29 +673,80 @@ def _assert_native_competing_store_preserved(registry, writer, monkeypatch):
 
 def test_genesis_refuses_a_replaced_staging_database(tmp_path, monkeypatch):
     registry = Registry(tmp_path / "monitor")
-    open_file = os.open
+    filesystem = host_fs.private_filesystem
+    create = filesystem.create_file_at
 
-    def replace_staged_database(path, flags, mode=0o777, *, dir_fd=None):
-        fd = open_file(path, flags, mode, dir_fd=dir_fd)
-        if path == "journal.sqlite3" and flags & os.O_EXCL:
-            os.rename(path, "replaced", src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
-            replacement = open_file(path, flags, mode, dir_fd=dir_fd)
-            os.close(replacement)
+    def replace_staged_database(directory, name, *, mode=0o600):
+        fd = create(directory, name, mode=mode)
+        if name == "journal.sqlite3":
+            os.rename(name, "replaced", src_dir_fd=directory, dst_dir_fd=directory)
+            filesystem.close(create(directory, name, mode=mode))
         return fd
 
     with registry.writer() as writer:
         writer.source_evidence()
         with monkeypatch.context() as patch:
-            patch.setattr(os, "open", replace_staged_database)
-            with pytest.raises(LedgerError):
+            patch.setattr(filesystem, "create_file_at", replace_staged_database)
+            with pytest.raises(
+                LedgerError, match="Staged routing journal database changed"
+            ):
                 journal.JournalStore(writer)
         assert not _directory(registry).exists()
         _assert_native_competing_store_preserved(registry, writer, monkeypatch)
 
 
+def test_journal_sync_checks_each_pinned_file_before_sync_and_closes_on_error(
+    monkeypatch,
+):
+    filesystem = Mock(spec=host_fs.PrivateFilesystem)
+    filesystem.effective_uid.return_value = 10
+    filesystem.open_read_at.side_effect = (21, 22, 23)
+    filesystem.descriptor_info.side_effect = [
+        SimpleNamespace(
+            st_mode=stat.S_IFREG | 0o600, st_nlink=1, st_uid=10, st_dev=1, st_ino=ino
+        )
+        for ino in (11, 12, 13)
+    ]
+    pin = SimpleNamespace(fd=20, filesystem=filesystem)
+    identity = journal._StoreIdentity(((1, 1),), ((1, 11), (1, 12), (1, 13)))
+    check = Mock()
+    monkeypatch.setattr(journal._StoreIdentity, "check", check)
+
+    identity.sync(pin)
+    expected = []
+    for fd, name in zip((21, 22, 23), journal._FILES, strict=True):
+        expected.extend(
+            (
+                call.open_read_at(20, name),
+                call.descriptor_info(fd),
+                call.effective_uid(),
+                call.check_acl(fd, ancestor=False),
+                call.sync(fd),
+                call.close(fd),
+            )
+        )
+    assert filesystem.mock_calls == [*expected, call.sync(20)]
+    check.assert_called_once_with(pin)
+
+    filesystem.reset_mock()
+    check.reset_mock()
+    filesystem.open_read_at.side_effect = (21,)
+    filesystem.descriptor_info.side_effect = [
+        SimpleNamespace(
+            st_mode=stat.S_IFREG | 0o600, st_nlink=1, st_uid=10, st_dev=1, st_ino=99
+        )
+    ]
+    with pytest.raises(LedgerError, match="Pinned routing journal file changed"):
+        identity.sync(pin)
+    filesystem.close.assert_called_once_with(21)
+    filesystem.sync.assert_not_called()
+    check.assert_not_called()
+
+
 def test_interrupted_parent_sync_is_confirmed_on_reopen(tmp_path, monkeypatch):
     registry = Registry(tmp_path / "monitor")
-    sync = os.fsync
+    filesystem = host_fs.private_filesystem
+    sync = filesystem.sync
     directory = _directory(registry)
     with registry.writer() as writer:
         evidence = writer.source_evidence()
@@ -700,7 +758,7 @@ def test_interrupted_parent_sync_is_confirmed_on_reopen(tmp_path, monkeypatch):
             sync(fd)
 
         with monkeypatch.context() as patch:
-            patch.setattr(os, "fsync", fail_published_root_sync)
+            patch.setattr(filesystem, "sync", fail_published_root_sync)
             with pytest.raises(LedgerError):
                 journal.JournalStore(writer)
         original = directory.stat()
@@ -714,7 +772,7 @@ def test_interrupted_parent_sync_is_confirmed_on_reopen(tmp_path, monkeypatch):
         if os.path.samestat(os.fstat(fd), root_identity):
             confirmed = True
 
-    monkeypatch.setattr(os, "fsync", record_root_sync)
+    monkeypatch.setattr(filesystem, "sync", record_root_sync)
     with registry.writer() as writer:
         reopened = journal.JournalStore(writer)
         assert confirmed
@@ -824,7 +882,7 @@ def _assert_observed_damage_refuses_attachment(monkeypatch, version, damage, mes
         else "SELECT type, name, tbl_name, sql FROM sqlite_schema ORDER BY name",
     )
     assert all(not connection.commit.called for _, connection in opened)
-    journal.os.fsync.assert_not_called()
+    memory.control.filesystem.sync.assert_not_called()
 
 
 def _journal_observations(monkeypatch):
@@ -833,7 +891,10 @@ def _journal_observations(monkeypatch):
     root_path = Path("/fixture/monitor")
     store_path = root_path / journal._STORE
     root_ids = ((1, 1), (1, 2))
-    root = SimpleNamespace(path=root_path, identities=root_ids, check=Mock(), fd=3)
+    filesystem = Mock(spec=host_fs.PrivateFilesystem)
+    root = SimpleNamespace(
+        path=root_path, identities=root_ids, check=Mock(), fd=3, filesystem=filesystem
+    )
     folder = SimpleNamespace(
         path=store_path, identities=(*root_ids, (1, 3)), check=Mock()
     )
@@ -882,7 +943,6 @@ def _journal_observations(monkeypatch):
     monkeypatch.setattr(
         journal, "_validate_identity", Mock(return_value=journal._SCHEMA_VERSION)
     )
-    monkeypatch.setattr(journal, "os", SimpleNamespace(fsync=Mock()))
     return SimpleNamespace(
         writer=writer,
         store=store_path,
@@ -1006,7 +1066,7 @@ def test_live_handle_refuses_store_swap_and_rolls_back_staged_sequence(monkeypat
         LedgerError, match="Pinned routing journal storage changed"
     ) as error:
         with store.transaction(write=True) as conn:
-            assert conn is connection
+            assert isinstance(conn, journal.JournalTransaction)
             conn.execute("INSERT INTO commits VALUES (1)")
             memory.directory.identities = (*identities[:-1], (1, 999))
     assert connection.execute.call_args_list == [
@@ -1047,7 +1107,7 @@ def test_body_failure_rolls_back_private_transaction(monkeypatch):
 
     with pytest.raises(RuntimeError, match="injected body failure") as error:
         with store.transaction(write=True) as conn:
-            assert conn is connection
+            assert isinstance(conn, journal.JournalTransaction)
             conn.execute("INSERT INTO commits VALUES (1)")
             raise failure
 

@@ -1,10 +1,10 @@
 import importlib
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta, tzinfo
-from threading import Barrier
+from threading import Barrier, Lock
 from types import SimpleNamespace
 from uuid import UUID
 
@@ -149,43 +149,121 @@ def test_conflicting_incomplete_chain_records_gap_without_replacing_prior_usage(
     assert store.ingest(bad) is effort.Disposition.REPLAYED
 
 
+@pytest.fixture
+def effort_settlement(effort, enrollment, monkeypatch):
+    """Brings scripted row observations to the real receipt settlement policy."""
+    store = effort.EffortStore.__new__(effort.EffortStore)
+    store.project_id = enrollment.project_id
+    rows = SimpleNamespace(
+        revision=None, effective=None, generation=0, fail_effective=False
+    )
+    lease = Lock()
+
+    @contextmanager
+    def transaction(*, write):
+        assert write
+        with lease:
+            pending = None
+            revision, effective, generation = (
+                rows.revision,
+                rows.effective,
+                rows.generation,
+            )
+
+            def execute(statement, params=()):
+                nonlocal pending, revision, effective, generation
+                statement = " ".join(statement.split())
+                if statement == "SELECT payload FROM enrollments WHERE attempt=?":
+                    assert params == (str(enrollment.attempt_id),)
+                    return _QueryRows([(_encode(enrollment, effort.Enrollment),)])
+                if (
+                    statement
+                    == "SELECT digest FROM revisions WHERE observation=? AND revision=?"
+                ):
+                    return _QueryRows(
+                        [revision[2:3]] if revision and params == revision[:2] else []
+                    )
+                if statement == "INSERT INTO pending VALUES (?, ?, ?, ?, ?)":
+                    pending = params
+                elif (
+                    statement
+                    == "SELECT payload FROM pending WHERE observation=? AND revision=?"
+                ):
+                    return _QueryRows(
+                        [pending[4:5]] if pending and params == pending[1:3] else []
+                    )
+                elif (
+                    statement
+                    == "DELETE FROM pending WHERE observation=? AND revision=?"
+                ):
+                    if pending and params == pending[1:3]:
+                        pending = None
+                elif statement == "INSERT INTO revisions VALUES (?, ?, ?, ?, ?)":
+                    revision = params
+                elif statement.startswith("INSERT INTO effective VALUES"):
+                    if rows.fail_effective:
+                        assert revision is not None
+                        raise sqlite3.IntegrityError("test publication failure")
+                    effective = params
+                elif statement == "UPDATE metadata SET generation = generation + 1":
+                    generation += 1
+                else:
+                    assert statement.startswith(
+                        (
+                            "SELECT 1 FROM conflicts",
+                            "SELECT 1 FROM pending",
+                            "SELECT r.payload FROM effective",
+                            "SELECT observation FROM effective",
+                            "SELECT 1 FROM scope_markers",
+                            "SELECT digest, payload FROM pending",
+                        )
+                    ), statement
+                return _QueryRows()
+
+            yield SimpleNamespace(execute=execute)
+            assert pending is None
+            rows.revision, rows.effective, rows.generation = (
+                revision,
+                effective,
+                generation,
+            )
+
+    monkeypatch.setattr(store, "_transaction", transaction)
+    return store, rows
+
+
 def test_parallel_local_writers_publish_one_observation(
-    effort, enrollment, receipt, tmp_path
+    effort, receipt, effort_settlement
 ):
-    path = tmp_path / "effort.db"
-    store = effort.EffortStore(path, PROJECT)
-    store.enroll(enrollment)
+    store, rows = effort_settlement
     ready = Barrier(2, timeout=10)
 
     def ingest():
-        worker = effort.EffortStore(path, PROJECT)
         ready.wait()
-        return worker.ingest(receipt)
+        return store.ingest(receipt)
 
     with ThreadPoolExecutor(max_workers=2) as workers:
         results = list(workers.map(lambda _: ingest(), range(2)))
     assert set(results) == {effort.Disposition.INSERTED, effort.Disposition.REPLAYED}
-    assert len(store.snapshot().attributed) == 1
+    assert rows.revision[2] == receipt.digest
+    assert rows.effective == (receipt.observation_id, 1, str(receipt.attempt_id))
+    assert rows.generation == 1
 
 
 def test_ingest_rolls_back_receipt_and_effective_projection_together(
-    effort, enrollment, receipt, tmp_path
+    effort, receipt, effort_settlement
 ):
-    path = tmp_path / "effort.db"
-    store = effort.EffortStore(path, PROJECT)
-    store.enroll(enrollment)
-    baseline = store.snapshot()
-    with sqlite3.connect(path) as connection:
-        connection.execute(
-            "CREATE TRIGGER fail_effective BEFORE INSERT ON effective "
-            "BEGIN SELECT RAISE(ABORT, 'test publication failure'); END"
-        )
+    store, rows = effort_settlement
+    rows.fail_effective = True
     with pytest.raises(sqlite3.IntegrityError, match="test publication failure"):
         store.ingest(receipt)
-    assert store.snapshot() == baseline
-    with sqlite3.connect(path) as connection:
-        connection.execute("DROP TRIGGER fail_effective")
+    assert rows.revision is None and rows.effective is None and rows.generation == 0
+
+    rows.fail_effective = False
     assert store.ingest(receipt) is effort.Disposition.INSERTED
+    assert rows.revision[2] == receipt.digest
+    assert rows.effective == (receipt.observation_id, 1, str(receipt.attempt_id))
+    assert rows.generation == 1
 
 
 def test_strict_wire_format_and_provenance(effort, receipt):

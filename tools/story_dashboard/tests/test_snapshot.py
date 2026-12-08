@@ -1,8 +1,6 @@
 import hashlib
 import json
 import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,8 +44,6 @@ class SnapshotFixture(unittest.TestCase):
 
     def run_cli(self, repo, output, *, pin=None, selector=None, env=None):
         args = [
-            sys.executable,
-            "-m",
             "tools.story_dashboard.snapshot",
             "--repo",
             str(repo),
@@ -60,24 +56,49 @@ class SnapshotFixture(unittest.TestCase):
         ]
         if selector is not None:
             args += ["--usage-report", str(selector)]
-        return subprocess.run(args, capture_output=True, text=True, env=env)
+        return self.git.invoke_cli(*args, env=env)
 
     def assert_pass(self, run):
         self.assertEqual(run.returncode, 0, run.stderr)
 
     def test_rebuild_seed_snapshot_byte_for_byte(self):
         second = self.out / "second-reader"
-        subprocess.run(
-            ["git", "clone", "--quiet", "--no-local", str(self.git.repo), str(second)],
-            check=True,
-        )
+        self.git.transport.clone(self.git.repo, second)
         first_out, second_out = self.out / "first", self.out / "second"
-        self.assert_pass(self.run_cli(self.git.repo, first_out))
-        self.assert_pass(self.run_cli(second, second_out))
-        raw = (first_out / "snapshot.json").read_bytes()
-        validation = (first_out / "validation.json").read_bytes()
-        self.assertEqual(raw, (second_out / "snapshot.json").read_bytes())
-        self.assertEqual(validation, (second_out / "validation.json").read_bytes())
+        published = {}
+
+        def publish(directory, artifacts, authorize):
+            published[directory] = artifacts
+
+        def build(repo, output):
+            self.assertEqual(
+                snapshot.main(
+                    [
+                        "--repo",
+                        str(repo),
+                        "--commit",
+                        self.pin,
+                        "--as-of",
+                        fixture.STAMP,
+                        "--output",
+                        str(output),
+                    ]
+                ),
+                0,
+            )
+
+        with patch.object(snapshot._FILESYSTEM, "publish", side_effect=publish):
+            build(self.git.repo, first_out)
+            build(second, second_out)
+            published[first_out]["snapshot.json"] = b"interrupted replacement"
+            self.assertNotEqual(
+                json.loads(published[first_out]["validation.json"])["snapshot_sha256"],
+                hashlib.sha256(published[first_out]["snapshot.json"]).hexdigest(),
+            )
+            build(self.git.repo, first_out)
+        raw = published[first_out]["snapshot.json"]
+        validation = published[first_out]["validation.json"]
+        self.assertEqual(published[first_out], published[second_out])
         self.assertTrue(raw.endswith(b"\n"))
         self.assertEqual(
             json.loads(validation)["snapshot_sha256"], hashlib.sha256(raw).hexdigest()
@@ -109,13 +130,6 @@ class SnapshotFixture(unittest.TestCase):
         )
         self.assertEqual(epic["timing"]["actual"]["coverage"], "partial")
         self.assertIsNone(unmeasured["timing"]["actual"]["milliseconds"])
-        (first_out / "snapshot.json").write_text("interrupted replacement")
-        self.assertNotEqual(
-            json.loads(validation)["snapshot_sha256"],
-            hashlib.sha256((first_out / "snapshot.json").read_bytes()).hexdigest(),
-        )
-        self.assert_pass(self.run_cli(self.git.repo, first_out))
-        self.assertEqual(raw, (first_out / "snapshot.json").read_bytes())
 
     def test_selected_usage_keeps_exact_decimal_and_independent_cutoff(self):
         receipt = fixture.usage()
@@ -144,7 +158,7 @@ class SnapshotFixture(unittest.TestCase):
 
     def test_output_rejects_worktrees_and_artifact_symlinks(self):
         other = self.out / "different-repository"
-        subprocess.run(["git", "init", "-q", str(other)], check=True)
+        self.git.transport.checkout(other)
         alias = self.out / "alias"
         alias.symlink_to(other, target_is_directory=True)
         env = {
@@ -200,22 +214,6 @@ class SnapshotFixture(unittest.TestCase):
                 self.assertEqual(
                     row["estimate"]["basis"], basis if " " not in basis else None
                 )
-
-    def test_atomic_output_stays_bound_to_checked_directory(self):
-        path = (self.out / "outside").resolve()
-        path.mkdir()
-        moved = path.with_name("moved")
-        replace = os.replace
-
-        def swap_then_replace(*args, **kwargs):
-            path.rename(moved)
-            path.symlink_to(self.git.repo, target_is_directory=True)
-            return replace(*args, **kwargs)
-
-        with patch.object(snapshot.os, "replace", side_effect=swap_then_replace):
-            snapshot.atomic_write(path / "output.json", b"snapshot")
-        self.assertEqual((moved / "output.json").read_bytes(), b"snapshot")
-        self.assertFalse((self.git.repo / "output.json").exists())
 
     def test_only_eligible_events_advance_progress(self):
         self.git.append(

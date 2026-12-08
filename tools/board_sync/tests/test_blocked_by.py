@@ -85,3 +85,166 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "head changed"):
             sync.publish(github, "abc", None, issues, desired, apply=True)
         github.write_blockers.assert_not_called()
+
+
+class BoardInputTests(unittest.TestCase):
+    def test_story_refuses_missing_identity_and_invalid_blocker_payload(self):
+        for data, reason in (
+            ("id: 1", "no frontmatter"),
+            (
+                "---\nid: 2\nstate: backlog\nblocked-by: []\n---\n",
+                "invalid story identity",
+            ),
+            (
+                "---\nid: 1\nstate: backlog\nblocked-by: [true]\n---\n",
+                "invalid blocked-by",
+            ),
+        ):
+            with self.subTest(data=data), self.assertRaisesRegex(ValueError, reason):
+                sync.read_story(data, 1)
+
+    def test_planning_paths_refuse_empty_and_duplicate_story_numbers(self):
+        self.assertEqual(
+            sync.story_paths({".aitm/stories/000/1/story.md": "", "README.md": ""}),
+            {1: ".aitm/stories/000/1/story.md"},
+        )
+        with self.assertRaisesRegex(ValueError, "no story records"):
+            sync.story_paths({"README.md": ""})
+        with self.assertRaisesRegex(ValueError, "Unexpected story path"):
+            sync.story_paths(
+                {".aitm/stories/000/1/story.md": "", ".aitm/stories/001/1/story.md": ""}
+            )
+
+    def test_github_configuration_rejects_nonrepo_and_unqualified_ref(self):
+        with self.assertRaisesRegex(ValueError, "OWNER/REPO"):
+            sync.GitHub(repository="local-file")
+        with self.assertRaisesRegex(ValueError, "planning branch ref"):
+            sync.GitHub(ref="planning")
+
+    def test_publisher_reuses_identical_projection_and_refuses_stale_head(self):
+        github = Mock()
+        issues = {1: sync.Issue("one", True, None)}
+        desired = {1: ()}
+        prior = sync.projection_text(desired)
+        github.branch_head.side_effect = ["fresh", "drifted"]
+        sync.publish(github, "fresh", prior, issues, desired, apply=True)
+        with self.assertRaisesRegex(RuntimeError, "Planning changed"):
+            sync.publish(github, "fresh", prior, issues, desired, apply=True)
+        github.commit_snapshot.assert_not_called()
+        github.write_blockers.assert_not_called()
+
+    def test_cli_projects_from_pinned_planning_and_keeps_default_read_only(self):
+        from unittest.mock import patch
+
+        path = ".aitm/stories/000/1/story.md"
+        files = {path: "---\nid: 1\nstate: backlog\nblocked-by: []\n---\n"}
+        with (
+            patch.object(sync.sys, "argv", ["blocked_by"]),
+            patch.dict(sync.os.environ, {}, clear=True),
+            patch.object(
+                sync, "read_planning_files", return_value=("head", files)
+            ) as read,
+            patch.object(sync, "GitHub") as transport,
+        ):
+            transport.return_value.issues.return_value = {
+                1: sync.Issue("one", True, None)
+            }
+            self.assertEqual(sync.main(), 0)
+        read.assert_called_once_with("origin", sync.BRANCH)
+        transport.return_value.issues.assert_called_once_with({1})
+        transport.return_value.commit_snapshot.assert_not_called()
+        transport.return_value.write_blockers.assert_not_called()
+
+    def test_cli_reports_planning_read_failure_before_transport(self):
+        import io
+        from contextlib import redirect_stderr
+        from unittest.mock import patch
+
+        error = io.StringIO()
+        with (
+            patch.object(sync.sys, "argv", ["blocked_by", "--apply"]),
+            patch.dict(sync.os.environ, {}, clear=True),
+            patch.object(
+                sync, "read_planning_files", side_effect=RuntimeError("pin unavailable")
+            ),
+            patch.object(sync, "GitHub") as transport,
+            redirect_stderr(error),
+        ):
+            self.assertEqual(sync.main(), 1)
+        transport.assert_not_called()
+        self.assertIn("reconciliation failed: pin unavailable", error.getvalue())
+
+    def test_selected_planning_git_preserves_depth_pin_and_cleanup(self):
+        from pathlib import Path
+
+        with self.assertRaisesRegex(ValueError, "absolute planning Git executable"):
+            sync.PlanningGit(executable=Path("git"))
+        reader = Mock()
+        reader.private_commit.return_value = "invalid"
+        run = Mock(side_effect=[b"", b"true\n", b"", b""])
+        git = sync.PlanningGit(executable=Path("/fixture/git"), run=run, objects=reader)
+        with self.assertRaisesRegex(ValueError, "literal names"):
+            git.fetch("--unexpected-option", sync.BRANCH)
+        run.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "exact planning commit"):
+            git.fetch("origin", sync.BRANCH)
+        pin = reader.private_commit.call_args.args[0]
+        self.assertIn("--depth=1", run.call_args_list[2].args)
+        self.assertEqual(
+            run.call_args_list[3].args, ("/fixture/git", "update-ref", "-d", pin)
+        )
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            git.read(sync.PlanningEntry("story.md", "120000", "blob", "a" * 40))
+        reader.blob.assert_not_called()
+
+    def test_issue_projection_refuses_partial_or_ambiguous_field_reads(self):
+        from unittest.mock import patch
+
+        github = sync.GitHub(read_query=Mock(), write_operations=Mock())
+        field = {"field": {"id": github.field}, "value": "#9"}
+        base = {"number": 7, "id": "issue-seven", "state": "OPEN"}
+        for rows, next_page, reason in (
+            ([], True, "Incomplete"),
+            ([field | {"value": 2}], False, "Incomplete"),
+            ([field, field], False, "Ambiguous"),
+        ):
+            values = {"nodes": rows, "pageInfo": {"hasNextPage": next_page}}
+            with (
+                self.subTest(rows=rows, page=next_page),
+                patch.object(
+                    github.reads,
+                    "issue_rows",
+                    return_value=[base | {"issueFieldValues": values}],
+                ),
+                self.assertRaisesRegex(RuntimeError, reason),
+            ):
+                github.issues({7})
+        with (
+            patch.object(github.reads, "issue_rows", return_value=[base]),
+            self.assertRaisesRegex(RuntimeError, "did not return planning issues"),
+        ):
+            github.issues({8})
+
+    def test_mutation_disagreement_preserves_pacing_and_does_not_retry(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from tools.board_sync.graphql_writes import MutationMismatch
+
+        writes = Mock()
+        github = sync.GitHub(read_query=Mock(), write_operations=writes)
+        github.last_write = 10.0
+        clock = SimpleNamespace(
+            monotonic=Mock(side_effect=[10.5, 11.05, 11.25, 13.0, 13.0, 13.1]),
+            sleep=Mock(),
+        )
+        writes.clear_field.side_effect = MutationMismatch("external write disagrees")
+        with patch.object(sync, "time", clock):
+            with self.assertRaises(MutationMismatch):
+                github.write_blockers("issue", None)
+            self.assertEqual(github.last_write, 11.25)
+            github.write_blockers("issue", "#9")
+        self.assertAlmostEqual(clock.sleep.call_args_list[0].args[0], 0.55)
+        self.assertEqual(clock.sleep.call_args_list[1].args, (0,))
+        writes.clear_field.assert_called_once_with("issue", github.field)
+        writes.set_field.assert_called_once_with("issue", github.field, "#9")

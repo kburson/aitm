@@ -3,11 +3,9 @@
 import hashlib
 import io
 import json
-import os
 import plistlib
 import re
 import shlex
-import shutil
 import sqlite3
 import stat
 import subprocess
@@ -31,6 +29,8 @@ from .backup import (
     backup,
     verify_backup,
 )
+from .host_fs import HostFilesystemError
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     APPLICATION_ID,
     DELIVERY_SCHEMA_VERSION,
@@ -57,6 +57,8 @@ from .scopes import _publish, _read_private
 from .service import _read_status, load_registration, status_report
 from .supervisor import InstallError, ManagedProcess, ServiceJob, ServiceSupervisor
 from .types import Registration
+from .usage_launcher import ISOLATED_ENVIRONMENT as _ENVIRONMENT
+from .usage_launcher import USAGE_LAUNCHER
 
 _VERSIONS = "versions"
 _WHEELS = "wheels"
@@ -73,10 +75,6 @@ _WHEEL_LIMIT = 64 * 1024 * 1024
 _COMMAND_TIMEOUT = 120
 _STOP_TIMEOUT = 10
 _THREAD_ASSIGNMENT = ' ${CODEX_THREAD_ID+"CODEX_THREAD_ID=$CODEX_THREAD_ID"}'
-_ENVIRONMENT = {
-    "LC_ALL": "C",
-    "PATH": "/usr/bin:/bin",
-}
 _FAILURES = (
     LedgerError,
     OSError,
@@ -215,49 +213,54 @@ def _absolute(path: Path) -> None:
 def _open_parent(path: Path) -> Iterator[int]:
     _absolute(path)
     ancestry = _validated_path(
-        path.with_name(".usage-parent-validation"), directory=False, allow_missing=True
+        path.with_name(".usage-parent-validation"),
+        directory=False,
+        allow_missing=True,
+        filesystem=_filesystem,
     )
     if len(ancestry) != len(path.parents):
         raise InstallError("service or runtime ancestry is unavailable")
-    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        if _path_id(os.fstat(fd)) != ancestry[-1]:
+        fd = _filesystem.open_directory(path.parent)
+    except HostFilesystemError:
+        raise InstallError("service or runtime filesystem is unavailable") from None
+    try:
+        if _path_id(_filesystem.descriptor_info(fd)) != ancestry[-1]:
             raise InstallError("service or runtime ancestry changed")
         yield fd
         if ancestry != _validated_path(
             path.with_name(".usage-parent-validation"),
             directory=False,
             allow_missing=True,
+            filesystem=_filesystem,
         ):
             raise InstallError("service or runtime ancestry changed")
     finally:
-        os.close(fd)
+        _filesystem.close(fd)
 
 
 def _read_owned(path: Path, *, private: bool, limit: int) -> bytes | None:
     with _open_parent(path) as parent:
         try:
-            fd = os.open(
-                path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=parent
-            )
+            fd = _filesystem.open_read_at(parent, path.name)
         except FileNotFoundError:
             return None
-        with os.fdopen(fd, "rb") as file:
-            info = os.fstat(fd)
+        with _filesystem.reader(fd) as file:
+            info = _filesystem.descriptor_info(fd)
             if private:
-                _private(info)
+                _private(info, filesystem=_filesystem)
             elif (
                 not stat.S_ISREG(info.st_mode)
-                or info.st_uid not in {0, os.geteuid()}
+                or info.st_uid not in {0, _filesystem.effective_uid()}
                 or info.st_mode & 0o022
             ):
                 raise InstallError("Unsafe runtime input")
-            _check_acl(fd)
+            _check_acl(fd, filesystem=_filesystem)
             data = file.read(limit + 1)
-            current = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            current = _filesystem.entry_info(parent, path.name)
             if (
                 len(data) > limit
-                or not os.path.samestat(info, current)
+                or _path_id(info) != _path_id(current)
                 or info.st_mtime_ns != current.st_mtime_ns
                 or info.st_ctime_ns != current.st_ctime_ns
             ):
@@ -347,13 +350,7 @@ def _wheel(path: Path, expected: str | None, *, private: bool = False) -> _Wheel
 
 
 def _run_python(python: Path, *args: str) -> str:
-    result = subprocess.run(
-        [str(python), "-I", "-S", "-B", *args],
-        env=_ENVIRONMENT,
-        capture_output=True,
-        text=True,
-        timeout=_COMMAND_TIMEOUT,
-    )
+    result = USAGE_LAUNCHER.probe_python(python, args, _COMMAND_TIMEOUT)
     if result.returncode:
         raise InstallError("Pinned Python environment verification failed")
     return result.stdout
@@ -361,7 +358,7 @@ def _run_python(python: Path, *args: str) -> str:
 
 def _interpreter(python: Path) -> str:
     data = _read_owned(python, private=False, limit=_WHEEL_LIMIT)
-    if data is None or not os.access(python, os.X_OK):
+    if data is None or not _filesystem.is_executable(python):
         raise InstallError("Pinned Python interpreter is unavailable")
     version = _run_python(
         python,
@@ -430,19 +427,14 @@ def _write_runtime_file(
 ) -> None:
     mode = 0o700 if executable else 0o600
     with _open_parent(path) as parent:
-        fd = os.open(
-            path.name,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            mode,
-            dir_fd=parent,
-        )
-        with os.fdopen(fd, "wb") as file:
-            os.fchmod(fd, mode)
-            _check_acl(fd)
+        fd = _filesystem.create_file_at(parent, path.name, mode=mode)
+        with _filesystem.writer(fd) as file:
+            _filesystem.enforce_file_mode(fd, mode=mode)
+            _check_acl(fd, filesystem=_filesystem)
             file.write(contents)
             file.flush()
-            os.fsync(fd)
-        os.fsync(parent)
+            _filesystem.sync(fd)
+        _filesystem.sync(parent)
 
 
 def _inspect_surface(
@@ -470,17 +462,17 @@ def _inspect_surface(
     for entry in (*contents, python, *directories):
         if entry != environment:
             children[entry.parent].add(entry.name)
-    with _pin_directory(environment) as pinned:
+    with _pin_directory(environment, filesystem=_filesystem) as pinned:
         for directory, names in children.items():
             with _open_parent(directory / ".surface") as fd:
-                if set(os.listdir(fd)) != names:
+                if set(_filesystem.list_entries(fd)) != names:
                     raise InstallError("Unexpected installed runtime entry")
         with _open_parent(python) as parent:
-            info = os.stat(python.name, dir_fd=parent, follow_symlinks=False)
+            info = _filesystem.entry_info(parent, python.name)
             if (
                 not stat.S_ISLNK(info.st_mode)
-                or info.st_uid != os.geteuid()
-                or os.readlink(python.name, dir_fd=parent) != str(interpreter)
+                or info.st_uid != _filesystem.effective_uid()
+                or _filesystem.entry_link_at(parent, python.name) != str(interpreter)
             ):
                 raise InstallError(
                     "Runtime Python link is not the pinned base interpreter"
@@ -495,7 +487,7 @@ def _inspect_surface(
                 raise InstallError(
                     "Installed runtime bytes differ from the approved wheel or launcher"
                 )
-        if not os.access(executable, os.X_OK):
+        if not _filesystem.is_executable(executable):
             raise InstallError("Verified launcher is not executable")
         pinned.check()
     return site
@@ -544,13 +536,7 @@ def _probe_runtime(
         or type(witness_capable) is not bool
     ):
         raise InstallError("Installed environment identity or schema is incompatible")
-    console = subprocess.run(
-        [str(executable), "--version"],
-        env=_ENVIRONMENT,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
+    console = USAGE_LAUNCHER.probe_console(executable, 10)
     if console.returncode or console.stdout.strip() != f"aitm-usage {wheel.version}":
         raise InstallError("Installed console reports an unexpected package version")
     return _Runtime(
@@ -635,12 +621,21 @@ def _prepare(ledger: Ledger, wheel: _Wheel, interpreter: Path) -> _Runtime:
     with _pin_directory(directory) as parent:
         if _read_private(parent, _RUNTIME) is not None:
             return _read_runtime(ledger, directory, interpreter=interpreter)
+        filesystem = _filesystem if parent.filesystem is None else parent.filesystem
         environment = directory / f"venv-{token_hex(16)}"
-        environment.mkdir(mode=0o700)
+        parent.check()
+        filesystem.make_directory_at(parent.fd, environment.name)
+        try:
+            identity = filesystem.directory_entry_identity(parent.fd, environment.name)
+        except HostFilesystemError:
+            raise InstallError("Private runtime directory changed") from None
         executable = environment / "bin" / "aitm-usage"
         python = executable.with_name("python")
         site = _site(environment, python_version)
-        with _pin_directory(environment) as env:
+        with _pin_directory(environment, filesystem=parent.filesystem) as env:
+            parent.check()
+            if env.identities[-1] != identity:
+                raise InstallError("Private runtime directory changed")
             _run_python(
                 interpreter,
                 "-c",
@@ -747,30 +742,25 @@ class _Agent:
                 raise InstallError("Service registration changed during the operation")
             if data:
                 stage = f".usage-plist-{token_hex(16)}"
-                fd = os.open(
-                    stage,
-                    os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-                    0o600,
-                    dir_fd=parent,
-                )
+                fd = _filesystem.create_file_at(parent, stage)
                 try:
-                    with os.fdopen(fd, "wb") as stream:
-                        _private(os.fstat(fd))
-                        _check_acl(fd)
+                    with _filesystem.writer(fd) as stream:
+                        _private(
+                            _filesystem.descriptor_info(fd), filesystem=_filesystem
+                        )
+                        _check_acl(fd, filesystem=_filesystem)
                         stream.write(data)
                         stream.flush()
-                        os.fsync(fd)
-                    os.replace(
-                        stage, self.plist.name, src_dir_fd=parent, dst_dir_fd=parent
-                    )
+                        _filesystem.sync(fd)
+                    _filesystem.replace_entry_at(parent, stage, self.plist.name)
                 finally:
                     try:
-                        os.unlink(stage, dir_fd=parent)
+                        _filesystem.unlink_entry_at(parent, stage)
                     except FileNotFoundError:
                         pass
             elif expected:
-                os.unlink(self.plist.name, dir_fd=parent)
-            os.fsync(parent)
+                _filesystem.unlink_entry_at(parent, self.plist.name)
+            _filesystem.sync(parent)
 
     def inspect(self, *owned: bytes) -> ServiceJob | None:
         job = self.supervisor.job(self.label)
@@ -965,8 +955,8 @@ def _record_name(agent: _Agent) -> str:
 
 def _clear_record(agent: _Agent, directory: _PinnedPath) -> None:
     directory.check()
-    os.unlink(_record_name(agent), dir_fd=directory.fd)
-    os.fsync(directory.fd)
+    _filesystem.unlink_entry_at(directory.fd, _record_name(agent))
+    _filesystem.sync(directory.fd)
 
 
 def _runtime_for(agent: _Agent, executable: Path) -> _Runtime:
@@ -1312,9 +1302,24 @@ def prune_version(
             _require_outside(selected, source)
             _require_outside(selected, wheel_path, file=True)
             if not dry_run:
-                shutil.rmtree(directory)
-                with _pin_directory(directory.parent) as parent:
-                    os.fsync(parent.fd)
+                with _pin_directory(
+                    directory.parent, filesystem=selected.filesystem
+                ) as parent:
+                    filesystem = (
+                        _filesystem if parent.filesystem is None else parent.filesystem
+                    )
+                    selected.check()
+                    parent.check()
+                    try:
+                        filesystem.remove_tree_at(
+                            parent.fd, directory.name, selected.fd
+                        )
+                    except HostFilesystemError:
+                        raise InstallError(
+                            "Unable to remove the selected private runtime"
+                        ) from None
+                    filesystem.sync(parent.fd)
+                    parent.check()
         return InstallReceipt(
             str(ledger.identity.project_id),
             agent.label,

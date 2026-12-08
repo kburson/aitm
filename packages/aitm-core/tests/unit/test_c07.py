@@ -3,7 +3,6 @@
 from hashlib import sha256
 from operator import attrgetter
 from tomllib import TOMLDecodeError
-from types import SimpleNamespace
 
 import pytest
 
@@ -11,7 +10,12 @@ from aitm_core.config import CONFIG_PATH, PolicyUnavailable, classify_change
 from aitm_core.models.common import RefObservation, RefreshResult
 from aitm_core.services import policy
 from aitm_core.store.backend import Snapshot
-from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
+from aitm_core.store.objects import (
+    GitCommandError,
+    NonDirectRef,
+    Repository,
+    UnknownTree,
+)
 from tests.support.c07 import (
     DEFAULT,
     PLANNING,
@@ -41,25 +45,26 @@ def committed_policy():
         oid_length = 40
         _oid = Repository._oid
 
-        def _run(self, command, option, *args):
-            if (command, option, args) == ("symbolic-ref", "-q", (DEFAULT,)):
-                return SimpleNamespace(returncode=1)
-            if (command, option) == ("merge-base", "--is-ancestor"):
-                assert all(revision in snapshots for revision in args)
-                return SimpleNamespace(returncode=0)
-            pytest.fail(f"unexpected repository invocation: {command} {option} {args}")
-
         def _git(self, command, *args):
-            if command == "check-ref-format":
-                return b""
-            if (command, args) == ("show-ref", ("--verify", "--hash", DEFAULT)):
-                return next(reversed(snapshots)).encode()
-            if command == "cat-file" and args[0] == "-t":
-                assert args[1] in snapshots
-                return b"commit"
-            if command == "--literal-pathspecs" and args[:2] == ("ls-tree", "-z"):
-                return b"100644 blob " if args[-1] in snapshots[args[2]] else b""
-            pytest.fail(f"unexpected repository invocation: {command} {args}")
+            assert (command, args) == ("check-ref-format", (DEFAULT,))
+            return b""
+
+        def require_direct_ref(self, target):
+            assert target == DEFAULT
+            return next(reversed(snapshots))
+
+        def is_commit(self, revision):
+            return revision in snapshots
+
+        def is_ancestor(self, older, newer):
+            assert older in snapshots and newer in snapshots
+            return True
+
+        def has_regular_blob(self, tree, path):
+            return path in snapshots[tree]
+
+        def validate_ref_name(self, name):
+            assert name.startswith(("refs/heads/", "refs/remotes/"))
 
         def read_tree(self, revision):
             assert revision in snapshots
@@ -136,6 +141,27 @@ def test_selection_is_pinned_tip_effective_policy(committed_policy):
     assert classify_change(first, second).tip_effective
 
 
+def test_policy_reads_through_selected_typed_git_operations(
+    committed_policy, monkeypatch
+):
+    anchor, settings, observe = committed_policy
+    workflow = b"selected workflow\x00bytes\r\n"
+    observation = observe(settings, workflow)
+    repository = anchor.repository
+
+    def raw_git(*args):
+        pytest.fail(f"policy bypassed the selected Git boundary: {args}")
+
+    monkeypatch.setattr(repository, "_git", raw_git)
+    monkeypatch.setattr(repository, "_run", raw_git, raising=False)
+
+    resolved = policy(anchor, observation)
+
+    assert resolved.revision == observation.local.observed_commit
+    assert resolved.source.content == settings.encode()
+    assert resolved.workflow.content == workflow
+
+
 @pytest.mark.parametrize(
     "unsupported",
     ["unrecognized_setting = true\n", '[unrecognized_policy]\nreview = "none"\n'],
@@ -208,11 +234,11 @@ def test_symbolic_default_ref_cannot_nominate_its_own_anchor(
     anchor, settings, observe = committed_policy
     accepted = observe(settings)
 
-    def symbolic_ref(*args):
-        assert args == ("symbolic-ref", "-q", DEFAULT)
-        return SimpleNamespace(returncode=0, stdout=b"refs/heads/story\n")
+    def symbolic_ref(target):
+        assert target == DEFAULT
+        raise NonDirectRef(target)
 
-    monkeypatch.setattr(anchor.repository, "_run", symbolic_ref)
+    monkeypatch.setattr(anchor.repository, "require_direct_ref", symbolic_ref)
     with pytest.raises(PolicyUnavailable, match="direct anchored code-default ref"):
         policy(anchor, accepted)
 
@@ -223,11 +249,11 @@ def test_missing_code_default_ref_does_not_use_retained_observation_alone(
     anchor, settings, observe = committed_policy
     accepted = observe(settings)
 
-    def missing_ref(*args):
-        assert args == ("show-ref", "--verify", "--hash", DEFAULT)
+    def missing_ref(target):
+        assert target == DEFAULT
         raise GitCommandError("show-ref", b"not a valid ref")
 
-    monkeypatch.setattr(anchor.repository, "_git", missing_ref)
+    monkeypatch.setattr(anchor.repository, "require_direct_ref", missing_ref)
     with pytest.raises(
         PolicyUnavailable, match=f"unavailable at {accepted.local.observed_commit}"
     ) as error:
@@ -240,14 +266,12 @@ def test_anchored_observation_cannot_use_a_tree_instead_of_a_commit(
 ):
     anchor, settings, observe = committed_policy
     accepted = observe(settings)
-    git = anchor.repository._git
 
-    def tree_object(command, *args):
-        if (command, args) == ("cat-file", ("-t", accepted.local.observed_commit)):
-            return b"tree\n"
-        return git(command, *args)
+    def is_commit(revision):
+        assert revision == accepted.local.observed_commit
+        return False
 
-    monkeypatch.setattr(anchor.repository, "_git", tree_object)
+    monkeypatch.setattr(anchor.repository, "is_commit", is_commit)
     with pytest.raises(PolicyUnavailable, match="observation does not name a commit"):
         policy(anchor, accepted)
 
@@ -277,17 +301,12 @@ def test_commit_without_config_cannot_inherit_config_from_later_tree(
     anchor, settings, observe = committed_policy
     pinned = observe(settings)
     observe(updated_effective_settings(settings))
-    git = anchor.repository._git
 
-    def missing_entry(command, *args):
-        if (command, args) == (
-            "--literal-pathspecs",
-            ("ls-tree", "-z", pinned.local.observed_commit, "--", CONFIG_PATH),
-        ):
-            return b""
-        return git(command, *args)
+    def missing_entry(tree, path):
+        assert (tree, path) == (pinned.local.observed_commit, CONFIG_PATH)
+        return False
 
-    monkeypatch.setattr(anchor.repository, "_git", missing_entry)
+    monkeypatch.setattr(anchor.repository, "has_regular_blob", missing_entry)
     with pytest.raises(
         PolicyUnavailable, match=r"lacks a regular file at \.aitm\.toml"
     ):
@@ -426,11 +445,11 @@ def test_malformed_authoritative_ref_output_cannot_qualify_a_valid_observation(
     anchor, settings, observe = committed_policy
     accepted = observe(settings)
 
-    def malformed_ref(*args):
-        assert args == ("show-ref", "--verify", "--hash", DEFAULT)
-        return b"0000000\n"
+    def malformed_ref(target):
+        assert target == DEFAULT
+        return anchor.repository._oid("0000000")
 
-    monkeypatch.setattr(anchor.repository, "_git", malformed_ref)
+    monkeypatch.setattr(anchor.repository, "require_direct_ref", malformed_ref)
     with pytest.raises(
         PolicyUnavailable, match=f"unavailable at {accepted.local.observed_commit}"
     ) as error:

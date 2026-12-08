@@ -1,7 +1,6 @@
 """Run paired settlement against pinned transcript bytes and a transaction spy."""
 
 import json
-import os
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import timedelta
@@ -46,17 +45,11 @@ def _capture_inputs(monkeypatch, contents):
     """Substitute filesystem reads while retaining native prefix authentication."""
     identity = ((1, 2), (1, 3))
 
-    descriptors = {}
-
-    class Descriptor(BytesIO):
-        def fileno(self):
-            return id(self)
-
-    def pread(descriptor, size, offset):
-        return descriptors[descriptor][offset : offset + size]
+    def read_at(stream, size, offset):
+        return stream.getbuffer()[offset : offset + size].tobytes()
 
     monkeypatch.setattr(
-        scanner, "os", SimpleNamespace(pread=pread, fsencode=os.fsencode)
+        scanner, "_snapshot_filesystem", SimpleNamespace(read_at=read_at)
     )
 
     def snapshot_for(path):
@@ -69,13 +62,8 @@ def _capture_inputs(monkeypatch, contents):
     @contextmanager
     def open_snapshot(path, *, identity_prefix):
         assert identity_prefix == identity
-        with Descriptor(contents[path]) as descriptor:
-            handle = descriptor.fileno()
-            descriptors[handle] = contents[path]
-            try:
-                yield descriptor, snapshot_for(path)
-            finally:
-                del descriptors[handle]
+        with BytesIO(contents[path]) as descriptor:
+            yield descriptor, snapshot_for(path)
 
     monkeypatch.setattr(scanner, "_open_snapshot", open_snapshot)
     monkeypatch.setattr(scanner, "_reprobe", snapshot_for)

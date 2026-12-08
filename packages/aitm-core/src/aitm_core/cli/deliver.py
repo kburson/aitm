@@ -13,6 +13,7 @@ from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
 from aitm_core.services import ServicePorts, UnavailablePort
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, Workspace
 
 
@@ -59,7 +60,7 @@ def handle(
             raise ValueError(
                 "A managed intent supplies its own exact review, merge base and method."
             )
-        raw = intent_path.read_bytes()
+        raw = STATE_FILESYSTEM.read(intent_path)
         intent = DeliveryIntent.model_validate_json(raw)
         if raw != intent.content:
             raise ValueError(

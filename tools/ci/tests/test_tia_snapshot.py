@@ -1,4 +1,4 @@
-"""Exercise the public snapshot contract against actual Git repositories."""
+"""Exercise the public snapshot contract with native-format object responses."""
 
 import base64
 import hashlib
@@ -16,49 +16,27 @@ from tia.snapshot import (
     SnapshotUncertain,
     resolve,
 )
-
-GIT = "/usr/bin/git"
-
-
-def git(repo, *args, data=None):
-    env = {
-        name: value for name, value in os.environ.items() if not name.startswith("GIT_")
-    }
-    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-    return subprocess.run(
-        [GIT, "-C", str(repo), *args],
-        input=data,
-        check=True,
-        capture_output=True,
-        env=env,
-    ).stdout
+from tia_git_fixture import TiaRepository, guard_processes
 
 
 @pytest.fixture
-def repo(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    git(repo, "init", "-q", "-b", "trunk")
-    git(repo, "config", "user.name", "Fixture")
-    git(repo, "config", "user.email", "fixture@example.test")
-    return repo
+def repo(tmp_path, monkeypatch, request):
+    request.addfinalizer(guard_processes())
+    root = tmp_path / "repo"
+    root.mkdir()
+    return TiaRepository(root, monkeypatch)
 
 
 def blob(repo, content):
-    return git(repo, "hash-object", "-w", "--stdin", data=content).decode().strip()
+    return repo.seed_object("blob", content)
 
 
 def tree(repo, entries):
-    records = b"".join(
-        f"{mode} {kind} {oid}\t".encode() + name + b"\0"
-        for name, mode, kind, oid in entries
-    )
-    return git(repo, "mktree", "-z", "--missing", data=records).decode().strip()
+    return repo.seed_tree({name: (mode, oid) for name, mode, _, oid in entries})
 
 
 def commit(repo, tree_id, *parents, message="fixture"):
-    args = [value for parent in parents for value in ("-p", parent)]
-    return git(repo, "commit-tree", tree_id, *args, "-m", message).decode().strip()
+    return repo.commit_tree(tree_id, parents, message)
 
 
 def hosted_request(base, tested, tested_tree, head=None):
@@ -84,7 +62,7 @@ def rebind(request, **values):
 
 def assert_refusal(repo, request, reason):
     with pytest.raises(SnapshotUncertain) as caught:
-        resolve(repo, request)
+        resolve(repo.root, request)
     assert (caught.value.mode, caught.value.reason) == ("hosted", reason)
 
 
@@ -100,7 +78,7 @@ def test_hosted_diff_matches_tested_tree(repo):
     tested = commit(repo, tested_tree, base, head)
     request = hosted_request(base, tested, tested_tree, head)
 
-    pair = resolve(repo, request)
+    pair = resolve(repo.root, request)
     assert len(pair) == 2, "a valid hosted binding yields both exact endpoints"
     before, after = pair
     assert before.read_content(b"deleted.txt") == b"deleted in the tested merge"
@@ -137,7 +115,7 @@ def test_hosted_diff_matches_tested_tree(repo):
         assert record["provenance"]["binding"]["ref"] == "refs/pull/40/merge"
         assert record["provenance"]["binding"]["run_id"] == 987
         assert record["provenance"]["binding"]["run_attempt"] == 2
-    retry = resolve(repo, rebind(request, run_attempt=3))[1]
+    retry = resolve(repo.root, rebind(request, run_attempt=3))[1]
     assert retry.digest != after.digest
     assert retry.entries == after.entries
     assert retry.changes == after.changes
@@ -174,7 +152,7 @@ def test_hosted_full_uses_explicit_baseline(repo):
     tested_tree = tree(repo, [(b"new", "100644", "blob", blob(repo, b"new"))])
     tested = commit(repo, tested_tree, message="independent tested commit")
     request = hosted_request(base, tested, tested_tree)
-    before, after = resolve(repo, request)
+    before, after = resolve(repo.root, request)
     assert before.entries == ()
     assert after.ref_role == "trunk-tested"
     assert after.read_content(b"new") == b"new"
@@ -205,11 +183,29 @@ def test_hosted_object_failures_and_raw_paths(repo):
     base = commit(repo, base_tree)
     tested = commit(repo, tested_tree, base)
     request = hosted_request(base, tested, tested_tree)
+    repo.declare_rename(b"previous", b"renamed")
     # A replacement can hide the deletion or substitute bytes without changing a pinned ID.
-    git(repo, "replace", base, commit(repo, tested_tree))
-    git(repo, "replace", old, blob(repo, b"replacement bytes"))
+    repo.replace(base, commit(repo, tested_tree))
+    repo.replace(old, blob(repo, b"replacement bytes"))
 
-    before, after = resolve(repo, request)
+    reader = snapshot.GitReader(repo.root, "hosted")
+    unpinned = tuple(arg for arg in reader.command if arg != "--no-replace-objects")
+    expected = (
+        (base, "commit", f"tree {tested_tree}\n".encode()),
+        (old, "blob", b"replacement bytes"),
+    )
+    for oid, kind, body in expected:
+        response = repo.run(
+            repo.root,
+            (*unpinned, "cat-file", "--batch"),
+            reader.env,
+            oid.encode() + b"\n",
+        )
+        header, _, payload = response.stdout.partition(b"\n")
+        assert header.split()[:2] == [oid.encode(), kind.encode()]
+        assert payload.startswith(body)
+
+    before, after = resolve(repo.root, request)
     assert before.read_content(b"removed") == b"deleted bytes"
     assert [e.path for e in after.entries] == sorted(
         [b"executable", b"renamed", *names]
@@ -234,10 +230,10 @@ def test_hosted_object_failures_and_raw_paths(repo):
     assert (executable.old.mode, executable.new.mode) == ("100644", "100755")
     assert executable.old.content_id == executable.new.content_id == mode
     assert after.digest == hashlib.sha256(after.canonical_bytes()).hexdigest()
-    assert resolve(repo, request)[1].digest == after.digest
+    assert resolve(repo.root, request)[1].digest == after.digest
     same_tree = commit(repo, tested_tree, base, message="different tested endpoint")
     assert (
-        resolve(repo, rebind(request, tested_commit=same_tree))[1].digest
+        resolve(repo.root, rebind(request, tested_commit=same_tree))[1].digest
         != after.digest
     )
 
@@ -279,7 +275,7 @@ def test_hosted_refuses_invalid_diff_output(repo, monkeypatch, damage, reason):
         [(b"one", "100644", "blob", content), (b"two", "100644", "blob", content)],
     )
     request = hosted_request(base, commit(repo, tested_tree), tested_tree)
-    run = snapshot._run_git
+    run = snapshot.GitReader._run_git
 
     def damage_diff(repo, command, env, data=None):
         result = run(repo, command, env, data)
@@ -302,16 +298,16 @@ def test_hosted_refuses_invalid_diff_output(repo, monkeypatch, damage, reason):
             result.stderr = b"warning: exhaustive rename detection was skipped due to too many files.\n"
         return result
 
-    monkeypatch.setattr(snapshot, "_run_git", damage_diff)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(damage_diff))
     assert_refusal(repo, request, reason)
 
 
 def test_hosted_unsupported_offline_profile_refuses(repo, monkeypatch):
     base_tree = tree(repo, [])
     base = commit(repo, base_tree)
-    git(repo, "config", "remote.origin.promisor", "true")
+    repo.write_metadata("config", b'[remote "origin"]\n    promisor = true\n')
     request = hosted_request(base, base, base_tree)
-    run = snapshot._run_git
+    run = snapshot.GitReader._run_git
 
     def refuse_offline(repo, command, env, data=None):
         if "--no-lazy-fetch" in command:
@@ -321,21 +317,19 @@ def test_hosted_unsupported_offline_profile_refuses(repo, monkeypatch):
         assert not any(name in command for name in ("cat-file", "ls-tree", "diff-tree"))
         return run(repo, command, env, data)
 
-    monkeypatch.setattr(snapshot, "_run_git", refuse_offline)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(refuse_offline))
     assert_refusal(repo, request, "unsupported_profile")
 
 
 def write(repo, name, content):
-    path = repo / name
+    path = (repo.root if isinstance(repo, TiaRepository) else repo) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(content)
     return path
 
 
 def commit_files(repo, message):
-    git(repo, "add", "--all")
-    git(repo, "commit", "-q", "-m", message)
-    return git(repo, "rev-parse", "HEAD").decode().strip()
+    return repo.commit(message)
 
 
 def local_request(base, *ignored):
@@ -343,14 +337,14 @@ def local_request(base, *ignored):
 
 
 def local_pair(repo, request):
-    pair = resolve(repo, request)
+    pair = resolve(repo.root, request)
     assert len(pair) == 2, "a stable local checkout yields both exact endpoints"
     return pair
 
 
 def local_refusal(repo, request, reason):
     with pytest.raises(SnapshotUncertain) as caught:
-        resolve(repo, request)
+        resolve(repo.root, request)
     assert (caught.value.mode, caught.value.reason) == ("local", reason)
 
 
@@ -360,23 +354,24 @@ def test_local_staged_untracked_rename_and_deleted_paths(repo, delete_destinatio
     write(repo, "former", original)
     write(repo, "removed", b"old deleted bytes")
     base = commit_files(repo, "story base")
-    base_tree = git(repo, "rev-parse", "HEAD^{tree}").decode().strip()
+    base_tree = repo.tree(repo.head)
     write(repo, "committed", b"committed after story base")
     head = commit_files(repo, "committed layer")
-    git(repo, "mv", "former", "destination")
+    repo.rename("former", "destination")
     write(repo, "destination", original + b"staged\n")
-    git(repo, "add", "destination")
-    staged_oid = git(repo, "rev-parse", ":destination").decode().strip()
+    repo.stage("destination")
+    repo.declare_rename(b"former", b"destination", score="097")
+    staged_oid = repo.index[b"destination"][1]
     if delete_destination:
-        (repo / "destination").unlink()
+        (repo.root / "destination").unlink()
     else:
         write(repo, "destination", b"effective worktree bytes")
-    (repo / "removed").unlink()
+    (repo.root / "removed").unlink()
     write(repo, "untracked", b"new local bytes")
-    index_before = (repo / ".git" / "index").read_bytes()
+    index_before = (repo.root / ".git" / "index").read_bytes()
 
     before, after = local_pair(repo, local_request(base))
-    assert (repo / ".git" / "index").read_bytes() == index_before
+    assert (repo.root / ".git" / "index").read_bytes() == index_before
     assert before.read_content(b"former") == original
     assert before.read_content(b"removed") == b"old deleted bytes"
     assert after.read_content(b"committed") == b"committed after story base"
@@ -447,7 +442,7 @@ def test_local_staged_untracked_rename_and_deleted_paths(repo, delete_destinatio
 def test_local_clean_and_cancelled_layers_bind_observation(repo):
     write(repo, "tracked", b"base")
     base = commit_files(repo, "base")
-    base_tree = git(repo, "rev-parse", "HEAD^{tree}").decode().strip()
+    base_tree = repo.tree(repo.head)
     alternate = commit(repo, base_tree, message="another commit with identical tree")
 
     before, clean = local_pair(repo, local_request(base))
@@ -458,7 +453,7 @@ def test_local_clean_and_cancelled_layers_bind_observation(repo):
     write(repo, "tracked", b"new in HEAD")
     commit_files(repo, "changed HEAD")
     write(repo, "tracked", b"staged now")
-    git(repo, "add", "tracked")
+    repo.stage("tracked")
     write(repo, "tracked", b"base")
 
     before, cancelled = local_pair(repo, local_request(base))
@@ -485,7 +480,7 @@ def test_local_observation_drift_refuses(repo, monkeypatch, change):
     base = commit_files(repo, "base")
     other = commit(
         repo,
-        git(repo, "rev-parse", "HEAD^{tree}").decode().strip(),
+        repo.tree(repo.head),
         message="same tree, different HEAD",
     )
     observe = snapshot._observe_local
@@ -498,10 +493,10 @@ def test_local_observation_drift_refuses(repo, monkeypatch, change):
             return observed
         mutated = True
         if change == "head":
-            git(repo, "update-ref", "HEAD", other)
+            repo.head = other
         elif change == "index":
             oid = blob(repo, b"index only")
-            git(repo, "update-index", "--cacheinfo", f"100644,{oid},tracked")
+            repo.set_index(b"tracked", "100644", oid)
         elif change == "bytes":
             stat = file.stat()
             file.write_bytes(b"new")
@@ -521,15 +516,18 @@ def test_local_observation_drift_refuses(repo, monkeypatch, change):
 def test_local_captures_bytes_regardless_of_cached_stat(repo):
     file = write(repo, "tracked", b"old")
     base = commit_files(repo, "base")
-    git(repo, "update-index", "--assume-unchanged", "tracked")
+    repo.set_assume_unchanged(b"tracked")
     prior = file.stat()
     file.write_bytes(b"new")
     os.utime(file, ns=(prior.st_atime_ns, prior.st_mtime_ns))
-    assert git(repo, "status", "--porcelain") == b""
+    reader = snapshot.GitReader(repo.root, "local")
+    assert reader.run("status", "--porcelain") == b""
     before, after = local_pair(repo, local_request(base))
     assert before.read_content(b"tracked") == b"old"
     assert after.read_content(b"tracked") == b"new"
     assert [c.status for c in after.changes] == ["M"]
+    repo.assume_unchanged.remove(b"tracked")
+    assert reader.run("status", "--porcelain") == b" M tracked\n"
     file.write_bytes(b"later")
     assert after.read_content(b"tracked") == b"new"
 
@@ -544,10 +542,13 @@ def test_local_git_config_and_path_identity(repo, monkeypatch, tmp_path):
         "gitconfig",
         f"[diff]\nrenames = false\n[core]\nexcludesFile = {excludes}\n".encode(),
     )
-    git(repo, "config", "core.fsmonitor", str(hook))
-    git(repo, "config", "diff.external", str(hook))
-    git(repo, "config", "core.precomposeUnicode", "true")
-    git(repo, "config", "core.ignoreCase", "true")
+    repo.write_metadata(
+        "config",
+        (
+            f"[core]\n    fsmonitor = {hook}\n    precomposeUnicode = true\n"
+            f"    ignoreCase = true\n[diff]\n    external = {hook}\n"
+        ).encode(),
+    )
     write(repo, ".git/info/exclude", b"info-only\n")
     write(repo, ".gitignore", b"hidden\nexcluded/\n")
     write(repo, "ignored-only/.gitignore", b"*\n")
@@ -556,7 +557,7 @@ def test_local_git_config_and_path_identity(repo, monkeypatch, tmp_path):
     write(repo, "former", b"rename")
     base = commit_files(repo, "base")
     marker.unlink(missing_ok=True)
-    git(repo, "mv", "former", "renamed")
+    repo.rename("former", "renamed")
     marker.unlink(missing_ok=True)
     write(repo, "global-only", b"global excludes must not apply")
     write(repo, "info-only", b"info excludes must not apply")
@@ -587,19 +588,8 @@ def test_local_git_config_and_path_identity(repo, monkeypatch, tmp_path):
 
     alias = "é.txt".encode()
     # An exact Git spelling distinct from the only physical directory entry.
-    index = b"100644 " + blob(repo, b"alias").encode() + b"\t" + alias + b"\0"
-    git(
-        repo,
-        "-c",
-        "core.precomposeUnicode=false",
-        "-c",
-        "core.ignoreCase=false",
-        "update-index",
-        "-z",
-        "--index-info",
-        data=index,
-    )
-    if not (repo / alias.decode()).exists():
+    repo.add_blob(alias, b"alias")
+    if not (repo.root / alias.decode()).exists():
         pytest.skip("filesystem has no normalization aliases")
     marker.unlink(missing_ok=True)
     local_refusal(repo, local_request(base, b"nested/hidden"), "unsafe_path")
@@ -635,19 +625,8 @@ def test_local_unsafe_inputs_refuse(repo, tmp_path, fault):
     base = commit_files(repo, "base")
     request = local_request(base)
     if fault == "unmerged":
-        oid = git(repo, "rev-parse", ":folder/leaf").strip()
-        stage_records = (
-            b"0 "
-            + b"0" * len(oid)
-            + b"\tfolder/leaf\0"
-            + b"100644 "
-            + oid
-            + b" 1\tfolder/leaf\0"
-            + b"100644 "
-            + oid
-            + b" 2\tfolder/leaf\0"
-        )
-        git(repo, "update-index", "-z", "--index-info", data=stage_records)
+        oid = repo.index[b"folder/leaf"][1]
+        repo.stage_unmerged(b"folder/leaf", ("100644", oid, 1), ("100644", oid, 2))
         local_refusal(repo, request, "unmerged_index")
     elif fault == "fifo":
         old.unlink()
@@ -662,14 +641,14 @@ def test_local_unsafe_inputs_refuse(repo, tmp_path, fault):
         local_refusal(repo, local_request(base, b"../outside"), "unsafe_path")
     elif fault == "target":
         outside = write(tmp_path, "outside", b"outside")
-        (repo / "link").symlink_to(outside)
+        (repo.root / "link").symlink_to(outside)
         local_refusal(repo, request, "unsafe_path")
 
 
 def test_local_binds_a_symlink_to_observed_target(repo):
     write(repo, "target", b"before")
     base = commit_files(repo, "base")
-    (repo / "link").symlink_to("target")
+    (repo.root / "link").symlink_to("target")
     write(repo, "target", b"after")
     _, after = local_pair(repo, local_request(base))
     assert after.read_content(b"link") == b"target"
@@ -694,23 +673,13 @@ def test_hosted_refuses_wrong_trunk_ref_and_boolean_binding(repo, damage):
 def test_hosted_refuses_duplicate_tree_commit_header(repo):
     tree_id = tree(repo, [])
     base = commit(repo, tree_id)
-    malformed = (
-        git(
-            repo,
-            "hash-object",
-            "-t",
-            "commit",
-            "--literally",
-            "-w",
-            "--stdin",
-            data=(
-                f"tree {tree_id}\ntree {tree_id}\n"
-                "author Fixture <fixture@example.test> 1234 +0000\n"
-                "committer Fixture <fixture@example.test> 1234 +0000\n\nmessage\n"
-            ).encode(),
-        )
-        .decode()
-        .strip()
+    malformed = repo.seed_object(
+        "commit",
+        (
+            f"tree {tree_id}\ntree {tree_id}\n"
+            "author Fixture <fixture@example.test> 1234 +0000\n"
+            "committer Fixture <fixture@example.test> 1234 +0000\n\nmessage\n"
+        ).encode(),
     )
     assert_refusal(repo, hosted_request(base, malformed, tree_id), "malformed_data")
 
@@ -724,7 +693,7 @@ def test_hosted_refuses_diff_records_that_misstate_change(repo, monkeypatch, dam
     request = hosted_request(
         commit(repo, base_tree), commit(repo, tested_tree), tested_tree
     )
-    run = snapshot._run_git
+    run = snapshot.GitReader._run_git
 
     def damage_diff(repo, command, env, data=None):
         result = run(repo, command, env, data)
@@ -739,7 +708,7 @@ def test_hosted_refuses_diff_records_that_misstate_change(repo, monkeypatch, dam
                 ).encode()
         return result
 
-    monkeypatch.setattr(snapshot, "_run_git", damage_diff)
+    monkeypatch.setattr(snapshot.GitReader, "_run_git", staticmethod(damage_diff))
     assert_refusal(repo, request, "malformed_data")
 
 
@@ -747,7 +716,7 @@ def test_local_ignored_parent_identity_is_rechecked(repo, monkeypatch):
     write(repo, ".gitignore", b"private/\n")
     base = commit_files(repo, "base")
     leaf = write(repo, "private/parent/leaf", b"same inode and bytes")
-    replacement = repo / "private" / "replacement"
+    replacement = repo.root / "private" / "replacement"
     replacement.mkdir()
     os.link(leaf, replacement / "leaf")
     observe = snapshot._observe_local
@@ -772,7 +741,7 @@ def test_local_relative_symlink_reaches_checked_parent(repo):
     write(repo, "target", b"target")
     write(repo, "folder/tracked", b"tracked")
     base = commit_files(repo, "base")
-    (repo / "folder" / "link").symlink_to("../target")
+    (repo.root / "folder" / "link").symlink_to("../target")
     _, after = local_pair(repo, local_request(base))
     assert after.read_content(b"folder/link") == b"../target"
     assert dict(after.provenance.observation.symlink_targets) == {
@@ -784,9 +753,9 @@ def test_local_directory_and_file_replacement_bind_effective_leaves(repo):
     write(repo, "old-file", b"was a file")
     write(repo, "old-directory/leaf", b"was in a directory")
     base = commit_files(repo, "base")
-    (repo / "old-file").unlink()
-    (repo / "old-directory" / "leaf").unlink()
-    (repo / "old-directory").rmdir()
+    (repo.root / "old-file").unlink()
+    (repo.root / "old-directory" / "leaf").unlink()
+    (repo.root / "old-directory").rmdir()
     write(repo, "old-directory", b"now a file")
     write(repo, "old-file/leaf", b"now in a directory")
 
@@ -807,19 +776,6 @@ def test_hosted_refuses_noncanonical_tree_order(repo):
     payload = b"".join(
         b"100644 " + name + b"\0" + bytes.fromhex(content) for name in (b"z", b"a")
     )
-    malformed = (
-        git(
-            repo,
-            "hash-object",
-            "-t",
-            "tree",
-            "--literally",
-            "-w",
-            "--stdin",
-            data=payload,
-        )
-        .decode()
-        .strip()
-    )
+    malformed = repo.seed_object("tree", payload)
     tested = commit(repo, malformed)
     assert_refusal(repo, hosted_request(tested, tested, malformed), "malformed_data")

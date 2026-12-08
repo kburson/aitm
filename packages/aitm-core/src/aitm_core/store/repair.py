@@ -51,16 +51,7 @@ def _receipt(
 ) -> tuple[str, bytes]:
     offending = repository.read_tree(diagnosis.first_invalid)
     parent = repository.parent(offending)
-    changed = repository._git(
-        "diff-tree",
-        "-r",
-        "--no-renames",
-        "--no-commit-id",
-        "--name-only",
-        "-z",
-        parent,
-        offending.revision,
-    )
+    changed = repository.read_changed_path_records(parent, offending.revision)
     value = {
         "schema": "aitm.forward-repair/v1",
         "store": {
@@ -200,8 +191,7 @@ def apply_repair(
             if receipt == plan.receipt and repo.parent(current) == expected_tip:
                 gate(current, None)
                 candidate = current
-                retained = repo._git("for-each-ref", "--format=%(refname)", namespace)
-                recovery = next(iter(retained.decode().splitlines()), None)
+                recovery = next(iter(repo.read_ref_names(namespace)), None)
             else:
                 if repo._run(
                     "merge-base", "--is-ancestor", current.revision, expected_tip
@@ -214,12 +204,9 @@ def apply_repair(
                     plan.operation_id,
                 )
                 revision = (
-                    repo._git(
-                        "commit-tree",
+                    repo.write_commit_with_parent(
                         restored.tree,
-                        "-p",
                         expected_tip,
-                        "-m",
                         f"AITM forward repair {plan.operation_id}",
                     )
                     .strip()

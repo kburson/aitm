@@ -2,10 +2,12 @@
 
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
 from aitm_core.models.common import RefObservation
+from aitm_core.setup.journal import state_directory
 from aitm_core.store import fetch
 from aitm_core.store.continuity import ContinuityStatus, SharedFrontier
 from aitm_core.store.fetch import RefreshPolicy, _ContinuityStore, _JournalEntry
@@ -21,6 +23,9 @@ REMOTE = "planning-remote"
 
 
 class RepositoryFacts:
+    validate_ref_name = Repository.validate_ref_name
+    common_directory = Repository.common_directory
+
     ref = PLANNING
     oid_length = 40
     _oid = Repository._oid
@@ -36,7 +41,7 @@ class JournalBytes:
     def __init__(self, payload):
         self.payload = payload
 
-    def read_bytes(self):
+    def read(self, _path):
         if self.payload is None:
             raise FileNotFoundError
         return self.payload
@@ -82,11 +87,28 @@ def persisted(store, monkeypatch):
             assert repo is store.repository
             return refs[name]
 
-        monkeypatch.setattr(store, "journal", JournalBytes(payload))
+        monkeypatch.setattr(store, "filesystem", JournalBytes(payload))
         monkeypatch.setattr(fetch, "_direct_ref", read_ref)
         return store.read()
 
     return load
+
+
+def test_marker_disagreement_blocks_journal_append(store, monkeypatch):
+    pending = entry(store)
+
+    def write_blob(raw):
+        assert raw == encoded(pending)
+        return OTHER
+
+    def append(*_):
+        pytest.fail("Mismatched marker was appended")
+
+    monkeypatch.setattr(store.repository, "write_blob", write_blob, raising=False)
+    monkeypatch.setattr(store, "filesystem", SimpleNamespace(append=append))
+
+    with pytest.raises(ValueError, match="marker does not identify its exact bytes"):
+        store.append(pending)
 
 
 def test_confirmed_marker_and_both_refs_identify_accepted_entry(store, persisted):
@@ -348,3 +370,20 @@ def test_confirmed_deletion_cannot_bind_any_transport_object_ref(store):
         ValueError, match="does not name a private planning candidate ref"
     ):
         store._entry(encoded(forged), None)
+
+
+def test_state_directory_preserves_selected_common_path_bytes(tmp_path):
+    expected = tmp_path / "clone\ncommon"
+    calls = []
+
+    def git(*args):
+        calls.append(args)
+        return str(expected).encode() + b"\n"
+
+    runtime = SimpleNamespace(_git=git)
+    repository = SimpleNamespace(
+        common_directory=lambda: Repository.common_directory(runtime)
+    )
+
+    assert state_directory(repository) == expected / "aitm"
+    assert calls == [("rev-parse", "--path-format=absolute", "--git-common-dir")]

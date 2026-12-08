@@ -14,6 +14,7 @@ from aitm_core.models.operations import OperationOwner
 from aitm_core.services import UnavailablePort, load_installation, preflight_policy
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import GitCommandError, Repository
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.workspace import BindingConflict, Workspace
 
 
@@ -75,7 +76,7 @@ def _apply(
         )
         repository = installation.repository
     else:
-        anchor = StoreAnchor.model_validate_json(options.anchor.read_bytes())
+        anchor = StoreAnchor.model_validate_json(STATE_FILESYSTEM.read(options.anchor))
         repository = Repository(options.repository, anchor.planning_ref)
         installation = load_installation(repository, anchor, options.installation)
     prepared = preflight_policy(installation)
@@ -122,7 +123,7 @@ def _apply(
             result.reason or f"Discard operation {result.command.operation_id}.",
         )
 
-    body = options.body_file.read_text(encoding="utf-8") if options.body_file else ""
+    body = STATE_FILESYSTEM.read_utf8(options.body_file) if options.body_file else ""
     request = CreateEntity(options.title, body, tuple(options.tag))
     entity = (
         intake.create_idea(request) if kind == "idea" else intake.create_draft(request)

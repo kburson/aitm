@@ -1,17 +1,10 @@
-"""Cold-restart closeout consumes actual C39 delivery in a single Git transaction."""
+"""Retained managed-run and delivery evidence seeds for workflow tests."""
 
 from datetime import datetime
 from hashlib import sha256
 from json import dumps, loads
 
-from aitm_core import signoff as closeout
-from aitm_core.cli.evidence import handle
-from aitm_core.cli.lifecycle import handle as transition
-from aitm_core.delivery.record import delivery_proof_path
 from aitm_core.events import core_reducers, fold
-from aitm_core.evidence import EvidenceRequirement
-from aitm_core.ext.api import CapabilitySlot, Extension
-from aitm_core.machine.guards import GuardDecision
 from aitm_core.models.attempts import (
     AttemptStarted,
     ClockChanged,
@@ -19,8 +12,6 @@ from aitm_core.models.attempts import (
     ExecutionRecorded,
     SourceSnapshot,
 )
-from aitm_core.models.common import LocalOutcome
-from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.evidence import (
     ExpansionRecorded,
     ExpansionReserved,
@@ -39,22 +30,8 @@ from aitm_core.models.verification import CaptureManifest
 from aitm_core.relationships import EventContext, read_graph
 from aitm_core.reviews.source import ReviewCapsule, capsule_path
 from aitm_core.reviews.topology import IdentityMapping, Participant
-from aitm_core.rules.trips import _append, current_attempt
-from aitm_core.services import ServicePorts, preflight_policy
-from aitm_core.store.objects import Repository
-from tests.integration.test_c08 import (
-    PLANNING,
-    WORKFLOW,
-    commit_file,
-    empty_planning_root,
-    git,
-    identify,
-)
-from tests.integration.test_c16 import cli
+from aitm_core.rules.trips import _append
 from tests.integration.test_c22 import OWNER, STAMP
-from tests.integration.test_c28 import PROFILE
-from tests.integration.test_c32 import bind_attempt
-from tests.support.c07 import installation, settings_at
 from tests.unit.test_c15 import graduated
 
 
@@ -345,240 +322,3 @@ def seed_related_expansion(repo, binding, policy):
         },
         context.operation,
     )
-
-
-def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
-    tmp_path, monkeypatch
-):
-    git(tmp_path, "init", "-q", "-b", "trunk")
-    identify(tmp_path)
-    genesis = empty_planning_root(tmp_path)
-    git(tmp_path, "update-ref", PLANNING, genesis)
-    settings = settings_at(genesis).replace("enabled = []", 'enabled = ["fixture"]')
-    commit_file(tmp_path, ".aitm.toml", settings.encode())
-    configured_profile = PROFILE.replace(
-        b'id = "closed"\nlabel = "Close"\n',
-        b'id = "closed"\nlabel = "Close"\n'
-        b'action = ["core.backlog.project", "fixture.audit.complete"]\n',
-    )
-    base = commit_file(tmp_path, WORKFLOW, configured_profile)
-    extension = Extension(
-        name="fixture",
-        namespace="fixture",
-        version="0.1.0",
-        requires_core=">=0.1,<0.2",
-        capabilities=(
-            CapabilitySlot(
-                id="fixture.audit.complete",
-                version=1,
-                kind="action",
-                placements=("action",),
-                execution="queued",
-            ),
-        ),
-    )
-    close_ports = ServicePorts(extension_declarations=(extension,))
-    repo = Repository(tmp_path, PLANNING)
-    anchor = installation(repo, genesis)
-    target = DeliveryTarget(repository=anchor.code_repository, ref="refs/heads/trunk")
-
-    def advance(path, raw):
-        return publish_fixture(repo, repo.tip(), {path: raw}, "fixture-init").revision
-
-    _, binding = bind_attempt(
-        anchor,
-        base,
-        advance,
-        delivery_target=target.model_dump(),
-        workflow=configured_profile,
-    )
-    git(tmp_path, "switch", "-q", "verification")
-    source_commit = commit_file(tmp_path, "feature.md", b"reviewed bytes\n")
-    source = SourceSnapshot(
-        commit=source_commit, tree=repo.read_tree(source_commit).tree
-    )
-    coordinates = (
-        "--binding",
-        binding.identity,
-        "--generation",
-        str(binding.generation),
-        "--session",
-        binding.session,
-    )
-    missing = cli(tmp_path, "evidence", "reconcile", "16", *coordinates)
-    assert missing["pending"] == [EvidenceRequirement.MANAGED_RERUN.value]
-    git(tmp_path, "switch", "-q", "trunk")
-    previous = commit_file(tmp_path, "untouched.md", b"target bytes\n")
-    git(tmp_path, "switch", "-q", "verification")
-    monkeypatch.chdir(tmp_path)
-    policy = preflight_policy(anchor).policy
-    manifest, execution = seed_managed_run(repo, binding, source, policy)
-
-    def fixture_guard(call):
-        return (
-            GuardDecision("pass", "explicit-fixture-c76")
-            if call.identifier == "core.dev.review-candidate-current"
-            else GuardDecision("unavailable", "unregistered")
-        )
-
-    entered = transition(
-        ("promote",),
-        ("16", *coordinates),
-        ports=ServicePorts(
-            extension_declarations=(extension,), story_exit_guards=fixture_guard
-        ),
-    )
-    assert entered.local == LocalOutcome.COMPLETED, entered
-    seed_activated_review(repo, binding, policy, manifest, execution, target, previous)
-    seed_related_expansion(repo, binding, policy)
-    git(tmp_path, "switch", "-q", "trunk")
-    git(tmp_path, "merge", "-q", "--no-edit", "verification")
-    delivery = cli(
-        tmp_path,
-        "deliver",
-        "--story",
-        "16",
-        "--review",
-        "pass",
-        "--merge-base",
-        base,
-        "--method",
-        "merge",
-        *coordinates,
-    )
-    assert delivery["local"] == "completed", delivery
-    retro = tmp_path / ".aitm/stories/000/16/retro/completion.md"
-    retro.parent.mkdir(parents=True, exist_ok=True)
-    retro.write_text(
-        "# Retrospective\n\nThe verified candidate met the accepted plan.\n"
-    )
-    relative = retro.relative_to(tmp_path).as_posix()
-    args = ("16", "--retro", relative, "--confidence", "4", *coordinates)
-    exact_delivery_tip = repo.tip()
-    retained_graph = read_graph(repo, exact_delivery_tip)
-    verified_fact = (
-        retained_graph.states[16]
-        .domains["evidence"]
-        .facts["core.delivery.verified"][-1]
-        .payload
-    )
-    retained_path = delivery_proof_path(16, verified_fact.receipt_digest)
-    exact_proof = repo.read_blobs(exact_delivery_tip.tree, (retained_path,))[
-        retained_path
-    ]
-    broken = publish_fixture(
-        repo,
-        exact_delivery_tip,
-        {retained_path: exact_proof + b"\n"},
-        "fixture-mixed-delivery",
-    )
-    held = cli(tmp_path, "signoff", *args, "--unverified")
-    assert held["pending"] == [EvidenceRequirement.DELIVERY.value], held
-    assert (
-        repo.tip() == broken
-        and repo.read_blobs(broken.tree, (relative,))[relative] is None
-    )
-    before = publish_fixture(
-        repo, broken, {retained_path: exact_proof}, "fixture-restore-exact-delivery"
-    )
-    real_mutate = closeout.mutate
-
-    def interrupted(*_args, **_kwargs):
-        raise OSError("interrupted before CAS")
-
-    monkeypatch.setattr(closeout, "mutate", interrupted)
-    assert (
-        handle(("signoff",), args, ports=close_ports).local == LocalOutcome.UNAVAILABLE
-    )
-    assert (
-        repo.tip() == before
-        and repo.read_blobs(before.tree, (relative,))[relative] is None
-    )
-
-    def lost_ack(*a, **kw):
-        result = real_mutate(*a, **kw)
-        assert result.command.local == LocalOutcome.COMPLETED, (
-            result.reason,
-            result.command.evidence,
-        )
-        raise OSError("acknowledgment lost after CAS")
-
-    monkeypatch.setattr(closeout, "mutate", lost_ack)
-    assert (
-        handle(("signoff",), args, ports=close_ports).local == LocalOutcome.UNAVAILABLE
-    )
-    landed = repo.tip()
-    assert landed != before
-    restarted = cli(tmp_path, "signoff", *args)
-    assert restarted["local"] == "completed", restarted
-    assert cli(tmp_path, "signoff", *args)["operation_id"] == restarted["operation_id"]
-    assert repo.tip() == landed
-    graph = read_graph(repo, landed)
-    assert graph.stories[16].transitions[-1].disposition == "delivered"
-    assert graph.stories[16].signoff.retro == relative
-    assert current_attempt(graph.states[16]).clock_mode == "terminal-closed"
-    assert current_attempt(graph.states[17]).clock_mode == "active"
-    assert graph.stories[17].relationships.blocked_by == ()
-    assert all(
-        loads(raw)["operation_id"] == restarted["operation_id"]
-        for story in (16, 17)
-        for raw in graph.logs[story_event_path(story)].splitlines()[
-            -(9 if story == 16 else 3) :
-        ]
-    )
-    actions = graph.states[16].domains["evidence"].actions
-    assert {row.pending.action_id for row in actions.values()} == {
-        "core.backlog.project",
-        "fixture.audit.complete",
-    }
-    for row in actions.values():
-        assert row.pending.origin_operation == restarted["operation_id"]
-        assert row.pending.attempt == binding.attempt
-        assert row.pending.workflow == graph.stories[16].workflow_state
-        assert row.result is None
-    retained = next(row for row in actions.values() if row.pending.owner == "core")
-    retro.write_text("A later edit is a different closeout.\n")
-    assert cli(tmp_path, "signoff", *args)["local"] == "refused"
-    assert repo.tip() == landed
-    retro.write_bytes(repo.read_blobs(landed.tree, (relative,))[relative])
-    replayed = cli(
-        tmp_path,
-        "actions",
-        "retry",
-        "16",
-        restarted["operation_id"],
-        "core",
-        "core.backlog.project",
-        "1",
-        "1",
-    )
-    assert replayed["local"] == "completed", replayed
-    completed_snapshot = repo.tip()
-    after = read_graph(repo, completed_snapshot).states[16].domains["evidence"].actions
-    assert after[retained.pending.key].result.outcome == "completed"
-
-    event_path = story_event_path(16)
-    complete_log = repo.read_blobs(completed_snapshot.tree, (event_path,))[event_path]
-    lines = complete_log.splitlines(keepends=True)
-    index = next(
-        index
-        for index, line in enumerate(lines)
-        if (entry := loads(line))["type"] == "core.action.pending"
-        and entry["data"]["action_id"] == "fixture.audit.complete"
-    )
-    incomplete_log = b"".join(lines[:index])
-    for line in lines[index + 1 :]:
-        entry = loads(line)
-        entry["sequence"] -= 1
-        entry["prior_log_digest"] = sha256(incomplete_log).hexdigest()
-        incomplete_log += dumps(entry).encode() + b"\n"
-    missing_action = publish_fixture(
-        repo,
-        completed_snapshot,
-        {event_path: incomplete_log},
-        "fixture-missing-terminal-action",
-    )
-    rejected = cli(tmp_path, "signoff", *args)
-    assert rejected["local"] == "refused", rejected
-    assert "The exact closeout batch cannot be reconstructed." in rejected["evidence"]
-    assert repo.tip() == missing_action

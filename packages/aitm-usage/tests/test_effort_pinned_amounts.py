@@ -1,14 +1,35 @@
+import json
 from hashlib import sha256
-from io import BytesIO
+from importlib.resources import files
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-_CARD = (
-    Path(__file__).parents[1]
-    / "src/aitm_usage/rates/effort/2026-11-25-sol-standard.json"
+_CARD = Path(
+    str(files("aitm_usage").joinpath("rates", "effort", "2026-11-25-sol-standard.json"))
 )
+_BUNDLE = _CARD.with_name("2026-12-07-codex-claude-standard-global.json")
+_CLAUDE_SOURCE = _CARD.with_name(
+    "2026-12-07-claude-opus-5-5-standard-global-source.json"
+)
+_CLAUDE_EXTRACT = {
+    "provider": "claude",
+    "model": "claude-opus-5-5",
+    "tier": "standard",
+    "region": "global",
+    "currency": "USD",
+    "source_url": (
+        "https://assets.claude.com/a04aca860a54b7323e33f449706e9b43680e1346.pdf#page=1"
+    ),
+    "source_effective_on": "2026-11-09",
+    "source_observed_on": "2026-12-07",
+    "uncached_input_per_million": "4.00",
+    "cache_read_per_million": "0.20",
+    "cache_write_5m_per_million": "5.00",
+    "cache_write_1h_per_million": "8.00",
+    "output_per_million": "20.00",
+}
 _START = "2026-11-25T01:00:00Z"
 _STOP = "2026-11-25T01:00:10Z"
 
@@ -65,12 +86,12 @@ def _coverage(turns=(), **overrides):
     } | overrides
 
 
-def _summarize(turns=(), *, coverage=None, gaps=(), timing=()):
+def _summarize(turns=(), *, coverage=None, gaps=(), timing=(), rates=None):
     from aitm_usage.effort.pinned_amounts import summarize
 
     return summarize(
         SimpleNamespace(receipts=turns, coverage=coverage, gaps=gaps, timing=timing),
-        _rates(),
+        _rates() if rates is None else rates,
     )
 
 
@@ -78,9 +99,10 @@ class RateCard:
     def __init__(self, raw):
         self.raw = raw
 
-    def open(self, mode):
-        assert mode == "rb"
-        return BytesIO(self.raw)
+    def read_bounded(self, path, limit):
+        assert path == _CARD
+        assert limit == (2 << 20) + 1
+        return self.raw[:limit]
 
 
 def test_pinned_card_requires_expected_digest_and_canonical_bytes():
@@ -89,15 +111,17 @@ def test_pinned_card_requires_expected_digest_and_canonical_bytes():
     raw = _CARD.read_bytes()
     digest = sha256(raw).hexdigest()
     card = RateCard(raw)
-    rates = load_comparison_rates(card, digest)
+    rates = load_comparison_rates(_CARD, digest, filesystem=card)
     assert rates.sha256 == digest
     source = _CARD.with_name("2026-11-25-sol-standard-source.json")
     assert rates.source_sha256 == sha256(source.read_bytes()).hexdigest()
     with pytest.raises(ValueError):
-        load_comparison_rates(card, "1" * 64)
+        load_comparison_rates(_CARD, "1" * 64, filesystem=card)
     tampered = raw + b"\n"
     with pytest.raises(ValueError):
-        load_comparison_rates(RateCard(tampered), sha256(tampered).hexdigest())
+        load_comparison_rates(
+            _CARD, sha256(tampered).hexdigest(), filesystem=RateCard(tampered)
+        )
 
 
 def test_pinned_card_rejects_unsupported_tier_and_unqualified_provider():
@@ -108,7 +132,9 @@ def test_pinned_card_rejects_unsupported_tier_and_unqualified_provider():
         raw = original.replace(old, new)
         assert raw != original
         with pytest.raises(ValueError):
-            load_comparison_rates(RateCard(raw), sha256(raw).hexdigest())
+            load_comparison_rates(
+                _CARD, sha256(raw).hexdigest(), filesystem=RateCard(raw)
+            )
 
 
 @pytest.mark.parametrize(
@@ -298,3 +324,347 @@ def test_invalid_timing_evidence_holds_engagement_independently_of_cost():
     assert summary["api_estimate_usd"] == "0.000381"
     assert summary["engagement_us"] is None
     assert summary["engagement_coverage"]["status"] == "unknown"
+
+
+def _canonical(fields):
+    return (json.dumps(fields, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def _bundle(source):
+    return {
+        "schema": "aitm.story-effort-comparison-rates/v2",
+        "version": "2026-12-07",
+        "cards": {
+            "codex": json.loads(_CARD.read_bytes()),
+            "claude": _CLAUDE_EXTRACT | {"source_sha256": sha256(source).hexdigest()},
+        },
+    }
+
+
+class BundleFiles:
+    def __init__(self, bundle, source):
+        self.files = {_BUNDLE: bundle, _CLAUDE_SOURCE: source}
+
+    def read_bounded(self, path, limit):
+        assert limit == (2 << 20) + 1
+        return self.files[path][:limit]
+
+
+def _load_bundle(raw, source, digest=None):
+    from aitm_usage.effort.pinned_amounts import load_comparison_rates
+
+    return load_comparison_rates(
+        _BUNDLE,
+        sha256(raw).hexdigest() if digest is None else digest,
+        filesystem=BundleFiles(raw, source),
+    )
+
+
+@pytest.fixture
+def bundle_rates():
+    source = _canonical(_CLAUDE_EXTRACT)
+    return _load_bundle(_canonical(_bundle(source)), source)
+
+
+def test_v2_preserves_sol_request_threshold_results(bundle_rates):
+    rates = _rates()
+    assert rates.claude is None
+    assert bundle_rates.version == "2026-12-07"
+    assert bundle_rates.source_sha256 == rates.source_sha256
+    turn = _turn(tokens=_tokens(272001, 100, 100))
+    assert _summarize((turn,), rates=bundle_rates) == _summarize((turn,), rates=rates)
+
+
+def test_packaged_bundle_uses_exact_sol_card_and_reviewed_claude_extract():
+    from aitm_usage.effort.pinned_amounts import load_comparison_rates
+
+    source = _CLAUDE_SOURCE.read_bytes()
+    bundle = _BUNDLE.read_bytes()
+    assert source == _canonical(_CLAUDE_EXTRACT)
+    assert _canonical(json.loads(bundle)["cards"]["codex"]) == _CARD.read_bytes()
+    rates = load_comparison_rates(_BUNDLE, sha256(bundle).hexdigest())
+    assert rates.claude.source_sha256 == sha256(source).hexdigest()
+    assert _summarize((_claude_turn(),), rates=rates)["api_estimate_usd"] == "0.001514"
+
+
+@pytest.mark.parametrize(
+    ("path", "replacement"),
+    [
+        (("schema",), "aitm.story-effort-comparison-rates/v3"),
+        (("unexpected",), True),
+        (("version",), "2026-12-7"),
+        (("version",), "2026-12-06"),
+        (("cards",), []),
+        (("cards", "grok"), {}),
+        (("cards", "claude"), None),
+        (("cards", "codex"), None),
+        (("cards", "codex", "version"), "2026-12-08"),
+        (("cards", "claude", "unexpected"), True),
+        (("cards", "claude", "provider"), "codex"),
+        (("cards", "claude", "model"), "claude-opus-5-5-latest"),
+        (("cards", "claude", "tier"), "fast"),
+        (("cards", "claude", "region"), "us"),
+        (("cards", "claude", "currency"), "EUR"),
+        (("cards", "claude", "source_url"), "https://example.org/pricing"),
+        (("cards", "claude", "source_observed_on"), "2026-11-08"),
+        (("cards", "claude", "source_effective_on"), "2026-11-31"),
+        (("cards", "claude", "uncached_input_per_million"), "0"),
+        (("cards", "claude", "cache_read_per_million"), "-0.2"),
+        (("cards", "claude", "cache_write_5m_per_million"), "1e-6"),
+        (("cards", "claude", "cache_write_1h_per_million"), "8.0000001"),
+        (("cards", "claude", "output_per_million"), 20),
+    ],
+    ids=(
+        "schema",
+        "outer-extra",
+        "date-format",
+        "bundle-predates-claude",
+        "cards-shape",
+        "extra-provider",
+        "missing-claude",
+        "missing-codex",
+        "bundle-predates-codex",
+        "claude-extra",
+        "provider",
+        "model",
+        "tier",
+        "region",
+        "currency",
+        "url",
+        "date-order",
+        "invalid-date",
+        "zero-rate",
+        "negative-rate",
+        "exponent",
+        "precision",
+        "numeric-rate",
+    ),
+)
+def test_bundle_rejects_invalid_members(path, replacement):
+    source = _canonical(_CLAUDE_EXTRACT)
+    bundle = _bundle(source)
+    member = bundle
+    for key in path[:-1]:
+        member = member[key]
+    if replacement is None:
+        del member[path[-1]]
+    else:
+        member[path[-1]] = replacement
+    with pytest.raises(ValueError):
+        _load_bundle(_canonical(bundle), source)
+
+
+def test_bundle_rejects_noncanonical_duplicate_or_wrong_digest():
+    source = _canonical(_CLAUDE_EXTRACT)
+    raw = _canonical(_bundle(source))
+    duplicated = raw.replace(
+        b'"region":"global"', b'"region":"global","region":"global"'
+    )
+    assert duplicated != raw
+    for candidate in (duplicated, raw + b"\n"):
+        with pytest.raises(ValueError):
+            _load_bundle(candidate, source)
+    with pytest.raises(ValueError):
+        _load_bundle(raw, source, "0" * 64)
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("provider", "codex"),
+        ("model", "claude-sonnet-5-5"),
+        ("tier", "fast"),
+        ("region", "us"),
+        ("currency", "EUR"),
+        ("source_url", "https://example.org/pricing"),
+        ("source_effective_on", "2026-11-08"),
+        ("source_observed_on", "2026-12-06"),
+        ("uncached_input_per_million", "4.01"),
+        ("cache_read_per_million", "0.21"),
+        ("cache_write_5m_per_million", "5.01"),
+        ("cache_write_1h_per_million", "8.01"),
+        ("output_per_million", "20.01"),
+        ("unexpected", True),
+    ],
+    ids=(
+        "provider",
+        "model",
+        "tier",
+        "region",
+        "currency",
+        "url",
+        "effective-date",
+        "observed-date",
+        "uncached",
+        "read",
+        "write-5m",
+        "write-1h",
+        "output",
+        "extra-field",
+    ),
+)
+def test_bundle_rejects_source_field_mismatch_even_with_matching_digest(key, value):
+    source = _canonical(_CLAUDE_EXTRACT | {key: value})
+    with pytest.raises(ValueError):
+        _load_bundle(_canonical(_bundle(source)), source)
+
+
+def test_bundle_rejects_wrong_source_digest_and_noncanonical_source():
+    source = _canonical(_CLAUDE_EXTRACT)
+    wrong_digest = _bundle(source + b"\n")
+    with pytest.raises(ValueError):
+        _load_bundle(_canonical(wrong_digest), source)
+    noncanonical = source + b"\n"
+    with pytest.raises(ValueError):
+        _load_bundle(_canonical(_bundle(noncanonical)), noncanonical)
+
+
+def _claude_turn(number=1, *, tokens=None, requests=None, **overrides):
+    return _turn(
+        number,
+        tokens=_tokens(30, 20, 50, short=30, long=40) if tokens is None else tokens,
+        requests=requests,
+        **(
+            {
+                "provider": "claude",
+                "model": "claude-opus-5-5",
+                "rate_route": "claude-api-standard-global",
+            }
+            | overrides
+        ),
+    )
+
+
+def test_claude_exact_weighting_sums_with_sol_separately_from_grok_ticks(bundle_rates):
+    claude = _claude_turn(
+        tokens=_tokens(48, 31, 69, reasoning=9, short=43, long=57),
+        requests=[
+            _tokens(30, 20, 50, reasoning=5, short=30, long=40),
+            _tokens(18, 11, 19, reasoning=4, short=13, long=17),
+        ],
+    )
+    sol = _turn(2)
+    grok = _turn(
+        3, provider="grok", model="grok-4.7-build-fast", reported_grok_usd_ticks=29
+    )
+    rows = (claude, sol, grok)
+    result = _summarize(rows, coverage=_coverage(rows), rates=bundle_rates)
+    assert result["turns"][0]["api_estimate_usd"] == "0.0021252"
+    assert result["api_estimate_usd"] == "0.0025062"
+    assert result["api_estimate_coverage"] == {"known_turns": 2, "status": "partial"}
+    assert result["provider_reported_grok_usd_ticks"] == 29
+    assert result["cost_eligible"] is False
+
+
+def test_bounded_interrupted_claude_pricing_retains_subtotal(bundle_rates):
+    turn = _claude_turn(coverage="partial", outcome="interrupted")
+    result = _summarize((turn,), coverage=_coverage((turn,)), rates=bundle_rates)
+    assert result["api_estimate_usd"] == "0.001514"
+    assert result["api_estimate_coverage"] == {"known_turns": 1, "status": "partial"}
+    assert result["cost_eligible"] is False
+
+
+def test_legacy_claude_receipts_remain_measured_and_unpriced(bundle_rates):
+    turn = _claude_turn()
+    del turn["rate_route"]
+    result = _summarize((turn,), rates=bundle_rates)
+    assert result["tokens"] == {"cached_input": 20, "new_input": 80, "output": 50}
+    assert result["turns"][0]["api_estimate_gap"] == "missing-rate-route"
+    assert result["api_estimate_usd"] is None
+    assert (
+        _summarize((turn,))["turns"][0]["api_estimate_gap"] == "unsupported-rate-model"
+    )
+
+
+@pytest.mark.parametrize(
+    ("overrides", "gap"),
+    [
+        ({"model": "claude-sonnet-5-5"}, "unsupported-rate-model"),
+        ({"rate_route": "claude-api-standard-us"}, "unsupported-rate-route"),
+        ({"requests": []}, "missing-request-inputs"),
+        (
+            {"requests": [_tokens(30, 20, 50, short=40, long=30)]},
+            "request-counter-mismatch",
+        ),
+        (
+            {"requests": [_tokens(31, 20, 49, short=30, long=40)]},
+            "request-counter-mismatch",
+        ),
+        (
+            {"requests": [_tokens(30, 19, 50, short=30, long=40)]},
+            "request-counter-mismatch",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=30, long=40, reasoning=4)]},
+            "request-counter-mismatch",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=30, long=40, reasoning=None)]},
+            "request-counter-mismatch",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=30, long=40, reasoning=51)]},
+            "invalid-request-counters",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=None, long=40)]},
+            "invalid-request-counters",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=30, long=None)]},
+            "invalid-request-counters",
+        ),
+        (
+            {"requests": [_tokens(30, 31, 50, short=30, long=40)]},
+            "invalid-request-counters",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=-1, long=40)]},
+            "invalid-request-counters",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=True, long=40)]},
+            "invalid-request-counters",
+        ),
+        (
+            {"requests": [_tokens(30, 20, 50, short=2**63, long=40)]},
+            "invalid-request-counters",
+        ),
+        (
+            {
+                "requests": [
+                    _tokens(30, 20, 50, short=30, long=40) | {"total_tokens": 169}
+                ]
+            },
+            "invalid-request-counters",
+        ),
+        (
+            {
+                "requests": [
+                    _tokens(30, 20, 50, short=30, long=40) | {"total_tokens": None}
+                ]
+            },
+            "invalid-request-counters",
+        ),
+        (
+            {"tokens": _tokens(30, 20, 50, short=30, long=40) | {"total_tokens": 169}},
+            "invalid-request-counters",
+        ),
+    ],
+)
+def test_unqualified_claude_inputs_hold_cost_and_keep_measured_tokens(
+    bundle_rates, overrides, gap
+):
+    turn = _claude_turn(**overrides)
+    result = _summarize((turn,), coverage=_coverage((turn,)), rates=bundle_rates)
+    assert result["tokens"] == {"cached_input": 20, "new_input": 80, "output": 50}
+    assert result["turns"][0]["api_estimate_gap"] == gap
+    assert result["api_estimate_usd"] is None
+    assert result["cost_eligible"] is False
+
+
+def test_claude_explicit_zero_writes_and_absent_thinking_can_be_priced(bundle_rates):
+    turn = _claude_turn(tokens=_tokens(30, 20, 50, short=0, long=0, reasoning=None))
+    result = _summarize((turn,), coverage=_coverage((turn,)), rates=bundle_rates)
+    assert result["api_estimate_usd"] == "0.001044"
+    assert result["cost_eligible"] is True

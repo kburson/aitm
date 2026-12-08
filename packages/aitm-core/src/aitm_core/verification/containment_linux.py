@@ -1,7 +1,6 @@
 """Qualify and run Linux contained verification with Bubblewrap."""
 
 import os
-import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -13,6 +12,7 @@ from aitm_core.verification.lanes import (
     LaunchResources,
     ProcessLaunch,
 )
+from aitm_core.verification.process import NativeVerificationProcess
 
 BUBBLEWRAP = Path("/usr/bin/bwrap")
 SYSTEM_ROOTS = tuple(Path(path) for path in ("/usr", "/bin", "/sbin", "/lib", "/lib64"))
@@ -82,61 +82,74 @@ def linux_profile(
     return tuple(argv)
 
 
-def probe_linux(helper: Path = BUBBLEWRAP) -> ContainmentCapability:
-    label = "Linux Bubblewrap"
-    if sys.platform != "linux":
-        return ContainmentCapability(None, f"{label} requires an actual Linux host.")
-    if not os.access(helper, os.X_OK):
-        return ContainmentCapability(None, f"{label} is missing or not executable.")
-    try:
-        namespaces = tuple(os.readlink(f"/proc/self/ns/{name}") for name in NAMESPACES)
-        with TemporaryDirectory(prefix="aitm-linux-probe-") as temporary:
-            directory = Path(temporary).resolve()
-            scratch = directory / "output"
-            scratch.mkdir()
-            external = directory / "private.txt"
-            external.write_text("outside the sandbox")
-            python = Path(sys.executable).resolve(strict=True)
-            library = Path(sys.base_prefix).resolve(strict=True)
-            proof = scratch / "proof"
-            profile = linux_profile((library,), scratch, (python,))
-            result = subprocess.run(
-                (
-                    helper,
-                    *profile,
-                    "--chdir",
-                    scratch,
-                    "--",
-                    python,
-                    "-B",
-                    "-c",
-                    PROBE,
-                    proof,
-                    external,
-                    *namespaces,
-                ),
-                cwd=scratch,
-                env={"PATH": os.defpath, "HOME": str(scratch), "TMPDIR": str(scratch)},
-                capture_output=True,
-                timeout=10,
-                check=False,
-            )
-            if result.returncode == 0 and proof.read_text() == "sandbox-active":
-                return ContainmentCapability("contained", f"{label} qualified.")
-            return ContainmentCapability(
-                None,
-                f"{label} could not enforce the required namespaces and mounts "
-                f"(exit {result.returncode}).",
-            )
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        return ContainmentCapability(
-            None, f"{label} probe unavailable: {type(error).__name__}."
-        )
-
-
 class LinuxLane:
+    def __init__(self, helper: Path = BUBBLEWRAP):
+        self._helper = helper
+
     def probe(self) -> ContainmentCapability:
-        return probe_linux()
+        label = "Linux Bubblewrap"
+        if sys.platform != "linux":
+            return ContainmentCapability(
+                None, f"{label} requires an actual Linux host."
+            )
+        if not os.access(self._helper, os.X_OK):
+            return ContainmentCapability(None, f"{label} is missing or not executable.")
+        try:
+            namespaces = tuple(
+                os.readlink(f"/proc/self/ns/{name}") for name in NAMESPACES
+            )
+            with TemporaryDirectory(prefix="aitm-linux-probe-") as temporary:
+                directory = Path(temporary).resolve()
+                scratch = directory / "output"
+                scratch.mkdir()
+                external = directory / "private.txt"
+                external.write_text("outside the sandbox")
+                python = Path(sys.executable).resolve(strict=True)
+                library = Path(sys.base_prefix).resolve(strict=True)
+                proof = scratch / "proof"
+                profile = linux_profile((library,), scratch, (python,))
+                launch = ProcessLaunch(
+                    argv=(
+                        str(self._helper),
+                        *profile,
+                        "--chdir",
+                        str(scratch),
+                        "--",
+                        str(python),
+                        "-B",
+                        "-c",
+                        PROBE,
+                        str(proof),
+                        str(external),
+                        *namespaces,
+                    ),
+                    cwd=scratch,
+                    environment={
+                        "PATH": os.defpath,
+                        "HOME": str(scratch),
+                        "TMPDIR": str(scratch),
+                    },
+                )
+                result = (
+                    NativeVerificationProcess(timeout=10, stream_limit=16 * 1024)
+                    .start(launch, directory / "stdout", directory / "stderr")
+                    .finish()
+                )
+                if result.failure is not None:
+                    return ContainmentCapability(
+                        None, f"{label} probe unavailable: {result.failure}."
+                    )
+                if result.returncode == 0 and proof.read_text() == "sandbox-active":
+                    return ContainmentCapability("contained", f"{label} qualified.")
+                return ContainmentCapability(
+                    None,
+                    f"{label} could not enforce the required namespaces and mounts "
+                    f"(exit {result.returncode}).",
+                )
+        except (OSError, ValueError) as error:
+            return ContainmentCapability(
+                None, f"{label} probe unavailable: {type(error).__name__}."
+            )
 
     def command(self, resources: LaunchResources) -> ProcessLaunch:
         scratch = resources.scratch.resolve(strict=True)
@@ -153,7 +166,7 @@ class LinuxLane:
         )
         return replace(
             launch,
-            argv=(str(BUBBLEWRAP), *profile, "--chdir", str(cwd), "--", *launch.argv),
+            argv=(str(self._helper), *profile, "--chdir", str(cwd), "--", *launch.argv),
         )
 
 

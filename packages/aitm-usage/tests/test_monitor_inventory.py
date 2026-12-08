@@ -18,6 +18,7 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
+from grok_capture_policy_cases import grok_capture_policy as grok_capture_policy
 from qualification_policy_cases import qualification_policy
 from scanner_policy_cases import NativeDirectoryMetadata, NativeTranscriptFiles
 from test_codex import CUTOFF
@@ -31,6 +32,7 @@ from test_monitor_journal import (
     _MemoryJournalTranscripts,
 )
 
+from aitm_usage import monitor_registry
 from aitm_usage.ledger import LedgerError
 from aitm_usage.monitor_journal import RoutingJournal
 from aitm_usage.monitor_registry import (
@@ -40,24 +42,16 @@ from aitm_usage.monitor_registry import (
     SourceApprovalRequest,
 )
 from aitm_usage.monitor_scope import ScopeState
+from aitm_usage.sources import grok as grok_source
 from aitm_usage.sources.adapter import ProviderAdapter
 from aitm_usage.sources.grok import GrokAdapter, GrokOrigin
 from aitm_usage.sources.scan import _InventoryUnavailable, _OriginCache
+from aitm_usage.sources.transcript_directory import TranscriptDirectoryEntry
 
 source_scan = import_module("aitm_usage.sources.scan")
 _REVALIDATE_CATALOG = source_scan._revalidate_catalog
 
 pytestmark = pytest.mark.usefixtures("legacy_monitor_qualification")
-
-
-@pytest.fixture
-def siblings(tmp_path, monkeypatch):
-    native = NativeJournalFixture(tmp_path, monkeypatch, independent_copy=True)
-    selected = native.locator(LIVE)
-    parked = native.paths[LIVE].with_name("parked.jsonl")
-    copyfile(native.paths[COPY], parked)
-    monkeypatch.setattr(source_scan, "time_ns", lambda: time_ns() + 3_000_000_000)
-    return native, selected, parked
 
 
 @pytest.fixture
@@ -194,6 +188,7 @@ def test_current_catalog_matches_legacy_locator_fields_and_skips_parked_open(
     change = CaptureChange(A, LIVE, True)
     with native.registry.writer() as writer:
         legacy = tuple(ProviderAdapter().discover(native.roots[LIVE]))
+        opened.clear()
         with writer._inventory_cycle(cache) as inventory:
             current = tuple(
                 ProviderAdapter()._inventory_discover(native.roots[LIVE], inventory)
@@ -214,7 +209,7 @@ def test_current_catalog_matches_legacy_locator_fields_and_skips_parked_open(
             first = writer._native_delta(
                 writer.view(), change, selected, None, inventory=inventory
             )
-        assert parked in opened
+        assert opened.count(parked) == 1
         assert catalog_calls == [native.paths[LIVE].parent]
         opened.clear()
         with writer._inventory_cycle(cache) as inventory:
@@ -233,7 +228,7 @@ def test_current_catalog_matches_legacy_locator_fields_and_skips_parked_open(
                 writer.view(), change, selected, None, inventory=inventory
             )
         assert replay == first
-        assert parked in opened
+        assert opened.count(parked) == 1
 
 
 def _run_inventory_audit(kind, tmp_path):
@@ -245,16 +240,50 @@ def _run_inventory_audit(kind, tmp_path):
         timeout=15,
     )
     assert result.returncode == 0, result.stderr
-    return json.loads(result.stdout)
+    receipt = json.loads(result.stdout)
+    assert receipt["pid"] != os.getpid()
+    assert receipt["uid"] == os.geteuid()
+    return receipt
+
+
+def _descriptor_receipt(path, info):
+    return [os.fspath(path), info.st_dev, info.st_ino]
+
+
+def _record_snapshot_descriptors(patch):
+    opened = []
+    native_open = source_scan._open_snapshot
+
+    @contextmanager
+    def open_snapshot(path, **kwargs):
+        with native_open(path, **kwargs) as (stream, snapshot):
+            opened.append(_descriptor_receipt(path, os.fstat(stream.fileno())))
+            yield stream, snapshot
+
+    patch.setattr(source_scan, "_open_snapshot", open_snapshot)
+    patch.setattr(grok_source, "_open_snapshot", open_snapshot)
+    return opened
 
 
 def test_native_inventory_audits_actual_selected_route(tmp_path):
     traces = _run_inventory_audit("native", tmp_path)
-    assert traces["baseline-parked"] == 1
-    assert traces["unchanged-parked"] == 0
-    assert traces["changed-parked"] == 1
-    assert traces["selected-opens"] > 0
+    selected = tmp_path / f"transcripts-{LIVE.int}" / "desktop.jsonl"
+    parked = selected.with_name("parked.jsonl")
+    selected_receipt = _descriptor_receipt(selected, selected.stat())
+    selected_opens = [
+        row for row in traces["inventory-snapshots"] if row[0] == str(selected)
+    ]
+    assert selected_opens and all(row == selected_receipt for row in selected_opens)
+    parked_receipt = traces["parked-before-links"]
+    assert parked_receipt[0] == str(parked)
+    assert parked_receipt[1:] != selected_receipt[1:]
+    assert [row for row in traces["inventory-snapshots"] if row[0] == str(parked)] == [
+        parked_receipt
+    ]
     assert traces["linked-refusals"] == 2
+    assert all(row[0] != str(parked) for row in traces["linked-snapshots"])
+    assert traces["persisted-sequence"] > 0
+    assert traces["persisted-cursor"] > 0
 
 
 def _native_audit(tmp_path):
@@ -267,44 +296,29 @@ def _native_audit(tmp_path):
         parked = native.paths[LIVE].with_name("parked.jsonl")
         copyfile(native.paths[COPY], parked)
         patch.setattr(source_scan, "time_ns", lambda: time_ns() + 3_000_000_000)
-        seen = []
-        observing = False
-
-        def audit(event, arguments):
-            if observing and event == "open":
-                path, _, flags = arguments
-                if (
-                    isinstance(path, (str, bytes))
-                    and not flags & os.O_DIRECTORY
-                    and os.fsdecode(path).endswith(".jsonl")
-                ):
-                    seen.append(Path(os.fsdecode(path)).name)
-
-        sys.addaudithook(audit)
+        snapshots = _record_snapshot_descriptors(patch)
         cache = _OriginCache()
-        counts = {}
+        counts = {"pid": os.getpid(), "uid": os.geteuid()}
         with native.registry.writer() as writer:
-            for state in ("baseline", "unchanged", "changed"):
-                if state == "changed":
-                    parked.write_bytes(parked.read_bytes() + b"\n")
-                seen.clear()
-                with writer._inventory_cycle(cache) as inventory:
-                    observing = True
-                    try:
-                        writer._native_delta(
-                            writer.view(),
-                            CaptureChange(A, LIVE, True),
-                            selected,
-                            None,
-                            inventory=inventory,
-                        )
-                    finally:
-                        observing = False
-                counts[f"{state}-parked"] = seen.count(parked.name)
-                if state == "unchanged":
-                    counts["selected-opens"] = seen.count(native.paths[LIVE].name)
+            journal = RoutingJournal(writer, ScopeState(writer))
+            prepared = journal.prepare(LIVE, selected)
+            journal.reserve_batch(prepared)
+            assert journal.cursor_for(LIVE, selected) == prepared.progress
+            snapshots.clear()
+            with writer._inventory_cycle(cache) as inventory:
+                writer._native_delta(
+                    writer.view(),
+                    CaptureChange(A, LIVE, True),
+                    selected,
+                    None,
+                    inventory=inventory,
+                )
+            counts["inventory-snapshots"] = snapshots.copy()
+            counts["parked-before-links"] = _descriptor_receipt(parked, parked.stat())
+            counts["linked-snapshots"] = []
             counts["linked-refusals"] = 0
             for link in (Path.symlink_to, Path.hardlink_to):
+                snapshots.clear()
                 parked.unlink()
                 link(parked, native.paths[LIVE])
                 with (
@@ -319,6 +333,13 @@ def _native_audit(tmp_path):
                         inventory=inventory,
                     )
                 counts["linked-refusals"] += 1
+                counts["linked-snapshots"].extend(snapshots)
+        with native.registry.writer() as reopened:
+            journal = RoutingJournal(reopened, ScopeState(reopened))
+            cursor = journal.cursor_for(LIVE, selected)
+            assert cursor == prepared.progress
+            counts["persisted-sequence"] = journal.as_of().sequence
+            counts["persisted-cursor"] = cursor.checkpoint.cursor.offset
         print(json.dumps(counts))
 
 
@@ -345,30 +366,21 @@ def _grok_audit(tmp_path):
             )
         witness_file = root / "origin-revision"
         witness_file.write_bytes(b"verified-origin-generation-1")
-        selected, parked = (
-            root / session / "updates.jsonl" for session in (SESSION, parked_id)
-        )
+        selected = root / SESSION / "updates.jsonl"
         patch.setattr(source_scan, "time_ns", lambda: time_ns() + 3_000_000_000)
         source_id = UUID(int=6)
         configuration = replace(
             native.roots[LIVE], path=root, cutoff=datetime(2026, 1, 1, tzinfo=UTC)
         )
-        seen = []
-        observing = False
-
-        def audit(event, arguments):
-            if observing and event == "open":
-                path, _, flags = arguments
-                if isinstance(path, (bytes, str)) and not flags & os.O_DIRECTORY:
-                    opened = os.fsdecode(path)
-                    if opened.endswith("updates.jsonl"):
-                        seen.append(opened)
+        snapshots = _record_snapshot_descriptors(patch)
+        origins = []
 
         def verify_origin(path):
             session = path.parent.name
             with path.open("rb") as stream:
                 if session.encode() not in stream.readline():
                     return None
+                origins.append(_descriptor_receipt(path, os.fstat(stream.fileno())))
             return GrokOrigin(
                 session_id=session,
                 system="Darwin",
@@ -393,9 +405,8 @@ def _grok_audit(tmp_path):
             for item in reader.discover(configuration)
             if item._source.path == selected
         )
-        sys.addaudithook(audit)
         cache = _OriginCache()
-        counts = {}
+        counts = {"pid": os.getpid(), "uid": os.geteuid()}
         with native.registry.writer() as writer:
             writer.approve_source(
                 SourceApprovalRequest(
@@ -410,53 +421,154 @@ def _grok_audit(tmp_path):
                 )
             )
             state = ScopeState(writer, grok_reader=reader)
-            before = writer.view()
-            for phase in ("baseline", "unchanged", "changed", "sideband"):
-                if phase == "changed":
-                    parked.write_bytes(parked.read_bytes() + b"\n")
-                if phase == "sideband":
-                    witness_file.write_bytes(b"verified-origin-generation-2")
-                seen.clear()
+            before = witness_file.stat()
+            for phase in ("baseline", "replaced"):
+                if phase == "replaced":
+                    staged = witness_file.with_name("next-origin-revision")
+                    staged.write_bytes(b"verified-origin-generation-2")
+                    staged.replace(witness_file)
+                snapshots.clear()
+                origins.clear()
                 with writer._inventory_cycle(cache) as inventory:
-                    observing = True
-                    try:
-                        batch = state.read_source(
-                            source_id, locator, inventory=inventory
-                        )
-                    finally:
-                        observing = False
-                assert batch.observations and writer.view() == before
-                assert batch._locator.stream_ref == locator.stream_ref
-                assert (
-                    batch._locator._source.snapshot.identity
-                    == locator._source.snapshot.identity
-                )
-                assert batch._locator._source.path == locator._source.path
-                assert batch._locator._source.origin == locator._source.origin
-                assert batch._locator._source.root == locator._source.root
-                counts[f"{phase}-parked"] = seen.count(str(parked))
-                if phase == "unchanged":
-                    counts["selected-verifier-opens"] = seen.count(str(selected))
-                    counts["selected-native-opens"] = seen.count("updates.jsonl")
-
-            opaque = ScopeState(writer, grok_reader=GrokAdapter(verify_origin))
-            assert opaque.read_source(source_id, locator).observations
-            with (
-                writer._inventory_cycle(cache) as inventory,
-                pytest.raises(LedgerError),
-            ):
-                opaque.read_source(source_id, locator, inventory=inventory)
+                    batch = state.read_source(source_id, locator, inventory=inventory)
+                assert batch._locator._source.path == selected
+                counts[f"{phase}-snapshots"] = snapshots.copy()
+                counts[f"{phase}-origins"] = origins.copy()
+            counts["before-inode"] = before.st_ino
+            counts["after-inode"] = witness_file.stat().st_ino
+            counts["sideband-bytes"] = witness_file.read_bytes().decode()
         print(json.dumps(counts))
 
 
 def test_grok_inventory_audits_active_route_and_sideband_renewal(tmp_path):
     traces = _run_inventory_audit("grok", tmp_path)
-    assert traces["baseline-parked"] == 1
-    assert traces["unchanged-parked"] == 0
-    assert traces["changed-parked"] == 1
-    assert traces["sideband-parked"] == 1
-    assert traces["selected-verifier-opens"] == 1
-    assert traces["selected-native-opens"] == 1
+    assert traces["before-inode"] != traces["after-inode"]
+    assert traces["sideband-bytes"] == "verified-origin-generation-2"
+    root = tmp_path / "grok"
+    selected = root / SESSION / "updates.jsonl"
+    (parked,) = (path for path in root.glob("*/updates.jsonl") if path != selected)
+    usage = selected.with_name("usage.json")
+    selected_receipt = _descriptor_receipt(selected, selected.stat())
+    parked_receipt = _descriptor_receipt(parked, parked.stat())
+    usage_receipt = _descriptor_receipt(usage, usage.stat())
+    assert selected_receipt[1:] != parked_receipt[1:]
+    for phase in ("baseline", "replaced"):
+        assert sorted(traces[f"{phase}-snapshots"]) == sorted(
+            [selected_receipt, usage_receipt]
+        )
+        assert [row for row in traces[f"{phase}-origins"] if row[0] == str(parked)] == [
+            parked_receipt
+        ]
+
+
+def test_grok_inventory_routes_selected_stream_and_refreshes_fake_sideband(
+    grok_capture_policy, monkeypatch
+):
+    case = grok_capture_policy
+    case.write(case.rows, 2)
+    other, write_other = case.add_stream()
+    write_other(case.rows, 2)
+    root = case.root.path
+    source = case.locator()._source
+    selected, parked = source.path, other()._source.path
+    lease = case.writer.lease
+    root_identity = source.snapshot.identity[len(root.parts) - 1][:2]
+    lease.identities = (root_identity,)
+    stamp = 10_000_000_000
+    versions = {selected: stamp, parked: stamp}
+    generation = "first"
+    verified, opened = [], []
+
+    def verify(path):
+        verified.append(path)
+        origin = case.find_origin(path)
+        return replace(origin, checkout=None) if origin is not None else None
+
+    def witness(configuration):
+        return configuration.evidence.pseudonymize("sideband", generation)
+
+    def probe(path):
+        snapshot = grok_source._probe(path)
+        return source_scan._Snapshot(
+            snapshot.identity,
+            (stamp,) * (len(snapshot.identity) - 1),
+            SimpleNamespace(
+                st_size=snapshot.stat.st_size,
+                st_mtime_ns=versions[path],
+                st_ctime_ns=versions[path],
+                st_mode=stat.S_IFREG | 0o600,
+                st_nlink=1,
+            ),
+        )
+
+    def catalog(path, expected):
+        assert (path, expected) == (root, root_identity)
+        chain = source.snapshot.identity[: len(root.parts)]
+        return {
+            path: source_scan._DirectoryCatalog(
+                chain,
+                (expected, stamp, stamp),
+                {path: probe(path) for path in versions},
+            )
+        }
+
+    open_snapshot = grok_source._open_snapshot
+
+    def observe_open(path, **options):
+        if path.name == "updates.jsonl":
+            opened.append(path)
+        return open_snapshot(path, **options)
+
+    monkeypatch.setattr(source_scan, "_probe", probe)
+    monkeypatch.setattr(source_scan, "_complete_catalog", catalog)
+    monkeypatch.setattr(source_scan, "_revalidate_catalog", Mock())
+    monkeypatch.setattr(source_scan, "time_ns", lambda: stamp + 3_000_000_000)
+    monkeypatch.setattr(grok_source, "_open_snapshot", observe_open)
+    reader = GrokAdapter(verify, inventory_witness=witness)
+    scopes = ScopeState(case.writer, grok_reader=reader)
+    locator = next(
+        item for item in reader.discover(case.root) if item._source.path == selected
+    )
+    before = case.writer.view()
+    cache = _OriginCache()
+    for phase, expected in (
+        ("baseline", 1),
+        ("unchanged", 0),
+        ("changed", 1),
+        ("sideband", 1),
+    ):
+        if phase == "changed":
+            versions[parked] += 1
+        if phase == "sideband":
+            generation = "second"
+        verified.clear()
+        opened.clear()
+        with case.writer._inventory_cycle(cache) as inventory:
+            batch = scopes.read_source(case.source_id, locator, inventory=inventory)
+        current = batch._locator._source
+        assert batch.observations and case.writer.view() == before
+        assert batch._locator.stream_ref == locator.stream_ref
+        assert (
+            current.path,
+            current.snapshot.identity,
+            current.origin,
+            current.root,
+        ) == (
+            locator._source.path,
+            locator._source.snapshot.identity,
+            locator._source.origin,
+            locator._source.root,
+        )
+        assert verified.count(parked) == expected
+        if phase == "unchanged":
+            assert verified == [selected] and opened == [selected]
+    opaque = ScopeState(case.writer, grok_reader=GrokAdapter(verify))
+    assert opaque.read_source(case.source_id, locator).observations
+    with (
+        case.writer._inventory_cycle(cache) as inventory,
+        pytest.raises(LedgerError, match="Complete Grok metadata"),
+    ):
+        opaque.read_source(case.source_id, locator, inventory=inventory)
 
 
 @pytest.mark.parametrize(
@@ -546,11 +658,14 @@ def _assert_inventory_policy_refuses(request, monkeypatch, fault):
             assert fd == descriptor
             if fault == "denied":
                 raise PermissionError("injected inventory enumeration failure")
-            return nullcontext(iter(entries))
+            return nullcontext(TranscriptDirectoryEntry(entry) for entry in entries)
 
         monkeypatch.setattr(source_scan, "_complete_catalog", walk_catalog)
-        monkeypatch.setattr(source_scan.os, "scandir", scan_directory)
-        monkeypatch.setattr(source_scan.os, "fstat", lambda fd: root_info)
+        monkeypatch.setattr(
+            source_scan,
+            "_directory_filesystem",
+            SimpleNamespace(scan=scan_directory, descriptor_info=lambda fd: root_info),
+        )
         if fault == "limit":
             monkeypatch.setattr(source_scan, "_INVENTORY_MAX_ENTRIES", 1)
         opened = Mock(
@@ -700,50 +815,60 @@ def test_previously_cached_origin_reauthenticates_if_clock_is_racy_or_future(
         assert case.parked in case.opened
 
 
-def test_replaced_approved_root_never_reuses_a_warm_origin(siblings, monkeypatch):
-    native, selected, parked = siblings
-    root = parked.parent
-    nested = root / "nested"
-    nested.mkdir()
-    parked.rename(nested / parked.name)
-    retired = root.with_name("retired-source-root")
+def test_replaced_approved_root_never_reuses_a_warm_origin(request, monkeypatch):
+    native, parked, _ = _metadata_catalog(request, monkeypatch)
+    selected = next(
+        locator
+        for locator in native.adapter.discover(native.roots[LIVE])
+        if locator._source._path == native.paths[LIVE]
+    )
     cache = _OriginCache()
     with native.registry.writer() as writer:
-        marker = root / "membership-change"
-        before = source_scan._directory_witness(root.stat())
-        revalidate_catalog = source_scan._revalidate_catalog
-
-        with monkeypatch.context() as patch:
-
-            def revalidate_after_real_change(catalog):
-                patch.setattr(source_scan, "_revalidate_catalog", revalidate_catalog)
-                marker.touch()
-                revalidate_catalog(catalog)
-
-            patch.setattr(
-                source_scan, "_revalidate_catalog", revalidate_after_real_change
-            )
-            with writer._inventory_cycle(cache) as inventory:
-                for _ in range(2):
-                    with pytest.raises(BoundaryUnavailable, match="Complete metadata"):
-                        writer._current_candidate(
-                            writer.view(), LIVE, selected, inventory=inventory
-                        )
-        assert marker.exists()
-        assert source_scan._directory_witness(root.stat()) != before
-        assert not cache._entries
-
         with writer._inventory_cycle(cache) as inventory:
             writer._current_candidate(
                 writer.view(), LIVE, selected, inventory=inventory
             )
-        root.rename(retired)
-        copytree(retired, root)
+        assert any(path[0] == parked for path in cache._entries)
+        directory = monitor_registry._directory
+
+        def observe_replacement(path, **options):
+            observed = directory(path, **options)
+            if path == str(parked.parent):
+                return replace(observed, identity=(1, 9999))
+            return observed
+
+        native.files.identities[parked.parent] = (1, 9999)
+        monkeypatch.setattr(monitor_registry, "_directory", observe_replacement)
+        opened = Mock(side_effect=AssertionError("metadata read from a replaced root"))
+        monkeypatch.setattr(source_scan, "_open_snapshot", opened)
         with writer._inventory_cycle(cache) as inventory:
             with pytest.raises(LedgerError, match="identity changed"):
                 writer._current_candidate(
                     writer.view(), LIVE, selected, inventory=inventory
                 )
+        opened.assert_not_called()
+
+
+def test_native_inventory_rejects_raced_membership_and_replaced_inode(tmp_path):
+    root = tmp_path / "approved"
+    nested = root / "nested"
+    nested.mkdir(parents=True)
+    (nested / "transcript.jsonl").write_bytes(b"fixture\n")
+    original = root.stat()
+    pinned = (original.st_dev, original.st_ino)
+    catalog = source_scan._complete_catalog(root, pinned)
+    assert root in catalog and nested in catalog
+    source_scan._revalidate_catalog(catalog)
+
+    (root / "membership-change").touch()
+    with pytest.raises(_InventoryUnavailable, match="directory changed"):
+        source_scan._revalidate_catalog(catalog)
+    retired = root.with_name("retired-source-root")
+    root.rename(retired)
+    copytree(retired, root)
+    assert root.stat().st_ino != original.st_ino
+    with pytest.raises(_InventoryUnavailable, match="root changed"):
+        source_scan._complete_catalog(root, pinned)
 
 
 @pytest.mark.parametrize(
@@ -768,10 +893,14 @@ def test_superseded_directory_witness_holds_catalog_without_staging(
             with tree.scandir(fd) as entries:
                 yield entries
             if tree.descriptors[fd] == changed:
-                monkeypatch.setattr(source_scan.os, "scandir", tree.scandir)
+                monkeypatch.setattr(
+                    source_scan._directory_filesystem, "scan", tree.scandir
+                )
                 change_directory()
 
-        monkeypatch.setattr(source_scan.os, "scandir", change_after_scan)
+        monkeypatch.setattr(
+            source_scan._directory_filesystem, "scan", change_after_scan
+        )
     else:
 
         def revalidate(catalog):

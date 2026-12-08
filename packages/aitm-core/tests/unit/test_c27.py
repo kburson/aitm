@@ -435,3 +435,101 @@ def test_in_process_attempt_reconcile_obeys_transaction_preflight(monkeypatch):
     final = fold(persisted.splitlines(keepends=True), core_reducers())
     assert b'"outcome":"hold"' in persisted
     assert final.domains["lifecycle"].jit is None
+
+
+def test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort():
+    from aitm_core.cli.plan import _parse_arguments
+
+    arguments = (
+        "--story",
+        "866",
+        "--phase",
+        "plan",
+        "--hours",
+        "4",
+        "--size",
+        "M",
+        "--priority",
+        "P2",
+        "--source",
+        "story",
+        "--rationale",
+        "planning",
+        "--binding",
+        "active",
+        "--generation",
+        "1",
+        "--session",
+        "estimate",
+    )
+    assert _parse_arguments("estimate", arguments).basis == "clock"
+    assert (
+        _parse_arguments("estimate", (*arguments, "--basis", "effort")).basis
+        == "effort"
+    )
+    assert (
+        Estimate(phase="plan", agent_hours=4, size="M", priority="P2").basis == "effort"
+    )
+
+
+@pytest.mark.parametrize(
+    ("provisional", "closed", "message"),
+    [
+        (True, True, "active implementation clock"),
+        (False, False, "provisional attempt"),
+    ],
+)
+def test_attempt_reconciliation_refuses_anything_except_active_provisional_attempts(
+    provisional, closed, message
+):
+    started = AttemptStarted(
+        attempt="a1",
+        generation=1,
+        plan_generation=None,
+        source=None,
+        binding=None,
+        allowance_millis=10_000,
+        provisional=provisional,
+    )
+    clock = ClockChanged.model_validate(
+        {
+            "attempt": "a1",
+            "generation": 1,
+            "cause_event_id": "event-1",
+            "from": None,
+            "to": "active",
+            "observed_at": datetime(2026, 11, 28, tzinfo=UTC),
+            "used_millis": 0,
+        }
+    )
+    record = AttemptRecord(
+        started=started,
+        generation=1,
+        binding=None,
+        allowance_millis=10_000,
+        closed=closed,
+        clocks=(clock,),
+    )
+    with pytest.raises(ValueError, match=message):
+        attach_attempt_evidence(
+            record,
+            attempt="a1",
+            generation=1,
+            plan_generation=2,
+            source=SOURCE,
+            binding="b",
+        )
+    assert record.reconciliation is None
+
+
+def test_refine_rejects_estimates_over_the_leaf_limit_even_with_accepted_design():
+    estimate = Estimate(phase="refine", agent_hours=4.01, size="M", priority="P0")
+    with pytest.raises(ValueError, match="four agent-hours"):
+        observe_estimate(
+            {},
+            estimate,
+            kind="story",
+            design_accepted=True,
+            source="plan",
+            rationale="quoted",
+        )

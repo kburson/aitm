@@ -14,3 +14,12 @@ verifier. It omits unrelated response fields. Each endpoint exercised by the
 paginated transport has a list of page documents. The pinned public trusted
 root is used only for offline fixture verification. Production resolves
 trusted roots independently through the pinned GitHub CLI.
+
+`verified-claims.json` retains the certificate claims, statement subject and
+timestamps consumed from the pinned GitHub CLI 2.97.0 verification of the
+PR #108 fixture. Verifier policy tests inject those facts through the
+attestation fake. The native contract verifies the signed PR #107 archive
+with the public trusted root, checks the returned repository and run claims,
+and rejects one modified subject with the same bundle. The PR #108 replay
+checks canonical evidence selection and exact byte forwarding with fake
+attestation results.

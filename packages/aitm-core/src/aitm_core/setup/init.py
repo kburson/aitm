@@ -3,7 +3,6 @@
 from dataclasses import dataclass, replace
 from json import dumps
 from json import loads as json_loads
-from os import fsdecode
 from pathlib import Path
 from textwrap import dedent
 from tomllib import loads
@@ -59,6 +58,9 @@ from aitm_core.store.gate import (
 )
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
+from aitm_core.store.refs import GitRefAdapter, RefUpdate
+from aitm_core.store.remote import GitRemoteAdapter
+from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.validation import validate_history
 
 if TYPE_CHECKING:
@@ -178,12 +180,8 @@ def _allocate(
     operation_id = uuid4().hex
     store_uuid = str(uuid4())
     identity = f"aitm:{store_uuid}"
-    empty_tree = repo._git("mktree", data=b"").decode("ascii").strip()
-    genesis = (
-        repo._git("commit-tree", empty_tree, "-m", "aitm-planning-root: v1")
-        .decode("ascii")
-        .strip()
-    )
+    root = repo.create_empty_root("aitm-planning-root: v1")
+    genesis = root.revision
     anchor = StoreAnchor(
         store_uuid=store_uuid,
         code_default_ref=code_ref,
@@ -228,7 +226,7 @@ def _allocate(
     load_profile(
         PolicySnapshot(
             genesis,
-            empty_tree,
+            root.tree,
             CommittedFile(CONFIG_PATH, config.encode()),
             CommittedFile(WORKFLOW_PATH, request.workflow.encode()),
             settings,
@@ -309,12 +307,8 @@ def prepare_init(
         _check_history(repo, proposal, candidate)
         if previous is None:
             gate.assert_excluded()
-            repo._git(
-                "update-ref",
-                "--no-deref",
-                target,
-                proposal.initial_tip,
-                "0" * repo.oid_length,
+            GitRefAdapter(repo).apply_transaction(
+                (RefUpdate(RefIdentity(target), proposal.initial_tip, None),)
             )
     return proposal
 
@@ -345,9 +339,7 @@ def _check_history(repo: Repository, proposal: BootstrapProposal, tip: str) -> N
     report = validate_history(proposal.anchor, tip, repository=repo)
     if (
         report.outcome != LocalOutcome.COMPLETED
-        or repo._run(
-            "merge-base", "--is-ancestor", proposal.initial_tip, tip
-        ).returncode
+        or repo.is_ancestor(proposal.initial_tip, tip) is not True
     ):
         raise ValueError(
             report.reason or "Planning history differs from the retained bootstrap."
@@ -437,10 +429,10 @@ def _record_installation(
     installation: Installation, revision: str, *, replace_existing: bool = False
 ) -> None:
     state = state_directory(installation.repository)
-    state.mkdir(mode=0o700, exist_ok=True)
+    STATE_FILESYSTEM.ensure_directory(state, mode=0o700)
     descriptor = state / "installation.json"
     anchor_file = state / "store-anchor.json"
-    if descriptor.exists() and not replace_existing:
+    if STATE_FILESYSTEM.exists(descriptor) and not replace_existing:
         active, _accepted = _active_installation(installation.repository)
         if (
             active.routing != installation.routing
@@ -475,7 +467,7 @@ def _record_installation(
 
 def _active_installation(repository: Repository) -> tuple[Installation, str]:
     descriptor = state_directory(repository) / "installation.json"
-    saved = json_loads(descriptor.read_bytes())
+    saved = json_loads(STATE_FILESYSTEM.read(descriptor))
     if (
         not isinstance(saved, dict)
         or "anchor" not in saved
@@ -538,16 +530,21 @@ def _init_provider_ports(
     ports: ServicePorts, providers: ProviderConfig, registry: "Registry"
 ) -> tuple[ServicePorts, dict[str, str]]:
     unavailable: dict[str, str] = {}
-    for slot, name, builtin, factory in (
-        ("init_provider", providers.backlog, "local", "backlog_factory"),
-        ("init_git_host", providers.githost, "none", "githost_factory"),
+    for slot, name, builtin in (
+        ("init_provider", providers.backlog, "local"),
+        ("init_git_host", providers.githost, "none"),
     ):
         if getattr(ports, slot) is not None or name == builtin:
             continue
-        selected = registry.extension_status(name)
-        build = getattr(selected.registration, factory, None)
+        if slot == "init_git_host":
+            host = registry.git_host_factory(name)
+            build = host.registration
+            reason = host.reason or "no registered githost_factory"
+        else:
+            selected = registry.extension_status(name)
+            build = getattr(selected.registration, "backlog_factory", None)
+            reason = selected.reason or "no registered backlog_factory"
         if build is None:
-            reason = selected.reason or f"no registered {factory}"
             unavailable[slot] = f"Required provider {name} is unavailable: {reason}."
             continue
         try:
@@ -652,17 +649,7 @@ def _bootstrap_publish(
             if cached is not None and cached.valid_tip is not None:
                 return "A previously verified planning branch disappeared. Resolve continuity before publishing."
             # A branch-creation lease cannot overwrite an existing remote history.
-            endpoint = fsdecode(
-                repo._git("remote", "get-url", "--", remote).rstrip(b"\n")
-            )
-            repo._run(
-                "push",
-                "--porcelain",
-                f"--force-with-lease={repo.ref}:",
-                "--",
-                endpoint,
-                f"{proposal.initial_tip}:{repo.ref}",
-            )
+            GitRemoteAdapter(repo).push_with_lease(remote, proposal.initial_tip, None)
         else:
             _check_history(repo, proposal, tip)
     finally:
@@ -689,7 +676,7 @@ def resume_init(
                 _assert_original_missing(repo, basis.anchor)
                 if revision == basis.revision:
                     stage = state_directory(repo) / "replacement"
-                    stage.mkdir(exist_ok=True)
+                    STATE_FILESYSTEM.ensure_directory(stage)
                     prepare_file(stage / CONFIG_PATH, proposal.config.encode())
                     prepare_file(stage / WORKFLOW_PATH, proposal.workflow.encode())
                     return _pending(

@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from json import dumps
 from pathlib import Path
@@ -122,45 +123,73 @@ def macos_profile(
     )
 
 
-def probe_macos(helper: Path = SANDBOX) -> ContainmentCapability:
-    label = "macOS sandbox-exec"
-    if sys.platform != "darwin":
-        return ContainmentCapability(None, f"{label} requires an actual macOS host.")
-    if not os.access(helper, os.X_OK):
-        return ContainmentCapability(None, f"{label} is missing or not executable.")
-    try:
-        with TemporaryDirectory(prefix="aitm-macos-probe-") as directory:
-            base = Path(directory).resolve()
-            output = base / "output"
-            output.mkdir()
-            external = base / "private.txt"
-            external.write_text("outside the permitted roots")
-            python = Path(sys.executable).resolve(strict=True)
-            library = Path(sys.base_prefix).resolve(strict=True)
-            proof = output / "proof"
-            profile = macos_profile((library,), output, (python,))
-            outcome = subprocess.run(
-                (helper, "-p", profile, python, "-B", "-c", PROBE, proof, external),
-                cwd=output,
-                env={"PATH": os.defpath, "HOME": str(output), "TMPDIR": str(output)},
-                capture_output=True,
-                timeout=10,
-                check=False,
-            )
-            if outcome.returncode == 0 and proof.read_text() == "sandbox-active":
-                return ContainmentCapability("contained", f"{label} qualified.")
-            return ContainmentCapability(
-                None, f"{label} probe failed (exit {outcome.returncode})."
-            )
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        return ContainmentCapability(
-            None, f"{label} probe unavailable: {type(error).__name__}."
+class MacOSLane:
+    def __init__(
+        self,
+        helper: Path = SANDBOX,
+        *,
+        capability_probe: Callable[[Path], ContainmentCapability] | None = None,
+    ):
+        if not helper.is_absolute():
+            raise ValueError("macOS containment needs an absolute sandbox helper.")
+        self._helper = helper
+        self._probe = (
+            self._native_probe if capability_probe is None else capability_probe
         )
 
-
-class MacOSLane:
     def probe(self) -> ContainmentCapability:
-        return probe_macos()
+        return self._probe(self._helper)
+
+    def _native_probe(self, helper: Path) -> ContainmentCapability:
+        label = "macOS sandbox-exec"
+        if sys.platform != "darwin":
+            return ContainmentCapability(
+                None, f"{label} requires an actual macOS host."
+            )
+        if not os.access(helper, os.X_OK):
+            return ContainmentCapability(None, f"{label} is missing or not executable.")
+        try:
+            with TemporaryDirectory(prefix="aitm-macos-probe-") as directory:
+                base = Path(directory).resolve()
+                output = base / "output"
+                output.mkdir()
+                external = base / "private.txt"
+                external.write_text("outside the permitted roots")
+                python = Path(sys.executable).resolve(strict=True)
+                library = Path(sys.base_prefix).resolve(strict=True)
+                proof = output / "proof"
+                profile = macos_profile((library,), output, (python,))
+                outcome = subprocess.run(
+                    (helper, "-p", profile, python, "-B", "-c", PROBE, proof, external),
+                    cwd=output,
+                    env={
+                        "PATH": os.defpath,
+                        "HOME": str(output),
+                        "TMPDIR": str(output),
+                    },
+                    capture_output=True,
+                    timeout=10,
+                    check=False,
+                )
+                if outcome.returncode == 0 and proof.read_text() == "sandbox-active":
+                    return ContainmentCapability("contained", f"{label} qualified.")
+                return ContainmentCapability(
+                    None, f"{label} probe failed (exit {outcome.returncode})."
+                )
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            return ContainmentCapability(
+                None, f"{label} probe unavailable: {type(error).__name__}."
+            )
+
+    def contain(
+        self,
+        launch: ProcessLaunch,
+        read_roots: tuple[Path, ...],
+        scratch: Path,
+        tools: tuple[Path, ...],
+    ) -> ProcessLaunch:
+        profile = macos_profile(read_roots, scratch, tools)
+        return replace(launch, argv=(str(self._helper), "-p", profile, *launch.argv))
 
     def command(self, resources: LaunchResources) -> ProcessLaunch:
         scratch = resources.scratch.resolve(strict=True)
@@ -169,7 +198,8 @@ class MacOSLane:
         tools = runtime.receipt.identity.tools
         python = Path(tools.python).resolve(strict=True)
         installer = Path(tools.installer).resolve(strict=True)
-        profile = macos_profile(
+        return self.contain(
+            launch,
             (
                 launch.cwd.resolve(strict=True),
                 runtime.directory.resolve(strict=True),
@@ -178,7 +208,10 @@ class MacOSLane:
             scratch,
             (python, installer),
         )
-        return replace(launch, argv=(str(SANDBOX), "-p", profile, *launch.argv))
+
+
+def probe_macos(helper: Path = SANDBOX) -> ContainmentCapability:
+    return MacOSLane(helper).probe()
 
 
 def adapter() -> MacOSLane:

@@ -7,7 +7,7 @@ import os
 import stat
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -37,9 +37,9 @@ from ..types import (
     UsageObservation,
     normalize_client_version,
 )
+from .transcript_directory import transcript_directory as _directory_filesystem
+from .transcript_snapshot import transcript_snapshot as _snapshot_filesystem
 
-_DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-_FILE_FLAGS = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
 _SUPPORTED_CLIENTS = {
     Provider.CODEX: ClientVersion.CODEX_0_167_0_ALPHA_3_2,
     Provider.CLAUDE: ClientVersion.CLAUDE_2_1_318,
@@ -421,25 +421,28 @@ def _directory(
 ) -> Iterator[tuple[int, tuple[_FileID, ...], tuple[int, ...]]]:
     if not path.is_absolute() or ".." in path.parts:
         raise _ChangedSource
-    fd = os.open(path.anchor, _DIRECTORY_FLAGS)
+    fd = _directory_filesystem.open_anchor(path.anchor)
     try:
-        info = os.fstat(fd)
+        info = _directory_filesystem.descriptor_info(fd)
         chain = [_file_id(info)]
         ctimes = [info.st_ctime_ns]
         for name in path.parts[1:]:
-            child = os.open(name, _DIRECTORY_FLAGS, dir_fd=fd)
-            os.close(fd)
-            fd = child
-            info = os.fstat(fd)
+            parent = fd
+            fd = _directory_filesystem.open_child(parent, name)
+            _directory_filesystem.close(parent)
+            info = _directory_filesystem.descriptor_info(fd)
             chain.append(_file_id(info))
             ctimes.append(info.st_ctime_ns)
         yield fd, tuple(chain), tuple(ctimes)
     finally:
-        os.close(fd)
+        _directory_filesystem.close(fd)
 
 
 def _regular_info(directory: int, name: str) -> os.stat_result:
-    info = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    return _single_regular_file(_directory_filesystem.entry_info(directory, name))
+
+
+def _single_regular_file(info: os.stat_result) -> os.stat_result:
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         raise _ChangedSource
     return info
@@ -462,14 +465,16 @@ def _reprobe(path: Path) -> _Snapshot:
 def _open_snapshot(
     path: Path, *, identity_prefix: tuple[_FileID, ...]
 ) -> Iterator[tuple[BinaryIO, _Snapshot]]:
-    with _directory(path.parent) as (directory, chain, ctimes):
-        info = _regular_info(directory, path.name)
-        identity = (*chain, _file_id(info))
-        if identity[: len(identity_prefix)] != identity_prefix:
-            raise _ChangedSource
-        fd = os.open(path.name, _FILE_FLAGS, dir_fd=directory)
-    with os.fdopen(fd, "rb") as stream:
-        opened = os.fstat(stream.fileno())
+    with ExitStack() as stream_scope:
+        with _directory(path.parent) as (directory, chain, ctimes):
+            info = _regular_info(directory, path.name)
+            identity = (*chain, _file_id(info))
+            if identity[: len(identity_prefix)] != identity_prefix:
+                raise _ChangedSource
+            stream = stream_scope.enter_context(
+                _snapshot_filesystem.open_file(directory, path.name)
+            )
+        opened = _snapshot_filesystem.descriptor_info(stream)
         snapshot = _Snapshot(identity, ctimes, opened)
         if (
             not stat.S_ISREG(opened.st_mode)
@@ -482,18 +487,16 @@ def _open_snapshot(
 
 
 def _transcripts(directory: int, path: Path) -> Iterator[Path]:
-    with os.scandir(directory) as entries:
+    with _directory_filesystem.scan(directory) as entries:
         for entry in sorted(entries, key=lambda item: item.name):
             try:
-                if entry.is_dir(follow_symlinks=False):
-                    child = os.open(entry.name, _DIRECTORY_FLAGS, dir_fd=directory)
+                if entry.is_directory():
+                    child = _directory_filesystem.open_child(directory, entry.name)
                     try:
                         yield from _transcripts(child, path / entry.name)
                     finally:
-                        os.close(child)
-                elif entry.name.endswith(".jsonl") and entry.is_file(
-                    follow_symlinks=False
-                ):
+                        _directory_filesystem.close(child)
+                elif entry.name.endswith(".jsonl") and entry.is_file():
                     yield path / entry.name
             except OSError:
                 continue
@@ -535,22 +538,25 @@ def _capture_locator_presence(
     with _directory(root) as (root_fd, root_chain, root_ctimes):
         if root_identity is not None and root_chain[-1][:2] != root_identity:
             raise _ChangedSource
-        pending = [(root, _directory_witness(os.fstat(root_fd)))]
+        pending = [
+            (root, _directory_witness(_directory_filesystem.descriptor_info(root_fd)))
+        ]
         while pending:
             path, expected = pending.pop()
             with _directory(path) as (fd, chain, _):
                 if (
                     chain[: len(root_chain)] != root_chain
-                    or _directory_witness(os.fstat(fd)) != expected
+                    or _directory_witness(_directory_filesystem.descriptor_info(fd))
+                    != expected
                 ):
                     raise _ChangedSource
                 directories[path] = expected
-                with os.scandir(fd) as entries:
+                with _directory_filesystem.scan(fd) as entries:
                     for entry in sorted(
                         entries, key=lambda item: item.name, reverse=True
                     ):
                         child = path / entry.name
-                        info = entry.stat(follow_symlinks=False)
+                        info = entry.info()
                         if stat.S_ISDIR(info.st_mode):
                             pending.append((child, _directory_witness(info)))
                         if _locator_reference(evidence, child) == locator_ref:
@@ -567,7 +573,7 @@ def _capture_locator_presence(
         if locator is not None:
             path, original = locator
             with _directory(path.parent) as (parent, chain, _):
-                current = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+                current = _directory_filesystem.entry_info(parent, path.name)
                 if (
                     chain[: len(root_chain)] != root_chain
                     or _file_id(current) != _file_id(original)
@@ -608,7 +614,8 @@ def _capture_locator_presence(
                 if (
                     chain[: len(root_chain)] != root_chain
                     or ctimes[: len(root_ctimes)] != root_ctimes
-                    or _directory_witness(os.fstat(fd)) != expected
+                    or _directory_witness(_directory_filesystem.descriptor_info(fd))
+                    != expected
                 ):
                     raise _ChangedSource
     return _CaptureLocatorPresence(
@@ -993,23 +1000,23 @@ def _complete_catalog(
             or len(os.fsencode(directory)) > _INVENTORY_MAX_PATH_BYTES
         ):
             raise _InventoryUnavailable("Metadata inventory directory limit exceeded")
-        before = _directory_witness(os.fstat(fd))
+        before = _directory_witness(_directory_filesystem.descriptor_info(fd))
         files: dict[Path, _Snapshot] = {}
         catalog[directory] = _DirectoryCatalog(chain, before, files)
-        with os.scandir(fd) as contents:
+        with _directory_filesystem.scan(fd) as contents:
             for entry in contents:
                 entries += 1
                 if entries > _INVENTORY_MAX_ENTRIES:
                     raise _InventoryUnavailable(
                         "Metadata inventory entry limit exceeded"
                     )
-                info = entry.stat(follow_symlinks=False)
+                info = entry.info()
                 item = directory / entry.name
                 identity = _file_id(info)
                 if stat.S_ISDIR(info.st_mode):
-                    child = os.open(entry.name, _DIRECTORY_FLAGS, dir_fd=fd)
+                    child = _directory_filesystem.open_child(fd, entry.name)
                     try:
-                        opened = os.fstat(child)
+                        opened = _directory_filesystem.descriptor_info(child)
                         if _file_id(opened) != identity or identity in chain:
                             raise _InventoryUnavailable(
                                 "Metadata inventory directory changed"
@@ -1022,7 +1029,7 @@ def _complete_catalog(
                             depth + 1,
                         )
                     finally:
-                        os.close(child)
+                        _directory_filesystem.close(child)
                 elif entry.name.endswith(".jsonl"):
                     if (
                         not stat.S_ISREG(info.st_mode)
@@ -1035,7 +1042,7 @@ def _complete_catalog(
                         )
                     seen.add(identity)
                     files[item] = _Snapshot((*chain, identity), ctimes, info)
-        if _directory_witness(os.fstat(fd)) != before:
+        if _directory_witness(_directory_filesystem.descriptor_info(fd)) != before:
             raise _InventoryUnavailable("Metadata inventory directory changed")
 
     with _directory(path) as (fd, chain, ctimes):
@@ -1050,17 +1057,23 @@ def _revalidate_catalog(catalog: dict[Path, _DirectoryCatalog]) -> None:
         with _directory(path) as (fd, chain, ctimes):
             if (
                 chain != directory.chain
-                or _directory_witness(os.fstat(fd)) != directory.witness
+                or _directory_witness(_directory_filesystem.descriptor_info(fd))
+                != directory.witness
             ):
                 raise _InventoryUnavailable("Metadata inventory directory changed")
             for item, expected in directory.files.items():
-                info = _regular_info(fd, item.name)
+                info = _single_regular_file(
+                    _directory_filesystem.entry_info(fd, item.name)
+                )
                 observed = _Snapshot((*chain, _file_id(info)), ctimes, info)
                 if _fingerprint(observed, directories=True) != _fingerprint(
                     expected, directories=True
                 ):
                     raise _InventoryUnavailable("Metadata inventory file changed")
-            if _directory_witness(os.fstat(fd)) != directory.witness:
+            if (
+                _directory_witness(_directory_filesystem.descriptor_info(fd))
+                != directory.witness
+            ):
                 raise _InventoryUnavailable("Metadata inventory directory changed")
 
 
@@ -1503,7 +1516,9 @@ def _lines(
 def _prefix_chunks(stream: BinaryIO, size: int, *, offset: int = 0) -> Iterator[bytes]:
     while offset < size:
         # Read the descriptor directly so a buffered seek cannot reuse stale bytes.
-        raw = os.pread(stream.fileno(), min(_READ_CHUNK, size - offset), offset)
+        raw = _snapshot_filesystem.read_at(
+            stream, min(_READ_CHUNK, size - offset), offset
+        )
         if not raw:
             raise _ChangedSource
         yield raw
@@ -1528,7 +1543,7 @@ def _verify_snapshot(
     complete_size: int,
     prefix: str,
 ) -> None:
-    after = os.fstat(stream.fileno())
+    after = _snapshot_filesystem.descriptor_info(stream)
     if (
         _file_id(after) != snapshot.identity[-1]
         or after.st_nlink != 1

@@ -1,0 +1,39 @@
+[
+  {
+    "verificationResult": {
+      "signature": {
+        "certificate": {
+          "buildConfigDigest": "0ab2aebd8e4ab78d93a1f010f84c5e811d714733",
+          "buildConfigURI": "https://github.com/kburson/aitm/.github/workflows/ci.yml@refs/pull/108/merge",
+          "buildSignerDigest": "0ab2aebd8e4ab78d93a1f010f84c5e811d714733",
+          "buildSignerURI": "https://github.com/kburson/aitm/.github/workflows/ci.yml@refs/pull/108/merge",
+          "buildTrigger": "pull_request",
+          "issuer": "https://token.actions.githubusercontent.com",
+          "runInvocationURI": "https://github.com/kburson/aitm/actions/runs/42821747864/attempts/1",
+          "runnerEnvironment": "github-hosted",
+          "sourceRepositoryDigest": "0ab2aebd8e4ab78d93a1f010f84c5e811d714733",
+          "sourceRepositoryIdentifier": "1450406435",
+          "sourceRepositoryRef": "refs/pull/108/merge",
+          "sourceRepositoryURI": "https://github.com/kburson/aitm",
+          "sourceRepositoryVisibilityAtSigning": "public"
+        }
+      },
+      "statement": {
+        "predicateType": "https://slsa.dev/provenance/v1",
+        "subject": [
+          {
+            "digest": {
+              "sha256": "db369fb55fff4a58a546f3e1ab7e2b3d54ac611d30d75e127abdf98e63af90de"
+            },
+            "name": "candidate.json"
+          }
+        ]
+      },
+      "verifiedTimestamps": [
+        {
+          "timestamp": "2026-11-10T07:11:06-06:00"
+        }
+      ]
+    }
+  }
+]

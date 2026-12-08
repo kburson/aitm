@@ -1,11 +1,11 @@
 import json
 import re
-import subprocess
-import sys
 import tempfile
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import test_evidence as fixture
 
@@ -137,21 +137,6 @@ class RendererFixture(unittest.TestCase):
         )
         return self.view
 
-    def run_cli(self, source, output):
-        return subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "tools.story_dashboard.render",
-                "--snapshot",
-                str(source),
-                "--output",
-                str(output),
-            ],
-            capture_output=True,
-            text=True,
-        )
-
     def test_offline_render_and_escaped_evidence(self):
         view = self.adversarial()
         html = render.render(view)
@@ -235,42 +220,60 @@ class RendererFixture(unittest.TestCase):
 
     def test_cli_rejects_output_aliases_and_preserves_input_and_prior_output(self):
         source = self.out / "snapshot.json"
-        payload = fixture.raw(self.view)
-        source.write_bytes(payload)
         safe = self.out / "dashboard.html"
-        result = self.run_cli(source, safe)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        baseline = safe.read_bytes()
-        alias = self.out / "input-alias.html"
-        alias.symlink_to(source)
-        repo_alias = self.out / "worktree-alias"
-        repo_alias.symlink_to(self.git.repo, target_is_directory=True)
+        protected = self.out / "input-alias.html"
         inside = self.git.repo / "protected.html"
-        inside.write_bytes(b"preserve")
-        file_alias = self.out / "tracked-target.html"
-        file_alias.symlink_to(inside)
-        for output in (source, alias, inside, repo_alias / "new.html", file_alias):
-            with self.subTest(output=output):
-                result = self.run_cli(source, output)
-                self.assertEqual(result.returncode, 2, result.stderr)
-                self.assertEqual(source.read_bytes(), payload)
-                self.assertEqual(inside.read_bytes(), b"preserve")
-                self.assertFalse((self.git.repo / "new.html").exists())
-        for invalid in (
-            self.view | {"schema": "aitm.story-dashboard/v2"},
-            self.view | {"repository": "elsewhere/aitm"},
-            self.view | {"planning": self.view["planning"] | {"commit": "HEAD"}},
-            self.view | {"stories": [self.view["stories"][0] | {"id": True}]},
-            self.view | {"stories": [self.view["stories"][0] | {"descendants": [999]}]},
-        ):
-            source.write_bytes(fixture.raw(invalid))
-            result = self.run_cli(source, safe)
-            self.assertEqual(result.returncode, 2, result.stderr)
-            self.assertEqual(safe.read_bytes(), baseline)
-        source.write_bytes(b'{"schema":"first","schema":"second"}')
-        result = self.run_cli(source, safe)
-        self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertEqual(safe.read_bytes(), baseline)
+        published = {}
+        raw = {"snapshot": fixture.raw(self.view).decode()}
+
+        def paths(input_path, output_path, authorize):
+            self.assertEqual(input_path, source)
+            if output_path in {source, protected, inside}:
+                raise ValueError("output path refused")
+            return input_path, output_path
+
+        template = render._TEMPLATE.read_text(encoding="utf-8")
+
+        def read(path):
+            return raw["snapshot"] if path == source else template
+
+        def publish(directory, artifacts, authorize):
+            for name, data in artifacts.items():
+                published[directory / name] = data
+
+        def run(output):
+            return render.main(["--snapshot", str(source), "--output", str(output)])
+
+        fs = SimpleNamespace(render_paths=paths, load_utf8=read, publish=publish)
+        with patch.object(render, "_FILESYSTEM", fs):
+            self.assertEqual(run(safe), 0)
+            baseline = published.copy()
+            for output in (source, protected, inside):
+                with (
+                    self.subTest(output=output),
+                    self.assertRaises(SystemExit) as error,
+                ):
+                    run(output)
+                self.assertEqual(error.exception.code, 2)
+                self.assertEqual(published, baseline)
+            for invalid in (
+                self.view | {"schema": "aitm.story-dashboard/v2"},
+                self.view | {"repository": "elsewhere/aitm"},
+                self.view | {"planning": self.view["planning"] | {"commit": "HEAD"}},
+                self.view | {"stories": [self.view["stories"][0] | {"id": True}]},
+                self.view
+                | {"stories": [self.view["stories"][0] | {"descendants": [999]}]},
+            ):
+                raw["snapshot"] = fixture.raw(invalid).decode()
+                with self.assertRaises(SystemExit) as error:
+                    run(safe)
+                self.assertEqual(error.exception.code, 2)
+                self.assertEqual(published, baseline)
+            raw["snapshot"] = '{"schema":"first","schema":"second"}'
+            with self.assertRaises(SystemExit) as error:
+                run(safe)
+            self.assertEqual(error.exception.code, 2)
+            self.assertEqual(published, baseline)
 
     def test_invalid_used_fields_fail_before_generating_html(self):
         cases = {}

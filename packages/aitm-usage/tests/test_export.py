@@ -668,7 +668,11 @@ def test_refuses_unsafe_or_different_destination(
         assert parent.stat() == target.lstat()
         before = dict(metadata.entries)
         open_parent = Mock(side_effect=AssertionError("Linked export ancestor opened"))
-        monkeypatch.setattr(export, "os", SimpleNamespace(open=open_parent))
+        monkeypatch.setattr(
+            export,
+            "_filesystem",
+            Mock(wraps=store._filesystem, open_directory=open_parent),
+        )
         with pytest.raises(ExportError, match="Invalid export snapshot or destination"):
             export_as_of(
                 LedgerView(PROJECT, 0, (), ()), reference_rates, parent / "child"
@@ -690,14 +694,12 @@ def test_refuses_unsafe_or_different_destination(
         stage = Mock(side_effect=AssertionError("Linked destination reached staging"))
         monkeypatch.setattr(
             export,
-            "os",
-            SimpleNamespace(
-                O_RDONLY=os.O_RDONLY,
-                O_DIRECTORY=os.O_DIRECTORY,
-                O_NOFOLLOW=os.O_NOFOLLOW,
-                open=open_parent,
-                fstat=lambda fd: parent_info,
-                stat=lambda name, *, dir_fd, follow_symlinks: destination.lstat(),
+            "_filesystem",
+            Mock(
+                wraps=store._filesystem,
+                open_directory=open_parent,
+                descriptor_info=lambda fd: parent_info,
+                entry_info=lambda directory, name: destination.lstat(),
                 close=close_parent,
             ),
         )
@@ -752,35 +754,32 @@ def _assert_observed_destination_conflict(monkeypatch, card, *, competing=False)
     monkeypatch.setattr(export, "_new_private_child", stage)
     monkeypatch.setattr(
         export,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_DIRECTORY=os.O_DIRECTORY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_parent,
-            fstat=lambda fd: SimpleNamespace(st_dev=1, st_ino=2),
-            stat=stat_destination,
-            listdir=lambda fd: tuple(contents),
-            fsync=sync,
-            unlink=remove,
+        "_filesystem",
+        Mock(
+            wraps=export._filesystem,
+            sync=sync,
+            open_directory=open_parent,
+            descriptor_info=lambda fd: SimpleNamespace(st_dev=1, st_ino=2),
+            entry_info=stat_destination,
+            list_entries=lambda fd: tuple(contents),
+            unlink_entry_at=remove,
             close=Mock(),
         ),
     )
+    pin.filesystem = export._filesystem
     with pytest.raises(export.ExportError, match="Conflicting export destination"):
         export.export_as_of(LedgerView(PROJECT, 0, (), ()), card, destination)
-    open_parent.assert_called_once_with(
-        destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    open_parent.assert_called_once_with(destination.parent)
+    stat_destination.assert_called_once_with(9, destination.name)
+    export._pin_directory.assert_called_once_with(
+        destination, filesystem=export._filesystem
     )
-    stat_destination.assert_called_once_with(
-        destination.name, dir_fd=9, follow_symlinks=False
-    )
-    export._pin_directory.assert_called_once_with(destination)
     if competing:
         publish.assert_called_once_with(15, "snapshot", 9, destination.name)
         assert stage.call_count == 2
         assert remove.call_args_list == [
-            call("usage.jsonl", dir_fd=16),
-            call("manifest.json", dir_fd=16),
+            call(16, "usage.jsonl"),
+            call(16, "manifest.json"),
         ]
     else:
         stage.assert_not_called()
@@ -797,7 +796,8 @@ def _observe_competing_publication(
     staged = SimpleNamespace(fd=16, identities=(*container.identities, (1, 5)))
 
     @contextmanager
-    def stage(parent_fd, path, identities):
+    def stage(parent_fd, path, identities, *, filesystem):
+        assert filesystem is export._filesystem
         if parent_fd == 9:
             assert path.parent == destination.parent and path.name.startswith(
                 ".export-"
@@ -824,13 +824,15 @@ def _observe_competing_publication(
         contents["unrelated"] = CANARY.encode()
         return False
 
-    def unlink(name, *, dir_fd):
-        assert dir_fd == staged.fd and name not in contents
+    def unlink(directory, name):
+        assert directory == staged.fd and name not in contents
         del written[name]
 
     publish = Mock(side_effect=compete)
     monkeypatch.setattr(export, "_write_snapshot", write)
-    monkeypatch.setattr(export, "publish_noreplace", publish)
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, publish_noreplace=publish)
+    )
     return Mock(side_effect=stage), Mock(side_effect=unlink), publish
 
 
@@ -851,7 +853,7 @@ def test_competing_destination_keeps_complete_atomic_visibility(
 
     destination = tmp_path / "destination"
     parent = tmp_path.stat()
-    real_publish = export.publish_noreplace
+    real_publish = export._filesystem.publish_noreplace
     real_fsync = os.fsync
     parent_syncs = []
 
@@ -884,7 +886,9 @@ def test_competing_destination_keeps_complete_atomic_visibility(
             parent_syncs.append(fd)
         real_fsync(fd)
 
-    monkeypatch.setattr(export, "publish_noreplace", race)
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, publish_noreplace=race)
+    )
     monkeypatch.setattr(os, "fsync", fsync)
     view = project.as_of()
     card = load_rate_card()
@@ -906,7 +910,7 @@ def test_replacing_outer_stage_during_rename_cannot_publish_substitute(
     receipt = export_as_of(view, card, reference)
     destination = tmp_path / "destination"
     displaced = tmp_path / "displaced-stage"
-    real_publish = export.publish_noreplace
+    real_publish = export._filesystem.publish_noreplace
 
     def race(src_fd, source, dst_fd, target):
         (outer,) = tmp_path.glob(".export-*")
@@ -915,7 +919,9 @@ def test_replacing_outer_stage_during_rename_cannot_publish_substitute(
         (outer / "competitor").write_text(CANARY)
         return real_publish(src_fd, source, dst_fd, target)
 
-    monkeypatch.setattr(export, "publish_noreplace", race)
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, publish_noreplace=race)
+    )
     try:
         result = export_as_of(view, card, destination)
     except export.ExportError:
@@ -1040,6 +1046,88 @@ def test_receiver_rejects_non_string_datetime_and_draft_uuid(
     )
 
 
+def test_snapshot_replay_checks_exact_bytes_and_identity_through_selected_filesystem(
+    monkeypatch,
+):
+    from aitm_usage import export
+
+    destination = Path("/fixture/export")
+    name = "usage.jsonl"
+    payload = b'{"count":1}\n'
+    uid = 917
+    parent, snapshot, source = object(), object(), object()
+
+    def status(inode, mode, size=0):
+        return os.stat_result((mode, inode, 1, 1, uid, 0, size, 0, 0, 0))
+
+    directories = {
+        path: status(inode, stat.S_IFDIR | 0o700)
+        for inode, path in enumerate((*reversed(destination.parents), destination), 1)
+    }
+    original = status(7, stat.S_IFREG | 0o600, len(payload))
+    changed = status(8, stat.S_IFREG | 0o600, len(payload))
+    handles = {
+        parent: directories[destination.parent],
+        snapshot: directories[destination],
+        source: original,
+    }
+    file = SimpleNamespace(read=Mock(return_value=payload))
+
+    def path_info(path):
+        if path not in directories:
+            raise FileNotFoundError(path)
+        return directories[path]
+
+    def entry_info(directory, entry):
+        assert entry == (destination.name if directory is parent else name)
+        return {parent: directories[destination], snapshot: original}[directory]
+
+    filesystem = SimpleNamespace(
+        effective_uid=lambda: uid,
+        path_info=Mock(side_effect=path_info),
+        open_directory=Mock(
+            side_effect={destination.parent: parent, destination: snapshot}.__getitem__
+        ),
+        close=Mock(),
+        check_acl=Mock(),
+        list_entries=Mock(return_value=(name,)),
+        open_read_at=Mock(return_value=source),
+        reader=Mock(return_value=nullcontext(file)),
+        descriptor_info=Mock(side_effect=handles.__getitem__),
+        entry_info=Mock(side_effect=entry_info),
+        sync=Mock(),
+    )
+
+    class UnselectedFilesystem:
+        def __getattr__(self, name):
+            pytest.fail(f"export used the unselected ledger filesystem for {name}")
+
+    monkeypatch.setattr(store, "_filesystem", UnselectedFilesystem())
+    monkeypatch.setattr(export, "_filesystem", filesystem)
+    export._publish(destination, {name: payload})
+    assert filesystem.list_entries.call_args_list == [call(snapshot), call(snapshot)]
+    filesystem.open_read_at.assert_called_once_with(snapshot, name)
+    filesystem.reader.assert_called_once_with(source)
+    filesystem.entry_info.assert_any_call(snapshot, name)
+    file.read.assert_called_once_with(len(payload) + 1)
+    filesystem.check_acl.assert_any_call(source, ancestor=False)
+    filesystem.check_acl.assert_any_call(snapshot, ancestor=False)
+    filesystem.check_acl.assert_any_call(destination.parent, ancestor=True)
+    filesystem.sync.assert_called_once_with(parent)
+    assert filesystem.close.call_args_list == [call(snapshot), call(parent)]
+
+    filesystem.entry_info.side_effect = lambda directory, entry: (
+        entry_info(directory, entry) if directory is parent else changed
+    )
+    with pytest.raises(export.ExportError, match="Conflicting export destination"):
+        export._publish(destination, {name: payload})
+    filesystem.entry_info.side_effect = entry_info
+    file.read.return_value = payload.replace(b"1", b"2")
+    with pytest.raises(export.ExportError, match="Conflicting export destination"):
+        export._publish(destination, {name: payload})
+    filesystem.sync.assert_called_once_with(parent)
+
+
 def test_exact_replay_resyncs_parent_after_interrupted_publication(
     monkeypatch, reference_rates
 ):
@@ -1055,7 +1143,8 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
     published_files = {}
 
     @contextmanager
-    def new_private_child(parent_fd, path, identities):
+    def new_private_child(parent_fd, path, identities, *, filesystem):
+        assert filesystem is export._filesystem
         if parent_fd == 9:
             assert path.parent == destination.parent and path.name.startswith(
                 ".export-"
@@ -1089,8 +1178,8 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
         staged_files.clear()
         return True
 
-    def stat_destination(name, *, dir_fd, follow_symlinks):
-        assert (name, dir_fd, follow_symlinks) == (destination.name, 9, False)
+    def stat_destination(directory, name):
+        assert (directory, name) == (9, destination.name)
         if not published_files:
             raise FileNotFoundError(name)
         return SimpleNamespace(st_dev=1, st_ino=4)
@@ -1109,25 +1198,23 @@ def test_exact_replay_resyncs_parent_after_interrupted_publication(
     monkeypatch.setattr(export, "_validated_path", Mock(return_value=ancestry))
     monkeypatch.setattr(export, "_new_private_child", new_private_child)
     monkeypatch.setattr(export, "_write_snapshot", write_snapshot)
-    monkeypatch.setattr(export, "publish_noreplace", publish_once)
+    monkeypatch.setattr(
+        export,
+        "_filesystem",
+        Mock(
+            wraps=export._filesystem,
+            publish_noreplace=publish_once,
+            sync=sync,
+            open_directory=parent_open,
+            close=parent_close,
+            descriptor_info=lambda _: SimpleNamespace(st_dev=1, st_ino=2),
+            entry_info=stat_destination,
+        ),
+    )
     monkeypatch.setattr(
         export, "_pin_directory", Mock(return_value=nullcontext(existing))
     )
     monkeypatch.setattr(export, "_check_snapshot", verify)
-    monkeypatch.setattr(
-        export,
-        "os",
-        SimpleNamespace(
-            O_RDONLY=os.O_RDONLY,
-            O_DIRECTORY=os.O_DIRECTORY,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=parent_open,
-            close=parent_close,
-            fstat=lambda _: SimpleNamespace(st_dev=1, st_ino=2),
-            stat=stat_destination,
-            fsync=sync,
-        ),
-    )
     view = LedgerView(PROJECT, 0, (), ())
     with pytest.raises(
         export.ExportError, match="Invalid export snapshot or destination"
@@ -1389,7 +1476,7 @@ def test_receiver_checks_reconciled_observation_after_reopen(
 
 
 def test_portable_report_reads_fixed_export_bytes(export_evidence, reference_rates):
-    from test_effort_report import ExportDirectory
+    from test_effort_report import ExportFilesystem
     from test_effort_trail import effort_snapshot
 
     from aitm_usage import export
@@ -1421,9 +1508,10 @@ def test_portable_report_reads_fixed_export_bytes(export_evidence, reference_rat
     )
     _, files = export._render(view, reference_rates)
     manifest, usage = files["manifest.json"], files["usage.jsonl"]
-    directory = ExportDirectory(files)
+    directory = Path("approved-export")
+    filesystem = ExportFilesystem(directory, files)
     project_id = UUID(json.loads(manifest)["project_id"])
-    snapshot = read_legacy(directory, project_id)
+    snapshot = read_legacy(directory, project_id, filesystem=filesystem)
     assert snapshot.cutoff == view.sequence
     assert [row.source for row in snapshot.rows] == [
         json.loads(line)["source"] for line in usage.splitlines()
@@ -1465,11 +1553,13 @@ def test_portable_report_reads_fixed_export_bytes(export_evidence, reference_rat
     assert legacy["rate_basis"] == reference_rates.basis.identifier
     assert report["attempts"][0]["observation_id"] == turn.identity
     assert report["combined_coverage"] == "unresolved-overlap"
-    assert (directory / "manifest.json").read_bytes() == manifest
-    assert (directory / "usage.jsonl").read_bytes() == usage
+    assert filesystem.files[directory / "manifest.json"] == manifest
+    assert filesystem.files[directory / "usage.jsonl"] == usage
 
+    filesystem.requests.clear()
     with pytest.raises(EffortError):
-        read_legacy(directory, UUID(int=0))
-    files["usage.jsonl"] = usage + b"\n"
+        read_legacy(directory, UUID(int=0), filesystem=filesystem)
+    assert filesystem.requests == [directory / "manifest.json"]
+    filesystem.files[directory / "usage.jsonl"] = usage + b"\n"
     with pytest.raises(EffortError):
-        read_legacy(directory, project_id)
+        read_legacy(directory, project_id, filesystem=filesystem)

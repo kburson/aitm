@@ -7,15 +7,16 @@ from dataclasses import dataclass
 from errno import ENOEXEC
 from pathlib import Path
 from shlex import quote, split
-from stat import S_IMODE
-from tempfile import NamedTemporaryFile
+from typing import Protocol
 
 from aitm_core.models.common import LocalOutcome
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.installation import Installation
+from aitm_core.store.managed_files import MANAGED_FILES, ManagedEntry, ManagedFiles
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.validation import validate_history
+from aitm_core.store.workspace_filesystem import NotRegularFile
 
 NAMES = ("pre-commit", "pre-merge-commit", "pre-push")
 MARKER = b"#!/bin/sh\n# AITM Core managed hook v1\n"
@@ -33,16 +34,6 @@ class HookReport:
     chained: tuple[str, ...]
 
 
-def _hooks_directory(repo: Repository) -> Path:
-    return Path(
-        os.fsdecode(
-            repo._git(
-                "rev-parse", "--path-format=absolute", "--git-path", "hooks"
-            ).removesuffix(b"\n")
-        )
-    )
-
-
 def _backup(path: Path) -> Path:
     return path.with_name(f".{path.name}.aitm-original")
 
@@ -56,10 +47,10 @@ def _wrapper(name: str) -> bytes:
     )
 
 
-def _owned(path: Path, name: str) -> bool:
-    if path.is_symlink() or not path.is_file() or not os.access(path, os.X_OK):
+def _owned(entry: ManagedEntry | None, name: str) -> bool:
+    if entry is None or not entry.executable:
         return False
-    payload = path.read_bytes()
+    payload = entry.content
     suffix = f' -m aitm_core.setup.hooks {name} "$0" "$@"\n'.encode()
     if not payload.startswith(MARKER) or not payload.endswith(suffix):
         return False
@@ -75,62 +66,62 @@ def _owned(path: Path, name: str) -> bool:
     )
 
 
-def _atomic_replace(path: Path, data: bytes, mode: int) -> None:
-    with NamedTemporaryFile(dir=path.parent, delete=False) as output:
-        temp = Path(output.name)
-        try:
-            output.write(data)
-            output.flush()
-            os.fchmod(output.fileno(), mode)
-            os.fsync(output.fileno())
-            temp.replace(path)
-        finally:
-            temp.unlink(missing_ok=True)
-
-
-def install_hooks(repo: Repository) -> HookReport:
+def install_hooks(
+    repo: Repository, *, files: ManagedFiles = MANAGED_FILES
+) -> HookReport:
     """Keep core.hooksPath and every original hook, then activate an exact wrapper."""
-    import fcntl
-
-    directory = _hooks_directory(repo)
-    directory.mkdir(parents=True, exist_ok=True)
-    with (directory / ".aitm-install.lock").open("a+b") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    configured = repo.hooks_directory()
+    directory = files.configured_hooks_directory(configured)
+    with files.lock(directory / ".aitm-install.lock"):
         for name in NAMES:
             path = directory / name
             original = _backup(path)
-            if _owned(path, name):
-                if path.read_bytes() != _wrapper(name):
-                    _atomic_replace(path, _wrapper(name), 0o755)
+            wrapper = _wrapper(name)
+            try:
+                current = files.snapshot(path)
+            except NotRegularFile:
+                raise ValueError(
+                    f"Cannot safely chain the non-regular hook at {path}."
+                ) from None
+            if _owned(current, name):
+                if current.content != wrapper:
+                    files.publish(path, wrapper, 0o755, observed=current)
                 continue
-            if path.is_symlink() or (path.exists() and not path.is_file()):
-                raise ValueError(f"Cannot safely chain the non-regular hook at {path}.")
-            if path.exists() and path.read_bytes().startswith(MARKER):
+            if current is not None and current.content.startswith(MARKER):
                 raise ValueError(
                     f"Repair or remove the changed AITM hook at {path} before reinstalling."
                 )
-            if original.exists() or original.is_symlink():
-                if (
-                    original.is_symlink()
-                    or not path.exists()
-                    or not path.samefile(original)
-                ):
+            try:
+                saved = files.snapshot(original)
+            except NotRegularFile:
+                raise ValueError(f"Hook backup already exists at {original}.") from None
+            if saved is not None:
+                if current is None or not current.same_file(saved):
                     raise ValueError(f"Hook backup already exists at {original}.")
-            elif path.exists():
-                # A link preserves mode and contents, and the original remains active
-                # if initialization stops before the atomic wrapper replacement.
-                os.link(path, original)
-            _atomic_replace(path, _wrapper(name), 0o755)
-    return inspect_hooks(repo)
+            elif current is not None:
+                current = files.backup(path, original, observed=current)
+            files.publish(path, wrapper, 0o755, observed=current)
+    return inspect_hooks(repo, files=files)
 
 
-def inspect_hooks(repo: Repository) -> HookReport:
-    directory = _hooks_directory(repo)
-    installed = tuple(name for name in NAMES if _owned(directory / name, name))
-    chained = tuple(
-        name for name in installed if os.access(_backup(directory / name), os.X_OK)
-    )
-    return HookReport(directory, installed, chained)
+def inspect_hooks(
+    repo: Repository, *, files: ManagedFiles = MANAGED_FILES
+) -> HookReport:
+    configured = repo.hooks_directory()
+    directory = files.configured_hooks_directory(configured)
+    installed, chained = [], []
+    for name in NAMES:
+        path = directory / name
+        try:
+            if not _owned(files.snapshot(path), name):
+                continue
+            installed.append(name)
+            original = files.snapshot(_backup(path))
+        except NotRegularFile:
+            continue
+        if original is not None and original.executable:
+            chained.append(name)
+    return HookReport(configured, tuple(installed), tuple(chained))
 
 
 def ignore_proposal(content: bytes) -> bytes:
@@ -141,24 +132,33 @@ def ignore_proposal(content: bytes) -> bytes:
     return content + boundary + ROOT_IGNORE + newline
 
 
-def prepare_ignore(repo: Repository) -> bool:
+def prepare_ignore(repo: Repository, *, files: ManagedFiles = MANAGED_FILES) -> bool:
     path = repo.root / ".gitignore"
-    if path.is_symlink() or (path.exists() and not path.is_file()):
-        raise ValueError("Cannot safely update a non-regular root .gitignore.")
-    original = path.read_bytes() if path.exists() else b""
+    try:
+        current = files.snapshot(path)
+    except NotRegularFile:
+        raise ValueError(
+            "Cannot safely update a non-regular root .gitignore."
+        ) from None
+    original = current.content if current is not None else b""
     result = ignore_proposal(original)
     if result == original:
         return False
-    mode = S_IMODE(path.stat().st_mode) if path.exists() else 0o644
-    _atomic_replace(path, result, mode)
+    mode = current.mode if current is not None else 0o644
+    files.publish(path, result, mode, observed=current)
     return True
 
 
-def ignore_landing_commands(repo: Repository) -> tuple[str, ...]:
+def ignore_landing_commands(
+    repo: Repository, *, files: ManagedFiles = MANAGED_FILES
+) -> tuple[str, ...]:
     path = ".gitignore"
-    head = repo._git("rev-parse", "--verify", "HEAD").strip().decode()
+    head = repo.read_head()
     committed = repo.read_blobs(repo.read_tree(head).tree, (path,))[path]
-    return IGNORE_COMMANDS if (repo.root / path).read_bytes() != committed else ()
+    current = files.snapshot(repo.root / path)
+    if current is None:
+        raise FileNotFoundError(repo.root / path)
+    return IGNORE_COMMANDS if current.content != committed else ()
 
 
 def push_updates(
@@ -235,7 +235,37 @@ class GitHooks:
         )
 
 
-def _execute(hook: str, wrapper: Path, arguments: list[str]) -> int:
+class HookRunner(Protocol):
+    def run(self, original: Path, arguments: list[str], stdin: bytes | None) -> int: ...
+
+
+class NativeHookRunner:
+    """Run a chained hook with Git's arguments, environment and streams."""
+
+    def run(self, original: Path, arguments: list[str], stdin: bytes | None) -> int:
+        if not os.access(original, os.X_OK) or not original.is_file():
+            return 0
+        command = [str(original.absolute()), *arguments]
+        try:
+            return subprocess.run(command, input=stdin, check=False).returncode
+        except OSError as error:
+            if error.errno != ENOEXEC:
+                raise
+            return subprocess.run(
+                ["/bin/sh", *command], input=stdin, check=False
+            ).returncode
+
+
+_NATIVE_HOOKS = NativeHookRunner()
+
+
+def _execute(
+    hook: str,
+    wrapper: Path,
+    arguments: list[str],
+    *,
+    runner: HookRunner = _NATIVE_HOOKS,
+) -> int:
     from aitm_core.setup.init import _active_installation
 
     repo = Repository(Path.cwd(), "refs/heads/aitm-hook-probe")
@@ -244,20 +274,7 @@ def _execute(hook: str, wrapper: Path, arguments: list[str]) -> int:
     if descriptor.exists() or descriptor.is_symlink():
         installation, _ = _active_installation(repo)
         _guard(installation, hook, data)
-    original = _backup(wrapper)
-    if not os.access(original, os.X_OK) or not original.is_file():
-        return 0
-    # Keep real Git arguments, environment and stdin for foreign hooks.
-    command = [str(original.absolute()), *arguments]
-    supplied = data if hook == "pre-push" else None
-    try:
-        return subprocess.run(command, input=supplied, check=False).returncode
-    except OSError as error:
-        if error.errno != ENOEXEC:
-            raise
-        return subprocess.run(
-            ["/bin/sh", *command], input=supplied, check=False
-        ).returncode
+    return runner.run(_backup(wrapper), arguments, data if hook == "pre-push" else None)
 
 
 def main() -> int:

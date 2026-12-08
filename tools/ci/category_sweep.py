@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import secrets
-import signal
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -14,6 +13,14 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
+
+from tools.ci.category_worker_runtime import (
+    NativeWorkerSupervisor,
+    WorkerInvocation,
+    WorkerSupervisor,
+)
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
+from tools.ci.tia.process import UvRuntime
 
 PROFILES = {
     "product": "packages/aitm-usage/tests",
@@ -29,6 +36,7 @@ PLAN_SCHEMA = "aitm.category-sweep-plan/v1"
 PYTEST_SCHEMA = "aitm.pytest-evidence/v1"
 HISTORICAL_PIN = "17761cc1928fd916cf32a9c078d4a742bfcb32b8"
 REQUIRED_CHILDREN = Counter({"cli-help": 1, "service-one-shot": 1})
+workspace_uv = UvRuntime()
 
 
 class Refusal(ValueError):
@@ -91,6 +99,12 @@ def expected_skip(node, host):
         + "/test_tia_snapshot.py::test_local_git_config_and_path_identity"
     ):
         return "filesystem has no normalization aliases"
+    if host == "linux" and node == (
+        PROFILES["dashboard"]
+        + "/test_planning_checkout.py::"
+        + "test_dashboard_make_keeps_fetch_output_and_stops_before_snapshot_on_failure"
+    ):
+        return "requires make"
     return None
 
 
@@ -149,8 +163,58 @@ def validate(evidence, expected, host):
     return children
 
 
+class CategoryReceiptFilesystem:
+    """Own selected category evidence paths and exact seal bytes."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def write(self, path: Path, contents: bytes) -> None:
+        path.write_bytes(contents)
+
+    def write_selection(self, path: Path, contents: str) -> None:
+        path.write_text(contents, encoding="utf-8")
+
+    def worker_directories(self, output: Path) -> set[str]:
+        return {folder.name for folder in output.iterdir() if folder.is_dir()}
+
+    def has_seal(self, path: Path) -> bool:
+        return path.is_file()
+
+
+receipt_filesystem = CategoryReceiptFilesystem()
+
+
+class CategoryScratchFilesystem:
+    """Provision private category scratch, fixture and worker directories."""
+
+    def cache_root(self) -> Path:
+        return Path.home() / ".cache" / "aitm-category-sweep"
+
+    def prepare_cache_root(self, path: Path) -> None:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    def create(self, path: Path) -> None:
+        path.mkdir(mode=0o700)
+
+    def create_nested_lane(self, path: Path) -> None:
+        """Create the evidence lane and missing parents, refusing an existing lane."""
+        path.mkdir(parents=True)
+
+    def temporary_directory(
+        self, *, prefix: str, parent: Path
+    ) -> TemporaryDirectory[str]:
+        return TemporaryDirectory(prefix=prefix, dir=parent)
+
+    def physical_path(self, directory: str) -> Path:
+        return Path(directory).resolve()
+
+
+scratch_filesystem = CategoryScratchFilesystem()
+
+
 def read(path):
-    return json.loads(path.read_bytes())
+    return json.loads(receipt_filesystem.read(path))
 
 
 def encoded(data):
@@ -163,7 +227,7 @@ def digest(data):
 
 def seal(plan, lane, folder):
     files = {
-        profile: digest((folder / f"{profile}.json").read_bytes())
+        profile: digest(receipt_filesystem.read(folder / f"{profile}.json"))
         for profile in plan["lanes"][lane]
     }
     result = {
@@ -172,14 +236,14 @@ def seal(plan, lane, folder):
         "plan_sha256": digest(encoded(plan)),
         "profiles": files,
     }
-    (folder / "worker.json").write_bytes(encoded(result))
+    receipt_filesystem.write(folder / "worker.json", encoded(result))
 
 
 def verify(plan, output, *, require_children=True):
     require(plan["schema"] == PLAN_SCHEMA, "unknown plan schema")
     lanes = plan["lanes"]
     active = {lane for lane, profiles in lanes.items() if profiles}
-    actual = {folder.name for folder in output.iterdir() if folder.is_dir()}
+    actual = receipt_filesystem.worker_directories(output)
     require(
         actual == active,
         f"missing or unexpected worker output: {sorted(active ^ actual)}",
@@ -189,7 +253,7 @@ def verify(plan, output, *, require_children=True):
     for lane in sorted(active):
         folder = output / lane
         metadata = folder / "worker.json"
-        require(metadata.is_file(), f"missing worker seal: {lane}")
+        require(receipt_filesystem.has_seal(metadata), f"missing worker seal: {lane}")
         receipt = read(metadata)
         require(
             receipt.get("plan_sha256") == digest(encoded(plan))
@@ -199,7 +263,7 @@ def verify(plan, output, *, require_children=True):
             f"stale or incomplete worker seal: {lane}",
         )
         for profile, expected in lanes[lane].items():
-            contents = (folder / f"{profile}.json").read_bytes()
+            contents = receipt_filesystem.read(folder / f"{profile}.json")
             require(
                 digest(contents) == receipt["profiles"][profile],
                 "pytest receipt digest mismatch",
@@ -231,79 +295,100 @@ def environment():
     }
 
 
-def supervise(commands, *, cwd, environment):
-    processes = []
-    original = signal.signal(signal.SIGINT, signal.default_int_handler)
-    try:
-        for log, command in commands.items():
-            with log.open("wb") as out:
-                process = subprocess.Popen(
-                    command,
-                    cwd=cwd,
-                    env=environment,
-                    stdout=out,
-                    stderr=subprocess.STDOUT,
-                    start_new_session=True,
-                )
-            processes.append((log, process))
-        failed = [str(log) for log, process in processes if process.wait()]
-        require(not failed, "worker failed; see " + ", ".join(failed))
-    finally:
-        for _, process in processes:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait()
-        signal.signal(signal.SIGINT, original)
+class CategoryCheckoutGit:
+    """Materialize and inspect the sweep's standalone local checkout."""
+
+    def clone(self, repository: Path, target: Path) -> None:
+        subprocess.run(
+            [
+                "git",
+                "clone",
+                "--quiet",
+                "--local",
+                "--no-hardlinks",
+                "--no-checkout",
+                "--",
+                repository,
+                target,
+            ],
+            env=environment(),
+            check=True,
+        )
+
+    def _capture(self, repository: Path, *args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-C", repository, *args], env=environment(), text=True
+        ).strip()
+
+    def detached_checkout(self, repository: Path, commit: str) -> None:
+        self._capture(repository, "checkout", "--quiet", "--detach", commit)
+
+    def head_identity(self, repository: Path) -> tuple[str, str]:
+        commit, tree = self._capture(
+            repository, "rev-parse", "HEAD", "HEAD^{tree}"
+        ).splitlines()
+        return commit, tree
+
+    def tracked_status(self, repository: Path) -> str:
+        return self._capture(
+            repository, "status", "--porcelain", "--untracked-files=no"
+        )
+
+    def root(self, repository: Path) -> Path:
+        return Path(self._capture(repository, "rev-parse", "--show-toplevel"))
+
+    def head_parents(self, repository: Path) -> list[str]:
+        return self._capture(repository, "show", "-s", "--format=%P", "HEAD").split()
+
+    def objects_directory(self, repository: Path) -> Path:
+        return Path(
+            self._capture(
+                repository,
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-path",
+                "objects",
+            )
+        )
+
+    def is_unshallow(self, repository: Path) -> bool:
+        return (
+            self._capture(repository, "rev-parse", "--is-shallow-repository") == "false"
+        )
+
+    def object_kind(self, repository: Path, revision: str) -> str:
+        return self._capture(repository, "cat-file", "-t", revision)
 
 
-def git(repository, *args):
-    return subprocess.check_output(
-        ["git", "-C", repository, *args], env=environment(), text=True
-    ).strip()
+checkout_git = CategoryCheckoutGit()
 
 
 def identity(repository):
-    commit, tree = git(repository, "rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+    commit, tree = checkout_git.head_identity(repository)
     require(
-        not git(repository, "status", "--porcelain", "--untracked-files=no"),
+        not checkout_git.tracked_status(repository),
         "the tracked checkout is dirty",
     )
     return {"commit": commit, "tree": tree}
 
 
 def workspace(repository, target, source, short_temp, *, scratch):
-    subprocess.run(
-        [
-            "git",
-            "clone",
-            "--quiet",
-            "--local",
-            "--no-hardlinks",
-            "--no-checkout",
-            "--",
-            repository,
-            target,
-        ],
-        env=environment(),
-        check=True,
-    )
-    git(target, "checkout", "--quiet", "--detach", source["commit"])
+    checkout_git.clone(repository, target)
+    checkout_git.detached_checkout(target, source["commit"])
     require(identity(target) == source, "worker checkout differs from source")
-    objects = Path(
-        git(target, "rev-parse", "--path-format=absolute", "--git-path", "objects")
-    )
+    objects = checkout_git.objects_directory(target)
     require(
-        git(target, "rev-parse", "--is-shallow-repository") == "false"
+        checkout_git.is_unshallow(target)
         and not (objects / "info/alternates").exists()
         and not any((objects / "pack").glob("*.promisor")),
         "the sweep needs standalone, complete Git history",
     )
     require(
-        git(target, "cat-file", "-t", HISTORICAL_PIN) == "commit",
+        checkout_git.object_kind(target, HISTORICAL_PIN) == "commit",
         "historical planning object is missing",
     )
     temp = target.parent / "fixtures"
-    temp.mkdir(mode=0o700)
+    scratch_filesystem.create(temp)
     env = environment() | {
         "TMPDIR": str(short_temp),
         "TMP": str(short_temp),
@@ -315,19 +400,8 @@ def workspace(repository, target, source, short_temp, *, scratch):
         # The hosted runner home can carry ACLs that custody checks refuse.
         env["UV_PYTHON_INSTALL_DIR"] = str(scratch / "python")
         env["UV_MANAGED_PYTHON"] = "1"
-    subprocess.run(
-        [
-            "uv",
-            "sync",
-            "--project",
-            "packages/aitm-usage",
-            "--python",
-            "3.13.9",
-            "--locked",
-        ],
-        cwd=target,
-        env=env,
-        check=True,
+    workspace_uv.sync_locked_workspace(
+        target, Path("packages/aitm-usage"), "3.13.9", environment=env
     )
     return env, temp
 
@@ -337,38 +411,29 @@ def pytest_profile(repository, temp, env, output, profile, target, *, collect=Fa
     if profile == "native":
         paths.append(repository / PROFILES["product"])
     receipt = output / f"{profile}.json"
-    args = [
-        repository / "packages/aitm-usage/.venv/bin/python",
-        "-m",
-        "pytest",
-        "-c",
-        CONFIG,
-        "--rootdir",
+    runtime = PytestRuntime(
         repository,
-        "-p",
-        "no:cacheprovider",
-        "-p",
-        "pytest_evidence",
-        "--basetemp",
-        temp / profile,
-        "-q",
-    ]
-    if collect:
-        args.append("--collect-only")
-    args.append(target)
+        observer="pytest_evidence",
+        config=CONFIG,
+        cwd=repository,
+        executable=repository / "packages/aitm-usage/.venv/bin/python",
+    )
+    launch = runtime.collect if collect else runtime.run
     with (output / f"{profile}.log").open("wb") as log:
-        process = subprocess.run(
-            args,
-            cwd=repository,
-            env=env
+        process = launch(
+            (target,),
+            receipt,
+            environment=env
             | {
                 "PYTHONPATH": os.pathsep.join(map(str, paths)),
-                "AITM_CI_PYTEST_EVIDENCE": str(receipt),
                 "AITM_CI_CHILD_EVIDENCE": "0" if collect else "1",
             },
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            check=False,
+            options=PytestOptions(
+                fixtures=temp / profile,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                check=False,
+            ),
         )
     require(process.returncode == 0, f"pytest failed: {output / (profile + '.log')}")
     return read(receipt)
@@ -377,7 +442,7 @@ def pytest_profile(repository, temp, env, output, profile, target, *, collect=Fa
 def run_worker(repository, scratch, short_scratch, output, plan, lane):
     started = monotonic()
     target = scratch / lane / "checkout"
-    output.mkdir(mode=0o700)
+    scratch_filesystem.create(output)
     env, temp = workspace(
         repository, target, plan["source"], short_scratch / lane, scratch=scratch
     )
@@ -391,7 +456,7 @@ def run_worker(repository, scratch, short_scratch, output, plan, lane):
             argument = PROFILES[profile]
         else:
             selection = output / f"{profile}.ids"
-            selection.write_text("\n".join(nodes) + "\n", encoding="utf-8")
+            receipt_filesystem.write_selection(selection, "\n".join(nodes) + "\n")
             argument = "@" + str(selection)
         pytest_profile(target, temp, env, output, profile, argument)
     require(
@@ -422,20 +487,24 @@ def isolated_roots():
     if sys.platform == "linux":
         parent = Path("/var/tmp")
     else:
-        parent = Path.home() / ".cache" / "aitm-category-sweep"
-        parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        parent = scratch_filesystem.cache_root()
+        scratch_filesystem.prepare_cache_root(parent)
     with (
-        TemporaryDirectory(prefix="as-", dir=parent) as directory,
-        TemporaryDirectory(prefix="at-", dir="/tmp") as short_directory,
+        scratch_filesystem.temporary_directory(
+            prefix="as-", parent=parent
+        ) as directory,
+        scratch_filesystem.temporary_directory(
+            prefix="at-", parent=Path("/tmp")
+        ) as short_directory,
     ):
-        scratch = Path(directory).resolve()
-        short_scratch = Path(short_directory).resolve()
+        scratch = scratch_filesystem.physical_path(directory)
+        short_scratch = scratch_filesystem.physical_path(short_directory)
         # Establish the common ancestor before source readers start.
         if sys.platform == "linux":
-            (scratch / "python").mkdir(mode=0o700)
+            scratch_filesystem.create(scratch / "python")
         for lane in ("collect", "serial", *CATEGORIES):
-            (scratch / lane).mkdir(mode=0o700)
-            (short_scratch / lane).mkdir(mode=0o700)
+            scratch_filesystem.create(scratch / lane)
+            scratch_filesystem.create(short_scratch / lane)
         yield scratch, short_scratch
 
 
@@ -445,7 +514,7 @@ def collect_profiles(repository, source, scratch, short_scratch):
         repository, collector, source, short_scratch / "collect", scratch=scratch
     )
     collect_out = scratch / "observations"
-    collect_out.mkdir(mode=0o700)
+    scratch_filesystem.create(collect_out)
     collections = {}
     for profile, path in PROFILES.items():
         data = pytest_profile(
@@ -462,7 +531,11 @@ def collect_profiles(repository, source, scratch, short_scratch):
     return collections
 
 
-def sweep(repository, output, *, serial=False):
+def sweep(
+    repository, output, *, serial=False, supervisor: WorkerSupervisor | None = None
+):
+    if supervisor is None:
+        supervisor = NativeWorkerSupervisor(sys.executable)
     source = identity(repository)
     host = sys.platform
     with isolated_roots() as (scratch, short_scratch):
@@ -478,23 +551,26 @@ def sweep(repository, output, *, serial=False):
             "host": host,
             "lanes": lanes,
         }
-        (output / "plan.json").write_bytes(encoded(plan))
-        commands = {
-            output / f"{lane}.log": [
-                sys.executable,
-                "-m",
-                "tools.ci.category_sweep",
-                "worker",
-                str(repository),
-                str(scratch),
-                str(short_scratch),
-                str(output),
-                lane,
-            ]
+        receipt_filesystem.write(output / "plan.json", encoded(plan))
+        workers = tuple(
+            WorkerInvocation(
+                output / f"{lane}.log",
+                (
+                    "-m",
+                    "tools.ci.category_sweep",
+                    "worker",
+                    str(repository),
+                    str(scratch),
+                    str(short_scratch),
+                    str(output),
+                    lane,
+                ),
+            )
             for lane, profiles in lanes.items()
             if profiles
-        }
-        supervise(commands, cwd=repository, environment=environment())
+        )
+        failed = supervisor.run(workers, cwd=repository, environment=environment())
+        require(not failed, "worker failed; see " + ", ".join(map(str, failed)))
     return verify(plan, output)
 
 
@@ -526,14 +602,14 @@ def main():
             )
         else:
             output = args.output.resolve()
-            repository = Path(git(Path.cwd(), "rev-parse", "--show-toplevel"))
+            repository = checkout_git.root(Path.cwd())
             require(
                 not output.is_relative_to(repository),
                 "output must be outside the source checkout",
             )
-            output.mkdir(mode=0o700)
+            scratch_filesystem.create(output)
             result = sweep(repository, output, serial=args.serial)
-            (output / "result.json").write_bytes(encoded(result))
+            receipt_filesystem.write(output / "result.json", encoded(result))
             print(
                 f"Passed full sweep of {result['tested']} tests. Receipts at {output}."
             )

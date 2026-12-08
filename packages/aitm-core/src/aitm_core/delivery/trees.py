@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from aitm_core.models.attempts import SourceSnapshot
+from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
 from aitm_core.store.objects import GitCommandError, Repository
 
 
@@ -16,9 +17,9 @@ def commit_and_parents(
     repo: Repository, commit: str
 ) -> tuple[SourceSnapshot, tuple[str, ...]]:
     oid = repo._oid(commit)
-    if repo._git("cat-file", "-t", oid).strip() != b"commit":
+    if not repo.is_commit(oid):
         raise DeliveryTreeError("Delivery evidence must name a literal commit.")
-    header = repo._git("cat-file", "commit", oid).partition(b"\n\n")[0]
+    header = repo.read_commit_object(oid).partition(b"\n\n")[0]
     tree_line, *rows = header.splitlines()
     tree_key, _, tree_value = tree_line.partition(b" ")
     if tree_key != b"tree":
@@ -43,19 +44,12 @@ def exact_merge_base(repo: Repository, previous: str, source: str) -> str:
 @contextmanager
 def isolated_objects(repo: Repository):
     """Use a disposable object database with the original objects as read-only alternates."""
-    object_format = "sha1" if repo.oid_length == 40 else "sha256"
-    objects = (
-        repo._git("rev-parse", "--path-format=absolute", "--git-path", "objects")
-        .decode()
-        .strip()
-    )
+    objects = repo.delivery_object_directory()
     with TemporaryDirectory(prefix="aitm-delivery-tree-") as scratch:
         root = Path(scratch)
-        repo._git(
-            "init", "--quiet", "--bare", f"--object-format={object_format}", str(root)
-        )
-        (root / "objects/info/alternates").write_text(objects + "\n")
-        yield Repository(root, "refs/heads/aitm-delivery-tree")
+        repo.initialize_bare_object_store(root)
+        BUNDLE_FILESYSTEM.write_delivery_alternate(root, objects)
+        yield Repository(root, "refs/heads/aitm-delivery-tree", profile=repo.profile)
 
 
 def merge_tree(
@@ -69,7 +63,7 @@ def merge_tree(
     if result.returncode:
         raise GitCommandError("merge-tree", result.stderr)
     tree = repo._oid(result.stdout.decode("ascii").splitlines()[0])
-    if repo._git("cat-file", "-t", tree).strip() != b"tree":
+    if not repo.is_tree(tree):
         raise DeliveryTreeError(
             "The clean integration calculation did not return a tree."
         )

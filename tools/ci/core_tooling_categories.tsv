@@ -1,0 +1,57 @@
+nodeid	category
+packages/aitm-core/tests_tooling/test_binding_recovery_export.py::test_recovery_export_honors_existing_parents_modes_and_destination_type	systems-integration
+packages/aitm-core/tests_tooling/test_core_shards.py::test_containment_lane_launches_only_its_witness_and_seals_after_validation	fast-unit
+packages/aitm-core/tests_tooling/test_core_shards.py::test_core_lane_directory_creates_parents_and_preserves_existing_evidence	systems-integration
+packages/aitm-core/tests_tooling/test_core_shards.py::test_linux_containment_is_assigned_once_and_requires_its_own_receipt	fast-unit
+packages/aitm-core/tests_tooling/test_core_shards.py::test_module_fixture_setup_keeps_c01_cases_together	fast-unit
+packages/aitm-core/tests_tooling/test_core_shards.py::test_reconcile_rejects_missing_shard_and_wrong_tree	fast-unit
+packages/aitm-core/tests_tooling/test_core_shards.py::test_rejects_duplicate_and_exact_eight_percent	fast-unit
+packages/aitm-core/tests_tooling/test_core_shards.py::test_weighted_assignment_keeps_unit_and_integration_separate	fast-unit
+packages/aitm-core/tests_tooling/test_core_shards.py::test_weights_verify_digest_and_kind_without_contributing_extra_nodes	fast-unit
+packages/aitm-core/tests_tooling/test_delivery_git_observations.py::test_selected_delivery_reads_exact_file_remote_and_clone_common_path	systems-integration
+packages/aitm-core/tests_tooling/test_integration_timing.py::test_report_write_failure_cannot_fail_the_suite	fast-unit
+packages/aitm-core/tests_tooling/test_integration_timing.py::test_setup_call_and_teardown_sum_to_strict_warning_threshold	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_changed_image_during_drain_cannot_yield_observed_receipt[helper-bytes]	systems-integration
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_changed_image_during_drain_cannot_yield_observed_receipt[helper-rebind]	systems-integration
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_changed_image_during_drain_cannot_yield_observed_receipt[selected-alias-rebind]	systems-integration
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_changed_image_during_drain_cannot_yield_observed_receipt[selected-rebind]	systems-integration
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_exec_on_an_unattributed_process_refuses	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_git_only_counts_successful_selected_images_and_binds_late_children	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 clone(child_stack=NULL, flags=SIGCHLD) = 11]	fast-unit
+"packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 execve(""/tmp/git"", [""git""], 0x0) = 0]"	fast-unit
+"packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 execve(""/usr/bin/git"", [""git""], 0x0 <unfinished ...>]"	fast-unit
+"packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 execve(""/usr/bin/git"", [""git""], 0x0) = 0]"	fast-unit
+"packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 execve(""/usr/bin/git""..., [""git""], 0x0) = 0]"	fast-unit
+"packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 execve(""git"", [""git""], 0x0) = 0]"	fast-unit
+"packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_incomplete_or_ambiguous_trace_refuses[10.000000 execveat(3, """", [""git""], 0x0, AT_EMPTY_PATH) = 0]"	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_observer_deadline_refuses_to_qualify_an_undrained_tree	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[changed-cwd]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[execveat]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[fd-cwd]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[late-script]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[missing-shell]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[namespace]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[rename-path]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[shared-fds]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[shared-fs]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[valid]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[wrong-cwd]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[wrong-phase]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[wrong-relative]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_r02_scope_resolves_only_exact_relative_hook[wrong-script]	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_selected_hardlink_and_independently_pinned_helper_count_as_git	systems-integration
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_trace_uses_only_selected_runtime_and_explicit_checkout_import_roots	fast-unit
+packages/aitm-core/tests_tooling/test_linux_git_observer.py::test_worker_thread_has_no_stale_test_phase_for_later_child	fast-unit
+packages/aitm-core/tests_tooling/test_pytest_guards.py::test_unit_guards_and_qualified_test_imports	systems-integration
+packages/aitm-core/tests_tooling/test_setup_git_observations.py::test_selected_setup_reads_native_hooks_path_and_raw_head	systems-integration
+packages/aitm-core/tests_tooling/test_setup_state_filesystem.py::test_setup_provision_preserves_modes_on_retry_and_requires_existing_parent	systems-integration
+packages/aitm-core/tests_tooling/test_setup_state_filesystem.py::test_setup_reads_exact_bytes_with_distinct_receipt_and_ignore_symlink_behavior	systems-integration
+packages/aitm-core/tests_tooling/test_verification_run_filesystem.py::test_run_directories_and_manifest_keep_native_modes_and_exclusivity	systems-integration
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[foreign-parent]	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[phase-boundary]	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[pytest-exit-disagreement]	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[same-path-different-image]	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[undrained]	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_incomplete_windows_observation_refuses[unobserved-child]	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_selected_windows_git_helper_and_late_descendant_preserve_origin_phase	fast-unit
+packages/aitm-core/tests_tooling/test_windows_git_observer.py::test_windows_git_wrapper_pins_installed_engine	fast-unit

@@ -16,8 +16,11 @@ from pathlib import Path
 from threading import Condition, Event, Lock, Thread
 from time import monotonic
 
-from .sources.scan import _directory
 from .types import SourceRef
+
+_HAS_POSIX_WATCH = os.name == "posix"
+if _HAS_POSIX_WATCH:
+    from .sources.scan import _directory
 
 _DARWIN_RECHECK = 0x20 | 0x40 | 0x80
 _DARWIN_RESCAN = 0x01 | 0x02 | 0x04 | 0x08
@@ -48,6 +51,11 @@ _CLOSE_TIMEOUT = 2
 
 class WatchError(RuntimeError):
     """The watcher could not prove its startup or resource custody."""
+
+
+class WatchPlatform(StrEnum):
+    LINUX = "Linux"
+    DARWIN = "Darwin"
 
 
 class WatchKind(StrEnum):
@@ -133,6 +141,32 @@ def _bind(library, name, result, *arguments):
 
 def _native_error() -> OSError:
     return OSError(ct.get_errno(), "Native watcher is unavailable")
+
+
+class _LinuxWakePipe:
+    """Own the self-pipe and readiness polling for the native inotify backend."""
+
+    def __init__(self) -> None:
+        try:
+            self.fds = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
+        except AttributeError as error:
+            raise WatchError("Linux watcher wake pipe is unavailable") from error
+
+    def wait(self, native_fd: int, timeout: float) -> bool:
+        waiter = select.poll()
+        waiter.register(self.fds[0], select.POLLIN)
+        if native_fd >= 0:
+            waiter.register(native_fd, select.POLLIN)
+        ready = waiter.poll(ceil(timeout * 1000))
+        return native_fd >= 0 and any(fd == native_fd for fd, _ in ready)
+
+    def notify(self) -> None:
+        with suppress(OSError):
+            os.write(self.fds[1], b"\x00")
+
+    def close(self) -> None:
+        for fd in self.fds:
+            os.close(fd)
 
 
 class _Linux:
@@ -470,7 +504,10 @@ class WatchSet:
         max_directories: int = 4096,
         max_scan_entries: int = 32768,
         fallback_interval: float = 1.0,
+        backend: WatchPlatform | None = None,
     ) -> None:
+        if not _HAS_POSIX_WATCH:
+            raise WatchError("Native watch platform is unsupported")
         limits = (
             (max_events, 256),
             (max_directories_per_root, 1024),
@@ -486,6 +523,12 @@ class WatchSet:
         ):
             raise WatchError("Invalid watch resource bounds")
         self._roots = _accepted_roots(roots)
+        try:
+            selected = WatchPlatform(platform.system()) if backend is None else backend
+        except ValueError:
+            raise WatchError("Native watch platform is unsupported") from None
+        if type(selected) is not WatchPlatform:
+            raise WatchError("Native watch platform is unsupported")
         self._max_events = max_events
         self._fallback_interval = fallback_interval
         self._next_fallback = monotonic() + fallback_interval
@@ -503,10 +546,9 @@ class WatchSet:
         self._fallback: set[SourceRef] = set()
         self._linux = None
         self._darwin = None
-        self._wake_fds: tuple[int, int] | None = None
-        system = platform.system()
-        if system == "Linux":
-            self._wake_fds = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
+        self._wake = None
+        if selected is WatchPlatform.LINUX:
+            self._wake = _LinuxWakePipe()
             try:
                 self._linux = _Linux(
                     self._roots,
@@ -517,13 +559,11 @@ class WatchSet:
             except BaseException:
                 self.close()
                 raise
-        elif system == "Darwin":
+        else:
             try:
                 self._darwin = _Darwin(self._roots.copy(), self._darwin_hint)
             except (AttributeError, OSError):
                 self._fallback.update(self._roots)
-        else:
-            raise WatchError("Native watch platform is unsupported")
 
     def __enter__(self) -> "WatchSet":
         return self
@@ -605,15 +645,9 @@ class WatchSet:
 
     def _linux_wait(self, timeout: float) -> None:
         native = self._linux
-        assert native is not None and self._wake_fds is not None
-        waiter = select.poll()
-        waiter.register(self._wake_fds[0], select.POLLIN)
-        if native.fd >= 0:
-            waiter.register(native.fd, select.POLLIN)
-        ready = waiter.poll(ceil(timeout * 1000))
-        if self._closing.is_set() or native.fd < 0:
-            return
-        if not any(fd == native.fd for fd, _ in ready):
+        assert native is not None and self._wake is not None
+        ready = self._wake.wait(native.fd, timeout)
+        if self._closing.is_set() or not ready:
             return
         try:
             changes = native.read()
@@ -677,16 +711,14 @@ class WatchSet:
             self._closing.set()
             with self._condition:
                 self._condition.notify_all()
-            if self._wake_fds is not None:
-                with suppress(OSError):
-                    os.write(self._wake_fds[1], b"\x00")
+            if self._wake is not None:
+                self._wake.notify()
             with self._consumer:
                 if self._linux is not None:
                     self._linux.close()
-                if self._wake_fds is not None:
-                    for fd in self._wake_fds:
-                        os.close(fd)
-                    self._wake_fds = None
+                if self._wake is not None:
+                    self._wake.close()
+                    self._wake = None
                 if self._darwin is not None:
                     self._darwin.close()
                     self._darwin = None

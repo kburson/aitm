@@ -2,12 +2,11 @@
 
 import json
 import sys
-import tempfile
 from pathlib import Path
 from uuid import uuid4
 
 from . import working_tree_report
-from .local import Refusal, _capabilities, _checked, _prepare
+from .local import Refusal, _capabilities, _checked, _prepare, _scratch_workspace
 from .snapshot import SnapshotUncertain
 
 _PHASES = ("setup", "call", "teardown")
@@ -70,20 +69,13 @@ def run(repo: Path, base_commit: str) -> dict:
         _checked(current == report, "snapshot-drift: checkout changed after admission")
 
     try:
-        # As in the stock local runner, keep native fixture ancestors stable
-        # and put all runtime writes outside the inspected checkout.
         inspected = repo.resolve()
-        cache = Path.home() / "Library/Caches"
-        temp_root = (cache if cache.is_dir() else Path(tempfile.gettempdir())).resolve()
-        _checked(
-            not temp_root.is_relative_to(inspected),
-            "scratch must be outside the checkout",
-        )
         invocation_id = uuid4().hex
-        with tempfile.TemporaryDirectory(
-            prefix=f"aitm-tia-{invocation_id}-", dir=temp_root
-        ) as directory:
-            private = Path(directory)
+        with _scratch_workspace(
+            inspected,
+            prefix=f"aitm-tia-{invocation_id}-",
+            checkout_error="scratch must be outside the checkout",
+        ) as private:
             _capabilities(private)
             runtime = _prepare(
                 snapshot, private / "runtime", inspected_checkout=inspected

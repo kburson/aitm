@@ -1,141 +1,158 @@
-"""Qualify the installed private export against exact Git and workspace inputs."""
+"""Qualify confined bundle files against the native filesystem."""
 
-from dataclasses import replace
-from os import link
+import os
+import stat
+import sys
 from pathlib import Path
-from shutil import copytree
 
 import pytest
 
-from aitm_core.services import preflight_policy
-from aitm_core.verification import capture as capture_module
-from aitm_core.verification.capture import (
-    CaptureUnavailable,
-    capture_applicable,
-    capture_inputs,
+from aitm_core.store.bundle_filesystem import PosixBundleFilesystem
+
+pytestmark = pytest.mark.skipif(
+    sys.platform not in {"darwin", "linux"}, reason="POSIX bundle filesystem"
 )
-from tests.integration.test_c08 import commit_file, configured_settings, git
-from tests.integration.test_c08 import topology as topology
-from tests.integration.test_c32 import installed_attempt
 
 
-def test_capture_manifest(topology, tmp_path, monkeypatch):
-    settings = configured_settings(topology.genesis).replace(
-        "inputs = []", 'inputs = ["fixtures/*.txt"]'
-    )
-    commit_file(topology.code, ".aitm.toml", settings.encode())
-    installation, binding = installed_attempt(topology)
-    policy = preflight_policy(installation).policy
-    assert policy is not None
-    root = Path(binding.worktree)
-    git(root, "switch", "-q", "verification")
-    commit_file(root, ".gitattributes", b"source.bin export-ignore\n")
-    (root / "source.bin").write_bytes(b"Exact committed input\x00\n")
-    (root / "source.bin").chmod(0o755)
-    git(root, "add", "source.bin")
-    git(root, "commit", "-qm", "Add executable tracked input")
-    revision = git(root, "rev-parse", "HEAD")
-    fixtures = root / "fixtures"
-    fixtures.mkdir()
-    extra = fixtures / "extra.txt"
-    extra.write_bytes(b"Declared fixture\n")
-    (root / "scratch.txt").write_text("Undeclared")
-    parent = tmp_path / "captures"
+def test_bundle_confines_reads_and_seals_independent_exact_mode_copies(
+    tmp_path, monkeypatch
+):
+    fs = PosixBundleFilesystem()
+    mkdir = Path.mkdir
+
+    def refuse_source(path, *args, **kwargs):
+        if path.name == "source":
+            raise PermissionError("injected source creation failure")
+        return mkdir(path, *args, **kwargs)
+
+    with monkeypatch.context() as failed_stage:
+        failed_stage.setattr(Path, "mkdir", refuse_source)
+        with pytest.raises(PermissionError, match="injected source creation failure"):
+            fs.create_capture(tmp_path)
+    assert not list(tmp_path.iterdir())
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    original = checkout / "file"
+    original.write_bytes(b"exact\x00\xff\r\n")
+    original.chmod(0o755)
+    with fs.open(checkout) as source:
+        pinned = source.read("file")
+        assert pinned.data == b"exact\x00\xff\r\n"
+        assert stat.S_IMODE(pinned.info.mode) == 0o755
+        with pytest.raises(OSError, match="file"):
+            source.read("file", nonexecutable=True)
+    with pytest.raises(ValueError, match="reader is closed"):
+        source.read("file")
+
+    directory = fs.create_capture(tmp_path)
+    export = directory / "source"
+    try:
+        fs.write(export, "bin/check", pinned.data, mode=0o555)
+        fs.write(export, "data.txt", pinned.data, mode=0o444)
+        assert (export / "bin/check").stat().st_ino != original.stat().st_ino
+        with pytest.raises(FileExistsError):
+            fs.write(export, "bin/check", b"different", mode=0o444)
+        original.write_bytes(b"live edit")
+        fs.seal(export)
+        with fs.open(export) as bundle:
+            assert stat.S_IMODE(bundle.info.mode) == 0o555
+            assert bundle.read("bin/check").data == pinned.data
+            assert bundle.read("bin/check").info.links == 1
+            assert stat.S_IMODE(bundle.read("bin/check").info.mode) == 0o555
+            assert stat.S_IMODE(bundle.read("data.txt").info.mode) == 0o444
+            assert stat.S_IMODE(bundle.inventory()["bin"].mode) == 0o555
+
+        foreign = tmp_path / "foreign"
+        foreign.mkdir()
+        (foreign / "file").write_bytes(b"outside")
+        alias = tmp_path / "alias"
+        alias.symlink_to(foreign, target_is_directory=True)
+        (checkout / "parent").symlink_to(foreign, target_is_directory=True)
+        (checkout / "leaf").symlink_to(foreign / "file")
+        with pytest.raises(OSError):
+            with fs.open(alias):
+                pytest.fail("symbolic root was opened")
+        with fs.open(checkout) as source:
+            for path in ("leaf", "parent/file"):
+                with pytest.raises(OSError):
+                    source.read(path)
+        with pytest.raises(OSError):
+            fs.write(checkout, "parent/copy", b"outside write", mode=0o444)
+        assert not (foreign / "copy").exists()
+
+        export.chmod(0o755)
+        os.link(export / "data.txt", export / "alias")
+        with fs.open(export) as bundle:
+            assert bundle.read("data.txt").info.links == 2
+    finally:
+        fs.discard(directory)
+    assert not directory.exists()
+
+
+@pytest.mark.parametrize("changed", ["root", "parent", "during-removal"])
+def test_bundle_discard_refuses_changed_directory_without_touching_replacement(
+    tmp_path, monkeypatch, changed
+):
+    import shutil
+    from types import SimpleNamespace
+
+    from aitm_core.store import bundle_filesystem
+
+    filesystem = PosixBundleFilesystem()
+    parent = tmp_path / "live-parent"
     parent.mkdir()
+    directory = filesystem.create_capture(parent)
+    filesystem.write(directory / "source", "retained.txt", b"owned", mode=0o444)
+    filesystem.seal(directory / "source")
+    pinned = directory.stat()
 
-    capture = capture_inputs(installation, binding, policy, parent=parent)
-    exported = capture.source_directory
-    assert exported.is_relative_to(parent) and not exported.is_relative_to(root)
-    assert capture.candidate.source.commit == revision
-    assert capture.candidate.capture_manifest == capture.manifest.digest
-    assert (exported / "source.bin").read_bytes() == b"Exact committed input\x00\n"
-    assert (exported / "fixtures/extra.txt").read_bytes() == b"Declared fixture\n"
-    assert not (exported / "scratch.txt").exists()
-    assert extra.stat().st_ino != (exported / "fixtures/extra.txt").stat().st_ino
-    assert not ((exported / "source.bin").stat().st_mode & 0o222)
-    assert (exported / "source.bin").stat().st_mode & 0o111
-    assert capture_applicable(installation, binding, policy, capture)
+    standby = tmp_path / "standby"
+    replacement = standby / directory.name
+    replacement.mkdir(parents=True)
+    canary = replacement / "unrelated.txt"
+    canary.write_bytes(b"preserve replacement")
+    original_mode = replacement.stat().st_mode
+    moved = False
 
-    tampered_path = copytree(capture.directory, tmp_path / "tampered")
-    tampered = replace(capture, directory=tampered_path)
-    tampered.source_directory.chmod(0o755)
-    omitted = tampered.source_directory / "unexpected"
-    omitted.mkdir(mode=0o555)
-    tampered.source_directory.chmod(0o555)
-    assert not capture_applicable(installation, binding, policy, tampered)
-    tampered.source_directory.chmod(0o755)
-    omitted.rmdir()
-    destination = tampered.source_directory / "source.bin"
-    destination.unlink()
-    link(exported / "source.bin", destination)
-    tampered.source_directory.chmod(0o555)
-    assert not capture_applicable(installation, binding, policy, tampered)
-    tampered.source_directory.chmod(0o755)
-    destination.unlink()
-    tampered.source_directory.chmod(0o555)
+    def substitute_directory():
+        nonlocal moved
+        if moved:
+            return
+        moved = True
+        retired = tmp_path / "retired"
+        if changed == "parent":
+            parent.rename(retired)
+            standby.rename(parent)
+        else:
+            directory.rename(retired)
+            replacement.rename(directory)
 
-    forged_path = copytree(capture.directory, tmp_path / "forged")
-    forged_manifest = capture.manifest.model_copy(
-        update={
-            "entries": tuple(
-                row for row in capture.manifest.entries if row.path != "source.bin"
-            )
-        }
+    def move_after_chmod(descriptor, mode):
+        os.fchmod(descriptor, mode)
+        if changed != "during-removal" and os.path.samestat(
+            os.fstat(descriptor), pinned
+        ):
+            substitute_directory()
+
+    def move_after_unlink(name, *, dir_fd):
+        os.unlink(name, dir_fd=dir_fd)
+        if changed == "during-removal":
+            substitute_directory()
+
+    def refuse_path_cleanup(*args, **kwargs):
+        pytest.fail("discard attempted an unpinned pathname cleanup")
+
+    native = SimpleNamespace(
+        **(vars(os) | {"fchmod": move_after_chmod, "unlink": move_after_unlink})
     )
-    forged_source = forged_path / "source"
-    forged_source.chmod(0o755)
-    (forged_source / "source.bin").unlink()
-    forged_source.chmod(0o555)
-    forged_receipt = forged_path / "manifest.json"
-    forged_receipt.chmod(0o644)
-    forged_receipt.write_bytes(forged_manifest.content)
-    forged_receipt.chmod(0o444)
-    forged = replace(capture, directory=forged_path, manifest=forged_manifest)
-    assert not capture_applicable(installation, binding, policy, forged)
+    with monkeypatch.context() as inject:
+        inject.setattr(bundle_filesystem, "os", native)
+        inject.setattr(shutil, "rmtree", refuse_path_cleanup)
+        with pytest.raises(OSError, match="Bundle directory changed"):
+            filesystem.discard(directory)
 
-    (root / "source.bin").write_bytes(b"Transient original edit")
-    assert (exported / "source.bin").read_bytes() == b"Exact committed input\x00\n"
-    assert not capture_applicable(installation, binding, policy, capture)
-    git(root, "restore", "source.bin")
-    assert capture_applicable(installation, binding, policy, capture)
-
-    extra.write_bytes(b"Changed fixture")
-    assert (exported / "fixtures/extra.txt").read_bytes() == b"Declared fixture\n"
-    assert not capture_applicable(installation, binding, policy, capture)
-    extra.unlink()
-    with pytest.raises(CaptureUnavailable, match="matched no"):
-        capture_inputs(installation, binding, policy, parent=parent)
-
-    extra.symlink_to(root / "scratch.txt")
-    with pytest.raises(CaptureUnavailable, match="regular|unsafe|symbolic"):
-        capture_inputs(installation, binding, policy, parent=parent)
-    extra.unlink()
-    extra.write_bytes(b"Declared fixture\n")
-
-    original = capture_module._read_extra
-    changed = []
-
-    def change_during_capture(root, path):
-        result = original(root, path)
-        if not changed:
-            extra.write_bytes(b"Concurrent fixture replacement")
-            changed.append(path)
-        return result
-
-    with monkeypatch.context() as patch:
-        patch.setattr(capture_module, "_read_extra", change_during_capture)
-        with pytest.raises(CaptureUnavailable, match="input changed"):
-            capture_inputs(installation, binding, policy, parent=parent)
-    assert changed == ["fixtures/extra.txt"]
-    extra.write_bytes(b"Declared fixture\n")
-    with pytest.raises(CaptureUnavailable, match="overlap"):
-        capture_inputs(
-            installation, binding, policy, parent=parent, output_roots=("fixtures",)
-        )
-    with pytest.raises(CaptureUnavailable, match="worktree"):
-        capture_inputs(installation, binding, policy, parent=root)
-    assert list(parent.iterdir()) == [capture.directory]
-    assert capture_applicable(installation, binding, policy, capture)
-
-    commit_file(root, "source.bin", b"Candidate advanced")
-    assert not capture_applicable(installation, binding, policy, capture)
+    assert moved
+    assert (directory / canary.name).read_bytes() == b"preserve replacement"
+    assert directory.stat().st_mode == original_mode
+    if changed == "during-removal":
+        assert not list((tmp_path / "retired").iterdir())

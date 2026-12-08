@@ -1,14 +1,21 @@
 import io
 import json
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, call
 from uuid import UUID
 
 import pytest
 
 from aitm_usage.effort import Enrollment, Outcome, Role, UsageScope
 from aitm_usage.effort.capture import CaptureGap
-from aitm_usage.effort.session_codex import parse_codex_hook, recover_codex_desktop
+from aitm_usage.effort.session_codex import (
+    codex_child_parent_turn,
+    parse_codex_hook,
+    recover_codex_desktop,
+)
 from aitm_usage.types import Availability, SourceRef
 
 
@@ -130,12 +137,6 @@ def turn(
 
 def transcript_bytes(rows):
     return b"".join(json.dumps(row).encode() + b"\n" for row in rows)
-
-
-def save(tmp_path, *rows):
-    path = tmp_path / "exact.jsonl"
-    path.write_bytes(transcript_bytes(rows))
-    return path
 
 
 class MemoryTranscript:
@@ -331,39 +332,165 @@ def test_exact_child_parent_turn_is_available_before_completion():
         codex_child_parent_turn(**(args | {"turn_id": TURN}))
 
 
-def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(
-    tmp_path, monkeypatch
+def current_child_transcript(
+    *,
+    root=TURN,
+    copied_owner=SESSION,
+    copied_context_root=TURN,
+    depth=1,
+    metered=True,
+    terminal_kind="task_complete",
+    duplicate_usage=False,
 ):
-    import io
+    child = metadata(CHILD, SESSION)
+    child["payload"]["cli_version"] = "0.174.0-alpha.17"
+    child["payload"]["source"]["subagent"]["thread_spawn"]["depth"] = depth
+    copied = metadata(copied_owner)
+    prefix = turn(terminal="turn_aborted")
+    prefix[1]["payload"]["root_turn_id"] = copied_context_root
+    start, context, usage, mirror, _, terminal = turn(
+        CHILD_TURN, CHILD, SESSION, root, parent_turn=TURN
+    )
+    counts = {
+        "input_tokens": 67039,
+        "cached_input_tokens": 66176,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 13,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 67052,
+    }
+    for key in ("usage", "turn_token_usage", "thread_token_usage"):
+        usage["payload"][key] = counts
+    mirror["payload"]["info"] = {
+        "last_token_usage": counts,
+        "total_token_usage": counts,
+    }
+    own = [start, context]
+    if metered:
+        own.append(usage)
+    if duplicate_usage:
+        own.append(usage)
+    own.append(mirror)
+    if terminal_kind is not None:
+        terminal["payload"]["type"] = terminal_kind
+        own.append(terminal)
+    return MemoryTranscript(child, copied, prefix[0], prefix[1], prefix[-1], *own)
+
+
+def recover_current_child(path, **kwargs):
+    options = {
+        "enrollment": WORKER,
+        "session_id": CHILD,
+        "turn_id": CHILD_TURN,
+        "parent_session_id": SESSION,
+        "parent_turn_id": TURN,
+        "expected_root_turn_id": TURN,
+    }
+    return recover(path, **(options | kwargs))
+
+
+def test_current_desktop_child_requires_exact_dispatch_root_and_keeps_native_version():
+    path = current_child_transcript()
+    result = recover_current_child(path)
+    receipt = result.observation.receipt
+    assert receipt is not None
+    assert receipt.turn.version == "0.174.0-alpha.17"
+    assert receipt.turn.surface == "desktop-subagent"
+    assert receipt.tokens.total_tokens == 67052
+    assert len(result.requests) == 1
+    assert result.observation.gap is None
+    assert (
+        codex_child_parent_turn(
+            path=path,
+            session_id=CHILD,
+            turn_id=CHILD_TURN,
+            parent_session_id=SESSION,
+            expected_root_turn_id=TURN,
+        )
+        == TURN
+    )
+    assert (
+        recover_current_child(path, expected_root_turn_id=None).observation.receipt
+        is None
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"root": OTHER},
+        {"copied_owner": OTHER},
+        {"copied_context_root": OTHER},
+        {"depth": 2},
+    ],
+    ids=["wrong-root", "wrong-copied-owner", "wrong-copied-context", "nested-child"],
+)
+def test_current_desktop_child_holds_unproven_root_or_copied_ancestry(changes):
+    path = current_child_transcript(**changes)
+    result = recover_current_child(path).observation
+    assert result.receipt is None
+    assert result.gap is CaptureGap.WRONG_TURN
+    with pytest.raises(ValueError, match="invalid"):
+        codex_child_parent_turn(
+            path=path,
+            session_id=CHILD,
+            turn_id=CHILD_TURN,
+            parent_session_id=SESSION,
+            expected_root_turn_id=TURN,
+        )
+
+
+def test_current_desktop_child_legacy_mirror_without_native_usage_is_missing():
+    result = recover_current_child(current_child_transcript(metered=False))
+    assert result.requests == ()
+    assert result.observation.gap is CaptureGap.MISSING
+    assert result.observation.receipt.coverage is Availability.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "changes", [{"duplicate_usage": True}, {"terminal_kind": None}]
+)
+def test_current_desktop_child_requires_unique_usage_and_complete_terminal(changes):
+    result = recover_current_child(current_child_transcript(**changes)).observation
+    assert result.receipt is None
+
+
+def test_current_desktop_child_interruption_preserves_partial_native_usage():
+    result = recover_current_child(
+        current_child_transcript(terminal_kind="turn_aborted")
+    )
+    assert result.observation.outcome is Outcome.INTERRUPTED
+    assert result.observation.receipt.coverage is Availability.PARTIAL
+    assert result.observation.receipt.tokens.total_tokens == 67052
+
+
+def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(monkeypatch):
     import sys
-    from types import SimpleNamespace
 
+    from aitm_usage.effort import session_cli
     from aitm_usage.effort.cli import main
-    from aitm_usage.effort.session import SessionStore, validate_public_receipt
 
-    database = tmp_path / "effort.db"
+    root = Path("/fixture-rollouts")
+    database = root / "effort.db"
     project, session = UUID(int=31), UUID(int=32)
-    store = SessionStore(database, project)
-    remote = "https://example.invalid/aitm.git"
-    store.select(session, 457, remote)
-    args = [
-        "--database",
-        str(database),
-        "--project",
-        str(project),
-        "session-codex-hook",
-        str(session),
-        SESSION,
-        "configured",
-        str(tmp_path.resolve()),
-    ]
-    owner_path = save(
-        tmp_path,
+    owner_path, child_path = root / "owner.jsonl", root / "child.jsonl"
+
+    class Rollout(MemoryTranscript):
+        def __init__(self, path, *rows):
+            super().__init__(*rows)
+            self.path = path
+            self.available = True
+
+        def __str__(self):
+            return str(self.path)
+
+    owner_rollout = Rollout(
+        owner_path,
         metadata(root_source="agent_created_thread"),
         *turn(root=OTHER, trigger="app_tool_send_message"),
     )
-    child_path = tmp_path / "child.jsonl"
-    child_rows = [
+    child_rollout = Rollout(
+        child_path,
         metadata(CHILD, SESSION),
         metadata(root_source="agent_created_thread"),
         *turn(root=OTHER, trigger="app_tool_send_message"),
@@ -375,10 +502,77 @@ def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(
             trigger="app_tool_send_message",
             parent_turn=TURN,
         ),
-    ]
-    child_path.write_bytes(
-        b"".join(json.dumps(row).encode() + b"\n" for row in child_rows)
     )
+    paths = {str(owner_path): owner_rollout, str(child_path): child_rollout}
+
+    def resolve(rollout_root, path):
+        assert rollout_root == root
+        return paths[path]
+
+    monkeypatch.setattr(
+        session_cli,
+        "CODEX_CALLBACK_FILES",
+        SimpleNamespace(resolve=resolve, available=lambda path: path.available),
+    )
+
+    def reference(namespace, text):
+        digest = sha256(f"{namespace}:{text}".encode()).hexdigest()
+        return SourceRef(f"hmac-sha256:{'0' * 64}:{digest}")
+
+    selected = 457
+    enrollments, retained = {}, {}
+    expected_opens = []
+    attach = Mock()
+    accept = Mock()
+    bind = Mock()
+
+    def expect(run, attempt, role, launch, *, defer_story):
+        assert run == session and defer_story == (role is Role.WORKER)
+        story = None if defer_story else selected
+        enrollments[attempt] = Enrollment(project, session, attempt, role, story)
+
+    def expected(run, attempt):
+        assert run == session
+        return SimpleNamespace(enrollment=enrollments[attempt])
+
+    def attach_parent(run, child, parent):
+        attach(run, child, parent)
+        owner = enrollments[parent]
+        enrollments[child] = replace(
+            enrollments[child], story=owner.story, parent_attempt_id=owner.attempt_id
+        )
+
+    def retain(run, attempt, raw):
+        assert run == session
+        assert retained.setdefault(attempt, raw.encode()) == raw.encode()
+
+    def open_store(path, project_id):
+        assert (path, project_id) == (database, project)
+        adapter = SimpleNamespace(
+            reference=reference,
+            expect=expect,
+            expected=expected,
+            attach_parent=attach_parent,
+            retain_codex_callback=retain,
+            codex_callback=lambda run, attempt: retained[attempt],
+            bind=bind,
+            accept=accept,
+        )
+        expected_opens.append(adapter)
+        return adapter
+
+    monkeypatch.setattr(session_cli, "SessionStore", open_store)
+    args = [
+        "--database",
+        str(database),
+        "--project",
+        str(project),
+        "session-codex-hook",
+        str(session),
+        SESSION,
+        "configured",
+        str(root),
+    ]
 
     def hook(name, *, child=False, path=None):
         event = {
@@ -388,36 +582,209 @@ def test_cli_callbacks_keep_dispatch_story_and_can_replay_after_restart(
         }
         if child:
             event.update(agent_id=CHILD)
-        if path:
-            event["agent_transcript_path" if child else "transcript_path"] = str(
-                path.resolve()
-            )
+        if path is not None:
+            event["agent_transcript_path" if child else "transcript_path"] = str(path)
         monkeypatch.setattr(
             sys, "stdin", SimpleNamespace(buffer=io.BytesIO(json.dumps(event).encode()))
         )
         return main(args)
 
     assert hook("UserPromptSubmit") == 0
-    store.select(session, 458, remote)
+    selected = 458
     assert hook("SubagentStart", child=True) == 0
-    assert set(store.status(session).values()) == {"pending-binding"}
-    child_evidence = child_path.read_bytes()
-    child_path.unlink()
+    owner, child = enrollments
+    assert (enrollments[owner].story, enrollments[child].story) == (457, None)
+    child_rollout.available = False
     assert hook("SubagentStop", child=True, path=child_path) == 3
-    child_attempt = next(
-        attempt
-        for attempt in store.status(session)
-        if store.expected(session, attempt).enrollment.role is Role.WORKER
+    assert child in retained
+    accept.assert_not_called()
+    child_rollout.available = True
+    assert main(args + ["--retry", str(child)]) == 0
+    assert hook("Stop", path=owner_path) == 0
+    assert hook("Stop", path=owner_path) == 0
+    assert len(expected_opens) == 6
+    attach.assert_called_once_with(session, child, owner)
+    assert enrollments[child].story == 457
+    first, second, duplicate = [entry.args for entry in accept.call_args_list]
+    assert duplicate == second
+    assert [value[1].attempt_id for value in (first, second)] == [child, owner]
+    assert all(
+        value[2].model == MODEL and len(value[2].requests) == 2
+        for value in (first, second)
     )
-    child_path.write_bytes(child_evidence)
-    assert main(args + ["--retry", str(child_attempt)]) == 0
-    assert hook("Stop", path=owner_path) == 0
-    assert hook("Stop", path=owner_path) == 0
-    reopened = SessionStore(database, project)
-    rows = [
-        validate_public_receipt(payload)
-        for payload in reopened.public_receipts(session)
+    assert bind.call_args_list == [
+        call(
+            session,
+            child,
+            reference("launch", f"{SESSION}:{CHILD_TURN}:{CHILD}"),
+            first[1].turn,
+        ),
+        call(session, owner, reference("launch", f"{SESSION}:{TURN}:"), second[1].turn),
+        call(session, owner, reference("launch", f"{SESSION}:{TURN}:"), second[1].turn),
     ]
-    assert {row["role"] for row in rows} == {"orchestrator", "worker"}
-    assert {row["story"] for row in rows} == {457}
-    assert all(row["model"] == MODEL and len(row["rate_inputs"]) == 2 for row in rows)
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"hook_event_name": "unsupported"},
+        {"transcript_path": "relative/file"},
+        {"transcript_path": "/fixture/\x00bad"},
+        {"model": "not a model"},
+    ],
+)
+def test_hook_refuses_untrusted_metadata_and_bounded_payload(patch):
+    hook = {"hook_event_name": "Stop", "session_id": SESSION, "turn_id": TURN}
+    with pytest.raises(ValueError, match="Invalid"):
+        parse_codex_hook(json.dumps(hook | patch).encode())
+    with pytest.raises(ValueError, match="Invalid"):
+        parse_codex_hook(b"x" * ((1 << 20) + 1))
+
+
+def test_callback_files_resolve_authorized_exact_file_and_refuse_replacement(
+    monkeypatch,
+):
+    from aitm_usage.effort import session_codex
+    from aitm_usage.effort.store import EffortError
+
+    root = Path("/fixture/rollouts")
+    exact = root / "exact.jsonl"
+    link = root / "link.jsonl"
+    outside = Path("/different/exact.jsonl")
+
+    def resolve(path, *, strict=False):
+        assert strict == (path == root)
+        return exact if path == link else path
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    monkeypatch.setattr(Path, "is_file", lambda path: path == exact)
+    files = session_codex.CODEX_CALLBACK_FILES
+    assert files.resolve(root, str(exact)) == exact
+    assert files.available(exact)
+    assert not files.available(root / "missing")
+    for path in (link, outside):
+        with pytest.raises(EffortError, match="outside its authorized rollout root"):
+            files.resolve(root, str(path))
+
+
+@pytest.mark.parametrize(
+    ("condition", "gap"),
+    [
+        ("no-header", CaptureGap.MALFORMED),
+        ("unqualified-build", CaptureGap.UNEXPECTED_HARNESS),
+        ("unqualified-origin", CaptureGap.UNEXPECTED_HARNESS),
+        ("wrong-token-thread", CaptureGap.WRONG_TURN),
+        ("wrong-turn-context", CaptureGap.WRONG_TURN),
+        ("invalid-response-id", CaptureGap.MALFORMED),
+        ("invalid-attribution", CaptureGap.WRONG_TURN),
+        ("duplicated-header", CaptureGap.WRONG_TURN),
+        ("duplicated-start", CaptureGap.WRONG_TURN),
+        ("terminal-before-start", CaptureGap.MALFORMED),
+    ],
+)
+def test_desktop_recovery_refuses_disputed_retained_owner_evidence(condition, gap):
+    header = metadata()
+    body = turn()
+    if condition == "no-header":
+        header = event("other")
+    elif condition == "unqualified-build":
+        header["payload"]["cli_version"] = "unqualified"
+    elif condition == "unqualified-origin":
+        header["payload"]["thread_source"] = "unqualified"
+    elif condition == "wrong-token-thread":
+        body[2]["payload"]["thread_id"] = OTHER
+    elif condition == "wrong-turn-context":
+        body[1]["payload"]["root_turn_id"] = OTHER
+    elif condition == "invalid-response-id":
+        body[2]["payload"]["response_id"] = ""
+    elif condition == "invalid-attribution":
+        body[0]["payload"]["turn_attribution"]["root_turn_id"] = OTHER
+    elif condition == "duplicated-header":
+        body.insert(0, metadata())
+    elif condition == "duplicated-start":
+        body.insert(1, body[0])
+    elif condition == "terminal-before-start":
+        body[-1]["timestamp"] = "2026-11-25T17:59:00Z"
+    result = recover(MemoryTranscript(header, *body))
+    assert result.observation.gap is gap
+    assert result.observation.receipt is None
+
+
+@pytest.mark.parametrize(
+    ("fault", "gap"),
+    [
+        ("replaced-inode", CaptureGap.WRONG_TURN),
+        ("rewritten-prefix", CaptureGap.WRONG_TURN),
+        ("partial-line", CaptureGap.MISSING),
+        ("file-unavailable", CaptureGap.MISSING),
+        ("invalid-limit", CaptureGap.MALFORMED),
+    ],
+)
+def test_desktop_recovery_requires_exact_readable_pinned_bytes(monkeypatch, fault, gap):
+    from aitm_usage.effort import session_codex
+
+    path = MemoryTranscript(metadata(), *turn())
+    kwargs = {}
+    if fault == "replaced-inode":
+        with_identity = type("FixtureReader", (io.BytesIO,), {"fileno": lambda _: 6})
+        monkeypatch.setattr(path, "open", lambda _: with_identity(path.data))
+        inspect = Mock(return_value=SimpleNamespace(st_dev=7, st_ino=9))
+        monkeypatch.setattr(session_codex, "fstat", inspect)
+        kwargs["file_identity"] = (7, 8)
+    elif fault == "rewritten-prefix":
+        kwargs["initial_prefix"] = b"old evidence\n"
+    elif fault == "partial-line":
+        path.data = b"partial"
+    elif fault == "file-unavailable":
+        monkeypatch.setattr(path, "open", Mock(side_effect=FileNotFoundError))
+    elif fault == "invalid-limit":
+        kwargs["max_bytes"] = 0
+    result = recover(path, **kwargs)
+    assert result.observation.gap is gap
+    assert result.observation.receipt is None
+    if fault == "replaced-inode":
+        inspect.assert_called_once_with(6)
+
+
+def test_desktop_error_terminal_retains_only_authenticated_partial_usage():
+    body = turn()
+    body[-1]["payload"]["error"] = "fixture failure"
+    result = recover(MemoryTranscript(metadata(), *body))
+    assert result.observation.outcome is Outcome.FAILED
+    assert result.observation.receipt.coverage is Availability.PARTIAL
+    assert result.observation.receipt.tokens.total_tokens == 46
+
+
+@pytest.mark.parametrize(
+    "condition",
+    ["source", "parent", "duplicate-start", "absent", "read-error", "relative"],
+)
+def test_exact_child_parent_turn_distinguishes_missing_and_conflicting_evidence(
+    monkeypatch, condition
+):
+    header = metadata(CHILD, SESSION)
+    start = turn(CHILD_TURN, CHILD, SESSION, TURN)[0]
+    rows = [header, start]
+    if condition == "source":
+        header["payload"]["thread_source"] = "user"
+    elif condition == "parent":
+        header["payload"]["source"]["subagent"]["thread_spawn"]["parent_thread_id"] = (
+            OTHER
+        )
+    elif condition == "duplicate-start":
+        rows.append(start)
+    path = MemoryTranscript(*rows)
+    if condition in ("absent", "read-error"):
+        error = FileNotFoundError if condition == "absent" else OSError
+        monkeypatch.setattr(path, "open", Mock(side_effect=error))
+    if condition == "relative":
+        monkeypatch.setattr(path, "is_absolute", lambda: False)
+
+    kwargs = dict(
+        path=path, session_id=CHILD, turn_id=CHILD_TURN, parent_session_id=SESSION
+    )
+    if condition == "absent":
+        assert codex_child_parent_turn(**kwargs) is None
+    else:
+        with pytest.raises(ValueError, match="parent-turn evidence is invalid"):
+            codex_child_parent_turn(**kwargs)

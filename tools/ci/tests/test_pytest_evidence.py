@@ -1,37 +1,45 @@
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
+
 CI_ROOT = Path(__file__).resolve().parents[1]
-REPO_ROOT = CI_ROOT.parents[1]
 
 
-def run_observed(tmp_path, *args, child_evidence=False, cwd=None):
-    evidence = tmp_path / "evidence.json"
-    env = {
-        **os.environ,
-        "PYTHONPATH": str(CI_ROOT),
-        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
-        "AITM_CI_PYTEST_EVIDENCE": str(evidence),
-    }
-    env.pop("PYTEST_ADDOPTS", None)
-    env.pop("AITM_CI_CHILD_EVIDENCE", None)
-    if child_evidence:
-        env["AITM_CI_CHILD_EVIDENCE"] = "1"
-    result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-p", "pytest_evidence", "-q", *args],
-        cwd=cwd or tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=45,
-        check=False,
+def observe(tmp_path, target, *, collect=False, expression=None, workers=0):
+    evidence = tmp_path / ("collection.json" if collect else "evidence.json")
+    env = dict(
+        os.environ,
+        PYTHONPATH=str(CI_ROOT),
+        PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+        PYTEST_ADDOPTS="-k never_selected_by_the_observer_fixture",
     )
-    assert evidence.is_file(), result.stdout + result.stderr
+    env.pop("AITM_CI_CHILD_EVIDENCE", None)
+    runtime = PytestRuntime(
+        tmp_path, cwd=tmp_path, observer="pytest_evidence", clear_addopts=True
+    )
+    launch = runtime.collect if collect else runtime.run
+    result = launch(
+        (target,),
+        evidence,
+        environment=env,
+        options=PytestOptions(
+            workers=workers,
+            expression=expression,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+            timeout=45,
+        ),
+    )
+    assert evidence.is_file(), result.stdout
     return result, json.loads(evidence.read_bytes())
 
 
@@ -60,7 +68,7 @@ def test_deselect():
 """,
         encoding="utf-8",
     )
-    result, evidence = run_observed(tmp_path, "test_sample.py", "-k", "not deselect")
+    result, evidence = observe(tmp_path, "test_sample.py", expression="not deselect")
     selected = [
         "test_sample.py::test_pass[1]",
         "test_sample.py::test_pass[2]",
@@ -90,27 +98,28 @@ def test_deselect():
     assert reports[selected[4], "call"]["wasxfail"] is True
     assert reports[selected[4], "call"]["outcome"] == "skipped"
 
-
-def test_retains_duplicate_real_phase_reports(tmp_path):
-    (tmp_path / "test_sample.py").write_text(
-        "def test_pass():\n    assert True\n", encoding="utf-8"
+    collected, inventory = observe(tmp_path, "test_sample.py", collect=True)
+    assert collected.returncode == inventory["exit_code"] == 0
+    assert inventory["collected"] == [*selected, "test_sample.py::test_deselect"]
+    assert (
+        inventory["deselected"] == inventory["reports"] == inventory["children"] == []
     )
-    (tmp_path / "conftest.py").write_text(
-        """\
-import pytest
 
-@pytest.hookimpl(wrapper=True)
-def pytest_runtest_makereport(item, call):
-    report = yield
-    if report.when == "call":
-        item.ihook.pytest_runtest_logreport(report=report)
-    return report
-""",
-        encoding="utf-8",
-    )
-    result, evidence = run_observed(tmp_path, "test_sample.py")
-    assert result.returncode == evidence["exit_code"] == 0
-    assert [report["when"] for report in evidence["reports"]] == [
+
+def test_observer_retains_duplicate_phase_reports(tmp_path):
+    from tools.ci.pytest_evidence import EvidenceObserver
+
+    observer = EvidenceObserver(tmp_path / "unused.json")
+    for phase in ("setup", "call", "call", "teardown"):
+        observer.pytest_runtest_logreport(
+            SimpleNamespace(
+                nodeid="test_sample.py::test_pass",
+                when=phase,
+                outcome="passed",
+                skipped=False,
+            )
+        )
+    assert [report["when"] for report in observer.reports] == [
         "setup",
         "call",
         "call",
@@ -118,37 +127,42 @@ def pytest_runtest_makereport(item, call):
     ]
 
 
-@pytest.mark.parametrize("workers", [0, 2], ids=["serial", "parallel"])
-def test_candidate_records_both_normally_exiting_subprocesses(tmp_path, workers):
-    cli = "tools/ci/tests/test_cli_evidence.py"
-    service = (
-        "packages/aitm-usage/tests/test_service.py"
-        "::test_one_shot_status_uses_collecting_subprocess_pid"
-    )
-    result, evidence = run_observed(
-        tmp_path,
-        *(["-p", "xdist.plugin", "-n", str(workers)] if workers else []),
-        "--rootdir",
-        str(REPO_ROOT),
-        cli,
-        service,
-        child_evidence=True,
-        cwd=REPO_ROOT,
-    )
-    assert result.returncode == evidence["exit_code"] == 0, (
-        result.stdout + result.stderr
-    )
-    if workers:
-        assert {item.name for item in tmp_path.glob("evidence-gw*.json")} == {
-            "evidence-gw0.json",
-            "evidence-gw1.json",
-        }
-        from pytest_evidence import reconcile_workers
+def test_xdist_records_worker_inventory_phases_and_actual_child_exits(tmp_path):
+    from tools.ci.pytest_evidence import reconcile_workers
 
-        evidence = reconcile_workers(tmp_path / "evidence.json", workers)
-    assert evidence["collected"] == [f"{cli}::test_usage_console_help", service]
+    (tmp_path / "test_workers.py").write_text(
+        """import subprocess
+import sys
+
+import pytest
+
+from pytest_evidence import record_child
+
+@pytest.mark.parametrize("label", ["child-a", "child-b"])
+def test_records_child(pytestconfig, label):
+    with subprocess.Popen([sys.executable, "-c", "pass"]) as child:
+        record_child(pytestconfig, label, child.pid, child.wait())
+""",
+        encoding="utf-8",
+    )
+    result, controller = observe(tmp_path, "test_workers.py", workers=2)
+    assert result.returncode == controller["exit_code"] == 0, result.stdout
+    assert controller["collected"] == controller["children"] == []
+    assert {item.name for item in tmp_path.glob("evidence-gw*.json")} == {
+        "evidence-gw0.json",
+        "evidence-gw1.json",
+    }
+    evidence = reconcile_workers(tmp_path / "evidence.json", 2)
+    assert evidence["collected"] == [
+        f"test_workers.py::test_records_child[{label}]"
+        for label in ("child-a", "child-b")
+    ]
+    assert [
+        [report["when"] for report in evidence["reports"] if report["nodeid"] == node]
+        for node in evidence["collected"]
+    ] == [["setup", "call", "teardown"], ["setup", "call", "teardown"]]
     children = evidence["children"]
-    assert {child["label"] for child in children} == {"cli-help", "service-one-shot"}
+    assert {child["label"] for child in children} == {"child-a", "child-b"}
     assert len(children) == len({child["pid"] for child in children}) == 2
     assert all(type(child["pid"]) is int and child["pid"] > 0 for child in children)
     assert all(child["returncode"] == 0 for child in children)
@@ -169,7 +183,7 @@ def test_candidate_records_both_normally_exiting_subprocesses(tmp_path, workers)
 def test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence(
     tmp_path, fault, message
 ):
-    from pytest_evidence import reconcile_workers
+    from pytest_evidence import PytestReceiptFilesystem, reconcile_workers
 
     node = "test_example.py::test_value"
     report = {"nodeid": node, "when": "call", "outcome": "passed"}
@@ -201,7 +215,87 @@ def test_reconcile_workers_rejects_incomplete_or_inconsistent_evidence(
         records["evidence-gw1.json"]["reports"] = [report]
     else:
         controller["collected"] = [node]
-    for filename, evidence in records.items():
-        (tmp_path / filename).write_text(json.dumps(evidence), encoding="utf-8")
+
+    class ReceiptFilesystem(PytestReceiptFilesystem):
+        def read(self, path):
+            assert path.parent == tmp_path
+            return json.dumps(records[path.name]).encode("utf-8")
+
+        def worker_paths(self, destination):
+            assert destination == tmp_path / "evidence.json"
+            return {
+                tmp_path / name for name in records if name.startswith("evidence-gw")
+            }
+
     with pytest.raises(ValueError, match=message):
-        reconcile_workers(tmp_path / "evidence.json", 2)
+        reconcile_workers(tmp_path / "evidence.json", 2, filesystem=ReceiptFilesystem())
+
+
+@pytest.mark.parametrize("collect", [True, False], ids=["collection", "execution"])
+def test_snapshot_pytest_launch_keeps_exact_command_and_cooperative_receipt(
+    monkeypatch, tmp_path, collect
+):
+    python = tmp_path / "env/bin/python"
+    root = tmp_path / "captured source"
+    config = root / "project/pyproject.toml"
+    receipt = tmp_path / "receipt.json"
+    fixtures = tmp_path / "fixtures"
+    environment = {
+        "PYTHONPATH": "/fixture/observer",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    }
+    if not collect:
+        environment["AITM_CI_CHILD_EVIDENCE"] = "1"
+    target = "-literal::test_case"
+    observed = subprocess.CompletedProcess([], 7, b"stdout", b"stderr")
+    process = Mock(return_value=observed)
+    monkeypatch.setattr(subprocess, "run", process)
+    launcher = PytestRuntime(
+        root, observer="pytest_evidence", cwd=root, config=config, executable=python
+    )
+
+    assert (
+        launcher.run_snapshot(
+            (target,),
+            receipt,
+            fixtures=fixtures,
+            collect=collect,
+            environment=environment,
+        )
+        is observed
+    )
+
+    process.assert_called_once_with(
+        [
+            str(python),
+            "-P",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "pytest_evidence",
+            "-p",
+            "no:cacheprovider",
+            "-c",
+            str(config),
+            "-o",
+            "addopts=",
+            "--rootdir",
+            str(root),
+            "--confcutdir",
+            str(root),
+            "--basetemp",
+            str(fixtures),
+            *(("--collect-only",) if collect else ()),
+            "--",
+            target,
+        ],
+        cwd=root,
+        env=environment | {"AITM_CI_PYTEST_EVIDENCE": str(receipt)},
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=False,
+        check=False,
+        timeout=None,
+    )
+    assert "AITM_CI_PYTEST_EVIDENCE" not in environment

@@ -25,7 +25,7 @@ from ci_advisory import (
 )
 from python_gate import _outcomes
 from verify_pr import (
-    GitHub,
+    EvidenceGitHub,
     Hold,
     blob,
     commit,
@@ -46,6 +46,8 @@ SCHEMA = "aitm.ci-scheduled-shadow/v1"
 CONTROLS = (
     WORKFLOW,
     "tools/ci/run_scheduled_shadow.sh",
+    "tools/ci/gh_release.py",
+    "tools/ci/github_transport.py",
     "tools/ci/ci_scheduled_shadow.py",
     "tools/ci/pytest_evidence.py",
     "tools/ci/policy.json",
@@ -53,6 +55,19 @@ CONTROLS = (
 )
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_RECEIPT = 16 * 1024 * 1024
+
+
+class ScheduledShadowFilesystem:
+    """Own the scheduled shadow's local control and receipt bytes."""
+
+    def read(self, path: Path) -> bytes:
+        return path.read_bytes()
+
+    def write_receipt(self, path: Path, contents: str) -> None:
+        path.write_text(contents)
+
+
+filesystem = ScheduledShadowFilesystem()
 
 
 def current_target(github):
@@ -78,9 +93,8 @@ def current_target(github):
 
 def latest(github, workflow, event, since):
     starting = since.strftime("%Y-%m-%dT%H:%M:%SZ")
-    records = github.pages(
-        f"actions/workflows/{workflow}/runs?branch={TARGET}&event={event}&created=%3E%3D{starting}&per_page=100",
-        "workflow_runs",
+    records = github.workflow_runs(
+        workflow, REPO_ID, branch=TARGET, event=event, created=f">={starting}"
     )
     require(len(records) < 1000, "scheduled run search is truncated")
     for row in records:
@@ -191,9 +205,7 @@ def verify_document(receipt, run, policy):
 
 
 def verify_artifact(github, run, job):
-    artifacts = github.pages(
-        f"actions/runs/{run['id']}/artifacts?per_page=100", "artifacts"
-    )
+    artifacts = github.run_artifacts(run["id"], REPO_ID)
     name = f"aitm-scheduled-shadow-a{run['run_attempt']}"
     found = [item for item in artifacts if item["name"] == name]
     require(len(found) == 1, "scheduled artifact missing or duplicated")
@@ -213,7 +225,7 @@ def verify_artifact(github, run, job):
         and item["size_in_bytes"] <= MAX_ARCHIVE,
         "scheduled artifact custody disagrees",
     )
-    raw = github.api(f"actions/artifacts/{item['id']}/zip", limit=MAX_ARCHIVE)
+    raw = github.artifact_archive(item["id"], MAX_ARCHIVE)
     require(
         len(raw) == item["size_in_bytes"]
         and item["digest"] == "sha256:" + sha256(raw).hexdigest(),
@@ -239,10 +251,10 @@ def verify_artifact(github, run, job):
     for path in CONTROLS:
         controls[path] = regular_blob(entries, path)
         require(
-            blob(github, controls[path]) == (checkout / path).read_bytes(),
+            blob(github, controls[path]) == filesystem.read(checkout / path),
             "scheduled control disagrees with trusted checkout",
         )
-    policy = decode_json((checkout / "tools/ci/policy.json").read_bytes())
+    policy = decode_json(filesystem.read(checkout / "tools/ci/policy.json"))
     return {
         "id": item["id"],
         "digest": item["digest"],
@@ -252,8 +264,8 @@ def verify_artifact(github, run, job):
     }
 
 
-def exact_job(github, route, run):
-    suite = github.document(f"check-suites/{run['check_suite_id']}")
+def exact_job(github, run):
+    suite = github.check_suite(run["check_suite_id"])
     require(
         suite["id"] == run["check_suite_id"]
         and suite["head_sha"] == run["head_sha"]
@@ -262,7 +274,7 @@ def exact_job(github, route, run):
         and positive(suite["app"]["id"]),
         "scheduled Actions suite disagrees",
     )
-    jobs = github.pages(f"{route}/jobs?per_page=100", "jobs")
+    jobs = github.attempt_jobs(run["id"], run["run_attempt"], REPO_ID)
     require(
         len(jobs) == 1 and jobs[0]["name"] == JOB, "scheduled job missing or unexpected"
     )
@@ -325,12 +337,11 @@ def inspect(github, *, expected=None, event="schedule", now=None):
         attempt=run["run_attempt"],
         started_at=run["run_started_at"],
     )
-    route = f"actions/runs/{run['id']}/attempts/{run['run_attempt']}"
     try:
-        attempt = github.document(route)
+        attempt = github.attempt(run["id"], run["run_attempt"])
         validate_run(attempt, workflow, event)
         require(run_key(attempt) == run_key(run), "scheduled attempt changed")
-        job, suite = exact_job(github, route, run)
+        job, suite = exact_job(github, run)
         if job["status"] == "completed" and job["conclusion"] in FAILURES:
             result.update(status="red", failed_job=job["id"])
         elif successful(job) and successful(run) and successful(suite):
@@ -353,7 +364,7 @@ def inspect(github, *, expected=None, event="schedule", now=None):
             and final["created_at"] == run["created_at"]
         )
         if same_attempt:
-            final_attempt = github.document(route)
+            final_attempt = github.attempt(run["id"], run["run_attempt"])
             validate_run(final_attempt, workflow, event)
             same_attempt = run_key(final_attempt) == run_key(run)
     except EVIDENCE_ERRORS:
@@ -407,17 +418,18 @@ def emit(directory):
     }
     profiles = {
         label: {
-            phase: decode_json((directory / f"{label}-{phase}.json").read_bytes())
+            phase: decode_json(filesystem.read(directory / f"{label}-{phase}.json"))
             for phase in ("collection", "execution")
         }
         for label in PROFILES
     }
-    (directory / "receipt.json").write_text(
+    filesystem.write_receipt(
+        directory / "receipt.json",
         json.dumps(
             {"schema": SCHEMA, "binding": binding, "profiles": profiles},
             separators=(",", ":"),
         )
-        + "\n"
+        + "\n",
     )
 
 
@@ -433,7 +445,7 @@ def main(argv=None):
         else:
             event = "workflow_dispatch" if args.dispatch_diagnostic else "schedule"
             result = inspect(
-                GitHub(REPO),
+                EvidenceGitHub(REPO),
                 event=event,
                 expected=tuple(args.expect) if args.expect else None,
             )

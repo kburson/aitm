@@ -1,6 +1,7 @@
 """Check C08's policy and mutation boundary independently of the Git transport."""
 
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +15,7 @@ from aitm_core.models.common import (
     StoreAnchor,
 )
 from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.store.installation import Installation
 
 PIN = Snapshot("fixture-store", "a" * 40, "b" * 40)
 CONTENT = "c" * 64
@@ -274,16 +276,21 @@ def test_cached_refresh_does_not_call_the_registered_transport(monkeypatch):
         ),
     ],
 )
-def test_installation_coordinates_refuse_ambiguous_or_unowned_input(raw, message):
-    descriptor = SimpleNamespace(read_bytes=lambda: raw)
+def test_installation_coordinates_refuse_ambiguous_or_unowned_input(
+    raw, message, monkeypatch
+):
+    descriptor = Path("/fixture/invalid-installation.json")
+    monkeypatch.setattr(
+        services, "STATE_FILESYSTEM", SimpleNamespace(read=lambda path: raw)
+    )
     with pytest.raises(ValueError, match=message):
         services.load_installation(object(), object(), descriptor)
 
 
-def test_installed_policy_uses_c07_coordinates_and_preserves_anchor():
+def test_installed_policy_uses_c07_coordinates_and_preserves_anchor(monkeypatch):
     repo = SimpleNamespace(
         ref="refs/heads/planning",
-        _git=lambda *args: b"",
+        validate_ref_name=lambda ref: None,
         _oid=lambda value: value,
     )
     store = StoreAnchor(
@@ -293,15 +300,21 @@ def test_installed_policy_uses_c07_coordinates_and_preserves_anchor():
         planning_remote="planning-remote",
         root_commit="a" * 40,
     )
-    descriptor = SimpleNamespace(
-        read_bytes=lambda: (
+    descriptor = Path("/fixture/explicit-installation.json")
+    reads = []
+
+    def read(path):
+        reads.append(path)
+        return (
             b'{"code_repository":"code","planning_repository":"store",'
             b'"bootstrap_source":"explicit","code_remote":"code-remote",'
             b'"code_remote_ref":"refs/heads/main","issuer":{"backlog":"local",'
             b'"backlog_repository":"fixture-issues","numbering_namespace":"fixture"}}'
         )
-    )
+
+    monkeypatch.setattr(services, "STATE_FILESYSTEM", SimpleNamespace(read=read))
     bound = services.load_installation(repo, store, descriptor)
+    assert reads == [descriptor]
     assert bound.store is store
     assert bound.repository is repo and bound.bootstrap_source == "explicit"
     assert bound.routing.trunk == "code-remote/main"
@@ -383,3 +396,31 @@ def test_explicit_refresh_reports_mutation_preflight_publication(
     mutation = services.prepare_mutation(prepared.anchor, operation(), PIN)
     assert result.local is mutation.outcome is outcome
     assert result.publication is mutation.publication is publication
+
+
+def test_installation_selects_native_ref_validation_port():
+    validated = []
+    repo = SimpleNamespace(
+        ref="refs/heads/planning",
+        _oid=lambda ref: ref,
+        validate_ref_name=validated.append,
+    )
+    anchor = SimpleNamespace(
+        planning_ref=repo.ref, code_default_ref="refs/heads/trunk", root_commit="a" * 40
+    )
+    Installation(
+        repo,
+        anchor,
+        "example/code",
+        "example/planning",
+        None,
+        "fixture",
+        code_remote="origin",
+        code_remote_ref="refs/heads/feature",
+    )
+
+    assert validated == [
+        "refs/heads/trunk",
+        "refs/heads/feature",
+        "refs/remotes/origin/HEAD",
+    ]

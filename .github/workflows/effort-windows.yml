@@ -1,31 +1,14 @@
 name: Windows effort wheel checks
 
 on:
-  pull_request:
-    paths:
-      - '.gitattributes'
-      - '.github/workflows/effort-windows.yml'
-      - 'packages/aitm-usage/pyproject.toml'
-      - 'packages/aitm-usage/uv.lock'
-      - 'packages/aitm-usage/src/aitm_usage/effort/cli.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/core_export.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/export.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_amounts.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_inputs.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_report.py'
-      - 'packages/aitm-usage/src/aitm_usage/effort/pinned_cli.py'
-      - 'packages/aitm-usage/src/aitm_usage/rates/effort/**'
-      - 'packages/aitm-usage/tests/test_effort_pinned_amounts.py'
-      - 'packages/aitm-usage/tests/test_effort_pinned_report.py'
-      - 'packages/aitm-usage/tests/test_effort_core_export.py'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      qualification:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: effort-windows-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   wheel:
@@ -39,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
@@ -51,8 +35,44 @@ jobs:
           uv sync --locked --only-group dev
           uv build --wheel --out-dir effort-wheel
           uv pip install --no-deps effort-wheel/*.whl
+      - name: Verify canonical installed wheel output
+        if: ${{ !inputs.qualification }}
+        run: |
           uv run --no-sync aitm-effort --help
-          uv run --no-sync python -m pytest -q \
+          uv run --no-sync python -m pytest -q --junitxml="$RUNNER_TEMP/native-windows-wheel.xml" \
             tests/test_effort_pinned_amounts.py::test_pinned_card_requires_expected_digest_and_canonical_bytes \
             tests/test_effort_pinned_report.py::test_public_cli_redirects_canonical_bytes_in_fresh_process \
             tests/test_effort_core_export.py::test_core_export_cli_emits_exact_files_and_sanitizes_key_errors
+      - name: Qualify native NTFS with the installed wheel
+        if: ${{ !inputs.qualification }}
+        run: >-
+          uv run --no-sync python -m pytest -q -s
+          --junitxml="$RUNNER_TEMP/native-windows-ntfs.xml"
+          windows-tests/test_effort_ntfs.py
+      - name: Calibrate the owned process observer and measure the same NTFS contract
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = $env:GITHUB_WORKSPACE
+          $receipt = Join-Path $env:RUNNER_TEMP 'windows-git-observation.json'
+          & .\.venv\Scripts\python.exe -m tools.ci.windows_git_observer --source $env:GITHUB_SHA --output $receipt
+          exit $LASTEXITCODE
+      - name: Enforce the exact Windows NTFS witness budget
+        if: inputs.qualification
+        shell: pwsh
+        run: |
+          $receipt = Join-Path $env:RUNNER_TEMP 'windows-git-observation.json'
+          $document = Get-Content -Raw -ErrorAction Stop $receipt | ConvertFrom-Json -ErrorAction Stop
+          $starts = @($document.ntfs.starts).Count
+          if ($document.status -cne 'calibrated' -or $document.source.commit -cne $env:GITHUB_SHA -or
+              $null -eq $document.ntfs.starts -or $starts -lt 1 -or $starts -ge 10) {
+            throw 'The exact Windows NTFS witness must be calibrated and have one to nine Git starts.'
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: native-windows-${{ github.sha }}-a${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/native-windows-wheel.xml
+            ${{ runner.temp }}/native-windows-ntfs.xml
+            ${{ runner.temp }}/windows-git-observation.json
+          if-no-files-found: ignore

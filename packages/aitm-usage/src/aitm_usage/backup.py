@@ -2,16 +2,16 @@
 
 import hashlib
 import json
-import os
 import sqlite3
 from collections.abc import Callable, Iterator
-from contextlib import closing, contextmanager
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, exchange_entries, publish_noreplace
+from .host_fs import HostFilesystemError, PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     DATABASE_NAME,
     DELIVERY_SCHEMA_VERSION,
@@ -62,6 +62,7 @@ from .service import (
     _staged_anchor,
     load_registration,
 )
+from .sqlite_storage import LEDGER_SQLITE
 from .types import (
     CommandAcknowledgment,
     CommandReceipt,
@@ -116,32 +117,46 @@ def _absolute(path: Path) -> Path:
 
 
 def _require_outside(
-    directory: _PinnedPath, path: Path, *, file: bool = False, missing: bool = False
+    directory: _PinnedPath,
+    path: Path,
+    *,
+    file: bool = False,
+    missing: bool = False,
+    filesystem: PrivateFilesystem | None = None,
 ) -> None:
     """Reject physical containment through any spelling of a directory."""
     directory.check()
-    ancestry = _validated_path(
-        _absolute(path), directory=not file, allow_missing=missing
-    )
+    if filesystem is None:
+        ancestry = _validated_path(
+            _absolute(path), directory=not file, allow_missing=missing
+        )
+    else:
+        ancestry = _validated_path(
+            _absolute(path),
+            directory=not file,
+            allow_missing=missing,
+            filesystem=filesystem,
+        )
     if directory.identities[-1] in ancestry:
         raise BackupError("Recovery material overlaps a replaceable directory")
 
 
 def _copy_file(directory: _PinnedPath, name: str, destination: Path) -> str:
     """Copy a private regular file by descriptor and hash the bytes copied."""
+    selected = _filesystem if directory.filesystem is None else directory.filesystem
     directory.check()
-    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory.fd)
-    with os.fdopen(fd, "rb") as source:
-        info = os.fstat(fd)
-        _private(info)
-        _check_acl(fd)
+    fd = selected.open_read_at(directory.fd, name)
+    with selected.reader(fd) as source:
+        info = selected.descriptor_info(fd)
+        _private(info, filesystem=selected)
+        _check_acl(fd, filesystem=selected)
         digest = hashlib.sha256()
-        with _create_file(destination) as output:
+        with _create_file(destination, filesystem=selected) as output:
             while chunk := source.read(1024 * 1024):
                 digest.update(chunk)
                 output.write(chunk)
-        current = os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
-        if not os.path.samestat(info, current) or (
+        current = selected.entry_info(directory.fd, name)
+        if _path_id(info) != _path_id(current) or (
             info.st_size,
             info.st_mtime_ns,
             info.st_ctime_ns,
@@ -152,47 +167,72 @@ def _copy_file(directory: _PinnedPath, name: str, destination: Path) -> str:
 
 
 @contextmanager
-def _create_file(path: Path):
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, "wb") as output:
-        _private(os.fstat(fd))
-        _check_acl(fd)
+def _create_file(
+    path: Path,
+    *,
+    filesystem: PrivateFilesystem | None = None,
+    directory: _PinnedPath | None = None,
+):
+    if directory is not None:
+        filesystem = directory.filesystem
+    selected = _filesystem if filesystem is None else filesystem
+    try:
+        if directory is None:
+            fd = selected.create_file(path)
+        else:
+            directory.check()
+            fd = selected.create_file_at(directory.fd, path.name)
+    except HostFilesystemError as exc:
+        raise LedgerError(str(exc)) from None
+    with selected.writer(fd) as output:
+        _private(selected.descriptor_info(fd), filesystem=selected)
+        _check_acl(fd, filesystem=selected)
         yield output
         output.flush()
-        os.fsync(fd)
+        selected.sync(fd)
 
 
-def _copy_snapshot(reader: sqlite3.Connection, destination: Path) -> None:
-    with _create_file(destination):
+def _copy_snapshot(reader: sqlite3.Connection, store: _PinnedPath) -> None:
+    destination = store.path / DATABASE_NAME
+    with _create_file(destination, directory=store):
         pass
-    with closing(sqlite3.connect(destination)) as copy:
-        reader.backup(copy)
+    store.check()
+    LEDGER_SQLITE.copy_snapshot(reader, destination)
+    store.check()
 
 
 def _private_store(root: Path) -> Path:
     store = root / STORE_NAME
-    store.mkdir(mode=0o700)
+    _filesystem.make_directory(store)
     _check_path(store, directory=True)
     return store
 
 
-def _candidate(root: Path, identity: LedgerIdentity) -> Ledger:
-    with _create_file(root / LOCK_NAME):
+def _candidate(
+    root: Path, identity: LedgerIdentity, *, staged: _PinnedPath | None = None
+) -> Ledger:
+    options = {} if staged is None else {"filesystem": staged.filesystem}
+    if staged is None:
+        lock = _create_file(root / LOCK_NAME)
+    else:
+        lock = _create_file(root / LOCK_NAME, directory=staged)
+    with lock:
         pass
     path = root / _DATABASE
-    _check_path(path)
+    _check_path(path, **options)
     with _connection(path, write=True) as conn:
         _validate_identity(conn, identity)
         sequence = _head(conn)
-        if conn.execute("PRAGMA integrity_check").fetchall() != [("ok",)] or (
-            conn.execute("PRAGMA foreign_key_check").fetchone() is not None
+        if not (
+            LEDGER_SQLITE.integrity_valid(conn)
+            and LEDGER_SQLITE.foreign_keys_valid(conn)
         ):
             raise BackupError("Invalid backup database integrity")
-        if conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
+        if not LEDGER_SQLITE.checkpoint(conn):
             raise BackupError("Unable to prepare clean restore sidecars")
-    _state_files(root)
-    _sync_directory(path.parent)
-    candidate = Ledger.open(root, identity.project_id)
+    _state_files(root, **options)
+    _sync_directory(path.parent, **options)
+    candidate = Ledger.open(root, identity.project_id, **options)
     if candidate.identity != identity:
         raise BackupError("Backup project or key identity mismatch")
     if identity.schema_version >= MONITOR_SCHEMA_VERSION:
@@ -260,22 +300,56 @@ def _authority(project: _PinnedPath, names: tuple[str, ...]) -> dict[str, bytes]
     return data
 
 
-def _write_authority(project: _PinnedPath, data: dict[str, bytes]) -> None:
-    if not _publish(project, REGISTRATION_NAME, data[REGISTRATION_NAME]):
+def _write_authority(
+    project: _PinnedPath,
+    data: dict[str, bytes],
+    *,
+    filesystem: PrivateFilesystem | None = None,
+) -> None:
+    options = {} if filesystem is None else {"filesystem": filesystem}
+    if not _publish(project, REGISTRATION_NAME, data[REGISTRATION_NAME], **options):
         raise BackupError("Backup authority staging already exists")
     if len(data) > 1:
-        with _private_child(project, ANCHORS_NAME, create=True) as anchors:
+        with _private_child(project, ANCHORS_NAME, create=True, **options) as anchors:
             assert anchors is not None
             for name, value in data.items():
                 if name != REGISTRATION_NAME and not _publish(
-                    anchors, Path(name).name, value
+                    anchors, Path(name).name, value, **options
                 ):
                     raise BackupError("Backup anchor staging already exists")
 
 
-def _file_digest(path: Path) -> str:
-    with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
+def _file_digest(
+    filesystem: PrivateFilesystem,
+    directory: _PinnedPath,
+    name: str,
+    *,
+    sync: bool = False,
+) -> str:
+    directory.check()
+    fd = filesystem.open_read_at(directory.fd, name)
+    with filesystem.reader(fd) as file:
+        before = filesystem.descriptor_info(fd)
+        _private(before, filesystem=filesystem)
+        _check_acl(fd, filesystem=filesystem)
+        if sync:
+            filesystem.sync(fd)
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+        current = filesystem.entry_info(directory.fd, name)
+        if (
+            _path_id(before),
+            before.st_size,
+            before.st_mtime_ns,
+            before.st_ctime_ns,
+        ) != (
+            _path_id(current),
+            current.st_size,
+            current.st_mtime_ns,
+            current.st_ctime_ns,
+        ):
+            raise BackupError("Private backup file changed during hashing")
+    directory.check()
+    return digest
 
 
 def _manifest(
@@ -306,109 +380,157 @@ def _authority_digests(data: dict[str, bytes]) -> dict[str, str]:
 
 
 @contextmanager
-def _publication_parent(destination: Path, store: _PinnedPath) -> Iterator[int]:
-    _require_outside(store, destination, missing=True)
-    ancestry = _validated_path(destination, directory=True, allow_missing=True)
+def _publication_parent(
+    destination: Path,
+    store: _PinnedPath,
+    *,
+    filesystem: PrivateFilesystem | None = None,
+) -> Iterator[int]:
+    selected = _filesystem if filesystem is None else filesystem
+    _require_outside(store, destination, missing=True, filesystem=filesystem)
+    ancestry = _validated_path(
+        destination, directory=True, allow_missing=True, filesystem=selected
+    )
     if len(ancestry) != len(destination.parents):
         raise BackupError("Backup destination must be new with an existing parent")
-    fd = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    fd = selected.open_directory(destination.parent)
     try:
-        if _path_id(os.fstat(fd)) != ancestry[-1]:
+        if _path_id(selected.descriptor_info(fd)) != ancestry[-1]:
             raise BackupError("Backup destination parent changed")
         yield fd
     finally:
-        os.close(fd)
+        selected.close(fd)
 
 
-def backup(ledger: Ledger, destination: Path) -> BackupReceipt:
+@contextmanager
+def _stage_child(
+    parent: _PinnedPath, name: str, filesystem: PrivateFilesystem
+) -> Iterator[_PinnedPath]:
+    parent.check()
+    filesystem.make_directory_at(parent.fd, name)
+    identity = _path_id(filesystem.entry_info(parent.fd, name))
+    with _pin_directory(parent.path / name, filesystem=filesystem) as child:
+        parent.check()
+        if child.identities[-1] != identity:
+            raise BackupError("Private backup staging directory changed")
+        yield child
+
+
+def backup(
+    ledger: Ledger, destination: Path, *, filesystem: PrivateFilesystem | None = None
+) -> BackupReceipt:
     """Publish one complete, lease-free snapshot and its exact private authority."""
+    selected = ledger._read_filesystem if filesystem is None else filesystem
+    if selected is None:
+        selected = _filesystem
     try:
         destination = _absolute(destination)
         with (
-            _pin_directory(ledger.database_path.parent) as live_store,
-            _publication_parent(destination, live_store) as parent,
-            _pin_directory(ledger.root) as live,
-            TemporaryDirectory(prefix=".usage-backup-", dir=destination.parent) as work,
-            _pin_directory(Path(work)) as staging,
+            _pin_directory(
+                ledger.database_path.parent, filesystem=selected
+            ) as live_store,
+            _publication_parent(destination, live_store, filesystem=selected) as parent,
+            _pin_directory(ledger.root, filesystem=selected) as live,
+            selected.staging_directory_at(parent, prefix=".usage-backup-") as (
+                work_name,
+                work_identity,
+            ),
+            _pin_directory(
+                destination.parent / work_name, filesystem=selected
+            ) as staging,
         ):
-            snapshot = staging.path / "snapshot"
-            snapshot.mkdir(mode=0o700)
-            store = _private_store(snapshot)
-            with _pin_directory(snapshot) as staged, ledger.reader() as reader:
-                sequence = _head(reader)
-                key = _read_key(
-                    ledger.root,
-                    ledger.identity.project_id,
-                    _state_files(ledger.root)[-1],
-                )
-                if (
-                    _identity(
-                        ledger.identity.project_id, key, ledger.identity.schema_version
-                    )
-                    != ledger.identity
-                ):
-                    raise BackupError("Backup pseudonym key changed")
-                with _create_file(store / KEY_NAME) as output:
-                    output.write(ledger.identity.project_id.bytes + key)
-                _copy_snapshot(reader, store / DATABASE_NAME)
-                live.check()
-                staged.check()
-
-            candidate = _candidate(snapshot, ledger.identity)
-            view = candidate.as_of()
-            if view.sequence != sequence:
-                raise BackupError("Backup snapshot cutoff changed")
-            names = _authority_names(candidate, view)
+            if staging.identities[-2] != _path_id(
+                selected.descriptor_info(parent)
+            ) or staging.identities[-1] != _path_id(work_identity):
+                raise BackupError("Backup destination parent changed")
             with (
-                _pin_directory(snapshot) as staged,
-                _pin_directory(store) as staged_store,
+                _stage_child(staging, "snapshot", selected) as staged,
+                _stage_child(staged, STORE_NAME, selected) as store,
             ):
+                snapshot = staged.path
+                source = replace(ledger, _read_filesystem=selected)
+                with source.reader() as reader:
+                    sequence = _head(reader)
+                    key = _read_key(
+                        ledger.root,
+                        ledger.identity.project_id,
+                        _state_files(ledger.root, filesystem=selected)[-1],
+                        filesystem=selected,
+                    )
+                    if (
+                        _identity(
+                            ledger.identity.project_id,
+                            key,
+                            ledger.identity.schema_version,
+                        )
+                        != ledger.identity
+                    ):
+                        raise BackupError("Backup pseudonym key changed")
+                    with _create_file(store.path / KEY_NAME, directory=store) as output:
+                        output.write(ledger.identity.project_id.bytes + key)
+                    _copy_snapshot(reader, store)
+                    live.check()
+                    staged.check()
+
+                candidate = _candidate(snapshot, ledger.identity, staged=staged)
+                view = candidate.as_of()
+                if view.sequence != sequence:
+                    raise BackupError("Backup snapshot cutoff changed")
+                names = _authority_names(candidate, view)
                 authority = _authority(live, names)
-                _write_authority(staged, authority)
+                _write_authority(staged, authority, filesystem=selected)
                 load_registration(candidate)
                 _receipts(candidate, view)
+
+                store.check()
                 for suffix in ("-wal", "-shm"):
-                    (store / f"{DATABASE_NAME}{suffix}").unlink()
-                (snapshot / LOCK_NAME).unlink()
-                with (store / DATABASE_NAME).open("rb") as database:
-                    os.fsync(database.fileno())
-                _sync_directory(store)
+                    selected.unlink_entry_at(store.fd, f"{DATABASE_NAME}{suffix}")
+                staged.check()
+                selected.unlink_entry_at(staged.fd, LOCK_NAME)
+                database_digest = _file_digest(
+                    selected, store, DATABASE_NAME, sync=True
+                )
+                selected.sync(store.fd)
                 data, receipt = _manifest(
                     candidate,
                     view,
                     {
-                        _DATABASE: _file_digest(snapshot / _DATABASE),
-                        _KEY: _file_digest(snapshot / _KEY),
+                        _DATABASE: database_digest,
+                        _KEY: _file_digest(selected, store, KEY_NAME),
                         **_authority_digests(authority),
                     },
                 )
-                if not _publish(staged, _MANIFEST, data):
+                if not _publish(staged, _MANIFEST, data, filesystem=selected):
                     raise BackupError("Backup manifest staging already exists")
                 staging.check()
                 staged.check()
-                staged_store.check()
-                _require_outside(live_store, destination, missing=True)
-                if staging.identities[-2] != _path_id(os.fstat(parent)):
+                store.check()
+                _require_outside(
+                    live_store, destination, missing=True, filesystem=selected
+                )
+                if staging.identities[-2] != _path_id(selected.descriptor_info(parent)):
                     raise BackupError("Backup destination parent changed")
                 try:
-                    published = publish_noreplace(
+                    published = selected.publish_noreplace(
                         staging.fd, "snapshot", parent, destination.name
                     )
                 except HostFilesystemError:
                     raise BackupError("Unable to publish private backup") from None
                 if not published:
                     raise BackupError("Unable to publish private backup")
-                os.fsync(staging.fd)
-                os.fsync(parent)
+                selected.sync(staging.fd)
+                selected.sync(parent)
                 if (
-                    _validated_path(destination, directory=True)[-1]
+                    _validated_path(destination, directory=True, filesystem=selected)[
+                        -1
+                    ]
                     != staged.identities[-1]
                 ):
                     raise BackupError("Published backup path changed")
             return receipt
     except BackupError:
         raise
-    except (LedgerError, OSError, ValueError, sqlite3.Error):
+    except (LedgerError, HostFilesystemError, OSError, ValueError, sqlite3.Error):
         raise BackupError("Invalid private backup source or destination") from None
 
 
@@ -421,12 +543,13 @@ def _verify_bundle(
     ):
         raise BackupError("Unsupported restore schema")
     store = _private_store(staging)
+    selected = _filesystem
     with (
-        _pin_directory(_absolute(source)) as bundle,
+        _pin_directory(_absolute(source), filesystem=selected) as bundle,
         _private_child(bundle, STORE_NAME, create=False) as original,
         _pin_directory(staging) as staged,
     ):
-        if original is None or set(os.listdir(original.fd)) != {
+        if original is None or set(selected.list_entries(original.fd)) != {
             DATABASE_NAME,
             KEY_NAME,
         }:
@@ -442,11 +565,11 @@ def _verify_bundle(
         if len(names) > 1:
             top_level.add(ANCHORS_NAME)
             with _private_child(bundle, ANCHORS_NAME, create=False) as anchors:
-                if anchors is None or set(os.listdir(anchors.fd)) != {
+                if anchors is None or set(selected.list_entries(anchors.fd)) != {
                     Path(name).name for name in names if name != REGISTRATION_NAME
                 }:
                     raise BackupError("Unexpected backup anchor authority")
-        if set(os.listdir(bundle.fd)) != top_level:
+        if set(selected.list_entries(bundle.fd)) != top_level:
             raise BackupError("Unexpected backup bundle files")
         authority = _authority(bundle, names)
         manifest, receipt = _manifest(
@@ -455,12 +578,10 @@ def _verify_bundle(
         # Compare the complete authenticated manifest with the copied bytes.
         # Read by fd, with a bound derived from the expected manifest, so a
         # legitimate project with many accepted anchors can still be restored.
-        fd = os.open(
-            _MANIFEST, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=bundle.fd
-        )
-        with os.fdopen(fd, "rb") as stream:
-            _private(os.fstat(fd))
-            _check_acl(fd)
+        fd = selected.open_read_at(bundle.fd, _MANIFEST)
+        with selected.reader(fd) as stream:
+            _private(selected.descriptor_info(fd), filesystem=selected)
+            _check_acl(fd, filesystem=selected)
             if stream.read(len(manifest) + 1) != manifest:
                 raise BackupError("Backup manifest does not match its verified bytes")
         _write_authority(staged, authority)
@@ -509,7 +630,10 @@ def _validate_queue(
     }
     with _private_child(inbox, ACKS_NAME, create=False) as acknowledgments:
         if acknowledgments is not None:
-            for name in os.listdir(acknowledgments.fd):
+            selected = acknowledgments.filesystem
+            if selected is None:
+                selected = _filesystem
+            for name in selected.list_entries(acknowledgments.fd):
                 if name.startswith(".publishing-"):
                     continue
                 raw = _read_private(acknowledgments, name)
@@ -578,13 +702,68 @@ def _validate_queue(
                     )
 
 
-def _swap_store(project: _PinnedPath, staged: _PinnedPath) -> None:
+class _RestoreRecoveryRequired(BackupError):
+    """The staging directory may still hold the previous live store."""
+
+
+@contextmanager
+def _restore_staging(root: Path) -> Iterator[Path]:
+    temporary = _filesystem.staging_directory(
+        root, prefix=".usage-restore-", delete=False
+    )
+    retain = False
     try:
-        exchange_entries(staged.fd, STORE_NAME, project.fd, STORE_NAME)
+        with temporary as directory:
+            yield Path(directory)
+    except (_RestoreRecoveryRequired, KeyboardInterrupt, SystemExit):
+        retain = True
+        raise
+    finally:
+        if not retain:
+            temporary.cleanup()
+
+
+def _swap_store(
+    project: _PinnedPath,
+    staged: _PinnedPath,
+    original: tuple[tuple[int, int], tuple[int, int]],
+) -> None:
+    def exchange() -> None:
+        _filesystem.exchange_entries(staged.fd, STORE_NAME, project.fd, STORE_NAME)
+
+    def sync_parents() -> None:
+        _filesystem.sync(staged.fd)
+        _filesystem.sync(project.fd)
+
+    def observed() -> tuple[tuple[int, int], tuple[int, int]]:
+        return (
+            _filesystem.directory_entry_identity(project.fd, STORE_NAME),
+            _filesystem.directory_entry_identity(staged.fd, STORE_NAME),
+        )
+
+    try:
+        exchange()
     except HostFilesystemError:
         raise BackupError("Unable to atomically replace the private store") from None
-    os.fsync(staged.fd)
-    os.fsync(project.fd)
+    try:
+        sync_parents()
+    except OSError as publication_error:
+        try:
+            project.check()
+            staged.check()
+            if observed() != (original[1], original[0]):
+                raise BackupError("Private restore store entries changed")
+            exchange()
+            if observed() != original:
+                raise BackupError("Private restore store identities were not restored")
+            sync_parents()
+        except (LedgerError, HostFilesystemError, OSError) as rollback_error:
+            raise _RestoreRecoveryRequired(
+                f"Restore rollback is unconfirmed. Recovery files retained in {staged.path.name}."
+            ) from rollback_error
+        raise BackupError(
+            "Private restore publication failed. The previous store was restored."
+        ) from publication_error
 
 
 def restore(
@@ -627,8 +806,8 @@ def _restore_stopped(
             _pin_directory(root) as project,
             _pin_directory(root / STORE_NAME) as live_store,
             _pin_directory(_absolute(source)) as bundle,
-            TemporaryDirectory(prefix=".usage-restore-", dir=root) as directory,
-            _pin_directory(Path(directory)) as staged,
+            _restore_staging(root) as directory,
+            _pin_directory(directory) as staged,
         ):
             verify_stopped()
             _require_outside(live_store, bundle.path)
@@ -669,7 +848,11 @@ def _restore_stopped(
                     ):
                         raise BackupError("Private restore store files changed")
                     _require_outside(live_store, bundle.path)
-                    _swap_store(project, staged)
+                    _swap_store(
+                        project,
+                        staged,
+                        (live_store.identities[-1], staged_store.identities[-1]),
+                    )
             return RestoreReceipt(
                 receipt.project_id,
                 receipt.key_id,

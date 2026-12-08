@@ -1,75 +1,119 @@
 """Run and reconcile the full hosted Core test collection on an exact PR merge."""
 
 import argparse
+import json
 import os
-import subprocess
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 from tools.ci import category_sweep as sweep
 from tools.ci import unit_test_floor as floor
+from tools.ci.pytest_launcher import PytestOptions, PytestRuntime
 
-SHARDS = tuple(f"git-{index}" for index in range(1, 6))
-# Rounded higher module duration across hosted Linux pilots 46418129653
-# and 46418783307. Cap the fallback so many short cases in one module
-# cannot displace modules with measured long runtimes.
-MODULE_SECONDS = {
-    "c08": 7,
-    "c09": 21,
-    "c11": 12,
-    "c12": 6,
-    "c16": 9,
-    "c17": 13,
-    "c19": 17,
-    "c20": 25,
-    "c21": 25,
-    "c22": 27,
-    "c25": 9,
-    "c26": 23,
-    "c28": 9,
-    "c29": 7,
-    "c30": 31,
-    "c31": 6,
-    "c32": 37,
-    "c34": 11,
-    "c35": 21,
-    "c38": 36,
-    "c41": 18,
-    "c42": 5,
-    "c595": 55,
-    "c608": 5,
-    "c74": 14,
-    "c95": 35,
+SHARDS = tuple(f"git-{index}" for index in range(1, 5))
+LINUX_CONTAINMENT = "linux-containment"
+CONTAINMENT_NODE = f"{floor.CORE_TESTS}/integration/test_c37.py::test_linux_containment"
+DURATIONS_PATH = Path(__file__).with_name("core_integration_durations.json")
+DURATION_SCHEMA = "aitm.core-integration-timings/v1"
+UNMEASURED_MS = 4_000
+# C01 shares an installed wheel environment. The G03 and G11 pairs share
+# their transport fixtures, which are counted once per named witness.
+SHARED_SETUP = {
+    "packages/aitm-core/tests/integration/test_c01.py",
+    "packages/aitm-core/tests/integration/test_git_remote_adapter.py",
 }
 
 
-def assign(nodes):
+def unique_fields(pairs):
+    fields = dict(pairs)
+    sweep.require(len(fields) == len(pairs), "duplicate integration duration field")
+    return fields
+
+
+def read_durations(path):
+    document = json.loads(
+        sweep.receipt_filesystem.read(path), object_pairs_hook=unique_fields
+    )
+    sweep.require(
+        isinstance(document, dict)
+        and set(document) == {"schema", "source", "milliseconds", "sha256"}
+        and document["schema"] == DURATION_SCHEMA,
+        "unknown integration duration schema",
+    )
+    signature = document.pop("sha256")
+    sweep.require(
+        signature == sweep.digest(sweep.encoded(document)),
+        "integration duration digest mismatch",
+    )
+    source = document["source"]
+    sweep.require(
+        isinstance(source, dict)
+        and source.get("platform") == "linux"
+        and source.get("runner") == "ubuntu-24.04"
+        and all(
+            isinstance(source.get(key), str)
+            and source[key].startswith(prefix)
+            and len(source[key]) > len(prefix)
+            for key, prefix in (("git", "git version "), ("python", "Python "))
+        )
+        and all(
+            isinstance(source.get(key), str)
+            and re.fullmatch(r"[0-9a-f]{40}", source[key])
+            for key in ("commit", "tree")
+        )
+        and all(
+            type(source.get(key)) is int and source[key] > 0
+            for key in ("run_id", "run_attempt")
+        ),
+        "invalid hosted integration duration source",
+    )
+    weights = document["milliseconds"]
+    sweep.require(
+        isinstance(weights, dict)
+        and weights
+        and all(type(value) is int and value > 0 for value in weights.values()),
+        "invalid integration duration values",
+    )
+    sweep.require(
+        set(floor.core_categories(list(weights))) == {"local-integration"},
+        "duration inventory contains a non-integration node",
+    )
+    return weights
+
+
+def assign(nodes, weights, *, shards=SHARDS):
     categories = floor.core_categories(nodes)
     unit = []
-    modules = defaultdict(list)
+    containment = []
+    groups = defaultdict(list)
     for node, category in zip(nodes, categories, strict=True):
         if category == "fast-unit":
             unit.append(node)
+        elif node == CONTAINMENT_NODE:
+            containment.append(node)
         else:
-            modules[node.partition("::")[0]].append(node)
+            module = node.partition("::")[0]
+            groups[module if module in SHARED_SETUP else node].append(node)
 
-    def weight(module):
-        return MODULE_SECONDS.get(
-            Path(module).stem.removeprefix("test_"), min(5, len(modules[module]))
-        )
+    def weight(group):
+        return sum(weights.get(node, UNMEASURED_MS) for node in groups[group])
 
-    loads = dict.fromkeys(SHARDS, 0)
-    lanes = {name: [] for name in SHARDS}
-    for module in sorted(modules, key=lambda path: (-weight(path), path)):
+    loads = dict.fromkeys(shards, 0)
+    lanes = {name: [] for name in shards}
+    for group in sorted(groups, key=lambda key: (-weight(key), key)):
         lane = min(loads, key=loads.__getitem__)
-        lanes[lane].extend(modules[module])
-        loads[lane] += weight(module)
+        lanes[lane].extend(groups[group])
+        loads[lane] += weight(group)
     sweep.require(bool(unit) and all(lanes.values()), "empty Core test shard")
-    return {
+    assignment = {
         "unit": sorted(unit),
         **{lane: sorted(nodes) for lane, nodes in lanes.items()},
     }
+    if containment:
+        assignment[LINUX_CONTAINMENT] = containment
+    return assignment
 
 
 def plan(nodes, source):
@@ -88,7 +132,10 @@ def plan(nodes, source):
         "schema": sweep.PLAN_SCHEMA,
         "source": source,
         "host": sys.platform,
-        "lanes": {lane: {"pytest": tests} for lane, tests in assign(nodes).items()},
+        "lanes": {
+            lane: {"pytest": tests}
+            for lane, tests in assign(nodes, read_durations(DURATIONS_PATH)).items()
+        },
     }
 
 
@@ -102,7 +149,7 @@ def reconcile(observed, directory, nodes, source):
 
 def source_identity(root):
     source = sweep.identity(root)
-    parents = sweep.git(root, "show", "-s", "--format=%P", "HEAD").split()
+    parents = sweep.checkout_git.head_parents(root)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         sweep.require(
             source["commit"] == os.environ["GITHUB_SHA"]
@@ -127,38 +174,34 @@ def run_lane(root, observed, lane, output, source):
     )
     nodes = observed["lanes"][lane]["pytest"]
     directory = output / lane
-    directory.mkdir(parents=True)
+    sweep.scratch_filesystem.create_nested_lane(directory)
     arguments = directory / "nodes.txt"
-    arguments.write_text("".join(f"{node}\n" for node in nodes), encoding="utf-8")
+    sweep.receipt_filesystem.write_selection(
+        arguments, "".join(f"{node}\n" for node in nodes)
+    )
     receipt = directory / "pytest.json"
-    environment = dict(os.environ, AITM_CI_PYTEST_EVIDENCE=str(receipt))
-    environment.pop("PYTEST_ADDOPTS", None)
+    environment = dict(os.environ)
     environment.pop("AITM_CI_SLOW_INTEGRATION_REPORT", None)
     if lane != "unit":
         environment["AITM_CI_SLOW_INTEGRATION_REPORT"] = str(
             directory / "slow-integration.json"
         )
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "-p",
-            "tools.ci.pytest_evidence",
-            "-p",
-            "no:cacheprovider",
-            "--rootdir",
-            str(root),
-            "-c",
-            str(root / "packages/aitm-core/pyproject.toml"),
-            "-v",
-            "--durations=0",
-            f"--junitxml={directory / 'junit.xml'}",
-            f"@{arguments}",
-        ],
+    runtime = PytestRuntime(
+        root,
+        config=root / "packages/aitm-core/pyproject.toml",
         cwd=root,
-        env=environment,
-        check=True,
+        clear_addopts=True,
+    )
+    runtime.run(
+        (),
+        receipt,
+        environment=environment,
+        options=PytestOptions(
+            verbose=True,
+            durations=0,
+            junit=directory / "junit.xml",
+            selection_file=arguments,
+        ),
     )
     sweep.validate(sweep.read(receipt), set(nodes), sys.platform)
     sweep.seal(observed, lane, directory)
@@ -168,7 +211,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("plan", "run", "reconcile"))
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--lane", choices=("unit", *SHARDS))
+    parser.add_argument("--lane", choices=("unit", *SHARDS, LINUX_CONTAINMENT))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.mode == "run" and (args.lane is None or args.output is None):
@@ -182,7 +225,9 @@ def main():
         return
     nodes = floor.collect(root, "aitm-core", [floor.CORE_TESTS])
     if args.mode == "plan":
-        args.manifest.write_bytes(sweep.encoded(plan(nodes, source)))
+        sweep.receipt_filesystem.write(
+            args.manifest, sweep.encoded(plan(nodes, source))
+        )
     else:
         print(
             reconcile(sweep.read(args.manifest), args.output, nodes, source), flush=True

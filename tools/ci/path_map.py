@@ -2,10 +2,15 @@
 
 import argparse
 import json
+import os
 import re
+import shutil
 import subprocess
+from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+from select import select as read_ready
+from time import monotonic
 
 MAP_PATH = "tools/ci/path_map.json"
 SELECTOR_PATH = "tools/ci/path_map.py"
@@ -125,16 +130,195 @@ def _validate_map(document):
         declared.add(path)
 
 
+class TrustedGitError(ValueError):
+    """The trusted Git executable or its bounded result was unavailable."""
+
+
+@dataclass(frozen=True, slots=True)
+class GitTreeEntry:
+    path: bytes
+    mode: str
+    kind: str
+    object_id: str
+
+
+class TrustedGit:
+    """Read exact Git objects from trusted system Git without ambient Git settings."""
+
+    def __init__(self, root: Path, *, executable: Path | None = None):
+        if executable is None:
+            selected = shutil.which("git", path=os.defpath)
+            executable = Path(selected) if selected else None
+        if executable is None or not executable.is_absolute():
+            raise TrustedGitError("an absolute trusted Git executable is required")
+        self.root = root
+        self.executable = executable
+        self.environment = {
+            "PATH": os.defpath,
+            "LC_ALL": "C",
+            "GIT_ALLOW_PROTOCOL": "",
+            "GIT_ATTR_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_NO_LAZY_FETCH": "1",
+            "GIT_NO_REPLACE_OBJECTS": "1",
+            "GIT_TERMINAL_PROMPT": "0",
+        }
+
+    def _read(self, *args: str, maximum: int = 64 << 20) -> bytes:
+        deadline = monotonic() + 90
+        output = bytearray()
+        try:
+            with subprocess.Popen(
+                [
+                    self.executable,
+                    "--no-optional-locks",
+                    "--no-pager",
+                    "-c",
+                    "core.fsmonitor=false",
+                    *args,
+                ],
+                cwd=self.root,
+                env=self.environment,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            ) as process:
+                try:
+                    while True:
+                        remaining = deadline - monotonic()
+                        if (
+                            remaining <= 0
+                            or not read_ready([process.stdout], [], [], remaining)[0]
+                        ):
+                            raise TrustedGitError("trusted Git read timed out")
+                        data = os.read(
+                            process.stdout.fileno(),
+                            min(65536, maximum + 1 - len(output)),
+                        )
+                        if not data:
+                            break
+                        output.extend(data)
+                        if len(output) > maximum:
+                            raise TrustedGitError(
+                                "trusted Git output exceeded its limit"
+                            )
+                    if process.wait(timeout=max(0, deadline - monotonic())):
+                        raise TrustedGitError("trusted Git read failed")
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise TrustedGitError("trusted Git read could not complete") from error
+        return bytes(output)
+
+    @staticmethod
+    def _exact(revision: str) -> str:
+        if not _digest(revision, 40):
+            raise TrustedGitError("an exact Git revision is required")
+        return revision
+
+    def _oid(self, *args: str) -> str:
+        raw = self._read(*args, maximum=4096)
+        if not re.fullmatch(rb"[0-9a-f]{40}\n", raw):
+            raise TrustedGitError("trusted Git returned an invalid object ID")
+        return raw[:-1].decode("ascii")
+
+    def head(self) -> str:
+        return self._oid("rev-parse", "HEAD")
+
+    def fetched_commit(self) -> str:
+        return self._oid("rev-parse", "FETCH_HEAD")
+
+    def private_commit(self, ref: str) -> str:
+        if re.fullmatch(r"refs/aitm/board-fetch/[0-9a-f]{32}", ref) is None:
+            raise TrustedGitError("expected a private planning fetch ref")
+        return self._oid("rev-parse", "--verify", f"{ref}^{{commit}}")
+
+    def tree(self, revision: str) -> str:
+        return self._oid("rev-parse", f"{self._exact(revision)}^{{tree}}")
+
+    def parents(self, revision: str) -> tuple[str, ...]:
+        raw = self._read(
+            "show", "-s", "--format=%P", self._exact(revision), maximum=4096
+        )
+        parents = tuple(raw.decode("ascii").split())
+        return tuple(self._exact(parent) for parent in parents)
+
+    def raw_tree(self, revision: str, *paths: str, maximum: int = 64 << 20) -> bytes:
+        return self._read(
+            "--literal-pathspecs",
+            "ls-tree",
+            "--full-tree",
+            "-rz",
+            self._exact(revision),
+            "--",
+            *paths,
+            maximum=maximum,
+        )
+
+    def entries(
+        self, revision: str, *paths: str, maximum: int = 64 << 20
+    ) -> tuple[GitTreeEntry, ...]:
+        data = self.raw_tree(revision, *paths, maximum=maximum)
+        if data and not data.endswith(b"\0"):
+            raise TrustedGitError("trusted Git returned incomplete tree entries")
+        entries = []
+        for line in data.split(b"\0")[:-1]:
+            metadata, path = line.split(b"\t", 1)
+            mode, kind, blob = metadata.decode("ascii").split()
+            entries.append(GitTreeEntry(path, mode, kind, self._exact(blob)))
+        return tuple(entries)
+
+    def tracked_paths(self) -> tuple[bytes, ...]:
+        if (
+            self._read(
+                "rev-parse", "--is-inside-work-tree", "--show-prefix", maximum=4096
+            )
+            != b"true\n\n"
+        ):
+            raise TrustedGitError("--root must be the Git repository root")
+        return tuple(
+            name
+            for name in self._read("ls-files", "-z", "--cached").split(b"\0")
+            if name
+        )
+
+    def blob(self, object_id: str) -> bytes:
+        return self._read("cat-file", "blob", self._exact(object_id))
+
+    def hash_file(self, executable: Path) -> str:
+        return self._oid("hash-object", "--no-filters", "--", str(executable))
+
+    def status(self) -> bytes:
+        return self._read(
+            "status", "--porcelain", "--untracked-files=no", maximum=1 << 20
+        )
+
+    def archive(self, revision: str) -> bytes:
+        return self._read("archive", self._exact(revision), maximum=256 << 20)
+
+    def raw_diff(self, base: str, tested: str) -> bytes:
+        return self._read(
+            "diff",
+            "--raw",
+            "-z",
+            "--no-renames",
+            "--no-ext-diff",
+            self._exact(base),
+            self._exact(tested),
+        )
+
+
 def read_tree(revision):
-    if not _digest(revision, 40):
-        raise ValueError("an exact Git revision is required")
-    data = subprocess.check_output(["git", "ls-tree", "--full-tree", "-rz", revision])
-    entries = {}
-    for line in data.split(b"\0")[:-1]:
-        metadata, path = line.split(b"\t", 1)
-        mode, kind, blob = metadata.decode("ascii").split()
-        entries[path.decode("utf-8")] = {"mode": mode, "type": kind, "sha": blob}
-    return entries
+    return {
+        entry.path.decode("utf-8"): {
+            "mode": entry.mode,
+            "type": entry.kind,
+            "sha": entry.object_id,
+        }
+        for entry in TrustedGit(Path.cwd()).entries(revision)
+    }
 
 
 def consumer_digest(entries, input_path, full_names):
@@ -250,6 +434,17 @@ def select_candidate(base_oid, pull_number, base, candidate, document):
     return selection
 
 
+class _PathMapFilesystem:
+    """Read the specified CLI input as UTF-8 with normal newline handling."""
+
+    @staticmethod
+    def read_utf8(path: Path) -> str:
+        return path.read_text(encoding="utf-8")
+
+
+_filesystem = _PathMapFilesystem()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--map", required=True, type=Path)
@@ -261,7 +456,7 @@ def main(argv=None):
     parser.add_argument("--pull-number", type=int)
     args = parser.parse_args(argv)
     try:
-        document = json.loads(args.map.read_text(encoding="utf-8"))
+        document = json.loads(_filesystem.read_utf8(args.map))
     except (OSError, ValueError):
         document = None
     if args.base:
@@ -276,9 +471,9 @@ def main(argv=None):
         )
     else:
         paths = (
-            paths_from_compare(json.loads(args.compare.read_text(encoding="utf-8")))
+            paths_from_compare(json.loads(_filesystem.read_utf8(args.compare)))
             if args.compare
-            else args.changed_from.read_text(encoding="utf-8").splitlines()
+            else _filesystem.read_utf8(args.changed_from).splitlines()
         )
         result = select(paths, document)
     print(json.dumps(result, sort_keys=True))

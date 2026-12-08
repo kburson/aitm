@@ -9,7 +9,7 @@ from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 from qualification_policy_cases import qualification_policy
@@ -21,7 +21,13 @@ from test_monitor_journal_store import _journal_observations
 from test_monitor_qualification import qualify
 from test_monitor_scope import SOURCE
 
-from aitm_usage import _monitor_journal_store, monitor_journal, monitor_recovery, scopes
+from aitm_usage import (
+    _monitor_journal_store,
+    host_fs,
+    monitor_journal,
+    monitor_recovery,
+    scopes,
+)
 from aitm_usage import ledger as ledger_module
 from aitm_usage._monitor_journal_store import _STORE as _JOURNAL_STORE
 from aitm_usage._monitor_journal_store import JournalStore
@@ -113,7 +119,9 @@ class _RecoveryPolicy:
             dispute_changes=lambda after: self._listed(after, coverage=False),
             publication_candidate=self._candidate,
         )
-        directory = SimpleNamespace(path=self.root, fd=17, check=Mock())
+        directory = SimpleNamespace(
+            path=self.root, fd=17, check=Mock(), filesystem=None
+        )
         self.witness_fd = directory.fd
 
         def session(fence):
@@ -142,7 +150,9 @@ class _RecoveryPolicy:
         monkeypatch.setattr(monitor_recovery, "_read_private", read)
         monkeypatch.setattr(monitor_recovery, "_publish", publish)
         monkeypatch.setattr(
-            monitor_recovery, "os", SimpleNamespace(listdir=listdir, fsync=Mock())
+            monitor_recovery,
+            "_filesystem",
+            SimpleNamespace(list_entries=listdir, sync=Mock()),
         )
 
     def _observe_custody(self, monkeypatch, directory):
@@ -268,7 +278,7 @@ def _assert_retry_after_unpublished_witness(policy, monkeypatch):
     fence = RecoveryFence(policy.journal, policy.root)
     candidate = policy.coverage()
     staged, staged_fd, publish = _observe_witness_publication(policy, monkeypatch)
-    sync = monitor_recovery.os.fsync
+    sync = monitor_recovery._filesystem.sync
     witness_fd = policy.witness_fd
     rename = Mock(side_effect=(OSError("interrupted before witness link"), True))
 
@@ -296,7 +306,7 @@ def _assert_retry_after_unpublished_witness(policy, monkeypatch):
 
 def _observe_witness_publication(policy, monkeypatch):
     staged = {}
-    sync = monitor_recovery.os.fsync
+    sync = monitor_recovery._filesystem.sync
     witness_fd = policy.witness_fd
     staged_fd = 18
     mode = os.stat_result((stat.S_IFREG | 0o600, 18, 1, 1, os.geteuid(), 0, 0, 0, 0, 0))
@@ -330,19 +340,20 @@ def _observe_witness_publication(policy, monkeypatch):
     monkeypatch.setattr(monitor_recovery, "_publish", scopes._publish)
     monkeypatch.setattr(scopes, "_check_acl", Mock())
     monkeypatch.setattr(
-        scopes,
+        host_fs,
         "os",
         SimpleNamespace(
-            O_WRONLY=os.O_WRONLY,
-            O_CREAT=os.O_CREAT,
-            O_EXCL=os.O_EXCL,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_stage,
-            fdopen=file_stream,
-            fchmod=Mock(),
-            fstat=lambda fd: mode,
-            fsync=sync,
-            unlink=unlink_stage,
+            **(
+                vars(os)
+                | dict(
+                    open=open_stage,
+                    fdopen=file_stream,
+                    fchmod=Mock(),
+                    fstat=lambda fd: mode,
+                    fsync=sync,
+                    unlink=unlink_stage,
+                )
+            )
         ),
     )
     return staged, staged_fd, publish
@@ -455,7 +466,7 @@ def test_claude_coverage_gap_cannot_escape_before_recovery_fsync(
     monkeypatch.setattr(journal, "ack", destination_access)
     staged, staged_fd, publish = _observe_witness_publication(policy, monkeypatch)
     monkeypatch.setattr(scopes, "publish_noreplace", publish)
-    sync = monitor_recovery.os.fsync
+    sync = monitor_recovery._filesystem.sync
 
     def fail_witness_directory_sync(fd):
         if fd == policy.witness_fd:
@@ -758,3 +769,181 @@ def test_receiver_holds_unknown_mismatched_and_unauthenticated_proof(
     )
     assert not fence.record_export_intent(delivery).can_send
     assert len(recovery_policy.files) == 2
+
+
+def test_recovery_reads_use_the_pinned_filesystem():
+    interaction = Mock()
+    interaction.filesystem.list_entries.return_value = (".publishing-transient",)
+    directory = SimpleNamespace(
+        fd=-1000,
+        filesystem=interaction.filesystem,
+        check=interaction.check,
+    )
+
+    assert tuple(monitor_recovery._records(directory, None)) == ()
+    monitor_recovery._confirm_readback(directory)
+
+    assert interaction.mock_calls == [
+        call.filesystem.list_entries(-1000),
+        call.filesystem.sync(-1000),
+        call.check(),
+    ]
+
+
+@pytest.mark.parametrize(
+    "condition", ["unknown-name", "skipped-ordinal", "missing-file"]
+)
+def test_recovery_rejects_broken_witness_inventory(
+    recovery_policy, monkeypatch, condition
+):
+    policy = recovery_policy
+    fence = RecoveryFence(policy.journal, policy.root)
+    saved = fence.protect(policy.coverage())
+    name = monitor_recovery._entry(saved.anchor.ordinal)
+    if condition == "unknown-name":
+        policy.files["unknown"] = b"unexpected"
+    elif condition == "skipped-ordinal":
+        policy.files[monitor_recovery._entry(2)] = policy.files.pop(name)
+    else:
+        monkeypatch.setattr(monitor_recovery, "_read_private", lambda *_: None)
+    before = policy.files.copy()
+    assert fence.recover(saved.anchor).held
+    assert policy.files == before
+
+
+@pytest.mark.parametrize("same_bytes", [True, False])
+def test_fence_readback_of_occupied_witness_requires_exact_sealed_bytes(
+    recovery_policy, monkeypatch, same_bytes
+):
+    policy = recovery_policy
+    fence = RecoveryFence(policy.journal, policy.root)
+    candidate = policy.coverage()
+
+    def competing_publish(directory, name, data, *, replace_pending):
+        assert not replace_pending
+        policy.files[name] = data if same_bytes else b"other"
+        return False
+
+    monkeypatch.setattr(monitor_recovery, "_publish", competing_publish)
+    sync = monitor_recovery._filesystem.sync
+    if same_bytes:
+        saved = fence.protect(candidate)
+        assert saved.candidate == candidate
+        sync.assert_called_once_with(policy.witness_fd)
+    else:
+        with pytest.raises(LedgerError, match="publication recovery is held"):
+            fence.protect(candidate)
+        sync.assert_not_called()
+
+
+def test_fence_refuses_duplicate_journal_members(recovery_policy):
+    policy = recovery_policy
+    candidate = policy.coverage()
+    policy.changes *= 2
+    with pytest.raises(LedgerError, match="publication recovery is held"):
+        RecoveryFence(policy.journal, policy.root).protect(candidate)
+    assert policy.files == {}
+
+
+def test_recovery_keeps_held_for_empty_invalid_or_changed_anchor(recovery_policy):
+    policy = recovery_policy
+    fence = RecoveryFence(policy.journal, policy.root)
+    candidate = policy.coverage()
+    saved = fence.protect(candidate)
+    invalid = replace(saved.anchor, ordinal=True)
+    foreign_seal = policy.evidence.pseudonymize("fixture-seal", "different")
+    wrong = replace(saved.anchor, seal=foreign_seal)
+
+    assert fence.recover(None) == monitor_recovery.RecoveryReadback(saved.anchor, True)
+    assert fence.recover(invalid) == monitor_recovery.RecoveryReadback(None, True)
+    assert fence.recover(wrong) == monitor_recovery.RecoveryReadback(None, True)
+    assert fence.recover(saved.anchor) == monitor_recovery.RecoveryReadback(
+        saved.anchor, False
+    )
+
+
+def test_recovery_rechecks_original_same_commit_membership(recovery_policy):
+    policy = recovery_policy
+    fence = RecoveryFence(policy.journal, policy.root)
+    first, second = policy.disputes()
+    saved = fence.protect(first)
+    assert policy.changes.pop()[1] == second
+    assert fence.recover(saved.anchor) == monitor_recovery.RecoveryReadback(None, True)
+
+
+def test_one_receiver_can_open_independent_intents_for_different_publications(
+    recovery_policy,
+):
+    policy = recovery_policy
+    fence = RecoveryFence(policy.journal, policy.root, verify_receiver=_verify_receiver)
+    first = fence.protect(policy.coverage())
+    candidate, sibling = policy.disputes()
+    second = fence.protect(candidate)
+    delivery = _receiver_delivery(policy.journal, first)
+    earlier = fence.record_export_intent(delivery)
+    destination = policy.evidence.pseudonymize("fixture-operation", "second-operation")
+    successor = fence.record_export_intent(
+        replace(delivery, publication=second, key=destination)
+    )
+    assert earlier.can_send and successor.can_send
+    assert earlier.anchor != successor.anchor
+    assert (earlier.attempt, successor.attempt) == (1, 1)
+    assert fence.protect(sibling).candidate == sibling
+
+
+@pytest.mark.parametrize(
+    "condition", ["bad-digest", "wrong-seal", "missing-verifier", "held"]
+)
+def test_export_intent_requires_held_fence_to_clear_and_exact_witness(
+    recovery_policy, condition
+):
+    policy = recovery_policy
+    verifier = None if condition == "missing-verifier" else _verify_receiver
+    fence = RecoveryFence(policy.journal, policy.root, verify_receiver=verifier)
+    publication = fence.protect(policy.coverage())
+    delivery = _receiver_delivery(policy.journal, publication)
+    if condition == "bad-digest":
+        delivery = replace(delivery, payload_digest="invalid")
+    elif condition == "wrong-seal":
+        seal = policy.evidence.pseudonymize("fixture-seal", "different")
+        forged = replace(publication, anchor=replace(publication.anchor, seal=seal))
+        delivery = replace(delivery, publication=forged)
+    elif condition == "held":
+        assert fence.recover(None).held
+    before = policy.files.copy()
+    with pytest.raises(LedgerError, match="publication recovery is held"):
+        fence.record_export_intent(delivery)
+    assert policy.files == before
+
+
+def test_receiver_absence_proof_replay_is_read_only_and_replacement_is_held(
+    recovery_policy, monkeypatch
+):
+    policy = recovery_policy
+    verifier = Mock(return_value=True)
+    fence = RecoveryFence(policy.journal, policy.root, verify_receiver=verifier)
+    delivery = _receiver_delivery(policy.journal, fence.protect(policy.coverage()))
+    first = fence.record_export_intent(delivery)
+    proof = _receipt(first, ReceiverDisposition.RETRY_ELIGIBLE)
+    assert (
+        fence.record_receiver_evidence(first, proof)
+        is ReceiverDisposition.RETRY_ELIGIBLE
+    )
+
+    before = policy.files.copy()
+    assert (
+        fence.record_receiver_evidence(first, proof)
+        is ReceiverDisposition.RETRY_ELIGIBLE
+    )
+    differing = replace(proof, proof=b"another valid signed proof")
+    assert fence.record_receiver_evidence(first, differing) is ReceiverDisposition.HELD
+    assert fence.recover(None).held
+    assert fence.record_receiver_evidence(first, proof) is ReceiverDisposition.HELD
+    assert verifier.call_count == 3
+
+    monkeypatch.setattr(
+        monitor_recovery, "_read_private", Mock(side_effect=OSError("lost"))
+    )
+    restarted = RecoveryFence(policy.journal, policy.root, verify_receiver=verifier)
+    assert restarted.record_receiver_evidence(first, proof) is ReceiverDisposition.HELD
+    assert policy.files == before

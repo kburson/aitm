@@ -1,7 +1,9 @@
 """Discover installed declarations and invoke only policy-enabled contributions."""
 
+from collections.abc import Iterable
 from functools import cache
-from importlib.metadata import entry_points
+from importlib import metadata
+from typing import Protocol
 
 import typer
 
@@ -18,27 +20,65 @@ from aitm_core.ext.registry import (
 from aitm_core.store.installation import Installation
 
 
+class EntryPoint(Protocol):
+    @property
+    def name(self) -> str: ...
+
+    def load(self) -> object: ...
+
+
+class EntryPointMetadata(Protocol):
+    def entry_points(self, *, group: str) -> Iterable[EntryPoint]: ...
+
+    def version(self, distribution_name: str) -> str: ...
+
+
+class ExtensionRuntime(Protocol):
+    def declarations(self) -> tuple[Extension, ...]: ...
+
+    def core_version(self) -> str: ...
+
+
+class PythonEntryPoints:
+    """Load extension declarations and compatibility facts from Python metadata."""
+
+    def __init__(self, source: EntryPointMetadata = metadata):
+        self._source = source
+
+    def declarations(self) -> tuple[Extension, ...]:
+        entries = sorted(
+            self._source.entry_points(group="aitm.extensions"),
+            key=lambda entry: entry.name,
+        )
+        declarations = {}
+        for entry in entries:
+            if entry.name in declarations:
+                raise RegistrationError(f"duplicate installed entry point {entry.name}")
+            try:
+                provider = entry.load()
+                manifest = provider() if callable(provider) else provider
+            except Exception as error:
+                raise RegistrationError(
+                    f"cannot load extension declaration {entry.name}: {error}"
+                ) from error
+            if not isinstance(manifest, Extension) or manifest.name != entry.name:
+                raise RegistrationError(
+                    f"{entry.name} must declare a matching Extension"
+                )
+            declarations[entry.name] = manifest
+        return tuple(declarations.values())
+
+    def core_version(self) -> str:
+        return self._source.version("aitm-core")
+
+
+PYTHON_ENTRY_POINTS = PythonEntryPoints()
+
+
 @cache
 def installed_declarations() -> tuple[Extension, ...]:
     """Read installed metadata once per process, without invoking effect factories."""
-    entries = sorted(
-        entry_points(group="aitm.extensions"), key=lambda entry: entry.name
-    )
-    declarations = {}
-    for entry in entries:
-        if entry.name in declarations:
-            raise RegistrationError(f"duplicate installed entry point {entry.name}")
-        try:
-            provider = entry.load()
-            manifest = provider() if callable(provider) else provider
-        except Exception as error:
-            raise RegistrationError(
-                f"cannot load extension declaration {entry.name}: {error}"
-            ) from error
-        if not isinstance(manifest, Extension) or manifest.name != entry.name:
-            raise RegistrationError(f"{entry.name} must declare a matching Extension")
-        declarations[entry.name] = manifest
-    return tuple(declarations.values())
+    return PYTHON_ENTRY_POINTS.declarations()
 
 
 def validate_mounted_registry(registry: Registry) -> None:
@@ -51,8 +91,10 @@ def validate_mounted_registry(registry: Registry) -> None:
             raise RegistrationError(f"Core CLI route is reserved: {manifest.name}")
 
 
-def discover_installed(policy: PolicySnapshot) -> Registry:
-    registry = load_extensions(policy)
+def discover_installed(
+    policy: PolicySnapshot, *, runtime: ExtensionRuntime | None = None
+) -> Registry:
+    registry = load_extensions(policy, runtime=runtime)
     validate_mounted_registry(registry)
     return registry
 

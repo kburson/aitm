@@ -7,6 +7,7 @@ import pytest
 
 from aitm_core.models.common import StoreAnchor
 from aitm_core.store.backend import Snapshot
+from aitm_core.store.objects import Repository
 from tests.support.c05 import REF
 
 DEFAULT = "refs/heads/trunk"
@@ -16,6 +17,13 @@ class PlanningHistory:
     """Expose the fixed linear tree records consumed by the history validator."""
 
     ref = REF
+    has_common_ancestor = Repository.has_common_ancestor
+    is_shallow = Repository.is_shallow
+    resolve_commit_ref = Repository.resolve_commit_ref
+    read_tree_entries = Repository.read_tree_entries
+    commit_header_parents = Repository.commit_header_parents
+    history_with_parents = Repository.history_with_parents
+    read_commit_message = Repository.read_commit_message
 
     def __init__(self):
         self.root = Snapshot("fixture", "root", "empty")

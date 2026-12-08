@@ -304,3 +304,8 @@ def test_turn_breakdown_keeps_excluded_interrupted_and_unknown_time_visible():
             "unknown": timedelta(seconds=4),
         },
     }
+
+
+def test_review_submission_requires_explicit_utc_even_for_a_valid_local_timestamp():
+    with pytest.raises(ValueError, match="explicit UTC"):
+        _turn(2, 3, submitted_at="2026-11-27T13:00:03+01:00")

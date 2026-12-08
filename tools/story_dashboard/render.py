@@ -11,16 +11,18 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .evidence import COVERAGES, STATES, UTC_STAMP
+from .filesystem import DashboardFilesystem
 from .snapshot import (
     GITHUB,
     REPOSITORY,
     SCHEMA,
     Snapshot,
-    atomic_write,
     evidence_link,
     external_output_path,
 )
 from .usage import ReportSelector
+
+_FILESYSTEM = DashboardFilesystem()
 
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -148,11 +150,68 @@ def _validate_measure(value: object, *, is_cost: bool) -> None:
         _text_array(item["reasons"], "timing reasons")
 
 
+def _validate_clock(value: object) -> None:
+    durations = (
+        "engaged_ms effort_ms unclassified_ms assignment_elapsed_ms delivery_elapsed_ms"
+    )
+    clock = _object(
+        value, "clock", f"measure {durations} idle variance_ms windows waits cost"
+    )
+    _validate_measure(clock["measure"], is_cost=False)
+    for field in durations.split():
+        if clock[field] is not None and not _millis(clock[field]):
+            raise ValueError("invalid clock duration")
+    variance = clock["variance_ms"]
+    if variance is not None and (
+        type(variance) is not int or not _millis(abs(variance))
+    ):
+        raise ValueError("invalid timing variance")
+    for item in _array(clock["idle"], "idle"):
+        idle = _object(item, "idle", "milliseconds reasons")
+        _text_array(idle["reasons"], "idle reasons")
+        if not _millis(idle["milliseconds"]):
+            raise ValueError("invalid idle duration")
+    for item in _array(clock["windows"], "clock windows"):
+        window = _object(
+            item, "clock window", "actor id opened_by start_utc release_utc"
+        )
+        if not all(isinstance(window[key], str) for key in ("actor", "id")) or not (
+            _optional_text(window["opened_by"])
+            and all(
+                window[key] is None or _is_utc(window[key])
+                for key in ("start_utc", "release_utc")
+            )
+        ):
+            raise ValueError("invalid clock window")
+    for item in _array(clock["waits"], "clock waits"):
+        wait = _object(item, "clock wait", "actor reason start_utc end_utc", "coverage")
+        if (
+            not all(isinstance(wait[key], str) for key in ("actor", "reason"))
+            or wait.get("coverage") not in (None, "complete", "partial", "unknown")
+            or not all(
+                wait[key] is None or _is_utc(wait[key])
+                for key in ("start_utc", "end_utc")
+            )
+        ):
+            raise ValueError("invalid clock wait")
+    cost = _object(
+        clock["cost"],
+        "clock cost",
+        "kind priced_usd coverage basis evidence_through_utc evidence receipt_digests gaps",
+    )
+    if cost["kind"] not in (None, "estimated", "verified-billed"):
+        raise ValueError("invalid clock cost kind")
+    _validate_measure(
+        {key: item for key, item in cost.items() if key != "kind"}, is_cost=True
+    )
+
+
 def _validate_story(value: object) -> None:
     row = _object(
         value,
         "story",
         "id title state parent descendants last_progress estimate timing cost",
+        "clock",
     )
     if not _story_id(row["id"]):
         raise ValueError("snapshot story must have a canonical numeric ID")
@@ -172,13 +231,20 @@ def _validate_story(value: object) -> None:
         _validate_evidence(progress["evidence"])
     if row["estimate"] is not None:
         estimate = _object(
-            row["estimate"], "estimate", "agent_hours size phase roles basis evidence"
+            row["estimate"],
+            "estimate",
+            "agent_hours size phase roles basis evidence",
+            "hours measure_basis",
         )
         if not all(
             _optional_text(estimate[key])
             for key in ("agent_hours", "size", "phase", "basis")
         ):
             raise ValueError("snapshot story has an invalid estimate")
+        if not _optional_text(estimate.get("hours")) or estimate.get(
+            "measure_basis"
+        ) not in (None, "clock", "effort"):
+            raise ValueError("snapshot story has invalid estimate measure")
         if estimate["roles"] is not None:
             _text_array(estimate["roles"], "estimate roles")
         _validate_evidence(estimate["evidence"])
@@ -209,6 +275,8 @@ def _validate_story(value: object) -> None:
         raise ValueError("snapshot calibration eligibility must be boolean")
     _text_array(calibration["reasons"], "calibration reasons")
     _validate_evidence(calibration["estimate_evidence"])
+    if "clock" in row:
+        _validate_clock(row["clock"])
     cost = _object(row["cost"], "Cost", "direct inclusive")
     for item in cost.values():
         _validate_measure(item, is_cost=True)
@@ -318,7 +386,7 @@ def render(snapshot: Snapshot) -> str:
         sort_keys=True,
         separators=(",", ":"),
     ).replace("<", "\\u003c")
-    template = _TEMPLATE.read_text(encoding="utf-8")
+    template = _FILESYSTEM.load_utf8(_TEMPLATE)
     return (
         template.replace("@@SCRIPT_HASH@@", _inline_hash(template, "script"), 1)
         .replace("@@STYLE_HASH@@", _inline_hash(template, "style"), 1)
@@ -341,16 +409,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
-        source = args.snapshot.expanduser().resolve()
-        target = external_output_path(args.output)
-        if source == target or (target.exists() and target.samefile(source)):
-            raise ValueError("dashboard output cannot replace its input snapshot")
+        source, target = _FILESYSTEM.render_paths(
+            args.snapshot, args.output, external_output_path
+        )
         data = json.loads(
-            source.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+            _FILESYSTEM.load_utf8(source), object_pairs_hook=_unique_object
         )
         html = render(data)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        atomic_write(target, html.encode("utf-8"))
+        _FILESYSTEM.publish(
+            target.parent, {target.name: html.encode("utf-8")}, external_output_path
+        )
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     return 0

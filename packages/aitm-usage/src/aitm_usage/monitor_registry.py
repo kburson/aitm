@@ -21,6 +21,8 @@ from ._monitor_qualification import (
     _LiveSourceTuple,
     _LiveSourceUnavailable,
 )
+from .host_fs import PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     STORE_NAME,
     ConflictError,
@@ -827,23 +829,24 @@ def _command_outcome(view: RegistryView, command_id: UUID) -> ControlReceipt | N
     return next((item for item in view.receipts if item.command_id == command_id), None)
 
 
+def _snapshot_filesystem(root: _PinnedPath) -> PrivateFilesystem:
+    return _filesystem if root.filesystem is None else root.filesystem
+
+
 def _read_state(root: _PinnedPath, name: str, limit: int) -> bytes | None:
+    filesystem = _snapshot_filesystem(root)
     for _ in range(3):
         try:
-            named = os.stat(name, dir_fd=root.fd, follow_symlinks=False)
-            _private(named)
-            fd = os.open(
-                name,
-                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
-                dir_fd=root.fd,
-            )
+            named = filesystem.entry_info(root.fd, name)
+            _private(named, filesystem=root.filesystem)
+            fd = filesystem.open_read_at(root.fd, name)
         except FileNotFoundError:
             root.check()
             return None
         except OSError:
             raise LedgerError("Private monitor state is unavailable") from None
-        with os.fdopen(fd, "rb") as stream:
-            opened = os.fstat(fd)
+        with filesystem.reader(fd) as stream:
+            opened = filesystem.descriptor_info(fd)
             if opened.st_nlink == 0:
                 # Atomic replacement can unlink a valid, already opened snapshot.
                 if not os.path.samestat(named, opened):
@@ -851,8 +854,8 @@ def _read_state(root: _PinnedPath, name: str, limit: int) -> bytes | None:
                 if (named.st_mode, named.st_uid) != (opened.st_mode, opened.st_uid):
                     raise LedgerError("Private monitor state identity changed")
             else:
-                _private(opened)
-            _check_acl(fd)
+                _private(opened, filesystem=root.filesystem)
+            _check_acl(fd, filesystem=root.filesystem)
             data = stream.read(limit + 1)
         root.check()
         return data
@@ -954,7 +957,7 @@ class Registry:
             data = _read_state(root, _STATE_FILE, _MAX_REGISTRY_BYTES)
             if data is not None and _confirm_publication:
                 # A previous atomic replacement may have failed its directory sync.
-                os.fsync(root.fd)
+                _snapshot_filesystem(root).sync(root.fd)
                 root.check()
         if data is None:
             return RegistryView()

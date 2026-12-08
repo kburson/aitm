@@ -39,16 +39,41 @@ def test_existing_destination_survives_noreplace(request, monkeypatch, directory
     destination.write_bytes(b"destination")
     source_before = source.stat()
     destination_before = destination.stat()
+    adapter = host_fs.PrivateFilesystem()
+    published = tmp_path / "published"
     with _pin_directory(tmp_path) as parent:
-        assert not host_fs.publish_noreplace(
+        assert not adapter.publish_noreplace(
             parent.fd, source.name, parent.fd, destination.name
         )
-        assert not scopes._publish(parent, destination.name, b"ignored")
-    assert set(tmp_path.iterdir()) == {source, destination}
-    assert os.path.samestat(source_before, source.stat())
+        assert adapter.publish_noreplace(
+            parent.fd, source.name, parent.fd, published.name
+        )
+    assert set(tmp_path.iterdir()) == {published, destination}
+    assert os.path.samestat(source_before, published.stat())
     assert os.path.samestat(destination_before, destination.stat())
-    assert source.read_bytes() == b"source"
+    assert published.read_bytes() == b"source"
     assert destination.read_bytes() == b"destination"
+
+
+@pytest.mark.skipif(sys.platform not in {"darwin", "linux"}, reason="POSIX exchange")
+def test_native_directory_exchange_preserves_exact_entries(tmp_path):
+    adapter = host_fs.PrivateFilesystem()
+    source, destination = tmp_path / "candidate", tmp_path / "live"
+    source.mkdir(mode=0o700)
+    destination.mkdir(mode=0o700)
+    (source / "identity").write_bytes(b"candidate\x00\n")
+    (destination / "identity").write_bytes(b"live\xff\n")
+    original = source.stat(), destination.stat()
+    parent = adapter.open_directory(tmp_path)
+    try:
+        adapter.exchange_entries(parent, source.name, parent, destination.name)
+        adapter.sync(parent)
+    finally:
+        adapter.close(parent)
+    assert os.path.samestat(original[0], destination.stat())
+    assert os.path.samestat(original[1], source.stat())
+    assert (source / "identity").read_bytes() == b"live\xff\n"
+    assert (destination / "identity").read_bytes() == b"candidate\x00\n"
 
 
 def test_directory_exchange_and_durability(monkeypatch):
@@ -77,13 +102,76 @@ def test_directory_exchange_and_durability(monkeypatch):
     resolve_rename = Mock(return_value=rename)
     fsync = Mock(side_effect=sync)
     monkeypatch.setattr(host_fs, "_native_rename", resolve_rename)
-    monkeypatch.setattr(backup, "os", SimpleNamespace(fsync=fsync))
+    monkeypatch.setattr(
+        backup, "_filesystem", Mock(wraps=backup._filesystem, sync=fsync)
+    )
 
-    backup._swap_store(project, staged)
+    backup._swap_store(project, staged, ((1, 1), (1, 2)))
 
     symbol = "renameatx_np" if sys.platform == "darwin" else "renameat2"
     resolve_rename.assert_called_once_with(symbol)
     assert fsync.call_args_list == [call(staged.fd), call(project.fd)]
+
+
+@pytest.mark.parametrize("rollback", ["restored", "exchange-fails", "sync-fails"])
+def test_exchange_reports_failed_parent_sync(tmp_path, monkeypatch, rollback):
+    original = ((1, 1), (1, 2))
+    project = SimpleNamespace(fd=11, check=Mock())
+    entries = {11: original[0], 12: original[1]}
+    exchanges = []
+    failure = OSError(errno.EIO, "directory fsync failed")
+    filesystem = Mock(wraps=host_fs.PrivateFilesystem())
+    filesystem.sync.side_effect = (
+        [failure, failure] if rollback == "sync-fails" else [failure, None, None]
+    )
+
+    def exchange(source, src_name, destination, dst_name):
+        assert (source, src_name, destination, dst_name) == (12, "state", 11, "state")
+        exchanges.append((source, destination))
+        if len(exchanges) > 1 and rollback == "exchange-fails":
+            raise host_fs.HostFilesystemError("exchange unavailable")
+        entries[source], entries[destination] = entries[destination], entries[source]
+        stage.joinpath("retained").write_bytes(
+            b"prior" if entries[source] == original[0] else b"candidate"
+        )
+
+    filesystem.exchange_entries.side_effect = exchange
+    filesystem.directory_entry_identity.side_effect = lambda fd, name: entries[fd]
+    monkeypatch.setattr(backup, "_filesystem", filesystem)
+    with pytest.raises(
+        backup.BackupError, match="previous store was restored|retained"
+    ):
+        with backup._restore_staging(tmp_path) as stage:
+            staged = SimpleNamespace(fd=12, path=stage, check=Mock())
+            backup._swap_store(project, staged, original)
+
+    assert len(exchanges) == 2
+    if rollback == "exchange-fails":
+        assert (entries[11], entries[12]) == original[::-1]
+        assert stage.joinpath("retained").read_bytes() == b"prior"
+    else:
+        assert (entries[11], entries[12]) == original
+        if rollback == "restored":
+            assert not stage.exists()
+        else:
+            assert stage.joinpath("retained").read_bytes() == b"candidate"
+
+
+def test_interrupted_exchange_retains_private_restore_stage(tmp_path, monkeypatch):
+    filesystem = Mock(wraps=host_fs.PrivateFilesystem())
+    filesystem.exchange_entries.return_value = None
+    filesystem.sync.side_effect = KeyboardInterrupt
+    monkeypatch.setattr(backup, "_filesystem", filesystem)
+    with pytest.raises(KeyboardInterrupt):
+        with backup._restore_staging(tmp_path) as stage:
+            (stage / "retained").write_bytes(b"recoverable prior bytes")
+            backup._swap_store(
+                SimpleNamespace(fd=11),
+                SimpleNamespace(fd=12, path=stage),
+                ((1, 1), (1, 2)),
+            )
+    assert (stage / "retained").read_bytes() == b"recoverable prior bytes"
+    filesystem.exchange_entries.assert_called_once()
 
 
 @pytest.mark.parametrize(
@@ -100,13 +188,15 @@ def test_unsupported_primitive_fails_without_replacement(monkeypatch, failure):
     # Any fallback through os.rename/os.replace must fail this test.
     monkeypatch.setattr(host_fs, "os", SimpleNamespace(fsencode=os.fsencode))
     fsync = Mock(side_effect=AssertionError("refused rename reached fsync"))
-    monkeypatch.setattr(backup, "os", SimpleNamespace(fsync=fsync))
+    monkeypatch.setattr(
+        backup, "_filesystem", Mock(wraps=backup._filesystem, sync=fsync)
+    )
     live = SimpleNamespace(fd=11)
     candidate = SimpleNamespace(fd=12)
     with pytest.raises(host_fs.HostFilesystemError, match="rename private entries"):
         host_fs.publish_noreplace(candidate.fd, "state", live.fd, "state")
     with pytest.raises(backup.BackupError, match="replace the private store"):
-        backup._swap_store(live, candidate)
+        backup._swap_store(live, candidate, ((1, 1), (1, 2)))
     assert rename.call_args_list == [
         call(
             candidate.fd,
@@ -147,6 +237,51 @@ def test_publication_requires_leaf_names(monkeypatch, target):
     resolve_rename.assert_not_called()
 
 
+def test_native_installer_link_read_is_relative_and_no_follow(tmp_path):
+    target = tmp_path / "pinned interpreter"
+    target.write_bytes(b"interpreter fixture")
+    target.chmod(0o600)
+    link = tmp_path / "python"
+    link.symlink_to(target.name)
+    filesystem = host_fs.PrivateFilesystem()
+
+    with _pin_directory(tmp_path) as directory:
+        assert filesystem.entry_link_at(directory.fd, link.name) == target.name
+        with pytest.raises(OSError) as error:
+            filesystem.open_read_at(directory.fd, link.name)
+        assert error.value.errno == errno.ELOOP
+        assert not filesystem.is_executable(target)
+        target.chmod(0o700)
+        assert filesystem.is_executable(target)
+
+
+def test_scoped_receipt_operations_require_leaf_names_before_io(monkeypatch):
+    def unexpected_io(*args, **kwargs):
+        pytest.fail("unconfined entry reached native filesystem")
+
+    operations = {
+        operation: unexpected_io
+        for operation in ("open", "stat", "mkdir", "replace", "unlink", "readlink")
+    }
+    monkeypatch.setattr(host_fs, "os", SimpleNamespace(**operations))
+    filesystem = host_fs.PrivateFilesystem()
+    for name in ("", ".", "..", "/foreign", "child/entry", "foo\0bar"):
+        for operation in (
+            filesystem.open_read_at,
+            filesystem.create_file_at,
+            filesystem.entry_info,
+            filesystem.entry_link_at,
+            filesystem.make_directory_at,
+            filesystem.unlink_entry_at,
+        ):
+            with pytest.raises(ValueError, match="entry name"):
+                operation(11, name)
+        with pytest.raises(ValueError, match="entry name"):
+            filesystem.replace_entry_at(11, "staged", name)
+        with pytest.raises(ValueError, match="entry name"):
+            filesystem.replace_entry_at(11, name, "destination")
+
+
 def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatch):
     def refused(*args):
         ctypes.set_errno(errno.EACCES)
@@ -161,19 +296,20 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     monkeypatch.setattr(scopes, "_private", Mock())
     monkeypatch.setattr(scopes, "_check_acl", Mock())
     monkeypatch.setattr(
-        scopes,
+        host_fs,
         "os",
         SimpleNamespace(
-            O_WRONLY=os.O_WRONLY,
-            O_CREAT=os.O_CREAT,
-            O_EXCL=os.O_EXCL,
-            O_NOFOLLOW=os.O_NOFOLLOW,
-            open=open_stage,
-            fdopen=Mock(return_value=nullcontext(file)),
-            fchmod=Mock(),
-            fstat=Mock(),
-            fsync=Mock(),
-            unlink=unlink,
+            **(
+                vars(os)
+                | dict(
+                    open=open_stage,
+                    fdopen=Mock(return_value=nullcontext(file)),
+                    fchmod=Mock(),
+                    fstat=Mock(),
+                    fsync=Mock(),
+                    unlink=unlink,
+                )
+            )
         ),
     )
     with pytest.raises(LedgerError, match="Unable to publish private inbox file"):
@@ -181,6 +317,16 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     staging = open_stage.call_args.args[0]
     file.write.assert_called_once_with(b"new")
     unlink.assert_called_once_with(staging, dir_fd=parent.fd)
+
+    def occupied(*args):
+        ctypes.set_errno(errno.EEXIST)
+        return -1
+
+    rename.side_effect = occupied
+    unlink.reset_mock()
+    assert scopes._publish(parent, "inbox-entry", b"new") is False
+    unlink.assert_called_once_with(open_stage.call_args.args[0], dir_fd=parent.fd)
+    rename.side_effect = refused
 
     container = SimpleNamespace(
         fd=13, path=parent.path / ".export", identities=((1, 1), (1, 2))
@@ -191,15 +337,25 @@ def test_publication_failure_preserves_caller_errors_and_cleans_stage(monkeypatc
     monkeypatch.setattr(export, "_new_private_child", private_child)
     monkeypatch.setattr(export, "_write_snapshot", write_snapshot)
     unlink.reset_mock()
-    monkeypatch.setattr(export, "os", SimpleNamespace(unlink=unlink))
+    monkeypatch.setattr(
+        export, "_filesystem", Mock(wraps=export._filesystem, unlink_entry_at=unlink)
+    )
     files = {"manifest.json": b"data"}
     with pytest.raises(export.ExportError, match="Unable to publish export snapshot"):
         export._publish_staged(
-            container, parent.fd, parent.path / "snapshot", ((1, 1),), files
+            container,
+            parent.fd,
+            parent.path / "snapshot",
+            ((1, 1),),
+            files,
+            filesystem=export._filesystem,
         )
     private_child.assert_called_once_with(
-        container.fd, container.path / "snapshot", container.identities
+        container.fd,
+        container.path / "snapshot",
+        container.identities,
+        filesystem=export._filesystem,
     )
     write_snapshot.assert_called_once_with(staged, files)
-    unlink.assert_called_once_with("manifest.json", dir_fd=staged.fd)
-    assert rename.call_count == 2
+    unlink.assert_called_once_with(staged.fd, "manifest.json")
+    assert rename.call_count == 3

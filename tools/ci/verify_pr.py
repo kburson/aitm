@@ -5,10 +5,8 @@ import base64
 import json
 import os
 import re
-import select
+import shutil
 import stat
-import subprocess
-import time
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -16,13 +14,18 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import quote
+from typing import Protocol
+from urllib.parse import quote, urlencode
 
+from github_transport import GhTransport, GitHubTransportError
+from github_transport import run_bounded as run_github_cli
 from path_map import (
     MAP_PATH,
     MAP_SCHEMA,
     SELECTION_SCHEMA,
     SELECTOR_PATH,
+    TrustedGit,
+    TrustedGitError,
     select_candidate,
 )
 from python_gate import (
@@ -110,47 +113,143 @@ def decode_json(raw):
     return json.loads(raw, object_pairs_hook=unique, parse_constant=nonfinite)
 
 
-def run_bounded(argv, maximum):
-    deadline = time.monotonic() + 90
-    data = bytearray()
-    try:
-        with subprocess.Popen(
-            argv,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-        ) as process:
+@dataclass(frozen=True)
+class AttestationClaim:
+    repository: str
+    workflow: str
+    issuer: str
+    predicate: str
+    ref: str
+    digest: str
+
+
+class AttestationVerifier(Protocol):
+    def verify(
+        self, subject: bytes, bundle: bytes, claim: AttestationClaim
+    ) -> object: ...
+
+
+class GhAttestation:
+    """Verify exact subject and bundle bytes through the pinned GitHub CLI."""
+
+    def __init__(self, *, trusted_root: Path | None = None):
+        selected = shutil.which("gh")
+        require(selected is not None, "trusted command could not complete")
+        try:
+            self._executable = Path(selected).resolve(strict=True)
+        except OSError:
+            raise Hold("trusted command could not complete") from None
+        self._trusted_root = trusted_root
+
+    def _command(self, args, maximum, environment):
+        try:
+            output = run_github_cli(
+                (str(self._executable), *args),
+                body=None,
+                credentials=os.environ if environment is None else environment,
+                timeout=90,
+                limit=maximum,
+            )
+        except GitHubTransportError as exc:
+            reason = {
+                "timeout": "trusted command timed out",
+                "byte-limit": "trusted command output exceeds limit",
+            }.get(exc.kind, "trusted command could not complete")
+            raise Hold(reason) from None
+        require(output.returncode == 0, "trusted command failed")
+        return output.stdout
+
+    def verify(self, subject: bytes, bundle: bytes, claim: AttestationClaim) -> object:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            environment = None
+            options = []
+            if self._trusted_root is not None:
+                # The fixture uses the selected local root without ambient
+                # credentials, configuration or an internet proxy.
+                environment = {
+                    "PATH": os.environ.get("PATH", os.defpath),
+                    "HOME": directory,
+                    "GH_CONFIG_DIR": directory,
+                    "GH_PROMPT_DISABLED": "1",
+                    "GH_NO_UPDATE_NOTIFIER": "1",
+                    "GH_NO_EXTENSION_UPDATE_NOTIFIER": "1",
+                    "HTTPS_PROXY": "http://127.0.0.1:0",
+                    "HTTP_PROXY": "http://127.0.0.1:0",
+                }
+                options.extend(("--custom-trusted-root", str(self._trusted_root)))
+            lines = (
+                self._command(["--version"], 4096, environment).decode().splitlines()
+            )
+            require(
+                bool(lines) and lines[0].split()[:3] == ["gh", "version", GH_VERSION],
+                f"use pinned GitHub CLI {GH_VERSION}",
+            )
+            candidate = root / "candidate.json"
+            attestation = root / "attestation.sigstore.json"
+            candidate.write_bytes(subject)
+            attestation.write_bytes(bundle)
             try:
-                while True:
-                    remaining = deadline - time.monotonic()
-                    require(
-                        remaining > 0
-                        and select.select([process.stdout], [], [], remaining)[0],
-                        "trusted command timed out",
-                    )
-                    chunk = os.read(
-                        process.stdout.fileno(), min(65536, maximum + 1 - len(data))
-                    )
-                    if not chunk:
-                        break
-                    data.extend(chunk)
-                    require(
-                        len(data) <= maximum, "trusted command output exceeds limit"
-                    )
-                require(
-                    process.wait(timeout=max(0, deadline - time.monotonic())) == 0,
-                    "trusted command failed",
+                raw = self._command(
+                    [
+                        "attestation",
+                        "verify",
+                        str(candidate),
+                        "--hostname",
+                        "github.com",
+                        "--repo",
+                        claim.repository,
+                        "--bundle",
+                        str(attestation),
+                        "--signer-workflow",
+                        f"{claim.repository}/{claim.workflow}",
+                        "--cert-oidc-issuer",
+                        claim.issuer,
+                        "--predicate-type",
+                        claim.predicate,
+                        "--source-ref",
+                        claim.ref,
+                        "--source-digest",
+                        claim.digest,
+                        "--signer-digest",
+                        claim.digest,
+                        "--deny-self-hosted-runners",
+                        "--format",
+                        "json",
+                        *options,
+                    ],
+                    MAX_ARCHIVE,
+                    environment,
                 )
-            finally:
-                if process.poll() is None:
-                    process.kill()
-    except (OSError, subprocess.TimeoutExpired):
-        raise Hold("trusted command could not complete") from None
-    return bytes(data)
+            except Hold:
+                raise Hold(
+                    "signature verification failed with pinned GitHub CLI"
+                ) from None
+        return decode_json(raw)
 
 
-class GitHub:
-    def __init__(self, repo):
+def complete_pages(pages, key):
+    require(isinstance(pages, (list, tuple)) and pages, f"missing {key} pages")
+    require(isinstance(pages[0], dict), f"invalid {key} page")
+    total = pages[0].get("total_count")
+    require(type(total) is int and total >= 0, f"invalid {key} count")
+    entries = []
+    for page in pages:
+        require(
+            isinstance(page, dict)
+            and page.get("total_count") == total
+            and isinstance(page.get(key), list),
+            f"inconsistent {key} pagination",
+        )
+        entries.extend(page[key])
+    require(len(entries) == total, f"incomplete {key} pagination")
+    return entries
+
+
+class EvidenceGitHub:
+    """REST resources used by CI evidence readers."""
+
+    def __init__(self, repo: str, *, transport: GhTransport | None = None):
         require(
             isinstance(repo, str)
             and re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
@@ -159,89 +258,135 @@ class GitHub:
         )
         self.repo = repo
         self.url = f"https://github.com/{repo}"
+        self._transport = transport
 
-    def command(self, args, maximum):
-        return run_bounded(["gh", *args], maximum)
+    def _client(self) -> GhTransport:
+        if self._transport is None:
+            self._transport = GhTransport.from_cli(self.repo, max_bytes=MAX_API)
+        return self._transport
 
-    def api(self, endpoint, *, paginate=False, limit=MAX_API):
-        path = f"repos/{self.repo}"
-        if endpoint:
-            path += "/" + endpoint
-        args = ["api", "--hostname", "github.com", "--method", "GET", path]
-        if paginate:
-            args.extend(("--paginate", "--slurp"))
+    def document(self, endpoint: str) -> dict:
         try:
-            return self.command(args, limit)
-        except Hold as exc:
-            # Endpoint strings only contain validated repository identities and route components.
+            document = decode_json(self._client().rest(endpoint))
+        except GitHubTransportError as exc:
             raise Hold(
                 f"GitHub read failed for {endpoint or 'repository'}: {exc}"
             ) from None
+        require(isinstance(document, dict), "GitHub evidence is not an object")
+        return document
 
-    def document(self, endpoint):
-        return decode_json(self.api(endpoint))
+    def _pages(self, endpoint: str, key: str, repository_id: int) -> list[dict]:
+        try:
+            pages = self._client().rest_pages(endpoint, repository_id=repository_id)
+        except GitHubTransportError as exc:
+            raise Hold(f"GitHub read failed for {endpoint}: {exc}") from None
+        return complete_pages(pages, key)
 
-    def pages(self, endpoint, key):
-        pages = decode_json(self.api(endpoint, paginate=True))
-        require(isinstance(pages, list) and pages, f"missing {key} pages")
-        total = pages[0]["total_count"]
-        require(type(total) is int and total >= 0, f"invalid {key} count")
-        entries = []
-        for page in pages:
-            require(
-                page["total_count"] == total and isinstance(page[key], list),
-                f"inconsistent {key} pagination",
-            )
-            entries.extend(page[key])
-        require(len(entries) == total, f"incomplete {key} pagination")
-        return entries
+    def repository(self) -> dict:
+        return self.document("")
 
-    def attestation(self, subject, bundle, ref, merge):
-        version = self.command(["--version"], 4096).decode().splitlines()[0].split()
+    def branch(self, name: str) -> dict:
+        require(branch_name(name), "invalid GitHub branch name")
+        return self.document(f"branches/{quote(name, safe='')}")
+
+    def pull_request(self, number: int) -> dict:
+        require(positive(number), "invalid pull request number")
+        return self.document(f"pulls/{number}")
+
+    def compare_commits(self, base: str, head: str) -> dict:
+        require(digest(base) and digest(head), "invalid comparison commit")
+        return self.document(f"compare/{base}...{head}")
+
+    def git_ref(self, ref: str) -> dict:
         require(
-            version[:3] == ["gh", "version", GH_VERSION],
-            f"use pinned GitHub CLI {GH_VERSION}",
+            isinstance(ref, str)
+            and ref.startswith("refs/")
+            and branch_name(ref.removeprefix("refs/")),
+            "invalid GitHub ref name",
         )
-        with TemporaryDirectory() as directory:
-            candidate = Path(directory) / "candidate.json"
-            attestation = candidate.with_name("attestation.sigstore.json")
-            candidate.write_bytes(subject)
-            attestation.write_bytes(bundle)
-            try:
-                raw = self.command(
-                    [
-                        "attestation",
-                        "verify",
-                        str(candidate),
-                        "--hostname",
-                        "github.com",
-                        "--repo",
-                        self.repo,
-                        "--bundle",
-                        str(attestation),
-                        "--signer-workflow",
-                        f"{self.repo}/{WORKFLOW}",
-                        "--cert-oidc-issuer",
-                        ISSUER,
-                        "--predicate-type",
-                        PREDICATE,
-                        "--source-ref",
-                        ref,
-                        "--source-digest",
-                        merge,
-                        "--signer-digest",
-                        merge,
-                        "--deny-self-hosted-runners",
-                        "--format",
-                        "json",
-                    ],
-                    MAX_ARCHIVE,
-                )
-            except Hold:
-                raise Hold(
-                    "signature verification failed with pinned GitHub CLI"
-                ) from None
-        return decode_json(raw)
+        return self.document("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
+
+    def ci_workflow(self) -> dict:
+        return self.document("actions/workflows/ci.yml")
+
+    def git_commit(self, sha: str) -> dict:
+        require(digest(sha), "invalid Git object identity")
+        return _commit_document(self.document(f"git/commits/{sha}"), sha)
+
+    def git_tree_entries(self, sha: str) -> dict[str, dict]:
+        require(digest(sha), "invalid Git object identity")
+        return _tree_document(self.document(f"git/trees/{sha}?recursive=1"), sha)
+
+    def git_blob(self, sha: str) -> bytes:
+        require(digest(sha), "invalid Git object identity")
+        return _blob_document(self.document(f"git/blobs/{sha}"), sha)
+
+    def workflow_runs(
+        self,
+        workflow: int,
+        repository_id: int,
+        *,
+        event: str,
+        head_sha: str | None = None,
+        branch: str | None = None,
+        created: str | None = None,
+    ) -> list[dict]:
+        require(positive(workflow), "invalid workflow ID")
+        filters = {
+            "head_sha": head_sha,
+            "branch": branch,
+            "event": event,
+            "created": created,
+        }
+        query = urlencode(
+            {key: value for key, value in filters.items() if value is not None}
+        )
+        return self._pages(
+            f"actions/workflows/{workflow}/runs?{query}&per_page=100",
+            "workflow_runs",
+            repository_id,
+        )
+
+    def attempt(self, run: int, attempt: int) -> dict:
+        return self.document(self._attempt_path(run, attempt))
+
+    @staticmethod
+    def _attempt_path(run: int, attempt: int) -> str:
+        require(
+            positive(run) and positive(attempt), "invalid Actions run or attempt ID"
+        )
+        return f"actions/runs/{run}/attempts/{attempt}"
+
+    def attempt_jobs(self, run: int, attempt: int, repository_id: int) -> list[dict]:
+        route = self._attempt_path(run, attempt)
+        return self._pages(f"{route}/jobs?per_page=100", "jobs", repository_id)
+
+    def check_suite(self, suite: int) -> dict:
+        require(positive(suite), "invalid check suite ID")
+        return self.document(f"check-suites/{suite}")
+
+    def check_run(self, check: int) -> dict:
+        require(positive(check), "invalid check run ID")
+        return self.document(f"check-runs/{check}")
+
+    def run_artifacts(self, run: int, repository_id: int) -> list[dict]:
+        require(positive(run), "invalid Actions run ID")
+        return self._pages(
+            f"actions/runs/{run}/artifacts?per_page=100", "artifacts", repository_id
+        )
+
+    def artifact_archive(self, artifact: int, limit: int) -> bytes:
+        require(
+            positive(artifact) and positive(limit), "invalid artifact archive request"
+        )
+        try:
+            return self._client().rest(
+                f"actions/artifacts/{artifact}/zip", max_body=limit
+            )
+        except GitHubTransportError as exc:
+            raise Hold(
+                f"GitHub archive read failed for artifact {artifact}: {exc}"
+            ) from None
 
 
 @dataclass(frozen=True)
@@ -273,7 +418,7 @@ def branch_name(value):
 
 
 def check_ref(github, ref, sha, context):
-    document = github.document("git/ref/" + quote(ref.removeprefix("refs/"), safe="/"))
+    document = github.git_ref(ref)
     require(
         document["ref"] == ref
         and document["object"]["sha"] == sha
@@ -283,14 +428,14 @@ def check_ref(github, ref, sha, context):
 
 
 def live_pull(github, number, target):
-    repository = github.document("")
+    repository = github.repository()
     require(
         repository["visibility"] == "public"
         and repository["full_name"] == github.repo
         and positive(repository["id"]),
         "repository identity or public signing route unavailable",
     )
-    pr = github.document(f"pulls/{number}")
+    pr = github.pull_request(number)
     require(
         pr["number"] == number
         and pr["state"] == "open"
@@ -329,7 +474,7 @@ def live_pull(github, number, target):
 
 
 def canonical_workflow(github):
-    workflow = github.document("actions/workflows/ci.yml")
+    workflow = github.ci_workflow()
     require(
         workflow["path"] == WORKFLOW
         and workflow["state"] == "active"
@@ -379,9 +524,8 @@ def matches_pull(run, pull):
 
 
 def newest_run(github, pull, workflow):
-    runs = github.pages(
-        f"actions/workflows/{workflow}/runs?head_sha={pull.head}&event=pull_request&per_page=100",
-        "workflow_runs",
+    runs = github.workflow_runs(
+        workflow, pull.repository_id, event="pull_request", head_sha=pull.head
     )
     # GitHub's filtered run search caps each query at 1,000 results.
     require(len(runs) < 1000, "canonical run search reached the provider limit")
@@ -406,7 +550,7 @@ def read_attempt(github, pull, workflow, selected):
     run, attempt = selected["id"], selected["run_attempt"]
     path = f"actions/runs/{run}/attempts/{attempt}"
     require(successful(selected), "selected attempt is not complete and successful")
-    record = github.document(path)
+    record = github.attempt(run, attempt)
     run_identity(record, pull, workflow)
     require(
         record["id"] == run
@@ -440,7 +584,7 @@ def read_attempt(github, pull, workflow, selected):
             <= timestamp(record["updated_at"]),
             "selected rerun creation falls outside the run and attempt update times",
         )
-    suite = github.document(f"check-suites/{selected['check_suite_id']}")
+    suite = github.check_suite(selected["check_suite_id"])
     require(
         suite["id"] == selected["check_suite_id"]
         and suite["app"]["slug"] == "github-actions"
@@ -452,8 +596,10 @@ def read_attempt(github, pull, workflow, selected):
     return path, started, suite
 
 
-def verify_jobs(github, pull, selected, path, started, suite, required):
-    jobs = github.pages(f"{path}/jobs?per_page=100", "jobs")
+def verify_jobs(github, pull, selected, started, suite, required):
+    jobs = github.attempt_jobs(
+        selected["id"], selected["run_attempt"], pull.repository_id
+    )
     names = [job["name"] for job in jobs]
     require(
         len(names) == len(required)
@@ -474,7 +620,7 @@ def verify_jobs(github, pull, selected, path, started, suite, required):
             and timestamp(job["started_at"]) >= started,
             f"required job {job['name']} is failed, stale or carried over",
         )
-        check = github.document(f"check-runs/{job_id}")
+        check = github.check_run(job_id)
         require(
             check["id"] == job_id
             and check["name"] == job["name"]
@@ -492,7 +638,10 @@ def verify_jobs(github, pull, selected, path, started, suite, required):
 
 
 def commit(github, sha):
-    node = github.document(f"git/commits/{sha}")
+    return github.git_commit(sha)
+
+
+def _commit_document(node, sha):
     require(
         node["sha"] == sha and digest(node["tree"]["sha"]),
         "raw commit identity disagrees",
@@ -501,7 +650,10 @@ def commit(github, sha):
 
 
 def tree_entries(github, tree):
-    document = github.document(f"git/trees/{tree}?recursive=1")
+    return github.git_tree_entries(tree)
+
+
+def _tree_document(document, tree):
     require(
         document["sha"] == tree and document["truncated"] is False,
         "incomplete authenticated source tree",
@@ -543,7 +695,10 @@ def regular_blob(entries, path):
 
 
 def blob(github, identity):
-    data = github.document(f"git/blobs/{identity}")
+    return github.git_blob(identity)
+
+
+def _blob_document(data, identity):
     require(
         data["encoding"] == "base64" and data["sha"] == identity,
         "GitHub blob identity disagrees",
@@ -643,7 +798,7 @@ def read_evidence_archive(data):
 
 def attempt_archive(github, pull, selected, expected_selection=None):
     run, attempt = selected["id"], selected["run_attempt"]
-    artifacts = github.pages(f"actions/runs/{run}/artifacts?per_page=100", "artifacts")
+    artifacts = github.run_artifacts(run, pull.repository_id)
     require(
         len({item["id"] for item in artifacts})
         == len({item["name"] for item in artifacts})
@@ -688,7 +843,7 @@ def attempt_archive(github, pull, selected, expected_selection=None):
     require(
         final["size_in_bytes"] <= MAX_ARCHIVE, "evidence archive exceeds size limit"
     )
-    raw = github.api(f"actions/artifacts/{final['id']}/zip", limit=MAX_ARCHIVE)
+    raw = github.artifact_archive(final["id"], MAX_ARCHIVE)
     require(
         len(raw) == final["size_in_bytes"]
         and final["digest"] == "sha256:" + sha256(raw).hexdigest(),
@@ -698,12 +853,15 @@ def attempt_archive(github, pull, selected, expected_selection=None):
     return final, subject, bundle
 
 
-def verify_certificate(github, pull, selected, started, subject, bundle):
+def verify_certificate(github, pull, selected, started, subject, bundle, attestor):
     invocation = (
         f"{github.url}/actions/runs/{selected['id']}/attempts/{selected['run_attempt']}"
     )
     workflow_uri = f"{github.url}/{WORKFLOW}@{pull.merge_ref}"
-    results = github.attestation(subject, bundle, pull.merge_ref, pull.merge)
+    claim = AttestationClaim(
+        github.repo, WORKFLOW, ISSUER, PREDICATE, pull.merge_ref, pull.merge
+    )
+    results = attestor.verify(subject, bundle, claim)
     require(
         isinstance(results, list) and len(results) == 1,
         "expected exactly one verified signature",
@@ -949,7 +1107,15 @@ def report_evidence(
     return coverage
 
 
-def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
+def verify_pr(
+    github,
+    number,
+    target,
+    checkout,
+    *,
+    reviewed_tree=None,
+    attestor: AttestationVerifier | None = None,
+):
     """Return a dated receipt or raise Hold without changing GitHub state."""
     require(
         positive(number) and branch_name(target), "invalid PR number or declared target"
@@ -964,7 +1130,7 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
         )
         workflow = canonical_workflow(github)
         selected = newest_run(github, pull, workflow)
-        path, started, suite = read_attempt(github, pull, workflow, selected)
+        _, started, suite = read_attempt(github, pull, workflow, selected)
         tested = commit(github, pull.merge)
         require(
             [entry["sha"] for entry in tested["parents"]] == [pull.base, pull.head],
@@ -978,7 +1144,6 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
             github,
             pull,
             selected,
-            path,
             started,
             suite,
             set(policy["pr_jobs"]) | FIXED_JOBS,
@@ -987,7 +1152,13 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
             github, pull, selected, expected_selection
         )
         invocation, subject_digest = verify_certificate(
-            github, pull, selected, started, subject, bundle
+            github,
+            pull,
+            selected,
+            started,
+            subject,
+            bundle,
+            GhAttestation() if attestor is None else attestor,
         )
         coverage = report_evidence(
             subject,
@@ -1038,46 +1209,35 @@ def verify_pr(github, number, target, checkout, *, reviewed_tree=None):
 
 
 def checked_out_base(root, executable):
-    git = ["git", "--no-optional-locks", "-C", str(root)]
-    require(
-        not run_bounded(
-            [*git, "status", "--porcelain", "--untracked-files=no"], MAX_MEMBER
-        ),
-        "use a clean trusted target checkout",
-    )
-    head = run_bounded([*git, "rev-parse", "HEAD"], 4096).decode().strip()
-    require(digest(head), "trusted checkout has an invalid HEAD")
-    entry = (
-        run_bounded(
-            [
-                *git,
-                "ls-tree",
-                "--format=%(objectmode) %(objectname)",
-                head,
-                "--",
-                VERIFIER,
-            ],
-            4096,
+    try:
+        git = TrustedGit(root)
+        require(not git.status(), "use a clean trusted target checkout")
+        head = git.head()
+        entries = git.entries(head, VERIFIER, maximum=4096)
+        require(
+            executable == root / VERIFIER
+            and not executable.is_symlink()
+            and len(entries) == 1
+            and entries[0].path == VERIFIER.encode()
+            and entries[0].mode in {"100644", "100755"}
+            and entries[0].kind == "blob",
+            "run the delivered verifier from the trusted checkout",
         )
-        .decode()
-        .split()
-    )
-    require(
-        executable == root / VERIFIER
-        and not executable.is_symlink()
-        and len(entry) == 2
-        and entry[0] in {"100644", "100755"}
-        and digest(entry[1]),
-        "run the delivered verifier from the trusted checkout",
-    )
-    actual = run_bounded(
-        [*git, "hash-object", "--no-filters", "--", str(executable)], 4096
-    )
-    require(
-        actual.decode().strip() == entry[1],
-        "executing verifier bytes disagree with trusted HEAD",
-    )
+        require(
+            git.hash_file(executable) == entries[0].object_id,
+            "executing verifier bytes disagree with trusted HEAD",
+        )
+    except TrustedGitError as error:
+        raise Hold(str(error)) from None
     return head
+
+
+class _ReceiptFilesystem:
+    def write(self, path: Path, text: str) -> None:
+        path.write_text(text, encoding="utf-8")
+
+
+_RECEIPT_FILESYSTEM = _ReceiptFilesystem()
 
 
 def main(argv=None):
@@ -1092,7 +1252,7 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     try:
-        github = GitHub(args.repo)
+        github = EvidenceGitHub(args.repo)
         executable = Path(__file__).absolute()
         checkout = checked_out_base(executable.parents[2], executable)
         receipt = verify_pr(
@@ -1108,8 +1268,8 @@ def main(argv=None):
             "verified_at": datetime.now(timezone.utc).isoformat(),
             "reason": str(exc),
         }
-    args.output.write_text(
-        json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+    _RECEIPT_FILESYSTEM.write(
+        args.output, json.dumps(receipt, sort_keys=True, indent=2) + "\n"
     )
     print(json.dumps(receipt, sort_keys=True))
     return 0 if receipt["status"] == "pass" else 1

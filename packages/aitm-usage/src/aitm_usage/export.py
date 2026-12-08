@@ -1,7 +1,6 @@
 """Deterministic, allowlisted snapshots for the future C44 usage adapter."""
 
 import json
-import os
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -12,7 +11,8 @@ from pathlib import Path
 from secrets import token_hex
 from uuid import UUID
 
-from .host_fs import HostFilesystemError, publish_noreplace
+from .host_fs import HostFilesystemError, PrivateFilesystem
+from .host_fs import private_filesystem as _filesystem
 from .ledger import (
     LedgerError,
     _check_acl,
@@ -187,43 +187,36 @@ def _render(
 
 def _check_snapshot(directory: _PinnedPath, files: dict[str, bytes]) -> None:
     """An exact, private, complete snapshot is the only successful replay."""
-    if set(os.listdir(directory.fd)) != files.keys():
+    selected = _filesystem if directory.filesystem is None else directory.filesystem
+    if set(selected.list_entries(directory.fd)) != files.keys():
         raise ExportError("Conflicting export destination")
     for name, expected in files.items():
-        fd = os.open(
-            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory.fd
-        )
-        with os.fdopen(fd, "rb") as handle:
-            info = os.fstat(fd)
-            _private(info)
-            _check_acl(fd)
+        fd = selected.open_read_at(directory.fd, name)
+        with selected.reader(fd) as handle:
+            info = selected.descriptor_info(fd)
+            _private(info, filesystem=selected)
+            _check_acl(fd, filesystem=selected)
             if (
                 info.st_size != len(expected)
                 or handle.read(len(expected) + 1) != expected
-                or not os.path.samestat(
-                    info, os.stat(name, dir_fd=directory.fd, follow_symlinks=False)
-                )
+                or _path_id(info) != _path_id(selected.entry_info(directory.fd, name))
             ):
                 raise ExportError("Conflicting export destination")
-    if set(os.listdir(directory.fd)) != files.keys():
+    if set(selected.list_entries(directory.fd)) != files.keys():
         raise ExportError("Conflicting export destination")
     directory.check()
 
 
 def _write_snapshot(directory: _PinnedPath, files: dict[str, bytes]) -> None:
+    selected = _filesystem if directory.filesystem is None else directory.filesystem
     for name, data in files.items():
-        fd = os.open(
-            name,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
-            0o600,
-            dir_fd=directory.fd,
-        )
-        with os.fdopen(fd, "wb") as handle:
-            os.fchmod(fd, 0o600)
+        fd = selected.create_file_at(directory.fd, name)
+        with selected.writer(fd) as handle:
+            selected.enforce_file_mode(fd)
             handle.write(data)
             handle.flush()
-            os.fsync(fd)
-    os.fsync(directory.fd)
+            selected.sync(fd)
+    selected.sync(directory.fd)
     _check_snapshot(directory, files)
 
 
@@ -232,33 +225,39 @@ def _check_replay(
     destination: Path,
     ancestry: tuple[tuple[int, int], ...],
     files: dict[str, bytes],
+    *,
+    filesystem: PrivateFilesystem,
 ) -> None:
-    with _pin_directory(destination) as existing:
+    with _pin_directory(destination, filesystem=filesystem) as existing:
         if existing.identities[:-1] != ancestry:
             raise ExportError("Export destination ancestry changed")
         _check_snapshot(existing, files)
         # A prior publisher may have linked the complete snapshot but failed
         # to durably commit the destination directory entry.
-        os.fsync(parent_fd)
+        filesystem.sync(parent_fd)
         existing.check()
 
 
 @contextmanager
 def _new_private_child(
-    parent_fd: int, path: Path, ancestry: tuple[tuple[int, int], ...]
+    parent_fd: int,
+    path: Path,
+    ancestry: tuple[tuple[int, int], ...],
+    *,
+    filesystem: PrivateFilesystem,
 ) -> Iterator[_PinnedPath]:
-    os.mkdir(path.name, mode=0o700, dir_fd=parent_fd)
-    identity = _path_id(os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False))
+    filesystem.make_directory_at(parent_fd, path.name)
+    identity = _path_id(filesystem.entry_info(parent_fd, path.name))
     try:
-        with _pin_directory(path) as child:
+        with _pin_directory(path, filesystem=filesystem) as child:
             if child.identities != (*ancestry, identity):
                 raise ExportError("Export staging directory changed")
             yield child
     finally:
         try:
-            info = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
+            info = filesystem.entry_info(parent_fd, path.name)
             if _path_id(info) == identity:
-                os.rmdir(path.name, dir_fd=parent_fd)
+                filesystem.remove_directory_at(parent_fd, path.name)
         except FileNotFoundError:
             pass
 
@@ -269,26 +268,34 @@ def _publish_staged(
     destination: Path,
     ancestry: tuple[tuple[int, int], ...],
     files: dict[str, bytes],
+    *,
+    filesystem: PrivateFilesystem,
 ) -> None:
     source = container.path / "snapshot"
-    with _new_private_child(container.fd, source, container.identities) as staged:
+    with _new_private_child(
+        container.fd, source, container.identities, filesystem=filesystem
+    ) as staged:
         published = False
         try:
             _write_snapshot(staged, files)
             # A replacement of the outer staging name cannot substitute the
             # completed source entry in this pinned, private directory.
             try:
-                published = publish_noreplace(
+                published = filesystem.publish_noreplace(
                     container.fd, source.name, parent_fd, destination.name
                 )
             except HostFilesystemError:
                 raise ExportError("Unable to publish export snapshot") from None
             if not published:
-                _check_replay(parent_fd, destination, ancestry, files)
+                _check_replay(
+                    parent_fd, destination, ancestry, files, filesystem=filesystem
+                )
             else:
-                os.fsync(container.fd)
-                os.fsync(parent_fd)
-                if _validated_path(destination, directory=True) != (
+                filesystem.sync(container.fd)
+                filesystem.sync(parent_fd)
+                if _validated_path(
+                    destination, directory=True, filesystem=filesystem
+                ) != (
                     *ancestry,
                     staged.identities[-1],
                 ):
@@ -297,37 +304,49 @@ def _publish_staged(
             if not published:
                 for name in files:
                     try:
-                        os.unlink(name, dir_fd=staged.fd)
+                        filesystem.unlink_entry_at(staged.fd, name)
                     except FileNotFoundError:
                         pass
 
 
 def _publish(destination: Path, files: dict[str, bytes]) -> None:
+    filesystem = _filesystem
     destination = _project_path(destination)
     if not destination.name:
         raise ExportError("Invalid export destination")
     stage = destination.with_name(f".export-{token_hex(16)}")
-    ancestry = _validated_path(stage, directory=True, allow_missing=True)
+    ancestry = _validated_path(
+        stage, directory=True, allow_missing=True, filesystem=filesystem
+    )
     if len(ancestry) != len(destination.parents):
         raise ExportError("Export parent must exist")
-    parent_fd = os.open(
-        destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
-    )
+    parent_fd = filesystem.open_directory(destination.parent)
     try:
-        if _path_id(os.fstat(parent_fd)) != ancestry[-1]:
+        if _path_id(filesystem.descriptor_info(parent_fd)) != ancestry[-1]:
             raise ExportError("Export destination ancestry changed")
         try:
-            os.stat(destination.name, dir_fd=parent_fd, follow_symlinks=False)
+            filesystem.entry_info(parent_fd, destination.name)
         except FileNotFoundError:
             pass
         else:
-            _check_replay(parent_fd, destination, ancestry, files)
+            _check_replay(
+                parent_fd, destination, ancestry, files, filesystem=filesystem
+            )
             return
 
-        with _new_private_child(parent_fd, stage, ancestry) as container:
-            _publish_staged(container, parent_fd, destination, ancestry, files)
+        with _new_private_child(
+            parent_fd, stage, ancestry, filesystem=filesystem
+        ) as container:
+            _publish_staged(
+                container,
+                parent_fd,
+                destination,
+                ancestry,
+                files,
+                filesystem=filesystem,
+            )
     finally:
-        os.close(parent_fd)
+        filesystem.close(parent_fd)
 
 
 def export_as_of(
@@ -339,6 +358,6 @@ def export_as_of(
         _publish(destination, files)
     except ExportError:
         raise
-    except (LedgerError, OSError, ValueError):
+    except (HostFilesystemError, LedgerError, OSError, ValueError):
         raise ExportError("Invalid export snapshot or destination") from None
     return receipt

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
+from typing import Protocol
 from uuid import UUID
 
 _PROC = Path("/proc")
@@ -95,15 +96,6 @@ def _linux_context() -> tuple[str, str]:
     return tuple(os.readlink(_PROC / "self" / name) for name in _NAMESPACES)
 
 
-def process_reference_domain() -> str:
-    """Scope Linux PIDs and boot-relative clock ticks to their originating host."""
-    if sys.platform != "linux":
-        return ""
-    boot = UUID((_PROC / "sys/kernel/random/boot_id").read_text().strip())
-    pid_namespace, time_namespace = _linux_context()
-    return f"linux:{boot}:{pid_namespace}:{time_namespace}:"
-
-
 def _read_proc(fd: int, name: str) -> bytes:
     with os.fdopen(
         os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd), "rb"
@@ -185,41 +177,74 @@ def _linux_observation(
         os.close(fd)
 
 
-def read_process_hop(pid: int) -> tuple[int, datetime] | None:
-    """Read a same-user parent PID and birth time."""
-    if type(pid) is not int or not 1 < pid < 2**31:
+class ProcessObserver(Protocol):
+    def hop(self, pid: int) -> tuple[int, datetime] | None: ...
+
+    def identity(self, pid: int) -> ProcessIdentity | None: ...
+
+    def reference_domain(self) -> str: ...
+
+
+class NativeProcessObserver:
+    """Select the native same-user process observation for this host."""
+
+    def reference_domain(self) -> str:
+        """Scope Linux PIDs and boot-relative clock ticks to their originating host."""
+        if sys.platform != "linux":
+            return ""
+        boot = UUID((_PROC / "sys/kernel/random/boot_id").read_text().strip())
+        pid_namespace, time_namespace = _linux_context()
+        return f"linux:{boot}:{pid_namespace}:{time_namespace}:"
+
+    def hop(self, pid: int) -> tuple[int, datetime] | None:
+        """Read a same-user parent PID and birth time."""
+        if type(pid) is not int or not 1 < pid < 2**31:
+            return None
+        try:
+            if sys.platform == "darwin":
+                return _darwin_hop(pid)
+            if sys.platform == "linux":
+                observed = _linux_observation(pid, include_image=False)
+                if observed is not None:
+                    return observed[0], observed[1]
+        except _READ_ERRORS:
+            pass
         return None
-    try:
-        if sys.platform == "darwin":
-            return _darwin_hop(pid)
-        if sys.platform == "linux":
-            observed = _linux_observation(pid, include_image=False)
-            if observed is not None:
-                return observed[0], observed[1]
-    except _READ_ERRORS:
-        pass
-    return None
+
+    def identity(self, pid: int) -> ProcessIdentity | None:
+        """Observe a same-user process and its executable without crossing incarnations."""
+        if type(pid) is not int or not 1 < pid < 2**31:
+            return None
+        try:
+            if sys.platform == "darwin":
+                before = _darwin_hop(pid)
+                image = _darwin_executable(pid) if before is not None else None
+                if (
+                    before is not None
+                    and image is not None
+                    and _darwin_executable(pid) == image
+                    and _darwin_hop(pid) == before
+                ):
+                    return ProcessIdentity(pid, before[1], image[1])
+            if sys.platform == "linux":
+                observed = _linux_observation(pid, include_image=True)
+                if observed is not None and observed[2] is not None:
+                    return ProcessIdentity(pid, observed[1], observed[2])
+        except _READ_ERRORS:
+            pass
+        return None
+
+
+PROCESS_OBSERVER: ProcessObserver = NativeProcessObserver()
+
+
+def read_process_hop(pid: int) -> tuple[int, datetime] | None:
+    return PROCESS_OBSERVER.hop(pid)
 
 
 def read_process_identity(pid: int) -> ProcessIdentity | None:
-    """Observe a same-user process and its executable without crossing incarnations."""
-    if type(pid) is not int or not 1 < pid < 2**31:
-        return None
-    try:
-        if sys.platform == "darwin":
-            before = _darwin_hop(pid)
-            image = _darwin_executable(pid) if before is not None else None
-            if (
-                before is not None
-                and image is not None
-                and _darwin_executable(pid) == image
-                and _darwin_hop(pid) == before
-            ):
-                return ProcessIdentity(pid, before[1], image[1])
-        if sys.platform == "linux":
-            observed = _linux_observation(pid, include_image=True)
-            if observed is not None and observed[2] is not None:
-                return ProcessIdentity(pid, observed[1], observed[2])
-    except _READ_ERRORS:
-        pass
-    return None
+    return PROCESS_OBSERVER.identity(pid)
+
+
+def process_reference_domain() -> str:
+    return PROCESS_OBSERVER.reference_domain()

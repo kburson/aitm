@@ -43,10 +43,7 @@ def reconcile(
         original = publisher.request(operation_id)
         retained = repo._oid(resolution.retained_revision)
         recovery = publisher._recovery_ref(retained)
-        if (
-            repo._git("show-ref", "--verify", "--hash", recovery).strip().decode()
-            != retained
-        ):
+        if repo.read_exact_ref(recovery) != retained:
             raise ReplayConflict("retained publication history could not be verified")
         if publisher.record(repo.read_tree(retained), original) is None:
             raise ReplayConflict(

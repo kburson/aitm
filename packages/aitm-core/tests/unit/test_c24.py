@@ -1,10 +1,18 @@
+import os
+import stat
+from dataclasses import replace
 from hashlib import sha256
+from pathlib import Path
+from subprocess import CompletedProcess
+from types import SimpleNamespace
 
 import pytest
 
-from aitm_core.reviews import portable
+from aitm_core.reviews import patches
 from aitm_core.reviews.patches import validate_patch
 from aitm_core.reviews.portable import ReviewError, reconstruct_bundle
+from aitm_core.store import objects
+from tests.support.bundle_filesystem import MemoryBundleFilesystem
 
 ARTIFACT = ".aitm/design/fixture.md"
 BASE = b"original\r\nkeep\r\n"
@@ -23,15 +31,15 @@ def digest(data):
     return "sha256:" + sha256(data).hexdigest()
 
 
-def write_bundle(root):
-    root.mkdir()
+def bundle_bytes():
+    files = {}
     identity = f"level: sar\nstory: 2\nartifact_path: {ARTIFACT}\n"
     manifest = (
         f"---\nschema: aitm.review-manifest/v0\n{identity}"
         f"base_digest: {digest(BASE)}\nfinal_digest: {digest(FINAL)}\n"
         "rounds: 2\noutcome: exhausted\n---\nBody\r\n"
     )
-    (root / "review-manifest.md").write_bytes(manifest.encode())
+    files["review-manifest.md"] = manifest.encode()
     for round_number, before, after in [(1, BASE, FINAL), (2, FINAL, FINAL)]:
         for role, version in (("reviewer", before), ("author", after)):
             patch = (
@@ -42,37 +50,56 @@ def write_bundle(root):
                 f"role: {role}\nround: {round_number}\nartifact_digest: {digest(version)}\n"
                 f"{patch}finding_ids: []\nanswered_finding_ids: []\n---\nResponse\n"
             )
-            (root / f"{role}-response-{round_number}.md").write_bytes(response.encode())
+            files[f"{role}-response-{round_number}.md"] = response.encode()
     for index, patch in enumerate((CREATE, EDIT, b"")):
-        (root / f"patch-{index:03d}.diff").write_bytes(patch)
+        files[f"patch-{index:03d}.diff"] = patch
+    return files
+
+
+def write_bundle(root):
+    root.mkdir()
+    for path, raw in bundle_bytes().items():
+        (root / path).write_bytes(raw)
     return root
 
 
 @pytest.fixture
-def bundle(tmp_path, monkeypatch):
-    root = write_bundle(tmp_path / "bundle")
+def bundle(monkeypatch):
+    fs = MemoryBundleFilesystem()
+    root = Path("/fixture/bundle")
+    fs.mkdir(root)
+    for path, raw in bundle_bytes().items():
+        fs.write(root, path, raw, mode=0o644)
 
     def apply(work, artifact, patch):
-        target = work / artifact
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes({CREATE: BASE, EDIT: FINAL}[patch])
+        assert artifact == ARTIFACT and work != root
+        previous, revised = {CREATE: (None, BASE), EDIT: (BASE, FINAL)}[patch]
+        existing = fs.files.pop(work / artifact, None)
+        assert (existing.data if existing else None) == previous
+        fs.write(work, artifact, revised, mode=0o644)
 
-    monkeypatch.setattr(portable, "apply_patch", apply)
-    return root
+    monkeypatch.setattr(
+        patches, "GitRuntime", lambda: SimpleNamespace(apply_patch=apply)
+    )
+    return SimpleNamespace(
+        fs=fs,
+        root=root,
+        reconstruct=lambda: reconstruct_bundle(root, filesystem=fs),
+    )
 
 
 def test_reconstructs_and_retains_original_bytes(bundle):
-    before = {path.name: path.read_bytes() for path in bundle.iterdir()}
-    result = reconstruct_bundle(bundle)
+    before = dict(bundle.fs.files)
+    result = bundle.reconstruct()
     assert result.base_bytes == BASE
     assert result.final_bytes == FINAL
     assert [(turn.input_bytes, turn.output_bytes) for turn in result.rounds] == [
         (BASE, FINAL),
         (FINAL, FINAL),
     ]
-    assert {item.name: item.raw for item in result.originals} == before
+    assert {item.name: item.raw for item in result.originals} == bundle_bytes()
     assert all(item.raw_digest == digest(item.raw) for item in result.originals)
-    assert {path.name: path.read_bytes() for path in bundle.iterdir()} == before
+    assert bundle.fs.files == before
 
 
 @pytest.mark.parametrize(
@@ -106,36 +133,43 @@ def test_reconstructs_and_retains_original_bytes(bundle):
     ],
 )
 def test_rejects_invalid_evidence(bundle, name, original, replacement, error):
-    source = bundle / name
-    source.write_bytes(
-        source.read_bytes().replace(original.encode(), replacement.encode())
+    source = bundle.root / name
+    prior = bundle.fs.files[source]
+    bundle.fs.files[source] = replace(
+        prior, data=prior.data.replace(original.encode(), replacement.encode())
     )
     with pytest.raises(ReviewError, match=error):
-        reconstruct_bundle(bundle)
+        bundle.reconstruct()
 
 
 @pytest.mark.parametrize("name", ["patch-002.diff", "author-response-2.md"])
 def test_requires_originals(bundle, name):
-    (bundle / name).unlink()
+    del bundle.fs.files[bundle.root / name]
     with pytest.raises(ReviewError, match=name):
-        reconstruct_bundle(bundle)
+        bundle.reconstruct()
 
 
-def test_refuses_symlink_without_reading_target(bundle, tmp_path):
-    link = bundle / "patch-000.diff"
-    outside = tmp_path / "outside"
-    link.rename(outside)
-    link.symlink_to(outside)
+def test_refuses_symlink_without_reading_target(bundle):
+    link = bundle.root / "patch-000.diff"
+    outside = bundle.root.parent / "outside"
+    original = bundle.fs.files[link]
+    bundle.fs.files[outside] = original
+    bundle.fs.files[link] = replace(
+        original, info=replace(original.info, mode=stat.S_IFLNK)
+    )
     with pytest.raises(ReviewError, match="patch-000"):
-        reconstruct_bundle(bundle)
-    assert outside.read_bytes() == CREATE
+        bundle.reconstruct()
+    assert bundle.fs.files[outside] == original
 
 
 def test_refuses_executable_original(bundle):
-    patch = bundle / "patch-000.diff"
-    patch.chmod(0o755)
+    path = bundle.root / "patch-000.diff"
+    patch = bundle.fs.files[path]
+    bundle.fs.files[path] = replace(
+        patch, info=replace(patch.info, mode=stat.S_IFREG | 0o755)
+    )
     with pytest.raises(ReviewError, match="regular nonexecutable"):
-        reconstruct_bundle(bundle)
+        bundle.reconstruct()
 
 
 @pytest.mark.parametrize(
@@ -156,20 +190,53 @@ def test_refuses_patch_outside_single_regular_text_edit(patch, create):
 
 
 def test_empty_base_patch_is_invalid(bundle):
-    (bundle / "patch-000.diff").write_bytes(b"")
+    path = bundle.root / "patch-000.diff"
+    bundle.fs.files[path] = replace(bundle.fs.files[path], data=b"")
     with pytest.raises(ReviewError, match="patch-000"):
-        reconstruct_bundle(bundle)
+        bundle.reconstruct()
 
 
 @pytest.mark.parametrize("name", ["patch-003.diff", "reviewer-response-3.md"])
 def test_refuses_undeclared_round_artifacts(bundle, name):
-    (bundle / name).write_bytes(b"")
+    bundle.fs.write(bundle.root, name, b"", mode=0o644)
     with pytest.raises(ReviewError, match="undeclared"):
-        reconstruct_bundle(bundle)
+        bundle.reconstruct()
 
 
-def test_refuses_a_symlink_as_bundle_root(bundle, tmp_path):
-    alias = tmp_path / "alias"
-    alias.symlink_to(bundle, target_is_directory=True)
+def test_refuses_a_symlink_as_bundle_root(bundle):
+    alias = bundle.root.parent / "alias"
+    bundle.fs.write(alias.parent, alias.name, b"", mode=0o644)
+    entry = bundle.fs.files[alias]
+    bundle.fs.files[alias] = replace(entry, info=replace(entry.info, mode=stat.S_IFLNK))
     with pytest.raises(ReviewError, match="review directory"):
-        reconstruct_bundle(f"{alias}/")
+        reconstruct_bundle(f"{alias}/", filesystem=bundle.fs)
+
+
+def test_git_patch_adapter_sends_exact_bytes_in_an_isolated_environment(
+    tmp_path, monkeypatch
+):
+    selected = tmp_path / "chosen git"
+    workspace = tmp_path / "workspace"
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "other"))
+    monkeypatch.setenv("HOME", str(tmp_path / "ambient home"))
+    profile = objects.GitRuntimeProfile(
+        executable=selected, environment={"GIT_WORK_TREE": "/foreign"}
+    )
+
+    def run(argv, *, cwd, input, capture_output, check, env):
+        assert tuple(argv) == (str(selected), "apply", "--whitespace=nowarn", "--", "-")
+        assert cwd == workspace
+        assert input == EDIT
+        assert capture_output and not check
+        assert env == {
+            "PATH": os.environ.get("PATH", os.defpath),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CEILING_DIRECTORIES": str(workspace.parent),
+            "LC_ALL": "C",
+        }
+        return CompletedProcess(argv, 1, b"", b" rejected \xff\n")
+
+    monkeypatch.setattr(objects.subprocess, "run", run)
+    with pytest.raises(ValueError, match=f"Git apply rejected {ARTIFACT}: rejected �"):
+        objects.GitRuntime(profile).apply_patch(workspace, ARTIFACT, EDIT)

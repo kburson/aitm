@@ -36,9 +36,7 @@ class Installation:
             raise ValueError("installation requires a complete code remote/ref pair")
         if self.code_remote_ref is not None:
             self._check_branch(self.code_remote_ref)
-            self.repository._git(
-                "check-ref-format", f"refs/remotes/{self.code_remote}/HEAD"
-            )
+            self.repository.validate_ref_name(f"refs/remotes/{self.code_remote}/HEAD")
         if not self.bootstrap_source.strip():
             raise ValueError("installation requires recorded bootstrap provenance")
         self.repository._oid(self.store.root_commit)
@@ -53,7 +51,7 @@ class Installation:
     def _check_branch(self, ref: str) -> None:
         if not ref.startswith("refs/heads/"):
             raise ValueError("installation requires fully qualified branch refs")
-        self.repository._git("check-ref-format", ref)
+        self.repository.validate_ref_name(ref)
 
     @property
     def validated_code_ref(self) -> str | None:

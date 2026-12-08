@@ -149,7 +149,15 @@ class ProtectResult(_HostContract):
         return self
 
 
-class GitHostProvider(Protocol):
+class BranchProtectionProvider(Protocol):
+    """The Git host capability consumed by installation readiness."""
+
+    def protect_branch(
+        self, branch: RemoteRef, rules: ProtectionRules
+    ) -> ProtectResult: ...
+
+
+class GitHostProvider(BranchProtectionProvider, Protocol):
     name: str
 
     def fetch_candidate(self, ref: RemoteRef) -> FetchResult: ...
@@ -165,7 +173,3 @@ class GitHostProvider(Protocol):
     def commit_url(self, repository: str, sha: Oid) -> str: ...
 
     def default_branch(self, repository: str) -> RemoteRef: ...
-
-    def protect_branch(
-        self, branch: RemoteRef, rules: ProtectionRules
-    ) -> ProtectResult: ...

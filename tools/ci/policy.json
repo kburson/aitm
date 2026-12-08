@@ -8,6 +8,9 @@
     "packages/aitm-usage/tests/test_install.py::test_backup_and_restore_reject_inherited_acl",
     "packages/aitm-usage/tests/test_install.py::test_restore_fences_publication_until_atomic_swap",
     "packages/aitm-usage/tests/test_ledger.py::test_atomic_cursor_and_revisions",
+    "packages/aitm-usage/tests/test_ledger.py::test_native_ledger_custody_preserves_private_bytes_and_refuses_storage_damage",
+    "packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_modes_refuse_recreation_and_read_only_mutation",
+    "packages/aitm-usage/tests/test_sqlite_storage.py::test_native_sqlite_write_contention_and_atomic_rollback",
     "packages/aitm-usage/tests/test_ledger.py::test_writer_refusal_read_snapshot_and_release_on_process_exit",
     "packages/aitm-usage/tests/test_service.py::test_one_shot_status_uses_collecting_subprocess_pid",
     "packages/aitm-usage/tests/test_service_process.py::test_real_service_crash_enrollment_and_private_state"

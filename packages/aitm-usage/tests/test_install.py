@@ -2,21 +2,19 @@ import hashlib
 import json
 import os
 import plistlib
-import socket
 import sqlite3
 import stat
 import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import Mock, call
 from uuid import UUID
 from zipfile import ZipFile
 
@@ -24,10 +22,10 @@ import pytest
 from test_ledger import _memory_ledger
 
 import aitm_usage
-from aitm_usage import cli, install, scopes, service
+from aitm_usage import cli, host_fs, install, scopes, service
 from aitm_usage import ledger as ledger_module
 from aitm_usage.export import export_as_of
-from aitm_usage.ledger import KEY_NAME, Ledger, LedgerIdentity
+from aitm_usage.ledger import KEY_NAME, Ledger, LedgerError, LedgerIdentity
 from aitm_usage.pricing import load_rate_card
 from aitm_usage.types import (
     CommandAcknowledgment,
@@ -69,7 +67,11 @@ def _lifecycle_cli(root, monkeypatch, capsys):
 
 @pytest.fixture
 def project(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr("aitm_usage.ledger._control_root", lambda: tmp_path / "control")
+    monkeypatch.setattr(
+        host_fs.private_filesystem,
+        "account_control_root",
+        lambda _: tmp_path / "control",
+    )
     root = tmp_path / "project state"
     sources, checkout = tmp_path / "sources", tmp_path / "checkout"
     sources.mkdir()
@@ -142,6 +144,221 @@ def _bundle_bytes(path):
         for entry in path.rglob("*")
         if entry.is_file()
     }
+
+
+def test_native_backup_bundle_bytes_and_symlink_refusal(project, tmp_path, monkeypatch):
+    from aitm_usage import backup as recovery
+    from aitm_usage.backup import BackupError, backup, verify_backup
+    from aitm_usage.ledger import DATABASE_NAME, STORE_NAME
+
+    registration, ledger, _ = project
+    command = _add_anchor(registration, ledger, tmp_path, 980)
+    bundle = tmp_path / "backup"
+    native = host_fs.private_filesystem
+    directories = {}
+    reads = []
+
+    def open_directory(path):
+        fd = native.open_directory(path)
+        directories[fd] = path
+        return fd
+
+    def open_read_at(directory, name):
+        reads.append((directories[directory], name))
+        return native.open_read_at(directory, name)
+
+    filesystem = Mock(
+        wraps=native,
+        account_control_root=Mock(return_value=tmp_path / "control"),
+        open_directory=open_directory,
+        open_read_at=open_read_at,
+    )
+    with monkeypatch.context() as selected:
+        selected.setattr(recovery, "_filesystem", object())
+        selected.setattr(ledger_module, "_filesystem", object())
+        selected.setattr(scopes, "_filesystem", object())
+        receipt = backup(ledger, bundle, filesystem=filesystem)
+
+    staged_reads = {
+        name
+        for path, name in reads
+        if path.name == "snapshot" or path.parent.name == "snapshot"
+    }
+    assert {
+        service.REGISTRATION_NAME,
+        f"{command.command_id}.json",
+        f"{command.command_id}.2.attested",
+    } <= staged_reads
+    assert filesystem.account_control_root.called
+    manifest = bundle / "manifest.json"
+    manifest_bytes = manifest.read_bytes()
+    stored = json.loads(manifest_bytes)["files"]
+    assert receipt.manifest_sha256 == hashlib.sha256(manifest_bytes).hexdigest()
+    for name in (DATABASE_NAME, KEY_NAME):
+        relative = f"{STORE_NAME}/{name}"
+        path = bundle / relative
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+        assert stored[relative] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert verify_backup(bundle, ledger) == receipt
+
+    occupied = tmp_path / "competing-backup"
+
+    def occupy_before_publish(source_fd, source, target_fd, target):
+        if source == "snapshot":
+            assert target == occupied.name
+            occupied.mkdir(mode=0o700)
+            (occupied / "winner").write_bytes(b"competing publisher")
+        return native.publish_noreplace(source_fd, source, target_fd, target)
+
+    filesystem = Mock(wraps=native, publish_noreplace=occupy_before_publish)
+    with pytest.raises(BackupError, match="^Unable to publish private backup$"):
+        backup(ledger, occupied, filesystem=filesystem)
+    assert set(occupied.iterdir()) == {occupied / "winner"}
+    assert (occupied / "winner").read_bytes() == b"competing publisher"
+    assert not list(tmp_path.glob(".usage-backup-*"))
+
+    unrelated = tmp_path / "unrelated-data"
+    unrelated.mkdir(mode=0o700)
+    (unrelated / "keep").write_bytes(b"unrelated bytes")
+    alias = tmp_path / "unrelated-link"
+    alias.symlink_to(unrelated, target_is_directory=True)
+    parent = native.open_directory(tmp_path)
+    staging = native.open_directory(bundle)
+    try:
+        for entry in (unrelated, alias):
+            identity = entry.lstat()
+            with pytest.raises(
+                host_fs.HostFilesystemError, match="staging directory changed"
+            ):
+                native._retire_staging_directory(parent, entry.name, staging)
+            assert os.path.samestat(identity, entry.lstat())
+            assert (unrelated / "keep").read_bytes() == b"unrelated bytes"
+    finally:
+        native.close(staging)
+        native.close(parent)
+    assert not list(tmp_path.glob(".retiring-*"))
+
+    scratch = tmp_path / "retired-work"
+    scratch.mkdir(mode=0o700)
+    (scratch / "owned").mkdir(mode=0o700)
+    (scratch / "owned" / "discard").write_bytes(b"owned scratch bytes")
+    cleaned = native._clear_staging_contents
+    incoming = tmp_path / "incoming"
+    incoming.mkdir(mode=0o700)
+    (incoming / "keep").write_bytes(b"replacement bytes")
+    incoming_identity = incoming.stat()
+    staging = native.open_directory(scratch)
+    parent = native.open_directory(tmp_path)
+
+    def change_quarantine_entry(descriptor):
+        if descriptor == staging:
+            (quarantine,) = tmp_path.glob(".retiring-*")
+            quarantined = quarantine / "entry"
+            quarantined.rename(quarantine / "original")
+            incoming.rename(quarantined)
+        cleaned(descriptor)
+
+    try:
+        with monkeypatch.context() as selected:
+            selected.setattr(native, "_clear_staging_contents", change_quarantine_entry)
+            with pytest.raises(
+                host_fs.HostFilesystemError, match="staging directory changed"
+            ):
+                native._retire_staging_directory(parent, scratch.name, staging)
+    finally:
+        native.close(parent)
+        native.close(staging)
+
+    (quarantine,) = tmp_path.glob(".retiring-*")
+    assert not list((quarantine / "original").iterdir())
+    assert os.path.samestat(incoming_identity, (quarantine / "entry").stat())
+    assert (quarantine / "entry" / "keep").read_bytes() == b"replacement bytes"
+
+    original = tmp_path / "original-manifest"
+    manifest.rename(original)
+    manifest.symlink_to(original)
+    with pytest.raises(BackupError, match="^Invalid private recovery backup$"):
+        verify_backup(bundle, ledger)
+    assert manifest.is_symlink()
+    assert original.read_bytes() == manifest_bytes
+
+
+def test_backup_verification_keeps_selected_descriptor_ownership(
+    project, tmp_path, monkeypatch
+):
+    from aitm_usage import backup as recovery
+
+    registration, ledger, _ = project
+    _add_anchor(registration, ledger, tmp_path, 979)
+    bundle = tmp_path / "backup"
+    receipt = recovery.backup(ledger, bundle)
+
+    native = host_fs.private_filesystem
+    filesystem = Mock(spec=host_fs.PrivateFilesystem, wraps=native)
+    tokens = iter(range(-1, -200, -1))
+    handles = {}
+
+    def issue(fd):
+        token = next(tokens)
+        handles[token] = fd
+        return token
+
+    def owned(token):
+        assert token in handles, (
+            f"descriptor was not opened by the selected adapter: {token}"
+        )
+        return handles[token]
+
+    def close(token):
+        native.close(owned(token))
+        del handles[token]
+
+    @contextmanager
+    def stream(token, opener):
+        try:
+            with opener(owned(token)) as file:
+                yield file
+        finally:
+            del handles[token]
+
+    filesystem.open_directory.side_effect = lambda path: issue(
+        native.open_directory(path)
+    )
+    filesystem.close.side_effect = close
+    filesystem.open_read_at.side_effect = lambda token, name: issue(
+        native.open_read_at(owned(token), name)
+    )
+    filesystem.create_file.side_effect = lambda path: issue(native.create_file(path))
+    filesystem.reader.side_effect = lambda token: stream(token, native.reader)
+    filesystem.writer.side_effect = lambda token: stream(token, native.writer)
+    filesystem.check_acl.side_effect = lambda target, *, ancestor: native.check_acl(
+        owned(target) if isinstance(target, int) else target, ancestor=ancestor
+    )
+    for name in ("descriptor_info", "entry_info", "list_entries", "sync"):
+        operation = getattr(native, name)
+        getattr(filesystem, name).side_effect = (
+            lambda token, *args, operation=operation: operation(owned(token), *args)
+        )
+
+    monkeypatch.setattr(recovery, "_filesystem", filesystem)
+    assert recovery.verify_backup(bundle, ledger) == receipt
+
+    opened = {item.args[0] for item in filesystem.open_directory.call_args_list}
+    assert opened == {
+        bundle,
+        bundle / recovery.STORE_NAME,
+        bundle / service.ANCHORS_NAME,
+    }
+    read_names = {item.args[1] for item in filesystem.open_read_at.call_args_list}
+    assert read_names == {
+        "manifest.json",
+        service.REGISTRATION_NAME,
+        recovery.DATABASE_NAME,
+        KEY_NAME,
+        f"{UUID(int=979)}.json",
+        f"{UUID(int=979)}.2.attested",
+    }
+    assert handles == {}
 
 
 def test_fixed_snapshot_restores_exact_authority_key_and_export(
@@ -368,6 +585,9 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
         acknowledgments.fd: {},
         anchors.fd: {},
     }
+    acknowledgments.filesystem = SimpleNamespace(
+        list_entries=lambda fd: tuple(files[fd])
+    )
 
     def child(parent, name, *, create):
         if name == scopes.INBOX_NAME:
@@ -407,17 +627,16 @@ def restore_policy(lifecycle_policy, recovery_paths, monkeypatch):
     monkeypatch.setattr(Ledger, "open", staticmethod(open_ledger))
     monkeypatch.setattr(recovery, "project_guard", lambda *_: nullcontext(Mock()))
     monkeypatch.setattr(recovery, "_lease", lambda _: nullcontext(Mock()))
-    monkeypatch.setattr(
-        recovery, "TemporaryDirectory", lambda **_: nullcontext(staging)
-    )
+    monkeypatch.setattr(recovery, "_restore_staging", lambda _: nullcontext(staging))
     monkeypatch.setattr(recovery, "_verify_bundle", verify_bundle)
     monkeypatch.setattr(recovery, "_state_files", store_files)
     monkeypatch.setattr(recovery, "_private_child", child)
     monkeypatch.setattr(recovery, "_publication", lambda _: nullcontext())
     monkeypatch.setattr(recovery, "_swap_store", swap)
-    host = SimpleNamespace(listdir=lambda fd: list(files[fd]))
+    monkeypatch.setattr(
+        scopes, "_filesystem", SimpleNamespace(list_entries=lambda fd: tuple(files[fd]))
+    )
     for module in (recovery, scopes):
-        monkeypatch.setattr(module, "os", host)
         monkeypatch.setattr(module, "_read_private", read_private)
 
     state = SimpleNamespace(
@@ -663,7 +882,7 @@ def test_restore_fences_publication_until_atomic_swap(project, tmp_path, monkeyp
     inbox_path = ledger.root / "inbox"
     original_publication = scopes._publication
 
-    def swap(project_pin, staged_pin):
+    def swap(project_pin, staged_pin, original_identities):
         live_directory = project_pin.path / recovery.STORE_NAME
         staged_directory = staged_pin.path / recovery.STORE_NAME
         live_before = live_directory.stat()
@@ -679,8 +898,8 @@ def test_restore_fences_publication_until_atomic_swap(project, tmp_path, monkeyp
         staged.set()
         assert proceed.wait(5)
         with monkeypatch.context() as observed:
-            observed.setattr(recovery, "os", SimpleNamespace(fsync=fsync))
-            original(project_pin, staged_pin)
+            observed.setattr(recovery._filesystem, "sync", fsync)
+            original(project_pin, staged_pin, original_identities)
         assert synced == [staged_pin.fd, project_pin.fd]
 
     def publication(inbox):
@@ -811,7 +1030,7 @@ def test_backup_and_restore_reject_inherited_acl(project, tmp_path, grant_extra_
     with pytest.raises(
         BackupError, match="Invalid private backup source or destination"
     ):
-        backup(ledger, target)
+        backup(ledger, target, filesystem=ledger_module._filesystem)
     assert not target.exists()
 
     bundle = tmp_path / "backup"
@@ -882,17 +1101,14 @@ class _FakeLaunchControl:
         self.disabled = False
         self.bootstraps = []
         self.child = None
+        self.next_pid = 40_000
         self.startup = "fresh"
         self.fail_digest = "never-match"
         self.defer_removal = False
         self.removal_requested = False
 
     def close(self):
-        if self.child is not None:
-            self.child.terminate()
-            self.child.wait(timeout=5)
-            self.child = None
-        self.loaded = None
+        self.child = self.loaded = None
 
     def job(self, label):
         job = self.loaded
@@ -902,7 +1118,7 @@ class _FakeLaunchControl:
         return job
 
     def process(self, pid):
-        if self.child is None or self.child.pid != pid or self.child.poll() is not None:
+        if self.child is None or self.child.pid != pid:
             return None
         return install.ManagedProcess(pid, self.started, self.interpreter)
 
@@ -944,38 +1160,116 @@ class _FakeLaunchControl:
             if self.fail_digest in program or self.startup == "no-heartbeat"
             else "fresh"
         )
-        argv = (
-            value["ProgramArguments"]
-            if mode == "fresh"
-            else [sys._base_executable, "-I", "-S", "-c", "import time; time.sleep(60)"]
-        )
         self.interpreter = interpreter
         self.started = datetime.now(UTC)
-        self.child = subprocess.Popen(
-            argv,
-            env=install._ENVIRONMENT,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        self.next_pid += 1
+        self.child = SimpleNamespace(pid=self.next_pid)
         self.loaded = install.ServiceJob(
             label, path, Path(program), tuple(value["ProgramArguments"]), self.child.pid
         )
-        if mode == "fresh":
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
-                witness = service.status_report(self.ledger.root, self.ledger)
-                if witness["producer_pid"] == self.child.pid:
-                    assert witness["producer_mode"] == "service"
-                    return
-                assert self.child.poll() is None
-                time.sleep(0.02)
-            pytest.fail("The actual service subprocess did not publish its witness")
+        if mode != "fresh":
+            return
+        # Replay one collector poll in process and publish its facts under the
+        # fake owner's distinct PID and installed runtime version.
+        registration = service.load_registration(self.ledger)
+        with self.ledger.writer() as writer:
+            service._Collector(
+                writer, load_rate_card(), service._ProducerMode.SERVICE
+            ).poll(registration)
+        observed = service._read_status(self.ledger.root)
+        _, version, _ = install._runtime_layout(self.ledger, Path(program))
+        assert observed is not None
+        witness = replace(
+            observed, collector_version=version, producer_pid=self.child.pid
+        )
+        with ledger_module._pin_directory(self.ledger.root) as directory:
+            assert scopes._publish(
+                directory,
+                service.STATUS_NAME,
+                _encode(witness, service._Status).encode(),
+                replace_pending=True,
+            )
+
+
+class _FixtureInstallLauncher:
+    """Replay installed-runtime probe facts while keeping private layout real."""
+
+    @staticmethod
+    def probe_python(python, args, timeout):
+        from aitm_usage.usage_launcher import ProbeResult
+
+        assert args[0] == "-c" and timeout == 120
+        if args[1] == install._CREATE_VENV:
+            environment, config = Path(args[2]), args[3]
+            (environment / "bin").mkdir()
+            (
+                environment
+                / "include"
+                / f"python{sys.version_info.major}.{sys.version_info.minor}"
+            ).mkdir(parents=True)
+            install._site(environment, sys.version.split()[0]).mkdir(parents=True)
+            (environment / "bin" / "python").symlink_to(python)
+            (environment / "pyvenv.cfg").write_text(config)
+            return ProbeResult(0, "")
+        if args[1] == install._PROBE:
+            site = Path(args[2])
+            (metadata,) = site.glob("*.dist-info/METADATA")
+            version = next(
+                line.split(": ", 1)[1]
+                for line in metadata.read_text().splitlines()
+                if line.startswith("Version: ")
+            )
+            schema = [
+                [
+                    ledger_module.APPLICATION_ID,
+                    version_number,
+                    hashlib.sha256(
+                        json.dumps(
+                            ledger_module._supported_schema(version_number),
+                            separators=(",", ":"),
+                        ).encode()
+                    ).hexdigest(),
+                ]
+                for version_number in (1, 2, 3)
+            ]
+            if (
+                b"SCHEMA_VERSION = 94"
+                in (site / "aitm_usage" / "ledger.py").read_bytes()
+            ):
+                schema = []
+            return ProbeResult(
+                0,
+                json.dumps(
+                    dict(
+                        version=version,
+                        interpreter_version=sys.version.split()[0],
+                        interpreter=str(python),
+                        packages=["aitm-usage"],
+                        entry_points=[
+                            ["console_scripts", "aitm-usage", "aitm_usage.cli:main"]
+                        ],
+                        witness_capable=True,
+                        schema=schema,
+                    )
+                ),
+            )
+        assert args[1].startswith("import platform,sys") and len(args) == 2
+        return ProbeResult(0, sys.version.split()[0] + "\n")
+
+    @staticmethod
+    def probe_console(executable, timeout):
+        from aitm_usage.usage_launcher import ProbeResult
+
+        assert timeout == 10 and executable.name == "aitm-usage"
+        version = executable.parents[2].name.rsplit("-", 1)[0]
+        return ProbeResult(0, f"aitm-usage {version}\n")
 
 
 @pytest.fixture
 def launch_control(project, tmp_path, monkeypatch):
     control = _FakeLaunchControl(tmp_path / "LaunchAgents", project[1])
     monkeypatch.setattr(cli, "ServiceSupervisor", lambda _ledger: control)
+    monkeypatch.setattr(install, "USAGE_LAUNCHER", _FixtureInstallLauncher())
     yield control
     control.close()
 
@@ -1299,8 +1593,8 @@ def activation_policy(install_policy_ledger, runtime_receipt, monkeypatch, capsy
         recovery_records[name] = data
         return True
 
-    def remove_record(name, *, dir_fd):
-        assert dir_fd == pin.fd
+    def remove_record(parent, name):
+        assert parent == pin.fd
         del recovery_records[name]
 
     read_owned = install._read_owned
@@ -1338,9 +1632,10 @@ def activation_policy(install_policy_ledger, runtime_receipt, monkeypatch, capsy
     monkeypatch.setattr(install, "project_guard", lambda *_: nullcontext(pin))
     monkeypatch.setattr(install, "_lease", lambda *_: nullcontext(pin))
     monkeypatch.setattr(install, "_publish", publish_record)
-    monkeypatch.setattr(
-        install, "os", SimpleNamespace(unlink=remove_record, fsync=Mock())
-    )
+    filesystem = Mock(wraps=install._filesystem)
+    filesystem.unlink_entry_at.side_effect = remove_record
+    filesystem.sync.side_effect = lambda _: None
+    monkeypatch.setattr(install, "_filesystem", filesystem)
     monkeypatch.setattr(install._Agent, "write", write_plist)
     monkeypatch.setattr(
         install,
@@ -1422,7 +1717,9 @@ def test_unapproved_runtime_hook_never_executes(request, monkeypatch):
     invoke = Mock(side_effect=AssertionError("Unapproved runtime was probed"))
     monkeypatch.setattr(install, "_probe_runtime", probe)
     monkeypatch.setattr(install, "_open_parent", lambda path: nullcontext(path.parent))
-    monkeypatch.setattr(install, "os", SimpleNamespace(listdir=list_directory))
+    monkeypatch.setattr(
+        install, "_filesystem", SimpleNamespace(list_entries=list_directory)
+    )
     monkeypatch.setattr(install, "_run_python", invoke)
 
     with pytest.raises(
@@ -1653,11 +1950,13 @@ def test_backup_refuses_output_inside_replaceable_store(
     stage = Mock(side_effect=AssertionError("contained output reached backup staging"))
     monkeypatch.setattr(recovery, "_pin_directory", pin)
     monkeypatch.setattr(recovery, "_validated_path", ancestry)
-    monkeypatch.setattr(recovery, "TemporaryDirectory", stage)
+    filesystem = Mock(wraps=host_fs.private_filesystem, staging_directory_at=stage)
     with pytest.raises(recovery.BackupError, match="overlaps"):
-        recovery.backup(ledger, directory)
-    pin.assert_called_once_with(store)
-    ancestry.assert_called_once_with(directory, directory=True, allow_missing=True)
+        recovery.backup(ledger, directory, filesystem=filesystem)
+    pin.assert_called_once_with(store, filesystem=filesystem)
+    ancestry.assert_called_once_with(
+        directory, directory=True, allow_missing=True, filesystem=filesystem
+    )
     stage.assert_not_called()
 
 
@@ -1691,9 +1990,9 @@ def test_backup_refuses_store_through_physical_path_alias(
     )
     stage = Mock(side_effect=AssertionError("aliased store reached backup staging"))
     monkeypatch.setattr(recovery, "_pin_directory", Mock(return_value=nullcontext(pin)))
-    monkeypatch.setattr(recovery, "TemporaryDirectory", stage)
+    filesystem = Mock(wraps=host_fs.private_filesystem, staging_directory_at=stage)
     with pytest.raises(recovery.BackupError, match="overlaps"):
-        recovery.backup(ledger, destination)
+        recovery.backup(ledger, destination, filesystem=filesystem)
     assert not destination.exists()
     stage.assert_not_called()
 
@@ -1739,7 +2038,7 @@ def test_restore_preserves_backup_inside_replaceable_store(
     monkeypatch.setattr(install, "ServiceSupervisor", Mock(return_value=control))
     monkeypatch.setattr(recovery, "project_guard", lambda *_: nullcontext(object()))
     monkeypatch.setattr(recovery, "_lease", lambda *_: nullcontext(object()))
-    monkeypatch.setattr(recovery, "TemporaryDirectory", lambda **_: nullcontext(staged))
+    monkeypatch.setattr(recovery, "_restore_staging", lambda _: nullcontext(staged))
     monkeypatch.setattr(recovery, "_verify_bundle", verify)
     monkeypatch.setattr(recovery, "_swap_store", swap)
 
@@ -1775,7 +2074,7 @@ def test_prune_preserves_nested_recovery_material(
     monkeypatch.setattr(cli, "version", lambda _: "0.1.0")
     monkeypatch.setattr(install, "verify_backup", verify)
     monkeypatch.setattr(install, "_wheel", read_wheel)
-    monkeypatch.setattr(install, "shutil", SimpleNamespace(rmtree=remove))
+    monkeypatch.setattr(install, "_filesystem", SimpleNamespace(remove_tree_at=remove))
     command = _lifecycle_cli(ledger.root, monkeypatch, capsys)
     arguments = ("service", "prune", "--version", "0.1.0", "--wheel-sha256", digest)
 
@@ -2039,6 +2338,91 @@ def test_launcher_verification_selects_exact_receipt_variant(runtime_receipt, le
     case.probe.assert_not_called()
 
 
+def test_installer_read_uses_selected_filesystem_and_rechecks_identity(monkeypatch):
+    path = Path("/virtual/installer/package.whl")
+    parent = 7
+    descriptor = 11
+    parents = {
+        ancestor: SimpleNamespace(
+            st_mode=stat.S_IFDIR | 0o755, st_uid=0, st_dev=2, st_ino=index
+        )
+        for index, ancestor in enumerate(reversed(path.parents), start=1)
+    }
+    metadata = SimpleNamespace(
+        st_mode=stat.S_IFREG | 0o600,
+        st_uid=19,
+        st_nlink=1,
+        st_dev=2,
+        st_ino=4,
+        st_mtime_ns=100,
+        st_ctime_ns=200,
+    )
+
+    def path_info(candidate):
+        if candidate not in parents:
+            raise FileNotFoundError(candidate)
+        return parents[candidate]
+
+    def opened_info(fd):
+        return {parent: parents[path.parent], descriptor: metadata}[fd]
+
+    def refuse_file_acl(target, *, ancestor=False):
+        if target == descriptor:
+            raise host_fs.HostFilesystemError("Unsafe installer fixture ACL")
+
+    filesystem = SimpleNamespace(
+        effective_uid=Mock(return_value=19),
+        path_info=Mock(side_effect=path_info),
+        open_directory=Mock(return_value=parent),
+        descriptor_info=Mock(side_effect=opened_info),
+        open_read_at=Mock(return_value=descriptor),
+        reader=Mock(side_effect=lambda _fd: BytesIO(b"wheel bytes")),
+        entry_info=Mock(return_value=metadata),
+        check_acl=Mock(),
+        close=Mock(),
+    )
+    monkeypatch.setattr(install, "_filesystem", filesystem)
+
+    assert install._read_owned(path, private=True, limit=11) == b"wheel bytes"
+    filesystem.open_directory.assert_called_once_with(path.parent)
+    filesystem.open_read_at.assert_called_once_with(parent, path.name)
+    filesystem.reader.assert_called_once_with(descriptor)
+    filesystem.entry_info.assert_called_once_with(parent, path.name)
+    filesystem.close.assert_called_once_with(parent)
+    for ancestor in parents:
+        filesystem.path_info.assert_any_call(ancestor)
+        filesystem.check_acl.assert_any_call(ancestor, ancestor=True)
+    filesystem.check_acl.assert_any_call(descriptor, ancestor=False)
+
+    filesystem.effective_uid.return_value = 20
+    with pytest.raises(LedgerError, match="Unsafe private ledger path"):
+        install._read_owned(path, private=True, limit=11)
+    filesystem.effective_uid.return_value = 19
+
+    filesystem.check_acl.side_effect = refuse_file_acl
+    with pytest.raises(LedgerError, match="Unsafe installer fixture ACL"):
+        install._read_owned(path, private=True, limit=11)
+    filesystem.check_acl.side_effect = None
+
+    filesystem.entry_info.return_value = SimpleNamespace(
+        **{**vars(metadata), "st_ino": 5}
+    )
+    with pytest.raises(install.InstallError, match="Runtime input changed"):
+        install._read_owned(path, private=True, limit=11)
+
+    filesystem.open_read_at.side_effect = FileNotFoundError
+    assert install._read_owned(path, private=True, limit=11) is None
+    assert filesystem.close.call_count == 5
+
+    parents[path.parent].st_mode = stat.S_IFDIR | 0o700
+    parents[path.parent].st_uid = 19
+    with install._pin_directory(path.parent, filesystem=filesystem) as pin:
+        assert pin.fd == parent
+        filesystem.check_acl.assert_any_call(parent, ancestor=False)
+        filesystem.path_info.assert_any_call(path.parent)
+    assert filesystem.close.call_count == 6
+
+
 def test_installed_runtime_checks_interpreter_digest_before_any_execution(
     runtime_receipt,
 ):
@@ -2068,7 +2452,7 @@ def test_installed_runtime_detects_changed_launcher_on_disk(runtime_receipt):
 
 
 def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
-    project, tmp_path, monkeypatch, launch_control
+    project, tmp_path, monkeypatch, launch_control, capsys
 ):
     from aitm_usage import monitor_registry
     from aitm_usage.monitor_control import ControlInbox, ScopeInboxReader
@@ -2158,11 +2542,20 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
     ]
 
     def invoke(program, args, thread=None):
-        env = {"UNRELATED_TEST_VARIABLE": "never forward"}
-        if thread is not None:
-            env["CODEX_THREAD_ID"] = thread
-        return subprocess.run(
-            [program, *args], env=env, capture_output=True, timeout=10
+        # The launcher byte and environment tests prove which candidate appears
+        # at the CLI boundary. Drive admission here with that observed input.
+        with monkeypatch.context() as invocation:
+            if program == previous or thread is None:
+                invocation.delenv("CODEX_THREAD_ID", raising=False)
+            else:
+                invocation.setenv("CODEX_THREAD_ID", thread)
+            invocation.setattr(sys, "argv", [str(program), *args])
+            result = cli.main()
+            captured = capsys.readouterr()
+        return SimpleNamespace(
+            returncode=result,
+            stdout=captured.out.encode(),
+            stderr=captured.err.encode(),
         )
 
     assert invoke(previous, legacy_args, str(thread_id)).returncode == 1
@@ -2178,6 +2571,7 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
     )
     assert (ledger.root / "inbox" / f"{legacy_id}.json").exists()
 
+    monkeypatch.setattr(monitor_registry, "_control_root", ledger_module._control_root)
     monitor_root = tmp_path / "control" / "monitor"
     inbox = ControlInbox(monitor_root)
     command_id, grant_id = UUID(int=1204), UUID(int=1205)
@@ -2222,16 +2616,29 @@ def test_installed_scope_launcher_upgrade_preserves_old_receipt_and_queues(
 def test_portable_supervisor_reaps_owned_service_across_controllers(
     project, tmp_path, monkeypatch
 ):
-    from aitm_usage import supervisor as managed_service
-    from aitm_usage.ledger import LedgerError, _pin_directory
-    from aitm_usage.scopes import _publish
     from aitm_usage.supervisor import ServiceSupervisor
+    from aitm_usage.usage_launcher import NativeUsageLauncher
 
-    _, ledger, command = project
+    class ObservedLauncher(NativeUsageLauncher):
+        owner = None
+
+        def start_owner(self, directory, label, lease):
+            self.owner = super().start_owner(directory, label, lease)
+            return self.owner
+
+    _, ledger, _ = project
     wheel, digest = _wheel(tmp_path, "supervised")
-    supervisor = ServiceSupervisor(ledger)
+    launcher = ObservedLauncher()
+    monkeypatch.setattr(
+        ServiceSupervisor,
+        "_legacy_registration",
+        lambda _: tmp_path / "disposable-legacy.plist",
+    )
+    supervisor = ServiceSupervisor(ledger, launcher=launcher)
     interpreter = Path(sys._base_executable).resolve(strict=True)
-    label = f"org.aitm.usage.{ledger.identity.project_id}"
+    label = supervisor.label
+    pid_record = supervisor.plist_directory / f"{label}.pid.json"
+    registration = supervisor.plist_directory / f"{label}.plist"
 
     try:
         receipt = install.install_wheel(
@@ -2247,64 +2654,95 @@ def test_portable_supervisor_reaps_owned_service_across_controllers(
         job = observer.job(label)
         assert job.pid == receipt.producer_pid
         assert observer.process(job.pid).executable == interpreter
-        pid_record = supervisor.plist_directory / f"{label}.pid.json"
-        assert pid_record.stat().st_mode & 0o777 == 0o600
-        saved = pid_record.read_bytes()
-        assert (ledger.root / service.STATUS_NAME).stat().st_mode & 0o777 == 0o600
-
-        with _pin_directory(supervisor.plist_directory) as directory:
-            _publish(directory, f"{label}.stop", b"previous-incarnation")
-        assert observer.process(job.pid) is not None
-
-        for transient in (None, LedgerError("record replaced while reading")):
-            read = managed_service._read_private
-            calls = []
-
-            def read_during_transition(directory, name):
-                if name == pid_record.name and not calls:
-                    calls.append(name)
-                    if transient is not None:
-                        raise transient
-                    return None
-                return read(directory, name)
-
-            with monkeypatch.context() as patch:
-                patch.setattr(managed_service, "_read_private", read_during_transition)
-                assert observer.job(label) == job
-                assert calls == [pid_record.name]
+        assert stat.S_IMODE(registration.stat().st_mode) == 0o600
+        assert stat.S_IMODE(pid_record.stat().st_mode) == 0o600
+        assert stat.S_IMODE((ledger.root / service.STATUS_NAME).stat().st_mode) == 0o600
     finally:
-        assert install.stop_agent(ledger, ServiceSupervisor(ledger)).status == "stopped"
+        try:
+            stopped = install.stop_agent(
+                ledger, ServiceSupervisor(ledger), uninstall=True
+            )
+            assert stopped.status == "uninstalled"
+        finally:
+            if launcher.owner is not None:
+                try:
+                    assert launcher.owner.wait(timeout=5) == 0
+                finally:
+                    launcher.stop_child(launcher.owner, 2)
 
-    assert not pid_record.exists()
+    assert not registration.exists() and not pid_record.exists()
     assert observer.job(label) is None
-    assert observer.is_disabled(label)
     with pytest.raises(ProcessLookupError):
         os.kill(job.pid, 0)
 
-    try:
-        restarted = command("service", "start")
-        assert restarted["status"] == "started"
-        status = command("status")
-        assert status["producer_pid"] == restarted["producer_pid"]
-        assert status["heartbeat_age_seconds"] >= 0
-        assert command("service", "start")["status"] == "already-active"
-    finally:
-        assert command("service", "stop")["status"] == "stopped"
 
-    unrelated = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
-    try:
-        stale = json.loads(saved)
-        stale["pid"] = unrelated.pid
-        raw = json.dumps(stale, sort_keys=True, separators=(",", ":")).encode()
-        pid_record.write_bytes(raw)
-        pid_record.chmod(0o600)
-        with pytest.raises(install.InstallError, match="stale"):
-            install.stop_agent(ledger, ServiceSupervisor(ledger))
-        assert pid_record.read_bytes() == raw
-        assert unrelated.poll() is None
-    finally:
-        unrelated.terminate()
-        unrelated.wait(timeout=5)
+@pytest.mark.parametrize("transient", ["missing", "replaced"])
+def test_portable_supervisor_retries_transient_owned_pid_record(monkeypatch, transient):
+    from aitm_usage import supervisor
+
+    label = "org.aitm.usage.fixture"
+    controller = supervisor.ServiceSupervisor.__new__(supervisor.ServiceSupervisor)
+    controller.label = label
+    controller.plist_directory = Path("/fixture/services")
+    monkeypatch.setattr(controller, "_legacy_registration", lambda: None)
+    monkeypatch.setattr(supervisor, "_path_exists", lambda _: True)
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(object()))
+    monkeypatch.setattr(
+        supervisor, "_lease", Mock(side_effect=supervisor.WriterActive())
+    )
+    record = supervisor._Launch(
+        "a" * 32,
+        ("/fixture/aitm-usage", "service", "run", "--project", "/fixture"),
+        "/fixture/python",
+        pid=41,
+        started=datetime.now(UTC),
+    )
+    first = (
+        None
+        if transient == "missing"
+        else supervisor.LedgerError("PID record replaced")
+    )
+    read = Mock(side_effect=(first, record))
+    sleep = Mock()
+    monkeypatch.setattr(supervisor._Launch, "read", read)
+    monkeypatch.setattr(supervisor.time, "sleep", sleep)
+
+    assert controller.job(label).pid == 41
+    assert read.call_count == 2
+    sleep.assert_called_once_with(supervisor._INTERVAL)
+
+
+def test_portable_supervisor_refuses_stale_pid_without_addressing_a_process(
+    monkeypatch,
+):
+    from aitm_usage import supervisor
+
+    fake_launcher = Mock()
+    ledger = SimpleNamespace(
+        root=Path("/fixture"), identity=SimpleNamespace(project_id=PROJECT)
+    )
+    monkeypatch.setattr(
+        supervisor, "_guard_path", lambda *_: Path("/fixture/writer.lock")
+    )
+    controller = supervisor.ServiceSupervisor(ledger, launcher=fake_launcher)
+    monkeypatch.setattr(controller, "_legacy_registration", lambda: None)
+    monkeypatch.setattr(supervisor, "_path_exists", lambda _: True)
+    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(object()))
+    monkeypatch.setattr(supervisor, "_lease", lambda _lease: nullcontext())
+    stale = supervisor._Launch(
+        "a" * 32,
+        ("/fixture/aitm-usage", "service", "run", "--project", "/fixture"),
+        "/fixture/python",
+        pid=41,
+        started=datetime.now(UTC),
+    )
+    monkeypatch.setattr(supervisor._Launch, "read", Mock(return_value=stale))
+    publish_stop = Mock()
+    monkeypatch.setattr(supervisor, "_publish", publish_stop)
+    with pytest.raises(supervisor.InstallError, match="PID record is stale"):
+        controller.bootout(controller.label)
+    publish_stop.assert_not_called()
+    assert not fake_launcher.mock_calls
 
 
 def test_portable_supervisor_holds_existing_legacy_registration(
@@ -2365,61 +2803,112 @@ def test_portable_supervisor_owner_refuses_a_reaped_child(monkeypatch):
         5302,
         datetime(2026, 11, 20, tzinfo=UTC),
     )
-    uid = 501
-    metadata = SimpleNamespace(
-        st_mode=stat.S_IFSOCK | 0o600, st_uid=uid, st_dev=1, st_ino=17
-    )
-
-    class ObservedEndpoint:
-        parent = directory
-
-        def __str__(self):
-            return str(endpoint)
-
-        def lstat(self):
-            return metadata
-
-    observed_endpoint = ObservedEndpoint()
+    payload = _encode(record, supervisor._Launch).encode()
     child = SimpleNamespace(poll=Mock(side_effect=(None, 0)))
-    pinned = SimpleNamespace(check=Mock())
-    buffer = bytearray()
-    peer = MagicMock()
-    peer.sendall.side_effect = buffer.extend
-    server = SimpleNamespace(accept=lambda: (peer, None))
 
-    def connect(address):
-        assert address == str(endpoint)
-        buffer.clear()
-        supervisor._respond(server, child, record)
+    def matches(address, expected):
+        assert address == endpoint
+        assert expected == payload
+        return supervisor._status_response(child, record) == expected
 
-    client = SimpleNamespace(
-        connect=connect,
-        settimeout=Mock(),
-        makefile=lambda _: BytesIO(bytes(buffer)),
-    )
-    socket_factory = Mock(return_value=nullcontext(client))
-    monkeypatch.setattr(
-        supervisor,
-        "socket",
-        SimpleNamespace(
-            AF_UNIX=socket.AF_UNIX,
-            SOCK_STREAM=socket.SOCK_STREAM,
-            socket=socket_factory,
-        ),
-    )
-    monkeypatch.setattr(
-        supervisor,
-        "os",
-        SimpleNamespace(geteuid=lambda: uid, path=os.path),
-    )
-    monkeypatch.setattr(
-        supervisor, "Path", {record.endpoint: observed_endpoint}.__getitem__
-    )
-    monkeypatch.setattr(supervisor, "_pin_directory", lambda _: nullcontext(pinned))
-    monkeypatch.setattr(supervisor, "_check_acl", Mock())
-    monkeypatch.setattr(supervisor, "_peer_uid", lambda _: uid)
+    transport = Mock()
+    transport.status_matches.side_effect = matches
+    monkeypatch.setattr(supervisor, "_STATUS", transport)
 
     assert supervisor._confirms_live_child(record)
     assert not supervisor._confirms_live_child(record)
-    peer.sendall.assert_called_once_with(_encode(record, supervisor._Launch).encode())
+    assert transport.status_matches.call_count == 2
     assert child.poll.call_count == 2
+
+
+def test_portable_owner_ignores_previous_stop_token_and_reaps_on_exact_token(
+    monkeypatch,
+):
+    from aitm_usage import supervisor
+
+    root, label, lease_fd = Path("/fixture/services"), "org.aitm.usage.fixture", 12
+    custody = Mock()
+    pinned = SimpleNamespace(
+        fd=13, check=custody.check_directory, filesystem=custody.directory_filesystem
+    )
+    lease = SimpleNamespace(check=custody.check_lease)
+    owner_filesystem = custody.owner_filesystem
+    arguments = (
+        "/fixture/aitm-usage",
+        "--project",
+        "/fixture/project",
+        "service",
+        "run",
+    )
+    record = supervisor._Launch("a" * 32, arguments, "/fixture/python")
+    registration = plistlib.dumps({"ProgramArguments": arguments})
+    stop_tokens = iter((b"prior-incarnation", record.incarnation.encode()))
+
+    def read_private(_directory, name):
+        if name.endswith(".plist"):
+            return registration
+        if name.endswith(".stop"):
+            return next(stop_tokens)
+        assert name.endswith(".disabled")
+        return None
+
+    status = Mock()
+    status.status_listener.return_value = nullcontext(object())
+    launcher = Mock()
+    launcher.start_child.return_value = SimpleNamespace(
+        pid=42, poll=Mock(return_value=None)
+    )
+
+    def unlink(_fd, name):
+        if name == f"{label}.stop":
+            raise FileNotFoundError(name)
+
+    pinned.filesystem.unlink_entry_at.side_effect = unlink
+    monkeypatch.setattr(supervisor, "_filesystem", owner_filesystem)
+    validate = Mock()
+    monkeypatch.setattr(supervisor, "_validated_path", validate)
+    pin_lease = Mock(return_value=lease)
+    monkeypatch.setattr(supervisor, "_PinnedPath", pin_lease)
+    pin_directory = Mock(return_value=nullcontext(pinned))
+    monkeypatch.setattr(supervisor, "_pin_directory", pin_directory)
+    monkeypatch.setattr(supervisor, "_read_private", read_private)
+    monkeypatch.setattr(
+        supervisor, "os", SimpleNamespace(set_inheritable=custody.set_inheritable)
+    )
+    monkeypatch.setattr(
+        supervisor, "signal", SimpleNamespace(signal=Mock(), SIGINT=2, SIGTERM=15)
+    )
+    monkeypatch.setattr(
+        supervisor, "TemporaryDirectory", lambda **_: nullcontext("/fixture/scratch")
+    )
+    monkeypatch.setattr(supervisor._Launch, "read", Mock(return_value=record))
+    publish = Mock()
+    monkeypatch.setattr(supervisor._Launch, "publish", publish)
+    monkeypatch.setattr(supervisor, "_STATUS", status)
+
+    supervisor._own_child(str(root), label, lease_fd, launcher=launcher)
+
+    launcher.start_child.assert_called_once_with(arguments)
+    launcher.stop_child.assert_called_once_with(launcher.start_child.return_value, 4)
+    status.serve_status.assert_called_once()
+    publish.assert_called_once_with(pinned, label, replace_pending=True)
+    assert custody.mock_calls[:3] == [
+        call.check_lease(),
+        call.owner_filesystem.lock_lease(lease_fd),
+        call.set_inheritable(lease_fd, False),
+    ]
+    lease_path = root / f"{label}.owner.lock"
+    validate.assert_called_once_with(
+        lease_path, directory=False, filesystem=owner_filesystem
+    )
+    pin_lease.assert_called_once_with(
+        lease_path, lease_fd, False, validate.return_value, owner_filesystem
+    )
+    pin_directory.assert_called_once_with(root, filesystem=owner_filesystem)
+    assert custody.mock_calls[-5:] == [
+        call.check_directory(),
+        call.directory_filesystem.unlink_entry_at(pinned.fd, f"{label}.stop"),
+        call.check_directory(),
+        call.directory_filesystem.unlink_entry_at(pinned.fd, f"{label}.pid.json"),
+        call.directory_filesystem.sync(pinned.fd),
+    ]

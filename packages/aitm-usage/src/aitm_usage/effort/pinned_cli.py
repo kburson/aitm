@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 
+from .filesystem import select_effort_filesystem
 from .pinned_report import (
     build_pinned_report,
     canonical,
@@ -48,8 +49,7 @@ def _core_bundle(args) -> bytes:
     from .core_export import build_core_export, render_core_bundle
 
     try:
-        with args.scope_key.open("rb") as stream:
-            scope_key = stream.read(33)
+        scope_key = select_effort_filesystem().read_bounded(args.scope_key, 33)
     except OSError:
         raise EffortError("Core export scope key is unreadable") from None
     files = build_core_export(

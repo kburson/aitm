@@ -1,147 +1,155 @@
-"""Exercise the installed initialization, doctor and real Git hook contract."""
+"""Real Git discovery and chaining through the generated Core hook."""
 
 import json
+import os
+import shutil
 import subprocess
-from dataclasses import replace
+import sys
+import zlib
+from collections import Counter
+from hashlib import sha1
 from pathlib import Path
-from sys import executable
-from types import SimpleNamespace
 
-from aitm_core.providers.githost import ProtectResult
-from aitm_core.services import ServicePorts
-from aitm_core.setup.doctor import doctor
-from aitm_core.setup.init import _active_installation, _readiness
-from aitm_core.store.objects import Repository
-from tests.integration.test_c11 import RECORDS, git, init
-from tests.integration.test_c11 import policy_inputs as policy_inputs
-from tests.integration.test_c11 import repository as repository
+from aitm_core.setup.hooks import _backup, _wrapper
+
+BRANCH = "refs/heads/trunk"
 
 
-def test_hook_chain(repository, policy_inputs, tmp_path_factory):
-    root = repository
-    hook_dir = root / "custom hooks"
-    hook_dir.mkdir()
-    git(root, "config", "core.hooksPath", str(hook_dir))
-    foreign = b'#!/bin/sh\nprintf "foreign:%s\\n" "$1" >&2\nexit 17\n'
-    (hook_dir / "pre-push").write_bytes(foreign)
-    (hook_dir / "pre-push").chmod(0o755)
-    (root / ".gitignore").write_bytes(b"keep-this\n.aitm/\n")
-    args = (
-        "--local",
-        "--default-branch",
-        "trunk",
-        "--planning-branch",
-        "project/records",
+def _git_directory(path: Path, config: str) -> None:
+    (path / "objects").mkdir(parents=True)
+    (path / "refs/heads").mkdir(parents=True)
+    (path / "HEAD").write_text(f"ref: {BRANCH}\n", encoding="ascii")
+    (path / "config").write_text(config, encoding="utf-8")
+
+
+def _object(git_directory: Path, kind: bytes, body: bytes) -> str:
+    content = kind + b" " + str(len(body)).encode() + b"\0" + body
+    oid = sha1(content).hexdigest()
+    path = git_directory / "objects" / oid[:2] / oid[2:]
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(zlib.compress(content))
+    return oid
+
+
+def test_hook_chain(tmp_path):
+    root = tmp_path.resolve()
+    checkout = root / "checkout"
+    receiver = root / "receiver.git"
+    git_directory = checkout / ".git"
+    _git_directory(receiver, "[core]\nrepositoryformatversion = 0\nbare = true\n")
+    _git_directory(
+        git_directory,
+        '[core]\nrepositoryformatversion = 0\nbare = false\nhooksPath = "custom hooks"\n'
+        f'[remote "origin"]\nurl = "{receiver}"\n',
     )
-    _, prepared = init(root, *args, *policy_inputs)
-    assert prepared["publication"] == "pending", prepared
-    assert (root / ".gitignore").read_bytes() == b"keep-this\n.aitm/\n/.aitm/\n"
-    assert "git add -- .gitignore" in prepared["evidence"]
-    git(root, "add", ".gitignore")
-    git(root, "commit", "-qm", "Land ignore independently")
-    _, resumed = init(root)
-    assert "git add -- .gitignore" not in resumed["evidence"], resumed
-    git(root, "add", ".aitm.toml", "aitm-workflow.toml")
-    git(root, "commit", "-qm", "Land bootstrap")
-    _, ready = init(root)
-    assert ready["local"] == "completed", ready
-    assert "init_hooks" not in ready["pending"], ready
-    assert any("force pushes" in line for line in ready["evidence"]), ready
-    assert git(root, "config", "core.hooksPath") == str(hook_dir)
+    tree = _object(git_directory, b"tree", b"")
+    author = b"Hook Fixture <fixture@example.invalid> 1795622400 +0000"
+    commit = _object(
+        git_directory,
+        b"commit",
+        b"tree "
+        + tree.encode()
+        + b"\nauthor "
+        + author
+        + b"\ncommitter "
+        + author
+        + b"\n\nHook fixture\n",
+    )
+    (git_directory / BRANCH).write_text(commit + "\n", encoding="ascii")
 
-    def run(*args, data=None):
-        return subprocess.run(
-            ("git", "-C", str(root), *args),
-            input=data,
-            capture_output=True,
-            check=False,
+    wrapper = checkout / "custom hooks" / "pre-push"
+    wrapper.parent.mkdir()
+    wrapper.write_bytes(_wrapper("pre-push"))
+    wrapper.chmod(0o755)
+    original = _backup(wrapper)
+    # Deliberately omit a shebang. The native runner must retry ENOEXEC via sh.
+    original.write_bytes(
+        b'printf "%s\\000" "$@" > "$AITM_TEST_ARGV"\n'
+        b'while IFS= read -r update; do printf "%s\\n" "$update"; done > "$AITM_TEST_STDIN"\n'
+        b'printf "%s\\000%s\\000" "$PWD" "$AITM_TEST_SENTINEL" > "$AITM_TEST_CONTEXT"\n'
+        b"exit 17\n"
+    )
+    original.chmod(0o755)
+
+    git = shutil.which("git")
+    assert git is not None
+    executable = Path(git).absolute()
+    if sys.platform == "darwin" and executable == Path("/usr/bin/git"):
+        # Use the selected developer tool directly, without the /usr/bin shim.
+        selected = subprocess.check_output(
+            ("/usr/bin/xcrun", "--find", "git"), timeout=10
         )
-
-    git(root, "switch", "-q", "project/records")
-    checked_out = subprocess.run(
-        (str(Path(executable).with_name("aitm")), "doctor", "--json"),
-        cwd=root,
+        executable = Path(os.fsdecode(selected.removesuffix(b"\n")))
+        assert executable.is_absolute() and executable != Path("/usr/bin/git")
+    trace = root / "git-trace.jsonl"
+    arguments = root / "argv.bin"
+    stdin = root / "stdin.bin"
+    context = root / "context.bin"
+    env = {
+        "HOME": str(root),
+        "PATH": os.pathsep.join((str(executable.parent), os.defpath)),
+        "LC_ALL": "C",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_ALLOW_PROTOCOL": "file",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_TRACE2_EVENT": str(trace),
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "AITM_TEST_ARGV": str(arguments),
+        "AITM_TEST_STDIN": str(stdin),
+        "AITM_TEST_CONTEXT": str(context),
+        "AITM_TEST_SENTINEL": "original hook environment",
+    }
+    assert not trace.exists()
+    result = subprocess.run(
+        [str(executable), "push", "--dry-run", "origin", f"{BRANCH}:{BRANCH}"],
+        cwd=checkout,
+        env=env,
         capture_output=True,
-        text=True,
-        check=False,
+        timeout=30,
     )
-    assert "checkout" in json.loads(checked_out.stdout)["pending"]
-    blocked = run("commit", "--allow-empty", "-m", "Ordinary planning commit")
-    assert blocked.returncode
-    assert b"planning ref" in blocked.stderr
-    git(root, "switch", "-qc", "review-ref")
-    git(root, "commit", "--allow-empty", "-qm", "Review branch commit")
-    good = git(root, "rev-parse", RECORDS)
-    code = git(root, "rev-parse", "trunk")
-    zero = "0" * len(good)
-
-    def push_hook(revision, target):
-        return subprocess.run(
-            (str(hook_dir / "pre-push"), "origin", "fixture"),
-            cwd=root,
-            input=f"refs/heads/review-ref {revision} {target} {zero}\n".encode(),
-            capture_output=True,
-            check=False,
-        )
-
-    refused = push_hook(code, RECORDS)
-    assert refused.returncode and refused.returncode != 17
-    assert b"foreign:" not in refused.stderr
-    chained = push_hook(good, RECORDS)
-    assert chained.returncode == 17
-    assert b"foreign:origin" in chained.stderr
-    assert push_hook(code, "refs/heads/review-ref").returncode == 17
-    before = (hook_dir / "pre-push").read_bytes()
-    _, rerun = init(root)
-    assert rerun["local"] == "completed", rerun
-    assert (hook_dir / "pre-push").read_bytes() == before
-    assert push_hook(good, RECORDS).returncode == 17
-
-    command = subprocess.run(
-        (str(Path(executable).with_name("aitm")), "doctor", "--json"),
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
+    assert result.returncode != 0
+    assert arguments.is_file(), result.stderr.decode(errors="replace")
+    assert arguments.read_bytes() == b"origin\0" + os.fsencode(receiver) + b"\0"
+    assert stdin.read_bytes() == f"{BRANCH} {commit} {BRANCH} {'0' * 40}\n".encode()
+    assert (
+        context.read_bytes() == os.fsencode(checkout) + b"\0original hook environment\0"
     )
-    report = json.loads(command.stdout)
-    assert report["local"] == "completed", report
-    assert any("unanchored .aitm/" in line for line in report["evidence"]), report
+    assert not (receiver / BRANCH).exists()
 
-    git(root, "switch", "-q", "trunk")
-    (root / ".gitignore").write_bytes(b"keep-this\n.aitm/\n")
-    _, upgraded = init(root)
-    assert upgraded["local"] == "completed", upgraded
-    assert (root / ".gitignore").read_bytes() == b"keep-this\n.aitm/\n/.aitm/\n"
+    events = [json.loads(line) for line in trace.read_bytes().splitlines()]
+    children = [row for row in events if row["event"] == "child_start"]
+    assert Counter(row.get("child_class") for row in children) == {
+        "transport/file": 1,
+        "hook": 1,
+    }
+    (launched,) = [row for row in children if row["child_class"] == "hook"]
+    assert Path(launched["argv"][0]).name == "pre-push"
+    assert (checkout / launched["argv"][0]).resolve() == wrapper.resolve()
+    (exit_event,) = [
+        row
+        for row in events
+        if row["event"] == "child_exit"
+        and row["sid"] == launched["sid"]
+        and row["child_id"] == launched["child_id"]
+    ]
+    assert exit_event["code"] == 17
 
-    installation, _ = _active_installation(Repository(root, RECORDS))
-    missing_probe = doctor(installation, ServicePorts(lane_selection=None))
-    assert "lane-probe" in missing_probe.pending
-    hosted = replace(
-        installation,
-        store=installation.store.model_copy(update={"planning_remote": "origin"}),
+    starts = [row for row in events if row["event"] == "start"]
+    assert starts[0]["argv"][0] == str(executable)
+    assert len(starts) == 5
+    assert Counter(row["name"] for row in events if row["event"] == "cmd_name") == {
+        "push": 1,
+        "receive-pack": 1,
+        "check-ref-format": 1,
+        "rev-parse": 2,
+    }
+    assert {row["sid"] for row in starts} == {
+        row["sid"] for row in events if row["event"] == "exit"
+    }
+    versions = {row["exe"] for row in events if row["event"] == "version"}
+    assert len(versions) == 1
+    print(
+        f"Core Git hook ({executable}, Git {versions.pop()}): {len(starts)} Git starts including receive-pack, zero fixture Git starts"
     )
-
-    def protect(target, rules):
-        return ProtectResult(
-            target=target,
-            rules=rules,
-            status="manual",
-            instructions=("Disable force pushes on the planning ref.",),
-            settings_url="https://fixture.invalid/settings/branches",
-        )
-
-    _readiness(
-        hosted, ServicePorts(init_git_host=SimpleNamespace(protect_branch=protect))
-    )
-    manual = doctor(hosted)
-    assert "protection" in manual.pending
-    assert "https://fixture.invalid/settings/branches" in manual.evidence
-    assert any("manual" in line for line in manual.evidence)
-
-    unrelated = tmp_path_factory.mktemp("unrelated-repo")
-    git(unrelated, "init", "-q", "-b", "main")
-    git(unrelated, "config", "user.name", "Another repository")
-    git(unrelated, "config", "user.email", "fixture@example.invalid")
-    git(unrelated, "config", "core.hooksPath", str(hook_dir))
-    git(unrelated, "commit", "--allow-empty", "-qm", "Same configured hooks directory")

@@ -39,7 +39,7 @@ jobs:
           test "$(diskutil info -plist "$device" | plutil -extract FilesystemType raw -)" = apfs
           work=$(mktemp -d "$RUNNER_TEMP/aitm-fast-shadow.XXXXXXXX")
           mkdir "$RUNNER_TEMP/aitm-fast-evidence"
-          uv run --no-project --python 3.13.9 python tools/ci/ci_fast_story_shadow.py \
+          uv run --no-project --python 3.13.9 python -E -s tools/ci/ci_fast_story_shadow.py \
             "$ADMISSION" "$work" "$RUNNER_TEMP/aitm-fast-evidence/receipt.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

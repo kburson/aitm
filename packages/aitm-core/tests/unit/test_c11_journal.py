@@ -1,11 +1,15 @@
 """Recover durable installation intent without Git, a shell or a network."""
 
+from json import dumps
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
 
+from aitm_core.setup import journal as journal_module
 from aitm_core.setup.journal import BootstrapProposal, prepare_file
+from aitm_core.store.objects import Repository
 
 
 @pytest.fixture
@@ -36,10 +40,28 @@ def journal():
     }
 
 
-def test_proposal_round_trip_keeps_exact_bytes_and_coordinates(journal):
+def test_proposal_round_trip_keeps_exact_bytes_and_coordinates(journal, monkeypatch):
     proposal = BootstrapProposal.model_validate(journal)
-    recovered = BootstrapProposal.model_validate_json(proposal.model_dump_json())
-    assert recovered.model_dump() == journal
+    expected_path = Path("/fixture/git-common/aitm/bootstrap.json")
+    files = {}
+
+    def git(*args):
+        assert args == ("rev-parse", "--path-format=absolute", "--git-common-dir")
+        return b"/fixture/git-common\n"
+
+    def replace(path, data):
+        files[path] = data
+
+    filesystem = SimpleNamespace(read=files.__getitem__, replace=replace)
+    runtime = SimpleNamespace(_git=git)
+    repository = SimpleNamespace(
+        common_directory=lambda: Repository.common_directory(runtime)
+    )
+    monkeypatch.setattr(journal_module, "STATE_FILESYSTEM", filesystem)
+    journal_module.record_proposal(repository, proposal)
+
+    assert files == {expected_path: (dumps(journal, sort_keys=True) + "\n").encode()}
+    assert journal_module.read_proposal(repository) == proposal
 
 
 @pytest.mark.parametrize(
@@ -95,31 +117,27 @@ def test_proposal_preserves_sha256_object_format(journal):
     assert proposal.anchor.root_commit == "a" * 64
 
 
-def test_prepare_file_is_idempotent_and_never_leaves_a_temporary_peer(tmp_path):
-    target = tmp_path / "policy"
-    prepare_file(target, b"exact\n")
-    prepare_file(target, b"exact\n")
-    assert sorted(tmp_path.iterdir()) == [target]
-    assert target.read_bytes() == b"exact\n"
+@pytest.mark.parametrize("occupied", [False, True], ids=["created", "occupied"])
+def test_prepare_file_maps_the_create_only_contract(monkeypatch, occupied):
+    calls = []
+    target = Path("/fixture/policy")
 
+    def create(path, data):
+        calls.append((path, data))
+        if occupied:
+            raise FileExistsError(path)
 
-@pytest.mark.parametrize("kind", ["file", "directory", "symlink", "dangling-symlink"])
-def test_prepare_file_preserves_a_foreign_destination(tmp_path, kind):
-    target = tmp_path / "policy"
-    foreign = tmp_path / "foreign"
-    if kind == "file":
-        target.write_bytes(b"foreign")
-    elif kind == "directory":
-        target.mkdir()
+    monkeypatch.setattr(
+        journal_module, "STATE_FILESYSTEM", SimpleNamespace(create=create)
+    )
+    if occupied:
+        with pytest.raises(
+            ValueError, match="Existing policy differs from the proposal"
+        ):
+            prepare_file(target, b"exact\n")
     else:
-        if kind == "symlink":
-            foreign.write_bytes(b"exact")
-        target.symlink_to(foreign)
-    original = SimpleNamespace(stat=target.lstat(), entries=sorted(tmp_path.iterdir()))
-    with pytest.raises(ValueError, match="differs from the proposal"):
-        prepare_file(target, b"exact")
-    assert target.lstat() == original.stat
-    assert sorted(tmp_path.iterdir()) == original.entries
+        prepare_file(target, b"exact\n")
+    assert calls == [(target, b"exact\n")]
 
 
 @pytest.mark.parametrize(
