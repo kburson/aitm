@@ -17,6 +17,7 @@ from aitm_core.models.evidence import (
 )
 from aitm_core.models.operations import (
     BlobWrite,
+    OperationCategory,
     OperationOwner,
     ReadExpectation,
     story_event_path,
@@ -378,6 +379,51 @@ def _fresh_retained(
     return _ReviewInput(fact, capsule, valid.record, row, read, source)
 
 
+def _intake_origin(installation, snapshot, raw, subject, effect, review, policy):
+    row = review.row
+    record, before, after, record_read = _origin(
+        installation, snapshot, subject.story, row.operation_id
+    )
+    repo = installation.repository
+    base = repo.read_tree(record.base)
+    checkpoint, _, _, _, authority, open_read, holder_read = _original_custody(
+        installation, base, before, _events(before), subject, policy
+    )
+    path = review.read.path
+    if (
+        row.actor.session != authority.origin.session
+        or row.policy_digest != policy.source.digest
+        or repo.read_blobs(base.tree, (path,))[path] is not None
+        or repo.read_blobs(
+            repo.record_origin(snapshot, record_read.path).tree, (path,)
+        )[path]
+        != review.capsule.content
+    ):
+        _fail("proof-conflict")
+    reads = _reads(
+        subject.story,
+        before,
+        checkpoint.reads,
+        (open_read, holder_read),
+        effect.reads,
+        (ReadExpectation(path=path, digest=None),),
+    )
+    operation = _retained_operation(
+        row,
+        OperationOwner(
+            actor=row.actor, binding=subject.binding, generation=subject.generation
+        ),
+        "review.source-intake",
+        row.raw_record.removesuffix(b"\n"),
+        tuple(sorted(reads, key=lambda read: read.path)),
+        (row,),
+        category=OperationCategory.REVIEW_INTAKE,
+        writes=(BlobWrite(path=path, content=review.capsule.content),),
+    )
+    _authenticate_operation(operation, record, before, after, raw)
+    return record_read
+
+
 @dataclass(frozen=True, slots=True)
 class _OldReview:
     fact: ReviewReconstructed
@@ -614,7 +660,10 @@ def _historic(installation, snapshot, state, subject, cutoff):
             dumps(clock.data)
         ) != _clock(attempt, expected, disposition):
             _fail("proof-conflict")
-        reads = (*effect.reads, review.read)
+        intake_read = _intake_origin(
+            installation, base, before, subject, effect, review, policy
+        )
+        reads = (*effect.reads, review.read, intake_read)
     fact = type(expected).model_validate_json(dumps(disposition.data))
     if (
         fact != expected
@@ -765,11 +814,7 @@ def record_recovery_review(authority, binding, submitted):
     installation, checked, snapshot, _, state = _open(authority, binding)
     try:
         view = _current(installation, checked, snapshot, state, binding)
-        if (
-            submitted.verdict != "pass"
-            or view.holder.mode != "rerun"
-            or current_attempt(state).clock_mode != "active"
-        ):
+        if submitted.verdict != "pass" or view.holder.mode != "rerun":
             _fail("live-authority-refused")
         effect = _current_effect(view)
         source = _source(view.subject, effect.receipt.capture_manifest)
@@ -805,10 +850,9 @@ def record_recovery_review(authority, binding, submitted):
             _, existing, _ = _capsule(installation, snapshot, row)
             if existing != capsule:
                 _fail("proof-conflict")
-            retained = _origin(
-                installation, snapshot, binding.scope.story, row.operation_id
-            )[0]
-            return OperationResult(retained.command, snapshot)
+            return _retained_intake(view, record.record_id, effect)
+        if current_attempt(state).clock_mode != "active":
+            _fail("live-authority-refused")
         fact = ReviewRecorded(
             attempt=record.attempt,
             generation=record.generation,
@@ -863,6 +907,50 @@ def record_recovery_review(authority, binding, submitted):
         return _failure(snapshot, binding, error)
 
 
+def _retained_intake(view, source, effect):
+    rows = _review_rows(view.raw, view.subject, view.holder.authority.attempt)
+    if len(rows) != 1 or rows[0].data.get("review_id") != source:
+        _fail("proof-unavailable" if not rows else "review-superseded")
+    review = _fresh_retained(
+        view.installation,
+        view.snapshot,
+        view.state,
+        view.subject,
+        view.holder.authority,
+        effect,
+        rows[0],
+        view.policy,
+    )
+    _intake_origin(
+        view.installation,
+        view.snapshot,
+        view.raw,
+        view.subject,
+        effect,
+        review,
+        view.policy,
+    )
+    return _command(view.installation, view.snapshot, review.row, review.row.id)
+
+
+def observe_recovery_intake(authority, binding, source):
+    """Return the retained C73 operation. Evidence reconcile owns activation."""
+    installation, checked, snapshot, _, state = _open(authority, binding)
+    try:
+        view = _current(installation, checked, snapshot, state, binding)
+        if source is None or view.holder.mode != "rerun":
+            _fail("live-authority-refused")
+        return _retained_intake(view, source, _current_effect(view))
+    except (
+        OSError,
+        GitCommandError,
+        ValueError,
+        KeyError,
+        _CheckpointUnavailable,
+    ) as error:
+        return _failure(snapshot, binding, error)
+
+
 def _candidate(view):
     subject, holder = view.subject, view.holder
     if holder.mode == "restore-stopped":
@@ -893,9 +981,13 @@ def _candidate(view):
         rows[0],
         view.policy,
     )
+    intake_read = _intake_origin(
+        view.installation, view.snapshot, view.raw, subject, effect, review, view.policy
+    )
     return _activated(subject, review, effect, view.policy), (
         *effect.reads,
         review.read,
+        intake_read,
     )
 
 
@@ -933,9 +1025,12 @@ def _submit(authority, view):
     )
 
     def confirm():
-        fresh = _same_view(view)
-        if fresh.holder != holder or _candidate(fresh) != (fact, source_reads):
-            raise RecoveryHold("proof-conflict", LocalOutcome.REFUSED)
+        try:
+            fresh = _same_view(view)
+            if fresh.holder != holder or _candidate(fresh) != (fact, source_reads):
+                _fail("proof-conflict")
+        except RecoveryReviewHold as error:
+            raise RecoveryHold(error.code, error.outcome) from error
 
     command = _mutate(
         view.installation, operation, view.snapshot, confirm, authority.ports
