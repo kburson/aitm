@@ -1,0 +1,263 @@
+{
+  "candidate": {
+    "base": "03be64d80a258f396b798618508cdfb6da4d4902",
+    "head": "82a53501f5274f115b353dad499924f0e5c96613",
+    "tree": "153c5ba13311268198d65f6faa3fc678b6e3e6eb",
+    "canonical_jit_publication": "32606d366ee5a3fcec84d699053b2043a9dd7add",
+    "tracked_plan_blob": "5da6f22b833558f05e54391775c078abfe7eeaa9"
+  },
+  "installed_argument_authority": {
+    "base": [
+      {
+        "invocation": [
+          "promote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--to",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --to plan"
+        ]
+      },
+      {
+        "invocation": [
+          "promote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--target",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "promote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--t=plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "demote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--to",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --to plan"
+        ]
+      },
+      {
+        "invocation": [
+          "demote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--target",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "demote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--t=plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "invocation": [
+          "promote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--to",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "promote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--target",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "promote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--t=plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "demote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--to",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "demote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--target",
+          "plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      },
+      {
+        "invocation": [
+          "demote",
+          "1",
+          "--binding",
+          "fixture",
+          "--generation",
+          "1",
+          "--session",
+          "fixture",
+          "--t=plan",
+          "--reason",
+          "Preserve input"
+        ],
+        "status": 3,
+        "local": "integrity-error",
+        "evidence": [
+          "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+        ]
+      }
+    ]
+  }
+}
