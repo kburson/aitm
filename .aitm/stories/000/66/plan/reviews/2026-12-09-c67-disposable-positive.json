@@ -1,0 +1,124 @@
+{
+  "integration_base": "68b645221c82de56e8fb2aadafb7664b21cbf121",
+  "installed_build_head": "13461ea9b677911f4a90f0ce90b919b21287663e",
+  "tree": "9b008a80fe06ca4ac35838c3da14d9990d954193",
+  "receipts": {
+    "index-rebuild": {
+      "operation": "38979eb29d5a47cdaccca4e97137863f",
+      "planning": "ada06c19d31be93454602a362995bdec9d3d88a0",
+      "tree": "1c52dc7fce35f94177c0db6c0b5d3ac65024098d",
+      "expected_evidence": "Rebuilt the index for the pinned planning tree.",
+      "selected": [
+        "ada06c19d31be93454602a362995bdec9d3d88a0",
+        "1c52dc7fce35f94177c0db6c0b5d3ac65024098d"
+      ],
+      "stories": [
+        1,
+        2,
+        3
+      ]
+    },
+    "list-refresh": {
+      "operation": "eb3b592c375d4268b449985585d1d0eb",
+      "planning": "ada06c19d31be93454602a362995bdec9d3d88a0",
+      "tree": "1c52dc7fce35f94177c0db6c0b5d3ac65024098d",
+      "selected": [
+        "ada06c19d31be93454602a362995bdec9d3d88a0",
+        "1c52dc7fce35f94177c0db6c0b5d3ac65024098d"
+      ],
+      "stories": [
+        1,
+        2,
+        3
+      ]
+    },
+    "idea-add": {
+      "operation": "28901e582e634ec19507d9236c990adf",
+      "planning": "8556f7d798b1d1334ede49122d64782009a0c053",
+      "tree": "2470c7ad4f2fc99c9bbae9c002ee8593d27ecfc4",
+      "entity": {
+        "kind": "entity",
+        "identity": "28901e582e634ec19507d9236c990adf",
+        "document": ".aitm/ideas/2026-12/20261209-2252-cli-audit-intake.md"
+      }
+    },
+    "idea-open": {
+      "operation": "11d5d4fe893c2685a639be9f27df6e3691d004d72d774f474784ea34e086bc77",
+      "planning": "8556f7d798b1d1334ede49122d64782009a0c053",
+      "tree": "2470c7ad4f2fc99c9bbae9c002ee8593d27ecfc4",
+      "entity": {
+        "kind": "entity",
+        "identity": "28901e582e634ec19507d9236c990adf",
+        "document": ".aitm/ideas/2026-12/20261209-2252-cli-audit-intake.md"
+      },
+      "session": "surface-idea"
+    },
+    "idea-list": {
+      "operation": "58b5fc658f3f4dd6ac09b53a645bf653",
+      "planning": "8556f7d798b1d1334ede49122d64782009a0c053",
+      "tree": "2470c7ad4f2fc99c9bbae9c002ee8593d27ecfc4",
+      "entity": {
+        "kind": "entity",
+        "identity": "28901e582e634ec19507d9236c990adf",
+        "document": ".aitm/ideas/2026-12/20261209-2252-cli-audit-intake.md"
+      }
+    },
+    "draft-list": {
+      "operation": "b9271e8d66d041e8b839a15a42fd517b",
+      "planning": "d7efc0b0fe3a930b10d2129cbcf76bcdf184912b",
+      "tree": "87f14b7f75b8f4547c2ec2e40b3c6de7d0899e6e",
+      "entities": [
+        {
+          "kind": "entity",
+          "identity": "1ed574597e4745b2b8d149bc47cef326",
+          "document": ".aitm/drafts/2026-12/20261209-2252-epic-draft/draft.md"
+        },
+        {
+          "kind": "entity",
+          "identity": "7a4568928ed0473bb06fc956a644d35f",
+          "document": ".aitm/drafts/2026-12/20261209-2252-child-draft/draft.md"
+        }
+      ]
+    },
+    "graduate-parent": {
+      "operation": "bdc95caf22a5436f870b33613da1ac59",
+      "planning": "8350b8ad60a567550048bb3aa3f733831ed2c319",
+      "tree": "d103cb5a8a253ac1a07505e8067fb00d1c271291",
+      "child": 3,
+      "parent": 2
+    },
+    "link": {
+      "operation": "14369fb558a043728b5fbf46f5c3f3f3",
+      "planning": "ada06c19d31be93454602a362995bdec9d3d88a0",
+      "tree": "1c52dc7fce35f94177c0db6c0b5d3ac65024098d",
+      "story": 3,
+      "blocker": 1
+    },
+    "abandon": {
+      "operation": "3fe8dac530aa4caaa82fd81550d60c62",
+      "planning": "a29163922981db1ff4387869fbfa6e51e0a0f82a",
+      "tree": "bd9386ad65df41a236c7147584a1589bec5c1d76",
+      "journal_sha256": "3a6d784034c8fa8e1b4422f66908c7694ff568e44d41ba9fe79378de8f53290d",
+      "status": "completed",
+      "story": 4,
+      "replacement_story": null,
+      "reason": "Retire the disposable story",
+      "disposition": "abandoned",
+      "terminal": true,
+      "state": "done"
+    },
+    "supersede": {
+      "operation": "654807acb9d24361b17e567d68d77d3f",
+      "planning": "a9c423410180cc4668ccc85a1157a52f835912de",
+      "tree": "476fc89219c027f2fa88cfb3424571b357a33c4a",
+      "journal_sha256": "f450ed84149205f7eb37baa4d88cbfcd2d5bbb0217ada6ef439bcef2bec456b6",
+      "status": "completed",
+      "story": 3,
+      "replacement_story": 1,
+      "reason": "Retire the disposable story",
+      "disposition": "superseded",
+      "terminal": true,
+      "state": "done"
+    }
+  }
+}
