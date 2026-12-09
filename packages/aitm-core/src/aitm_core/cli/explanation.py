@@ -1,14 +1,17 @@
 """Read one transition from the pinned workflow without dispatching any operation."""
 
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from shlex import join
 
 from aitm_core.cli.read import ExplainEvidence, ExplainGuard
-from aitm_core.config import PolicyUnavailable
+from aitm_core.config import PolicyUnavailable, _committed_file
 from aitm_core.deliverables import evaluate_registration_guard
+from aitm_core.events import UnavailableReducer
 from aitm_core.evidence import local_delivery_guard
-from aitm_core.ext.registry import load_extensions
+from aitm_core.ext.directives import DirectiveSnapshot, DirectiveView, resolve_directive
+from aitm_core.ext.registry import RegistryStatus, load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
 from aitm_core.machine.local_pickup import (
     local_pickup_installation,
@@ -19,6 +22,7 @@ from aitm_core.machine.profile import load_profile
 from aitm_core.machine.transitions import (
     TransitionExplanation,
     TransitionRequest,
+    _read,
     explain,
 )
 from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
@@ -28,6 +32,7 @@ from aitm_core.models.events import EventActor
 from aitm_core.models.operations import OperationOwner
 from aitm_core.services import (
     ServicePorts,
+    UnavailablePort,
     backend,
     policy,
     preflight_policy_observation,
@@ -35,7 +40,7 @@ from aitm_core.services import (
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.fetch import Freshness, RefreshedViews
 from aitm_core.store.installation import Installation
-from aitm_core.store.objects import GitCommandError
+from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.workspace import BindingConflict, Workspace
 from aitm_core.verification.local_candidate import (
     LocalCandidateBasis,
@@ -89,6 +94,58 @@ def _command(story: int, details: TransitionExplanation, binding: Binding | None
         words += ("--retro", "<retrospective>", "--confidence", "<confidence>")
         required += ("retrospective", "confidence")
     return words, required
+
+
+def _current_directives(
+    request: TransitionRequest, snapshot: Snapshot, repository: Repository
+) -> tuple[tuple[DirectiveView, ...], tuple[str, ...]]:
+    profile = request.profile
+    if not any(state.action for state in profile.states):
+        return (), ()
+    try:
+        _, _, _, lifecycle = _read(request, snapshot)
+    except (GitCommandError, OSError, UnavailablePort, UnavailableReducer, ValueError):
+        return (), ()
+    current = lifecycle.workflow_state
+    if (current.workflow_id, current.revision) != (profile.id, profile.source.digest):
+        return (), ()
+    state = next((item for item in profile.states if item.id == current.state_id), None)
+    if state is None:
+        return (), ()
+
+    registry = request.registry
+    committed = DirectiveSnapshot(profile.source, partial(_committed_file, repository))
+    views = []
+    messages = []
+    for identifier in state.action:
+        declaration = registry.directive_declaration(identifier)
+        if declaration is None:
+            resolution = registry.resolve(identifier)
+            if resolution.status is RegistryStatus.MISSING:
+                messages.append(
+                    f"Configured action {identifier} is {resolution.status}. {resolution.reason}"
+                )
+            continue
+        scope = declaration.slot.scope
+        if (scope.state_ids and state.id not in scope.state_ids) or (
+            scope.story_kinds and lifecycle.kind not in scope.story_kinds
+        ):
+            continue
+        view = resolve_directive(
+            registry, committed, identifier, version=declaration.slot.version
+        )
+        views.append(view)
+        if view.content is None:
+            messages.append(f"Directive {identifier} is {view.status}. {view.reason}")
+        else:
+            content = view.content
+            messages.extend(
+                (
+                    f"Directive {identifier} from {content.path} at {content.revision}.",
+                    content.markdown,
+                )
+            )
+    return tuple(views), tuple(messages)
 
 
 def explain_installed(
@@ -232,40 +289,39 @@ def explain_installed(
             story_exit_guards=exit_guard,
         )
 
-    details = explain(
-        TransitionRequest(
-            story=story,
-            operation_id=identity,
-            owner=OperationOwner(
-                actor=EventActor(
-                    kind="tool",
-                    harness="aitm-cli",
-                    session=binding.session if binding is not None else None,
-                ),
-                binding=binding.identity if binding is not None else None,
-                generation=binding.generation if binding is not None else None,
+    request = TransitionRequest(
+        story=story,
+        operation_id=identity,
+        owner=OperationOwner(
+            actor=EventActor(
+                kind="tool",
+                harness="aitm-cli",
+                session=binding.session if binding is not None else None,
             ),
-            at=datetime.now(UTC).isoformat(),
-            backend=backend(installation.repository, installation.store),
-            profile=profile,
-            registry=registry,
-            policy_digest=selected.source.digest,
-            mode=selected.config.enforcement.mode,
-            guard=guard,
-            allowance_millis=max(
-                1, round(selected.config.limits.leaf_agent_hours * 3_600_000)
-            ),
-            source=source,
-            binding_ref=binding.branch if binding is not None else None,
-            binding_attempt=binding.attempt if binding is not None else None,
-            deliverable_binding=binding
-            if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
-            else None,
-            deliverable_authority=(installation.store.store_uuid, repo.ref),
-            latest_snapshot=lambda: snapshot,
-            local_pickup=observe_pickup if local_pickup else None,
-        )
+            binding=binding.identity if binding is not None else None,
+            generation=binding.generation if binding is not None else None,
+        ),
+        at=datetime.now(UTC).isoformat(),
+        backend=backend(installation.repository, installation.store),
+        profile=profile,
+        registry=registry,
+        policy_digest=selected.source.digest,
+        mode=selected.config.enforcement.mode,
+        guard=guard,
+        allowance_millis=max(
+            1, round(selected.config.limits.leaf_agent_hours * 3_600_000)
+        ),
+        source=source,
+        binding_ref=binding.branch if binding is not None else None,
+        binding_attempt=binding.attempt if binding is not None else None,
+        deliverable_binding=binding
+        if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
+        else None,
+        deliverable_authority=(installation.store.store_uuid, repo.ref),
+        latest_snapshot=lambda: snapshot,
+        local_pickup=observe_pickup if local_pickup else None,
     )
+    details = explain(request)
     guards = tuple(
         ExplainGuard(
             guard=row.guard,
@@ -281,6 +337,7 @@ def explain_installed(
         for row in details.guards
     )
     command, required = _command(story, details, binding)
+    directives, directive_messages = _current_directives(request, snapshot, repo)
     result = ExplainEvidence(
         workflow=profile.id,
         workflow_revision=profile.source.digest,
@@ -296,6 +353,7 @@ def explain_installed(
         pending_actions=details.pending_actions,
         next_command=command,
         required_inputs=required,
+        directives=directives,
     )
     messages = ()
     if details.target is not None:
@@ -309,4 +367,4 @@ def explain_installed(
         messages += (f"Next command {join(command)}",)
     if details.pending_actions:
         messages += ("Actions after promotion: " + ", ".join(details.pending_actions),)
-    return result, messages
+    return result, (*messages, *directive_messages)

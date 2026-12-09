@@ -161,3 +161,15 @@ def test_nonnormalized_declared_path_does_not_reach_file_reader():
     )
     assert result.status is DirectiveStatus.UNAVAILABLE
     assert result.content is None and "path" in result.reason
+
+
+@pytest.mark.parametrize("enabled", (False, True))
+def test_directive_inventory_identifies_typed_declarations_without_enabling(enabled):
+    selected = registry(enabled=enabled)
+    declared = selected.directive_declaration(RULE)
+    assert isinstance(declared, DirectiveRegistration)
+    assert declared.markdown == PATH and declared.slot.version == 2
+    assert selected.directive_declaration("fixture.directive.absent") is None
+    assert registry(kind="action").directive_declaration(RULE) is None
+    if not enabled:
+        assert selected.resolve(RULE).registration is None
