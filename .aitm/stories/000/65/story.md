@@ -7,10 +7,10 @@ state: ready-for-plan
 issue: "https://github.com/kburson/aitm/issues/65"
 parent: 487
 children: []
-blocking: [66, 67, 68, 69]
+blocking: [66, 67, 68, 69, 1102, 1104]
 blocked-by: [18, 20, 23, 24, 26, 27, 35, 36, 40, 42, 45, 46, 48, 49, 50, 51, 52, 55, 57, 63, 64, 79, 80, 81, 499, 503, 505, 506, 507, 1089, 1090, 1091]
 created: "2026-11-09T08:04:06Z"
-updated: "2026-12-09T05:51:19Z"
+updated: "2026-12-09T12:20:27Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}

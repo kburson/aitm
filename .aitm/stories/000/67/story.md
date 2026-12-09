@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/67"
 parent: 487
 children: []
 blocking: [68, 69]
-blocked-by: [57, 65]
+blocked-by: [57, 65, 1102, 1103, 1104]
 created: "2026-11-09T08:04:14Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-09T12:20:27Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -102,3 +102,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **50** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #487 with scope entry **C68**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Installed recovery prerequisites
+
+The separately reviewed producers precede this story's installed qualification. [Approved scope and dependency graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)

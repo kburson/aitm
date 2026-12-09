@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/57"
 parent: 487
 children: []
 blocking: [61, 65, 67]
-blocked-by: [21, 36, 41, 42, 45, 49, 52, 1091]
+blocked-by: [21, 36, 41, 42, 45, 49, 52, 1091, 1097, 1098, 1099, 1100, 1101]
 created: "2026-11-09T08:03:28Z"
-updated: "2026-12-09T05:51:19Z"
+updated: "2026-12-09T12:20:27Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -108,3 +108,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Local lifecycle prerequisites
 
 The native evidence recovery uses the delivered local review and completion contracts for ordinary sign-off. [Approved scope and verified graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md)
+
+## Installed recovery prerequisites
+
+The separately reviewed producers precede this story's installed qualification. [Approved scope and dependency graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
