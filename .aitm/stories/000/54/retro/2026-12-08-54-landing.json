@@ -1,0 +1,13 @@
+{
+  "pr": "https://github.com/kburson/aitm/pull/1076",
+  "target": "codex/core-486-integration",
+  "head": "9a3c5406ba878199ae14b5ad041205f133698336",
+  "sha": "1b0fc846acb70f00b18af5fb0bae01c1140abdd3",
+  "parents": [
+    "40482ae89cb2bc01a4e356872cc70861b1cad909",
+    "9a3c5406ba878199ae14b5ad041205f133698336"
+  ],
+  "tree": "ca6ef62cf7114646c40ffdf710ef19f07e07e687",
+  "merged_at": "2026-12-09T01:08:25Z",
+  "observed_at": "2026-12-09T01:08:27Z"
+}
