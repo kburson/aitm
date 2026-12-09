@@ -14,6 +14,7 @@ from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
 from aitm_core.ext.api import DirectiveRegistration
 from aitm_core.ext.registry import Registry
 from aitm_core.machine.guards import (
+    SPIKE_REGISTRATION,
     GuardCall,
     GuardDecision,
     GuardPhase,
@@ -905,6 +906,36 @@ def _evaluate(
                     reason="configured edge is unavailable",
                 )
             )
+        if lifecycle.kind == "spike" and (edge.kind, edge.source, edge.target) == (
+            "normal",
+            "dev",
+            "test",
+        ):
+            develop = next(
+                state for state in request.profile.states if state.id == "dev"
+            )
+            test = next(state for state in request.profile.states if state.id == "test")
+            if (
+                SPIKE_REGISTRATION not in develop.on_exit
+                or request.contract.candidate_guard
+                in (
+                    *develop.on_exit,
+                    *edge.prepare,
+                    *edge.guards,
+                    *test.on_enter,
+                )
+            ):
+                return _Evaluation(
+                    TransitionExplanation(
+                        snapshot,
+                        edge.source,
+                        edge.target,
+                        edge.operation,
+                        outcome=LocalOutcome.INTEGRITY_ERROR,
+                        reason="spike-test-registration-guard-required",
+                    ),
+                    edge,
+                )
         attempts = state.domains.get("attempts")
         attempt = (
             attempts.current_attempt if isinstance(attempts, AttemptState) else None

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-from aitm_core.ext.api import CapabilitySlot
+from aitm_core.ext.api import CapabilityScope, CapabilitySlot
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
@@ -33,9 +33,20 @@ CORE_GUARDS = (
     HOSTED_DELIVERY.terminal_guard,
     HOSTED_DELIVERY.delivered_guard,
 )
+SPIKE_REGISTRATION = "core.dev.deliverable-registered"
+
+
 BUILTIN_GUARDS = tuple(
     CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
     for rule in CORE_GUARDS
+) + (
+    CapabilitySlot(
+        id=SPIKE_REGISTRATION,
+        version=1,
+        kind="guard",
+        placements=("onExit",),
+        scope=CapabilityScope(story_kinds=("spike",), state_ids=("dev",)),
+    ),
 )
 
 

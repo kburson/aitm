@@ -306,13 +306,21 @@ def preflight_policy(
     trusted_checkpoint: str | None = None,
 ) -> PolicyPreflight:
     """Resolve only the admitted policy and distinguish permission from freshness."""
+    views = refresh(
+        anchor, cached=cached, ports=ports, trusted_checkpoint=trusted_checkpoint
+    )
+    return preflight_policy_observation(anchor, views)
+
+
+def preflight_policy_observation(
+    anchor: Installation,
+    views: RefreshedViews,
+) -> PolicyPreflight:
+    """Evaluate an already-observed view without refreshing or changing refs."""
     from aitm_core.config import PolicyUnavailable
     from aitm_core.store.continuity import ContinuityStatus
     from aitm_core.store.fetch import Freshness
 
-    views = refresh(
-        anchor, cached=cached, ports=ports, trusted_checkpoint=trusted_checkpoint
-    )
     shared = views.shared
     pending = views.code_freshness == Freshness.STALE or (
         shared is not None and shared.status != ContinuityStatus.LOCAL_ONLY
