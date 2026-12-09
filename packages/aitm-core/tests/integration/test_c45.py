@@ -87,11 +87,7 @@ def _walk(scratch, *, managed=False, failed=False):
             copyfile(NATIVE / filename, root / filename)
         git(root, "add", "pyproject.toml", "uv.lock", "check_spike.py")
         git(root, "commit", "-qm", "Pin the declared native verification environment")
-    profile = PROFILE_WITH_TEST.replace(
-        b'id = "dev"\nlabel = "Implement"',
-        b'id = "dev"\nlabel = "Implement"\nonExit = ["core.dev.deliverable-registered"]',
-    )
-    code = commit_file(root, WORKFLOW, profile)
+    code = commit_file(root, WORKFLOW, PROFILE_WITH_TEST)
     repo = Repository(root, PLANNING)
     installation = setup_installation(repo, genesis)
     checked = preflight_policy(installation)

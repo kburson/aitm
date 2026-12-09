@@ -56,6 +56,9 @@ from tests.unit.test_c15 import graduated
 ARCHIVE = "refs/heads/research-archive"
 PROFILE_WITH_TEST = (
     PROFILE.replace(
+        b'id = "dev"\nlabel = "Implement"',
+        b'id = "dev"\nlabel = "Implement"\nonExit = ["core.dev.deliverable-registered"]',
+    ).replace(
         b'[[states]]\nid = "review"',
         b'[[states]]\nid = "test"\nlabel = "Test"\n\n[[states]]\nid = "review"',
     )
