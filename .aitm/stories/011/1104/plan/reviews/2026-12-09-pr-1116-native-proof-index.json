@@ -1,0 +1,260 @@
+{
+  "candidate": {
+    "base": "118c611c70c10e4dd22516d75dabeb8ad53239d0",
+    "head": "41d1535e353f69c2cc1b4e3bc9388745034fff23",
+    "tree": "ad530329e91d0469b46e9b47e92849ca8641c055",
+    "canonical_jit_publication": "7a08dbd40c4de1d89d5686fb280e5212976667f0",
+    "tracked_plan_blob": "1cc05b2ba72b60507d485325c1d5af217499dcc8"
+  },
+  "native": {
+    "story": 1,
+    "journal_path": ".aitm/stories/000/1/events.jsonl",
+    "reads": {
+      "plan": {
+        "operation": "523de1dc58014737ba3588b4395253ff",
+        "transition": {
+          "workflow": "project",
+          "workflow_revision": "b6e07d4002ef3ff24fd392453c4a9f756e4becc278a2c1bfdacc3bb71d90876f",
+          "policy_revision": "da2362c67c741d7d9695c8987bf3a199a6493846",
+          "policy_digest": "79d23fbc7a047f3bb968fb381733540136e7bb714a82110ed28138b8be619146",
+          "mode": "advisory",
+          "source": "plan",
+          "target": "dev",
+          "operation": "core.attempt.begin-or-resume",
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.plan.pickup-basis-current",
+              "slot": "onExit",
+              "status": "unknown",
+              "code": "current-bound-source-unavailable",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.binding-ready",
+              "slot": "onEnter",
+              "status": "fail",
+              "code": "local-pickup-custody-conflict",
+              "reason": "Exact implementation custody is required."
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "dev",
+            "--binding",
+            "<binding>",
+            "--generation",
+            "<generation>",
+            "--session",
+            "<session>"
+          ],
+          "required_inputs": [
+            "binding",
+            "generation",
+            "session"
+          ],
+          "directives": [
+            {
+              "capability_id": "directive-plan.prepare",
+              "status": "available",
+              "version": 1,
+              "scope": {
+                "state_ids": [
+                  "plan"
+                ],
+                "story_kinds": [
+                  "story"
+                ]
+              },
+              "requested_evidence": [
+                "retained-plan"
+              ],
+              "content": {
+                "path": ".aitm/directives/plan.md",
+                "revision": "da2362c67c741d7d9695c8987bf3a199a6493846",
+                "tree": "37e0d12c9659ca4e29b0c02854dbd48b8358086f",
+                "digest": "0ca3d1fa3b9d773a158a30b31347d6f82799cdd48e2bba7dfe7c1cc2c6e6c08d",
+                "markdown": "# Prepare the candidate\n\nRetain the reviewed Plan — exact bytes.\n"
+              },
+              "reason": null
+            }
+          ]
+        },
+        "plain": "Pinned transition plan → dev.\ncore.plan.pickup-basis-current unknown (current-bound-source-unavailable).\ncore.dev.binding-ready fail (Exact implementation custody is required.).\nNext command aitm promote 1 --target dev --binding '<binding>' --generation '<generation>' --session '<session>'\nDirective directive-plan.prepare from .aitm/directives/plan.md at da2362c67c741d7d9695c8987bf3a199a6493846.\n# Prepare the candidate\n\nRetain the reviewed Plan — exact bytes.\n\nPinned planning tree f59390d10dc63bea330848fed8be09cb6c8b55aa at 1cd64a218dd0f7c68d7343675de019e331cd9bbe.\nCode freshness local-only. Shared planning local-only.\n",
+        "directive": {
+          "capability_id": "directive-plan.prepare",
+          "status": "available",
+          "version": 1,
+          "scope": {
+            "state_ids": [
+              "plan"
+            ],
+            "story_kinds": [
+              "story"
+            ]
+          },
+          "requested_evidence": [
+            "retained-plan"
+          ],
+          "content": {
+            "path": ".aitm/directives/plan.md",
+            "revision": "da2362c67c741d7d9695c8987bf3a199a6493846",
+            "tree": "37e0d12c9659ca4e29b0c02854dbd48b8358086f",
+            "digest": "0ca3d1fa3b9d773a158a30b31347d6f82799cdd48e2bba7dfe7c1cc2c6e6c08d",
+            "markdown": "# Prepare the candidate\n\nRetain the reviewed Plan — exact bytes.\n"
+          },
+          "reason": null
+        },
+        "planning_revision": "1cd64a218dd0f7c68d7343675de019e331cd9bbe",
+        "planning_tree": "f59390d10dc63bea330848fed8be09cb6c8b55aa",
+        "journal_sha256": "28f3d0049b59e47d46efc70d522194b21388e62ca323650a8f99a291b08d6845",
+        "refs": "refs/aitm/local-graduation-intents/7ff5322e9f525ae2082701f28e13ce6f78474a9e66184c200238412a17537500 26552cbb27534fe888ad6edcb6b4f6798fa6b54b\nrefs/heads/planning 1cd64a218dd0f7c68d7343675de019e331cd9bbe\nrefs/heads/trunk da2362c67c741d7d9695c8987bf3a199a6493846",
+        "heads": [
+          "da2362c67c741d7d9695c8987bf3a199a6493846",
+          "da2362c67c741d7d9695c8987bf3a199a6493846"
+        ],
+        "worktrees": [
+          "",
+          "M .aitm/directives/dev.md\n M .aitm/directives/plan.md"
+        ],
+        "directive_bytes": {
+          "plan": [
+            "232050726570617265207468652063616e6469646174650a0a52657461696e2074686520726576696577656420506c616e20e280942065786163742062797465732e0a",
+            "556e636f6d6d6974746564207265706c6163656d656e7420696e737472756374696f6e2e0a"
+          ],
+          "dev": [
+            "2320496d706c656d656e74207468652063616e6469646174650a0a5072657365727665207468652061636365707465642073636f70652e0a",
+            "556e636f6d6d6974746564207265706c6163656d656e7420696e737472756374696f6e2e0a"
+          ]
+        },
+        "promoted": "a5f405cbf38b4abc803340a96fe53023"
+      },
+      "dev": {
+        "operation": "875e30b2d36f4c64acdba1ae739c4fe6",
+        "transition": {
+          "workflow": "project",
+          "workflow_revision": "b6e07d4002ef3ff24fd392453c4a9f756e4becc278a2c1bfdacc3bb71d90876f",
+          "policy_revision": "da2362c67c741d7d9695c8987bf3a199a6493846",
+          "policy_digest": "79d23fbc7a047f3bb968fb381733540136e7bb714a82110ed28138b8be619146",
+          "mode": "advisory",
+          "source": "dev",
+          "target": "review",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onEnter",
+              "status": "unknown",
+              "code": "candidate-attempt-unavailable",
+              "reason": "The planning authority or implementation holder changed."
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "review",
+            "--binding",
+            "<binding>",
+            "--generation",
+            "<generation>",
+            "--session",
+            "<session>"
+          ],
+          "required_inputs": [
+            "binding",
+            "generation",
+            "session"
+          ],
+          "directives": [
+            {
+              "capability_id": "directive-dev.prepare",
+              "status": "available",
+              "version": 1,
+              "scope": {
+                "state_ids": [
+                  "dev"
+                ],
+                "story_kinds": [
+                  "story"
+                ]
+              },
+              "requested_evidence": [
+                "retained-dev"
+              ],
+              "content": {
+                "path": ".aitm/directives/dev.md",
+                "revision": "da2362c67c741d7d9695c8987bf3a199a6493846",
+                "tree": "37e0d12c9659ca4e29b0c02854dbd48b8358086f",
+                "digest": "143d85a7067036e3a52acf5fc2e679a3691d710e0fe95d5a78cd9e326e5e3e20",
+                "markdown": "# Implement the candidate\n\nPreserve the accepted scope.\n"
+              },
+              "reason": null
+            }
+          ]
+        },
+        "plain": "Pinned transition dev → review.\ncore.dev.review-candidate-current unknown (The planning authority or implementation holder changed.).\nNext command aitm promote 1 --target review --binding '<binding>' --generation '<generation>' --session '<session>'\nDirective directive-dev.prepare from .aitm/directives/dev.md at da2362c67c741d7d9695c8987bf3a199a6493846.\n# Implement the candidate\n\nPreserve the accepted scope.\n\nPinned planning tree 7ca1a8677522b146b8ca4d99f26283d60bd659a2 at 49f6d15a981c277847dae1765924928ccce14a32.\nCode freshness local-only. Shared planning local-only.\n",
+        "directive": {
+          "capability_id": "directive-dev.prepare",
+          "status": "available",
+          "version": 1,
+          "scope": {
+            "state_ids": [
+              "dev"
+            ],
+            "story_kinds": [
+              "story"
+            ]
+          },
+          "requested_evidence": [
+            "retained-dev"
+          ],
+          "content": {
+            "path": ".aitm/directives/dev.md",
+            "revision": "da2362c67c741d7d9695c8987bf3a199a6493846",
+            "tree": "37e0d12c9659ca4e29b0c02854dbd48b8358086f",
+            "digest": "143d85a7067036e3a52acf5fc2e679a3691d710e0fe95d5a78cd9e326e5e3e20",
+            "markdown": "# Implement the candidate\n\nPreserve the accepted scope.\n"
+          },
+          "reason": null
+        },
+        "planning_revision": "49f6d15a981c277847dae1765924928ccce14a32",
+        "planning_tree": "7ca1a8677522b146b8ca4d99f26283d60bd659a2",
+        "journal_sha256": "00058723144dcbe441eba29d55457ec2c34de2b1d876456c580ea73f7ce09f2d",
+        "refs": "refs/aitm/local-graduation-intents/7ff5322e9f525ae2082701f28e13ce6f78474a9e66184c200238412a17537500 26552cbb27534fe888ad6edcb6b4f6798fa6b54b\nrefs/heads/planning 49f6d15a981c277847dae1765924928ccce14a32\nrefs/heads/trunk da2362c67c741d7d9695c8987bf3a199a6493846",
+        "heads": [
+          "da2362c67c741d7d9695c8987bf3a199a6493846",
+          "da2362c67c741d7d9695c8987bf3a199a6493846"
+        ],
+        "worktrees": [
+          "",
+          "M .aitm/directives/dev.md\n M .aitm/directives/plan.md"
+        ],
+        "directive_bytes": {
+          "plan": [
+            "232050726570617265207468652063616e6469646174650a0a52657461696e2074686520726576696577656420506c616e20e280942065786163742062797465732e0a",
+            "556e636f6d6d6974746564207265706c6163656d656e7420696e737472756374696f6e2e0a"
+          ],
+          "dev": [
+            "2320496d706c656d656e74207468652063616e6469646174650a0a5072657365727665207468652061636365707465642073636f70652e0a",
+            "556e636f6d6d6974746564207265706c6163656d656e7420696e737472756374696f6e2e0a"
+          ]
+        }
+      }
+    },
+    "factory_dispatched": false
+  },
+  "core_collection": {
+    "total": 4058,
+    "integration": 87
+  }
+}
