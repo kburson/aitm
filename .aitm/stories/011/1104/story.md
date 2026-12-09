@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1104
 title: "[Core Recovery] Show committed workflow directives in installed Explain"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/1104"
 parent: 487
 children: []
 blocking: [67]
 blocked-by: [65]
 created: "2026-12-09T12:19:27Z"
-updated: "2026-12-09T20:55:56Z"
+updated: "2026-12-09T21:00:35Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-directive.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-directive.md", "plan/2026-12-08-recovery-directive-jit.json", "plan/reviews/2026-12-08-recovery-directive-jit.md"], "attachments": []}
 expansions: []
 trips: []
 ---
