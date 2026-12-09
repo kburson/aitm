@@ -1,6 +1,6 @@
 {
-  "head": "5913c7373e14785754ccbbbd354e1c87ee0c68db",
-  "unit_suite": "3313 passed in 40.98s",
+  "head": "381fcd32fb7adb4fdf0127b0ce13a1d2ba3158f9",
+  "unit_suite": "3326 passed in 46.15s",
   "coverage": {
     "packages/aitm-core/src/aitm_core/aggregation.py": {
       "line": [
@@ -104,12 +104,12 @@
     },
     "packages/aitm-core/src/aitm_core/cli/lifecycle.py": {
       "line": [
-        184,
-        197
+        197,
+        215
       ],
       "branch": [
-        63,
-        68
+        70,
+        76
       ]
     },
     "packages/aitm-core/src/aitm_core/cli/pivot.py": {
@@ -120,12 +120,12 @@
     },
     "packages/aitm-core/src/aitm_core/cli/plan.py": {
       "line": [
-        104,
-        110
+        109,
+        116
       ],
       "branch": [
-        38,
-        42
+        41,
+        44
       ]
     },
     "packages/aitm-core/src/aitm_core/cli/review_import.py": {
@@ -450,11 +450,11 @@
     },
     "packages/aitm-core/src/aitm_core/machine/transitions.py": {
       "line": [
-        452,
-        471
+        454,
+        472
       ],
       "branch": [
-        191,
+        192,
         206
       ]
     },
@@ -480,12 +480,12 @@
     },
     "packages/aitm-core/src/aitm_core/models/evidence.py": {
       "line": [
-        312,
-        313
+        314,
+        315
       ],
       "branch": [
-        15,
-        16
+        17,
+        18
       ]
     },
     "packages/aitm-core/src/aitm_core/models/identity.py": {
@@ -710,12 +710,12 @@
     },
     "packages/aitm-core/src/aitm_core/store/binding_history.py": {
       "line": [
-        144,
-        144
+        152,
+        153
       ],
       "branch": [
-        50,
-        50
+        53,
+        54
       ]
     },
     "packages/aitm-core/src/aitm_core/store/bundle_filesystem.py": {
@@ -790,12 +790,12 @@
     },
     "packages/aitm-core/src/aitm_core/store/workspace.py": {
       "line": [
-        368,
-        375
+        370,
+        377
       ],
       "branch": [
-        157,
-        164
+        159,
+        166
       ]
     },
     "packages/aitm-core/src/aitm_core/store/workspace_filesystem.py": {

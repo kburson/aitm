@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1082
 title: "[Core Spike] Enable branchless Spike lifecycle binding and source provenance"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/1082"
 parent: 487
 children: []
 blocking: [52, 1083]
 blocked-by: []
 created: "2026-12-09T03:36:37Z"
-updated: "2026-12-09T04:10:18Z"
+updated: "2026-12-09T04:20:49Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-spike-prerequisites.md"
