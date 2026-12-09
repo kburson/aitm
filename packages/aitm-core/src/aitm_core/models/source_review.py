@@ -3,18 +3,27 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import PureWindowsPath
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
-from aitm_core.models.attempts import ObjectId, Positive
+from aitm_core.models.attempts import ObjectId, Positive, SourceSnapshot
 from aitm_core.models.config import Name, SourceAssurance
+from aitm_core.models.deliverable_validation import DeliverableValidationRef
 from aitm_core.models.events import DIGEST
-from aitm_core.models.operations import repository_path
 from aitm_core.reviews.topology import IdentityMapping, Participant
 
 
 def _bundle_path(value: str) -> str:
+    from aitm_core.models.operations import repository_path
+
     if PureWindowsPath(value).drive or any(ord(char) < 32 for char in value):
         raise ValueError("expected a portable bundle path")
     return repository_path(value)
@@ -43,6 +52,29 @@ class DeliverableReviewSource(SourceReviewFact):
     path: BundlePath
     digest: DIGEST
     baseline: Name
+
+
+class DeliverableReviewQualification(SourceReviewFact):
+    source: DeliverableReviewSource
+    research_snapshot: SourceSnapshot
+    registration_id: Name
+    registration_event_id: Name
+    validation_event_id: Name
+    validation_receipt: DeliverableValidationRef
+    plan_digest: DIGEST
+    binding: Name
+    attempt: Name
+    generation: Positive
+    policy_digest: DIGEST
+
+    @model_validator(mode="after")
+    def exact_baseline(self) -> Self:
+        snapshot = self.research_snapshot
+        if self.source.baseline != f"{snapshot.commit}:{snapshot.tree}":
+            raise ValueError(
+                "The review baseline differs from the qualified research snapshot."
+            )
+        return self
 
 
 ReviewSource = Annotated[

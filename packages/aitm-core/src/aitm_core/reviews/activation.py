@@ -53,6 +53,7 @@ from aitm_core.models.source_review import (
 from aitm_core.models.verification import CaptureManifest
 from aitm_core.reducers.evidence import EvidenceState, implementation_participants
 from aitm_core.relationships import EventContext
+from aitm_core.reviews import deliverable as spike_review
 from aitm_core.reviews.source import (
     ReviewCapsule,
     capsule_path,
@@ -69,7 +70,13 @@ from aitm_core.reviews.topology import (
     resolve_participant,
 )
 from aitm_core.rules.trips import _append, current_attempt, expansion_child
-from aitm_core.services import ServicePorts, backend, mutate, preflight_policy
+from aitm_core.services import (
+    PolicyPreflight,
+    ServicePorts,
+    backend,
+    mutate,
+    preflight_policy,
+)
 from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.workspace import Workspace
@@ -131,6 +138,7 @@ class _View:
     raw: bytes
     capsules: dict[str, tuple[bytes, ReviewCapsule]]
     publication: PublicationOutcome
+    checked: PolicyPreflight
 
     @property
     def story(self) -> int:
@@ -146,11 +154,12 @@ def _load(
 ) -> _View:
     workspace = authority.workspace
     bind = authority.require()
-    if bind.purpose != BindingPurpose.IMPLEMENTATION and not (
-        allow_epic and bind.purpose == BindingPurpose.PLANNING
-    ):
+    if bind.purpose not in {
+        BindingPurpose.IMPLEMENTATION,
+        BindingPurpose.DELIVERABLE,
+    } and not (allow_epic and bind.purpose == BindingPurpose.PLANNING):
         raise SourceReviewRefusal(
-            "Source review requires a current implementation binding."
+            "Source review requires a current implementation binding or a current Spike deliverable binding."
         )
     stage = preflight_policy(workspace.installation, ports=authority.ports)
     revision = stage.views.planning.observed_commit
@@ -200,10 +209,16 @@ def _load(
             raw,
             {},
             publication,
+            stage,
         )
     if (
-        bind.purpose != BindingPurpose.IMPLEMENTATION
-        or not isinstance(life, LifecycleState)
+        not isinstance(life, LifecycleState)
+        or bind.purpose
+        != (
+            BindingPurpose.DELIVERABLE
+            if life.kind == "spike"
+            else BindingPurpose.IMPLEMENTATION
+        )
         or attempt is None
         or (attempt.closed and not allow_closed)
     ):
@@ -225,7 +240,7 @@ def _load(
     capsules = {}
     for name, fact in paths.items():
         blob = blobs[name]
-        capsule = read_capsule(blob, fact)
+        capsule = read_capsule(blob, fact, story=authority.story)
         assert blob is not None
         capsules[fact.review_id] = (blob, capsule)
     return _View(
@@ -240,6 +255,7 @@ def _load(
         raw,
         capsules,
         publication,
+        stage,
     )
 
 
@@ -391,7 +407,12 @@ def _validate(
 
 
 def _apply(
-    view: _View, rows, *, write: BlobWrite | None = None, still_current=None
+    view: _View,
+    rows,
+    *,
+    write: BlobWrite | None = None,
+    still_current=None,
+    extra_reads: tuple[ReadExpectation, ...] = (),
 ) -> OperationResult:
     authority = view.authority
     stamp = datetime.now(UTC).isoformat()
@@ -415,12 +436,16 @@ def _apply(
                 "A review capsule already exists without matching evidence."
             )
         blobs[write.path] = None
-    reads = tuple(
-        ReadExpectation(
+    by_path = {
+        name: ReadExpectation(
             path=name, digest=None if blob is None else sha256(blob).hexdigest()
         )
-        for name, blob in sorted(blobs.items())
-    )
+        for name, blob in blobs.items()
+    }
+    for read in extra_reads:
+        if by_path.setdefault(read.path, read) != read:
+            raise SourceReviewRefusal("Review read expectations disagree.")
+    reads = tuple(by_path[name] for name in sorted(by_path))
     append = _append(context, view.state, view.raw, rows(context))
     kind = "review.source-intake" if write is not None else "review.reconcile"
     category = (
@@ -470,6 +495,8 @@ def _record_source_review(
     authority: ReviewAuthority, evidence: SourceReviewInput
 ) -> OperationResult:
     view = _load(authority)
+    if view.binding.purpose == BindingPurpose.DELIVERABLE:
+        return spike_review.record_deliverable_review(view, evidence)
     _, source = _basis(view)
     execution, raw_capture = _capture(view, source)
     valid = _validate(
@@ -729,6 +756,8 @@ def _activation_source_matches(
 
 
 def _reconcile(view: _View, preferred: str | None) -> OperationResult:
+    if view.binding.purpose == BindingPurpose.DELIVERABLE:
+        return spike_review.reconcile_deliverable(view, preferred)
     candidates = tuple(view.capsules)
     last_exit = last_review_exit(view.raw, HOSTED_DELIVERY.review)
     activation_events = view.evidence.facts.get("core.review.activated", ())
@@ -859,3 +888,11 @@ def reconcile_review(
             ):
                 return result
         return result
+
+
+def resolve_effective_deliverable_review_in_view(view, review_id):
+    return spike_review.resolve_effective_deliverable_review_in_view(view, review_id)
+
+
+def resolve_effective_deliverable_review(authority, review_id):
+    return spike_review.resolve_effective_deliverable_review(authority, review_id)

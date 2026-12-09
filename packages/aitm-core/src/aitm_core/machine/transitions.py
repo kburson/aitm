@@ -521,6 +521,7 @@ def _facts(
                     mode=request.mode,
                     source_commits=decision.source_commits,
                     candidate_admission=decision.candidate_admission,
+                    deliverable=decision.deliverable,
                 )
             )
     reads = tuple(reads_by_path.values())
@@ -942,7 +943,10 @@ def _evaluate(
             from aitm_core.machine.rework import evaluate_rework, last_review_exit
 
             rework, rework_events = evaluate_rework(
-                request, state, last_exit=last_review_exit(raw, request.contract.review)
+                request,
+                state,
+                last_exit=last_review_exit(raw, request.contract.review),
+                snapshot=snapshot,
             )
             fallback = request.guard
             rework_guard = request.contract.rework_guard
