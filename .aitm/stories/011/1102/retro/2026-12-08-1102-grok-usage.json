@@ -1,0 +1,50 @@
+{
+  "review-1": {
+    "input_tokens": 38041,
+    "cache_read_input_tokens": 136064,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 10120,
+    "reasoning_tokens": 9435,
+    "total_tokens": 184225
+  },
+  "review-2": {
+    "input_tokens": 40684,
+    "cache_read_input_tokens": 107776,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 13397,
+    "reasoning_tokens": 12670,
+    "total_tokens": 161857
+  },
+  "review-3": {
+    "input_tokens": 19508,
+    "cache_read_input_tokens": 1152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 5158,
+    "reasoning_tokens": 4903,
+    "total_tokens": 25818
+  },
+  "review-4": {
+    "input_tokens": 19571,
+    "cache_read_input_tokens": 1152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 6353,
+    "reasoning_tokens": 6266,
+    "total_tokens": 27076
+  },
+  "review-5": {
+    "input_tokens": 49448,
+    "cache_read_input_tokens": 117504,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 1604,
+    "reasoning_tokens": 1133,
+    "total_tokens": 168556
+  },
+  "review-6": {
+    "input_tokens": 18753,
+    "cache_read_input_tokens": 1152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 8256,
+    "reasoning_tokens": 7879,
+    "total_tokens": 28161
+  }
+}
