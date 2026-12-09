@@ -10,13 +10,13 @@ children: []
 blocking: [57, 65, 1089]
 blocked-by: [21, 30, 38, 42, 45, 46, 49, 1082, 1083, 1084, 1085]
 created: "2026-11-09T08:03:07Z"
-updated: "2026-12-09T05:51:19Z"
+updated: "2026-12-09T07:07:39Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c45-spike-deliverable-binding-and-validation-walk"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c45-prerequisite-assessment.md", "plan/2026-12-08-c45-installed-probe.txt"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c45-prerequisite-assessment.md", "plan/2026-12-08-c45-installed-probe.txt", "plan/2026-12-08-c45-deliverable.md"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C45", "parent": 487}
