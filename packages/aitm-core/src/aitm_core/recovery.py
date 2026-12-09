@@ -3,6 +3,8 @@
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from hashlib import sha256
+from json import dumps
+from typing import TYPE_CHECKING, Literal
 from uuid import uuid4
 
 import rfc8785
@@ -22,10 +24,11 @@ from aitm_core.models.attempts import (
     BindingPurpose,
     RecoveryAuthority,
     RecoveryOrigin,
+    SourceSnapshot,
 )
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventActor
-from aitm_core.models.evidence import GuardEvaluated
+from aitm_core.models.evidence import EvidenceSessionStarted, GuardEvaluated
 from aitm_core.models.lifecycle import StateChange, WorkflowEdge, WorkflowObservation
 from aitm_core.models.operations import (
     AuthorityOrigin,
@@ -51,12 +54,19 @@ from aitm_core.relationships import EventContext
 from aitm_core.rules.trips import _append, current_attempt
 from aitm_core.services import PolicyPreflight, ServicePorts, mutate, preflight_policy
 from aitm_core.store.backend import Snapshot
+from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.git_backend import _Record, _record_path
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
 from aitm_core.store.publication import PublicationStatus, Publisher
 from aitm_core.store.workspace import Workspace
 from aitm_core.verification.local_candidate import _planning_current
+
+if TYPE_CHECKING:
+    from aitm_core.delivery.proofs import VerifiedDeliveryProof
+    from aitm_core.delivery.recovery import RecoveryDeliveredClose
+    from aitm_core.reviews.recovery import RecoveryReviewBasis
+    from aitm_core.verification.recovery import RecoveryVerificationEffect
 
 REOPEN = "core.story.reopen"
 CONSUME = "core.binding.evidence"
@@ -70,9 +80,17 @@ _CAPABILITIES = (
 
 
 class RecoveryHold(ValueError):
-    def __init__(self, code: str, outcome: LocalOutcome = LocalOutcome.UNAVAILABLE):
+    def __init__(
+        self,
+        code: str,
+        outcome: LocalOutcome = LocalOutcome.UNAVAILABLE,
+        *,
+        publication: PublicationOutcome = PublicationOutcome.NOT_APPLICABLE,
+    ):
         super().__init__(code)
+        self.code = code
         self.outcome = outcome
+        self.publication = publication
 
 
 @dataclass(frozen=True, slots=True)
@@ -449,7 +467,14 @@ def _hold_result(error, identity=None):
     )
 
 
-def _publish_pending(installation, story, identity, ports=None):
+def _check_work_source(authority, source):
+    if source is not None and (
+        authority.origin is None or authority.origin.work != source
+    ):
+        raise _refused(SOURCE_CHANGED)
+
+
+def _publish_pending(installation, story, identity, ports=None, *, source=None):
     if installation.store.planning_remote is None:
         return
     pub = Publisher(installation, ports)
@@ -468,6 +493,12 @@ def _publish_pending(installation, story, identity, ports=None):
     journal = story_event_path(story)
     raw = repo.read_blobs(current.tree, (journal,))[journal]
     _authenticate_operation(request, record, before, after, raw)
+    if source is not None:
+        event = validate_envelope(request.change.events[0].records[-1])
+        if event.type != "core.attempt.reopened":
+            raise _refused("recovery-publication-request-mismatch")
+        reopened = AttemptReopened.model_validate_json(dumps(event.data))
+        _check_work_source(reopened.authority, source)
     if pub.publish(identity).status != PublicationStatus.PUBLISHED:
         return CommandResult(
             operation_id=identity,
@@ -484,6 +515,7 @@ def reopen_evidence(
     story: int,
     session: str,
     reason: str,
+    source: SourceSnapshot | None = None,
     ports: ServicePorts | None = None,
 ) -> CommandResult:
     """Open one exact retained terminal recovery and authenticate published readback."""
@@ -507,7 +539,11 @@ def reopen_evidence(
                             # A just-committed shared operation may require recovery before a current view exists.
                             if not _planning_current(installation, checked, snapshot):
                                 pending = _publish_pending(
-                                    installation, story, event.operation_id, ports
+                                    installation,
+                                    story,
+                                    event.operation_id,
+                                    ports,
+                                    source=source,
                                 )
                                 if pending is not None:
                                     return pending
@@ -516,6 +552,7 @@ def reopen_evidence(
             active = current_attempt(view.state)
             if active is not None and active.recovery is not None:
                 opened = _read_open(installation, view, ports)
+                _check_work_source(opened.authority, source)
                 if (
                     opened.authority.origin.session,
                     opened.authority.origin.reason,
@@ -526,6 +563,7 @@ def reopen_evidence(
                 )
             basis = _checkpoint(installation, view, terminal=True)
             authority = _scope(basis.checkpoint, session, reason)
+            _check_work_source(authority, source)
             stamp = datetime.now(UTC).isoformat()
             operation = _reopen_operation(
                 view, basis, authority, stamp, ports or ServicePorts()
@@ -558,3 +596,261 @@ def reopen_evidence(
         return _hold_result(error)
     except (GitCommandError, OSError, ValueError) as error:
         return _hold_result(RecoveryHold(str(error)))
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryResult:
+    """Observed evidence at one approved snapshot, without mutation authority."""
+
+    status: Literal[
+        "held",
+        "awaiting-holder",
+        "awaiting-proof",
+        "effectiveness-proved",
+        "review-proved",
+        "delivery-observed",
+        "delivered",
+    ]
+    publication: PublicationOutcome
+    snapshot: Snapshot | None = None
+    reason: str | None = None
+    original: TerminalCheckpoint | None = None
+    mode: Literal["rerun", "restore-stopped"] | None = None
+    holder: EvidenceSessionStarted | None = None
+    effect: "RecoveryVerificationEffect | None" = None
+    review: "RecoveryReviewBasis | None" = None
+    delivery: "VerifiedDeliveryProof | None" = None
+    delivered: "RecoveryDeliveredClose | None" = None
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryService:
+    """Use the installed recovery operations under an attributable context."""
+
+    installation: Installation
+    session: str
+    reason: str
+    checked: PolicyPreflight | None = None
+
+    def reopen_evidence(self, story: int, source: SourceSnapshot) -> RecoveryAuthority:
+        if not isinstance(source, SourceSnapshot):
+            raise _refused(SOURCE_CHANGED)
+        result = reopen_evidence(
+            self.installation,
+            story=story,
+            source=source,
+            session=self.session,
+            reason=self.reason,
+        )
+        if (
+            result.local != LocalOutcome.COMPLETED
+            or result.publication == PublicationOutcome.PENDING
+        ):
+            raise RecoveryHold(
+                next(iter(result.evidence), "recovery-open-authority-unavailable"),
+                result.local,
+                publication=result.publication,
+            )
+        try:
+            authority = RecoveryAuthority.model_validate_json(result.evidence[0])
+        except (IndexError, ValueError) as error:
+            raise RecoveryHold("recovery-open-readback-mismatch") from error
+        _check_work_source(authority, source)
+        return authority
+
+    def recover_missing_proof(self, authority: RecoveryAuthority) -> RecoveryResult:
+        from aitm_core.delivery.recovery import RecoveryCloseoutHold
+
+        installation = self.installation
+        result = RecoveryResult("held", PublicationOutcome.NOT_APPLICABLE)
+        try:
+            if authority.origin is None:
+                raise _refused("recovery-open-authority-mismatch")
+            checked = self.checked or preflight_policy(installation, cached=True)
+            snapshot = installation.repository.tip()
+            result = replace(result, snapshot=snapshot)
+            if installation.store.planning_remote is not None:
+                shared = checked.views.shared
+                if (
+                    shared is None
+                    or shared.status != ContinuityStatus.VERIFIED
+                    or shared.valid_tip != snapshot.revision
+                ):
+                    return replace(
+                        result,
+                        publication=PublicationOutcome.PENDING,
+                        reason="recovery-publication-pending",
+                    )
+            view = _read_view(installation, checked, snapshot, authority.origin.story)
+            if installation.store.planning_remote is not None:
+                result = replace(result, publication=PublicationOutcome.VERIFIED)
+            attempt = current_attempt(view.state)
+            if attempt is None:
+                raise _refused("recovery-open-authority-mismatch")
+            if attempt.recovery_bound and attempt.closed:
+                return _delivered_result(installation, view, attempt, authority, result)
+            if attempt.recovery != authority:
+                raise _refused("recovery-open-authority-mismatch")
+            if not attempt.recovery_bound:
+                opened = _read_open(installation, view)
+                return replace(
+                    result, status="awaiting-holder", original=opened.checkpoint
+                )
+            return _current_result(installation, view, attempt, authority, result)
+        except (RecoveryHold, RecoveryCloseoutHold) as error:
+            return replace(result, reason=error.code)
+        except (OSError, GitCommandError, KeyError, ValueError):
+            return replace(result, reason="proof-unavailable")
+
+
+def _delivered_result(installation, view, attempt, authority, result):
+    from aitm_core.delivery.recovery import (
+        RecoveryCloseoutHold,
+        read_recovery_closeouts,
+    )
+    from aitm_core.recovery_terminal import _regular
+    from aitm_core.reviews.recovery import RecoveryReviewSubject
+    from aitm_core.signoff import CloseReceipt, _close_path
+
+    if attempt.recovery_generations.get(attempt.generation) != authority:
+        raise _refused("recovery-open-authority-mismatch")
+    origin = authority.origin
+    events = _events(view.raw)
+    opens = [
+        event
+        for event in events
+        if event.type == "core.attempt.reopened"
+        and event.data.get("authority", {}).get("authority_id")
+        == authority.authority_id
+    ]
+    holders = [
+        event
+        for event in events
+        if event.type == "core.session.started"
+        and event.data.get("authority_id") == authority.authority_id
+        and event.data.get("generation") == attempt.generation
+    ]
+    if len(opens) != 1 or len(holders) != 1:
+        raise RecoveryHold(
+            "proof-conflict" if opens and holders else "proof-unavailable"
+        )
+    (opener,), (holder,) = opens, holders
+    started = EvidenceSessionStarted.model_validate_json(dumps(holder.data))
+    receipt = CloseReceipt.model_validate_json(
+        _regular(
+            installation.repository,
+            view.snapshot.tree,
+            _close_path(origin.story, origin.close_operation),
+        )
+    )
+    if receipt.recovery_work is None or started.consumption is None:
+        raise RecoveryHold("proof-unavailable")
+    subject = RecoveryReviewSubject(
+        origin.story,
+        authority.authority_id,
+        origin.closure_event,
+        opener.id,
+        holder.id,
+        started.generation,
+        started.binding,
+        receipt.recovery_work,
+    )
+    history = read_recovery_closeouts(
+        installation,
+        snapshot=view.snapshot,
+        state=view.state,
+        subject=subject,
+        before_sequence=view.state.next_sequence,
+    )
+    if isinstance(history, RecoveryCloseoutHold):
+        raise history
+    if history.delivered is None:
+        raise RecoveryHold("proof-conflict")
+    return replace(
+        result,
+        status="delivered",
+        original=history.original,
+        mode=started.consumption.mode,
+        delivery=history.delivered.delivery,
+        delivered=history.delivered,
+    )
+
+
+def _current_result(installation, view, attempt, authority, result):
+    from aitm_core.delivery.recovery import (
+        RecoveryCloseoutHold,
+        _facts,
+        inspect_recovery_close_evidence,
+        load_recovery_view,
+    )
+    from aitm_core.models.binding import StoryRef
+    from aitm_core.recovery_binding import read_evidence_holder
+    from aitm_core.reviews.activation import ReviewAuthority
+    from aitm_core.verification.recovery import (
+        RecoveryEffectHold,
+        qualify_current_recovery_effectiveness,
+    )
+
+    workspace = Workspace(installation)
+    scope = StoryRef(story=authority.origin.story)
+    binding = workspace.lookup(scope)
+    if binding is None:
+        raise _refused("recovery-private-holder-mismatch")
+    holder = read_evidence_holder(
+        installation,
+        checked=view.checked,
+        snapshot=view.snapshot,
+        state=view.state,
+        binding=binding,
+        capability="proof-reconciliation",
+    )
+    if isinstance(holder, RecoveryHold):
+        raise holder
+    result = replace(
+        result,
+        original=holder.opened.checkpoint,
+        mode=holder.mode,
+        holder=holder.started,
+    )
+    if attempt.clock_mode == "active":
+        effect = qualify_current_recovery_effectiveness(
+            installation,
+            checked=view.checked,
+            snapshot=view.snapshot,
+            state=view.state,
+            binding=binding,
+        )
+        if isinstance(effect, RecoveryEffectHold):
+            return _waiting_result(result, effect.code)
+        return replace(result, status="effectiveness-proved", effect=effect.effect)
+    try:
+        current = load_recovery_view(
+            ReviewAuthority(
+                workspace,
+                scope.story,
+                binding.identity,
+                binding.generation,
+                binding.session,
+            ),
+            binding,
+            "delivery-observation",
+            checked=view.checked,
+            snapshot=view.snapshot,
+        )
+        if not _facts(view.state, binding.attempt):
+            return replace(result, status="review-proved", review=current.recovery)
+        delivery = inspect_recovery_close_evidence(current)
+        return replace(
+            result,
+            status="delivery-observed",
+            review=current.recovery,
+            delivery=delivery.proof,
+        )
+    except RecoveryCloseoutHold as error:
+        return _waiting_result(result, error.code)
+
+
+def _waiting_result(result, reason):
+    if reason == "proof-unavailable":
+        return replace(result, status="awaiting-proof", reason=reason)
+    return replace(result, reason=reason, holder=None)
