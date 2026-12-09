@@ -1,0 +1,7 @@
+# #55 C48 candidate history
+
+The first implementation head `b9e8f9bd9695f3aeff780fb55d747c0d45d08469` was held. Hosted Core found a forged-history fixture that depended on ambient Git authorship, and file checks rejected a Git call outside the existing object adapter. The draft remained in Dev. Both issues were corrected and reproduced with isolated Git configuration. [First Core run](https://github.com/kburson/aitm/actions/runs/48204549915) · [First general CI run](https://github.com/kburson/aitm/actions/runs/48204549860).
+
+Subsequent local review covered exact tree structure, historical review bindings, chronology, configured code authority, remote replay, authored views, and source digest validation. Corrections included a real extra-subtree negative, exact submitted-turn timing negatives, a clone whose local trunk lags its admitted code pin, recovery past an independently advanced code and planning branch, and genuine and forged historical graduation digests. The narrow local reviewers confirmed their prior findings were resolved before the authoritative exact-head review.
+
+The admitted head `404c76018efcf2cf637785225bd3e533c48bd49c` passed 3,285 local Core unit and C46–C48 integration cases with ambient Git configuration disabled. Hosted and trusted evidence identify the candidate and synthetic merge separately. Legacy claim evidence without independently proved source or timing stays unresolved.
