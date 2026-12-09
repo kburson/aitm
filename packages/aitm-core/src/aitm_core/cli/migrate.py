@@ -30,7 +30,10 @@ def describe_migration(
     }
     if declaration is not None and declaration.input_tip != inventory.input_tip:
         raise ValueError("migration declaration does not bind the exact input tip")
-    if declaration and build_context and builder and not mapped.blockers:
+    cutover_blocked = any(
+        item.affected_operation == "cutover" for item in mapped.blockers
+    )
+    if declaration and build_context and builder and not cutover_blocked:
         preview = builder.preview(inventory, declaration, build_context)
         predicted = {
             "status": "available",
@@ -39,6 +42,7 @@ def describe_migration(
         }
     return {
         "input_tip": inventory.input_tip,
+        "legacy_root": inventory.legacy_root,
         "input_tree": inventory.input_tree,
         "inventory": {
             "files": [file.model_dump(mode="json") for file in inventory.files],
@@ -50,6 +54,8 @@ def describe_migration(
             "story_count": len(mapped.stories),
             "event_count": len(mapped.events),
             "reciprocal_dependencies": len(mapped.dependencies),
+            "reciprocal_parentage": len(mapped.parentage),
+            "resolved_plan_entry_aliases": len(mapped.issuance_aliases),
             "kind_backfills": sum(
                 getattr(story.kind, "basis", None) == "header-backfill"
                 for story in mapped.stories

@@ -29,6 +29,8 @@ _OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 
 class LegacyReader(Protocol):
     def resolve_commit_ref(self, ref: str) -> str: ...
+    def history_with_parents(self, revision: str) -> list[list[str]]: ...
+    def is_shallow(self) -> bool: ...
     def commit_tree_oid(self, commit: str) -> str: ...
     def read_tree_entries(self, tree: str) -> bytes: ...
     def read_blobs(
@@ -71,6 +73,19 @@ def inventory_v0(tip: str, *, reader: LegacyReader | None = None) -> MigrationIn
     )
     if source.resolve_commit_ref(tip) != tip:
         raise ValueError("legacy inventory input is not an exact commit")
+    history = source.history_with_parents(tip)
+    if (
+        source.is_shallow()
+        or not history
+        or len(history[0]) != 1
+        or not history[-1]
+        or history[-1][0] != tip
+        or any(
+            len(row) != 2 or row[1] != previous[0]
+            for previous, row in zip(history, history[1:], strict=False)
+        )
+    ):
+        raise ValueError("legacy inventory requires a complete linear history")
     tree = source.commit_tree_oid(tip)
     files: dict[str, str] = {}
     story_files: dict[str, tuple[int, str]] = {}
@@ -154,6 +169,7 @@ def inventory_v0(tip: str, *, reader: LegacyReader | None = None) -> MigrationIn
 
     return MigrationInventory(
         input_tip=tip,
+        legacy_root=history[0][0],
         input_tree=tree,
         files=tuple(
             LegacyFile(path=path, blob=oid, raw_digest=hashes.get(path))

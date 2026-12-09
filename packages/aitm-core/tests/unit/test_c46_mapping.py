@@ -29,6 +29,13 @@ class MemoryReader:
         assert ref == TIP
         return ref
 
+    def history_with_parents(self, revision):
+        assert revision == TIP
+        return [[TIP]]
+
+    def is_shallow(self):
+        return False
+
     def commit_tree_oid(self, commit):
         assert commit == TIP
         return TREE
@@ -260,3 +267,109 @@ def test_reciprocal_header_fills_absent_fact_and_cannot_replace_removal():
 
     assert not conflict.dependencies
     assert {row.code for row in conflict.blockers} == {"conflicting-dependency"}
+
+
+def test_legacy_state_replays_append_order_when_observed_timestamp_goes_backwards():
+    source = ".aitm/stories/000/1/"
+    first = record(1, "core.state.entered", {"state": "backlog"}, actor=ACTOR)
+    backfill = record(
+        1,
+        "core.state.entered",
+        {"state": "refine"},
+        actor=ACTOR,
+        ts="2026-01-01T00:00:00.1234559Z",
+    )
+    mapped = map_v0(
+        inventory(
+            {
+                source + "story.md": header(1, "epic"),
+                source + "events.jsonl": records(first, backfill),
+            }
+        )
+    )
+    assert [row.data["state"] for row in mapped.events] == ["backlog", "refine"]
+    assert mapped.events[1].occurred_at == "2026-01-01T00:00:00.1234559Z"
+    assert mapped.stories[0].state == "refine"
+
+
+def test_reciprocal_parentage_and_plan_entry_keep_source_provenance():
+    root = ".aitm/stories/000/"
+    issue_data = {
+        "origin_kind": "accepted-parent-decomposition",
+        "plan_key": "C46",
+        "from": ".aitm/stories/000/1/plan/example.md",
+        "section_sha256": DIGEST,
+        "issue": "https://example.invalid/issues/53",
+    }
+    mapped = map_v0(
+        inventory(
+            {
+                root + "1/story.md": header(1, "epic"),
+                issue_data["from"]: b"pinned plan",
+                root + "1/events.jsonl": records(
+                    record(1, "core.link.child-added", {"child": 53}, actor=ACTOR),
+                ),
+                root + "53/story.md": header(53, "story"),
+                root + "53/events.jsonl": records(
+                    record(53, "core.story.graduated", issue_data, actor=ACTOR),
+                    record(53, "core.link.parent-set", {"parent": 1}, actor=ACTOR),
+                ),
+            }
+        )
+    )
+
+    assert not mapped.blockers
+    (pair,) = mapped.parentage
+    assert (pair.child, pair.parent) == (53, 1)
+    assert pair.child_fact.path == root + "53/events.jsonl"
+    assert pair.parent_fact.path == root + "1/events.jsonl"
+    graduation = next(
+        row for row in mapped.events if row.event_type == "core.story.graduated"
+    )
+    assert graduation.data == {**issue_data, "source_kind": "plan-entry"}
+
+
+def test_plan_entry_alias_requires_a_unique_pinned_source_and_identity():
+    source = ".aitm/stories/000/1/plan/example.md"
+    graduation = {
+        "origin_kind": "accepted-parent-decomposition",
+        "plan_key": "C46",
+        "from": source,
+    }
+    files = {
+        source: b"pinned plan",
+        ".aitm/stories/000/53/story.md": header(53, "story"),
+        ".aitm/stories/000/53/events.jsonl": records(
+            record(53, "core.story.graduated", graduation, actor=ACTOR)
+        ),
+    }
+
+    unique = map_v0(inventory(files))
+
+    (alias,) = unique.issuance_aliases
+    assert (alias.plan_story, alias.plan_key, alias.story) == (1, "C46", 53)
+    assert alias.source_path == source
+    assert alias.source_blob == "4" * 40
+
+    files[".aitm/stories/000/54/story.md"] = header(54, "story")
+    files[".aitm/stories/000/54/events.jsonl"] = records(
+        record(54, "core.story.graduated", graduation, actor=ACTOR)
+    )
+    ambiguous = map_v0(inventory(files))
+
+    assert not ambiguous.issuance_aliases
+    assert "ambiguous-plan-entry-alias" in {item.code for item in ambiguous.blockers}
+
+    del files[source]
+    missing = map_v0(inventory(files))
+    assert not missing.issuance_aliases
+    assert "unresolved-plan-entry-source" in {item.code for item in missing.blockers}
+
+
+def test_inventory_refuses_missing_or_nonlinear_legacy_history():
+    class MergeHistory(MemoryReader):
+        def history_with_parents(self, revision):
+            return [["6" * 40], [TIP, "6" * 40, "7" * 40]]
+
+    with pytest.raises(ValueError, match="linear history"):
+        inventory_v0(TIP, reader=MergeHistory({}))

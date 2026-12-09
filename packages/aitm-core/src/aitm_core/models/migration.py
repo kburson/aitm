@@ -52,6 +52,7 @@ class LegacyShape(LifecycleFact):
 
 class MigrationBlocker(LifecycleFact):
     code: str
+    affected_operation: Literal["cutover", "issuance"] = "cutover"
     path: RepositoryPath
     line: Positive | None = None
     story: Positive | None = None
@@ -59,6 +60,7 @@ class MigrationBlocker(LifecycleFact):
 
 class MigrationInventory(LifecycleFact):
     input_tip: Commit
+    legacy_root: Commit
     input_tree: Commit
     files: tuple[LegacyFile, ...]
     headers: tuple[LegacyHeader, ...]
@@ -96,10 +98,28 @@ class MappedLegacyDependency(LifecycleFact):
     reverse: LegacyOccurrence
 
 
+class MappedLegacyParentage(LifecycleFact):
+    child: Positive
+    parent: Positive
+    child_fact: LegacyOccurrence
+    parent_fact: LegacyOccurrence
+
+
+class MappedLegacyIssuanceAlias(LifecycleFact):
+    plan_story: Positive
+    plan_key: Text
+    story: Positive
+    source_path: RepositoryPath
+    source_blob: Commit
+    origin: LegacyOccurrence
+
+
 class MappedRecords(LifecycleFact):
     stories: tuple[MappedLegacyStory, ...]
     events: tuple[MappedLegacyEvent, ...]
     dependencies: tuple[MappedLegacyDependency, ...]
+    parentage: tuple[MappedLegacyParentage, ...]
+    issuance_aliases: tuple[MappedLegacyIssuanceAlias, ...]
     opaque: tuple[MappedLegacyEvent, ...]
     blockers: tuple[MigrationBlocker, ...]
 

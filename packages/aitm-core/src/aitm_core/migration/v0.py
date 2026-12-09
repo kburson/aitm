@@ -1,5 +1,6 @@
 """Map legacy v0 occurrences without claiming v1 domain or runtime authority."""
 
+import re
 from collections import defaultdict
 from collections.abc import Iterable
 from datetime import datetime
@@ -18,6 +19,8 @@ from aitm_core.models.migration import (
     LegacyRecord,
     MappedLegacyDependency,
     MappedLegacyEvent,
+    MappedLegacyIssuanceAlias,
+    MappedLegacyParentage,
     MappedLegacyStory,
     MappedRecords,
     MigrationBlocker,
@@ -140,7 +143,13 @@ def _normalize(record: LegacyRecord) -> MappedLegacyEvent:
         raw_origin = _text(data.get("origin_kind"))
         plan_key = _text(data.get("plan_key"))
         if (
-            raw_origin in {"parent-plan", "plan-entry", "parent-plan-decomposition"}
+            raw_origin
+            in {
+                "accepted-parent-decomposition",
+                "parent-plan",
+                "plan-entry",
+                "parent-plan-decomposition",
+            }
             and plan_key
         ):
             data = {**data, "source_kind": "plan-entry", "plan_key": plan_key}
@@ -289,6 +298,150 @@ def _mark_cycles(
             )
 
 
+_PARENT_ROWS = {
+    "core.link.parent-set",
+    "core.link.parent-recorded",
+    "core.link.parentage-reconciled",
+}
+_CHILD_ROWS = {
+    "core.link.child-added": (("child", True), ("children", True)),
+    "core.link.child-removed": (("child", False),),
+    "core.link.dependency-reconciled": (
+        ("added_children", True),
+        ("children_added", True),
+    ),
+    "core.link.parentage-reconciled": (
+        ("added_children", True),
+        ("removed_children", False),
+    ),
+}
+
+
+def _parentage(
+    events: Iterable[MappedLegacyEvent],
+    headers: Iterable[LegacyHeader],
+    blockers: list[MigrationBlocker],
+) -> tuple[MappedLegacyParentage, ...]:
+    declared: dict[int, tuple[int | None, LegacyOccurrence]] = {}
+    memberships: dict[tuple[int, int], tuple[bool, LegacyOccurrence]] = {}
+    for event in events:
+        story = event.story
+        if story is None:
+            continue
+        if event.event_type in _PARENT_ROWS:
+            parent_field = next(
+                (key for key in ("parent", "new_parent") if key in event.data), None
+            )
+            if parent_field is not None:
+                value = event.data[parent_field]
+                parent = _id(value)
+                if (value is None or parent is not None) and parent != story:
+                    declared[story] = (parent, event.origin)
+                else:
+                    blockers.append(_event_blocker(event, "invalid-parentage"))
+        for field, added in _CHILD_ROWS.get(event.event_type, ()):
+            if field not in event.data:
+                continue
+            value = event.data[field]
+            children = value if isinstance(value, list) else [value]
+            for raw_child in children:
+                child = _id(raw_child)
+                if child is None or child == story:
+                    blockers.append(_event_blocker(event, "invalid-parentage"))
+                else:
+                    memberships[(child, story)] = (added, event.origin)
+
+    for header in headers:
+        origin = LegacyOccurrence(
+            path=header.path, line=1, raw_digest=header.raw_digest
+        )
+        parent = _id(header.fields.get("parent"))
+        if parent == header.story:
+            blockers.append(
+                MigrationBlocker(
+                    code="invalid-parentage", path=header.path, story=header.story
+                )
+            )
+        elif "parent" in header.fields and (
+            parent is not None or header.fields["parent"] is None
+        ):
+            declared.setdefault(header.story, (parent, origin))
+        children = header.fields.get("children")
+        if isinstance(children, list):
+            for raw_child in children:
+                child = _id(raw_child)
+                if child is None or child == header.story:
+                    blockers.append(
+                        MigrationBlocker(
+                            code="invalid-parentage",
+                            path=header.path,
+                            story=header.story,
+                        )
+                    )
+                else:
+                    memberships.setdefault((child, header.story), (True, origin))
+
+    paired = []
+    for (child, parent), (active, origin) in sorted(memberships.items()):
+        if not active:
+            continue
+        claim = declared.get(child)
+        if claim is None or claim[0] != parent:
+            blockers.append(
+                MigrationBlocker(
+                    code="unpaired-parentage"
+                    if claim is None
+                    else "conflicting-parentage",
+                    path=origin.path,
+                    line=origin.line,
+                    story=child,
+                )
+            )
+            continue
+        paired.append(
+            MappedLegacyParentage(
+                child=child, parent=parent, child_fact=claim[1], parent_fact=origin
+            )
+        )
+
+    for child, (parent, origin) in sorted(declared.items()):
+        if (
+            parent is not None
+            and not memberships.get((child, parent), (False, origin))[0]
+        ):
+            blockers.append(
+                MigrationBlocker(
+                    code="unpaired-parentage"
+                    if (child, parent) not in memberships
+                    else "conflicting-parentage",
+                    path=origin.path,
+                    line=origin.line,
+                    story=child,
+                )
+            )
+
+    parent_of = {edge.child: edge.parent for edge in paired}
+    visited = set()
+    for edge in paired:
+        path = set()
+        current = edge.child
+        while current in parent_of and current not in visited and current not in path:
+            path.add(current)
+            current = parent_of[current]
+        if current in path:
+            origin = declared[current][1]
+            blockers.append(
+                MigrationBlocker(
+                    code="cyclic-parentage",
+                    path=origin.path,
+                    line=origin.line,
+                    story=current,
+                )
+            )
+        visited.update(path)
+    return tuple(paired)
+
+
 def _kind_history(
     header: LegacyHeader, events: list[MappedLegacyEvent]
 ) -> tuple[KindMapping, StoryKind | None]:
@@ -383,21 +536,72 @@ def _map_story(
     )
 
 
-def _check_issuance(
-    events: Iterable[MappedLegacyEvent], blockers: list[MigrationBlocker]
-) -> None:
-    claimed: dict[str, MappedLegacyEvent] = {}
+_PLAN_PATH = re.compile(r"^\.aitm/stories/[0-9]{3,}/([1-9][0-9]*)/plan/[^\r\n]+\.md$")
+
+
+def _issuance_blocker(event: MappedLegacyEvent, code: str) -> MigrationBlocker:
+    return _event_blocker(event, code).model_copy(
+        update={"affected_operation": "issuance"}
+    )
+
+
+def _issuance_aliases(
+    events: Iterable[MappedLegacyEvent],
+    inventory: MigrationInventory,
+    blockers: list[MigrationBlocker],
+) -> tuple[MappedLegacyIssuanceAlias, ...]:
+    claims: dict[str, MappedLegacyEvent] = {}
+    candidates: dict[
+        tuple[int, str], dict[tuple[int, str], MappedLegacyIssuanceAlias]
+    ] = defaultdict(dict)
+    blobs = {file.path: file.blob for file in inventory.files}
     for event in events:
-        if event.event_type != "core.story.graduated":
+        if event.event_type != "core.story.graduated" or event.story is None:
             continue
         alias = _text(
             event.data.get("idempotency_key", event.data.get("issuance_alias"))
         )
-        if alias is None:
+        if alias is not None:
+            prior = claims.setdefault(alias, event)
+            if prior.story != event.story:
+                blockers.append(_issuance_blocker(event, "ambiguous-issuance-alias"))
+
+        if event.data.get("source_kind") != "plan-entry":
             continue
-        prior = claimed.setdefault(alias, event)
-        if prior.story != event.story:
-            blockers.append(_event_blocker(event, "ambiguous-issuance-alias"))
+        path = _text(event.data.get("from"))
+        key = _text(event.data.get("plan_key"))
+        owner = _PLAN_PATH.fullmatch(path) if path else None
+        blob = blobs.get(path) if path else None
+        if owner is None or blob is None or key is None or path is None:
+            blockers.append(_issuance_blocker(event, "unresolved-plan-entry-source"))
+            continue
+        plan_story = int(owner[1])
+        mapped = MappedLegacyIssuanceAlias(
+            plan_story=plan_story,
+            plan_key=key,
+            story=event.story,
+            source_path=path,
+            source_blob=blob,
+            origin=event.origin,
+        )
+        candidates[(plan_story, key)][(event.story, blob)] = mapped
+
+    resolved = []
+    for matches in candidates.values():
+        if len(matches) == 1:
+            resolved.append(next(iter(matches.values())))
+            continue
+        for match in matches.values():
+            blockers.append(
+                MigrationBlocker(
+                    code="ambiguous-plan-entry-alias",
+                    affected_operation="issuance",
+                    path=match.origin.path,
+                    line=match.origin.line,
+                    story=match.story,
+                )
+            )
+    return tuple(resolved)
 
 
 def map_v0(inventory: MigrationInventory) -> MappedRecords:
@@ -431,15 +635,9 @@ def map_v0(inventory: MigrationInventory) -> MappedRecords:
             continue
         known.append(event)
 
-    def occurrence(event: MappedLegacyEvent):
-        return (
-            datetime.fromisoformat(event.occurred_at),
-            event.origin.path,
-            event.origin.line,
-        )
-
-    known.sort(key=occurrence)
-    opaque.sort(key=occurrence)
+    # The original order is meaningful even when a legacy record is backdated.
+    known.sort(key=lambda event: (event.origin.path, event.origin.line))
+    opaque.sort(key=lambda event: (event.origin.path, event.origin.line))
     for event in known:
         if event.story is not None:
             by_story[event.story].append(event)
@@ -465,11 +663,14 @@ def map_v0(inventory: MigrationInventory) -> MappedRecords:
         if _id(header.fields.get("id")) == story:
             selected_headers.append(header)
     dependencies = _links(known, selected_headers, blockers)
-    _check_issuance(known, blockers)
+    parentage = _parentage(known, selected_headers, blockers)
+    issuance_aliases = _issuance_aliases(known, inventory, blockers)
     return MappedRecords(
         stories=tuple(stories),
         events=tuple(known),
         dependencies=dependencies,
+        parentage=parentage,
+        issuance_aliases=issuance_aliases,
         opaque=tuple(opaque),
         blockers=tuple(blockers),
     )
