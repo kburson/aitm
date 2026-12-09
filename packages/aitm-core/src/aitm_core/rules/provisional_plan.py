@@ -391,7 +391,11 @@ class ProvisionalPlanIntake:
             ):
                 return False
         return all(
-            reads.get(path, "") is None and expected.get(path) == raw
+            path in expected
+            and raw is not None
+            and expected[path] == raw
+            and path in reads
+            and reads[path] is None
             for path, raw in writes.items()
             if path != self.path
         ) and all(

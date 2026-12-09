@@ -19,6 +19,7 @@ from aitm_core.store.fetch import Freshness
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.sync import _operation
 from aitm_core.store.workspace import BindingConflict
+from tests.unit.test_c26_acceptance import policy as policy
 from tests.unit.test_c28_transitions import NOW
 from tests.unit.test_c28_transitions import context as context
 
@@ -389,7 +390,8 @@ def c26_plan(intake):
 
 
 @pytest.mark.parametrize(
-    "case", ("exact", "forged-capsule", "extra-blob", "wrong-actor")
+    "case",
+    ("exact", "forged-capsule", "extra-blob", "auxiliary-deletion", "wrong-actor"),
 )
 def test_c26_import_admits_the_exact_validated_capsule(intake, c26_plan, case):
     from aitm_core.models.events import validate_envelope
@@ -406,7 +408,7 @@ def test_c26_import_admits_the_exact_validated_capsule(intake, c26_plan, case):
         op = op.model_copy(
             update={"change": op.change.model_copy(update={"writes": writes})}
         )
-    elif case == "extra-blob":
+    elif case in {"extra-blob", "auxiliary-deletion"}:
         path = c26_plan.manifest.replace("review-manifest.md", "unrecognized.txt")
         op = op.model_copy(
             update={
@@ -417,7 +419,12 @@ def test_c26_import_admits_the_exact_validated_capsule(intake, c26_plan, case):
                     ),
                     writes=(
                         *op.change.writes,
-                        BlobWrite(path=path, content=b"arbitrary"),
+                        BlobWrite(
+                            path=path,
+                            content=None
+                            if case == "auxiliary-deletion"
+                            else b"arbitrary",
+                        ),
                     ),
                     events=op.change.events,
                 )
@@ -758,3 +765,70 @@ def test_cas_read_conflict_precedes_any_provisional_write_grant(intake):
     assert result.outcome == LocalOutcome.CONFLICT
     assert result.reason == "read-set-changed"
     assert intake.graph.logs[JOURNAL] == intake.raw
+
+
+def test_known_empty_activity_stays_on_the_existing_c31_path(intake, monkeypatch):
+    def unexpected_scope(*args):
+        pytest.fail(
+            "Known activity observations must never ask for a provisional exception."
+        )
+
+    monkeypatch.setattr(
+        provisional_plan.ProvisionalPlanIntake, "permits", unexpected_scope
+    )
+    op = intake.operation()
+    proof = provisional_plan.ProvisionalPlanIntake(
+        intake.workspace, intake.checked, intake.snapshot, op.owner, op, PLAN
+    )
+    result = preflight_attempt(
+        OperationContext(op, intake.snapshot, (intake.attempt,)),
+        intake.graph,
+        (),
+        datetime.fromisoformat(NOW),
+        "advisory",
+        provisional_plan=proof,
+    )
+    assert result.preflight.outcome == PreflightOutcome.PASSED
+    assert result.preflight.reason is None and result.cause is None
+
+
+@pytest.mark.parametrize(
+    ("case", "outcome", "reason"),
+    (
+        ("stale-review", LocalOutcome.REFUSED, "missing review levels for"),
+        ("authored-moved", LocalOutcome.CONFLICT, "authored document changed"),
+    ),
+)
+def test_provisional_plan_acceptance_keeps_existing_c26_holds(
+    intake, c26_plan, policy, case, outcome, reason
+):
+    from aitm_core.reviews.acceptance import (
+        DocumentInput,
+        ReviewRecord,
+        accept_document,
+    )
+
+    changed = CONTENT + b"\nA later authored change.\n"
+    if case == "authored-moved":
+        intake.content[PLAN] = changed
+
+    def unexpected_publish(*args):
+        pytest.fail(
+            "A C26 refusal or conflict cannot reach the provisional C31 permission."
+        )
+
+    proof = c26_plan.proof
+    context = replace(proof.request.context, publish=unexpected_publish)
+    result = accept_document(
+        "plan",
+        (ReviewRecord(c26_plan.record_id, proof.bundle),),
+        DocumentInput(1, PLAN, "plan", changed if case == "stale-review" else CONTENT),
+        policy,
+        context=context,
+        proof_paths=(),
+    )
+    assert result.command.local == outcome
+    assert reason in result.reason
+    assert result.snapshot == intake.snapshot
+    assert intake.content[JOURNAL] == intake.raw
+    assert current_attempt(intake.graph.states[1]) == intake.attempt
