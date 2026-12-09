@@ -197,6 +197,7 @@ def _read_artifacts(installation, execution, *, story, policy, command):
     from re import fullmatch
 
     from aitm_core.setup.journal import state_directory
+    from aitm_core.store.gate import _state_record_bytes
     from aitm_core.store.workspace import read_stable_workspace
     from aitm_core.verification.deliverable_receipts import _launch_matches
     from aitm_core.verification.receipts import (
@@ -214,7 +215,9 @@ def _read_artifacts(installation, execution, *, story, policy, command):
     }
     receipt = VerificationReceipt.model_validate_json(content["receipt.json"])
     if (
-        qualified_capture_bytes(
+        content["receipt.json"]
+        != _state_record_bytes(receipt.model_dump(mode="json", by_alias=True))
+        or qualified_capture_bytes(
             receipt, content["manifest.json"], execution, story=story, policy=policy
         )
         is None
@@ -787,6 +790,7 @@ def _read_effect(installation, snapshot, state, subject, cutoff):
     )
     from aitm_core.recovery import _authenticate_operation, _origin
     from aitm_core.recovery_terminal import _regular
+    from aitm_core.verification.capture import _tracked, _tracked_files
 
     repo, store, pin = installation.repository, installation.store, subject.work_pin
     path = story_event_path(subject.story)
@@ -958,6 +962,17 @@ def _read_effect(installation, snapshot, state, subject, cutoff):
         )
     ):
         raise ValueError("The exact recovery run scope or baseline command differs.")
+    tracked = _tracked(installation, pin.work)
+    involved = tuple(
+        sorted(
+            (item for item, _ in _tracked_files(installation, pin.work, tracked)),
+            key=lambda item: item.path,
+        )
+    )
+    if manifest.entries != involved:
+        raise ValueError(
+            "The recovery manifest does not name the original tracked bytes."
+        )
     candidate_policy = _original_policy(
         installation, pin.model_copy(update={"policy_snapshot": manifest.policy})
     )
@@ -991,6 +1006,8 @@ def read_recovery_effectiveness(
     from aitm_core.recovery_terminal import _CheckpointUnavailable
     from aitm_core.store.objects import GitCommandError
 
+    if type(before_sequence) is not int or before_sequence < 1:
+        return RecoveryEffectHold("proof-conflict")
     try:
         return _read_effect(installation, snapshot, state, subject, before_sequence)
     except RecoveryHold as error:

@@ -227,3 +227,219 @@ def test_spent_run_does_not_reopen_the_executor_on_retry(phase):
     assert recovery_launch_spent(
         current, NS(executions={current.execution_id: (before, latest)})
     )
+
+
+@pytest.mark.parametrize(
+    ("purpose", "shared", "offline", "fresh", "prepared", "outcome"),
+    [
+        ("evidence", False, True, True, True, "completed"),
+        ("evidence", False, True, True, False, "unavailable"),
+        ("evidence", True, True, True, True, "unavailable"),
+        ("evidence", True, False, False, True, "unavailable"),
+        ("evidence", True, False, True, True, "completed"),
+        ("implementation", True, False, True, True, "completed"),
+    ],
+)
+def test_installed_prepare_only_refreshes_online_shared_recovery(
+    monkeypatch,
+    purpose,
+    shared,
+    offline,
+    fresh,
+    prepared,
+    outcome,
+):
+    from contextlib import nullcontext
+    from types import SimpleNamespace as NS
+
+    from aitm_core.cli import test_prepare
+    from aitm_core.models.attempts import BindingPurpose
+    from aitm_core.models.common import LocalOutcome
+
+    install = NS(store=NS(planning_remote="fixture" if shared else None))
+    binding = NS(purpose=BindingPurpose(purpose))
+    capture = NS(directory="sealed")
+    cached = NS(outcome=LocalOutcome.COMPLETED, policy="cached")
+    current = NS(
+        outcome=LocalOutcome.COMPLETED if fresh else LocalOutcome.UNAVAILABLE,
+        policy="fresh" if fresh else None,
+    )
+    holder = NS(lock=nullcontext, require=lambda *_: binding)
+    calls = []
+
+    def policy(anchor, *, cached=False):
+        assert anchor is install
+        calls.append(("inspect", cached))
+        return initial if cached else current
+
+    initial = cached
+
+    def capture_exact(anchor, lease, policy, **options):
+        assert (anchor, lease) == (install, binding)
+        calls.append(("capture", policy, options.get("checked")))
+        return capture
+
+    def provision(anchor, lease, policy, pinned_inputs, *, offline):
+        assert (anchor, lease, pinned_inputs) == (install, binding, capture)
+        calls.append(("provision", policy, offline))
+        ready = NS(
+            directory="/exact/environment",
+            receipt=NS(identity=NS(digest="environment"), inventory_digest="inventory"),
+        )
+        return NS(
+            status="ready" if prepared else "missing",
+            prepared=ready if prepared else None,
+            reason="cold installer cache",
+        )
+
+    monkeypatch.setattr(test_prepare, "Repository", lambda *_: object())
+    monkeypatch.setattr(test_prepare, "_active_installation", lambda _: (install, None))
+    monkeypatch.setattr(test_prepare, "Workspace", lambda _: holder)
+    monkeypatch.setattr(test_prepare, "preflight_policy", policy)
+    monkeypatch.setattr(test_prepare, "capture_inputs", capture_exact)
+    monkeypatch.setattr(test_prepare, "provision", provision)
+    monkeypatch.setattr(
+        test_prepare, "_discard", lambda path: calls.append(("discard", path))
+    )
+    args = ("1", "--binding", "proof", "--generation", "3", "--session", "holder")
+    command = test_prepare.handle(
+        ("test", "prepare"), (*args, "--offline") if offline else args
+    )
+
+    assert command.local.value == outcome
+    needs_fresh = shared and purpose == "evidence"
+    assert calls[0] == ("inspect", True)
+    if needs_fresh and offline:
+        assert len(calls) == 1 and "fresh publication" in command.evidence[0]
+    elif needs_fresh and not fresh:
+        assert calls == [("inspect", True), ("inspect", False)]
+    else:
+        policy_name = "fresh" if needs_fresh else "cached"
+        authority = (
+            (current if needs_fresh else cached) if purpose == "evidence" else None
+        )
+        assert calls[-3:] == [
+            ("capture", policy_name, authority),
+            ("provision", policy_name, offline),
+            ("discard", "sealed"),
+        ]
+        if prepared:
+            assert '"environment": "/exact/environment"' in command.evidence[0]
+        else:
+            assert "cold installer cache" in command.evidence[0]
+
+
+def test_recovery_prepare_rejects_wrong_private_holder_before_provision(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace as NS
+
+    from aitm_core.cli import test_prepare
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.store.workspace import BindingConflict
+
+    def wrong(*_):
+        raise BindingConflict("foreign holder")
+
+    monkeypatch.setattr(test_prepare, "Repository", lambda *_: None)
+    monkeypatch.setattr(
+        test_prepare, "_active_installation", lambda _: (object(), None)
+    )
+    monkeypatch.setattr(
+        test_prepare, "Workspace", lambda _: NS(lock=nullcontext, require=wrong)
+    )
+    monkeypatch.setattr(
+        test_prepare,
+        "preflight_policy",
+        lambda *_, **__: NS(outcome=LocalOutcome.COMPLETED, policy=object()),
+    )
+    result = test_prepare.handle(
+        ("test", "prepare"),
+        ("1", "--binding", "foreign", "--generation", "3", "--session", "holder"),
+    )
+    assert result.local == LocalOutcome.REFUSED and result.evidence == (
+        "foreign holder",
+    )
+
+
+@pytest.mark.parametrize("mode", [b"100755", b"120000"])
+def test_recovery_capture_reads_exact_committed_blob_and_refuses_symlink(
+    monkeypatch, tmp_path, mode
+):
+    from contextlib import nullcontext
+    from types import SimpleNamespace as NS
+
+    from aitm_core.models.attempts import BindingPurpose
+    from aitm_core.models.binding import StoryRef
+    from aitm_core.models.verification import RecoveryCapture
+    from aitm_core.verification import capture
+
+    holder = NS(work_pin=NS(work=WORK))
+    recovery = RecoveryCapture(
+        authority="authority",
+        holder_event="holder",
+        work_ref="refs/heads/author",
+        plan_digest="4" * 64,
+    )
+    policy = NS(
+        config=NS(test=NS(inputs=())),
+        revision=BASE.commit,
+        tree=BASE.tree,
+        source=NS(digest="5" * 64),
+    )
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    (checkout / "checker").write_bytes(b"wrong checkout bytes")
+    repo_calls = []
+
+    def listed(pinned, *, full_tree):
+        assert pinned == WORK.tree and not full_tree
+        return mode + b" blob " + b"e" * 40 + b"\tchecker\0"
+
+    def read(pinned, names):
+        assert pinned == WORK.tree and names == ("checker",)
+        repo_calls.append(names)
+        return {"checker": b"exact committed bytes"}
+
+    repo = NS(tip=lambda: "planning", read_tree_entries=listed, read_blobs=read)
+    install = NS(repository=repo, store=NS(store_uuid="store"))
+    binding = NS(
+        purpose=BindingPurpose.EVIDENCE,
+        scope=StoryRef(story=1),
+        attempt="attempt",
+        identity="binding",
+        generation=3,
+        branch=None,
+        source=BASE,
+        worktree=str(checkout),
+    )
+    checked = NS(policy=policy)
+    monkeypatch.setattr(capture, "Workspace", lambda _: NS(lock=nullcontext))
+    monkeypatch.setattr(capture, "_outside_worktrees", lambda *_: None)
+    monkeypatch.setattr(capture, "require_recovery_holder", lambda *_: holder)
+    monkeypatch.setattr(capture, "capture_pin", lambda *_: recovery)
+    monkeypatch.setattr(capture, "recovery_material", lambda *_: (WORK, recovery))
+
+    with pytest.raises(
+        capture.CaptureUnavailable, match="requires exact published authority"
+    ):
+        capture.capture_inputs(install, binding, policy, parent=tmp_path)
+    if mode == b"120000":
+        with pytest.raises(capture.CaptureUnavailable, match="regular tracked"):
+            capture.capture_inputs(
+                install, binding, policy, parent=tmp_path, checked=checked
+            )
+        assert not repo_calls
+    else:
+        sealed = capture.capture_inputs(
+            install, binding, policy, parent=tmp_path, checked=checked
+        )
+        try:
+            assert (
+                sealed.source_directory / "checker"
+            ).read_bytes() == b"exact committed bytes"
+            assert (
+                sealed.manifest.source == WORK and sealed.manifest.entries[0].executable
+            )
+            assert sealed.manifest.recovery == recovery and repo_calls == [("checker",)]
+        finally:
+            capture._discard(sealed.directory)
