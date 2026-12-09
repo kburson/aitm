@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1100
 title: "[Core Recovery] Activate rerun or restore exact stopped review proof"
 kind: "story"
-state: "ready-for-plan"
+state: plan
 issue: "https://github.com/kburson/aitm/issues/1100"
 parent: 487
 children: []
 blocking: [57, 1101]
 blocked-by: [1099]
 created: "2026-12-09T12:14:04Z"
-updated: "2026-12-09T12:52:00Z"
+updated: "2026-12-09T15:19:29Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-completion.md"], "attachments": []}
 expansions: []
 trips: []
 ---
