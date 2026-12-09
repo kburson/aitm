@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 66
 title: "[Core C67] Complete installed CLI surface audit"
 kind: "story"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/66"
 parent: 487
 children: []
 blocking: [68, 69, 240, 488, 490, 491]
 blocked-by: [51, 56, 64, 65, 74, 76, 79, 80, 81, 82, 1114, 1113]
 created: "2026-11-09T08:04:10Z"
-updated: "2026-12-09T20:20:59Z"
+updated: "2026-12-09T22:42:46Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c67-complete-installed-cli-surface-audit"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c67-cli-surface.md"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C67", "parent": 487}
