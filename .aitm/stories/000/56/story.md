@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 56
 title: "[Core C51] Real review/migration and second-clone qualification"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1079"
 issue: "https://github.com/kburson/aitm/issues/56"
 parent: 486
 children: []
 blocking: [66, 68, 69, 228, 487, 491]
 blocked-by: [23, 55]
 created: "2026-11-09T08:03:24Z"
-updated: "2026-12-09T02:35:46Z"
+updated: "2026-12-09T02:50:26Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
