@@ -1,0 +1,41 @@
+{
+  "issue": 54,
+  "project": 24,
+  "observed_at": "2026-12-09T00:55:22Z",
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "47fc9ee4",
+          "name": "Dev"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "planning": "f4a1ec3ebe828a0c75fe9df717b14dbba714c699",
+  "tree": "a513e82dd8ddab64d588594277bad0a9fe03207e",
+  "reservation": {
+    "baseRefName": "codex/core-486-integration",
+    "baseRefOid": "40482ae89cb2bc01a4e356872cc70861b1cad909",
+    "headRefName": "codex/core-54-adoption-preparation",
+    "headRefOid": "e742dbab6d26b7838f83b32902b071c2b214929a",
+    "isDraft": true,
+    "number": 1076,
+    "state": "OPEN",
+    "url": "https://github.com/kburson/aitm/pull/1076"
+  }
+}
