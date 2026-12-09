@@ -1,0 +1,1015 @@
+{
+  "sha": "5bce479968ec544e21318579658e2c859ef2ef5d",
+  "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3",
+  "witnesses": {
+    "direct": {
+      "folder": "/private/tmp/aitm-487-delivery/1091-implementation/run-4a9vjx9u",
+      "transcript": "/private/tmp/aitm-487-delivery/1091-implementation/frozen-direct-5bce479968ec544e21318579658e2c859ef2ef5d.log",
+      "inputs": {
+        "commit": "5bce479968ec544e21318579658e2c859ef2ef5d",
+        "entrypoint": "/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/1091-handoff/review-close.toml",
+        "profile_sha256": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+        "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3"
+      },
+      "actual_git_merge": [
+        "git",
+        "merge",
+        "--no-ff",
+        "-m",
+        "Independently integrate the reviewed ordinary local candidate",
+        "b2b2a8893884fa7faf79aecee12973ad84707fb7"
+      ],
+      "observation": {
+        "v": 1,
+        "id": "3bb4646adaca4b2590649de798ffa0ec:delivery:1",
+        "ts": "2026-12-09T10:16:50.908633+00:00",
+        "type": "core.delivery.verified",
+        "story": 1,
+        "actor": {
+          "kind": "tool",
+          "harness": "aitm-cli",
+          "session": "fixture"
+        },
+        "operation_id": "3bb4646adaca4b2590649de798ffa0ec",
+        "sequence": 49,
+        "prior_log_digest": "fa3f8c33a5cd986f1c8449294f85c966b7947b461cbf98468960e995009f8c77",
+        "data": {
+          "attempt": "c49-local-default",
+          "generation": 2,
+          "source": {
+            "commit": "b2b2a8893884fa7faf79aecee12973ad84707fb7",
+            "tree": "3444695e2a0aaaf2a990019b87b334b7add663ad"
+          },
+          "deliverable_digest": null,
+          "target": "refs/heads/trunk",
+          "result_ref": "b639f7ecb0b7f4a0ba28f96636356f00ddb2bb25",
+          "result_digest": "ea0b09e72665172e3426dbf1a589dbe43473f776d224c94c9f0144a3413615f5",
+          "method": "merge",
+          "proof_refs": [
+            ".aitm/stories/000/1/evidence/verified-delivery/ea0b09e72665172e3426dbf1a589dbe43473f776d224c94c9f0144a3413615f5.json",
+            "git-reflog:refs/heads/trunk:70947289a04495ff7d51c9b2a3b398824e8174e1:b639f7ecb0b7f4a0ba28f96636356f00ddb2bb25"
+          ],
+          "receipt_digest": "ea0b09e72665172e3426dbf1a589dbe43473f776d224c94c9f0144a3413615f5"
+        },
+        "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd"
+      },
+      "premerge_outcome": "refused",
+      "postdelivery_rework_outcome": "refused",
+      "terminal": {
+        "close_receipt": {
+          "attempt": "c49-local-default",
+          "author": {
+            "harness": "aitm-cli",
+            "kind": "agent",
+            "on_behalf_of": null,
+            "session": "fixture"
+          },
+          "confidence": 4,
+          "delivery_digest": "ea0b09e72665172e3426dbf1a589dbe43473f776d224c94c9f0144a3413615f5",
+          "disposition": "delivered",
+          "expansion_origin": null,
+          "generation": 2,
+          "operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+          "pending_actions": [
+            {
+              "action_id": "core.backlog.project",
+              "attempt": "c49-local-default",
+              "origin_operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+              "owner": "core",
+              "owner_version": "1",
+              "target_version": 1,
+              "workflow": {
+                "capability": null,
+                "label": "Done",
+                "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            }
+          ],
+          "policy": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+          "proof_refs": [
+            "review-entry:a9300a00862d4e909564335b593cf210:guard:1",
+            "review-activation:77b076ead925403e9cbada3ff44391b2:activated:1",
+            "verification-receipt:339ebdac559cd27810fe618fbdaa2d3042f67d95fbe6e69f3930c1964eaebab5",
+            "delivery:3bb4646adaca4b2590649de798ffa0ec:delivery:1",
+            ".aitm/stories/000/1/evidence/verified-delivery/ea0b09e72665172e3426dbf1a589dbe43473f776d224c94c9f0144a3413615f5.json",
+            "local-verification:4ec0dca5fe2b4202bd11123b86548418:effective:1",
+            "retro:.aitm/stories/000/1/retro/completion.md:a288230b0753a9d4f8775991b97bb03114fb135cf2bd983e5c1fb4af772279f9",
+            ".aitm/stories/000/1/evidence/closeout/closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c.json",
+            "estimate:acb01611885935e5c5be49b28a39f2e58a67d3f205fc40ae14da5db1383e912e"
+          ],
+          "retro": ".aitm/stories/000/1/retro/completion.md",
+          "retro_digest": "a288230b0753a9d4f8775991b97bb03114fb135cf2bd983e5c1fb4af772279f9",
+          "schema": "aitm.close-receipt/v1",
+          "story": 1,
+          "workflow": {
+            "capability": null,
+            "label": "Done",
+            "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+            "state_id": "done",
+            "terminal": true,
+            "workflow_id": "delivery"
+          }
+        },
+        "cold_signoff_operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+        "literal_git_result": "b639f7ecb0b7f4a0ba28f96636356f00ddb2bb25",
+        "phase": "done",
+        "phase_events": [],
+        "retained_planning_unchanged": true,
+        "target": "refs/heads/trunk",
+        "terminal_events": [
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "by": {
+                "harness": "aitm-cli",
+                "kind": "agent",
+                "on_behalf_of": null,
+                "session": "fixture"
+              },
+              "confidence": 4,
+              "retro": ".aitm/stories/000/1/retro/completion.md",
+              "verdict": "delivered"
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:signoff:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "ad0181dd88ab1c04c7e181bbd49591c4ff5b857690b92a2ba633ea079e251738",
+            "sequence": 50,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.signoff.recorded",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "actual_agent_hours": null,
+              "disposition": "delivered",
+              "lessons": [],
+              "phase": "close",
+              "proof_refs": [
+                "review-entry:a9300a00862d4e909564335b593cf210:guard:1",
+                "review-activation:77b076ead925403e9cbada3ff44391b2:activated:1",
+                "verification-receipt:339ebdac559cd27810fe618fbdaa2d3042f67d95fbe6e69f3930c1964eaebab5",
+                "delivery:3bb4646adaca4b2590649de798ffa0ec:delivery:1",
+                ".aitm/stories/000/1/evidence/verified-delivery/ea0b09e72665172e3426dbf1a589dbe43473f776d224c94c9f0144a3413615f5.json",
+                "local-verification:4ec0dca5fe2b4202bd11123b86548418:effective:1",
+                "retro:.aitm/stories/000/1/retro/completion.md:a288230b0753a9d4f8775991b97bb03114fb135cf2bd983e5c1fb4af772279f9",
+                ".aitm/stories/000/1/evidence/closeout/closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c.json",
+                "estimate:acb01611885935e5c5be49b28a39f2e58a67d3f205fc40ae14da5db1383e912e",
+                "close-receipt:173a373cd9fbe1f0f7f3aedaf35d9bf8aa1537f81b0d2b20c323cd5354ab2cba"
+              ],
+              "qualification": "unknown",
+              "workflow": {
+                "capability": null,
+                "label": "Done",
+                "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:outcome:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "07df7a35b3a87ecdf8287d0f9e4ee07359835ae0176f15737d251d44a021590f",
+            "sequence": 51,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.outcome.recorded",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "disposition": "delivered",
+              "edge": {
+                "id": "core.story.finalize-delivery",
+                "kind": "terminal",
+                "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+                "source": "review",
+                "target": "done",
+                "workflow_id": "delivery"
+              },
+              "from": {
+                "capability": null,
+                "label": "Review",
+                "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+                "state_id": "review",
+                "terminal": false,
+                "workflow_id": "delivery"
+              },
+              "mode": "enforce",
+              "reason": null,
+              "replacement_story": null,
+              "to": {
+                "capability": null,
+                "label": "Done",
+                "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:done:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "cda8c83a81318c5dfbaeb39d22f34e65cb9d5656024495de9213292c5af4d80e",
+            "sequence": 52,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.state.changed",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "disposition": "delivered",
+              "from_clock": "review-stopped",
+              "generation": 2,
+              "reason": "signoff"
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:stop:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "d2c52a3141763c89b29ba01f61453201dc06d0873dbef062fed16c384a6dea66",
+            "sequence": 53,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.attempt.closed",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "cause_event_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:stop:1",
+              "from": "review-stopped",
+              "generation": 2,
+              "observed_at": "2026-12-09T10:17:03.237227Z",
+              "to": "terminal-closed",
+              "used_millis": 0
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:clock-stopped:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "005d08c429cee07420db3b6a916b451c851ac30012b70a77c1fbfc96ec6fee06",
+            "sequence": 54,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.attempt.clock.changed",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "binding": "39e74cbf9deb997076eb46a79eac837877d4299524d98c0e0f1580b6bcf36aeb",
+              "generation": 2,
+              "reason": "signoff",
+              "session": "fixture"
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:end-session:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "81213e938ba9e8447d5e42e99c6ca0ccf01b6fcbfd491bb4f478a5cb94faf387",
+            "sequence": 55,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.session.ended",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "action_id": "core.backlog.project",
+              "attempt": "c49-local-default",
+              "origin_operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+              "owner": "core",
+              "owner_version": "1",
+              "target_version": 1,
+              "workflow": {
+                "capability": null,
+                "label": "Done",
+                "revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:action:core.backlog.project:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "d8d0838a76a25ab1f42c5d5d614e433918273b4f7d274bf5310c1b0896397bdd",
+            "prior_log_digest": "1de635812b24bf6219afeb88da05c669f61b2a0b6fe52123592dd0505f409b61",
+            "sequence": 56,
+            "story": 1,
+            "ts": "2026-12-09T10:17:03.237227+00:00",
+            "type": "core.action.pending",
+            "v": 1
+          }
+        ],
+        "terminal_planning": "d616edce7c4c45e6567f301e7f89b24d6f112745",
+        "verified_delivery_event": "3bb4646adaca4b2590649de798ffa0ec:delivery:1"
+      }
+    },
+    "housekeeping": {
+      "folder": "/private/tmp/aitm-487-delivery/1091-implementation/run-mg_lcwxb",
+      "transcript": "/private/tmp/aitm-487-delivery/1091-implementation/frozen-housekeeping-5bce479968ec544e21318579658e2c859ef2ef5d.log",
+      "inputs": {
+        "commit": "5bce479968ec544e21318579658e2c859ef2ef5d",
+        "entrypoint": "/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/1091-handoff/housekeeping-close.toml",
+        "profile_sha256": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+        "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3"
+      },
+      "actual_git_merge": [
+        "git",
+        "merge",
+        "--no-ff",
+        "-m",
+        "Independently integrate the reviewed ordinary local candidate",
+        "26e8ccd72cf549a0dfe98cb7bb5a5805a33524c7"
+      ],
+      "observation": {
+        "v": 1,
+        "id": "608763552a714811894139bc4e002693:delivery:1",
+        "ts": "2026-12-09T10:16:51.145488+00:00",
+        "type": "core.delivery.verified",
+        "story": 1,
+        "actor": {
+          "kind": "tool",
+          "harness": "aitm-cli",
+          "session": "fixture"
+        },
+        "operation_id": "608763552a714811894139bc4e002693",
+        "sequence": 49,
+        "prior_log_digest": "b90c98a605319e0db9995f64881baec3dbf685793168f07ded795b30050833f2",
+        "data": {
+          "attempt": "c49-local-default",
+          "generation": 2,
+          "source": {
+            "commit": "26e8ccd72cf549a0dfe98cb7bb5a5805a33524c7",
+            "tree": "13be0dc2f8f04b92acf0f734aecca9e2e2928999"
+          },
+          "deliverable_digest": null,
+          "target": "refs/heads/trunk",
+          "result_ref": "c9125baf655b9fc3a3a3c011d30959b229552cd2",
+          "result_digest": "8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a",
+          "method": "merge",
+          "proof_refs": [
+            ".aitm/stories/000/1/evidence/verified-delivery/8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a.json",
+            "git-reflog:refs/heads/trunk:78b9ef7f33eec1ea4464d9e64c360603d68d44e2:c9125baf655b9fc3a3a3c011d30959b229552cd2"
+          ],
+          "receipt_digest": "8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a"
+        },
+        "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b"
+      },
+      "premerge_outcome": "refused",
+      "postdelivery_rework_outcome": "refused",
+      "terminal": {
+        "close_receipt": {
+          "attempt": "c49-local-default",
+          "author": {
+            "harness": "aitm-cli",
+            "kind": "agent",
+            "on_behalf_of": null,
+            "session": "fixture"
+          },
+          "confidence": 4,
+          "delivery_digest": "8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a",
+          "disposition": "delivered",
+          "expansion_origin": null,
+          "generation": 2,
+          "operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+          "pending_actions": [
+            {
+              "action_id": "core.backlog.project",
+              "attempt": "c49-local-default",
+              "origin_operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+              "owner": "core",
+              "owner_version": "1",
+              "target_version": 1,
+              "workflow": {
+                "capability": null,
+                "label": "Done",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            }
+          ],
+          "policy": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+          "proof_refs": [
+            "review-entry:9edd6053f61145cab9586579072d83b4:guard:1",
+            "review-activation:b8392e1a77da44b69acce90c3b37e1a1:activated:1",
+            "verification-receipt:e6848b9fc5db8730b3c53b2e0f042cc879e011a981e3e848bb3c1a628112d014",
+            "delivery:608763552a714811894139bc4e002693:delivery:1",
+            ".aitm/stories/000/1/evidence/verified-delivery/8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a.json",
+            "local-verification:c4c75b83cdce420cbd0f27c5687c7c1a:effective:1",
+            "local-delivery-phase:4cbb414d8ffc4ca89287d05fb9e999ee:guard:0",
+            "retro:.aitm/stories/000/1/retro/completion.md:a288230b0753a9d4f8775991b97bb03114fb135cf2bd983e5c1fb4af772279f9",
+            ".aitm/stories/000/1/evidence/closeout/closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c.json",
+            "estimate:acb01611885935e5c5be49b28a39f2e58a67d3f205fc40ae14da5db1383e912e"
+          ],
+          "retro": ".aitm/stories/000/1/retro/completion.md",
+          "retro_digest": "a288230b0753a9d4f8775991b97bb03114fb135cf2bd983e5c1fb4af772279f9",
+          "schema": "aitm.close-receipt/v1",
+          "story": 1,
+          "workflow": {
+            "capability": null,
+            "label": "Done",
+            "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+            "state_id": "done",
+            "terminal": true,
+            "workflow_id": "delivery"
+          }
+        },
+        "cold_signoff_operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+        "literal_git_result": "c9125baf655b9fc3a3a3c011d30959b229552cd2",
+        "phase": "record-delivery",
+        "phase_events": [
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "code": "local-delivery-current",
+              "guard": "core.delivery.verified",
+              "guard_version": "1",
+              "local_delivery_phase": {
+                "delivery_event": "608763552a714811894139bc4e002693:delivery:1",
+                "receipt_digest": "8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a"
+              },
+              "mode": "enforce",
+              "ok": true,
+              "operation": "4cbb414d8ffc4ca89287d05fb9e999ee",
+              "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+              "read_set_digest": "38fead30784f9f158918473d0e735024ac88859dd5cf2a692388babc74e005a8",
+              "reason": null,
+              "slot": "onEnter",
+              "workflow": {
+                "capability": null,
+                "label": "Record delivered work",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "record-delivery",
+                "terminal": false,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "4cbb414d8ffc4ca89287d05fb9e999ee:guard:0",
+            "operation_id": "4cbb414d8ffc4ca89287d05fb9e999ee",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "7cd9cbfa91a05abf8d9c6b032daeef8b9b7e3c82748954a0d4f9a00f82422792",
+            "read_set_digest": "38fead30784f9f158918473d0e735024ac88859dd5cf2a692388babc74e005a8",
+            "sequence": 50,
+            "story": 1,
+            "ts": "2026-12-09T10:17:01.641313+00:00",
+            "type": "core.guard.evaluated",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "disposition": null,
+              "edge": {
+                "id": "review->record-delivery",
+                "kind": "normal",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "source": "review",
+                "target": "record-delivery",
+                "workflow_id": "delivery"
+              },
+              "from": {
+                "capability": null,
+                "label": "Review",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "review",
+                "terminal": false,
+                "workflow_id": "delivery"
+              },
+              "mode": "enforce",
+              "reason": null,
+              "replacement_story": null,
+              "to": {
+                "capability": null,
+                "label": "Record delivered work",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "record-delivery",
+                "terminal": false,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "4cbb414d8ffc4ca89287d05fb9e999ee:state",
+            "operation_id": "4cbb414d8ffc4ca89287d05fb9e999ee",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "ebf2e497b3d66de753d1632a0045319bb1e590d6c8c6f4e9dc6112dd0ad5d826",
+            "read_set_digest": "38fead30784f9f158918473d0e735024ac88859dd5cf2a692388babc74e005a8",
+            "sequence": 51,
+            "story": 1,
+            "ts": "2026-12-09T10:17:01.641313+00:00",
+            "type": "core.state.changed",
+            "v": 1
+          }
+        ],
+        "retained_planning_unchanged": true,
+        "target": "refs/heads/trunk",
+        "terminal_events": [
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "by": {
+                "harness": "aitm-cli",
+                "kind": "agent",
+                "on_behalf_of": null,
+                "session": "fixture"
+              },
+              "confidence": 4,
+              "retro": ".aitm/stories/000/1/retro/completion.md",
+              "verdict": "delivered"
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:signoff:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "4f917651d73bb75f4bea28a92a17497ce68f4e64616c1022fec936a54de6a80b",
+            "sequence": 52,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.signoff.recorded",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "actual_agent_hours": null,
+              "disposition": "delivered",
+              "lessons": [],
+              "phase": "close",
+              "proof_refs": [
+                "review-entry:9edd6053f61145cab9586579072d83b4:guard:1",
+                "review-activation:b8392e1a77da44b69acce90c3b37e1a1:activated:1",
+                "verification-receipt:e6848b9fc5db8730b3c53b2e0f042cc879e011a981e3e848bb3c1a628112d014",
+                "delivery:608763552a714811894139bc4e002693:delivery:1",
+                ".aitm/stories/000/1/evidence/verified-delivery/8d6e416eb372eb18c14d2474a9b50d6daeb9ec3c47c24b2c4afc97f2db6afa1a.json",
+                "local-verification:c4c75b83cdce420cbd0f27c5687c7c1a:effective:1",
+                "local-delivery-phase:4cbb414d8ffc4ca89287d05fb9e999ee:guard:0",
+                "retro:.aitm/stories/000/1/retro/completion.md:a288230b0753a9d4f8775991b97bb03114fb135cf2bd983e5c1fb4af772279f9",
+                ".aitm/stories/000/1/evidence/closeout/closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c.json",
+                "estimate:acb01611885935e5c5be49b28a39f2e58a67d3f205fc40ae14da5db1383e912e",
+                "close-receipt:cee6815ce6449f37e2c7476fefa0563a92e537f99381ce8b10613b1ba509b18a"
+              ],
+              "qualification": "unknown",
+              "workflow": {
+                "capability": null,
+                "label": "Done",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:outcome:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "5d32a5ca687b595faca6cad406a4837773a896c2ddc1f7b9ef37cad68544fb4c",
+            "sequence": 53,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.outcome.recorded",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "disposition": "delivered",
+              "edge": {
+                "id": "core.story.finalize-delivery",
+                "kind": "terminal",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "source": "record-delivery",
+                "target": "done",
+                "workflow_id": "delivery"
+              },
+              "from": {
+                "capability": null,
+                "label": "Record delivered work",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "record-delivery",
+                "terminal": false,
+                "workflow_id": "delivery"
+              },
+              "mode": "enforce",
+              "reason": null,
+              "replacement_story": null,
+              "to": {
+                "capability": null,
+                "label": "Done",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:done:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "07bb262441cef07b8ea4356cb9130bb31a4b01050a9100bea06c077089e5f29e",
+            "sequence": 54,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.state.changed",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "disposition": "delivered",
+              "from_clock": "review-stopped",
+              "generation": 2,
+              "reason": "signoff"
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:stop:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "9e5d0a7a7add2ccf653bfbe24cd1baa4b5e71d1e7805fcf094256fa5fe4d7b37",
+            "sequence": 55,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.attempt.closed",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "cause_event_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:stop:1",
+              "from": "review-stopped",
+              "generation": 2,
+              "observed_at": "2026-12-09T10:17:14.739917Z",
+              "to": "terminal-closed",
+              "used_millis": 0
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:clock-stopped:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "2197c068bb420d7ecf2e6702b0511f1a33508fa65a1ddd07a6cbe4f00334b8d1",
+            "sequence": 56,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.attempt.clock.changed",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "attempt": "c49-local-default",
+              "binding": "077b21909f9a66d27ed03572d30ec2549cc40288ab11cc44ec72db5e018293fd",
+              "generation": 2,
+              "reason": "signoff",
+              "session": "fixture"
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:end-session:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "9dfe7aa424b7ddda39de357c40daa1565b19aaa3f3e70ad57138a2883de08b10",
+            "sequence": 57,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.session.ended",
+            "v": 1
+          },
+          {
+            "actor": {
+              "harness": "aitm-cli",
+              "kind": "tool",
+              "session": "fixture"
+            },
+            "data": {
+              "action_id": "core.backlog.project",
+              "attempt": "c49-local-default",
+              "origin_operation": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+              "owner": "core",
+              "owner_version": "1",
+              "target_version": 1,
+              "workflow": {
+                "capability": null,
+                "label": "Done",
+                "revision": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+                "state_id": "done",
+                "terminal": true,
+                "workflow_id": "delivery"
+              }
+            },
+            "id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c:action:core.backlog.project:1",
+            "operation_id": "closeout-fb5714cd7396952a21bbb10076d4a3afc32849ad46a3cd9d8f684c1cea5d873c",
+            "policy_digest": "1ea3797c0d6cbf6b8e850d20f16cf51b23d9e7ec118f48d057635c4bd23d0c3b",
+            "prior_log_digest": "1be9b51da88cf33c4357a6d0c1cc847ce9379157e0ea49e0f62c7d207e4028dd",
+            "sequence": 58,
+            "story": 1,
+            "ts": "2026-12-09T10:17:14.739917+00:00",
+            "type": "core.action.pending",
+            "v": 1
+          }
+        ],
+        "terminal_planning": "d7cbbe81220925c6dbc1c4fe5a2f43d97e312847",
+        "verified_delivery_event": "608763552a714811894139bc4e002693:delivery:1"
+      }
+    },
+    "advanced": {
+      "folder": "/private/tmp/aitm-487-delivery/1091-implementation/run-pg_r174d",
+      "transcript": "/private/tmp/aitm-487-delivery/1091-implementation/frozen-advanced-5bce479968ec544e21318579658e2c859ef2ef5d.log",
+      "inputs": {
+        "commit": "5bce479968ec544e21318579658e2c859ef2ef5d",
+        "entrypoint": "/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/1091-handoff/housekeeping-close.toml",
+        "profile_sha256": "70936a582e36203dc288243e20163bdbc07b41a9d661a2df9c78446fe98b48dc",
+        "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3"
+      },
+      "actual_git_merge": [
+        "git",
+        "merge",
+        "--no-ff",
+        "-m",
+        "Independently integrate the reviewed ordinary local candidate",
+        "540bd2f33b1e6cc9fee77d1355d6716dec7b2812"
+      ],
+      "observation": {
+        "v": 1,
+        "id": "bb300ea273034c6cb5f70d910ebd3543:delivery:1",
+        "ts": "2026-12-09T10:16:51.269733+00:00",
+        "type": "core.delivery.verified",
+        "story": 1,
+        "actor": {
+          "kind": "tool",
+          "harness": "aitm-cli",
+          "session": "fixture"
+        },
+        "operation_id": "bb300ea273034c6cb5f70d910ebd3543",
+        "sequence": 49,
+        "prior_log_digest": "258a08abc5874057f7c32564cf50b16d4bdf918dd1c3ec10315c2cb8cbf22213",
+        "data": {
+          "attempt": "c49-local-default",
+          "generation": 2,
+          "source": {
+            "commit": "540bd2f33b1e6cc9fee77d1355d6716dec7b2812",
+            "tree": "dfa354b0ffadc089b97d6ee465059f70710a6178"
+          },
+          "deliverable_digest": null,
+          "target": "refs/heads/trunk",
+          "result_ref": "9cefb3b7e5c47825239bb7fee3685b4a5722b27b",
+          "result_digest": "9f29bb343649084810f537b1eb502306efe66a7c661630ba185f0dd14b06f0e2",
+          "method": "merge",
+          "proof_refs": [
+            ".aitm/stories/000/1/evidence/verified-delivery/9f29bb343649084810f537b1eb502306efe66a7c661630ba185f0dd14b06f0e2.json",
+            "git-reflog:refs/heads/trunk:27c89da2256a9be29dcf6c6e00c8a8e28b70a326:9cefb3b7e5c47825239bb7fee3685b4a5722b27b"
+          ],
+          "receipt_digest": "9f29bb343649084810f537b1eb502306efe66a7c661630ba185f0dd14b06f0e2"
+        },
+        "policy_digest": "5a504b1d272b5dd0937cb98b0817706b3040d50d7ca92a708b12d297d846d774"
+      },
+      "premerge_outcome": "refused",
+      "postdelivery_rework_outcome": "refused",
+      "advanced_hold": {
+        "evidence": [
+          "local-delivery-result-advanced"
+        ],
+        "local": "unavailable",
+        "operation_id": "5c773063a0e745c58ffea458514c6a80",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      }
+    },
+    "advanced-direct": {
+      "folder": "/private/tmp/aitm-487-delivery/1091-implementation/run-6oeczlg9",
+      "transcript": "/private/tmp/aitm-487-delivery/1091-implementation/frozen-advanced-direct-5bce479968ec544e21318579658e2c859ef2ef5d.log",
+      "inputs": {
+        "commit": "5bce479968ec544e21318579658e2c859ef2ef5d",
+        "entrypoint": "/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1091-implementation/wheel-5bce479968ec544e21318579658e2c859ef2ef5d/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/1091-handoff/review-close.toml",
+        "profile_sha256": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+        "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3"
+      },
+      "actual_git_merge": [
+        "git",
+        "merge",
+        "--no-ff",
+        "-m",
+        "Independently integrate the reviewed ordinary local candidate",
+        "c17fbedf8f600997f7b4ee4813740d13d8616083"
+      ],
+      "observation": {
+        "v": 1,
+        "id": "bef6e38dbb88454ea40742bdf3bb7682:delivery:1",
+        "ts": "2026-12-09T10:17:51.269383+00:00",
+        "type": "core.delivery.verified",
+        "story": 1,
+        "actor": {
+          "kind": "tool",
+          "harness": "aitm-cli",
+          "session": "fixture"
+        },
+        "operation_id": "bef6e38dbb88454ea40742bdf3bb7682",
+        "sequence": 49,
+        "prior_log_digest": "91770c16e0dedee5525b09c014329cb3625b4772ee22f2760c82832d14af1962",
+        "data": {
+          "attempt": "c49-local-default",
+          "generation": 2,
+          "source": {
+            "commit": "c17fbedf8f600997f7b4ee4813740d13d8616083",
+            "tree": "70b3f701a979dab97d7b1fa20c1547be532f7c0d"
+          },
+          "deliverable_digest": null,
+          "target": "refs/heads/trunk",
+          "result_ref": "eaae474894e11d23fdfb1935a6d22416d659ae63",
+          "result_digest": "7fa287b9e22fe1182bc1522d3cbaab41a50c9a74cefe5bdd5ca78ea72a756241",
+          "method": "merge",
+          "proof_refs": [
+            ".aitm/stories/000/1/evidence/verified-delivery/7fa287b9e22fe1182bc1522d3cbaab41a50c9a74cefe5bdd5ca78ea72a756241.json",
+            "git-reflog:refs/heads/trunk:6caf22484be09621498b3f3f4095021c5281f851:eaae474894e11d23fdfb1935a6d22416d659ae63"
+          ],
+          "receipt_digest": "7fa287b9e22fe1182bc1522d3cbaab41a50c9a74cefe5bdd5ca78ea72a756241"
+        },
+        "policy_digest": "56d6ffdd8956fe302bfd9f18ffeec76790780be777eb10dcbff7e51eae44ecd4"
+      },
+      "premerge_outcome": "refused",
+      "postdelivery_rework_outcome": "refused",
+      "advanced_hold": {
+        "evidence": [
+          "local-delivery-result-advanced"
+        ],
+        "local": "unavailable",
+        "operation_id": "c0d6d04edd9040a3a62464cbef70daa6",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "advanced_explain": {
+        "evidence": [
+          "Pinned transition review \u2192 done.",
+          "core.closeout.complete unknown (local-delivery-result-advanced).",
+          "core.closeout.terminal-disposition-valid unknown (local-delivery-result-advanced).",
+          "dedicated transition operation is unavailable",
+          "Next command aitm signoff 1 --binding 75ae949f11c2050aea8cbd0cd5a887b5c6050cdb3b7c9901893cf1f95134a96b --generation 2 --session fixture --retro '<retrospective>' --confidence '<confidence>'",
+          "Pinned planning tree 67d1dbcb7c1a789e3e0731c49fc4e56f427c0d97 at 131619f8fd541255a49d18f724457a8006cbf8e5.",
+          "Code freshness local-only. Shared planning local-only."
+        ],
+        "local": "completed",
+        "operation_id": "874a482f5b80401a97693396532a6200",
+        "pending": [],
+        "publication": "not-applicable",
+        "read": {
+          "code_freshness": "local-only",
+          "commit": "131619f8fd541255a49d18f724457a8006cbf8e5",
+          "context": null,
+          "matches_shared_tip": null,
+          "rows": [
+            {
+              "key": "story/1",
+              "kind": "story",
+              "lessons": [],
+              "path": ".aitm/stories/000/1/events.jsonl",
+              "relationships": {
+                "blocked_by": [],
+                "blocking": [],
+                "children": [],
+                "parent": null
+              },
+              "state": "review",
+              "story_id": 1,
+              "text": "maintainer\nordinary local delivery\nworkflow evidence is reproducible\nQualify the normal local lifecycle with authored review collateral and exact bound inputs.\n",
+              "title": "C49 local CLI witness"
+            }
+          ],
+          "shared_commit": null,
+          "shared_freshness": "local-only",
+          "source": "tree",
+          "transition": {
+            "guards": [
+              {
+                "code": "local-delivery-result-advanced",
+                "guard": "core.closeout.complete",
+                "reason": "local-delivery-result-advanced",
+                "slot": "onExit",
+                "status": "unknown"
+              },
+              {
+                "code": "local-delivery-result-advanced",
+                "guard": "core.closeout.terminal-disposition-valid",
+                "reason": "local-delivery-result-advanced",
+                "slot": "onEnter",
+                "status": "unknown"
+              }
+            ],
+            "mode": "enforce",
+            "next_command": [
+              "aitm",
+              "signoff",
+              "1",
+              "--binding",
+              "75ae949f11c2050aea8cbd0cd5a887b5c6050cdb3b7c9901893cf1f95134a96b",
+              "--generation",
+              "2",
+              "--session",
+              "fixture",
+              "--retro",
+              "<retrospective>",
+              "--confidence",
+              "<confidence>"
+            ],
+            "operation": "core.story.finalize-delivery",
+            "outcome": "unavailable",
+            "pending_actions": [],
+            "policy_digest": "56d6ffdd8956fe302bfd9f18ffeec76790780be777eb10dcbff7e51eae44ecd4",
+            "policy_revision": "74b24600621c0c058451e1cbbaa9decfe84b1944",
+            "reason": "dedicated transition operation is unavailable",
+            "required_inputs": [
+              "retrospective",
+              "confidence"
+            ],
+            "source": "review",
+            "target": "done",
+            "workflow": "delivery",
+            "workflow_revision": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168"
+          },
+          "tree": "67d1dbcb7c1a789e3e0731c49fc4e56f427c0d97"
+        },
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      }
+    }
+  }
+}
