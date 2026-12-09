@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1103
 title: "[Core Recovery] Adopt the exact provisional implementation attempt"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1115"
 issue: "https://github.com/kburson/aitm/issues/1103"
 parent: 487
 children: []
 blocking: [67]
 blocked-by: [1102]
 created: "2026-12-09T12:18:54Z"
-updated: "2026-12-09T20:52:14Z"
+updated: "2026-12-09T20:55:36Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
