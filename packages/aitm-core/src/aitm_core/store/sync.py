@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from aitm_core.documents import _GENERATED_KEYS, _parse, canonicalize
 from aitm_core.entities import entity_matches, validate_entity_authorship
+from aitm_core.events import core_reducers, fold
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import Binding, EntityRef, StoryRef, allows_authored
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
@@ -26,6 +27,8 @@ from aitm_core.models.operations import (
     repository_path,
     story_event_path,
 )
+from aitm_core.reducers.evidence import qualify_deliverable_holder
+from aitm_core.rules.trips import current_attempt
 from aitm_core.services import (
     INSTALLED_ATTEMPT_PREFLIGHT,
     INSTALLED_PENDING_ACTIONS,
@@ -36,6 +39,7 @@ from aitm_core.services import (
 from aitm_core.store.backend import Blobs, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.gate import _atomic_write
+from aitm_core.store.objects import GitCommandError
 from aitm_core.store.publication import PublicationStatus, Publisher
 from aitm_core.store.reconcile import Resolution, reconcile
 from aitm_core.store.workspace import (
@@ -184,7 +188,57 @@ def _receipt(workspace: Workspace, binding: Binding) -> Path:
     )
 
 
-def _ports(binding: Binding, ports: ServicePorts) -> ServicePorts:
+def _registered_write_denial(workspace, binding, snapshot, writes):
+    if (
+        binding.purpose != BindingPurpose.DELIVERABLE
+        or not isinstance(binding.scope, StoryRef)
+        or not writes
+    ):
+        return None
+    repo = workspace.repo
+    event = story_event_path(binding.scope.story)
+    unavailable = (LocalOutcome.UNAVAILABLE, "deliverable-registration-unavailable")
+    try:
+        raw = repo.read_blobs(snapshot.tree, (event,))[event]
+        if not raw:
+            return unavailable
+        state = fold(raw.splitlines(keepends=True), core_reducers())
+        life = state.domains["lifecycle"]
+        attempt = current_attempt(state)
+        if life.kind != "spike" or attempt is None or attempt.closed:
+            return None
+        registrations = tuple(
+            item
+            for item in life.deliverables.values()
+            if item.attempt == attempt.started.attempt
+        )
+        selected = tuple(item for item in registrations if item.path in writes)
+        if not selected:
+            return None
+        if len(registrations) != 1 or not qualify_deliverable_holder(
+            state,
+            binding,
+            authority_store=workspace.installation.store.store_uuid,
+            authority_ref=repo.ref,
+        ):
+            return unavailable
+        (item,) = selected
+        observed = state.domains["evidence"].deliverable_registration_events
+        if len(observed.get(item.deliverable_id, ())) != 1 or not repo.has_regular_blob(
+            snapshot.tree, item.path
+        ):
+            return unavailable
+        retained = repo.read_blobs(snapshot.tree, (item.path,))[item.path]
+        if digest(retained) != item.raw_digest:
+            return unavailable
+        if writes[item.path] != retained:
+            return LocalOutcome.REFUSED, "deliverable-registration-immutable"
+    except (GitCommandError, OSError, ValueError):
+        return unavailable
+    return None
+
+
+def _ports(binding: Binding, ports: ServicePorts, workspace: Workspace) -> ServicePorts:
     allowed = {item.path for item in binding.paths}
 
     def authorize(owner: OperationOwner, change: RelatedWriteSet) -> WriteAuthorization:
@@ -199,10 +253,20 @@ def _ports(binding: Binding, ports: ServicePorts) -> ServicePorts:
                 for item in change.writes
             )
         )
+        reason = None if accepted else "Outside the active authored binding."
+        if accepted and binding.purpose == BindingPurpose.DELIVERABLE and change.writes:
+            denial = _registered_write_denial(
+                workspace,
+                binding,
+                workspace.repo.tip(),
+                {item.path: item.content for item in change.writes},
+            )
+            if denial is not None:
+                accepted, reason = False, denial[1]
         return WriteAuthorization(
             allowed=accepted,
             origin=AuthorityOrigin.REGISTERED,
-            reason=None if accepted else "Outside the active authored binding.",
+            reason=reason,
         )
 
     return replace(ports, write_authorization=authorize)
@@ -336,7 +400,7 @@ def _run_actions(
 
 
 def _retry_pending(
-    workspace: Workspace, binding: Binding, ports: ServicePorts
+    workspace: Workspace, binding: Binding, ports: ServicePorts, authority=None
 ) -> SyncResult | None:
     pending = _receipt(workspace, binding)
     try:
@@ -345,13 +409,41 @@ def _retry_pending(
         return None
     data = loads(content)
     identity = data["operation"]
-    publisher = Publisher(workspace.installation, _ports(binding, ports), CATEGORIES)
+    publisher = Publisher(
+        workspace.installation, _ports(binding, ports, workspace), CATEGORIES
+    )
     operation = publisher.request(identity)
     if (
         operation.owner.binding != binding.identity
         or operation.owner.generation != binding.generation
     ):
         raise BindingConflict("Pending publication belongs to a stale binding.")
+    if authority is not None and binding.purpose == BindingPurpose.DELIVERABLE:
+        shared = authority.views.shared
+        stable = (
+            workspace.repo.read_tree(shared.valid_tip)
+            if shared is not None
+            and shared.status == ContinuityStatus.VERIFIED
+            and shared.valid_tip is not None
+            else None
+        )
+        if stable is None or publisher.record(stable, operation) is None:
+            proposed = {entry.path: entry.content for entry in operation.change.writes}
+            for snapshot in (workspace.repo.tip(), stable):
+                if snapshot is None:
+                    continue
+                denial = _registered_write_denial(
+                    workspace, binding, snapshot, proposed
+                )
+                if denial is not None:
+                    return SyncResult(
+                        CommandResult(
+                            operation_id=identity,
+                            local=denial[0],
+                            evidence=(denial[1],),
+                        ),
+                        binding,
+                    )
     result = publisher.publish(identity)
     if result.status != PublicationStatus.PUBLISHED:
         if result.recovery_ref is not None and result.recovery_ref != data.get(
@@ -473,7 +565,7 @@ def _sync(
                     ),
                     binding,
                 )
-    retried = _retry_pending(workspace, binding, ports)
+    retried = _retry_pending(workspace, binding, ports, authority)
     if retried is not None:
         return retried
     shared = {
@@ -501,6 +593,14 @@ def _sync(
             )
         if local == shared[path] or digest(local) == base[path]:
             continue
+        denial = _registered_write_denial(workspace, binding, current, {path: local})
+        if denial is not None:
+            return SyncResult(
+                CommandResult(
+                    operation_id=identity, local=denial[0], evidence=(denial[1],)
+                ),
+                binding,
+            )
         if local is None and path not in selected.deletions:
             return SyncResult(
                 CommandResult(
@@ -550,7 +650,7 @@ def _sync(
         workspace.installation,
         operation,
         current,
-        ports=_ports(binding, ports),
+        ports=_ports(binding, ports, workspace),
         categories=CATEGORIES,
     )
     command = result.command.model_copy(
@@ -692,7 +792,7 @@ def _reconcile_sync(
         binding = _verify(workspace, binding)
         repo = workspace.repo
         publisher = Publisher(
-            workspace.installation, _ports(binding, ports), CATEGORIES
+            workspace.installation, _ports(binding, ports, workspace), CATEGORIES
         )
         original = publisher.request(original_id)
         paths = {row.path for row in original.change.writes}
@@ -797,7 +897,7 @@ def _reconcile_sync(
             workspace.installation,
             original_id,
             Resolution(kept.revision, published.revision, operation),
-            ports=_ports(binding, ports),
+            ports=_ports(binding, ports, workspace),
             categories=CATEGORIES,
         )
         if outcome.command.local != LocalOutcome.COMPLETED:

@@ -6,9 +6,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.deliverables import check_registration_fence, evaluate_registration_guard
 from aitm_core.events import core_reducers, fold
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import GuardDecision, core_guard
+from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.preparation import (
     qualified_shared_preparation,
@@ -232,6 +233,9 @@ def _run(route, args, identity, ports):
                     observe_deliverable_source(
                         installation, current.source, checked=pinned
                     )
+                    check_registration_fence(
+                        installation, expected, current, pinned, raw, operation.guards
+                    )
                 except AuthorityUnavailable as error:
                     raise BindingConflict(str(error)) from error
             if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
@@ -286,6 +290,9 @@ def _run(route, args, identity, ports):
                         observe_deliverable_source(
                             installation, exact.source, checked=pinned
                         )
+                        check_registration_fence(
+                            installation, expected, exact, pinned, raw, operation.guards
+                        )
                         check_entry_fence(
                             installation, expected, exact, pinned, raw, operation.guards
                         )
@@ -332,6 +339,13 @@ def _run(route, args, identity, ports):
     )
 
     def guard(call):
+        if deliverable_route and call.identifier == SPIKE_REGISTRATION:
+            return evaluate_registration_guard(
+                call,
+                installation,
+                current_binding(),
+                preflight_policy(installation, ports=ports),
+            )
         if deliverable_route and call.identifier == HOSTED_DELIVERY.candidate_guard:
             return evaluate_entry(
                 call,

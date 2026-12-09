@@ -6,8 +6,9 @@ from shlex import join
 
 from aitm_core.cli.read import ExplainEvidence, ExplainGuard
 from aitm_core.config import PolicyUnavailable
+from aitm_core.deliverables import evaluate_registration_guard
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import GuardDecision, core_guard
+from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.transitions import (
@@ -18,9 +19,10 @@ from aitm_core.machine.transitions import (
 from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventActor
 from aitm_core.models.operations import OperationOwner
-from aitm_core.services import ServicePorts, backend, policy
+from aitm_core.services import PolicyPreflight, ServicePorts, backend, policy
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.fetch import Freshness, RefreshedViews
 from aitm_core.store.installation import Installation
@@ -107,8 +109,6 @@ def explain_installed(
     ):
         source = binding.source
     if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE:
-        from aitm_core.models.common import LocalOutcome, PublicationOutcome
-        from aitm_core.services import PolicyPreflight
         from aitm_core.store.deliverable_binding import observe_deliverable_source
         from aitm_core.store.workspace import AuthorityUnavailable
 
@@ -146,6 +146,18 @@ def explain_installed(
     kind, exit_guard = ports.workflow_guard_ports(source)
 
     def guard(call):
+        if call.identifier == SPIKE_REGISTRATION:
+            return evaluate_registration_guard(
+                call,
+                installation,
+                binding,
+                PolicyPreflight(
+                    views,
+                    selected,
+                    LocalOutcome.COMPLETED,
+                    PublicationOutcome.NOT_APPLICABLE,
+                ),
+            )
         if (
             call.story.kind == "spike"
             and call.identifier == HOSTED_DELIVERY.candidate_guard
