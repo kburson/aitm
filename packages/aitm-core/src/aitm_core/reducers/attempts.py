@@ -224,6 +224,35 @@ def _bind_recovery(
     )
 
 
+def _qualified_recovery_execution(record, fact, authority) -> bool:
+    from aitm_core.models.verification import MANAGED_EXECUTOR, RECOVERY_ACTION
+
+    if (
+        fact.recovery_authority_id != authority.authority_id
+        or "managed-verification" not in authority.allowed
+    ):
+        return False
+    if authority.origin is None:
+        return fact.action_key == "managed-verification"
+    lineage = tuple(
+        row for row in record.evidence_generations if row.generation == fact.generation
+    )
+    return (
+        len(lineage) == 1
+        and fact.action_key == RECOVERY_ACTION
+        and fact.executor == MANAGED_EXECUTOR
+        and fact.candidate is not None
+        and fact.candidate.source == authority.origin.work
+        and fact.candidate.capture_manifest is not None
+        and (
+            fact.phase not in {"prepared", "admitted", "started"}
+            or record.recovery_bound
+            and record.recovery == authority
+            and record.binding == lineage[0].binding
+        )
+    )
+
+
 def _record_execution(record: AttemptRecord, fact: ExecutionRecorded) -> AttemptRecord:
     history = record.executions.get(fact.execution_id, ())
     previous = history[-1] if history else None
@@ -247,11 +276,7 @@ def _record_execution(record: AttemptRecord, fact: ExecutionRecorded) -> Attempt
     if authority is None:
         if fact.recovery_authority_id is not None:
             raise AttemptIntegrityError("execution has no retained recovery authority")
-    elif (
-        fact.recovery_authority_id != authority.authority_id
-        or fact.action_key != "managed-verification"
-        or "managed-verification" not in authority.allowed
-    ):
+    elif not _qualified_recovery_execution(record, fact, authority):
         raise AttemptIntegrityError("execution exceeds its retained recovery scope")
     if fact.source != record.source:
         raise AttemptIntegrityError(

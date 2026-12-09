@@ -27,6 +27,7 @@ from aitm_core.models.events import EventActor
 from aitm_core.models.evidence import (
     DeliverableCheckEffective,
     LocalVerificationEffective,
+    RecoveryVerificationEffective,
 )
 from aitm_core.models.operations import (
     AuthorityOrigin,
@@ -44,6 +45,7 @@ from aitm_core.models.operations import (
 from aitm_core.models.verification import (
     DELIVERABLE_ACTION,
     MANAGED_EXECUTOR,
+    RECOVERY_ACTION,
     DeliverableVerificationSubject,
 )
 from aitm_core.reducers.evidence import qualify_deliverable_holder
@@ -70,6 +72,10 @@ class ExecutionRequest(AttemptBoundary):
     executor: Text
     candidate: ExecutionCandidate
     deliverable_subject: DeliverableVerificationSubject | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    recovery_authority_id: Text | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -119,6 +125,11 @@ def check_candidate(service, request: ExecutionRequest, view: _View) -> SourceSn
         and request.action_key == DELIVERABLE_ACTION
     ):
         return service._check_deliverable(request, view)
+    if (
+        isinstance(request, ExecutionRequest)
+        and request.recovery_authority_id is not None
+    ):
+        return service._check_recovery(request, view).binding.source
     return service._check_candidate(request, view.attempt)
 
 
@@ -188,7 +199,10 @@ class AdmissionService:
     ) -> SourceSnapshot:
         binding = self._binding(request)
         if (
-            request.deliverable_subject is not None
+            (
+                request.deliverable_subject is not None
+                or request.recovery_authority_id is not None
+            )
             or binding.purpose != BindingPurpose.IMPLEMENTATION
             or binding.attempt != request.attempt
             or binding.source is None
@@ -227,6 +241,7 @@ class AdmissionService:
         state = view.graph.states[request.story]
         if (
             subject is None
+            or request.recovery_authority_id is not None
             or request.executor != MANAGED_EXECUTOR
             or (
                 subject.story,
@@ -267,6 +282,35 @@ class AdmissionService:
                 "The exact deliverable capture or environment is stale."
             )
         return subject.source
+
+    def _check_recovery(self, request: ExecutionRequest, view: _View):
+        from aitm_core.verification.recovery import request_id, require_recovery_holder
+
+        binding = self._binding(request)
+        if (
+            binding.purpose != BindingPurpose.EVIDENCE
+            or request.action_key != RECOVERY_ACTION
+            or request.executor != MANAGED_EXECUTOR
+            or request.deliverable_subject is not None
+            or request.candidate.capture_manifest is None
+            or request.recovery_authority_id != binding.recovery_authority
+            or view.attempt.closed
+            or view.attempt.clock_mode != "active"
+        ):
+            raise BindingConflict(
+                "Execution requires the exact active recovery binding."
+            )
+        holder = require_recovery_holder(
+            self.installation, view.checked, view.snapshot, binding
+        )
+        if (
+            request.request_id != request_id(holder)
+            or request.candidate.source != holder.work_pin.work
+            or self.verify_capture is None
+            or self.verify_capture(request) is not True
+        ):
+            raise BindingConflict("The exact recovery request or capture changed.")
+        return holder
 
     def _deliverable_reads(self, request: ExecutionRequest, view: _View):
         try:
@@ -433,6 +477,7 @@ class AdmissionService:
                 or first.action_key != request.action_key
                 or first.executor != request.executor
                 or first.candidate != request.candidate
+                or first.recovery_authority_id != request.recovery_authority_id
                 or first.authority_store != self.installation.store.store_uuid
                 or first.authority_ref != self.installation.store.planning_ref
             ):
@@ -469,6 +514,12 @@ class AdmissionService:
         )
         path = story_event_path(request.story)
         raw = view.graph.logs[path]
+        if request.recovery_authority_id is not None and kind in {
+            "core.execution.admit",
+            "core.execution.start",
+        }:
+            holder = self._check_recovery(request, view)
+            proof_reads = tuple(read for read in holder.reads if read.path != path)
         reads = (
             ReadExpectation(path=path, digest=sha256(raw).hexdigest()),
             *proof_reads,
@@ -482,7 +533,10 @@ class AdmissionService:
                     (EFFECTIVE_EVENT, fact, "effective")
                     if isinstance(fact, DeliverableCheckEffective)
                     else (kind, fact, "effective")
-                    if isinstance(fact, LocalVerificationEffective)
+                    if isinstance(
+                        fact,
+                        (LocalVerificationEffective, RecoveryVerificationEffective),
+                    )
                     else ("core.execution.recorded", fact, fact.phase)
                     for fact in facts
                 ),
@@ -514,6 +568,29 @@ class AdmissionService:
         *,
         confirm: Callable[[], None] | None = None,
     ) -> OperationResult:
+        if operation.intent.kind in {"core.execution.admit", "core.execution.start"}:
+            recorded = ExecutionRecorded.model_validate_json(operation.intent.payload)
+            if recorded.recovery_authority_id is not None:
+                request = ExecutionRequest(
+                    story=operation.change.events[0].story,
+                    attempt=recorded.attempt,
+                    generation=recorded.generation,
+                    binding=operation.owner.binding,
+                    session=operation.owner.actor.session,
+                    request_id=recorded.request_id,
+                    action_key=recorded.action_key,
+                    executor=recorded.executor,
+                    candidate=recorded.candidate,
+                    recovery_authority_id=recorded.recovery_authority_id,
+                )
+                if request.execution_id != recorded.execution_id:
+                    raise BindingConflict(
+                        "The retained recovery execution identity changed."
+                    )
+
+                def confirm():
+                    self._check_recovery(request, view)
+
         def authorize(owner, change):
             allowed = owner == operation.owner and change == operation.change
             reason = None
@@ -604,6 +681,7 @@ class AdmissionService:
                     expected_prior_version=view.snapshot.revision,
                     source=source,
                     candidate=request.candidate,
+                    recovery_authority_id=request.recovery_authority_id,
                     phase="prepared",
                 )
                 admitted = prepared.model_copy(

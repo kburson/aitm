@@ -580,6 +580,21 @@ class DocumentReviewCompleted(DocumentReviewFact):
     manifest_path: RepositoryPath
 
 
+class RecoveryVerificationEffective(AttemptObservation):
+    authority_id: Text
+    binding: Text
+    close_event: Text
+    reopen_event: Text
+    holder_event: Text
+    execution_id: Digest
+    request_id: Text
+    admission_commit: ObjectId
+    capture_manifest: Digest
+    receipt_proof: Annotated[str, Field(pattern=r"^verification-receipt:[0-9a-f]{64}$")]
+    policy_digest: Digest
+    workflow_digest: Digest
+
+
 class DeliverableCheckEffective(AttemptObservation):
     binding: Text
     execution_id: Digest
