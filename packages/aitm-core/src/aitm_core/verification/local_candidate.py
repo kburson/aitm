@@ -198,7 +198,6 @@ def _planning_current(
         journal.pending is None
         and journal.accepted is not None
         and journal.accepted.frontier == shared
-        and journal.accepted.code == checked.policy.revision
         and journal.accepted.writer_after == snapshot.revision
     )
 

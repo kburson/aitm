@@ -697,6 +697,8 @@ def test_installed_local_promote_qualifies_and_fences_both_slots(
     [
         "local",
         "verified",
+        "historical-continuity-code",
+        "code-observation-drift",
         "stale-same-oid",
         "unknown-same-oid",
         "pending",
@@ -729,7 +731,12 @@ def test_local_planning_requires_exact_authorized_writer_and_shared_frontier(
         outcome=LocalOutcome.COMPLETED,
         policy=SimpleNamespace(writes_fenced=variant == "fenced", revision=code),
         views=SimpleNamespace(
-            local=RefObservation(ref=default, observed_commit=code),
+            local=RefObservation(
+                ref=default,
+                observed_commit="8" * 40
+                if variant == "code-observation-drift"
+                else code,
+            ),
             planning=RefObservation(ref=planning, observed_commit=revision),
             code_freshness=Freshness.LOCAL_ONLY,
             shared=SharedFrontier(
@@ -759,7 +766,7 @@ def test_local_planning_requires_exact_authorized_writer_and_shared_frontier(
             frontier=replace(frontier, status=ContinuityStatus.STALE)
             if variant == "changed-frontier"
             else frontier,
-            code=code,
+            code="8" * 40 if variant == "historical-continuity-code" else code,
             writer_after=revision,
         ),
     )
@@ -767,7 +774,7 @@ def test_local_planning_requires_exact_authorized_writer_and_shared_frontier(
     reader = Mock(return_value=SimpleNamespace(read=Mock(return_value=journal)))
     monkeypatch.setattr(local_candidate, "_ContinuityStore", reader)
     assert local_candidate._planning_current(installation, checked, snapshot) == (
-        variant in {"local", "verified"}
+        variant in {"local", "verified", "historical-continuity-code"}
     )
     if variant == "local":
         reader.assert_not_called()
