@@ -1,0 +1,5 @@
+Baseline d5ab6641516fefe9dbe87129893e315d3c7ccbdb, tree a710d1574a597b9b72d671e47615cc01b0648c57
+{"schema":"aitm.command-result/v1","operation_id":"03986e85352a4456996e6743028f5da2","local":"unavailable","publication":"not-applicable","pending":[],"evidence":["Core route is unavailable: deliverable add"],"recovery":null}
+deliverable add exits 5
+{"schema":"aitm.command-result/v1","operation_id":"b245f70b1d7141e6b38a0dab5d1f5c79","local":"unavailable","publication":"not-applicable","pending":[],"evidence":["Core route is unavailable: deliverable validate"],"recovery":null}
+deliverable validate exits 5
