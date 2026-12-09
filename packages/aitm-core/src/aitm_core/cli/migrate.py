@@ -2,8 +2,10 @@
 
 import argparse
 import json
+from pathlib import Path
 
 from aitm_core.migration.inventory import inventory_v0
+from aitm_core.migration.prepare import AdoptionConflict, prepare_repository_adoption
 from aitm_core.migration.v0 import map_v0
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.migration import (
@@ -12,7 +14,7 @@ from aitm_core.models.migration import (
     MigrationDeclarationRef,
     MigrationInventory,
 )
-from aitm_core.store.objects import GitCommandError
+from aitm_core.store.objects import GitCommandError, Repository
 
 
 def describe_migration(
@@ -79,24 +81,101 @@ def describe_migration(
     }
 
 
+def _ref(branch: str) -> str:
+    return branch if branch.startswith("refs/heads/") else f"refs/heads/{branch}"
+
+
+def _prepare(parameters: argparse.Namespace) -> CommandResult:
+    if parameters.expected_tip is None or parameters.tip is not None:
+        return CommandResult(
+            operation_id="migrate-v0",
+            local=LocalOutcome.REFUSED,
+            evidence=("Prepare requires --expected-tip COMMIT.",),
+        )
+    try:
+        repository = Repository(Path.cwd(), _ref(parameters.planning_branch))
+        default = parameters.default_branch
+        if default is None:
+            remote_default = repository._run(
+                "symbolic-ref", "-q", "refs/remotes/origin/HEAD"
+            )
+            observed = remote_default.stdout.decode().strip()
+            if remote_default.returncode == 0 and observed.startswith(
+                "refs/remotes/origin/"
+            ):
+                default = observed.removeprefix("refs/remotes/origin/")
+            else:
+                return CommandResult(
+                    operation_id="migrate-v0",
+                    local=LocalOutcome.REFUSED,
+                    evidence=("Select --default-branch for this repository.",),
+                )
+        proposal = prepare_repository_adoption(
+            repository,
+            parameters.expected_tip,
+            code_ref=_ref(default),
+            template_path=parameters.config_template,
+            retained_path=parameters.retained_proposal,
+            deviations=tuple(parameters.allow_deviation),
+        )
+    except AdoptionConflict as error:
+        return CommandResult(
+            operation_id="migrate-v0",
+            local=LocalOutcome.CONFLICT,
+            evidence=(str(error),),
+        )
+    except (GitCommandError, OSError, ValueError):
+        return CommandResult(
+            operation_id="migrate-v0",
+            local=LocalOutcome.INTEGRITY_ERROR,
+            evidence=(
+                "Could not prepare legacy adoption from the selected references and configuration.",
+            ),
+        )
+    return CommandResult(
+        operation_id=proposal.adoption_id,
+        local=LocalOutcome.CONFLICT
+        if proposal.renewal_required
+        else LocalOutcome.COMPLETED,
+        evidence=(proposal.model_dump_json(by_alias=True, indent=2),),
+        recovery="Commit a renewed adoption declaration for the observed tip."
+        if proposal.renewal_required
+        else None,
+    )
+
+
 def handle(path: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
-    """Inventory a pinned legacy planning commit without writing repository state."""
-    parser = argparse.ArgumentParser(prog="aitm migrate v0", exit_on_error=False)
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--tip", required=True)
+    """Inventory or prepare a pinned legacy source without writing its ref."""
+    parser = argparse.ArgumentParser(
+        prog="aitm migrate v0", exit_on_error=False, add_help=False
+    )
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--prepare", action="store_true")
+    parser.add_argument("--tip")
+    parser.add_argument("--expected-tip")
+    parser.add_argument("--default-branch")
+    parser.add_argument("--planning-branch", default="planning")
+    parser.add_argument("--config-template", type=Path)
+    parser.add_argument("--retained-proposal", type=Path)
+    parser.add_argument("--allow-deviation", action="append", default=[])
     try:
         parameters = parser.parse_args(arguments)
     except argparse.ArgumentError:
         return CommandResult(
             operation_id="migrate-v0",
             local=LocalOutcome.REFUSED,
-            evidence=("Expected migrate v0 --dry-run --tip COMMIT.",),
+            evidence=(
+                "Use migrate v0 --dry-run --tip COMMIT or --prepare --expected-tip COMMIT.",
+            ),
         )
-    if not parameters.dry_run:
+    if parameters.prepare:
+        return _prepare(parameters)
+    if parameters.tip is None or parameters.expected_tip is not None:
         return CommandResult(
             operation_id="migrate-v0",
             local=LocalOutcome.REFUSED,
-            evidence=("Legacy migration currently exposes only --dry-run.",),
+            evidence=("Dry run requires --tip COMMIT.",),
         )
     try:
         inventory = inventory_v0(parameters.tip)
