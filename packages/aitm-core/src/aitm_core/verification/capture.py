@@ -8,12 +8,21 @@ from pathlib import Path, PurePosixPath
 from typing import Literal
 
 from aitm_core.config import PolicySnapshot, resolve_policy
+from aitm_core.events import core_reducers, fold
 from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
-from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.binding import Binding, StoryRef, allows_authored
 from aitm_core.models.common import RefObservation, RefreshResult
-from aitm_core.models.operations import repository_path
-from aitm_core.models.verification import CapturedInput, CapturedInputs, CaptureManifest
+from aitm_core.models.operations import repository_path, story_event_path
+from aitm_core.models.verification import (
+    CapturedInput,
+    CapturedInputs,
+    CaptureManifest,
+    DeliverableArtifact,
+)
+from aitm_core.reducers.evidence import qualify_deliverable_holder
+from aitm_core.services import PolicyPreflight
 from aitm_core.store.bundle_filesystem import BUNDLE_FILESYSTEM
+from aitm_core.store.deliverable_binding import observe_deliverable_source
 from aitm_core.store.fetch import _direct_ref, _is_ancestor
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
@@ -61,14 +70,22 @@ def _outside_worktrees(installation: Installation, path: Path) -> None:
 
 
 def _source(
-    installation: Installation, binding: Binding, policy: PolicySnapshot
+    installation: Installation,
+    binding: Binding,
+    policy: PolicySnapshot,
+    deliverable: DeliverableArtifact | None = None,
 ) -> SourceSnapshot:
     repo = installation.repository
+    purpose = (
+        BindingPurpose.IMPLEMENTATION
+        if deliverable is None
+        else BindingPurpose.DELIVERABLE
+    )
     if (
-        binding.purpose != BindingPurpose.IMPLEMENTATION
+        binding.purpose != purpose
         or not isinstance(binding.scope, StoryRef)
         or binding.source is None
-        or binding.branch is None
+        or (binding.branch is None) != (deliverable is not None)
         or binding.attempt is None
         or Workspace(installation).require(
             binding.scope, binding.identity, binding.generation, binding.session
@@ -76,7 +93,7 @@ def _source(
         != binding
     ):
         raise CaptureUnavailable(
-            "Capture requires the exact current implementation binding."
+            f"Capture requires the exact current {purpose} binding."
         )
     code_ref = installation.validated_code_ref or installation.store.code_default_ref
     if _direct_ref(repo, code_ref) != policy.revision:
@@ -93,6 +110,23 @@ def _source(
         raise CaptureUnavailable(
             "The capture policy disagrees with the committed policy."
         )
+    if deliverable is not None:
+        path = story_event_path(binding.scope.story)
+        raw = repo.read_blobs(repo.tip().tree, (path,))[path]
+        if (
+            not raw
+            or repo.read_tree(binding.source.commit).tree != binding.source.tree
+            or not qualify_deliverable_holder(
+                fold(raw.splitlines(keepends=True), core_reducers()),
+                binding,
+                authority_store=installation.store.store_uuid,
+                authority_ref=repo.ref,
+            )
+        ):
+            raise CaptureUnavailable(
+                "Capture requires the retained deliverable holder and exact source."
+            )
+        return binding.source
     commit = _direct_ref(repo, binding.branch)
     head = repo._run("symbolic-ref", "-q", "HEAD")
     if (
@@ -121,6 +155,12 @@ def _source(
             "The bound source has dirty or unqualified tracked paths."
         )
     return SourceSnapshot(commit=commit, tree=repo.read_tree(commit).tree)
+
+
+def _observed_source(installation, binding, policy, deliverable):
+    if deliverable is None:
+        return _source(installation, binding, policy)
+    return _source(installation, binding, policy, deliverable)
 
 
 def _tracked(installation: Installation, source: SourceSnapshot) -> dict[str, bool]:
@@ -155,25 +195,42 @@ def _tracked_files(
 def _extra_paths(installation: Installation, declarations: tuple[str, ...]) -> set[str]:
     if not declarations:
         return set()
-    patterns = tuple(_relative(pattern) for pattern in declarations)
     paths = tuple(
-        PurePosixPath(row.decode())
+        row.decode()
         for row in installation.repository.read_cached_and_untracked_names().split(
             b"\0"
         )
         if row
     )
+    return _matching_paths(declarations, paths)
+
+
+def _matching_paths(declarations, paths):
+    entries = tuple(PurePosixPath(path) for path in paths)
     selected = set()
-    for pattern in patterns:
+    for declaration in declarations:
+        pattern = _relative(declaration)
         matches = {
             path.as_posix()
-            for path in paths
+            for path in entries
             if path.full_match(pattern, case_sensitive=True)
         }
         if not matches:
             raise CaptureUnavailable(f"Declared input {pattern!r} matched no files.")
         selected.update(_relative(match) for match in matches)
     return selected
+
+
+def _selected_extras(installation, binding, declarations, tracked, deliverable):
+    if deliverable is None:
+        return _extra_paths(installation, declarations) - tracked
+    path = _relative(deliverable.path)
+    allowed = {
+        item.path for item in binding.paths if allows_authored(binding.scope, item.path)
+    }
+    if path not in allowed or path in tracked:
+        raise CaptureUnavailable("The deliverable must be an exact bound extra input.")
+    return (_matching_paths(declarations, tracked | allowed) | {path}) - tracked
 
 
 def _read_extra(root: Path, path: str) -> tuple[bytes, bool]:
@@ -201,8 +258,10 @@ def _entry(
     )
 
 
-def _stable_extras(installation, binding, declarations, tracked, expected):
-    paths = _extra_paths(installation, declarations) - tracked
+def _stable_extras(
+    installation, binding, declarations, tracked, expected, deliverable=None
+):
+    paths = _selected_extras(installation, binding, declarations, tracked, deliverable)
     if paths != expected.keys():
         raise CaptureUnavailable("Declared extra input membership changed.")
     for path in paths:
@@ -222,6 +281,7 @@ def _manifest(
     source: SourceSnapshot,
     output_roots: tuple[str, ...],
     entries: tuple[CapturedInput, ...],
+    deliverable: DeliverableArtifact | None = None,
 ) -> CaptureManifest:
     assert isinstance(binding.scope, StoryRef)
     return CaptureManifest(
@@ -237,6 +297,7 @@ def _manifest(
         declarations=tuple(policy.config.test.inputs),
         output_roots=output_roots,
         entries=entries,
+        deliverable=deliverable,
     )
 
 
@@ -247,6 +308,8 @@ def capture_inputs(
     *,
     parent: Path | None = None,
     output_roots: tuple[str, ...] = (),
+    deliverable: DeliverableArtifact | None = None,
+    checked: PolicyPreflight | None = None,
 ) -> CapturedInputs:
     """Copy and seal inputs from the exact bound worktree without admitting execution."""
     directory = None
@@ -258,9 +321,23 @@ def capture_inputs(
         roots = tuple(sorted({_relative(root) for root in output_roots}))
         declarations = tuple(policy.config.test.inputs)
         with Workspace(installation).lock():
-            source = _source(installation, binding, policy)
+            if deliverable is not None and (
+                checked is None
+                or checked.policy != policy
+                or binding.source is None
+                or observe_deliverable_source(
+                    installation, binding.source, checked=checked
+                )
+                != binding.source
+            ):
+                raise CaptureUnavailable(
+                    "A fresh authenticated deliverable capture is required."
+                )
+            source = _observed_source(installation, binding, policy, deliverable)
             tracked = _tracked(installation, source)
-            extras = _extra_paths(installation, declarations) - tracked.keys()
+            extras = _selected_extras(
+                installation, binding, declarations, tracked.keys(), deliverable
+            )
             for path in {*tracked, *extras}:
                 _check_outputs(path, roots)
             directory = BUNDLE_FILESYSTEM.create_capture(parent)
@@ -279,8 +356,9 @@ def capture_inputs(
                 declarations,
                 tracked.keys(),
                 {path: entries[path] for path in extras},
+                deliverable,
             )
-            if _source(installation, binding, policy) != source:
+            if _observed_source(installation, binding, policy, deliverable) != source:
                 raise CaptureUnavailable("The exact source changed during capture.")
             manifest = _manifest(
                 installation,
@@ -289,6 +367,7 @@ def capture_inputs(
                 source,
                 roots,
                 tuple(entries[path] for path in sorted(entries)),
+                deliverable,
             )
             _write(directory, "manifest.json", manifest.content, False)
             BUNDLE_FILESYSTEM.seal(exported)
@@ -341,7 +420,13 @@ def _check_export(capture: CapturedInputs) -> bool:
 
 def _manifest_matches(installation, binding, policy, manifest, roots, source):
     if manifest != _manifest(
-        installation, binding, policy, source, roots, manifest.entries
+        installation,
+        binding,
+        policy,
+        source,
+        roots,
+        manifest.entries,
+        manifest.deliverable,
     ):
         return False
     tracked = _tracked(installation, source)
@@ -358,8 +443,17 @@ def _manifest_matches(installation, binding, policy, manifest, roots, source):
     extras = {
         entry.path: entry for entry in manifest.entries if entry.origin == "extra"
     }
-    _stable_extras(installation, binding, manifest.declarations, tracked.keys(), extras)
-    return _source(installation, binding, policy) == source
+    _stable_extras(
+        installation,
+        binding,
+        manifest.declarations,
+        tracked.keys(),
+        extras,
+        manifest.deliverable,
+    )
+    return (
+        _observed_source(installation, binding, policy, manifest.deliverable) == source
+    )
 
 
 def manifest_applicable(
@@ -370,7 +464,7 @@ def manifest_applicable(
 ) -> bool:
     """Recheck retained manifest coordinates and all live inputs without an export."""
     try:
-        source = _source(installation, binding, policy)
+        source = _observed_source(installation, binding, policy, manifest.deliverable)
         return _manifest_matches(
             installation, binding, policy, manifest, manifest.output_roots, source
         )
@@ -388,8 +482,8 @@ def capture_applicable(
 ) -> bool:
     """Recheck exact current inputs and the sealed export for downstream admission."""
     try:
-        source = _source(installation, binding, policy)
         manifest = capture.manifest
+        source = _observed_source(installation, binding, policy, manifest.deliverable)
         roots = manifest.output_roots if output_roots is None else output_roots
         roots = tuple(sorted({_relative(root) for root in roots}))
         if BUNDLE_FILESYSTEM.resolve(capture.directory) != capture.directory:
