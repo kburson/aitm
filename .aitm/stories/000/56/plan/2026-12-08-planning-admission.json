@@ -1,0 +1,212 @@
+{
+  "issue": 56,
+  "project": 24,
+  "observed_at": "2026-12-09T02:08:17Z",
+  "base": "85e73c130d77778f5155e7bd078d4eadb46ace61",
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "08afe404",
+          "name": "Ready for Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "prerequisites": {
+    "i23": {
+      "number": 23,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 559,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "4b9d66a2f97f1350800847b8c35879949f61c064"
+            },
+            "baseRefName": "codex/core-474-integration",
+            "url": "https://github.com/kburson/aitm/pull/559"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i78": {
+      "number": 78,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1074,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "517a7366b0b7887a77605da1f3b57f723f7873fa"
+            },
+            "baseRefName": "codex/core-486-integration",
+            "url": "https://github.com/kburson/aitm/pull/1074"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i53": {
+      "number": 53,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1075,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "40482ae89cb2bc01a4e356872cc70861b1cad909"
+            },
+            "baseRefName": "codex/core-486-integration",
+            "url": "https://github.com/kburson/aitm/pull/1075"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i54": {
+      "number": 54,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1076,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "1b0fc846acb70f00b18af5fb0bae01c1140abdd3"
+            },
+            "baseRefName": "codex/core-486-integration",
+            "url": "https://github.com/kburson/aitm/pull/1076"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i55": {
+      "number": 55,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1077,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "835875f4327f22787d908527d48ffa85ebf3e9dd"
+            },
+            "baseRefName": "codex/core-486-integration",
+            "url": "https://github.com/kburson/aitm/pull/1077"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i510": {
+      "number": 510,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1078,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "85e73c130d77778f5155e7bd078d4eadb46ace61"
+            },
+            "baseRefName": "codex/core-486-integration",
+            "url": "https://github.com/kburson/aitm/pull/1078"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
