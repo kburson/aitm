@@ -499,7 +499,7 @@ def test_installed_review_stops_only_on_exact_current_test_to_review_proof(
             "demote",
             str(STORY),
             *args,
-            "--target",
+            "--to",
             "dev",
             "--reason",
             "Perform explicit further research before handoff",
@@ -545,10 +545,8 @@ def test_installed_review_stops_only_on_exact_current_test_to_review_proof(
         )
         assert self_review["local"] == "refused", self_review
         fresh = review_files(tmp_path / "next-review", replacement, artifact, AUTHORS)
-        for destination in ("test", "review"):
-            result = cli(
-                root, "promote", str(STORY), *next_args, "--target", destination
-            )
+        for option, destination in (("--to", "test"), ("--target", "review")):
+            result = cli(root, "promote", str(STORY), *next_args, option, destination)
             assert result["local"] == "completed", result
         stopped = cli(root, "review", "pass", "--story", str(STORY), *next_args, *fresh)
         assert stopped["local"] == "completed", stopped
