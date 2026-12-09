@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1121
 title: "[Core] Preserve required review findings across evidence recovery"
 kind: "story"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/1121"
 parent: 487
 children: []
 blocking: []
 blocked-by: [1100]
 created: "2026-12-09T23:42:57Z"
-updated: "2026-12-09T23:44:49Z"
+updated: "2026-12-09T23:44:57Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-aggregate-review-prerequisites.md"
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":[],"attachments":[]}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-required-findings.md"], "attachments": []}
 expansions: []
 trips: []
 ---

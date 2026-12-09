@@ -1,0 +1,18 @@
+# Keep required review findings through a fresh recovery verdict
+
+Issue #1121 is a late premerge repair to the accepted #1100 evidence-recovery contract. The existing local rerun permits one later independent pass. That pass currently evaluates outstanding findings on an empty capsule view. The exact aggregate caller probe uses the actual retained C61 rerun effect, a genuine independently attributable passing review, and a controlled earlier typed changes capsule with one required open finding. Ordinary carry-forward refuses the exact same pass. Recovery incorrectly plans a new review fact. The probe intercepted the write so it did not alter retained authority.
+
+## Behavior
+
+- A fresh installed recovery pass must carry forward unresolved required findings from the earlier committed typed source-review capsules of the story, in journal order, matching ordinary C73 findings semantics. Skip historical capsule-less verdict rows as the ordinary loader does. Reuse the existing capsule file, type, story and digest checks plus the existing outstanding finding accumulator and validator. Missing or malformed required retained evidence follows the existing typed hold. A previously resolved or explicitly resolved required finding continues normally. Optional findings remain optional.
+- Read the actual original capsules from the pinned planning tree and add their exact path/digest to intake preconditions. The normal authority and same snapshot/journal fence still hold. Do not modify upstream capsules or review verdicts.
+- On recovery intake replay reconstruct the preceding capsule history from the actual intake operation's committed base and journal prefix. Reassess required findings at that historical boundary so later reviews cannot alter the old basis. Reconstruct the authentic request including the new read expectations. A legacy exact request that omitted these extra reads may still replay only after its real retained older capsules and finding resolutions qualify at the historical base. Require authentic request digest, append and postimage. Do not accept a missing or malformed retained capsule or unresolved finding through legacy matching. Current Review activation and historical closeout continue reading the authenticated intake. The C61 stopped projection remains separate.
+- Keep registered CLI flags, issuer/holder independence, supported evidence type, operation kinds, serialized events, publication semantics and both local and shared authority gates.
+
+## Scope and verification
+
+Only `packages/aitm-core/src/aitm_core/reviews/recovery.py` and `packages/aitm-core/tests/unit/test_recovery_review.py` may change. Test the production intake with one real typed earlier capsule: unresolved omission must be refused without append, explicit resolution must allow the existing intake with exact extra read, and missing/tampered capsule must hold. Exercise historical authentication including compatible older read sets and present-day independence from later capsules, plus incumbent C61 installed rerun, stopped recovery, C38 and C73 contract tests. Use exact frozen non-editable Core, strict coverage floors, Ruff, authenticated hosted CI and Core CI, independent source and trusted verification. Estimate 2.5 agent-hours. Keep #66 open through #1080's verified trunk push; this narrow late prerequisite follows its qualification landing on the integration branch.
+
+## Pinned pickup
+
+The EP18 integration base is `2ee870d4251bc5e2cec9b874af2c21a6122eb53d`. This pickup follows the owner-authorized EP18 delivery scope. [Scope and sequencing](../../../004/487/plan/2026-12-09-recovery-prerequisites.md)
