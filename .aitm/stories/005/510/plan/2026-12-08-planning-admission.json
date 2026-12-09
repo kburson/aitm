@@ -1,0 +1,182 @@
+{
+  "issue": 510,
+  "project": 24,
+  "observed_at": "2026-12-09T01:47:10Z",
+  "base": "835875f4327f22787d908527d48ffa85ebf3e9dd",
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "08afe404",
+          "name": "Ready for Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "prerequisites": {
+    "i19": {
+      "number": 19,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 561,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "0a358173354eee4bb09cc98d2e8cbeb286790c45"
+            },
+            "baseRefName": "codex/core-475-integration",
+            "url": "https://github.com/kburson/aitm/pull/561"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i38": {
+      "number": 38,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 588,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "89080b12dc6b5eb0f43a7d71ca7e623f137dfda9"
+            },
+            "baseRefName": "codex/core-479-integration",
+            "url": "https://github.com/kburson/aitm/pull/588"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i55": {
+      "number": 55,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1077,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "835875f4327f22787d908527d48ffa85ebf3e9dd"
+            },
+            "baseRefName": "codex/core-486-integration",
+            "url": "https://github.com/kburson/aitm/pull/1077"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i80": {
+      "number": 80,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 630,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "9ee815b385fd3ba94afc77576694f74016317f8e"
+            },
+            "baseRefName": "codex/core-484-integration",
+            "url": "https://github.com/kburson/aitm/pull/630"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    },
+    "i237": {
+      "number": 237,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedByPullRequestsReferences": {
+        "nodes": [
+          {
+            "number": 1069,
+            "state": "MERGED",
+            "mergeCommit": {
+              "oid": "5299c092c8f3557393733ebcd87cc6fb1346abaa"
+            },
+            "baseRefName": "codex/core-485-integration",
+            "url": "https://github.com/kburson/aitm/pull/1069"
+          }
+        ]
+      },
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
