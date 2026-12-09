@@ -1,0 +1,18 @@
+{
+  "review-1": {
+    "input_tokens": 65784,
+    "cache_read_input_tokens": 144640,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 7525,
+    "reasoning_tokens": 6510,
+    "total_tokens": 217949
+  },
+  "review-2": {
+    "input_tokens": 14797,
+    "cache_read_input_tokens": 5760,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 8845,
+    "reasoning_tokens": 8280,
+    "total_tokens": 29402
+  }
+}

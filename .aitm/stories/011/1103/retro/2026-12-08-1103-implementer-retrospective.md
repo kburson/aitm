@@ -1,0 +1,45 @@
+# AITM #1103 implementation retrospective
+
+Signed by Codex as delivery coordinator at `2026-12-09T20:55:22Z`.
+
+**Delivered.** PR #1115 landed at `118c611c70c10e4dd22516d75dabeb8ad53239d0` on the EP18 integration branch. Verified tested tree `97bfba4a9e022363a77a7ae78b1fde8c9b391f19` and its ordered parents.
+
+C16 reserved the first implementing holder against the accepted Plan and a separately provisioned exact literal work branch. C27 attached it to the original provisional attempt. The installed case proved refusal before new code refs or recovery exports, held unrelated pending work and independently re-read both registered receipts. The same exact native commands returned the original operation identities, start and clock after fresh process restart.
+
+Local implementation and coordination usage and billed cost are unknown. Reviewer provider units are recorded when available.
+
+## Product author contribution
+
+# AITM #1103 production implementation note
+
+**Signed** by the Codex production implementation agent on 2026-12-09.
+
+I implemented the first-holder C16 reservation, explicit C27 attachment, and isolated unit tests under JIT publication `92569d1e5a766081c818841307479692a37c1197`, plan blob `de0e953124b7624a87983ed8537f3af12c395720`, and base `18a328608951b6bc624e48d1a242cbf4b8295964`. My implementation commits are `53a134497fbb7cbec5584e4a8482bea6a8e6712a`, `46c490a0326a56fde40d03ffe5423b333c325f78`, and `74a7d0b11662299844dce7d7c59ea6cefa0a1120`. The last commit produces the clean combined candidate tree `97bfba4a9e022363a77a7ae78b1fde8c9b391f19` on top of the integration fixture owner's commit.
+
+The opening qualifier accepts only the exact current local Planning holder, live originally unbound advisory attempt, retained qualifying Plan, and an already-existing literal implementation work ref at the accepted source. It runs before export or stage and the route neither stages a new branch nor materializes authored content. C16 positively reads back its registered operation and exact journal append before exposing the pending lease. C31 withholds unrelated work from that lease even when activity data is present. C27 independently validates the original C16 origin and the same live Plan, ref and worktree, then attaches the first implementing participant and successor generation to the retained attempt. The recorded adoption boundary protects old and new activity ownership without restarting the original clock. The formerly anonymous interval stays in its original generation, and measured activity continues to require attributable evidence. [Qualified activity refusal](1103-implementation/combined-74a7d0b/pending-measured.log)
+
+The first installed diagnostic showed that public lookup refused its own staged handoff. I kept that public fence and made the internal C16 completion recheck the exact private predecessor and canonical staged claim. The next installed diagnostic committed one C16 operation but exposed a retained-row newline mismatch. The corrected reader normalizes the event wire framing and verifies the registered ledger receipt, first-parent append, and exact changed paths. An installed retry from the earlier disposable committed stage recovered that one C16 reservation. C27 then completed and returned `attempt-reconcile-a8b75606836f0afd54d3a15e7f86585809e2a748230efe862b7eecd489f4b042` again on cold replay. The original bind was also replayed cold. [Focused red](1103-implementation/red.log) · [Installed checkpoint recovery](1103-implementation/checkpoint-resume2.log)
+
+The corrected production checkpoint passed a fresh locked installed #1103 adoption test through real accepted #1102 Plan intake, the C16 reservation, pending and moved-ref refusal, C27 attachment, and exact cold replays. I then added a red/green check that a retained delivery fence refuses before work-ref qualification and stage. The combined candidate passed 147 targeted C16, C27, C31, C38, C57 and C608 tests, covering exact legacy wire bytes, retained origins, live admission, refused final CAS and preserved activity membership. [Frozen native checkpoint](1103-implementation/product-46c490a/native.log) · [Combined focused checks](1103-implementation/focused-coverage.log)
+
+Exact combined verification passed 3,952 Core unit tests and all 87 protected coverage floors. Ruff lint and format, the external-call guard, and Git whitespace checks passed. Frozen Core collection included 86 integration tests out of 4,038, or 2.130%. Both the installed #1103 witness and the pinned standalone #1102 Plan acceptance test passed from the locked non-editable wheel. The #1103 witness retained C16 at `0fa4ca964d431a474b28e82aff6158e77af69fa2` and C27 at `6a290165b012f74deafbb8086e81edba1a76dc95`, with the original active clock unchanged and both cold replays verified. [Strict Core results](1103-implementation/strict-74a7d0b.log) · [Frozen installed tests](1103-implementation/combined-74a7d0b/native.log) · [Exact installed proof](1103-implementation/combined-74a7d0b/native/test_provisional_implementatio0/adoption-proof.json)
+
+## Agent cost
+
+| Agent | Cached input tokens | New input tokens | Output tokens | Cost |
+| --- | ---: | ---: | ---: | ---: |
+| Production implementation author | Unknown | Unknown | Unknown | Unknown |
+
+## Integration author contribution
+
+# #1103 installed integration contribution
+
+I authored `packages/aitm-core/tests/integration/test_provisional_implementation.py` and extracted the executable #1102 prefix in `packages/aitm-core/tests/integration/test_provisional_plan.py`. The original #1102 assertions and test selector are preserved. The two-file commit is `7a85be932b516f9a8f15023a39f9f9a1a7cb0069`, exact tree `f44f94322f30ae68baf64d5799cde67992bb0464` and parent `46c490a0326a56fde40d03ffe5423b333c325f78`. Its two test blobs are `1660bb992f642c177d1af9c08a61132df0a30aa1` and `aeebecd6911abbbfaec894e38527371510753f27`. The accepted Plan publication is `92569d1e5a766081c818841307479692a37c1197`, blob `de0e953124b7624a87983ed8537f3af12c395720`.
+
+- **Predecessor and RED.** The unchanged #1102 node passed in 25.79 s after extraction. With an archived locked non-editable #1103 base wheel matching all 222 tracked runtime files at `18a328608951b6bc624e48d1a242cbf4b8295964`, actual C27 on the Planning receipt refused with exit 1. The exact proposed existing-branch C16 adoption then conflicted with exit 2. The same base's rejected create-mode request left a private export and an unexpected work branch, which the final-form no-effect assertion detected. [Predecessor pass](/tmp/aitm-487-delivery/1103-integration-base/prefix.log) · [Existing branch RED](/tmp/aitm-487-delivery/1103-integration-base/final-red.log) · [No-effect RED](/tmp/aitm-487-delivery/1103-integration-base/no-effect-red.log).
+- **Archived native PASS.** The single frozen test passed in 51.98 s on the immutable product parent's locked non-editable package. The fixture created all story, binding, Plan, attempt and review evidence through the installed #1102 route. A separately identified Git actor provisioned the one exact work branch. A wrong create-mode bind then refused without any tracked, binding/export, planning, journal or reference effect. Actual C16 retained one first holder reservation. The staged custody denied a selected authored Plan change with `provisional-implementation-pending` and exposed no implementing participant. The separate offline preparation probe was held at its existing branch-capture fence, with no run or state effect. A real same-tree branch-tip move held C27 and preserved the reservation. After restoring the exact recorded branch, installed C27 attached the same attempt, source and Plan and exposed one qualified ordinary C38 participant. Cold C16 and C27 replays retained both original operations and identical post-images. [Native pytest transcript](/tmp/aitm-487-delivery/1103-integration-candidate/focused.log) · [Retained application and command receipts](/tmp/aitm-487-delivery/1103-integration-candidate/run/test_provisional_implementatio0).
+- **Independent readback.** All 223 package source files matched the combined committed product bytes. The application planning chain is `40f864de7a22e94a3dec8615d39302e50317cc95` → `e463ffccacd621105a5d47bb2ce69d5798f7b6aa` → `cb03c4d9686702a896d357dc319aade3fef2c075`. Reopening it in a separate process authenticated both registered operation records, exact event sequence, the unchanged Plan, the original byte-identical start and causal active clock, unchanged used time and allowance, and the same code refs. The binding and participant are reflected in the current installed projection. [Independent native proof](/tmp/aitm-487-delivery/1103-native-proof.json).
+
+Ruff lint and format passed for both changed paths. Full combined qualification, independent acceptance and landing belong to the story-level delivery gates.
+
+Signed implementation contribution — Codex `/root/c45_verification_recon`, integration fixture author. Cached input, new input, output tokens and measured active effort are unknown.
