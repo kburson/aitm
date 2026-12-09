@@ -1,0 +1,5 @@
+PASS
+
+The two prior blockers are closed. `read.transition.directives` is the optional ordered array of existing `DirectiveView` rows and is omitted when empty. Applicable current-state directives emit one in-scope row in declared order: `available` with `content.path`, `revision`, `tree`, `digest`, and exact `markdown`; `disabled` or `incompatible` with `reason` and `content=null` and no Markdown read; C92 `unavailable` with `reason` and `content=null` for a bad committed blob. Ordinary actions, unresolved IDs, out-of-scope declarations, no-directive profiles, and unestablished story or workflow authority add no row. An absent configured action ID keeps the invalid-profile diagnostic and records registry status `missing` on command evidence.
+
+`Registry.directive_declaration(identifier) -> DirectiveRegistration | None` is the single inventory read: a typed directive even when its extension is disabled or incompatible, `None` for an absent ID or an ordinary action, with no enablement and no factory.
