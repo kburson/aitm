@@ -644,7 +644,10 @@ def handle(
         "--reason", required=route[0] in {"split", "abandon", "supersede", "duplicate"}
     )
     if route[0] in {"supersede", "duplicate"}:
-        parser.add_argument("--replacement", required=True, type=int)
+        replacement_options = (
+            ("--replacement", "--of") if route == ("duplicate",) else ("--replacement",)
+        )
+        parser.add_argument(*replacement_options, required=True, type=int)
     if route == ("promote",):
         parser.add_argument("--unverified", action="store_true")
     if route == ("split",):
