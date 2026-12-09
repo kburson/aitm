@@ -9,6 +9,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from aitm_core.events import StoryState
 from aitm_core.models.attempts import (
+    AttemptReconciled,
     AttemptRecord,
     AttemptStarted,
     AttemptState,
@@ -200,6 +201,17 @@ def _boundary_event(event: EventEnvelope) -> EventEnvelope:
 def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
     rows = tuple(batch)
     validate_boundary_batch(_boundary_event(event) for event in rows)
+    if len(rows) != 1 and any(
+        row.type == "core.session.started"
+        and isinstance(row.data.get("implementation"), dict)
+        and row.data["implementation"].get("provisional") is not None
+        or row.type == "core.attempt.reconciled"
+        and row.data.get("adoption") is not None
+        for row in rows
+    ):
+        raise EvidenceIntegrityError(
+            "First implementation authority requires standalone facts."
+        )
     recovery = tuple(row for row in rows if row.type == "core.review.reconstructed")
     if recovery and rows != recovery[:1]:
         raise EvidenceIntegrityError(
@@ -336,6 +348,116 @@ def initial_implementation_event(
     return row.envelope.id
 
 
+def provisional_implementation_rows(
+    state: StoryState, attempt: str
+) -> tuple[ObservedFact, ...]:
+    return tuple(
+        row
+        for row in _holders(state, attempt, BindingPurpose.IMPLEMENTATION)
+        if row.payload.implementation is not None
+        and row.payload.implementation.provisional is not None
+    )
+
+
+def _check_provisional_reservation(state, attempt, holder, event):
+    detail = holder.implementation
+    pin = detail.provisional
+    life = state.domains.get("lifecycle")
+    plan = life.accepted_documents.get("plan") if life is not None else None
+    if (
+        life is None
+        or life.kind not in {"story", "defect"}
+        or life.graduation.source_kind != "draft"
+        or attempt is None
+        or attempt.closed
+        or attempt.clock_mode != "active"
+        or attempt.binding is not None
+        or attempt.reconciliation is not None
+        or attempt.initial_implementation_event is not None
+        or attempt.recovery is not None
+        or not attempt.started.provisional
+        or any(
+            (
+                attempt.started.binding,
+                attempt.started.source,
+                attempt.started.plan_generation,
+            )
+        )
+        or len(attempt.clocks) != 1
+        or (
+            attempt.started.attempt,
+            attempt.generation,
+            attempt.clocks[0].cause_event_id,
+        )
+        != (holder.attempt, pin.attempt_generation, pin.start_event)
+        or (
+            event.actor.kind,
+            event.actor.harness,
+            event.actor.session,
+            event.policy_digest,
+        )
+        != ("tool", "aitm-cli", holder.session, pin.policy)
+        or plan is None
+        or (
+            plan.path,
+            plan.plan_generation,
+            plan.canonical_digest,
+            plan.raw_digest,
+            plan.policy_digest,
+        )
+        != (
+            pin.plan_path,
+            pin.plan_generation,
+            pin.plan_digest,
+            pin.plan_raw_digest,
+            pin.policy,
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Provisional implementation reservation has no matching open start and Plan."
+        )
+
+
+def check_implementation_adoption(state, attempt, fact: AttemptReconciled, event):
+    adoption = fact.adoption
+    assert adoption is not None
+    rows = _holders(state, fact.attempt, BindingPurpose.IMPLEMENTATION)
+    if len(rows) != 1 or not provisional_implementation_rows(state, fact.attempt):
+        raise EvidenceIntegrityError(
+            "Implementation adoption requires one first reservation."
+        )
+    (row,) = rows
+    holder = row.payload
+    _check_provisional_reservation(state, attempt, holder, row.envelope)
+    domain = state.domains["evidence"]
+    if (
+        (
+            adoption.reservation_event,
+            adoption.reservation_operation,
+            adoption.generation,
+        )
+        != (row.envelope.id, row.envelope.operation_id, holder.generation)
+        or (fact.binding, fact.source, fact.plan_generation)
+        != (
+            holder.binding,
+            holder.implementation.source,
+            holder.implementation.provisional.plan_generation,
+        )
+        or event.actor != row.envelope.actor
+        or event.policy_digest != row.envelope.policy_digest
+        or adoption.observed_at != datetime.fromisoformat(event.ts)
+        or adoption.observed_at < datetime.fromisoformat(row.envelope.ts)
+        or any(
+            (end.payload.binding, end.payload.generation)
+            == (holder.binding, holder.generation)
+            for end in domain.facts.get("core.session.ended", ())
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Implementation adoption disagrees with its retained reservation."
+        )
+
+
 def initial_deliverable_event(state: StoryState, started: AttemptStarted) -> str | None:
     rows = _holders(state, started.attempt, BindingPurpose.DELIVERABLE)
     if not any(row.payload.deliverable is not None for row in rows):
@@ -418,7 +540,13 @@ def implementation_participants(
     """Return every comparable implementing holder through one reviewed generation."""
     if attempt.initial_implementation_event is None or generation > attempt.generation:
         return None
-    expected = [(attempt.started.generation, attempt.started.binding)]
+    adopted = attempt.reconciliation
+    initial = (
+        (adopted.adoption.generation, adopted.binding)
+        if adopted is not None and adopted.adoption is not None
+        else (attempt.started.generation, attempt.started.binding)
+    )
+    expected = [initial]
     expected.extend(
         (change.generation, change.binding)
         for change in attempt.implementation_rebounds
@@ -1127,6 +1255,17 @@ def fold_session_started(state: StoryState, event: EventEnvelope) -> StoryState:
                 "Evidence holder session disagrees with its author."
             )
         return fold_attempt(projected, _attempt_binding(event))
+    if (
+        observed.implementation is not None
+        and observed.implementation.provisional is not None
+    ):
+        from aitm_core.rules.trips import current_attempt
+
+        if _holders(state, observed.attempt, BindingPurpose.IMPLEMENTATION):
+            raise EvidenceIntegrityError(
+                "Provisional attempt already has an implementation reservation."
+            )
+        _check_provisional_reservation(state, current_attempt(state), observed, event)
     return projected
 
 

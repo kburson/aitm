@@ -92,6 +92,8 @@ def prepare_claim(
     prior: Binding | None,
     identity: str,
     export: Path | None,
+    *,
+    provisional: bool = False,
 ) -> ImplementationClaim:
     checked = preflight_policy(workspace.installation)
     repo = workspace.repo
@@ -125,7 +127,18 @@ def prepare_claim(
     )
     starts = state.domains.get("evidence")
     history = () if starts is None else starts.facts.get("core.session.started", ())
-    if transition:
+    first = None
+    if provisional:
+        from aitm_core.rules.provisional_implementation import candidate_from_request
+
+        verified, first, reads = candidate_from_request(
+            workspace, request, prior, checked, snapshot
+        )
+        if verified != candidate or transition:
+            raise BindingConflict(
+                "The first implementation candidate differs from its exact reservation."
+            )
+    elif transition:
         if deliverable:
             from aitm_core.machine.rework import unresolved_rework_custody
 
@@ -180,8 +193,8 @@ def prepare_claim(
 
     owner = OperationOwner(
         actor=EventActor(kind="tool", harness="aitm-cli", session=request.session),
-        binding=prior.identity if transition else None,
-        generation=prior.generation if transition else None,
+        binding=prior.identity if transition or first is not None else None,
+        generation=prior.generation if transition or first is not None else None,
     )
     now = datetime.now(UTC)
     context = EventContext(identity, owner, now.isoformat(), policy.source.digest)
@@ -201,6 +214,7 @@ def prepare_claim(
             authority_store=candidate.anchor.store_uuid,
             source=candidate.source,
             participant=request.participant,
+            provisional=first,
         ),
         deliverable=DeliverableSession(
             authority_store=candidate.anchor.store_uuid,
@@ -237,7 +251,8 @@ def prepare_claim(
         )
         rows.insert(0, ("core.session.ended", ended, "retired"))
         rows.append((f"core.attempt.{purpose}-rebound", changed, "rebound"))
-    reads = (ReadExpectation(path=path, digest=sha256(raw).hexdigest()),)
+    if first is None:
+        reads = (ReadExpectation(path=path, digest=sha256(raw).hexdigest()),)
     operation = Operation(
         operation_id=identity,
         owner=owner,
@@ -271,6 +286,9 @@ def complete_claim(
     operation = claim.operation
     binding = claim.binding
     deliverable = getattr(binding, "purpose", None) == BindingPurpose.DELIVERABLE
+    provisional = provisional_claim(claim)
+    if provisional is not None:
+        return _complete_provisional(workspace, claim, provisional, activate=activate)
     publisher = Publisher(installation)
     checked = preflight_policy(installation)
     if (
@@ -430,3 +448,174 @@ def claim_bytes(claim: ImplementationClaim) -> bytes:
     ):
         row["records"] = tuple(raw.decode() for raw in append.records)
     return (json.dumps(wire, sort_keys=True) + "\n").encode()
+
+
+def provisional_claim(claim):
+    """Read the additive C16 member without reinterpreting legacy claims."""
+    if (
+        not isinstance(claim, ImplementationClaim)
+        or claim.binding.purpose != BindingPurpose.IMPLEMENTATION
+    ):
+        return None
+    payload = json.loads(claim.operation.intent.payload)
+    if not isinstance(payload, dict):
+        return None
+    implementation = payload.get("implementation")
+    if (
+        not isinstance(implementation, dict)
+        or implementation.get("provisional") is None
+    ):
+        return None
+    return SessionStarted.model_validate_json(
+        claim.operation.intent.payload
+    ).implementation.provisional
+
+
+def _complete_provisional(workspace, claim, pin, *, activate):
+    from aitm_core.rules.provisional_implementation import (
+        ProvisionalImplementationIntake,
+        _basis,
+        read_adoption,
+        read_reservation,
+    )
+    from aitm_core.store.gate import _atomic_write
+    from aitm_core.store.objects import GitCommandError
+    from aitm_core.store.workspace import BindRequest
+
+    repo, installation = workspace.repo, workspace.installation
+    binding, operation, prior = claim.binding, claim.operation, claim.prior
+    if prior is None or workspace._lookup(binding.scope) not in (prior, binding):
+        raise BindingConflict(
+            "The staged first implementation lease has different custody."
+        )
+    if claim.export is None:
+        raise BindingConflict(
+            "The staged first implementation lease lacks its recovery scope."
+        )
+    export = (
+        workspace.state
+        / "recovery"
+        / prior.identity
+        / str(prior.generation)
+        / operation.operation_id
+    )
+    if Path(claim.export) != export:
+        raise BindingConflict("The staged first implementation export scope changed.")
+    pending = workspace._claim_path(binding.scope).relative_to(workspace.state)
+    retained_path = (
+        pending if activate else pending.with_name(f"{operation.operation_id}.json")
+    )
+
+    def retained_staging():
+        return workspace._read_binding_bytes(retained_path.as_posix()) == claim_bytes(
+            claim
+        )
+
+    if not retained_staging():
+        raise BindingConflict("The exact staged implementation request changed.")
+    snapshot = repo.tip()
+    checked = preflight_policy(installation)
+    reservation = read_reservation(workspace, snapshot, binding)
+    if reservation is None:
+        if not activate or snapshot.revision != binding.planning.commit:
+            raise AuthorityUnavailable(
+                "The exact first implementation reservation is not current."
+            )
+        holder = SessionStarted.model_validate_json(operation.intent.payload)
+        request = BindRequest(
+            installation,
+            binding.scope,
+            binding.purpose,
+            binding.session,
+            holder.allowed_paths,
+            binding.attempt,
+            binding.branch,
+            binding.source,
+            participant=holder.implementation.participant,
+        )
+        if operation.operation_id != claim_identity(
+            workspace, request, (prior.identity, prior.generation)
+        ):
+            raise BindingConflict(
+                "The staged first implementation operation identity changed."
+            )
+        intake = ProvisionalImplementationIntake(
+            workspace,
+            checked,
+            snapshot,
+            binding,
+            operation,
+            request,
+            prior,
+        )
+
+        def authorize(owner, change):
+            try:
+                allowed = (
+                    (owner, change)
+                    == (
+                        operation.owner,
+                        operation.change,
+                    )
+                    and retained_staging()
+                    and intake.authorized()
+                )
+            except (GitCommandError, OSError, ValueError):
+                allowed = False
+            return WriteAuthorization(
+                allowed=allowed, origin=AuthorityOrigin.REGISTERED
+            )
+
+        if not intake.authorized():
+            raise AuthorityUnavailable(
+                "The first implementation write is outside exact authorized custody."
+            )
+        result = mutate(
+            installation,
+            operation,
+            snapshot,
+            ports=ServicePorts(
+                write_authorization=authorize,
+                provisional_implementation=intake,
+            ),
+        )
+        if result.command.local != LocalOutcome.COMPLETED:
+            raise AuthorityUnavailable(
+                result.reason or "The first implementation reservation is unavailable."
+            )
+        snapshot = repo.tip()
+        checked = preflight_policy(installation)
+        reservation = read_reservation(workspace, snapshot, binding)
+    if (
+        reservation is None
+        or reservation.operation != operation
+        or reservation.pin != pin
+    ):
+        raise BindingConflict(
+            "The committed first implementation reservation differs from its staged request."
+        )
+    if read_adoption(workspace, snapshot, binding, reservation) is None:
+        _basis(
+            workspace,
+            checked,
+            snapshot,
+            binding,
+            pin,
+            operation.owner.actor,
+            reserved=True,
+        )
+    if activate:
+        if not retained_staging():
+            raise BindingConflict("The exact staged implementation request changed.")
+        workspace.filesystem.provision_recovery_export(export, reuse=True)
+        _atomic_write(
+            export / "receipt.json",
+            {
+                "binding": prior.identity,
+                "generation": prior.generation,
+                "removed": [],
+            },
+        )
+        workspace._observe(binding)
+        workspace.persist(binding)
+    return binding
