@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1098
 title: "[Core Recovery] Open and consume single-use evidence authority"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1098"
 parent: 487
 children: []
 blocking: [57, 1099]
 blocked-by: [1097]
 created: "2026-12-09T12:13:01Z"
-updated: "2026-12-09T14:13:29Z"
+updated: "2026-12-09T14:14:06Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
