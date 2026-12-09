@@ -389,7 +389,7 @@ def _origin_batch(installation, snapshot, story, raw, receipt, path, record_path
     return origin, parent, before, rows, record, prior_files[receipt.retro]
 
 
-def _verify_terminal_batch(state, rows, receipt, pin, plan, profile_terminal):
+def _verify_terminal_batch(state, rows, receipt, pin, plan):
     if tuple(row.type for row in rows) != (
         "core.signoff.recorded",
         "core.outcome.recorded",
@@ -451,8 +451,20 @@ def _verify_terminal_batch(state, rows, receipt, pin, plan, profile_terminal):
             "unverified",
             receipt.attempt,
         )
-        or (transition.from_state.state_id, transition.to_state.state_id)
-        != (HOSTED_DELIVERY.review, profile_terminal)
+        or (
+            transition.edge.workflow_id,
+            transition.edge.revision,
+            transition.edge.source,
+            transition.edge.target,
+            transition.from_state.state_id,
+        )
+        != (
+            receipt.workflow.workflow_id,
+            receipt.workflow.revision,
+            HOSTED_DELIVERY.review,
+            receipt.workflow.state_id,
+            HOSTED_DELIVERY.review,
+        )
         or (signature.retro, signature.confidence, signature.by, signature.verdict)
         != (receipt.retro, receipt.confidence, receipt.author, "not-delivered")
         or (award.phase, award.workflow, award.disposition, award.proof_refs)
@@ -579,9 +591,7 @@ def _read_terminal(installation, checked, snapshot, story):
     if not isinstance(life, LifecycleState) or original is None:
         raise ValueError("The C42 origin has no exact typed story and attempt.")
     plan = _plan_pin(repo, parent.tree, life, original, before)
-    holder, attempt = _verify_terminal_batch(
-        state, rows, receipt, pin, plan, receipt.workflow.state_id
-    )
+    holder, attempt = _verify_terminal_batch(state, rows, receipt, pin, plan)
     signed, outcome, entered, closure, clock, ended = rows
     if terminal.raw_record != entered.raw_record:
         raise ValueError("The terminal transition differs from its origin.")
@@ -718,6 +728,7 @@ def qualify_terminal_recovery(
             != (receipt.attempt, receipt.generation, pin.binding)
             or not attempt.closures
             or attempt.closures[-1].disposition != "unverified"
+            or _plan_pin(repo, snapshot.tree, life, attempt, raw) != pin.plan
             or implementation_binding_hold(state) is not None
             or unresolved_rework_custody(state, attempt) is not None
             or _pending_authority(state)

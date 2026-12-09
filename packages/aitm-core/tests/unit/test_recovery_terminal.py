@@ -398,3 +398,195 @@ def test_atomic_c42_checkpoint_reobservation_and_single_result(
     assert len(calls) == 1
     assert result.command.local.value == expected
     assert (SOURCE_CHANGED in result.command.evidence) == (expected == "conflict")
+
+
+@pytest.mark.parametrize("fault", [None, "missing-checkpoint", "foreign-receipt"])
+def test_original_c42_replay_requalifies_pinned_checkpoint(
+    terminal_writer, monkeypatch, fault
+):
+    from collections import defaultdict
+    from types import SimpleNamespace as NS
+    from unittest.mock import Mock
+
+    from aitm_core import signoff
+    from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+    from aitm_core.models.operations import EventAppend
+    from aitm_core.recovery_terminal import TerminalCheckpoint
+    from aitm_core.rules.trips import _stop_rows
+    from aitm_core.store.backend import OperationResult
+
+    view, retro, pin, _ = terminal_writer
+    view.attempt.used_millis = 123
+    view.publication = PublicationOutcome.NOT_APPLICABLE
+    view.checked = object()
+    monkeypatch.setattr(signoff, "observe_terminal_work", lambda *_: pin)
+    monkeypatch.setattr(
+        signoff, "read_stable_workspace", lambda *_: (retro.content, False)
+    )
+    monkeypatch.setattr(signoff, "_stop_rows", _stop_rows)
+    captured = defaultdict(dict)
+
+    def append(context, _state, _raw, rows, **_):
+        for seq, (kind, value, name) in enumerate(rows, 1):
+            key = name.encode()
+            captured["events"][key] = NS(
+                operation_id=context.operation,
+                type=kind,
+                sequence=seq,
+                id=f"{context.operation}:{name}",
+                data=value.model_dump(mode="json", by_alias=True),
+            )
+        return EventAppend(story=1, records=tuple(captured["events"]))
+
+    def mutate(_, operation, snapshot, *, ports):
+        assert ports.write_authorization(operation.owner, operation.change).allowed
+        captured["files"].update(
+            (row.path, row.content) for row in operation.change.writes
+        )
+        return OperationResult(
+            CommandResult(
+                operation_id=operation.operation_id,
+                local=LocalOutcome.COMPLETED,
+            ),
+            snapshot,
+        )
+
+    monkeypatch.setattr(signoff, "_append", append)
+    monkeypatch.setattr(signoff, "mutate", mutate)
+    original = signoff.signoff(view.authority, retro)
+    identity = original.command.operation_id
+    receipt = signoff.CloseReceipt.model_validate_json(
+        captured["files"][signoff._close_path(view.story, identity)]
+    )
+    view.raw = b"\n".join(captured["events"]) + b"\n"
+    view.life.workflow_state = receipt.workflow
+    view.life.transitions = [NS(disposition="unverified")]
+    view.repo.read_blobs.side_effect = lambda _, paths: {
+        path: captured["files"][path] for path in paths
+    }
+    monkeypatch.setattr(
+        signoff, "validate_envelope", lambda raw: captured["events"][raw.strip()]
+    )
+    replay = Mock(spec=TerminalCheckpoint)
+    other = receipt.model_copy(update={"confidence": 2}) if fault else receipt
+    replay.receipt = other
+    read_back = Mock(return_value=None if fault == "missing-checkpoint" else replay)
+    monkeypatch.setattr(signoff, "read_terminal_checkpoint", read_back)
+    if fault:
+        with pytest.raises(signoff.SignoffRefused, match="terminal work checkpoint"):
+            signoff.signoff(view.authority, retro)
+    else:
+        answer = signoff.signoff(view.authority, retro)
+        assert answer.command.operation_id == identity
+        assert answer.command.local == LocalOutcome.COMPLETED
+    read_back.assert_called_once_with(
+        view.authority.workspace.installation,
+        checked=view.checked,
+        snapshot=view.snapshot,
+        story=view.story,
+    )
+
+
+@pytest.mark.parametrize(
+    ("fault", "outcome", "code"),
+    [
+        (None, "completed", None),
+        ("new Plan acceptance", "refused", "recovery-terminal-checkpoint-mismatch"),
+        ("same-tree new ref", "refused", "recovery-terminal-source-changed"),
+        ("missing ref", "unavailable", "recovery-original-source-unavailable"),
+        ("prior reopen", "refused", "recovery-terminal-checkpoint-mismatch"),
+    ],
+)
+def test_live_terminal_basis_revalidates_the_current_plan_and_literal_head(
+    terminal_writer,
+    monkeypatch,
+    fault,
+    outcome,
+    code,
+):
+    from types import SimpleNamespace as NS
+    from unittest.mock import Mock
+
+    from aitm_core import recovery_terminal as recovery
+    from aitm_core.models.lifecycle import LifecycleState, WorkflowObservation
+    from aitm_core.store.objects import GitCommandError
+
+    _, _, pin, _ = terminal_writer
+    profile = WorkflowProfile.model_validate(workflow())
+    terminal = WorkflowObservation(
+        workflow_id=profile.id,
+        revision=profile.source.digest,
+        state_id=profile.lifecycle.terminal,
+        label="Done",
+        terminal=True,
+    )
+    checkpoint = Mock(spec=recovery.TerminalCheckpoint)
+    checkpoint.pin = pin
+    checkpoint.receipt = NS(
+        attempt="attempt", generation=2, policy="a" * 64, workflow=terminal
+    )
+    checkpoint.session_end = NS(sequence=9)
+    life = Mock(spec=LifecycleState)
+    life.workflow_state, life.delivery_target = terminal, pin.target
+    life.kind = "story"
+    attempt = NS(
+        started=NS(attempt="attempt"),
+        closed=True,
+        clock_mode="terminal-closed",
+        generation=2,
+        binding=pin.binding,
+        recovery=object() if fault == "prior reopen" else None,
+        closures=(NS(disposition="unverified"),),
+    )
+    repository = Mock()
+    repository.require_direct_ref.side_effect = {
+        pin.implementation_ref: "f" * 40
+        if fault == "same-tree new ref"
+        else pin.work.commit,
+        pin.policy_ref: pin.policy_snapshot.commit,
+    }.__getitem__
+    if fault == "missing ref":
+        repository.require_direct_ref.side_effect = GitCommandError(
+            "show-ref", b"missing"
+        )
+    repository.read_tree.return_value = NS(tree=pin.work.tree)
+    checked = NS(
+        policy=NS(source=NS(digest="a" * 64), revision=pin.policy_snapshot.commit)
+    )
+    installation = NS(repository=repository)
+    monkeypatch.setattr(
+        recovery, "read_terminal_checkpoint", lambda *_a, **_kw: checkpoint
+    )
+    monkeypatch.setattr(recovery, "_regular", lambda *_: b"journal\n")
+    monkeypatch.setattr(recovery, "fold", lambda *_: NS(domains={"lifecycle": life}))
+    monkeypatch.setattr(recovery, "current_attempt", lambda _: attempt)
+    monkeypatch.setattr(recovery, "local_code", lambda *_: True)
+    monkeypatch.setattr(recovery, "load_profile", lambda _: profile)
+    monkeypatch.setattr(recovery, "implementation_binding_hold", lambda _: None)
+    monkeypatch.setattr(recovery, "unresolved_rework_custody", lambda *_: None)
+    monkeypatch.setattr(recovery, "_pending_authority", lambda _: False)
+    monkeypatch.setattr(recovery, "_events", lambda _: ())
+    monkeypatch.setattr(
+        recovery,
+        "_plan_pin",
+        lambda *_: (
+            pin.plan.model_copy(update={"event": "different"})
+            if fault == "new Plan acceptance"
+            else pin.plan
+        ),
+    )
+    answer = recovery.qualify_terminal_recovery(
+        installation,
+        checked=checked,
+        snapshot=NS(tree="planning"),
+        story=1,
+    )
+    if outcome == "completed":
+        assert isinstance(answer, recovery.TerminalRecoveryBasis)
+        assert (
+            answer.checkpoint == checkpoint
+            and answer.edge.operation == HOSTED_DELIVERY.reopen
+        )
+    else:
+        assert isinstance(answer, recovery.TerminalRecoveryHold)
+        assert (answer.outcome.value, answer.code) == (outcome, code)
