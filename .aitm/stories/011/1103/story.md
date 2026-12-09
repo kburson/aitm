@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1103
 title: "[Core Recovery] Adopt the exact provisional implementation attempt"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1103"
 parent: 487
 children: []
 blocking: [67]
 blocked-by: [1102]
 created: "2026-12-09T12:18:54Z"
-updated: "2026-12-09T20:49:18Z"
+updated: "2026-12-09T20:52:14Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-provisional-binding.md", "plan/2026-12-08-recovery-provisional-binding-jit.json", "plan/reviews/2026-12-08-recovery-provisional-binding-jit.md", "plan/reviews/2026-12-09-pr-1115-local-verification.md", "plan/reviews/2026-12-09-pr-1115-native-proof-index.json", "plan/reviews/2026-12-09-pr-1115-ci-disposition.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-provisional-binding.md", "plan/2026-12-08-recovery-provisional-binding-jit.json", "plan/reviews/2026-12-08-recovery-provisional-binding-jit.md", "plan/reviews/2026-12-09-pr-1115-local-verification.md", "plan/reviews/2026-12-09-pr-1115-native-proof-index.json", "plan/reviews/2026-12-09-pr-1115-ci-disposition.md", "plan/2026-12-08-pr-1115-hosted.json", "plan/2026-12-08-pr-1115-verifier-review.json"], "attachments": []}
 expansions: []
 trips: []
 ---
