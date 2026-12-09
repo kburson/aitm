@@ -6,6 +6,7 @@ from pathlib import Path
 from shlex import join
 from uuid import uuid4
 
+from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.services import preflight_policy
@@ -46,7 +47,22 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
             binding = workspace.require(
                 StoryRef(story=args.story), args.binding, args.generation, args.session
             )
-        capture = capture_inputs(installation, binding, current.policy)
+        if binding.purpose == BindingPurpose.EVIDENCE:
+            if installation.store.planning_remote is not None:
+                if args.offline:
+                    raise CaptureUnavailable(
+                        "Shared recovery preparation requires fresh publication."
+                    )
+                current = preflight_policy(installation)
+                if current.outcome != LocalOutcome.COMPLETED or current.policy is None:
+                    raise CaptureUnavailable(
+                        "Shared recovery preparation requires fresh publication."
+                    )
+            capture = capture_inputs(
+                installation, binding, current.policy, checked=current
+            )
+        else:
+            capture = capture_inputs(installation, binding, current.policy)
         result = provision(
             installation, binding, current.policy, capture, offline=args.offline
         )

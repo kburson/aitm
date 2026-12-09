@@ -18,6 +18,7 @@ from aitm_core.models.verification import (
     CapturedInputs,
     CaptureManifest,
     DeliverableArtifact,
+    RecoveryCapture,
 )
 from aitm_core.reducers.evidence import qualify_deliverable_holder
 from aitm_core.services import PolicyPreflight
@@ -28,6 +29,11 @@ from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
 from aitm_core.store.workspace import Workspace, read_stable_workspace
 from aitm_core.store.workspace_filesystem import ChangedFile, FileInfo, NotRegularFile
+from aitm_core.verification.recovery import (
+    capture_pin,
+    recovery_material,
+    require_recovery_holder,
+)
 
 
 class CaptureUnavailable(ValueError):
@@ -282,6 +288,7 @@ def _manifest(
     output_roots: tuple[str, ...],
     entries: tuple[CapturedInput, ...],
     deliverable: DeliverableArtifact | None = None,
+    recovery: RecoveryCapture | None = None,
 ) -> CaptureManifest:
     assert isinstance(binding.scope, StoryRef)
     return CaptureManifest(
@@ -298,6 +305,7 @@ def _manifest(
         output_roots=output_roots,
         entries=entries,
         deliverable=deliverable,
+        recovery=recovery,
     )
 
 
@@ -321,6 +329,20 @@ def capture_inputs(
         roots = tuple(sorted({_relative(root) for root in output_roots}))
         declarations = tuple(policy.config.test.inputs)
         with Workspace(installation).lock():
+            recovery = None
+            if binding.purpose == BindingPurpose.EVIDENCE:
+                if (
+                    checked is None
+                    or checked.policy != policy
+                    or deliverable is not None
+                ):
+                    raise CaptureUnavailable(
+                        "Recovery capture requires exact published authority."
+                    )
+                holder = require_recovery_holder(
+                    installation, checked, installation.repository.tip(), binding
+                )
+                source, recovery = holder.work_pin.work, capture_pin(holder)
             if deliverable is not None and (
                 checked is None
                 or checked.policy != policy
@@ -333,10 +355,15 @@ def capture_inputs(
                 raise CaptureUnavailable(
                     "A fresh authenticated deliverable capture is required."
                 )
-            source = _observed_source(installation, binding, policy, deliverable)
+            if recovery is None:
+                source = _observed_source(installation, binding, policy, deliverable)
             tracked = _tracked(installation, source)
-            extras = _selected_extras(
-                installation, binding, declarations, tracked.keys(), deliverable
+            extras = (
+                _selected_extras(
+                    installation, binding, declarations, tracked.keys(), deliverable
+                )
+                if recovery is None
+                else set()
             )
             for path in {*tracked, *extras}:
                 _check_outputs(path, roots)
@@ -350,15 +377,23 @@ def capture_inputs(
                 data, executable = _read_extra(Path(binding.worktree), path)
                 _write(exported, path, data, executable)
                 entries[path] = _entry(path, "extra", data, executable)
-            _stable_extras(
-                installation,
-                binding,
-                declarations,
-                tracked.keys(),
-                {path: entries[path] for path in extras},
-                deliverable,
-            )
-            if _observed_source(installation, binding, policy, deliverable) != source:
+            if recovery is None:
+                _stable_extras(
+                    installation,
+                    binding,
+                    declarations,
+                    tracked.keys(),
+                    {path: entries[path] for path in extras},
+                    deliverable,
+                )
+                current = _observed_source(installation, binding, policy, deliverable)
+            else:
+                current, pin = recovery_material(installation, binding, policy)
+                if pin != recovery:
+                    raise CaptureUnavailable(
+                        "The recovery holder changed during capture."
+                    )
+            if current != source:
                 raise CaptureUnavailable("The exact source changed during capture.")
             manifest = _manifest(
                 installation,
@@ -368,6 +403,7 @@ def capture_inputs(
                 roots,
                 tuple(entries[path] for path in sorted(entries)),
                 deliverable,
+                recovery,
             )
             _write(directory, "manifest.json", manifest.content, False)
             BUNDLE_FILESYSTEM.seal(exported)
@@ -427,6 +463,7 @@ def _manifest_matches(installation, binding, policy, manifest, roots, source):
         roots,
         manifest.entries,
         manifest.deliverable,
+        manifest.recovery,
     ):
         return False
     tracked = _tracked(installation, source)
@@ -440,6 +477,11 @@ def _manifest_matches(installation, binding, policy, manifest, roots, source):
         return False
     for entry in manifest.entries:
         _check_outputs(entry.path, roots)
+    if manifest.recovery is not None:
+        return recovery_material(installation, binding, policy) == (
+            source,
+            manifest.recovery,
+        )
     extras = {
         entry.path: entry for entry in manifest.entries if entry.origin == "extra"
     }
@@ -456,6 +498,12 @@ def _manifest_matches(installation, binding, policy, manifest, roots, source):
     )
 
 
+def _manifest_source(installation, binding, policy, manifest):
+    if manifest.recovery is not None:
+        return recovery_material(installation, binding, policy)[0]
+    return _observed_source(installation, binding, policy, manifest.deliverable)
+
+
 def manifest_applicable(
     installation: Installation,
     binding: Binding,
@@ -464,7 +512,7 @@ def manifest_applicable(
 ) -> bool:
     """Recheck retained manifest coordinates and all live inputs without an export."""
     try:
-        source = _observed_source(installation, binding, policy, manifest.deliverable)
+        source = _manifest_source(installation, binding, policy, manifest)
         return _manifest_matches(
             installation, binding, policy, manifest, manifest.output_roots, source
         )
@@ -483,7 +531,7 @@ def capture_applicable(
     """Recheck exact current inputs and the sealed export for downstream admission."""
     try:
         manifest = capture.manifest
-        source = _observed_source(installation, binding, policy, manifest.deliverable)
+        source = _manifest_source(installation, binding, policy, manifest)
         roots = manifest.output_roots if output_roots is None else output_roots
         roots = tuple(sorted({_relative(root) for root in roots}))
         if BUNDLE_FILESYSTEM.resolve(capture.directory) != capture.directory:

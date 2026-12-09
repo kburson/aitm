@@ -17,7 +17,7 @@ from aitm_core.execution.executor import (
     dispatch,
 )
 from aitm_core.ext.registry import load_extensions
-from aitm_core.models.attempts import AttemptFact, Text
+from aitm_core.models.attempts import AttemptFact, BindingPurpose, Text
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.selection import SelectionRequest
@@ -48,6 +48,11 @@ from aitm_core.verification.process import (
 )
 from aitm_core.verification.provision import provision, validate_environment
 from aitm_core.verification.receipts import VerificationReceipt
+from aitm_core.verification.recovery import (
+    record_recovery_effect,
+    require_recovery_holder,
+)
+from aitm_core.verification.recovery import request_id as recovery_request_id
 from aitm_core.verification.run_filesystem import RUN_FILESYSTEM
 from aitm_core.verification.selection import resolve_test_selection
 from aitm_core.verification.spend import check_request_id
@@ -266,38 +271,48 @@ def _run(
         subject = deliverable.subject if deliverable is not None else None
         request_id = operation
         selection = None
+        recovery = None
         if subject is None:
             with workspace.lock():
                 binding = workspace.require(
                     StoryRef(story=story), binding_id, generation, session
                 )
-            capture = capture_inputs(installation, binding, policy)
-            if binding.source is None:
-                return result(
-                    LocalOutcome.REFUSED, "The exact selection baseline is unavailable."
+            if binding.purpose == BindingPurpose.EVIDENCE:
+                recovery = require_recovery_holder(
+                    installation, checked, installation.repository.tip(), binding
                 )
-            registry = (
-                load_extensions(policy, ports.extension_declarations)
-                if test.selection is not None
-                else None
-            )
-            selection = resolve_test_selection(
-                SelectionRequest(base=binding.source, manifest=capture.manifest),
-                policy,
-                registry,
-            )
-            command = selection.command
-            if command is None:
-                outcome = (
-                    LocalOutcome.UNAVAILABLE
-                    if selection.mode == "hold"
-                    else LocalOutcome.REFUSED
+                capture = capture_inputs(installation, binding, policy, checked=checked)
+                request_id = recovery_request_id(recovery)
+                command = test.command
+            else:
+                capture = capture_inputs(installation, binding, policy)
+                if binding.source is None:
+                    return result(
+                        LocalOutcome.REFUSED,
+                        "The exact selection baseline is unavailable.",
+                    )
+                registry = (
+                    load_extensions(policy, ports.extension_declarations)
+                    if test.selection is not None
+                    else None
                 )
-                return result(
-                    outcome,
-                    selection.model_dump_json(),
-                    ("test-selection",) if selection.mode == "hold" else (),
+                selection = resolve_test_selection(
+                    SelectionRequest(base=binding.source, manifest=capture.manifest),
+                    policy,
+                    registry,
                 )
+                command = selection.command
+                if command is None:
+                    outcome = (
+                        LocalOutcome.UNAVAILABLE
+                        if selection.mode == "hold"
+                        else LocalOutcome.REFUSED
+                    )
+                    return result(
+                        outcome,
+                        selection.model_dump_json(),
+                        ("test-selection",) if selection.mode == "hold" else (),
+                    )
         else:
             binding, snapshot, spend = _deliverable_basis(
                 installation, workspace, checked, deliverable
@@ -377,6 +392,9 @@ def _run(
             executor=EXECUTOR,
             candidate=capture.candidate,
             deliverable_subject=subject,
+            recovery_authority_id=recovery.authority.authority_id
+            if recovery is not None
+            else None,
         )
         with ExitStack() as resources:
             scratch = TemporaryDirectory(prefix="aitm-verification-", delete=False)
@@ -387,6 +405,14 @@ def _run(
             service = AdmissionService(
                 installation, ports=ports, verify_capture=verify_capture
             )
+            if recovery is not None:
+                current = service._view(request)
+                history = service._history(current, request)
+                if history and history[-1].phase != "admitted":
+                    return result(
+                        LocalOutcome.REFUSED,
+                        "The recovery verification launch is already spent.",
+                    )
             decision = (
                 service.admit(request)
                 if subject is None
@@ -398,7 +424,8 @@ def _run(
             logs = state_directory(installation.repository) / "verification" / "runs"
             RUN_FILESYSTEM.ensure_runs(logs)
             directory = logs / request.execution_id
-            RUN_FILESYSTEM.create_run(directory)
+            if recovery is None:
+                RUN_FILESYSTEM.create_run(directory)
             stdout = directory / "stdout.log"
             stderr = directory / "stderr.log"
             receipt_path = directory / "receipt.json"
@@ -406,6 +433,8 @@ def _run(
 
             def start(_request):
                 nonlocal running
+                if recovery is not None:
+                    RUN_FILESYSTEM.create_run(directory)
                 runner = (
                     process_runner
                     if process_runner is not None
@@ -465,6 +494,11 @@ def _run(
             command = verification_command(
                 executed, receipt_path if receipt_path.is_file() else None
             )
+            if recovery is not None:
+                durable = record_recovery_effect(service, admission, executed)
+                if durable is not None and not service._published(durable):
+                    return DeliverableVerificationResult(durable)
+                return DeliverableVerificationResult(command)
             if not executed.effective or executed.observed is None:
                 return DeliverableVerificationResult(command)
             observed = executed.observed
