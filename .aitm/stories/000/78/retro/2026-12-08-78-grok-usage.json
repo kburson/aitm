@@ -1,0 +1,42 @@
+{
+  "JIT round 1": {
+    "input_tokens": 11135,
+    "cache_read_input_tokens": 28416,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 3446,
+    "reasoning_tokens": 3174,
+    "total_tokens": 42997
+  },
+  "JIT round 2": {
+    "input_tokens": 11768,
+    "cache_read_input_tokens": 49024,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 5129,
+    "reasoning_tokens": 4803,
+    "total_tokens": 65921
+  },
+  "JIT round 3": {
+    "input_tokens": 11927,
+    "cache_read_input_tokens": 49152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 4542,
+    "reasoning_tokens": 4113,
+    "total_tokens": 65621
+  },
+  "JIT round 4": {
+    "input_tokens": 11086,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 2600,
+    "reasoning_tokens": 2379,
+    "total_tokens": 22518
+  },
+  "Source review": {
+    "input_tokens": 13276,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 6604,
+    "reasoning_tokens": 5981,
+    "total_tokens": 28712
+  }
+}
