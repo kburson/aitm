@@ -1,0 +1,38 @@
+{
+  "candidate": {
+    "base": "5d8ad39afb03f08be6641e855a938942954bbca8",
+    "head": "53f53dab69e05f941e5ec38e7101992580cdde65",
+    "merge": "39eb358971ff8ca78818fb54e7d40f45ef333960",
+    "tree": "77b7fa41e4a67db27f0c1fa328e007991732ded5"
+  },
+  "packet_sha256": "3e1436ae9dca2135b919e9df6a9c526397ac4ac4905a1611544909de39b2d693",
+  "review_session": "01a25c53-76d8-7171-bb16-8a7df4983d16",
+  "verdict": "PASS",
+  "parts": [
+    {
+      "part": "part-aa",
+      "lines": 480,
+      "call": "call-164312d0-efff-4ec4-a87f-2fd6abb5cf5f-0"
+    },
+    {
+      "part": "part-ab",
+      "lines": 480,
+      "call": "call-b6603f20-9a06-47a6-ae4e-550208269883-3"
+    },
+    {
+      "part": "part-ac",
+      "lines": 480,
+      "call": "call-c6b991bd-6ea5-4bf3-8ac0-9e8ee79ae2fd-4"
+    },
+    {
+      "part": "part-ad",
+      "lines": 480,
+      "call": "call-549971ea-c698-4f72-8b7a-b84b93b7f257-5"
+    },
+    {
+      "part": "part-ae",
+      "lines": 342,
+      "call": "call-1eb60a9c-9ac0-4133-843b-05b3bac9b7d1-6"
+    }
+  ]
+}
