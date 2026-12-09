@@ -1,0 +1,235 @@
+{
+  "candidate": {
+    "base": "18a328608951b6bc624e48d1a242cbf4b8295964",
+    "head": "74a7d0b11662299844dce7d7c59ea6cefa0a1120",
+    "tree": "97bfba4a9e022363a77a7ae78b1fde8c9b391f19",
+    "canonical_jit_publication": "92569d1e5a766081c818841307479692a37c1197",
+    "tracked_plan_blob": "de0e953124b7624a87983ed8537f3af12c395720"
+  },
+  "native": {
+    "story": 1,
+    "branch": "refs/heads/provisional-existing-work",
+    "code_refs": [
+      "refs/aitm/local-graduation-intents/9ab820dd4b18e56f4cde8fd08619d9d60e4d8ba6c0e413cc92ea982c1eddcec2 371ad5fd0be270f947d4b43f5e0bb9478077b963",
+      "refs/heads/provisional-existing-work 8ee731341cb714ed049bf016a65605aec7f3cd60",
+      "refs/heads/trunk 8ee731341cb714ed049bf016a65605aec7f3cd60"
+    ],
+    "accepted": {
+      "commit": "74317f3e0409524195d8d383a195fd3e853bf6ca",
+      "tree": "00da50ba3d40c983a83204649ae564a2462af904",
+      "plan": {
+        "role": "plan",
+        "path": ".aitm/stories/000/1/plan/current.md",
+        "canonical_version": "aitm.authored-content/v1",
+        "canonical_digest": "305a4144a481899e534d66019b127714dfb3a0d5c23814b556b4dbe854e4b46c",
+        "raw_digest": "d170c13b87db2bbd40ae5d0b85ccf6a37185b5802ae9982dd333fbc2aec306c7",
+        "review_refs": [
+          ".aitm/stories/000/1/evidence/reviews/review-1-c3ff846d80b741ac0e7665fa/review-manifest.md",
+          ".aitm/stories/000/1/evidence/review-identities/bb8347fbc3002749ebebb9a3898734bf6095641557acd3535e4d6a12cb9cf509.json"
+        ],
+        "levels": [
+          "sar"
+        ],
+        "policy_digest": "51d740c1fd3fda37675c298086b06bd4a799345cc5a4f47ec8466a0831ba1d1e",
+        "source_planning_sha": "2e0f0e38c9d9eb00c8d9066777d23c947250da5a",
+        "plan_generation": 1
+      }
+    },
+    "reserved": {
+      "commit": "0e6c4846889257bb4eee2d50b77068dc61d93d07",
+      "tree": "9c6260278231a81d8da0ad7bee5f3234f2c2e45e",
+      "event": {
+        "v": 1,
+        "id": "implementation-0af0c729715e8710d0a7f2faa0900cde7576b5b820a28a740a776fa657b828dc:holder:1",
+        "ts": "2026-12-09T20:41:02.055884+00:00",
+        "type": "core.session.started",
+        "story": 1,
+        "actor": {
+          "kind": "tool",
+          "harness": "aitm-cli",
+          "session": "fixture"
+        },
+        "operation_id": "implementation-0af0c729715e8710d0a7f2faa0900cde7576b5b820a28a740a776fa657b828dc",
+        "sequence": 12,
+        "prior_log_digest": "2fe3d7de88f633f53c2f6febf335c2bc43f2628759cf5500269fb0d3c717dd1d",
+        "data": {
+          "session": "fixture",
+          "generation": 2,
+          "attempt": "aa8ef221b1b146008dc28a94a8191c34:attempt",
+          "purpose": "implementation",
+          "binding": "85cae8cbd30d38fe7cb1076f2d1c445d1934e9d726a511cc8766896133653afd",
+          "branch": "refs/heads/provisional-existing-work",
+          "head": "8ee731341cb714ed049bf016a65605aec7f3cd60",
+          "allowed_paths": [
+            ".aitm/stories/000/1/plan/current.md"
+          ],
+          "implementation": {
+            "authority_store": "ef092ca8-3f0e-4184-8403-b64fbfded29a",
+            "source": {
+              "commit": "8ee731341cb714ed049bf016a65605aec7f3cd60",
+              "tree": "5490d62d87be5e3081051691103578d546189dff"
+            },
+            "participant": {
+              "namespace": "fixture",
+              "session": "fixture",
+              "provider": "recorded-session"
+            },
+            "provisional": {
+              "start_event": "aa8ef221b1b146008dc28a94a8191c34:started",
+              "attempt_generation": 1,
+              "prior_binding": "85cae8cbd30d38fe7cb1076f2d1c445d1934e9d726a511cc8766896133653afd",
+              "prior_generation": 1,
+              "authority_ref": "refs/heads/planning",
+              "plan_event": "2a200bdce2104ff1b683bbd34b90208a:accepted",
+              "plan_path": ".aitm/stories/000/1/plan/current.md",
+              "plan_generation": 1,
+              "plan_raw_digest": "d170c13b87db2bbd40ae5d0b85ccf6a37185b5802ae9982dd333fbc2aec306c7",
+              "plan_digest": "305a4144a481899e534d66019b127714dfb3a0d5c23814b556b4dbe854e4b46c",
+              "policy": "51d740c1fd3fda37675c298086b06bd4a799345cc5a4f47ec8466a0831ba1d1e"
+            }
+          }
+        },
+        "policy_digest": "51d740c1fd3fda37675c298086b06bd4a799345cc5a4f47ec8466a0831ba1d1e"
+      }
+    },
+    "reconciled": {
+      "commit": "63b5903f72926679d7d15522a6fed68decde38a7",
+      "tree": "8752d7f9ea181099f2aaea4208c02b6d1f9ff171",
+      "event": {
+        "v": 1,
+        "id": "attempt-reconcile-8d274b055c43915247aeb8192c132c34cfbe30dea555db911cea0f3a71f6c2c4:planning",
+        "ts": "2026-12-09T20:41:14.935698+00:00",
+        "type": "core.attempt.reconciled",
+        "story": 1,
+        "actor": {
+          "kind": "tool",
+          "harness": "aitm-cli",
+          "session": "fixture"
+        },
+        "operation_id": "attempt-reconcile-8d274b055c43915247aeb8192c132c34cfbe30dea555db911cea0f3a71f6c2c4",
+        "sequence": 13,
+        "prior_log_digest": "e9cf979524b93450b1aea968eb40b0193b056bbb7ba5464015190b881f76043c",
+        "data": {
+          "attempt": "aa8ef221b1b146008dc28a94a8191c34:attempt",
+          "generation": 1,
+          "plan_generation": 1,
+          "source": {
+            "commit": "8ee731341cb714ed049bf016a65605aec7f3cd60",
+            "tree": "5490d62d87be5e3081051691103578d546189dff"
+          },
+          "binding": "85cae8cbd30d38fe7cb1076f2d1c445d1934e9d726a511cc8766896133653afd",
+          "adoption": {
+            "reservation_event": "implementation-0af0c729715e8710d0a7f2faa0900cde7576b5b820a28a740a776fa657b828dc:holder:1",
+            "reservation_operation": "implementation-0af0c729715e8710d0a7f2faa0900cde7576b5b820a28a740a776fa657b828dc",
+            "generation": 2,
+            "observed_at": "2026-12-09T20:41:14.935698Z"
+          }
+        },
+        "policy_digest": "51d740c1fd3fda37675c298086b06bd4a799345cc5a4f47ec8466a0831ba1d1e"
+      }
+    },
+    "source": {
+      "commit": "8ee731341cb714ed049bf016a65605aec7f3cd60",
+      "tree": "5490d62d87be5e3081051691103578d546189dff"
+    },
+    "holder": {
+      "identity": "85cae8cbd30d38fe7cb1076f2d1c445d1934e9d726a511cc8766896133653afd",
+      "generation": 2,
+      "anchor": {
+        "store_uuid": "ef092ca8-3f0e-4184-8403-b64fbfded29a",
+        "code_default_ref": "refs/heads/trunk",
+        "planning_ref": "refs/heads/planning",
+        "planning_remote": null,
+        "root_commit": "3a41cd6577eb4d63f26c8444585585ccfe55e27f"
+      },
+      "scope": {
+        "kind": "story",
+        "story": 1
+      },
+      "purpose": "implementation",
+      "session": "fixture",
+      "planning": {
+        "commit": "74317f3e0409524195d8d383a195fd3e853bf6ca",
+        "tree": "00da50ba3d40c983a83204649ae564a2462af904"
+      },
+      "paths": [
+        {
+          "path": ".aitm/stories/000/1/plan/current.md",
+          "digest": "d170c13b87db2bbd40ae5d0b85ccf6a37185b5802ae9982dd333fbc2aec306c7",
+          "revision": "b011456e8d7c40b32a196faf72963bb4fab65e07"
+        }
+      ],
+      "attempt": "aa8ef221b1b146008dc28a94a8191c34:attempt",
+      "branch": "refs/heads/provisional-existing-work",
+      "source": {
+        "commit": "8ee731341cb714ed049bf016a65605aec7f3cd60",
+        "tree": "5490d62d87be5e3081051691103578d546189dff"
+      },
+      "recovery_authority": null,
+      "capabilities": [],
+      "active": true
+    },
+    "participant": {
+      "namespace": "fixture",
+      "session": "fixture",
+      "provider": "recorded-session"
+    },
+    "clock": {
+      "v": 1,
+      "id": "aa8ef221b1b146008dc28a94a8191c34:clock",
+      "ts": "2026-12-09T20:40:39.344870+00:00",
+      "type": "core.attempt.clock.changed",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "aa8ef221b1b146008dc28a94a8191c34",
+      "sequence": 4,
+      "prior_log_digest": "3195a9453252426a776c38fb09a286bb7a07f86c1a80ae40dddf67647efb358d",
+      "data": {
+        "attempt": "aa8ef221b1b146008dc28a94a8191c34:attempt",
+        "generation": 1,
+        "cause_event_id": "aa8ef221b1b146008dc28a94a8191c34:started",
+        "from": null,
+        "to": "active",
+        "observed_at": "2026-12-09T20:40:39.344870Z",
+        "used_millis": 0
+      },
+      "policy_digest": "51d740c1fd3fda37675c298086b06bd4a799345cc5a4f47ec8466a0831ba1d1e",
+      "read_set_digest": "c0409447f1700ccc9cbbfdfd95284a38498a47ec15bd3041f630b41e8a6b9053"
+    },
+    "start": {
+      "v": 1,
+      "id": "aa8ef221b1b146008dc28a94a8191c34:started",
+      "ts": "2026-12-09T20:40:39.344870+00:00",
+      "type": "core.attempt.started",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "aa8ef221b1b146008dc28a94a8191c34",
+      "sequence": 3,
+      "prior_log_digest": "430872ce80674881b0a94247a25dad2a01001d30dd647f411f4f35d6d5509beb",
+      "data": {
+        "attempt": "aa8ef221b1b146008dc28a94a8191c34:attempt",
+        "generation": 1,
+        "plan_generation": null,
+        "source": null,
+        "binding": null,
+        "allowance_millis": 14400000,
+        "provisional": true
+      },
+      "policy_digest": "51d740c1fd3fda37675c298086b06bd4a799345cc5a4f47ec8466a0831ba1d1e",
+      "read_set_digest": "c0409447f1700ccc9cbbfdfd95284a38498a47ec15bd3041f630b41e8a6b9053"
+    },
+    "journal_sha256": "3d13bff3c7e4d110aa271d2ebffb1de140ec5932aa96074b066fd0c0fc7fb7e6"
+  },
+  "core_collection": {
+    "total": 4038,
+    "integration": 86
+  }
+}
