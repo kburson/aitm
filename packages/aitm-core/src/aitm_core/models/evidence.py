@@ -417,13 +417,23 @@ class OutcomeRecorded(EvidenceFact):
     proof_refs: tuple[Text, ...]
 
 
+class UsageProvenance(EvidenceFact):
+    extension: Text
+    extension_version: Text
+    event_version: Positive
+    source_digest: Digest
+
+
 class UsageRecorded(EvidenceFact):
     producer: Text
     receipt_id: Text
     unit: Text
     quantity: Count | Nonnegative | None
-    availability: Literal["observed", "estimated", "unknown"]
+    availability: Literal["observed", "estimated", "partial", "unknown"]
     proof_refs: tuple[Text, ...]
+    provenance: UsageProvenance | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ActivityProvenance(EvidenceFact):
