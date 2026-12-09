@@ -1,0 +1,7 @@
+# PR #1093 replacement verification
+
+Candidate `5a922100a48b6562505c3fd447c0b3faa057adfe`, tree `01dda1d48d3e4bd25f56123ffc2111522bffe394`, adds the required registration guard to the shared native Spike test profile. The C45 witness now consumes that profile directly. Runtime source is identical to the first candidate. Exact installed tests still reject both omitted and misplaced registration slots. [Initial Core CI disposition](2026-12-09-pr-1093-ci-disposition.md)
+
+All seven fresh-wheel installed cases passed. This includes both incumbent source-review cases, both incumbent archive-closeout cases, the C45 format-only and managed same-artifact signed closeouts, and the managed checker failure held in Test without a C45 receipt. The candidate passed 3,525 Core unit tests, all 87 coverage floors and the existing external-call guard. Core integration case count remains 76 of 3,601 collected tests. [Exact native results](2026-12-09-pr-1093-replacement-native.json)
+
+Hosted Core CI `48254164749` passed all four Git shards on the replacement. General CI `48254164699` first failed in unchanged AITM Usage test `test_native_inventory_rejects_raced_membership_and_replaced_inode` with `Metadata inventory file changed`. General CI on the first candidate had passed. The replacement changes only two Core fixture files. The general workflow was rerun on the same replacement SHA without source changes. [First attempt](2026-12-09-pr-1093-replacement-ci-attempt-1.json)

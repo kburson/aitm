@@ -1,0 +1,181 @@
+{
+  "base": "9dc1f92a58a6050135447a09a2a36de797bb621b",
+  "head": "5a922100a48b6562505c3fd447c0b3faa057adfe",
+  "tree": "01dda1d48d3e4bd25f56123ffc2111522bffe394",
+  "core_unit_tests": 3525,
+  "core_integration_tests_collected": 76,
+  "strict_core_floor_files": 87,
+  "native_cases": {
+    "format": {
+      "elapsed_seconds": 148.95,
+      "steps": {
+        "11-register": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "e55e97af9ddf4a04b607192d8bf8d562"
+        },
+        "12-replay-registration": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "e55e97af9ddf4a04b607192d8bf8d562"
+        },
+        "13-test-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "e784fd68a3b5494492077aa5cbf70bcc"
+        },
+        "14-validate": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "4b11fa5693d14770af17c4a8ead3ad14"
+        },
+        "15-replay-validation": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "4b11fa5693d14770af17c4a8ead3ad14"
+        },
+        "12-review-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "0a13f90a55cd4e41bfb9d092940a772a"
+        },
+        "13-independent-source-review": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "e8bf08cef59f4470bd3e161e96a820a9"
+        },
+        "17-archive": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "26d9f48b66cd4f00a3a0a48a14867e9d"
+        },
+        "18-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        },
+        "19-cold-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        }
+      }
+    },
+    "managed": {
+      "elapsed_seconds": 173.21,
+      "steps": {
+        "11-register": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "8845f3c78d8f4454b78fbfe343e14235"
+        },
+        "12-replay-registration": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "8845f3c78d8f4454b78fbfe343e14235"
+        },
+        "13-test-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "8487229a1b864e25a0ee6af8ae975b7a"
+        },
+        "14-validate": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "30498bea88fa4599988498823fd64462"
+        },
+        "15-replay-validation": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "30498bea88fa4599988498823fd64462"
+        },
+        "12-review-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "4ec82b3865f3452d9d1e503a0e60f643"
+        },
+        "13-independent-source-review": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "3acf365f4dbc492fa82293d69002a7a4"
+        },
+        "17-archive": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "e0ce633ccdbc4aafa1bd390b5a85bd04"
+        },
+        "18-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        },
+        "19-cold-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        }
+      }
+    },
+    "failed": {
+      "elapsed_seconds": 116.91,
+      "steps": {
+        "11-register": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "62618d852307427cae68c5a49f38a033"
+        },
+        "12-replay-registration": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "62618d852307427cae68c5a49f38a033"
+        },
+        "13-test-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "be840505dc3e45b48b41e9364b545284"
+        },
+        "14-validate": {
+          "exit_code": 1,
+          "local": "refused",
+          "publication": "not-applicable",
+          "operation_id": "9d57751581834974a90412a2af6afe1c"
+        },
+        "15-failed-replay": {
+          "exit_code": 1,
+          "local": "refused",
+          "publication": "not-applicable",
+          "operation_id": "9ef695ee7f5b49ec86a4381dadf012d6"
+        },
+        "16-review-refused": {
+          "exit_code": 1,
+          "local": "refused",
+          "publication": "not-applicable",
+          "operation_id": "deb64bfb546749b782bf7ffd6f908fb5"
+        }
+      }
+    }
+  }
+}
