@@ -169,6 +169,9 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
             )
         if route == "jit":
             _, state, lifecycle = _state(context)
+            plan = lifecycle.accepted_documents.get("plan")
+            if plan is None or source is None:
+                raise PlanningRefusal("No current accepted plan or baseline.")
             if (
                 lifecycle.kind == "spike"
                 and binding.purpose != BindingPurpose.DELIVERABLE
@@ -190,9 +193,6 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                         "JIT requires the exact retained deliverable reservation."
                     )
                 observe_deliverable_source(installation, source)
-            plan = lifecycle.accepted_documents.get("plan")
-            if plan is None or source is None:
-                raise PlanningRefusal("No current accepted plan or baseline.")
             return _command(
                 record_jit(
                     context,
