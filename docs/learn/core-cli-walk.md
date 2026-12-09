@@ -11,9 +11,24 @@ aitm --json init --local --default-branch trunk --planning-branch planning \
   --review-policy "$review_policy" --workflow "$workflow"
 ```
 
-The first run prepares the configuration and reports publication pending. Commit the exact files it lists, including `.aitm.toml`, `aitm-workflow.toml` and the Git ignore update when present. Rerun the same command. The activated local installation reports `completed` and `not-applicable`. Commit enforce mode and the selected test command in `.aitm.toml` before accepting Design or Plan. Use the test command `uv run python checker.py` for the qualification example.
+The first run prepares the configuration and reports publication pending. Commit the exact files it lists, including `.aitm.toml`, `aitm-workflow.toml` and the Git ignore update when present. Rerun the same command. The activated local installation reports `completed` and `not-applicable`.
+
+Before accepting Design or Plan, edit these entries in the existing `.aitm.toml` tables and keep the other generated settings. The qualification permits the initial environment preparation and runs the managed check with the prepared environment.
+
+```toml
+[enforcement]
+mode = "enforce"
+
+[test]
+command = "uv run python checker.py"
+inputs = []
+assurance = "captured-export"
+prepare_network = "allow"
+```
 
 ```sh
+git add .aitm.toml
+git commit -m "Select the local enforcement and verification policy"
 git_dir=$(git rev-parse --path-format=absolute --git-common-dir)
 installation="$git_dir/aitm/installation.json"
 anchor="$git_dir/aitm/store-anchor.json"
