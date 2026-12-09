@@ -433,3 +433,243 @@ def test_keeps_original_occurrence_precision_and_backfill_basis():
     assert fact["origin"]["raw_digest"] == digest(raw)
     assert fact["occurred_at"] == TIMESTAMP
     assert fact["original_event"] == source
+
+
+def architecture_review_turn(
+    *, event_overrides=None, source_overrides=None, backfill_source=None
+):
+    response = f"{STORY}/design/reviews/xpr/reviewer-response-1.md"
+    start = "2026-11-09T01:23:01.123456+00:00"
+    document_digest = "sha256:" + digest(DOCUMENT_RAW)
+    data = {
+        "doc": DOCUMENT,
+        "level": "xpr",
+        "round": 1,
+        "role": "reviewer",
+        "response": response,
+        "input_digest": document_digest,
+        "started_at": start,
+        "submitted_at": TIMESTAMP,
+        "start_basis": "recorded",
+    } | (event_overrides or {})
+    record = event(data, kind="core.doc-review.submitted")
+    envelope = {
+        "v": 0,
+        "ts": TIMESTAMP,
+        "story": 1,
+        "type": record.event_type,
+        "data": record.data,
+        "backfill": {"source": backfill_source or response},
+    }
+    raw_row = json.dumps(envelope).encode() + b"\n"
+    record = record.model_copy(
+        update={
+            "origin": LegacyOccurrence(
+                path=record.origin.path,
+                line=7,
+                raw_digest=digest(raw_row),
+            )
+        }
+    )
+    source = {
+        "schema": "aitm.review-response/v0",
+        "artifact_path": DOCUMENT,
+        "artifact_digest": document_digest,
+        "story": 1,
+        "level": "xpr",
+        "round": 1,
+        "role": "reviewer",
+        "started_at": start,
+        "submitted_at": TIMESTAMP,
+    } | (source_overrides or {})
+    raw_response = b"---\n" + json.dumps(source).encode() + b"\n---\n"
+    files = {
+        record.origin.path: b"\n" * 6 + raw_row,
+        DOCUMENT: DOCUMENT_RAW,
+        response: raw_response,
+    }
+    return record, files, response
+
+
+def test_reconciles_backfilled_review_turn_to_pinned_response_bytes():
+    record, files, response = architecture_review_turn(
+        event_overrides={"response_sha256": None}
+    )
+    [fact] = facts(bindings.preserve_accepted_bindings(mapped(record), files))
+
+    assert fact["turn"]["response_path"] == response
+    assert fact["turn"]["response_raw_digest"] == digest(files[response])
+    assert fact["turn"]["backfill_source_path"] == response
+    assert fact["turn"]["backfill_source_raw_digest"] == digest(files[response])
+    assert fact["turn"]["status"] == "reconciled"
+    assert fact["turn"]["start_basis"] == "recorded"
+    assert fact["turn"]["source_submitted_at"] == TIMESTAMP
+    assert fact["turn"]["unresolved"] == []
+    assert fact["acceptance"] == "unresolved"
+    assert fact["snapshot_path"] is None
+
+
+@pytest.mark.parametrize(
+    ("event_overrides", "source_overrides", "different_source", "missing", "reason"),
+    [
+        ({}, {}, True, False, "backfill-source-mismatch"),
+        ({}, {}, False, True, "response-unavailable"),
+        (
+            {"submitted_at": "2026-11-09T01:23:46+00:00"},
+            {},
+            False,
+            False,
+            "submission-time-mismatch",
+        ),
+        (
+            {"started_at": "2026-11-09T01:23:02+00:00"},
+            {},
+            False,
+            False,
+            "start-time-mismatch",
+        ),
+        ({"start_basis": "claim"}, {}, False, False, "start-basis-unavailable"),
+        (
+            {"input_digest": "sha256:" + "f" * 64},
+            {},
+            False,
+            False,
+            "artifact-digest-mismatch",
+        ),
+        ({"response_sha256": "f" * 64}, {}, False, False, "response-digest-mismatch"),
+        ({}, {"role": "author"}, False, False, "response-identity-mismatch"),
+    ],
+)
+def test_incomplete_or_contradictory_backfilled_turn_remains_unresolved(
+    event_overrides,
+    source_overrides,
+    different_source,
+    missing,
+    reason,
+):
+    alternate = f"{STORY}/design/reviews/xpr/wrong-response.md"
+    record, files, response = architecture_review_turn(
+        event_overrides=event_overrides,
+        source_overrides=source_overrides,
+        backfill_source=alternate if different_source else None,
+    )
+    if different_source:
+        files[alternate] = b"Changed source pointer"
+    if missing:
+        del files[response]
+    [fact] = facts(bindings.preserve_accepted_bindings(mapped(record), files))
+
+    assert fact["turn"]["status"] == "unresolved"
+    assert reason in fact["turn"]["unresolved"]
+    if different_source:
+        assert fact["turn"]["backfill_source_raw_digest"] == digest(files[alternate])
+    assert fact["acceptance"] == "unresolved"
+
+
+@pytest.mark.parametrize(
+    "aliases",
+    [
+        {"canonical_digest": "sha256:" + "a" * 64, "canonical_sha256": "b" * 64},
+        {
+            "canonicalizer_version": "historical/v0",
+            "canonical_schema": "aitm.authored-content/v1",
+        },
+    ],
+)
+def test_refuses_conflicting_canonical_claim_aliases(aliases):
+    record = event({"path": DOCUMENT, "raw_digest": digest(DOCUMENT_RAW)} | aliases)
+    with pytest.raises(ValueError, match="conflicting.*canonical"):
+        bindings.preserve_accepted_bindings(mapped(record), {DOCUMENT: DOCUMENT_RAW})
+
+
+def test_equivalent_canonical_aliases_retain_historical_spelling():
+    value = "a" * 64
+    record = event(
+        {
+            "path": DOCUMENT,
+            "raw_digest": digest(DOCUMENT_RAW),
+            "canonical_digest": "sha256:" + value,
+            "canonical_sha256": value,
+            "canonicalizer_version": "historical/v0",
+            "canonical_schema": "historical/v0",
+        }
+    )
+    [fact] = facts(
+        bindings.preserve_accepted_bindings(mapped(record), {DOCUMENT: DOCUMENT_RAW})
+    )
+
+    assert fact["legacy_canonical_digest"] == "sha256:" + value
+    assert fact["legacy_canonical_version"] == "historical/v0"
+
+
+def test_reconciles_prior_submit_using_the_pinned_preceding_author_response():
+    record, files, response = architecture_review_turn(
+        event_overrides={"round": 2, "start_basis": "prior-submit"},
+        source_overrides={"round": 2, "started_at": "2026-11-09T01:00:00Z"},
+    )
+    preceding = response.replace("reviewer-response-1.md", "author-response-1.md")
+    headers = {
+        "schema": "aitm.review-response/v0",
+        "artifact_path": DOCUMENT,
+        "artifact_digest": "sha256:" + digest(DOCUMENT_RAW),
+        "story": 1,
+        "level": "xpr",
+        "round": 1,
+        "role": "author",
+        "submitted_at": record.data["started_at"],
+    }
+    files[preceding] = b"---\n" + json.dumps(headers).encode() + b"\n---\n"
+
+    [fact] = facts(bindings.preserve_accepted_bindings(mapped(record), files))
+
+    assert fact["turn"]["status"] == "reconciled"
+    assert fact["turn"]["start_source_path"] == preceding
+    assert fact["turn"]["start_source_raw_digest"] == digest(files[preceding])
+    assert fact["turn"]["source_started_at"] == "2026-11-09T01:00:00Z"
+
+
+def test_backfilled_completion_marks_alternative_manifest_source_unresolved():
+    target = DOCUMENT_RAW.replace(b"Original", b"Historical")
+    manifest, bundle = portable_bundle("xpr", target)
+    source = manifest.replace("review-manifest.md", "alternate-manifest.md")
+    bundle[source] = b"Unrelated record"
+    record = event(
+        {
+            "doc": DOCUMENT,
+            "level": "xpr",
+            "manifest": manifest,
+            "final_digest": digest(target),
+            "outcome": "exhausted",
+        },
+        kind="core.doc-review.completed",
+    )
+    raw = (
+        json.dumps(
+            {
+                "v": 0,
+                "ts": TIMESTAMP,
+                "story": 1,
+                "type": record.event_type,
+                "data": record.data,
+                "backfill": {"source": source},
+            }
+        ).encode()
+        + b"\n"
+    )
+    record = record.model_copy(
+        update={
+            "origin": LegacyOccurrence(
+                path=record.origin.path,
+                line=7,
+                raw_digest=digest(raw),
+            )
+        }
+    )
+    bundle[record.origin.path] = b"\n" * 6 + raw
+
+    [fact] = facts(bindings.preserve_accepted_bindings(mapped(record), bundle))
+
+    assert fact["snapshot_status"] == "verified"
+    assert fact["completion_backfill"]["status"] == "unresolved"
+    assert "backfill-source-mismatch" in fact["completion_backfill"]["unresolved"]
+    assert fact["completion_backfill"]["source_raw_digest"] == digest(bundle[source])

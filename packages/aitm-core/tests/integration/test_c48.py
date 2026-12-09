@@ -73,6 +73,8 @@ def declared_fixture(
     checkout: Path, *, unresolved: bool = False
 ) -> tuple[str, StoreAnchor]:
     _, root = legacy_repository(checkout)
+    git(checkout, "config", "user.name", "Cutover fixture")
+    git(checkout, "config", "user.email", "cutover@example.invalid")
     source = checkout / SOURCE
     source.parent.mkdir()
     source.write_bytes(SNAPSHOT)
@@ -251,6 +253,44 @@ def test_cutover_rejects_forged_planning_history(tmp_path: Path) -> None:
             validate_history(anchor, candidate.revision, repository=repository).outcome
             is not LocalOutcome.COMPLETED
         )
+    assert git(checkout, "rev-parse", anchor.planning_ref) == landed
+
+
+def test_cutover_rejects_an_unapproved_empty_subtree(tmp_path: Path) -> None:
+    checkout = tmp_path / "empty-subtree"
+    tip, anchor = declared_fixture(checkout)
+    applied = migrate(checkout, "--apply", "--expected-tip", tip)
+    assert applied.returncode == 0, applied.stderr
+    landed = json.loads(applied.stdout)["landed"]
+    repository = Repository(checkout, anchor.planning_ref)
+    migrated = repository.read_tree(landed)
+    aitm_tree = repository.subtree_oid(migrated.tree, ".aitm")
+
+    empty = repository._git("mktree", data=b"").strip()
+    extra = b"040000 tree " + empty + b"\tundeclared\0"
+    altered = repository._git(
+        "mktree", "-z", data=repository._git("ls-tree", "-z", aitm_tree) + extra
+    ).strip()
+    altered_root = (
+        repository._git("mktree", "-z", data=b"040000 tree " + altered + b"\t.aitm\0")
+        .decode()
+        .strip()
+    )
+    forged = (
+        repository.write_commit_with_parent(
+            altered_root, tip, "Add an undeclared empty subtree"
+        )
+        .decode()
+        .strip()
+    )
+
+    assert altered_root != migrated.tree
+    assert repository.read_tree_entries(altered_root) == repository.read_tree_entries(
+        migrated.tree
+    )
+    report = validate_history(anchor, forged, repository=repository)
+    assert report.outcome is LocalOutcome.INTEGRITY_ERROR
+    assert report.first_invalid == forged
     assert git(checkout, "rev-parse", anchor.planning_ref) == landed
 
 

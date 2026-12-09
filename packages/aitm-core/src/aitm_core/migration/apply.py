@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
+from pathlib import PurePosixPath
 
 import rfc8785
 from pydantic import Field, ValidationError
@@ -43,6 +44,7 @@ from aitm_core.models.migration import (
     CutoverTree,
     LegacyHeader,
     MappedLegacyEvent,
+    MappedLegacyIssuanceAlias,
     MappedLegacyStory,
     MigrationDeclarationRef,
     MigrationInventory,
@@ -135,6 +137,9 @@ def _story_files(
     relations: Relationships,
     context: SourceContext,
     operation_id: str,
+    *,
+    opaque: tuple[MappedLegacyEvent, ...],
+    aliases: tuple[MappedLegacyIssuanceAlias, ...],
 ) -> dict[str, bytes]:
     if not isinstance(story.kind, ResolvedKind):
         raise ValueError("An unresolved required legacy kind blocks cutover.")
@@ -319,6 +324,9 @@ def _story_files(
                 "header_digest": header.raw_digest,
                 "legacy_occurrences": [row.identity for row in events],
                 "projected_occurrences": original_ids,
+                "mapped_story": story.model_dump(mode="json", exclude_none=True),
+                "issuance_aliases": [row.model_dump(mode="json") for row in aliases],
+                "opaque_occurrences": [row.identity for row in opaque],
             }
         ),
     }
@@ -357,6 +365,13 @@ def build_cutover(
     for row in mapped.events:
         if row.story is not None:
             events[row.story].append(row)
+    opaque: dict[int, list[MappedLegacyEvent]] = defaultdict(list)
+    for row in mapped.opaque:
+        if row.story is not None:
+            opaque[row.story].append(row)
+    aliases: dict[int, list[MappedLegacyIssuanceAlias]] = defaultdict(list)
+    for row in mapped.issuance_aliases:
+        aliases[row.story].append(row)
     parents = {link.child: link.parent for link in mapped.parentage}
     children: dict[int, list[int]] = defaultdict(list)
     blocking: dict[int, list[int]] = defaultdict(list)
@@ -421,6 +436,8 @@ def build_cutover(
                 ),
                 build_context,
                 declaration.migration_id,
+                opaque=tuple(opaque[story.story]),
+                aliases=tuple(aliases[story.story]),
             )
         )
 
@@ -600,8 +617,17 @@ def _source_context(
                 "The input files disagree with the pinned inventory."
             )
         inputs[file.path] = data
-    raw_commit_time = repository._git("show", "-s", "--format=%cI", code_revision)
-    cutoff = datetime.fromisoformat(raw_commit_time.decode().strip()).astimezone(UTC)
+    headers = repository.read_commit_object(code_revision).partition(b"\n\n")[0]
+    timestamps = [
+        line.rsplit(b" ", 2)[1]
+        for line in headers.splitlines()
+        if line.startswith(b"committer ")
+    ]
+    if len(timestamps) != 1:
+        raise AdoptionConflict(
+            "The committed declaration has no single committer time."
+        )
+    cutoff = datetime.fromtimestamp(int(timestamps[0]), UTC)
     return SourceContext(profile, inputs, cutoff.isoformat())
 
 
@@ -691,13 +717,23 @@ def validate_cutover_snapshot(
         repository, inventory, declaration, anchor.code_default_ref
     )
     expected = build_cutover(inventory, declaration, context)
-    names = {
-        row.split(b"\t", 1)[1].decode("utf-8")
-        for row in repository.read_tree_entries(candidate.tree).split(b"\0")
-        if row
-    }
-    if names != expected.files.keys():
-        raise ValueError("The migrated tree contains unapproved paths.")
+    remaining = {path: b"100644 blob" for path in expected.files}
+    for path in expected.files:
+        for parent in PurePosixPath(path).parents:
+            if parent.parts:
+                remaining[parent.as_posix()] = b"040000 tree"
+    entries = repository.read_tree_entries(candidate.tree, include_trees=True)
+    for entry in entries.split(b"\0"):
+        if entry:
+            header, raw_path = entry.split(b"\t", 1)
+            name = raw_path.decode("utf-8")
+            mode_and_type = header.rsplit(b" ", 1)[0]
+            if remaining.pop(name, None) != mode_and_type:
+                raise ValueError(
+                    f"The migrated tree contains an unapproved entry: {name}"
+                )
+    if remaining:
+        raise ValueError("The migrated tree is missing declared entries.")
     if repository.read_blobs(candidate.tree, tuple(expected.files)) != expected.files:
         raise ValueError("The migrated tree differs from its exact declared payload.")
 

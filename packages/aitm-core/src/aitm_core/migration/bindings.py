@@ -36,12 +36,14 @@ from aitm_core.reviews.portable import (
 )
 
 _COMPLETION = "core.doc-review.completed"
+_SUBMISSION = "core.doc-review.submitted"
 _RECORD_TYPES = {
     "core.doc.accepted",
     "core.design.accepted",
     "core.plan.accepted",
     "core.design.review.recorded",
     _COMPLETION,
+    _SUBMISSION,
 }
 _LEVELS = ("sar", "spr", "xpr")
 _LEGACY_STORY = re.compile(r"^\.aitm/stories/[0-9]+/([1-9][0-9]*)/.+$")
@@ -62,6 +64,28 @@ class ImportedReviewProof(LifecycleFact):
     legacy_canonical_digest: Text | None = None
     legacy_canonical_version: Text | None = None
     originals: dict[RepositoryPath, Digest] = Field(default_factory=dict)
+
+
+class ImportedCompletionBackfill(LifecycleFact):
+    source_path: RepositoryPath | None
+    source_raw_digest: Digest | None
+    source_verified_at: Text | None
+    status: Literal["reconciled", "unresolved"]
+    unresolved: tuple[Text, ...]
+
+
+class ImportedReviewTurn(LifecycleFact):
+    response_path: RepositoryPath | None
+    response_raw_digest: Digest | None
+    backfill_source_path: RepositoryPath | None
+    backfill_source_raw_digest: Digest | None
+    start_basis: Text | None
+    source_started_at: Text | None
+    source_submitted_at: Text | None
+    start_source_path: RepositoryPath | None
+    start_source_raw_digest: Digest | None
+    status: Literal["reconciled", "unresolved"]
+    unresolved: tuple[Text, ...]
 
 
 class ImportedSnapshotBinding(LifecycleFact):
@@ -85,13 +109,21 @@ class ImportedSnapshotBinding(LifecycleFact):
     acceptance: Literal["historical-only", "unresolved"]
     proofs: tuple[ImportedReviewProof, ...]
     original_event: dict[str, JsonValue]
+    turn: ImportedReviewTurn | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    completion_backfill: ImportedCompletionBackfill | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 def _text(value: JsonValue) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
-def _declared_digest(data: Mapping[str, JsonValue], *keys: str) -> str | None:
+def _declared_digest(
+    data: Mapping[str, JsonValue], *keys: str, kind: Literal["raw", "canonical"] = "raw"
+) -> str | None:
     digests = set()
     for key in keys:
         if key not in data:
@@ -104,15 +136,26 @@ def _declared_digest(data: Mapping[str, JsonValue], *keys: str) -> str | None:
             raise ValueError(f"invalid legacy digest: {key}")
         digests.add(digest)
     if len(digests) > 1:
-        raise ValueError("conflicting legacy raw digest claims")
+        raise ValueError(f"conflicting legacy {kind} digest claims")
     return next(iter(digests), None)
 
 
 def _canonical_claim(data: Mapping[str, JsonValue]) -> tuple[str | None, str | None]:
-    return (
-        _text(data.get("canonical_digest")) or _text(data.get("canonical_sha256")),
-        _text(data.get("canonicalizer_version")) or _text(data.get("canonical_schema")),
-    )
+    digest_keys = ("canonical_digest", "canonical_sha256")
+    claims = {key: data[key] for key in digest_keys if data.get(key) is not None}
+    _declared_digest(claims, *digest_keys, kind="canonical")
+    versions = set()
+    for key in ("canonicalizer_version", "canonical_schema"):
+        value = data.get(key)
+        if value is None:
+            continue
+        version = _text(value)
+        if version is None:
+            raise ValueError(f"invalid legacy canonical version: {key}")
+        versions.add(version)
+    if len(versions) > 1:
+        raise ValueError("conflicting legacy canonical version claims")
+    return _text(next(iter(claims.values()), None)), next(iter(versions), None)
 
 
 def _legacy_story(path: str) -> int | None:
@@ -414,6 +457,222 @@ def _original_event(
     return json.loads(line)
 
 
+def _same_timestamp(left: JsonValue, right: JsonValue) -> bool:
+    def normalized(value: JsonValue) -> str | None:
+        if isinstance(value, str):
+            match = re.fullmatch(
+                r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(?:Z|\+00:00)",
+                value,
+            )
+            if match:
+                fraction = (match[2] or "").rstrip("0")
+                return f"{match[1]}.{fraction}" if fraction else match[1]
+        return None
+
+    stamp = normalized(left)
+    return stamp is not None and stamp == normalized(right)
+
+
+def _response(path: str, raw: bytes | None) -> PortableResponse | None:
+    if raw is None:
+        return None
+    try:
+        return _parse_record(raw, PortableResponse, path)
+    except ReviewError:
+        return None
+
+
+def _prior_response(
+    path: str,
+    response: PortableResponse,
+    files: Mapping[str, bytes],
+) -> tuple[str, bytes, PortableResponse] | None:
+    if response.role == "author":
+        role, number = "reviewer", response.round
+    elif response.round > 1:
+        role, number = "author", response.round - 1
+    else:
+        return None
+    sibling = f"{path.rsplit('/', 1)[0]}/{role}-response-{number}.md"
+    raw = files.get(sibling)
+    previous = _response(sibling, raw)
+    if (
+        raw is None
+        or previous is None
+        or (
+            previous.story,
+            previous.level,
+            previous.artifact_path,
+            previous.role,
+            previous.round,
+        )
+        != (response.story, response.level, response.artifact_path, role, number)
+    ):
+        return None
+    return sibling, raw, previous
+
+
+def _backfill_source(
+    backfill: JsonValue,
+    expected: str | None,
+    story: int,
+    root: str,
+    files: Mapping[str, bytes],
+) -> tuple[str | None, bytes | None, list[str]]:
+    reference = _text(backfill.get("source")) if isinstance(backfill, dict) else None
+    path = _path(root, story, reference, proof=True) if reference else None
+    raw = files.get(path) if path is not None else None
+    issues = []
+    if raw is None:
+        issues.append("backfill-source-unavailable")
+    if path is not None and path != expected:
+        issues.append("backfill-source-mismatch")
+    return path, raw, issues
+
+
+def _completion_backfill(
+    event: MappedLegacyEvent, backfill: JsonValue, root: str, files: Mapping[str, bytes]
+) -> ImportedCompletionBackfill:
+    assert event.story is not None
+    manifest = _text(event.data.get("manifest"))
+    expected = _path(root, event.story, manifest, proof=True) if manifest else None
+    path, raw, issues = _backfill_source(backfill, expected, event.story, root, files)
+    verified_at = None
+    if not issues and raw is not None and path is not None:
+        try:
+            verified_at = _parse_record(raw, PortableManifest, path).verified_at
+        except ReviewError:
+            issues.append("completion-manifest-unavailable")
+        else:
+            if not (
+                _same_timestamp(event.data.get("ended_at"), verified_at)
+                and _same_timestamp(event.occurred_at, verified_at)
+            ):
+                issues.append("completion-time-mismatch")
+    return ImportedCompletionBackfill(
+        source_path=path,
+        source_raw_digest=sha256(raw).hexdigest() if raw is not None else None,
+        source_verified_at=verified_at,
+        status="unresolved" if issues else "reconciled",
+        unresolved=tuple(issues),
+    )
+
+
+def _review_turn(
+    event: MappedLegacyEvent,
+    original_event: dict[str, JsonValue],
+    document: str | None,
+    root: str,
+    files: Mapping[str, bytes],
+) -> ImportedReviewTurn:
+    data = event.data
+    response_ref = _text(data.get("response"))
+    assert event.story is not None
+    path = _path(root, event.story, response_ref, proof=True) if response_ref else None
+    raw = files.get(path) if path is not None else None
+    digest = sha256(raw).hexdigest() if raw is not None else None
+    source = backfill_raw = None
+    issues: list[str] = []
+    if "backfill" in original_event:
+        source, backfill_raw, issues = _backfill_source(
+            original_event["backfill"], path, event.story, root, files
+        )
+    response = _response(path, raw) if path is not None else None
+    basis = _text(data.get("start_basis"))
+    start_path = start_digest = None
+    if response is None:
+        issues.append("response-unavailable")
+    else:
+        if (
+            response.story,
+            response.level,
+            response.artifact_path,
+            response.role,
+            response.round,
+        ) != (
+            event.story,
+            data.get("level"),
+            document,
+            data.get("role"),
+            data.get("round"),
+        ):
+            issues.append("response-identity-mismatch")
+        agent = data.get("agent")
+        session = (
+            response.author_session
+            if response.role == "author"
+            else response.reviewer_session
+        )
+        if (
+            isinstance(agent, dict)
+            and agent.get("session") is not None
+            and agent["session"] != session
+        ):
+            issues.append("response-session-mismatch")
+        try:
+            digest_fields = (
+                "response_sha256",
+                "response_digest",
+                "source_digest",
+                "source_sha256",
+            )
+            expected_response = _declared_digest(
+                {key: data[key] for key in digest_fields if data.get(key) is not None},
+                *digest_fields,
+            )
+        except ValueError:
+            expected_response = ""
+        if expected_response is not None and expected_response != digest:
+            issues.append("response-digest-mismatch")
+        claim = data.get(
+            "output_digest" if response.role == "author" else "input_digest"
+        )
+        if not isinstance(claim, str) or claim.removeprefix(
+            "sha256:"
+        ) != response.artifact_digest.removeprefix("sha256:"):
+            issues.append("artifact-digest-mismatch")
+        if not (
+            _same_timestamp(data.get("submitted_at"), response.submitted_at)
+            and _same_timestamp(event.occurred_at, response.submitted_at)
+        ):
+            issues.append("submission-time-mismatch")
+
+        start = response.started_at
+        if basis == "prior-submit" and path is not None:
+            prior = _prior_response(path, response, files)
+            if prior is not None:
+                start_path, start_raw, predecessor = prior
+                start_digest = sha256(start_raw).hexdigest()
+                start = predecessor.submitted_at
+            else:
+                start = None
+        elif (basis, response.start_basis) not in (
+            ("recorded", None),
+            ("recorded", "recorded"),
+            ("claim", "claim"),
+        ):
+            start = None
+        if start is None or not isinstance(data.get("started_at"), str):
+            issues.append("start-basis-unavailable")
+        elif not _same_timestamp(data.get("started_at"), start):
+            issues.append("start-time-mismatch")
+    return ImportedReviewTurn(
+        response_path=path,
+        response_raw_digest=digest,
+        backfill_source_path=source,
+        backfill_source_raw_digest=sha256(backfill_raw).hexdigest()
+        if backfill_raw is not None
+        else None,
+        start_basis=basis,
+        source_started_at=response.started_at if response is not None else None,
+        source_submitted_at=response.submitted_at if response is not None else None,
+        start_source_path=start_path,
+        start_source_raw_digest=start_digest,
+        status="unresolved" if issues else "reconciled",
+        unresolved=tuple(issues),
+    )
+
+
 def _declared_acceptance(
     path: str,
     event: MappedLegacyEvent,
@@ -565,6 +824,12 @@ def _preserve_binding(
         if candidate is not None
         else None
     )
+    original = _original_event(event, files)
+    turn = (
+        _review_turn(event, original, document, root, files)
+        if event.event_type == _SUBMISSION
+        else None
+    )
     fact = ImportedSnapshotBinding(
         story=story,
         identity=event.identity,
@@ -589,7 +854,13 @@ def _preserve_binding(
             else proof
             for proof in proofs.values()
         ),
-        original_event=_original_event(event, files),
+        original_event=original,
+        turn=turn,
+        completion_backfill=_completion_backfill(
+            event, original["backfill"], root, files
+        )
+        if event.event_type == _COMPLETION and "backfill" in original
+        else None,
     )
     key = sha256(rfc8785.dumps(event.origin.model_dump(mode="json"))).hexdigest()
     output[f"{archive}/bindings/{key}.json"] = (
