@@ -1,0 +1,7 @@
+# PR #1092 local verification
+
+The clean candidate is `fb8b614367a16db872d75df3e2a8ce7402adb159`, tree `e2c18821dc6cc86772ec9e5cf341e5cc0dc9b0d1`, on parent `3f85c0402dfee33277d213d161ee087b9db4c36d`. Exact local verification passed 3,497 Core unit tests, all 87 protected file line and branch thresholds, Ruff lint and format, and Git diff whitespace validation.
+
+Both installed local archive cases passed in 272.93 seconds. They used actual local graduation, C26 Plan import and acceptance, JIT, branchless binding, configured Test and Review, and the installed independent reviewer. C45 owns the two producer commands, so these tests seeded only exact immutable registration and typed canonical validation evidence. The managed case used real admitted #1083 execution and removed its authentic receipt to test refusal of both delivery qualification and fresh sign-off. The format-only case checked two wrong validation identities, rejected an old Review entry, and held fresh sign-off for an exact archive with a competing validation summary.
+
+Both native cases positively observed and retained the declared archive through installed delivery, ran actual authored sign-off, and obtained the initial close operation ID and retained delivery after moving the archive ref and removing the live worktree artifact. The unit run included ordinary C29/C42 evidence authority regressions and a C09 transport failure using real Publisher paths and the same operation ID.
