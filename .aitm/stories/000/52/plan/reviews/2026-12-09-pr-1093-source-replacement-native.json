@@ -1,0 +1,359 @@
+{
+  "base": "9dc1f92a58a6050135447a09a2a36de797bb621b",
+  "head": "665b341e051b95f8ca88b81b3685f8840b21f7eb",
+  "tree": "56aefc490bd0d3b6a3441f36258a9efc653d4d6d",
+  "core_unit_tests": 3537,
+  "core_integration_tests_collected": 76,
+  "strict_core_floor_files": 87,
+  "native_cases": {
+    "format": {
+      "elapsed_seconds": 139.43,
+      "steps": {
+        "11-register": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "49e3e2a0c96440278c8cdfa2514eced3"
+        },
+        "12-replay-registration": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "49e3e2a0c96440278c8cdfa2514eced3"
+        },
+        "13-test-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "7eff21db0387476c89386d46ff619d3a"
+        },
+        "14-validate": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "0d202ff033fa434c9f4827b9dd520add"
+        },
+        "15-replay-validation": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "0d202ff033fa434c9f4827b9dd520add"
+        },
+        "12-review-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "86908df8e979409b9c7e4c667dd71714"
+        },
+        "13-independent-source-review": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "7df8dc9bdb6642fe99bb821a06944efd"
+        },
+        "17-archive": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "eab77e95e1a44f05bdb4ed613f934fac"
+        },
+        "18-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        },
+        "19-cold-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        }
+      }
+    },
+    "managed": {
+      "elapsed_seconds": 164.34,
+      "steps": {
+        "11-register": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "a04441e0b1e04975ada2ed3bab8aa94f"
+        },
+        "12-replay-registration": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "a04441e0b1e04975ada2ed3bab8aa94f"
+        },
+        "13-test-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "d064f12350b446eb9e49dc2fcbde1624"
+        },
+        "14-validate": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "f65755596a8a4d33a4a442ae17f5e31a"
+        },
+        "15-replay-validation": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "f65755596a8a4d33a4a442ae17f5e31a"
+        },
+        "12-review-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "ea69ec76132a4592a530dd78aada5786"
+        },
+        "13-independent-source-review": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "e13f9a5c59e74dbc9310bd8853fddd4d"
+        },
+        "17-archive": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "551f2b96974a4e1b86393023955afad2"
+        },
+        "18-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        },
+        "19-cold-signoff": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0"
+        }
+      }
+    },
+    "failed": {
+      "elapsed_seconds": 108.64,
+      "steps": {
+        "11-register": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "b83793dd98074aa091c4b07c0386c6bc"
+        },
+        "12-replay-registration": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "b83793dd98074aa091c4b07c0386c6bc"
+        },
+        "13-test-entry": {
+          "exit_code": 0,
+          "local": "completed",
+          "publication": "not-applicable",
+          "operation_id": "aa488a358fc44257bbf012300ce81b43"
+        },
+        "14-validate": {
+          "exit_code": 1,
+          "local": "refused",
+          "publication": "not-applicable",
+          "operation_id": "c637d63ee4be45419b0d24979e5cd3d2"
+        },
+        "15-failed-replay": {
+          "exit_code": 1,
+          "local": "refused",
+          "publication": "not-applicable",
+          "operation_id": "89cb23365e6842549923f5f6c855e4b2"
+        },
+        "16-review-refused": {
+          "exit_code": 1,
+          "local": "refused",
+          "publication": "not-applicable",
+          "operation_id": "118398b8f3f442d493ed8cc79f9fd08d"
+        }
+      }
+    }
+  },
+  "retained": {
+    "format": {
+      "elapsed": "139.43s (0:02:19)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-native-format/test_spike_cli_walk_format_onl0",
+      "refs": {
+        "refs/heads/records": "72cd7a60b0a7b2695bb5d77bed1ed48600539705",
+        "refs/heads/research-archive": "c872de1355f1050ec5debc00137d0629f08f8800",
+        "refs/heads/trunk": "6b4187fa7d28747ca938bbdc68dc4d67a1b80a52"
+      },
+      "registration": "49e3e2a0c96440278c8cdfa2514eced3:add:1",
+      "registration_guards": [
+        "7eff21db0387476c89386d46ff619d3a:guard:0"
+      ],
+      "raw_digest": "7b3bca40c369087c2e257f29fe5d538df29fd163d8fc7e6e37c259f637005767",
+      "validation": [
+        "0d202ff033fa434c9f4827b9dd520add:validate:1"
+      ],
+      "review": [
+        "7df8dc9bdb6642fe99bb821a06944efd:activated:1"
+      ],
+      "delivery": [
+        "eab77e95e1a44f05bdb4ed613f934fac:delivery:1"
+      ],
+      "signoff": [
+        "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0:signoff:1"
+      ],
+      "explain": {
+        "10b-explain-registration-missing.json": "unknown",
+        "12e-explain-registration.json": "pass"
+      }
+    },
+    "managed": {
+      "elapsed": "164.34s (0:02:44)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-native-managed/test_spike_cli_walk_managed_0",
+      "refs": {
+        "refs/heads/records": "4a4e1cd874ab0ec8501e4d69286cd161fe1490f0",
+        "refs/heads/research-archive": "cd7de3dba68c9dfbfcdb86f4a87e17026b75b0e8",
+        "refs/heads/trunk": "e38ded55c6de3c1460231d15d5ef63f4df654554"
+      },
+      "registration": "a04441e0b1e04975ada2ed3bab8aa94f:add:1",
+      "registration_guards": [
+        "d064f12350b446eb9e49dc2fcbde1624:guard:0"
+      ],
+      "raw_digest": "7b3bca40c369087c2e257f29fe5d538df29fd163d8fc7e6e37c259f637005767",
+      "validation": [
+        "f65755596a8a4d33a4a442ae17f5e31a:validate:1"
+      ],
+      "review": [
+        "e13f9a5c59e74dbc9310bd8853fddd4d:activated:1"
+      ],
+      "delivery": [
+        "551f2b96974a4e1b86393023955afad2:delivery:1"
+      ],
+      "signoff": [
+        "closeout-cb304ff96b9bd1916ee8a088da7df4d03475c8dc4a88913ae165d8f18d27d9b0:signoff:1"
+      ]
+    },
+    "failed": {
+      "elapsed": "108.64s (0:01:48)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-native-failed/test_spike_cli_failed_managed_0",
+      "refs": {
+        "refs/heads/records": "21963a4862c8f53d3ad28d777ae8e58360c2cfd1",
+        "refs/heads/research-archive": "e38ded55c6de3c1460231d15d5ef63f4df654554",
+        "refs/heads/trunk": "e38ded55c6de3c1460231d15d5ef63f4df654554"
+      },
+      "registration": "b83793dd98074aa091c4b07c0386c6bc:add:1",
+      "registration_guards": [
+        "aa488a358fc44257bbf012300ce81b43:guard:0"
+      ],
+      "raw_digest": "7b3bca40c369087c2e257f29fe5d538df29fd163d8fc7e6e37c259f637005767",
+      "validation": [],
+      "review": [],
+      "delivery": [],
+      "signoff": [],
+      "diagnostic": "/private/tmp/aitm-487-delivery/52-665b341e0-native-failed/test_spike_cli_failed_managed_0/local/.git/aitm/verification/runs/febf188c4f7d14d2a6b962604a79ce5d426d7e2709eee14e4c092ec2de1644ac/receipt.json"
+    }
+  },
+  "incumbent": {
+    "archive-format": {
+      "elapsed": "170.59s (0:02:50)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-incumbent-archive-format/test_installed_local_spike_arc0",
+      "refs": {
+        "refs/heads/records": "bf6be41e16f51959d60f9238ad813206a3f13ad4",
+        "refs/heads/research-archive": "8c9087c424dd531a42d258074f8971dd54e39dfb",
+        "refs/heads/trunk": "6b4187fa7d28747ca938bbdc68dc4d67a1b80a52"
+      },
+      "registration": "c45-registration:register:1",
+      "registration_guards": [
+        "63e9e8182f5f4df4a523304eb7cb1cc9:guard:0",
+        "3a45656735b946f59b9da1fca6bb7337:guard:0"
+      ],
+      "raw_digest": "7b3bca40c369087c2e257f29fe5d538df29fd163d8fc7e6e37c259f637005767",
+      "validation": [
+        "c45-validate:validate:1"
+      ],
+      "review": [
+        "e4cd99e387d94da7b2c0b61531b1e137:activated:1",
+        "f06dc121cd364f0aa7387e096fb4ecb7:activated:1"
+      ],
+      "delivery": [
+        "6dce5fc5364344c98e17c791eed39a97:delivery:1"
+      ],
+      "signoff": [
+        "closeout-cfe2d53a5f7b600968727c2854cc2fc76bcab76d56fc35a17113800fee823bba:signoff:1"
+      ]
+    },
+    "archive-managed": {
+      "elapsed": "152.67s (0:02:32)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-incumbent-archive-managed/test_installed_local_spike_arc0",
+      "refs": {
+        "refs/heads/records": "9f36b3204eed930de88a3693f45e2290f1da5659",
+        "refs/heads/research-archive": "3ff6bfafb2624849ff2e04e14faf2b82ea5562f8",
+        "refs/heads/trunk": "e38ded55c6de3c1460231d15d5ef63f4df654554"
+      },
+      "registration": "c45-registration:register:1",
+      "registration_guards": [
+        "98e73f4ae59840c29b8eccfd89b66d75:guard:0"
+      ],
+      "raw_digest": "7b3bca40c369087c2e257f29fe5d538df29fd163d8fc7e6e37c259f637005767",
+      "validation": [
+        "c45-validate:validate:1"
+      ],
+      "review": [
+        "26d7c0aa1ef64b27abd74d018a0c9df5:activated:1"
+      ],
+      "delivery": [
+        "281a664e2e6243f696b1b1cf2e0cd20f:delivery:1"
+      ],
+      "signoff": [
+        "closeout-cfe2d53a5f7b600968727c2854cc2fc76bcab76d56fc35a17113800fee823bba:signoff:1"
+      ]
+    },
+    "review-format": {
+      "elapsed": "347.44s (0:05:47)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-incumbent-review-format/test_installed_review_stops_on0",
+      "refs": {
+        "refs/heads/records": "00bae07102c5d8bcf69ef740ad26e67838452279",
+        "refs/heads/trunk": "04ad9fd7e19700f0e5317d27f7821d6a28dc8984"
+      },
+      "registration": "spike-registration:register:16",
+      "registration_guards": [
+        "b546fb20fa4345c4b7d4e192a9771e24:guard:0",
+        "9923d61ffb8348deb22da0b47a499d3f:guard:0"
+      ],
+      "raw_digest": "2826cf08498f2d95e43e4f9acd3097d94ded4746515b8bd6b360d4f80e873d00",
+      "validation": [
+        "spike-validate-2:validate:16",
+        "spike-validate-3:validate:16"
+      ],
+      "review": [
+        "f9d8d7a2160c43cbb1a5d06a4a2eb66c:activated:16",
+        "7a65697b7f624f918cd8d56766ece5ae:activated:16"
+      ],
+      "delivery": [],
+      "signoff": []
+    },
+    "review-managed": {
+      "elapsed": "259.73s (0:04:19)",
+      "fixture": "/tmp/aitm-487-delivery/52-665b341e0-incumbent-review-managed/test_installed_review_stops_on0",
+      "refs": {
+        "refs/heads/records": "153eedbb636e247d1861d036d417d9bf466e697f",
+        "refs/heads/trunk": "04ad9fd7e19700f0e5317d27f7821d6a28dc8984"
+      },
+      "registration": "spike-registration:register:16",
+      "registration_guards": [
+        "26fef957cdbd46c18d3fad9719cfd5ed:guard:0"
+      ],
+      "raw_digest": "2826cf08498f2d95e43e4f9acd3097d94ded4746515b8bd6b360d4f80e873d00",
+      "validation": [
+        "spike-validate-2:validate:16"
+      ],
+      "review": [
+        "eaf56808e0274217ac4542049b6742f8:activated:16"
+      ],
+      "delivery": [],
+      "signoff": []
+    }
+  }
+}

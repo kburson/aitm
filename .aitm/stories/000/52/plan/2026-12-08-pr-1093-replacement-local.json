@@ -1,6 +1,6 @@
 {
-  "head": "5a922100a48b6562505c3fd447c0b3faa057adfe",
-  "unit_suite": "3525 passed in 42.99s",
+  "head": "665b341e051b95f8ca88b81b3685f8840b21f7eb",
+  "unit_suite": "3537 passed in 42.29s",
   "coverage": {
     "packages/aitm-core/src/aitm_core/aggregation.py": {
       "line": [
@@ -104,7 +104,7 @@
     },
     "packages/aitm-core/src/aitm_core/cli/lifecycle.py": {
       "line": [
-        207,
+        209,
         224
       ],
       "branch": [
@@ -640,8 +640,8 @@
     },
     "packages/aitm-core/src/aitm_core/services.py": {
       "line": [
-        426,
-        433
+        428,
+        435
       ],
       "branch": [
         130,
