@@ -3,18 +3,18 @@ schema: "aitm.story/v0"
 id: 1113
 title: "[Core C29 CLI] Accept --of for duplicate"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/1113"
 parent: 487
 children: []
 blocking: [66]
 blocked-by: [38, 1114]
 created: "2026-12-09T20:18:30Z"
-updated: "2026-12-09T22:27:24Z"
+updated: "2026-12-09T22:29:13Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-cli-compatibility-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-cli-compat-c29.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-cli-compat-c29.md", "plan/2026-12-08-cli-compat-c29-jit.json", "plan/reviews/2026-12-08-cli-compat-c29-jit.md"], "attachments": []}
 expansions: []
 trips: []
 ---
