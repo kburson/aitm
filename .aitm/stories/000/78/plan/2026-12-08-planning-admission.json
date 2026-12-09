@@ -1,0 +1,29 @@
+{
+  "issue": 78,
+  "project": 24,
+  "observed_at": "2026-12-09T00:02:20Z",
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "08afe404",
+          "name": "Ready for Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  }
+}
