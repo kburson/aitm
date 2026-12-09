@@ -68,11 +68,8 @@ def _original_view(view, checkpoint):
     )
 
 
-def _original_custody(installation, view, old, checkpoint, review, admitted):
-    activation, recorded = (
-        review.payload,
-        old.evidence.reviews.get(review.payload.review_id),
-    )
+def _original_custody(installation, view, old, checkpoint, activation, admitted):
+    recorded = old.evidence.reviews.get(activation.review_id)
     repo, pin = installation.repository, checkpoint.pin
     path = capsule_path(checkpoint.receipt.story, activation.review_id)
     blob = repo.read_blobs(view.snapshot.tree, (path,))[path]
@@ -255,7 +252,7 @@ def classify_recovery_proof(installation, view, checkpoint) -> RecoveryMode:
         view,
         old,
         checkpoint,
-        SimpleNamespace(payload=activation),
+        activation,
         admitted,
     )
     marker, marker_read = durable[1:]

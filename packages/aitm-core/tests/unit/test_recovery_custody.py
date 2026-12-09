@@ -147,3 +147,223 @@ def test_staged_claim_roundtrip_preserves_exact_request_and_both_images():
     assert restored == claim
     assert restored.operation.request_digest == claim.operation.request_digest
     assert restored.operation.change.events == claim.operation.change.events
+
+
+def test_local_install_resumes_partial_exact_custody_without_rewriting_preview(
+    monkeypatch, tmp_path
+):
+    from types import SimpleNamespace
+
+    from aitm_core import recovery_binding as recovery
+    from aitm_core.store.workspace_filesystem import PosixWorkspaceFilesystem
+
+    workspace = SimpleNamespace(
+        state=tmp_path,
+        filesystem=PosixWorkspaceFilesystem(),
+        _record=lambda _: tmp_path / "lease.json",
+    )
+    claim = _staged_claim()
+    old = claim.binding
+    binding = old.model_copy(update={"worktree": str(tmp_path)})
+    claim = recovery.EvidenceClaim(
+        binding=binding,
+        operation=claim.operation,
+        receipt=recovery._image(claim.receipt.prior, recovery._receipt_bytes(binding)),
+        observation=recovery._image(None, recovery._observation_bytes(binding)),
+    )
+    receipt, observation = recovery._paths(workspace, binding)
+    workspace.filesystem.materialize(tmp_path, receipt, claim.receipt.prior, 0o600)
+    workspace.filesystem.materialize(
+        tmp_path, observation, claim.observation.candidate, 0o644
+    )
+    install = Mock(wraps=workspace.filesystem.materialize)
+    monkeypatch.setattr(workspace.filesystem, "materialize", install)
+
+    recovery._install(workspace, claim)
+    recovery._install(workspace, claim)
+
+    install.assert_called_once_with(
+        tmp_path, receipt, claim.receipt.candidate, 0o600, observed=claim.receipt.prior
+    )
+    assert (tmp_path / observation).read_bytes() == claim.observation.candidate
+    assert (tmp_path / receipt).read_bytes() == claim.receipt.candidate
+
+
+def test_local_install_rejects_other_preimage_before_receipt_write(tmp_path):
+    from types import SimpleNamespace
+
+    import pytest
+
+    from aitm_core import recovery_binding as recovery
+    from aitm_core.store.workspace import BindingConflict
+    from aitm_core.store.workspace_filesystem import PosixWorkspaceFilesystem
+
+    workspace = SimpleNamespace(
+        state=tmp_path,
+        filesystem=PosixWorkspaceFilesystem(),
+        _record=lambda _: tmp_path / "lease.json",
+    )
+    claim = _staged_claim()
+    binding = claim.binding.model_copy(update={"worktree": str(tmp_path)})
+    claim = recovery.EvidenceClaim(
+        binding=binding,
+        operation=claim.operation,
+        receipt=recovery._image(claim.receipt.prior, recovery._receipt_bytes(binding)),
+        observation=recovery._image(None, recovery._observation_bytes(binding)),
+    )
+    receipt, observation = recovery._paths(workspace, binding)
+    workspace.filesystem.materialize(tmp_path, receipt, claim.receipt.prior, 0o600)
+    workspace.filesystem.materialize(tmp_path, observation, b"other", 0o644)
+
+    with pytest.raises(BindingConflict, match="Staged evidence custody has changed"):
+        recovery._install(workspace, claim)
+
+    assert (tmp_path / observation).read_bytes() == b"other"
+    assert (tmp_path / receipt).read_bytes() == claim.receipt.prior
+
+
+def test_retry_reports_authenticated_pending_request_without_new_operation(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_core import recovery
+    from aitm_core.models.common import PublicationOutcome
+    from aitm_core.store.publication import PublicationStatus
+
+    old = _staged_claim().operation
+    reopen = old.model_copy(
+        update={
+            "operation_id": "reopen",
+            "intent": old.intent.model_copy(update={"kind": recovery.REOPEN}),
+        }
+    )
+    publisher = Mock()
+    publisher.request.return_value = reopen
+    publisher.publish.return_value = SimpleNamespace(status=PublicationStatus.PENDING)
+    monkeypatch.setattr(recovery, "Publisher", lambda *_: publisher)
+    record = object()
+    monkeypatch.setattr(
+        recovery, "_origin", lambda *_: (record, b"before", b"after", None)
+    )
+    auth = Mock()
+    monkeypatch.setattr(recovery, "_authenticate_operation", auth)
+    repository = Mock()
+    repository.read_blobs.side_effect = lambda _, paths: dict.fromkeys(
+        paths, b"retained"
+    )
+    installation = SimpleNamespace(
+        store=SimpleNamespace(planning_remote="planning"),
+        repository=repository,
+    )
+
+    result = recovery._publish_pending(installation, 17, "reopen")
+
+    assert result.local == LocalOutcome.COMPLETED
+    assert result.publication == PublicationOutcome.PENDING
+    assert result.operation_id == "reopen"
+    auth.assert_called_once_with(reopen, record, b"before", b"after", b"retained")
+    publisher.publish.assert_called_once_with("reopen")
+
+
+def test_typed_evidence_holder_rejects_branch_and_authored_paths():
+    import pytest
+
+    from aitm_core.models.attempts import BindingPurpose, RecoveryConsumption
+    from aitm_core.models.evidence import EvidenceSessionStarted
+
+    binding = _staged_claim().binding
+    fields = dict(
+        attempt=binding.attempt,
+        generation=binding.generation,
+        purpose=BindingPurpose.EVIDENCE,
+        authority_id=binding.recovery_authority,
+        binding=binding.identity,
+        source=binding.source,
+        needs_verification=True,
+        session=binding.session,
+        worktree=binding.worktree,
+        consumption=RecoveryConsumption(
+            mode="rerun",
+            git_directory=binding.git_directory,
+            reopen_event="exact-reopen",
+            planning_base=binding.planning,
+            proof_refs=(),
+            proof_reads=(),
+        ),
+    )
+    for branch, paths in (
+        ("refs/heads/forged", ()),
+        (None, (".aitm/stories/000/17/attachments/forged.md",)),
+    ):
+        with pytest.raises(ValueError, match="permits no implementation branch"):
+            EvidenceSessionStarted(**fields, branch=branch, allowed_paths=paths)
+    assert (
+        EvidenceSessionStarted(**fields, branch=None, allowed_paths=()).branch is None
+    )
+
+
+def test_cold_binding_keeps_pending_custody_until_ack_remains_unknown(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_core import recovery_binding as recovery
+    from aitm_core.models.common import PublicationOutcome
+    from aitm_core.store.publication import PublicationStatus
+
+    claim = _staged_claim()
+    workspace = Mock()
+    workspace.installation.store.planning_remote = "planning"
+    publisher = Mock()
+    publisher.record.return_value = object()
+    publisher.publish.return_value = SimpleNamespace(
+        status=PublicationStatus.PENDING, recovery_ref=None
+    )
+    monkeypatch.setattr(recovery, "_images_current", Mock())
+    competitor = Mock()
+    monkeypatch.setattr(recovery, "_known_competitor", competitor)
+    monkeypatch.setattr(recovery, "Publisher", lambda *_: publisher)
+
+    result = recovery._resume(
+        workspace, claim.binding.scope, claim, "pending.json", claim.bytes()
+    )
+
+    assert result.local == LocalOutcome.UNAVAILABLE
+    assert result.publication == PublicationOutcome.PENDING
+    assert result.operation_id == claim.operation.operation_id
+    publisher.publish.assert_called_once_with(claim.operation.operation_id)
+    workspace.filesystem.discard_claim.assert_not_called()
+    workspace.filesystem.finish_claim.assert_not_called()
+    workspace.filesystem.materialize.assert_not_called()
+    competitor.assert_not_called()
+
+
+def test_cold_binding_releases_only_an_exact_confirmed_loser(monkeypatch):
+    from types import SimpleNamespace
+
+    import pytest
+
+    from aitm_core import recovery_binding as recovery
+    from aitm_core.store.publication import PublicationStatus
+
+    claim = _staged_claim()
+    raw = claim.bytes()
+    workspace = Mock()
+    workspace.installation.store.planning_remote = "planning"
+    publisher = Mock()
+    publisher.record.return_value = object()
+    publisher.publish.return_value = SimpleNamespace(status=PublicationStatus.CONFLICT)
+    read_images = Mock()
+    monkeypatch.setattr(recovery, "_images_current", read_images)
+    monkeypatch.setattr(recovery, "_known_competitor", Mock(return_value=True))
+    monkeypatch.setattr(recovery, "Publisher", lambda *_: publisher)
+
+    with pytest.raises(
+        recovery.RecoveryHold, match="recovery-authority-already-consumed"
+    ) as denied:
+        recovery._resume(workspace, claim.binding.scope, claim, "pending.json", raw)
+
+    assert denied.value.outcome == LocalOutcome.CONFLICT
+    read_images.assert_called_with(workspace, claim, stage=True)
+    workspace.filesystem.discard_claim.assert_called_once_with(
+        workspace.state, "pending.json", raw
+    )
+    workspace.filesystem.finish_claim.assert_not_called()
+    workspace.filesystem.materialize.assert_not_called()

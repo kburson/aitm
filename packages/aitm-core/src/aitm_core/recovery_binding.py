@@ -19,7 +19,7 @@ from aitm_core.models.attempts import (
     SourceSnapshot,
 )
 from aitm_core.models.binding import Binding, StoryRef
-from aitm_core.models.common import LocalOutcome, PublicationOutcome
+from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.evidence import EvidenceSessionStarted
 from aitm_core.models.operations import (
     Operation,
@@ -52,6 +52,7 @@ from aitm_core.rules.trips import current_attempt
 from aitm_core.services import preflight_policy
 from aitm_core.store.binding_history import ImplementationClaim
 from aitm_core.store.continuity import ContinuityStatus
+from aitm_core.store.fetch import Freshness
 from aitm_core.store.gate import _state_record_bytes
 from aitm_core.store.objects import GitCommandError
 from aitm_core.store.publication import PublicationStatus, Publisher
@@ -555,10 +556,22 @@ def _known_competitor(workspace, claim):
     checked = preflight_policy(workspace.installation)
     view = checked.views
     shared = view.shared
+    store = workspace.installation.store
     if (
-        shared is None
+        checked.outcome != LocalOutcome.COMPLETED
+        or checked.policy is None
+        or checked.policy.source.digest != claim.operation.policy_digest
+        or view.code_freshness not in (Freshness.FRESH, Freshness.LOCAL_ONLY)
+        or shared is None
         or shared.status != ContinuityStatus.VERIFIED
         or not shared.valid_tip
+        or shared.observation is None
+        or (
+            shared.observation.remote,
+            shared.observation.ref,
+            shared.observation.observed_commit,
+        )
+        != (store.planning_remote, store.planning_ref, shared.valid_tip)
     ):
         return False
     snapshot = workspace.repo.read_tree(shared.valid_tip)
@@ -576,19 +589,15 @@ def _known_competitor(workspace, claim):
     )
 
 
-def _resume(workspace, scope, claim, stage_name, raw):
-    installation, repo = workspace.installation, workspace.repo
+def _submit_staged(workspace, scope, claim, stage_name, raw):
+    installation = workspace.installation
     binding, operation = claim.binding, claim.operation
-    _images_current(workspace, claim)
-    publisher = Publisher(installation)
-    snapshot = repo.tip()
-    if publisher.record(snapshot, operation) is None:
+    try:
         view = _view(installation, scope.story)
         if (view.snapshot.revision, view.snapshot.tree) != (
             binding.planning.commit,
             binding.planning.tree,
         ):
-            workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
             raise RecoveryHold("snapshot-changed", LocalOutcome.CONFLICT)
         opened = _read_open(installation, view)
         mode = classify_recovery_proof(installation, view, opened.checkpoint)
@@ -600,40 +609,72 @@ def _resume(workspace, scope, claim, stage_name, raw):
             exact_binding != binding
             or _operation(view, opened, start, stamp) != operation
         ):
-            workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
             raise _refused("recovery-staged-proof-changed")
+        _images_current(workspace, claim, stage=True)
+    except (RecoveryHold, BindingConflict) as error:
+        if isinstance(error, BindingConflict) or error.outcome in {
+            LocalOutcome.REFUSED,
+            LocalOutcome.CONFLICT,
+        }:
+            workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
+        raise
 
-        def confirm():
-            current = _read_view(installation, view.checked, view.snapshot, scope.story)
-            activated = _read_open(installation, current)
-            if (
-                activated != opened
-                or classify_recovery_proof(installation, current, activated.checkpoint)
-                != mode
-            ):
-                raise _refused("recovery-staged-proof-changed")
-            _images_current(workspace, claim, stage=True)
+    def confirm():
+        current = _read_view(installation, view.checked, view.snapshot, scope.story)
+        activated = _read_open(installation, current)
+        if (
+            activated != opened
+            or classify_recovery_proof(installation, current, activated.checkpoint)
+            != mode
+        ):
+            raise _refused("recovery-staged-proof-changed")
+        _images_current(workspace, claim, stage=True)
 
-        command = _mutate(installation, operation, view.snapshot, confirm)
-        if command.local != LocalOutcome.COMPLETED:
-            if command.recovery is None and command.local in {
-                LocalOutcome.CONFLICT,
-                LocalOutcome.REFUSED,
-            }:
-                workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
-            return command
-        if command.publication == PublicationOutcome.PENDING:
-            # Preserve uncertainty after this request. A later invocation can retry.
-            return command.model_copy(update={"local": LocalOutcome.UNAVAILABLE})
+    command = _mutate(installation, operation, view.snapshot, confirm)
+    if command.local != LocalOutcome.COMPLETED:
+        if command.recovery is None and command.local in {
+            LocalOutcome.CONFLICT,
+            LocalOutcome.REFUSED,
+        }:
+            workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
+        return command
+    if command.publication == PublicationOutcome.PENDING:
+        # Keep an unresolved acknowledgement for replay by the next invocation.
+        if command.recovery is not None and _known_competitor(workspace, claim):
+            _discard_loser(workspace, claim, stage_name, raw)
+        return command.model_copy(update={"local": LocalOutcome.UNAVAILABLE})
+    return None
+
+
+def _discard_loser(workspace, claim, stage_name, raw):
+    _images_current(workspace, claim, stage=True)
+    workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
+    raise RecoveryHold("recovery-authority-already-consumed", LocalOutcome.CONFLICT)
+
+
+def _resume(workspace, scope, claim, stage_name, raw):
+    installation, repo = workspace.installation, workspace.repo
+    binding, operation = claim.binding, claim.operation
+    publisher = Publisher(installation)
+    if publisher.record(repo.tip(), operation) is None:
+        result = _submit_staged(workspace, scope, claim, stage_name, raw)
+        if result is not None:
+            return result
     elif installation.store.planning_remote is not None:
+        _images_current(workspace, claim)
         published = publisher.publish(operation.operation_id)
         if published.status != PublicationStatus.PUBLISHED:
-            if _known_competitor(workspace, claim):
-                workspace.filesystem.discard_claim(workspace.state, stage_name, raw)
-                raise RecoveryHold(
-                    "recovery-authority-already-consumed", LocalOutcome.CONFLICT
-                )
-            raise RecoveryHold("recovery-publication-pending")
+            if published.status == PublicationStatus.CONFLICT and _known_competitor(
+                workspace, claim
+            ):
+                _discard_loser(workspace, claim, stage_name, raw)
+            return CommandResult(
+                operation_id=operation.operation_id,
+                local=LocalOutcome.UNAVAILABLE,
+                publication=PublicationOutcome.PENDING,
+                evidence=("recovery-publication-pending",),
+                recovery=published.recovery_ref,
+            )
     verified = _view(installation, scope.story)
     basis = _consumed(workspace, verified, _read_open(installation, verified), binding)
     if basis.operation != operation:
