@@ -1,0 +1,13 @@
+FAIL
+
+The archive read, the local-adapter boundary, sign-off atomicity, historical replay, and ordinary Git/code/epic compatibility are specified tightly enough to test. Four holes still let a suite-green implementation complete or cite proof the story does not actually pin.
+
+1. **Live byte baseline is split and untested.** Archive equality is defined against the capsule `source_bytes` and the raw SHA-256. The same section also requires a live workspace-byte recheck and an external #1083 custody recheck on #1084’s lock-safe path, but it never says what those reads must match, or which result class holds completion. No listed test mutates the worktree independently of the capsule, or fails custody. Changed workspace bytes and a stale or missing custody receipt can pass every named deliver, retention, and close test.
+
+2. **Earlier-entry authority is required and untested on deliver.** `record_archive` must refuse an earlier Review entry, a resumed clock, and any close, and must carry that check to write authorization. The deliver tests name active or resumed clocks and a closed attempt. They do not require a capsule from a prior activation on the same open attempt. Close and reconcile cover stale review and a later activation. Deliver itself can still retain an older entry.
+
+3. **Hold results are not a contract.** Missing, symbolic, substituted, symlink, directory, gitlink, unreadable, wrong-scope, and remote-configured targets all collapse to “unavailable, conflict, or refusal according to the evidence.” The safety net is zero receipt and event writes. The plan does not fix which evidence class is terminal, which one may retry, or the assertion each test must make.
+
+4. **Acceptance is not closed on the pinned publications.** Normative spec links float on `blob/planning` and an unnamed kind matrix, rather than planning publication `9d379f4f830eed8077e95e48a76b118ce73405d9`. Wire names and the landed #1084 resolver are explicitly deferred to implementation time. The #1045 branch and line floor is required for admission and has no command, paths, or threshold. The integration witness may seed typed registration and the format-only validation receipt, so a green smoke does not prove those links. That limit is disclosed for #52. It is still too open for this story’s exact-source acceptance, because close requires that validation identity to match.
+
+Backward compatibility is in good shape: ordinary and managed Git keep `_effective`, typed code receipts, and prior-result behavior. `code_remote` refuses the local adapter. Replay does not grant the closed holder mutation authority. Existing C29, C38, C39, C42, C103, and close-authority suites are part of the candidate command. Those strengths do not close findings 1–4.
