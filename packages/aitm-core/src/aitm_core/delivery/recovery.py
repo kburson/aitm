@@ -53,6 +53,7 @@ from aitm_core.store.publication import PublicationStatus, Publisher
 from aitm_core.verification.recovery import (
     _events,
     _original_checkpoint,
+    _original_custody,
     _original_policy,
     _retained_operation,
 )
@@ -590,13 +591,14 @@ def _historical_delivery(installation, snapshot, state, event, subject=None):
     reads = _delivery_read_set(number, before, proof, basis)
     _regular_reads(repo, parent.tree, reads)
     origin = repo.record_origin(snapshot, record_read.path)
-    if (
-        _regular(repo, origin.tree, path) != proof.content
-        or event.actor.session
-        != _one(
-            [row for row in _events(before) if row.id == subject.holder_event]
-        ).data["session"]
-    ):
+    session = _one(
+        [row for row in _events(before) if row.id == subject.holder_event]
+    ).data["session"]
+    if _regular(repo, origin.tree, path) != proof.content or (
+        event.actor.kind,
+        event.actor.harness,
+        event.actor.session,
+    ) != ("tool", "aitm-cli", session):
         _hold("proof-conflict")
     operation = _retained_operation(
         event,
@@ -1063,18 +1065,13 @@ def _history(installation, snapshot, state, subject, cutoff):
     raw = _regular(repo, snapshot.tree, story_event_path(subject.story))
     if _fold(raw) != state:
         _hold("proof-conflict")
-    prefix = tuple(row for row in _events(raw) if row.sequence < cutoff)
+    events = _events(raw)
+    prefix = tuple(row for row in events if row.sequence < cutoff)
     close = _one([row for row in prefix if row.id == subject.close_event])
     if close.type != "core.attempt.closed":
         _hold("proof-conflict")
-    original = _original_checkpoint(
-        installation,
-        snapshot,
-        raw,
-        close,
-        subject,
-        _original_policy(installation, pin),
-    )
+    policy = _original_policy(installation, pin)
+    original = _original_checkpoint(installation, snapshot, raw, close, subject, policy)
     later = [
         event
         for event in prefix
@@ -1083,7 +1080,20 @@ def _history(installation, snapshot, state, subject, cutoff):
         and event.data.get("attempt") == original.receipt.attempt
     ]
     if not later:
-        return RecoveryCloseoutHistory(original, None)
+        holder = _one([row for row in events if row.id == subject.holder_event])
+        mode = holder.data.get("consumption", {}).get("mode")
+        if mode not in {"rerun", "restore-stopped"}:
+            _hold("proof-conflict")
+        authenticated, *_ = _original_custody(
+            installation,
+            snapshot,
+            raw,
+            events,
+            subject,
+            policy,
+            expected_mode=mode,
+        )
+        return RecoveryCloseoutHistory(authenticated, None)
     closure = _one(later)
     delivered = _historical_close(
         installation, snapshot, state, subject, closure, prefix
@@ -1150,7 +1160,12 @@ def sign_recovery(authority, binding, retro):
         return history.delivered.operation
 
     try:
-        if retro.advisory_unverified or "signoff" not in binding.capabilities:
+        if (
+            retro.advisory_unverified
+            or "signoff" not in binding.capabilities
+            or (retro.by.kind, retro.by.harness, retro.by.session)
+            != ("agent", "aitm-cli", binding.session)
+        ):
             _hold("live-authority-refused")
         operation = retained(repo.tip())
         if operation is not None:
