@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1099
 title: "[Core Recovery] Execute managed verification under evidence-only custody"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1107"
 issue: "https://github.com/kburson/aitm/issues/1099"
 parent: 487
 children: []
 blocking: [57, 1100]
 blocked-by: [1098]
 created: "2026-12-09T12:13:33Z"
-updated: "2026-12-09T15:14:50Z"
+updated: "2026-12-09T15:19:18Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
