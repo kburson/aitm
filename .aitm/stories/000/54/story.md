@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 54
 title: "[Core C47] Stable legacy adoption preparation"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1076"
 issue: "https://github.com/kburson/aitm/issues/54"
 parent: 486
 children: []
 blocking: [55, 228]
 blocked-by: [12, 19, 53]
 created: "2026-11-09T08:03:15Z"
-updated: "2026-12-09T01:04:23Z"
+updated: "2026-12-09T01:08:35Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
