@@ -1,0 +1,730 @@
+{
+  "candidate": {
+    "base": "c836940c59729a8e43503e3c6831ddbdc2296fc0",
+    "head": "7b2baf71af4953010f596150acaa34ad0592bd59",
+    "tree": "5e978dad53d9efc7d1cfb2c82dbf6678b973b025",
+    "canonical_jit_publication": "28e9367f44382a7b33307976e8ebc5ae348f1223",
+    "tracked_plan_blob": "09d168ee7a362e0dda07b484b1997c6b2dd245f3"
+  },
+  "scenarios": [
+    {
+      "scenario": "authored",
+      "fixture_report_sha256": "9812bf3bab6c15e6bf6fc6b25285c70a60e888efdb6a0d7b7b7c5317b15a7cf7",
+      "checkpoints": [
+        {
+          "label": "approved-plan",
+          "story": 1,
+          "code_commit": "c77c539470f4904b89b265c658818d191819bb87",
+          "code_tree": "5c30f48e414f117498e0db7c9ce9b172791eb86f",
+          "planning_commit": "9870cf4ca3dc6e4c8d985a1c163c2bf0e63eaa2e",
+          "planning_tree": "746ee92bf8fbe4051628036cba84b71e366b72d7",
+          "journal_sha256": "c8b35fddcbe0a00a96a35fdf335cdf887f97f014e9ac8025c7790846fd8d94b4",
+          "operations": {
+            "plan-accept": "e02741a630434ec183f1334ea85180df",
+            "jit": "8baf5a9f35844d728dcf34afd204c496"
+          },
+          "observations": {
+            "state": "plan",
+            "accepted-plan-digest": "b2d265537a8dbc00c763e764e71bfe020dc63ef13efd277a112c55c8c23f4ba7"
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/authored-plan/work",
+          "journal_rows": 31,
+          "journal_correlated_operations": {
+            "plan-accept": "e02741a630434ec183f1334ea85180df",
+            "jit": "8baf5a9f35844d728dcf34afd204c496"
+          }
+        },
+        {
+          "label": "authored-sync-held",
+          "story": 1,
+          "code_commit": "c77c539470f4904b89b265c658818d191819bb87",
+          "code_tree": "5c30f48e414f117498e0db7c9ce9b172791eb86f",
+          "planning_commit": "90b279d44f313d6ae3ac462499d71f6257df509b",
+          "planning_tree": "8298c7765bdfeca386405dfaa1760b2c0c258268",
+          "journal_sha256": "c8b35fddcbe0a00a96a35fdf335cdf887f97f014e9ac8025c7790846fd8d94b4",
+          "operations": {
+            "authored-sync": "f2cad273166848b2955fb8a3971de947",
+            "held-promote": "4247ccfaff844058bd4c09539543bc21"
+          },
+          "observations": {
+            "state": "plan",
+            "local": "unavailable",
+            "reason": "local-pickup-plan-stale",
+            "repinned-plan-digest": "f8c3deb54db134f8915d5d1de894d14f84551c21becf31b9d267392d758e27fc",
+            "repinned-plan-revision": "90b279d44f313d6ae3ac462499d71f6257df509b"
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/authored-plan/work",
+          "journal_rows": 31,
+          "journal_correlated_operations": {}
+        },
+        {
+          "label": "authored-conflict",
+          "story": 1,
+          "code_commit": "c77c539470f4904b89b265c658818d191819bb87",
+          "code_tree": "5c30f48e414f117498e0db7c9ce9b172791eb86f",
+          "planning_commit": "79b3be6d016bdbc861a0397de5e3992838f9d878",
+          "planning_tree": "62a47df735dc4685bfb978c4e1c2f3b9bed6dcb2",
+          "journal_sha256": "c8b35fddcbe0a00a96a35fdf335cdf887f97f014e9ac8025c7790846fd8d94b4",
+          "operations": {
+            "conflicting-promote": "ba6cbccd071f4ce3bc05cb2860a95def"
+          },
+          "observations": {
+            "local": "conflict",
+            "diagnostic": "Authored bases changed. Preserved both bodies.",
+            "peer-author": "planning-peer@example.invalid",
+            "export-digests": {
+              "local": "556b7dcf2045e721c8040d775e8c60cfad40dcf09f83c865cb332ae2aa117800",
+              "shared": "47c70efee29ccd62c26909b693cac95b37d1a296a7f1fb8f77861b2e160c48d6"
+            }
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/authored-plan/work",
+          "journal_rows": 31,
+          "journal_correlated_operations": {}
+        },
+        {
+          "label": "develop",
+          "story": 1,
+          "code_commit": "25e0cef909ed6df0794ab34adc09d3317c529a78",
+          "code_tree": "d420e02188533d16480f69b455d4ed3f1cd20098",
+          "planning_commit": "e873d7611ef5b336eb8671f542e2821b5d123b10",
+          "planning_tree": "2f0a07088e7436001e2e17ccc744f5e3dac5a314",
+          "journal_sha256": "9eeca12f06754f51183172459731c2b8b596537aff706db2288648a4e19dcb8c",
+          "operations": {
+            "promote-dev": "408a903024e848fa8057b2763cd4be61"
+          },
+          "observations": {
+            "state": "dev",
+            "clock": "active"
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/late-activation/work",
+          "journal_rows": 37,
+          "journal_correlated_operations": {
+            "promote-dev": "408a903024e848fa8057b2763cd4be61"
+          }
+        },
+        {
+          "label": "managed-verification",
+          "story": 1,
+          "code_commit": "14ca84dc06f21e7159f5d66cc857aae2b5ba3e94",
+          "code_tree": "a75099be74b118e83ef55d9686ddda54afd1627b",
+          "planning_commit": "617f98f19817d8a35bff28fa49cd3edf9226b3cc",
+          "planning_tree": "5df165e28e439cd3d8f56000a8d076af074dba75",
+          "journal_sha256": "e24286c7a7999a19e988a9e371ef2ddbacc6ad688c0091f171a420f212fe8c68",
+          "operations": {
+            "managed-test": "ff41fee6af494dd089687e45aa39ba9c"
+          },
+          "observations": {
+            "state": "dev",
+            "clock": "active",
+            "execution-proof": "verification-receipt:1854d1698cab08ed77fa0d9a732c43affb721132cf7d4c4ed8b03c90aa086259",
+            "capture-manifest": "50cc7d6d02ee3413d9a1a8efdec9e24158b5ae5df82a58ae814abec82e5bcde1"
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/late-activation/work",
+          "journal_rows": 42,
+          "journal_correlated_operations": {
+            "managed-test": "ff41fee6af494dd089687e45aa39ba9c"
+          }
+        },
+        {
+          "label": "early-approval",
+          "story": 1,
+          "code_commit": "14ca84dc06f21e7159f5d66cc857aae2b5ba3e94",
+          "code_tree": "a75099be74b118e83ef55d9686ddda54afd1627b",
+          "planning_commit": "0deeb18838d77d29733dfcb14cf2539ffc7b285e",
+          "planning_tree": "920d200a8f826762dfcc145e6c9993e825a74347",
+          "journal_sha256": "052e9cbb162df05e7a7b30e4347029ef37f141b082eb23acd41a23ccc65997c4",
+          "operations": {
+            "review-pass": "ca8128d336634f668d2f792498ca01f9",
+            "review-intake": "90602f8fa70844318a97230b1b3be9f4"
+          },
+          "observations": {
+            "state": "dev",
+            "clock": "active",
+            "review-id": "c49-peer",
+            "recorded-event": "90602f8fa70844318a97230b1b3be9f4:verdict:1",
+            "capsule-digest": "26e65b01aa4d2c81f7ad9e85f1c4868f611a87f7bbb23683a416a58808dca712"
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/late-activation/work",
+          "journal_rows": 43,
+          "journal_correlated_operations": {
+            "review-intake": "90602f8fa70844318a97230b1b3be9f4"
+          }
+        },
+        {
+          "label": "review-entry",
+          "story": 1,
+          "code_commit": "14ca84dc06f21e7159f5d66cc857aae2b5ba3e94",
+          "code_tree": "a75099be74b118e83ef55d9686ddda54afd1627b",
+          "planning_commit": "b37a02c5240a6801bb98d66c75164854f462e8b1",
+          "planning_tree": "3ac50b06a21dc135c8955e7dc82752e0e3e3b115",
+          "journal_sha256": "1f1616a07609df55d59bf7624b86e5e01398ce6f3a36db47ad71d122e1f4e589",
+          "operations": {
+            "promote-review": "c6574d6910284ad9b60cd85f25c8ac31",
+            "review-intake": "90602f8fa70844318a97230b1b3be9f4"
+          },
+          "observations": {
+            "state": "review",
+            "clock": "active",
+            "guards": [
+              {
+                "event-id": "c6574d6910284ad9b60cd85f25c8ac31:guard:0",
+                "slot": "onExit",
+                "guard": "core.dev.review-candidate-current",
+                "ok": true,
+                "code": "exact-local-candidate-verification-current"
+              },
+              {
+                "event-id": "c6574d6910284ad9b60cd85f25c8ac31:guard:1",
+                "slot": "onEnter",
+                "guard": "core.dev.review-candidate-current",
+                "ok": true,
+                "code": "exact-local-candidate-verification-current"
+              }
+            ],
+            "local-candidate-admission": {
+              "attempt": "c61-attempt",
+              "generation": 2,
+              "binding": "1310f0768b3a18db97cfc06fea70e31082ee59cb7225ede53e061629bfe1df2c",
+              "repository": "aitm:735ef349-ef85-4d9f-8fe8-b67f0d9a5647",
+              "target": "refs/heads/trunk",
+              "target_base": {
+                "commit": "25e0cef909ed6df0794ab34adc09d3317c529a78",
+                "tree": "d420e02188533d16480f69b455d4ed3f1cd20098"
+              },
+              "branch": "refs/heads/c61-author",
+              "authority_store": "735ef349-ef85-4d9f-8fe8-b67f0d9a5647",
+              "authority_ref": "refs/heads/planning",
+              "policy_digest": "54ddf820ffa4ef72a185676bee4ee0baf96207d961c36e1b93b7884319bdf6cd",
+              "workflow_digest": "67744f428a00f2f4483fc4fc3e3a33a6926137a0ca84ffde7dff882a4ea34dfa",
+              "policy_snapshot": {
+                "commit": "25e0cef909ed6df0794ab34adc09d3317c529a78",
+                "tree": "d420e02188533d16480f69b455d4ed3f1cd20098"
+              },
+              "candidate": {
+                "source": {
+                  "commit": "14ca84dc06f21e7159f5d66cc857aae2b5ba3e94",
+                  "tree": "a75099be74b118e83ef55d9686ddda54afd1627b"
+                },
+                "capture_manifest": "50cc7d6d02ee3413d9a1a8efdec9e24158b5ae5df82a58ae814abec82e5bcde1"
+              },
+              "execution_id": "41693444ca240cdef2f2f23bbf328a05f78c590984676cef9a8bd4a58fb1885c",
+              "admission_commit": "5e14a82631ebf04bf9984af79d08ac48bcf157c7",
+              "execution_proof": "verification-receipt:1854d1698cab08ed77fa0d9a732c43affb721132cf7d4c4ed8b03c90aa086259"
+            },
+            "recorded-event": "90602f8fa70844318a97230b1b3be9f4:verdict:1",
+            "capsule-digest": "26e65b01aa4d2c81f7ad9e85f1c4868f611a87f7bbb23683a416a58808dca712",
+            "review-record-digest": "376dba55c04b79c7c74976c1e9a6269e7aaf052580997e3caf9464454e295ed8",
+            "review-response-digests": {
+              "response.txt": "e841dad7dbbe6abac01efb92cdd76f4b6e55509d234da26290ab94d12543e5ba"
+            }
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/late-activation/work",
+          "journal_rows": 46,
+          "journal_correlated_operations": {
+            "promote-review": "c6574d6910284ad9b60cd85f25c8ac31",
+            "review-intake": "90602f8fa70844318a97230b1b3be9f4"
+          }
+        },
+        {
+          "label": "review-activation",
+          "story": 1,
+          "code_commit": "14ca84dc06f21e7159f5d66cc857aae2b5ba3e94",
+          "code_tree": "a75099be74b118e83ef55d9686ddda54afd1627b",
+          "planning_commit": "5d032f83e869d073cc095069210bae166b236662",
+          "planning_tree": "1bec258f3dea7b775242226461ca2cacade458dd",
+          "journal_sha256": "866d9f233fdc8f4c6e906be41fa73ffce81ecd7462713b777abdb460e3ce0005",
+          "operations": {
+            "activation-and-clock-stop": "b77cfa67a3324037857c48514d7a5c61",
+            "held-reconcile": "61adf039c3aa40d9ada02506865feddb"
+          },
+          "observations": {
+            "local": "unavailable",
+            "reason": "verified-delivery-required",
+            "clock": "review-stopped",
+            "activation-event": "b77cfa67a3324037857c48514d7a5c61:activated:1",
+            "clock-stop-event": "b77cfa67a3324037857c48514d7a5c61:clock:1"
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/late-activation/work",
+          "journal_rows": 48,
+          "journal_correlated_operations": {
+            "activation-and-clock-stop": "b77cfa67a3324037857c48514d7a5c61"
+          }
+        },
+        {
+          "label": "review-activation-replay",
+          "story": 1,
+          "code_commit": "14ca84dc06f21e7159f5d66cc857aae2b5ba3e94",
+          "code_tree": "a75099be74b118e83ef55d9686ddda54afd1627b",
+          "planning_commit": "5d032f83e869d073cc095069210bae166b236662",
+          "planning_tree": "1bec258f3dea7b775242226461ca2cacade458dd",
+          "journal_sha256": "866d9f233fdc8f4c6e906be41fa73ffce81ecd7462713b777abdb460e3ce0005",
+          "operations": {
+            "held-reconcile-replay": "6bb15b209e1f4b3bb766c5e577910645"
+          },
+          "observations": {
+            "local": "unavailable",
+            "reason": "verified-delivery-required",
+            "added-rows": 0
+          },
+          "disposable_repository": "test_authored_sync_and_late_ac0/late-activation/work",
+          "journal_rows": 48,
+          "journal_correlated_operations": {}
+        }
+      ]
+    },
+    {
+      "scenario": "provisional",
+      "fixture_report_sha256": "ee49869ef74b9f6954b624df9fa1999168e04abca25eb9f585c82b5c518e7a85",
+      "checkpoints": [
+        {
+          "label": "accepted Plan",
+          "story": 1,
+          "code_commit": "4cd13037b05b0ad36bf9835b2f77d29774837e84",
+          "code_tree": "abe63c22f9cb3167060097d16810f0d390f7864d",
+          "planning_commit": "361525b83e9112fb8a1ab1d230100a33f9b84f1f",
+          "planning_tree": "9bb599b0222df361ccb734ffeb4c0e4b254bce74",
+          "journal_sha256": "3124ebeb524eb77b31a19a297d2e07a168ae59e75b476273c4bb3452c3123ed7",
+          "operations": {
+            "plan acceptance": "9c36d94423cc492f85c53d6521317b5b"
+          },
+          "observations": {
+            "attempt": "23d6c4ce31ab4c808a25e82d0a8df19d:attempt",
+            "generation": 1,
+            "start_event": "23d6c4ce31ab4c808a25e82d0a8df19d:started",
+            "start_bytes_sha256": "0972ec7223a939fd800dad1846d74d84d86d8570de03da605fd477fcfd8fa448",
+            "clock_event": "23d6c4ce31ab4c808a25e82d0a8df19d:clock",
+            "clock_bytes_sha256": "9aafcfd3c0a00537a03874377b31d341d99c672c68c044db503d74c9b1c45fc7",
+            "clock_mode": "active",
+            "allowance_millis": 14400000,
+            "used_millis": 0,
+            "binding": null,
+            "source": null
+          },
+          "disposable_repository": "test_provisional_attempt0/adoption/work",
+          "journal_rows": 11,
+          "journal_correlated_operations": {
+            "plan acceptance": "9c36d94423cc492f85c53d6521317b5b"
+          }
+        },
+        {
+          "label": "reserved holder",
+          "story": 1,
+          "code_commit": "4cd13037b05b0ad36bf9835b2f77d29774837e84",
+          "code_tree": "abe63c22f9cb3167060097d16810f0d390f7864d",
+          "planning_commit": "2ed540ef34d9020f4e4582ccd59b67709c627f10",
+          "planning_tree": "47ae218a85f74f6384c553a0bfc9e427a81f06b6",
+          "journal_sha256": "15e39babbb0d1dcc1aaf21250231a84ab4760b2cb4af813b79970b5150e53679",
+          "operations": {
+            "bind": "a0570028a66bc89ee7573b637f80ae4ad5ac1c3ee1c06b50df92b288be431aa3",
+            "reservation": "implementation-fbcfe66c89ff12da88e784a8547d9905f9dd415abf35bc98d9b7ae9ee786bb92",
+            "unrelated-sync": "62afd94e71b24f48b60fdf502a9876cd",
+            "unrelated-test-prepare": "e8da3c32a6824bbd9f7a3515199647fa"
+          },
+          "observations": {
+            "attempt": "23d6c4ce31ab4c808a25e82d0a8df19d:attempt",
+            "generation": 1,
+            "start_event": "23d6c4ce31ab4c808a25e82d0a8df19d:started",
+            "start_bytes_sha256": "0972ec7223a939fd800dad1846d74d84d86d8570de03da605fd477fcfd8fa448",
+            "clock_event": "23d6c4ce31ab4c808a25e82d0a8df19d:clock",
+            "clock_bytes_sha256": "9aafcfd3c0a00537a03874377b31d341d99c672c68c044db503d74c9b1c45fc7",
+            "clock_mode": "active",
+            "allowance_millis": 14400000,
+            "used_millis": 0,
+            "binding": null,
+            "source": null,
+            "unrelated-sync": {
+              "schema": "aitm.command-result/v1",
+              "operation_id": "62afd94e71b24f48b60fdf502a9876cd",
+              "local": "refused",
+              "publication": "not-applicable",
+              "pending": [],
+              "evidence": [
+                "provisional-implementation-pending"
+              ],
+              "recovery": null
+            },
+            "unrelated-test-prepare": {
+              "schema": "aitm.command-result/v1",
+              "operation_id": "e8da3c32a6824bbd9f7a3515199647fa",
+              "local": "unavailable",
+              "publication": "not-applicable",
+              "pending": [],
+              "evidence": [
+                "preparation-unavailable: Capture requires the exact bound branch and source lineage.",
+                "Retry with `aitm test prepare 1 --binding a0570028a66bc89ee7573b637f80ae4ad5ac1c3ee1c06b50df92b288be431aa3 --generation 2 --session fixture --offline` after preparation is available."
+              ],
+              "recovery": null
+            }
+          },
+          "disposable_repository": "test_provisional_attempt0/adoption/work",
+          "journal_rows": 12,
+          "journal_correlated_operations": {
+            "reservation": "implementation-fbcfe66c89ff12da88e784a8547d9905f9dd415abf35bc98d9b7ae9ee786bb92"
+          }
+        },
+        {
+          "label": "reconciled and replayed",
+          "story": 1,
+          "code_commit": "4cd13037b05b0ad36bf9835b2f77d29774837e84",
+          "code_tree": "abe63c22f9cb3167060097d16810f0d390f7864d",
+          "planning_commit": "86639800985eb19ab1b3aab39c90641ada0c23d5",
+          "planning_tree": "dbb4e6465e2e03e6f7be22e6ab5fb4b9b7874763",
+          "journal_sha256": "e460bd0bcfec8e3b175f0e2b578e1b1076ca17a71995642ff68b25062218ad36",
+          "operations": {
+            "reconcile": "attempt-reconcile-ec868dd049ebea6f62ba74829295bb9fed03203270ad550d238a6a371ef10242",
+            "bind replay": "a0570028a66bc89ee7573b637f80ae4ad5ac1c3ee1c06b50df92b288be431aa3",
+            "reconcile replay": "attempt-reconcile-ec868dd049ebea6f62ba74829295bb9fed03203270ad550d238a6a371ef10242"
+          },
+          "observations": {
+            "attempt": "23d6c4ce31ab4c808a25e82d0a8df19d:attempt",
+            "generation": 2,
+            "start_event": "23d6c4ce31ab4c808a25e82d0a8df19d:started",
+            "start_bytes_sha256": "0972ec7223a939fd800dad1846d74d84d86d8570de03da605fd477fcfd8fa448",
+            "clock_event": "23d6c4ce31ab4c808a25e82d0a8df19d:clock",
+            "clock_bytes_sha256": "9aafcfd3c0a00537a03874377b31d341d99c672c68c044db503d74c9b1c45fc7",
+            "clock_mode": "active",
+            "allowance_millis": 14400000,
+            "used_millis": 0,
+            "binding": "a0570028a66bc89ee7573b637f80ae4ad5ac1c3ee1c06b50df92b288be431aa3",
+            "source": {
+              "commit": "4cd13037b05b0ad36bf9835b2f77d29774837e84",
+              "tree": "abe63c22f9cb3167060097d16810f0d390f7864d"
+            },
+            "participant": {
+              "namespace": "fixture",
+              "session": "fixture",
+              "provider": "recorded-session"
+            }
+          },
+          "disposable_repository": "test_provisional_attempt0/adoption/work",
+          "journal_rows": 13,
+          "journal_correlated_operations": {
+            "reconcile": "attempt-reconcile-ec868dd049ebea6f62ba74829295bb9fed03203270ad550d238a6a371ef10242",
+            "reconcile replay": "attempt-reconcile-ec868dd049ebea6f62ba74829295bb9fed03203270ad550d238a6a371ef10242"
+          }
+        },
+        {
+          "label": "current Dev directive",
+          "story": 1,
+          "code_commit": "ae01d366fc1d1ae25b5fc6ba4483292a6b2dc234",
+          "code_tree": "d7ab64d66968399222c2e53a1fbaa17e803e9e4e",
+          "planning_commit": "8e7090b2768fff2cd37ab986706cd6395e8dc74e",
+          "planning_tree": "3eb3a040a4a7d02f7c7ac1a82a9aebc0472decf2",
+          "journal_sha256": "54129c6533dc60618ce83823225bd9788769f6235a126c2991856c437020a456",
+          "operations": {
+            "promote to Dev": "64831e9dd63842799a585226e44b4f99",
+            "explain": "ec40f9a8d8ab4b06bc316b4ac1018ac5"
+          },
+          "observations": {
+            "workflow": "project",
+            "workflow_revision": "b6e07d4002ef3ff24fd392453c4a9f756e4becc278a2c1bfdacc3bb71d90876f",
+            "policy_revision": "ae01d366fc1d1ae25b5fc6ba4483292a6b2dc234",
+            "policy_digest": "c2c8823febaf2493cc20f384f0364bd2e259984e4bbc35ef6804c7afece220d0",
+            "mode": "advisory",
+            "source": "dev",
+            "target": "review",
+            "operation": null,
+            "outcome": "completed",
+            "reason": null,
+            "guards": [
+              {
+                "guard": "core.dev.review-candidate-current",
+                "slot": "onEnter",
+                "status": "unknown",
+                "code": "candidate-attempt-unavailable",
+                "reason": "The planning authority or implementation holder changed."
+              }
+            ],
+            "pending_actions": [],
+            "next_command": [
+              "aitm",
+              "promote",
+              "1",
+              "--target",
+              "review",
+              "--binding",
+              "<binding>",
+              "--generation",
+              "<generation>",
+              "--session",
+              "<session>"
+            ],
+            "required_inputs": [
+              "binding",
+              "generation",
+              "session"
+            ],
+            "directives": [
+              {
+                "capability_id": "directive-dev.prepare",
+                "status": "available",
+                "version": 1,
+                "scope": {
+                  "state_ids": [
+                    "dev"
+                  ],
+                  "story_kinds": [
+                    "story"
+                  ]
+                },
+                "requested_evidence": [
+                  "retained-dev"
+                ],
+                "content": {
+                  "path": ".aitm/directives/dev.md",
+                  "revision": "ae01d366fc1d1ae25b5fc6ba4483292a6b2dc234",
+                  "tree": "d7ab64d66968399222c2e53a1fbaa17e803e9e4e",
+                  "digest": "143d85a7067036e3a52acf5fc2e679a3691d710e0fe95d5a78cd9e326e5e3e20",
+                  "markdown": "# Implement the candidate\n\nPreserve the accepted scope.\n"
+                },
+                "reason": null
+              }
+            ]
+          },
+          "disposable_repository": "test_provisional_attempt0/directive/work",
+          "journal_rows": 7,
+          "journal_correlated_operations": {
+            "promote to Dev": "64831e9dd63842799a585226e44b4f99"
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "rerun",
+      "fixture_report_sha256": "22f81b17846b5869b2e3b686621db13381b3fe57ad94eeb4ba37dbf09ec79136",
+      "checkpoints": [
+        {
+          "label": "original-unverified-close",
+          "story": 1,
+          "code_commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+          "code_tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f",
+          "planning_commit": "fb5859d8e30d00f6f98ac41725ff25d37bbc4d66",
+          "planning_tree": "109c396877611b365c9625baaa6406dcfae72d2e",
+          "journal_sha256": "e4c65396f19e77583de2edb1f25b6269d156c3d4cc854d28d2d38ef8d2e0cf49",
+          "operations": {
+            "signoff": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a"
+          },
+          "observations": {
+            "disposition": "unverified",
+            "generation": 2,
+            "close_event": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a:stop:1",
+            "close_receipt_digest": "d2b82d0914b7785567a4bc5dae62e63db306598dfa240940dde6b36dfc25fdf7",
+            "source": {
+              "commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+              "tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f"
+            },
+            "clock_event": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a:clock-stopped:1",
+            "clock_mode": "terminal-closed"
+          },
+          "disposable_repository": "test_evidence_only_rerun0/work",
+          "journal_rows": 54,
+          "journal_correlated_operations": {
+            "signoff": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a"
+          }
+        },
+        {
+          "label": "evidence-holder-and-explain",
+          "story": 1,
+          "code_commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+          "code_tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f",
+          "planning_commit": "34a1eb3cfaf93aad57ed17df4d8548cdaf87ee57",
+          "planning_tree": "c46deed06de509a64d8310111c694fcee2c7d25e",
+          "journal_sha256": "c16835b94d9a0cebc6d9f05bd8caf6de19a7738df51c5b215ccd82451f33dbf6",
+          "operations": {
+            "reopen": "reopen-7d3955174baec2acab9f762d00bb13219d37c99cd043951ca1dd9960e3a1eb56",
+            "bind": "evidence-holder-6174990ec43e6d284f2f7e8f1fd23e87d7a1b9a81fc78f9d4bdae0902f8252fc",
+            "explain": "a536ba0c01d14a03aff8748340929f86"
+          },
+          "observations": {
+            "workflow": "delivery",
+            "workflow_revision": "8f90535f673c9d8a1334521cb2ae9b3d413fc1dc091067f39f69ac0e24ed8067",
+            "policy_revision": "35de41d2f9746722647db87979a976caba6e1e32",
+            "policy_digest": "1075c493e2536148b320070258a9ff0cb74a121b7f1eb3d3b3fa475897f1dcb7",
+            "mode": "advisory",
+            "source": "review",
+            "target": "done",
+            "operation": "core.story.finalize-delivery",
+            "outcome": "unavailable",
+            "reason": "dedicated transition operation is unavailable",
+            "guards": [
+              {
+                "guard": "core.closeout.complete",
+                "slot": "onExit",
+                "status": "unknown",
+                "code": "local-delivery-evidence-unavailable",
+                "reason": null
+              },
+              {
+                "guard": "core.closeout.terminal-disposition-valid",
+                "slot": "onEnter",
+                "status": "unknown",
+                "code": "local-delivery-evidence-unavailable",
+                "reason": null
+              }
+            ],
+            "pending_actions": [],
+            "next_command": [
+              "aitm",
+              "signoff",
+              "1",
+              "--binding",
+              "<binding>",
+              "--generation",
+              "<generation>",
+              "--session",
+              "<session>",
+              "--retro",
+              "<retrospective>",
+              "--confidence",
+              "<confidence>"
+            ],
+            "required_inputs": [
+              "binding",
+              "generation",
+              "session",
+              "retrospective",
+              "confidence"
+            ]
+          },
+          "disposable_repository": "test_evidence_only_rerun0/work",
+          "journal_rows": 59,
+          "journal_correlated_operations": {
+            "reopen": "reopen-7d3955174baec2acab9f762d00bb13219d37c99cd043951ca1dd9960e3a1eb56",
+            "bind": "evidence-holder-6174990ec43e6d284f2f7e8f1fd23e87d7a1b9a81fc78f9d4bdae0902f8252fc"
+          }
+        },
+        {
+          "label": "managed-verification-and-review-activation",
+          "story": 1,
+          "code_commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+          "code_tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f",
+          "planning_commit": "94822c412d8a765b86b6e93459dda26a1bf6a3c0",
+          "planning_tree": "98eb16fc641f56fcb41046660efe1615e6c9ad03",
+          "journal_sha256": "7ec8cda29bfb41f4061f70a7a757deb6b9d24e3be550c4a2d8775417d955b4bc",
+          "operations": {
+            "test-prepare": "3a1cae04fd614b448149007e5b88930f",
+            "test": "c5d856b2fcab4fb8acbcd86a8077aa34",
+            "review": "8d24f9e0abfa46c5aa4f491c86698fd0",
+            "reconcile": "core.review.recover-4e58acd548c06f707bf7f264efcf18b87ad94c4582356e00c2283f8063262ad5"
+          },
+          "observations": {
+            "generation": 3,
+            "verification_event": "c5d856b2fcab4fb8acbcd86a8077aa34:effective:1",
+            "review_recorded_event": "8d24f9e0abfa46c5aa4f491c86698fd0:verdict:1",
+            "review_activation_event": "core.review.recover-4e58acd548c06f707bf7f264efcf18b87ad94c4582356e00c2283f8063262ad5:activated:1",
+            "reviewed_source": {
+              "commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+              "tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f"
+            },
+            "clock_event": "core.review.recover-4e58acd548c06f707bf7f264efcf18b87ad94c4582356e00c2283f8063262ad5:clock:1",
+            "clock_mode": "review-stopped",
+            "clock_cause_event": "core.review.recover-4e58acd548c06f707bf7f264efcf18b87ad94c4582356e00c2283f8063262ad5:activated:1",
+            "earlier_generation_fenced": 2
+          },
+          "disposable_repository": "test_evidence_only_rerun0/work",
+          "journal_rows": 67,
+          "journal_correlated_operations": {
+            "test-prepare": "3a1cae04fd614b448149007e5b88930f",
+            "test": "c5d856b2fcab4fb8acbcd86a8077aa34",
+            "review": "8d24f9e0abfa46c5aa4f491c86698fd0",
+            "reconcile": "core.review.recover-4e58acd548c06f707bf7f264efcf18b87ad94c4582356e00c2283f8063262ad5"
+          }
+        },
+        {
+          "label": "verified-delivery",
+          "story": 1,
+          "code_commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+          "code_tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f",
+          "planning_commit": "76afb13af2211258b594f35fd2d4ef90e87dd724",
+          "planning_tree": "535fc3e63ab3d24f68ec8e6dfa774fdf7215785c",
+          "journal_sha256": "d31d0876d24ef80d4102ffb6d282441b1e13efefe22194637be38f124401a54d",
+          "operations": {
+            "deliver": "recovery-delivery-35b2d27fe94f1d33eb2923ea88f4c5266962f5cbd46e0f88ef8855be7d855333"
+          },
+          "observations": {
+            "delivery_event": "recovery-delivery-35b2d27fe94f1d33eb2923ea88f4c5266962f5cbd46e0f88ef8855be7d855333:delivery:1",
+            "generation": 3,
+            "source": {
+              "commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+              "tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f"
+            },
+            "target": "refs/heads/trunk",
+            "result_ref": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+            "receipt_digest": "c8126464391a520afdf4a2f4dd728a044272daba263b88345d36c6a8c24fd144"
+          },
+          "disposable_repository": "test_evidence_only_rerun0/work",
+          "journal_rows": 68,
+          "journal_correlated_operations": {
+            "deliver": "recovery-delivery-35b2d27fe94f1d33eb2923ea88f4c5266962f5cbd46e0f88ef8855be7d855333"
+          }
+        },
+        {
+          "label": "delivered-signoff-and-cold-replay",
+          "story": 1,
+          "code_commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+          "code_tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f",
+          "planning_commit": "8650b7882c98c0fc1be9bc549f3fa0a5f58555ca",
+          "planning_tree": "654aa9aa02186a4a73c6a978918e527e65a59d25",
+          "journal_sha256": "cbdff8507148426ed27d82500512ce236dbae48e3188ff5b0bdc06ccc22b5d26",
+          "operations": {
+            "signoff": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc",
+            "replay": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc"
+          },
+          "observations": {
+            "disposition": "delivered",
+            "generation": 3,
+            "close_event": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc:stop:1",
+            "retained_close_event": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a:stop:1",
+            "delivery_digest": "c8126464391a520afdf4a2f4dd728a044272daba263b88345d36c6a8c24fd144",
+            "delivery_event": "recovery-delivery-35b2d27fe94f1d33eb2923ea88f4c5266962f5cbd46e0f88ef8855be7d855333:delivery:1",
+            "source": {
+              "commit": "0ff3d7fd50745ae25075c4332467b2a035493fd2",
+              "tree": "8b96791fcddb4e08d3cc0dce946c9408bbdfc19f"
+            },
+            "clock_modes": [
+              "active",
+              "review-stopped",
+              "terminal-closed"
+            ],
+            "replay_outcome": "completed",
+            "replay_preserved_planning_and_code": true
+          },
+          "disposable_repository": "test_evidence_only_rerun0/work",
+          "journal_rows": 75,
+          "journal_correlated_operations": {
+            "signoff": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc",
+            "replay": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc"
+          }
+        }
+      ]
+    }
+  ],
+  "verified_producer_controls": [
+    {
+      "issue": 57,
+      "pr": 1110,
+      "publication": "dd6e315265fb382930eec8d15187063552a7ca92",
+      "blob": "1cbd4a126b7d5f8d451d9201bec2fce988655579",
+      "sha256": "bf2b6e274e05e94b0d25e79443525311ff404fe0e783c5b28242cf966eabc3e8",
+      "path": ".aitm/stories/000/57/plan/reviews/2026-12-09-pr-1110-native-proof-index.json",
+      "mode": "restore-stopped",
+      "reconstructed": [
+        "core.review.reconstruct-13e158e6f70b4040d79ca04d0a19a15d57c7a04d726034894bf18cf394eef62e:reconstructed:1"
+      ],
+      "new_clock_events": []
+    },
+    {
+      "issue": 65,
+      "pr": 1111,
+      "publication": "50882e49c2a3957a08db6ae9cae1efd9801695c3",
+      "blob": "5327397fed136a4e2b3bddcf1e2df654ad97c6c2",
+      "sha256": "012dbcb2cf04a76d6ec572e4bb07d94af2e50efd74c07c39c14fafffef08e154",
+      "path": ".aitm/stories/000/65/plan/reviews/2026-12-09-pr-1111-native-proof-index.json",
+      "installed_profiles": [
+        "default",
+        "housekeeping",
+        "parkingless"
+      ]
+    }
+  ]
+}
