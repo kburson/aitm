@@ -175,6 +175,7 @@ def intake(context, monkeypatch):
     return SimpleNamespace(
         qualify=qualify,
         operation=operation,
+        workspace=workspace,
         current=current,
         checked=checked,
         installation=installation,
@@ -603,3 +604,157 @@ def test_measured_overrun_runs_before_provisional_exception(
     assert result.preflight.outcome == outcome
     assert result.preflight.reason == result.cause == "time-limit"
     assert result.measured_millis == 1001
+
+
+def test_installed_c31_composition_uses_only_qualified_provisional_scope(
+    intake, monkeypatch
+):
+    from aitm_core import relationships, services
+
+    monkeypatch.setattr(
+        relationships, "read_graph", lambda repo, snapshot: intake.graph
+    )
+    op = intake.operation()
+    scope = provisional_plan.ProvisionalPlanIntake(
+        # This fixture's issuer built the scoped workspace for the selected Plan.
+        intake.workspace,
+        intake.checked,
+        intake.snapshot,
+        op.owner,
+        op,
+        PLAN,
+    )
+    result, _ = services.installed_attempt_observation(
+        intake.repo,
+        OperationContext(op, intake.snapshot, (intake.attempt,)),
+        intake.request.profile,
+        "advisory",
+        services.ServicePorts(provisional_plan=scope),
+        datetime.fromisoformat(NOW),
+    )
+    assert result.preflight.outcome == PreflightOutcome.PASSED
+    assert result.preflight.reason == "activity-unknown"
+    assert result.measured_millis is None
+
+
+def test_terminal_recovery_fence_precedes_any_provisional_exception(
+    intake, monkeypatch
+):
+    from tests.unit.test_c61 import authority
+
+    typed = authority.__wrapped__()
+    closed = intake.attempt.model_copy(
+        update={
+            "closed": True,
+            "recovery": typed.model_copy(
+                update={
+                    "attempt": intake.attempt.started.attempt,
+                    "origin": typed.origin.model_copy(update={"story": 1}),
+                }
+            ),
+        },
+    )
+    state = intake.graph.states[1]
+    domain = state.domains["attempts"].model_copy(
+        update={"attempts": {closed.started.attempt: closed}}
+    )
+    intake.graph.states[1] = replace(
+        state, domains={**state.domains, "attempts": domain}
+    )
+
+    def unexpected_scope(*args):
+        pytest.fail("The terminal recovery fence must decide before the exception.")
+
+    monkeypatch.setattr(
+        provisional_plan.ProvisionalPlanIntake, "permits", unexpected_scope
+    )
+    op = intake.operation()
+    proof = provisional_plan.ProvisionalPlanIntake(
+        intake.workspace, intake.checked, intake.snapshot, op.owner, op, PLAN
+    )
+    result = preflight_attempt(
+        OperationContext(op, intake.snapshot, (closed,)),
+        intake.graph,
+        None,
+        datetime.fromisoformat(NOW),
+        "advisory",
+        provisional_plan=proof,
+    )
+    assert result.preflight.outcome == PreflightOutcome.BLOCKED
+    assert result.preflight.reason == "recovery-consumption-required"
+
+
+def test_verified_delivery_fence_blocks_a_scoped_plan_write(intake, monkeypatch):
+    from aitm_core import relationships, services
+    from tests.unit.test_c103_delivery_fence import fenced
+
+    state = intake.graph.states[1]
+    prior = fenced("verified").domains["evidence"]
+    facts = {
+        key: tuple(
+            SimpleNamespace(
+                payload=row.payload.model_copy(
+                    update={"attempt": intake.attempt.started.attempt}
+                )
+            )
+            for row in rows
+        )
+        for key, rows in prior.facts.items()
+    }
+    intake.graph.states[1] = replace(
+        state,
+        domains={
+            **state.domains,
+            "evidence": replace(prior, story_id=1, facts=facts),
+        },
+    )
+    monkeypatch.setattr(
+        relationships, "read_graph", lambda repo, snapshot: intake.graph
+    )
+
+    def unexpected_scope(*args):
+        pytest.fail("The verified delivery fence must decide before the exception.")
+
+    monkeypatch.setattr(
+        provisional_plan.ProvisionalPlanIntake, "permits", unexpected_scope
+    )
+    op = intake.operation()
+    proof = provisional_plan.ProvisionalPlanIntake(
+        intake.workspace, intake.checked, intake.snapshot, op.owner, op, PLAN
+    )
+    result, _ = services.installed_attempt_observation(
+        intake.repo,
+        OperationContext(op, intake.snapshot, (intake.attempt,)),
+        intake.request.profile,
+        "advisory",
+        services.ServicePorts(provisional_plan=proof),
+        datetime.fromisoformat(NOW),
+    )
+    assert result.preflight.outcome == PreflightOutcome.BLOCKED
+    assert result.preflight.reason == "verified-delivery-mutation-fenced"
+
+
+def test_cas_read_conflict_precedes_any_provisional_write_grant(intake):
+    from aitm_core.services import ServicePorts
+    from aitm_core.store.backend import evaluate_operation
+    from aitm_core.store.sync import CATEGORIES
+
+    def unexpected_write(*args):
+        pytest.fail("A stale read must stop before authorization or C31.")
+
+    op = intake.operation()
+    proof = provisional_plan.ProvisionalPlanIntake(
+        intake.workspace, intake.checked, intake.snapshot, op.owner, op, PLAN
+    )
+    result = evaluate_operation(
+        op,
+        intake.snapshot,
+        {JOURNAL: intake.raw, PLAN: b"Competing Plan."},
+        ports=ServicePorts(
+            write_authorization=unexpected_write, provisional_plan=proof
+        ),
+        categories=CATEGORIES,
+    )
+    assert result.outcome == LocalOutcome.CONFLICT
+    assert result.reason == "read-set-changed"
+    assert intake.graph.logs[JOURNAL] == intake.raw
