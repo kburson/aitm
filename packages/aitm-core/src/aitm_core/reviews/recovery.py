@@ -742,12 +742,7 @@ def qualify_current_recovery_review_basis(
         basis = _historic(
             installation, snapshot, state, view.subject, state.next_sequence
         )
-        if basis.mode == "activated":
-            if _current_effect(view).marker != basis.verification_event:
-                _fail("review-superseded")
-        return CurrentRecoveryReviewBasis(
-            basis, view.holder, (*view.holder.reads, basis.reads[-1])
-        )
+        return _current_basis(view, basis)
     except (
         OSError,
         GitCommandError,
@@ -756,6 +751,27 @@ def qualify_current_recovery_review_basis(
         _CheckpointUnavailable,
     ) as error:
         return _held(error)
+
+
+def _current_basis(view, basis):
+    if (
+        basis.mode == "activated"
+        and _current_effect(view).marker != basis.verification_event
+    ):
+        _fail("review-superseded")
+    reads = _reads(view.subject.story, view.raw, view.holder.reads, basis.reads)
+    repo, tree = view.installation.repository, view.snapshot.tree
+    observed = repo.read_blobs(tree, tuple(read.path for read in reads[1:]))
+    for read in reads[1:]:
+        raw = observed[read.path]
+        if raw is None:
+            if read.digest is not None:
+                _fail("proof-unavailable")
+        elif sha256(raw).hexdigest() != read.digest or not repo.has_regular_blob(
+            tree, read.path
+        ):
+            _fail("proof-conflict")
+    return CurrentRecoveryReviewBasis(basis, view.holder, reads)
 
 
 def _open(authority, binding):
@@ -1057,7 +1073,7 @@ def _submit(authority, view):
     return _command(view.installation, tip, operation, accepted.basis.disposition.id)
 
 
-def _resume(installation, checked, snapshot, state, binding, authority):
+def _resume(installation, snapshot, state, binding, authority):
     from aitm_core.models.attempts import AttemptReopened
 
     raw = _journal(installation, snapshot, binding.scope.story)
@@ -1135,9 +1151,7 @@ def reconcile_recovery_review(authority, binding):
         try:
             if not _shared_ready(installation, checked, snapshot):
                 try:
-                    return _resume(
-                        installation, checked, snapshot, state, binding, authority
-                    )
+                    return _resume(installation, snapshot, state, binding, authority)
                 except RecoveryReviewHold as error:
                     if error.code == "proof-unavailable":
                         _fail("publication-pending")
@@ -1161,11 +1175,7 @@ def reconcile_recovery_review(authority, binding):
                 ):
                     raise result
                 return _submit(authority, view)
-            if (
-                result.mode == "activated"
-                and _current_effect(view).marker != result.verification_event
-            ):
-                _fail("review-superseded")
+            _current_basis(view, result)
             return _command(
                 installation, snapshot, result.operation, result.disposition.id
             )

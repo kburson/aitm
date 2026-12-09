@@ -319,3 +319,70 @@ def test_recovery_independence_and_response_integrity_reuse_c73(review, monkeypa
                 bindings=(*original.identities.bindings, same_session),
             )
         )
+
+
+def test_recovery_current_basis_reobserves_capsule_read_and_replaces_journal_preimage(
+    monkeypatch,
+):
+    from hashlib import sha256
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import pytest
+
+    from aitm_core.models.operations import ReadExpectation, story_event_path
+    from aitm_core.reviews import recovery
+
+    path = ".aitm/retained-capsule"
+    journal = story_event_path(17)
+    digest = sha256(b"exact").hexdigest()
+    repo = Mock()
+    repo.read_blobs.return_value = {path: b"exact"}
+    operations = (
+        ReadExpectation(path=journal, digest="1" * 64),
+        ReadExpectation(path=path, digest=digest),
+    )
+    basis = SimpleNamespace(mode="restored", reads=operations)
+    view = SimpleNamespace(
+        installation=SimpleNamespace(repository=repo),
+        holder=SimpleNamespace(reads=()),
+        subject=SimpleNamespace(story=17),
+        snapshot=SimpleNamespace(tree="tree"),
+        raw=b"current history",
+    )
+    result = recovery._current_basis(view, basis)
+    assert result.reads == (
+        ReadExpectation(path=journal, digest=sha256(view.raw).hexdigest()),
+        ReadExpectation(path=path, digest=digest),
+    )
+    repo.read_blobs.return_value = {path: b"tampered"}
+    with pytest.raises(recovery.RecoveryReviewHold, match="proof-conflict"):
+        recovery._current_basis(view, basis)
+
+
+def test_recovery_binding_cannot_enter_c40_transforms_or_c41_delivery(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import pytest
+
+    from aitm_core.delivery import mutate, reconcile
+    from aitm_core.models.attempts import BindingPurpose
+    from aitm_core.reviews.activation import ReviewAuthority
+    from aitm_core.reviews.source_record import SourceReviewRefusal
+
+    workspace = Mock()
+    workspace.lock.return_value = nullcontext()
+    workspace.require.return_value = SimpleNamespace(purpose=BindingPurpose.EVIDENCE)
+    authority = ReviewAuthority(workspace, 77, "evidence-holder", 3, "recover")
+    intent = SimpleNamespace(review=SimpleNamespace(story=77))
+    transform = Mock()
+    monkeypatch.setattr(mutate, "_validate_expected", transform)
+
+    result = mutate.execute_delivery(authority, intent)
+    assert result.status == "refused"
+    with pytest.raises(SourceReviewRefusal, match="implementation binding"):
+        reconcile.reconcile_delivery(authority, intent)
+    transform.assert_not_called()
+    assert workspace.repo.mock_calls == []
