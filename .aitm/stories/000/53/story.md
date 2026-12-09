@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 53
 title: "[Core C46] Legacy inventory and deterministic v0 adapters"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/53"
 parent: 486
 children: []
 blocking: [54, 228]
 blocked-by: [5, 11, 33, 34, 75, 78]
 created: "2026-11-09T08:03:11Z"
-updated: "2026-12-09T00:35:46Z"
+updated: "2026-12-09T00:36:24Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c46-legacy-inventory-and-deterministic-v0-adapters"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c46.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c46-jit-round-2.md", "plan/2026-12-08-test-admission.json", "plan/2026-12-08-pr-1075-actual-corpus.json", "plan/2026-12-08-dev-return.json", "plan/2026-12-08-retry-test-admission.json", "plan/2026-12-08-pr-1075-retry-actual-corpus.json", "plan/2026-12-08-filelint-dev-return.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c46.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c46-jit-round-2.md", "plan/2026-12-08-test-admission.json", "plan/2026-12-08-pr-1075-actual-corpus.json", "plan/2026-12-08-dev-return.json", "plan/2026-12-08-retry-test-admission.json", "plan/2026-12-08-pr-1075-retry-actual-corpus.json", "plan/2026-12-08-filelint-dev-return.json", "plan/2026-12-08-format-test-admission.json"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C46", "parent": 486}
