@@ -1,0 +1,48 @@
+{
+  "candidate": "cb54cdadd7f7f2e94ccdfc4db5d0768d593845be",
+  "prior_fixture": {
+    "planning": "c031470c792f80e7924f020b8baae4af86939bc3",
+    "holds": {
+      "foreign historical authority": "proof-conflict",
+      "missing original C42 receipt": "proof-unavailable",
+      "original C42 receipt canonical bytes changed": "proof-conflict",
+      "missing replacement C42 receipt": "proof-unavailable",
+      "replacement C42 receipt canonical bytes changed": "proof-conflict",
+      "C39 proof receipt canonical bytes changed": "proof-conflict",
+      "missing C39 proof receipt": "proof-unavailable",
+      "C39 registered operation substituted": "proof-conflict",
+      "C42 registered operation substituted": "proof-conflict"
+    },
+    "all_refs_unchanged": true
+  },
+  "rerun": {
+    "planning": "c8c664d006b0a893b9b4a5df8f99f1a6da943f27",
+    "holds": {
+      "foreign historical authority": "proof-conflict",
+      "missing original C42 receipt": "proof-unavailable",
+      "original C42 receipt canonical bytes changed": "proof-conflict",
+      "missing replacement C42 receipt": "proof-unavailable",
+      "replacement C42 receipt canonical bytes changed": "proof-conflict",
+      "C39 proof receipt canonical bytes changed": "proof-conflict",
+      "missing C39 proof receipt": "proof-unavailable",
+      "C39 registered operation substituted": "proof-conflict",
+      "C42 registered operation substituted": "proof-conflict"
+    },
+    "all_refs_unchanged": true
+  },
+  "stopped": {
+    "planning": "b3013eac03c6e7ef3055daa200dc998591d5eded",
+    "holds": {
+      "foreign historical authority": "proof-conflict",
+      "missing original C42 receipt": "proof-unavailable",
+      "original C42 receipt canonical bytes changed": "proof-conflict",
+      "missing replacement C42 receipt": "proof-unavailable",
+      "replacement C42 receipt canonical bytes changed": "proof-conflict",
+      "C39 proof receipt canonical bytes changed": "proof-conflict",
+      "missing C39 proof receipt": "proof-unavailable",
+      "C39 registered operation substituted": "proof-conflict",
+      "C42 registered operation substituted": "proof-conflict"
+    },
+    "all_refs_unchanged": true
+  }
+}

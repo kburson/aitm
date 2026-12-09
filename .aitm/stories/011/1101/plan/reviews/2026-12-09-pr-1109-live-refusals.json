@@ -1,0 +1,285 @@
+{
+  "candidate": "cb54cdadd7f7f2e94ccdfc4db5d0768d593845be",
+  "receipts": [
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "recovery-delivery-hold-665404c5cf4aed9f5e6d0c24f672846a67ea3022ad62747a0d724753f6bcaee7",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "recovery-delivery-hold-665404c5cf4aed9f5e6d0c24f672846a67ea3022ad62747a0d724753f6bcaee7",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "recovery-delivery-hold-665404c5cf4aed9f5e6d0c24f672846a67ea3022ad62747a0d724753f6bcaee7",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "The binding receipt is stale or belongs to another holder."
+        ],
+        "local": "conflict",
+        "operation_id": "e24bbbee43894531b7993837ea1ef219",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 2
+    },
+    {
+      "command": {
+        "evidence": [
+          "The binding receipt is stale or belongs to another holder."
+        ],
+        "local": "conflict",
+        "operation_id": "e6f42d1e59d049698b9c37a87dbfae31",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 2
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "closeout-a6117a3520b57e3a40d9c636737923f88fb9128f67f7fd463169c196480bc072",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "Source review requires a current implementation binding or a current Spike deliverable binding."
+        ],
+        "local": "refused",
+        "operation_id": "delivery-claim-5cb0b2ba0e6ff9a7fa527ff557fcd440489bd99559238ad6f8fe5bb50fde360a",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "Source review requires a current implementation binding or a current Spike deliverable binding."
+        ],
+        "local": "refused",
+        "operation_id": "f17976c1208b4becb9d53fe4340f17e8",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "local-delivery-result-advanced"
+        ],
+        "local": "unavailable",
+        "operation_id": "closeout-f1fb53f8c960cb5fc181e532e09d9a428e406e303d3243f4926d849c4082bb16",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 5
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "closeout-f1fb53f8c960cb5fc181e532e09d9a428e406e303d3243f4926d849c4082bb16",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "recovery-delivery-hold-d3142c428fbb18453626b16b20507ff4cf0620c0138362405bd2ed506b85deea",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "recovery-delivery-hold-d3142c428fbb18453626b16b20507ff4cf0620c0138362405bd2ed506b85deea",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "recovery-delivery-hold-d3142c428fbb18453626b16b20507ff4cf0620c0138362405bd2ed506b85deea",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "The binding receipt is stale or belongs to another holder."
+        ],
+        "local": "conflict",
+        "operation_id": "d043ef28d8294c3da90bf943c33f8486",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 2
+    },
+    {
+      "command": {
+        "evidence": [
+          "The binding receipt is stale or belongs to another holder."
+        ],
+        "local": "conflict",
+        "operation_id": "d5e03c9f3f6e4797b67c0b8795f82bad",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 2
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "closeout-a6117a3520b57e3a40d9c636737923f88fb9128f67f7fd463169c196480bc072",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "Source review requires a current implementation binding or a current Spike deliverable binding."
+        ],
+        "local": "refused",
+        "operation_id": "delivery-claim-c57fdf08dde38a75cf2661144102582799dcec1c5354b1c825f3c659ada98062",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "Source review requires a current implementation binding or a current Spike deliverable binding."
+        ],
+        "local": "refused",
+        "operation_id": "b8afb2ca8a07491fa7ed37fb0327429f",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    },
+    {
+      "command": {
+        "evidence": [
+          "local-delivery-result-advanced"
+        ],
+        "local": "unavailable",
+        "operation_id": "closeout-f1fb53f8c960cb5fc181e532e09d9a428e406e303d3243f4926d849c4082bb16",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 5
+    },
+    {
+      "command": {
+        "evidence": [
+          "live-authority-refused"
+        ],
+        "local": "refused",
+        "operation_id": "closeout-f1fb53f8c960cb5fc181e532e09d9a428e406e303d3243f4926d849c4082bb16",
+        "pending": [],
+        "publication": "not-applicable",
+        "recovery": null,
+        "schema": "aitm.command-result/v1"
+      },
+      "exit": 1
+    }
+  ]
+}
