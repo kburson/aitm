@@ -104,9 +104,24 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
 
         def publish(operation: Operation, expected: Snapshot) -> OperationResult:
             def authorize(candidate, change):
+                allowed = candidate == owner and operation.change == change
+                if (
+                    allowed
+                    and route == "jit"
+                    and binding.purpose == BindingPurpose.DELIVERABLE
+                ):
+                    try:
+                        observe_deliverable_source(
+                            installation, binding.source, checked=prepared
+                        )
+                    except AuthorityUnavailable as error:
+                        return WriteAuthorization(
+                            allowed=False,
+                            origin=AuthorityOrigin.REGISTERED,
+                            reason=str(error),
+                        )
                 return WriteAuthorization(
-                    allowed=candidate == owner and operation.change == change,
-                    origin=AuthorityOrigin.REGISTERED,
+                    allowed=allowed, origin=AuthorityOrigin.REGISTERED
                 )
 
             return mutate(
@@ -192,7 +207,7 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                     raise BindingConflict(
                         "JIT requires the exact retained deliverable reservation."
                     )
-                observe_deliverable_source(installation, source)
+                observe_deliverable_source(installation, source, checked=prepared)
             return _command(
                 record_jit(
                     context,

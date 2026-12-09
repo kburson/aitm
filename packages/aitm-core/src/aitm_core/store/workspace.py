@@ -25,7 +25,7 @@ from aitm_core.models.binding import (
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.operations import story_event_path
 from aitm_core.reviews.topology import Participant
-from aitm_core.services import preflight_policy
+from aitm_core.services import PolicyPreflight, preflight_policy
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.fetch import _direct_ref, _is_ancestor
 from aitm_core.store.gate import (
@@ -235,7 +235,12 @@ class Workspace:
         return f"refs/aitm/binding-branches/{sha256(identity.encode()).hexdigest()}"
 
     def _source(
-        self, request: BindRequest, previous: Binding | None, root: str
+        self,
+        request: BindRequest,
+        previous: Binding | None,
+        root: str,
+        *,
+        checked: PolicyPreflight | None = None,
     ) -> tuple[str | None, SourceSnapshot | None, RecoveryAuthority | None]:
         if request.purpose == BindingPurpose.EVIDENCE:
             if request.paths or request.branch is not None or request.authority is None:
@@ -286,7 +291,9 @@ class Workspace:
                 )
             return (
                 None,
-                observe_deliverable_source(self.installation, request.source),
+                observe_deliverable_source(
+                    self.installation, request.source, checked=checked
+                ),
                 None,
             )
         if request.purpose != BindingPurpose.IMPLEMENTATION:
@@ -482,15 +489,24 @@ class Workspace:
             )
 
     def _claim(
-        self, request: BindRequest, previous: Binding | None, *, stage: bool = False
+        self,
+        request: BindRequest,
+        previous: Binding | None,
+        *,
+        stage: bool = False,
+        checked: PolicyPreflight | None = None,
     ) -> Binding:
         root, directory = self._coordinates()
         if request.installation != self.installation:
             raise BindingConflict("Request targets a different installation.")
         if not request.session.strip():
             raise ValueError("Binding requires an attributable session.")
+        if request.purpose == BindingPurpose.DELIVERABLE and checked is None:
+            checked = preflight_policy(self.installation)
         with ref_gate(self.repo, RefIdentity(self.repo.ref), RefMutationKind.PLANNING):
-            branch, source, authority = self._source(request, previous, root)
+            branch, source, authority = self._source(
+                request, previous, root, checked=checked
+            )
             tip, blobs = self._plan(request, previous)
             self._deliverable_custody(request, previous, tip)
             if request.purpose == BindingPurpose.IMPLEMENTATION:
@@ -636,7 +652,11 @@ class Workspace:
                 checked.reason
                 or "Implementation binding requires fresh planning authority."
             )
-        candidate = self._claim(request, previous, stage=True)
+        candidate = (
+            self._claim(request, previous, stage=True, checked=checked)
+            if request.purpose == BindingPurpose.DELIVERABLE
+            else self._claim(request, previous, stage=True)
+        )
         claim = prepare_claim(self, request, candidate, previous, identity, export)
         path = self._claim_path(request.scope).relative_to(self.state).as_posix()
         raw = claim_bytes(claim)

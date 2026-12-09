@@ -324,8 +324,11 @@ def test_deliverable_prestart_release_requires_unused_attempt(ready_spike):
     assert jit["local"] == "completed", jit["evidence"]
 
 
+@pytest.mark.parametrize(
+    "published", [False, True], ids=["before-append", "after-publication"]
+)
 def test_deliverable_claim_recovers_after_publication_ack_is_lost(
-    spike_workspace, monkeypatch
+    spike_workspace, monkeypatch, published
 ):
     from aitm_core.store import binding_history
     from aitm_core.store.workspace import BindingConflict, Workspace
@@ -335,16 +338,20 @@ def test_deliverable_claim_recovers_after_publication_ack_is_lost(
     workspace = Workspace(installation)
     source = SourceSnapshot(commit=repo.code.revision, tree=repo.code.tree)
     execute = binding_history.mutate
+    before = repo.tip()
 
-    def fail_after_publication(*args, **kwargs):
-        result = execute(*args, **kwargs)
-        assert result.command.local == "completed"
-        assert result.command.publication == "verified"
+    def interrupt_claim(*args, **kwargs):
+        if published:
+            result = execute(*args, **kwargs)
+            assert result.command.local == "completed"
+            assert result.command.publication == "verified"
         raise OSError("holder acknowledgement lost")
 
     with monkeypatch.context() as patch:
-        patch.setattr(binding_history, "mutate", fail_after_publication)
+        patch.setattr(binding_history, "mutate", interrupt_claim)
         assert fixture.cli(repo.root, *_argv(source))["local"] == "unavailable"
+    assert (repo.tip() != before) is published
+    assert repo.tip() == repo.shared
 
     from aitm_core.models.binding import StoryRef
 
@@ -617,9 +624,17 @@ def test_spike_jit_after_closed_attempt_requires_fresh_reservation(
     )
 
 
-@pytest.mark.parametrize("approval", [None, "changes", "effective"])
+@pytest.mark.parametrize(
+    ("approval", "explicit_reason", "blocked"),
+    [
+        (None, True, None),
+        ("changes", False, "rework-signal-required"),
+        ("changes", True, None),
+        ("effective", True, "deliverable-review-rework-unavailable"),
+    ],
+)
 def test_installed_spike_demote_uses_branchless_custody_without_code_capture(
-    ready_spike, monkeypatch, approval
+    ready_spike, monkeypatch, approval, explicit_reason, blocked
 ):
     from aitm_core.cli import lifecycle
     from aitm_core.models.attempts import ClockChanged
@@ -721,10 +736,11 @@ def test_installed_spike_demote_uses_branchless_custody_without_code_capture(
         *_credentials(holder),
         "--target",
         "dev",
-        *(("--reason", "Extend the research") if approval != "changes" else ()),
+        *(("--reason", "Extend the research") if explicit_reason else ()),
     )
-    if approval is not None:
+    if blocked is not None:
         assert result["local"] == "refused", result["evidence"]
+        assert any(blocked in item for item in result["evidence"])
         assert repo.tip() == before
     else:
         assert result["local"] == "completed", result["evidence"]
@@ -829,7 +845,7 @@ def test_installed_spike_reobserves_baseline_under_lock_before_mutation(
     before = repo.tip()
     result = fixture.cli(repo.root, "promote", "16", *_credentials(holder))
     assert result["local"] == "conflict", result["evidence"]
-    assert "outside admitted history" in result["evidence"][0]
+    assert "authority changed before mutation" in result["evidence"][0]
     assert repo.tip() == before
 
 
@@ -911,7 +927,7 @@ def test_deliverable_claim_requalifies_source_inside_planning_write_fence(
     monkeypatch.setattr(binding_history, "mutate", rewrite_before_transaction)
     response = fixture.cli(repo.root, *_argv(source, session="replacement", **details))
     assert response["local"] == "unavailable", response["evidence"]
-    assert "outside admitted history" in response["evidence"][0]
+    assert "deliverable source authority is stale" in response["evidence"][0]
     assert repo.tip() == repo.shared == original
 
 
@@ -948,3 +964,215 @@ def test_deliverable_holder_pins_retained_worktree_and_authoring_paths(ready_spi
     assert qualify_deliverable_holder(
         state, holder.model_copy(update={"paths": current_paths}), **authority
     )
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_legacy_deliverable_replays_without_membership_and_mixed_detail_is_invalid(
+    mixed,
+):
+    from datetime import datetime
+
+    from aitm_core.models.attempts import AttemptStarted, ClockChanged
+    from aitm_core.models.evidence import SessionStarted
+    from aitm_core.reducers.evidence import (
+        EvidenceIntegrityError,
+        deliverable_participants,
+    )
+    from aitm_core.relationships import EventContext
+    from aitm_core.rules.trips import _append, current_attempt
+    from tests.integration.test_c22 import OWNER, STAMP
+
+    raw = _initial()
+    state = fold([raw], core_reducers())
+    source = SourceSnapshot(commit="1" * 40, tree="2" * 40)
+    session = SessionStarted(
+        session="legacy",
+        generation=1,
+        attempt="attempt",
+        purpose=BindingPurpose.DELIVERABLE,
+        binding="legacy-binding",
+        worktree="/legacy",
+        branch=None,
+        head=source.commit,
+        allowed_paths=(),
+    )
+    started = AttemptStarted(
+        attempt=session.attempt,
+        generation=session.generation,
+        plan_generation=1,
+        source=source,
+        binding=session.binding,
+        allowance_millis=1000,
+    )
+    clock = ClockChanged(
+        attempt=session.attempt,
+        generation=session.generation,
+        cause_event_id="legacy:attempt:16",
+        **{"from": None, "to": "active"},
+        observed_at=datetime.fromisoformat(STAMP),
+        used_millis=0,
+    )
+    rows = _append(
+        EventContext("legacy", OWNER, STAMP, "a" * 64),
+        state,
+        raw,
+        [
+            ("core.session.started", session, "holder"),
+            ("core.attempt.started", started, "attempt"),
+            ("core.attempt.clock.changed", clock, "clock"),
+        ],
+        include_null_data=True,
+    ).records
+    if mixed:
+        forged = loads(rows[0])
+        common = {"authority_store": "store", "source": source.model_dump(mode="json")}
+        forged["data"]["implementation"] = common
+        forged["data"]["deliverable"] = common | {
+            "authority_ref": "refs/heads/records",
+            "participant": {
+                "namespace": "fixture",
+                "session": "legacy",
+                "provider": "author",
+            },
+        }
+        with pytest.raises(EvidenceIntegrityError, match="invalid evidence payload"):
+            fold([raw, dumps(forged).encode() + b"\n"], core_reducers())
+    else:
+        projected = fold([raw, *(row + b"\n" for row in rows)], core_reducers())
+        attempt = current_attempt(projected)
+        assert attempt.clock_mode == "active"
+        assert (
+            deliverable_participants(
+                projected,
+                attempt,
+                1,
+                authority_store="store",
+                authority_ref="refs/heads/records",
+            )
+            is None
+        )
+
+
+def test_spike_explanation_discards_local_source_for_mismatched_lease(
+    ready_spike, monkeypatch
+):
+    from aitm_core.cli import explanation
+    from aitm_core.services import preflight_policy
+    from aitm_core.store.workspace import Workspace
+
+    fixture, holder, path, _ = ready_spike
+    assert _jit(fixture, holder, path)["local"] == "completed"
+    repo, installation = fixture.repo, fixture.installation
+    workspace = Workspace(installation)
+    monkeypatch.setattr(
+        workspace,
+        "lookup",
+        lambda _: holder.model_copy(
+            update={"branch": installation.store.code_default_ref}
+        ),
+    )
+    monkeypatch.setattr(workspace, "require", lambda *_: holder)
+    monkeypatch.setattr(explanation, "Workspace", lambda _: workspace)
+    monkeypatch.setattr(
+        repo,
+        "commit_tree_oid",
+        lambda _: pytest.fail("used implementation source fallback"),
+    )
+    views = preflight_policy(installation).views
+    result, _ = explanation.explain_installed(
+        "mismatched-lease", 16, repo.tip(), installation, views
+    )
+    assert result.outcome == "unavailable"
+    assert result.reason == "deliverable-binding-unavailable"
+
+
+@pytest.mark.parametrize("drift", ["attempt", "branch", "worktree", "anchor"])
+def test_spike_promotion_rechecks_exact_lease_at_mutation(
+    ready_spike, monkeypatch, drift
+):
+    from dataclasses import replace
+
+    from aitm_core.cli import lifecycle
+    from aitm_core.store.workspace import Workspace
+
+    fixture, holder, path, _ = ready_spike
+    repo = fixture.repo
+    assert _jit(fixture, holder, path)["local"] == "completed"
+    transition = lifecycle.transition
+    require = Workspace.require
+
+    def change_during_apply(request):
+        apply = request.transact
+
+        def mutated_apply(operation, expected):
+            def forged(workspace, *coordinates):
+                exact = require(workspace, *coordinates)
+                values = {
+                    "attempt": "forged-attempt",
+                    "branch": "refs/heads/other",
+                    "worktree": exact.worktree + "-forged",
+                    "anchor": exact.anchor.model_copy(
+                        update={"store_uuid": "foreign-store"}
+                    ),
+                }
+                return exact.model_copy(update={drift: values[drift]})
+
+            with monkeypatch.context() as patch:
+                patch.setattr(Workspace, "require", forged)
+                return apply(operation, expected)
+
+        return transition(replace(request, transact=mutated_apply))
+
+    monkeypatch.setattr(lifecycle, "transition", change_during_apply)
+    before = repo.tip()
+    result = fixture.cli(repo.root, "promote", "16", *_credentials(holder))
+    assert result["local"] == "conflict", result["evidence"]
+    assert "before mutation" in result["evidence"][0]
+    assert repo.tip() == before
+
+
+def test_spike_jit_refuses_a_planning_lease_that_can_record_estimate(ready_spike):
+    fixture, holder, path, _ = ready_spike
+    repo = fixture.repo
+    released = fixture.cli(repo.root, "unbind", "16", *_credentials(holder))
+    assert released["local"] == "completed"
+    planning = fixture.cli(
+        repo.root,
+        "bind",
+        "16",
+        "--session",
+        "planner",
+        "--commit",
+        holder.source.commit,
+        "--tree",
+        holder.source.tree,
+    )
+    assert planning["local"] == "completed", planning["evidence"]
+    lease = Binding.model_validate_json(planning["evidence"][0])
+    before = repo.tip()
+    refused = _jit(fixture, lease, path, attempt="never-reserved")
+    assert refused["local"] == "refused"
+    assert refused["evidence"] == [
+        "Spike JIT requires a retained deliverable reservation."
+    ]
+    assert repo.tip() == before
+    estimate = fixture.cli(
+        repo.root,
+        "estimate",
+        "--story",
+        "16",
+        *_credentials(lease),
+        "--phase",
+        "plan",
+        "--hours",
+        "1",
+        "--size",
+        "S",
+        "--priority",
+        "P1",
+        "--source",
+        "fixture",
+        "--rationale",
+        "Observed scope",
+    )
+    assert estimate["local"] == "completed", estimate["evidence"]

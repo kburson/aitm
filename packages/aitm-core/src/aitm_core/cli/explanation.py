@@ -97,6 +97,7 @@ def explain_installed(
     source = None
     if (
         binding is not None
+        and binding.purpose != BindingPurpose.DELIVERABLE
         and binding.source is not None
         and binding.branch is not None
         and not selected.writes_fenced
@@ -106,6 +107,8 @@ def explain_installed(
     ):
         source = binding.source
     if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE:
+        from aitm_core.models.common import LocalOutcome, PublicationOutcome
+        from aitm_core.services import PolicyPreflight
         from aitm_core.store.deliverable_binding import observe_deliverable_source
         from aitm_core.store.workspace import AuthorityUnavailable
 
@@ -122,7 +125,16 @@ def explain_installed(
                     == binding
                     and binding.source is not None
                 ):
-                    source = observe_deliverable_source(installation, binding.source)
+                    source = observe_deliverable_source(
+                        installation,
+                        binding.source,
+                        checked=PolicyPreflight(
+                            views,
+                            selected,
+                            LocalOutcome.COMPLETED,
+                            PublicationOutcome.NOT_APPLICABLE,
+                        ),
+                    )
         except (AuthorityUnavailable, BindingConflict):
             source = None
     ports = ServicePorts()
@@ -176,6 +188,7 @@ def explain_installed(
             deliverable_binding=binding
             if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
             else None,
+            deliverable_authority=(installation.store.store_uuid, repo.ref),
             latest_snapshot=lambda: snapshot,
         )
     )

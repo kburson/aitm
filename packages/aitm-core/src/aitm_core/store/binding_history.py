@@ -290,7 +290,7 @@ def complete_claim(
             raise AuthorityUnavailable(
                 "The staged deliverable belongs to another authority."
             )
-        observe_deliverable_source(installation, binding.source)
+        observe_deliverable_source(installation, binding.source, checked=checked)
     if publisher.record(snapshot, operation) is None:
         if not activate:
             raise AuthorityUnavailable(
@@ -301,7 +301,9 @@ def complete_claim(
             allowed = owner == operation.owner and change == operation.change
             if allowed and deliverable:
                 try:
-                    observe_deliverable_source(installation, binding.source)
+                    observe_deliverable_source(
+                        installation, binding.source, checked=checked
+                    )
                 except AuthorityUnavailable as error:
                     return WriteAuthorization(
                         allowed=False,
@@ -368,7 +370,15 @@ def complete_claim(
             raise AuthorityUnavailable(
                 "The committed deliverable handoff is no longer current."
             )
-        observe_deliverable_source(installation, binding.source)
+        latest = preflight_policy(installation)
+        if (
+            latest.policy is None
+            or latest.policy.source.digest != operation.policy_digest
+        ):
+            raise AuthorityUnavailable(
+                "The committed deliverable policy is no longer current."
+            )
+        observe_deliverable_source(installation, binding.source, checked=latest)
         if activate:
             workspace._observe(binding)
             workspace.persist(binding)

@@ -1,8 +1,9 @@
 """Qualify branchless source from the owning installation's admitted refs."""
 
+from aitm_core.config import PolicyUnavailable, resolve_policy
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.common import LocalOutcome
-from aitm_core.services import preflight_policy
+from aitm_core.services import PolicyPreflight, preflight_policy
 from aitm_core.store.fetch import Freshness, _direct_ref, _is_ancestor
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
@@ -11,9 +12,14 @@ from aitm_core.store.workspace import AuthorityUnavailable
 
 
 def observe_deliverable_source(
-    installation: Installation, source: SourceSnapshot
+    installation: Installation,
+    source: SourceSnapshot,
+    *,
+    checked: PolicyPreflight | None = None,
 ) -> SourceSnapshot:
-    checked = preflight_policy(installation, cached=True)
+    """Use a fresh installed observation, with only local reads once it is pinned."""
+    if checked is None:
+        checked = preflight_policy(installation)
     repo, anchor = installation.repository, installation.store
     code_ref = installation.policy_ref(checked.views.local)
     planning = checked.views.planning
@@ -32,6 +38,14 @@ def observe_deliverable_source(
         raise AuthorityUnavailable(
             "The installed deliverable source authority is stale."
         )
+    try:
+        policy = resolve_policy(installation, checked.views)
+    except PolicyUnavailable as error:
+        raise AuthorityUnavailable(
+            "The committed deliverable policy is unavailable."
+        ) from error
+    if policy != checked.policy:
+        raise AuthorityUnavailable("The committed deliverable policy changed.")
     qualified_anchor = anchor.model_copy(update={"code_default_ref": code_ref})
     history = validate_history(
         qualified_anchor, planning.observed_commit, repository=repo

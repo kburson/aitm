@@ -154,6 +154,10 @@ class SessionStarted(EvidenceFact):
     @model_validator(mode="after")
     def exact_implementation_session(self) -> Self:
         detail = self.implementation
+        if detail is not None and self.deliverable is not None:
+            raise ValueError(
+                "Session authority cannot mix implementation and deliverable details."
+            )
         if detail is not None and (
             self.purpose != BindingPurpose.IMPLEMENTATION
             or self.attempt is None

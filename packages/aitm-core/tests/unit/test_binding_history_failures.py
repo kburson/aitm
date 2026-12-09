@@ -185,7 +185,7 @@ def test_deliverable_claim_readback_cannot_republish_or_activate_stale_receipt(
     workspace.installation.store.store_uuid = "fixture-store"
     workspace.repo.ref = "refs/heads/records"
 
-    def observe_source(installation, source):
+    def observe_source(installation, source, *, checked):
         assert installation is workspace.installation
         return source
 

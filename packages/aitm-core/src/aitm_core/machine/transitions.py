@@ -102,6 +102,7 @@ class TransitionRequest:
     binding_ref: str | None = None
     binding_attempt: str | None = None
     deliverable_binding: Binding | None = None
+    deliverable_authority: tuple[str, str] | None = None
     latest_snapshot: Callable[[], Snapshot] | None = None
     before_sync: Phase | None = None
     sync: Phase | None = None
@@ -201,11 +202,12 @@ def current_deliverable_binding(request: TransitionRequest, state) -> bool:
         )
         and state.story_id == request.story
         and request.binding_ref is None
+        and request.deliverable_authority is not None
         and qualify_deliverable_holder(
             state,
             lease,
-            authority_store=lease.anchor.store_uuid,
-            authority_ref=lease.anchor.planning_ref,
+            authority_store=request.deliverable_authority[0],
+            authority_ref=request.deliverable_authority[1],
         )
     )
 

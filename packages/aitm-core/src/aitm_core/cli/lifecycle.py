@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.events import core_reducers, fold
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import GuardDecision, core_guard
 from aitm_core.machine.obligations import HOSTED_DELIVERY
@@ -25,8 +26,13 @@ from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import EventActor
-from aitm_core.models.operations import AuthorityOrigin, WriteAuthorization
+from aitm_core.models.operations import (
+    AuthorityOrigin,
+    WriteAuthorization,
+    story_event_path,
+)
 from aitm_core.models.verification import CaptureManifest
+from aitm_core.reducers.evidence import qualify_deliverable_holder
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -118,6 +124,42 @@ def _run(route, args, identity, ports):
             return False
         return workspace.repo.commit_tree_oid(lease.source.commit) == lease.source.tree
 
+    def current_binding():
+        current = binding()
+        if (current.purpose, current.source, current.branch, current.attempt) != (
+            lease.purpose,
+            lease.source,
+            lease.branch,
+            lease.attempt,
+        ):
+            raise BindingConflict("Transition binding changed before mutation.")
+        if deliverable_route and (
+            current.anchor != installation.store
+            or current.scope != scope
+            or current.branch is not None
+            or current.source is None
+            or (
+                current.identity,
+                current.generation,
+                current.session,
+                current.worktree,
+                current.git_directory,
+                tuple(item.path for item in current.paths),
+            )
+            != (
+                lease.identity,
+                lease.generation,
+                lease.session,
+                lease.worktree,
+                lease.git_directory,
+                tuple(item.path for item in lease.paths),
+            )
+        ):
+            raise BindingConflict(
+                "Transition deliverable lease changed before mutation."
+            )
+        return current
+
     rework_route = (
         route == ("demote",) and args.target != profile.recovery.design_rework
     )
@@ -160,23 +202,35 @@ def _run(route, args, identity, ports):
             captured[execution.execution_id] = execution
             return True
 
-    def current_binding():
-        current = binding()
-        if (current.purpose, current.source, current.branch, current.attempt) != (
-            lease.purpose,
-            lease.source,
-            lease.branch,
-            lease.attempt,
-        ):
-            raise BindingConflict("Transition binding changed before mutation.")
-        return current
-
     def apply(operation, expected):
+        pinned = (
+            preflight_policy(installation, ports=ports) if deliverable_route else None
+        )
         with workspace.lock():
             current = current_binding()
-            if deliverable_route:
+            if pinned is not None:
+                if (
+                    pinned.policy != policy
+                    or pinned.views.planning.observed_commit != expected.revision
+                ):
+                    raise BindingConflict(
+                        "Deliverable transition authority changed before mutation."
+                    )
+                events_path = story_event_path(scope.story)
+                raw = store.read(expected, (events_path,))[events_path]
+                if raw is None or not qualify_deliverable_holder(
+                    fold(raw.splitlines(keepends=True), core_reducers()),
+                    current,
+                    authority_store=installation.store.store_uuid,
+                    authority_ref=workspace.repo.ref,
+                ):
+                    raise BindingConflict(
+                        "Transition deliverable holder is no longer current."
+                    )
                 try:
-                    observe_deliverable_source(installation, current.source)
+                    observe_deliverable_source(
+                        installation, current.source, checked=pinned
+                    )
                 except AuthorityUnavailable as error:
                     raise BindingConflict(str(error)) from error
             if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
@@ -224,9 +278,21 @@ def _run(route, args, identity, ports):
                         )
 
             def authorize(candidate, change):
+                allowed = candidate == owner and change == operation.change
+                if allowed and pinned is not None:
+                    try:
+                        exact = current_binding()
+                        observe_deliverable_source(
+                            installation, exact.source, checked=pinned
+                        )
+                    except (AuthorityUnavailable, BindingConflict) as error:
+                        return WriteAuthorization(
+                            allowed=False,
+                            origin=AuthorityOrigin.REGISTERED,
+                            reason=str(error),
+                        )
                 return WriteAuthorization(
-                    allowed=candidate == owner and change == operation.change,
-                    origin=AuthorityOrigin.REGISTERED,
+                    allowed=allowed, origin=AuthorityOrigin.REGISTERED
                 )
 
             return mutate(
@@ -306,9 +372,12 @@ def _run(route, args, identity, ports):
         source=rework_source if rework_route or deliverable_route else lease.source,
         binding_ref=lease.branch,
         binding_attempt=lease.attempt,
-        deliverable_binding=lease
-        if lease.purpose == BindingPurpose.DELIVERABLE
-        else None,
+        deliverable_binding=lease if deliverable_route else None,
+        deliverable_authority=(
+            (installation.store.store_uuid, workspace.repo.ref)
+            if deliverable_route
+            else None
+        ),
         latest_snapshot=latest,
         sync=authored,
         transact=apply,
