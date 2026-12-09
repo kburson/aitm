@@ -178,10 +178,16 @@ class GitRefAdapter:
             "update-ref", "--stdin", data="\n".join(commands).encode("utf-8")
         )
 
-    def apply_transaction(self, updates: Sequence[RefUpdate]) -> None:
-        """Apply the whole batch against literal refs, raising on rejection."""
-        if not updates or len({update.ref for update in updates}) != len(updates):
-            raise ValueError("a ref transaction requires distinct updates")
+    def apply_transaction(
+        self,
+        updates: Sequence[RefUpdate],
+        *,
+        verifications: Sequence[tuple[RefIdentity, str]] = (),
+    ) -> None:
+        """Apply updates and exact read conditions in one native ref transaction."""
+        targets = [update.ref for update in updates] + [ref for ref, _ in verifications]
+        if not updates or len(set(targets)) != len(targets):
+            raise ValueError("a ref transaction requires updates and distinct targets")
         commands = ["start"]
         for update in updates:
             name = update.ref.name
@@ -196,6 +202,11 @@ class GitRefAdapter:
                 if not expected.strip("0"):
                     raise ValueError("use None to require an absent ref")
                 commands.append(f"update {name} {revision} {expected}")
+        for ref, expected in verifications:
+            expected = self.repository._oid(expected)
+            if not expected.strip("0"):
+                raise ValueError("a ref verification requires a nonzero revision")
+            commands.extend(("option no-deref", f"verify {ref.name} {expected}"))
         commands.extend(("prepare", "commit", ""))
         self.repository._git(
             "update-ref", "--stdin", data=os.fsencode("\n".join(commands))

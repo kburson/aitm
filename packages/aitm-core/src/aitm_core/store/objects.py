@@ -305,10 +305,13 @@ class Repository:
         """Read the NUL-delimited index entries with their native status flags."""
         return self._git("ls-files", "-v", "-z")
 
-    def read_tree_entries(self, tree: str, *, full_tree: bool = True) -> bytes:
-        """Read NUL-delimited tree entries, optionally relative to the checkout location."""
+    def read_tree_entries(
+        self, tree: str, *, full_tree: bool = True, include_trees: bool = False
+    ) -> bytes:
+        """Read recursive NUL-delimited entries, optionally including directories."""
         scope = ("--full-tree",) if full_tree else ()
-        return self._git("ls-tree", "-r", "-z", *scope, tree)
+        directories = ("-t",) if include_trees else ()
+        return self._git("ls-tree", "-r", "-z", *directories, *scope, tree)
 
     def read_cached_and_untracked_names(self) -> bytes:
         """Read NUL-delimited cached and untracked names, including ignored files."""
@@ -509,7 +512,12 @@ class Repository:
         return Snapshot(self.identity, revision, tree)
 
     def create_commit(
-        self, base: Snapshot, writes: Blobs, operation_id: str
+        self,
+        base: Snapshot,
+        writes: Blobs,
+        operation_id: str,
+        *,
+        fixed_author_time: int | None = None,
     ) -> Snapshot:
         with TemporaryDirectory(prefix="aitm-planning-index-") as temp:
             index = Path(temp) / "index"
@@ -544,10 +552,19 @@ class Repository:
         ):
             raise ValueError("staged Git tree differs from the approved writes")
 
-        commit = self.write_commit_with_parent(
-            tree, self._oid(base.revision), f"AITM operation {operation_id}"
-        )
-        return Snapshot(self.identity, self._oid(commit.strip().decode("ascii")), tree)
+        parent = self._oid(base.revision)
+        subject = f"AITM operation {operation_id}"
+        if fixed_author_time is None:
+            commit = self.write_commit_with_parent(tree, parent, subject)
+            revision = self._oid(commit.strip().decode("ascii"))
+        else:
+            identity = f"AITM <migration@aitm.invalid> {fixed_author_time} +0000"
+            content = (
+                f"tree {tree}\nparent {parent}\nauthor {identity}\n"
+                f"committer {identity}\n\n{subject}\n"
+            ).encode("utf-8")
+            revision = self.write_commit_object(content)
+        return Snapshot(self.identity, revision, tree)
 
     def compare_and_swap(self, new: str, expected: str) -> bool:
         result = self._run(
