@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 56
 title: "[Core C51] Real review/migration and second-clone qualification"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/56"
 parent: 486
 children: []
 blocking: [66, 68, 69, 228, 487, 491]
 blocked-by: [23, 55]
 created: "2026-11-09T08:03:24Z"
-updated: "2026-12-09T02:08:17Z"
+updated: "2026-12-09T02:13:00Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c51-real-reviewmigration-and-second-clone-qualification"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c51.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c51.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c51-jit.md", "plan/2026-12-08-native-pickup.json"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C51", "parent": 486}
