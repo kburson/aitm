@@ -9,6 +9,10 @@ from aitm_core.config import PolicyUnavailable
 from aitm_core.deliverables import evaluate_registration_guard
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
+from aitm_core.machine.local_pickup import (
+    local_pickup_installation,
+    observe_local_pickup,
+)
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.transitions import (
@@ -30,6 +34,7 @@ from aitm_core.services import (
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.fetch import Freshness, RefreshedViews
 from aitm_core.store.installation import Installation
+from aitm_core.store.objects import GitCommandError
 from aitm_core.store.workspace import BindingConflict, Workspace
 
 
@@ -92,10 +97,24 @@ def explain_installed(
         profile = load_profile(selected)
     except (PolicyUnavailable, ValueError) as error:
         return None, (f"Transition explanation is unavailable. {error}",)
+    workspace = Workspace(installation)
+    scope = StoryRef(story=story)
+    local_pickup = local_pickup_installation(installation)
+    pickup_lease = None
+    custody_hold = None
     try:
-        binding = Workspace(installation).lookup(StoryRef(story=story))
-    except BindingConflict:
-        binding = None
+        pickup_lease = workspace.lookup(scope)
+    except BindingConflict as error:
+        custody_hold = GuardDecision(
+            "blocked", "local-pickup-custody-conflict", str(error)
+        )
+    except (GitCommandError, OSError) as error:
+        if not local_pickup:
+            raise
+        custody_hold = GuardDecision(
+            "unavailable", "local-pickup-evidence-unavailable", str(error)
+        )
+    binding = pickup_lease
     repo = installation.repository
     if binding is not None and (
         not binding.active or Path(binding.worktree).resolve() != repo.root.resolve()
@@ -109,10 +128,16 @@ def explain_installed(
         and binding.branch is not None
         and not selected.writes_fenced
         and views.code_freshness in (Freshness.FRESH, Freshness.LOCAL_ONLY)
-        and repo.try_read_exact_ref(binding.branch) == binding.source.commit
-        and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
     ):
-        source = binding.source
+        try:
+            if (
+                repo.try_read_exact_ref(binding.branch) == binding.source.commit
+                and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
+            ):
+                source = binding.source
+        except (GitCommandError, OSError):
+            if not local_pickup:
+                raise
     if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE:
         from aitm_core.store.deliverable_binding import observe_deliverable_source
         from aitm_core.store.workspace import AuthorityUnavailable
@@ -144,6 +169,14 @@ def explain_installed(
         builtins=WORKFLOW_BUILTINS,
     )
     kind, exit_guard = ports.workflow_guard_ports(source)
+
+    def observe_pickup(call):
+        if custody_hold is not None:
+            return custody_hold
+        with workspace.lock():
+            return observe_local_pickup(
+                workspace, pickup_lease, call, views=views, policy=selected
+            ).guard(call)
 
     def guard(call):
         if call.identifier == SPIKE_REGISTRATION:
@@ -204,6 +237,7 @@ def explain_installed(
             else None,
             deliverable_authority=(installation.store.store_uuid, repo.ref),
             latest_snapshot=lambda: snapshot,
+            local_pickup=observe_pickup if local_pickup else None,
         )
     )
     guards = tuple(
