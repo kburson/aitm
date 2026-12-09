@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 57
 title: "[Core C61] Scoped evidence-only recovery and real rerun"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1110"
 issue: "https://github.com/kburson/aitm/issues/57"
 parent: 487
 children: []
 blocking: [61, 65, 67]
 blocked-by: [21, 36, 41, 42, 45, 49, 52, 1091, 1097, 1098, 1099, 1100, 1101]
 created: "2026-11-09T08:03:28Z"
-updated: "2026-12-09T17:49:58Z"
+updated: "2026-12-09T17:54:03Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
