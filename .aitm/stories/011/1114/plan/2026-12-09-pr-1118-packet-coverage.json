@@ -1,0 +1,13 @@
+{
+  "candidate": {
+    "base": "03be64d80a258f396b798618508cdfb6da4d4902",
+    "head": "82a53501f5274f115b353dad499924f0e5c96613",
+    "merge": "52495f7e279d541389b67a00a4a86a6ea2b99fd1",
+    "tree": "153c5ba13311268198d65f6faa3fc678b6e3e6eb"
+  },
+  "packet_sha256": "53d9d1c020f770fd30a4cece4b88e57cc34ccec15ecf3dc812098e0b04f5f12e",
+  "review_session": "01a25ce9-6250-7fe0-98ce-09b367f544a3",
+  "verdict": "PASS",
+  "parts": [],
+  "transport": "complete-inline-prompt"
+}
