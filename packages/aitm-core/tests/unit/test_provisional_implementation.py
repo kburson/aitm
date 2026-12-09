@@ -589,3 +589,448 @@ def test_existing_branch_qualification_holds_unproved_history_without_ref_effect
             implementation._branch(
                 owner, life, default if case == "default" else branch, source, authority
             )
+
+
+@pytest.fixture
+def staged_first_holder(first_holder, monkeypatch):
+    from aitm_core.models.attempts import BindingPurpose
+    from aitm_core.models.binding import BoundPath
+    from aitm_core.models.evidence import SessionStarted
+    from aitm_core.store import binding_history as history
+
+    prefix, holder, _ = first_holder
+    raw = _retained(*prefix)[0]
+    snap = Snapshot("refs/heads/planning", "d" * 40, "e" * 40)
+    anchor = StoreAnchor(
+        store_uuid="store",
+        root_commit="f" * 40,
+        code_default_ref="refs/heads/trunk",
+        planning_ref=snap.store,
+        planning_remote=None,
+    )
+    prior = Binding(
+        identity="binding-1",
+        generation=2,
+        anchor=anchor,
+        scope=StoryRef(story=7),
+        purpose=BindingPurpose.PLANNING,
+        session="first",
+        worktree="/fixture",
+        git_directory="/fixture/.git",
+        planning=SourceSnapshot(commit=snap.revision, tree=snap.tree),
+        paths=(BoundPath(path=PLAN_PATH, digest="c" * 64),),
+    )
+    candidate = prior.model_copy(
+        update={
+            "purpose": BindingPurpose.IMPLEMENTATION,
+            "generation": 3,
+            "source": SourceSnapshot(**SOURCE),
+            "attempt": "a1",
+            "branch": "refs/heads/work",
+        }
+    )
+    read = ReadExpectation(path=PLAN_PATH, digest="c" * 64)
+    journal = ReadExpectation(path=story_event_path(7), digest=sha256(raw).hexdigest())
+    pin = SessionStarted.model_validate(
+        holder[1], strict=False
+    ).implementation.provisional
+    repo = SimpleNamespace(
+        ref=snap.store,
+        tip=lambda: snap,
+        read_blobs=lambda _, paths: dict.fromkeys(paths, raw),
+    )
+    setup = SimpleNamespace(store=anchor, repository=repo)
+    checked = SimpleNamespace(
+        outcome="completed",
+        policy=SimpleNamespace(source=SimpleNamespace(digest=POLICY)),
+        views=SimpleNamespace(planning=SimpleNamespace(observed_commit=snap.revision)),
+    )
+    pending = Path("/fixture/state/implementation-claims/pending.json")
+    workspace = SimpleNamespace(
+        repo=repo,
+        installation=setup,
+        state=Path("/fixture/state"),
+        _lookup=lambda _: prior,
+        _claim_path=lambda _: pending,
+        _coordinates=lambda: (prior.worktree, prior.git_directory),
+    )
+    request = workspace_module.BindRequest(
+        setup,
+        prior.scope,
+        candidate.purpose,
+        prior.session,
+        (PLAN_PATH,),
+        candidate.attempt,
+        candidate.branch,
+        candidate.source,
+        participant=Participant("declared", "first", "agent"),
+    )
+    monkeypatch.setattr(history, "preflight_policy", lambda _: checked)
+    monkeypatch.setattr(
+        implementation,
+        "candidate_from_request",
+        lambda *_: (candidate, pin, (journal, read)),
+    )
+    identity = history.claim_identity(
+        workspace, request, (prior.identity, prior.generation)
+    )
+    export = (
+        workspace.state / "recovery" / prior.identity / str(prior.generation) / identity
+    )
+    claim = history.prepare_claim(
+        workspace, request, candidate, prior, identity, export, provisional=True
+    )
+    assert claim.operation.owner.generation == prior.generation
+    assert len(claim.operation.change.events[0].records) == 1
+    assert claim.operation.change.read_set == (journal, read)
+    assert history.provisional_claim(claim) == pin
+    return workspace, claim, pin, request, snap
+
+
+def test_prepare_never_stages_a_mismatched_first_holder(staged_first_holder):
+    from aitm_core.store import binding_history as history
+
+    workspace, claim, _, request, _ = staged_first_holder
+    wrong = claim.binding.model_copy(update={"generation": 4})
+    with pytest.raises(workspace_module.BindingConflict, match="candidate differs"):
+        history.prepare_claim(
+            workspace, request, wrong, claim.prior, "competing", None, provisional=True
+        )
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "active",
+        "already published",
+        "completed",
+        "lost receipt",
+        "no origin",
+        "stale snapshot",
+        "stale lease",
+        "missing export",
+        "foreign export",
+        "changed stage",
+        "wrong intent id",
+        "wrong reservation",
+        "declined preliminary",
+        "declined CAS",
+        "lost commit",
+        "stage moved after CAS",
+        "nonobject legacy",
+    ],
+)
+def test_registered_c16_stage_and_effect_require_exact_retained_claim(
+    staged_first_holder, mode, monkeypatch
+):
+    from aitm_core.models.common import CommandResult, LocalOutcome
+    from aitm_core.store import binding_history as history
+    from aitm_core.store import gate
+    from aitm_core.store.backend import OperationResult
+
+    workspace, claim, pin, _, snap = staged_first_holder
+    actions = []
+    live = {
+        "committed": mode
+        in {
+            "already published",
+            "completed",
+            "wrong reservation",
+            "stage moved after CAS",
+        },
+        "stage_current": mode != "changed stage",
+    }
+    activate = mode not in {"completed", "no origin"}
+    if mode == "stale lease":
+        workspace._lookup = lambda _: None
+    if mode == "missing export":
+        claim = claim.model_copy(update={"export": None})
+    if mode == "foreign export":
+        claim = claim.model_copy(update={"export": "/foreign"})
+    if mode == "stale snapshot":
+        workspace.repo.tip = lambda: replace(snap, revision="new")
+    if mode == "wrong intent id":
+        monkeypatch.setattr(history, "claim_identity", lambda *_: "foreign")
+    if mode == "nonobject legacy":
+        injected = claim.operation.intent.model_copy(update={"payload": b"[]"})
+        fixture = claim.model_copy(
+            update={
+                "operation": claim.operation.model_copy(update={"intent": injected})
+            }
+        )
+        assert history.provisional_claim(fixture) is None
+        return
+
+    def read_stage(path):
+        assert path.endswith(
+            "pending.json" if activate else f"{claim.operation.operation_id}.json"
+        )
+        return history.claim_bytes(claim) if live["stage_current"] else b"other"
+
+    workspace._read_binding_bytes = read_stage
+    workspace._observe = lambda binding: actions.append(("observe", binding))
+    workspace.persist = lambda binding: actions.append(("persist", binding))
+    workspace.filesystem = SimpleNamespace(
+        provision_recovery_export=lambda path, **_: actions.append(("export", path))
+    )
+    monkeypatch.setattr(
+        gate, "_atomic_write", lambda path, raw: actions.append(("receipt", path, raw))
+    )
+    reserve = SimpleNamespace(operation=claim.operation, pin=pin)
+
+    def read_reservation(*_):
+        if mode == "wrong reservation":
+            return SimpleNamespace(operation=None, pin=pin)
+        if live["committed"] and mode != "lost receipt":
+            return reserve
+        return None
+
+    monkeypatch.setattr(implementation, "read_reservation", read_reservation)
+
+    def adopted(*_):
+        if mode == "stage moved after CAS":
+            live["stage_current"] = False
+        return True if mode == "completed" else None
+
+    monkeypatch.setattr(implementation, "read_adoption", adopted)
+    monkeypatch.setattr(
+        implementation, "_basis", lambda *_, **__: actions.append(("basis",))
+    )
+    auth_count = 0
+
+    def authorized(_):
+        nonlocal auth_count
+        auth_count += 1
+        if mode == "declined CAS" and auth_count > 1:
+            raise OSError("source read unavailable at CAS")
+        return mode != "declined preliminary"
+
+    monkeypatch.setattr(
+        implementation.ProvisionalImplementationIntake, "authorized", authorized
+    )
+
+    def mutate(_, operation, expected, *, ports):
+        actions.append(("cas",))
+        wrong = operation.owner.model_copy(update={"generation": 91})
+        assert not ports.write_authorization(wrong, operation.change).allowed
+        approval = ports.write_authorization(operation.owner, operation.change)
+        assert approval.allowed == (mode != "declined CAS")
+        live["committed"] = approval.allowed and mode != "lost commit"
+        return OperationResult(
+            CommandResult(
+                operation_id=operation.operation_id,
+                local=(
+                    LocalOutcome.COMPLETED
+                    if live["committed"]
+                    else LocalOutcome.CONFLICT
+                ),
+            ),
+            expected,
+            None,
+        )
+
+    monkeypatch.setattr(history, "mutate", mutate)
+    accepted = mode in {"active", "already published", "completed"}
+    if accepted:
+        assert (
+            history.complete_claim(workspace, claim, activate=activate) == claim.binding
+        )
+        assert any(action[0] == "cas" for action in actions) == (mode == "active")
+        assert [action[0] for action in actions[-4:]] == (
+            ["export", "receipt", "observe", "persist"] if activate else []
+        )
+    else:
+        with pytest.raises(
+            (workspace_module.BindingConflict, workspace_module.AuthorityUnavailable)
+        ):
+            history.complete_claim(workspace, claim, activate=activate)
+        assert all(
+            action[0] not in {"export", "receipt", "observe", "persist"}
+            for action in actions
+        )
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["attach", "final ref drift", "replay", "prior generation", "untrusted record"],
+)
+def test_cli_c27_binds_only_registered_pending_operation(
+    staged_first_holder, first_holder, mode, monkeypatch
+):
+    from aitm_core.cli import plan
+    from aitm_core.models.common import CommandResult, LocalOutcome
+    from aitm_core.store.backend import OperationResult
+
+    workspace, claim, pin, _, snap = staged_first_holder
+    binding = claim.binding
+    prefix, holder, _ = first_holder
+    raw, state = _retained(*prefix, (holder,))
+    workspace.lock = nullcontext
+    workspace.require = lambda *_: binding
+    monkeypatch.setattr(plan, "Repository", lambda *_: workspace.repo)
+    monkeypatch.setattr(
+        plan, "_active_installation", lambda _: (workspace.installation, None)
+    )
+    monkeypatch.setattr(plan, "Workspace", lambda _: workspace)
+    monkeypatch.setattr(
+        plan,
+        "preflight_policy",
+        lambda _: SimpleNamespace(
+            outcome=LocalOutcome.COMPLETED,
+            views=SimpleNamespace(
+                planning=SimpleNamespace(observed_commit=snap.revision)
+            ),
+            policy=SimpleNamespace(source=SimpleNamespace(digest=POLICY)),
+        ),
+    )
+    monkeypatch.setattr(
+        plan, "backend", lambda *_: SimpleNamespace(read_tree=lambda _: snap)
+    )
+    monkeypatch.setattr(
+        plan, "_state", lambda _: (raw, state, state.domains["lifecycle"])
+    )
+    reservation = SimpleNamespace(
+        pin=pin,
+        envelope=SimpleNamespace(id="e5", operation_id="origin"),
+        record_read=ReadExpectation(
+            path=".aitm/operations/reservation.json", digest=POLICY
+        ),
+    )
+
+    def read_reservation(*_):
+        if mode == "untrusted record":
+            raise ValueError("contradictory retained operation")
+        return reservation
+
+    monkeypatch.setattr(plan, "read_reservation", read_reservation)
+    stable_id = plan.adoption_identity(reservation)
+    monkeypatch.setattr(
+        plan,
+        "read_adoption",
+        lambda *_: (
+            OperationResult(
+                CommandResult(operation_id=stable_id, local=LocalOutcome.COMPLETED),
+                snap,
+                None,
+            )
+            if mode == "replay"
+            else None
+        ),
+    )
+    fresh = []
+    monkeypatch.setattr(plan, "require_pending", lambda *_: fresh.append("checked"))
+
+    def reconcile(context, *, attempt, generation, adoption, reservation_read):
+        assert (attempt, generation, adoption.generation) == ("a1", 1, 3)
+        assert (adoption.reservation_event, context.operation_id, reservation_read) == (
+            "e5",
+            stable_id,
+            reservation.record_read,
+        )
+        incumbent = claim.operation
+        operation = incumbent.model_copy(
+            update={"owner": context.owner, "operation_id": stable_id}
+        )
+        return context.publish(operation, snap)
+
+    monkeypatch.setattr(plan, "reconcile_attempt", reconcile)
+
+    def authoritative(_):
+        if mode == "final ref drift":
+            raise workspace_module.BindingConflict("candidate moved at CAS")
+        return True
+
+    monkeypatch.setattr(
+        plan.ProvisionalImplementationIntake, "authorized", authoritative
+    )
+
+    def mutate(_, operation, expected, *, ports):
+        assert ports.provisional_implementation.reservation is reservation
+        result = ports.write_authorization(operation.owner, operation.change)
+        assert result.allowed == (mode != "final ref drift")
+        return OperationResult(
+            CommandResult(
+                operation_id=operation.operation_id,
+                local=(
+                    LocalOutcome.COMPLETED if result.allowed else LocalOutcome.REFUSED
+                ),
+            ),
+            expected,
+            None,
+        )
+
+    monkeypatch.setattr(plan, "mutate", mutate)
+    result = plan.handle(
+        ("attempt", "reconcile"),
+        (
+            "--story",
+            "7",
+            "--binding",
+            binding.identity,
+            "--generation",
+            "3",
+            "--session",
+            "first",
+            "--attempt",
+            "a1",
+            "--attempt-generation",
+            "5" if mode == "prior generation" else "1",
+        ),
+    )
+    assert (
+        result.local
+        == {
+            "attach": "completed",
+            "replay": "completed",
+            "final ref drift": "refused",
+            "prior generation": "refused",
+            "untrusted record": "integrity-error",
+        }[mode]
+    )
+    if mode in {"attach", "replay"}:
+        assert result.operation_id == stable_id
+    assert fresh == (["checked"] if mode in {"attach", "final ref drift"} else [])
+
+
+def test_implementation_adoption_refuses_non_utc_boundary():
+    from aitm_core.models.attempts import ImplementationAdoption
+
+    with pytest.raises(ValueError, match="requires UTC"):
+        ImplementationAdoption(
+            reservation_event="reserved",
+            reservation_operation="operation",
+            generation=2,
+            observed_at=datetime.fromisoformat("2026-12-09T00:00:00+01:00"),
+        )
+
+
+def test_first_holder_uses_incumbent_delivery_fence_before_branch_checks(
+    staged_first_holder, monkeypatch
+):
+    from aitm_core.machine import delivery_fence
+
+    workspace, claim, _, _, snap = staged_first_holder
+    monkeypatch.setattr(
+        implementation, "_live_policy", lambda *_: SimpleNamespace(revision="source")
+    )
+    monkeypatch.setattr(
+        implementation,
+        "_raw",
+        lambda repo, snapshot, path: repo.read_blobs(snapshot.tree, (path,))[path],
+    )
+    monkeypatch.setattr(
+        delivery_fence,
+        "implementation_binding_hold",
+        lambda _: "verified-delivery-mutation-fenced",
+    )
+    monkeypatch.setattr(
+        implementation,
+        "_branch",
+        lambda *_: pytest.fail("source work reached before incumbent fence"),
+    )
+    with pytest.raises(
+        workspace_module.AuthorityUnavailable, match="verified-delivery-mutation-fenced"
+    ):
+        implementation._basis(
+            workspace, object(), snap, claim.binding, None, ACTOR, reserved=False
+        )

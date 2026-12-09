@@ -227,6 +227,8 @@ def _entry(life, attempt, raw, profile, actor, revision):
 
 
 def _basis(workspace, checked, snapshot, binding, pin, actor, *, reserved):
+    from aitm_core.machine.delivery_fence import implementation_binding_hold
+
     policy = _live_policy(workspace, checked, snapshot)
     repo = workspace.repo
     _require(
@@ -243,6 +245,8 @@ def _basis(workspace, checked, snapshot, binding, pin, actor, *, reserved):
     path = story_event_path(story)
     raw = _raw(repo, snapshot, path)
     state = fold(raw.splitlines(keepends=True), core_reducers())
+    if reason := implementation_binding_hold(state):
+        raise AuthorityUnavailable(reason)
     attempt = current_attempt(state)
     life = state.domains["lifecycle"]
     evidence = state.domains.get("evidence")
