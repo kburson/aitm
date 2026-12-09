@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 65
 title: "[Core C49] Core-only nominal lifecycle qualification"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1111"
 issue: "https://github.com/kburson/aitm/issues/65"
 parent: 487
 children: []
 blocking: [66, 67, 68, 69, 1102, 1104]
 blocked-by: [18, 20, 23, 24, 26, 27, 35, 36, 40, 42, 45, 46, 48, 49, 50, 51, 52, 55, 57, 63, 64, 79, 80, 81, 499, 503, 505, 506, 507, 1089, 1090, 1091]
 created: "2026-11-09T08:04:06Z"
-updated: "2026-12-09T18:32:27Z"
+updated: "2026-12-09T18:35:17Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
