@@ -241,11 +241,12 @@ class _ObservedReviewWalk(LocalWalk):
             and (execution := ExecutionRecorded.model_validate(row["data"])).phase
             == "finished"
         )
-        assert (execution.source, execution.outcome, execution.proof) == (
+        assert execution.candidate is not None
+        assert (execution.candidate.source, execution.candidate.capture_manifest) == (
             receipt.source,
-            "passed",
-            receipt.proof,
+            receipt.capture_manifest,
         )
+        assert (execution.outcome, execution.proof) == ("passed", receipt.proof)
         self.observations.append(
             checkpoint(
                 "managed-verification",
@@ -642,7 +643,7 @@ def _qualify_dev_directive(scratch, monkeypatch, policy_inputs):
     payload, status = directives.cli(
         case.reader, "explain", case.story, *case.read_flags
     )
-    result = ReadResult.model_validate(payload)
+    result = ReadResult.model_validate_json(dumps(payload))
     assert (status, result.local, result.read.commit, result.read.tree) == (
         0,
         LocalOutcome.COMPLETED,
@@ -741,8 +742,8 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
     authority, holder, subject = _claim(walk, original, old_raw, author, work, False)
     pending, pending_raw, state = walk.published()
     assert walk.refs(author.branch) == refs
-    explained = ReadResult.model_validate(
-        walk.command("explain", walk.story, *walk.read_flags)
+    explained = ReadResult.model_validate_json(
+        dumps(walk.command("explain", walk.story, *walk.read_flags))
     )
     assert walk.published()[:2] == (pending, pending_raw)
     assert walk.refs(author.branch) == refs
@@ -870,12 +871,12 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
     )
 
     signoff_args = walk.signoff("recovery-delivered", holder)
-    signed = CommandResult.model_validate(
-        walk.command(*signoff_args, publication=walk.publication)
+    signed = CommandResult.model_validate_json(
+        dumps(walk.command(*signoff_args, publication=walk.publication))
     )
     final, raw, state = walk.published()
-    replay = CommandResult.model_validate(
-        walk.command(*signoff_args, publication=walk.publication)
+    replay = CommandResult.model_validate_json(
+        dumps(walk.command(*signoff_args, publication=walk.publication))
     )
     assert replay.operation_id == signed.operation_id
     assert walk.published()[:2] == (final, raw)
@@ -888,7 +889,7 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
         before_sequence=state.next_sequence,
     )
     assert isinstance(history, RecoveryCloseoutHistory), history
-    assert raw.startswith(old_raw)
+    assert raw.startswith(delivered_raw)
     journal_read, *frozen_reads = history.original.reads
     assert (journal_read.path, journal_read.digest) == (
         walk.journal,
