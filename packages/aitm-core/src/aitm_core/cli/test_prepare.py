@@ -34,30 +34,26 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
         installation, _ = _active_installation(
             Repository(Path.cwd(), "refs/heads/aitm-prepare-probe")
         )
-        # Preparation consumes the admitted policy pin without adopting planning.
-        current = preflight_policy(installation, cached=True)
+        workspace = Workspace(installation)
+        with workspace.lock():
+            binding = workspace.require(
+                StoryRef(story=args.story), args.binding, args.generation, args.session
+            )
+        recovery = binding.purpose == BindingPurpose.EVIDENCE
+        shared_recovery = recovery and installation.store.planning_remote is not None
+        if shared_recovery and args.offline:
+            raise CaptureUnavailable(
+                "Shared recovery preparation requires fresh publication."
+            )
+        # Only online shared recovery preparation refreshes publication authority.
+        current = preflight_policy(installation, cached=not shared_recovery)
         if current.outcome != LocalOutcome.COMPLETED or current.policy is None:
             return CommandResult(
                 operation_id=operation_id,
                 local=LocalOutcome.UNAVAILABLE,
                 evidence=(*current.evidence, retry),
             )
-        workspace = Workspace(installation)
-        with workspace.lock():
-            binding = workspace.require(
-                StoryRef(story=args.story), args.binding, args.generation, args.session
-            )
-        if binding.purpose == BindingPurpose.EVIDENCE:
-            if installation.store.planning_remote is not None:
-                if args.offline:
-                    raise CaptureUnavailable(
-                        "Shared recovery preparation requires fresh publication."
-                    )
-                current = preflight_policy(installation)
-                if current.outcome != LocalOutcome.COMPLETED or current.policy is None:
-                    raise CaptureUnavailable(
-                        "Shared recovery preparation requires fresh publication."
-                    )
+        if recovery:
             capture = capture_inputs(
                 installation, binding, current.policy, checked=current
             )

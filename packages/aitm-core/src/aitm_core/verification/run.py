@@ -50,6 +50,8 @@ from aitm_core.verification.provision import provision, validate_environment
 from aitm_core.verification.receipts import VerificationReceipt
 from aitm_core.verification.recovery import (
     record_recovery_effect,
+    recovery_launch_spent,
+    replay_recovery_effect,
     require_recovery_holder,
 )
 from aitm_core.verification.recovery import request_id as recovery_request_id
@@ -278,6 +280,10 @@ def _run(
                     StoryRef(story=story), binding_id, generation, session
                 )
             if binding.purpose == BindingPurpose.EVIDENCE:
+                with workspace.lock():
+                    replay = replay_recovery_effect(installation, binding, ports)
+                if replay is not None:
+                    return DeliverableVerificationResult(replay)
                 recovery = require_recovery_holder(
                     installation, checked, installation.repository.tip(), binding
                 )
@@ -407,8 +413,8 @@ def _run(
             )
             if recovery is not None:
                 current = service._view(request)
-                history = service._history(current, request)
-                if history and history[-1].phase != "admitted":
+                service._history(current, request)
+                if recovery_launch_spent(request, current.attempt):
                     return result(
                         LocalOutcome.REFUSED,
                         "The recovery verification launch is already spent.",
@@ -496,8 +502,15 @@ def _run(
             )
             if recovery is not None:
                 durable = record_recovery_effect(service, admission, executed)
-                if durable is not None and not service._published(durable):
-                    return DeliverableVerificationResult(durable)
+                if durable is not None:
+                    if not service._published(durable):
+                        return DeliverableVerificationResult(durable)
+                    command = command.model_copy(
+                        update={
+                            "operation_id": durable.operation_id,
+                            "publication": durable.publication,
+                        },
+                    )
                 return DeliverableVerificationResult(command)
             if not executed.effective or executed.observed is None:
                 return DeliverableVerificationResult(command)

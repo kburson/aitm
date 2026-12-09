@@ -247,6 +247,7 @@ def _qualified_recovery_execution(record, fact, authority) -> bool:
         and (
             fact.phase not in {"prepared", "admitted", "started"}
             or record.recovery_bound
+            and record.recovery == authority
             and record.binding == lineage[0].binding
         )
     )

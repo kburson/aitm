@@ -100,6 +100,7 @@ def test_c55_separates_legacy_from_exact_origin_bearing_action(
         recovery_generations={3: authority} if origin is not None else {},
         evidence_generations=(NS(generation=3, binding="holder"),) if origin else (),
         recovery_bound=True,
+        recovery=authority if origin is not None else None,
         model_copy=lambda *, update: update,
     )
     fact = ExecutionRecorded(
@@ -151,3 +152,78 @@ def test_nonauthoritative_process_result_cannot_start_marker_production(result):
         ),
     )
     assert record_recovery_effect(service, object(), process) is None
+
+
+def test_recovery_spend_identity_excludes_adjacent_capture_and_preserves_holder_scope():
+    from dataclasses import replace
+    from types import SimpleNamespace as NS
+
+    from aitm_core.verification.recovery import RecoveryVerificationSubject, _request_id
+
+    class Plan:
+        def model_dump(self, *, mode):
+            return {"digest": "7" * 64, "generation": 1}
+
+    pin = NS(
+        authority_store="store",
+        authority_ref="refs/heads/planning",
+        work=WORK,
+        plan=Plan(),
+    )
+    subject = RecoveryVerificationSubject(
+        1, "authority", "close", "reopen", "holder", 3, "binding", pin
+    )
+    spend = _request_id(subject, "attempt", "agent", "policy", "workflow")
+    assert spend == _request_id(subject, "attempt", "agent", "policy", "workflow")
+    assert spend != _request_id(
+        replace(subject, generation=4), "attempt", "agent", "policy", "workflow"
+    )
+    assert spend != _request_id(subject, "attempt", "different", "policy", "workflow")
+    assert (
+        request().model_copy(update={"request_id": spend}).execution_id
+        == request(
+            recovery_authority_id="authority",
+        )
+        .model_copy(
+            update={
+                "request_id": spend,
+                "candidate": ExecutionCandidate(source=WORK, capture_manifest="9" * 64),
+            }
+        )
+        .execution_id
+    )
+
+
+@pytest.mark.parametrize(
+    "phase", ["started", "cancel-requested", "uncertain", "finished"]
+)
+def test_spent_run_does_not_reopen_the_executor_on_retry(phase):
+    from types import SimpleNamespace as NS
+
+    from aitm_core.verification.recovery import recovery_launch_spent
+
+    other = NS(
+        execution_id="another",
+        generation=3,
+        recovery_authority_id="different",
+        phase=phase,
+    )
+    current = request(recovery_authority_id="authority")
+    before = NS(
+        execution_id=current.execution_id,
+        generation=3,
+        recovery_authority_id="authority",
+        phase="admitted",
+    )
+    latest = NS(
+        execution_id=current.execution_id,
+        generation=3,
+        recovery_authority_id="authority",
+        phase=phase,
+    )
+    assert not recovery_launch_spent(
+        current, NS(executions={"other": (other,), current.execution_id: (before,)})
+    )
+    assert recovery_launch_spent(
+        current, NS(executions={current.execution_id: (before, latest)})
+    )
