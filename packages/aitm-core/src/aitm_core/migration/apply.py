@@ -57,6 +57,7 @@ from aitm_core.models.migration import (
     MigrationReceiptV1,
 )
 from aitm_core.models.migration_kind import ResolvedKind
+from aitm_core.models.operations import repository_path
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.gate import RefMutationKind, ref_gate
 from aitm_core.store.installation import Installation
@@ -103,6 +104,7 @@ class SourceContext:
     inputs: dict[str, bytes]
     evidence_cutoff: str
     modes: dict[str, str]
+    historical_hashes: dict[tuple[str, str], str]
 
 
 def _timestamp(raw: object) -> str:
@@ -137,12 +139,27 @@ def _state(raw: object, profile: WorkflowProfile) -> WorkflowObservation:
     )
 
 
+def _publication(data: object, provenance: object) -> str | None:
+    declared = {
+        str(record["source_publication"])
+        for record in (data, provenance)
+        if isinstance(record, dict) and record.get("source_publication") is not None
+    }
+    if len(declared) > 1:
+        raise AdoptionConflict(
+            "The legacy graduation has conflicting source publications."
+        )
+    return next(iter(declared), None)
+
+
 def _source_fact(
     legacy_source: str,
     header: LegacyHeader,
     graduation: MappedLegacyEvent | None,
-    inputs: dict[str, bytes],
-) -> tuple[str, str]:
+    context: SourceContext,
+) -> tuple[str, str, str]:
+    claims: set[str] = set()
+    publication = None
     if graduation is not None:
         supplied = [graduation.data.get("source_digest")]
         if isinstance(graduation.provenance, dict):
@@ -158,15 +175,26 @@ def _source_fact(
             raise AdoptionConflict(
                 "The legacy graduation has conflicting source digests."
             )
-        if claims:
-            return legacy_source, claims.pop()
+        publication = _publication(graduation.data, graduation.provenance)
     for path in (legacy_source, legacy_source + "/draft.md"):
-        if path in inputs:
-            return path, _digest(inputs[path])
+        if publication is None:
+            mode = context.modes.get(path)
+            raw = context.inputs.get(path) if mode in {"100644", "100755"} else None
+            digest = _digest(raw) if raw is not None else None
+            basis = "pinned-legacy-input"
+        else:
+            digest = context.historical_hashes.get((publication, path))
+            basis = "verified-source-publication"
+        if digest is not None and (not claims or digest in claims):
+            return path, digest, basis
     if graduation is not None:
         occurrence = graduation.origin
-        return f"{occurrence.path}#L{occurrence.line}", occurrence.raw_digest
-    return header.path, header.raw_digest
+        return (
+            f"{occurrence.path}#L{occurrence.line}",
+            occurrence.raw_digest,
+            "pinned-graduation-occurrence",
+        )
+    return header.path, header.raw_digest, "pinned-story-header"
 
 
 def _authored_prose(header: LegacyHeader, raw: bytes) -> tuple[str, bytes]:
@@ -252,8 +280,8 @@ def _story_files(
         or not legacy_source
     ):
         raise ValueError("The story lacks a provable legacy issue or source identity.")
-    source_id, source_digest = _source_fact(
-        legacy_source, header, graduation, context.inputs
+    source_id, source_digest, source_basis = _source_fact(
+        legacy_source, header, graduation, context
     )
 
     stream = bytearray()
@@ -418,6 +446,7 @@ def _story_files(
                 "legacy_occurrences": [row.identity for row in events],
                 "projected_occurrences": original_ids,
                 "legacy_source_id": legacy_source,
+                "source_binding_basis": source_basis,
                 "mapped_story": story.model_dump(mode="json", exclude_none=True),
                 "issuance_aliases": [row.model_dump(mode="json") for row in aliases],
                 "opaque_occurrences": [row.identity for row in opaque],
@@ -694,6 +723,44 @@ def configured_legacy_root(
     return legacy
 
 
+def _historical_source_hashes(
+    repository: Repository, inventory: MigrationInventory
+) -> dict[tuple[str, str], str]:
+    publications: dict[str, set[str]] = defaultdict(set)
+    for record in inventory.records:
+        if record.envelope.get("type") != "core.story.graduated":
+            continue
+        data = record.envelope.get("data")
+        if not isinstance(data, dict) or not isinstance(data.get("from"), str):
+            continue
+        published = _publication(data, record.envelope.get("provenance"))
+        if (
+            published is None
+            or re.fullmatch(rf"[0-9a-f]{{{repository.oid_length}}}", published) is None
+        ):
+            continue
+        try:
+            source = repository_path(data["from"])
+        except ValueError:
+            continue
+        publications[published].update((source, source + "/draft.md"))
+    hashes = {}
+    for published, paths in publications.items():
+        if repository.is_ancestor(
+            published, inventory.input_tip
+        ) is not True or not repository.is_commit(published):
+            continue
+        tree = repository.commit_tree_oid(published)
+        # Directory substitutions and links are never eligible as asserted source bytes.
+        regular = tuple(
+            path for path in sorted(paths) if repository.has_regular_blob(tree, path)
+        )
+        for path, raw in repository.read_blobs(tree, regular).items():
+            if raw is not None:
+                hashes[published, path] = _digest(raw)
+    return hashes
+
+
 def _source_context(
     repository: Repository,
     inventory: MigrationInventory,
@@ -762,7 +829,13 @@ def _source_context(
             "The committed declaration has no single committer time."
         )
     cutoff = datetime.fromtimestamp(int(timestamps[0]), UTC)
-    return SourceContext(profile, inputs, cutoff.isoformat(), modes)
+    return SourceContext(
+        profile,
+        inputs,
+        cutoff.isoformat(),
+        modes,
+        _historical_source_hashes(repository, inventory),
+    )
 
 
 def _code_authority(repository: Repository, code_default_ref: str) -> tuple[str, str]:

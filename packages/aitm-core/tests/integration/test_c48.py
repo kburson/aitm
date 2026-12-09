@@ -73,7 +73,7 @@ def migrate(checkout: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def declared_fixture(
-    checkout: Path, *, unresolved: bool = False
+    checkout: Path, *, unresolved: bool = False, source_claim: str | None = None
 ) -> tuple[str, StoreAnchor]:
     _, root = legacy_repository(checkout)
     git(checkout, "config", "user.name", "Cutover fixture")
@@ -95,6 +95,11 @@ def declared_fixture(
     docs = checkout / "docs"
     docs.mkdir()
     (docs / "proof.md").write_bytes(b"# Pinned supporting document\n")
+    publication = (
+        commit(checkout, "Retain the original source publication")
+        if source_claim
+        else None
+    )
     events = [
         (
             "core.story.graduated",
@@ -122,6 +127,16 @@ def declared_fixture(
                     "story": 1,
                     "actor": {"kind": "agent", "harness": "fixture"},
                     "data": data,
+                    **(
+                        {
+                            "provenance": {
+                                "source_publication": publication,
+                                "source_digest": source_claim,
+                            }
+                        }
+                        if name == "core.story.graduated" and source_claim
+                        else {}
+                    ),
                 }
             )
             + "\n"
@@ -247,6 +262,27 @@ def test_cutover_refuses_checkout_and_required_unresolved_kind(tmp_path: Path) -
     held = migrate(unresolved, "--apply", "--expected-tip", tip)
     assert held.returncode != 0
     assert git(unresolved, "rev-parse", "refs/heads/planning") == tip
+
+
+@pytest.mark.parametrize("matches", (False, True))
+def test_cutover_checks_a_historical_graduation_digest(
+    tmp_path: Path, matches: bool
+) -> None:
+    checkout = tmp_path / "declared-digest"
+    claim = sha256(SNAPSHOT).hexdigest() if matches else "f" * 64
+    tip, anchor = declared_fixture(checkout, source_claim=claim)
+    applied = migrate(checkout, "--apply", "--expected-tip", tip)
+    assert applied.returncode == 0, applied.stderr
+    landed = json.loads(applied.stdout)["landed"]
+    stream = git(checkout, "show", f"{landed}:.aitm/stories/000/1/events.jsonl")
+    graduation = json.loads(stream.splitlines()[0])["data"]
+    if matches:
+        assert graduation["source_id"] == SOURCE
+        assert graduation["source_digest"] == claim
+    else:
+        assert graduation["source_id"] == ".aitm/stories/000/1/events.jsonl#L1"
+        assert graduation["source_digest"] != claim
+    assert git(checkout, "rev-parse", anchor.planning_ref) == landed
 
 
 def test_cutover_rejects_forged_planning_history(tmp_path: Path) -> None:
