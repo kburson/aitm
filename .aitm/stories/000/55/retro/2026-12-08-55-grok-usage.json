@@ -1,0 +1,26 @@
+{
+  "JIT round 1": {
+    "input_tokens": 20156,
+    "cache_read_input_tokens": 1152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 6651,
+    "reasoning_tokens": 6310,
+    "total_tokens": 27959
+  },
+  "JIT round 2": {
+    "input_tokens": 11974,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 5024,
+    "reasoning_tokens": 4839,
+    "total_tokens": 25830
+  },
+  "Source review": {
+    "input_tokens": 61552,
+    "cache_read_input_tokens": 175232,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 16262,
+    "reasoning_tokens": 15202,
+    "total_tokens": 253046
+  }
+}
