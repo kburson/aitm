@@ -1,6 +1,6 @@
 {
-  "head": "0675bc2b331de41a62a68cbbbe0ffea648c86294",
-  "unit_suite": "3391 passed in 46.47s",
+  "head": "528a8c6f75718804e09e198b1746af2461a4d5c7",
+  "unit_suite": "3391 passed in 52.85s",
   "coverage": {
     "packages/aitm-core/src/aitm_core/aggregation.py": {
       "line": [
