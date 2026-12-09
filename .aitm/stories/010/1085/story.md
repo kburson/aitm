@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1085
 title: "[Core Spike] Verify Spike archive delivery and atomic sign-off"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1092"
 issue: "https://github.com/kburson/aitm/issues/1085"
 parent: 487
 children: []
 blocking: [52]
 blocked-by: [1084]
 created: "2026-12-09T03:37:22Z"
-updated: "2026-12-09T07:00:01Z"
+updated: "2026-12-09T07:07:06Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-spike-prerequisites.md"
