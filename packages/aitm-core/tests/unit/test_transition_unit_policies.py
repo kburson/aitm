@@ -58,9 +58,11 @@ def _evaluation_input(request):
 
 def _facts(request, edge=None, lifecycle=None):
     snapshot, path, raw, _, current, selected = _evaluation_input(request)
-    return machine._facts(
+    *facts, local_hold = machine._facts(
         request, snapshot, lifecycle or current, edge or selected, raw, path, None
     )
+    assert local_hold is None
+    return tuple(facts)
 
 
 @pytest.mark.parametrize(
