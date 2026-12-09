@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
+    from aitm_core.rules.provisional_plan import ProvisionalPlanIntake
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
     from aitm_core.store.fetch import RefreshedViews
     from aitm_core.store.gate import Gate
@@ -114,6 +115,7 @@ class ServicePorts:
     ordinary_delivery_observation: RemoteObserver | None = None
     delivery_mutation_authority: MutationAuthority | None = None
     transformation_approval: ApprovalObserver | None = None
+    provisional_plan: ProvisionalPlanIntake | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
@@ -516,6 +518,15 @@ def installed_attempt_observation(
     )
     if retained:
         observations = (*retained, *(observations or ()))
+    if ports.provisional_plan is not None:
+        return preflight_attempt(
+            context,
+            graph,
+            observations,
+            at,
+            mode,
+            provisional_plan=ports.provisional_plan,
+        ), graph
     return preflight_attempt(context, graph, observations, at, mode), graph
 
 
