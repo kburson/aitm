@@ -554,6 +554,47 @@ def _before_effect_superseded(rows, subject, attempt, after):
     )
 
 
+def _activation_clock_row(appended, *, before_sequence):
+    if len(appended) != 2 or appended[1].type != CLOCK:
+        _fail("proof-conflict")
+    clock = appended[1]
+    if clock.sequence >= before_sequence:
+        _fail("proof-unavailable")
+    return clock
+
+
+def _check_stopped_supersession(events, old, subject, checkpoint):
+    pin = subject.work_pin
+    source = pin.work.model_dump(mode="json")
+    original = (old.fact.attempt, old.fact.original_generation)
+    for event in events:
+        data = event.data
+        if (
+            event.sequence <= checkpoint.session_end.sequence
+            or (data.get("attempt"), data.get("generation")) != original
+            or event.policy_digest != old.activation.policy_digest
+        ):
+            continue
+        if data.get("source") == source and (
+            event.type == "core.review.invalidated"
+            and data.get("review_id") == old.fact.review_id
+            or event.type == RECORDED
+            and data.get("verdict") == "changes"
+        ):
+            _fail("review-superseded")
+        if (
+            event.type == "core.execution.recorded"
+            and data.get("action_key") == "core.verify.local-pre-push"
+            and (data.get("authority_store"), data.get("authority_ref"))
+            == (pin.authority_store, pin.authority_ref)
+            and (data.get("candidate") or {}).get("source") == source
+            and data.get("execution_id") != old.review.capsule.execution_id
+            and data.get("phase")
+            in {"admitted", "started", "cancel-requested", "uncertain", "finished"}
+        ):
+            _fail("review-superseded")
+
+
 def _historic(installation, snapshot, state, subject, cutoff):
     if type(cutoff) is not int or not 1 <= cutoff <= state.next_sequence:
         _fail("proof-conflict")
@@ -612,6 +653,7 @@ def _historic(installation, snapshot, state, subject, cutoff):
         _fail("proof-conflict")
     if restored:
         old = _old(installation, base, before, policy, subject, checkpoint, started)
+        _check_stopped_supersession(events, old, subject, checkpoint)
         expected = old.fact
         review, marker, activated, clock, reads = (
             old.review,
@@ -627,6 +669,7 @@ def _historic(installation, snapshot, state, subject, cutoff):
         ):
             _fail("proof-conflict")
     else:
+        clock = _activation_clock_row(appended, before_sequence=cutoff)
         effect = _effect(
             read_recovery_effectiveness(
                 installation,
@@ -644,17 +687,6 @@ def _historic(installation, snapshot, state, subject, cutoff):
         )
         expected = _activated(subject, review, effect, policy)
         marker, activated = effect.marker, disposition
-        if (
-            len(appended) != 2
-            or appended[1].type != CLOCK
-            or appended[1].sequence >= cutoff
-        ):
-            _fail(
-                "proof-unavailable"
-                if len(appended) == 2 and appended[1].sequence >= cutoff
-                else "proof-conflict"
-            )
-        clock = appended[1]
         attempt = current_attempt(prior)
         if attempt.clock_mode != "active" or ClockChanged.model_validate_json(
             dumps(clock.data)
@@ -978,6 +1010,9 @@ def _candidate(view):
             subject,
             holder.opened.checkpoint,
             holder.started,
+        )
+        _check_stopped_supersession(
+            _events(view.raw), old, subject, holder.opened.checkpoint
         )
         return old.fact, old.reads
     attempt = current_attempt(view.state)

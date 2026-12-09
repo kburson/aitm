@@ -386,3 +386,78 @@ def test_recovery_binding_cannot_enter_c40_transforms_or_c41_delivery(monkeypatc
         reconcile.reconcile_delivery(authority, intent)
     transform.assert_not_called()
     assert workspace.repo.mock_calls == []
+
+
+def test_fresh_activation_paired_clock_outside_exclusive_cutoff_is_unavailable():
+    from types import SimpleNamespace
+
+    import pytest
+
+    from aitm_core.reviews import recovery
+
+    activate = SimpleNamespace(type=recovery.ACTIVATED, sequence=41)
+    stop = SimpleNamespace(type=recovery.CLOCK, sequence=42)
+    with pytest.raises(recovery.RecoveryReviewHold, match="proof-unavailable"):
+        recovery._activation_clock_row((activate, stop), before_sequence=42)
+    assert recovery._activation_clock_row((activate, stop), before_sequence=43) is stop
+    with pytest.raises(recovery.RecoveryReviewHold, match="proof-conflict"):
+        recovery._activation_clock_row((activate,), before_sequence=43)
+
+
+def test_stopped_proof_only_superseded_by_positively_matching_original_subject():
+    from types import SimpleNamespace
+
+    import pytest
+
+    from aitm_core.reviews import recovery
+
+    source = SimpleNamespace(model_dump=lambda **_: {"commit": "work", "tree": "exact"})
+    subject = SimpleNamespace(
+        work_pin=SimpleNamespace(
+            work=source,
+            authority_store="store",
+            authority_ref="refs/heads/planning",
+            binding="old",
+        )
+    )
+    old = SimpleNamespace(
+        fact=SimpleNamespace(
+            attempt="accepted", original_generation=2, review_id="prior"
+        ),
+        activation=SimpleNamespace(policy_digest="policy"),
+        review=SimpleNamespace(capsule=SimpleNamespace(execution_id="first")),
+    )
+    checkpoint = SimpleNamespace(session_end=SimpleNamespace(sequence=70))
+    fields = {"attempt": "accepted", "generation": 2, "source": source.model_dump()}
+
+    def row(kind, seq=71, **data):
+        return SimpleNamespace(
+            type=kind, sequence=seq, policy_digest="policy", data=fields | data
+        )
+
+    for other in (
+        row("core.review.invalidated", 66, review_id="prior"),
+        row("core.review.invalidated", review_id="other"),
+        row("core.review.invalidated", generation=3, review_id="prior"),
+        row(
+            recovery.RECORDED,
+            verdict="changes",
+            source={"commit": "another", "tree": "another"},
+        ),
+    ):
+        recovery._check_stopped_supersession((other,), old, subject, checkpoint)
+    for relevant in (
+        row("core.review.invalidated", review_id="prior"),
+        row(recovery.RECORDED, verdict="changes"),
+        row(
+            "core.execution.recorded",
+            action_key="core.verify.local-pre-push",
+            authority_store="store",
+            authority_ref="refs/heads/planning",
+            candidate={"source": source.model_dump()},
+            execution_id="second",
+            phase="finished",
+        ),
+    ):
+        with pytest.raises(recovery.RecoveryReviewHold, match="review-superseded"):
+            recovery._check_stopped_supersession((relevant,), old, subject, checkpoint)
