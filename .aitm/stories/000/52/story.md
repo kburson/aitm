@@ -7,10 +7,10 @@ state: plan
 issue: "https://github.com/kburson/aitm/issues/52"
 parent: 487
 children: []
-blocking: [57, 65]
+blocking: [57, 65, 1089]
 blocked-by: [21, 30, 38, 42, 45, 46, 49, 1082, 1083, 1084, 1085]
 created: "2026-11-09T08:03:07Z"
-updated: "2026-12-09T03:38:15Z"
+updated: "2026-12-09T05:51:19Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -108,3 +108,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Authorized Spike prerequisite split
 
 [Scope, linkage and delivery order](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-spike-prerequisites.md).
+
+## Local lifecycle prerequisites
+
+The delivered Spike slice precedes the local pickup repair because both use the installed lifecycle assembly. [Approved scope and verified graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md)

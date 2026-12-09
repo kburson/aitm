@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/57"
 parent: 487
 children: []
 blocking: [61, 65, 67]
-blocked-by: [21, 36, 41, 42, 45, 49, 52]
+blocked-by: [21, 36, 41, 42, 45, 49, 52, 1091]
 created: "2026-11-09T08:03:28Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-09T05:51:19Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -104,3 +104,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **30** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #487 with scope entry **C61**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Local lifecycle prerequisites
+
+The native evidence recovery uses the delivered local review and completion contracts for ordinary sign-off. [Approved scope and verified graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md)

@@ -1,0 +1,71 @@
+{
+  "order": [
+    51,
+    1082,
+    1083,
+    1084,
+    1085,
+    52,
+    1089,
+    1090,
+    1091,
+    57,
+    65,
+    67,
+    66
+  ],
+  "local_prerequisites": {
+    "pickup": {
+      "number": 1089,
+      "id": 6888479947,
+      "node_id": "I_kwDOVnNyI88AAAABmpXcyw",
+      "title": "[Core Local] Qualify installed ordinary local Plan pickup and explanation",
+      "created_at": "2026-12-09T05:48:40Z",
+      "url": "https://github.com/kburson/aitm/issues/1089",
+      "rank": 22,
+      "scope": "Connect the actual C16 local implementation lease, accepted Plan and current JIT to enforce-mode Plan to Develop. Give promote and explain the same exact local binding observation and preserve hosted preparation requirements.",
+      "blocked_by": [
+        21,
+        37,
+        52,
+        81
+      ],
+      "item": "PVTI_lAHOABCEY84Bq1hZzhPv7c4"
+    },
+    "review": {
+      "number": 1090,
+      "id": 6888486137,
+      "node_id": "I_kwDOVnNyI88AAAABmpX0-Q",
+      "title": "[Core Local] Qualify exact managed candidates and independent review locally",
+      "created_at": "2026-12-09T05:49:09Z",
+      "url": "https://github.com/kburson/aitm/issues/1090",
+      "rank": 24,
+      "scope": "Admit a current story-tagged local candidate and effective C35 proof through installed Test and Review using a distinct typed local record. Activate an independent portable verdict for that exact candidate without manufacturing hosted PR or CI claims.",
+      "blocked_by": [
+        42,
+        45,
+        79,
+        80,
+        1089
+      ],
+      "item": "PVTI_lAHOABCEY84Bq1hZzhPv7yA"
+    },
+    "closeout": {
+      "number": 1091,
+      "id": 6888505298,
+      "node_id": "I_kwDOVnNyI88AAAABmpY_0g",
+      "title": "[Core Local] Verify ordinary local completion and Housekeeping",
+      "created_at": "2026-12-09T05:50:39Z",
+      "url": "https://github.com/kburson/aitm/issues/1091",
+      "rank": 26,
+      "scope": "Join the exact local candidate and independent review to C39's literal observed Git delivery. Qualify installed ordinary close through Review or configured Housekeeping with exact authored sign-off and historical replay.",
+      "blocked_by": [
+        46,
+        49,
+        80,
+        1090
+      ],
+      "item": "PVTI_lAHOABCEY84Bq1hZzhPv858"
+    }
+  }
+}

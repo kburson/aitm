@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/65"
 parent: 487
 children: []
 blocking: [66, 67, 68, 69]
-blocked-by: [18, 20, 23, 24, 26, 27, 35, 36, 40, 42, 45, 46, 48, 49, 50, 51, 52, 55, 57, 63, 64, 79, 80, 81, 499, 503, 505, 506, 507]
+blocked-by: [18, 20, 23, 24, 26, 27, 35, 36, 40, 42, 45, 46, 48, 49, 50, 51, 52, 55, 57, 63, 64, 79, 80, 81, 499, 503, 505, 506, 507, 1089, 1090, 1091]
 created: "2026-11-09T08:04:06Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-09T05:51:19Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -104,3 +104,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **40** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #487 with scope entry **C49**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Local lifecycle prerequisites
+
+C49 remains the end-to-end installed qualification and tutorial. The new producers supply exact local pickup, independent review, and completion. [Approved scope and verified graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md)
