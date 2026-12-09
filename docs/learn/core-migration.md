@@ -16,8 +16,9 @@ uv run --locked --package aitm-core --group dev pytest \
   packages/aitm-core/tests/integration/test_review_import.py -q
 ```
 
-The hosted suite uses the documented C46 projection and adds fixture
-declarations, exact review bytes and estimate inputs. It compares original
+The hosted suite uses the documented C46 projection of #1, #2 and #53.
+It adds generated defect #70 and spike #71 fixtures, fixture declarations,
+exact review bytes and estimate inputs. It compares original
 events, archives, provider namespace, kind provenance and indexed queries.
 A second clone recovers the original cutover. The fresh-history validator
 refuses a changed declaration, forged receipt and an extra legacy commit.

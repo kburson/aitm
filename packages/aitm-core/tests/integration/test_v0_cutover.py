@@ -70,6 +70,30 @@ def _projections(writer: Path, kind: str) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
 
+    for story, leaf_kind in ((70, "defect"), (71, "spike")):
+        folder = (writer / story_event_path(story)).parent
+        folder.mkdir()
+        (folder / "story.md").write_text(
+            f'---\nschema: aitm.story/v0\nid: {story}\nkind: "{leaf_kind}"\n'
+            f"state: backlog\n---\n\n# Fixture {leaf_kind}\n"
+        )
+        (folder / "events.jsonl").write_text(
+            json.dumps(
+                {
+                    "v": 0,
+                    "ts": "2026-01-03T12:24:20.123456789Z",
+                    "story": story,
+                    "type": "core.story.graduated",
+                    "actor": {"kind": "agent", "harness": "fixture"},
+                    "data": {
+                        "from": PLAN_SOURCE,
+                        "issue": f"https://example.invalid/issues/{story}",
+                    },
+                }
+            )
+            + "\n"
+        )
+
     for story in (1, 2, 53):
         target = writer / story_event_path(story)
         rows = [json.loads(line) for line in target.read_bytes().splitlines()]
@@ -501,7 +525,7 @@ def test_cutover_fresh_clone(qualified_migration):
     assert report.preview_files == report.applied_files
     assert report.source_occurrences_checked > 0
     assert report.historical_snapshots_checked > 0
-    assert report.indexed_stories == (1, 2, 53)
+    assert report.indexed_stories == (1, 2, 53, 70, 71)
     assert report.rejected == {"declaration", "receipt", "extra-legacy-commit"}
 
 
@@ -514,6 +538,12 @@ def test_migrated_kinds(qualified_migration):
     paths = tuple(story_event_path(story) for story in source_kinds)
     output = repo.read_blobs(committed.tree, paths)
     assert source_kinds[1].kind == source_kinds[2].kind == "epic"
+    assert {row.kind for row in source_kinds.values()} == {
+        "epic",
+        "story",
+        "defect",
+        "spike",
+    }
     for story, recorded in source_kinds.items():
         path = story_event_path(story)
         folded = fold(output[path].splitlines(keepends=True), core_reducers())

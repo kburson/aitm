@@ -364,8 +364,8 @@ def test_pinned_history_replays_original_portable_and_native_versions(
     repository, sources, bindings = pinned_reviews
     portable_levels = Counter()
     native_turns = {1: [], 2: []}
-    bound_versions = {
-        proof["source_path"]: bindings[proof["snapshot_path"]]
+    bound_proofs = {
+        proof["source_path"]: proof
         for fact in _binding_facts(bindings)
         for proof in fact["proofs"]
         if proof["status"] == "verified-snapshot"
@@ -391,8 +391,13 @@ def test_pinned_history_replays_original_portable_and_native_versions(
         assert all(
             original.raw == files[original.name] for original in review.originals
         )
-        if manifest in bound_versions:
-            assert review.final_bytes == bound_versions.pop(manifest)
+        if manifest in bound_proofs:
+            proof = bound_proofs.pop(manifest)
+            assert proof["originals"] == {
+                f"{prefix}{original.name}": raw_digest(original.raw)
+                for original in review.originals
+            }
+            assert review.final_bytes == bindings[proof["snapshot_path"]]
 
         native_originals = tuple(
             Original(name, raw)
@@ -447,7 +452,7 @@ def test_pinned_history_replays_original_portable_and_native_versions(
             assert validated.native is not None
             assert validated.native.turns == native.turns
             assert validated.record.final_bytes == review.final_bytes
-    assert not bound_versions
+    assert not bound_proofs
     assert portable_levels == {
         (1, "sar"): 2,
         (1, "spr"): 1,
@@ -512,9 +517,6 @@ def test_pinned_history_preserves_exact_review_occurrences_and_timing(pinned_rev
             == raw_digest(sources[proof["source_path"]])
         )
         assert proof["status"] == "verified-snapshot"
-        assert proof["originals"] == {
-            path: raw_digest(sources[path]) for path in proof["originals"]
-        }
         raw = bindings[fact["snapshot_path"]]
         assert (
             raw_digest(raw)
