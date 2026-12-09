@@ -24,8 +24,8 @@ A second clone recovers the original cutover. The fresh-history validator
 refuses a changed declaration, forged receipt and an extra legacy commit.
 Unknown, missing and contradictory kind evidence holds the planning ref.
 
-To include the original legacy inputs, point the same command at a local
-Git checkout with the pinned objects. It reads the
+Run the original-history witness explicitly with a local Git checkout
+that contains the pinned objects. It reads the
 `f7ad4bf57ea712ca02961ed3157718cd7ac865bc` legacy commit and
 `e3f84d44d9f45d27174a876ad23aed73476dc939` tree without moving refs in that
 checkout. Preview and apply still run inside their disposable fixtures.
@@ -34,8 +34,12 @@ checkout. Preview and apply still run inside their disposable fixtures.
 AITM_C51_LEGACY_REPOSITORY=/path/to/local/aitm-checkout \
   uv run --locked --package aitm-core --group dev pytest \
   packages/aitm-core/tests/integration/test_v0_cutover.py \
-  packages/aitm-core/tests/integration/test_review_import.py -q
+  packages/aitm-core/tests/integration/c51_pinned_history.py -q
 ```
+
+The local invocation qualifies original Git history alongside the
+portable and native archive reconstruction. Hosted collection runs the
+deterministic fixture tests.
 
 The pinned input contains 590 story headers and 8,078 original occurrences.
 The inventory retains 30 cutover blockers and 52 issuance blockers. The
