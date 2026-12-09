@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-directive.md", "plan/2026-12-08-recovery-directive-jit.json", "plan/reviews/2026-12-08-recovery-directive-jit.md", "plan/reviews/2026-12-09-pr-1116-local-verification.md", "plan/reviews/2026-12-09-pr-1116-native-proof-index.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-directive.md", "plan/2026-12-08-recovery-directive-jit.json", "plan/reviews/2026-12-08-recovery-directive-jit.md", "plan/reviews/2026-12-09-pr-1116-local-verification.md", "plan/reviews/2026-12-09-pr-1116-native-proof-index.json", "plan/reviews/2026-12-09-pr-1116-replacement-native.md", "plan/reviews/2026-12-09-pr-1116-replacement-native-proof-index.json", "plan/reviews/2026-12-09-pr-1116-ci-disposition.md"], "attachments": []}
 expansions: []
 trips: []
 ---
