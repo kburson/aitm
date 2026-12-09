@@ -5,9 +5,15 @@ from json import dumps, loads
 
 import pytest
 
-from aitm_core.cli import read
+from aitm_core.cli import explanation, read
 from aitm_core.description import DescriptionInput, DescriptionTarget, describe
-from aitm_core.services import refresh
+from aitm_core.ext.api import (
+    CapabilityScope,
+    CapabilitySlot,
+    DirectiveRegistration,
+    Extension,
+)
+from aitm_core.services import ServicePorts, refresh
 from tests.integration.test_c08 import CODE_REMOTE
 from tests.integration.test_c28 import PROFILE
 from tests.support.c07 import DEFAULT, PLANNING, WORKFLOW
@@ -37,10 +43,21 @@ to = "review"
 )
 
 
-def seed_explain(topology, tmp_path, monkeypatch, kind, state, *, complete=True):
+def seed_explain(
+    topology,
+    tmp_path,
+    monkeypatch,
+    kind,
+    state,
+    *,
+    complete=True,
+    profile=EXPLAIN_PROFILE,
+    files=None,
+    current_revision=None,
+):
     repo = topology.repo
     code = repo.create_commit(
-        repo.tip_at(DEFAULT), {WORKFLOW: EXPLAIN_PROFILE}, "Explain policy"
+        repo.tip_at(DEFAULT), {WORKFLOW: profile, **(files or {})}, "Explain policy"
     )
     repo.refs[DEFAULT] = code.revision
     repo.remotes[repo.routes[CODE_REMOTE]][DEFAULT] = code.revision
@@ -48,7 +65,7 @@ def seed_explain(topology, tmp_path, monkeypatch, kind, state, *, complete=True)
     initial["data"]["kind"] = kind
     initial["data"]["initial_state"].update(
         workflow_id="project",
-        revision=sha256(EXPLAIN_PROFILE).hexdigest(),
+        revision=current_revision or sha256(profile).hexdigest(),
         state_id=state,
         label=state.title(),
     )
@@ -113,6 +130,7 @@ def test_explain_reports_actions_and_explicit_refresh_repins(
     before = repo.tip()
     first = replay_commands.cli(repo.root, "explain", "16", *options)
     assert first["read"]["transition"]["pending_actions"] == ["core.backlog.project"]
+    assert "directives" not in first["read"]["transition"]
     assert first["read"]["transition"]["target"] == "plan"
     assert repo.transport == [] and repo.refs[PLANNING] == before.revision
     topology.advance_planning(".aitm/ideas/2026-12/refresh.md", b"# Refreshed view\n")
@@ -214,3 +232,307 @@ def test_explain_reports_pass_and_fail_without_projecting_actions(
     }
     assert transition["pending_actions"] == []
     assert repo.tip() == before and repo.transport == []
+
+
+PLAN_DIRECTIVE = "fixture.plan"
+NEXT_DIRECTIVE = "fixture.next"
+ORDINARY_ACTION = "fixture.existing"
+PLAN_MARKDOWN = ".aitm/directives/plan.md"
+NEXT_MARKDOWN = ".aitm/directives/next.md"
+DIRECTIVE_RAW = "# Vérifier le Plan\r\n\r\nGarder les preuves.\r\n".encode()
+
+
+def directive_explain(
+    topology,
+    tmp_path,
+    monkeypatch,
+    *,
+    state="plan",
+    kind="story",
+    current_slot=PLAN_DIRECTIVE,
+    ordered=False,
+    malformed=False,
+    scope=("plan", "closed"),
+    enabled=True,
+    requirements=">=0.1,<0.2",
+    raw=DIRECTIVE_RAW,
+    current_revision=None,
+):
+    def registration(identifier, path, states):
+        return DirectiveRegistration(
+            slot=CapabilitySlot(
+                id=identifier,
+                version=2,
+                kind="directive",
+                placements=("action",),
+                scope=CapabilityScope(state_ids=states, story_kinds=("story",)),
+            ),
+            markdown=path,
+            requested_evidence=("exact-document",),
+        )
+
+    def effect():
+        pytest.fail("Explain must not instantiate an effect factory")
+
+    manifest = Extension(
+        name="fixture",
+        namespace="fixture",
+        version="0.1",
+        requires_core=requirements,
+        capabilities=(
+            CapabilitySlot(
+                id=ORDINARY_ACTION,
+                version=1,
+                kind="action",
+                placements=("action",),
+                execution="queued",
+            ),
+        ),
+        directives=(
+            registration(PLAN_DIRECTIVE, PLAN_MARKDOWN, scope),
+            registration(
+                NEXT_DIRECTIVE, NEXT_MARKDOWN, ("dev", "plan") if ordered else ("dev",)
+            ),
+        ),
+        cli_factory=effect,
+        githost_factory=effect,
+        backlog_factory=effect,
+    )
+    monkeypatch.setattr(
+        explanation,
+        "ServicePorts",
+        lambda: ServicePorts(extension_declarations=(manifest,)),
+    )
+    profile = EXPLAIN_PROFILE.replace(
+        b'id = "dev"\nlabel = "Implement"\n',
+        b'id = "dev"\nlabel = "Implement"\naction = ["fixture.next"]\n',
+    )
+    slots = (
+        (NEXT_DIRECTIVE, ORDINARY_ACTION, current_slot) if ordered else (current_slot,)
+    )
+    configured = ("action = " + dumps(slots)).encode()
+    if malformed:
+        profile = profile.replace(
+            b'action = ["fixture.next"]', b'action = ["fixture.plan"]'
+        )
+    if state == "closed":
+        profile = profile.replace(
+            b'label = "Close"\n', b'label = "Close"\n' + configured + b"\n"
+        )
+    else:
+        profile = profile.replace(b'action = ["core.backlog.project"]', configured)
+    repo = topology.repo
+    config = repo.read_blobs(repo.tip_at(DEFAULT).tree, (".aitm.toml",))[".aitm.toml"]
+    if enabled:
+        config = config.replace(b"enabled = []", b'enabled = ["fixture"]')
+    return seed_explain(
+        topology,
+        tmp_path,
+        monkeypatch,
+        kind,
+        state,
+        profile=profile,
+        files={
+            ".aitm.toml": config,
+            **({PLAN_MARKDOWN: raw} if raw is not None else {}),
+            NEXT_MARKDOWN: b"# Later\n",
+        },
+        current_revision=current_revision,
+    )
+
+
+@pytest.mark.parametrize("state", ("plan", "closed"))
+def test_current_directive_is_pinned_even_without_an_eligible_edge(
+    topology, tmp_path, replay_commands, monkeypatch, state
+):
+    repo, options, code = directive_explain(
+        topology, tmp_path, monkeypatch, state=state
+    )
+    before = repo.tip()
+    result = replay_commands.cli(repo.root, "explain", "16", *options)
+    transition = result["read"]["transition"]
+    assert transition["source"] == state
+    assert transition["target"] == ("dev" if state == "plan" else None)
+    assert transition["outcome"] == "refused"
+    assert transition["directives"] == [
+        {
+            "status": "available",
+            "capability_id": PLAN_DIRECTIVE,
+            "version": 2,
+            "scope": {"state_ids": ["plan", "closed"], "story_kinds": ["story"]},
+            "requested_evidence": ["exact-document"],
+            "content": {
+                "path": PLAN_MARKDOWN,
+                "revision": code.revision,
+                "tree": code.tree,
+                "digest": sha256(DIRECTIVE_RAW).hexdigest(),
+                "markdown": DIRECTIVE_RAW.decode(),
+            },
+            "reason": None,
+        }
+    ]
+    assert DIRECTIVE_RAW.decode() in "\n".join(result["evidence"])
+    assert any(
+        PLAN_DIRECTIVE in line and PLAN_MARKDOWN in line for line in result["evidence"]
+    )
+    assert (result["read"]["commit"], result["read"]["tree"]) == (
+        before.revision,
+        before.tree,
+    )
+    assert repo.tip() == before and repo.transport == []
+
+
+def test_directive_uses_admitted_code_tree_if_the_ref_moves(
+    topology,
+    tmp_path,
+    replay_commands,
+    monkeypatch,
+):
+    repo, options, code = directive_explain(topology, tmp_path, monkeypatch)
+    other = repo.create_commit(
+        code, {PLAN_MARKDOWN: b"# Later snapshot\n"}, "Move code"
+    )
+    observe = explanation.preflight_policy_observation
+
+    def admitted(*args):
+        checked = observe(*args)
+        repo.refs[DEFAULT] = other.revision
+        return checked
+
+    monkeypatch.setattr(explanation, "preflight_policy_observation", admitted)
+    result = replay_commands.cli(repo.root, "explain", "16", *options)
+    (view,) = result["read"]["transition"]["directives"]
+    assert view["content"]["revision"] == code.revision
+    assert view["content"]["tree"] == code.tree
+    assert view["content"]["markdown"] == DIRECTIVE_RAW.decode()
+    assert repo.refs[DEFAULT] == other.revision
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "status", "reason", "failure"),
+    [
+        ({"enabled": False}, "disabled", "disabled by committed policy", None),
+        ({"requirements": ">=100"}, "incompatible", "requires Core", None),
+        ({"raw": None}, "unavailable", "regular file", None),
+        ({"raw": b"\xff"}, "unavailable", "UTF-8", None),
+        ({}, "unavailable", "cannot read committed blob", "read"),
+        ({}, "unavailable", "regular file", "nonregular"),
+    ],
+    ids=(
+        "disabled",
+        "incompatible",
+        "missing-blob",
+        "invalid-utf8",
+        "unreadable-blob",
+        "nonregular",
+    ),
+)
+def test_current_directive_holds_without_releasing_content(
+    topology,
+    tmp_path,
+    replay_commands,
+    monkeypatch,
+    kwargs,
+    status,
+    reason,
+    failure,
+):
+    repo, options, code = directive_explain(topology, tmp_path, monkeypatch, **kwargs)
+    read_blobs = repo.read_blobs
+    regular = repo.has_regular_blob
+
+    def read_committed(tree, paths):
+        if PLAN_MARKDOWN in paths:
+            if failure == "read":
+                raise OSError("cannot read committed blob")
+            assert status == "unavailable" and failure != "nonregular"
+        return read_blobs(tree, paths)
+
+    def regular_blob(tree, path):
+        if path == PLAN_MARKDOWN:
+            assert status == "unavailable"
+            assert tree == code.tree
+            if failure == "nonregular":
+                return False
+        return regular(tree, path)
+
+    monkeypatch.setattr(repo, "read_blobs", read_committed)
+    monkeypatch.setattr(repo, "has_regular_blob", regular_blob)
+    result = replay_commands.cli(repo.root, "explain", "16", *options)
+    transition = result["read"]["transition"]
+    if status in {"disabled", "incompatible"}:
+        assert transition["reason"] == "guard-refused", result["evidence"]
+    (view,) = transition["directives"]
+    assert view["capability_id"] == PLAN_DIRECTIVE
+    assert view["status"] == status
+    assert view["content"] is None and reason in view["reason"]
+    assert any(PLAN_DIRECTIVE in line and reason in line for line in result["evidence"])
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "expected_reason"),
+    [
+        (
+            {"current_slot": "fixture.directive.unregistered"},
+            "guard-refused",
+        ),
+        (
+            {"current_slot": "fixture.directive.unregistered", "malformed": True},
+            "invalid-configured-profile",
+        ),
+        ({"current_slot": ORDINARY_ACTION}, "guard-refused"),
+        ({"state": "removed"}, "configured edge is unavailable"),
+        ({"scope": ("review",)}, "invalid-configured-profile"),
+        ({"kind": "spike"}, "deliverable-binding-unavailable"),
+        ({"current_revision": "a" * 64}, "workflow reconciliation is required"),
+    ],
+    ids=(
+        "missing-action",
+        "invalid-profile",
+        "ordinary-action",
+        "absent-state",
+        "state-scope",
+        "kind-scope",
+        "stale-workflow",
+    ),
+)
+def test_unproven_current_directive_never_reads_markdown(
+    topology,
+    tmp_path,
+    replay_commands,
+    monkeypatch,
+    kwargs,
+    expected_reason,
+):
+    repo, options, _ = directive_explain(topology, tmp_path, monkeypatch, **kwargs)
+    regular = repo.has_regular_blob
+
+    def regular_blob(tree, path):
+        assert path not in {PLAN_MARKDOWN, NEXT_MARKDOWN}
+        return regular(tree, path)
+
+    monkeypatch.setattr(repo, "has_regular_blob", regular_blob)
+    result = replay_commands.cli(repo.root, "explain", "16", *options)
+    transition = result["read"]["transition"]
+    assert transition["reason"] == expected_reason, result["evidence"]
+    assert "directives" not in transition
+    if "unregistered" in kwargs.get("current_slot", ""):
+        assert any(
+            "fixture.directive.unregistered" in line
+            and "missing" in line
+            and "unregistered" in line
+            for line in result["evidence"]
+        )
+
+
+def test_multiple_current_directives_follow_profile_order(
+    topology,
+    tmp_path,
+    replay_commands,
+    monkeypatch,
+):
+    repo, options, _ = directive_explain(topology, tmp_path, monkeypatch, ordered=True)
+    result = replay_commands.cli(repo.root, "explain", "16", *options)
+    views = result["read"]["transition"]["directives"]
+    assert [view["capability_id"] for view in views] == [NEXT_DIRECTIVE, PLAN_DIRECTIVE]
+    assert [view["content"]["path"] for view in views] == [NEXT_MARKDOWN, PLAN_MARKDOWN]
