@@ -937,9 +937,10 @@ def _local_close_write_requirement(view, basis, retro) -> str | None:
     return None
 
 
-def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
+def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool]:
+    """Return the operation result and whether its conflict may be retried."""
     if view.life.workflow_state.terminal:
-        return _replay(view, retro, identity)
+        return _replay(view, retro, identity), False
     attempt = view.attempt
     if (
         attempt is not None
@@ -973,22 +974,28 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             and archive_attempt_deliveries(view)
         ):
             assert basis.requirement is not None
-            return _result(
-                view,
-                identity,
-                LocalOutcome.UNAVAILABLE,
-                basis.requirement.value,
-                (basis.requirement.value,),
+            return (
+                _result(
+                    view,
+                    identity,
+                    LocalOutcome.UNAVAILABLE,
+                    basis.requirement.value,
+                    (basis.requirement.value,),
+                ),
+                False,
             )
         disposition = _disposition(basis, mode, retro.advisory_unverified)
         if disposition is None:
             assert basis.requirement is not None
-            return _result(
-                view,
-                identity,
-                LocalOutcome.UNAVAILABLE,
-                basis.requirement.value,
-                (basis.requirement.value,),
+            return (
+                _result(
+                    view,
+                    identity,
+                    LocalOutcome.UNAVAILABLE,
+                    basis.requirement.value,
+                    (basis.requirement.value,),
+                ),
+                False,
             )
     guard_reads = _guards(
         view, profile, edge, basis, disposition, retro, aggregate=aggregate
@@ -1276,7 +1283,11 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             except (OSError, ValueError, GitCommandError):
                 current = False
             if not current:
-                requirement = SOURCE_CHANGED
+                return WriteAuthorization(
+                    allowed=False,
+                    origin=AuthorityOrigin.REGISTERED,
+                    reason=SOURCE_CHANGED,
+                )
         elif allowed:
             try:
                 allowed = view.authority.require() == view.binding
@@ -1300,21 +1311,24 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         view.snapshot,
         ports=replace(view.authority.ports, write_authorization=authorize),
     )
-    if recovery_work is not None and (
-        requirement == SOURCE_CHANGED or result.command.local == LocalOutcome.CONFLICT
-    ):
-        return replace(
-            result,
-            command=result.command.model_copy(
-                update={
-                    "local": LocalOutcome.CONFLICT,
-                    "evidence": (*result.command.evidence, SOURCE_CHANGED),
-                }
-            ),
-            reason=SOURCE_CHANGED,
-        )
+    if recovery_work is not None:
+        # Do not reload after proposing a pin. A fresh observation may omit it.
+        outcome = result.command.local
+        if outcome == LocalOutcome.REFUSED and result.reason == SOURCE_CHANGED:
+            outcome = LocalOutcome.CONFLICT
+        if outcome == LocalOutcome.CONFLICT:
+            evidence = result.command.evidence
+            if result.reason is not None and result.reason not in evidence:
+                evidence = (*evidence, result.reason)
+            result = replace(
+                result,
+                command=result.command.model_copy(
+                    update={"local": outcome, "evidence": evidence}
+                ),
+            )
+        return result, False
     if result.command.local == LocalOutcome.REFUSED and requirement is not None:
-        return replace(
+        result = replace(
             result,
             command=result.command.model_copy(
                 update={
@@ -1327,7 +1341,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             ),
             reason=requirement,
         )
-    return result
+    return result, True
 
 
 def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
@@ -1346,11 +1360,11 @@ def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
                 raise ReviewUnavailable(
                     EvidenceRequirement.EFFECTIVE_REVIEW.value
                 ) from error
-            result = _sign(view, retro, _identity(view, retro))
+            result, retryable = _sign(view, retro, _identity(view, retro))
             if (
-                result.command.local != LocalOutcome.CONFLICT
+                not retryable
+                or result.command.local != LocalOutcome.CONFLICT
                 or result.command.recovery is not None
-                or SOURCE_CHANGED in result.command.evidence
             ):
                 return result
         return result

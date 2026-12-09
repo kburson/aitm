@@ -328,6 +328,7 @@ def terminal_writer(monkeypatch):
         ("source moved", "conflict", True),
         ("retro moved", "conflict", True),
         ("lease lost", "conflict", True),
+        ("read-set race", "conflict", True),
         ("planning race", "conflict", True),
         ("absent initial", "completed", False),
         ("additional guard", "completed", False),
@@ -340,15 +341,62 @@ def test_atomic_c42_checkpoint_reobservation_and_single_result(
     expected,
     pinned,
 ):
+    from dataclasses import replace
+    from hashlib import sha256
     from unittest.mock import Mock
 
     from aitm_core import signoff
-    from aitm_core.models.common import CommandResult, LocalOutcome
-    from aitm_core.models.operations import ReadExpectation, story_event_path
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.models.operations import (
+        AuthorityOrigin,
+        BlobWrite,
+        EventAppend,
+        FinalizationIntent,
+        ReadExpectation,
+        RelatedWriteSet,
+        WriteAuthorization,
+        story_event_path,
+    )
     from aitm_core.recovery_terminal import SOURCE_CHANGED
-    from aitm_core.store.backend import OperationResult
+    from aitm_core.store.memory_backend import MemoryBackend
 
     view, retro, pin, guards_read = terminal_writer
+    plan_bytes = b"accepted plan"
+    pin = pin.model_copy(
+        update={
+            "plan": pin.plan.model_copy(
+                update={"raw_digest": sha256(plan_bytes).hexdigest()}
+            )
+        }
+    )
+    view.raw = b""
+    journal = story_event_path(view.story)
+
+    def note(operation, actor):
+        return dumps(
+            {
+                "v": 1,
+                "id": f"{operation}:note",
+                "ts": "2026-12-09T12:00:00Z",
+                "type": "fixture.note.appended",
+                "story": view.story,
+                "actor": actor.model_dump(exclude_none=True),
+                "operation_id": operation,
+                "sequence": 1,
+                "prior_log_digest": sha256(b"").hexdigest(),
+                "data": {},
+            }
+        ).encode()
+
+    # Isolate the real writer and backend from lifecycle fixture setup while
+    # keeping the proposed journal append valid if authorization allows it.
+    monkeypatch.setattr(
+        signoff,
+        "_append",
+        lambda context, *_args, **_kwargs: EventAppend(
+            story=view.story, records=(note(context.operation, context.owner.actor),)
+        ),
+    )
     observations = Mock(
         side_effect=[
             None if condition == "absent initial" else pin,
@@ -373,6 +421,7 @@ def test_atomic_c42_checkpoint_reobservation_and_single_result(
     def mutate(_, operation, snapshot, *, ports):
         calls.append(operation)
         receipt = signoff.CloseReceipt.model_validate_json(operation.intent.payload)
+        receipt_path = signoff._close_path(view.story, operation.operation_id)
         assert receipt.recovery_work == (pin if pinned else None)
         if pinned:
             assert tuple(read.path for read in operation.change.read_set) == (
@@ -381,23 +430,94 @@ def test_atomic_c42_checkpoint_reobservation_and_single_result(
                 signoff._close_path(view.story, operation.operation_id),
                 pin.plan.path,
             )
-        allowed = ports.write_authorization(operation.owner, operation.change)
-        outcome = (
-            LocalOutcome.CONFLICT
-            if condition == "planning race"
-            else LocalOutcome.COMPLETED
-            if allowed.allowed
-            else LocalOutcome.REFUSED
+        decisions = []
+        race_path = ".aitm/unrelated"
+        race_reads = (ReadExpectation(path=race_path, digest=None),)
+
+        def authorize(owner, change):
+            if change != operation.change:
+                return WriteAuthorization(
+                    allowed=True, origin=AuthorityOrigin.REGISTERED
+                )
+            decision = ports.write_authorization(owner, change)
+            decisions.append(decision)
+            if condition == "planning race":
+                # A different allowed operation moves planning during the real backend's CAS.
+                race = operation.model_copy(
+                    update={
+                        "operation_id": "unrelated",
+                        "intent": FinalizationIntent(
+                            kind="metadata",
+                            version=1,
+                            related_preconditions=race_reads,
+                            payload=b"",
+                        ),
+                        "change": RelatedWriteSet(
+                            read_set=race_reads,
+                            writes=(BlobWrite(path=race_path, content=b"changed"),),
+                        ),
+                    }
+                )
+                assert (
+                    backend.transact(race, original).command.local
+                    == LocalOutcome.COMPLETED
+                )
+            return decision
+
+        files = {journal: view.raw, pin.plan.path: plan_bytes}
+        if condition == "read-set race":
+            files[journal] = note("other-note", operation.owner.actor) + b"\n"
+        backend = MemoryBackend(
+            files, ports=replace(ports, write_authorization=authorize)
         )
-        return OperationResult(
-            CommandResult(operation_id=operation.operation_id, local=outcome), snapshot
-        )
+        original = backend.snapshot()
+        backend_result = backend.transact(operation, original)
+        after = backend.snapshot()
+        retained = backend.read(after, (journal, retro.path, receipt_path))
+        if expected == "completed":
+            assert retained == {
+                journal: note(operation.operation_id, operation.owner.actor) + b"\n",
+                retro.path: retro.content,
+                receipt_path: receipt.content,
+            }
+            assert len(decisions) == 1 and decisions[0].allowed is True
+            return backend_result
+
+        assert retained == {
+            journal: files[journal],
+            retro.path: None,
+            receipt_path: None,
+        }
+        if condition == "planning race":
+            assert after != original
+            assert backend.read(after, (race_path,)) == {race_path: b"changed"}
+            assert len(decisions) == 1 and decisions[0].allowed is True
+        elif condition == "read-set race":
+            assert after == original
+            assert not decisions
+        else:
+            assert after == original
+            assert len(decisions) == 1 and decisions[0].allowed is False
+            assert backend_result.authorization == decisions[0]
+            assert backend_result.command.local == LocalOutcome.REFUSED
+            assert backend_result.reason == SOURCE_CHANGED
+        return backend_result
 
     monkeypatch.setattr(signoff, "mutate", mutate)
     result = signoff.signoff(view.authority, retro)
+    # Once the request proposes a checkpoint, a conflict must not reload and close
+    # without that checkpoint.
     assert len(calls) == 1
     assert result.command.local.value == expected
-    assert (SOURCE_CHANGED in result.command.evidence) == (expected == "conflict")
+    if condition in {"read-set race", "planning race"}:
+        reason = (
+            "read-set-changed" if condition == "read-set race" else "snapshot-changed"
+        )
+        assert result.reason == reason
+        assert result.command.evidence == (reason,)
+    elif expected == "conflict":
+        assert result.reason == SOURCE_CHANGED
+        assert SOURCE_CHANGED in result.command.evidence
 
 
 @pytest.mark.parametrize("fault", [None, "missing-checkpoint", "foreign-receipt"])
