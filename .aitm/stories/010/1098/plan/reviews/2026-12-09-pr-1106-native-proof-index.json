@@ -1,0 +1,269 @@
+{
+  "candidate": "64606728f56cfdca0a94301a2961dfa9350c3031",
+  "canonical_jit_publication": "51efc34d9cbc00471a3d63e85133b7de845c125d",
+  "local": {
+    "candidate": "64606728f56cfdca0a94301a2961dfa9350c3031",
+    "candidate_tree": "bee86fcf5a80e28a2e79cf9a121bb0855f5277a8",
+    "candidate_wheel": {
+      "build_qualifications": [
+        "locked",
+        "no-editable",
+        "no-cache",
+        "installed Core package source bytes compared to frozen Git checkout"
+      ],
+      "log": "wheel-64606728f.log"
+    },
+    "canonical_plan_blob": "efdb768d1f380e71618aae3e8aa586900bed73da",
+    "canonical_plan_publication": "51efc34d9cbc00471a3d63e85133b7de845c125d",
+    "harness_qualification": "Both installed command walks and their behavior assertions completed. The scratch summary writer raised NameError after those assertions. Its corrected collector used the unchanged exact wheel and original fixture trees and repeated actual CLI reopen and bind in cold processes, then verified raw journals, canonical close, current holder, clock bytes and timing fences. The logs preserve the early scratch writer error.",
+    "incumbent_installed_tests": {
+      "log": "incumbents-64606728f.log",
+      "passed": 2
+    },
+    "isolated_cas_race_checks": {
+      "modes": [
+        "retained-proof drift",
+        "private-image drift"
+      ],
+      "passed": 2,
+      "script": "test-final-authorizer-check.py",
+      "separate_from_tracked_unit_tests": true
+    },
+    "local_cases": {
+      "rerun": {
+        "application_planning_refs": {
+          "bound": "efc691fcac0907441093d4dadfefa07262aa2c9f",
+          "opened": "04e600bfbcdcb2e8b1e30b7837ecd92fd04f97f8",
+          "terminal": "de91dcbf119abcfe55552c0985da3afb65b5adcb"
+        },
+        "commands": "run-itn_jvmg/commands.jsonl",
+        "directory": "run-itn_jvmg",
+        "evidence": "run-itn_jvmg/verified-recovery-custody.json",
+        "evidence_holder_generation": 3,
+        "holder_identity": "evidence-holder-8b137b5941b6363211263f084aa9c6ef80cf65971d534838e0de98aa32729a5a",
+        "inclusive_negative_scope_codes": {
+          "bind-tampered-private-receipt": "recovery-original-private-receipt-mismatch",
+          "bind-wrong-authority": "recovery-authority-or-session-mismatch",
+          "reopen-drifted-work": "recovery-terminal-source-changed"
+        },
+        "raw_clock_sha256": {
+          "final": "329ed17127657b23c6e1e6b1e55f8455f033f257996877cf014dce161be0953f",
+          "original": "934e0b6c55ab1306f30132683a5997503c445f1f145253bb7b6ac200a8ea6405"
+        },
+        "replay": "run-itn_jvmg/replay-invariants.json"
+      },
+      "restore-stopped": {
+        "application_planning_refs": {
+          "bound": "1d7a0560d38c546df8e46c80ca9585c9e573a161",
+          "opened": "ebfa54ef2a03e06f56ead07e42a70a02c28f0859",
+          "terminal": "b4634f58421a6c4ed2ba3959379b161602da2969"
+        },
+        "commands": "run-tsrahr8c/commands.jsonl",
+        "directory": "run-tsrahr8c",
+        "evidence": "run-tsrahr8c/verified-recovery-custody.json",
+        "evidence_holder_generation": 3,
+        "holder_identity": "evidence-holder-3d2e3471df79b9b01874a4421fa6d9bce3e5edbfef7b5571ad5cc39b0a3336f0",
+        "inclusive_negative_scope_codes": {
+          "bind-tampered-private-receipt": "recovery-original-private-receipt-mismatch",
+          "bind-wrong-authority": "recovery-authority-or-session-mismatch",
+          "reopen-drifted-work": "recovery-terminal-source-changed"
+        },
+        "raw_clock_sha256": {
+          "final": "a65d9777327e7716c179329f52d20d6891ee8df339c23fcbd3da556ecda112fc",
+          "original": "a65d9777327e7716c179329f52d20d6891ee8df339c23fcbd3da556ecda112fc"
+        },
+        "replay": "run-tsrahr8c/replay-invariants.json"
+      }
+    },
+    "source_base": "68c4bf504d988e16f6f99f3aa3cd5e15356ef9f8",
+    "unit_tests": {
+      "coverage_floors_passed": 87,
+      "passed": 3754
+    }
+  },
+  "review_pr": 1106,
+  "shared_rerun": {
+    "case_id": "run-hvwy9nvh",
+    "consumed_journal_sha256": "b9c32f99d1dee90ccd7e30e003b98ca4fe2626696accc4f21f5140ec631d7df2",
+    "consumed_planning": "cdb2ae19cf15c88814aa9ad647fd8ff1b2c38d4a",
+    "earlier_journal_sha256": "a17820c8811a5e39d05b59ff033dfc8a67a13dee01b150f3e9bf8ba4ce479821",
+    "earlier_receipt_sha256": "7f9cd06db8314e5dd8303180eacacd0ccc71f4796a495bd6850dba41a861c476",
+    "evidence": [
+      {
+        "name": "rerun-race.log",
+        "sha256": "c507777dcd221ad4840332cabfc480a23b7b205d5e8d01fad24695cbbc4f3400"
+      },
+      {
+        "name": "custody-proof.json",
+        "sha256": "cbd7cc81ff46aedc9811781b2f78698edbc4c1ce218037c542572510d61458ae"
+      }
+    ],
+    "initial_planning": "a2fc822e2b5420e96619b10ead598a3b5bcaaf93",
+    "initial_terminal_clock": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:clock-stopped:1",
+    "loser_pending_stage_remaining": false,
+    "loser_retry": {
+      "evidence": [
+        "recovery-planning-authority-unavailable"
+      ],
+      "local": "unavailable",
+      "operation_id": "1622741c6a9a41debef493b0a66f1b18",
+      "publication": "not-applicable"
+    },
+    "mode": "rerun",
+    "new_clock": {
+      "actor": {
+        "harness": "aitm-cli",
+        "kind": "tool",
+        "session": "evidence-probe"
+      },
+      "data": {
+        "attempt": "c49-local-default",
+        "cause_event_id": "evidence-holder-119f36852813e903e5c7062a98a088fe93ef038c4e56205a3a4f4a41e363327e:holder:1",
+        "from": "terminal-closed",
+        "generation": 3,
+        "observed_at": "2026-12-09T13:45:55.583647Z",
+        "to": "active",
+        "used_millis": 0
+      },
+      "id": "evidence-holder-119f36852813e903e5c7062a98a088fe93ef038c4e56205a3a4f4a41e363327e:clock:1",
+      "operation_id": "evidence-holder-119f36852813e903e5c7062a98a088fe93ef038c4e56205a3a4f4a41e363327e",
+      "policy_digest": "e5432091a41877e1491fc0c780a8af25e80da7d9c886f3e087860a975ad72d99",
+      "prior_log_digest": "3d49f3f2929a7f6e02f89790385e13d9b51c70781052f76276438be70245134e",
+      "sequence": 59,
+      "story": 1,
+      "ts": "2026-12-09T13:45:55.583647+00:00",
+      "type": "core.attempt.clock.changed",
+      "v": 1
+    },
+    "new_generation": 3,
+    "new_holder": "evidence-holder-119f36852813e903e5c7062a98a088fe93ef038c4e56205a3a4f4a41e363327e:holder:1",
+    "old_generation": 2,
+    "one_reopen": "reopen-66dbd737652581ad5ff90ffbd6c5344815d3aa9468fa88b859378acf92939b57:authority:1",
+    "race_statuses": [
+      {
+        "local": "completed",
+        "operation_id": "evidence-holder-119f36852813e903e5c7062a98a088fe93ef038c4e56205a3a4f4a41e363327e",
+        "publication": "verified"
+      },
+      {
+        "local": "conflict",
+        "operation_id": "9db24602d6e845adad8ac2ce34ab1782",
+        "publication": "not-applicable"
+      }
+    ],
+    "reopened_journal_sha256": "d3857ed4fa18f8de2335c346e18913d4fb5c2fa17f42f5bbe976f78f25bd7c43",
+    "reopened_planning": "62a4c6524dc6bfc0c98fd8163520f0a997e31d13",
+    "source": {
+      "commit": "64606728f56cfdca0a94301a2961dfa9350c3031",
+      "entrypoint": "/tmp/aitm-487-delivery/1098-frozen/64606728f56cfdca0a94301a2961dfa9350c3031/wheel/bin/aitm",
+      "import_origin": "/private/tmp/aitm-487-delivery/1098-frozen/64606728f56cfdca0a94301a2961dfa9350c3031/wheel/lib/python3.13/site-packages/aitm_core/__init__.py",
+      "profile": "/private/tmp/aitm-487-delivery/recovery-terminal-native/recovery-review-close.toml",
+      "profile_sha256": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+      "tree": "bee86fcf5a80e28a2e79cf9a121bb0855f5277a8"
+    },
+    "winner_retry": {
+      "local": "completed",
+      "operation_id": "evidence-holder-119f36852813e903e5c7062a98a088fe93ef038c4e56205a3a4f4a41e363327e",
+      "publication": "verified"
+    }
+  },
+  "shared_stopped": {
+    "bind_retry": [
+      {
+        "local": "unavailable",
+        "operation_id": "evidence-holder-65458a72ee2c30d17783adc19f064be98a1fb7df33f99e57d16d9959a1104b92",
+        "publication": "pending"
+      },
+      {
+        "local": "unavailable",
+        "operation_id": "evidence-holder-65458a72ee2c30d17783adc19f064be98a1fb7df33f99e57d16d9959a1104b92",
+        "publication": "pending"
+      },
+      {
+        "local": "completed",
+        "operation_id": "evidence-holder-65458a72ee2c30d17783adc19f064be98a1fb7df33f99e57d16d9959a1104b92",
+        "publication": "verified"
+      },
+      {
+        "local": "completed",
+        "operation_id": "evidence-holder-65458a72ee2c30d17783adc19f064be98a1fb7df33f99e57d16d9959a1104b92",
+        "publication": "verified"
+      }
+    ],
+    "bind_transport": {
+      "one_successful_real_push_from": "f11e3a98f12cfd81e3f26e2ad6112f6b479b2447",
+      "one_successful_real_push_to": "34815bac57562701c0a9636ff30db89496bee6d2",
+      "publication_observation_masked": true,
+      "transport_log": {
+        "name": "bind-transport.jsonl",
+        "sha256": "963f0afbd28bd862635c13481e5b4c8d091a4a5d030878bd3d7eefd7cf6d3203"
+      }
+    },
+    "case_id": "run-cav1_g6s",
+    "consumed_journal_sha256": "2378b434f8b98e928f3091f26548a41ca43b82c062cfe19e5767be80b725a763",
+    "consumed_planning": "34815bac57562701c0a9636ff30db89496bee6d2",
+    "earlier_journal_sha256": "b17cba76534353d75e9853290b3ed1ba288755fef53857c93fe0de4399f8d127",
+    "earlier_receipt_sha256": "b43b1aefd38312f4355cc4e54927441894e7489f173f0d47e7dd4e34ffaff035",
+    "evidence": [
+      {
+        "name": "stopped-ack.log",
+        "sha256": "ad93c1b297ef0026d0eff97890c7f6e09bd0be6306ad5c4aa00f3d84cb2dfce3"
+      },
+      {
+        "name": "custody-proof.json",
+        "sha256": "2bb1e3679986887747cc337fcc721de869a00f8515d6691b26db0d5995d94289"
+      }
+    ],
+    "initial_planning": "322e9ea7b50e05e87c8fc3d359bb02bfe3dd54a8",
+    "initial_terminal_clock": "closeout-e2bdef0493ea252e83b4aabfda18c0c8327f1a5b8ccbe80379e4609516ce11a4:clock-stopped:1",
+    "mode": "restore-stopped",
+    "new_clock": null,
+    "new_generation": 3,
+    "new_holder": "evidence-holder-65458a72ee2c30d17783adc19f064be98a1fb7df33f99e57d16d9959a1104b92:holder:1",
+    "old_generation": 2,
+    "one_reopen": "reopen-70f8d4861ab8de41d368de4d8306d4e81c076c76e615d827b6b19d31ba8f1b15:authority:1",
+    "reopen_retry": [
+      {
+        "local": "completed",
+        "operation_id": "reopen-70f8d4861ab8de41d368de4d8306d4e81c076c76e615d827b6b19d31ba8f1b15",
+        "publication": "pending"
+      },
+      {
+        "local": "completed",
+        "operation_id": "reopen-70f8d4861ab8de41d368de4d8306d4e81c076c76e615d827b6b19d31ba8f1b15",
+        "publication": "pending"
+      },
+      {
+        "local": "completed",
+        "operation_id": "reopen-70f8d4861ab8de41d368de4d8306d4e81c076c76e615d827b6b19d31ba8f1b15",
+        "publication": "verified"
+      },
+      {
+        "local": "completed",
+        "operation_id": "reopen-70f8d4861ab8de41d368de4d8306d4e81c076c76e615d827b6b19d31ba8f1b15",
+        "publication": "verified"
+      }
+    ],
+    "reopen_transport": {
+      "one_successful_real_push_from": "322e9ea7b50e05e87c8fc3d359bb02bfe3dd54a8",
+      "one_successful_real_push_to": "f11e3a98f12cfd81e3f26e2ad6112f6b479b2447",
+      "publication_observation_masked": true,
+      "transport_log": {
+        "name": "reopen-transport.jsonl",
+        "sha256": "29fc2aef802f9a3983c174b7f2fd14660875e4d00882b8c263e6e81f7b0beebb"
+      }
+    },
+    "reopened_journal_sha256": "a20758fd8b4beb0ac8e364691a1154f8e9e0bab371b5a1279a11d9cabf35661f",
+    "reopened_planning": "f11e3a98f12cfd81e3f26e2ad6112f6b479b2447",
+    "source": {
+      "commit": "64606728f56cfdca0a94301a2961dfa9350c3031",
+      "entrypoint": "/tmp/aitm-487-delivery/1098-frozen/64606728f56cfdca0a94301a2961dfa9350c3031/wheel/bin/aitm",
+      "import_origin": "/private/tmp/aitm-487-delivery/1098-frozen/64606728f56cfdca0a94301a2961dfa9350c3031/wheel/lib/python3.13/site-packages/aitm_core/__init__.py",
+      "profile": "/private/tmp/aitm-487-delivery/recovery-terminal-native/recovery-review-close.toml",
+      "profile_sha256": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+      "tree": "bee86fcf5a80e28a2e79cf9a121bb0855f5277a8"
+    }
+  },
+  "tracked_plan_blob": "efdb768d1f380e71618aae3e8aa586900bed73da",
+  "tree": "bee86fcf5a80e28a2e79cf9a121bb0855f5277a8"
+}
