@@ -1,0 +1,47 @@
+{
+  "origin_commit": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+  "license": "MIT",
+  "rules_sha256": "f1f10ccd64b7d2a00ace0050d2fe97b7f52cfc5e4a24da8e0d617b92b1ea5bfa",
+  "files": [
+    {
+      "source_path": ".aitm/stories/000/1/story.md",
+      "source_blob": "3c3db3680ec30d10070ad710cc78ec3d1d0a9f5f",
+      "source_sha256": "b5a6c85e6b922aabcaf62a6c769225d8ea8400dc9e6b709006c0c1c62525a4b9",
+      "fixture_sha256": "9cd68d80197a82c317160a49201ed5a7843d0904371040874ac143bf6ba67f18"
+    },
+    {
+      "source_path": ".aitm/stories/000/1/events.jsonl",
+      "source_blob": "b76486ce48aaf5d8eb499d7109ef979f780a33f0",
+      "source_sha256": "c2de777c94327a6a14e65a77eabe0984bdc6fcaa4f65695928902e5972f4ade1",
+      "fixture_sha256": "a998e5b38a90a06fdaff0405b9b8ae7b62f0394eb4bedbc2c2d2e83046eb5e5a"
+    },
+    {
+      "source_path": ".aitm/stories/000/2/story.md",
+      "source_blob": "e42f9f4cb5a21390a3808420a94686a0a1750e84",
+      "source_sha256": "f4a22412dd51e0a3eef21165ed8288c5b054f38f96f3dd8e7ea85368f7a116aa",
+      "fixture_sha256": "1cb9470380cb4b7fe0af7f4b18d8240716b1121c375e1525816fcbaf675f46bb"
+    },
+    {
+      "source_path": ".aitm/stories/000/2/events.jsonl",
+      "source_blob": "7c3755f260e90a3dac0d4b4e9f02a0e5244631cb",
+      "source_sha256": "938325dfe206ab40cd4ffb47dc43eec4dc9e1dc95fbb8c0efb97bf058be971d3",
+      "fixture_sha256": "59755786b7be2b5e9c3d497c251ea36b4ef005cea4e9a0887ead82bdb34f2595"
+    },
+    {
+      "source_path": ".aitm/stories/000/53/story.md",
+      "source_blob": "7c3d7e2f43effc87c3e1d99e5ea7f0843bf8468f",
+      "source_sha256": "66d32c635a04bed17108713e7ef93958866b8700bcac7488594c64f51ba08258",
+      "fixture_sha256": "4d9303c32a8bc4553406c32e7214c20b46b37901b9799dc07891f16d4b97e75a"
+    },
+    {
+      "source_path": ".aitm/stories/000/53/events.jsonl",
+      "source_blob": "cdd79082b571a5afeb22890be34f95a5099f7f4a",
+      "source_sha256": "a034e632a6ff2a01424d1a1dd56f81e321a60cba4ff61a219c9d14704796607f",
+      "fixture_sha256": "e21f3b0be0cc72e633057e2d7c4f26cfb61d96189d0bf93626da2ee7564c0513"
+    }
+  ],
+  "source_schemas": [
+    "aitm.story/v0",
+    "event-envelope:v=0"
+  ]
+}
