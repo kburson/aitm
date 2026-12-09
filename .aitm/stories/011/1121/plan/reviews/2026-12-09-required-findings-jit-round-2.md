@@ -1,0 +1,5 @@
+FAIL
+
+1. The modern historical match accepts an intake without the required-finding gate. The plan rebuilds a canonical request and then authenticates it when the retained digest, the one verdict append, and the postimage match. Capsule path/digest reads do not capture a later journal row that resolves or reopens a finding, so that digest can still match when the intake prefix has an unresolved required finding. The legacy branch requires the retained capsules and finding resolutions to qualify, and the tests require refusing an unresolved prior finding. The modern rule, as written, does not.
+
+2. Fresh capsule reads are not pinned to the fenced journal. The behavior section says to read the original capsules from the pinned planning tree and add those exact path/digest pairs to the intake preconditions. That is a single-tree pin. The same section keeps the snapshot/journal fence, and the tests require a multi-capsule journal, a reopened finding, and historical prefixes. The plan never states that a fresh intake reads the typed source-review capsules selected from that fenced story journal, with the planning tree used only to measure the candidate proof.
