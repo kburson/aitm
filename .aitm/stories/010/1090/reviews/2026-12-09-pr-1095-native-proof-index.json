@@ -1,0 +1,98 @@
+{
+  "cases": {
+    "direct": {
+      "activation_event": "f2f5fb6c1b544abcb9c887ce288e9924:activated:1",
+      "candidate_commit": "c1b01e473a33a2552efc128d09f4c46f31fac5c4",
+      "causal_clock_event": "f2f5fb6c1b544abcb9c887ce288e9924:clock:1",
+      "digests": {
+        "/tmp/aitm-487-delivery/1090-implementation/8502fb00c-direct.log": "3b60b2112c14b5bf9d05607caa1afb84156fc0256363369a613147073a52f04c",
+        "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2/cold-readback.json": "3b47fceb17111c0fdbbd8fabc740474f3504ca471c2b3498b20e0853f0e30399",
+        "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2/commands.jsonl": "11a8dcd0cc44b39a688a8587ac453679f45906ad09872ae40e8513d417e418e8",
+        "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2/final.events.jsonl": "b486fcdcc509ed5ac3a7f87d6b03dd57687c323f4574bc01ba5a5c4404010733",
+        "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2/managed-retention.json": "93b5a441f4a8b08690cdc6ed779236688cd3e82a013faa1bb4c199d53a6ec2d9",
+        "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2/source.json": "e8a29e01a29d870fef3354a5bd69cf4e93087177d1a5203a63637bd7bb6fa35e",
+        "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2/verified-local-review.json": "7264154543c5aca3063e822d07daf05539b0209df73f236f3860fce37cc18cc9"
+      },
+      "effective_event": "be551142c130468885420cdc00325f93:effective:1",
+      "execution": "a1fd071612c1708a37e4aef0fa14a2fbc1f00fe4dd3f83d4211e270c87f07691",
+      "fixture": "Develop \u2192 Review, early intake",
+      "planning_at_review_stop": "a1466a3564ad00a7ea834d48f32f43b4d832f604",
+      "retained_candidate_guard_slots": [
+        "onExit",
+        "onEnter"
+      ],
+      "run_directory": "/tmp/aitm-487-delivery/1090-implementation/run-thxw8eq2",
+      "source": {
+        "commit": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+        "entrypoint": "/tmp/aitm-487-delivery/1090-wheel-8502fb00c4af5f23207ec7f341d458917b8a139f/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1090-wheel-8502fb00c4af5f23207ec7f341d458917b8a139f/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/c49-nominal-native/local-configured.toml",
+        "profile_sha256": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+        "tree": "5adc85cc68051677b53dcd6fbcc407c8ff3f3db0"
+      }
+    },
+    "late-intake": {
+      "activation_event": "7a7f1ab3abc64bfaa9a80a85d2328d93:activated:1",
+      "candidate_commit": "93ae8d32b152e5c5d3444abeb09246552bcc4159",
+      "causal_clock_event": "7a7f1ab3abc64bfaa9a80a85d2328d93:clock:1",
+      "digests": {
+        "/tmp/aitm-487-delivery/1090-implementation/8502fb00c-late-intake.log": "560ffa7c90fa1fb16ff9afaff5b6b292804b1449cb307d27d004cdbebe41f094",
+        "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz/cold-readback.json": "c41e960aeb3262cbf893a8bd2620af4e40e4f3c4d00b425db42045bc0b58ef8f",
+        "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz/commands.jsonl": "39352d6010534f83e3194770c5c518e1f457681727aaa8ea3e8fb19abe064eb0",
+        "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz/final.events.jsonl": "e10740de4d91a65683d1f897d083af8bba322664478429bbc3c2c122e099fc2d",
+        "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz/managed-retention.json": "5d86b28cffbeea60caf04eddef593f5e34e6e9df65a03ec22be2e7f115bed3cc",
+        "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz/source.json": "e8a29e01a29d870fef3354a5bd69cf4e93087177d1a5203a63637bd7bb6fa35e",
+        "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz/verified-local-review.json": "c5588019f305bb1694fc47e922600eda9a842d0464a4acd33abac736016516b0"
+      },
+      "effective_event": "080c9a9dffdd4b1c942215b54946de03:effective:1",
+      "execution": "ed4ca0378b12c641a42f072bb5c82bc3c8083508b4eb7999efca2fcb4184048a",
+      "fixture": "Develop \u2192 Review, pass submitted after entry",
+      "planning_at_review_stop": "d28fa80bd33a28089d0a6cc16cc0521e1be7c4df",
+      "retained_candidate_guard_slots": [
+        "onExit",
+        "onEnter"
+      ],
+      "run_directory": "/tmp/aitm-487-delivery/1090-implementation/run-32izqiiz",
+      "source": {
+        "commit": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+        "entrypoint": "/tmp/aitm-487-delivery/1090-wheel-8502fb00c4af5f23207ec7f341d458917b8a139f/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1090-wheel-8502fb00c4af5f23207ec7f341d458917b8a139f/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/c49-nominal-native/local-configured.toml",
+        "profile_sha256": "fa53cb4a2aa5d3053aae04edbf7ffde2610dad65ab59432b34e6dab6c52a1168",
+        "tree": "5adc85cc68051677b53dcd6fbcc407c8ff3f3db0"
+      }
+    },
+    "test": {
+      "activation_event": "ff0d23afed024e71a00413a87fc15f18:activated:1",
+      "candidate_commit": "ef8d4e1708504afdb0387df8298b06264f3b9ca7",
+      "causal_clock_event": "ff0d23afed024e71a00413a87fc15f18:clock:1",
+      "digests": {
+        "/tmp/aitm-487-delivery/1090-implementation/8502fb00c-test.log": "36d2692aca0bb8f2aca3d35ce0f7998c64313c8ff0486c11dd49dae570128835",
+        "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq/cold-readback.json": "96c14a4dcd6ad4202f9a3e58aef38a9b11f9f2ec719fc6c4d7c83bebc221fe8a",
+        "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq/commands.jsonl": "cc36c8a7dab9110bb346e436d9040416c9ef98ada7894dd8e5180d5ae89589bd",
+        "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq/final.events.jsonl": "15a8d0a2e58bfc9a5a7e3f91b86f8a5ccc5016766791ee533248d88dccfefbf7",
+        "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq/managed-retention.json": "f15c58b6b569f810a8f50ab92351a0682b65baca924a615c46d8d8bb11ee8bc4",
+        "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq/source.json": "e46757a676bfa3e95ea2ea5c6f74cc82ceddaabf8cb7a1546cd984e0547ff871",
+        "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq/verified-local-review.json": "825e5b2d2f93f2dd9fe02d85b18229e362c0b28eec7ea5a5ba4653a2f7900b68"
+      },
+      "effective_event": "4771b6a61f664da8845b5f99390caa73:effective:1",
+      "execution": "858934d37a811f2fdd3176e42061268d59e8412a5cbb374cf470084c94ce9ceb",
+      "fixture": "Develop \u2192 Test \u2192 Review, early intake in Test",
+      "planning_at_review_stop": "aee977860c16add7f17cecd94574b39802390e15",
+      "retained_candidate_guard_slots": [
+        "onEnter"
+      ],
+      "run_directory": "/tmp/aitm-487-delivery/1090-implementation/run-2dj9lnyq",
+      "source": {
+        "commit": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+        "entrypoint": "/tmp/aitm-487-delivery/1090-wheel-8502fb00c4af5f23207ec7f341d458917b8a139f/bin/aitm",
+        "import_origin": "/private/tmp/aitm-487-delivery/1090-wheel-8502fb00c4af5f23207ec7f341d458917b8a139f/lib/python3.13/site-packages/aitm_core/__init__.py",
+        "profile": "/private/tmp/aitm-487-delivery/1090-implementation/test-configured.toml",
+        "profile_sha256": "278d36bb9684068a28cd933457693948417e14c0d22aaa5aaf3322d5bb9cf0fd",
+        "tree": "5adc85cc68051677b53dcd6fbcc407c8ff3f3db0"
+      }
+    }
+  },
+  "source": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+  "tree": "5adc85cc68051677b53dcd6fbcc407c8ff3f3db0"
+}
