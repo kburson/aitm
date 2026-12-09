@@ -50,6 +50,7 @@ from aitm_core.services import (
     backend,
     mutate,
     preflight_policy,
+    preflight_policy_observation,
 )
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.deliverable_binding import observe_deliverable_source
@@ -62,6 +63,11 @@ from aitm_core.verification.capture import (
     CaptureUnavailable,
     _source,
     manifest_applicable,
+)
+from aitm_core.verification.local_candidate import (
+    LocalCandidateBasis,
+    local_candidate_slot,
+    qualify_local_guard,
 )
 from aitm_core.verification.receipts import read_retained_capture
 
@@ -120,6 +126,7 @@ def _run(route, args, identity, ports):
         and local_pickup_installation(installation)
     )
     pickup_observations = {}
+    review_observations = {}
     latest_views = staged.views
 
     def latest(*, preparation=False):
@@ -257,6 +264,27 @@ def _run(route, args, identity, ports):
             return True
 
     def apply(operation, expected):
+        review_proofs = ()
+        if review_observations:
+            review_proofs = tuple(
+                (guard, *review_observations[guard.slot])
+                for guard in operation.guards
+                if guard.ok
+                and guard.guard == HOSTED_DELIVERY.candidate_guard
+                and guard.slot in review_observations
+            )
+
+        def local_review_current():
+            return all(
+                call.snapshot == expected
+                and guard.read_set_digest == operation.change.read_set_digest
+                and set(proof.reads).issubset(operation.change.read_set)
+                and current_binding() == observed_binding
+                and qualify_local_guard(installation, observed_binding, checked, call)
+                == proof
+                for guard, call, observed_binding, checked, proof in review_proofs
+            )
+
         local_proofs = ()
         if pickup_observations:
             local_proofs = tuple(
@@ -274,6 +302,10 @@ def _run(route, args, identity, ports):
         )
         with workspace.lock():
             current = lease if local_proofs else current_binding()
+            if not local_review_current():
+                raise BindingConflict(
+                    "The exact local Review proof changed before mutation."
+                )
             if pinned is not None:
                 if (
                     pinned.policy != policy
@@ -351,7 +383,11 @@ def _run(route, args, identity, ports):
                         )
 
             def authorize(candidate, change):
-                allowed = candidate == owner and change == operation.change
+                allowed = (
+                    candidate == owner
+                    and change == operation.change
+                    and local_review_current()
+                )
                 if allowed and local_pin is not None:
                     for guard, call, observed_lease, proof in local_proofs:
                         if (
@@ -447,6 +483,15 @@ def _run(route, args, identity, ports):
     )
 
     def guard(call):
+        if local_candidate_slot(installation, policy, profile, call):
+            checked = preflight_policy_observation(installation, latest_views)
+            with workspace.lock():
+                current = current_binding()
+                local = qualify_local_guard(installation, current, checked, call)
+            if isinstance(local, LocalCandidateBasis):
+                review_observations[call.phase] = (call, current, checked, local)
+                return local.guard(call.phase)
+            return local
         if deliverable_route and call.identifier == SPIKE_REGISTRATION:
             return evaluate_registration_guard(
                 call,

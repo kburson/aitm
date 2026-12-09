@@ -24,7 +24,10 @@ from aitm_core.models.attempts import (
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventActor
-from aitm_core.models.evidence import DeliverableCheckEffective
+from aitm_core.models.evidence import (
+    DeliverableCheckEffective,
+    LocalVerificationEffective,
+)
 from aitm_core.models.operations import (
     AuthorityOrigin,
     FinalizationIntent,
@@ -349,6 +352,77 @@ class AdmissionService:
                     )
             return command
 
+    def _record_local_effective(
+        self, admission: Admission, observed: ExecutionRecorded
+    ):
+        from aitm_core.verification.local_candidate import (
+            LOCAL_EFFECTIVE,
+            observe_local_execution,
+            qualify_local_candidate,
+        )
+
+        request = admission.request
+        with self.workspace.lock():
+            view = self._view(request)
+            state = view.graph.states[request.story]
+            if (
+                self._history(view, request)[-1:] != (observed,)
+                or self._receipt(view, request, observed) != admission
+                or observed.admission_commit != admission.admission_commit
+            ):
+                raise BindingConflict("The local run's observed admission changed.")
+            from aitm_core.reducers.evidence import EvidenceState
+
+            evidence = state.domains.get("evidence")
+            if isinstance(evidence, EvidenceState) and any(
+                row.payload.execution_id == request.execution_id
+                for row in evidence.facts.get(LOCAL_EFFECTIVE, ())
+            ):
+                raise BindingConflict("Local verification is already recorded.")
+
+            def observe():
+                check_candidate(self, request, view)
+                return observe_local_execution(
+                    self.installation,
+                    binding=self._binding(request),
+                    checked=view.checked,
+                    snapshot=view.snapshot,
+                    state=state,
+                    execution=observed,
+                )
+
+            pinned = observe()
+            marker = LocalVerificationEffective.model_validate(pinned[0].model_dump())
+
+            def confirm():
+                if observe() != pinned:
+                    raise BindingConflict("The exact local verification proof changed.")
+
+            operation = self._build(view, request, LOCAL_EFFECTIVE, marker)
+            command = self._commit(view, operation, confirm=confirm).command
+            if self._published(command):
+                retained = self._view(request)
+                raw = retained.graph.logs[story_event_path(request.story)]
+                if raw is None:
+                    raise AuthorityUnavailable(
+                        "The effective local proof is absent from readback."
+                    )
+                current = qualify_local_candidate(
+                    self.installation,
+                    binding=self._binding(request),
+                    checked=retained.checked,
+                    snapshot=retained.snapshot,
+                    raw=raw,
+                )
+                if (
+                    current.admission != pinned[0]
+                    or current.effect.marker.operation_id != operation.operation_id
+                ):
+                    raise AuthorityUnavailable(
+                        "The effective local proof is absent from readback."
+                    )
+            return command
+
     def _history(self, view: _View, request: ExecutionRequest):
         history = view.attempt.executions.get(request.execution_id, ())
         if history:
@@ -407,6 +481,8 @@ class AdmissionService:
                 *(
                     (EFFECTIVE_EVENT, fact, "effective")
                     if isinstance(fact, DeliverableCheckEffective)
+                    else (kind, fact, "effective")
+                    if isinstance(fact, LocalVerificationEffective)
                     else ("core.execution.recorded", fact, fact.phase)
                     for fact in facts
                 ),

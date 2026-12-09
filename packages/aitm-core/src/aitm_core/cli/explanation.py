@@ -36,6 +36,11 @@ from aitm_core.store.fetch import Freshness, RefreshedViews
 from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError
 from aitm_core.store.workspace import BindingConflict, Workspace
+from aitm_core.verification.local_candidate import (
+    LocalCandidateBasis,
+    local_candidate_slot,
+    qualify_local_guard,
+)
 
 
 def _command(story: int, details: TransitionExplanation, binding: Binding | None):
@@ -179,6 +184,14 @@ def explain_installed(
             ).guard(call)
 
     def guard(call):
+        if local_candidate_slot(installation, selected, profile, call):
+            with workspace.lock():
+                local = qualify_local_guard(installation, binding, checked, call)
+            return (
+                local.guard(call.phase)
+                if isinstance(local, LocalCandidateBasis)
+                else local
+            )
         if call.identifier == SPIKE_REGISTRATION:
             return evaluate_registration_guard(
                 call,

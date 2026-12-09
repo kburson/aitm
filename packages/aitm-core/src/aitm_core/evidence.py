@@ -35,6 +35,7 @@ from aitm_core.rules.trips import expansion_child
 from aitm_core.store.backend import OperationResult
 from aitm_core.store.objects import GitCommandError
 from aitm_core.verification.guards import latest_managed_pre_push
+from aitm_core.verification.local_candidate import read_local_effectiveness
 
 
 class EvidenceRequirement(StrEnum):
@@ -140,6 +141,38 @@ def inspect_close_evidence(view) -> CloseEvidence:
     candidate = ExecutionCandidate(
         source=review.source, capture_manifest=review.activation_capture
     )
+    local = predecessor.payload.local_candidate_admission
+    if local is not None or review.local_candidate_admission is not None:
+        if (
+            local is None
+            or local != review.local_candidate_admission
+            or predecessor.payload.slot != "onEnter"
+            or (local.attempt, local.generation, local.candidate, local.execution_id)
+            != (key, active.generation, candidate, latest.execution_id)
+            or not isinstance(source.source, CodeReviewSource)
+            or (
+                source.source.repository,
+                source.source.scope,
+                source.source.base,
+                source.source.input_manifest,
+            )
+            != (
+                local.repository,
+                local.target,
+                local.target_base.commit,
+                candidate.capture_manifest,
+            )
+            or read_local_effectiveness(
+                view.authority.workspace.installation,
+                snapshot=view.snapshot,
+                state=view.state,
+                admitted=local,
+                before_sequence=predecessor.envelope.sequence,
+            )
+            is None
+        ):
+            return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
+        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
     if not isinstance(
         source.source, CodeReviewSource
     ) or not candidate_admission_matches(

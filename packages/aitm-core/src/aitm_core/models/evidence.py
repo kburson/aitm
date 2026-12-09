@@ -74,6 +74,41 @@ class CandidateAdmissionEvidence(EvidenceFact):
     hosted_tested: SourceSnapshot
 
 
+class LocalCandidateAdmissionEvidence(EvidenceFact):
+    attempt: Text
+    generation: Positive
+    binding: Text
+    repository: Text
+    target: Annotated[str, Field(pattern=r"^refs/heads/[^\s]+$")]
+    target_base: SourceSnapshot
+    branch: Annotated[str, Field(pattern=r"^refs/heads/[^\s]+$")]
+    authority_store: Text
+    authority_ref: Text
+    policy_digest: Digest
+    workflow_digest: Digest
+    policy_snapshot: SourceSnapshot
+    candidate: ExecutionCandidate
+    execution_id: Digest
+    admission_commit: ObjectId
+    execution_proof: Text
+
+    @model_validator(mode="after")
+    def require_exact_local_inputs(self) -> Self:
+        if (
+            self.candidate.capture_manifest is None
+            or self.target == self.branch
+            or self.authority_ref in {self.target, self.branch}
+        ):
+            raise ValueError(
+                "Local verification requires distinct literal refs and an exact capture."
+            )
+        return self
+
+
+class LocalVerificationEffective(LocalCandidateAdmissionEvidence):
+    """One authenticated post-dispatch execution becomes eligible for local review."""
+
+
 class GuardEvaluated(EvidenceFact):
     operation: Text
     read_set_digest: Digest
@@ -92,12 +127,30 @@ class GuardEvaluated(EvidenceFact):
     candidate_admission: CandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    local_candidate_admission: LocalCandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     deliverable: DeliverableReviewQualification | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
     @model_validator(mode="after")
     def exact_deliverable(self) -> Self:
+        local = self.local_candidate_admission
+        if local is not None and (
+            self.candidate_admission is not None
+            or self.deliverable is not None
+            or self.guard != "core.dev.review-candidate-current"
+            or self.slot != "onEnter"
+            or self.workflow.state_id != "review"
+            or not self.ok
+            or self.policy_digest != local.policy_digest
+            or self.workflow.revision != local.workflow_digest
+            or self.source_commits is None
+            or self.source_commits.baseline != local.target_base
+            or self.source_commits.candidate != local.candidate.source
+        ):
+            raise ValueError("The local Review-entry guard has incompatible proof.")
         if self.deliverable is not None and (
             self.guard != "core.dev.review-candidate-current"
             or not self.ok
@@ -387,6 +440,9 @@ class ReviewActivated(ReviewSubject):
     candidate_admission: CandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    local_candidate_admission: LocalCandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     activation_capture: Digest | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -402,6 +458,27 @@ class ReviewActivated(ReviewSubject):
 
     @model_validator(mode="after")
     def exact_deliverable_guard(self) -> Self:
+        local = self.local_candidate_admission
+        if local is not None and (
+            self.candidate_admission is not None
+            or self.deliverable is not None
+            or self.reviewed_generation is not None
+            or (
+                self.attempt,
+                self.generation,
+                self.source,
+                self.activation_capture,
+                self.policy_digest,
+            )
+            != (
+                local.attempt,
+                local.generation,
+                local.candidate.source,
+                local.candidate.capture_manifest,
+                local.policy_digest,
+            )
+        ):
+            raise ValueError("The local Review activation has incompatible proof.")
         if self.deliverable is None:
             if self.deliverable_guard_event_id is not None:
                 raise ValueError("A deliverable guard requires deliverable proof.")

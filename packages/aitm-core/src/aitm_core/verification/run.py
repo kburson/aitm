@@ -39,6 +39,7 @@ from aitm_core.verification.deliverable_receipts import (
     read_observed_deliverable_receipt,
 )
 from aitm_core.verification.lanes import LaunchResources, select_lane
+from aitm_core.verification.local_candidate import local_code
 from aitm_core.verification.process import (
     NativeVerificationProcess,
     ProcessCleanupUnconfirmed,
@@ -464,9 +465,22 @@ def _run(
             command = verification_command(
                 executed, receipt_path if receipt_path.is_file() else None
             )
-            if subject is None or not executed.effective or executed.observed is None:
+            if not executed.effective or executed.observed is None:
                 return DeliverableVerificationResult(command)
             observed = executed.observed
+            if subject is None:
+                if (
+                    installation.code_remote is None
+                    and installation.code_remote_ref is None
+                    and policy.config.providers.githost == "none"
+                ):
+                    retained = service._view(request)
+                    life = retained.graph.stories[story]
+                    if local_code(installation, policy, life.kind):
+                        durable = service._record_local_effective(admission, observed)
+                        if not service._published(durable):
+                            return DeliverableVerificationResult(durable)
+                return DeliverableVerificationResult(command)
 
             def authenticate_receipt():
                 return (
