@@ -69,7 +69,7 @@ _ACTION = "core.verify.local-pre-push"
 class LocalCandidateHold(ValueError):
     def __init__(self, status: GuardStatus, code: str, reason: str):
         super().__init__(reason)
-        self.decision = GuardDecision(status, code, reason)
+        self.guard_decision = GuardDecision(status, code, reason)
 
 
 @dataclass(frozen=True, slots=True)
@@ -695,4 +695,4 @@ def qualify_local_guard(
             raw=raw,
         )
     except LocalCandidateHold as hold:
-        return hold.decision
+        return hold.guard_decision
