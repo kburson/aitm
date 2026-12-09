@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 55
 title: "[Core C48] Atomic migration apply and accepted-snapshot binding"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1077"
 issue: "https://github.com/kburson/aitm/issues/55"
 parent: 486
 children: []
 blocking: [56, 65, 228, 510]
 blocked-by: [17, 18, 22, 35, 54]
 created: "2026-11-09T08:03:20Z"
-updated: "2026-12-09T01:42:14Z"
+updated: "2026-12-09T01:46:56Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
