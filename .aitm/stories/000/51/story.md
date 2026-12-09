@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 51
 title: "[Core C44] Estimate lineage, usage and learning outcomes"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1081"
 issue: "https://github.com/kburson/aitm/issues/51"
 parent: 487
 children: []
 blocking: [65, 66, 230, 520, 523]
 blocked-by: [15, 28, 36, 49]
 created: "2026-11-09T08:03:03Z"
-updated: "2026-12-09T03:29:58Z"
+updated: "2026-12-09T03:34:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
