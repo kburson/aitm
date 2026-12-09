@@ -1,0 +1,50 @@
+{
+  "issue": 486,
+  "project": 24,
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN",
+    "stateReason": ""
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "47fc9ee4",
+          "name": "Dev"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN",
+    "stateReason": ""
+  },
+  "mutation": {
+    "request_at": "2026-12-09T00:01:30Z",
+    "response_at": "2026-12-09T00:01:31Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-09T00:01:32Z"
+  },
+  "trunk": "f414ab0c161264f94d5d5b42c3f935895b6c3019",
+  "planning": "fdc7d6e74b5097dd66b78a9148fa7816a6759be2",
+  "reservation": {
+    "baseRefName": "trunk",
+    "baseRefOid": "f414ab0c161264f94d5d5b42c3f935895b6c3019",
+    "headRefName": "codex/core-486-integration",
+    "headRefOid": "21244eca3a87e826f4281e608b4250bc6d811bc0",
+    "isDraft": true,
+    "number": 1073,
+    "state": "OPEN",
+    "url": "https://github.com/kburson/aitm/pull/1073"
+  },
+  "tree": "04426bf907ad67e735602698e8dea34ba1913b35"
+}
