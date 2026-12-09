@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1102
 title: "[Core Recovery] Accept an authored Plan on a provisional attempt"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/1102"
 parent: 487
 children: []
 blocking: [67, 1103]
 blocked-by: [65]
 created: "2026-12-09T12:18:26Z"
-updated: "2026-12-09T19:08:17Z"
+updated: "2026-12-09T19:22:44Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-provisional-plan.md", "plan/2026-12-08-recovery-provisional-plan-jit.json", "plan/reviews/2026-12-08-recovery-provisional-plan-jit.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-provisional-plan.md", "plan/2026-12-08-recovery-provisional-plan-jit.json", "plan/reviews/2026-12-08-recovery-provisional-plan-jit.md", "plan/reviews/2026-12-09-pr-1112-local-verification.md", "plan/reviews/2026-12-09-pr-1112-native-proof-index.json"], "attachments": []}
 expansions: []
 trips: []
 ---
