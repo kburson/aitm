@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 52
 title: "[Core C45] Spike deliverable binding and validation walk"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1093"
 issue: "https://github.com/kburson/aitm/issues/52"
 parent: 487
 children: []
 blocking: [57, 65, 1089]
 blocked-by: [21, 30, 38, 42, 45, 46, 49, 1082, 1083, 1084, 1085]
 created: "2026-11-09T08:03:07Z"
-updated: "2026-12-09T08:07:42Z"
+updated: "2026-12-09T08:13:03Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
