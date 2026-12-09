@@ -1,0 +1,747 @@
+{
+  "candidate": "8e584b5aaad89f769b7866a52f229a4139109cfc",
+  "base": "8b424a8c4bc38bcc4ec30795b1bece8491dde8b1",
+  "head": "8e584b5aaad89f769b7866a52f229a4139109cfc",
+  "tree": "24e551bb3cd714131f4dc62fe7f1a771f337b9ff",
+  "canonical_jit_publication": "5a467177f0a5d4fad817808fe00ad666f5b8abbb",
+  "tracked_plan_blob": "b9fb3f11648bd2a8f0d19c03512595e474781469",
+  "local": {
+    "default": {
+      "profile": "default",
+      "policy_digest": "e2fca9362c66ed6627745ed9b7c22d051f6fbe760aa7176f2694dff6c4f2ab99",
+      "publication": "not-applicable",
+      "route": [
+        [
+          "backlog",
+          "design"
+        ],
+        [
+          "design",
+          "refine"
+        ],
+        [
+          "refine",
+          "ready-for-plan"
+        ],
+        [
+          "ready-for-plan",
+          "plan"
+        ],
+        [
+          "plan",
+          "dev"
+        ],
+        [
+          "dev",
+          "review"
+        ],
+        [
+          "review",
+          "done"
+        ]
+      ],
+      "application_planning": {
+        "commit": "739963aeda5d13c6e337b88b1e9f18d39210bda8",
+        "tree": "048d1e36a10e896d5cb7cd8e66acc9a1e6e264f7"
+      },
+      "work": {
+        "commit": "b361252d08f4058350e5748982151e92735a38e0",
+        "tree": "6e406e4ed2a974bc9872728c2629e070f43d7387"
+      },
+      "verification": {
+        "result": "passed",
+        "capture_manifest": "e86e1e2dd0d58465442d3c2e8cfee4e3b702fc7862b94cc65ed8f57ed176bf6d",
+        "proven_assurance": "captured-export"
+      },
+      "delivery": {
+        "target": "refs/heads/trunk",
+        "parents": [
+          "a9456eaac066a92ff7c61b34ae2dab888a7e7686",
+          "b361252d08f4058350e5748982151e92735a38e0"
+        ],
+        "result": {
+          "commit": "4f6b481158d9d2baeda088436a4be958c15ab528",
+          "tree": "6e406e4ed2a974bc9872728c2629e070f43d7387"
+        }
+      },
+      "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+      "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+      "explain": [
+        {
+          "workflow": "delivery",
+          "workflow_revision": "f059461127782eb692359dc1dbf0494e99d88704e3ca74cf6af84ed11eca5cb3",
+          "policy_revision": "c3b98ba3f90942e915db718e2c5c9cc413d31f1d",
+          "policy_digest": "58daf794bfbb8242ae42a538d1ccfb5061259126884a342ff13a91f1984b7875",
+          "mode": "enforce",
+          "source": "backlog",
+          "target": "design",
+          "operation": null,
+          "outcome": "unavailable",
+          "reason": "action unavailable: core.directive.author-design",
+          "guards": [
+            {
+              "guard": "core.story.description-complete",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "description",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "design",
+            "--binding",
+            "4fe0225c466f75f333748427e40700c002ab255da8283bae48ed6234cb9d1360",
+            "--generation",
+            "1",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "67744f428a00f2f4483fc4fc3e3a33a6926137a0ca84ffde7dff882a4ea34dfa",
+          "policy_revision": "a9456eaac066a92ff7c61b34ae2dab888a7e7686",
+          "policy_digest": "e2fca9362c66ed6627745ed9b7c22d051f6fbe760aa7176f2694dff6c4f2ab99",
+          "mode": "enforce",
+          "source": "backlog",
+          "target": "design",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.story.description-complete",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "description",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "design",
+            "--binding",
+            "0831ddfedc998aba0d072e25db5537358b42a6d03937dea51b297c17863fa34f",
+            "--generation",
+            "1",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "67744f428a00f2f4483fc4fc3e3a33a6926137a0ca84ffde7dff882a4ea34dfa",
+          "policy_revision": "a9456eaac066a92ff7c61b34ae2dab888a7e7686",
+          "policy_digest": "e2fca9362c66ed6627745ed9b7c22d051f6fbe760aa7176f2694dff6c4f2ab99",
+          "mode": "enforce",
+          "source": "plan",
+          "target": "dev",
+          "operation": "core.attempt.begin-or-resume",
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.plan.pickup-basis-current",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "accepted-pickup-basis-current",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.prepare-binding",
+              "slot": "prepare",
+              "status": "pass",
+              "code": "qualified-local-binding-preparation",
+              "reason": "Retained implementation holder implementation-c82d02eda0d374454bd4744fbc9cd656113a3dacd7e2947c5b408ab963cedeba:holder:1 and JIT 851f221be6ae47ef9be062a24ab13c7c:planning."
+            },
+            {
+              "guard": "core.dev.binding-ready",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "qualified-implementation-binding",
+              "reason": "Retained implementation holder implementation-c82d02eda0d374454bd4744fbc9cd656113a3dacd7e2947c5b408ab963cedeba:holder:1 and JIT 851f221be6ae47ef9be062a24ab13c7c:planning."
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "dev",
+            "--binding",
+            "0831ddfedc998aba0d072e25db5537358b42a6d03937dea51b297c17863fa34f",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "67744f428a00f2f4483fc4fc3e3a33a6926137a0ca84ffde7dff882a4ea34dfa",
+          "policy_revision": "a9456eaac066a92ff7c61b34ae2dab888a7e7686",
+          "policy_digest": "e2fca9362c66ed6627745ed9b7c22d051f6fbe760aa7176f2694dff6c4f2ab99",
+          "mode": "enforce",
+          "source": "dev",
+          "target": "review",
+          "operation": null,
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "guards": [
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onExit",
+              "status": "unknown",
+              "code": "candidate-capture-unavailable",
+              "reason": "Current managed proof, holder or inputs do not qualify."
+            },
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onEnter",
+              "status": "unknown",
+              "code": "candidate-capture-unavailable",
+              "reason": "Current managed proof, holder or inputs do not qualify."
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "review",
+            "--binding",
+            "0831ddfedc998aba0d072e25db5537358b42a6d03937dea51b297c17863fa34f",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "67744f428a00f2f4483fc4fc3e3a33a6926137a0ca84ffde7dff882a4ea34dfa",
+          "policy_revision": "a9456eaac066a92ff7c61b34ae2dab888a7e7686",
+          "policy_digest": "e2fca9362c66ed6627745ed9b7c22d051f6fbe760aa7176f2694dff6c4f2ab99",
+          "mode": "enforce",
+          "source": "dev",
+          "target": "review",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "exact-local-candidate-verification-current",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "exact-local-candidate-verification-current",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "review",
+            "--binding",
+            "0831ddfedc998aba0d072e25db5537358b42a6d03937dea51b297c17863fa34f",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        }
+      ],
+      "report_sha256": "ecc035f7b8325806434544072121493d261ce1ecdfebaa80352a469180ce7a55"
+    },
+    "parkingless": {
+      "profile": "parkingless",
+      "policy_digest": "c109c9b4ab79dd5968768d941261ccf7fb68fe72beb619eabc3a0eb5522ea8f1",
+      "publication": "not-applicable",
+      "route": [
+        [
+          "backlog",
+          "design"
+        ],
+        [
+          "design",
+          "refine"
+        ],
+        [
+          "refine",
+          "plan"
+        ],
+        [
+          "plan",
+          "dev"
+        ],
+        [
+          "dev",
+          "review"
+        ],
+        [
+          "review",
+          "done"
+        ]
+      ],
+      "application_planning": {
+        "commit": "39122c9c1402915fc4796352a1c02ba200ef271f",
+        "tree": "6f74a8b9ab21867a268336461fc118a5770c0950"
+      },
+      "work": {
+        "commit": "4f33060b963749bdc48bdb6e683033edb240a850",
+        "tree": "2e97fb6b63b2fa4a46d94d9b92bce6c38416b52b"
+      },
+      "verification": {
+        "result": "passed",
+        "capture_manifest": "d8f3029ee64a7b3013d9f50e5bd759b214ce694aff165b15d87a79bb3f751d5f",
+        "proven_assurance": "captured-export"
+      },
+      "delivery": {
+        "target": "refs/heads/trunk",
+        "parents": [
+          "eebb913db9ee6d20c7fcc349cad784b231fe38c6",
+          "4f33060b963749bdc48bdb6e683033edb240a850"
+        ],
+        "result": {
+          "commit": "0b9a100c42ee82a1dc95c85353c2a9c6468a986b",
+          "tree": "2e97fb6b63b2fa4a46d94d9b92bce6c38416b52b"
+        }
+      },
+      "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+      "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+      "explain": [
+        {
+          "workflow": "delivery",
+          "workflow_revision": "9f54f352a6dbc7c306b0016c0d84c077d253afaf53d6bd0f5353f2e49064cbf2",
+          "policy_revision": "eebb913db9ee6d20c7fcc349cad784b231fe38c6",
+          "policy_digest": "c109c9b4ab79dd5968768d941261ccf7fb68fe72beb619eabc3a0eb5522ea8f1",
+          "mode": "enforce",
+          "source": "backlog",
+          "target": "design",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.story.description-complete",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "description",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "design",
+            "--binding",
+            "5c309e8ce0018f95b2a660ba3c82dad3965c7dc73f474fd8e19efa2c39833bff",
+            "--generation",
+            "1",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "9f54f352a6dbc7c306b0016c0d84c077d253afaf53d6bd0f5353f2e49064cbf2",
+          "policy_revision": "eebb913db9ee6d20c7fcc349cad784b231fe38c6",
+          "policy_digest": "c109c9b4ab79dd5968768d941261ccf7fb68fe72beb619eabc3a0eb5522ea8f1",
+          "mode": "enforce",
+          "source": "plan",
+          "target": "dev",
+          "operation": "core.attempt.begin-or-resume",
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.plan.pickup-basis-current",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "accepted-pickup-basis-current",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.prepare-binding",
+              "slot": "prepare",
+              "status": "pass",
+              "code": "qualified-local-binding-preparation",
+              "reason": "Retained implementation holder implementation-519fa2d680ba6dada32ffef7a4778c67c2a5a2738552be65e7038957ddaf8d53:holder:1 and JIT 45e2286cea444484ba3811fdb929f6ec:planning."
+            },
+            {
+              "guard": "core.dev.binding-ready",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "qualified-implementation-binding",
+              "reason": "Retained implementation holder implementation-519fa2d680ba6dada32ffef7a4778c67c2a5a2738552be65e7038957ddaf8d53:holder:1 and JIT 45e2286cea444484ba3811fdb929f6ec:planning."
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "dev",
+            "--binding",
+            "5c309e8ce0018f95b2a660ba3c82dad3965c7dc73f474fd8e19efa2c39833bff",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "9f54f352a6dbc7c306b0016c0d84c077d253afaf53d6bd0f5353f2e49064cbf2",
+          "policy_revision": "eebb913db9ee6d20c7fcc349cad784b231fe38c6",
+          "policy_digest": "c109c9b4ab79dd5968768d941261ccf7fb68fe72beb619eabc3a0eb5522ea8f1",
+          "mode": "enforce",
+          "source": "dev",
+          "target": "review",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "exact-local-candidate-verification-current",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "exact-local-candidate-verification-current",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "review",
+            "--binding",
+            "5c309e8ce0018f95b2a660ba3c82dad3965c7dc73f474fd8e19efa2c39833bff",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        }
+      ],
+      "report_sha256": "08b887e232dbe0dcd2fe46c4f8aaeb3fe69de7f89fcb948ad196762fdec8ebbc"
+    },
+    "housekeeping": {
+      "profile": "housekeeping",
+      "policy_digest": "6b10c75129a8ae33e7228d76da8bc97f236e76443724324d6b0544c1f076776a",
+      "publication": "not-applicable",
+      "route": [
+        [
+          "backlog",
+          "design"
+        ],
+        [
+          "design",
+          "refine"
+        ],
+        [
+          "refine",
+          "ready-for-plan"
+        ],
+        [
+          "ready-for-plan",
+          "plan"
+        ],
+        [
+          "plan",
+          "dev"
+        ],
+        [
+          "dev",
+          "review"
+        ],
+        [
+          "review",
+          "record-delivery"
+        ],
+        [
+          "record-delivery",
+          "done"
+        ]
+      ],
+      "application_planning": {
+        "commit": "dae92457420cdc14d8f8ccbf7c74a2ed544c83a9",
+        "tree": "a92afa3c8502e26767c43a802893c5d154f76b8a"
+      },
+      "work": {
+        "commit": "f28b6251ce42e32a8b6bb273f6cfe69e889e94bb",
+        "tree": "2aa96dbc733afffea40cf2af72263e7f47cc546a"
+      },
+      "verification": {
+        "result": "passed",
+        "capture_manifest": "915e9a66ba98990f16a7b21709a729e574a1a40f195c69178b224638d5cb85ff",
+        "proven_assurance": "captured-export"
+      },
+      "delivery": {
+        "target": "refs/heads/trunk",
+        "parents": [
+          "d7400951e8085a14b9b401c4e178a12bb4c37d94",
+          "f28b6251ce42e32a8b6bb273f6cfe69e889e94bb"
+        ],
+        "result": {
+          "commit": "b097a1cf5175e30759e4e7dfbe6f4f5d206cc244",
+          "tree": "2aa96dbc733afffea40cf2af72263e7f47cc546a"
+        }
+      },
+      "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+      "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+      "explain": [
+        {
+          "workflow": "delivery",
+          "workflow_revision": "b06ea1119eb97441dd26356f37576e7dff3faf84af339e92ea4dab584de1885a",
+          "policy_revision": "d7400951e8085a14b9b401c4e178a12bb4c37d94",
+          "policy_digest": "6b10c75129a8ae33e7228d76da8bc97f236e76443724324d6b0544c1f076776a",
+          "mode": "enforce",
+          "source": "backlog",
+          "target": "design",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.story.description-complete",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "description",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "design",
+            "--binding",
+            "a6a1cd0cfde59dbe15139f9d82b3cb10b9f22b4b24dcd0edebab1c59ce318c4d",
+            "--generation",
+            "1",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "b06ea1119eb97441dd26356f37576e7dff3faf84af339e92ea4dab584de1885a",
+          "policy_revision": "d7400951e8085a14b9b401c4e178a12bb4c37d94",
+          "policy_digest": "6b10c75129a8ae33e7228d76da8bc97f236e76443724324d6b0544c1f076776a",
+          "mode": "enforce",
+          "source": "plan",
+          "target": "dev",
+          "operation": "core.attempt.begin-or-resume",
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.plan.pickup-basis-current",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "accepted-pickup-basis-current",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.prepare-binding",
+              "slot": "prepare",
+              "status": "pass",
+              "code": "qualified-local-binding-preparation",
+              "reason": "Retained implementation holder implementation-5d6d3a4cc81fb63d466bace4e038ce843b885dd81a82497d834d9d5f62cfaf6f:holder:1 and JIT b1c4433df2c7405286051313b3774ce0:planning."
+            },
+            {
+              "guard": "core.dev.binding-ready",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "qualified-implementation-binding",
+              "reason": "Retained implementation holder implementation-5d6d3a4cc81fb63d466bace4e038ce843b885dd81a82497d834d9d5f62cfaf6f:holder:1 and JIT b1c4433df2c7405286051313b3774ce0:planning."
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "dev",
+            "--binding",
+            "a6a1cd0cfde59dbe15139f9d82b3cb10b9f22b4b24dcd0edebab1c59ce318c4d",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "b06ea1119eb97441dd26356f37576e7dff3faf84af339e92ea4dab584de1885a",
+          "policy_revision": "d7400951e8085a14b9b401c4e178a12bb4c37d94",
+          "policy_digest": "6b10c75129a8ae33e7228d76da8bc97f236e76443724324d6b0544c1f076776a",
+          "mode": "enforce",
+          "source": "dev",
+          "target": "review",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onExit",
+              "status": "pass",
+              "code": "exact-local-candidate-verification-current",
+              "reason": null
+            },
+            {
+              "guard": "core.dev.review-candidate-current",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "exact-local-candidate-verification-current",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "review",
+            "--binding",
+            "a6a1cd0cfde59dbe15139f9d82b3cb10b9f22b4b24dcd0edebab1c59ce318c4d",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        },
+        {
+          "workflow": "delivery",
+          "workflow_revision": "b06ea1119eb97441dd26356f37576e7dff3faf84af339e92ea4dab584de1885a",
+          "policy_revision": "b097a1cf5175e30759e4e7dfbe6f4f5d206cc244",
+          "policy_digest": "6b10c75129a8ae33e7228d76da8bc97f236e76443724324d6b0544c1f076776a",
+          "mode": "enforce",
+          "source": "review",
+          "target": "record-delivery",
+          "operation": null,
+          "outcome": "completed",
+          "reason": null,
+          "guards": [
+            {
+              "guard": "core.delivery.verified",
+              "slot": "onEnter",
+              "status": "pass",
+              "code": "local-delivery-current",
+              "reason": null
+            }
+          ],
+          "pending_actions": [],
+          "next_command": [
+            "aitm",
+            "promote",
+            "1",
+            "--target",
+            "record-delivery",
+            "--binding",
+            "a6a1cd0cfde59dbe15139f9d82b3cb10b9f22b4b24dcd0edebab1c59ce318c4d",
+            "--generation",
+            "2",
+            "--session",
+            "fixture"
+          ],
+          "required_inputs": []
+        }
+      ],
+      "report_sha256": "c2d318d5fc81db31b96d2d49aaa104c3da4e7909d10b94bb8e1fd40c0a02156b"
+    }
+  },
+  "shared_publication": {
+    "operation": "11676ce67604405caa1f3bbcbaac68d6",
+    "command_outcome": "completed",
+    "command_publication": "pending",
+    "accepted_transport": {
+      "kind": "receive-pack",
+      "before": "10784afc6eb493f1576e0534cfda63cb94539659",
+      "after": "3f2102dd9c441e1f5d352780eae57f2c8f6ad1c3",
+      "status": 0
+    },
+    "masked_advertisements": 1,
+    "local_commit": "3f2102dd9c441e1f5d352780eae57f2c8f6ad1c3",
+    "shared_commit": "3f2102dd9c441e1f5d352780eae57f2c8f6ad1c3",
+    "cold_readback_state": "design",
+    "cold_readback_tree": "b63ed2bd0640adf14f246e50a856e7f444814c24",
+    "receipts_sha256": {
+      "pending.json": "24f9c72d838cbf0ae8f86e26809b5d1363d3b3effd101a3f6b27dbeb6e185193",
+      "restored.json": "54a7d91c68775763698cb50d4bfd82c70bd783cd06ea8821c11c3f89fcc8ee90",
+      "repeated.json": "c4320954f7653efe12d348d9988f4aaf4abc4afed375b8622f31667a29ef10f6",
+      "transport.jsonl": "97cc532c7d1fb37e7d9c3b1de651ca1c9a6cfca25b3ce366ed1aa774a72d951b"
+    }
+  },
+  "core_collection": {
+    "total": 3947,
+    "integration": 84,
+    "c49": [
+      "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[default]",
+      "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+      "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+      "packages/aitm-core/tests/integration/test_core_walk.py::test_default_publication_pending"
+    ]
+  },
+  "transcript_sha256": {
+    "default.log": "449bc90c7614470332de3da5be801761d56fc3f8d9f94509e690c743d96f5927",
+    "parkingless.log": "cfa8f31711ad914e3328fea0b86dd240bdd107d55c4d1d6073151d9901643a5e",
+    "housekeeping.log": "97a8d1979605553f40cd068a04352662bf4d6f58bb55215dd9c3e4ba1d786aaf",
+    "pending.log": "e3961c4c83aa2a6d2ca039a6e0fd46752bab593854a707904c804d04e192909e",
+    "incumbent.log": "a4e0d9bf8c19bcec5b00b900659c356a1ff52c72baa2387310b6a7528b8799be",
+    "strict.log": "c57ab6b7be2841168115e9746449ccd51b17c2cfbc585df12698067cc925067f",
+    "collection.log": "cd7246a93e9103188f1fc69166280afb047965a30838508f81eb5de2165db1bd",
+    "tutorial.log": "2e5e95ccca577f1ede32083367fa45e3ca3e1c41ee73464f440e2f90f5f459db",
+    "file-check.log": "6c1e92c32be4083fb9e0e00d562d99cd6295a6bf9a2124ff6444c620e2e935dd"
+  }
+}
