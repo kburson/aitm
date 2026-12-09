@@ -3,21 +3,21 @@ schema: "aitm.story/v0"
 id: 78
 title: "[Core C77] Legacy kind normalization and unresolved inventory"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/78"
 parent: 486
 children: []
 blocking: [53]
 blocked-by: [5, 6]
 created: "2026-11-09T13:42:09Z"
-updated: "2026-12-09T00:02:20Z"
+updated: "2026-12-09T00:07:23Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c77-legacy-kind-normalization-and-unresolved-inventory"
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C77", "parent": 486}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c77.md", "plan/2026-12-08-planning-admission.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c77.md", "plan/2026-12-08-planning-admission.json", "plan/2026-12-08-dev-admission.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c77-jit-round-4.md"], "attachments": []}
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":486,"design_sources":[2],"scope_entry":"C77","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
