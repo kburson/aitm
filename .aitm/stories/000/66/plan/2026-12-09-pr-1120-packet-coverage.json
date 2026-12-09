@@ -1,0 +1,72 @@
+{
+  "candidate": {
+    "base": "68b645221c82de56e8fb2aadafb7664b21cbf121",
+    "head": "f528fcd05ccaf018f35de2416d513d69dbd5ead0",
+    "merge": "3f90341da3e5458af12521aaf0ffdcf56f024333",
+    "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0"
+  },
+  "packet_sha256": "c65d770aa50d7a90978e8ec2817902b8b6b26be6fa798f2736c896ef01437652",
+  "review_session": "01a25d22-bb43-7b63-9b19-fd1110c1cd12",
+  "verdict": "PASS",
+  "parts": [
+    {
+      "part": "part-aa",
+      "lines": 480,
+      "calls": [
+        "call-907e8253-d1a7-44d5-b75d-a2e5401d1dc4-0"
+      ]
+    },
+    {
+      "part": "part-ab",
+      "lines": 480,
+      "calls": [
+        "call-907e8253-d1a7-44d5-b75d-a2e5401d1dc4-1"
+      ]
+    },
+    {
+      "part": "part-ac",
+      "lines": 480,
+      "calls": [
+        "call-907e8253-d1a7-44d5-b75d-a2e5401d1dc4-2"
+      ]
+    },
+    {
+      "part": "part-ad",
+      "lines": 480,
+      "calls": [
+        "call-907e8253-d1a7-44d5-b75d-a2e5401d1dc4-3"
+      ]
+    },
+    {
+      "part": "part-ae",
+      "lines": 480,
+      "calls": [
+        "call-c3e07505-1bd8-40a5-a550-1f41aca1f785-4",
+        "call-48c11839-de4e-4a50-936a-bd29ff8f7166-6"
+      ]
+    },
+    {
+      "part": "part-af",
+      "lines": 480,
+      "calls": [
+        "call-c3e07505-1bd8-40a5-a550-1f41aca1f785-5",
+        "call-48c11839-de4e-4a50-936a-bd29ff8f7166-7",
+        "call-21a6989d-dcfa-46e8-8a02-20bd55a89a86-8"
+      ]
+    },
+    {
+      "part": "part-ag",
+      "lines": 480,
+      "calls": [
+        "call-21a6989d-dcfa-46e8-8a02-20bd55a89a86-9"
+      ]
+    },
+    {
+      "part": "part-ah",
+      "lines": 173,
+      "calls": [
+        "call-21a6989d-dcfa-46e8-8a02-20bd55a89a86-10"
+      ]
+    }
+  ]
+}

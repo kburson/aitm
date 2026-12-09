@@ -1433,10 +1433,16 @@
       "tree": "983012954bded2277c3b41c9431f76de97463268"
     },
     {
-      "key": "duplicate",
-      "operation": null,
-      "planning": null,
-      "tree": null
+      "key": "duplicate --of",
+      "operation": "b328324034dd4e2ea0c31bd6efe504f1",
+      "planning": "8a6f27b684fe0ada5307cf273b5a59aebe5453f2",
+      "tree": "d16777f377ee92b99a56cb12302b51649387500b"
+    },
+    {
+      "key": "duplicate --replacement",
+      "operation": "3214902f46b842afbb77d5b83005b2f8",
+      "planning": "2df0700e920b6490c8a8eff1ffb6c9d8b6b92f61",
+      "tree": "608f209b6d765141c759c024942422083e8550fa"
     }
   ]
 }
