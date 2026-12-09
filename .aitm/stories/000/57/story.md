@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 57
 title: "[Core C61] Scoped evidence-only recovery and real rerun"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/57"
 parent: 487
 children: []
 blocking: [61, 65, 67]
 blocked-by: [21, 36, 41, 42, 45, 49, 52, 1091, 1097, 1098, 1099, 1100, 1101]
 created: "2026-11-09T08:03:28Z"
-updated: "2026-12-09T17:01:20Z"
+updated: "2026-12-09T17:49:23Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c61-scoped-evidence-only-recovery-and-real-rerun"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c61.md", "plan/2026-12-08-c61-jit.json", "plan/reviews/2026-12-08-c61-jit.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-c61.md", "plan/2026-12-08-c61-jit.json", "plan/reviews/2026-12-08-c61-jit.md", "plan/reviews/2026-12-09-pr-1110-local-verification.md", "plan/reviews/2026-12-09-pr-1110-native-proof-index.json", "plan/reviews/2026-12-09-pr-1110-ci-disposition.md"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C61", "parent": 487}

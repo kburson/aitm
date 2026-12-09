@@ -1,0 +1,7 @@
+# PR #1110 hosted CI attempt disposition
+
+The current candidate is `39ef98cc247e3f3378d70b79205018e69aba58c0`, synthetic tested commit `5f1826eaee9fbaeda0149209060a473160f6aafa` and tree `11e14fec453e49cc4d4fd6e449c29f3afc67f46f`. That tree exactly restores the passing integrator candidate `fa0c56913c33e2de694790e6efd99bcbb58d51fd`.
+
+On superseded candidate `5689b3c61498f94a0c992cfc876b018741fd7874`, the first CI attempt failed in the Linux Usage test `test_native_inventory_rejects_raced_membership_and_replaced_inode`. It rejected the initial catalog before the test made its deliberate changes. The Python job reported one failed and 122 passed in that shard. Neither candidate changes Usage, the workflow, or CI tooling. The isolated test passed on detached integration base `e5dd3e538ff41f09de18f68bd8c2f980b81674c8` on Darwin. [First hosted attempt](https://github.com/kburson/aitm/actions/runs/48362554186/attempts/1)
+
+The same-head second attempt was cancelled after the integration test restored the draft identity used by its native expansion refusal. Both fresh hosted workflows completed successfully on the restored candidate, including the Usage suite. [Cancelled attempt](https://github.com/kburson/aitm/actions/runs/48362554186/attempts/2) · [Current CI](https://github.com/kburson/aitm/actions/runs/48363950273) · [Current Core CI](https://github.com/kburson/aitm/actions/runs/48363950362)

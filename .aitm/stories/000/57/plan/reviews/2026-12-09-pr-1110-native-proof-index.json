@@ -1,0 +1,114 @@
+{
+  "candidate": "39ef98cc247e3f3378d70b79205018e69aba58c0",
+  "base": "e5dd3e538ff41f09de18f68bd8c2f980b81674c8",
+  "head": "39ef98cc247e3f3378d70b79205018e69aba58c0",
+  "tree": "11e14fec453e49cc4d4fd6e449c29f3afc67f46f",
+  "canonical_jit_publication": "d3b2d8406cb10f7325577d9f231a720abadbe3b0",
+  "tracked_plan_blob": "6e2a6c79f5b2464dd92f23a6955b8cbf6cbf9d8a",
+  "cases": [
+    {
+      "mode": "rerun",
+      "application_planning": "73f75ec9e8875d5a86f42c2e959adafbb24a8a43",
+      "shared_planning": null,
+      "journal_sha256": "302f63150bac96d4b563074db240b41b88cff65079ac47efd12824e254f5d17b",
+      "original_operation": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a",
+      "original_receipt_sha256": "9bc8486f0788dd362be2102a2b122c781aa6d79e301de40b944af2db3bde76ef",
+      "original_retrospective_sha256": "f9710baf48f549e2c7b4ba29e8da2cef7c291fe5e6f535de7e4c6b71828b00cf",
+      "new_operation": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc",
+      "new_receipt_sha256": "2974e97c31a5d6ea5b7c9f5adb8bbf734b2d628ac07133f446aeb214da242054",
+      "new_retrospective_sha256": "08bebec6de7c6d011c008ed392f46390e2b33d1acbb9bae17d40e4ceae74da5f",
+      "same_attempt": "c61-attempt",
+      "generations": [
+        2,
+        3
+      ],
+      "work": {
+        "commit": "efd0c72e9509a805f230175cce7b01bcf7678e3a",
+        "tree": "a766ff31d81d9037a234b8f1a85bf9471613d7f3"
+      },
+      "accepted_plan": {
+        "canonical_digest": "fd37f57bb4d1be093bebc2526e6b69664e1ab7aa72b338628395d06b5bac0216",
+        "event": "c13f088565a042c092aa20315514dc57:accepted",
+        "generation": 1,
+        "path": ".aitm/stories/000/1/plan/current.md",
+        "raw_digest": "8f5e7399ac30cb8e2129e5d221bb4892fa73a059a43336e3c2a3eed933324598"
+      },
+      "target": "refs/heads/trunk",
+      "reflog": "efd0c72e9509a805f230175cce7b01bcf7678e3a\tC61 integrator\tmerge efd0c72e9509a805f230175cce7b01bcf7678e3a: Fast-forward",
+      "observed_delivery": "recovery-delivery-f2c63eaeed5e842824d29a96c85c454f04adff72afa3dca75a02f80c4ac364d8",
+      "clock_events": [
+        {
+          "id": "evidence-holder-cea19f3dd2a197dc85821138c5e1f02fb0629274f65e247402eb42c11e515624:clock:1",
+          "mode": "active"
+        },
+        {
+          "id": "core.review.recover-11de5adb7db0c3868a6dfc8b7ae4ac5a6f62714fd42824f1a246d7a7c22bab01:clock:1",
+          "mode": "review-stopped"
+        },
+        {
+          "id": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc:clock-stopped:1",
+          "mode": "terminal-closed"
+        }
+      ],
+      "managed_phases": [
+        "prepared",
+        "admitted",
+        "started",
+        "finished"
+      ],
+      "reconstructed": []
+    },
+    {
+      "mode": "restore-stopped",
+      "application_planning": "40849b9b04ddfa3e7e0d1154a937fb3c05826f59",
+      "shared_planning": "40849b9b04ddfa3e7e0d1154a937fb3c05826f59",
+      "journal_sha256": "77d291a522030c6f5d68090f27295378e81a2af2b5a905c67b0ee7d766ad3a67",
+      "original_operation": "closeout-f67c3d83f3318f31a0c1d732b03b66eee18d3d0c605e3669cdab203c95bad77a",
+      "original_receipt_sha256": "140027f75e4c1d812332fe0cd1d0dc700db27472ca5f6a7f77cd8ba3636bd062",
+      "original_retrospective_sha256": "f9710baf48f549e2c7b4ba29e8da2cef7c291fe5e6f535de7e4c6b71828b00cf",
+      "new_operation": "closeout-c52b60f63f4b194c2517158bdf27a6d104c2bb8f402a257cba0b6bc01899eedc",
+      "new_receipt_sha256": "1dbf01ed5623fcbfea35aaddcd8921c3d0d71ce6c4c20dcd0a443489edade5f2",
+      "new_retrospective_sha256": "08bebec6de7c6d011c008ed392f46390e2b33d1acbb9bae17d40e4ceae74da5f",
+      "same_attempt": "c61-attempt",
+      "generations": [
+        2,
+        3
+      ],
+      "work": {
+        "commit": "129a30ec2edf0f5cddbdfff681ec33104d940ac1",
+        "tree": "9a177811539de48de4d7fc40b03f52cd0fdc0dc4"
+      },
+      "accepted_plan": {
+        "canonical_digest": "f44e8ed8aa846edc31ec28808f765ae678e882cb0803f52eff961abc4e33f98e",
+        "event": "2d3db6cd8f7c4c76a091796e7d2440af:accepted",
+        "generation": 1,
+        "path": ".aitm/stories/000/1/plan/current.md",
+        "raw_digest": "baa93ee75cc482fe81bc048c9626d8bb528c170c4c908fb186cec73aea37152e"
+      },
+      "target": "refs/heads/trunk",
+      "reflog": "129a30ec2edf0f5cddbdfff681ec33104d940ac1\tC61 integrator\tmerge 129a30ec2edf0f5cddbdfff681ec33104d940ac1: Fast-forward",
+      "observed_delivery": "recovery-delivery-90aefaf0f4f6362547053103b237575e56521e2cac2e99d33409e317b069cfde",
+      "clock_events": [],
+      "managed_phases": [],
+      "reconstructed": [
+        "core.review.reconstruct-13e158e6f70b4040d79ca04d0a19a15d57c7a04d726034894bf18cf394eef62e:reconstructed:1"
+      ]
+    }
+  ],
+  "core_collection": {
+    "total": 3943,
+    "integration": 80,
+    "c61": [
+      "packages/aitm-core/tests/integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+      "packages/aitm-core/tests/integration/test_c61.py::test_evidence_only_rerun[shared-stopped]"
+    ]
+  },
+  "transcript_sha256": {
+    "installed-c61.log": "8253b24cf347fb1965b6427afa622540fbdd4a899c131850f975d0010e0fea22",
+    "affected.log": "466ecadf303704b746bb587cd71bb1f5bb745e59a9d6a1e96963756d28b37952",
+    "strict.log": "2553d3bc25b2e8e159f01ab0705699ec3305f81d37aa8be84a86553181d3e4f9",
+    "pinned-c45.log": "6cbaed1fc81dcf6b47d4d79d4a291f0054a88c50a8ccb27b138317aadf6bda49",
+    "collection.log": "bc886392a0edc1fe632e1a4972d059c50c25f83841657fe571502bf1386d6253",
+    "frozen-typed-history.log": "684d70684c97ff7b229252147c4e124a5a47e2646f505d53c0ac07ee3f01156c"
+  }
+}
