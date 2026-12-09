@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 67
 title: "[Core C68] Lifecycle reconciliation and limited-rerun qualification"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/67"
 parent: 487
 children: []
 blocking: [68, 69, 1114]
 blocked-by: [57, 65, 1102, 1103, 1104]
 created: "2026-11-09T08:04:14Z"
-updated: "2026-12-09T22:07:19Z"
+updated: "2026-12-09T22:07:53Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
