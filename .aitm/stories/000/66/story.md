@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/66"
 parent: 487
 children: []
 blocking: [68, 69, 240, 488, 490, 491]
-blocked-by: [51, 56, 64, 65, 74, 76, 79, 80, 81, 82]
+blocked-by: [51, 56, 64, 65, 74, 76, 79, 80, 81, 82, 1114, 1113]
 created: "2026-11-09T08:04:10Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-09T20:20:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -113,3 +113,7 @@ New dependent leaves [C87 / #240](../../002/240/story.md).
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **60** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #487 with scope entry **C67**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Installed CLI prerequisites
+
+The separately reviewed C28 and C29 producers precede this audit. [Authorized scope and order](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-cli-compatibility-prerequisites.md)

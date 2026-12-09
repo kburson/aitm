@@ -7,7 +7,7 @@ state: ready-for-plan
 issue: "https://github.com/kburson/aitm/issues/67"
 parent: 487
 children: []
-blocking: [68, 69]
+blocking: [68, 69, 1114]
 blocked-by: [57, 65, 1102, 1103, 1104]
 created: "2026-11-09T08:04:14Z"
 updated: "2026-12-09T12:20:27Z"
