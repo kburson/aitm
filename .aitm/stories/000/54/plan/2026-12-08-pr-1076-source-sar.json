@@ -1,0 +1,22 @@
+{
+  "verdict": "PASS",
+  "model": "grok-4.7-build",
+  "session": "01a25854-91b9-7703-8267-6142670aaec0",
+  "usage": {
+    "input_tokens": 20289,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 13675,
+    "reasoning_tokens": 13129,
+    "total_tokens": 42796
+  },
+  "packet_sha256": "5e84d5e11964f3e049ec53d9157d995d7218942340f295254a96d186ac092b3f",
+  "ordered_parents": [
+    "40482ae89cb2bc01a4e356872cc70861b1cad909",
+    "9a3c5406ba878199ae14b5ad041205f133698336"
+  ],
+  "base": "40482ae89cb2bc01a4e356872cc70861b1cad909",
+  "head": "9a3c5406ba878199ae14b5ad041205f133698336",
+  "merge": "62e62c54cbf432f8de64763e7927e74af40f13ff",
+  "tree": "ca6ef62cf7114646c40ffdf710ef19f07e07e687"
+}
