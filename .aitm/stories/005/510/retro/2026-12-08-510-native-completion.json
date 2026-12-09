@@ -1,0 +1,63 @@
+{
+  "issue": 510,
+  "project": 24,
+  "observed_at": "2026-12-09T02:08:05Z",
+  "before": {
+    "id": "I_kwDOVnNyI88AAAABi8kojQ",
+    "state": "OPEN",
+    "stateReason": null,
+    "closedAt": null,
+    "closedByPullRequestsReferences": {
+      "nodes": []
+    },
+    "projectItems": {
+      "nodes": [
+        {
+          "id": "PVTI_lAHOABCEY84Bq1hZzhMSxl4",
+          "project": {
+            "number": 24
+          },
+          "status": {
+            "name": "In review"
+          },
+          "pulls": null
+        }
+      ]
+    }
+  },
+  "after": {
+    "id": "I_kwDOVnNyI88AAAABi8kojQ",
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "closedAt": "2026-12-09T02:08:02Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 1078
+        }
+      ]
+    },
+    "projectItems": {
+      "nodes": [
+        {
+          "id": "PVTI_lAHOABCEY84Bq1hZzhMSxl4",
+          "project": {
+            "number": 24
+          },
+          "status": {
+            "name": "Done"
+          },
+          "pulls": {
+            "pullRequests": {
+              "nodes": [
+                {
+                  "number": 1078
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

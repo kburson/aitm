@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 510
 title: "[Core C98] Versioned workflow cutover and reconciliation"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1078"
 issue: "https://github.com/kburson/aitm/issues/510"
 parent: 486
 children: []
 blocking: []
 blocked-by: [19, 38, 55, 80, 237]
 created: "2026-11-27T04:49:14Z"
-updated: "2026-12-09T02:04:23Z"
+updated: "2026-12-09T02:08:05Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
