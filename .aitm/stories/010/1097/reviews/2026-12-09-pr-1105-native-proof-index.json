@@ -1,0 +1,346 @@
+{
+  "exact_package": {
+    "commit": "d30c315af78c8636bbb96860c6ec5549398883a1",
+    "entrypoint": "/tmp/aitm-487-delivery/1097-implementation/wheel-d30c315af78c8636bbb96860c6ec5549398883a1/bin/aitm",
+    "import_origin": "/private/tmp/aitm-487-delivery/1097-implementation/wheel-d30c315af78c8636bbb96860c6ec5549398883a1/lib/python3.13/site-packages/aitm_core/__init__.py",
+    "profile": "/private/tmp/aitm-487-delivery/1097-implementation/recovery-review-close.toml",
+    "profile_sha256": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+    "tree": "0b24f70f91b9d9bcfe90058ca7b33c761f39a494"
+  },
+  "transcript": "/private/tmp/aitm-487-delivery/1097-implementation/frozen-d30c315af78c8636bbb96860c6ec5549398883a1.log",
+  "fixture_path": "/private/tmp/aitm-487-delivery/1097-implementation/run-sa6q6574",
+  "terminal_checkpoint": {
+    "allowance_millis": 14400000,
+    "checkpoint": {
+      "authority_ref": "refs/heads/planning",
+      "authority_store": "5c0c108f-8072-444a-82ce-fe6fd7204ed9",
+      "baseline": {
+        "commit": "f84dcb8c004276af14dc3f2f73b3b236c321df68",
+        "tree": "4eaf0bb88d0841a13a136fa7bc069349c6a05381"
+      },
+      "binding": "b019bdb3cf3f74cdfc475004be7c8fce2a11fa6d5833cc51ed9a72a73e7ede6a",
+      "holder_event": "implementation-7dfc084646e56b242f6eaa20268828829439cdc8d2120ee403d9915ae24d412e:holder:1",
+      "implementation_ref": "refs/heads/c49-author",
+      "material": "tracked-git/v1",
+      "plan": {
+        "canonical_digest": "d76430c08745c197a5dc96eee03d0cc422d17f09e63c3670e40cd4945161328a",
+        "event": "e9c7023bfd734bb8b83012128f653bc0:accepted",
+        "generation": 1,
+        "path": ".aitm/stories/000/1/plan/current.md",
+        "raw_digest": "cfb36de4c1645dae453667fcb01e2696e921b5f36c88d0c15ed35945ebd38cbb"
+      },
+      "policy_ref": "refs/heads/trunk",
+      "policy_snapshot": {
+        "commit": "f84dcb8c004276af14dc3f2f73b3b236c321df68",
+        "tree": "4eaf0bb88d0841a13a136fa7bc069349c6a05381"
+      },
+      "repository": "aitm:5c0c108f-8072-444a-82ce-fe6fd7204ed9",
+      "target": {
+        "ref": "refs/heads/trunk",
+        "repository": "aitm:5c0c108f-8072-444a-82ce-fe6fd7204ed9"
+      },
+      "work": {
+        "commit": "f131bdede7c8e132f3d591895293187b9f7f2f95",
+        "tree": "e29e214d8eb44733a0c916629e2cc912c431f50f"
+      }
+    },
+    "clock": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:clock-stopped:1",
+    "closure": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:stop:1",
+    "holder": "implementation-7dfc084646e56b242f6eaa20268828829439cdc8d2120ee403d9915ae24d412e:holder:1",
+    "live": {
+      "edge": {
+        "from": "done",
+        "guards": [
+          "core.recovery.terminal-checkpoint-current"
+        ],
+        "kind": "reopen",
+        "operation": "core.story.reopen",
+        "prepare": [],
+        "to": "review"
+      },
+      "local": "completed"
+    },
+    "operation": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+    "origin": "9f766400f6a797de85f97f987ee6f0d4c6a2809a",
+    "origin_tree": "1cdb43077f075d2e16cd0571fae17a385714c792",
+    "outcome": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:outcome:1",
+    "reads": [
+      {
+        "digest": "41c09e7ca4e6b85daa1ffc11249b9f3841942e3e304a0c4bfd58b612243afb52",
+        "path": ".aitm/stories/000/1/events.jsonl"
+      },
+      {
+        "digest": "bb020bd1c613f29b63bc4b45fa4edc7866cd63e5ce4f1df1b8f51f06955b6527",
+        "path": ".aitm/stories/000/1/retro/completion.md"
+      },
+      {
+        "digest": "f8224bc390e14a5ac126626dc69fdcaa52055a2319f78f2821ae46920b669d9f",
+        "path": ".aitm/stories/000/1/evidence/closeout/closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3.json"
+      },
+      {
+        "digest": "cfb36de4c1645dae453667fcb01e2696e921b5f36c88d0c15ed35945ebd38cbb",
+        "path": ".aitm/stories/000/1/plan/current.md"
+      },
+      {
+        "digest": "8c50cd316f9831b6efefc6ebb2f596dca747fe005cebb22fec1825fc30ec7976",
+        "path": ".aitm/operations/f558c5959126c164181265d5b880e54d4fab76e094905eb3f286a7d8e8cdfda0.json"
+      }
+    ],
+    "receipt_digest": "f8224bc390e14a5ac126626dc69fdcaa52055a2319f78f2821ae46920b669d9f",
+    "receipt_path": ".aitm/stories/000/1/evidence/closeout/closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3.json",
+    "session_end": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:end-session:1",
+    "signoff": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:signoff:1",
+    "terminal": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:done:1",
+    "used_millis": 0
+  },
+  "moved_head": {
+    "attempt": "c49-local-default",
+    "historical_replay_operation": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+    "old_signoff_operation": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+    "pinned_terminal_work": {
+      "commit": "f131bdede7c8e132f3d591895293187b9f7f2f95",
+      "tree": "e29e214d8eb44733a0c916629e2cc912c431f50f"
+    },
+    "planning_unchanged": true,
+    "same_tree_moved_head": "cc5127e5196081f6cbd7fe7213d98448740b21bd"
+  },
+  "closed_story_journal_sha256": "41c09e7ca4e6b85daa1ffc11249b9f3841942e3e304a0c4bfd58b612243afb52",
+  "terminal_batch": [
+    {
+      "v": 1,
+      "id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:signoff:1",
+      "ts": "2026-12-09T12:42:06.974880+00:00",
+      "type": "core.signoff.recorded",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+      "sequence": 49,
+      "prior_log_digest": "db4cd561865aa4c252fb21688368bdbcd02e5ee8e758f08da21fd5c233ba35a8",
+      "data": {
+        "retro": ".aitm/stories/000/1/retro/completion.md",
+        "confidence": 4,
+        "verdict": "not-delivered",
+        "by": {
+          "kind": "agent",
+          "harness": "aitm-cli",
+          "session": "fixture",
+          "on_behalf_of": null
+        }
+      },
+      "policy_digest": "192d7b33fe5efb9796625a46c26d5c237ccc80ce22b41ae2a66ab1df10367d4c"
+    },
+    {
+      "v": 1,
+      "id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:outcome:1",
+      "ts": "2026-12-09T12:42:06.974880+00:00",
+      "type": "core.outcome.recorded",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+      "sequence": 50,
+      "prior_log_digest": "52949ff08e28d66466f68dd6be9f43ffb2a3fdba72f9810dab96f7bb3c9f841b",
+      "data": {
+        "phase": "close",
+        "workflow": {
+          "workflow_id": "delivery",
+          "revision": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+          "state_id": "done",
+          "label": "Done",
+          "terminal": true,
+          "capability": null
+        },
+        "disposition": "unverified",
+        "actual_agent_hours": null,
+        "qualification": "unknown",
+        "lessons": [],
+        "proof_refs": [
+          "retro:.aitm/stories/000/1/retro/completion.md:bb020bd1c613f29b63bc4b45fa4edc7866cd63e5ce4f1df1b8f51f06955b6527",
+          ".aitm/stories/000/1/evidence/closeout/closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3.json",
+          "estimate:acb01611885935e5c5be49b28a39f2e58a67d3f205fc40ae14da5db1383e912e",
+          "close-receipt:f8224bc390e14a5ac126626dc69fdcaa52055a2319f78f2821ae46920b669d9f"
+        ]
+      },
+      "policy_digest": "192d7b33fe5efb9796625a46c26d5c237ccc80ce22b41ae2a66ab1df10367d4c"
+    },
+    {
+      "v": 1,
+      "id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:done:1",
+      "ts": "2026-12-09T12:42:06.974880+00:00",
+      "type": "core.state.changed",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+      "sequence": 51,
+      "prior_log_digest": "b014195df7ac85d856f935cd81bb544e914b66ef46166f9bca24fa7d1c61150b",
+      "data": {
+        "from": {
+          "workflow_id": "delivery",
+          "revision": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+          "state_id": "review",
+          "label": "Review",
+          "terminal": false,
+          "capability": null
+        },
+        "to": {
+          "workflow_id": "delivery",
+          "revision": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+          "state_id": "done",
+          "label": "Done",
+          "terminal": true,
+          "capability": null
+        },
+        "edge": {
+          "id": "core.story.finalize-delivery",
+          "workflow_id": "delivery",
+          "revision": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+          "source": "review",
+          "target": "done",
+          "kind": "terminal"
+        },
+        "mode": "advisory",
+        "reason": null,
+        "attempt": "c49-local-default",
+        "disposition": "unverified",
+        "replacement_story": null
+      },
+      "policy_digest": "192d7b33fe5efb9796625a46c26d5c237ccc80ce22b41ae2a66ab1df10367d4c"
+    },
+    {
+      "v": 1,
+      "id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:stop:1",
+      "ts": "2026-12-09T12:42:06.974880+00:00",
+      "type": "core.attempt.closed",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+      "sequence": 52,
+      "prior_log_digest": "fad85c4a63f5ade702ab13332011f32222e4443fe3ed0eab4532f14a897fbd00",
+      "data": {
+        "attempt": "c49-local-default",
+        "generation": 2,
+        "from_clock": "review-stopped",
+        "disposition": "unverified",
+        "reason": "signoff"
+      },
+      "policy_digest": "192d7b33fe5efb9796625a46c26d5c237ccc80ce22b41ae2a66ab1df10367d4c"
+    },
+    {
+      "v": 1,
+      "id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:clock-stopped:1",
+      "ts": "2026-12-09T12:42:06.974880+00:00",
+      "type": "core.attempt.clock.changed",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+      "sequence": 53,
+      "prior_log_digest": "c6d8899a470c16b8d2b702046a095f15080a8d1c14d197012ddac101acbe72c6",
+      "data": {
+        "attempt": "c49-local-default",
+        "generation": 2,
+        "cause_event_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:stop:1",
+        "from": "review-stopped",
+        "to": "terminal-closed",
+        "observed_at": "2026-12-09T12:42:06.974880Z",
+        "used_millis": 0
+      },
+      "policy_digest": "192d7b33fe5efb9796625a46c26d5c237ccc80ce22b41ae2a66ab1df10367d4c"
+    },
+    {
+      "v": 1,
+      "id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:end-session:1",
+      "ts": "2026-12-09T12:42:06.974880+00:00",
+      "type": "core.session.ended",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3",
+      "sequence": 54,
+      "prior_log_digest": "24adb98234c4a475d5e7ed5ae7a8548a0d3e4fb54ac7f4e28e49dab8e8f70f4d",
+      "data": {
+        "session": "fixture",
+        "generation": 2,
+        "attempt": "c49-local-default",
+        "binding": "b019bdb3cf3f74cdfc475004be7c8fce2a11fa6d5833cc51ed9a72a73e7ede6a",
+        "reason": "signoff"
+      },
+      "policy_digest": "192d7b33fe5efb9796625a46c26d5c237ccc80ce22b41ae2a66ab1df10367d4c"
+    }
+  ],
+  "reopen_and_bind": {
+    "reopen": {
+      "evidence": [
+        "Evidence-only reopening requires a registered recovery adapter."
+      ],
+      "local": "unavailable",
+      "operation_id": "36658af4f6a94f5686fb543e326557da",
+      "pending": [],
+      "publication": "not-applicable",
+      "recovery": null,
+      "schema": "aitm.command-result/v1"
+    },
+    "bind": {
+      "evidence": [
+        "Evidence binding requires existing recovery authority."
+      ],
+      "local": "unavailable",
+      "operation_id": "6f67639c4a32435dad984c5561b47411",
+      "pending": [],
+      "publication": "not-applicable",
+      "recovery": null,
+      "schema": "aitm.command-result/v1"
+    }
+  },
+  "legacy_unpinned": {
+    "planning": "6ab2b2810c51fc7f775cc8d98dac3a5aff00aba2",
+    "journal": "8470a006921954a5fa2ab2870da6409c18d57344fe5e9c27dd4f785b0c6a60c2",
+    "result": "unavailable",
+    "code": "recovery-original-source-unavailable"
+  },
+  "immutable_read_faults": {
+    "input": "/private/tmp/aitm-487-delivery/1097-implementation/run-gw8qw9q9/unbound-reader",
+    "origin": "a66d16e8165c720b789bbfc85be9ecd97b618765",
+    "journal_sha256": "548665a10aa1bcc48a11a8615408add99a8f588cb5fa1960da83d8e75ba090cd",
+    "original_remains_exact": true,
+    "isolated_reader_faults": {
+      "missing-close": {
+        "outcome": "unavailable",
+        "code": "recovery-original-source-unavailable"
+      },
+      "replacement-close": {
+        "outcome": "refused",
+        "code": "recovery-terminal-checkpoint-mismatch"
+      },
+      "altered-operation-digest": {
+        "outcome": "refused",
+        "code": "recovery-terminal-checkpoint-mismatch"
+      },
+      "substituted-authored-retro": {
+        "outcome": "refused",
+        "code": "recovery-terminal-checkpoint-mismatch"
+      }
+    }
+  }
+}
