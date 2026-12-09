@@ -17,6 +17,7 @@ from aitm_core.epic_metrics import build_report, report_path
 from aitm_core.evidence import (
     CloseEvidence,
     EvidenceRequirement,
+    LocalCompletionHold,
     archive_attempt_deliveries,
     archive_close_references,
     inspect_close_evidence,
@@ -85,10 +86,12 @@ from aitm_core.rules.trips import (
 from aitm_core.services import mutate
 from aitm_core.splitting import _pending_authority
 from aitm_core.store.backend import OperationResult
+from aitm_core.store.objects import GitCommandError
 from aitm_core.store.workspace import BindingConflict, read_stable_workspace
 from aitm_core.verification.deliverable_validation import (
     decode_deliverable_validation_receipt,
 )
+from aitm_core.verification.local_candidate import local_code
 
 
 class SignoffRefused(ValueError):
@@ -379,6 +382,87 @@ def _historical_archive(view, receipt: CloseReceipt, terminal_sequence: int) -> 
     return qualification.source.digest
 
 
+def _historical_local(view, receipt, terminal_sequence):
+    """Replay a local close from its original immutable ordinary proof."""
+    from tomllib import loads
+
+    from aitm_core.config import CommittedFile
+    from aitm_core.events import core_reducers, fold
+    from aitm_core.models.config import CommittedConfig
+    from aitm_core.reducers.evidence import EvidenceState
+    from aitm_core.rules.trips import current_attempt
+
+    prefix = b"".join(
+        raw
+        for raw in view.raw.splitlines(keepends=True)
+        if validate_envelope(raw).sequence < terminal_sequence
+    )
+    state = fold(prefix.splitlines(keepends=True), core_reducers())
+    evidence = state.domains.get("evidence", EvidenceState(view.story))
+    matches = tuple(
+        row.local_candidate_admission
+        for row in evidence.effective_reviews.values()
+        if row.local_candidate_admission is not None
+        and (row.attempt, row.generation) == (receipt.attempt, receipt.generation)
+    )
+    if not matches and not any(
+        ref.startswith("local-verification:") for ref in receipt.proof_refs
+    ):
+        return
+    if len(matches) != 1:
+        raise SignoffRefused("Retained local sign-off has no exact review activation.")
+    (admitted,) = matches
+    config_path = view.policy.source.path
+    blobs = view.repo.read_blobs(admitted.policy_snapshot.tree, (config_path,))
+    raw_config = blobs[config_path]
+    if raw_config is None or sha256(raw_config).hexdigest() != receipt.policy:
+        raise SignoffRefused("Retained local sign-off policy is unavailable.")
+    config = CommittedConfig.model_validate(loads(raw_config.decode()))
+    workflow_path = config.workflow.file
+    raw_workflow = view.repo.read_blobs(
+        admitted.policy_snapshot.tree, (workflow_path,)
+    )[workflow_path]
+    if (
+        raw_workflow is None
+        or sha256(raw_workflow).hexdigest() != receipt.workflow.revision
+    ):
+        raise SignoffRefused("Retained local sign-off workflow is unavailable.")
+    historical = replace(
+        view,
+        state=state,
+        raw=prefix,
+        life=state.domains["lifecycle"],
+        attempt=current_attempt(state),
+        evidence=evidence,
+        policy=replace(
+            view.policy,
+            revision=admitted.policy_snapshot.commit,
+            tree=admitted.policy_snapshot.tree,
+            config=config,
+            source=CommittedFile(config_path, raw_config),
+            workflow=CommittedFile(workflow_path, raw_workflow),
+        ),
+    )
+    try:
+        basis = inspect_close_evidence(historical, historical=True)
+    except LocalCompletionHold as error:
+        raise SignoffRefused(str(error)) from error
+    if (
+        basis.proof is None
+        or basis.proof.digest != receipt.delivery_digest
+        or receipt.proof_refs
+        != _close_references(
+            historical,
+            basis.proof_refs,
+            receipt.retro,
+            receipt.retro_digest,
+            _close_path(receipt.story, receipt.operation),
+        )
+        or basis.local_phase_use is None
+    ):
+        raise SignoffRefused("The retained ordinary delivery or close proof changed.")
+
+
 def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
     path = _close_path(view.story, identity)
     blobs = view.repo.read_blobs(view.snapshot.tree, (path, retro.path))
@@ -525,6 +609,8 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
     if view.life.kind == "spike" and receipt.disposition == "delivered":
         archive = _historical_archive(view, receipt, min(row.sequence for row in batch))
         reason += f" Historical archive digest {archive}."
+    elif view.life.kind in {"story", "defect"} and receipt.disposition == "delivered":
+        _historical_local(view, receipt, min(row.sequence for row in batch))
     return _result(view, identity, LocalOutcome.COMPLETED, reason)
 
 
@@ -538,6 +624,12 @@ def _workflow(view):
             for item in profile.ordinary_edges
             if (item.source, item.target, item.operation)
             == (source.state_id, target, HOSTED_DELIVERY.finalize)
+            and (
+                not item.prepare
+                or not local_code(
+                    view.authority.workspace.installation, view.policy, view.life.kind
+                )
+            )
         ),
         None,
     )
@@ -1108,6 +1200,14 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
                 allowed = False
         if allowed and view.life.kind == "spike":
             requirement = _spike_write_requirement(view, basis, retro)
+        if allowed and basis.local_phase_use is not None:
+            try:
+                retained = inspect_close_evidence(view)
+                authored, _ = read_stable_workspace(view.repo.root, retro.path)
+                if retained != basis or authored != retro.content:
+                    requirement = "local-closeout-read-set-changed"
+            except (OSError, ValueError, GitCommandError) as error:
+                requirement = str(error)
         return WriteAuthorization(
             allowed=allowed and requirement is None,
             origin=AuthorityOrigin.REGISTERED,
@@ -1125,7 +1225,9 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             result,
             command=result.command.model_copy(
                 update={
-                    "local": LocalOutcome.UNAVAILABLE,
+                    "local": LocalOutcome.CONFLICT
+                    if basis.local_phase_use is not None
+                    else LocalOutcome.UNAVAILABLE,
                     "pending": (*result.command.pending, requirement),
                     "evidence": (*result.command.evidence, requirement),
                 }

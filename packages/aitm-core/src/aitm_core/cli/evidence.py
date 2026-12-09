@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
-from aitm_core.evidence import reconcile_evidence
+from aitm_core.evidence import LocalCompletionHold, reconcile_evidence
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.lifecycle import SigningAgent
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
@@ -104,6 +104,8 @@ def handle(
             local=LocalOutcome.COMPLETED,
             evidence=(f"Exact retained delivery {basis.proof.digest}.",),
         )
+    except LocalCompletionHold as error:
+        outcome, reason = error.outcome, str(error)
     except BindingConflict as error:
         outcome, reason = LocalOutcome.CONFLICT, str(error)
     except (OSError, ReviewUnavailable, UnavailablePort) as error:

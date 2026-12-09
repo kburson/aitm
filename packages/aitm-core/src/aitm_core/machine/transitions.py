@@ -599,6 +599,7 @@ def _facts(
                     source_commits=decision.source_commits,
                     candidate_admission=decision.candidate_admission,
                     local_candidate_admission=decision.local_candidate_admission,
+                    local_delivery_phase=decision.local_delivery_phase,
                     deliverable=decision.deliverable,
                 )
             )
@@ -1283,6 +1284,33 @@ def _evaluate(
                 ),
                 edge,
             )
+        local_delivery_hold = next(
+            (
+                guard
+                for guard in guards
+                if not guard.ok
+                and guard.guard == request.contract.delivered_guard
+                and guard.slot == "onEnter"
+                and guard.code.partition(":")[2].startswith("local-delivery-")
+            ),
+            None,
+        )
+        if local_delivery_hold is not None:
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.UNAVAILABLE
+                    if local_delivery_hold.code.startswith("unavailable:")
+                    else LocalOutcome.REFUSED,
+                    local_delivery_hold.reason
+                    or local_delivery_hold.code.partition(":")[2],
+                ),
+                edge,
+            )
         operation, outcome, reason = _make_operation(
             request,
             edge,
@@ -1359,6 +1387,10 @@ def preflight_transition(
     attempts = state.domains.get("attempts")
     if not isinstance(attempts, AttemptState) or attempts.current_attempt is None:
         return None
+    from aitm_core.machine.completion_guards import local_completion_phase
+
+    edge = _find_edge(request, lifecycle.workflow_state.state_id)
+    phase_probe = local_completion_phase(request.profile, edge)
     read = ReadExpectation(path=path, digest=sha256(raw).hexdigest())
     operation = Operation(
         operation_id=request.operation_id,
@@ -1367,10 +1399,14 @@ def preflight_transition(
         category=OperationCategory.NORMAL,
         change=RelatedWriteSet(read_set=(read,)),
         intent=FinalizationIntent(
-            kind=TRANSITION_INTENT,
+            kind="local-delivery-phase.probe" if phase_probe else TRANSITION_INTENT,
             version=1,
             related_preconditions=(read,),
-            payload=lifecycle.workflow_state.model_dump_json().encode(),
+            payload=(
+                edge.model_dump_json(by_alias=True).encode()
+                if phase_probe and edge is not None
+                else lifecycle.workflow_state.model_dump_json().encode()
+            ),
         ),
     )
     context = OperationContext(
@@ -1380,6 +1416,13 @@ def preflight_transition(
         from aitm_core.rules.trips import record_trip
         from aitm_core.services import installed_attempt_observation
 
+        installation = checked = None
+        if phase_probe:
+            from aitm_core.services import preflight_policy
+            from aitm_core.setup.init import _active_installation
+
+            installation, _ = _active_installation(request.backend.repository)
+            checked = preflight_policy(installation)
         at = datetime.fromisoformat(request.at)
         services = request.backend._ports
         finding, graph = installed_attempt_observation(
@@ -1389,6 +1432,8 @@ def preflight_transition(
             request.mode,
             services,
             at,
+            installation=installation,
+            checked=checked,
         )
         result = finding.preflight
         if finding.cause is not None:
