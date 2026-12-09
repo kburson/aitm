@@ -1,0 +1,14 @@
+{
+  "issue": 1089,
+  "pr": "https://github.com/kburson/aitm/pull/1094",
+  "target": "codex/core-487-integration",
+  "landed": "f218a671613147ab646bd187fb49713b3d7c9324",
+  "merged_at": "2026-12-09T08:56:02Z",
+  "reviewed": {
+    "base": "c587d83f9991e933cbf56cfad3f12ee058a92628",
+    "head": "49ea065501e7b87e06fb3fcf13c80b1703a7ef2e",
+    "merge": "fb82064ceb30c8c0ef145865ae0b7392e7f59973",
+    "tree": "e16dbaf9540522e1622af0cc5ad58eeaa39ffe8e"
+  },
+  "artifact": "../plan/2026-12-08-pr-1094-verifier-premerge.json"
+}
