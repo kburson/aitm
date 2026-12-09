@@ -635,7 +635,11 @@ def handle(
     parser.add_argument("--binding", required=True)
     parser.add_argument("--generation", type=int, required=True)
     parser.add_argument("--session", required=True)
-    parser.add_argument("--target")
+    if route in {("promote",), ("demote",)}:
+        # Preserve the previously unambiguous --t abbreviation alongside --to.
+        parser.add_argument("--target", "--to", "--t")
+    else:
+        parser.add_argument("--target")
     parser.add_argument(
         "--reason", required=route[0] in {"split", "abandon", "supersede", "duplicate"}
     )
