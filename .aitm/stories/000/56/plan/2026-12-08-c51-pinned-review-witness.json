@@ -1,0 +1,26 @@
+{
+  "candidate": "42166d545156c469f78a36ef83915b6293263ae7",
+  "legacy_input": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+  "legacy_tree": "e3f84d44d9f45d27174a876ad23aed73476dc939",
+  "exact_local_result": "3300 passed in 94.67s (0:01:34)",
+  "archives_replayed": {
+    "portable": 12,
+    "native_historical_maps": 5,
+    "current_native_accepted": 4,
+    "current_native_held": {
+      "story": 1,
+      "level": "xpr",
+      "reason": "ambiguous native response reference"
+    }
+  },
+  "c48_recorded_bindings": {
+    "historical_completion_proofs": 3,
+    "reconciled_review_turns": 8,
+    "unresolved_review_starts": 2
+  },
+  "tests": {
+    "packages/aitm-core/tests/integration/test_review_import.py": "9287f45465f8158e3de49d6f276ed1bee9389d99e92b935b78d0add62d78494f",
+    "packages/aitm-core/tests/integration/test_v0_cutover.py": "cedc4504f97f314c077a8909dedd4b5d86331d3e8120cf94037d5c93eba3160b",
+    "packages/aitm-core/tests/integration/c51_pinned_history.py": "dbc29d330aada8033fcdae50c8c10f7212d62a2d13ec1f54544d4389a02475e9"
+  }
+}
