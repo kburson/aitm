@@ -10,8 +10,9 @@ children: []
 blocking: [57, 1100]
 blocked-by: [1098]
 created: "2026-12-09T12:13:33Z"
-updated: "2026-12-09T12:20:27Z"
+updated: "2026-12-09T12:52:00Z"
 last-branch: "planning"
+estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
@@ -24,3 +25,7 @@ trips: []
 Admit one exact ordinary recovery subject through installed managed preparation and verification, retain the actual typed effect and receipt, and qualify current and historical recovery proof. Reuse the managed runner and keep ordinary and Spike execution boundaries.
 
 This prerequisite supports #57. [Authorized recovery scope](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
+
+## Estimate
+
+**3 agent-hours**, size S, P1. Ready-for-plan leaf estimate. JIT replaces it if the accepted plan will not fit in four hours. This figure is an estimate, not measured actual time.

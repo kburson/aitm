@@ -18,3 +18,9 @@ The evidence workflow retains the original close, allowance and timing. Its boun
 The exact integration order is #51 → #1082 → #1083 → #1084 → #1085 → #52 → #1089 → #1090 → #1091 → #1097 → #1098 → #1099 → #1100 → #1101 → #57 → #65 → #1102 → #1103 → #1104 → #67 → #66. Each prerequisite requires an independently accepted exact JIT and source, candidate CI and trusted verification, installed evidence and signed closeout. Aggregate PR #1080 requires all 21 children in this order before trunk admission and epic sign-off.
 
 [Earlier ordinary lifecycle approval](2026-12-08-local-lifecycle-prerequisites.md) · [Native #57 recovery baseline](/tmp/aitm-487-delivery/c61-current-scratch/README.md) · [Native #67 baseline](/tmp/aitm-487-delivery/c68-baseline/findings.md)
+
+## Estimates — 2026-12-09
+
+The owner kept these eight stories. #1097 is 3.9 agent-hours from its accepted plan. #1098–#1104 are 3 agent-hours each, size S, as the ready-for-plan leaf estimate. JIT replaces a 3 h figure when the accepted plan will not fit in four hours. The epic estimate is 43.9 h: the original six leaves remain 19 h, and these eight add 24.9 h. These figures are estimates. Measured actual time stays empty until a qualified timing record exists.
+
+#57 consumes a close that already carries the authenticated terminal work pin. A historical close without that pin remains unavailable.

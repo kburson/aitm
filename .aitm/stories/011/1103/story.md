@@ -10,8 +10,9 @@ children: []
 blocking: [67]
 blocked-by: [1102]
 created: "2026-12-09T12:18:54Z"
-updated: "2026-12-09T12:20:27Z"
+updated: "2026-12-09T12:52:00Z"
 last-branch: "planning"
+estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
@@ -24,3 +25,7 @@ trips: []
 Qualify the first typed implementation holder on the same already-open provisional attempt after accepted Plan evidence. Publish exact C16 lineage and C27 attempt reconciliation without restarting time. Refuse stale, occupied, unaccepted or incompatible requests before any branch or worktree effect.
 
 This prerequisite supports #67. [Authorized recovery scope](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
+
+## Estimate
+
+**3 agent-hours**, size S, P1. Ready-for-plan leaf estimate. JIT replaces it if the accepted plan will not fit in four hours. This figure is an estimate, not measured actual time.

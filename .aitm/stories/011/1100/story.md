@@ -10,8 +10,9 @@ children: []
 blocking: [57, 1101]
 blocked-by: [1099]
 created: "2026-12-09T12:14:04Z"
-updated: "2026-12-09T12:20:27Z"
+updated: "2026-12-09T12:52:00Z"
 last-branch: "planning"
+estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
@@ -24,3 +25,7 @@ trips: []
 Activate a current independent verdict from exact managed recovery evidence, or project original stopped proof with zero additional usage. Preserve the original proof, attempt and immutable review identity and expose a typed completion basis without granting delivery writes.
 
 This prerequisite supports #57. [Authorized recovery scope](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
+
+## Estimate
+
+**3 agent-hours**, size S, P1. Ready-for-plan leaf estimate. JIT replaces it if the accepted plan will not fit in four hours. This figure is an estimate, not measured actual time.

@@ -10,8 +10,9 @@ children: []
 blocking: [57]
 blocked-by: [1100]
 created: "2026-12-09T12:15:56Z"
-updated: "2026-12-09T12:20:27Z"
+updated: "2026-12-09T12:52:00Z"
 last-branch: "planning"
+estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
@@ -24,3 +25,7 @@ trips: []
 Use the exact activated recovery proof for observation-only C39 Git delivery and atomic authored C42 sign-off. Replay original and replacement close operations from their exact evidence, preserving prior closure, timing and source. Keep C40 and C41 delivery mutation fenced.
 
 This prerequisite supports #57. [Authorized recovery scope](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
+
+## Estimate
+
+**3 agent-hours**, size S, P1. Ready-for-plan leaf estimate. JIT replaces it if the accepted plan will not fit in four hours. This figure is an estimate, not measured actual time.

@@ -10,8 +10,9 @@ children: []
 blocking: [67, 1103]
 blocked-by: [65]
 created: "2026-12-09T12:18:26Z"
-updated: "2026-12-09T12:20:27Z"
+updated: "2026-12-09T12:52:00Z"
 last-branch: "planning"
+estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
 files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
@@ -24,3 +25,7 @@ trips: []
 Permit the exact installed authored Plan and independent C26 acceptance sequence on an active, unbound advisory provisional attempt. Qualify C31 and planning authority for those scoped operations, preserve attempt and clock, and retain stale acceptance and concurrent authored conflict holds.
 
 This prerequisite supports #67. [Authorized recovery scope](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
+
+## Estimate
+
+**3 agent-hours**, size S, P1. Ready-for-plan leaf estimate. JIT replaces it if the accepted plan will not fit in four hours. This figure is an estimate, not measured actual time.

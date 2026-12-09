@@ -31,6 +31,8 @@
       "url": "https://github.com/kburson/aitm/issues/1097",
       "title": "[Core Recovery] Pin ordinary unverified closure source and configure evidence reopen",
       "rank": 27,
+      "agent_hours": 3.9,
+      "size": "S",
       "scope": "Retain the exact ordinary work ref, terminal commit and tree on an eligible authored unverified close. Authenticate that checkpoint from the original close operation. Admit a distinct configured evidence-only terminal to Review edge without changing normal Review entry or older closure history.",
       "supports": 57,
       "blocked_by": [
@@ -47,6 +49,8 @@
       "url": "https://github.com/kburson/aitm/issues/1098",
       "title": "[Core Recovery] Open and consume single-use evidence authority",
       "rank": 27.5,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Use the qualified terminal checkpoint and committed evidence edge to reopen the same attempt. Publish and consume one scoped evidence holder in anchored planning, retain original generation and timing lineage, and fence stale, repeated, foreign and mutating requests. Provide the installed reopen and evidence-bind paths.",
       "supports": 57,
       "blocked_by": [
@@ -63,6 +67,8 @@
       "url": "https://github.com/kburson/aitm/issues/1099",
       "title": "[Core Recovery] Execute managed verification under evidence-only custody",
       "rank": 28,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Admit one exact ordinary recovery subject through installed managed preparation and verification, retain the actual typed effect and receipt, and qualify current and historical recovery proof. Reuse the managed runner and keep ordinary and Spike execution boundaries.",
       "supports": 57,
       "blocked_by": [
@@ -79,6 +85,8 @@
       "url": "https://github.com/kburson/aitm/issues/1100",
       "title": "[Core Recovery] Activate rerun or restore exact stopped review proof",
       "rank": 28.5,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Activate a current independent verdict from exact managed recovery evidence, or project original stopped proof with zero additional usage. Preserve the original proof, attempt and immutable review identity and expose a typed completion basis without granting delivery writes.",
       "supports": 57,
       "blocked_by": [
@@ -95,6 +103,8 @@
       "url": "https://github.com/kburson/aitm/issues/1101",
       "title": "[Core Recovery] Observe recovered delivery and replay authored sign-off",
       "rank": 29,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Use the exact activated recovery proof for observation-only C39 Git delivery and atomic authored C42 sign-off. Replay original and replacement close operations from their exact evidence, preserving prior closure, timing and source. Keep C40 and C41 delivery mutation fenced.",
       "supports": 57,
       "blocked_by": [
@@ -111,6 +121,8 @@
       "url": "https://github.com/kburson/aitm/issues/1102",
       "title": "[Core Recovery] Accept an authored Plan on a provisional attempt",
       "rank": 44,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Permit the exact installed authored Plan and independent C26 acceptance sequence on an active, unbound advisory provisional attempt. Qualify C31 and planning authority for those scoped operations, preserve attempt and clock, and retain stale acceptance and concurrent authored conflict holds.",
       "supports": 67,
       "blocked_by": [
@@ -127,6 +139,8 @@
       "url": "https://github.com/kburson/aitm/issues/1103",
       "title": "[Core Recovery] Adopt the exact provisional implementation attempt",
       "rank": 46,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Qualify the first typed implementation holder on the same already-open provisional attempt after accepted Plan evidence. Publish exact C16 lineage and C27 attempt reconciliation without restarting time. Refuse stale, occupied, unaccepted or incompatible requests before any branch or worktree effect.",
       "supports": 67,
       "blocked_by": [
@@ -143,6 +157,8 @@
       "url": "https://github.com/kburson/aitm/issues/1104",
       "title": "[Core Recovery] Show committed workflow directives in installed Explain",
       "rank": 48,
+      "agent_hours": 3.0,
+      "size": "S",
       "scope": "Resolve the applicable registered C92 directive and exact committed Markdown for installed read-only Explain in the configured workflow. Retain scoped authority, provenance, truthful unavailable results, current transition metadata and zero journal writes.",
       "supports": 67,
       "blocked_by": [

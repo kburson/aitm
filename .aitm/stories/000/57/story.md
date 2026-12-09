@@ -10,7 +10,7 @@ children: []
 blocking: [61, 65, 67]
 blocked-by: [21, 36, 41, 42, 45, 49, 52, 1091, 1097, 1098, 1099, 1100, 1101]
 created: "2026-11-09T08:03:28Z"
-updated: "2026-12-09T12:20:27Z"
+updated: "2026-12-09T12:52:00Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -112,3 +112,10 @@ The native evidence recovery uses the delivered local review and completion cont
 ## Installed recovery prerequisites
 
 The separately reviewed producers precede this story's installed qualification. [Approved scope and dependency graph](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md)
+
+## Recoverable close — 2026-12-09
+
+A positive evidence-only rerun applies to a close that already carries the authenticated terminal work pin issued by its original unverified close. #1097 owns issuance and readback of that pin. This story consumes the pin. A historical close that has no pin remains unavailable under `recovery-original-source-unavailable`. No later operation adds a pin to an old close.
+
+The historical test excerpt above stays as provenance. This section is the current eligibility rule for that test.
+
