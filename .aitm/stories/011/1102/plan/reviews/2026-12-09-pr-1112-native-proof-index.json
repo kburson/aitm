@@ -1,44 +1,44 @@
 {
   "candidate": {
     "base": "5d8ad39afb03f08be6641e855a938942954bbca8",
-    "head": "c4323082f50935b58d4004142901355f48b2de36",
-    "tree": "13ea615db85049c17bb8cf8941092c6e5bb146c5",
+    "head": "53f53dab69e05f941e5ec38e7101992580cdde65",
+    "tree": "77b7fa41e4a67db27f0c1fa328e007991732ded5",
     "canonical_jit_publication": "b59d09a00e0baec62c442dc5e23c9cac8e4d4bcb",
     "tracked_plan_blob": "381d877813f9dc8c8377788c135a99cae629d4fa"
   },
   "native": {
     "story": 1,
-    "source": "source:306d9a945eee9389a6ecf3928c40a37548beea99:19287ff8e8626d5ee9a25fb478aeabe28d54987b",
-    "policy_digest": "537dbb118a53f72cfaf943b541d32b3d46fc7a846dd1919f8a37d54b2caefec2",
+    "source": "source:fa4987bf58b0b0e0515083c1a7ecde7c7515c64d:2a77772073b2ff1cb9e2a0eb4357378554aabf49",
+    "policy_digest": "a4b1175bde25feccd08e24a768190b86ad57bd1cafc46025eecf54e5ccb88326",
     "workflow_digest": "9c2207fb09885e064b4768c930f91845265105612576f6fb947d8bff65780cd6",
     "refs": [
-      "refs/heads/trunk 306d9a945eee9389a6ecf3928c40a37548beea99"
+      "refs/heads/trunk fa4987bf58b0b0e0515083c1a7ecde7c7515c64d"
     ],
     "entered": {
-      "commit": "b1117d67d29d4cbdd7edc927d8e831b6c077bdae",
-      "tree": "f916830063c5ae3dd76a5eefd54a5dbf2b10098c"
+      "commit": "60f5f5e77975a466dc17950dc51c45ce19a2d214",
+      "tree": "8ec3747bba06d8cc3989c7c6769438297c0a0055"
     },
     "synced": {
-      "commit": "eb0166d891246b7f87f7bae2fd97f694e45347f5",
-      "operation": "727bc4337fe742379dba061f589a107f"
+      "commit": "9a893c1828db9d09f1811642e988c772397e6be3",
+      "operation": "92caaaa196c247f880084f7a837df787"
     },
     "imported": {
-      "commit": "15388cb1e0d16d87265f70e5e3090bd033f02743",
-      "operation": "6a7929eb197d459094f444af1e1fb5e2",
-      "sar": "review-1-cccd6eab9090df5c660cc873"
+      "commit": "0a636b894cc2491ae3ad9ecf1ab68dc932619396",
+      "operation": "a5c56ec14b8e4701b19d33677feff374",
+      "sar": "review-1-61030e56ddcc5143f976178c"
     },
     "accepted": {
-      "commit": "a9e9acf691ab76c216931d8a7beb86d53221b33a",
-      "tree": "860c5b958d10c4db2badfdd6740462b02fc91ebe",
-      "operation": "ab240dd3230f4b7ca6ff04669256348b"
+      "commit": "2efd29f870c49a8c1a1e37b5e692d1ce946e925d",
+      "tree": "3e4a9cf9ebe88e0f6a5ce6a83bb0cc31b84b7b98",
+      "operation": "09f917dbbc7344758ce6b873cd7031c7"
     },
-    "plan_digest": "bc53ae5fb12b66cb660f6bb9638357905273ca0a89d578ba483e97810ab518c0",
+    "plan_digest": "d2665401297474f24bb0381078a30a05b7b0f9eb085f4b6b76a106215a1ab6da",
     "identity_map": {
       "path": ".aitm/stories/000/1/evidence/review-identities/bb8347fbc3002749ebebb9a3898734bf6095641557acd3535e4d6a12cb9cf509.json",
       "sha256": "bb8347fbc3002749ebebb9a3898734bf6095641557acd3535e4d6a12cb9cf509"
     },
     "attempt": {
-      "attempt": "af8cda0a0d004b6aa4f70743520f8a14:attempt",
+      "attempt": "22eeb142417a4313843d0c5ff287e3aa:attempt",
       "generation": 1,
       "plan_generation": null,
       "source": null,
@@ -48,8 +48,8 @@
     },
     "start": {
       "v": 1,
-      "id": "af8cda0a0d004b6aa4f70743520f8a14:started",
-      "ts": "2026-12-09T19:21:54.371502+00:00",
+      "id": "22eeb142417a4313843d0c5ff287e3aa:started",
+      "ts": "2026-12-09T19:36:20.248965+00:00",
       "type": "core.attempt.started",
       "story": 1,
       "actor": {
@@ -57,11 +57,11 @@
         "harness": "aitm-cli",
         "session": "fixture"
       },
-      "operation_id": "af8cda0a0d004b6aa4f70743520f8a14",
+      "operation_id": "22eeb142417a4313843d0c5ff287e3aa",
       "sequence": 3,
-      "prior_log_digest": "c9d18ff689bad2edea04c4a874c7689f1246beeedf02dd294c6f9a5acfee3c67",
+      "prior_log_digest": "bce4184fc7c06d1dc235087fb343b155c096f7bb5e11a94dcbc9998fc8ce4bfa",
       "data": {
-        "attempt": "af8cda0a0d004b6aa4f70743520f8a14:attempt",
+        "attempt": "22eeb142417a4313843d0c5ff287e3aa:attempt",
         "generation": 1,
         "plan_generation": null,
         "source": null,
@@ -69,13 +69,13 @@
         "allowance_millis": 14400000,
         "provisional": true
       },
-      "policy_digest": "537dbb118a53f72cfaf943b541d32b3d46fc7a846dd1919f8a37d54b2caefec2",
-      "read_set_digest": "1c6a5e7e034ec26c83ddec0258e80598c5d83a104f76ed7e2aa2eb6b51d2dfc7"
+      "policy_digest": "a4b1175bde25feccd08e24a768190b86ad57bd1cafc46025eecf54e5ccb88326",
+      "read_set_digest": "e645bc87603206fdc8cb2f0ebc02c17622f67b20fdc49d65c95f802a644b331c"
     },
     "clock": {
       "v": 1,
-      "id": "af8cda0a0d004b6aa4f70743520f8a14:clock",
-      "ts": "2026-12-09T19:21:54.371502+00:00",
+      "id": "22eeb142417a4313843d0c5ff287e3aa:clock",
+      "ts": "2026-12-09T19:36:20.248965+00:00",
       "type": "core.attempt.clock.changed",
       "story": 1,
       "actor": {
@@ -83,25 +83,25 @@
         "harness": "aitm-cli",
         "session": "fixture"
       },
-      "operation_id": "af8cda0a0d004b6aa4f70743520f8a14",
+      "operation_id": "22eeb142417a4313843d0c5ff287e3aa",
       "sequence": 4,
-      "prior_log_digest": "02edcc5bb8562970d66e1856abe78994c322c5c8c0e26d1e05864241c8af1838",
+      "prior_log_digest": "4a0f64fc9e7cbccca92c188ea1c7f47049a369a8f7f5241dde0d7493a6098b53",
       "data": {
-        "attempt": "af8cda0a0d004b6aa4f70743520f8a14:attempt",
+        "attempt": "22eeb142417a4313843d0c5ff287e3aa:attempt",
         "generation": 1,
-        "cause_event_id": "af8cda0a0d004b6aa4f70743520f8a14:started",
+        "cause_event_id": "22eeb142417a4313843d0c5ff287e3aa:started",
         "from": null,
         "to": "active",
-        "observed_at": "2026-12-09T19:21:54.371502Z",
+        "observed_at": "2026-12-09T19:36:20.248965Z",
         "used_millis": 0
       },
-      "policy_digest": "537dbb118a53f72cfaf943b541d32b3d46fc7a846dd1919f8a37d54b2caefec2",
-      "read_set_digest": "1c6a5e7e034ec26c83ddec0258e80598c5d83a104f76ed7e2aa2eb6b51d2dfc7"
+      "policy_digest": "a4b1175bde25feccd08e24a768190b86ad57bd1cafc46025eecf54e5ccb88326",
+      "read_set_digest": "e645bc87603206fdc8cb2f0ebc02c17622f67b20fdc49d65c95f802a644b331c"
     },
-    "journal_sha256": "b61998a620492c8518a65eae158431ad8b84cf4478e168ea3a77a3f6a8f4b4ae"
+    "journal_sha256": "c9e643c7618e0384130e8dacfa905ef03689a70fcc30663216350e2be854e93b"
   },
   "core_collection": {
-    "total": 3978,
+    "total": 3982,
     "integration": 85
   }
 }
