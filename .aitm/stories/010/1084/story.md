@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1084
 title: "[Core Spike] Qualify effective independent review for Spike deliverables"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1088"
 issue: "https://github.com/kburson/aitm/issues/1084"
 parent: 487
 children: []
 blocking: [52, 1085]
 blocked-by: [1083]
 created: "2026-12-09T03:37:06Z"
-updated: "2026-12-09T05:59:36Z"
+updated: "2026-12-09T06:07:01Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-spike-prerequisites.md"
