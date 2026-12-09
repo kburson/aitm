@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1090
 title: "[Core Local] Qualify exact managed candidates and independent review locally"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1095"
 issue: "https://github.com/kburson/aitm/issues/1090"
 parent: 487
 children: []
 blocking: [1091, 65]
 blocked-by: [42, 45, 79, 80, 1089]
 created: "2026-12-09T05:49:09Z"
-updated: "2026-12-09T09:39:28Z"
+updated: "2026-12-09T09:50:16Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md"
