@@ -1,0 +1,3351 @@
+{
+  "pins": {
+    "base": "68b645221c82de56e8fb2aadafb7664b21cbf121",
+    "head": "f528fcd05ccaf018f35de2416d513d69dbd5ead0",
+    "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+    "canonical_jit_publication": "cbacfa113146dc4c92899b0af3efc857db9ae197",
+    "tracked_plan_blob": "d62b494bcc7990fb0e4634ee0376d3f2449e6cb8"
+  },
+  "proof_sha256": "83d5b521d71b0be6c71633709cdaeb69ff9035e6499efe110af129c7cec46adf",
+  "route_count": 56,
+  "negative_results": {
+    "3/integrity-error": 38,
+    "5/unavailable": 1,
+    "1/refused": 17
+  },
+  "routes": {
+    "init": {
+      "adapter": "aitm_core.cli.setup",
+      "options": [
+        "--code-remote",
+        "--default-branch",
+        "--help",
+        "--local",
+        "--planning-branch",
+        "--planning-remote",
+        "--reconfigure",
+        "--replacement-branch",
+        "--review-policy",
+        "--workflow"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [
+        "--planning-branch",
+        "--local",
+        "--default-branch",
+        "--review-policy",
+        "--reconfigure"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "init-tty",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c11_workflow.py::test_reconfigure_continuity_preserves_history_and_refuses_a_forged_anchor",
+          "owner": "unit/test_c11_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "doctor": {
+      "adapter": "aitm_core.cli.doctor",
+      "options": [],
+      "invalid": {
+        "exit": 5,
+        "schema": "aitm.command-result/v1",
+        "local": "unavailable",
+        "evidence": [
+          "Run aitm doctor from the desired repository worktree."
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 5,
+        "local": "unavailable",
+        "evidence": "Run aitm doctor from the desired repository worktree."
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c36.py::test_doctor_and_bootstrap_project_selected_capability_without_native_launch",
+          "owner": "unit/test_c36.py",
+          "status": "located"
+        }
+      ]
+    },
+    "planning validate": {
+      "adapter": "aitm_core.cli.planning",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository",
+        "--tip"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+          "owner": "unit/test_c10_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "planning repair": {
+      "adapter": "aitm_core.cli.planning",
+      "options": [
+        "--anchor",
+        "--expected-tip",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository",
+        "--tip"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --expected-tip"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --expected-tip"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+          "owner": "unit/test_c10_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "index rebuild": {
+      "adapter": "aitm_core.cli.read",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "owner": "unit/test_c18_workflow.py",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "index-rebuild",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        }
+      ]
+    },
+    "show": {
+      "adapter": "aitm_core.cli.read",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story"
+        ]
+      },
+      "required_options": [
+        "--refresh"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_default_publication_pending",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "owner": "integration/test_provisional_plan.py",
+          "status": "located"
+        }
+      ]
+    },
+    "list": {
+      "adapter": "aitm_core.cli.read",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [
+        "--refresh"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "list-refresh",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "owner": "unit/test_c18_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "search": {
+      "adapter": "aitm_core.cli.read",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: terms"
+        ]
+      },
+      "required_options": [
+        "--refresh"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: terms"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "owner": "unit/test_c18_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "explain": {
+      "adapter": "aitm_core.cli.read",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story"
+        ]
+      },
+      "required_options": [
+        "--refresh"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_explain_directives.py::test_explain_current_registered_directive",
+          "owner": "integration/test_explain_directives.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_provisional_attempt",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c78_workflow.py::test_explain_reports_actions_and_explicit_refresh_repins",
+          "owner": "unit/test_c78_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "idea add": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--body-file",
+        "--help",
+        "--installation",
+        "--repository",
+        "--tag"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: title"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: title"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "idea-add",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        }
+      ]
+    },
+    "idea open": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--path",
+        "--repository",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: handle, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: handle, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "idea-open",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "owner": "unit/test_c74_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "idea list": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "idea-list",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c19_intake.py::test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity",
+          "owner": "unit/test_c19_intake.py",
+          "status": "located"
+        }
+      ]
+    },
+    "draft new": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--body-file",
+        "--help",
+        "--installation",
+        "--repository",
+        "--tag"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: title"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: title"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        }
+      ]
+    },
+    "draft list": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "draft-list",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c19_intake.py::test_live_draft_listing_ignores_foreign_documents_and_rejects_incomplete_intake",
+          "owner": "unit/test_c19_intake.py",
+          "status": "located"
+        }
+      ]
+    },
+    "draft open": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--path",
+        "--repository",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: handle, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: handle, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "owner": "unit/test_c74_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "draft discard": {
+      "adapter": "aitm_core.cli.drafts",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--reason",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: handle, --reason"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: handle, --reason"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "owner": "unit/test_c74_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "graduate": {
+      "adapter": "aitm_core.cli.stories",
+      "options": [
+        "--draft",
+        "--help",
+        "--kind",
+        "--parent",
+        "--target"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --draft"
+        ]
+      },
+      "required_options": [
+        "--kind",
+        "--parent"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --draft"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "graduate-parent",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        }
+      ]
+    },
+    "graduate resume": {
+      "adapter": "aitm_core.cli.stories",
+      "options": [
+        "--help"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: operation"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: operation"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_story_cli_authority.py::test_story_external_reservation_and_resume_use_verified_readback",
+          "owner": "unit/test_story_cli_authority.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_story_cli_authority.py::test_local_graduation_resumes_only_the_same_scope",
+          "owner": "unit/test_story_cli_authority.py",
+          "status": "located"
+        }
+      ]
+    },
+    "decompose": {
+      "adapter": "aitm_core.cli.decompose",
+      "options": [
+        "--entry",
+        "--expected-plan",
+        "--help",
+        "--target"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --expected-plan, --entry"
+        ]
+      },
+      "required_options": [
+        "--entry",
+        "--expected-plan"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --expected-plan, --entry"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c75_workflow.py::test_decompose_issues_one_child_and_pins_reciprocal_dependencies",
+          "owner": "unit/test_c75_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "describe": {
+      "adapter": "aitm_core.cli.describe",
+      "options": [
+        "--anchor",
+        "--as",
+        "--help",
+        "--installation",
+        "--repository",
+        "--scope-file",
+        "--so-that",
+        "--title",
+        "--want"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --title, --as, --want, --so-that, --scope-file"
+        ]
+      },
+      "required_options": [
+        "--title",
+        "--as",
+        "--want",
+        "--so-that",
+        "--scope-file"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --title, --as, --want, --so-that, --scope-file"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c11_workflow.py::test_hosted_bootstrap_waits_for_landed_policy_and_retained_publication",
+          "owner": "unit/test_c11_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "link": {
+      "adapter": "aitm_core.cli.stories",
+      "options": [
+        "--blocked-by",
+        "--help",
+        "--parent",
+        "--remove"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "link",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        }
+      ]
+    },
+    "discuss": {
+      "adapter": "aitm_core.cli.read",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--refresh",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "owner": "unit/test_c18_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "bind": {
+      "adapter": "aitm_core.cli.bind",
+      "options": [
+        "--attempt",
+        "--authority",
+        "--branch",
+        "--branch-mode",
+        "--capability",
+        "--commit",
+        "--deliverable",
+        "--evidence",
+        "--generation",
+        "--help",
+        "--implementation",
+        "--path",
+        "--recover",
+        "--session",
+        "--session-namespace",
+        "--session-provider",
+        "--tree"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --session"
+        ]
+      },
+      "required_options": [
+        "--implementation",
+        "--deliverable",
+        "--evidence",
+        "--recover"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "owner": "integration/test_c61.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_implementation.py::test_provisional_implementation_adoption",
+          "owner": "integration/test_provisional_implementation.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning",
+          "owner": "integration/test_c16.py",
+          "status": "located"
+        }
+      ]
+    },
+    "unbind": {
+      "adapter": "aitm_core.cli.sync",
+      "options": [
+        "--binding",
+        "--delete",
+        "--entity",
+        "--expected-shared",
+        "--generation",
+        "--help",
+        "--path",
+        "--push",
+        "--reconcile",
+        "--resolve",
+        "--retained",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [
+        "--entity"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "owner": "unit/test_c74_workflow.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c16_workflow.py::test_binding_generation",
+          "owner": "unit/test_c16_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "sync": {
+      "adapter": "aitm_core.cli.sync",
+      "options": [
+        "--binding",
+        "--delete",
+        "--entity",
+        "--expected-shared",
+        "--generation",
+        "--help",
+        "--path",
+        "--push",
+        "--reconcile",
+        "--resolve",
+        "--retained",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+        ]
+      },
+      "required_options": [
+        "--entity",
+        "--push",
+        "--reconcile"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "unrecognized arguments: --aitm-c67-unrecognized-fixture-option"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "owner": "integration/test_provisional_plan.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c17_workflow.py::test_sync_and_reconcile",
+          "owner": "unit/test_c17_workflow.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "owner": "unit/test_c74_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "actions retry": {
+      "adapter": "aitm_core.cli.actions",
+      "options": [
+        "--help"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "Provide the story, origin operation, owner, action ID, target version and owner version."
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "Provide the story, origin operation, owner, action ID, target version and owner version."
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c43_workflow.py::test_installed_sync_replays_a_published_action_after_restart",
+          "owner": "unit/test_c43_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "attempt reconcile": {
+      "adapter": "aitm_core.cli.plan",
+      "options": [
+        "--attempt",
+        "--attempt-generation",
+        "--binding",
+        "--generation",
+        "--help",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --attempt, --attempt-generation, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --attempt, --attempt-generation, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_provisional_attempt",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_implementation.py::test_provisional_implementation_adoption",
+          "owner": "integration/test_provisional_implementation.py",
+          "status": "located"
+        }
+      ]
+    },
+    "estimate": {
+      "adapter": "aitm_core.cli.plan",
+      "options": [
+        "--basis",
+        "--binding",
+        "--generation",
+        "--help",
+        "--hours",
+        "--phase",
+        "--priority",
+        "--rationale",
+        "--session",
+        "--size",
+        "--source",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --phase, --hours, --size, --priority, --source, --rationale, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --phase, --hours, --size, --priority, --source, --rationale, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c27.py::test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort",
+          "owner": "unit/test_c27.py",
+          "status": "located"
+        }
+      ]
+    },
+    "jit": {
+      "adapter": "aitm_core.cli.plan",
+      "options": [
+        "--attempt",
+        "--attempt-generation",
+        "--baseline",
+        "--binding",
+        "--coverage",
+        "--generation",
+        "--help",
+        "--partial",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --attempt, --attempt-generation, --baseline, --coverage, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --attempt, --attempt-generation, --baseline, --coverage, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning",
+          "owner": "integration/test_c16.py",
+          "status": "located"
+        }
+      ]
+    },
+    "split": {
+      "adapter": "aitm_core.cli.split",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--reason",
+        "--scope-file",
+        "--session",
+        "--target"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session, --reason, --scope-file"
+        ]
+      },
+      "required_options": [
+        "--reason",
+        "--scope-file"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session, --reason, --scope-file"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit",
+          "owner": "unit/test_c71_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "promote": {
+      "adapter": "aitm_core.cli.lifecycle",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--reason",
+        "--session",
+        "--t",
+        "--target",
+        "--to",
+        "--unverified"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session"
+        ]
+      },
+      "aliases": {
+        "--target": {
+          "exit": 3,
+          "schema": "aitm.command-result/v1",
+          "local": "integrity-error",
+          "evidence": [
+            "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        },
+        "--to": {
+          "exit": 3,
+          "schema": "aitm.command-result/v1",
+          "local": "integrity-error",
+          "evidence": [
+            "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        }
+      },
+      "required_options": [
+        "--to",
+        "--target"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]",
+          "owner": "integration/test_spike_source_review.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]",
+          "owner": "integration/test_spike_source_review.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        }
+      ]
+    },
+    "demote": {
+      "adapter": "aitm_core.cli.lifecycle",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--reason",
+        "--session",
+        "--t",
+        "--target",
+        "--to"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session"
+        ]
+      },
+      "aliases": {
+        "--target": {
+          "exit": 3,
+          "schema": "aitm.command-result/v1",
+          "local": "integrity-error",
+          "evidence": [
+            "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        },
+        "--to": {
+          "exit": 3,
+          "schema": "aitm.command-result/v1",
+          "local": "integrity-error",
+          "evidence": [
+            "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        }
+      },
+      "required_options": [
+        "--to",
+        "--reason",
+        "--target"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]",
+          "owner": "integration/test_spike_source_review.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]",
+          "owner": "integration/test_spike_source_review.py",
+          "status": "located"
+        }
+      ]
+    },
+    "abandon": {
+      "adapter": "aitm_core.cli.dispositions",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--reason",
+        "--session",
+        "--target"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session, --reason"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session, --reason"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "abandon",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c29_kinds.py::test_nondelivery_requires_reason_and_applicable_replacement_then_uses_typed_terminal[abandoned]",
+          "owner": "unit/test_c29_kinds.py",
+          "status": "located"
+        }
+      ]
+    },
+    "supersede": {
+      "adapter": "aitm_core.cli.dispositions",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--reason",
+        "--replacement",
+        "--session",
+        "--target"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement"
+        ]
+      },
+      "required_options": [
+        "--replacement"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "supersede",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        }
+      ]
+    },
+    "duplicate": {
+      "adapter": "aitm_core.cli.dispositions",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--of",
+        "--reason",
+        "--replacement",
+        "--session",
+        "--target"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement/--of"
+        ]
+      },
+      "aliases": {
+        "--replacement": {
+          "exit": 3,
+          "schema": "aitm.command-result/v1",
+          "local": "integrity-error",
+          "evidence": [
+            "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        },
+        "--of": {
+          "exit": 3,
+          "schema": "aitm.command-result/v1",
+          "local": "integrity-error",
+          "evidence": [
+            "git rev-parse failed: fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        }
+      },
+      "required_options": [
+        "--of",
+        "--replacement"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement/--of"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "duplicate",
+          "owner": "integration/test_cli_surface.py",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c29_workflow.py::test_installed_epic_uses_accepted_scope_and_explicit_nondelivery",
+          "owner": "unit/test_c29_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "design accept": {
+      "adapter": "aitm_core.cli.design",
+      "options": [
+        "--binding",
+        "--doc",
+        "--generation",
+        "--help",
+        "--identity-map",
+        "--legacy-session-namespace",
+        "--review",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --story, --doc, --binding, --generation, --session, --review"
+        ]
+      },
+      "required_options": [
+        "--review"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --story, --doc, --binding, --generation, --session, --review"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance",
+          "owner": "unit/test_c26_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "plan accept": {
+      "adapter": "aitm_core.cli.plan",
+      "options": [
+        "--binding",
+        "--doc",
+        "--generation",
+        "--help",
+        "--identity-map",
+        "--legacy-session-namespace",
+        "--review",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --story, --doc, --binding, --generation, --session, --review"
+        ]
+      },
+      "required_options": [
+        "--review"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --story, --doc, --binding, --generation, --session, --review"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "owner": "integration/test_provisional_plan.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        }
+      ]
+    },
+    "review open": {
+      "adapter": "aitm_core.cli.review_turns",
+      "options": [
+        "--anchor",
+        "--doc",
+        "--help",
+        "--installation",
+        "--level",
+        "--repository",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --anchor, --story, --doc, --level"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --anchor, --story, --doc, --level"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+          "owner": "integration/test_review_import.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c25_workflow.py::test_live_backfill_same_fact",
+          "owner": "unit/test_c25_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "review turn": {
+      "adapter": "aitm_core.cli.review_turns",
+      "options": [
+        "--anchor",
+        "--help",
+        "--installation",
+        "--record",
+        "--repository",
+        "--response"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --anchor, --record, --response"
+        ]
+      },
+      "required_options": [
+        "--record",
+        "--response"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --anchor, --record, --response"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+          "owner": "integration/test_review_import.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c25_workflow.py::test_live_backfill_same_fact",
+          "owner": "unit/test_c25_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "review complete": {
+      "adapter": "aitm_core.cli.review_turns",
+      "options": [
+        "--anchor",
+        "--bundle",
+        "--help",
+        "--identity-map",
+        "--installation",
+        "--record",
+        "--repository"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --anchor, --record, --bundle, --identity-map"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --anchor, --record, --bundle, --identity-map"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c25_workflow.py::test_live_backfill_same_fact",
+          "owner": "unit/test_c25_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "review import": {
+      "adapter": "aitm_core.cli.review_import",
+      "options": [
+        "--binding",
+        "--doc",
+        "--expected-base",
+        "--generation",
+        "--help",
+        "--identity-map",
+        "--legacy-session-namespace",
+        "--record",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: --story, --doc, --binding, --generation, --session, folder, --expected-base"
+        ]
+      },
+      "required_options": [
+        "--story",
+        "--doc"
+      ],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: --story, --doc, --binding, --generation, --session, folder, --expected-base"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "owner": "integration/test_provisional_plan.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+          "owner": "integration/test_review_import.py",
+          "status": "located"
+        }
+      ]
+    },
+    "test prepare": {
+      "adapter": "aitm_core.cli.test_prepare",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--offline",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [
+        "--offline"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "owner": "integration/test_c61.py",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_provision_workflow.py::test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence",
+          "owner": "unit/test_provision_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "test": {
+      "adapter": "aitm_core.cli.test",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: story, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: story, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "owner": "integration/test_c61.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        }
+      ]
+    },
+    "review pass": {
+      "adapter": "aitm_core.cli.review_source",
+      "options": [
+        "--binding",
+        "--evidence",
+        "--generation",
+        "--help",
+        "--identity-map",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [
+        "--evidence"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        }
+      ]
+    },
+    "review changes": {
+      "adapter": "aitm_core.cli.review_source",
+      "options": [
+        "--binding",
+        "--evidence",
+        "--generation",
+        "--help",
+        "--identity-map",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [
+        "--evidence"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c38.py::test_required_changes_resume_clock_and_time_limit_beats_new_pass",
+          "owner": "unit/test_c38.py",
+          "status": "located"
+        }
+      ]
+    },
+    "deliverable add": {
+      "adapter": "aitm_core.cli.deliverables",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--path",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --binding, --generation, --session, --path"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --binding, --generation, --session, --path"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[format-only]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        }
+      ]
+    },
+    "deliverable validate": {
+      "adapter": "aitm_core.cli.deliverables",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--retry",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[format-only]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        }
+      ]
+    },
+    "deliver": {
+      "adapter": "aitm_core.cli.deliver",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--managed-intent",
+        "--merge-base",
+        "--method",
+        "--reconcile-intent",
+        "--review",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --story, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --story, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        }
+      ]
+    },
+    "signoff": {
+      "adapter": "aitm_core.cli.evidence",
+      "options": [
+        "--binding",
+        "--confidence",
+        "--generation",
+        "--help",
+        "--retro",
+        "--session",
+        "--story",
+        "--unverified"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --binding, --generation, --session, --retro, --confidence"
+        ]
+      },
+      "required_options": [
+        "--retro",
+        "--confidence"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --binding, --generation, --session, --retro, --confidence"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+          "owner": "integration/test_core_walk.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "owner": "integration/test_c45.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        }
+      ]
+    },
+    "evidence reconcile": {
+      "adapter": "aitm_core.cli.evidence",
+      "options": [
+        "--binding",
+        "--generation",
+        "--help",
+        "--session",
+        "--story"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: --binding, --generation, --session"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+          "owner": "integration/test_c61.py",
+          "status": "located"
+        }
+      ]
+    },
+    "reopen": {
+      "adapter": "aitm_core.cli.evidence",
+      "options": [
+        "--for",
+        "--help",
+        "--reason",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: story, --for, --reason, --session"
+        ]
+      },
+      "required_options": [
+        "--for",
+        "--reason"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: story, --for, --reason, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "owner": "integration/test_lifecycle_recovery.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "owner": "integration/test_c61.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+          "owner": "integration/test_c61.py",
+          "status": "located"
+        }
+      ]
+    },
+    "expand": {
+      "adapter": "aitm_core.cli.expand",
+      "options": [
+        "--binding",
+        "--draft",
+        "--generation",
+        "--help",
+        "--kind",
+        "--reason",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: story, --kind, --draft, --reason, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [
+        "--kind",
+        "--draft",
+        "--reason"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: story, --kind, --draft, --reason, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c30_workflow.py::test_expansion_gap_and_production_finalizer_registration",
+          "owner": "unit/test_c30_workflow.py",
+          "status": "located"
+        }
+      ]
+    },
+    "trip decide": {
+      "adapter": "aitm_core.cli.trips",
+      "options": [
+        "--analysis",
+        "--binding",
+        "--decision",
+        "--expansion",
+        "--generation",
+        "--help",
+        "--rationale",
+        "--session"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: story, --decision, --analysis, --rationale, --binding, --generation, --session"
+        ]
+      },
+      "required_options": [
+        "--decision",
+        "--analysis",
+        "--rationale",
+        "--expansion"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: story, --decision, --analysis, --rationale, --binding, --generation, --session"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c31_workflow.py::test_trip_precedence",
+          "owner": "unit/test_c31_workflow.py",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_trip_decision_requires_own_stopped_generation_pinned_analysis_and_explicit_scope[unlinked issue preserved-None]",
+          "owner": "unit/test_trip_policy_authority.py",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[continue]",
+          "owner": "unit/test_trip_policy_authority.py",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[open child]",
+          "owner": "unit/test_trip_policy_authority.py",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[terminal child]",
+          "owner": "unit/test_trip_policy_authority.py",
+          "status": "located"
+        }
+      ]
+    },
+    "pivot": {
+      "adapter": "aitm_core.cli.pivot",
+      "options": [
+        "--as-human",
+        "--expansion",
+        "--help",
+        "--reason",
+        "--scope-change"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "the following arguments are required: story, --reason, --scope-change"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "the following arguments are required: story, --reason, --scope-change"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c31.py::test_human_pivot_requires_interactive_authority_and_records_separate_reason",
+          "owner": "unit/test_c31.py",
+          "status": "located"
+        }
+      ]
+    },
+    "migrate v0": {
+      "adapter": "aitm_core.cli.migrate",
+      "options": [
+        "--allow-deviation",
+        "--apply",
+        "--config-template",
+        "--default-branch",
+        "--dry-run",
+        "--expected-tip",
+        "--planning-branch",
+        "--prepare",
+        "--retained-proposal",
+        "--tip"
+      ],
+      "invalid": {
+        "exit": 1,
+        "schema": "aitm.command-result/v1",
+        "local": "refused",
+        "evidence": [
+          "Use migrate v0 --dry-run --tip COMMIT or --prepare/--apply --expected-tip COMMIT."
+        ]
+      },
+      "required_options": [
+        "--dry-run",
+        "--prepare",
+        "--expected-tip",
+        "--apply"
+      ],
+      "required_invalid": {
+        "exit": 1,
+        "local": "refused",
+        "evidence": "Use migrate v0 --dry-run --tip COMMIT or --prepare/--apply --expected-tip COMMIT."
+      },
+      "positive_witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c46.py::test_installed_dry_run_preserves_repository",
+          "owner": "integration/test_c46.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c47.py::test_adoption_identity",
+          "owner": "integration/test_c47.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c48.py::test_cutover_cas",
+          "owner": "integration/test_c48.py",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_v0_cutover.py::test_cutover_fresh_clone",
+          "owner": "integration/test_v0_cutover.py",
+          "status": "located"
+        }
+      ]
+    },
+    "decompose reconcile": {
+      "adapter": "aitm_core.cli.decompose",
+      "options": [
+        "--expected-plan",
+        "--expected-source",
+        "--help"
+      ],
+      "invalid": {
+        "exit": 3,
+        "schema": "aitm.command-result/v1",
+        "local": "integrity-error",
+        "evidence": [
+          "the following arguments are required: story, --expected-plan, --expected-source"
+        ]
+      },
+      "required_options": [],
+      "required_invalid": {
+        "exit": 3,
+        "local": "integrity-error",
+        "evidence": "the following arguments are required: story, --expected-plan, --expected-source"
+      },
+      "positive_witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c75_workflow.py::test_reconcile_plan_entry_reuses_identity_and_retains_authored_bytes",
+          "owner": "unit/test_c75_workflow.py",
+          "status": "located"
+        }
+      ]
+    }
+  },
+  "native_receipts": {
+    "init-tty": {
+      "code": [
+        "c6060a7834dcbaf2beb39501c47357ef619b97d8",
+        "42a874f9366ea140ae74f143e51ee9115e9f967a"
+      ],
+      "planning": "6ffcea8e3b0e08b4b3245ff92612a0c9ec3fdf69",
+      "tree": "d618a9f3a347963e7da837ca21f0b5797e377c7f",
+      "operation": "c174f281efe44dfebfe6c5c0cd7cc9b0",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "c174f281efe44dfebfe6c5c0cd7cc9b0",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [
+          "init_provider"
+        ],
+        "evidence": [
+          "Verified committed policy and workflow at c6060a7834dcbaf2beb39501c47357ef619b97d8.",
+          "For a shared planning branch, block deletion and force pushes, require linear history, leave pull requests optional, and disable bypass.",
+          "Installed AITM Git hooks in /private/tmp/aitm-487-delivery/66-frozen/f528fcd05ccaf018f35de2416d513d69dbd5ead0/installed/test_cli_surface0/native/tty/.git/hooks.",
+          "Code policy freshness: local-only.",
+          "Committed policy c6060a7834dcbaf2beb39501c47357ef619b97d8 (configuration c8b19a57d939d11940f175165d278bfc254bc2ad2c83bd714d9bfb0ea27c96c5).",
+          "Shared planning status: local-only.",
+          "Local planning integrity is completed.",
+          "Hosted publication and protection are not applicable in local mode.",
+          "For a shared planning branch, block deletion and force pushes, require linear history, leave pull requests optional, and disable bypass.",
+          "Planning ref is excluded from registered worktrees.",
+          "Validated AITM hook wrappers in /private/tmp/aitm-487-delivery/66-frozen/f528fcd05ccaf018f35de2416d513d69dbd5ead0/installed/test_cli_surface0/native/tty/.git/hooks.",
+          "captured-export is configured.",
+          "Installation step is unavailable: init_provider."
+        ],
+        "recovery": null
+      },
+      "proposal": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "c174f281efe44dfebfe6c5c0cd7cc9b0",
+        "local": "completed",
+        "publication": "pending",
+        "pending": [
+          "committed-bootstrap-policy"
+        ],
+        "evidence": [
+          "Run these commands from the worktree holding the proposed policy.",
+          "git add -- .aitm.toml aitm-workflow.toml",
+          "git commit -m \"Configure AITM\" -- .aitm.toml aitm-workflow.toml",
+          "git add -- .gitignore",
+          "git commit -m \"Ignore root AITM workspace data\" -- .gitignore",
+          "Land that commit on the anchored default through the usual repository workflow.",
+          "aitm init"
+        ],
+        "recovery": null
+      },
+      "prompt": "Planning branch [planning]: ",
+      "planning_ref": "refs/heads/cli-audit-planning"
+    },
+    "idea-add": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "0bf845e296dcf22b056599289be5df236d53512e",
+      "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05",
+      "operation": "8ea294d11dd441fd8f80b3e354298aaf",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "8ea294d11dd441fd8f80b3e354298aaf",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: local-only.",
+          "Committed policy 15de8ea88a70f4b9c687691571bf20c93839b6b2 (configuration 049aa8f45fee3484787cf1af049a2d2340e2db6e82472570768bb82ce27ba95d).",
+          "Shared planning status: local-only.",
+          "8ea294d11dd441fd8f80b3e354298aaf .aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+        ],
+        "recovery": null,
+        "entity": {
+          "kind": "entity",
+          "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+          "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+        },
+        "entities": []
+      },
+      "entity": {
+        "kind": "entity",
+        "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+        "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+      },
+      "title": "CLI audit intake"
+    },
+    "idea-list": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "0bf845e296dcf22b056599289be5df236d53512e",
+      "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05",
+      "operation": "2568b59684714de2b120503a16c3514c",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "2568b59684714de2b120503a16c3514c",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "8ea294d11dd441fd8f80b3e354298aaf .aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md",
+          "deac65190a084438ad2577c311f02191 .aitm/ideas/2026-12/20261209-2308-verify-the-local-workflow.md"
+        ],
+        "recovery": null,
+        "entity": null,
+        "entities": [
+          {
+            "kind": "entity",
+            "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+            "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+          },
+          {
+            "kind": "entity",
+            "identity": "deac65190a084438ad2577c311f02191",
+            "document": ".aitm/ideas/2026-12/20261209-2308-verify-the-local-workflow.md"
+          }
+        ]
+      },
+      "entity": {
+        "kind": "entity",
+        "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+        "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+      }
+    },
+    "idea-open": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "0bf845e296dcf22b056599289be5df236d53512e",
+      "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05",
+      "operation": "42c65ce0d284da648d879ab1792018d52c2b1336cfb07a8efd2e69427135861d",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "42c65ce0d284da648d879ab1792018d52c2b1336cfb07a8efd2e69427135861d",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "{\"identity\":\"42c65ce0d284da648d879ab1792018d52c2b1336cfb07a8efd2e69427135861d\",\"generation\":1,\"anchor\":{\"store_uuid\":\"4008a161-9fc1-423d-9364-370052abd71e\",\"code_default_ref\":\"refs/heads/trunk\",\"planning_ref\":\"refs/heads/planning\",\"planning_remote\":null,\"root_commit\":\"52e5315607f192f411261467db0a435ecb3e6892\"},\"scope\":{\"kind\":\"entity\",\"identity\":\"8ea294d11dd441fd8f80b3e354298aaf\",\"document\":\".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md\"},\"purpose\":\"planning\",\"session\":\"surface-idea\",\"worktree\":\"/private/tmp/aitm-487-delivery/66-frozen/f528fcd05ccaf018f35de2416d513d69dbd5ead0/installed/test_cli_surface0/native/local/work\",\"git_directory\":\"/private/tmp/aitm-487-delivery/66-frozen/f528fcd05ccaf018f35de2416d513d69dbd5ead0/installed/test_cli_surface0/native/local/work/.git\",\"planning\":{\"commit\":\"0bf845e296dcf22b056599289be5df236d53512e\",\"tree\":\"9fc2718cec94ebd6d5b00c098133c2f25ff87f05\"},\"paths\":[{\"path\":\".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md\",\"digest\":\"561d766020d73dd920307946ebe8d97cad57b6972468f14aa927d3a5062a982c\",\"revision\":\"0bf845e296dcf22b056599289be5df236d53512e\"}],\"attempt\":null,\"branch\":null,\"source\":null,\"recovery_authority\":null,\"capabilities\":[],\"active\":true}"
+        ],
+        "recovery": null,
+        "entity": {
+          "kind": "entity",
+          "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+          "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+        },
+        "entities": []
+      },
+      "entity": {
+        "kind": "entity",
+        "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+        "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+      },
+      "binding": {
+        "identity": "42c65ce0d284da648d879ab1792018d52c2b1336cfb07a8efd2e69427135861d",
+        "generation": 1,
+        "anchor": {
+          "store_uuid": "4008a161-9fc1-423d-9364-370052abd71e",
+          "code_default_ref": "refs/heads/trunk",
+          "planning_ref": "refs/heads/planning",
+          "planning_remote": null,
+          "root_commit": "52e5315607f192f411261467db0a435ecb3e6892"
+        },
+        "scope": {
+          "kind": "entity",
+          "identity": "8ea294d11dd441fd8f80b3e354298aaf",
+          "document": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md"
+        },
+        "purpose": "planning",
+        "session": "surface-idea",
+        "worktree": "/private/tmp/aitm-487-delivery/66-frozen/f528fcd05ccaf018f35de2416d513d69dbd5ead0/installed/test_cli_surface0/native/local/work",
+        "git_directory": "/private/tmp/aitm-487-delivery/66-frozen/f528fcd05ccaf018f35de2416d513d69dbd5ead0/installed/test_cli_surface0/native/local/work/.git",
+        "planning": {
+          "commit": "0bf845e296dcf22b056599289be5df236d53512e",
+          "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05"
+        },
+        "paths": [
+          {
+            "path": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md",
+            "digest": "561d766020d73dd920307946ebe8d97cad57b6972468f14aa927d3a5062a982c",
+            "revision": "0bf845e296dcf22b056599289be5df236d53512e"
+          }
+        ],
+        "attempt": null,
+        "branch": null,
+        "source": null,
+        "recovery_authority": null,
+        "capabilities": [],
+        "active": true
+      }
+    },
+    "draft-list": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "af11fecfd267d4ec781555ee6f9ae9807c0a99f8",
+      "tree": "ba6fbfa5c09c0c61b803d025d18c9eef607be9cd",
+      "operation": "b4209ab4f82547c6bbbbb733ef86da61",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "b4209ab4f82547c6bbbbb733ef86da61",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "59a4a45e43c340c69e837e9e8b45c863 .aitm/drafts/2026-12/20261209-2309-child-draft/draft.md",
+          "71bad9e400534fd08e0893fb7094ce0d .aitm/drafts/2026-12/20261209-2309-epic-draft/draft.md"
+        ],
+        "recovery": null,
+        "entity": null,
+        "entities": [
+          {
+            "kind": "entity",
+            "identity": "59a4a45e43c340c69e837e9e8b45c863",
+            "document": ".aitm/drafts/2026-12/20261209-2309-child-draft/draft.md"
+          },
+          {
+            "kind": "entity",
+            "identity": "71bad9e400534fd08e0893fb7094ce0d",
+            "document": ".aitm/drafts/2026-12/20261209-2309-epic-draft/draft.md"
+          }
+        ]
+      },
+      "entities": [
+        {
+          "kind": "entity",
+          "identity": "71bad9e400534fd08e0893fb7094ce0d",
+          "document": ".aitm/drafts/2026-12/20261209-2309-epic-draft/draft.md"
+        },
+        {
+          "kind": "entity",
+          "identity": "59a4a45e43c340c69e837e9e8b45c863",
+          "document": ".aitm/drafts/2026-12/20261209-2309-child-draft/draft.md"
+        }
+      ]
+    },
+    "graduate-parent": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "b9c3a062d4f9428d6b6580928caf49eee670491c",
+      "tree": "b3ea2ab156709a22d81d19d94cc723356fc91b64",
+      "operation": "02e7516d042e4429b8cfe462fd4d39d9",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "02e7516d042e4429b8cfe462fd4d39d9",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [
+          "project-backlog:02e7516d042e4429b8cfe462fd4d39d9"
+        ],
+        "evidence": [
+          "Observed the authoritative numbered story."
+        ],
+        "recovery": null,
+        "issue": 3
+      },
+      "child": 3,
+      "parent": 2,
+      "parent_children": [
+        3
+      ]
+    },
+    "link": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+      "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05",
+      "operation": "2d8e01f1aaa14a8e8cd89c42c82c00d5",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "2d8e01f1aaa14a8e8cd89c42c82c00d5",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: local-only.",
+          "Committed policy 15de8ea88a70f4b9c687691571bf20c93839b6b2 (configuration 049aa8f45fee3484787cf1af049a2d2340e2db6e82472570768bb82ce27ba95d).",
+          "Shared planning status: local-only."
+        ],
+        "recovery": null
+      },
+      "story": 3,
+      "blocker": 1,
+      "blocking": [
+        3
+      ]
+    },
+    "list-refresh": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+      "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05",
+      "operation": "62b49997866d4f4aa625e3bd20861ad6",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "62b49997866d4f4aa625e3bd20861ad6",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Verify the local workflow",
+          "Story 2",
+          "Story 3",
+          "Pinned planning tree 9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05 at 591de3fbdae5a9fdc02c455fdd52d202e33905e4.",
+          "Code freshness local-only. Shared planning local-only."
+        ],
+        "recovery": null,
+        "read": {
+          "commit": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+          "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05",
+          "code_freshness": "local-only",
+          "shared_freshness": "local-only",
+          "shared_commit": null,
+          "matches_shared_tip": null,
+          "source": "tree",
+          "rows": [
+            {
+              "key": "story/1",
+              "kind": "story",
+              "title": "Verify the local workflow",
+              "text": "maintainer\nordinary local delivery\nthe result is reproducible\n# C49 ordinary workflow\n\nQualify exact local delivery.\n",
+              "path": ".aitm/stories/000/1/events.jsonl",
+              "story_id": 1,
+              "state": "backlog",
+              "relationships": {
+                "parent": null,
+                "children": [],
+                "blocked_by": [],
+                "blocking": [
+                  3
+                ]
+              },
+              "lessons": []
+            },
+            {
+              "key": "story/2",
+              "kind": "story",
+              "title": "Story 2",
+              "text": "",
+              "path": ".aitm/stories/000/2/events.jsonl",
+              "story_id": 2,
+              "state": "backlog",
+              "relationships": {
+                "parent": null,
+                "children": [
+                  3
+                ],
+                "blocked_by": [],
+                "blocking": []
+              },
+              "lessons": []
+            },
+            {
+              "key": "story/3",
+              "kind": "story",
+              "title": "Story 3",
+              "text": "",
+              "path": ".aitm/stories/000/3/events.jsonl",
+              "story_id": 3,
+              "state": "backlog",
+              "relationships": {
+                "parent": 2,
+                "children": [],
+                "blocked_by": [
+                  1
+                ],
+                "blocking": []
+              },
+              "lessons": []
+            }
+          ],
+          "context": null
+        }
+      },
+      "selected": [
+        "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+        "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05"
+      ],
+      "stories": [
+        1,
+        2,
+        3
+      ]
+    },
+    "index-rebuild": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+      "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05",
+      "operation": "b31ac410ccdb4aedbb275a7442812a26",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "b31ac410ccdb4aedbb275a7442812a26",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Rebuilt the index for the pinned planning tree.",
+          "Pinned planning tree 9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05 at 591de3fbdae5a9fdc02c455fdd52d202e33905e4.",
+          "Code freshness local-only. Shared planning local-only."
+        ],
+        "recovery": null,
+        "read": {
+          "commit": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+          "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05",
+          "code_freshness": "local-only",
+          "shared_freshness": "local-only",
+          "shared_commit": null,
+          "matches_shared_tip": null,
+          "source": "index",
+          "rows": [
+            {
+              "key": "story/1",
+              "kind": "story",
+              "title": "Verify the local workflow",
+              "text": "maintainer\nordinary local delivery\nthe result is reproducible\n# C49 ordinary workflow\n\nQualify exact local delivery.\n",
+              "path": ".aitm/stories/000/1/events.jsonl",
+              "story_id": 1,
+              "state": "backlog",
+              "relationships": {
+                "parent": null,
+                "children": [],
+                "blocked_by": [],
+                "blocking": [
+                  3
+                ]
+              },
+              "lessons": []
+            },
+            {
+              "key": "story/2",
+              "kind": "story",
+              "title": "Story 2",
+              "text": "",
+              "path": ".aitm/stories/000/2/events.jsonl",
+              "story_id": 2,
+              "state": "backlog",
+              "relationships": {
+                "parent": null,
+                "children": [
+                  3
+                ],
+                "blocked_by": [],
+                "blocking": []
+              },
+              "lessons": []
+            },
+            {
+              "key": "story/3",
+              "kind": "story",
+              "title": "Story 3",
+              "text": "",
+              "path": ".aitm/stories/000/3/events.jsonl",
+              "story_id": 3,
+              "state": "backlog",
+              "relationships": {
+                "parent": 2,
+                "children": [],
+                "blocked_by": [
+                  1
+                ],
+                "blocking": []
+              },
+              "lessons": []
+            },
+            {
+              "key": "idea/.aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md",
+              "kind": "idea",
+              "title": "CLI audit intake",
+              "text": "",
+              "path": ".aitm/ideas/2026-12/20261209-2308-cli-audit-intake.md",
+              "story_id": null,
+              "state": null,
+              "relationships": null,
+              "lessons": []
+            },
+            {
+              "key": "idea/.aitm/ideas/2026-12/20261209-2308-verify-the-local-workflow.md",
+              "kind": "idea",
+              "title": "Verify the local workflow",
+              "text": "",
+              "path": ".aitm/ideas/2026-12/20261209-2308-verify-the-local-workflow.md",
+              "story_id": null,
+              "state": null,
+              "relationships": null,
+              "lessons": []
+            }
+          ],
+          "context": null
+        }
+      },
+      "selected": [
+        "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+        "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05"
+      ],
+      "stories": [
+        1,
+        2,
+        3
+      ]
+    },
+    "supersede": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "ae48e801fe54438bd303793c977e1e1fef36876a",
+      "tree": "fde9a8c102eb1a9e7402d0db36d0da00467a24e2",
+      "operation": "961fe677671b4a4abf1fa85a0656c7d4",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "961fe677671b4a4abf1fa85a0656c7d4",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: local-only.",
+          "Committed policy 15de8ea88a70f4b9c687691571bf20c93839b6b2 (configuration 049aa8f45fee3484787cf1af049a2d2340e2db6e82472570768bb82ce27ba95d).",
+          "Shared planning status: local-only."
+        ],
+        "recovery": null
+      },
+      "previous": [
+        "a9ee9163b9f041f22835bce88d138a78926ccbc1",
+        "55c4554da0aae0830c42c9ccdc7f20e4d706602f"
+      ],
+      "story": 3,
+      "replacement_story": 1,
+      "disposition": "superseded",
+      "reason": "Retire the disposable story",
+      "terminal": true,
+      "state": "done",
+      "journal_sha256": "56b3e68e37094b953f7336d2263403f25b3c921112c45bb011bba3acad83cc53",
+      "replacement_journal_sha256": "f792b1859a1ba7aec8a8bda7dbf38db5e6f7f96638eea644c9d585d3eb826854"
+    },
+    "abandon": {
+      "code": [
+        "15de8ea88a70f4b9c687691571bf20c93839b6b2",
+        "fd420d0eaace4c86b1ae64f7650ca9c86e9d2100"
+      ],
+      "planning": "482829f6450a78234cf7eb1a150c389423d9642a",
+      "tree": "983012954bded2277c3b41c9431f76de97463268",
+      "operation": "69e0129d1e8e43799a3277134c382558",
+      "command": {
+        "schema": "aitm.command-result/v1",
+        "operation_id": "69e0129d1e8e43799a3277134c382558",
+        "local": "completed",
+        "publication": "not-applicable",
+        "pending": [],
+        "evidence": [
+          "Code policy freshness: local-only.",
+          "Committed policy 15de8ea88a70f4b9c687691571bf20c93839b6b2 (configuration 049aa8f45fee3484787cf1af049a2d2340e2db6e82472570768bb82ce27ba95d).",
+          "Shared planning status: local-only."
+        ],
+        "recovery": null
+      },
+      "previous": [
+        "ae48e801fe54438bd303793c977e1e1fef36876a",
+        "fde9a8c102eb1a9e7402d0db36d0da00467a24e2"
+      ],
+      "story": 4,
+      "replacement_story": null,
+      "disposition": "abandoned",
+      "reason": "Retire the disposable story",
+      "terminal": true,
+      "state": "done",
+      "journal_sha256": "64628a0d900a8505cdcf3efae30914d7c07a1ceaa057a2f321ed7f3af03d398c",
+      "replacement_journal_sha256": "f792b1859a1ba7aec8a8bda7dbf38db5e6f7f96638eea644c9d585d3eb826854"
+    },
+    "duplicate": {
+      "--of": {
+        "code": [
+          "c6060a7834dcbaf2beb39501c47357ef619b97d8",
+          "42a874f9366ea140ae74f143e51ee9115e9f967a"
+        ],
+        "planning": "8a6f27b684fe0ada5307cf273b5a59aebe5453f2",
+        "tree": "d16777f377ee92b99a56cb12302b51649387500b",
+        "operation": "b328324034dd4e2ea0c31bd6efe504f1",
+        "command": {
+          "schema": "aitm.command-result/v1",
+          "operation_id": "b328324034dd4e2ea0c31bd6efe504f1",
+          "local": "completed",
+          "publication": "not-applicable",
+          "pending": [],
+          "evidence": [
+            "Code policy freshness: local-only.",
+            "Committed policy c6060a7834dcbaf2beb39501c47357ef619b97d8 (configuration c8b19a57d939d11940f175165d278bfc254bc2ad2c83bd714d9bfb0ea27c96c5).",
+            "Shared planning status: local-only."
+          ],
+          "recovery": null
+        },
+        "previous": [
+          "0b67dba915598e014f4a723e45297c63b8735d7c",
+          "50b7e01b47db708c290a5a8897b60095a065309a"
+        ],
+        "story": 1,
+        "replacement_story": 2,
+        "disposition": "duplicate",
+        "reason": "Already covered",
+        "terminal": true,
+        "state": "closed",
+        "journal_sha256": "fbcfe2d87b76a4d52af9fc564732c8b3c178261df6bac9009a1234d7fa592044",
+        "replacement_journal_sha256": "71d453ddb16c7a25e3d3a88646da2e2e11cdf7abec461b01f32e9f84c2e228d1"
+      },
+      "--replacement": {
+        "code": [
+          "c6060a7834dcbaf2beb39501c47357ef619b97d8",
+          "42a874f9366ea140ae74f143e51ee9115e9f967a"
+        ],
+        "planning": "2df0700e920b6490c8a8eff1ffb6c9d8b6b92f61",
+        "tree": "608f209b6d765141c759c024942422083e8550fa",
+        "operation": "3214902f46b842afbb77d5b83005b2f8",
+        "command": {
+          "schema": "aitm.command-result/v1",
+          "operation_id": "3214902f46b842afbb77d5b83005b2f8",
+          "local": "completed",
+          "publication": "not-applicable",
+          "pending": [],
+          "evidence": [
+            "Code policy freshness: local-only.",
+            "Committed policy c6060a7834dcbaf2beb39501c47357ef619b97d8 (configuration c8b19a57d939d11940f175165d278bfc254bc2ad2c83bd714d9bfb0ea27c96c5).",
+            "Shared planning status: local-only."
+          ],
+          "recovery": null
+        },
+        "previous": [
+          "8a6f27b684fe0ada5307cf273b5a59aebe5453f2",
+          "d16777f377ee92b99a56cb12302b51649387500b"
+        ],
+        "story": 3,
+        "replacement_story": 2,
+        "disposition": "duplicate",
+        "reason": "Already covered",
+        "terminal": true,
+        "state": "closed",
+        "journal_sha256": "de949525ec6f26c005c02243b4b9fe0a26142db30b16bd7ae6b628364c3a84c2",
+        "replacement_journal_sha256": "71d453ddb16c7a25e3d3a88646da2e2e11cdf7abec461b01f32e9f84c2e228d1"
+      }
+    }
+  },
+  "helps_without_adapters": [
+    "actions",
+    "attempt",
+    "decompose",
+    "deliverable",
+    "design",
+    "draft",
+    "evidence",
+    "graduate",
+    "idea",
+    "index",
+    "migrate",
+    "plan",
+    "planning",
+    "review",
+    "root",
+    "test",
+    "trip"
+  ],
+  "dynamic_import_observer_control": "aitm_core.cli.lifecycle",
+  "c49_restarted": {
+    "reference": {
+      "planning": "50882e49c2a3957a08db6ae9cae1efd9801695c3",
+      "blob": "5327397fed136a4e2b3bddcf1e2df654ad97c6c2"
+    },
+    "current": {
+      "parkingless": {
+        "route": [
+          [
+            "backlog",
+            "design"
+          ],
+          [
+            "design",
+            "refine"
+          ],
+          [
+            "refine",
+            "plan"
+          ],
+          [
+            "plan",
+            "dev"
+          ],
+          [
+            "dev",
+            "review"
+          ],
+          [
+            "review",
+            "done"
+          ]
+        ],
+        "policy_digest": "44de90a1c1ee5297a6a6cb59682ffbf768c2247658d06cd28285806746157cce",
+        "retrospective_digest": "08c69579de63454ca259c78267b3e522d9c816fcf0e537c8b1a6d8390b8b0ea4",
+        "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "planning": {
+          "commit": "39bde931a364feb6f059e1e72151aa67b5ba144a",
+          "tree": "cc6d18182d7763d21b4abf7eec47c261f77e31e4"
+        },
+        "report_sha256": "a5114f90ffd90d12fde0808c998f074771cd4abddff8cd7f7d3e2fd97fa3c1e8"
+      },
+      "housekeeping": {
+        "route": [
+          [
+            "backlog",
+            "design"
+          ],
+          [
+            "design",
+            "refine"
+          ],
+          [
+            "refine",
+            "ready-for-plan"
+          ],
+          [
+            "ready-for-plan",
+            "plan"
+          ],
+          [
+            "plan",
+            "dev"
+          ],
+          [
+            "dev",
+            "review"
+          ],
+          [
+            "review",
+            "record-delivery"
+          ],
+          [
+            "record-delivery",
+            "done"
+          ]
+        ],
+        "policy_digest": "bed0f12d8d66270856715ad3a7b31c156c07dc36180113a328b4f17735fe70e3",
+        "retrospective_digest": "08c69579de63454ca259c78267b3e522d9c816fcf0e537c8b1a6d8390b8b0ea4",
+        "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "planning": {
+          "commit": "fe97e68d8b26a9c9305044e811035097f12a916d",
+          "tree": "cae018b28c2ab71e5a409ecab93353f4b5eb9e96"
+        },
+        "report_sha256": "457b4d0d7045eff64de4e78a472d1167efe377e787faca97df088596df119353"
+      },
+      "default": {
+        "route": [
+          [
+            "backlog",
+            "design"
+          ],
+          [
+            "design",
+            "refine"
+          ],
+          [
+            "refine",
+            "ready-for-plan"
+          ],
+          [
+            "ready-for-plan",
+            "plan"
+          ],
+          [
+            "plan",
+            "dev"
+          ],
+          [
+            "dev",
+            "review"
+          ],
+          [
+            "review",
+            "done"
+          ]
+        ],
+        "policy_digest": "6d890ebf6c934561849ccde28f2aedd26f7e87b2d95355ba901b6631094c9224",
+        "retrospective_digest": "08c69579de63454ca259c78267b3e522d9c816fcf0e537c8b1a6d8390b8b0ea4",
+        "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "planning": {
+          "commit": "626a6dbc0a684a2348ffec1bb5ee05c47debbe65",
+          "tree": "bf3e791b51f614eb03846af65ecabf11c44be253"
+        },
+        "report_sha256": "4ce69b603c9b9778413f9650a06fffc77ce2747f3207db79c1a472afaeb13716"
+      }
+    }
+  },
+  "known_agent_pivot": {
+    "story": 1,
+    "exit": 1,
+    "local": "refused",
+    "evidence": [
+      "Pivot requires a cooperative interactive human request."
+    ],
+    "operation": "412f12b1c4eb4632abc9455388f8bcc6",
+    "planning_commit": "39a711b769d6d5ff725071a64ed414cbf72c2aec",
+    "planning_tree": "96593a32e7062448835359c4ea2efc1a592d7b66",
+    "journal_sha256": "ec379659aede35a926d8496f2255bc6f8a27edd3e09f2e936daa3035e98d5ae8",
+    "refs": [
+      "refs/aitm/local-graduation-intents/64af600d8b7301fd5230e95fe7c4ebb4bb86b8c6ff1be7d22638dd3bad422168 20e2ccc381abafd7b06d9715b96f50188929ad2c",
+      "refs/heads/planning 39a711b769d6d5ff725071a64ed414cbf72c2aec",
+      "refs/heads/trunk 87799e4fe493e47bcf8f66d9bff3faba7c03f0ec"
+    ]
+  },
+  "historical_references": {
+    "test-prepare-warm-offline": {
+      "source_commit": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+      "artifact": "1090-implementation/run-thxw8eq2/commands.jsonl",
+      "positive": "warm --offline completed with exact environment and inventory",
+      "separate_negative": "cold --offline unavailable without an installer cache"
+    }
+  },
+  "future_owners": {
+    "Gate C C50/#60 with C64/#58": [
+      "integration/test_shared_store.py::test_eight_by_fifty",
+      "integration/test_shared_store.py::test_conflicting_inputs",
+      "integration/test_shared_store.py::test_publication_recovery"
+    ],
+    "Gate C C65/#61": [
+      "integration/test_execution_races.py::test_expansion_completion_fence",
+      "integration/test_execution_races.py::test_shared_stop_no_test_launch",
+      "integration/test_execution_races.py::test_trip_before_sync_and_pass",
+      "integration/test_execution_races.py::test_reservation_and_review_rebuild"
+    ],
+    "Gate C C66/#62": [
+      "integration/test_delivery_races.py::test_local_delivery_admission",
+      "integration/test_delivery_races.py::test_delivery_crash_reconcile",
+      "integration/test_delivery_races.py::test_delivery_checkout_race"
+    ],
+    "Gate C C70/#59": [
+      "integration/test_preflight_consumers.py::test_reconcile_with_real_preflight",
+      "integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight",
+      "integration/test_preflight_consumers.py::test_expand_with_real_preflight"
+    ],
+    "Gate D C52/#68": [
+      "performance/test_budgets.py"
+    ],
+    "Gate D C59/#69": [
+      "packaging/test_wheel.py::test_installed_matrix",
+      "platform/test_c36.py",
+      "platform/test_c37.py"
+    ],
+    "Gate D C53/#70": [
+      "packaging/test_release_workflow.py"
+    ],
+    "Gate D C69/#71": [
+      "packaging/test_release_checker.py"
+    ],
+    "Gate D C60/#72": [
+      "packaging/test_published_release.py"
+    ]
+  },
+  "affected_results": {
+    "packages/aitm-core/tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed": "PASSED",
+    "packages/aitm-core/tests/unit/test_c11_workflow.py::test_hosted_bootstrap_waits_for_landed_policy_and_retained_publication": "PASSED",
+    "packages/aitm-core/tests/unit/test_c11_workflow.py::test_reconfigure_continuity_preserves_history_and_refuses_a_forged_anchor": "PASSED",
+    "packages/aitm-core/tests/unit/test_c16_workflow.py::test_binding_generation": "PASSED",
+    "packages/aitm-core/tests/unit/test_c17_workflow.py::test_sync_and_reconcile": "PASSED",
+    "packages/aitm-core/tests/unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport": "PASSED",
+    "packages/aitm-core/tests/unit/test_c19_intake.py::test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity": "PASSED",
+    "packages/aitm-core/tests/unit/test_c19_intake.py::test_live_draft_listing_ignores_foreign_documents_and_rejects_incomplete_intake": "PASSED",
+    "packages/aitm-core/tests/unit/test_c25_workflow.py::test_live_backfill_same_fact": "PASSED",
+    "packages/aitm-core/tests/unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance": "PASSED",
+    "packages/aitm-core/tests/unit/test_c27.py::test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort": "PASSED",
+    "packages/aitm-core/tests/unit/test_c29_kinds.py::test_nondelivery_requires_reason_and_applicable_replacement_then_uses_typed_terminal[abandoned]": "PASSED",
+    "packages/aitm-core/tests/unit/test_c29_workflow.py::test_installed_epic_uses_accepted_scope_and_explicit_nondelivery": "PASSED",
+    "packages/aitm-core/tests/unit/test_c30_workflow.py::test_expansion_gap_and_production_finalizer_registration": "PASSED",
+    "packages/aitm-core/tests/unit/test_c31.py::test_human_pivot_requires_interactive_authority_and_records_separate_reason": "PASSED",
+    "packages/aitm-core/tests/unit/test_c31_workflow.py::test_trip_precedence": "PASSED",
+    "packages/aitm-core/tests/unit/test_c36.py::test_doctor_and_bootstrap_project_selected_capability_without_native_launch": "PASSED",
+    "packages/aitm-core/tests/unit/test_c38.py::test_required_changes_resume_clock_and_time_limit_beats_new_pass": "PASSED",
+    "packages/aitm-core/tests/unit/test_c43_workflow.py::test_installed_sync_replays_a_published_action_after_restart": "PASSED",
+    "packages/aitm-core/tests/unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit": "PASSED",
+    "packages/aitm-core/tests/unit/test_c74_workflow.py::test_entity_authoring": "PASSED",
+    "packages/aitm-core/tests/unit/test_c75_workflow.py::test_decompose_issues_one_child_and_pins_reciprocal_dependencies": "PASSED",
+    "packages/aitm-core/tests/unit/test_c75_workflow.py::test_reconcile_plan_entry_reuses_identity_and_retains_authored_bytes": "PASSED",
+    "packages/aitm-core/tests/unit/test_c78_workflow.py::test_explain_reports_actions_and_explicit_refresh_repins": "PASSED",
+    "packages/aitm-core/tests/unit/test_provision_workflow.py::test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence": "PASSED",
+    "packages/aitm-core/tests/unit/test_story_cli_authority.py::test_local_graduation_resumes_only_the_same_scope": "PASSED",
+    "packages/aitm-core/tests/unit/test_story_cli_authority.py::test_story_external_reservation_and_resume_use_verified_readback": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[continue]": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[open child]": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[terminal child]": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_trip_decision_requires_own_stopped_generation_pinned_analysis_and_explicit_scope[unlinked issue preserved-None]": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[default]": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_default_publication_pending": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[housekeeping]": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[parkingless]": "PASSED",
+    "packages/aitm-core/tests/integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]": "PASSED",
+    "packages/aitm-core/tests/integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]": "PASSED",
+    "packages/aitm-core/tests/integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning": "PASSED",
+    "packages/aitm-core/tests/integration/test_c45.py::test_spike_cli_walk[format-only]": "PASSED",
+    "packages/aitm-core/tests/integration/test_c45.py::test_spike_cli_walk[managed]": "PASSED",
+    "packages/aitm-core/tests/integration/test_c48.py::test_cutover_cas": "PASSED",
+    "packages/aitm-core/tests/integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation": "PASSED",
+    "packages/aitm-core/tests/integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept": "PASSED",
+    "packages/aitm-core/tests/integration/test_c61.py::test_evidence_only_rerun[local-rerun]": "PASSED",
+    "packages/aitm-core/tests/integration/test_lifecycle_recovery.py::test_evidence_only_rerun": "PASSED",
+    "packages/aitm-core/tests/integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once": "PASSED",
+    "packages/aitm-core/tests/integration/test_c46.py::test_installed_dry_run_preserves_repository": "PASSED",
+    "packages/aitm-core/tests/integration/test_c61.py::test_evidence_only_rerun[shared-stopped]": "PASSED",
+    "packages/aitm-core/tests/integration/test_lifecycle_recovery.py::test_provisional_attempt": "PASSED",
+    "packages/aitm-core/tests/integration/test_v0_cutover.py::test_cutover_fresh_clone": "PASSED",
+    "packages/aitm-core/tests/integration/test_c47.py::test_adoption_identity": "PASSED",
+    "packages/aitm-core/tests/integration/test_explain_directives.py::test_explain_current_registered_directive": "PASSED",
+    "packages/aitm-core/tests/integration/test_provisional_implementation.py::test_provisional_implementation_adoption": "PASSED"
+  },
+  "strict_breadcrumbs": [
+    "...................................                                      [100%]",
+    "3995 passed in 172.44s (0:02:52)",
+    "Combined 1 file",
+    "Wrote JSON report to /tmp/aitm-487-delivery/coverage-66-f528fcd05/coverage.json",
+    "Measured 87 required Core files",
+    ""
+  ],
+  "collection": "4086 tests collected in 21.98s"
+}

@@ -1,0 +1,1442 @@
+{
+  "pins": {
+    "base": "68b645221c82de56e8fb2aadafb7664b21cbf121",
+    "head": "f528fcd05ccaf018f35de2416d513d69dbd5ead0",
+    "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+    "canonical_jit_publication": "cbacfa113146dc4c92899b0af3efc857db9ae197",
+    "tracked_plan_blob": "d62b494bcc7990fb0e4634ee0376d3f2449e6cb8"
+  },
+  "proof_sha256": "83d5b521d71b0be6c71633709cdaeb69ff9035e6499efe110af129c7cec46adf",
+  "route_count": 56,
+  "negative_results": {
+    "3/integrity-error": 38,
+    "5/unavailable": 1,
+    "1/refused": 17
+  },
+  "helps_without_adapters": [
+    "actions",
+    "attempt",
+    "decompose",
+    "deliverable",
+    "design",
+    "draft",
+    "evidence",
+    "graduate",
+    "idea",
+    "index",
+    "migrate",
+    "plan",
+    "planning",
+    "review",
+    "root",
+    "test",
+    "trip"
+  ],
+  "dynamic_import_observer_control": "aitm_core.cli.lifecycle",
+  "c49_restarted": {
+    "reference": {
+      "planning": "50882e49c2a3957a08db6ae9cae1efd9801695c3",
+      "blob": "5327397fed136a4e2b3bddcf1e2df654ad97c6c2"
+    },
+    "current": {
+      "parkingless": {
+        "route": [
+          [
+            "backlog",
+            "design"
+          ],
+          [
+            "design",
+            "refine"
+          ],
+          [
+            "refine",
+            "plan"
+          ],
+          [
+            "plan",
+            "dev"
+          ],
+          [
+            "dev",
+            "review"
+          ],
+          [
+            "review",
+            "done"
+          ]
+        ],
+        "policy_digest": "44de90a1c1ee5297a6a6cb59682ffbf768c2247658d06cd28285806746157cce",
+        "retrospective_digest": "08c69579de63454ca259c78267b3e522d9c816fcf0e537c8b1a6d8390b8b0ea4",
+        "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "planning": {
+          "commit": "39bde931a364feb6f059e1e72151aa67b5ba144a",
+          "tree": "cc6d18182d7763d21b4abf7eec47c261f77e31e4"
+        },
+        "report_sha256": "a5114f90ffd90d12fde0808c998f074771cd4abddff8cd7f7d3e2fd97fa3c1e8"
+      },
+      "housekeeping": {
+        "route": [
+          [
+            "backlog",
+            "design"
+          ],
+          [
+            "design",
+            "refine"
+          ],
+          [
+            "refine",
+            "ready-for-plan"
+          ],
+          [
+            "ready-for-plan",
+            "plan"
+          ],
+          [
+            "plan",
+            "dev"
+          ],
+          [
+            "dev",
+            "review"
+          ],
+          [
+            "review",
+            "record-delivery"
+          ],
+          [
+            "record-delivery",
+            "done"
+          ]
+        ],
+        "policy_digest": "bed0f12d8d66270856715ad3a7b31c156c07dc36180113a328b4f17735fe70e3",
+        "retrospective_digest": "08c69579de63454ca259c78267b3e522d9c816fcf0e537c8b1a6d8390b8b0ea4",
+        "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "planning": {
+          "commit": "fe97e68d8b26a9c9305044e811035097f12a916d",
+          "tree": "cae018b28c2ab71e5a409ecab93353f4b5eb9e96"
+        },
+        "report_sha256": "457b4d0d7045eff64de4e78a472d1167efe377e787faca97df088596df119353"
+      },
+      "default": {
+        "route": [
+          [
+            "backlog",
+            "design"
+          ],
+          [
+            "design",
+            "refine"
+          ],
+          [
+            "refine",
+            "ready-for-plan"
+          ],
+          [
+            "ready-for-plan",
+            "plan"
+          ],
+          [
+            "plan",
+            "dev"
+          ],
+          [
+            "dev",
+            "review"
+          ],
+          [
+            "review",
+            "done"
+          ]
+        ],
+        "policy_digest": "6d890ebf6c934561849ccde28f2aedd26f7e87b2d95355ba901b6631094c9224",
+        "retrospective_digest": "08c69579de63454ca259c78267b3e522d9c816fcf0e537c8b1a6d8390b8b0ea4",
+        "operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "restarted_operation": "closeout-dc4da27b30028d12865c8959701f49e25c312cd05a40b66d58039c2d76d9f613",
+        "planning": {
+          "commit": "626a6dbc0a684a2348ffec1bb5ee05c47debbe65",
+          "tree": "bf3e791b51f614eb03846af65ecabf11c44be253"
+        },
+        "report_sha256": "4ce69b603c9b9778413f9650a06fffc77ce2747f3207db79c1a472afaeb13716"
+      }
+    }
+  },
+  "known_agent_pivot": {
+    "story": 1,
+    "exit": 1,
+    "local": "refused",
+    "evidence": [
+      "Pivot requires a cooperative interactive human request."
+    ],
+    "operation": "412f12b1c4eb4632abc9455388f8bcc6",
+    "planning_commit": "39a711b769d6d5ff725071a64ed414cbf72c2aec",
+    "planning_tree": "96593a32e7062448835359c4ea2efc1a592d7b66",
+    "journal_sha256": "ec379659aede35a926d8496f2255bc6f8a27edd3e09f2e936daa3035e98d5ae8",
+    "refs": [
+      "refs/aitm/local-graduation-intents/64af600d8b7301fd5230e95fe7c4ebb4bb86b8c6ff1be7d22638dd3bad422168 20e2ccc381abafd7b06d9715b96f50188929ad2c",
+      "refs/heads/planning 39a711b769d6d5ff725071a64ed414cbf72c2aec",
+      "refs/heads/trunk 87799e4fe493e47bcf8f66d9bff3faba7c03f0ec"
+    ]
+  },
+  "historical_references": {
+    "test-prepare-warm-offline": {
+      "source_commit": "8502fb00c4af5f23207ec7f341d458917b8a139f",
+      "artifact": "1090-implementation/run-thxw8eq2/commands.jsonl",
+      "positive": "warm --offline completed with exact environment and inventory",
+      "separate_negative": "cold --offline unavailable without an installer cache"
+    }
+  },
+  "future_owners": {
+    "Gate C C50/#60 with C64/#58": [
+      "integration/test_shared_store.py::test_eight_by_fifty",
+      "integration/test_shared_store.py::test_conflicting_inputs",
+      "integration/test_shared_store.py::test_publication_recovery"
+    ],
+    "Gate C C65/#61": [
+      "integration/test_execution_races.py::test_expansion_completion_fence",
+      "integration/test_execution_races.py::test_shared_stop_no_test_launch",
+      "integration/test_execution_races.py::test_trip_before_sync_and_pass",
+      "integration/test_execution_races.py::test_reservation_and_review_rebuild"
+    ],
+    "Gate C C66/#62": [
+      "integration/test_delivery_races.py::test_local_delivery_admission",
+      "integration/test_delivery_races.py::test_delivery_crash_reconcile",
+      "integration/test_delivery_races.py::test_delivery_checkout_race"
+    ],
+    "Gate C C70/#59": [
+      "integration/test_preflight_consumers.py::test_reconcile_with_real_preflight",
+      "integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight",
+      "integration/test_preflight_consumers.py::test_expand_with_real_preflight"
+    ],
+    "Gate D C52/#68": [
+      "performance/test_budgets.py"
+    ],
+    "Gate D C59/#69": [
+      "packaging/test_wheel.py::test_installed_matrix",
+      "platform/test_c36.py",
+      "platform/test_c37.py"
+    ],
+    "Gate D C53/#70": [
+      "packaging/test_release_workflow.py"
+    ],
+    "Gate D C69/#71": [
+      "packaging/test_release_checker.py"
+    ],
+    "Gate D C60/#72": [
+      "packaging/test_published_release.py"
+    ]
+  },
+  "affected_results": {
+    "packages/aitm-core/tests/unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed": "PASSED",
+    "packages/aitm-core/tests/unit/test_c11_workflow.py::test_hosted_bootstrap_waits_for_landed_policy_and_retained_publication": "PASSED",
+    "packages/aitm-core/tests/unit/test_c11_workflow.py::test_reconfigure_continuity_preserves_history_and_refuses_a_forged_anchor": "PASSED",
+    "packages/aitm-core/tests/unit/test_c16_workflow.py::test_binding_generation": "PASSED",
+    "packages/aitm-core/tests/unit/test_c17_workflow.py::test_sync_and_reconcile": "PASSED",
+    "packages/aitm-core/tests/unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport": "PASSED",
+    "packages/aitm-core/tests/unit/test_c19_intake.py::test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity": "PASSED",
+    "packages/aitm-core/tests/unit/test_c19_intake.py::test_live_draft_listing_ignores_foreign_documents_and_rejects_incomplete_intake": "PASSED",
+    "packages/aitm-core/tests/unit/test_c25_workflow.py::test_live_backfill_same_fact": "PASSED",
+    "packages/aitm-core/tests/unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance": "PASSED",
+    "packages/aitm-core/tests/unit/test_c27.py::test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort": "PASSED",
+    "packages/aitm-core/tests/unit/test_c29_kinds.py::test_nondelivery_requires_reason_and_applicable_replacement_then_uses_typed_terminal[abandoned]": "PASSED",
+    "packages/aitm-core/tests/unit/test_c29_workflow.py::test_installed_epic_uses_accepted_scope_and_explicit_nondelivery": "PASSED",
+    "packages/aitm-core/tests/unit/test_c30_workflow.py::test_expansion_gap_and_production_finalizer_registration": "PASSED",
+    "packages/aitm-core/tests/unit/test_c31.py::test_human_pivot_requires_interactive_authority_and_records_separate_reason": "PASSED",
+    "packages/aitm-core/tests/unit/test_c31_workflow.py::test_trip_precedence": "PASSED",
+    "packages/aitm-core/tests/unit/test_c36.py::test_doctor_and_bootstrap_project_selected_capability_without_native_launch": "PASSED",
+    "packages/aitm-core/tests/unit/test_c38.py::test_required_changes_resume_clock_and_time_limit_beats_new_pass": "PASSED",
+    "packages/aitm-core/tests/unit/test_c43_workflow.py::test_installed_sync_replays_a_published_action_after_restart": "PASSED",
+    "packages/aitm-core/tests/unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit": "PASSED",
+    "packages/aitm-core/tests/unit/test_c74_workflow.py::test_entity_authoring": "PASSED",
+    "packages/aitm-core/tests/unit/test_c75_workflow.py::test_decompose_issues_one_child_and_pins_reciprocal_dependencies": "PASSED",
+    "packages/aitm-core/tests/unit/test_c75_workflow.py::test_reconcile_plan_entry_reuses_identity_and_retains_authored_bytes": "PASSED",
+    "packages/aitm-core/tests/unit/test_c78_workflow.py::test_explain_reports_actions_and_explicit_refresh_repins": "PASSED",
+    "packages/aitm-core/tests/unit/test_provision_workflow.py::test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence": "PASSED",
+    "packages/aitm-core/tests/unit/test_story_cli_authority.py::test_local_graduation_resumes_only_the_same_scope": "PASSED",
+    "packages/aitm-core/tests/unit/test_story_cli_authority.py::test_story_external_reservation_and_resume_use_verified_readback": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[continue]": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[open child]": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[terminal child]": "PASSED",
+    "packages/aitm-core/tests/unit/test_trip_policy_authority.py::test_trip_decision_requires_own_stopped_generation_pinned_analysis_and_explicit_scope[unlinked issue preserved-None]": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[default]": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_default_publication_pending": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[housekeeping]": "PASSED",
+    "packages/aitm-core/tests/integration/test_core_walk.py::test_complete_cli_walk[parkingless]": "PASSED",
+    "packages/aitm-core/tests/integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]": "PASSED",
+    "packages/aitm-core/tests/integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]": "PASSED",
+    "packages/aitm-core/tests/integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning": "PASSED",
+    "packages/aitm-core/tests/integration/test_c45.py::test_spike_cli_walk[format-only]": "PASSED",
+    "packages/aitm-core/tests/integration/test_c45.py::test_spike_cli_walk[managed]": "PASSED",
+    "packages/aitm-core/tests/integration/test_c48.py::test_cutover_cas": "PASSED",
+    "packages/aitm-core/tests/integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation": "PASSED",
+    "packages/aitm-core/tests/integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept": "PASSED",
+    "packages/aitm-core/tests/integration/test_c61.py::test_evidence_only_rerun[local-rerun]": "PASSED",
+    "packages/aitm-core/tests/integration/test_lifecycle_recovery.py::test_evidence_only_rerun": "PASSED",
+    "packages/aitm-core/tests/integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once": "PASSED",
+    "packages/aitm-core/tests/integration/test_c46.py::test_installed_dry_run_preserves_repository": "PASSED",
+    "packages/aitm-core/tests/integration/test_c61.py::test_evidence_only_rerun[shared-stopped]": "PASSED",
+    "packages/aitm-core/tests/integration/test_lifecycle_recovery.py::test_provisional_attempt": "PASSED",
+    "packages/aitm-core/tests/integration/test_v0_cutover.py::test_cutover_fresh_clone": "PASSED",
+    "packages/aitm-core/tests/integration/test_c47.py::test_adoption_identity": "PASSED",
+    "packages/aitm-core/tests/integration/test_explain_directives.py::test_explain_current_registered_directive": "PASSED",
+    "packages/aitm-core/tests/integration/test_provisional_implementation.py::test_provisional_implementation_adoption": "PASSED"
+  },
+  "strict_breadcrumbs": [
+    "...................................                                      [100%]",
+    "3995 passed in 172.44s (0:02:52)",
+    "Combined 1 file",
+    "Wrote JSON report to /tmp/aitm-487-delivery/coverage-66-f528fcd05/coverage.json",
+    "Measured 87 required Core files",
+    ""
+  ],
+  "collection": "4086 tests collected in 21.98s",
+  "route_evidence": [
+    {
+      "route": "init",
+      "options": [
+        "--planning-branch",
+        "--local",
+        "--default-branch",
+        "--review-policy",
+        "--reconfigure"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "init-tty",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c11_workflow.py::test_reconfigure_continuity_preserves_history_and_refuses_a_forged_anchor",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "doctor",
+      "options": [],
+      "verdict": "unavailable",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c36.py::test_doctor_and_bootstrap_project_selected_capability_without_native_launch",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "planning validate",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "planning repair",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "index rebuild",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "index-rebuild",
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "route": "show",
+      "options": [
+        "--refresh"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_default_publication_pending",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "list",
+      "options": [
+        "--refresh"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "list-refresh",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "search",
+      "options": [
+        "--refresh"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "explain",
+      "options": [
+        "--refresh"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_explain_directives.py::test_explain_current_registered_directive",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_provisional_attempt",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c78_workflow.py::test_explain_reports_actions_and_explicit_refresh_repins",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "idea add",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "idea-add",
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "route": "idea open",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "idea-open",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "idea list",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "idea-list",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c19_intake.py::test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "draft new",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "draft list",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "draft-list",
+          "status": "observed"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c19_intake.py::test_live_draft_listing_ignores_foreign_documents_and_rejects_incomplete_intake",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "draft open",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "draft discard",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "graduate",
+      "options": [
+        "--kind",
+        "--parent"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "graduate-parent",
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "route": "graduate resume",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_story_cli_authority.py::test_story_external_reservation_and_resume_use_verified_readback",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_story_cli_authority.py::test_local_graduation_resumes_only_the_same_scope",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "decompose",
+      "options": [
+        "--entry",
+        "--expected-plan"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c75_workflow.py::test_decompose_issues_one_child_and_pins_reciprocal_dependencies",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "describe",
+      "options": [
+        "--title",
+        "--as",
+        "--want",
+        "--so-that",
+        "--scope-file"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c11_workflow.py::test_hosted_bootstrap_waits_for_landed_policy_and_retained_publication",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "link",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "link",
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "route": "discuss",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "bind",
+      "options": [
+        "--implementation",
+        "--deliverable",
+        "--evidence",
+        "--recover"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_implementation.py::test_provisional_implementation_adoption",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "unbind",
+      "options": [
+        "--entity"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c16_workflow.py::test_binding_generation",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "sync",
+      "options": [
+        "--entity",
+        "--push",
+        "--reconcile"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c17_workflow.py::test_sync_and_reconcile",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c74_workflow.py::test_entity_authoring",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "actions retry",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c43_workflow.py::test_installed_sync_replays_a_published_action_after_restart",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "attempt reconcile",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_provisional_attempt",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_implementation.py::test_provisional_implementation_adoption",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "estimate",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c27.py::test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "jit",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "split",
+      "options": [
+        "--reason",
+        "--scope-file"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "promote",
+      "options": [
+        "--to",
+        "--target"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "demote",
+      "options": [
+        "--to",
+        "--reason",
+        "--target"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "abandon",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "abandon",
+          "status": "observed"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c29_kinds.py::test_nondelivery_requires_reason_and_applicable_replacement_then_uses_typed_terminal[abandoned]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "supersede",
+      "options": [
+        "--replacement"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "supersede",
+          "status": "observed"
+        }
+      ]
+    },
+    {
+      "route": "duplicate",
+      "options": [
+        "--of",
+        "--replacement"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "disposable_installed_receipt",
+          "locator": "duplicate",
+          "status": "observed"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c29_workflow.py::test_installed_epic_uses_accepted_scope_and_explicit_nondelivery",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "design accept",
+      "options": [
+        "--review"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "plan accept",
+      "options": [
+        "--review"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "review open",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c25_workflow.py::test_live_backfill_same_fact",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "review turn",
+      "options": [
+        "--record",
+        "--response"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c25_workflow.py::test_live_backfill_same_fact",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "review complete",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c25_workflow.py::test_live_backfill_same_fact",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "review import",
+      "options": [
+        "--story",
+        "--doc"
+      ],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "test prepare",
+      "options": [
+        "--offline"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "status": "located"
+        },
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_provision_workflow.py::test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "test",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "review pass",
+      "options": [
+        "--evidence"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "review changes",
+      "options": [
+        "--evidence"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c38.py::test_required_changes_resume_clock_and_time_limit_beats_new_pass",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "deliverable add",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[format-only]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "deliverable validate",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[format-only]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "deliver",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "signoff",
+      "options": [
+        "--retro",
+        "--confidence"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[default]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[parkingless]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_core_walk.py::test_complete_cli_walk[housekeeping]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c45.py::test_spike_cli_walk[managed]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "evidence reconcile",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "reopen",
+      "options": [
+        "--for",
+        "--reason"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_lifecycle_recovery.py::test_evidence_only_rerun",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[local-rerun]",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c61.py::test_evidence_only_rerun[shared-stopped]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "expand",
+      "options": [
+        "--kind",
+        "--draft",
+        "--reason"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c30_workflow.py::test_expansion_gap_and_production_finalizer_registration",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "trip decide",
+      "options": [
+        "--decision",
+        "--analysis",
+        "--rationale",
+        "--expansion"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c31_workflow.py::test_trip_precedence",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_trip_decision_requires_own_stopped_generation_pinned_analysis_and_explicit_scope[unlinked issue preserved-None]",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[continue]",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[open child]",
+          "status": "located"
+        },
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[terminal child]",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "pivot",
+      "options": [],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "domain_fixture",
+          "locator": "unit/test_c31.py::test_human_pivot_requires_interactive_authority_and_records_separate_reason",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "migrate v0",
+      "options": [
+        "--dry-run",
+        "--prepare",
+        "--expected-tip",
+        "--apply"
+      ],
+      "verdict": "refused",
+      "witnesses": [
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c46.py::test_installed_dry_run_preserves_repository",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c47.py::test_adoption_identity",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_c48.py::test_cutover_cas",
+          "status": "located"
+        },
+        {
+          "kind": "installed_pytest",
+          "locator": "integration/test_v0_cutover.py::test_cutover_fresh_clone",
+          "status": "located"
+        }
+      ]
+    },
+    {
+      "route": "decompose reconcile",
+      "options": [],
+      "verdict": "integrity-error",
+      "witnesses": [
+        {
+          "kind": "in_process_cli",
+          "locator": "unit/test_c75_workflow.py::test_reconcile_plan_entry_reuses_identity_and_retains_authored_bytes",
+          "status": "located"
+        }
+      ]
+    }
+  ],
+  "installed_readback": [
+    {
+      "key": "init-tty",
+      "operation": "c174f281efe44dfebfe6c5c0cd7cc9b0",
+      "planning": "6ffcea8e3b0e08b4b3245ff92612a0c9ec3fdf69",
+      "tree": "d618a9f3a347963e7da837ca21f0b5797e377c7f"
+    },
+    {
+      "key": "idea-add",
+      "operation": "8ea294d11dd441fd8f80b3e354298aaf",
+      "planning": "0bf845e296dcf22b056599289be5df236d53512e",
+      "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05"
+    },
+    {
+      "key": "idea-list",
+      "operation": "2568b59684714de2b120503a16c3514c",
+      "planning": "0bf845e296dcf22b056599289be5df236d53512e",
+      "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05"
+    },
+    {
+      "key": "idea-open",
+      "operation": "42c65ce0d284da648d879ab1792018d52c2b1336cfb07a8efd2e69427135861d",
+      "planning": "0bf845e296dcf22b056599289be5df236d53512e",
+      "tree": "9fc2718cec94ebd6d5b00c098133c2f25ff87f05"
+    },
+    {
+      "key": "draft-list",
+      "operation": "b4209ab4f82547c6bbbbb733ef86da61",
+      "planning": "af11fecfd267d4ec781555ee6f9ae9807c0a99f8",
+      "tree": "ba6fbfa5c09c0c61b803d025d18c9eef607be9cd"
+    },
+    {
+      "key": "graduate-parent",
+      "operation": "02e7516d042e4429b8cfe462fd4d39d9",
+      "planning": "b9c3a062d4f9428d6b6580928caf49eee670491c",
+      "tree": "b3ea2ab156709a22d81d19d94cc723356fc91b64"
+    },
+    {
+      "key": "link",
+      "operation": "2d8e01f1aaa14a8e8cd89c42c82c00d5",
+      "planning": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+      "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05"
+    },
+    {
+      "key": "list-refresh",
+      "operation": "62b49997866d4f4aa625e3bd20861ad6",
+      "planning": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+      "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05"
+    },
+    {
+      "key": "index-rebuild",
+      "operation": "b31ac410ccdb4aedbb275a7442812a26",
+      "planning": "591de3fbdae5a9fdc02c455fdd52d202e33905e4",
+      "tree": "9b3bcc7ebfe4819f19ecbc2644d691433f1e4e05"
+    },
+    {
+      "key": "supersede",
+      "operation": "961fe677671b4a4abf1fa85a0656c7d4",
+      "planning": "ae48e801fe54438bd303793c977e1e1fef36876a",
+      "tree": "fde9a8c102eb1a9e7402d0db36d0da00467a24e2"
+    },
+    {
+      "key": "abandon",
+      "operation": "69e0129d1e8e43799a3277134c382558",
+      "planning": "482829f6450a78234cf7eb1a150c389423d9642a",
+      "tree": "983012954bded2277c3b41c9431f76de97463268"
+    },
+    {
+      "key": "duplicate",
+      "operation": null,
+      "planning": null,
+      "tree": null
+    }
+  ]
+}
