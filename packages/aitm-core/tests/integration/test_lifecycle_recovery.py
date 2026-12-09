@@ -17,17 +17,19 @@ from aitm_core.ext.directives import DirectiveContent, DirectiveStatus
 from aitm_core.models.attempts import ClockChanged, ExecutionRecorded
 from aitm_core.models.binding import Binding
 from aitm_core.models.common import CommandResult, LocalOutcome
-from aitm_core.models.evidence import ReviewActivated, ReviewRecorded
+from aitm_core.models.evidence import GuardEvaluated, ReviewActivated, ReviewRecorded
 from aitm_core.models.operations import story_event_path
 from aitm_core.models.source_review import SourceReviewRecord
 from aitm_core.reducers.evidence import implementation_participants
 from aitm_core.reviews.source import capsule_path, read_capsule
 from aitm_core.rules.trips import current_attempt
+from aitm_core.services import preflight_policy
 from aitm_core.setup.init import _active_installation
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.git_backend import _Record, _record_path
 from aitm_core.store.objects import Repository
 from aitm_core.store.workspace import Workspace
+from aitm_core.verification.local_candidate import qualify_local_candidate
 from tests.integration import test_core_walk as authored_producer
 from tests.integration import test_explain_directives as directives
 from tests.integration import test_provisional_implementation as adoption
@@ -49,7 +51,12 @@ from tests.integration.test_c61 import (
     _rows,
     cli,
 )
-from tests.integration.test_core_walk import FixturePolicy, LocalWalk, _isolated_git
+from tests.integration.test_core_walk import (
+    CANDIDATE,
+    FixturePolicy,
+    LocalWalk,
+    _isolated_git,
+)
 from tests.integration.test_provisional_plan import _start_and_clock
 
 
@@ -193,9 +200,8 @@ class _ObservedReviewWalk(LocalWalk):
         before = self.published()[1]
         super().promote(destination, binding)
         tip, raw, state = self.published()
-        (entered,) = (
-            row for row in _added(before, raw) if row["type"] == "core.state.changed"
-        )
+        events = _added(before, raw)
+        (entered,) = (row for row in events if row["type"] == "core.state.changed")
         assert state.domains["lifecycle"].workflow_state.state_id == destination
         assert current_attempt(state).clock_mode == "active"
         if destination == "dev":
@@ -211,20 +217,83 @@ class _ObservedReviewWalk(LocalWalk):
             )
         else:
             assert _clocks(before) == _clocks(raw)
+            guards = [
+                (row, GuardEvaluated.model_validate_json(dumps(row["data"])))
+                for row in events
+                if row["type"] == "core.guard.evaluated"
+            ]
+            assert [
+                (guard.slot, guard.guard, guard.ok, guard.code) for _, guard in guards
+            ] == [
+                (slot, CANDIDATE, True, "exact-local-candidate-verification-current")
+                for slot in ("onExit", "onEnter")
+            ]
+            operation = entered["operation_id"]
+            for row, guard in guards:
+                assert row["operation_id"] == guard.operation == operation
+                assert guard.source_commits == self.managed_basis.source_commits
+            (_, exit_guard), (_, entry_guard) = guards
+            assert exit_guard.local_candidate_admission is None
+            admission = entry_guard.local_candidate_admission
+            assert admission is not None and admission == self.managed_basis.admission
+
+            intake, recorded = self.review_intake
+            capsule = read_capsule(
+                self.blob(tip, capsule_path(self.story, recorded.review_id)),
+                recorded,
+                story=self.story,
+            )
+            assert capsule.execution_proof == admission.execution_proof
             self.observations.append(
                 checkpoint(
                     "review-entry",
                     self.repo,
                     self.story,
-                    {"promote-review": entered["operation_id"]},
+                    {
+                        "promote-review": operation,
+                        "review-intake": intake["operation_id"],
+                    },
                     snapshot=tip,
                     observations={
                         "state": destination,
                         "clock": "active",
-                        "admission-retained": True,
+                        "guards": [
+                            {
+                                "event-id": row["id"],
+                                "slot": guard.slot,
+                                "guard": guard.guard,
+                                "ok": guard.ok,
+                                "code": guard.code,
+                            }
+                            for row, guard in guards
+                        ],
+                        "local-candidate-admission": admission.model_dump(mode="json"),
+                        "recorded-event": intake["id"],
+                        "capsule-digest": capsule.digest,
+                        "review-record-digest": sha256(capsule.record).hexdigest(),
+                        "review-response-digests": {
+                            name: sha256(body).hexdigest()
+                            for name, body in capsule.files.items()
+                        },
                     },
                 )
             )
+
+    def _pin_managed_basis(self, binding, receipt, tip, raw):
+        live = Workspace(self.installation).require(
+            binding.scope, binding.identity, binding.generation, binding.session
+        )
+        self.managed_basis = qualify_local_candidate(
+            self.installation,
+            binding=live,
+            checked=preflight_policy(self.installation),
+            snapshot=tip,
+            raw=raw,
+        )
+        admission = self.managed_basis.admission
+        assert admission.candidate.source == receipt.source
+        assert admission.candidate.capture_manifest == receipt.capture_manifest
+        assert admission.execution_proof == receipt.proof
 
     def managed(self, binding):
         before = self.published()[1]
@@ -247,6 +316,7 @@ class _ObservedReviewWalk(LocalWalk):
             receipt.capture_manifest,
         )
         assert (execution.outcome, execution.proof) == ("passed", receipt.proof)
+        self._pin_managed_basis(binding, receipt, tip, raw)
         self.observations.append(
             checkpoint(
                 "managed-verification",
@@ -285,6 +355,9 @@ class _ObservedReviewWalk(LocalWalk):
             and record.reviewer.participant not in record.implementations
         )
         assert record.reviewer.participant.session == name
+        assert record.source == self.managed_basis.source
+        assert episode.execution_proof == self.managed_basis.admission.execution_proof
+        self.review_intake = (row, recorded)
         assert state.domains["lifecycle"].workflow_state.state_id == "dev"
         assert current_attempt(state).clock_mode == "active" and _clocks(
             before
