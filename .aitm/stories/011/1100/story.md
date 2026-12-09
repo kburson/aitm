@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1100
 title: "[Core Recovery] Activate rerun or restore exact stopped review proof"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1108"
 issue: "https://github.com/kburson/aitm/issues/1100"
 parent: 487
 children: []
 blocking: [57, 1101]
 blocked-by: [1099]
 created: "2026-12-09T12:14:04Z"
-updated: "2026-12-09T16:02:51Z"
+updated: "2026-12-09T16:10:30Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
