@@ -588,8 +588,11 @@ def replay_negative_cases(raw, state):
     for field in ("commit", "tree"):
         original = source[field]
         source[field] = "f" * len(original)
-        with pytest.raises(ValueError, match="qualified research snapshot"):
+        with pytest.raises(
+            ValueError, match="invalid evidence payload for core.review.activated"
+        ) as rejected:
             fold(rehash(records), core_reducers())
+        assert "qualified research snapshot" in str(rejected.value.__cause__)
         source[field] = original
 
     index = next(
