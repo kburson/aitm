@@ -1,0 +1,107 @@
+{
+  "candidate": {
+    "base": "5d8ad39afb03f08be6641e855a938942954bbca8",
+    "head": "c4323082f50935b58d4004142901355f48b2de36",
+    "tree": "13ea615db85049c17bb8cf8941092c6e5bb146c5",
+    "canonical_jit_publication": "b59d09a00e0baec62c442dc5e23c9cac8e4d4bcb",
+    "tracked_plan_blob": "381d877813f9dc8c8377788c135a99cae629d4fa"
+  },
+  "native": {
+    "story": 1,
+    "source": "source:306d9a945eee9389a6ecf3928c40a37548beea99:19287ff8e8626d5ee9a25fb478aeabe28d54987b",
+    "policy_digest": "537dbb118a53f72cfaf943b541d32b3d46fc7a846dd1919f8a37d54b2caefec2",
+    "workflow_digest": "9c2207fb09885e064b4768c930f91845265105612576f6fb947d8bff65780cd6",
+    "refs": [
+      "refs/heads/trunk 306d9a945eee9389a6ecf3928c40a37548beea99"
+    ],
+    "entered": {
+      "commit": "b1117d67d29d4cbdd7edc927d8e831b6c077bdae",
+      "tree": "f916830063c5ae3dd76a5eefd54a5dbf2b10098c"
+    },
+    "synced": {
+      "commit": "eb0166d891246b7f87f7bae2fd97f694e45347f5",
+      "operation": "727bc4337fe742379dba061f589a107f"
+    },
+    "imported": {
+      "commit": "15388cb1e0d16d87265f70e5e3090bd033f02743",
+      "operation": "6a7929eb197d459094f444af1e1fb5e2",
+      "sar": "review-1-cccd6eab9090df5c660cc873"
+    },
+    "accepted": {
+      "commit": "a9e9acf691ab76c216931d8a7beb86d53221b33a",
+      "tree": "860c5b958d10c4db2badfdd6740462b02fc91ebe",
+      "operation": "ab240dd3230f4b7ca6ff04669256348b"
+    },
+    "plan_digest": "bc53ae5fb12b66cb660f6bb9638357905273ca0a89d578ba483e97810ab518c0",
+    "identity_map": {
+      "path": ".aitm/stories/000/1/evidence/review-identities/bb8347fbc3002749ebebb9a3898734bf6095641557acd3535e4d6a12cb9cf509.json",
+      "sha256": "bb8347fbc3002749ebebb9a3898734bf6095641557acd3535e4d6a12cb9cf509"
+    },
+    "attempt": {
+      "attempt": "af8cda0a0d004b6aa4f70743520f8a14:attempt",
+      "generation": 1,
+      "plan_generation": null,
+      "source": null,
+      "binding": null,
+      "allowance_millis": 14400000,
+      "provisional": true
+    },
+    "start": {
+      "v": 1,
+      "id": "af8cda0a0d004b6aa4f70743520f8a14:started",
+      "ts": "2026-12-09T19:21:54.371502+00:00",
+      "type": "core.attempt.started",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "af8cda0a0d004b6aa4f70743520f8a14",
+      "sequence": 3,
+      "prior_log_digest": "c9d18ff689bad2edea04c4a874c7689f1246beeedf02dd294c6f9a5acfee3c67",
+      "data": {
+        "attempt": "af8cda0a0d004b6aa4f70743520f8a14:attempt",
+        "generation": 1,
+        "plan_generation": null,
+        "source": null,
+        "binding": null,
+        "allowance_millis": 14400000,
+        "provisional": true
+      },
+      "policy_digest": "537dbb118a53f72cfaf943b541d32b3d46fc7a846dd1919f8a37d54b2caefec2",
+      "read_set_digest": "1c6a5e7e034ec26c83ddec0258e80598c5d83a104f76ed7e2aa2eb6b51d2dfc7"
+    },
+    "clock": {
+      "v": 1,
+      "id": "af8cda0a0d004b6aa4f70743520f8a14:clock",
+      "ts": "2026-12-09T19:21:54.371502+00:00",
+      "type": "core.attempt.clock.changed",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "af8cda0a0d004b6aa4f70743520f8a14",
+      "sequence": 4,
+      "prior_log_digest": "02edcc5bb8562970d66e1856abe78994c322c5c8c0e26d1e05864241c8af1838",
+      "data": {
+        "attempt": "af8cda0a0d004b6aa4f70743520f8a14:attempt",
+        "generation": 1,
+        "cause_event_id": "af8cda0a0d004b6aa4f70743520f8a14:started",
+        "from": null,
+        "to": "active",
+        "observed_at": "2026-12-09T19:21:54.371502Z",
+        "used_millis": 0
+      },
+      "policy_digest": "537dbb118a53f72cfaf943b541d32b3d46fc7a846dd1919f8a37d54b2caefec2",
+      "read_set_digest": "1c6a5e7e034ec26c83ddec0258e80598c5d83a104f76ed7e2aa2eb6b51d2dfc7"
+    },
+    "journal_sha256": "b61998a620492c8518a65eae158431ad8b84cf4478e168ea3a77a3f6a8f4b4ae"
+  },
+  "core_collection": {
+    "total": 3978,
+    "integration": 85
+  }
+}

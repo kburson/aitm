@@ -1,0 +1,38 @@
+{
+  "candidate": {
+    "base": "5d8ad39afb03f08be6641e855a938942954bbca8",
+    "head": "c4323082f50935b58d4004142901355f48b2de36",
+    "merge": "ee3dd3515297b8fedbf6979992a63277ceda2a90",
+    "tree": "13ea615db85049c17bb8cf8941092c6e5bb146c5"
+  },
+  "packet_sha256": "f2bb4641e7127da9eac6004a26aec4ad069fd5b756343500f39ebd974252eb83",
+  "review_session": "01a25c48-d123-7412-9821-dc491e4e9eb8",
+  "verdict": "FAIL",
+  "parts": [
+    {
+      "part": "part-aa",
+      "lines": 480,
+      "call": "call-087f541b-c5f7-4dcc-9241-0fd082b81cba-0"
+    },
+    {
+      "part": "part-ab",
+      "lines": 480,
+      "call": "call-69934fd3-f0ec-471f-9c3e-a3170b400315-2"
+    },
+    {
+      "part": "part-ac",
+      "lines": 480,
+      "call": "call-549f8d84-087f-4425-9b28-c0ae406877f6-3"
+    },
+    {
+      "part": "part-ad",
+      "lines": 480,
+      "call": "call-136561f5-a272-4cc3-8353-71b551d65f20-4"
+    },
+    {
+      "part": "part-ae",
+      "lines": 154,
+      "call": "call-5fc32eee-f773-4087-9607-0ba9d9440db9-5"
+    }
+  ]
+}
