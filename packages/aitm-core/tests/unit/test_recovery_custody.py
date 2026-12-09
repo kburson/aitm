@@ -367,3 +367,199 @@ def test_cold_binding_releases_only_an_exact_confirmed_loser(monkeypatch):
     )
     workspace.filesystem.finish_claim.assert_not_called()
     workspace.filesystem.materialize.assert_not_called()
+
+
+def test_installed_bind_does_not_accept_a_caller_authority_resolver(monkeypatch):
+    import pytest
+
+    from aitm_core.cli import bind
+
+    discovery = Mock()
+    monkeypatch.setattr(bind, "Repository", discovery)
+    injected = Mock()
+    with pytest.raises(TypeError, match="authority_lookup"):
+        bind.handle(
+            ("bind",),
+            ("17", "--evidence", "--authority", "authority", "--session", "author"),
+            authority_lookup=injected,
+        )
+    discovery.assert_not_called()
+    injected.assert_not_called()
+
+
+def test_reopen_discovers_and_uses_the_retained_planning_ref(monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from aitm_core.setup import init
+
+    anchor = _staged_claim().binding.anchor.model_copy(
+        update={"planning_ref": "refs/heads/actual-recovery-planning"}
+    )
+    repo = SimpleNamespace(root=Path("/worktree"), ref="refs/heads/aitm-closeout-probe")
+    installed_repo = Mock(ref=anchor.planning_ref)
+    installed_repo._oid.return_value = "4" * 40
+    installation, opening = (
+        object(),
+        Mock(
+            return_value=CommandResult(
+                operation_id="opened", local=LocalOutcome.COMPLETED
+            )
+        ),
+    )
+    constructor = Mock(return_value=installed_repo)
+    open_installation = Mock(return_value=installation)
+    monkeypatch.setattr(evidence, "Repository", Mock(return_value=repo))
+    monkeypatch.setattr(evidence, "reopen_evidence", opening)
+    monkeypatch.setattr(init, "Repository", constructor)
+    monkeypatch.setattr(init, "load_installation", open_installation)
+    monkeypatch.setattr(init, "state_directory", Mock(return_value=Path("/git/aitm")))
+    monkeypatch.setattr(
+        init,
+        "STATE_FILESYSTEM",
+        Mock(
+            read=Mock(
+                return_value=(
+                    '{"anchor":'
+                    + anchor.model_dump_json()
+                    + ',"accepted_revision":"'
+                    + "4" * 40
+                    + '"}'
+                ).encode()
+            )
+        ),
+    )
+    result = evidence.handle(
+        ("reopen",),
+        ("17", "--for", "evidence", "--reason", "Restore proof", "--session", "author"),
+    )
+
+    assert result.local == LocalOutcome.COMPLETED
+    constructor.assert_called_once_with(repo.root, anchor.planning_ref)
+    open_installation.assert_called_once_with(
+        installed_repo, anchor, Path("/git/aitm/installation.json")
+    )
+    opening.assert_called_once_with(
+        installation, story=17, reason="Restore proof", session="author", ports=None
+    )
+
+
+def test_staged_claim_releases_observed_private_output_drift_before_applying(
+    monkeypatch,
+):
+    from types import SimpleNamespace
+
+    import pytest
+
+    from aitm_core import recovery_binding as recovery
+    from aitm_core.recovery_proof import RecoveryMode
+
+    claim = _staged_claim().model_copy(
+        update={"private_observations": (None, "1" * 64, "2" * 64, "3" * 64)}
+    )
+    workspace = Mock()
+    source = claim.binding.planning
+    view = SimpleNamespace(
+        snapshot=SimpleNamespace(revision=source.commit, tree=source.tree)
+    )
+    opened = SimpleNamespace(checkpoint=object())
+    stamp = SimpleNamespace(ts="2026-12-09T10:00:00Z")
+    monkeypatch.setattr(recovery, "_view", Mock(return_value=view))
+    monkeypatch.setattr(recovery, "_read_open", Mock(return_value=opened))
+    monkeypatch.setattr(
+        recovery, "_selected_holder", Mock(return_value=(claim.binding, object()))
+    )
+    monkeypatch.setattr(recovery, "_operation", Mock(return_value=claim.operation))
+    monkeypatch.setattr(recovery, "_events", Mock(return_value=(stamp,)))
+    monkeypatch.setattr(
+        recovery,
+        "classify_recovery_proof",
+        Mock(
+            return_value=RecoveryMode(
+                "rerun", private_observations=(None, "1" * 64, "4" * 64, "3" * 64)
+            )
+        ),
+    )
+    mutate = Mock()
+    monkeypatch.setattr(recovery, "_mutate", mutate)
+
+    with pytest.raises(recovery.RecoveryHold, match="recovery-staged-proof-changed"):
+        recovery._submit_staged(
+            workspace, claim.binding.scope, claim, "pending.json", claim.bytes()
+        )
+
+    mutate.assert_not_called()
+    workspace.filesystem.discard_claim.assert_called_once_with(
+        workspace.state, "pending.json", claim.bytes()
+    )
+    workspace.filesystem.materialize.assert_not_called()
+
+
+def test_final_registered_authorizer_fences_companion_drift_without_grant(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_core import recovery, recovery_binding
+    from aitm_core.recovery_proof import RecoveryMode
+
+    original = RecoveryMode("rerun", private_observations=(None, None, "1" * 64, None))
+    changed = RecoveryMode("rerun", private_observations=(None, None, "2" * 64, None))
+    claim = _staged_claim().model_copy(
+        update={"private_observations": original.private_observations}
+    )
+    workspace = Mock()
+    source = claim.binding.planning
+    view = SimpleNamespace(
+        snapshot=SimpleNamespace(revision=source.commit, tree=source.tree),
+        checked=object(),
+    )
+    opened = SimpleNamespace(checkpoint=object())
+    monkeypatch.setattr(recovery_binding, "_view", Mock(return_value=view))
+    reobserve_view = Mock(return_value=view)
+    monkeypatch.setattr(recovery_binding, "_read_view", reobserve_view)
+    monkeypatch.setattr(recovery_binding, "_read_open", Mock(return_value=opened))
+    monkeypatch.setattr(recovery_binding, "_images_current", Mock())
+    monkeypatch.setattr(
+        recovery_binding,
+        "_selected_holder",
+        Mock(return_value=(claim.binding, object())),
+    )
+    monkeypatch.setattr(
+        recovery_binding, "_operation", Mock(return_value=claim.operation)
+    )
+    monkeypatch.setattr(
+        recovery_binding,
+        "_events",
+        Mock(return_value=(SimpleNamespace(ts="2026-12-09T10:00:00Z"),)),
+    )
+    monkeypatch.setattr(
+        recovery_binding,
+        "classify_recovery_proof",
+        Mock(side_effect=(original, changed)),
+    )
+
+    def transact(installation, operation, snapshot, *, ports):
+        assert installation == workspace.installation and snapshot == view.snapshot
+        authorization = ports.write_authorization(operation.owner, operation.change)
+        assert not authorization.allowed
+        return SimpleNamespace(
+            reason=authorization.reason,
+            command=CommandResult(
+                operation_id=operation.operation_id, local=LocalOutcome.REFUSED
+            ),
+        )
+
+    monkeypatch.setattr(recovery, "mutate", transact)
+    result = recovery_binding._submit_staged(
+        workspace, claim.binding.scope, claim, "pending.json", claim.bytes()
+    )
+
+    assert result.local == LocalOutcome.REFUSED
+    assert result.operation_id == claim.operation.operation_id
+    assert result.evidence == ("recovery-staged-proof-changed",)
+    reobserve_view.assert_called_once_with(
+        workspace.installation, view.checked, view.snapshot, claim.binding.scope.story
+    )
+    workspace.filesystem.discard_claim.assert_called_once_with(
+        workspace.state, "pending.json", claim.bytes()
+    )
+    workspace.filesystem.materialize.assert_not_called()

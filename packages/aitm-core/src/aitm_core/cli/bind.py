@@ -2,13 +2,12 @@
 
 import argparse
 from pathlib import Path
-from typing import Callable, get_args
+from typing import get_args
 from uuid import uuid4
 
 from aitm_core.models.attempts import (
     BindingPurpose,
     EvidenceOperation,
-    RecoveryAuthority,
     SourceSnapshot,
 )
 from aitm_core.models.binding import StoryRef
@@ -19,7 +18,6 @@ from aitm_core.setup.init import _active_installation
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.workspace import (
-    AuthorityRef,
     AuthorityUnavailable,
     BindingConflict,
     BindRequest,
@@ -30,8 +28,6 @@ from aitm_core.store.workspace import (
 def handle(
     _route: tuple[str, ...],
     arguments: tuple[str, ...],
-    *,
-    authority_lookup: Callable[[str], RecoveryAuthority | None] | None = None,
 ) -> CommandResult:
     parser = argparse.ArgumentParser(prog="aitm bind", exit_on_error=False)
     parser.add_argument("story", type=int)
@@ -73,7 +69,7 @@ def handle(
             if options.commit
             else None
         )
-        if options.purpose == "evidence" and authority_lookup is None:
+        if options.purpose == "evidence":
             if not options.authority:
                 raise AuthorityUnavailable(
                     "Evidence binding requires existing recovery authority."
@@ -98,11 +94,8 @@ def handle(
                 identity=options.authority,
                 session=options.session,
             )
-        authority = None
         if options.authority is not None:
-            if authority_lookup is None:
-                raise AuthorityUnavailable("Evidence authority lookup is unavailable.")
-            authority = AuthorityRef(options.authority, authority_lookup)
+            raise AuthorityUnavailable("Evidence authority lookup is unavailable.")
         participant = None
         if (
             options.session_namespace is not None
@@ -129,15 +122,12 @@ def handle(
             options.branch,
             source,
             options.branch_mode,
-            authority,
-            tuple(options.capability),
-            participant,
+            capabilities=tuple(options.capability),
+            participant=participant,
         )
         workspace = Workspace(installation)
         if options.recover is None:
-            binding = workspace.bind_purpose(
-                request.purpose, authority, request=request
-            )
+            binding = workspace.bind_purpose(request.purpose, None, request=request)
             evidence = (binding.model_dump_json(),)
         else:
             binding, export = workspace.recover_binding(

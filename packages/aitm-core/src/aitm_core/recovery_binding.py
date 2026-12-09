@@ -20,6 +20,7 @@ from aitm_core.models.attempts import (
 )
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
+from aitm_core.models.events import DIGEST
 from aitm_core.models.evidence import EvidenceSessionStarted
 from aitm_core.models.operations import (
     Operation,
@@ -83,6 +84,7 @@ class EvidenceClaim(OperationFact):
     operation: Operation
     receipt: LocalImage
     observation: LocalImage
+    private_observations: tuple[DIGEST | None, ...] = ()
 
     @model_validator(mode="after")
     def exact_candidate(self):
@@ -90,6 +92,7 @@ class EvidenceClaim(OperationFact):
             self.binding.purpose != BindingPurpose.EVIDENCE
             or self.operation.intent.kind != CONSUME
             or self.operation.change.writes
+            or len(self.private_observations) not in (0, 4)
             or self.receipt.candidate != _receipt_bytes(self.binding)
             or self.observation.candidate != _observation_bytes(self.binding)
         ):
@@ -607,6 +610,7 @@ def _submit_staged(workspace, scope, claim, stage_name, raw):
         stamp = _events(operation.change.events[0].records[0])[0].ts
         if (
             exact_binding != binding
+            or mode.private_observations != claim.private_observations
             or _operation(view, opened, start, stamp) != operation
         ):
             raise _refused("recovery-staged-proof-changed")
@@ -745,6 +749,7 @@ def bind_evidence(installation, *, story: int, identity: str, session: str):
                 operation=operation,
                 receipt=receipt,
                 observation=observation,
+                private_observations=mode.private_observations,
             )
             raw = claim.bytes()
             workspace.filesystem.stage_claim(workspace.state, stage_name, raw)

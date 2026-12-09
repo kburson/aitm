@@ -22,7 +22,7 @@ from aitm_core.reviews.source import capsule_path, read_capsule
 from aitm_core.reviews.source_record import validate_source_review
 from aitm_core.rules.trips import current_attempt
 from aitm_core.setup.journal import state_directory
-from aitm_core.store.workspace import read_workspace
+from aitm_core.store.workspace import read_stable_workspace
 from aitm_core.verification.guards import latest_managed_pre_push
 from aitm_core.verification.local_candidate import (
     LOCAL_EFFECTIVE,
@@ -36,6 +36,36 @@ class RecoveryMode:
     mode: Literal["rerun", "restore-stopped"]
     proof_refs: tuple[str, ...] = ()
     reads: tuple[ReadExpectation, ...] = ()
+    private_observations: tuple[str | None, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PrivateEvidenceFiles:
+    receipt: bytes | None
+    manifest: bytes | None
+    observed_digests: tuple[str | None, ...]
+
+
+def _private_artifacts(installation, execution_id) -> PrivateEvidenceFiles:
+    root = state_directory(installation.repository) / "verification" / "runs"
+    artifacts = []
+    for name in ("receipt.json", "manifest.json", "stdout.log", "stderr.log"):
+        try:
+            raw, executable = read_stable_workspace(root, f"{execution_id}/{name}")
+        except FileNotFoundError:
+            raw = None
+        else:
+            if executable:
+                raise _refused("recovery-original-private-companion-executable")
+        artifacts.append(raw)
+    receipt, manifest, *_ = artifacts
+    return PrivateEvidenceFiles(
+        receipt,
+        manifest,
+        tuple(
+            sha256(raw).hexdigest() if raw is not None else None for raw in artifacts
+        ),
+    )
 
 
 def _original_view(view, checkpoint):
@@ -258,17 +288,14 @@ def classify_recovery_proof(installation, view, checkpoint) -> RecoveryMode:
     marker, marker_read = durable[1:]
     reads = (capsule_read, marker_read)
     refs = (guard.envelope.id, marker.id, activated.id, stop.id, activation.review_id)
-    root = state_directory(installation.repository) / "verification" / "runs"
-    artifacts = {
-        name: read_workspace(root, f"{latest.execution_id}/{name}")
-        for name in ("receipt.json", "manifest.json", "stdout.log", "stderr.log")
-    }
-    if artifacts["manifest.json"] not in (None, capsule.source_bytes):
+    private = _private_artifacts(installation, latest.execution_id)
+    if private.manifest not in (None, capsule.source_bytes):
         raise _refused("recovery-original-private-manifest-mismatch")
-    if artifacts["receipt.json"] is None:
-        # Without the canonical receipt, only the manifest can be compared by digest.
-        # Reading every present companion above still requires safe regular custody.
-        return RecoveryMode("rerun", refs, reads)
+    if private.receipt is None:
+        # The durable receipt commitment does not expose per-log digests. A stable
+        # current observation can fence changes before CAS, but cannot authenticate
+        # these file contents as original output without the canonical receipt.
+        return RecoveryMode("rerun", refs, reads, private.observed_digests)
     exact = read_local_effectiveness(
         installation,
         snapshot=view.snapshot,
@@ -278,4 +305,4 @@ def classify_recovery_proof(installation, view, checkpoint) -> RecoveryMode:
     )
     if exact is None or exact.raw_manifest != capsule.source_bytes:
         raise _refused("recovery-original-private-receipt-mismatch")
-    return RecoveryMode("restore-stopped", refs, reads)
+    return RecoveryMode("restore-stopped", refs, reads, private.observed_digests)
