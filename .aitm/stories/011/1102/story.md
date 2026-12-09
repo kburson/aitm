@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1102
 title: "[Core Recovery] Accept an authored Plan on a provisional attempt"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1102"
 parent: 487
 children: []
 blocking: [67, 1103]
 blocked-by: [65]
 created: "2026-12-09T12:18:26Z"
-updated: "2026-12-09T19:37:09Z"
+updated: "2026-12-09T19:41:39Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
