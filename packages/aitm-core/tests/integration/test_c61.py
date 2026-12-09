@@ -303,6 +303,7 @@ class RecoveryWalk:
             "--body-file",
             body,
         )
+        self.draft = draft["entity"]["identity"]
         issued = self.command(
             "graduate",
             "--draft",
