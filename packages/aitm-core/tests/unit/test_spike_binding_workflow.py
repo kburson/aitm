@@ -873,3 +873,78 @@ def test_prestart_deliverable_reservation_cannot_rebound_without_open_attempt(
     assert result["local"] == "conflict"
     assert "retained active branchless predecessor" in result["evidence"][0]
     assert repo.tip() == before
+
+
+@pytest.mark.parametrize("handoff", [False, True], ids=["fresh-reservation", "rebound"])
+def test_deliverable_claim_requalifies_source_inside_planning_write_fence(
+    ready_spike, monkeypatch, handoff
+):
+    from aitm_core.services import preflight_policy
+    from aitm_core.store import binding_history
+
+    fixture, holder, _, _ = ready_spike
+    repo = fixture.repo
+    if handoff:
+        _develop(ready_spike)
+        details = {"recover": holder.identity, "generation": str(holder.generation)}
+    else:
+        released = fixture.cli(repo.root, "unbind", "16", *_credentials(holder))
+        assert released["local"] == "completed"
+        details = {"attempt": "fresh-attempt"}
+
+    original = repo.tip()
+    source = holder.source
+    execute = binding_history.mutate
+
+    def rewrite_before_transaction(installation, operation, expected, *, ports):
+        assert operation.intent.kind == "core.binding.deliverable"
+        repo.code = repo.create_commit(
+            None, dict(repo.trees[repo.code.tree]), "Rewritten code same policy"
+        )
+        observed = preflight_policy(installation)
+        assert observed.outcome == "completed"
+        assert observed.policy.revision != source.commit
+        assert observed.policy.source.digest == operation.policy_digest
+        assert repo.is_ancestor(source.commit, observed.policy.revision) is False
+        return execute(installation, operation, expected, ports=ports)
+
+    monkeypatch.setattr(binding_history, "mutate", rewrite_before_transaction)
+    response = fixture.cli(repo.root, *_argv(source, session="replacement", **details))
+    assert response["local"] == "unavailable", response["evidence"]
+    assert "outside admitted history" in response["evidence"][0]
+    assert repo.tip() == repo.shared == original
+
+
+def test_deliverable_holder_pins_retained_worktree_and_authoring_paths(ready_spike):
+    from aitm_core.models.binding import BoundPath
+    from aitm_core.reducers.evidence import qualify_deliverable_holder
+
+    fixture, holder, _, _ = ready_spike
+    _, state = _read(fixture.repo)
+    authority = {
+        "authority_store": holder.anchor.store_uuid,
+        "authority_ref": fixture.repo.ref,
+    }
+    assert qualify_deliverable_holder(state, holder, **authority)
+    changed_worktree = holder.model_copy(
+        update={"worktree": holder.worktree + "-other"}
+    )
+    widened = holder.model_copy(
+        update={
+            "paths": (
+                *holder.paths,
+                BoundPath(
+                    path=".aitm/stories/000/16/attachments/extra.md", digest=None
+                ),
+            )
+        }
+    )
+    assert not qualify_deliverable_holder(state, changed_worktree, **authority)
+    assert not qualify_deliverable_holder(state, widened, **authority)
+    current_paths = tuple(
+        path.model_copy(update={"digest": "f" * 64, "revision": "f" * 40})
+        for path in holder.paths
+    )
+    assert qualify_deliverable_holder(
+        state, holder.model_copy(update={"paths": current_paths}), **authority
+    )

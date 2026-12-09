@@ -298,8 +298,18 @@ def complete_claim(
             )
 
         def authorize(owner, change):
+            allowed = owner == operation.owner and change == operation.change
+            if allowed and deliverable:
+                try:
+                    observe_deliverable_source(installation, binding.source)
+                except AuthorityUnavailable as error:
+                    return WriteAuthorization(
+                        allowed=False,
+                        origin=AuthorityOrigin.REGISTERED,
+                        reason=str(error),
+                    )
             return WriteAuthorization(
-                allowed=owner == operation.owner and change == operation.change,
+                allowed=allowed,
                 origin=AuthorityOrigin.REGISTERED,
             )
 

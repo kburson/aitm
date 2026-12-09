@@ -477,7 +477,13 @@ def qualify_deliverable_holder(
     ]
     if len(current) != 1:
         return False
-    detail = current[0].payload.deliverable
+    holder = current[0].payload
+    if (holder.worktree, holder.allowed_paths) != (
+        lease.worktree,
+        tuple(item.path for item in lease.paths),
+    ):
+        return False
+    detail = holder.deliverable
     if detail is None or (
         detail.authority_store,
         detail.authority_ref,
