@@ -1,0 +1,42 @@
+{
+  "JIT round 1": {
+    "input_tokens": 11336,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 7794,
+    "reasoning_tokens": 7136,
+    "total_tokens": 27962
+  },
+  "JIT round 2": {
+    "input_tokens": 19727,
+    "cache_read_input_tokens": 1536,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 4085,
+    "reasoning_tokens": 3703,
+    "total_tokens": 25348
+  },
+  "JIT round 3": {
+    "input_tokens": 50188,
+    "cache_read_input_tokens": 123904,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 2560,
+    "reasoning_tokens": 2073,
+    "total_tokens": 176652
+  },
+  "Source review": {
+    "input_tokens": 29187,
+    "cache_read_input_tokens": 8832,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 14658,
+    "reasoning_tokens": 13433,
+    "total_tokens": 52677
+  },
+  "EP17 aggregate source review": {
+    "input_tokens": 120542,
+    "cache_read_input_tokens": 693376,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 6835,
+    "reasoning_tokens": 5656,
+    "total_tokens": 820753
+  }
+}
