@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 53
 title: "[Core C46] Legacy inventory and deterministic v0 adapters"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1075"
 issue: "https://github.com/kburson/aitm/issues/53"
 parent: 486
 children: []
 blocking: [54, 228]
 blocked-by: [5, 11, 33, 34, 75, 78]
 created: "2026-11-09T08:03:11Z"
-updated: "2026-12-09T00:41:56Z"
+updated: "2026-12-09T00:47:12Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
