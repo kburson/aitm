@@ -11,6 +11,7 @@ from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.evidence import (
     CandidateAdmissionEvidence,
     LocalCandidateAdmissionEvidence,
+    LocalDeliveryPhaseUse,
     SourceCommitEvidence,
 )
 from aitm_core.models.lifecycle import LifecycleState
@@ -80,6 +81,7 @@ class GuardDecision:
     source_commits: SourceCommitEvidence | None = None
     candidate_admission: CandidateAdmissionEvidence | None = None
     local_candidate_admission: LocalCandidateAdmissionEvidence | None = None
+    local_delivery_phase: LocalDeliveryPhaseUse | None = None
     deliverable: DeliverableReviewQualification | None = None
 
 

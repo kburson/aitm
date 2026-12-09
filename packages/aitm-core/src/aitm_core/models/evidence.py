@@ -109,6 +109,11 @@ class LocalVerificationEffective(LocalCandidateAdmissionEvidence):
     """One authenticated post-dispatch execution becomes eligible for local review."""
 
 
+class LocalDeliveryPhaseUse(EvidenceFact):
+    delivery_event: Text
+    receipt_digest: Digest
+
+
 class GuardEvaluated(EvidenceFact):
     operation: Text
     read_set_digest: Digest
@@ -134,9 +139,24 @@ class GuardEvaluated(EvidenceFact):
         default=None, exclude_if=lambda value: value is None
     )
 
+    local_delivery_phase: LocalDeliveryPhaseUse | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def exact_deliverable(self) -> Self:
         local = self.local_candidate_admission
+        if self.local_delivery_phase is not None and (
+            self.guard != "core.delivery.verified"
+            or self.slot != "onEnter"
+            or not self.ok
+            or self.workflow.terminal
+            or self.source_commits is not None
+            or self.candidate_admission is not None
+            or local is not None
+            or self.deliverable is not None
+        ):
+            raise ValueError("The local completion entry has incompatible proof.")
         if local is not None and (
             self.candidate_admission is not None
             or self.deliverable is not None

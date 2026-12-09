@@ -4,6 +4,12 @@ from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
 
+from aitm_core.delivery.observe import (
+    DeliveryInputs,
+    DeliveryObservation,
+    observe_delivery,
+    verify_integration,
+)
 from aitm_core.delivery.proofs import VerifiedDeliveryProof
 from aitm_core.delivery.record import (
     ArchiveFailure,
@@ -15,17 +21,21 @@ from aitm_core.delivery.record import (
 )
 from aitm_core.machine.completion_guards import (
     candidate_admission_matches,
+    local_completion_phase,
     prior_review_entry,
+    retained_local_phase,
 )
+from aitm_core.machine.guards import GuardDecision
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.models.attempts import ExecutionCandidate
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
-from aitm_core.models.evidence import DeliveryVerified
-from aitm_core.models.operations import ReadExpectation
+from aitm_core.models.evidence import DeliveryVerified, LocalDeliveryPhaseUse
+from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.models.source_review import CodeReviewSource, SourceReviewRecord
 from aitm_core.models.verification import CaptureManifest
 from aitm_core.reviews.activation import (
     ReviewAuthority,
+    ReviewUnavailable,
     _load,
     _reconcile,
     reconcile_review,
@@ -34,8 +44,9 @@ from aitm_core.reviews.source import capsule_path
 from aitm_core.rules.trips import expansion_child
 from aitm_core.store.backend import OperationResult
 from aitm_core.store.objects import GitCommandError
+from aitm_core.store.workspace import BindingConflict
 from aitm_core.verification.guards import latest_managed_pre_push
-from aitm_core.verification.local_candidate import read_local_effectiveness
+from aitm_core.verification.local_candidate import local_code, read_local_effectiveness
 
 
 class EvidenceRequirement(StrEnum):
@@ -53,9 +64,16 @@ class CloseEvidence:
     requirement: EvidenceRequirement | None = None
     reads: tuple[ReadExpectation, ...] = ()
     proof_refs: tuple[str, ...] = ()
+    local_phase_use: LocalDeliveryPhaseUse | None = None
 
 
-def inspect_close_evidence(view) -> CloseEvidence:
+class LocalCompletionHold(ValueError):
+    def __init__(self, code: str, *, refused: bool = False):
+        super().__init__(code)
+        self.outcome = LocalOutcome.REFUSED if refused else LocalOutcome.UNAVAILABLE
+
+
+def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
     """Resolve the current delivered close basis for the installed story kind."""
     if view.life.kind == "spike":
         return inspect_spike_close_evidence(view)
@@ -142,70 +160,103 @@ def inspect_close_evidence(view) -> CloseEvidence:
         source=review.source, capture_manifest=review.activation_capture
     )
     local = predecessor.payload.local_candidate_admission
-    if local is not None or review.local_candidate_admission is not None:
+    authority = getattr(view, "authority", None)
+    local_route = authority is not None and local_code(
+        authority.workspace.installation, view.policy, view.life.kind
+    )
+    effect = None
+    if local_route or local is not None or review.local_candidate_admission is not None:
         if (
-            local is None
+            not local_route
+            or local is None
             or local != review.local_candidate_admission
             or predecessor.payload.slot != "onEnter"
-            or (local.attempt, local.generation, local.candidate, local.execution_id)
-            != (key, active.generation, candidate, latest.execution_id)
+            or (
+                local.attempt,
+                local.generation,
+                local.binding,
+                local.candidate,
+                local.execution_id,
+            )
+            != (key, active.generation, active.binding, candidate, latest.execution_id)
+            or (local.branch, local.policy_digest, local.workflow_digest)
+            != (view.binding.branch, policy, view.policy.workflow.digest)
             or not isinstance(source.source, CodeReviewSource)
             or (
                 source.source.repository,
                 source.source.scope,
                 source.source.base,
+                source.source.head,
+                source.source.tree,
                 source.source.input_manifest,
             )
             != (
                 local.repository,
                 local.target,
                 local.target_base.commit,
+                candidate.source.commit,
+                candidate.source.tree,
                 candidate.capture_manifest,
             )
-            or read_local_effectiveness(
-                view.authority.workspace.installation,
-                snapshot=view.snapshot,
-                state=view.state,
-                admitted=local,
-                before_sequence=predecessor.envelope.sequence,
-            )
-            is None
+        ):
+            raise LocalCompletionHold(EvidenceRequirement.CANDIDATE, refused=True)
+        effect = read_local_effectiveness(
+            view.authority.workspace.installation,
+            snapshot=view.snapshot,
+            state=view.state,
+            admitted=local,
+            before_sequence=predecessor.envelope.sequence,
+        )
+        if effect is None:
+            return CloseEvidence(requirement=EvidenceRequirement.MANAGED_RERUN)
+        if effect.execution != latest or effect.raw_manifest != capsule.source_bytes:
+            raise LocalCompletionHold(EvidenceRequirement.CANDIDATE, refused=True)
+    else:
+        if not isinstance(
+            source.source, CodeReviewSource
+        ) or not candidate_admission_matches(
+            predecessor.payload,
+            source.source,
+            attempt=key,
+            generation=active.generation,
+            candidate=candidate,
         ):
             return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
-        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
-    if not isinstance(
-        source.source, CodeReviewSource
-    ) or not candidate_admission_matches(
-        predecessor.payload,
-        source.source,
-        attempt=key,
-        generation=active.generation,
-        candidate=candidate,
-    ):
-        return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
-    admission = predecessor.payload.candidate_admission
-    if review.candidate_admission != admission or (
-        admission is not None
-        and (latest.execution_id, latest.proof, latest.candidate)
-        != (admission.execution_id, admission.execution_proof, admission.candidate)
-    ):
-        return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
+        admission = predecessor.payload.candidate_admission
+        if review.candidate_admission != admission or (
+            admission is not None
+            and (latest.execution_id, latest.proof, latest.candidate)
+            != (admission.execution_id, admission.execution_proof, admission.candidate)
+        ):
+            return CloseEvidence(requirement=EvidenceRequirement.CANDIDATE)
     receipts = []
-    for row in view.evidence.facts.get("core.delivery.verified", ()):
+    delivery_rows = view.evidence.facts.get("core.delivery.verified", ())
+    if effect is not None:
+        delivery_rows = tuple(
+            row for row in delivery_rows if row.payload.attempt == key
+        )
+        if len(delivery_rows) > 1:
+            raise LocalCompletionHold("local-delivery-conflicting", refused=True)
+    for row in delivery_rows:
         fact = row.payload
         if (
             not isinstance(fact, DeliveryVerified)
-            or fact.receipt_digest is None
             or row.envelope.sequence <= activated.envelope.sequence
             or row.envelope.policy_digest != policy
             or (fact.attempt, fact.generation, fact.source)
             != (key, active.generation, review.source)
         ):
+            if effect is not None:
+                raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
+            continue
+        if fact.receipt_digest is None:
             continue
         path = delivery_proof_path(view.story, fact.receipt_digest)
         raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
         proof = read_delivery_proof(raw, fact)
         if proof is None:
+            if effect is not None and raw is not None:
+                raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
             continue
         pinned = proof.review
         if (
@@ -231,16 +282,18 @@ def inspect_close_evidence(view) -> CloseEvidence:
             source.source,
             review.proof_refs,
         ) or proof.target != view.life.delivery_target:
+            if effect is not None:
+                raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
             continue
-        receipts.append((proof, path, row.envelope.id))
+        receipts.append((proof, path, row.envelope))
     if len(receipts) != 1:
         return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
-    proof, path, event_id = receipts[0]
+    proof, path, event = receipts[0]
     references = (
         f"review-entry:{predecessor.envelope.id}",
         f"review-activation:{activated.envelope.id}",
         latest.proof,
-        f"delivery:{event_id}",
+        f"delivery:{event.id}",
         path,
     )
     reads = (
@@ -250,7 +303,232 @@ def inspect_close_evidence(view) -> CloseEvidence:
         ),
         ReadExpectation(path=path, digest=proof.digest),
     )
-    return CloseEvidence(proof=proof, reads=reads, proof_refs=references)
+    if effect is None:
+        return CloseEvidence(proof=proof, reads=reads, proof_refs=references)
+    assert local is not None
+    assert proof.result is not None
+    if (
+        proof.authority != "ordinary-git"
+        or proof.method not in ("merge", "fast-forward")
+        or proof.previous_target != local.target_base.commit
+        or (proof.target.repository, proof.target.ref)
+        != (local.repository, local.target)
+        or proof.proof_refs
+        != (f"git-reflog:{local.target}:{proof.previous_target}:{proof.result.commit}",)
+    ):
+        raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
+    if not all(
+        view.repo.has_regular_blob(view.snapshot.tree, read.path)
+        for read in (*reads, effect.record_read)
+    ):
+        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+    use = LocalDeliveryPhaseUse(delivery_event=event.id, receipt_digest=proof.digest)
+    reads = (
+        *reads,
+        effect.record_read,
+        _retained_local_delivery(view, proof, event, reads),
+    )
+    phase = retained_local_phase(view, use, event.sequence, reads)
+    references = (*references, f"local-verification:{effect.marker.id}")
+    if phase is not None:
+        guard, operation_read = phase
+        references = (*references, f"local-delivery-phase:{guard.id}")
+        reads = (*reads, operation_read)
+    _observe_local_close(view, proof, historical=historical)
+    return CloseEvidence(proof, None, reads, references, use)
+
+
+def _retained_local_delivery(view, proof, event, proof_reads) -> ReadExpectation:
+    """Verify the original registered C39 observation and its exact Git postimage."""
+    from aitm_core.models.operations import (
+        AuthorityOrigin,
+        BlobWrite,
+        EventAppend,
+        FinalizationIntent,
+        Operation,
+        OperationCategory,
+        RelatedWriteSet,
+    )
+    from aitm_core.store.git_backend import _Record, _record_path
+
+    repo, snapshot = view.repo, view.snapshot
+    path = _record_path(event.operation_id)
+    raw = repo.read_blobs(snapshot.tree, (path,))[path]
+    if raw is None or not repo.has_regular_blob(snapshot.tree, path):
+        raise LocalCompletionHold(EvidenceRequirement.DELIVERY)
+    record = _Record.model_validate_json(raw)
+    origin = repo.record_origin(snapshot, path)
+    parent = repo.read_tree(record.base)
+    journal = story_event_path(view.story)
+    capsule, receipt = proof_reads
+    base = repo.read_blobs(parent.tree, (journal, capsule.path, receipt.path, path))
+    after = repo.read_blobs(origin.tree, (journal, receipt.path))
+    before = base[journal]
+    raw_event = event.raw_record.removesuffix(b"\n")
+    if (
+        before is None
+        or any(base[name] is not None for name in (receipt.path, path))
+        or base[capsule.path] is None
+        or sha256(base[capsule.path]).hexdigest() != capsule.digest
+        or repo.parent(origin) != parent.revision
+        or repo.is_ancestor(origin.revision, snapshot.revision) is not True
+        or after[journal] != before.removesuffix(b"\n") + b"\n" + raw_event + b"\n"
+        or after[receipt.path] != proof.content
+        or record.command.operation_id != event.operation_id
+        or record.command.local != LocalOutcome.COMPLETED
+        or record.authorization is None
+        or not record.authorization.allowed
+        or record.authorization.origin != AuthorityOrigin.REGISTERED
+        or event.actor != view.authority.owner.actor
+    ):
+        raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
+    reads = (
+        ReadExpectation(path=journal, digest=sha256(before).hexdigest()),
+        capsule,
+        ReadExpectation(path=receipt.path, digest=None),
+    )
+    operation = Operation(
+        operation_id=event.operation_id,
+        owner=view.authority.owner,
+        policy_digest=event.policy_digest,
+        category=OperationCategory.NORMAL,
+        intent=FinalizationIntent(
+            kind="delivery.observe",
+            version=1,
+            related_preconditions=reads,
+            payload=proof.content,
+        ),
+        change=RelatedWriteSet(
+            read_set=reads,
+            writes=(BlobWrite(path=receipt.path, content=proof.content),),
+            events=(EventAppend(story=view.story, records=(raw_event,)),),
+        ),
+    )
+    if operation.request_digest != record.request_digest:
+        raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
+    return ReadExpectation(path=path, digest=sha256(raw).hexdigest())
+
+
+def _observe_local_close(view, proof, *, historical: bool) -> None:
+    repo, result = view.repo, proof.result
+    inputs = DeliveryInputs(
+        target=proof.target,
+        previous_target=proof.previous_target,
+        merge_base=proof.merge_base,
+        method=proof.method,
+        review=proof.review,
+    )
+    try:
+        if historical:
+            observed = verify_integration(
+                repo,
+                inputs,
+                DeliveryObservation(
+                    target=proof.target,
+                    previous=proof.previous_target,
+                    result=result.commit,
+                    method=proof.method,
+                    authority="git-reflog",
+                    proof_refs=proof.proof_refs,
+                ),
+            )
+        else:
+            target = repo.require_direct_ref(proof.target.ref)
+            if target != result.commit:
+                if repo.is_ancestor(result.commit, target) is True:
+                    raise LocalCompletionHold("local-delivery-result-advanced")
+                raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
+            reviewed = proof.review.reviewed
+            if (
+                repo.require_direct_ref(view.binding.branch) != reviewed.head
+                or repo.read_head() != reviewed.head
+                or repo.commit_tree_oid(reviewed.head) != reviewed.tree
+            ):
+                raise LocalCompletionHold(EvidenceRequirement.CANDIDATE, refused=True)
+            _current_local_close_policy(view)
+            observed = observe_delivery(repo, inputs)
+    except GitCommandError as error:
+        raise LocalCompletionHold(EvidenceRequirement.DELIVERY) from error
+    if observed.proof != proof:
+        raise LocalCompletionHold(
+            EvidenceRequirement.DELIVERY, refused=observed.status != "unavailable"
+        )
+
+
+def _current_local_close_policy(view) -> None:
+    """The installation's current code-default policy is independent of delivery target."""
+    repo = view.repo
+    default = view.authority.workspace.installation.store.code_default_ref
+    revision = repo.require_direct_ref(default)
+    tree = repo.read_tree(revision).tree
+    files = (view.policy.source, view.policy.workflow)
+    paths = tuple(file.path for file in files)
+    if not all(repo.has_regular_blob(tree, path) for path in paths):
+        raise LocalCompletionHold("local-delivery-policy-unavailable")
+    blobs = repo.read_blobs(tree, paths)
+    if (
+        any(blobs[file.path] != file.content for file in files)
+        or repo.require_direct_ref(default) != revision
+    ):
+        raise LocalCompletionHold("local-delivery-policy-changed", refused=True)
+
+
+def local_delivery_guard(
+    call, workspace, binding, checked, profile, *, signing=False
+) -> GuardDecision:
+    """Read the same exact delivered entry for installed Explain and Promote."""
+    if call.version != 1 or not (
+        signing
+        or (call.phase == "onEnter" and local_completion_phase(profile, call.edge))
+    ):
+        return GuardDecision("blocked", "local-delivery-phase-unqualified")
+    if binding is None:
+        return GuardDecision("unavailable", "local-delivery-holder-unavailable")
+    authority = ReviewAuthority(
+        workspace,
+        call.story.story_id,
+        binding.identity,
+        binding.generation,
+        binding.session,
+    )
+    try:
+        view = _load(authority, checked=checked)
+        if view.snapshot != call.snapshot or view.life != call.story:
+            return GuardDecision("unavailable", "local-delivery-stale-planning")
+        basis = inspect_close_evidence(view)
+    except (BindingConflict, LocalCompletionHold, ReviewUnavailable) as error:
+        status = (
+            "blocked"
+            if (
+                isinstance(error, LocalCompletionHold)
+                and error.outcome == LocalOutcome.REFUSED
+            )
+            else "unavailable"
+        )
+        code = (
+            str(error)
+            if str(error).startswith("local-delivery-")
+            else "local-delivery-evidence-unqualified"
+        )
+        return GuardDecision(status, code, str(error))
+    except (GitCommandError, OSError, ValueError):
+        return GuardDecision("unavailable", "local-delivery-evidence-unavailable")
+    if basis.local_phase_use is None:
+        return GuardDecision(
+            "unavailable",
+            "local-delivery-evidence-unavailable",
+            (basis.requirement or EvidenceRequirement.DELIVERY).value,
+        )
+    if signing:
+        return GuardDecision(
+            "unavailable", "authored-retrospective-required", reads=basis.reads
+        )
+    return GuardDecision(
+        "pass",
+        "local-delivery-current",
+        reads=basis.reads,
+        local_delivery_phase=basis.local_phase_use,
+    )
 
 
 def archive_attempt_deliveries(view):

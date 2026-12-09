@@ -171,7 +171,11 @@ class _View:
 
 
 def _load(
-    authority: ReviewAuthority, *, allow_closed: bool = False, allow_epic: bool = False
+    authority: ReviewAuthority,
+    *,
+    allow_closed: bool = False,
+    allow_epic: bool = False,
+    checked: PolicyPreflight | None = None,
 ) -> _View:
     workspace = authority.workspace
     bind = authority.require()
@@ -182,7 +186,7 @@ def _load(
         raise SourceReviewRefusal(
             "Source review requires a current implementation binding or a current Spike deliverable binding."
         )
-    stage = preflight_policy(workspace.installation, ports=authority.ports)
+    stage = checked or preflight_policy(workspace.installation, ports=authority.ports)
     revision = stage.views.planning.observed_commit
     if (
         stage.outcome != LocalOutcome.COMPLETED

@@ -7,6 +7,7 @@ from shlex import join
 from aitm_core.cli.read import ExplainEvidence, ExplainGuard
 from aitm_core.config import PolicyUnavailable
 from aitm_core.deliverables import evaluate_registration_guard
+from aitm_core.evidence import local_delivery_guard
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
 from aitm_core.machine.local_pickup import (
@@ -39,6 +40,7 @@ from aitm_core.store.workspace import BindingConflict, Workspace
 from aitm_core.verification.local_candidate import (
     LocalCandidateBasis,
     local_candidate_slot,
+    local_code,
     qualify_local_guard,
 )
 
@@ -184,6 +186,17 @@ def explain_installed(
             ).guard(call)
 
     def guard(call):
+        signing = (
+            call.identifier
+            in (HOSTED_DELIVERY.closeout_guard, HOSTED_DELIVERY.terminal_guard)
+            and call.edge.operation == HOSTED_DELIVERY.finalize
+        )
+        if (
+            signing or call.identifier == HOSTED_DELIVERY.delivered_guard
+        ) and local_code(installation, selected, call.story.kind):
+            return local_delivery_guard(
+                call, workspace, binding, checked, profile, signing=signing
+            )
         if local_candidate_slot(installation, selected, profile, call):
             with workspace.lock():
                 local = qualify_local_guard(installation, binding, checked, call)

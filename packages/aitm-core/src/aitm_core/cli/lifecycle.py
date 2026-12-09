@@ -12,6 +12,7 @@ from aitm_core.deliverables import (
     evaluate_registration_guard,
 )
 from aitm_core.events import core_reducers, fold
+from aitm_core.evidence import local_delivery_guard
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
 from aitm_core.machine.local_pickup import (
@@ -67,6 +68,7 @@ from aitm_core.verification.capture import (
 from aitm_core.verification.local_candidate import (
     LocalCandidateBasis,
     local_candidate_slot,
+    local_code,
     qualify_local_guard,
 )
 from aitm_core.verification.receipts import read_retained_capture
@@ -483,6 +485,15 @@ def _run(route, args, identity, ports):
     )
 
     def guard(call):
+        if getattr(
+            call, "identifier", None
+        ) == HOSTED_DELIVERY.delivered_guard and local_code(
+            installation, policy, call.story.kind
+        ):
+            checked = preflight_policy_observation(installation, latest_views)
+            return local_delivery_guard(
+                call, workspace, current_binding(), checked, profile
+            )
         if local_candidate_slot(installation, policy, profile, call):
             checked = preflight_policy_observation(installation, latest_views)
             with workspace.lock():
