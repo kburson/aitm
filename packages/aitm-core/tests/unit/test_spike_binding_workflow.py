@@ -831,3 +831,45 @@ def test_installed_spike_reobserves_baseline_under_lock_before_mutation(
     assert result["local"] == "conflict", result["evidence"]
     assert "outside admitted history" in result["evidence"][0]
     assert repo.tip() == before
+
+
+def test_deliverable_rebound_requires_explicit_utc_observation():
+    from datetime import datetime
+
+    from pydantic import ValidationError
+
+    from aitm_core.models.attempts import DeliverableRebound
+
+    with pytest.raises(
+        ValidationError, match="deliverable handoff observation requires UTC"
+    ):
+        DeliverableRebound(
+            attempt="spike-attempt",
+            generation=3,
+            prior_generation=2,
+            prior_binding="prior",
+            binding="replacement",
+            source=SourceSnapshot(commit="a" * 40, tree="b" * 40),
+            recovery_id="handoff",
+            observed_at=datetime.fromisoformat("2026-12-08T21:00:00-06:00"),
+        )
+
+
+def test_prestart_deliverable_reservation_cannot_rebound_without_open_attempt(
+    ready_spike,
+):
+    fixture, first, _, _ = ready_spike
+    repo = fixture.repo
+    before = repo.tip()
+    result = fixture.cli(
+        repo.root,
+        *_argv(
+            first.source,
+            session="replacement",
+            recover=first.identity,
+            generation=str(first.generation),
+        ),
+    )
+    assert result["local"] == "conflict"
+    assert "retained active branchless predecessor" in result["evidence"][0]
+    assert repo.tip() == before
