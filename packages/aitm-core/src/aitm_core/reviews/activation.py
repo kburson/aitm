@@ -578,6 +578,13 @@ def record_source_review(
 ) -> OperationResult:
     """Validate C73 against both #608 producers and retain the verdict without stopping time."""
     with authority.workspace.lock():
+        binding = (
+            authority.require() if isinstance(authority, ReviewAuthority) else None
+        )
+        if binding is not None and binding.purpose == BindingPurpose.EVIDENCE:
+            from aitm_core.reviews.recovery import record_recovery_review
+
+            return record_recovery_review(authority, binding, evidence)
         return _record_source_review(authority, evidence)
 
 
@@ -1053,6 +1060,13 @@ def reconcile_review(
 ) -> OperationResult:
     """Activate or invalidate once, re-reading pinned inputs on each actual CAS retry."""
     with authority.workspace.lock():
+        binding = (
+            authority.require() if isinstance(authority, ReviewAuthority) else None
+        )
+        if binding is not None and binding.purpose == BindingPurpose.EVIDENCE:
+            from aitm_core.reviews.recovery import observe_recovery_intake
+
+            return observe_recovery_intake(authority, binding, source)
         for _ in range(3):
             result = _reconcile(_load(authority), source)
             if (

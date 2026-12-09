@@ -465,6 +465,34 @@ class ReviewRecorded(ReviewSubject):
     )
 
 
+class RecoveryReviewAdmission(EvidenceFact):
+    authority_id: Text
+    close_event: Text
+    reopen_event: Text
+    holder_event: Text
+    binding: Text
+    verification_event: Text
+    recorded_event: Text
+    capsule_digest: Digest
+
+
+class ReviewReconstructed(SourceObservation):
+    review_id: Text
+    original_generation: Positive
+    original_entry: Text
+    original_activation: Text
+    original_stop: Text
+    original_activation_at: UtcText
+    original_stop_at: UtcText
+    original_reviewed_at: UtcText | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    execution_id: Digest
+    execution_proof: Text
+    capture_manifest: Digest
+    custody: RecoveryReviewAdmission
+
+
 class ReviewActivated(ReviewSubject):
     review_id: Text
     candidate_admission: CandidateAdmissionEvidence | None = Field(
@@ -485,6 +513,26 @@ class ReviewActivated(ReviewSubject):
     deliverable_guard_event_id: Text | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    recovery_admission: RecoveryReviewAdmission | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_recovery_admission(self) -> Self:
+        if self.recovery_admission is not None and (
+            self.activation_capture is None
+            or any(
+                value is not None
+                for value in (
+                    self.candidate_admission,
+                    self.local_candidate_admission,
+                    self.deliverable,
+                    self.reviewed_generation,
+                )
+            )
+        ):
+            raise ValueError("Recovery Review activation has incompatible evidence.")
+        return self
 
     @model_validator(mode="after")
     def exact_deliverable_guard(self) -> Self:
