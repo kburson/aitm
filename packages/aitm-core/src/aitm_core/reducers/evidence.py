@@ -143,6 +143,10 @@ class EvidenceState:
     actions: dict[tuple[str, str, str, int], ActionRecord] = field(default_factory=dict)
     reviews: dict[str, ReviewRecorded] = field(default_factory=dict)
     effective_reviews: dict[str, ReviewActivated] = field(default_factory=dict)
+    deliverable_review_entry: ObservedFact | None = None
+    deliverable_registration_events: dict[str, tuple[str, ...]] = field(
+        default_factory=dict
+    )
     document_reviews: dict[str, DocumentReview] = field(default_factory=dict)
     usage: dict[tuple[str, str], UsageRecorded] = field(default_factory=dict)
 
@@ -186,6 +190,32 @@ def _boundary_event(event: EventEnvelope) -> EventEnvelope:
 def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
     rows = tuple(batch)
     validate_boundary_batch(_boundary_event(event) for event in rows)
+    typed_review = tuple(
+        event
+        for event in rows
+        if event.type in {"core.review.activated", "core.review.invalidated"}
+        and event.data.get("deliverable") is not None
+    )
+    if typed_review:
+        event = typed_review[0]
+        standalone = tuple(row.type for row in rows) == (
+            event.type,
+            "core.attempt.clock.changed",
+        )
+        rework = (
+            event.type == "core.review.invalidated"
+            and rows[0] == event
+            and len(rows) >= 4
+            and rows[1].type == "core.attempt.clock.changed"
+            and all(row.type == "core.guard.evaluated" for row in rows[2:-1])
+            and rows[-1].type == "core.state.changed"
+            and rows[-1].data.get("edge", {}).get("kind") == "rework"
+            and rows[-1].data.get("attempt") == event.data.get("attempt")
+        )
+        if len(typed_review) != 1 or not (standalone or rework):
+            raise EvidenceIntegrityError(
+                "The deliverable review lacks one exact clock boundary."
+            )
     rebound_types = {
         "core.attempt.implementation-rebound": ImplementationRebound,
         "core.attempt.deliverable-rebound": DeliverableRebound,
@@ -400,15 +430,15 @@ def implementation_participants(
     return tuple(dict.fromkeys(participants))
 
 
-def deliverable_participants(
+def deliverable_holder_lineage(
     state: StoryState,
     attempt: AttemptRecord,
     generation: int,
     *,
     authority_store: str,
     authority_ref: str,
-) -> tuple[Participant, ...] | None:
-    """Return every retained branchless holder through the reviewed generation."""
+) -> tuple[ObservedFact, ...] | None:
+    """Return the exact ordered holder observations through the reviewed generation."""
     attempts = state.domains.get("attempts")
     if (
         not isinstance(attempts, AttemptState)
@@ -440,7 +470,6 @@ def deliverable_participants(
         or rows[0].envelope.id != attempt.initial_deliverable_event
     ):
         return None
-    participants = []
     for row in rows:
         detail = row.payload.deliverable
         if detail is None or (
@@ -449,8 +478,28 @@ def deliverable_participants(
             detail.source,
         ) != (authority_store, authority_ref, attempt.source):
             return None
-        participants.append(detail.participant)
-    return tuple(dict.fromkeys(participants))
+    return rows
+
+
+def deliverable_participants(
+    state: StoryState,
+    attempt: AttemptRecord,
+    generation: int,
+    *,
+    authority_store: str,
+    authority_ref: str,
+) -> tuple[Participant, ...] | None:
+    """Return comparable, deduplicated branchless authors."""
+    rows = deliverable_holder_lineage(
+        state,
+        attempt,
+        generation,
+        authority_store=authority_store,
+        authority_ref=authority_ref,
+    )
+    if rows is None:
+        return None
+    return tuple(dict.fromkeys(row.payload.deliverable.participant for row in rows))
 
 
 def qualify_deliverable_holder(
@@ -703,7 +752,7 @@ def _review_scope(fact: ReviewRecorded | ReviewActivated) -> tuple:
     generation = fact.generation
     if isinstance(fact, ReviewActivated):
         generation = fact.reviewed_generation or generation
-    return fact.attempt, generation, fact.source
+    return fact.attempt, generation, fact.source, fact.deliverable
 
 
 def _apply_review(
@@ -932,6 +981,11 @@ def fold_evidence(state: StoryState, event: EventEnvelope) -> StoryState:
     fact = _decode(event)
     if isinstance(fact, ExpansionCustody):
         _check_expansion_custody(state, current, fact)
+    if (
+        isinstance(fact, (ReviewRecorded, ReviewActivated))
+        and fact.deliverable is not None
+    ):
+        _check_typed_deliverable_review(state, current, fact, event)
     if isinstance(fact, ReviewActivated) and fact.reviewed_generation is not None:
         attempts = state.domains.get("attempts")
         attempt = (
@@ -965,3 +1019,185 @@ def fold_session_started(state: StoryState, event: EventEnvelope) -> StoryState:
     if isinstance(observed, EvidenceSessionStarted):
         return fold_attempt(projected, _attempt_binding(event))
     return projected
+
+
+def _exact_review_attempt(state, proof):
+    attempts = state.domains.get("attempts")
+    if not isinstance(attempts, AttemptState) or attempts.current_attempt is None:
+        return None
+    active = attempts.attempts[attempts.current_attempt]
+    if (
+        active.closed
+        or active.started.provisional
+        or (active.started.attempt, active.generation, active.binding, active.source)
+        != (proof.attempt, proof.generation, proof.binding, proof.research_snapshot)
+    ):
+        return None
+    return active
+
+
+def _retained_deliverable_qualification(life, evidence, proof):
+    summary = next(
+        (
+            item
+            for item in reversed(evidence.facts.get("core.deliverable.validated", ()))
+            if (
+                item.payload.attempt,
+                item.payload.generation,
+                item.payload.deliverable_id,
+            )
+            == (proof.attempt, proof.generation, proof.registration_id)
+        ),
+        None,
+    )
+    registered = life.deliverables.get(proof.registration_id)
+    return not (
+        summary is None
+        or summary.envelope.id != proof.validation_event_id
+        or summary.envelope.policy_digest != proof.policy_digest
+        or summary.payload.check_policy != proof.policy_digest
+        or summary.payload.result != "pass"
+        or summary.payload.validation_receipt != proof.validation_receipt
+        or summary.payload.input_baseline != proof.research_snapshot.commit
+        or registered is None
+        or evidence.deliverable_registration_events.get(proof.registration_id)
+        != (proof.registration_event_id,)
+        or getattr(life.delivery_target, "ref", None) != proof.source.scope
+        or getattr(life.accepted_documents.get("plan"), "canonical_digest", None)
+        != proof.plan_digest
+        or registered.attempt != proof.attempt
+        or registered.path != proof.source.path
+        or registered.raw_digest != proof.source.digest
+        or registered.canonical_digest != summary.payload.deliverable_digest
+        or registered.source_snapshot != proof.research_snapshot.commit
+    )
+
+
+def _check_typed_deliverable_review(state, evidence, fact, event):
+    proof = fact.deliverable
+    life = state.domains.get("lifecycle")
+    active = _exact_review_attempt(state, proof)
+    if (
+        getattr(life, "kind", None) != "spike"
+        or active is None
+        or active.initial_deliverable_event is None
+        or (
+            not isinstance(fact, ReviewInvalidated)
+            and event.policy_digest != proof.policy_digest
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Deliverable review does not match the current research attempt."
+        )
+    if isinstance(fact, ReviewInvalidated):
+        if active.clock_mode != "review-stopped" or not fact.resumes_execution:
+            raise EvidenceIntegrityError(
+                "Deliverable invalidation has no exact stopped clock."
+            )
+        return
+    if not _retained_deliverable_qualification(life, evidence, proof):
+        raise EvidenceIntegrityError(
+            "Deliverable review lacks the current retained validation."
+        )
+    if isinstance(fact, ReviewActivated):
+        entry = evidence.deliverable_review_entry
+        latest = next(
+            (
+                row.payload
+                for row in reversed(evidence.facts.get("core.review.recorded", ()))
+                if row.payload.deliverable == proof
+            ),
+            None,
+        )
+        if (
+            active.clock_mode != "active"
+            or entry is None
+            or entry.envelope.id != fact.deliverable_guard_event_id
+            or entry.payload.deliverable != proof
+            or life.workflow_state != entry.payload.workflow
+            or latest is None
+            or latest.review_id != fact.review_id
+            or latest.verdict != "pass"
+            or any(
+                approval.attempt == proof.attempt
+                for approval in evidence.effective_reviews.values()
+            )
+        ):
+            raise EvidenceIntegrityError(
+                "The current Review entry did not admit this deliverable."
+            )
+
+
+def _with_deliverable_entry(state, evidence, entry):
+    if evidence is None or evidence.deliverable_review_entry == entry:
+        return state
+    return replace(
+        state,
+        domains={
+            **state.domains,
+            "evidence": replace(evidence, deliverable_review_entry=entry),
+        },
+    )
+
+
+def fold_spike_registration(state: StoryState, event: EventEnvelope) -> StoryState:
+    from aitm_core.reducers.lifecycle import fold_lifecycle
+
+    projected = fold_lifecycle(state, event)
+    if projected.domains["lifecycle"].kind != "spike":
+        return projected
+    evidence = projected.domains.get("evidence", EvidenceState(event.story))
+    identity = event.data["deliverable_id"]
+    prior = evidence.deliverable_registration_events
+    events = (*prior.get(identity, ()), event.id)
+    updated = replace(
+        evidence, deliverable_registration_events={**prior, identity: events}
+    )
+    return replace(projected, domains={**projected.domains, "evidence": updated})
+
+
+def fold_spike_review_entry(state: StoryState, event: EventEnvelope) -> StoryState:
+    from aitm_core.machine.obligations import HOSTED_DELIVERY
+    from aitm_core.reducers.lifecycle import fold_lifecycle
+
+    projected = fold_lifecycle(state, event)
+    life = projected.domains["lifecycle"]
+    evidence = projected.domains.get("evidence")
+    if life.kind != "spike" or evidence is None:
+        return projected
+    review = life.workflow_state
+    if review.state_id != HOSTED_DELIVERY.review:
+        return _with_deliverable_entry(projected, evidence, None)
+    matches = tuple(
+        row
+        for row in evidence.facts.get("core.guard.evaluated", ())
+        if row.envelope.operation_id == event.operation_id
+        and row.envelope.sequence < event.sequence
+        and row.payload.guard == HOSTED_DELIVERY.candidate_guard
+    )
+    row = matches[0] if len(matches) == 1 else None
+    if row is None or not row.payload.ok or row.payload.deliverable is None:
+        return _with_deliverable_entry(projected, evidence, None)
+    guard, proof = row.payload, row.payload.deliverable
+    active = _exact_review_attempt(projected, proof)
+    if (
+        active is None
+        or active.clock_mode != "active"
+        or active.initial_deliverable_event is None
+        or event.data.get("attempt") != proof.attempt
+        or guard.workflow != review
+        or event.policy_digest != guard.policy_digest
+        or row.envelope.policy_digest != guard.policy_digest
+        or event.read_set_digest != guard.read_set_digest
+        or row.envelope.read_set_digest != guard.read_set_digest
+        or not _retained_deliverable_qualification(life, evidence, proof)
+    ):
+        raise EvidenceIntegrityError(
+            "Typed Review entry disagrees with its exact deliverable authority."
+        )
+    return _with_deliverable_entry(projected, evidence, row)
+
+
+def fold_spike_rebound(state: StoryState, event: EventEnvelope) -> StoryState:
+    projected = fold_attempt(state, event)
+    return _with_deliverable_entry(projected, projected.domains.get("evidence"), None)

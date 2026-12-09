@@ -147,6 +147,13 @@ def explain_installed(
 
     def guard(call):
         if (
+            call.story.kind == "spike"
+            and call.identifier == HOSTED_DELIVERY.candidate_guard
+        ):
+            return GuardDecision(
+                "unavailable", "installed-deliverable-qualification-required"
+            )
+        if (
             call.identifier == HOSTED_DELIVERY.pickup_guard
             and call.story.kind != "epic"
             and source is None

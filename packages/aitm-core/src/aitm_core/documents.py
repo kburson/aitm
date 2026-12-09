@@ -26,6 +26,7 @@ _DEFAULT_SEMANTIC_TYPES = {
     "source": "string",
     "decomposition": "object",
     "deliverable-checks": "object",
+    "deliverable-format": "object",
     "aggregation": "object",
 }
 _STRICT_TYPES = {

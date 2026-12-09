@@ -33,6 +33,7 @@ from aitm_core.models.operations import (
 )
 from aitm_core.models.verification import CaptureManifest
 from aitm_core.reducers.evidence import qualify_deliverable_holder
+from aitm_core.reviews.deliverable import check_entry_fence, evaluate_entry
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -285,7 +286,10 @@ def _run(route, args, identity, ports):
                         observe_deliverable_source(
                             installation, exact.source, checked=pinned
                         )
-                    except (AuthorityUnavailable, BindingConflict) as error:
+                        check_entry_fence(
+                            installation, expected, exact, pinned, raw, operation.guards
+                        )
+                    except (GitCommandError, OSError, ValueError) as error:
                         return WriteAuthorization(
                             allowed=False,
                             origin=AuthorityOrigin.REGISTERED,
@@ -328,6 +332,13 @@ def _run(route, args, identity, ports):
     )
 
     def guard(call):
+        if deliverable_route and call.identifier == HOSTED_DELIVERY.candidate_guard:
+            return evaluate_entry(
+                call,
+                installation,
+                current_binding,
+                lambda: preflight_policy(installation, ports=ports),
+            )
         return core_guard(
             call,
             leaf_hours=policy.config.limits.leaf_agent_hours,

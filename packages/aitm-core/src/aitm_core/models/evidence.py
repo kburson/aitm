@@ -12,6 +12,7 @@ from aitm_core.models.attempts import (
     RecoveryBinding,
     SourceSnapshot,
 )
+from aitm_core.models.deliverable_validation import DeliverableValidationRef
 from aitm_core.models.events import UTC_TIMESTAMP, EventActor
 from aitm_core.models.lifecycle import (
     Commit,
@@ -21,6 +22,7 @@ from aitm_core.models.lifecycle import (
     Text,
     WorkflowObservation,
 )
+from aitm_core.models.source_review import DeliverableReviewQualification
 from aitm_core.reviews.topology import Participant
 
 
@@ -90,6 +92,23 @@ class GuardEvaluated(EvidenceFact):
     candidate_admission: CandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    deliverable: DeliverableReviewQualification | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_deliverable(self) -> Self:
+        if self.deliverable is not None and (
+            self.guard != "core.dev.review-candidate-current"
+            or not self.ok
+            or self.policy_digest != self.deliverable.policy_digest
+            or self.source_commits is not None
+            or self.candidate_admission is not None
+        ):
+            raise ValueError(
+                "The passing deliverable candidate guard has incompatible proof."
+            )
+        return self
 
 
 class ActionScope(EvidenceFact):
@@ -331,7 +350,29 @@ class TestReceipt(SourceObservation):
     output_digest: Digest | None
 
 
-class ReviewRecorded(SourceObservation):
+class ReviewSubject(SourceObservation):
+    deliverable: DeliverableReviewQualification | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_deliverable_subject(self) -> Self:
+        if self.deliverable is not None and (
+            self.source,
+            self.attempt,
+            self.generation,
+        ) != (
+            self.deliverable.research_snapshot,
+            self.deliverable.attempt,
+            self.deliverable.generation,
+        ):
+            raise ValueError(
+                "The review event differs from the qualified research snapshot or attempt."
+            )
+        return self
+
+
+class ReviewRecorded(ReviewSubject):
     review_id: Text
     verdict: Literal["pass", "changes"]
     reviewer_ref: Text
@@ -341,7 +382,7 @@ class ReviewRecorded(SourceObservation):
     )
 
 
-class ReviewActivated(SourceObservation):
+class ReviewActivated(ReviewSubject):
     review_id: Text
     candidate_admission: CandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -355,6 +396,26 @@ class ReviewActivated(SourceObservation):
     policy_digest: Digest
     proof_refs: Proofs
     reason: Text
+    deliverable_guard_event_id: Text | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_deliverable_guard(self) -> Self:
+        if self.deliverable is None:
+            if self.deliverable_guard_event_id is not None:
+                raise ValueError("A deliverable guard requires deliverable proof.")
+        elif (
+            self.deliverable_guard_event_id is None
+            or self.activation_capture is not None
+            or self.reviewed_generation is not None
+            or self.candidate_admission is not None
+            or self.deliverable.policy_digest != self.policy_digest
+        ):
+            raise ValueError(
+                "The deliverable review activation has incompatible proof."
+            )
+        return self
 
 
 class ReviewInvalidated(ReviewActivated):
@@ -430,6 +491,9 @@ class DeliverableValidated(AttemptObservation):
     check_policy: Digest
     result: Result
     proof_refs: Proofs
+    validation_receipt: DeliverableValidationRef | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class DeliveryAdmitted(AttemptObservation):
