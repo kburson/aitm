@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1091
 title: "[Core Local] Verify ordinary local completion and Housekeeping"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1096"
 issue: "https://github.com/kburson/aitm/issues/1091"
 parent: 487
 children: []
 blocking: [57, 65]
 blocked-by: [46, 49, 80, 1090]
 created: "2026-12-09T05:50:39Z"
-updated: "2026-12-09T10:20:14Z"
+updated: "2026-12-09T10:28:39Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md"
