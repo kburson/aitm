@@ -1,0 +1,9 @@
+{
+  "head": "1c3509d4215a4faa693bb4487964497745ca8973",
+  "source": "exact-locally-measured-core-unit",
+  "outcome": "failed",
+  "tests_passed": 3306,
+  "tests_failed": 1,
+  "failure": "test_cli_failure_routes.py::test_jit_refuses_when_the_bound_source_has_no_current_accepted_plan",
+  "disposition": "supersede after preserving the established no-accepted-plan refusal order"
+}
