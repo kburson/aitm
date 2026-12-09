@@ -3,21 +3,21 @@ schema: "aitm.story/v0"
 id: 486
 title: "[Epic] Core — Legacy adoption and workflow cutover"
 kind: "epic"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/486"
 parent: 1
 children: [53, 54, 55, 56, 78, 510]
 blocking: []
 blocked-by: [8, 13, 23, 35, 81, 500, 502, 504, 508]
 created: "2026-11-27T04:48:53Z"
-updated: "2026-12-09T00:01:31Z"
+updated: "2026-12-09T02:43:08Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 21.0, "size": "Feature"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP17"}
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.md", "plan/2026-12-08-planning-admission.json", "plan/2026-12-08-dev-admission.md", "plan/2026-12-08-dev-admission.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.md", "plan/2026-12-08-planning-admission.json", "plan/2026-12-08-dev-admission.md", "plan/2026-12-08-dev-admission.json", "plan/2026-12-08-aggregate-test-admission.json", "plan/2026-12-08-pr-1073-composition.json", "plan/2026-12-08-pr-1073-actual-corpus.json"], "attachments": []}
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP17","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}

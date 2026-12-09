@@ -1,0 +1,173 @@
+{
+  "epic": 486,
+  "pr": 1073,
+  "base": "f414ab0c161264f94d5d5b42c3f935895b6c3019",
+  "head": "0364beee4cc1cc1bc8eeb6fd90ac7fb71e0fdb99",
+  "tested": "6a9d3039797e55b8252dbee15ef0e4a4b559ea16",
+  "tree": "a710d1574a597b9b72d671e47615cc01b0648c57",
+  "parents": [
+    "f414ab0c161264f94d5d5b42c3f935895b6c3019",
+    "0364beee4cc1cc1bc8eeb6fd90ac7fb71e0fdb99"
+  ],
+  "reservation": "21244eca3a87e826f4281e608b4250bc6d811bc0",
+  "upstream": [
+    {
+      "issue": 8,
+      "verified_release_pr": 534,
+      "landing": "8912327b311b66fa2f557fa0e04c34ecf1d5afe1",
+      "target": "codex/core-470-integration",
+      "current_linked_prs": [
+        534
+      ]
+    },
+    {
+      "issue": 13,
+      "verified_release_pr": 547,
+      "landing": "63f88bc8c244ebe1342a20ee2e51b11dacb8a6e9",
+      "target": "codex/core-472-integration",
+      "current_linked_prs": [
+        547
+      ]
+    },
+    {
+      "issue": 23,
+      "verified_release_pr": 559,
+      "landing": "4b9d66a2f97f1350800847b8c35879949f61c064",
+      "target": "codex/core-474-integration",
+      "current_linked_prs": [
+        559
+      ]
+    },
+    {
+      "issue": 35,
+      "verified_release_pr": 578,
+      "landing": "5151beaed72122410e4e794f8c09b358be56b161",
+      "target": "codex/core-477-integration",
+      "current_linked_prs": [
+        578
+      ]
+    },
+    {
+      "issue": 81,
+      "verified_release_pr": 1062,
+      "landing": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8",
+      "target": "codex/core-484-integration",
+      "current_linked_prs": [
+        1062
+      ]
+    },
+    {
+      "issue": 500,
+      "verified_release_pr": 560,
+      "landing": "f0d3591c4afab97eebaa22649810b29461b66537",
+      "target": "trunk",
+      "current_linked_prs": [
+        565,
+        566
+      ]
+    },
+    {
+      "issue": 502,
+      "verified_release_pr": 579,
+      "landing": "4ad5d16a49c1af8f5a812c60bc27098f8c7ce445",
+      "target": "trunk",
+      "current_linked_prs": [
+        583
+      ]
+    },
+    {
+      "issue": 504,
+      "verified_release_pr": 584,
+      "landing": "57beba9316a3ea18f505c87b9ad2b1800b9f4896",
+      "target": "trunk",
+      "current_linked_prs": [
+        584
+      ]
+    },
+    {
+      "issue": 508,
+      "verified_release_pr": 1064,
+      "landing": "f414ab0c161264f94d5d5b42c3f935895b6c3019",
+      "target": "trunk",
+      "current_linked_prs": [
+        1070,
+        1071,
+        1072
+      ]
+    }
+  ],
+  "children": [
+    {
+      "issue": 78,
+      "pr": 1074,
+      "landing": "517a7366b0b7887a77605da1f3b57f723f7873fa",
+      "parents": [
+        "21244eca3a87e826f4281e608b4250bc6d811bc0",
+        "084c1e3a126d572db9f5b8aee8c7a472dd24f389"
+      ],
+      "tree": "a3eed6dda240ecc57c978b952677317bcd088864",
+      "verifier_tested": "96f79dac08c359002397a0dbcd0b9eb80245bdfd",
+      "url": "https://github.com/kburson/aitm/pull/1074"
+    },
+    {
+      "issue": 53,
+      "pr": 1075,
+      "landing": "40482ae89cb2bc01a4e356872cc70861b1cad909",
+      "parents": [
+        "517a7366b0b7887a77605da1f3b57f723f7873fa",
+        "ba116802ea39aac1f9cbcc0e31b4386312ce0918"
+      ],
+      "tree": "a513e82dd8ddab64d588594277bad0a9fe03207e",
+      "verifier_tested": "b5a5202f0548e4412de12980b4a578ff9f06df3a",
+      "url": "https://github.com/kburson/aitm/pull/1075"
+    },
+    {
+      "issue": 54,
+      "pr": 1076,
+      "landing": "1b0fc846acb70f00b18af5fb0bae01c1140abdd3",
+      "parents": [
+        "40482ae89cb2bc01a4e356872cc70861b1cad909",
+        "9a3c5406ba878199ae14b5ad041205f133698336"
+      ],
+      "tree": "ca6ef62cf7114646c40ffdf710ef19f07e07e687",
+      "verifier_tested": "62e62c54cbf432f8de64763e7927e74af40f13ff",
+      "url": "https://github.com/kburson/aitm/pull/1076"
+    },
+    {
+      "issue": 55,
+      "pr": 1077,
+      "landing": "835875f4327f22787d908527d48ffa85ebf3e9dd",
+      "parents": [
+        "1b0fc846acb70f00b18af5fb0bae01c1140abdd3",
+        "404c76018efcf2cf637785225bd3e533c48bd49c"
+      ],
+      "tree": "5812325c03996b589b4849428e888622c7981361",
+      "verifier_tested": "fcb000bd6655455ebeaff1e5c019f0b6f1ef88ac",
+      "url": "https://github.com/kburson/aitm/pull/1077"
+    },
+    {
+      "issue": 510,
+      "pr": 1078,
+      "landing": "85e73c130d77778f5155e7bd078d4eadb46ace61",
+      "parents": [
+        "835875f4327f22787d908527d48ffa85ebf3e9dd",
+        "708d0b43a9b1c409678599b4eee7afd2a049b2ab"
+      ],
+      "tree": "e74d0c018566631224049bfec3b3498e76c5af15",
+      "verifier_tested": "c8996002cc1c4f1e41c326d3f88fa81710975ec4",
+      "url": "https://github.com/kburson/aitm/pull/1078"
+    },
+    {
+      "issue": 56,
+      "pr": 1079,
+      "landing": "0364beee4cc1cc1bc8eeb6fd90ac7fb71e0fdb99",
+      "parents": [
+        "85e73c130d77778f5155e7bd078d4eadb46ace61",
+        "42166d545156c469f78a36ef83915b6293263ae7"
+      ],
+      "tree": "a710d1574a597b9b72d671e47615cc01b0648c57",
+      "verifier_tested": "40b670ac7eae0c412c15b774713e440e2d9a03eb",
+      "url": "https://github.com/kburson/aitm/pull/1079"
+    }
+  ]
+}

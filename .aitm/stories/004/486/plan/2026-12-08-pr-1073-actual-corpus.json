@@ -1,0 +1,38 @@
+{
+  "bindings_files": 314,
+  "cutover_blockers": {
+    "conflicting-parentage": 2,
+    "unpaired-dependency": 27,
+    "unpaired-parentage": 1
+  },
+  "first_two_story_review_evidence": {
+    "acceptance:historical-only": 3,
+    "acceptance:unresolved": 10,
+    "aitm.imported-snapshot-binding/v1:retained": 13,
+    "completion_backfill:reconciled": 3,
+    "snapshot:unresolved": 10,
+    "snapshot:verified": 3,
+    "turn:reconciled": 8,
+    "turn:unresolved": 2
+  },
+  "first_two_story_review_level_occurrences": {
+    "sar:verified-snapshot": 1,
+    "spr:verified-snapshot": 1,
+    "xpr:verified-snapshot": 1
+  },
+  "input_tip": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+  "input_tree": "e3f84d44d9f45d27174a876ad23aed73476dc939",
+  "inventory_files": 8502,
+  "issuance_blockers": {
+    "unresolved-plan-entry-source": 52
+  },
+  "legacy_root": "ac55a16487129763a2aa0c601d8e27d217352cf9",
+  "opaque_occurrences": 0,
+  "records": 8078,
+  "shapes": {
+    "event": 776,
+    "header": 18
+  },
+  "snapshot_paths": 147,
+  "story_headers": 590
+}
