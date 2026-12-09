@@ -8,6 +8,7 @@ from pathlib import Path
 from subprocess import run
 
 from aitm_core.ext.api import DirectiveRegistration
+from aitm_core.ext.discovery import PYTHON_ENTRY_POINTS
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.profile import load_profile
 from aitm_core.models.binding import Binding
@@ -191,7 +192,8 @@ def prepare_directive_story(tmp_path, monkeypatch, policy_inputs) -> DirectiveSt
     assert policy.config.enforcement.mode == "advisory"
     profile = load_profile(policy)
     source = profile.source
-    registry = load_extensions(policy)
+    # The test process may have discovered extensions before the fixture existed.
+    registry = load_extensions(policy, runtime=PYTHON_ENTRY_POINTS)
     for phase, markdown in DIRECTIVES.items():
         identifier = f"directive-{phase}.prepare"
         (state,) = (state for state in profile.states if state.id == phase)
