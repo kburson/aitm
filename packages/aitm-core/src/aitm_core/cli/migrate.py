@@ -5,7 +5,11 @@ import json
 from pathlib import Path
 
 from aitm_core.migration.inventory import inventory_v0
-from aitm_core.migration.prepare import AdoptionConflict, prepare_repository_adoption
+from aitm_core.migration.prepare import (
+    AdoptionConflict,
+    adoption_installation,
+    prepare_repository_adoption,
+)
 from aitm_core.migration.v0 import map_v0
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.migration import (
@@ -93,8 +97,17 @@ def _prepare(parameters: argparse.Namespace) -> CommandResult:
             evidence=("Prepare requires --expected-tip COMMIT.",),
         )
     try:
-        repository = Repository(Path.cwd(), _ref(parameters.planning_branch))
+        repository = Repository(Path.cwd(), "refs/heads/planning")
+        installation = adoption_installation(repository)
+        planning = parameters.planning_branch or (
+            installation.store.planning_ref
+            if installation is not None
+            else repository.ref
+        )
+        repository = Repository(repository.root, _ref(planning))
         default = parameters.default_branch
+        if default is None and installation is not None:
+            default = installation.store.code_default_ref
         if default is None:
             remote_default = repository._run(
                 "symbolic-ref", "-q", "refs/remotes/origin/HEAD"
@@ -155,7 +168,7 @@ def handle(path: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
     parser.add_argument("--tip")
     parser.add_argument("--expected-tip")
     parser.add_argument("--default-branch")
-    parser.add_argument("--planning-branch", default="planning")
+    parser.add_argument("--planning-branch")
     parser.add_argument("--config-template", type=Path)
     parser.add_argument("--retained-proposal", type=Path)
     parser.add_argument("--allow-deviation", action="append", default=[])

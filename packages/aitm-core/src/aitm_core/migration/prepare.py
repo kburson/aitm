@@ -15,8 +15,10 @@ from aitm_core.migration.inventory import inventory_v0
 from aitm_core.models.config import CommittedConfig, LegacyRoot
 from aitm_core.models.lifecycle import Commit, Digest, LifecycleFact, Text
 from aitm_core.models.migration import MigrationInventory
+from aitm_core.setup.init import _active_installation
 from aitm_core.setup.journal import state_directory
 from aitm_core.store.gate import _atomic_write
+from aitm_core.store.installation import Installation
 from aitm_core.store.objects import Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 
@@ -179,6 +181,15 @@ def _configuration(raw: bytes) -> CommittedConfig:
         raise ValueError("The adoption configuration is malformed.") from error
 
 
+def adoption_installation(repository: Repository) -> Installation | None:
+    """Read existing routing authority without installing or refreshing it."""
+    try:
+        installation, _ = _active_installation(repository)
+    except FileNotFoundError:
+        return None
+    return installation
+
+
 def _observe_refs(repository: Repository, code_ref: str, expected_tip: str) -> str:
     if repository.require_direct_ref(repository.ref) != expected_tip:
         raise AdoptionConflict("The live planning ref differs from the expected tip.")
@@ -202,8 +213,27 @@ def prepare_repository_adoption(
         raise ValueError("Adoption needs a distinct local code default branch.")
     state = state_directory(repository)
     with STATE_FILESYSTEM.lock(state / "ref-mutation.lock"):
-        code_revision = _observe_refs(repository, code_ref, expected_tip)
+        installation = adoption_installation(repository)
+        policy_ref = code_ref
+        if installation is not None:
+            anchor = installation.store
+            if (
+                anchor.planning_ref != repository.ref
+                or anchor.code_default_ref != code_ref
+            ):
+                raise AdoptionConflict(
+                    "The selected refs differ from the installed legacy anchor."
+                )
+            policy_ref = installation.validated_code_ref or code_ref
+        code_revision = _observe_refs(repository, policy_ref, expected_tip)
         inventory = inventory_v0(expected_tip, reader=repository)
+        if (
+            installation is not None
+            and inventory.legacy_root != installation.store.root_commit
+        ):
+            raise AdoptionConflict(
+                "The selected root differs from the installed legacy anchor."
+            )
         code_tree = repository.commit_tree_oid(code_revision)
         raw_config = repository.read_blobs(code_tree, (CONFIG_PATH,))[CONFIG_PATH]
         committed = None
@@ -213,6 +243,14 @@ def prepare_repository_adoption(
         elif template_path is None:
             raise ValueError("Supply a complete C07 configuration template.")
 
+        if installation is not None and (
+            committed is None
+            or configuration.store.legacy_root is None
+            or configuration.store.uuid != installation.store.store_uuid
+        ):
+            raise AdoptionConflict(
+                "The declaration disagrees with the installed legacy anchor."
+            )
         if committed is not None and configuration.store.legacy_root is not None:
             proposal = prepare_adoption(
                 inventory,
@@ -222,7 +260,7 @@ def prepare_repository_adoption(
                 code_revision=code_revision,
                 declaration_hash=committed.digest,
             )
-            if _observe_refs(repository, code_ref, expected_tip) != code_revision:
+            if _observe_refs(repository, policy_ref, expected_tip) != code_revision:
                 raise AdoptionConflict(
                     "The code default changed during declaration selection."
                 )
@@ -262,7 +300,7 @@ def prepare_repository_adoption(
             deviations=deviations,
             code_revision=code_revision,
         )
-        if _observe_refs(repository, code_ref, expected_tip) != code_revision:
+        if _observe_refs(repository, policy_ref, expected_tip) != code_revision:
             raise AdoptionConflict(
                 "The code default changed during proposal preparation."
             )

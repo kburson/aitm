@@ -205,3 +205,43 @@ def test_rename_and_retained_fork_keep_identified_store(tmp_path: Path) -> None:
     fork = json.loads(fork_result.stdout)
     assert fork["store_uuid"] == original["store_uuid"]
     assert fork["adoption_id"] == original["adoption_id"]
+
+
+def test_installed_anchor_refuses_alternate_code_branch(tmp_path: Path) -> None:
+    checkout = tmp_path / "source"
+    default_tip, root = legacy_repository(checkout)
+    git(checkout, "branch", "other-code", "trunk")
+    state = checkout / ".git/aitm"
+    state.mkdir()
+    descriptor = state / "installation.json"
+    descriptor.write_text(
+        json.dumps(
+            {
+                "anchor": {
+                    "store_uuid": "fixture-store",
+                    "code_default_ref": "refs/heads/trunk",
+                    "planning_ref": "refs/heads/planning",
+                    "planning_remote": None,
+                    "root_commit": root,
+                },
+                "accepted_revision": default_tip,
+                "code_repository": "fixture-code",
+                "planning_repository": "fixture-records",
+                "bootstrap_source": "explicit-default",
+                "issuer": {
+                    "backlog": "local",
+                    "backlog_repository": "fixture-issues",
+                    "numbering_namespace": "fixture-ids",
+                },
+                "code_remote": None,
+                "code_remote_ref": None,
+                "legacy_root": None,
+            }
+        )
+    )
+
+    wrong = prepare(checkout, root, "--default-branch", "other-code")
+
+    assert wrong.returncode == 2
+    assert "installed legacy anchor" in wrong.stderr
+    assert not list(state.glob("adoption-v0-*.json"))
