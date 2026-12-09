@@ -2,15 +2,19 @@
 
 #66 delivers one qualification file, `packages/aitm-core/tests/integration/test_cli_surface.py`, with `audit_cli_surface(required_routes) -> RouteCoverageReport`. The request holds the independently transcribed accepted route expectations and disposable fixture root. Report per-route registered adapter, expected and observed options, installed discovery/validation outcome, and operational evidence locator and owner.
 
-Compare all 56 accepted routes, including C75's separately accepted `decompose reconcile`, against the live installed catalog. Resolve each actual lazy adapter and command group. Verify installed root and group help and global `--json`. Run each accepted route through the installed dispatcher with qualified disposable arguments, including a missing or unknown argument and versioned `aitm.command-result/v1` JSON where Core provides that result. Distinguish framework-level usage failures. An unregistered route may report a framework usage error. Each selected registered adapter must emit its own diagnosed failure for the deliberately invalid argument, or the route-specific expected hold, with nonzero exit and `aitm.command-result/v1` when the Core adapter returns a command result. Reject `Core route is unavailable` as proof that a required adapter is wired. Resolve delegated/generated flags through the actual installed handler. Keep help, argument validation and positive operational evidence distinct.
+## Exact audit contract
 
-Require the exact accepted aliases `promote --to`, `demote --to` and `duplicate --of` with the incumbent spelling parity separately verified by #1114 and #1113. Preserve `supersede --replacement`. Reuse the real terminal Init prompt, draft list, graduate with parent, reciprocal link, list refresh, idea list/open and retained supersede/abandon readbacks where the older named fixtures lack those specific positive witnesses. Keep the human-only Pivot refusal and its existing positive C31 explicit human-authority fixture. The current positive Trip decision uses the routed C31 isolated workflow and C31's typed expansion disposition fixtures. The real stopped-expansion concurrency from Gate C remains a separate owner reference; report a positive isolated producer within its stated scope.
+`audit_cli_surface(required_routes)` consumes the independent table below, installed Core's entrypoint and a disposable fixture root. It returns `RouteCoverageReport` with per-route expected/observed flags, adapter name, installed validation outcome, named positive evidence and any mismatches. The module's one composed audit succeeds only when the mismatch list is empty and all 56 required route rows are represented exactly once. A negative control removes an expected registration, a required flag or the positive witness and proves that it fails the audit.
 
-Join each route to a positive delivered test or explicit future owner, verify actual current selectors collect and run the affected selected contracts. Identify installed subprocess receipts, routed unit contracts with isolated ports, and named domain/registration tests accurately. Cover C17 sync/push/reconcile, C29 typed kind, C30 finalizer, C44 budget, C45 Spike/branchless, C49 default/parkingless/Housekeeping, C51 legacy cutover, C61 recovery, C62 aggregate, C63 extension, C68 lifecycle recovery, C71 split, C74 entity edit, C75 provenance and C76/C78/C79 source/guard/read checks. No unavailable, parse-only or help route can satisfy a positive ledger entry. Parameterize the route and option assertions from the independent expectations in one composed installed audit, retaining a result per route while reusing shared disposable fixture setup. Real concurrency/preflight for Gate C (C50/C65/C66/C70), and Gate D budget/platform/release checks retain their accepted named future references. The local audit has no real hosted-runtime dependency.
+Compare the installed catalog key set for exact equality to the 56 independent route keys below, including C75's separately accepted `decompose reconcile`. A missing route, duplicate route in the declared input or extra route is a failure. Resolve every real installed adapter. Root and group help must expose the expected command/subcommand labels and the global `--json` option; selecting help may not load any route adapters. Help does not prove operational behavior. For each route, in an empty isolated repo-free directory invoke exactly `aitm --json ROUTE --aitm-c67-unrecognized-fixture-option`, with ROUTE split into its documented tokens. Compare exact exit, local outcome, `aitm.command-result/v1` schema and exact single evidence string from the table. Every registered route must emit this versioned result and leave the directory empty. `Core route is unavailable`, any missing JSON, or failure to match the table is an audit failure. A separate `no-such-c67-route` control must exit 2 with no JSON and stderr containing `No such command 'no-such-c67-route'.`
 
-Require an independently approved exact leaf Plan and native Dev before implementation. Run failing inventory, flag or witness controls before the installed audit and affected named tests with the locked non-editable package and Ruff. Ordinary delivery evidence separately includes protected floors, verified hosted execution of the portable tests, trusted exact verification and source acceptance. The sole tracked qualification file owns no product changes.
+Check the actual registered argument actions for required options, resolving delegated/generated declarations through the installed handler. Require `--target`, `--to` and legacy `--t` for both Promote and Demote, and require both `--replacement` and `--of` for Duplicate. Only `--replacement` maps onto the Supersede replacement action. Run the exact complete legacy and documented argument forms from the separately verified #1114/#1113 disposable parser fixtures to confirm equal ordinary repository-authority diagnostics. Keep the genuine installed transition and duplicate-operation receipts in the positive ledger. Preserve the existing required arguments, types and last-occurrence behavior that those producer tests verify.
 
-Retain #66 In review after its own merge to the EP18 integration branch. Aggregate #1080 consumes the verified preceding 22 native Done records and reviewed #66 landing. After aggregate merge to trunk, verify the actual parents/tree, exact authenticated trunk push CI and native Closed Completed/Done records for #66 and EP18.
+Each table row requires at least the named current positive evidence. Confirm the actual collection of each selected existing pytest node. Reproduce the noted disposable fixture checks through installed operations, using a real TTY for Init and preserving honest known-agent refusal for Pivot. Current routed and domain fixtures keep their stated proof scopes, including C31 positive Trip/expansion and human-authority Pivot. Real native C49 Sign-off closes and cold-replays the authored retrospective in the default, parkingless and Housekeeping selectors listed. Match the stable native sign-off/restarted operation in the exact retained #65 proof index at planning `50882e49c2a3957a08db6ae9cae1efd9801695c3`, blob `5327397fed136a4e2b3bddcf1e2df654ad97c6c2`. No refused/unknown/unavailable result or help/parser-only observation is positive operational credit.
+
+## Leaf verification and permitted edits
+
+The sole tracked change is `packages/aitm-core/tests/integration/test_cli_surface.py`. The independent exact JIT decision and native Dev are prerequisites to that change. Run the composed installed audit, affected named contract selectors and Ruff. The audit runs with a locked non-editable Core package and disposable local authority; its callable and result do not consume hosted runners, release infrastructure, project status, protected branch state or pull requests. The epic delivery process has its own independently registered merge and closeout gates outside this leaf qualification.
 
 ## Exact producer coordinates
 
@@ -22,64 +26,80 @@ The actual canonical Plan publication and blob are identified in the independent
 - Issue #1114 is Closed Completed and project Done. Its linked [PR #1118](https://github.com/kburson/aitm/pull/1118) landed at `3ccbb9e0c08c29bad403b6de0abc2379681c05b7`.
 - Issue #1113 is Closed Completed and project Done. Its linked [PR #1119](https://github.com/kburson/aitm/pull/1119) landed at `68b645221c82de56e8fb2aadafb7664b21cbf121`.
 
-## Independently transcribed accepted route inventory
+## Independently transcribed route inventory and exact installed oracles
 
-- `init` | `--planning-branch`, `--local`, `--default-branch`, `--review-policy`, `--reconfigure`
-- `doctor`
-- `planning validate`
-- `planning repair`
-- `index rebuild`
-- `show` | `--refresh`
-- `list` | `--refresh`
-- `search` | `--refresh`
-- `explain` | `--refresh`
-- `idea add`
-- `idea open`
-- `idea list`
-- `draft new`
-- `draft list`
-- `draft open`
-- `draft discard`
-- `graduate` | `--kind`, `--parent`
-- `graduate resume`
-- `decompose` | `--entry`, `--expected-plan`
-- `describe` | `--title`, `--as`, `--want`, `--so-that`, `--scope-file`
-- `link`
-- `discuss`
-- `bind` | `--implementation`, `--deliverable`, `--evidence`, `--recover`
-- `unbind` | `--entity`
-- `sync` | `--entity`, `--push`, `--reconcile`
-- `actions retry`
-- `attempt reconcile`
-- `estimate`
-- `jit`
-- `split` | `--reason`, `--scope-file`
-- `promote` | `--to`
-- `demote` | `--to`, `--reason`
-- `abandon`
-- `supersede` | `--replacement`
-- `duplicate` | `--of`
-- `design accept` | `--review`
-- `plan accept` | `--review`
-- `review open`
-- `review turn` | `--record`, `--response`
-- `review complete`
-- `review import` | `--story`, `--doc`
-- `test prepare` | `--offline`
-- `test`
-- `review pass` | `--evidence`
-- `review changes` | `--evidence`
-- `deliverable add`
-- `deliverable validate`
-- `deliver`
-- `signoff` | `--retro`, `--confidence`
-- `evidence reconcile`
-- `reopen` | `--for`, `--reason`
-- `expand` | `--kind`, `--draft`, `--reason`
-- `trip decide` | `--decision`, `--analysis`, `--rationale`, `--expansion`
-- `pivot`
-- `migrate v0` | `--dry-run`, `--prepare`, `--expected-tip`, `--apply`
-- `decompose reconcile`
+All selectors are relative to `packages/aitm-core/tests/`. Tags `installed_pytest`, `in_process_cli` and `domain_fixture` identify the kind of positive evidence. `disposable_installed_receipt` names a checked native operation to repin or reproduce. The runtime column is exact for the invalid sentinel invocation above.
+
+| Route | Required options | Exit / local / exact evidence | Current positive evidence |
+| --- | --- | --- | --- |
+| `init` | `--planning-branch`, `--local`, `--default-branch`, `--review-policy`, `--reconfigure` | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; disposable_installed_receipt `66-selector-curation/repinned-tty.json`; in_process_cli `unit/test_c11_workflow.py::test_reconfigure_continuity_preserves_history_and_refuses_a_forged_anchor` |
+| `doctor` | — | `5` / `unavailable` / `Run aitm doctor from the desired repository worktree.` | in_process_cli `unit/test_c36.py::test_doctor_and_bootstrap_project_selected_capability_without_native_launch` |
+| `planning validate` | — | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | in_process_cli `unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed` |
+| `planning repair` | — | `3` / `integrity-error` / `the following arguments are required: --expected-tip` | in_process_cli `unit/test_c10_workflow.py::test_maximal_prefix_is_independently_recomputed` |
+| `index rebuild` | — | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | in_process_cli `unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport` |
+| `show` | `--refresh` | `3` / `integrity-error` / `the following arguments are required: story` | installed_pytest `integration/test_core_walk.py::test_default_publication_pending`; installed_pytest `integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept` |
+| `list` | `--refresh` | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | disposable_installed_receipt `list-refresh`; in_process_cli `unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport` |
+| `search` | `--refresh` | `3` / `integrity-error` / `the following arguments are required: terms` | in_process_cli `unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport` |
+| `explain` | `--refresh` | `3` / `integrity-error` / `the following arguments are required: story` | installed_pytest `integration/test_explain_directives.py::test_explain_current_registered_directive`; installed_pytest `integration/test_lifecycle_recovery.py::test_provisional_attempt`; in_process_cli `unit/test_c78_workflow.py::test_explain_reports_actions_and_explicit_refresh_repins` |
+| `idea add` | — | `3` / `integrity-error` / `the following arguments are required: title` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; disposable_installed_receipt `idea-add` |
+| `idea open` | — | `3` / `integrity-error` / `the following arguments are required: handle, --session` | disposable_installed_receipt `idea-open`; in_process_cli `unit/test_c74_workflow.py::test_entity_authoring` |
+| `idea list` | — | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | disposable_installed_receipt `idea-list`; in_process_cli `unit/test_c19_intake.py::test_idea_cli_forwards_tags_and_returns_the_unnumbered_entity` |
+| `draft new` | — | `3` / `integrity-error` / `the following arguments are required: title` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]` |
+| `draft list` | — | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | disposable_installed_receipt `draft-list`; domain_fixture `unit/test_c19_intake.py::test_live_draft_listing_ignores_foreign_documents_and_rejects_incomplete_intake` |
+| `draft open` | — | `3` / `integrity-error` / `the following arguments are required: handle, --session` | in_process_cli `unit/test_c74_workflow.py::test_entity_authoring` |
+| `draft discard` | — | `3` / `integrity-error` / `the following arguments are required: handle, --reason` | in_process_cli `unit/test_c74_workflow.py::test_entity_authoring` |
+| `graduate` | `--kind`, `--parent` | `3` / `integrity-error` / `the following arguments are required: --draft` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; disposable_installed_receipt `graduate-parent` |
+| `graduate resume` | — | `3` / `integrity-error` / `the following arguments are required: operation` | in_process_cli `unit/test_story_cli_authority.py::test_story_external_reservation_and_resume_use_verified_readback`; in_process_cli `unit/test_story_cli_authority.py::test_local_graduation_resumes_only_the_same_scope` |
+| `decompose` | `--entry`, `--expected-plan` | `3` / `integrity-error` / `the following arguments are required: story, --expected-plan, --entry` | in_process_cli `unit/test_c75_workflow.py::test_decompose_issues_one_child_and_pins_reciprocal_dependencies` |
+| `describe` | `--title`, `--as`, `--want`, `--so-that`, `--scope-file` | `3` / `integrity-error` / `the following arguments are required: story, --title, --as, --want, --so-that, --scope-file` | in_process_cli `unit/test_c11_workflow.py::test_hosted_bootstrap_waits_for_landed_policy_and_retained_publication` |
+| `link` | — | `3` / `integrity-error` / `the following arguments are required: story` | disposable_installed_receipt `link` |
+| `discuss` | — | `3` / `integrity-error` / `the following arguments are required: story` | in_process_cli `unit/test_c18_workflow.py::test_queries_pin_freshness_without_transport` |
+| `bind` | `--implementation`, `--deliverable`, `--evidence`, `--recover` | `3` / `integrity-error` / `the following arguments are required: story, --session` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]`; installed_pytest `integration/test_c61.py::test_evidence_only_rerun[local-rerun]`; installed_pytest `integration/test_provisional_implementation.py::test_provisional_implementation_adoption`; installed_pytest `integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning` |
+| `unbind` | `--entity` | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | in_process_cli `unit/test_c74_workflow.py::test_entity_authoring`; in_process_cli `unit/test_c16_workflow.py::test_binding_generation` |
+| `sync` | `--entity`, `--push`, `--reconcile` | `3` / `integrity-error` / `unrecognized arguments: --aitm-c67-unrecognized-fixture-option` | installed_pytest `integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept`; installed_pytest `integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation`; in_process_cli `unit/test_c17_workflow.py::test_sync_and_reconcile`; in_process_cli `unit/test_c74_workflow.py::test_entity_authoring` |
+| `actions retry` | — | `3` / `integrity-error` / `Provide the story, origin operation, owner, action ID, target version and owner version.` | in_process_cli `unit/test_c43_workflow.py::test_installed_sync_replays_a_published_action_after_restart` |
+| `attempt reconcile` | — | `1` / `refused` / `the following arguments are required: --story, --attempt, --attempt-generation, --binding, --generation, --session` | installed_pytest `integration/test_lifecycle_recovery.py::test_provisional_attempt`; installed_pytest `integration/test_provisional_implementation.py::test_provisional_implementation_adoption` |
+| `estimate` | — | `1` / `refused` / `the following arguments are required: --story, --phase, --hours, --size, --priority, --source, --rationale, --binding, --generation, --session` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; in_process_cli `unit/test_c27.py::test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort` |
+| `jit` | — | `1` / `refused` / `the following arguments are required: --story, --attempt, --attempt-generation, --baseline, --coverage, --binding, --generation, --session` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_c16.py::test_installed_spike_pickup_with_hosted_code_and_planning` |
+| `split` | `--reason`, `--scope-file` | `3` / `integrity-error` / `the following arguments are required: story, --binding, --generation, --session, --reason, --scope-file` | in_process_cli `unit/test_c71_workflow.py::test_installed_split_publishes_scope_and_invalidations_in_one_commit` |
+| `promote` | `--to`, `--target`, `--t` | `3` / `integrity-error` / `the following arguments are required: story, --binding, --generation, --session` | installed_pytest `integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]`; installed_pytest `integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[parkingless]`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[housekeeping]` |
+| `demote` | `--to`, `--reason`, `--target`, `--t` | `3` / `integrity-error` / `the following arguments are required: story, --binding, --generation, --session` | installed_pytest `integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[False]`; installed_pytest `integration/test_spike_source_review.py::test_installed_review_stops_only_on_exact_current_test_to_review_proof[True]` |
+| `abandon` | — | `3` / `integrity-error` / `the following arguments are required: story, --binding, --generation, --session, --reason` | disposable_installed_receipt `abandon`; domain_fixture `unit/test_c29_kinds.py::test_nondelivery_requires_reason_and_applicable_replacement_then_uses_typed_terminal[abandoned]` |
+| `supersede` | `--replacement` | `3` / `integrity-error` / `the following arguments are required: story, --binding, --generation, --session, --reason, --replacement` | disposable_installed_receipt `supersede` |
+| `duplicate` | `--of`, `--replacement` | `3` / `integrity-error` / `the following arguments are required: story, --binding, --generation, --session, --reason, --replacement/--of` | disposable_installed_receipt `1113-frozen/13461ea9b677911f4a90f0ce90b919b21287663e/duplicate-receipts.json`; in_process_cli `unit/test_c29_workflow.py::test_installed_epic_uses_accepted_scope_and_explicit_nondelivery` |
+| `design accept` | `--review` | `3` / `integrity-error` / `the following arguments are required: --story, --doc, --binding, --generation, --session, --review` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; in_process_cli `unit/test_c26_workflow.py::test_own_design_acceptance_requires_current_assurance` |
+| `plan accept` | `--review` | `3` / `integrity-error` / `the following arguments are required: --story, --doc, --binding, --generation, --session, --review` | installed_pytest `integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]` |
+| `review open` | — | `3` / `integrity-error` / `the following arguments are required: --anchor, --story, --doc, --level` | in_process_cli `integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once`; in_process_cli `unit/test_c25_workflow.py::test_live_backfill_same_fact` |
+| `review turn` | `--record`, `--response` | `3` / `integrity-error` / `the following arguments are required: --anchor, --record, --response` | in_process_cli `integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once`; in_process_cli `unit/test_c25_workflow.py::test_live_backfill_same_fact` |
+| `review complete` | — | `3` / `integrity-error` / `the following arguments are required: --anchor, --record, --bundle, --identity-map` | in_process_cli `unit/test_c25_workflow.py::test_live_backfill_same_fact` |
+| `review import` | `--story`, `--doc` | `3` / `integrity-error` / `the following arguments are required: --story, --doc, --binding, --generation, --session, folder, --expected-base` | installed_pytest `integration/test_provisional_plan.py::test_provisional_plan_sync_review_and_accept`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; in_process_cli `integration/test_review_import.py::test_review_import_normalizes_live_and_backfill_once` |
+| `test prepare` | `--offline` | `1` / `refused` / `the following arguments are required: story, --binding, --generation, --session` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_c61.py::test_evidence_only_rerun[local-rerun]`; in_process_cli `unit/test_provision_workflow.py::test_prepare_cli_keeps_shared_planning_and_reports_offline_evidence`; historical_installed_receipt `warm --offline status 0; cold --offline status 5` |
+| `test` | — | `1` / `refused` / `the following arguments are required: story, --binding, --generation, --session` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_c61.py::test_evidence_only_rerun[local-rerun]`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]` |
+| `review pass` | `--evidence` | `1` / `refused` / `the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session` | installed_pytest `integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]`; installed_pytest `integration/test_lifecycle_recovery.py::test_evidence_only_rerun` |
+| `review changes` | `--evidence` | `1` / `refused` / `the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session` | in_process_cli `unit/test_c38.py::test_required_changes_resume_clock_and_time_limit_beats_new_pass` |
+| `deliverable add` | — | `1` / `refused` / `the following arguments are required: --story, --binding, --generation, --session, --path` | installed_pytest `integration/test_c45.py::test_spike_cli_walk[format-only]`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]` |
+| `deliverable validate` | — | `1` / `refused` / `the following arguments are required: --story, --binding, --generation, --session` | installed_pytest `integration/test_c45.py::test_spike_cli_walk[format-only]`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]` |
+| `deliver` | — | `1` / `refused` / `the following arguments are required: --story, --binding, --generation, --session` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]`; installed_pytest `integration/test_lifecycle_recovery.py::test_evidence_only_rerun` |
+| `signoff` | `--retro`, `--confidence` | `1` / `refused` / `the following arguments are required: --binding, --generation, --session, --retro, --confidence` | installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[default]`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[parkingless]`; installed_pytest `integration/test_core_walk.py::test_complete_cli_walk[housekeeping]`; installed_pytest `integration/test_c45.py::test_spike_cli_walk[managed]`; installed_pytest `integration/test_lifecycle_recovery.py::test_evidence_only_rerun` |
+| `evidence reconcile` | — | `1` / `refused` / `the following arguments are required: --binding, --generation, --session` | installed_pytest `integration/test_lifecycle_recovery.py::test_authored_sync_and_late_activation`; installed_pytest `integration/test_lifecycle_recovery.py::test_evidence_only_rerun`; installed_pytest `integration/test_c61.py::test_evidence_only_rerun[shared-stopped]` |
+| `reopen` | `--for`, `--reason` | `1` / `refused` / `the following arguments are required: story, --for, --reason, --session` | installed_pytest `integration/test_lifecycle_recovery.py::test_evidence_only_rerun`; installed_pytest `integration/test_c61.py::test_evidence_only_rerun[local-rerun]`; installed_pytest `integration/test_c61.py::test_evidence_only_rerun[shared-stopped]` |
+| `expand` | `--kind`, `--draft`, `--reason` | `1` / `refused` / `the following arguments are required: story, --kind, --draft, --reason, --binding, --generation, --session` | domain_fixture `unit/test_c30_workflow.py::test_expansion_gap_and_production_finalizer_registration` |
+| `trip decide` | `--decision`, `--analysis`, `--rationale`, `--expansion` | `1` / `refused` / `the following arguments are required: story, --decision, --analysis, --rationale, --binding, --generation, --session` | in_process_cli `unit/test_c31_workflow.py::test_trip_precedence`; domain_fixture `unit/test_trip_policy_authority.py::test_trip_decision_requires_own_stopped_generation_pinned_analysis_and_explicit_scope[unlinked issue preserved-None]`; domain_fixture `unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[continue]`; domain_fixture `unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[open child]`; domain_fixture `unit/test_trip_policy_authority.py::test_expansion_stop_disposition_preserves_exact_reciprocal_links_and_workflow[terminal child]` |
+| `pivot` | — | `1` / `refused` / `the following arguments are required: story, --reason, --scope-change` | domain_fixture `unit/test_c31.py::test_human_pivot_requires_interactive_authority_and_records_separate_reason` |
+| `migrate v0` | `--dry-run`, `--prepare`, `--expected-tip`, `--apply` | `1` / `refused` / `Use migrate v0 --dry-run --tip COMMIT or --prepare/--apply --expected-tip COMMIT.` | installed_pytest `integration/test_c46.py::test_installed_dry_run_preserves_repository`; installed_pytest `integration/test_c47.py::test_adoption_identity`; installed_pytest `integration/test_c48.py::test_cutover_cas`; installed_pytest `integration/test_v0_cutover.py::test_cutover_fresh_clone` |
+| `decompose reconcile` | — | `3` / `integrity-error` / `the following arguments are required: story, --expected-plan, --expected-source` | in_process_cli `unit/test_c75_workflow.py::test_reconcile_plan_entry_reuses_identity_and_retains_authored_bytes` |
+
+
+## Exact later-only evidence references
+
+These accepted future gates extend the stated live conditions. They cannot replace any required present-route proof in the table or become part of the callable's positive score.
+
+- Gate C C50/#60 with C64/#58 owns `test_shared_store.py::{test_eight_by_fifty,test_conflicting_inputs,test_publication_recovery}`. Shared repair, allocator and publication race composition builds on current planning, graduate, sync and actions routes.
+- Gate C C65/#61 owns `test_execution_races.py::{test_expansion_completion_fence,test_shared_stop_no_test_launch,test_trip_before_sync_and_pass,test_reservation_and_review_rebuild}`. These are broader live fences around attempt, trip/expand, test and review routes.
+- Gate C C66/#62 owns `test_delivery_races.py::{test_local_delivery_admission,test_delivery_crash_reconcile,test_delivery_checkout_race}`. These are broader real delivery, recheck and closeout edges.
+- Gate C C70/#59 owns `test_preflight_consumers.py::{test_reconcile_with_real_preflight,test_provisional_attempt_with_real_preflight,test_expand_with_real_preflight}`. These are broader preflight consumers beyond current C68/attempt/expand evidence.
+- Gate D C52/#68 owns `tests/performance/test_budgets.py`. C59/#69 owns `tests/packaging/test_wheel.py::test_installed_matrix` and platform fixtures `tests/platform/test_c36.py` and `test_c37.py`.
+- Gate D C53/#70, C69/#71 and C60/#72 own `tests/packaging/test_release_workflow.py`, `test_release_checker.py` and `test_published_release.py` respectively. They remain separate release qualification.
 
 ## Pinned pickup
 
