@@ -1,0 +1,7 @@
+FAIL
+
+The historical replay contract names two request identities and requires an authentic request digest without saying which digest, append, and postimage a compatible older read set must match. Replay reconstructs the authentic request with the new retained-capsule reads, while a legacy exact request that omitted those reads may still replay when the older capsules and finding resolutions qualify. Those rules cannot be implemented or tested together until the plan states the binding digest for each case.
+
+Acceptance does not cover the ordinary finding rules the behavior section makes normative. The production check uses one real typed capsule and an explicit resolution. It does not require journal order across more than one retained capsule, skipping capsule-less verdict rows, leaving optional findings optional, or allowing a required finding that was already resolved and is not resolved again on this pass.
+
+Verification also does not bind those checks to the exact reviewed candidate `0e7337f08f1edaa22be97bd6fbf4748a76c96dbb`, whose recovery intake uses an empty prior capsule map. The pickup pin is only the EP18 integration base `2ee870d4251bc5e2cec9b874af2c21a6122eb53d`. Omission refusal, the resolved-finding path, missing and tampered retained capsules, and cold replay can miss the candidate that has the gap. The narrow file list, unchanged wire and authorities, and the explicit-resolution, hold, and incumbent C61, stopped, C38, and C73 checks are otherwise specified.
