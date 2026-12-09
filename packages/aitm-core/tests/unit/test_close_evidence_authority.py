@@ -114,7 +114,7 @@ def retained_closeout(git_delivery, monkeypatch):
             ref="refs/heads/planning",
             read_blobs=lambda _, paths: dict.fromkeys(paths, proof.content),
         ),
-        life=SimpleNamespace(delivery_target=request.target),
+        life=SimpleNamespace(kind="story", delivery_target=request.target),
     )
     monkeypatch.setattr(evidence, "expansion_child", lambda *_: None)
     predecessor = SimpleNamespace(
@@ -243,7 +243,8 @@ def test_reconcile_closeout_refreshes_evidence_only_when_activation_settles(
     )
     view = SimpleNamespace(
         life=SimpleNamespace(
-            workflow_state=SimpleNamespace(state_id=evidence.HOSTED_DELIVERY.review)
+            kind="story",
+            workflow_state=SimpleNamespace(state_id=evidence.HOSTED_DELIVERY.review),
         )
     )
     views = [view, object()]

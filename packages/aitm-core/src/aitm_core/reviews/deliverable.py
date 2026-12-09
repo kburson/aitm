@@ -231,9 +231,9 @@ def qualify_deliverable_review(
         raise DeliverableReviewDrift(
             "The registered workspace artifact is missing.", "missing"
         ) from error
-    if (live_digest := _digest(live)) != registered.raw_digest:
+    if live != artifact:
         raise DeliverableReviewDrift(
-            "The registered workspace artifact changed.", live_digest
+            "The registered workspace artifact changed.", _digest(live)
         )
 
     receipt = decode_deliverable_validation_receipt(story, reference, receipt_raw)
@@ -548,9 +548,10 @@ def _validate_deliverable_capsule(view, fact, basis):
     if (
         capsule.author_events != basis.author_events
         or capsule.deliverable != basis.qualification
+        or capsule.source_bytes != basis.content
     ):
         raise SourceReviewRefusal(
-            "The retained deliverable authors or qualification changed."
+            "The retained deliverable authors, bytes or qualification changed."
         )
     record = _validate_deliverable_record(
         view,

@@ -80,6 +80,17 @@ def handle(
         ):
             return result.activation.command
         basis = result.evidence
+        if result.spike and result.activation is not None:
+            command = result.activation.command
+            if basis.requirement is not None:
+                requirement = basis.requirement.value
+                return command.model_copy(
+                    update={
+                        "evidence": (*command.evidence, requirement),
+                        "pending": (*command.pending, requirement),
+                    }
+                )
+            return command
         if basis.requirement is not None:
             return CommandResult(
                 operation_id=identity,
