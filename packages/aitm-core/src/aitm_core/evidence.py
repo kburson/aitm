@@ -75,6 +75,13 @@ class LocalCompletionHold(ValueError):
 
 def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
     """Resolve the current delivered close basis for the installed story kind."""
+    from aitm_core.delivery.recovery import (
+        RecoveryDeliveryView,
+        inspect_recovery_close_evidence,
+    )
+
+    if isinstance(view, RecoveryDeliveryView):
+        return inspect_recovery_close_evidence(view)
     if view.life.kind == "spike":
         return inspect_spike_close_evidence(view)
     active = view.attempt

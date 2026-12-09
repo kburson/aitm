@@ -12,6 +12,7 @@ from pydantic import ConfigDict, Field, model_validator
 
 from aitm_core.activity import retained_activity
 from aitm_core.aggregation import delivery_evidence_paths
+from aitm_core.delivery.proofs import RecoveryDeliveryReference
 from aitm_core.delivery.record import delivery_proof_path, read_archive_delivery_proof
 from aitm_core.epic_metrics import build_report, report_path
 from aitm_core.evidence import (
@@ -83,6 +84,7 @@ from aitm_core.reviews.activation import (
     ReviewUnavailable,
     _load,
 )
+from aitm_core.reviews.source_record import SourceReviewRefusal
 from aitm_core.rules.timing import engagement
 from aitm_core.rules.trips import (
     _append,
@@ -172,6 +174,13 @@ class CloseReceipt(AttemptFact):
         default=None, exclude_if=lambda value: value is None
     )
 
+    recovery_delivery: RecoveryDeliveryReference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    recovery_guard_reads: tuple[ReadExpectation, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
     @model_validator(mode="after")
     def exact_recovery_checkpoint(self) -> Self:
         if self.recovery_work is not None and (
@@ -184,6 +193,21 @@ class CloseReceipt(AttemptFact):
             or self.pending_actions
         ):
             raise ValueError("Recovery work requires a plain unverified close.")
+        if (
+            self.recovery_delivery is not None
+            and (
+                self.attempt is None
+                or self.disposition != "delivered"
+                or not self.workflow.terminal
+                or self.delivery_digest is None
+                or self.recovery_work is not None
+                or self.expansion_origin is not None
+                or self.epic_metrics_digest is not None
+            )
+            or self.recovery_guard_reads
+            and self.recovery_delivery is None
+        ):
+            raise ValueError("Recovery closeout requires its exact delivered evidence.")
         return self
 
     @property
@@ -941,12 +965,26 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
     """Return the operation result and whether its conflict may be retried."""
     if view.life.workflow_state.terminal:
         return _replay(view, retro, identity), False
+    from aitm_core.delivery.recovery import (
+        RecoveryDeliveryView,
+        recovery_clock_eligible,
+    )
+
+    recovery = isinstance(view, RecoveryDeliveryView)
+    if recovery and retro.advisory_unverified:
+        raise SignoffRefused(
+            "An evidence recovery holder cannot sign off a second unverified close."
+        )
     attempt = view.attempt
     if (
         attempt is not None
         and (
             attempt.closed
-            or attempt.clock_mode not in ("active", "review-stopped")
+            or not (
+                recovery_clock_eligible(view.recovery.mode, attempt.clock_mode)
+                if recovery
+                else attempt.clock_mode in ("active", "review-stopped")
+            )
             or any(rows[-1].phase != "finished" for rows in attempt.executions.values())
         )
     ) or _pending_authority(view.state):
@@ -1144,6 +1182,10 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
     origin, siblings, related_reads = _related(
         view, context, disposition, rows, close_path
     )
+    if recovery and (origin is not None or siblings or related_reads):
+        raise SignoffRefused(
+            "Recovery sign-off requires one exact independent closure."
+        )
     recovery_work = None
     if (
         disposition == "unverified"
@@ -1179,6 +1221,8 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
         else None,
         pending_actions=tuple(action_scopes),
         recovery_work=recovery_work,
+        recovery_delivery=basis.proof.review.recovery if recovery else None,
+        recovery_guard_reads=guard_reads if recovery else (),
     )
     outcome = outcome.model_copy(
         update={
@@ -1272,6 +1316,10 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
     def authorize(owner, change):
         nonlocal requirement
         allowed = (owner, change) == (operation.owner, operation.change)
+        if allowed and recovery:
+            from aitm_core.delivery.recovery import authorize_recovery_close
+
+            return authorize_recovery_close(view, retro, basis)
         if allowed and recovery_work is not None:
             try:
                 authored, _ = read_stable_workspace(view.repo.root, retro.path)
@@ -1311,6 +1359,19 @@ def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool
         view.snapshot,
         ports=replace(view.authority.ports, write_authorization=authorize),
     )
+    if recovery:
+        if result.reason is not None and result.command.local != LocalOutcome.COMPLETED:
+            result = replace(
+                result,
+                command=result.command.model_copy(
+                    update={
+                        "evidence": tuple(
+                            dict.fromkeys((*result.command.evidence, result.reason))
+                        )
+                    }
+                ),
+            )
+        return result, False
     if recovery_work is not None:
         # Do not reload after proposing a pin. A fresh observation may omit it.
         outcome = result.command.local
@@ -1360,6 +1421,13 @@ def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
                 raise ReviewUnavailable(
                     EvidenceRequirement.EFFECTIVE_REVIEW.value
                 ) from error
+            except SourceReviewRefusal:
+                binding = authority.require()
+                if binding.purpose != BindingPurpose.EVIDENCE:
+                    raise
+                from aitm_core.delivery.recovery import sign_recovery
+
+                return sign_recovery(authority, binding, retro)
             result, retryable = _sign(view, retro, _identity(view, retro))
             if (
                 not retryable

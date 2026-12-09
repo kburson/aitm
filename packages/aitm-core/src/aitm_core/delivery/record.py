@@ -47,6 +47,7 @@ from aitm_core.reviews.activation import (
 )
 from aitm_core.reviews.deliverable import DeliverableReviewDrift
 from aitm_core.reviews.source import capsule_path
+from aitm_core.reviews.source_record import SourceReviewRefusal
 from aitm_core.rules.trips import _append
 from aitm_core.services import mutate
 from aitm_core.store.backend import OperationResult
@@ -347,7 +348,17 @@ def record_delivery(
 ) -> OperationResult:
     """Retain a current positive observation in one planning operation."""
     with authority.workspace.lock():
-        view = _load(authority)
+        try:
+            view = _load(authority)
+        except SourceReviewRefusal:
+            binding = authority.require()
+            if binding.purpose != BindingPurpose.EVIDENCE:
+                raise
+            from aitm_core.delivery.recovery import record_recovery_delivery
+
+            return record_recovery_delivery(
+                authority, binding, review_id, merge_base, method
+            )
         review = _effective(view, review_id)
         source = review.reviewed
         assert isinstance(source, CodeReviewSource)
