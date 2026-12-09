@@ -18,6 +18,7 @@ from aitm_core.store.objects import GitCommandError, Repository
 
 _ROOT_MARKER = b"aitm-planning-root: v1"
 MIGRATION_RECEIPT_PATH = ".aitm/migration-receipt.json"
+MIGRATION_ARCHIVE = ".aitm/migration/legacy-input/"
 _ALLOWED_DATA = frozenset(
     {
         ".csv",
@@ -70,6 +71,7 @@ CORE_STORY_NAMES = frozenset(
 
 
 class PlanningPath(StrEnum):
+    MIGRATION_SOURCE = "migration-source"
     DATA = "data"
     EXTENSION_DATA = "extension-data"
     STORE = "store"
@@ -126,6 +128,10 @@ def classify_planning_path(path: str) -> PlanningPath:
         return PlanningPath.STORE
     if path == MIGRATION_RECEIPT_PATH:
         return PlanningPath.MIGRATION_RECEIPT
+    if path.startswith(MIGRATION_ARCHIVE) and re.fullmatch(
+        r"index\.json|[0-9a-f]{64}\.txt", path.removeprefix(MIGRATION_ARCHIVE)
+    ):
+        return PlanningPath.MIGRATION_SOURCE
     if len(parts) == 3 and suffix == ".json":
         if parts[1] == "operations":
             return PlanningPath.OPERATION
@@ -246,6 +252,9 @@ def _check_tree(
         if old.get(path) != entry:
             if role is PlanningPath.EXTENSION_DATA:
                 extension_changes.add(path)
+            elif role is PlanningPath.MIGRATION_SOURCE:
+                if not cutover:
+                    raise ValueError(f"migration source is immutable: {path}")
             elif role is not PlanningPath.DATA:
                 typed[path] = role
 
@@ -262,6 +271,7 @@ def _check_tree(
             PlanningPath.IDENTITY,
             PlanningPath.MANAGED,
             PlanningPath.MIGRATION_RECEIPT,
+            PlanningPath.MIGRATION_SOURCE,
         }:
             raise ValueError(f"retained planning record changed: {path}")
         if role == PlanningPath.EVENTS:

@@ -1,15 +1,20 @@
 """Build and publish one cutover from an independently committed declaration."""
 
+import re
 from collections import defaultdict
+from contextlib import ExitStack
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import PurePosixPath
+from uuid import uuid4
 
 import rfc8785
 from pydantic import Field, ValidationError
 
 from aitm_core.config import CONFIG_PATH, PolicySnapshot, _committed_file
+from aitm_core.description import description_path
+from aitm_core.documents import _parse, canonicalize
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.profile import WorkflowProfile, load_profile
 from aitm_core.migration.bindings import preserve_accepted_bindings
@@ -28,6 +33,7 @@ from aitm_core.models.documents import DocumentSchema
 from aitm_core.models.events import BackfillRecord, EventActor, EventEnvelope
 from aitm_core.models.lifecycle import (
     Commit,
+    Description,
     Digest,
     Estimate,
     Graduation,
@@ -96,6 +102,7 @@ class SourceContext:
     profile: WorkflowProfile
     inputs: dict[str, bytes]
     evidence_cutoff: str
+    modes: dict[str, str]
 
 
 def _timestamp(raw: object) -> str:
@@ -130,6 +137,80 @@ def _state(raw: object, profile: WorkflowProfile) -> WorkflowObservation:
     )
 
 
+def _source_fact(
+    legacy_source: str,
+    header: LegacyHeader,
+    graduation: MappedLegacyEvent | None,
+    inputs: dict[str, bytes],
+) -> tuple[str, str]:
+    if graduation is not None:
+        supplied = [graduation.data.get("source_digest")]
+        if isinstance(graduation.provenance, dict):
+            supplied.append(graduation.provenance.get("source_digest"))
+        claims = {
+            claim.removeprefix("sha256:")
+            for claim in supplied
+            if isinstance(claim, str)
+        }
+        if len(claims) > 1 or any(
+            re.fullmatch(r"[0-9a-f]{64}", claim) is None for claim in claims
+        ):
+            raise AdoptionConflict(
+                "The legacy graduation has conflicting source digests."
+            )
+        if claims:
+            return legacy_source, claims.pop()
+    for path in (legacy_source, legacy_source + "/draft.md"):
+        if path in inputs:
+            return path, _digest(inputs[path])
+    if graduation is not None:
+        occurrence = graduation.origin
+        return f"{occurrence.path}#L{occurrence.line}", occurrence.raw_digest
+    return header.path, header.raw_digest
+
+
+def _authored_prose(header: LegacyHeader, raw: bytes) -> tuple[str, bytes]:
+    content = re.sub(rb"(?ms)^<details\b.*?</details>[ \t]*\n?", b"", _parse(raw).body)
+    heading = re.match(rb"\s*# ([^\r\n]+)\r?\n", content)
+    title = header.fields.get("title")
+    if not isinstance(title, str) or not title.strip():
+        title = heading[1].decode("utf-8") if heading else f"Story {header.story}"
+    if heading is not None:
+        content = content[heading.end() :]
+    return title, content.strip()
+
+
+def _description(
+    story: int, title: str, prose: bytes
+) -> tuple[Description, bytes] | None:
+    body = prose.decode("utf-8")
+    statement = re.search(
+        r"(?m)^As ([^\r\n]+)\s*\n+I want ([^\r\n]+)\s*\n+So that ([^\r\n]+)",
+        body,
+    )
+    scope = re.search(r"(?ms)^## Scope[ \t]*\r?\n(.+?)(?=^## |\Z)", body)
+    if statement is None or scope is None or not scope[1].strip():
+        return None
+    header = {
+        "schema": "aitm.doc/v1",
+        "role": "description",
+        "story": story,
+        "title": title,
+    }
+    authored = b"---\n" + _bytes(header) + b"---\n\n" + prose + b"\n"
+    content = Description.model_validate(
+        {
+            "title": title,
+            "as": statement[1].strip(),
+            "want": statement[2].strip(),
+            "so_that": statement[3].strip(),
+            "scope": scope[1].strip(),
+            "content_hash": canonicalize(authored, DocumentSchema()).canonical_sha256,
+        }
+    )
+    return content, authored
+
+
 def _story_files(
     header: LegacyHeader,
     story: MappedLegacyStory,
@@ -140,6 +221,7 @@ def _story_files(
     *,
     opaque: tuple[MappedLegacyEvent, ...],
     aliases: tuple[MappedLegacyIssuanceAlias, ...],
+    retained_paths: tuple[str, ...],
 ) -> dict[str, bytes]:
     if not isinstance(story.kind, ResolvedKind):
         raise ValueError("An unresolved required legacy kind blocks cutover.")
@@ -162,14 +244,17 @@ def _story_files(
     )
     data = graduation.data if graduation else {}
     issue = data.get("issue") or header.fields.get("issue")
-    source_id = data.get("from") or header.fields.get("origin") or header.path
+    legacy_source = data.get("from") or header.fields.get("origin") or header.path
     if (
         not isinstance(issue, str)
         or not issue
-        or not isinstance(source_id, str)
-        or not source_id
+        or not isinstance(legacy_source, str)
+        or not legacy_source
     ):
         raise ValueError("The story lacks a provable legacy issue or source identity.")
+    source_id, source_digest = _source_fact(
+        legacy_source, header, graduation, context.inputs
+    )
 
     stream = bytearray()
     sequence = 0
@@ -222,13 +307,20 @@ def _story_files(
             if data.get("source_kind") == "plan-entry"
             else "draft",
             source_id=source_id,
-            source_digest=story.kind.provenance.raw_digest,
+            source_digest=source_digest,
             issue=issue,
             parent=relations.parent,
             initial_state=initial,
         ),
         graduation,
     )
+    title, prose = _authored_prose(header, context.inputs[header.path])
+    description = _description(story.story, title, prose)
+    authored = {}
+    if description is not None:
+        fact, raw = description
+        authored[description_path(story.story)] = raw
+        append("core.description.set", fact, None)
     if relations != Relationships():
         append(
             "core.link.changed",
@@ -317,6 +409,7 @@ def _story_files(
     folder = f".aitm/stories/{story.story // 100:03d}/{story.story}/"
     files = {
         folder + "events.jsonl": bytes(stream),
+        folder + "evidence/migration/legacy-story.md": context.inputs[header.path],
         folder + "evidence/migration/origin.json": _bytes(
             {
                 "schema": "aitm.legacy-origin/v1",
@@ -324,6 +417,7 @@ def _story_files(
                 "header_digest": header.raw_digest,
                 "legacy_occurrences": [row.identity for row in events],
                 "projected_occurrences": original_ids,
+                "legacy_source_id": legacy_source,
                 "mapped_story": story.model_dump(mode="json", exclude_none=True),
                 "issuance_aliases": [row.model_dump(mode="json") for row in aliases],
                 "opaque_occurrences": [row.identity for row in opaque],
@@ -333,8 +427,10 @@ def _story_files(
     files.update(
         render(
             ViewState(replay, worktree_label=story.legacy_worktree_id),
-            {},
+            authored,
             DocumentSchema(),
+            retained_paths=retained_paths,
+            legacy_prose=(title, prose),
         )
     )
     return files
@@ -397,7 +493,11 @@ def build_cutover(
             "The committed declaration does not cover observed deviations."
         )
 
-    from aitm_core.store.validation import PlanningPath, classify_planning_path
+    from aitm_core.store.validation import (
+        MIGRATION_ARCHIVE,
+        PlanningPath,
+        classify_planning_path,
+    )
 
     files = preserve_accepted_bindings(mapped, build_context.inputs)
     folders = {
@@ -406,22 +506,27 @@ def build_cutover(
         ): f".aitm/stories/{header.story // 100:03d}/{header.story}/"
         for header in inventory.headers
     }
+    retained: dict[str, list[str]] = defaultdict(list)
     for path, raw in build_context.inputs.items():
         parts = path.split("/", 4)
-        if len(parts) < 5 or not parts[-1].startswith(
+        if len(parts) < 5:
+            continue
+        relative = parts[-1]
+        if relative not in {"description.md", "draft.md"} and not relative.startswith(
             ("attachments/", "design/", "plan/", "retro/")
         ):
             continue
         folder = folders.get("/".join(parts[:4]) + "/")
         if folder is None:
             continue
-        target = folder + parts[-1]
+        target = folder + relative
         try:
             role = classify_planning_path(target)
         except ValueError:
             continue
         if role == PlanningPath.DATA:
             files[target] = raw
+            retained[folder].append(target)
     for story in mapped.stories:
         files.update(
             _story_files(
@@ -438,6 +543,9 @@ def build_cutover(
                 declaration.migration_id,
                 opaque=tuple(opaque[story.story]),
                 aliases=tuple(aliases[story.story]),
+                retained_paths=tuple(
+                    retained[f".aitm/stories/{story.story // 100:03d}/{story.story}/"]
+                ),
             )
         )
 
@@ -454,6 +562,21 @@ def build_cutover(
             "provider": _issuer(declaration.configuration).model_dump(mode="json"),
             "operation_id": declaration.migration_id,
         }
+    )
+    archived = {}
+    for path, raw in sorted(build_context.inputs.items()):
+        if files.get(path) == raw and build_context.modes[path] == "100644":
+            continue
+        digest = _digest(raw)
+        target = f"{MIGRATION_ARCHIVE}{digest}.txt"
+        files[target] = raw
+        archived[path] = {
+            "mode": build_context.modes[path],
+            "sha256": digest,
+            "copy": target,
+        }
+    files[MIGRATION_ARCHIVE + "index.json"] = _bytes(
+        {"schema": "aitm.migration-source-index/v1", "files": archived}
     )
     files_hashes = {path: _digest(raw) for path, raw in sorted(files.items())}
     payload_hash = _digest(_bytes(files_hashes))
@@ -604,19 +727,30 @@ def _source_context(
             routing,
         )
     )
-    pinned = repository.read_blobs(
-        inventory.input_tree, tuple(file.path for file in inventory.files)
-    )
+    modes = {}
+    for entry in repository.read_tree_entries(inventory.input_tree).split(b"\0"):
+        if entry:
+            metadata, path = entry.split(b"\t", 1)
+            mode, kind, _ = metadata.decode("ascii").split()
+            if kind != "blob":
+                raise AdoptionConflict(
+                    "A legacy entry cannot be preserved as a pinned blob."
+                )
+            modes[path.decode("utf-8")] = mode
+    pinned = repository.read_blobs(inventory.input_tree, tuple(modes))
     inputs = {}
+    for path, data in pinned.items():
+        if data is None:
+            raise AdoptionConflict("A pinned legacy input blob is unavailable.")
+        inputs[path] = data
     for file in inventory.files:
-        data = pinned.get(file.path)
+        data = inputs.get(file.path)
         if data is None or (
             file.raw_digest is not None and _digest(data) != file.raw_digest
         ):
             raise AdoptionConflict(
                 "The input files disagree with the pinned inventory."
             )
-        inputs[file.path] = data
     headers = repository.read_commit_object(code_revision).partition(b"\n\n")[0]
     timestamps = [
         line.rsplit(b" ", 2)[1]
@@ -628,7 +762,7 @@ def _source_context(
             "The committed declaration has no single committer time."
         )
     cutoff = datetime.fromtimestamp(int(timestamps[0]), UTC)
-    return SourceContext(profile, inputs, cutoff.isoformat())
+    return SourceContext(profile, inputs, cutoff.isoformat(), modes)
 
 
 def _code_authority(repository: Repository, code_default_ref: str) -> tuple[str, str]:
@@ -741,12 +875,17 @@ def validate_cutover_snapshot(
 def _result(
     repository: Repository,
     declaration: AdoptionProposal,
-    anchor: StoreAnchor,
-    current_code: str,
+    validation_anchor: StoreAnchor,
     landed: str,
     *,
     replayed: bool,
 ) -> MigrationResult:
+    from aitm_core.store.validation import validate_history
+
+    proof = validate_history(validation_anchor, landed, repository=repository)
+    if proof.outcome != LocalOutcome.COMPLETED or proof.tip != landed:
+        raise AdoptionConflict(proof.reason or "The cutover payload did not validate.")
+
     # Locate the unique first successor of the approved legacy prefix. Later
     # ordinary v1 commits do not change the identity of this cutover.
     history = repository.history_with_parents(landed)
@@ -756,9 +895,6 @@ def _result(
     if head is None:
         raise AdoptionConflict("No migration matches the requested legacy tip.")
     candidate = repository.read_tree(head)
-    validate_cutover_snapshot(
-        repository, anchor, current_code, declaration.expected_tip, candidate
-    )
     raw = repository.read_blobs(candidate.tree, (RECEIPT_PATH,))[RECEIPT_PATH]
     assert raw is not None
     receipt = CutoverReceipt.model_validate_json(raw)
@@ -781,18 +917,15 @@ def _shared_observation(
     declaration: AdoptionProposal,
     anchor: StoreAnchor,
     expected_tip: str,
-    candidate: str,
+    cleanup: ExitStack,
 ) -> ExactRemoteRef | None:
     from aitm_core.store.fetch import require_migration_frontier
 
     if anchor.planning_remote is None:
         return None
     shared = transport.observe_ref(anchor.planning_remote, anchor.planning_ref)
-    if not isinstance(shared, ExactRemoteRef) or shared.revision not in (
-        expected_tip,
-        candidate,
-    ):
-        raise AdoptionConflict("The published planning ref is unavailable or changed.")
+    if not isinstance(shared, ExactRemoteRef):
+        raise AdoptionConflict("The published planning ref is unavailable.")
     installation = adoption_installation(transport.repository)
     configuration = declaration.configuration
     if installation is not None and (
@@ -812,6 +945,11 @@ def _shared_observation(
             "committed migration declaration",
             legacy_root=configuration.store.legacy_root,
         )
+    if shared.revision != expected_tip:
+        candidate_ref = f"refs/aitm/candidates/cutover-{uuid4().hex}"
+        cleanup.callback(transport.release_candidate, candidate_ref)
+        if not transport.fetch_candidate(shared, candidate_ref):
+            raise AdoptionConflict("The published planning ref changed during fetch.")
     try:
         require_migration_frontier(installation, expected_tip, shared.revision)
     except ValueError as error:
@@ -839,6 +977,30 @@ def _publish_cutover(
     return PublicationOutcome.PENDING
 
 
+def _build_candidate(
+    repository: Repository, declaration: AdoptionProposal, anchor: StoreAnchor
+) -> Snapshot:
+    inventory = inventory_v0(declaration.expected_tip, reader=repository)
+    context = _source_context(
+        repository, inventory, declaration, anchor.code_default_ref
+    )
+    built = build_cutover(inventory, declaration, context)
+    base = repository.read_tree(declaration.expected_tip)
+    old_paths = {
+        row.split(b"\t", 1)[1].decode("utf-8")
+        for row in repository.read_tree_entries(base.tree).split(b"\0")
+        if row
+    }
+    return repository.create_commit(
+        base,
+        {path: built.files.get(path) for path in old_paths | built.files.keys()},
+        declaration.migration_id,
+        fixed_author_time=int(
+            datetime.fromisoformat(context.evidence_cutoff).timestamp()
+        ),
+    )
+
+
 def apply_adoption(
     declaration: AdoptionProposal,
     expected_tip: str,
@@ -847,8 +1009,6 @@ def apply_adoption(
     code_default_ref: str,
 ) -> MigrationResult:
     """Publish one verified cutover or recover the matching landed result."""
-    from aitm_core.store.validation import validate_history
-
     if declaration.expected_tip != expected_tip or declaration.renewal_required:
         raise AdoptionConflict(
             "Renew the committed adoption declaration before applying."
@@ -862,56 +1022,57 @@ def apply_adoption(
     authorization, current_code = _code_authority(repository, code_default_ref)
     if current_code != declaration.code_revision:
         raise AdoptionConflict("The committed code default changed before apply.")
-    inventory = inventory_v0(expected_tip, reader=repository)
-    context = _source_context(repository, inventory, declaration, code_default_ref)
-    built = build_cutover(inventory, declaration, context)
+    validation_anchor = anchor.model_copy(update={"code_default_ref": authorization})
     ref = RefIdentity(repository.ref)
     transport = GitRemoteAdapter(repository)
-    with ref_gate(repository, ref, RefMutationKind.PLANNING) as gate:
+    with (
+        ref_gate(repository, ref, RefMutationKind.PLANNING) as gate,
+        ExitStack() as cleanup,
+    ):
         observed = repository.require_direct_ref(repository.ref)
         if _code_authority(repository, code_default_ref) != (
             authorization,
             current_code,
         ):
             raise AdoptionConflict("The committed code default changed during apply.")
-        if observed == expected_tip:
-            base = repository.read_tree(expected_tip)
-            old_paths = {
-                row.split(b"\t", 1)[1].decode("utf-8")
-                for row in repository.read_tree_entries(base.tree).split(b"\0")
-                if row
-            }
-            writes = {
-                path: built.files.get(path) for path in old_paths | built.files.keys()
-            }
-            candidate = repository.create_commit(
-                base,
-                writes,
-                declaration.migration_id,
-                fixed_author_time=int(
-                    datetime.fromisoformat(context.evidence_cutoff).timestamp()
-                ),
-            )
-            target = candidate.revision
-        else:
-            base = candidate = None
-            target = observed
-        proof = validate_history(anchor, target, repository=repository)
-        if proof.outcome != LocalOutcome.COMPLETED:
-            raise AdoptionConflict(
-                proof.reason or "The cutover payload did not validate."
-            )
-        result = _result(
-            repository, declaration, anchor, current_code, target, replayed=base is None
-        )
         shared = _shared_observation(
-            transport, declaration, anchor, expected_tip, result.landed
+            transport, declaration, anchor, expected_tip, cleanup
         )
-        did_replay = result.replayed or (
-            shared is not None and shared.revision == result.landed
+        candidate = None
+        published_tip = (
+            shared.revision
+            if shared is not None and shared.revision != expected_tip
+            else None
         )
-        if base is not None:
-            gate.before, gate.candidate = base, candidate
+        if published_tip is not None:
+            result = _result(
+                repository, declaration, validation_anchor, published_tip, replayed=True
+            )
+            if observed == expected_tip:
+                candidate = repository.read_tree(published_tip)
+            elif observed != published_tip:
+                local = _result(
+                    repository, declaration, validation_anchor, observed, replayed=True
+                )
+                if local.landed != result.landed:
+                    raise AdoptionConflict(
+                        "Installed planning has a different cutover from the published ref."
+                    )
+        else:
+            if observed == expected_tip:
+                candidate = _build_candidate(repository, declaration, anchor)
+            result = _result(
+                repository,
+                declaration,
+                validation_anchor,
+                candidate.revision if candidate is not None else observed,
+                replayed=candidate is None,
+            )
+        did_replay = result.replayed
+        if candidate is not None:
+            target = candidate.revision
+            gate.before = repository.read_tree(expected_tip)
+            gate.candidate = candidate
             gate.assert_excluded()
             try:
                 gate.refs.apply_transaction(
@@ -926,8 +1087,19 @@ def apply_adoption(
                 raise AdoptionConflict(
                     "The planning ref moved after cutover publication."
                 )
+        elif repository.require_direct_ref(repository.ref) != observed:
+            raise AdoptionConflict("The planning ref moved during cutover recovery.")
+        if _code_authority(repository, code_default_ref) != (
+            authorization,
+            current_code,
+        ):
+            raise AdoptionConflict("The committed code default changed during apply.")
         gate.assert_excluded()
-        publication = _publish_cutover(transport, shared, expected_tip, result.landed)
+        publication = (
+            PublicationOutcome.VERIFIED
+            if published_tip is not None
+            else _publish_cutover(transport, shared, expected_tip, result.landed)
+        )
     return result.model_copy(
         update={"replayed": did_replay, "publication": publication}
     )

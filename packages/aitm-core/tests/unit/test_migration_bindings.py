@@ -436,7 +436,11 @@ def test_keeps_original_occurrence_precision_and_backfill_basis():
 
 
 def architecture_review_turn(
-    *, event_overrides=None, source_overrides=None, backfill_source=None
+    *,
+    event_overrides=None,
+    source_overrides=None,
+    backfill_source=None,
+    occurred_at=TIMESTAMP,
 ):
     response = f"{STORY}/design/reviews/xpr/reviewer-response-1.md"
     start = "2026-11-09T01:23:01.123456+00:00"
@@ -449,13 +453,15 @@ def architecture_review_turn(
         "response": response,
         "input_digest": document_digest,
         "started_at": start,
-        "submitted_at": TIMESTAMP,
+        "submitted_at": occurred_at,
         "start_basis": "recorded",
     } | (event_overrides or {})
-    record = event(data, kind="core.doc-review.submitted")
+    record = event(data, kind="core.doc-review.submitted").model_copy(
+        update={"occurred_at": occurred_at}
+    )
     envelope = {
         "v": 0,
-        "ts": TIMESTAMP,
+        "ts": occurred_at,
         "story": 1,
         "type": record.event_type,
         "data": record.data,
@@ -480,7 +486,7 @@ def architecture_review_turn(
         "round": 1,
         "role": "reviewer",
         "started_at": start,
-        "submitted_at": TIMESTAMP,
+        "submitted_at": occurred_at,
     } | (source_overrides or {})
     raw_response = b"---\n" + json.dumps(source).encode() + b"\n---\n"
     files = {
@@ -602,10 +608,23 @@ def test_equivalent_canonical_aliases_retain_historical_spelling():
     assert fact["legacy_canonical_version"] == "historical/v0"
 
 
-def test_reconciles_prior_submit_using_the_pinned_preceding_author_response():
+@pytest.mark.parametrize(
+    ("source_claim", "reason"),
+    [
+        ({}, None),
+        ({"start_basis": "recorded"}, "start-basis-mismatch"),
+        ({"start_source": "author-response-7.md"}, "start-source-mismatch"),
+        ({"start_source_digest": "sha256:" + "f" * 64}, "start-source-digest-mismatch"),
+    ],
+)
+def test_reconciles_prior_submit_only_when_response_agrees_with_pinned_predecessor(
+    source_claim,
+    reason,
+):
     record, files, response = architecture_review_turn(
         event_overrides={"round": 2, "start_basis": "prior-submit"},
-        source_overrides={"round": 2, "started_at": "2026-11-09T01:00:00Z"},
+        source_overrides={"round": 2, "started_at": "2026-11-09T01:00:00Z"}
+        | source_claim,
     )
     preceding = response.replace("reviewer-response-1.md", "author-response-1.md")
     headers = {
@@ -622,10 +641,36 @@ def test_reconciles_prior_submit_using_the_pinned_preceding_author_response():
 
     [fact] = facts(bindings.preserve_accepted_bindings(mapped(record), files))
 
-    assert fact["turn"]["status"] == "reconciled"
+    expected_status = "reconciled" if reason is None else "unresolved"
+    assert fact["turn"]["status"] == expected_status
+    if reason is not None:
+        assert reason in fact["turn"]["unresolved"]
     assert fact["turn"]["start_source_path"] == preceding
     assert fact["turn"]["start_source_raw_digest"] == digest(files[preceding])
     assert fact["turn"]["source_started_at"] == "2026-11-09T01:00:00Z"
+
+
+@pytest.mark.parametrize(
+    ("start", "expected"),
+    [
+        ("2026-11-09T01:23:45.000012008Z", "unresolved"),
+        ("2026-11-09T01:23:45.0000120070+00:00", "reconciled"),
+        ("2026-11-09T01:23:45.000012006Z", "reconciled"),
+    ],
+)
+def test_start_cannot_follow_submission_even_below_microsecond_precision(
+    start, expected
+):
+    record, files, _ = architecture_review_turn(
+        occurred_at="2026-11-09T01:23:45.000012007Z",
+        event_overrides={"started_at": start},
+        source_overrides={"started_at": start},
+    )
+    [fact] = facts(bindings.preserve_accepted_bindings(mapped(record), files))
+
+    assert fact["turn"]["status"] == expected
+    if expected == "unresolved":
+        assert "start-follows-submission" in fact["turn"]["unresolved"]
 
 
 def test_backfilled_completion_marks_alternative_manifest_source_unresolved():

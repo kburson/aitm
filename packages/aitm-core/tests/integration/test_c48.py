@@ -8,8 +8,11 @@ from pathlib import Path
 
 import pytest
 
+from aitm_core.migration import apply as migration
 from aitm_core.migration.apply import apply_installed_cutover
 from aitm_core.models.common import LocalOutcome, StoreAnchor
+from aitm_core.models.config import BacklogIssuer
+from aitm_core.store.installation import Installation
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.refs import GitRefAdapter
 from aitm_core.store.validation import validate_history
@@ -84,8 +87,14 @@ def declared_fixture(
     header.write_text(
         f"---\nschema: aitm.story/v0\nid: 1\nkind: {kind}\n"
         f'state: refine\nissue: "https://example.invalid/issues/1"\ncreated: "{TIMESTAMP}"\n'
-        "---\n\n# Fixture epic\n"
+        "---\n\n# Fixture epic\n\n"
+        "## User story\n\nAs a fixture operator\nI want a cutover\nSo that I can replay history\n\n"
+        "## Scope\n\nUse only fixture repositories.\n\n"
+        "<details><summary>Generated state</summary>\n\nSkip this.\n</details>\n"
     )
+    docs = checkout / "docs"
+    docs.mkdir()
+    (docs / "proof.md").write_bytes(b"# Pinned supporting document\n")
     events = [
         (
             "core.story.graduated",
@@ -188,6 +197,27 @@ def test_cutover_cas(tmp_path: Path) -> None:
     } == predicted["file_hashes"]
     assert blobs[SOURCE] == SNAPSHOT
     assert list(blobs.values()).count(SNAPSHOT) >= 2
+    story = blobs[".aitm/stories/000/1/story.md"]
+    assert b"# Fixture epic" in story
+    assert b"As a fixture operator" in story
+    assert b"Skip this." not in story
+    assert b"design/example.md" in story
+    events = [
+        json.loads(row)
+        for row in blobs[".aitm/stories/000/1/events.jsonl"].splitlines()
+    ]
+    assert events[0]["data"]["source_digest"] == sha256(SNAPSHOT).hexdigest()
+    assert any(row["type"] == "core.description.set" for row in events)
+    proof = b"# Pinned supporting document\n"
+    digest = sha256(proof).hexdigest()
+    assert receipt["input_hashes"]["docs/proof.md"] == digest
+    assert blobs[f".aitm/migration/legacy-input/{digest}.txt"] == proof
+    assert (
+        blobs[".aitm/stories/000/1/evidence/migration/legacy-story.md"]
+        == (
+            git(checkout, "show", f"{tip}:.aitm/stories/000/1/story.md") + "\n"
+        ).encode()
+    )
     assert b"# Legacy planning instructions" in blobs[".aitm/README.md"]
     assert "README.md" not in blobs
     assert (
@@ -322,6 +352,39 @@ def test_shared_cutover_recovers_one_result_across_clones(tmp_path: Path) -> Non
     assert json.loads(second_run.stdout)["landed"] == result["landed"]
     assert git(second, "rev-parse", anchor.planning_ref) == result["landed"]
 
+    # A third clone still has the legacy tip when ordinary code and planning
+    # advance independently beyond the completed cutover.
+    third = tmp_path / "third"
+    git(tmp_path, "clone", "--no-local", "-b", "trunk", str(remote), str(third))
+    git(third, "branch", "planning", tip)
+    repository = Repository(first, anchor.planning_ref)
+    migrated = repository.read_tree(result["landed"])
+    newer = repository.create_commit(
+        migrated, {".aitm/README.md": b"# Current planning instructions\n"}, "v1 edit"
+    )
+    git(first, "update-ref", anchor.planning_ref, newer.revision, migrated.revision)
+    (first / "code-note.md").write_text("# Independent code change\n")
+    commit(first, "Advance code without changing adoption authority")
+    git(first, "push", "origin", "trunk", "planning")
+    git(third, "fetch", "origin", "trunk")
+    git(third, "merge", "--ff-only", "origin/trunk")
+
+    continued = migrate(third, "--apply", "--expected-tip", tip)
+    assert continued.returncode == 0, continued.stderr
+    assert json.loads(continued.stdout)["landed"] == result["landed"]
+    assert git(third, "rev-parse", anchor.planning_ref) == newer.revision
+    assert git(remote, "rev-parse", anchor.planning_ref) == newer.revision
+    assert not git(third, "for-each-ref", "refs/aitm/candidates")
+
+    git(second, "fetch", "origin", "trunk")
+    git(second, "merge", "--ff-only", "origin/trunk")
+    recovered = migrate(second, "--apply", "--expected-tip", tip)
+    assert recovered.returncode == 0, recovered.stderr
+    assert json.loads(recovered.stdout)["landed"] == result["landed"]
+    assert git(second, "rev-parse", anchor.planning_ref) == result["landed"]
+    assert git(remote, "rev-parse", anchor.planning_ref) == newer.revision
+    assert not git(second, "for-each-ref", "refs/aitm/candidates")
+
 
 @pytest.mark.parametrize("committed", (False, True))
 def test_cutover_rechecks_an_ambiguous_transaction(
@@ -346,3 +409,35 @@ def test_cutover_rechecks_an_ambiguous_transaction(
     result = apply_installed_cutover(repository, tip, anchor.code_default_ref)
     assert result.replayed
     assert git(checkout, "rev-parse", anchor.planning_ref) == result.landed
+
+
+def test_apply_validates_with_the_admitted_code_pin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checkout = tmp_path / "installed"
+    tip, anchor = declared_fixture(checkout)
+    repository = Repository(checkout, anchor.planning_ref)
+    installation = Installation(
+        repository,
+        anchor,
+        "example/code",
+        "example/planning",
+        BacklogIssuer(
+            backlog="local",
+            backlog_repository="example/planning",
+            numbering_namespace="fixture-ids",
+        ),
+        "adoption fixture",
+        code_remote="origin",
+        code_remote_ref=anchor.code_default_ref,
+    )
+    current = git(checkout, "rev-parse", "HEAD")
+    stale = git(checkout, "rev-parse", "HEAD^")
+    git(checkout, "switch", "--detach")
+    assert installation.validated_code_ref is not None
+    git(checkout, "update-ref", installation.validated_code_ref, current)
+    git(checkout, "update-ref", anchor.code_default_ref, stale, current)
+    monkeypatch.setattr(migration, "adoption_installation", lambda _: installation)
+    result = apply_installed_cutover(repository, tip, anchor.code_default_ref)
+    assert git(checkout, "rev-parse", anchor.planning_ref) == result.landed
+    assert git(checkout, "rev-parse", anchor.code_default_ref) == stale

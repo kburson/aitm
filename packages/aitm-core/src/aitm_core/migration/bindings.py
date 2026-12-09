@@ -457,20 +457,23 @@ def _original_event(
     return json.loads(line)
 
 
-def _same_timestamp(left: JsonValue, right: JsonValue) -> bool:
-    def normalized(value: JsonValue) -> str | None:
-        if isinstance(value, str):
-            match = re.fullmatch(
-                r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(?:Z|\+00:00)",
-                value,
-            )
-            if match:
-                fraction = (match[2] or "").rstrip("0")
-                return f"{match[1]}.{fraction}" if fraction else match[1]
-        return None
+def _utc_timestamp(value: JsonValue) -> str | None:
+    if isinstance(value, str):
+        match = re.fullmatch(
+            r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(?:Z|\+00:00)",
+            value,
+        )
+        if match:
+            # Fixed-width UTC fields and a right-trimmed fraction compare
+            # chronologically without rounding the source's precision.
+            fraction = (match[2] or "").rstrip("0")
+            return f"{match[1]}.{fraction}" if fraction else match[1]
+    return None
 
-    stamp = normalized(left)
-    return stamp is not None and stamp == normalized(right)
+
+def _same_timestamp(left: JsonValue, right: JsonValue) -> bool:
+    stamp = _utc_timestamp(left)
+    return stamp is not None and stamp == _utc_timestamp(right)
 
 
 def _response(path: str, raw: bytes | None) -> PortableResponse | None:
@@ -644,6 +647,24 @@ def _review_turn(
                 start_path, start_raw, predecessor = prior
                 start_digest = sha256(start_raw).hexdigest()
                 start = predecessor.submitted_at
+                if response.start_basis not in (None, "prior-submit"):
+                    issues.append("start-basis-mismatch")
+                if response.start_source not in (
+                    None,
+                    start_path,
+                    start_path.rsplit("/", 1)[-1],
+                ):
+                    issues.append("start-source-mismatch")
+                assert raw is not None
+                stated_digest = _parse(raw).header.get("start_source_digest")
+                if stated_digest not in (None, start_digest, f"sha256:{start_digest}"):
+                    issues.append("start-source-digest-mismatch")
+                if (
+                    response.start_basis == "prior-submit"
+                    and response.started_at is not None
+                    and not _same_timestamp(response.started_at, start)
+                ):
+                    issues.append("start-time-mismatch")
             else:
                 start = None
         elif (basis, response.start_basis) not in (
@@ -656,6 +677,12 @@ def _review_turn(
             issues.append("start-basis-unavailable")
         elif not _same_timestamp(data.get("started_at"), start):
             issues.append("start-time-mismatch")
+        submitted = _utc_timestamp(response.submitted_at)
+        if submitted is not None and any(
+            stamp is not None and stamp > submitted
+            for stamp in (_utc_timestamp(start), _utc_timestamp(response.started_at))
+        ):
+            issues.append("start-follows-submission")
     return ImportedReviewTurn(
         response_path=path,
         response_raw_digest=digest,
