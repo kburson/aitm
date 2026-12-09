@@ -17,6 +17,7 @@ from aitm_core.models.common import LocalOutcome
 from aitm_core.models.evidence import LocalDeliveryPhaseUse
 from aitm_core.models.operations import ReadExpectation
 from aitm_core.store.objects import GitCommandError
+from tests.unit.test_c08_preflight import prepared as prepared
 from tests.unit.test_c39 import archive as archive
 from tests.unit.test_c91 import document
 from tests.unit.test_close_evidence_authority import git_delivery as git_delivery
@@ -646,3 +647,98 @@ def test_sealed_backend_phase_drift_conflicts_without_a_record(monkeypatch, reas
     assert result.reason == (reason or "local-delivery-phase-changed")
     assert not result.record
     qualification.assert_called_once()
+
+
+@pytest.mark.parametrize("remote", [None, "origin"])
+def test_configured_local_signoff_does_not_dispatch_preparation(monkeypatch, remote):
+    from aitm_core import signoff
+    from aitm_core.models.lifecycle import WorkflowObservation
+
+    body = document(housekeeping=True)
+    body["edges"][-1]["prepare"] = ["core.dev.prepare-binding"]
+    profile = WorkflowProfile.model_validate(body)
+    current = WorkflowObservation(
+        workflow_id=profile.id,
+        revision=profile.source.digest,
+        state_id="housekeeping",
+        label="Record delivery",
+    )
+    view = NS(
+        policy=NS(config=NS(providers=NS(githost="none"))),
+        authority=NS(
+            workspace=NS(installation=NS(code_remote=remote, code_remote_ref=None))
+        ),
+        life=NS(kind="story", workflow_state=current),
+    )
+    monkeypatch.setattr(signoff, "load_profile", lambda _: profile)
+    if remote is None:
+        with pytest.raises(signoff.SignoffRefused, match="no current sign-off edge"):
+            signoff._workflow(view)
+    else:
+        _, edge, destination = signoff._workflow(view)
+        assert edge.prepare and destination.terminal
+
+
+def test_service_stops_verified_phase_when_target_moves_before_backend(
+    prepared, monkeypatch
+):
+    from aitm_core import services
+    from aitm_core.machine import profile
+    from aitm_core.models.evidence import GuardEvaluated
+    from aitm_core.models.lifecycle import WorkflowObservation
+    from aitm_core.models.operations import PreflightOutcome, PreflightResult
+    from aitm_core.store import backend
+    from tests.unit.test_c08_preflight import PIN
+    from tests.unit.test_service_authority import operation
+
+    request = operation("state.transition")
+    guard = GuardEvaluated(
+        operation=request.operation_id,
+        read_set_digest=request.change.read_set_digest,
+        policy_digest=request.policy_digest,
+        workflow=WorkflowObservation(
+            workflow_id="delivery",
+            revision="c" * 64,
+            state_id="housekeeping",
+            label="Housekeeping",
+        ),
+        slot="onEnter",
+        guard=CONTRACT.delivered_guard,
+        guard_version="1",
+        ok=True,
+        code="local-delivery-current",
+        mode="enforce",
+        local_delivery_phase=LocalDeliveryPhaseUse(
+            delivery_event="original", receipt_digest="d" * 64
+        ),
+    )
+    request = request.model_copy(update={"guards": (guard,)})
+    repo = Mock()
+    prepared.anchor.repository = repo
+    prepared.policy.config = NS(enforcement=NS(mode="enforce"))
+    checked = services.preflight_policy(prepared.anchor)
+    monkeypatch.setattr(profile, "load_profile", Mock())
+    monkeypatch.setattr(backend, "_read_attempts", Mock(return_value=(object(),)))
+    assessment = Mock(
+        return_value=(
+            NS(
+                cause=None,
+                preflight=PreflightResult(
+                    outcome=PreflightOutcome.UNAVAILABLE,
+                    reason="local-delivery-result-advanced",
+                ),
+            ),
+            None,
+        )
+    )
+    monkeypatch.setattr(services, "installed_attempt_observation", assessment)
+    answer = services._stop_before_dispatch(
+        prepared.anchor, request, PIN, checked, services.ServicePorts()
+    )
+    assert answer.snapshot == PIN
+    assert answer.command.local == LocalOutcome.CONFLICT
+    assert answer.command.evidence == ("local-delivery-result-advanced",)
+    assert assessment.call_args.kwargs == {
+        "installation": prepared.anchor,
+        "checked": checked,
+    }
