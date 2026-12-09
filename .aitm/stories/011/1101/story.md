@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1101
 title: "[Core Recovery] Observe recovered delivery and replay authored sign-off"
 kind: "story"
-state: "ready-for-plan"
+state: plan
 issue: "https://github.com/kburson/aitm/issues/1101"
 parent: 487
 children: []
 blocking: [57]
 blocked-by: [1100]
 created: "2026-12-09T12:15:56Z"
-updated: "2026-12-09T12:52:00Z"
+updated: "2026-12-09T16:10:41Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-signoff.md"], "attachments": []}
 expansions: []
 trips: []
 ---
