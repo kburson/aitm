@@ -112,11 +112,12 @@ aitm --json promote "$story" --target dev --binding "$implementation_binding" \
 ```
 
 Explain reports the passing Plan, exact local binding and configured preparation guards. It leaves the planning revision unchanged. Promote enters Develop and records one holder-linked attempt and one active clock. Its local result is `completed` with publication `not-applicable`.
+
 ## Verify and review the tagged work
 
 Commit the story's change on the work branch with a subject that includes the story ID. This fixture commits a dependency-free project, its lock file, and the checker selected by the committed test command.
 
-~~~sh
+```sh
 git switch "${work_ref#refs/heads/}"
 git add checker.py pyproject.toml uv.lock
 git commit -m "[#$story] Add the local verification checker"
@@ -127,13 +128,13 @@ aitm --json test prepare "$story" --binding "$implementation_binding" \
   --generation "$implementation_generation" --session "$author"
 aitm --json test "$story" --binding "$implementation_binding" \
   --generation "$implementation_generation" --session "$author"
-~~~
+```
 
 The test command selects its command and containment from committed policy. Read the emitted receipt and retained logs to verify the passing result for this exact commit and tree. The managed receipt binds that result to the story and holder.
 
 Collect a passing portable source-review record and its original reviewer response from a distinct attributable participant. The qualification fixture explicitly enables declared-manual evidence. The record binds the story, attempt, implementation generation, anchored repository, literal target, accepted base, work commit and tree, and managed capture manifest. The identity map binds participant sessions to canonical identities and provider families. Set `source_review_record` to the record file and `source_review_id` to its `record_id`.
 
-~~~sh
+```sh
 aitm --json review pass --story "$story" --evidence "$source_review_record" \
   --identity-map "$identities" --binding "$implementation_binding" \
   --generation "$implementation_generation" --session "$author"
@@ -142,7 +143,7 @@ aitm --json promote "$story" --target review --binding "$implementation_binding"
   --generation "$implementation_generation" --session "$author"
 aitm --json evidence reconcile "$story" --binding "$implementation_binding" \
   --generation "$implementation_generation" --session "$author"
-~~~
+```
 
 An early verdict can be retained before it can activate. After the configured Review transition, reconcile the eligible verdict and confirm the Review activation before delivery. Explain reads the pinned transition, current proof and eligible command without changing the story. A missing or stale managed receipt yields a held guard with its reason. The nominal profiles leave these directive placements empty. An unavailable configured directive is reported by name at the held boundary.
 
@@ -150,7 +151,7 @@ An early verdict can be retained before it can activate. After the configured Re
 
 From another worktree on the literal reviewed target, a separate Git identity performs the integration. This example uses a merge commit. Its first parent is the accepted target tip and its second parent is the exact reviewed work commit.
 
-~~~sh
+```sh
 git worktree add "$integration_worktree" trunk
 git -C "$integration_worktree" -c user.name="$integrator_name" \
   -c user.email="$integrator_email" merge --no-ff \
@@ -159,23 +160,23 @@ git -C "$integration_worktree" -c user.name="$integrator_name" \
 aitm --json deliver --story "$story" --review "$source_review_id" \
   --merge-base "$base" --method merge --binding "$implementation_binding" \
   --generation "$implementation_generation" --session "$author"
-~~~
+```
 
 The author invokes `deliver` to record verified observation of that Git result. The receipt identifies the reviewed source, literal target, method and resulting commit. The Housekeeping profile calls this phase Record delivered work. Enter it after verified delivery is present.
 
-~~~sh
+```sh
 aitm --json promote "$story" --target record-delivery --binding "$implementation_binding" \
   --generation "$implementation_generation" --session "$author"
-~~~
+```
 
 The default and parkingless profiles close directly from Review. Write the retrospective under the story's retro directory. Describe the outcome, the verified integration and what a future maintainer needs to know. Invoke the author’s sign-off from the implementation worktree.
 
-~~~sh
+```sh
 aitm --json signoff --story "$story" --retro "$retro" --confidence 4 \
   --binding "$implementation_binding" --generation "$implementation_generation" \
   --session "$author"
 aitm --json show "$story" --anchor "$anchor" --installation "$installation"
-~~~
+```
 
 Confirm Done with a delivered disposition and the signed retrospective. Local authority reports publication `not-applicable`. Run the identical sign-off in a new CLI process to read the original operation ID. The story journal and Git refs stay at the same committed result.
 
