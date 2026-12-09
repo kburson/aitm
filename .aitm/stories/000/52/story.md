@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/52"
 parent: 487
 children: []
 blocking: [57, 65]
-blocked-by: [21, 30, 38, 42, 45, 46, 49]
+blocked-by: [21, 30, 38, 42, 45, 46, 49, 1082, 1083, 1084, 1085]
 created: "2026-11-09T08:03:07Z"
-updated: "2026-12-09T03:31:41Z"
+updated: "2026-12-09T03:38:15Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -104,3 +104,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #487 with scope entry **C45**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Authorized Spike prerequisite split
+
+[Scope, linkage and delivery order](https://github.com/kburson/aitm/blob/planning/.aitm/stories/004/487/plan/2026-12-08-spike-prerequisites.md).
