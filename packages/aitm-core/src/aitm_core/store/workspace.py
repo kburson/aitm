@@ -517,8 +517,21 @@ class Workspace:
                 story = request.scope.story
                 path = story_event_path(story)
                 raw = self.repo.read_blobs(tip.tree, (path,))[path]
-                if raw and (reason := implementation_binding_hold(_replay(story, raw))):
-                    raise AuthorityUnavailable(reason)
+                if raw:
+                    from aitm_core.rules.trips import current_attempt
+
+                    state = _replay(story, raw)
+                    if reason := implementation_binding_hold(state):
+                        raise AuthorityUnavailable(reason)
+                    attempt = current_attempt(state)
+                    if (
+                        attempt is not None
+                        and attempt.recovery is not None
+                        and attempt.recovery.origin is not None
+                    ):
+                        raise AuthorityUnavailable(
+                            "Evidence recovery fences implementation binding."
+                        )
             bases = []
             same_worktree = previous is not None and (
                 previous.worktree,

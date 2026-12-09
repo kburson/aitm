@@ -292,6 +292,16 @@ class EvidenceSessionStarted(RecoveryBinding):
     branch: Text | None
     allowed_paths: tuple[RepositoryPath, ...]
 
+    @model_validator(mode="after")
+    def exact_recovery_scope(self) -> Self:
+        if self.consumption is not None and (
+            self.branch is not None or self.allowed_paths
+        ):
+            raise ValueError(
+                "Evidence custody permits no implementation branch or authored paths."
+            )
+        return self
+
 
 class SessionEnded(EvidenceFact):
     session: Text

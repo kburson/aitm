@@ -13,6 +13,7 @@ from aitm_core.models.attempts import (
 )
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
+from aitm_core.recovery_binding import bind_evidence
 from aitm_core.reviews.topology import Participant
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.git_backend import ValidationRejected
@@ -72,6 +73,31 @@ def handle(
             if options.commit
             else None
         )
+        if options.purpose == "evidence" and authority_lookup is None:
+            if not options.authority:
+                raise AuthorityUnavailable(
+                    "Evidence binding requires existing recovery authority."
+                )
+            if (
+                options.path
+                or options.branch is not None
+                or options.branch_mode != "existing"
+                or options.attempt is not None
+                or source is not None
+                or options.recover is not None
+                or options.capability
+                or options.session_namespace is not None
+                or options.session_provider is not None
+            ):
+                raise ValueError(
+                    "Evidence binding derives all scope and permits no authored, branch or legacy recovery options."
+                )
+            return bind_evidence(
+                installation,
+                story=options.story,
+                identity=options.authority,
+                session=options.session,
+            )
         authority = None
         if options.authority is not None:
             if authority_lookup is None:

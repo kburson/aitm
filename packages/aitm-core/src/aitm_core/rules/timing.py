@@ -120,6 +120,17 @@ def activity_in_attempt(state: AttemptRecord, obs: ActivityObservation) -> bool:
             or (obs.ended_at or obs.observed_at) > change.observed_at
         ):
             return False
+    for generation in state.evidence_generations:
+        if (
+            identity == (generation.generation, generation.binding)
+            and obs.observed_at < generation.bound_at
+        ):
+            return False
+        if identity == (generation.prior_generation, generation.prior_binding) and (
+            obs.recorded_at > generation.ended_at
+            or (obs.ended_at or obs.observed_at) > generation.ended_at
+        ):
+            return False
     return True
 
 

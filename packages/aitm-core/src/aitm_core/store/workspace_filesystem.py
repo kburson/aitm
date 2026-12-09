@@ -66,6 +66,8 @@ class WorkspaceFilesystem(Protocol):
         self, root: Path, path: str, completed: str, observed: bytes
     ) -> None: ...
 
+    def discard_claim(self, root: Path, path: str, observed: bytes) -> None: ...
+
     def list_binding_records(self, root: Path) -> tuple[str, ...]: ...
 
     def replace_binding(self, root: Path, name: str, data: bytes) -> None: ...
@@ -259,6 +261,14 @@ class PosixWorkspaceFilesystem:
             self._check_claim(parent, pending, observed)
             self._verify_parent(root, path, parent)
             os.unlink(pending, dir_fd=parent)
+            os.fsync(parent)
+
+    def discard_claim(self, root: Path, path: str, observed: bytes) -> None:
+        """Remove exactly a confirmed, unconsumed pending claim."""
+        with self._parent(root, path) as (parent, name):
+            self._check_claim(parent, name, observed)
+            self._verify_parent(root, path, parent)
+            os.unlink(name, dir_fd=parent)
             os.fsync(parent)
 
     def _check_claim(self, parent: int, name: str, expected: bytes) -> None:

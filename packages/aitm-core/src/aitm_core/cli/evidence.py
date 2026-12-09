@@ -7,6 +7,7 @@ from uuid import uuid4
 from aitm_core.evidence import LocalCompletionHold, reconcile_evidence
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.lifecycle import SigningAgent
+from aitm_core.recovery import reopen_evidence
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable
 from aitm_core.services import ServicePorts, UnavailablePort
 from aitm_core.setup.init import _active_installation
@@ -23,13 +24,37 @@ def handle(
 ) -> CommandResult:
     identity = uuid4().hex
     if route == ("reopen",):
-        return CommandResult(
-            operation_id=identity,
-            local=LocalOutcome.UNAVAILABLE,
-            evidence=(
-                "Evidence-only reopening requires a registered recovery adapter.",
-            ),
+        parser = argparse.ArgumentParser(prog="aitm reopen", exit_on_error=False)
+        parser.add_argument("story", type=int)
+        parser.add_argument(
+            "--for", dest="purpose", choices=("evidence",), required=True
         )
+        parser.add_argument("--reason", required=True)
+        parser.add_argument("--session", required=True)
+        try:
+            args = parser.parse_args(arguments)
+            installation, _ = _active_installation(
+                Repository(Path.cwd(), "refs/heads/aitm-closeout-probe")
+            )
+            return reopen_evidence(
+                installation,
+                story=args.story,
+                reason=args.reason,
+                session=args.session,
+                ports=ports,
+            )
+        except (OSError, UnavailablePort) as error:
+            return CommandResult(
+                operation_id=identity,
+                local=LocalOutcome.UNAVAILABLE,
+                evidence=(str(error),),
+            )
+        except (ValueError, argparse.ArgumentError, GitCommandError) as error:
+            return CommandResult(
+                operation_id=identity,
+                local=LocalOutcome.REFUSED,
+                evidence=(str(error),),
+            )
     closing = route == ("signoff",)
     parser = argparse.ArgumentParser(
         prog=f"aitm {' '.join(route)}", exit_on_error=False

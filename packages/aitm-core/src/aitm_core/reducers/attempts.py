@@ -24,6 +24,7 @@ from aitm_core.models.attempts import (
     ExecutionRecorded,
     ImplementationRebound,
     RecoveryBinding,
+    RecoveryGeneration,
 )
 from aitm_core.models.events import EventEnvelope
 
@@ -162,7 +163,9 @@ def _reopen(record: AttemptRecord, fact: AttemptReopened) -> AttemptRecord:
     return record.model_copy(update={"recovery": authority, "recovery_bound": False})
 
 
-def _bind_recovery(record: AttemptRecord, fact: RecoveryBinding) -> AttemptRecord:
+def _bind_recovery(
+    record: AttemptRecord, fact: RecoveryBinding, event: EventEnvelope
+) -> AttemptRecord:
     authority = record.recovery
     if (
         authority is None
@@ -179,10 +182,38 @@ def _bind_recovery(record: AttemptRecord, fact: RecoveryBinding) -> AttemptRecor
         )
     if fact.needs_verification and "managed-verification" not in authority.allowed:
         raise AttemptIntegrityError("recovery scope excludes managed verification")
+    lineage = record.evidence_generations
+    if authority.origin is not None or fact.consumption is not None:
+        if (
+            authority.origin is None
+            or fact.consumption is None
+            or fact.generation != record.generation + 1
+            or record.binding != authority.origin.binding
+            or record.clocks[-1].generation != record.generation
+            or fact.needs_verification != (fact.consumption.mode == "rerun")
+            or (
+                fact.consumption.mode == "restore-stopped"
+                and not fact.consumption.proof_refs
+            )
+        ):
+            raise AttemptIntegrityError(
+                "The typed evidence holder disagrees with its closed generation."
+            )
+        lineage += (
+            RecoveryGeneration(
+                generation=fact.generation,
+                binding=fact.binding,
+                prior_generation=record.generation,
+                prior_binding=record.binding,
+                ended_at=record.clocks[-1].observed_at,
+                bound_at=datetime.fromisoformat(event.ts),
+            ),
+        )
     return record.model_copy(
         update={
             "generation": fact.generation,
             "binding": fact.binding,
+            "evidence_generations": lineage,
             "recovery_bound": True,
             "closed": False,
             "recovery_generations": {
@@ -300,9 +331,11 @@ def _rebound(
     )
 
 
-def _update(record: AttemptRecord, fact: AttemptBoundary) -> AttemptRecord:
+def _update(
+    record: AttemptRecord, fact: AttemptBoundary, event: EventEnvelope
+) -> AttemptRecord:
     if isinstance(fact, RecoveryBinding):
-        return _bind_recovery(record, fact)
+        return _bind_recovery(record, fact, event)
     if isinstance(fact, (ImplementationRebound, DeliverableRebound)):
         return _rebound(record, fact)
     if isinstance(fact, ExecutionRecorded):
@@ -328,11 +361,32 @@ def _update(record: AttemptRecord, fact: AttemptBoundary) -> AttemptRecord:
                 }
             )
         case AttemptReopened():
+            origin = fact.authority.origin
+            if origin is not None and (
+                origin.story != event.story
+                or origin.session != event.actor.session
+                or origin.policy_digest != event.policy_digest
+            ):
+                raise AttemptIntegrityError(
+                    "Typed reopen disagrees with its retained authority."
+                )
             return _reopen(record, fact)
         case ClockChanged():
             if fact.from_mode != record.clock_mode or fact.from_mode == fact.to_mode:
                 raise AttemptIntegrityError(
                     "clock prior mode disagrees with retained mode"
+                )
+            if (
+                record.evidence_generations
+                and record.evidence_generations[-1].generation == fact.generation
+                and fact.from_mode == "terminal-closed"
+                and (
+                    fact.used_millis != record.used_millis
+                    or fact.observed_at != record.evidence_generations[-1].bound_at
+                )
+            ):
+                raise AttemptIntegrityError(
+                    "Evidence recovery changes previously used time."
                 )
             if fact.used_millis < record.used_millis:
                 raise AttemptIntegrityError("clock change cannot lower retained usage")
@@ -407,7 +461,7 @@ def fold_attempt(state: StoryState, event: EventEnvelope) -> StoryState:
             from aitm_core.reducers.evidence import check_holder_predecessor
 
             check_holder_predecessor(state, previous, fact, event)
-        updated = _update(previous, fact)
+        updated = _update(previous, fact, event)
     projection = AttemptState(
         story_id=event.story,
         current_attempt=fact.attempt,
