@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1098
 title: "[Core Recovery] Open and consume single-use evidence authority"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1098"
 parent: 487
 children: []
 blocking: [57, 1099]
 blocked-by: [1097]
 created: "2026-12-09T12:13:01Z"
-updated: "2026-12-09T13:50:21Z"
+updated: "2026-12-09T13:50:56Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-custody.md", "plan/2026-12-08-recovery-custody-jit.json", "plan/reviews/2026-12-08-recovery-custody-jit.md", "plan/reviews/2026-12-09-pr-1106-local-verification.md", "plan/reviews/2026-12-09-pr-1106-native-proof-index.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-custody.md", "plan/2026-12-08-recovery-custody-jit.json", "plan/reviews/2026-12-08-recovery-custody-jit.md", "plan/reviews/2026-12-09-pr-1106-local-verification.md", "plan/reviews/2026-12-09-pr-1106-native-proof-index.json", "plan/2026-12-08-pr-1106-hosted.json", "plan/2026-12-08-pr-1106-verifier-review.json"], "attachments": []}
 expansions: []
 trips: []
 ---
