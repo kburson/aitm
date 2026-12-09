@@ -1,0 +1,412 @@
+{
+  "base": {
+    "core": "/tmp/aitm-487-delivery/1089-pickup-e-wheel/lib/python3.13/site-packages/aitm_core",
+    "observations": [
+      {
+        "name": "plain:core.plan.pickup-basis-current:True",
+        "explain": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "unavailable:implementation-binding-unqualified",
+              null
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": []
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "plain:core.plan.pickup-basis-current:False",
+        "explain": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "blocked:local-pickup-external-policy",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "unavailable:implementation-binding-unqualified",
+              null
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": []
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "plain:core.dev.binding-ready:True",
+        "explain": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "fixture-current",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": []
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "plain:core.dev.binding-ready:False",
+        "explain": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "fixture-current",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "blocked:local-pickup-external-policy",
+              null
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": []
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "prepared:core.plan.pickup-basis-current",
+        "explain": {
+          "outcome": "unavailable",
+          "reason": "prepared transition evidence is unavailable",
+          "guards": [
+            [
+              "prepare",
+              "core.dev.prepare-binding",
+              "unavailable:transition-preparation-required",
+              null
+            ],
+            [
+              "edge",
+              "core.plan.pickup-basis-current",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "binding-current",
+              "Binding b generation 1 at refs/heads/story/one and aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa for attempt prepared-attempt targets destination:refs/heads/trunk."
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "The existing provider qualified its own policy hold.",
+          "evidence": [
+            "The existing provider qualified its own policy hold."
+          ]
+        },
+        "state": "plan",
+        "attempts": false,
+        "calls": [
+          "verify-binding"
+        ],
+        "effects": 0,
+        "publications": 0
+      },
+      {
+        "name": "prepared:core.dev.binding-ready",
+        "explain": {
+          "outcome": "unavailable",
+          "reason": "prepared transition evidence is unavailable",
+          "guards": [
+            [
+              "prepare",
+              "core.dev.prepare-binding",
+              "unavailable:transition-preparation-required",
+              null
+            ],
+            [
+              "edge",
+              "core.plan.pickup-basis-current",
+              "jit-current",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "The existing provider qualified its own policy hold.",
+          "evidence": [
+            "provider-receipt",
+            "The existing provider qualified its own policy hold."
+          ]
+        },
+        "state": "plan",
+        "attempts": false,
+        "calls": [
+          "publish",
+          "effect"
+        ],
+        "effects": 1,
+        "publications": 1
+      }
+    ]
+  },
+  "candidate": {
+    "core": "/tmp/aitm-487-delivery/1089-wheel-de55bc2876b294c1e5cd992fcc2836d80843ff09/lib/python3.13/site-packages/aitm_core",
+    "observations": [
+      {
+        "name": "plain:core.plan.pickup-basis-current:True",
+        "explain": {
+          "outcome": "refused",
+          "reason": "local-pickup-external-policy. The existing provider qualified its own policy hold.",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "unavailable:implementation-binding-unqualified",
+              null
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": [
+            "local-pickup-external-policy. The existing provider qualified its own policy hold."
+          ]
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "plain:core.plan.pickup-basis-current:False",
+        "explain": {
+          "outcome": "refused",
+          "reason": "local-pickup-external-policy. None",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "blocked:local-pickup-external-policy",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "unavailable:implementation-binding-unqualified",
+              null
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": [
+            "local-pickup-external-policy. None"
+          ]
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "plain:core.dev.binding-ready:True",
+        "explain": {
+          "outcome": "refused",
+          "reason": "local-pickup-external-policy. The existing provider qualified its own policy hold.",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "fixture-current",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": [
+            "local-pickup-external-policy. The existing provider qualified its own policy hold."
+          ]
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "plain:core.dev.binding-ready:False",
+        "explain": {
+          "outcome": "refused",
+          "reason": "local-pickup-external-policy. None",
+          "guards": [
+            [
+              "onExit",
+              "core.plan.pickup-basis-current",
+              "fixture-current",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "blocked:local-pickup-external-policy",
+              null
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "guard-refused",
+          "evidence": [
+            "local-pickup-external-policy. None"
+          ]
+        },
+        "state": "plan",
+        "attempts": false
+      },
+      {
+        "name": "prepared:core.plan.pickup-basis-current",
+        "explain": {
+          "outcome": "unavailable",
+          "reason": "prepared transition evidence is unavailable",
+          "guards": [
+            [
+              "prepare",
+              "core.dev.prepare-binding",
+              "unavailable:transition-preparation-required",
+              null
+            ],
+            [
+              "edge",
+              "core.plan.pickup-basis-current",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "binding-current",
+              "Binding b generation 1 at refs/heads/story/one and aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa for attempt prepared-attempt targets destination:refs/heads/trunk."
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "The existing provider qualified its own policy hold.",
+          "evidence": [
+            "The existing provider qualified its own policy hold."
+          ]
+        },
+        "state": "plan",
+        "attempts": false,
+        "calls": [
+          "verify-binding"
+        ],
+        "effects": 0,
+        "publications": 0
+      },
+      {
+        "name": "prepared:core.dev.binding-ready",
+        "explain": {
+          "outcome": "unavailable",
+          "reason": "prepared transition evidence is unavailable",
+          "guards": [
+            [
+              "prepare",
+              "core.dev.prepare-binding",
+              "unavailable:transition-preparation-required",
+              null
+            ],
+            [
+              "edge",
+              "core.plan.pickup-basis-current",
+              "jit-current",
+              null
+            ],
+            [
+              "onEnter",
+              "core.dev.binding-ready",
+              "blocked:local-pickup-external-policy",
+              "The existing provider qualified its own policy hold."
+            ]
+          ]
+        },
+        "transition": {
+          "outcome": "refused",
+          "reason": "The existing provider qualified its own policy hold.",
+          "evidence": [
+            "provider-receipt",
+            "The existing provider qualified its own policy hold."
+          ]
+        },
+        "state": "plan",
+        "attempts": false,
+        "calls": [
+          "publish",
+          "effect"
+        ],
+        "effects": 1,
+        "publications": 1
+      }
+    ]
+  }
+}

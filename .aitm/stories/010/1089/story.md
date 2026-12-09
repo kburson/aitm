@@ -3,18 +3,18 @@ schema: "aitm.story/v0"
 id: 1089
 title: "[Core Local] Qualify installed ordinary local Plan pickup and explanation"
 kind: "story"
-state: test
+state: dev
 issue: "https://github.com/kburson/aitm/issues/1089"
 parent: 487
 children: []
 blocking: [1090, 65]
 blocked-by: [21, 37, 52, 81]
 created: "2026-12-09T05:48:40Z"
-updated: "2026-12-09T08:37:36Z"
+updated: "2026-12-09T08:42:53Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-local-pickup.md", "plan/2026-12-08-local-pickup-jit.json", "plan/reviews/2026-12-08-local-pickup-jit.md", "plan/2026-12-08-pr-1094-candidate.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-local-pickup.md", "plan/2026-12-08-local-pickup-jit.json", "plan/reviews/2026-12-08-local-pickup-jit.md", "plan/2026-12-08-pr-1094-candidate.json", "plan/reviews/2026-12-09-pr-1094-compatibility-disposition.md", "plan/reviews/2026-12-09-pr-1094-compatibility-comparison.json"], "attachments": []}
 expansions: []
 trips: []
 ---
