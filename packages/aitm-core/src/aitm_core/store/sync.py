@@ -498,8 +498,19 @@ def _entity_source(workspace: Workspace, binding: Binding, snapshot: Snapshot) -
 def _sync(
     workspace: Workspace, binding: Binding, selected: PathSelection, ports: ServicePorts
 ) -> SyncResult:
+    from aitm_core.rules.provisional_plan import ProvisionalPlanIntake, plan_path
+
     identity = uuid4().hex
     paths = _select(binding, selected)
+    provisional_path = (
+        paths[0]
+        if binding.purpose == BindingPurpose.PLANNING
+        and len(paths) == 1
+        and selected.paths == paths
+        and not selected.deletions
+        and plan_path(paths[0])
+        else None
+    )
     if (
         isinstance(binding.scope, EntityRef)
         and binding.scope.document in selected.deletions
@@ -536,7 +547,21 @@ def _sync(
             )
             checked = _preflight(
                 OperationContext(probe, current, attempts),
-                replace(ports, attempt_installation=workspace.installation),
+                replace(
+                    ports,
+                    attempt_installation=workspace.installation,
+                    provisional_plan=ProvisionalPlanIntake(
+                        workspace,
+                        authority,
+                        current,
+                        probe.owner,
+                        probe,
+                        provisional_path,
+                        sync_probe=True,
+                    )
+                    if provisional_path is not None
+                    else None,
+                ),
             )
             if checked.outcome in {
                 PreflightOutcome.BLOCKED,
@@ -646,6 +671,18 @@ def _sync(
     operation = _operation(
         binding, authority.policy.source.digest, shared, writes, identity
     )
+    if provisional_path is not None:
+        ports = replace(
+            ports,
+            provisional_plan=ProvisionalPlanIntake(
+                workspace,
+                authority,
+                current,
+                operation.owner,
+                operation,
+                provisional_path,
+            ),
+        )
     result = mutate(
         workspace.installation,
         operation,

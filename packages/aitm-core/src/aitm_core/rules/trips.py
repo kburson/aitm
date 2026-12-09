@@ -1,10 +1,12 @@
 """Evaluate attempted work against current trip evidence and construct its stop."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from hashlib import sha256
 from json import dumps
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from uuid import uuid4
 
 from aitm_core.activity import ActivityEvidence
@@ -55,6 +57,9 @@ from aitm_core.relationships import EventContext, StoryGraph
 from aitm_core.rules.expansion import ExpansionAuthority
 from aitm_core.rules.timing import activity_in_attempt, engagement
 from aitm_core.store.backend import OperationContext
+
+if TYPE_CHECKING:
+    from aitm_core.rules.provisional_plan import ProvisionalPlanIntake
 
 type Cause = Literal["second-expansion", "nested-expansion", "time-limit"]
 type Mode = Literal["advisory", "enforce"]
@@ -199,6 +204,8 @@ def preflight_attempt(
     observations: tuple[ActivityEvidence, ...] | None,
     at: datetime,
     mode: Mode,
+    *,
+    provisional_plan: ProvisionalPlanIntake | None = None,
 ) -> TripResult:
     """Classify only confirmed findings, preserving unknown activity separately."""
     if context.operation.category == OperationCategory.STOP_RECONCILIATION:
@@ -325,6 +332,12 @@ def preflight_attempt(
             and attempt.reconciliation is None
             for number in scope
         )
+        if (
+            provisional
+            and provisional_plan is not None
+            and provisional_plan.permits(context, graph)
+        ):
+            return TripResult(_preflight(PreflightOutcome.PASSED, "activity-unknown"))
         if unqualified_scope or provisional:
             return TripResult(
                 _preflight(
