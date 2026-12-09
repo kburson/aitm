@@ -1,0 +1,36 @@
+{
+  "actorless_observations": 9,
+  "cutover_blocker_codes": {
+    "conflicting-parentage": 2,
+    "unpaired-dependency": 27,
+    "unpaired-parentage": 1
+  },
+  "dry_run_preserved_repository_bytes": true,
+  "duplicate_event_identities": 0,
+  "files": 8502,
+  "first_epic_kinds": {
+    "1": "epic",
+    "2": "epic"
+  },
+  "input_tip": "f7ad4bf57ea712ca02961ed3157718cd7ac865bc",
+  "input_tree": "e3f84d44d9f45d27174a876ad23aed73476dc939",
+  "issuance_blocker_codes": {
+    "unresolved-plan-entry-source": 52
+  },
+  "legacy_occurrences": 8078,
+  "legacy_root": "ac55a16487129763a2aa0c601d8e27d217352cf9",
+  "license": "MIT",
+  "mapped_events": 8078,
+  "older_bucket_headers": 14,
+  "opaque_events": 0,
+  "paired_dependencies": 1176,
+  "paired_parentage": 553,
+  "recorded_kind_changes": 5,
+  "resolved_plan_entry_aliases": 161,
+  "shapes": {
+    "event": 776,
+    "header": 18
+  },
+  "story_headers": 590,
+  "unbound_payload_hash": null
+}
