@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 1099
 title: "[Core Recovery] Execute managed verification under evidence-only custody"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/1099"
 parent: 487
 children: []
 blocking: [57, 1100]
 blocked-by: [1098]
 created: "2026-12-09T12:13:33Z"
-updated: "2026-12-09T14:19:10Z"
+updated: "2026-12-09T14:25:48Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-recovery-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-execution.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-recovery-execution.md", "plan/2026-12-08-recovery-execution-jit.json", "plan/reviews/2026-12-08-recovery-execution-jit.md"], "attachments": []}
 expansions: []
 trips: []
 ---
