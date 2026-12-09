@@ -18,6 +18,39 @@ from aitm_core.models.attempts import (
 from aitm_core.models.events import DIGEST
 from aitm_core.models.lifecycle import RepositoryPath
 
+DELIVERABLE_ACTION = "core.deliverable.validate"
+MANAGED_EXECUTOR = "core.managed-verification/v1"
+
+
+class DeliverableArtifact(AttemptFact):
+    path: RepositoryPath
+    raw_digest: DIGEST
+
+
+class DeliverableCapturePin(DeliverableArtifact):
+    deliverable_id: Text
+    plan_digest: DIGEST
+
+    @property
+    def artifact(self) -> DeliverableArtifact:
+        return DeliverableArtifact(path=self.path, raw_digest=self.raw_digest)
+
+
+class DeliverableVerificationSubject(AttemptFact):
+    story: Positive
+    attempt: Text
+    binding: Text
+    generation: Positive
+    source: SourceSnapshot
+    pin: DeliverableCapturePin
+    check_id: Text
+    command: Text
+
+    def slot(self, store: str, ref: str, policy: str) -> str:
+        return sha256(
+            rfc8785.dumps([store, ref, policy, self.model_dump(mode="json")])
+        ).hexdigest()
+
 
 class CapturedInput(AttemptFact):
     path: RepositoryPath
@@ -35,16 +68,30 @@ class CaptureManifest(AttemptFact):
     attempt: Text
     binding: Text
     generation: Positive
-    branch: Text
+    branch: Text | None
     source: SourceSnapshot
     policy: SourceSnapshot
     policy_digest: DIGEST
     declarations: tuple[Text, ...]
     output_roots: tuple[RepositoryPath, ...]
     entries: tuple[CapturedInput, ...]
+    deliverable: DeliverableArtifact | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def unique_ordered_inputs(self) -> Self:
+        if (self.branch is None) == (self.deliverable is None):
+            raise ValueError(
+                "Capture requires a branch or an exact deliverable artifact."
+            )
+        if self.deliverable is not None and not any(
+            row.path == self.deliverable.path
+            and row.digest == self.deliverable.raw_digest
+            and row.origin == "extra"
+            for row in self.entries
+        ):
+            raise ValueError("The manifest lacks the exact captured deliverable.")
         paths = tuple(entry.path for entry in self.entries)
         if paths != tuple(sorted(set(paths))):
             raise ValueError("Captured paths must be unique and sorted.")

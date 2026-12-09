@@ -412,6 +412,17 @@ class DocumentReviewCompleted(DocumentReviewFact):
     manifest_path: RepositoryPath
 
 
+class DeliverableCheckEffective(AttemptObservation):
+    binding: Text
+    execution_id: Digest
+    slot_digest: Digest
+    ordinal: Positive
+    admission_commit: ObjectId
+    capture_manifest: Digest
+    receipt_proof: Annotated[str, Field(pattern=r"^verification-receipt:[0-9a-f]{64}$")]
+    policy_digest: Digest
+
+
 class DeliverableValidated(AttemptObservation):
     deliverable_id: Text
     deliverable_digest: Digest
