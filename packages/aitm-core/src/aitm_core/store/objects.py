@@ -509,7 +509,12 @@ class Repository:
         return Snapshot(self.identity, revision, tree)
 
     def create_commit(
-        self, base: Snapshot, writes: Blobs, operation_id: str
+        self,
+        base: Snapshot,
+        writes: Blobs,
+        operation_id: str,
+        *,
+        fixed_author_time: int | None = None,
     ) -> Snapshot:
         with TemporaryDirectory(prefix="aitm-planning-index-") as temp:
             index = Path(temp) / "index"
@@ -544,9 +549,19 @@ class Repository:
         ):
             raise ValueError("staged Git tree differs from the approved writes")
 
-        commit = self.write_commit_with_parent(
-            tree, self._oid(base.revision), f"AITM operation {operation_id}"
-        )
+        parent = self._oid(base.revision)
+        subject = f"AITM operation {operation_id}"
+        if fixed_author_time is None:
+            commit = self.write_commit_with_parent(tree, parent, subject)
+        else:
+            identity = f"AITM <migration@aitm.invalid> {fixed_author_time} +0000"
+            content = (
+                f"tree {tree}\nparent {parent}\nauthor {identity}\n"
+                f"committer {identity}\n\n{subject}\n"
+            ).encode("utf-8")
+            commit = self._git(
+                "hash-object", "-t", "commit", "-w", "--stdin", data=content
+            )
         return Snapshot(self.identity, self._oid(commit.strip().decode("ascii")), tree)
 
     def compare_and_swap(self, new: str, expected: str) -> bool:
