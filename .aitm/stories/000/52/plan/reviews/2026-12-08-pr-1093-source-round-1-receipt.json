@@ -1,0 +1,14 @@
+{
+  "sessionId": "01a259c7-16f7-7550-9c2d-5855323bad27",
+  "requestId": "e6eb8162-5409-4d9c-bba9-ea320397ec9f",
+  "stopReason": "end_turn",
+  "num_turns": 3,
+  "usage": {
+    "input_tokens": 67789,
+    "cache_read_input_tokens": 55936,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 15670,
+    "reasoning_tokens": 14380,
+    "total_tokens": 139395
+  }
+}
