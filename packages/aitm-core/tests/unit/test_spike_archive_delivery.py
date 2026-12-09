@@ -89,8 +89,18 @@ def ref_row(commit=PIN.commit, symbolic=""):
 @pytest.fixture
 def archive_repo():
     repo = Mock(ref=PLANNING)
-    repo._git.return_value = ref_row()
-    repo._run.return_value = SimpleNamespace(returncode=1)
+    repo.enumerated_refs = Mock(return_value=ref_row())
+    repo.symbolic_ref = Mock(return_value=1)
+
+    def run(operation, *_args):
+        if operation == "for-each-ref":
+            return SimpleNamespace(
+                returncode=0, stdout=repo.enumerated_refs(), stderr=b""
+            )
+        assert operation == "symbolic-ref"
+        return SimpleNamespace(returncode=repo.symbolic_ref(), stderr=b"")
+
+    repo._run.side_effect = run
     repo._oid.side_effect = lambda oid: oid if len(oid) == 40 else invalid_oid()
     repo.is_commit.return_value = True
     repo.read_commit_object.return_value = f"tree {PIN.tree}\n\nArchive".encode()
@@ -121,7 +131,7 @@ def test_archive_observes_exact_declared_regular_blob(archive_repo):
         f"archive-tree:{PIN.tree}",
         f"archive-blob-sha256:{DIGEST}",
     )
-    assert archive_repo._git.call_count == 2
+    assert archive_repo.enumerated_refs.call_count == 2
     archive_repo.has_regular_blob.assert_called_once_with(PIN.tree, SOURCE.path)
 
 
@@ -170,14 +180,16 @@ def test_archive_requires_positive_anchored_local_authority(
         case "remote":
             remote = "hosted"
         case "missing":
-            archive_repo._git.return_value = b""
+            archive_repo.enumerated_refs.return_value = b""
         case "dangling-symref":
-            archive_repo._git.return_value = b""
-            archive_repo._run.return_value = SimpleNamespace(returncode=0)
+            archive_repo.enumerated_refs.return_value = b""
+            archive_repo.symbolic_ref.return_value = 0
         case "symbolic":
-            archive_repo._git.return_value = ref_row(symbolic="refs/heads/other")
+            archive_repo.enumerated_refs.return_value = ref_row(
+                symbolic="refs/heads/other"
+            )
         case "ambiguous":
-            archive_repo._git.return_value = ref_row() * 2
+            archive_repo.enumerated_refs.return_value = ref_row() * 2
         case "noncommit":
             archive_repo.is_commit.return_value = False
         case "missing-object":
@@ -191,11 +203,14 @@ def test_archive_requires_positive_anchored_local_authority(
                 paths, CONTENT + b"x"
             )
         case "moved":
-            archive_repo._git.side_effect = (ref_row(), ref_row(OTHER.commit))
+            archive_repo.enumerated_refs.side_effect = (
+                ref_row(),
+                ref_row(OTHER.commit),
+            )
         case "removed":
-            archive_repo._git.side_effect = (ref_row(), b"")
+            archive_repo.enumerated_refs.side_effect = (ref_row(), b"")
         case "same-oid-symref":
-            archive_repo._git.side_effect = (
+            archive_repo.enumerated_refs.side_effect = (
                 ref_row(),
                 ref_row(symbolic="refs/heads/other"),
             )
@@ -393,9 +408,9 @@ def test_archive_ref_move_at_authorization_prevents_retention(
     def change():
         match issue:
             case "archive":
-                view.repo._git.return_value = ref_row(OTHER.commit)
+                view.repo.enumerated_refs.return_value = ref_row(OTHER.commit)
             case "archive-disappeared":
-                view.repo._git.return_value = b""
+                view.repo.enumerated_refs.return_value = b""
             case "review-entry":
                 view.evidence.deliverable_review_entry.envelope.id = "new-entry"
             case "validation":
@@ -496,7 +511,7 @@ def test_archive_conflict_reloads_current_authority(view, monkeypatch):
     }
 
     def planning_race(*_args, **_kwargs):
-        view.repo._git.return_value = ref_row(OTHER.commit)
+        view.repo.enumerated_refs.return_value = ref_row(OTHER.commit)
         return OperationResult(
             CommandResult(operation_id="conflict", local=LocalOutcome.CONFLICT),
             SNAPSHOT,

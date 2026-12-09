@@ -50,7 +50,9 @@ from aitm_core.reviews.source import capsule_path
 from aitm_core.rules.trips import _append
 from aitm_core.services import mutate
 from aitm_core.store.backend import OperationResult
+from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError
+from aitm_core.store.remote import read_enumerated_direct_ref
 from aitm_core.store.workspace import AuthorityUnavailable, BindingConflict
 from aitm_core.store.workspace_filesystem import NotRegularFile
 
@@ -397,36 +399,21 @@ class ArchiveBasis:
 
 
 def _archive_ref(repo, ref: str, *, previously_seen: bool = False) -> str:
-    observed = repo._git(
-        "for-each-ref", "--format=%(refname)%00%(objectname)%00%(symref)", "--", ref
-    )
-    exact = [
-        row for row in observed.splitlines() if row.partition(b"\0")[0] == ref.encode()
-    ]
-    if not exact:
-        symbolic = repo._run("symbolic-ref", "-q", ref)
-        if symbolic.returncode == 0:
-            raise ArchiveFailure(
-                LocalOutcome.REFUSED, "The declared archive ref is symbolic."
-            )
-        if previously_seen and symbolic.returncode == 1:
-            raise ArchiveFailure(
-                LocalOutcome.REFUSED,
-                "The literal archive ref moved during observation.",
-            )
-        raise ArchiveFailure(
-            LocalOutcome.UNAVAILABLE, "The declared archive ref is unavailable."
-        )
-    if len(exact) != 1 or len(fields := exact[0].split(b"\0")) != 3:
-        raise ArchiveFailure(
-            LocalOutcome.UNAVAILABLE, "The literal archive ref cannot be read."
-        )
-    _, oid, symbolic = fields
-    if symbolic:
+    try:
+        observed = read_enumerated_direct_ref(repo, ref)
+    except ValidationRejected as error:
         raise ArchiveFailure(
             LocalOutcome.REFUSED, "The declared archive ref is symbolic."
+        ) from error
+    if observed is not None:
+        return observed
+    if previously_seen:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, "The literal archive ref moved during observation."
         )
-    return repo._oid(oid.decode("ascii"))
+    raise ArchiveFailure(
+        LocalOutcome.UNAVAILABLE, "The declared archive ref is unavailable."
+    )
 
 
 def _archive_refs(snapshot: SourceSnapshot, digest: str) -> tuple[str, ...]:

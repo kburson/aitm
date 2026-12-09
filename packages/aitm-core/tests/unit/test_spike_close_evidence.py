@@ -147,9 +147,9 @@ def test_spike_close_uses_review_and_archive_not_code_proof(
                 proof.content
             )
         case "same-bytes-moved":
-            view.repo._git.return_value = ref_row("c" * 40)
+            view.repo.enumerated_refs.return_value = ref_row("c" * 40)
         case "missing-ref":
-            view.repo._git.return_value = b""
+            view.repo.enumerated_refs.return_value = b""
         case "missing-managed-receipt":
             record.resolve_effective_deliverable_review_in_view.side_effect = (
                 ReviewUnavailable("A declared check has no current effective proof.")
@@ -199,7 +199,7 @@ def test_spike_close_fences_drift_at_authorization(
     monkeypatch.setattr(signoff, "read_stable_workspace", authored)
     match case:
         case "moved-ref":
-            fixture.view.repo._git.return_value = ref_row("c" * 40)
+            fixture.view.repo.enumerated_refs.return_value = ref_row("c" * 40)
         case "changed-workspace-bytes" | "missing-managed-custody":
             record.resolve_effective_deliverable_review_in_view.side_effect = (
                 ReviewUnavailable(case)
@@ -341,13 +341,13 @@ def test_spike_terminal_replay_checks_historical_archive_receipt(historical, cas
             fixture.retained[SOURCE.path] = None
         case "bad-validation":
             fixture.retained[validation_path] = b"corrupt"
-    view.repo._git.reset_mock()
+    view.repo._run.reset_mock()
     if case == "exact":
         assert signoff._historical_archive(view, receipt, sequence) == DIGEST
     else:
         with pytest.raises(signoff.SignoffRefused):
             signoff._historical_archive(view, receipt, sequence)
-    view.repo._git.assert_not_called()
+    view.repo._run.assert_not_called()
 
 
 @pytest.mark.parametrize("terminal", [False, True])
