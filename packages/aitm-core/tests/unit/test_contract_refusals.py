@@ -141,14 +141,16 @@ def test_bind_refuses_comparable_session_claim_without_implementation(monkeypatc
     assert "require implementation" in result.evidence[0]
 
 
-def test_bind_reports_missing_authority_lookup_without_opening_a_workspace(monkeypatch):
+def test_evidence_bind_requires_authority_selector_before_opening_workspace(
+    monkeypatch,
+):
     monkeypatch.setattr(bind, "Repository", lambda *_: object())
     monkeypatch.setattr(bind, "_active_installation", lambda _: (object(), None))
-    result = bind.handle(
-        ("bind",), ("42", "--session", "operator", "--evidence", "--authority", "grant")
-    )
+    result = bind.handle(("bind",), ("42", "--session", "operator", "--evidence"))
     assert result.local == LocalOutcome.UNAVAILABLE
-    assert result.evidence == ("Evidence authority lookup is unavailable.",)
+    assert result.evidence == (
+        "Evidence binding requires existing recovery authority.",
+    )
 
 
 def test_expand_reports_unavailable_when_installation_cannot_be_opened(monkeypatch):

@@ -7,7 +7,7 @@ from json import dumps
 from pathlib import Path
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
 from aitm_core.events import core_reducers, fold
 from aitm_core.models.attempts import (
@@ -59,6 +59,8 @@ from aitm_core.store.workspace import BindingConflict, Workspace
 
 
 class LocalImage(OperationFact):
+    model_config = ConfigDict(val_json_bytes="base64")
+
     prior: bytes | None
     candidate: bytes
     prior_digest: str | None
@@ -86,6 +88,7 @@ class EvidenceClaim(OperationFact):
         if (
             self.binding.purpose != BindingPurpose.EVIDENCE
             or self.operation.intent.kind != CONSUME
+            or self.operation.change.writes
             or self.receipt.candidate != _receipt_bytes(self.binding)
             or self.observation.candidate != _observation_bytes(self.binding)
         ):
@@ -93,7 +96,15 @@ class EvidenceClaim(OperationFact):
         return self
 
     def bytes(self):
-        return self.model_dump_json().encode() + b"\n"
+        wire = self.model_dump(mode="json")
+        # As with the C16 implementation claim, records and intent are JSON text.
+        operation = wire["operation"]
+        operation["intent"]["payload"] = self.operation.intent.payload.decode()
+        for event, append in zip(
+            operation["change"]["events"], self.operation.change.events, strict=True
+        ):
+            event["records"] = tuple(record.decode() for record in append.records)
+        return (dumps(wire, separators=(",", ":")) + "\n").encode()
 
 
 @dataclass(frozen=True, slots=True)
@@ -267,10 +278,17 @@ def _paths(workspace, binding):
     ).name, f".aitm/.state/{binding.scope.story}.json"
 
 
+def _local_bytes(workspace, root, path):
+    try:
+        return workspace.filesystem.read_stable(root, path)[0]
+    except FileNotFoundError:
+        return None
+
+
 def _original_local_images(workspace, binding, opened):
     receipt_path, observation_path = _paths(workspace, binding)
     prior = workspace._read_binding_bytes(receipt_path)
-    preview = workspace.filesystem.read(Path(binding.worktree), observation_path)
+    preview = _local_bytes(workspace, Path(binding.worktree), observation_path)
     origin = opened.authority.origin
     original = opened.checkpoint
     if prior is None:
@@ -335,7 +353,7 @@ def _original_local_images(workspace, binding, opened):
     )
 
 
-def _framed_claim(workspace, path, raw):
+def _framed_claim(path, raw):
     try:
         claim = EvidenceClaim.model_validate_json(raw)
     except ValueError as error:
@@ -354,7 +372,7 @@ def _images_current(workspace, claim, *, complete=False, stage=False):
         (claim.receipt, workspace.state, receipt_path),
         (claim.observation, Path(binding.worktree), observation_path),
     ):
-        raw = workspace.filesystem.read(root, path)
+        raw = _local_bytes(workspace, root, path)
         permissible = (
             (image.candidate,)
             if complete
@@ -371,7 +389,7 @@ def _install(workspace, claim):
         (claim.observation, Path(claim.binding.worktree), observation_path, 0o644),
         (claim.receipt, workspace.state, receipt_path, 0o600),
     ):
-        if workspace.filesystem.read(root, path) != image.candidate:
+        if _local_bytes(workspace, root, path) != image.candidate:
             workspace.filesystem.materialize(
                 root, path, image.candidate, mode, observed=image.prior
             )
@@ -639,7 +657,7 @@ def bind_evidence(installation, *, story: int, identity: str, session: str):
             stage_name = pending.as_posix()
             raw = workspace._read_binding_bytes(stage_name)
             if raw is not None:
-                claim = _framed_claim(workspace, stage_name, raw)
+                claim = _framed_claim(stage_name, raw)
                 if (
                     claim.binding.recovery_authority,
                     claim.binding.scope,
@@ -664,7 +682,7 @@ def bind_evidence(installation, *, story: int, identity: str, session: str):
             done = pending.with_name(f"{candidate}.json").as_posix()
             complete = workspace._read_binding_bytes(done)
             if complete is not None:
-                claim = _framed_claim(workspace, done, complete)
+                claim = _framed_claim(done, complete)
                 basis = _consumed(workspace, view, opened, claim.binding)
                 if basis.operation != claim.operation:
                     raise RecoveryHold("recovery-local-operation-mismatch")

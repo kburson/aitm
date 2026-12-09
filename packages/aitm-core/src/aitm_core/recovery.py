@@ -469,7 +469,13 @@ def _publish_pending(installation, story, identity, ports=None):
     raw = repo.read_blobs(current.tree, (journal,))[journal]
     _authenticate_operation(request, record, before, after, raw)
     if pub.publish(identity).status != PublicationStatus.PUBLISHED:
-        raise RecoveryHold("recovery-publication-pending")
+        return CommandResult(
+            operation_id=identity,
+            local=LocalOutcome.COMPLETED,
+            publication=PublicationOutcome.PENDING,
+            evidence=("recovery-publication-pending",),
+        )
+    return None
 
 
 def reopen_evidence(
@@ -500,9 +506,11 @@ def reopen_evidence(
                         ):
                             # A just-committed shared operation may require recovery before a current view exists.
                             if not _planning_current(installation, checked, snapshot):
-                                _publish_pending(
+                                pending = _publish_pending(
                                     installation, story, event.operation_id, ports
                                 )
+                                if pending is not None:
+                                    return pending
                             break
             view = _view(installation, story, ports)
             active = current_attempt(view.state)
