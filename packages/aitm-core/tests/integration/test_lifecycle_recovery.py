@@ -736,6 +736,15 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
         walk.story,
         {"signoff": original.closure.operation_id},
         snapshot=original_snapshot,
+        observations={
+            "disposition": original.receipt.disposition,
+            "generation": original.receipt.generation,
+            "close_event": original.closure.id,
+            "close_receipt_digest": original.receipt_digest,
+            "source": original.pin.work.model_dump(mode="json"),
+            "clock_event": original.clock.id,
+            "clock_mode": original.clock.data["to"],
+        },
     )
 
     refs = walk.refs(author.branch)
@@ -856,6 +865,17 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
             "reconcile": activation["operation_id"],
         },
         snapshot=activated,
+        observations={
+            "generation": holder.generation,
+            "verification_event": verified["id"],
+            "review_recorded_event": recorded["id"],
+            "review_activation_event": activation["id"],
+            "reviewed_source": activation["data"]["source"],
+            "clock_event": stop["id"],
+            "clock_mode": stop["data"]["to"],
+            "clock_cause_event": stop["data"]["cause_event_id"],
+            "earlier_generation_fenced": author.generation,
+        },
     )
 
     _deliver(walk, original, holder, review_id, work)
@@ -868,6 +888,14 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
         walk.story,
         {"deliver": delivery["operation_id"]},
         snapshot=delivered,
+        observations={
+            "delivery_event": delivery["id"],
+            "generation": delivery["data"]["generation"],
+            "source": delivery["data"]["source"],
+            "target": delivery["data"]["target"],
+            "result_ref": delivery["data"]["result_ref"],
+            "receipt_digest": delivery["data"]["receipt_digest"],
+        },
     )
 
     signoff_args = walk.signoff("recovery-delivered", holder)
@@ -923,7 +951,8 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
     assert len(set(run_directory.iterdir()) - original_runs) == 1
     clocks = _clocks(raw)
     assert clocks[:-3] == _clocks(old_raw)
-    assert [loads(row)["data"]["to"] for row in clocks[-3:]] == [
+    recovery_clock_modes = [loads(row)["data"]["to"] for row in clocks[-3:]]
+    assert recovery_clock_modes == [
         "active",
         "review-stopped",
         "terminal-closed",
@@ -939,6 +968,18 @@ def _qualify_rerun(scratch, monkeypatch, policy_inputs):
         walk.story,
         {"signoff": signed.operation_id, "replay": replay.operation_id},
         snapshot=final,
+        observations={
+            "disposition": closed.receipt.disposition,
+            "generation": closed.receipt.generation,
+            "close_event": closed.closure.id,
+            "retained_close_event": history.original.closure.id,
+            "delivery_digest": closed.receipt.delivery_digest,
+            "delivery_event": delivery["id"],
+            "source": closed.delivery.result.model_dump(mode="json"),
+            "clock_modes": recovery_clock_modes,
+            "replay_outcome": replay.local.value,
+            "replay_preserved_planning_and_code": True,
+        },
     )
     return (
         original_close,
