@@ -1,0 +1,9 @@
+FAIL
+
+1. **Testable contract.** The authorizer's caller-visible result for a pinned close that goes stale is specified only as a "conflict/unavailable" hold. The read API separately defines unavailable, refused, and concurrency conflict. A retry test can accept either class, and the next leaf cannot rely on one result. Name one pin-drift hold, and state that the journal, usage, and clock stay unchanged for that hold.
+
+2. **Narrow authority.** `machine/guards.py` is an owned file, and the new edge reuses `core.story.reopen` with `core.recovery.terminal-checkpoint-current` v1. The plan registers that slot and says this leaf emits no reopen, but it never says what the guard evaluator returns. The tests block Promote, ordinary reopen, and an unauthenticated recovery caller. They do not require this guard to deny, so a registered pass would make Done → Review executable inside this leaf. Bind the evaluator to fail closed here, and add that test.
+
+3. **Acceptance scope.** The governing scope requires an exact independent JIT, native qualification, authenticated hosted CI, trusted verification, exact independent source acceptance, and closeout with the verified linked PR, a signed retrospective, and Agent Cost. The plan's verification block binds units, the frozen `probe.py` witness, the 87 Core floors, and Ruff. Hosted CI and trusted verification are only "anchored to the same exact tree." Source acceptance appears only as an hour estimate ("source-review engagement"), and the PR, retrospective, and Agent Cost are absent. Those gates are not yet a blocking done-definition for this leaf.
+
+The wire rule for historical receipts, the ban on backfilling old closes, the ban on a caller-supplied checkpoint, and preservation of the ordinary Review candidate guard are precise enough to implement.
