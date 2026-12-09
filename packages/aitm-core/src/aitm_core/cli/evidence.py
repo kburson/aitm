@@ -99,6 +99,9 @@ def handle(
             )
             return signoff(authority, retro).command
         result = reconcile_evidence(authority)
+        recovery = getattr(result, "recovery_command", None)
+        if recovery is not None:
+            return recovery
         if result.activation is not None and (
             result.activation.command.local != LocalOutcome.COMPLETED
             or result.activation.command.publication == PublicationOutcome.PENDING

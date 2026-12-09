@@ -563,7 +563,16 @@ def _original_checkpoint(installation, snapshot, raw, close, subject, policy):
     )
 
 
-def _original_custody(installation, snapshot, raw, prefix, subject, policy):
+def _original_custody(
+    installation,
+    snapshot,
+    raw,
+    prefix,
+    subject,
+    policy,
+    *,
+    expected_mode: Literal["rerun", "restore-stopped"] = "rerun",
+):
     from types import SimpleNamespace
 
     from aitm_core.machine.obligations import HOSTED_DELIVERY
@@ -607,10 +616,11 @@ def _original_custody(installation, snapshot, raw, prefix, subject, policy):
         != (subject.generation, subject.binding, subject.binding)
         or (started.source, started.session, started.attempt)
         != (authority.source, authority.origin.session, authority.attempt)
-        or not started.needs_verification
+        or expected_mode not in ("rerun", "restore-stopped")
+        or started.needs_verification != (expected_mode == "rerun")
         or started.consumption is None
         or (started.consumption.mode, started.consumption.reopen_event)
-        != ("rerun", reopened.id)
+        != (expected_mode, reopened.id)
     ):
         raise ValueError("The historical recovery scope differs.")
 

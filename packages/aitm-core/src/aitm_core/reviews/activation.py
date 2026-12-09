@@ -578,6 +578,11 @@ def record_source_review(
 ) -> OperationResult:
     """Validate C73 against both #608 producers and retain the verdict without stopping time."""
     with authority.workspace.lock():
+        binding = authority.require()
+        if binding.purpose == BindingPurpose.EVIDENCE:
+            from aitm_core.reviews.recovery import record_recovery_review
+
+            return record_recovery_review(authority, binding, evidence)
         return _record_source_review(authority, evidence)
 
 

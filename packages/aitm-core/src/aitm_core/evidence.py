@@ -27,8 +27,8 @@ from aitm_core.machine.completion_guards import (
 )
 from aitm_core.machine.guards import GuardDecision
 from aitm_core.machine.obligations import HOSTED_DELIVERY
-from aitm_core.models.attempts import ExecutionCandidate
-from aitm_core.models.common import LocalOutcome, PublicationOutcome
+from aitm_core.models.attempts import BindingPurpose, ExecutionCandidate
+from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.evidence import DeliveryVerified, LocalDeliveryPhaseUse
 from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.models.source_review import CodeReviewSource, SourceReviewRecord
@@ -620,10 +620,17 @@ class EvidenceResult:
     evidence: CloseEvidence
     activation: OperationResult | None = None
     spike: bool = False
+    recovery_command: CommandResult | None = None
 
 
 def reconcile_evidence(authority: ReviewAuthority) -> EvidenceResult:
     """Rebuild retained evidence and allow C38 to activate a qualifying early verdict once."""
+    binding = authority.require() if isinstance(authority, ReviewAuthority) else None
+    if binding is not None and binding.purpose == BindingPurpose.EVIDENCE:
+        from aitm_core.reviews.recovery import reconcile_recovery_review
+
+        result = reconcile_recovery_review(authority, binding)
+        return EvidenceResult(CloseEvidence(), recovery_command=result.command)
     view = _load(authority)
     if view.life.kind == "spike":
         return _reconcile_spike_evidence(authority)

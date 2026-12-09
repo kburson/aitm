@@ -47,6 +47,7 @@ from aitm_core.models.evidence import (
     RecoveryVerificationEffective,
     ReviewActivated,
     ReviewInvalidated,
+    ReviewReconstructed,
     ReviewRecorded,
     SessionEnded,
     SessionStarted,
@@ -85,6 +86,7 @@ _SCHEMAS = {
     "core.pivot.recorded": PivotRecorded,
     "core.test.receipt": TestReceipt,
     "core.review.recorded": ReviewRecorded,
+    "core.review.reconstructed": ReviewReconstructed,
     "core.review.activated": ReviewActivated,
     "core.review.invalidated": ReviewInvalidated,
     "core.doc-review.opened": DocumentReviewOpened,
@@ -198,6 +200,25 @@ def _boundary_event(event: EventEnvelope) -> EventEnvelope:
 def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
     rows = tuple(batch)
     validate_boundary_batch(_boundary_event(event) for event in rows)
+    recovery = tuple(row for row in rows if row.type == "core.review.reconstructed")
+    if recovery and rows != recovery[:1]:
+        raise EvidenceIntegrityError(
+            "Recovery reconstruction requires one standalone fact."
+        )
+    fresh_recovery = tuple(
+        row
+        for row in rows
+        if row.type == "core.review.activated"
+        and row.data.get("recovery_admission") is not None
+    )
+    if fresh_recovery and (
+        len(fresh_recovery) != 1
+        or tuple(row.type for row in rows)
+        != ("core.review.activated", "core.attempt.clock.changed")
+    ):
+        raise EvidenceIntegrityError(
+            "Recovery activation requires one causal clock stop."
+        )
     typed_review = tuple(
         event
         for event in rows
@@ -978,6 +999,76 @@ def _check_expansion_custody(
         )
 
 
+def _check_recovery_review(state, evidence, fact, event):
+    restored = isinstance(fact, ReviewReconstructed)
+    custody = fact.custody if restored else fact.recovery_admission
+    attempts = state.domains.get("attempts")
+    active = (
+        attempts.attempts.get(fact.attempt)
+        if isinstance(attempts, AttemptState)
+        else None
+    )
+    if (
+        active is None
+        or attempts.current_attempt != fact.attempt
+        or active.closed
+        or active.generation != fact.generation
+        or active.binding != custody.binding
+        or not active.recovery_bound
+        or active.recovery is None
+        or active.recovery.origin is None
+        or active.recovery.authority_id != custody.authority_id
+        or active.recovery.origin.session != event.actor.session
+        or active.clock_mode != ("terminal-closed" if restored else "active")
+        or active.recovery.origin.closure_event != custody.close_event
+    ):
+        raise EvidenceIntegrityError(
+            "Review proof lacks its exact current recovery custody."
+        )
+    holders = [
+        row
+        for row in evidence.facts.get("core.session.started", ())
+        if row.envelope.id == custody.holder_event
+        and isinstance(row.payload, EvidenceSessionStarted)
+        and row.payload.authority_id == custody.authority_id
+        and row.payload.binding == custody.binding
+        and row.payload.consumption is not None
+        and row.payload.consumption.reopen_event == custody.reopen_event
+        and row.payload.consumption.mode == ("restore-stopped" if restored else "rerun")
+    ]
+    prior = evidence.reviews.get(fact.review_id)
+    if (
+        len(holders) != 1
+        or prior is None
+        or prior.verdict != "pass"
+        or prior.capsule_digest != custody.capsule_digest
+        or prior.generation
+        != (fact.original_generation if restored else fact.generation)
+        or not any(
+            row.envelope.id == custody.recorded_event and row.payload == prior
+            for row in evidence.facts.get("core.review.recorded", ())
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Review proof lacks its exact holder and passing capsule."
+        )
+    if restored and (
+        fact.original_generation != active.recovery.ended_generation
+        or not {
+            fact.original_activation,
+            fact.original_stop,
+            custody.verification_event,
+        }.issubset(holders[0].payload.consumption.proof_refs)
+        or any(
+            row.payload.generation == fact.generation
+            for row in evidence.facts.get(event.type, ())
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Review reconstruction differs from original stopped evidence."
+        )
+
+
 def fold_evidence(state: StoryState, event: EventEnvelope) -> StoryState:
     """Fold one C56-owned fact into the evidence projection."""
     current = state.domains.get("evidence", EvidenceState(event.story))
@@ -989,6 +1080,12 @@ def fold_evidence(state: StoryState, event: EventEnvelope) -> StoryState:
     fact = _decode(event)
     if isinstance(fact, ExpansionCustody):
         _check_expansion_custody(state, current, fact)
+    if isinstance(fact, ReviewReconstructed) or (
+        isinstance(fact, ReviewActivated)
+        and fact.recovery_admission is not None
+        and not isinstance(fact, ReviewInvalidated)
+    ):
+        _check_recovery_review(state, current, fact, event)
     if (
         isinstance(fact, (ReviewRecorded, ReviewActivated))
         and fact.deliverable is not None
