@@ -10,6 +10,7 @@ Add a story or folder here when its first review is recorded.
 | [#1](stories/000/1/story.md) | [design](stories/000/1/design/reviews/) · [plan](stories/000/1/plan/reviews/) |
 | [#2](stories/000/2/story.md) | [design](stories/000/2/design/reviews/) · [plan](stories/000/2/plan/reviews/) |
 | [#53](stories/000/53/story.md) | [plan](stories/000/53/plan/reviews/) |
+| [#54](stories/000/54/story.md) | [plan](stories/000/54/plan/reviews/) |
 | [#78](stories/000/78/story.md) | [plan](stories/000/78/plan/reviews/) |
 | [#83](stories/000/83/story.md) | [design](stories/000/83/design/reviews/) · [plan](stories/000/83/plan/reviews/) |
 | [#100](stories/001/100/story.md) | [design](stories/001/100/design/reviews/) · [plan](stories/001/100/plan/reviews/) |
