@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 1097
 title: "[Core Recovery] Pin ordinary unverified closure source and configure evidence reopen"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1097"
 parent: 487
 children: []
 blocking: [57, 1098]
 blocked-by: [1091]
 created: "2026-12-09T12:12:35Z"
-updated: "2026-12-09T12:56:53Z"
+updated: "2026-12-09T12:59:23Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.9, "size": "S"}
 priority: "P1"
