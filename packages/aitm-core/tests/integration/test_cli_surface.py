@@ -41,16 +41,17 @@ from tests.integration.test_local_pickup import EXECUTABLE, completed
 from tests.integration.test_provisional_plan import accept_provisional_plan
 
 
-def _expect(options, exit_status, outcome, message):
-    return {
+def _expect(name, options, exit_status, outcome, message):
+    return name, {
         "options": options,
         "invalid": {"exit": exit_status, "local": outcome, "evidence": message},
     }
 
 
 # Independently transcribed C67 route expectations.
-REQUIRED_ROUTES = {
-    "init": _expect(
+REQUIRED_ROUTES = (
+    _expect(
+        "init",
         (
             "--planning-branch",
             "--local",
@@ -62,337 +63,392 @@ REQUIRED_ROUTES = {
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "doctor": _expect(
+    _expect(
+        "doctor",
         (),
         5,
         "unavailable",
         "Run aitm doctor from the desired repository worktree.",
     ),
-    "planning validate": _expect(
+    _expect(
+        "planning validate",
         (),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "planning repair": _expect(
+    _expect(
+        "planning repair",
         (),
         3,
         "integrity-error",
         "the following arguments are required: --expected-tip",
     ),
-    "index rebuild": _expect(
+    _expect(
+        "index rebuild",
         (),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "show": _expect(
+    _expect(
+        "show",
         ("--refresh",),
         3,
         "integrity-error",
         "the following arguments are required: story",
     ),
-    "list": _expect(
+    _expect(
+        "list",
         ("--refresh",),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "search": _expect(
+    _expect(
+        "search",
         ("--refresh",),
         3,
         "integrity-error",
         "the following arguments are required: terms",
     ),
-    "explain": _expect(
+    _expect(
+        "explain",
         ("--refresh",),
         3,
         "integrity-error",
         "the following arguments are required: story",
     ),
-    "idea add": _expect(
+    _expect(
+        "idea add",
         (),
         3,
         "integrity-error",
         "the following arguments are required: title",
     ),
-    "idea open": _expect(
+    _expect(
+        "idea open",
         (),
         3,
         "integrity-error",
         "the following arguments are required: handle, --session",
     ),
-    "idea list": _expect(
+    _expect(
+        "idea list",
         (),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "draft new": _expect(
+    _expect(
+        "draft new",
         (),
         3,
         "integrity-error",
         "the following arguments are required: title",
     ),
-    "draft list": _expect(
+    _expect(
+        "draft list",
         (),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "draft open": _expect(
+    _expect(
+        "draft open",
         (),
         3,
         "integrity-error",
         "the following arguments are required: handle, --session",
     ),
-    "draft discard": _expect(
+    _expect(
+        "draft discard",
         (),
         3,
         "integrity-error",
         "the following arguments are required: handle, --reason",
     ),
-    "graduate": _expect(
+    _expect(
+        "graduate",
         ("--kind", "--parent"),
         3,
         "integrity-error",
         "the following arguments are required: --draft",
     ),
-    "graduate resume": _expect(
+    _expect(
+        "graduate resume",
         (),
         3,
         "integrity-error",
         "the following arguments are required: operation",
     ),
-    "decompose": _expect(
+    _expect(
+        "decompose",
         ("--entry", "--expected-plan"),
         3,
         "integrity-error",
         "the following arguments are required: story, --expected-plan, --entry",
     ),
-    "describe": _expect(
+    _expect(
+        "describe",
         ("--title", "--as", "--want", "--so-that", "--scope-file"),
         3,
         "integrity-error",
         "the following arguments are required: story, --title, --as, --want, --so-that, --scope-file",
     ),
-    "link": _expect(
+    _expect(
+        "link",
         (),
         3,
         "integrity-error",
         "the following arguments are required: story",
     ),
-    "discuss": _expect(
+    _expect(
+        "discuss",
         (),
         3,
         "integrity-error",
         "the following arguments are required: story",
     ),
-    "bind": _expect(
+    _expect(
+        "bind",
         ("--implementation", "--deliverable", "--evidence", "--recover"),
         3,
         "integrity-error",
         "the following arguments are required: story, --session",
     ),
-    "unbind": _expect(
+    _expect(
+        "unbind",
         ("--entity",),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "sync": _expect(
+    _expect(
+        "sync",
         ("--entity", "--push", "--reconcile"),
         3,
         "integrity-error",
         "unrecognized arguments: --aitm-c67-unrecognized-fixture-option",
     ),
-    "actions retry": _expect(
+    _expect(
+        "actions retry",
         (),
         3,
         "integrity-error",
         "Provide the story, origin operation, owner, action ID, target version and owner version.",
     ),
-    "attempt reconcile": _expect(
+    _expect(
+        "attempt reconcile",
         (),
         1,
         "refused",
         "the following arguments are required: --story, --attempt, --attempt-generation, --binding, --generation, --session",
     ),
-    "estimate": _expect(
+    _expect(
+        "estimate",
         (),
         1,
         "refused",
         "the following arguments are required: --story, --phase, --hours, --size, --priority, --source, --rationale, --binding, --generation, --session",
     ),
-    "jit": _expect(
+    _expect(
+        "jit",
         (),
         1,
         "refused",
         "the following arguments are required: --story, --attempt, --attempt-generation, --baseline, --coverage, --binding, --generation, --session",
     ),
-    "split": _expect(
+    _expect(
+        "split",
         ("--reason", "--scope-file"),
         3,
         "integrity-error",
         "the following arguments are required: story, --binding, --generation, --session, --reason, --scope-file",
     ),
-    "promote": _expect(
+    _expect(
+        "promote",
         ("--to", "--target"),
         3,
         "integrity-error",
         "the following arguments are required: story, --binding, --generation, --session",
     ),
-    "demote": _expect(
+    _expect(
+        "demote",
         ("--to", "--reason", "--target"),
         3,
         "integrity-error",
         "the following arguments are required: story, --binding, --generation, --session",
     ),
-    "abandon": _expect(
+    _expect(
+        "abandon",
         (),
         3,
         "integrity-error",
         "the following arguments are required: story, --binding, --generation, --session, --reason",
     ),
-    "supersede": _expect(
+    _expect(
+        "supersede",
         ("--replacement",),
         3,
         "integrity-error",
         "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement",
     ),
-    "duplicate": _expect(
+    _expect(
+        "duplicate",
         ("--of", "--replacement"),
         3,
         "integrity-error",
         "the following arguments are required: story, --binding, --generation, --session, --reason, --replacement/--of",
     ),
-    "design accept": _expect(
+    _expect(
+        "design accept",
         ("--review",),
         3,
         "integrity-error",
         "the following arguments are required: --story, --doc, --binding, --generation, --session, --review",
     ),
-    "plan accept": _expect(
+    _expect(
+        "plan accept",
         ("--review",),
         3,
         "integrity-error",
         "the following arguments are required: --story, --doc, --binding, --generation, --session, --review",
     ),
-    "review open": _expect(
+    _expect(
+        "review open",
         (),
         3,
         "integrity-error",
         "the following arguments are required: --anchor, --story, --doc, --level",
     ),
-    "review turn": _expect(
+    _expect(
+        "review turn",
         ("--record", "--response"),
         3,
         "integrity-error",
         "the following arguments are required: --anchor, --record, --response",
     ),
-    "review complete": _expect(
+    _expect(
+        "review complete",
         (),
         3,
         "integrity-error",
         "the following arguments are required: --anchor, --record, --bundle, --identity-map",
     ),
-    "review import": _expect(
+    _expect(
+        "review import",
         ("--story", "--doc"),
         3,
         "integrity-error",
         "the following arguments are required: --story, --doc, --binding, --generation, --session, folder, --expected-base",
     ),
-    "test prepare": _expect(
+    _expect(
+        "test prepare",
         ("--offline",),
         1,
         "refused",
         "the following arguments are required: story, --binding, --generation, --session",
     ),
-    "test": _expect(
+    _expect(
+        "test",
         (),
         1,
         "refused",
         "the following arguments are required: story, --binding, --generation, --session",
     ),
-    "review pass": _expect(
+    _expect(
+        "review pass",
         ("--evidence",),
         1,
         "refused",
         "the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session",
     ),
-    "review changes": _expect(
+    _expect(
+        "review changes",
         ("--evidence",),
         1,
         "refused",
         "the following arguments are required: --story, --evidence, --identity-map, --binding, --generation, --session",
     ),
-    "deliverable add": _expect(
+    _expect(
+        "deliverable add",
         (),
         1,
         "refused",
         "the following arguments are required: --story, --binding, --generation, --session, --path",
     ),
-    "deliverable validate": _expect(
+    _expect(
+        "deliverable validate",
         (),
         1,
         "refused",
         "the following arguments are required: --story, --binding, --generation, --session",
     ),
-    "deliver": _expect(
+    _expect(
+        "deliver",
         (),
         1,
         "refused",
         "the following arguments are required: --story, --binding, --generation, --session",
     ),
-    "signoff": _expect(
+    _expect(
+        "signoff",
         ("--retro", "--confidence"),
         1,
         "refused",
         "the following arguments are required: --binding, --generation, --session, --retro, --confidence",
     ),
-    "evidence reconcile": _expect(
+    _expect(
+        "evidence reconcile",
         (),
         1,
         "refused",
         "the following arguments are required: --binding, --generation, --session",
     ),
-    "reopen": _expect(
+    _expect(
+        "reopen",
         ("--for", "--reason"),
         1,
         "refused",
         "the following arguments are required: story, --for, --reason, --session",
     ),
-    "expand": _expect(
+    _expect(
+        "expand",
         ("--kind", "--draft", "--reason"),
         1,
         "refused",
         "the following arguments are required: story, --kind, --draft, --reason, --binding, --generation, --session",
     ),
-    "trip decide": _expect(
+    _expect(
+        "trip decide",
         ("--decision", "--analysis", "--rationale", "--expansion"),
         1,
         "refused",
         "the following arguments are required: story, --decision, --analysis, --rationale, --binding, --generation, --session",
     ),
-    "pivot": _expect(
+    _expect(
+        "pivot",
         (),
         1,
         "refused",
         "the following arguments are required: story, --reason, --scope-change",
     ),
-    "migrate v0": _expect(
+    _expect(
+        "migrate v0",
         ("--dry-run", "--prepare", "--expected-tip", "--apply"),
         1,
         "refused",
         "Use migrate v0 --dry-run --tip COMMIT or --prepare/--apply --expected-tip COMMIT.",
     ),
-    "decompose reconcile": _expect(
+    _expect(
+        "decompose reconcile",
         (),
         3,
         "integrity-error",
         "the following arguments are required: story, --expected-plan, --expected-source",
     ),
-}
+)
 
 
 type WitnessKind = Literal[
@@ -1038,7 +1094,7 @@ def _surface_parser_actions(handle, route):
     return actions
 
 
-def _surface_command(executable, root, *argv, profile_imports=False):
+def _surface_command(executable, root, *argv, import_trace=None):
     environment = {
         name: value
         for name, value in os.environ.items()
@@ -1057,8 +1113,9 @@ def _surface_command(executable, root, *argv, profile_imports=False):
             "TYPER_USE_RICH": "0",
         }
     )
-    if profile_imports:
-        environment["PYTHONPROFILEIMPORTTIME"] = "1"
+    if import_trace is not None:
+        environment["PYTHONPATH"] = str(import_trace.parent)
+        environment["AITM_TEST_IMPORT_TRACE"] = str(import_trace)
     with TemporaryDirectory(prefix="cli-probe-", dir=root) as directory:
         result = subprocess.run(
             (str(executable), *argv),
@@ -1081,20 +1138,44 @@ def _surface_audit_help(executable, root, required, actual_adapters):
         if separator:
             groups.setdefault(prefix, set()).add(child)
 
+    observer = root / "observer"
+    observer.mkdir()
+    (observer / "sitecustomize.py").write_text(
+        "import atexit\n"
+        "import os\n"
+        "import sys\n"
+        "@atexit.register\n"
+        "def record_loaded_modules():\n"
+        "    with open(os.environ['AITM_TEST_IMPORT_TRACE'], 'w') as trace:\n"
+        "        trace.write('\\n'.join(sorted(sys.modules)))\n"
+    )
     mismatches = []
+    control = observer / "eager-adapter-control.txt"
+    control_adapter = "aitm_core.cli.lifecycle"
+    eager, files = _surface_command(
+        Path(sys.executable),
+        root,
+        "-c",
+        "from importlib import import_module; import_module('aitm_core.cli.lifecycle')",
+        import_trace=control,
+    )
+    if (
+        eager.returncode
+        or eager.stderr
+        or files
+        or not control.is_file()
+        or control_adapter not in control.read_text().splitlines()
+    ):
+        mismatches.append("Help import observer missed the dynamic adapter control")
+
     for argv in [(), *((prefix,) for prefix in sorted(groups))]:
-        help_result, files = _surface_command(
-            executable, root, *argv, "--help", profile_imports=True
-        )
         label = " ".join(argv) or "root"
-        imported = set(
-            re.findall(r"^import time:.*\|\s*(\S+)\s*$", help_result.stderr, re.M)
+        trace = observer / f"{label}.txt"
+        help_result, files = _surface_command(
+            executable, root, *argv, "--help", import_trace=trace
         )
-        diagnostics = "\n".join(
-            line
-            for line in help_result.stderr.splitlines()
-            if not line.startswith("import time:")
-        )
+        imported = set(trace.read_text().splitlines()) if trace.is_file() else set()
+        diagnostics = help_result.stderr
         if (
             help_result.returncode
             or files
@@ -1153,8 +1234,8 @@ def _surface_invalid_result(executable, root, argv, expected, mismatches, label)
 
 
 def _inspect_cli_surface(root, required):
-    root.mkdir()
     """Audit the installed catalog, help, parsers and isolated CLI controls."""
+    root.mkdir()
     observations = {}
     mismatches = []
     executable = Path(sys.executable).with_name("aitm")
@@ -1594,12 +1675,21 @@ def _qualify_cli_workflows(root, monkeypatch, policy_inputs):
         return receipts
 
 
+def _route_expectations(declarations):
+    expectations = {}
+    for name, expected in declarations:
+        if name in expectations:
+            raise ValueError(f"Duplicate route declaration: {name}")
+        expectations[name] = expected
+    return expectations
+
+
 @dataclass(frozen=True)
 class SurfaceRequirements:
     root: Path
     environment: pytest.MonkeyPatch
     policy_inputs: tuple
-    routes: dict
+    routes: tuple[tuple[str, dict], ...]
 
 
 @dataclass(frozen=True)
@@ -1742,7 +1832,7 @@ def audit_cli_surface(required_routes: SurfaceRequirements) -> RouteCoverageRepo
     """Audit fixed installed routes with independently declared expectations."""
     root = required_routes.root
     environment = required_routes.environment
-    options = required_routes.routes
+    options = _route_expectations(required_routes.routes)
     with environment.context() as isolated:
         isolated.setenv("GIT_CONFIG_NOSYSTEM", "1")
         isolated.setenv("GIT_CONFIG_GLOBAL", os.devnull)
@@ -1789,14 +1879,21 @@ def test_cli_surface(tmp_path, monkeypatch, policy_inputs):
     assert not report.mismatches, "\n".join(report.mismatches)
     assert len(report.routes) == 56
 
+    repeated = (*REQUIRED_ROUTES, REQUIRED_ROUTES[0])
+    with pytest.raises(ValueError, match="Duplicate route declaration: init"):
+        audit_cli_surface(
+            SurfaceRequirements(tmp_path, monkeypatch, policy_inputs, repeated)
+        )
+
+    required = _route_expectations(REQUIRED_ROUTES)
     missing = dict(report.routes)
     del missing["show"]
     assert "missing installed route: show" in _compare_installed_inventory(
-        REQUIRED_ROUTES, missing
+        required, missing
     )
     extra = {**report.routes, "unmapped": report.routes["show"]}
     assert "unmapped installed route: unmapped" in _compare_installed_inventory(
-        REQUIRED_ROUTES, extra
+        required, extra
     )
     promote = report.routes["promote"]
     without_legacy = {
@@ -1809,10 +1906,10 @@ def test_cli_surface(tmp_path, monkeypatch, policy_inputs):
         },
     }
     assert "promote: missing option --target" in _compare_installed_inventory(
-        REQUIRED_ROUTES, without_legacy
+        required, without_legacy
     )
     _, without_witness = _join_witnesses(
-        {"duplicate": REQUIRED_ROUTES["duplicate"]}, {}, report.native_receipts, set()
+        {"duplicate": required["duplicate"]}, {}, report.native_receipts, set()
     )
     assert without_witness == ("duplicate: no positive witness",)
 
