@@ -14,6 +14,7 @@ from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
 from aitm_core.ext.api import DirectiveRegistration
 from aitm_core.ext.registry import Registry
 from aitm_core.machine.guards import (
+    BUILTIN_GUARDS,
     SPIKE_REGISTRATION,
     GuardCall,
     GuardDecision,
@@ -111,6 +112,7 @@ class TransitionRequest:
     preparation: PreparationPort | None = None
     preparation_preflight: Phase | None = None
     preparation_snapshot: Callable[[], Snapshot] | None = None
+    local_pickup: Callable[[GuardCall], GuardDecision] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +133,21 @@ class _Evaluation:
     edge: WorkflowEdge | None = None
     operation: Operation | None = None
     preparation: PreparationIntent | None = None
+    local_pickup_refusal: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _LocalPickupHold:
+    phase: GuardPhase
+    decision: GuardDecision
+
+    @property
+    def reason(self) -> str:
+        return (
+            f"{self.decision.code}. {self.decision.reason}"
+            if self.decision.reason
+            else self.decision.code
+        )
 
 
 def _read(request: TransitionRequest, snapshot: Snapshot):
@@ -164,6 +181,31 @@ def _find_edge(request: TransitionRequest, current: str) -> WorkflowEdge | None:
     return eligible[0] if len(eligible) == 1 else None
 
 
+def _local_start(request, lifecycle, edge) -> bool:
+    return (
+        request.local_pickup is not None
+        and request.direction == "forward"
+        and edge.kind == "normal"
+        and edge.operation == HOSTED_DELIVERY.start
+        and lifecycle.kind in ("story", "defect")
+        and lifecycle.graduation.source_kind != "plan-entry"
+    )
+
+
+def _local_preparation(request, lifecycle, edge, slot) -> bool:
+    return slot == BINDING_PREPARATION and _local_start(request, lifecycle, edge)
+
+
+def _local_binding_slot(request, lifecycle, edge, slot, phase) -> bool:
+    return (
+        phase == "onEnter"
+        and slot is not None
+        and slot.id == HOSTED_DELIVERY.binding_guard
+        and slot in BUILTIN_GUARDS
+        and _local_start(request, lifecycle, edge)
+    )
+
+
 def _preparation_actions(request, lifecycle, edge):
     lane = kind_requirements(lifecycle.kind, "implementation")
     actions = []
@@ -179,7 +221,10 @@ def _preparation_actions(request, lifecycle, edge):
             return None
         if slot.scope.story_kinds and lifecycle.kind not in slot.scope.story_kinds:
             continue
-        actions.append(PreparationAction(identifier=identifier, version=slot.version))
+        if not _local_preparation(request, lifecycle, edge, slot):
+            actions.append(
+                PreparationAction(identifier=identifier, version=slot.version)
+            )
     return tuple(actions)
 
 
@@ -342,12 +387,6 @@ def _facts(
         ("edge", edge.guards),
         ("onEnter", profile_states[target].on_enter if edge.kind != "rework" else ()),
     )
-    if preparing:
-        phases = tuple(
-            (phase, identifiers)
-            for phase, identifiers in phases
-            if phase in ("onExit", "edge")
-        )
     observation = WorkflowObservation(
         workflow_id=request.profile.id,
         revision=request.profile.source.digest,
@@ -356,6 +395,7 @@ def _facts(
         terminal=target == request.profile.lifecycle.terminal,
     )
     observations = []
+    local_hold = None
     for phase, identifiers in phases:
         for identifier in identifiers:
             registration = request.registry.resolve(identifier).registration
@@ -376,6 +416,11 @@ def _facts(
                 and lane.binding != BindingPurpose.IMPLEMENTATION
             ):
                 continue
+            local_prepare = phase == "prepare" and _local_preparation(
+                request, lifecycle, edge, slot
+            )
+            if preparing and phase not in ("onExit", "edge") and not local_prepare:
+                continue
             if identifier == request.contract.binding_guard and lane.binding is None:
                 continue
             if (
@@ -394,6 +439,25 @@ def _facts(
                     else "deliverable-binding-unavailable",
                 )
                 version = str(slot.version) if slot is not None else "unavailable"
+            elif local_prepare or _local_binding_slot(
+                request, lifecycle, edge, slot, phase
+            ):
+                assert request.local_pickup is not None
+                decision = request.local_pickup(
+                    GuardCall(
+                        identifier,
+                        slot.version,
+                        phase,
+                        snapshot,
+                        lifecycle,
+                        edge,
+                        pinned_blobs,
+                        request.policy_digest,
+                    )
+                )
+                if decision.status != "pass" and local_hold is None:
+                    local_hold = _LocalPickupHold(phase, decision)
+                version = str(slot.version)
             elif phase == "prepare":
                 complete = prepared is not None and any(
                     action.identifier == identifier and action.version == slot.version
@@ -427,6 +491,15 @@ def _facts(
                 except UnavailablePort as error:
                     decision = GuardDecision(
                         "unavailable", "guard-unavailable", str(error)
+                    )
+                except ValueError as error:
+                    if not (
+                        identifier == HOSTED_DELIVERY.pickup_guard
+                        and _local_start(request, lifecycle, edge)
+                    ):
+                        raise
+                    decision = GuardDecision(
+                        "blocked", "accepted-pickup-basis-invalid", str(error)
                     )
                 if not isinstance(decision, GuardDecision) or decision.status not in {
                     "pass",
@@ -490,6 +563,9 @@ def _facts(
                 )
                 if valid:
                     binding = candidate
+                if valid and not _local_binding_slot(
+                    request, lifecycle, edge, slot, phase
+                ):
                     decision = replace(
                         decision,
                         reason=(
@@ -499,7 +575,7 @@ def _facts(
                             f"{candidate.target.repository}:{candidate.target.ref}."
                         ),
                     )
-                else:
+                elif not valid:
                     decision = GuardDecision(
                         "unavailable", "implementation-binding-unqualified"
                     )
@@ -530,7 +606,7 @@ def _facts(
     guards = tuple(
         row.model_copy(update={"read_set_digest": read_digest}) for row in observations
     )
-    return reads, read_digest, observation, guards, plan_generation, binding
+    return reads, read_digest, observation, guards, plan_generation, binding, local_hold
 
 
 def _result(
@@ -987,7 +1063,7 @@ def _evaluate(
 
             request = replace(request, guard=guarded)
         actions = _preparation_actions(request, lifecycle, edge) if preparing else ()
-        reads, digest, observation, guards, generation, binding = _facts(
+        reads, digest, observation, guards, generation, binding, local_hold = _facts(
             request,
             snapshot,
             lifecycle,
@@ -1072,6 +1148,19 @@ def _evaluate(
                     ),
                     outcome=LocalOutcome.REFUSED,
                     reason="deliverable-jit-unqualified",
+                ),
+                edge,
+            )
+        if local_hold is not None and local_hold.phase == "prepare":
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.UNAVAILABLE,
+                    local_hold.reason,
                 ),
                 edge,
             )
@@ -1207,6 +1296,11 @@ def _evaluate(
             binding,
             rework_events,
         )
+        local_refusal = (
+            local_hold.reason
+            if local_hold is not None and outcome == LocalOutcome.REFUSED
+            else None
+        )
         return _Evaluation(
             TransitionExplanation(
                 snapshot,
@@ -1215,7 +1309,7 @@ def _evaluate(
                 edge.operation,
                 guards,
                 outcome,
-                reason,
+                local_refusal or reason,
                 tuple(
                     value.removeprefix(f"{request.operation_id}:action:")
                     for value in operation.pending_actions
@@ -1225,6 +1319,7 @@ def _evaluate(
             ),
             edge,
             operation,
+            local_pickup_refusal=local_refusal,
         )
     except (UnavailablePort, UnavailableReducer) as error:
         return _Evaluation(
@@ -1507,6 +1602,15 @@ def transition(request: TransitionRequest) -> OperationResult:
             )
         outcome = apply(evaluation.operation, evaluation.details.snapshot)
         if outcome.command.local != LocalOutcome.CONFLICT:
+            reason = evaluation.local_pickup_refusal
+            if outcome.command.local == LocalOutcome.REFUSED and reason is not None:
+                command = outcome.command
+                outcome = replace(
+                    outcome,
+                    command=command.model_copy(
+                        update={"evidence": (*command.evidence, reason)}
+                    ),
+                )
             return include_preparation(outcome)
         if prepared is None:
             snapshot = _snapshot(request)

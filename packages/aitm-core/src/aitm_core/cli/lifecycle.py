@@ -14,6 +14,11 @@ from aitm_core.deliverables import (
 from aitm_core.events import core_reducers, fold
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
+from aitm_core.machine.local_pickup import (
+    LocalPickupHold,
+    local_pickup_installation,
+    observe_local_pickup,
+)
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.preparation import (
     qualified_shared_preparation,
@@ -108,7 +113,17 @@ def _run(route, args, identity, ports):
         generation=args.generation,
     )
 
+    local_pickup = (
+        route == ("promote",)
+        and not deliverable_route
+        and not args.unverified
+        and local_pickup_installation(installation)
+    )
+    pickup_observations = {}
+    latest_views = staged.views
+
     def latest(*, preparation=False):
+        nonlocal latest_views
         prepared = preflight_policy(installation, ports=ports)
         revision = prepared.views.planning.observed_commit
         if (
@@ -121,7 +136,40 @@ def _run(route, args, identity, ports):
             raise UnavailablePort("policy_refresh")
         if preparation and not qualified_shared_preparation(prepared.views):
             raise UnavailablePort("transition_preparation")
+        latest_views = prepared.views
         return store.read_tree(revision)
+
+    def observe_pickup(call):
+        key = call.identifier, call.phase
+        pickup_observations.pop(key, None)
+        with workspace.lock():
+            # Authored sync may repin path bytes without changing custody.
+            try:
+                current = workspace.lookup(scope)
+            except BindingConflict as error:
+                return GuardDecision(
+                    "blocked", "local-pickup-custody-conflict", str(error)
+                )
+            except (GitCommandError, OSError) as error:
+                return GuardDecision(
+                    "unavailable", "local-pickup-evidence-unavailable", str(error)
+                )
+            if current is not None and (
+                current.identity,
+                current.generation,
+                current.session,
+            ) != (lease.identity, lease.generation, lease.session):
+                return GuardDecision(
+                    "blocked",
+                    "local-pickup-custody-conflict",
+                    "The current implementation holder changed before pickup.",
+                )
+            result = observe_local_pickup(
+                workspace, current, call, views=latest_views, policy=policy
+            )
+        if not isinstance(result, LocalPickupHold):
+            pickup_observations[key] = (call, current, result)
+        return result.guard(call)
 
     def implementation_head_is_current():
         if lease.branch is None or lease.source is None:
@@ -209,11 +257,23 @@ def _run(route, args, identity, ports):
             return True
 
     def apply(operation, expected):
+        local_proofs = ()
+        if pickup_observations:
+            local_proofs = tuple(
+                (guard, *observation)
+                for guard in operation.guards
+                if guard.ok
+                and (observation := pickup_observations.get((guard.guard, guard.slot)))
+                is not None
+            )
+        local_pin = (
+            preflight_policy(installation, ports=ports) if local_proofs else None
+        )
         pinned = (
             preflight_policy(installation, ports=ports) if deliverable_route else None
         )
         with workspace.lock():
-            current = current_binding()
+            current = lease if local_proofs else current_binding()
             if pinned is not None:
                 if (
                     pinned.policy != policy
@@ -242,9 +302,13 @@ def _run(route, args, identity, ports):
                     )
                 except (AuthorityUnavailable, DeliverableOperationError) as error:
                     raise BindingConflict(str(error)) from error
-            if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
-                guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok
-                for guard in operation.guards
+            if (
+                not local_proofs
+                and lease.purpose == BindingPurpose.IMPLEMENTATION
+                and any(
+                    guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok
+                    for guard in operation.guards
+                )
             ):
                 if not implementation_head_is_current():
                     raise BindingConflict(
@@ -288,6 +352,33 @@ def _run(route, args, identity, ports):
 
             def authorize(candidate, change):
                 allowed = candidate == owner and change == operation.change
+                if allowed and local_pin is not None:
+                    for guard, call, observed_lease, proof in local_proofs:
+                        if (
+                            call.snapshot != expected
+                            or guard.read_set_digest != change.read_set_digest
+                            or not set(proof.reads).issubset(change.read_set)
+                        ):
+                            return WriteAuthorization(
+                                allowed=False,
+                                origin=AuthorityOrigin.REGISTERED,
+                                reason="local-pickup-custody-conflict. The operation omits the pinned Plan or journal.",
+                            )
+                        checked = observe_local_pickup(
+                            workspace,
+                            observed_lease,
+                            call,
+                            views=local_pin.views,
+                            policy=policy,
+                        )
+                        if isinstance(checked, LocalPickupHold) or checked != proof:
+                            return WriteAuthorization(
+                                allowed=False,
+                                origin=AuthorityOrigin.REGISTERED,
+                                reason=str(checked)
+                                if isinstance(checked, LocalPickupHold)
+                                else "local-pickup-custody-conflict. The exact pickup proof changed before authorization.",
+                            )
                 if allowed and pinned is not None:
                     try:
                         exact = current_binding()
@@ -310,12 +401,25 @@ def _run(route, args, identity, ports):
                     allowed=allowed, origin=AuthorityOrigin.REGISTERED
                 )
 
-            return mutate(
+            result = mutate(
                 installation,
                 operation,
                 expected,
                 ports=replace(ports, write_authorization=authorize),
             )
+            if (
+                local_proofs
+                and result.reason
+                and result.reason.startswith("local-pickup-")
+            ):
+                command = result.command
+                return replace(
+                    result,
+                    command=command.model_copy(
+                        update={"evidence": (*command.evidence, result.reason)},
+                    ),
+                )
+            return result
 
     def observe_binding(call):
         if (
@@ -413,6 +517,7 @@ def _run(route, args, identity, ports):
         preparation=ports.transition_preparation,
         preparation_preflight=preparation_preflight,
         preparation_snapshot=lambda: latest(preparation=True),
+        local_pickup=observe_pickup if local_pickup else None,
     )
     request = replace(
         request,

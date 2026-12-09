@@ -27,7 +27,7 @@ def qualified_lifecycle(monkeypatch):
         commit_tree_oid=lambda _: source.tree,
     )
     workspace = SimpleNamespace(repo=repo, lock=nullcontext, require=lambda *_: lease)
-    installation = SimpleNamespace(store=object())
+    installation = SimpleNamespace(store=object(), code_remote="origin")
     digest = "a" * 64
     selected_policy = SimpleNamespace(
         revision="current-policy",
