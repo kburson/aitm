@@ -1,0 +1,5 @@
+# PR #1117 qualification iterations
+
+The first draft exposed typed test-oracle mistakes during the exact installed walk. Native JSON arrays must enter strict nested result models through JSON-mode validation. The C35 event's baseline differs from the candidate captured by the managed receipt, so the qualification compares the actual candidate source and capture manifest. In the early C73 route, the CLI's reconciliation operation differs from its committed intake event even though both refer to the same review. The report retains both operation identities.
+
+The independent composition review also found that the evidence-only report needed to retain its asserted observations. The final report records the original closure, managed verification and activation, verified delivery, and cold sign-off observations. The installed Explain assertion requires a successful read and transition from the selected Git journal. Core emits an unavailable read with no Explain transition when the selected query has no rows. The independently retained #57 and #65 controls are pinned by committed artifact and digest in the verification index.
