@@ -1,0 +1,41 @@
+{
+  "issue": 510,
+  "project": 24,
+  "observed_at": "2026-12-09T01:53:11Z",
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "47fc9ee4",
+          "name": "Dev"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "planning": "655c17aa9a180292974360324ba7ab0d38e3dfb8",
+  "tree": "5812325c03996b589b4849428e888622c7981361",
+  "reservation": {
+    "baseRefName": "codex/core-486-integration",
+    "baseRefOid": "835875f4327f22787d908527d48ffa85ebf3e9dd",
+    "headRefName": "codex/core-510-workflow-cutover",
+    "headRefOid": "912fa5f0e568bbe814b03dd7bf9f453a4970dbaf",
+    "isDraft": true,
+    "number": 1078,
+    "state": "OPEN",
+    "url": "https://github.com/kburson/aitm/pull/1078"
+  }
+}
