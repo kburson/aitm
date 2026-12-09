@@ -1,0 +1,11 @@
+FAIL
+
+The plan leaves three authority holes that would let a Spike review stop the clock on the wrong proof, or leave the clock stopped for a generation that has no effective review.
+
+1. **Fixture bytes can stand in for validation authority.** The plan allows this slice to “use a typed summary fixture until C45 supplies the producer,” and the installed `review pass` witness is specified against “typed upstream proof fixtures.” Qualification, Review-entry admission, and clock stop all require that receipt. Nothing limits the fixture to tests or blocks it from satisfying `DeliverableValidated`, the format disposition, or `verification-receipt:<sha256>` checks. A clock stop would then rest on stand-in bytes rather than the C45 retained receipt.
+
+2. **A replacement generation cannot regain a stopped clock.** Effectiveness is exact to binding and generation, and a replacement generation requires a new verdict against the full holder lineage. Confirmed supersession is only changed bytes, a newer registration or validation, or a changed Review entry. Holder rebinding is not in that set. Resume is specified for explicit rework of the same attempt and generation, and a stale binding must not write a verdict or a clock event. After a clean generation-2 to generation-3 handoff with unchanged bytes, the old approval is ineffective, the attempt clock stays stopped, and the current holder has no specified invalidation or resume. That contradicts current-generation authority.
+
+3. **Two baselines can disagree on one review.** The event keeps Git `SourceSnapshot` coordinates “for compatibility” and also carries `DeliverableReviewQualification`’s `<commit>:<tree>` baseline, raw digest, and archive-target scope. Fold, capsule intake, and `_review_scope` never require those baselines to be the same research snapshot. The typed subject is the reviewed object, so a divergent `SourceSnapshot` would still be a second baseline on the activating event.
+
+Legacy code-capsule shape, omitted-when-unset code fields, distinct registration versus validation proof, and fail-closed behavior for missing receipts are specified tightly enough. Scope is not: `deliverable_holder_lineage` and the C45 format decoder are required work, while the owned-path list defers both to a later JIT confirmation. That confirmation is not in this packet.
