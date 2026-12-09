@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from aitm_core.events import StoryState
 from aitm_core.machine.guards import GuardDecision
-from aitm_core.models.attempts import ClockChanged
+from aitm_core.models.attempts import AttemptRecord, ClockChanged
 from aitm_core.models.events import validate_envelope
 from aitm_core.models.evidence import ReviewInvalidated, ReviewRecorded
 from aitm_core.reducers.evidence import EvidenceState
@@ -33,6 +33,25 @@ def last_review_exit(raw: bytes, review_state: str) -> int:
     return 0
 
 
+def unresolved_rework_custody(state: StoryState, active: AttemptRecord) -> str | None:
+    attempt = active.started.attempt
+    if expansion_child(state, attempt) is not None:
+        return "rework-expansion-unresolved"
+    evidence = state.domains.get("evidence")
+    if isinstance(evidence, EvidenceState) and any(
+        row.payload.attempt == attempt
+        for kind in ("core.delivery.admitted", "core.delivery.verified")
+        for row in evidence.facts.get(kind, ())
+    ):
+        return "rework-delivery-must-reconcile"
+    if any(
+        history[-1].phase in {"admitted", "started", "cancel-requested", "uncertain"}
+        for history in active.executions.values()
+    ):
+        return "rework-execution-must-reconcile"
+    return None
+
+
 def evaluate_rework(
     request: TransitionRequest, state: StoryState, *, last_exit: int = 0
 ) -> tuple[GuardDecision, tuple[ReworkEvent, ...]]:
@@ -47,7 +66,13 @@ def evaluate_rework(
         return GuardDecision("unavailable", "rework-attempt-unavailable"), ()
     if active.closed or active.clock_mode not in {"active", "review-stopped"}:
         return blocked("rework-attempt-unavailable")
-    if (
+    spike = getattr(state.domains.get("lifecycle"), "kind", None) == "spike"
+    if spike:
+        from aitm_core.machine.transitions import current_deliverable_binding
+
+        if not current_deliverable_binding(request, state):
+            return blocked("rework-binding-unavailable")
+    elif (
         request.source is None
         or request.binding_ref is None
         or not request.binding_ref.startswith("refs/heads/")
@@ -61,21 +86,19 @@ def evaluate_rework(
         != (attempt, active.generation, active.binding)
     ):
         return blocked("rework-binding-stale")
-    if expansion_child(state, attempt) is not None:
-        return blocked("rework-expansion-unresolved")
-    if any(
-        row.payload.attempt == attempt
-        for kind in ("core.delivery.admitted", "core.delivery.verified")
-        for row in evidence.facts.get(kind, ())
-    ):
-        return blocked("rework-delivery-must-reconcile")
-    if any(
-        history[-1].phase in {"admitted", "started", "cancel-requested", "uncertain"}
-        for history in active.executions.values()
-    ):
-        return blocked("rework-execution-must-reconcile")
+    if (custody := unresolved_rework_custody(state, active)) is not None:
+        return blocked(custody)
 
     reason = (request.reason or "").strip()
+    if spike:
+        if active.clock_mode != "active" or any(
+            approval.attempt == attempt and approval.generation == active.generation
+            for approval in evidence.effective_reviews.values()
+        ):
+            return blocked("deliverable-review-rework-unavailable")
+        if not reason:
+            return blocked("rework-signal-required")
+        return GuardDecision("pass", "same-attempt-rework-authorized", reason), ()
     if not reason:
         latest = max(
             (

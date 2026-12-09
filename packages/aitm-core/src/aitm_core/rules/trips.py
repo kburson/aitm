@@ -50,7 +50,7 @@ from aitm_core.providers.identity import (
     _owner_path,
     reservation_root,
 )
-from aitm_core.reducers.evidence import EvidenceState
+from aitm_core.reducers.evidence import EvidenceState, fresh_deliverable_owner
 from aitm_core.relationships import EventContext, StoryGraph
 from aitm_core.rules.expansion import ExpansionAuthority
 from aitm_core.rules.timing import activity_in_attempt, engagement
@@ -254,6 +254,7 @@ def preflight_attempt(
             if (
                 context.operation.owner.binding == attempt.binding
                 and attempt.binding is not None
+                and not fresh_deliverable_owner(state, attempt, context.operation)
             ):
                 return TripResult(
                     _preflight(

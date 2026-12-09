@@ -122,6 +122,13 @@ class ImplementationSession(EvidenceFact):
     participant: Participant | None = None
 
 
+class DeliverableSession(EvidenceFact):
+    authority_store: Text
+    authority_ref: Text
+    source: SourceSnapshot
+    participant: Participant
+
+
 class SessionStarted(EvidenceFact):
     session: Text
     generation: Positive
@@ -140,9 +147,17 @@ class SessionStarted(EvidenceFact):
         default=None, exclude_if=lambda value: value is None
     )
 
+    deliverable: DeliverableSession | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def exact_implementation_session(self) -> Self:
         detail = self.implementation
+        if detail is not None and self.deliverable is not None:
+            raise ValueError(
+                "Session authority cannot mix implementation and deliverable details."
+            )
         if detail is not None and (
             self.purpose != BindingPurpose.IMPLEMENTATION
             or self.attempt is None
@@ -153,6 +168,28 @@ class SessionStarted(EvidenceFact):
         ):
             raise ValueError(
                 "Implementation session authority disagrees with its binding."
+            )
+        deliverable = self.deliverable
+        if deliverable is not None and (
+            self.purpose != BindingPurpose.DELIVERABLE
+            or self.attempt is None
+            or not self.attempt.strip()
+            or self.branch is not None
+            or self.head != deliverable.source.commit
+            or deliverable.participant.session != self.session
+            or not all(
+                value.strip()
+                for value in (
+                    deliverable.authority_store,
+                    deliverable.authority_ref,
+                    deliverable.participant.namespace,
+                    deliverable.participant.session,
+                    deliverable.participant.provider,
+                )
+            )
+        ):
+            raise ValueError(
+                "Deliverable session authority disagrees with its binding."
             )
         return self
 

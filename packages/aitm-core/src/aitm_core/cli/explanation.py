@@ -42,7 +42,11 @@ def _command(story: int, details: TransitionExplanation, binding: Binding | None
     allowed_purposes = (
         (BindingPurpose.IMPLEMENTATION,)
         if closing
-        else (BindingPurpose.PLANNING, BindingPurpose.IMPLEMENTATION)
+        else (
+            BindingPurpose.PLANNING,
+            BindingPurpose.IMPLEMENTATION,
+            BindingPurpose.DELIVERABLE,
+        )
     )
     if binding is None or binding.purpose not in allowed_purposes:
         words += (
@@ -93,6 +97,7 @@ def explain_installed(
     source = None
     if (
         binding is not None
+        and binding.purpose != BindingPurpose.DELIVERABLE
         and binding.source is not None
         and binding.branch is not None
         and not selected.writes_fenced
@@ -101,6 +106,37 @@ def explain_installed(
         and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
     ):
         source = binding.source
+    if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE:
+        from aitm_core.models.common import LocalOutcome, PublicationOutcome
+        from aitm_core.services import PolicyPreflight
+        from aitm_core.store.deliverable_binding import observe_deliverable_source
+        from aitm_core.store.workspace import AuthorityUnavailable
+
+        try:
+            workspace = Workspace(installation)
+            with workspace.lock():
+                if (
+                    workspace.require(
+                        binding.scope,
+                        binding.identity,
+                        binding.generation,
+                        binding.session,
+                    )
+                    == binding
+                    and binding.source is not None
+                ):
+                    source = observe_deliverable_source(
+                        installation,
+                        binding.source,
+                        checked=PolicyPreflight(
+                            views,
+                            selected,
+                            LocalOutcome.COMPLETED,
+                            PublicationOutcome.NOT_APPLICABLE,
+                        ),
+                    )
+        except (AuthorityUnavailable, BindingConflict):
+            source = None
     ports = ServicePorts()
     registry = load_extensions(
         selected,
@@ -152,6 +188,7 @@ def explain_installed(
             deliverable_binding=binding
             if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
             else None,
+            deliverable_authority=(installation.store.store_uuid, repo.ref),
             latest_snapshot=lambda: snapshot,
         )
     )

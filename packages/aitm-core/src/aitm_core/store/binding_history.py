@@ -1,4 +1,4 @@
-"""Publish installed implementation holder transitions before enabling the lease."""
+"""Publish installed holder transitions before enabling the lease."""
 
 from __future__ import annotations
 
@@ -12,11 +12,17 @@ import rfc8785
 from pydantic import BaseModel, ConfigDict
 
 from aitm_core.events import core_reducers, fold
-from aitm_core.models.attempts import ImplementationRebound
+from aitm_core.models.attempts import (
+    AttemptState,
+    BindingPurpose,
+    DeliverableRebound,
+    ImplementationRebound,
+)
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import LocalOutcome
 from aitm_core.models.events import EventActor
 from aitm_core.models.evidence import (
+    DeliverableSession,
     ImplementationSession,
     SessionEnded,
     SessionStarted,
@@ -32,6 +38,7 @@ from aitm_core.models.operations import (
     WriteAuthorization,
     story_event_path,
 )
+from aitm_core.reducers.evidence import qualify_deliverable_holder
 from aitm_core.relationships import EventContext
 from aitm_core.rules.trips import _append, current_attempt
 from aitm_core.services import ServicePorts, mutate, preflight_policy
@@ -75,7 +82,7 @@ def claim_identity(
         ),
         prior,
     ]
-    return "implementation-" + sha256(rfc8785.dumps(coordinates)).hexdigest()
+    return f"{request.purpose}-" + sha256(rfc8785.dumps(coordinates)).hexdigest()
 
 
 def prepare_claim(
@@ -100,7 +107,10 @@ def prepare_claim(
             "Implementation binding needs a current planning basis."
         )
     assert isinstance(candidate.scope, StoryRef)
-    assert candidate.attempt and candidate.source and candidate.branch
+    assert candidate.attempt and candidate.source
+    purpose = getattr(candidate, "purpose", BindingPurpose.IMPLEMENTATION)
+    deliverable = purpose == BindingPurpose.DELIVERABLE
+    assert deliverable or candidate.branch
     story = candidate.scope.story
     path = story_event_path(story)
     raw = repo.read_blobs(snapshot.tree, (path,))[path]
@@ -108,11 +118,35 @@ def prepare_claim(
         raise AuthorityUnavailable("Implementation binding requires a retained story.")
     state = fold(raw.splitlines(keepends=True), core_reducers())
     attempt = current_attempt(state)
-    transition = prior is not None and prior.attempt == candidate.attempt
+    transition = (
+        prior is not None
+        and prior.attempt == candidate.attempt
+        and (not deliverable or prior.purpose == BindingPurpose.DELIVERABLE)
+    )
     starts = state.domains.get("evidence")
     history = () if starts is None else starts.facts.get("core.session.started", ())
     if transition:
-        if (
+        if deliverable:
+            from aitm_core.machine.rework import unresolved_rework_custody
+
+            assert prior is not None
+            if (
+                not qualify_deliverable_holder(
+                    state,
+                    prior.model_copy(update={"active": True}),
+                    authority_store=candidate.anchor.store_uuid,
+                    authority_ref=repo.ref,
+                )
+                or attempt is None
+                or attempt.closed
+                or attempt.clock_mode != "active"
+                or candidate.source != prior.source
+                or unresolved_rework_custody(state, attempt) is not None
+            ):
+                raise BindingConflict(
+                    "Recovery requires the retained active branchless predecessor."
+                )
+        elif (
             attempt is None
             or attempt.closed
             or attempt.clock_mode != "active"
@@ -129,9 +163,16 @@ def prepare_claim(
         and not attempt.closed
         or any(
             row.payload.attempt == candidate.attempt
-            and getattr(row.payload, "implementation", None) is not None
+            and (
+                getattr(row.payload, "implementation", None) is not None
+                or deliverable
+                and getattr(row.payload, "deliverable", None) is not None
+            )
             for row in history
         )
+        or deliverable
+        and isinstance(attempts := state.domains.get("attempts"), AttemptState)
+        and candidate.attempt in attempts.attempts
     ):
         raise BindingConflict(
             "A fresh implementation binding needs unclaimed attempt authority."
@@ -154,11 +195,21 @@ def prepare_claim(
         branch=candidate.branch,
         head=candidate.source.commit,
         allowed_paths=tuple(item.path for item in candidate.paths),
-        implementation=ImplementationSession(
+        implementation=None
+        if deliverable
+        else ImplementationSession(
             authority_store=candidate.anchor.store_uuid,
             source=candidate.source,
             participant=request.participant,
         ),
+        deliverable=DeliverableSession(
+            authority_store=candidate.anchor.store_uuid,
+            authority_ref=repo.ref,
+            source=candidate.source,
+            participant=request.participant,
+        )
+        if deliverable
+        else None,
     )
     rows = [("core.session.started", started, "holder")]
     if transition:
@@ -167,21 +218,25 @@ def prepare_claim(
             generation=prior.generation,
             attempt=prior.attempt,
             binding=prior.identity,
-            reason="implementation-recovery",
+            reason=f"{purpose}-recovery",
         )
-        changed = ImplementationRebound(
+        common = dict(
             attempt=candidate.attempt,
             generation=candidate.generation,
             prior_generation=prior.generation,
             prior_binding=prior.identity,
             binding=candidate.identity,
             source=candidate.source,
-            branch=candidate.branch,
             recovery_id=identity,
             observed_at=now,
         )
+        changed = (
+            DeliverableRebound(**common)
+            if deliverable
+            else ImplementationRebound(**common, branch=candidate.branch)
+        )
         rows.insert(0, ("core.session.ended", ended, "retired"))
-        rows.append(("core.attempt.implementation-rebound", changed, "rebound"))
+        rows.append((f"core.attempt.{purpose}-rebound", changed, "rebound"))
     reads = (ReadExpectation(path=path, digest=sha256(raw).hexdigest()),)
     operation = Operation(
         operation_id=identity,
@@ -189,13 +244,14 @@ def prepare_claim(
         policy_digest=policy.source.digest,
         category=OperationCategory.NORMAL,
         intent=FinalizationIntent(
-            kind="core.binding.implementation",
+            kind=f"core.binding.{purpose}",
             version=1,
             related_preconditions=reads,
             payload=started.model_dump_json().encode(),
         ),
         change=RelatedWriteSet(
-            read_set=reads, events=(_append(context, state, raw, rows),)
+            read_set=reads,
+            events=(_append(context, state, raw, rows, include_null_data=deliverable),),
         ),
     )
     return ImplementationClaim(
@@ -206,12 +262,15 @@ def prepare_claim(
     )
 
 
-def complete_claim(workspace: Workspace, claim: ImplementationClaim) -> Binding:
+def complete_claim(
+    workspace: Workspace, claim: ImplementationClaim, *, activate: bool = True
+) -> Binding:
     """Re-observe the exact stable intent before making the staged lease usable."""
     repo = workspace.repo
     installation = workspace.installation
     operation = claim.operation
     binding = claim.binding
+    deliverable = getattr(binding, "purpose", None) == BindingPurpose.DELIVERABLE
     publisher = Publisher(installation)
     checked = preflight_policy(installation)
     if (
@@ -224,11 +283,35 @@ def complete_claim(workspace: Workspace, claim: ImplementationClaim) -> Binding:
             "The staged implementation policy is no longer current."
         )
     snapshot = repo.tip()
+    if deliverable:
+        from aitm_core.store.deliverable_binding import observe_deliverable_source
+
+        if binding.anchor != installation.store or binding.source is None:
+            raise AuthorityUnavailable(
+                "The staged deliverable belongs to another authority."
+            )
+        observe_deliverable_source(installation, binding.source, checked=checked)
     if publisher.record(snapshot, operation) is None:
+        if not activate:
+            raise AuthorityUnavailable(
+                "The completed binding claim is missing from planning."
+            )
 
         def authorize(owner, change):
+            allowed = owner == operation.owner and change == operation.change
+            if allowed and deliverable:
+                try:
+                    observe_deliverable_source(
+                        installation, binding.source, checked=checked
+                    )
+                except AuthorityUnavailable as error:
+                    return WriteAuthorization(
+                        allowed=False,
+                        origin=AuthorityOrigin.REGISTERED,
+                        reason=str(error),
+                    )
             return WriteAuthorization(
-                allowed=owner == operation.owner and change == operation.change,
+                allowed=allowed,
                 origin=AuthorityOrigin.REGISTERED,
             )
 
@@ -254,6 +337,10 @@ def complete_claim(workspace: Workspace, claim: ImplementationClaim) -> Binding:
             is not None
         )
         if not verified:
+            if not activate:
+                raise AuthorityUnavailable(
+                    "The completed binding claim is missing from shared planning."
+                )
             publication = publisher.publish(operation.operation_id)
             if (
                 publication.status != PublicationStatus.PUBLISHED
@@ -273,6 +360,29 @@ def complete_claim(workspace: Workspace, claim: ImplementationClaim) -> Binding:
             "The exact session handoff is absent from the current planning ref."
         )
     state = fold(raw.splitlines(keepends=True), core_reducers())
+    if deliverable:
+        if not qualify_deliverable_holder(
+            state,
+            binding,
+            authority_store=installation.store.store_uuid,
+            authority_ref=repo.ref,
+        ):
+            raise AuthorityUnavailable(
+                "The committed deliverable handoff is no longer current."
+            )
+        latest = preflight_policy(installation)
+        if (
+            latest.policy is None
+            or latest.policy.source.digest != operation.policy_digest
+        ):
+            raise AuthorityUnavailable(
+                "The committed deliverable policy is no longer current."
+            )
+        observe_deliverable_source(installation, binding.source, checked=latest)
+        if activate:
+            workspace._observe(binding)
+            workspace.persist(binding)
+        return binding
     attempt = current_attempt(state)
     matching_attempt = attempt is not None and (
         attempt.started.attempt,
