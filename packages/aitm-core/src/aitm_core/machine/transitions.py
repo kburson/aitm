@@ -133,6 +133,21 @@ class _Evaluation:
     edge: WorkflowEdge | None = None
     operation: Operation | None = None
     preparation: PreparationIntent | None = None
+    local_pickup_refusal: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _LocalPickupHold:
+    phase: GuardPhase
+    decision: GuardDecision
+
+    @property
+    def reason(self) -> str:
+        return (
+            f"{self.decision.code}. {self.decision.reason}"
+            if self.decision.reason
+            else self.decision.code
+        )
 
 
 def _read(request: TransitionRequest, snapshot: Snapshot):
@@ -380,6 +395,7 @@ def _facts(
         terminal=target == request.profile.lifecycle.terminal,
     )
     observations = []
+    local_hold = None
     for phase, identifiers in phases:
         for identifier in identifiers:
             registration = request.registry.resolve(identifier).registration
@@ -439,6 +455,8 @@ def _facts(
                         request.policy_digest,
                     )
                 )
+                if decision.status != "pass" and local_hold is None:
+                    local_hold = _LocalPickupHold(phase, decision)
                 version = str(slot.version)
             elif phase == "prepare":
                 complete = prepared is not None and any(
@@ -588,7 +606,7 @@ def _facts(
     guards = tuple(
         row.model_copy(update={"read_set_digest": read_digest}) for row in observations
     )
-    return reads, read_digest, observation, guards, plan_generation, binding
+    return reads, read_digest, observation, guards, plan_generation, binding, local_hold
 
 
 def _result(
@@ -1045,7 +1063,7 @@ def _evaluate(
 
             request = replace(request, guard=guarded)
         actions = _preparation_actions(request, lifecycle, edge) if preparing else ()
-        reads, digest, observation, guards, generation, binding = _facts(
+        reads, digest, observation, guards, generation, binding, local_hold = _facts(
             request,
             snapshot,
             lifecycle,
@@ -1133,21 +1151,7 @@ def _evaluate(
                 ),
                 edge,
             )
-        local_hold = next(
-            (
-                guard
-                for guard in guards
-                if not guard.ok
-                and guard.code.partition(":")[2].startswith("local-pickup-")
-            ),
-            None,
-        )
-        hold_reason = (
-            f"{local_hold.code.partition(':')[2]}. {local_hold.reason}"
-            if local_hold is not None
-            else None
-        )
-        if local_hold is not None and local_hold.slot == "prepare":
+        if local_hold is not None and local_hold.phase == "prepare":
             return _Evaluation(
                 TransitionExplanation(
                     snapshot,
@@ -1156,7 +1160,7 @@ def _evaluate(
                     edge.operation,
                     guards,
                     LocalOutcome.UNAVAILABLE,
-                    hold_reason,
+                    local_hold.reason,
                 ),
                 edge,
             )
@@ -1292,6 +1296,11 @@ def _evaluate(
             binding,
             rework_events,
         )
+        local_refusal = (
+            local_hold.reason
+            if local_hold is not None and outcome == LocalOutcome.REFUSED
+            else None
+        )
         return _Evaluation(
             TransitionExplanation(
                 snapshot,
@@ -1300,9 +1309,7 @@ def _evaluate(
                 edge.operation,
                 guards,
                 outcome,
-                hold_reason
-                if outcome == LocalOutcome.REFUSED and hold_reason
-                else reason,
+                local_refusal or reason,
                 tuple(
                     value.removeprefix(f"{request.operation_id}:action:")
                     for value in operation.pending_actions
@@ -1312,6 +1319,7 @@ def _evaluate(
             ),
             edge,
             operation,
+            local_pickup_refusal=local_refusal,
         )
     except (UnavailablePort, UnavailableReducer) as error:
         return _Evaluation(
@@ -1594,12 +1602,8 @@ def transition(request: TransitionRequest) -> OperationResult:
             )
         outcome = apply(evaluation.operation, evaluation.details.snapshot)
         if outcome.command.local != LocalOutcome.CONFLICT:
-            reason = evaluation.details.reason
-            if (
-                outcome.command.local == LocalOutcome.REFUSED
-                and reason is not None
-                and reason.startswith("local-pickup-")
-            ):
+            reason = evaluation.local_pickup_refusal
+            if outcome.command.local == LocalOutcome.REFUSED and reason is not None:
                 command = outcome.command
                 outcome = replace(
                     outcome,

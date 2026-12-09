@@ -693,3 +693,47 @@ def test_promote_holds_when_custody_moves_between_credentials_and_pickup(
         view.memory.read(view.memory.snapshot(), (view.events,))[view.events]
         == view.raw
     )
+
+
+@pytest.mark.parametrize("slot", ("onExit", "onEnter"))
+@pytest.mark.parametrize("reason", ("Held by the provider's policy.", None))
+def test_nonlocal_provider_code_keeps_ordinary_refusal(context, slot, reason):
+    def guard(call):
+        if call.phase == slot:
+            return GuardDecision("blocked", "local-pickup-external-policy", reason)
+        # This fixture has no installed binding. A passing exit guard is enough
+        # to isolate the entry guard when that is the injected refusal.
+        return GuardDecision("pass", "provider-policy-current")
+
+    request = replace(context, guard=guard)
+    explained = explain(request)
+    result = transition(request)
+    assert explained.outcome == result.command.local == LocalOutcome.REFUSED
+    assert explained.reason == result.reason == "guard-refused"
+    assert result.command.evidence == ()
+    observed = next(row for row in explained.guards if row.slot == slot)
+    assert observed.code == "blocked:local-pickup-external-policy"
+    assert observed.reason == reason
+    assert "attempts" not in replay(request).domains
+
+
+def test_plain_local_hold_uses_registered_callback_provenance(context):
+    def provider(call):
+        return GuardDecision(
+            "blocked", "local-pickup-external-policy", "Provider hold."
+        )
+
+    request = replace(
+        preparing(context),
+        guard=provider,
+        local_pickup=lambda call: GuardDecision(
+            "blocked", "local-pickup-plan-stale", "The accepted Plan changed."
+        ),
+    )
+    explained = explain(request)
+    result = transition(request)
+    expected = "local-pickup-plan-stale. The accepted Plan changed."
+    assert explained.outcome == result.command.local == LocalOutcome.REFUSED
+    assert explained.reason == expected
+    assert result.command.evidence == (expected,)
+    assert "attempts" not in replay(request).domains
