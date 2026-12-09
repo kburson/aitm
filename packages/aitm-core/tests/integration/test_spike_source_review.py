@@ -21,11 +21,17 @@ from aitm_core.models.verification import (
     DeliverableVerificationSubject,
 )
 from aitm_core.relationships import EventContext
+from aitm_core.reviews.activation import (
+    ReviewAuthority,
+    ReviewUnavailable,
+    reconcile_review,
+)
 from aitm_core.reviews.topology import Participant
 from aitm_core.rules.trips import _append, current_attempt
 from aitm_core.services import preflight_policy
 from aitm_core.setup.init import _record_installation
 from aitm_core.setup.journal import state_directory
+from aitm_core.store.workspace import Workspace
 from aitm_core.verification import run as verification_run
 from tests.integration.test_c08 import DEFAULT, PLANNING, WORKFLOW, commit_file, git
 from tests.integration.test_c08 import topology as topology
@@ -419,6 +425,16 @@ def test_installed_review_stops_only_on_exact_current_test_to_review_proof(
     assert missing["local"] == "unavailable", missing
     assert not projection(anchor).domains["evidence"].reviews
     validate(topology, anchor, policy, holder, plan, artifact, command, managed)
+    artifact_path = root / ARTIFACT
+    if not managed:
+        artifact_path.write_bytes(artifact + b"changed before intake")
+        before = anchor.repository.tip()
+        drift = cli(root, "review", "pass", "--story", str(STORY), *args, *review)
+        assert drift["local"] == "refused", drift
+        assert "workspace artifact changed" in " ".join(drift["evidence"])
+        assert anchor.repository.tip() == before
+        assert not projection(anchor).domains["evidence"].reviews
+        artifact_path.write_bytes(artifact)
     retained = cli(root, "review", "pass", "--story", str(STORY), *args, *review)
     assert retained["local"] == "completed", retained
     assert current_attempt(projection(anchor)).clock_mode == "active"
@@ -439,6 +455,34 @@ def test_installed_review_stops_only_on_exact_current_test_to_review_proof(
     assert current_attempt(state).clock_mode == "review-stopped"
     assert len(current_attempt(state).clocks) == 2
     assert code_heads(root) == initial_heads
+
+    if managed:
+        attempt = current_attempt(state)
+        (execution,) = attempt.executions
+        receipt = (
+            state_directory(anchor.repository)
+            / "verification"
+            / "runs"
+            / execution
+            / "receipt.json"
+        )
+        original = receipt.read_bytes()
+        before = anchor.repository.tip()
+        receipt.unlink()
+        try:
+            authority = ReviewAuthority(
+                Workspace(anchor),
+                STORY,
+                holder.identity,
+                holder.generation,
+                holder.session,
+            )
+            with pytest.raises(ReviewUnavailable, match="no current effective proof"):
+                reconcile_review(authority)
+            assert anchor.repository.tip() == before
+            assert projection(anchor) == state
+        finally:
+            receipt.write_bytes(original)
 
     if not managed:
         paused = current_attempt(state)
@@ -509,28 +553,91 @@ def test_installed_review_stops_only_on_exact_current_test_to_review_proof(
         active = current_attempt(state)
         assert active.generation == 3 and active.clock_mode == "review-stopped"
         assert len(active.clocks) == 4
-        rows = state.domains["evidence"].facts["core.review.activated"]
-        forged = substitute_review_guard(
-            story_log(anchor),
-            rows[-1].envelope.id,
-            rows[0].payload.deliverable_guard_event_id,
+        replay_negative_cases(story_log(anchor), state)
+
+        artifact_path.write_bytes(artifact + b"changed after activation")
+        authority = ReviewAuthority(
+            Workspace(anchor),
+            STORY,
+            replacement.identity,
+            replacement.generation,
+            replacement.session,
         )
-        with pytest.raises(ValueError, match="current Review entry"):
-            fold(forged, core_reducers())
+        resumed = reconcile_review(authority)
+        assert resumed.command.local == "completed", resumed.command
+        state = projection(anchor)
+        active = current_attempt(state)
+        assert active.clock_mode == "active" and len(active.clocks) == 5
+        assert not state.domains["evidence"].effective_reviews
+        rows = state.domains["evidence"].facts["core.review.invalidated"]
+        assert rows[-1].payload.generation == 3 and rows[-1].payload.resumes_execution
 
 
-def substitute_review_guard(raw, activation_event, wrong_guard):
+def replay_negative_cases(raw, state):
+    rows = state.domains["evidence"].facts["core.review.activated"]
+    records = [loads(line) for line in raw.splitlines()]
+    first_guard = rows[0].payload.deliverable_guard_event_id
+    active = next(record for record in records if record["id"] == rows[-1].envelope.id)
+    current_guard = active["data"]["deliverable_guard_event_id"]
+    active["data"]["deliverable_guard_event_id"] = first_guard
+    with pytest.raises(ValueError, match="current Review entry"):
+        fold(rehash(records), core_reducers())
+    active["data"]["deliverable_guard_event_id"] = current_guard
+
+    source = active["data"]["source"]
+    for field in ("commit", "tree"):
+        original = source[field]
+        source[field] = "f" * len(original)
+        with pytest.raises(ValueError, match="qualified research snapshot"):
+            fold(rehash(records), core_reducers())
+        source[field] = original
+
+    index = next(
+        i
+        for i, record in enumerate(records)
+        if record["type"] == "core.attempt.deliverable-rebound"
+    )
+    end, holder, rebound = records[index - 2 : index + 1]
+    assert (
+        end["type"] == "core.session.ended" and holder["type"] == "core.session.started"
+    )
+    for field in ("commit", "tree"):
+        original = rebound["data"]["source"][field]
+        rebound["data"]["source"][field] = "f" * len(original)
+        holder["data"]["deliverable"]["source"][field] = rebound["data"]["source"][
+            field
+        ]
+        if field == "commit":
+            holder["data"]["head"] = rebound["data"]["source"][field]
+        with pytest.raises(ValueError, match="retained predecessor|active predecessor"):
+            fold(rehash(records), core_reducers())
+        rebound["data"]["source"][field] = original
+        holder["data"]["deliverable"]["source"][field] = original
+        if field == "commit":
+            holder["data"]["head"] = original
+
+    rework = next(
+        i
+        for i, record in enumerate(records)
+        if record["type"] == "core.review.invalidated"
+    )
+    forged = (
+        records[:rework]
+        + records[index - 2 : index + 1]
+        + records[rework : index - 2]
+        + records[index + 1 :]
+    )
+    with pytest.raises(ValueError, match="active predecessor"):
+        fold(rehash(forged), core_reducers())
+
+
+def rehash(records):
     digest = sha256()
     output = []
-    for original in raw.splitlines(keepends=True):
-        event = loads(original)
-        changed = event["id"] == activation_event
-        if changed:
-            event["data"]["deliverable_guard_event_id"] = wrong_guard
-        prior = digest.hexdigest()
-        if changed or event["prior_log_digest"] != prior:
-            event["prior_log_digest"] = prior
-            original = dumps(event).encode() + b"\n"
-        output.append(original)
-        digest.update(original)
+    for sequence, record in enumerate(records, 1):
+        record["sequence"] = sequence
+        record["prior_log_digest"] = digest.hexdigest()
+        raw = dumps(record).encode() + b"\n"
+        output.append(raw)
+        digest.update(raw)
     return output
