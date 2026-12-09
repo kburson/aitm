@@ -241,7 +241,6 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
         fact = row.payload
         if (
             not isinstance(fact, DeliveryVerified)
-            or fact.receipt_digest is None
             or row.envelope.sequence <= activated.envelope.sequence
             or row.envelope.policy_digest != policy
             or (fact.attempt, fact.generation, fact.source)
@@ -249,6 +248,8 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
         ):
             if effect is not None:
                 raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
+            continue
+        if fact.receipt_digest is None:
             continue
         path = delivery_proof_path(view.story, fact.receipt_digest)
         raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
@@ -444,6 +445,7 @@ def _observe_local_close(view, proof, *, historical: bool) -> None:
                 or repo.commit_tree_oid(reviewed.head) != reviewed.tree
             ):
                 raise LocalCompletionHold(EvidenceRequirement.CANDIDATE, refused=True)
+            _current_local_close_policy(view)
             observed = observe_delivery(repo, inputs)
     except GitCommandError as error:
         raise LocalCompletionHold(EvidenceRequirement.DELIVERY) from error
@@ -451,6 +453,24 @@ def _observe_local_close(view, proof, *, historical: bool) -> None:
         raise LocalCompletionHold(
             EvidenceRequirement.DELIVERY, refused=observed.status != "unavailable"
         )
+
+
+def _current_local_close_policy(view) -> None:
+    """The installation's current code-default policy is independent of delivery target."""
+    repo = view.repo
+    default = view.authority.workspace.installation.store.code_default_ref
+    revision = repo.require_direct_ref(default)
+    tree = repo.read_tree(revision).tree
+    files = (view.policy.source, view.policy.workflow)
+    paths = tuple(file.path for file in files)
+    if not all(repo.has_regular_blob(tree, path) for path in paths):
+        raise LocalCompletionHold("local-delivery-policy-unavailable")
+    blobs = repo.read_blobs(tree, paths)
+    if (
+        any(blobs[file.path] != file.content for file in files)
+        or repo.require_direct_ref(default) != revision
+    ):
+        raise LocalCompletionHold("local-delivery-policy-changed", refused=True)
 
 
 def local_delivery_guard(

@@ -127,6 +127,7 @@ def local_close(retained_closeout, monkeypatch):
         ("phase", LocalOutcome.COMPLETED),
         ("no effectiveness", LocalOutcome.UNAVAILABLE),
         ("missing receipt", LocalOutcome.UNAVAILABLE),
+        ("legacy receipt", LocalOutcome.UNAVAILABLE),
         ("invalid regular file", LocalOutcome.UNAVAILABLE),
         ("hosted guard", LocalOutcome.REFUSED),
         ("wrong execution", LocalOutcome.REFUSED),
@@ -150,6 +151,8 @@ def test_local_close_joins_exact_frozen_and_literal_proof(
         evidence.read_local_effectiveness.return_value = None
     elif condition == "missing receipt":
         view.repo.read_blobs.side_effect = lambda _, paths: dict.fromkeys(paths)
+    elif condition == "legacy receipt":
+        delivery.payload = delivery.payload.model_copy(update={"receipt_digest": None})
     elif condition == "invalid regular file":
         view.repo.has_regular_blob.return_value = False
     elif condition == "hosted guard":
@@ -217,6 +220,8 @@ def test_local_close_joins_exact_frozen_and_literal_proof(
         ("missing ref", "verified-delivery-required"),
         ("observer pending", "verified-delivery-required"),
         ("observer refusal", "verified-delivery-required"),
+        ("alternate changed workflow", "local-delivery-policy-changed"),
+        ("alternate regular unchanged", None),
     ],
 )
 def test_fresh_result_and_historical_replay_have_distinct_git_requirements(
@@ -227,12 +232,32 @@ def test_fresh_result_and_historical_replay_have_distinct_git_requirements(
 ):
     view, _, _, proof = retained_closeout
     branch, ref = "refs/heads/author", proof.target.ref
+    default = (
+        "refs/heads/separate-default" if condition.startswith("alternate") else ref
+    )
+    view.authority = NS(
+        workspace=NS(installation=NS(store=NS(code_default_ref=default)))
+    )
+    view.policy.source.path, view.policy.source.content = ".aitm.toml", b"config"
+    view.policy.workflow.path, view.policy.workflow.content = (
+        "workflow.toml",
+        b"workflow",
+    )
     view.binding.branch = branch
     view.repo = Mock()
     view.repo.require_direct_ref.side_effect = {
+        default: "9" * 40,
         ref: proof.result.commit,
         branch: proof.review.reviewed.head,
     }.__getitem__
+    view.repo.has_regular_blob.return_value = True
+    view.repo.read_tree.return_value = NS(tree="code-policy-tree")
+    view.repo.read_blobs.return_value = {
+        view.policy.source.path: view.policy.source.content,
+        view.policy.workflow.path: b"changed workflow"
+        if condition == "alternate changed workflow"
+        else view.policy.workflow.content,
+    }
     view.repo.read_head.return_value = proof.review.reviewed.head
     view.repo.commit_tree_oid.return_value = proof.review.reviewed.tree
     historical = condition == "historical"
@@ -742,3 +767,43 @@ def test_service_stops_verified_phase_when_target_moves_before_backend(
         "installation": prepared.anchor,
         "checked": checked,
     }
+
+
+@pytest.mark.parametrize(
+    ("fault", "expected"),
+    [
+        (None, None),
+        ("new proof", "local-closeout-read-set-changed"),
+        ("new retro", "local-closeout-read-set-changed"),
+        ("policy drift", "local-delivery-policy-changed"),
+    ],
+)
+def test_local_signoff_requalifies_proof_and_authored_bytes_under_write_guard(
+    fault, expected, monkeypatch
+):
+    from aitm_core import signoff
+
+    view = NS(repo=NS(root="installed-worktree"))
+    retro = NS(path="story/retro/close.md", content=b"authored")
+    basis = evidence.CloseEvidence(
+        local_phase_use=LocalDeliveryPhaseUse(
+            delivery_event="authorized",
+            receipt_digest="c" * 64,
+        ),
+    )
+    inspect = Mock(
+        return_value=basis if fault != "new proof" else evidence.CloseEvidence()
+    )
+    reread = Mock(
+        return_value=(b"altered" if fault == "new retro" else retro.content, None)
+    )
+    if fault == "policy drift":
+        inspect.side_effect = evidence.LocalCompletionHold(
+            "local-delivery-policy-changed"
+        )
+    monkeypatch.setattr(signoff, "inspect_close_evidence", inspect)
+    monkeypatch.setattr(signoff, "read_stable_workspace", reread)
+    assert signoff._local_close_write_requirement(view, basis, retro) == expected
+    inspect.assert_called_once_with(view)
+    if fault != "policy drift":
+        reread.assert_called_once_with(view.repo.root, retro.path)

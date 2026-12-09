@@ -888,6 +888,17 @@ def _spike_write_requirement(
     return None if authored == retro.content else "authored-retrospective-required"
 
 
+def _local_close_write_requirement(view, basis, retro) -> str | None:
+    try:
+        retained = inspect_close_evidence(view)
+        authored, _ = read_stable_workspace(view.repo.root, retro.path)
+    except (OSError, ValueError, GitCommandError) as error:
+        return str(error)
+    if retained != basis or authored != retro.content:
+        return "local-closeout-read-set-changed"
+    return None
+
+
 def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
     if view.life.workflow_state.terminal:
         return _replay(view, retro, identity)
@@ -1201,13 +1212,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         if allowed and view.life.kind == "spike":
             requirement = _spike_write_requirement(view, basis, retro)
         if allowed and basis.local_phase_use is not None:
-            try:
-                retained = inspect_close_evidence(view)
-                authored, _ = read_stable_workspace(view.repo.root, retro.path)
-                if retained != basis or authored != retro.content:
-                    requirement = "local-closeout-read-set-changed"
-            except (OSError, ValueError, GitCommandError) as error:
-                requirement = str(error)
+            requirement = _local_close_write_requirement(view, basis, retro)
         return WriteAuthorization(
             allowed=allowed and requirement is None,
             origin=AuthorityOrigin.REGISTERED,
