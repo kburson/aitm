@@ -1,0 +1,9 @@
+FAIL
+
+1. The installed acceptance case is not one exact oracle. It specifies a real Planning bind, the original provisional start, and the causal clock, then adds an alternate setup: "If necessary, seed only the numbered initial Plan state to isolate the producer and disclose it." The necessity condition, the number, and the seeded bytes are undefined, so the case can change and still match the written contract.
+
+2. The one new auxiliary write is not path-exact. `plan.accept/v1` may add one content-addressed identity-map file under that story's `evidence/review-identities/`, with matching SHA-256 bytes, absence from the pinned preimage, and the validated C26 input. The leaf name and full relative path are not fixed, while the installed case still requires "the exact new identity-map path." The success statuses that replace the pinned `unavailable` / `attempt-preflight-unavailable` results for `workspace-sync/v1` and `review.import/v1` are also unstated, and the listed negative cases do not name the refusal codes the focused tests must assert.
+
+3. The acceptance close does not carry the packet's required gate set. The plan's delivery gates are authenticated hosted checks, trusted verifier, independent exact source acceptance, verified integration, signed retrospective, Linked PR, and native Done. Agent Cost is absent. An exact independent JIT is something to record after a pre-JIT RED witness, not a required blocking gate.
+
+Registered narrow authority and backward compatibility otherwise hold: the edit allowlist, the three existing operation kinds, the C31 qualification predicate, unchanged wire types, preserved attempt, generation, allowance, and clock, retained CAS and stale-acceptance holds, and the closed #57, shared-anchor, post-delivery, and nonordinary refusals are all specified.
