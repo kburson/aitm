@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+import rfc8785
 
 from aitm_core.events import core_reducers, fold
 from aitm_core.index.build import index_snapshot
@@ -295,15 +296,19 @@ def qualify_cutover(
     inventory = inventory_v0(fixture.tip, reader=repo)
     mapped = map_v0(inventory)
     original = _blobs(repo, inventory.input_tree)
-    untouched = repository_bytes(fixture.writer)
+    untouched = repository_bytes(fixture.writer), repository_bytes(fixture.origin)
     preview = migrate(fixture.writer, "--dry-run", "--tip", fixture.tip)
     assert preview.returncode == 0, preview.stderr
     predicted = json.loads(preview.stdout)["predicted_output"]
     assert predicted["status"] == "available"
-    assert repository_bytes(fixture.writer) == untouched
+    assert (
+        repository_bytes(fixture.writer),
+        repository_bytes(fixture.origin),
+    ) == untouched
     apply = migrate(fixture.writer, "--apply", "--expected-tip", fixture.tip)
     assert apply.returncode == 0, apply.stderr
     applied = json.loads(apply.stdout)
+    assert not applied["replayed"]
     landed = applied["landed"]
     after_clone = _clone(fixture, "after")
     results = []
@@ -328,6 +333,13 @@ def qualify_cutover(
         path: sha256(raw).hexdigest() for path, raw in output.items() if path != RECEIPT
     }
     assert applied_files == predicted["file_hashes"]
+    payload_digest = sha256(rfc8785.dumps(applied_files) + b"\n").hexdigest()
+    assert (
+        payload_digest
+        == receipt["payload_tree_hash"]
+        == predicted["payload_tree_hash"]
+        == applied["payload_tree_hash"]
+    )
     assert receipt["input_hashes"] == {
         path: sha256(raw).hexdigest() for path, raw in original.items()
     }
