@@ -44,7 +44,7 @@ from aitm_core.models.attempts import (
     ClockChanged,
     SourceSnapshot,
 )
-from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.binding import Binding
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventEnvelope, validate_envelope
 from aitm_core.models.evidence import GuardEvaluated
@@ -61,6 +61,7 @@ from aitm_core.models.operations import (
     RelatedWriteSet,
     story_event_path,
 )
+from aitm_core.reducers.evidence import qualify_deliverable_holder
 from aitm_core.services import (
     INSTALLED_ATTEMPT_PREFLIGHT,
     ServicePorts,
@@ -178,6 +179,86 @@ def _preparation_actions(request, lifecycle, edge):
             continue
         actions.append(PreparationAction(identifier=identifier, version=slot.version))
     return tuple(actions)
+
+
+def current_deliverable_binding(request: TransitionRequest, state) -> bool:
+    lease = request.deliverable_binding
+    return (
+        isinstance(lease, Binding)
+        and (
+            lease.identity,
+            lease.generation,
+            lease.session,
+            lease.attempt,
+            lease.source,
+        )
+        == (
+            request.owner.binding,
+            request.owner.generation,
+            request.owner.actor.session,
+            request.binding_attempt,
+            request.source,
+        )
+        and state.story_id == request.story
+        and request.binding_ref is None
+        and qualify_deliverable_holder(
+            state,
+            lease,
+            authority_store=lease.anchor.store_uuid,
+            authority_ref=lease.anchor.planning_ref,
+        )
+    )
+
+
+def _spike_jit_current(request, state, lifecycle, raw) -> bool:
+    from aitm_core.jit import Baseline, Coverage, assess_jit
+
+    lease = request.deliverable_binding
+    plan = lifecycle.accepted_documents.get("plan")
+    jit = lifecycle.jit
+    if (
+        lease is None
+        or plan is None
+        or jit is None
+        or jit.outcome != "accepted"
+        or jit.baseline_snapshot is None
+        or jit.attempt_generation is None
+        or jit.baseline_kind != "deliverable"
+        or not current_deliverable_binding(request, state)
+    ):
+        return False
+    latest = next(
+        (
+            event
+            for line in reversed(raw.splitlines())
+            if (event := validate_envelope(line)).type == "core.jit.recorded"
+        ),
+        None,
+    )
+    return (
+        latest is not None
+        and latest.policy_digest == request.policy_digest
+        and bool(
+            assess_jit(
+                Coverage(
+                    baseline=Baseline(
+                        kind=jit.baseline_kind, snapshot=jit.baseline_snapshot
+                    ),
+                    plan_digest=jit.plan_digest,
+                    plan_generation=jit.plan_generation,
+                    attempt=jit.attempt,
+                    attempt_generation=jit.attempt_generation,
+                    paths=jit.coverage_paths,
+                    complete=jit.coverage_status == "complete",
+                ),
+                Baseline(kind="deliverable", snapshot=lease.source),
+                plan_digest=plan.canonical_digest,
+                plan_generation=plan.plan_generation,
+                attempt=lease.attempt,
+                attempt_generation=lease.generation,
+            )
+        )
+    )
 
 
 def _facts(
@@ -298,24 +379,11 @@ def _facts(
                 identifier == request.contract.binding_guard
                 and lane.binding == BindingPurpose.DELIVERABLE
             ):
-                local = request.deliverable_binding
-                qualified = (
-                    isinstance(local, Binding)
-                    and local.active
-                    and local.purpose == BindingPurpose.DELIVERABLE
-                    and local.scope == StoryRef(story=request.story)
-                    and local.identity == request.owner.binding
-                    and local.generation == request.owner.generation
-                    and local.source is not None
-                    and local.source == request.source
-                    and (
-                        local.attempt is None
-                        or attempt is None
-                        or local.attempt == attempt
-                    )
+                qualified = current_deliverable_binding(
+                    request, fold(raw.splitlines(keepends=True), core_reducers())
                 )
                 if qualified:
-                    binding = local
+                    binding = request.deliverable_binding
                 decision = GuardDecision(
                     "pass" if qualified else "unavailable",
                     "deliverable-binding-current"
@@ -636,13 +704,14 @@ def _make_operation(
                 "prepared attempt identity already exists",
             )
         started_id = f"{request.operation_id}:started"
+        resource_generation = binding.generation if binding is not None else 1
         append.append(
             (
                 "core.attempt.started",
                 started_id,
                 AttemptStarted(
                     attempt=attempt,
-                    generation=1,
+                    generation=resource_generation,
                     plan_generation=plan_generation,
                     binding=binding.identity if binding else None,
                     source=request.source,
@@ -657,7 +726,7 @@ def _make_operation(
                 f"{request.operation_id}:clock",
                 ClockChanged(
                     attempt=attempt,
-                    generation=1,
+                    generation=resource_generation,
                     cause_event_id=started_id,
                     **{"from": None, "to": "active"},
                     observed_at=datetime.fromisoformat(request.at),
@@ -894,6 +963,81 @@ def _evaluate(
             prepared=prepared,
             receipt=receipt,
         )
+        spike = lifecycle.kind == "spike"
+        spike_start = spike and edge.operation == request.contract.start
+        if (
+            request.deliverable_binding is not None
+            or spike_start
+            or spike
+            and attempt is not None
+        ) and not current_deliverable_binding(request, state):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    outcome=LocalOutcome.UNAVAILABLE,
+                    reason="deliverable-binding-unavailable",
+                ),
+                edge,
+            )
+        if (
+            spike_start
+            and (
+                pickup_failure := next(
+                    (
+                        guard
+                        for guard in guards
+                        if guard.guard == request.contract.pickup_guard and not guard.ok
+                    ),
+                    None,
+                )
+            )
+            is not None
+        ):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    outcome=LocalOutcome.UNAVAILABLE
+                    if pickup_failure.code.startswith("unavailable:")
+                    else LocalOutcome.REFUSED,
+                    reason=pickup_failure.reason or pickup_failure.code,
+                ),
+                edge,
+            )
+        if (
+            spike_start
+            and lifecycle.graduation.source_kind != "plan-entry"
+            and not _spike_jit_current(request, state, lifecycle, raw)
+        ):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    tuple(
+                        guard.model_copy(
+                            update={
+                                "ok": False,
+                                "code": "blocked:deliverable-jit-unqualified",
+                            }
+                        )
+                        if guard.guard == request.contract.pickup_guard and guard.ok
+                        else guard
+                        for guard in guards
+                    ),
+                    outcome=LocalOutcome.REFUSED,
+                    reason="deliverable-jit-unqualified",
+                ),
+                edge,
+            )
         if actions:
             detail = TransitionExplanation(
                 snapshot, edge.source, edge.target, edge.operation, guards
@@ -1071,6 +1215,14 @@ def preflight_transition(
     """Fence an already-open attempt before the independent authored-sync operation."""
     snapshot = _snapshot(request)
     path, raw, state, lifecycle = _read(request, snapshot)
+    if request.deliverable_binding is not None and not current_deliverable_binding(
+        request, state
+    ):
+        return CommandResult(
+            operation_id=request.operation_id,
+            local=LocalOutcome.UNAVAILABLE,
+            evidence=("deliverable-binding-unavailable",),
+        )
     attempts = state.domains.get("attempts")
     if not isinstance(attempts, AttemptState) or attempts.current_attempt is None:
         return None

@@ -190,10 +190,7 @@ def test_aggregate_gate_pins_child_evidence_and_skips_irrelevant_binding(
     assert reason == "The exact accepted aggregate child scope is required."
 
 
-@pytest.mark.parametrize("qualified", [False, True])
-def test_spike_gate_uses_exact_deliverable_binding_without_implementation_port(
-    context, qualified
-):
+def test_spike_gate_refuses_lease_without_durable_history(context):
     _, _, _, _, lifecycle, _ = _evaluation_input(context)
     lifecycle = lifecycle.model_copy(update={"kind": "spike"})
     binding = Binding(
@@ -215,13 +212,13 @@ def test_spike_gate_uses_exact_deliverable_binding_without_implementation_port(
         paths=(),
         attempt="prepared",
         source=SOURCE,
-        active=qualified,
+        active=True,
     )
     guard = Mock(return_value=GuardDecision("pass", "scope-current"))
     request = replace(context, source=SOURCE, deliverable_binding=binding, guard=guard)
     _, _, _, guards, _, observed = _facts(request, lifecycle=lifecycle)
-    assert observed == (binding if qualified else None)
-    assert next(item for item in guards if item.guard == BINDING).ok is qualified
+    assert observed is None
+    assert not next(item for item in guards if item.guard == BINDING).ok
     assert [call.args[0].identifier for call in guard.call_args_list] == [PICKUP]
 
 

@@ -46,6 +46,9 @@ from aitm_core.store.workspace_filesystem import (
     WorkspaceFilesystem,
 )
 
+_HOLDER_PURPOSES = {BindingPurpose.IMPLEMENTATION, BindingPurpose.DELIVERABLE}
+
+
 _WORKSPACE_FILESYSTEM: WorkspaceFilesystem = PosixWorkspaceFilesystem()
 
 
@@ -144,9 +147,7 @@ class Workspace:
     def lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
         path = self._claim_path(scope).relative_to(self.state).as_posix()
         if self.filesystem.has_entry(self.state, path):
-            raise BindingConflict(
-                "An implementation binding handoff awaits verification."
-            )
+            raise BindingConflict("A binding handoff awaits verification.")
         return self._lookup(scope)
 
     def _lookup(self, scope: StoryRef | EntityRef) -> Binding | None:
@@ -260,6 +261,34 @@ class Workspace:
             return None, authority.source, authority
         if request.authority is not None or request.capabilities:
             raise ValueError("Recovery authority applies only to the evidence purpose.")
+        if request.purpose == BindingPurpose.DELIVERABLE:
+            from aitm_core.store.deliverable_binding import observe_deliverable_source
+
+            if (
+                not isinstance(request.scope, StoryRef)
+                or not (request.attempt or "").strip()
+                or request.branch is not None
+                or request.branch_mode != "existing"
+                or request.source is None
+                or request.participant is None
+                or request.participant.session != request.session
+                or not all(
+                    value.strip()
+                    for value in (
+                        request.participant.namespace,
+                        request.participant.provider,
+                    )
+                )
+            ):
+                raise ValueError(
+                    "Deliverable binding requires a Spike, attempt, branchless source, "
+                    "and comparable session participant."
+                )
+            return (
+                None,
+                observe_deliverable_source(self.installation, request.source),
+                None,
+            )
         if request.purpose != BindingPurpose.IMPLEMENTATION:
             if request.branch is not None:
                 raise ValueError(
@@ -414,6 +443,44 @@ class Workspace:
             )
         return tip, self.repo.read_blobs(tip.tree, paths)
 
+    def _deliverable_custody(self, request, previous, tip) -> None:
+        deliverable = request.purpose == BindingPurpose.DELIVERABLE
+        if not deliverable and (
+            previous is None or previous.purpose != BindingPurpose.DELIVERABLE
+        ):
+            return
+        from aitm_core.reducers.evidence import qualify_deliverable_holder
+        from aitm_core.rules.trips import current_attempt
+        from aitm_core.store.backend import _replay
+
+        assert isinstance(request.scope, StoryRef)
+        path = story_event_path(request.scope.story)
+        state = _replay(
+            request.scope.story, self.repo.read_blobs(tip.tree, (path,))[path]
+        )
+        if getattr(state.domains.get("lifecycle"), "kind", None) != "spike":
+            raise BindingConflict("Deliverable custody requires a retained Spike.")
+        attempt = current_attempt(state)
+        if (
+            attempt is not None
+            and not attempt.closed
+            and (
+                not deliverable
+                or previous is None
+                or (previous.attempt, previous.source)
+                != (request.attempt, request.source)
+                or not qualify_deliverable_holder(
+                    state,
+                    previous.model_copy(update={"active": True}),
+                    authority_store=self.installation.store.store_uuid,
+                    authority_ref=self.repo.ref,
+                )
+            )
+        ):
+            raise BindingConflict(
+                "The open Spike requires its exact deliverable predecessor."
+            )
+
     def _claim(
         self, request: BindRequest, previous: Binding | None, *, stage: bool = False
     ) -> Binding:
@@ -425,6 +492,7 @@ class Workspace:
         with ref_gate(self.repo, RefIdentity(self.repo.ref), RefMutationKind.PLANNING):
             branch, source, authority = self._source(request, previous, root)
             tip, blobs = self._plan(request, previous)
+            self._deliverable_custody(request, previous, tip)
             if request.purpose == BindingPurpose.IMPLEMENTATION:
                 from aitm_core.machine.delivery_fence import implementation_binding_hold
                 from aitm_core.store.backend import _replay
@@ -594,15 +662,15 @@ class Workspace:
             claim = ImplementationClaim.model_validate_json(raw)
             if claim.operation.operation_id != identity:
                 raise BindingConflict(
-                    "A different implementation handoff awaits verification."
+                    f"A different {request.purpose} handoff awaits verification."
                 )
             if self._lookup(request.scope) not in (claim.prior, claim.binding):
                 raise BindingConflict(
-                    "The staged implementation lease has different custody."
+                    f"The staged {request.purpose} lease has different custody."
                 )
             binding = complete_claim(self, claim)
             self.filesystem.finish_claim(self.state, path.as_posix(), completed, raw)
-        elif prior is not None:
+        elif prior is not None or request.purpose == BindingPurpose.DELIVERABLE:
             raw = self._read_binding_bytes(path.with_name(completed).as_posix())
             if raw is None:
                 return None
@@ -610,8 +678,10 @@ class Workspace:
             binding = self._lookup(request.scope)
             if binding != claim.binding:
                 raise BindingConflict(
-                    "The recovered implementation lease is no longer current."
+                    f"The recovered {request.purpose} lease is no longer current."
                 )
+            if request.purpose == BindingPurpose.DELIVERABLE:
+                complete_claim(self, claim, activate=False)
         else:
             return None
         return binding, Path(claim.export) if claim.export is not None else None
@@ -632,7 +702,7 @@ class Workspace:
                 "Evidence binding requires existing recovery authority."
             )
         with self.lock():
-            if request.purpose == BindingPurpose.IMPLEMENTATION:
+            if request.purpose in _HOLDER_PURPOSES:
                 from aitm_core.store.binding_history import claim_identity
 
                 existing = self._retry_implementation(request, None)
@@ -656,7 +726,7 @@ class Workspace:
                         raise BindingConflict(
                             "The entity document already has an active holder."
                         )
-            if request.purpose == BindingPurpose.IMPLEMENTATION:
+            if request.purpose in _HOLDER_PURPOSES:
                 if previous is not None and previous.attempt == request.attempt:
                     raise BindingConflict(
                         "Use exact prior lease coordinates for implementation recovery."
@@ -674,7 +744,7 @@ class Workspace:
             )
         with self.lock():
             stable_id = None
-            if request.purpose == BindingPurpose.IMPLEMENTATION:
+            if request.purpose in _HOLDER_PURPOSES:
                 from aitm_core.store.binding_history import claim_identity
 
                 coordinates = (identity, expected_generation)
@@ -687,7 +757,11 @@ class Workspace:
             previous = self.lookup(request.scope)
             if (
                 previous is None
-                or not previous.active
+                or (
+                    not previous.active
+                    and (request.purpose, previous.purpose)
+                    != (BindingPurpose.DELIVERABLE, BindingPurpose.DELIVERABLE)
+                )
                 or (previous.identity, previous.generation)
                 != (identity, expected_generation)
             ):

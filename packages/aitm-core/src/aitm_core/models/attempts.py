@@ -86,6 +86,22 @@ class ImplementationRebound(AttemptBoundary):
     observed_at: AwareDatetime
 
 
+class DeliverableRebound(AttemptBoundary):
+    prior_generation: Positive
+    prior_binding: Text
+    binding: Text
+    source: SourceSnapshot
+    recovery_id: Text
+    observed_at: AwareDatetime
+
+    @field_validator("observed_at")
+    @classmethod
+    def explicit_utc(cls, value: AwareDatetime) -> AwareDatetime:
+        if value.utcoffset() != timedelta(0):
+            raise ValueError("deliverable handoff observation requires UTC")
+        return value
+
+
 class AttemptClosed(AttemptBoundary):
     from_clock: ClockMode
     disposition: Literal[
@@ -176,12 +192,22 @@ class AttemptRecord(AttemptFact):
         default=(), exclude_if=lambda value: not value
     )
 
+    initial_deliverable_event: Text | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    deliverable_rebounds: tuple[DeliverableRebound, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
     @property
     def activity_generations(self) -> tuple[tuple[int, str | None], ...]:
         return (
             *(
                 (change.prior_generation, change.prior_binding)
-                for change in self.implementation_rebounds
+                for change in (
+                    *self.implementation_rebounds,
+                    *self.deliverable_rebounds,
+                )
             ),
             (self.generation, self.binding),
         )

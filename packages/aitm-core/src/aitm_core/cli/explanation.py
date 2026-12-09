@@ -42,7 +42,11 @@ def _command(story: int, details: TransitionExplanation, binding: Binding | None
     allowed_purposes = (
         (BindingPurpose.IMPLEMENTATION,)
         if closing
-        else (BindingPurpose.PLANNING, BindingPurpose.IMPLEMENTATION)
+        else (
+            BindingPurpose.PLANNING,
+            BindingPurpose.IMPLEMENTATION,
+            BindingPurpose.DELIVERABLE,
+        )
     )
     if binding is None or binding.purpose not in allowed_purposes:
         words += (
@@ -101,6 +105,26 @@ def explain_installed(
         and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
     ):
         source = binding.source
+    if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE:
+        from aitm_core.store.deliverable_binding import observe_deliverable_source
+        from aitm_core.store.workspace import AuthorityUnavailable
+
+        try:
+            workspace = Workspace(installation)
+            with workspace.lock():
+                if (
+                    workspace.require(
+                        binding.scope,
+                        binding.identity,
+                        binding.generation,
+                        binding.session,
+                    )
+                    == binding
+                    and binding.source is not None
+                ):
+                    source = observe_deliverable_source(installation, binding.source)
+        except (AuthorityUnavailable, BindingConflict):
+            source = None
     ports = ServicePorts()
     registry = load_extensions(
         selected,

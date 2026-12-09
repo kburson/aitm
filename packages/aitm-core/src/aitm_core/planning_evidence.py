@@ -12,7 +12,7 @@ from aitm_core.estimates import observe_estimate
 from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
 from aitm_core.jit import Coverage, prepare_jit
 from aitm_core.models.attempts import AttemptState, SourceSnapshot
-from aitm_core.models.binding import StoryRef
+from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.documents import DocumentSchema
 from aitm_core.models.events import EventEnvelope
@@ -188,7 +188,12 @@ def reconcile_attempt(
         return _refuse(context, error)
 
 
-def record_jit(context: PlanningContext, coverage: Coverage) -> OperationResult:
+def record_jit(
+    context: PlanningContext,
+    coverage: Coverage,
+    *,
+    deliverable_binding: Binding | None = None,
+) -> OperationResult:
     try:
         raw, state, lifecycle = _state(context)
         plan = lifecycle.accepted_documents.get("plan")
@@ -199,10 +204,20 @@ def record_jit(context: PlanningContext, coverage: Coverage) -> OperationResult:
         attempts = state.domains.get("attempts")
         if isinstance(attempts, AttemptState) and attempts.current_attempt:
             current = attempts.attempts[attempts.current_attempt]
-            if current.closed or (
-                attempts.current_attempt,
-                current.generation,
-            ) != (coverage.attempt, coverage.attempt_generation):
+            allow_fresh_spike = (
+                current.closed
+                and lifecycle.kind == "spike"
+                and coverage.baseline.kind == "deliverable"
+                and deliverable_binding is not None
+                and (deliverable_binding.attempt, deliverable_binding.generation)
+                == (coverage.attempt, coverage.attempt_generation)
+                and coverage.attempt not in attempts.attempts
+            )
+            if not allow_fresh_spike and (
+                current.closed
+                or (attempts.current_attempt, current.generation)
+                != (coverage.attempt, coverage.attempt_generation)
+            ):
                 raise PlanningRefusal("JIT names a stale attempt or generation.")
         try:
             fact = prepare_jit(coverage, plan)

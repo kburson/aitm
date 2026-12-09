@@ -83,12 +83,12 @@ def handle(
             or options.session_provider is not None
         ):
             if (
-                options.purpose != "implementation"
+                options.purpose not in {"implementation", "deliverable"}
                 or not (options.session_namespace or "").strip()
                 or not (options.session_provider or "").strip()
             ):
                 raise ValueError(
-                    "Comparable session claims require implementation, namespace and provider."
+                    "Comparable session claims require implementation or deliverable, namespace and provider."
                 )
             participant = Participant(
                 options.session_namespace, options.session, options.session_provider

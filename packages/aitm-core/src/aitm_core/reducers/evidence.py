@@ -13,10 +13,12 @@ from aitm_core.models.attempts import (
     AttemptStarted,
     AttemptState,
     BindingPurpose,
+    DeliverableRebound,
     ImplementationRebound,
     RecoveryBinding,
 )
-from aitm_core.models.events import EventEnvelope
+from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.events import EventEnvelope, validate_envelope
 from aitm_core.models.evidence import (
     ActionCompleted,
     ActionFailed,
@@ -49,6 +51,13 @@ from aitm_core.models.evidence import (
     TripDecided,
     TripRecorded,
     UsageRecorded,
+)
+from aitm_core.models.lifecycle import JitEvidence, WorkflowObservation
+from aitm_core.models.operations import (
+    Operation,
+    OperationCategory,
+    story_event_path,
+    story_scope,
 )
 from aitm_core.reducers.attempts import fold_attempt, validate_boundary_batch
 from aitm_core.reviews.topology import Participant
@@ -175,40 +184,64 @@ def _boundary_event(event: EventEnvelope) -> EventEnvelope:
 def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
     rows = tuple(batch)
     validate_boundary_batch(_boundary_event(event) for event in rows)
-    if not any(event.type == "core.attempt.implementation-rebound" for event in rows):
+    rebound_types = {
+        "core.attempt.implementation-rebound": ImplementationRebound,
+        "core.attempt.deliverable-rebound": DeliverableRebound,
+    }
+    matches = tuple(event.type for event in rows if event.type in rebound_types)
+    if not matches:
         return
+    kind = matches[0]
+    purpose = (
+        BindingPurpose.DELIVERABLE
+        if rebound_types[kind] is DeliverableRebound
+        else BindingPurpose.IMPLEMENTATION
+    )
     if tuple(event.type for event in rows) != (
         "core.session.ended",
         "core.session.started",
-        "core.attempt.implementation-rebound",
+        kind,
     ):
         raise EvidenceIntegrityError(
-            "Implementation recovery requires one atomic session handoff."
+            f"{purpose.title()} recovery requires one atomic session handoff."
         )
     ended = _decode(rows[0])
     started = _decode(rows[1])
-    change = ImplementationRebound.model_validate_json(dumps(rows[2].data))
+    change = rebound_types[kind].model_validate_json(dumps(rows[2].data))
+    detail = _holder_detail(started, purpose)
     if (
         len({(event.story, event.operation_id) for event in rows}) != 1
         or (rows[0].sequence, rows[1].sequence)
         != (rows[2].sequence - 2, rows[2].sequence - 1)
         or not isinstance(ended, SessionEnded)
         or not isinstance(started, SessionStarted)
-        or started.implementation is None
-        or ended.reason != "implementation-recovery"
+        or detail is None
+        or ended.reason != f"{purpose}-recovery"
         or (ended.attempt, ended.generation, ended.binding)
         != (change.attempt, change.prior_generation, change.prior_binding)
         or (started.attempt, started.generation, started.binding)
         != (change.attempt, change.generation, change.binding)
-        or started.implementation.source != change.source
-        or started.branch != change.branch
+        or detail.source != change.source
+        or started.branch != getattr(change, "branch", None)
         or change.recovery_id != rows[2].operation_id
         or change.observed_at != datetime.fromisoformat(rows[2].ts)
     ):
-        raise EvidenceIntegrityError("Implementation recovery facts disagree.")
+        raise EvidenceIntegrityError(f"{purpose.title()} recovery facts disagree.")
 
 
-def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
+def _holder_detail(payload, purpose):
+    if isinstance(payload, SessionStarted) and payload.purpose == purpose:
+        return (
+            payload.deliverable
+            if purpose == BindingPurpose.DELIVERABLE
+            else payload.implementation
+        )
+    return None
+
+
+def _holders(
+    state: StoryState, attempt: str, purpose: BindingPurpose
+) -> tuple[ObservedFact, ...]:
     domain = state.domains.get("evidence")
     if not isinstance(domain, EvidenceState):
         return ()
@@ -216,7 +249,7 @@ def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
         row
         for row in domain.facts.get("core.session.started", ())
         if isinstance(row.payload, SessionStarted)
-        and row.payload.purpose == BindingPurpose.IMPLEMENTATION
+        and row.payload.purpose == purpose
         and row.payload.attempt == attempt
     )
 
@@ -224,7 +257,7 @@ def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
 def initial_implementation_event(
     state: StoryState, started: AttemptStarted
 ) -> str | None:
-    rows = _implementers(state, started.attempt)
+    rows = _holders(state, started.attempt, BindingPurpose.IMPLEMENTATION)
     if not rows or all(row.payload.implementation is None for row in rows):
         # Existing attempts remain replayable without review authority.
         return None
@@ -242,13 +275,40 @@ def initial_implementation_event(
     return row.envelope.id
 
 
-def check_implementation_predecessor(
+def initial_deliverable_event(state: StoryState, started: AttemptStarted) -> str | None:
+    rows = _holders(state, started.attempt, BindingPurpose.DELIVERABLE)
+    if not any(row.payload.deliverable is not None for row in rows):
+        return None
+    row, *extra = rows
+    payload = row.payload
+    if (
+        extra
+        or payload.deliverable is None
+        or (payload.generation, payload.binding, payload.deliverable.source)
+        != (started.generation, started.binding, started.source)
+        or any(
+            prior.payload.implementation is not None
+            for prior in _holders(state, started.attempt, BindingPurpose.IMPLEMENTATION)
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "The attempt disagrees with its initial deliverable binding."
+        )
+    return row.envelope.id
+
+
+def check_holder_predecessor(
     state: StoryState,
     attempt: AttemptRecord,
-    change: ImplementationRebound,
+    change: ImplementationRebound | DeliverableRebound,
     event: EventEnvelope,
 ) -> None:
-    starts = _implementers(state, change.attempt)
+    purpose = (
+        BindingPurpose.DELIVERABLE
+        if isinstance(change, DeliverableRebound)
+        else BindingPurpose.IMPLEMENTATION
+    )
+    starts = _holders(state, change.attempt, purpose)
     prior = [
         row.payload
         for row in starts
@@ -267,23 +327,27 @@ def check_implementation_predecessor(
     )
     if len(prior) != 1 or len(replacement) != 1 or len(ended) != 1:
         raise EvidenceIntegrityError(
-            "Implementation recovery requires one retained session handoff."
+            f"{purpose.title()} recovery requires one retained session handoff."
         )
     previous = prior[0]
     successor = replacement[0]
     retired = ended[0]
     validate_core_batch((retired.envelope, successor.envelope, event))
+    prior_detail = _holder_detail(previous, purpose)
+    new_detail = _holder_detail(successor.payload, purpose)
     if (
         previous.session != retired.payload.session
-        or previous.implementation is None
-        or previous.branch != change.branch
-        or previous.implementation.authority_store
-        != successor.payload.implementation.authority_store
-        or previous.implementation.source != change.source
+        or prior_detail is None
+        or new_detail is None
+        or previous.branch != getattr(change, "branch", None)
+        or prior_detail.authority_store != new_detail.authority_store
+        or getattr(prior_detail, "authority_ref", None)
+        != getattr(new_detail, "authority_ref", None)
+        or prior_detail.source != change.source
         or attempt.binding != previous.binding
     ):
         raise EvidenceIntegrityError(
-            "Implementation recovery has no retained predecessor session."
+            f"{purpose.title()} recovery has no retained predecessor session."
         )
 
 
@@ -303,7 +367,9 @@ def implementation_participants(
         return None
     rows = tuple(
         row
-        for row in _implementers(state, attempt.started.attempt)
+        for row in _holders(
+            state, attempt.started.attempt, BindingPurpose.IMPLEMENTATION
+        )
         if row.payload.generation <= generation
     )
     if [
@@ -330,6 +396,257 @@ def implementation_participants(
             return None
         participants.append(detail.participant)
     return tuple(dict.fromkeys(participants))
+
+
+def deliverable_participants(
+    state: StoryState,
+    attempt: AttemptRecord,
+    generation: int,
+    *,
+    authority_store: str,
+    authority_ref: str,
+) -> tuple[Participant, ...] | None:
+    """Return every retained branchless holder through the reviewed generation."""
+    attempts = state.domains.get("attempts")
+    if (
+        not isinstance(attempts, AttemptState)
+        or attempts.attempts.get(attempt.started.attempt) != attempt
+        or attempt.initial_deliverable_event is None
+        or generation > attempt.generation
+    ):
+        return None
+    identity = attempt.started.attempt
+    if any(
+        row.payload.implementation is not None
+        for row in _holders(state, identity, BindingPurpose.IMPLEMENTATION)
+    ):
+        return None
+    expected = [(attempt.started.generation, attempt.started.binding)]
+    expected.extend(
+        (change.generation, change.binding)
+        for change in attempt.deliverable_rebounds
+        if change.generation <= generation
+    )
+    rows = tuple(
+        row
+        for row in _holders(state, identity, BindingPurpose.DELIVERABLE)
+        if row.payload.generation <= generation
+    )
+    if (
+        expected[-1][0] != generation
+        or [(row.payload.generation, row.payload.binding) for row in rows] != expected
+        or rows[0].envelope.id != attempt.initial_deliverable_event
+    ):
+        return None
+    participants = []
+    for row in rows:
+        detail = row.payload.deliverable
+        if detail is None or (
+            detail.authority_store,
+            detail.authority_ref,
+            detail.source,
+        ) != (authority_store, authority_ref, attempt.source):
+            return None
+        participants.append(detail.participant)
+    return tuple(dict.fromkeys(participants))
+
+
+def qualify_deliverable_holder(
+    state: StoryState, lease: Binding, *, authority_store: str, authority_ref: str
+) -> bool:
+    """Match the local receipt to the current retained reservation or attempt."""
+    if (
+        not lease.active
+        or not isinstance(lease.scope, StoryRef)
+        or lease.scope.story != state.story_id
+        or getattr(state.domains.get("lifecycle"), "kind", None) != "spike"
+        or lease.purpose != BindingPurpose.DELIVERABLE
+        or not lease.attempt
+        or lease.branch is not None
+        or lease.source is None
+        or (lease.anchor.store_uuid, lease.anchor.planning_ref)
+        != (authority_store, authority_ref)
+    ):
+        return False
+    rows = _holders(state, lease.attempt, BindingPurpose.DELIVERABLE)
+    current = [
+        row
+        for row in rows
+        if (row.payload.generation, row.payload.binding, row.payload.session)
+        == (lease.generation, lease.identity, lease.session)
+    ]
+    if len(current) != 1:
+        return False
+    detail = current[0].payload.deliverable
+    if detail is None or (
+        detail.authority_store,
+        detail.authority_ref,
+        detail.source,
+    ) != (authority_store, authority_ref, lease.source):
+        return False
+    attempts = state.domains.get("attempts")
+    active = (
+        attempts.attempts[attempts.current_attempt]
+        if isinstance(attempts, AttemptState) and attempts.current_attempt
+        else None
+    )
+    if active is None or active.closed:
+        return (
+            len(rows) == 1
+            and (
+                not isinstance(attempts, AttemptState)
+                or lease.attempt not in attempts.attempts
+            )
+            and not any(
+                row.payload.implementation is not None
+                for row in _holders(state, lease.attempt, BindingPurpose.IMPLEMENTATION)
+            )
+        )
+    return (
+        active.started.attempt,
+        active.generation,
+        active.binding,
+        active.source,
+    ) == (
+        lease.attempt,
+        lease.generation,
+        lease.identity,
+        lease.source,
+    ) and deliverable_participants(
+        state,
+        active,
+        lease.generation,
+        authority_store=authority_store,
+        authority_ref=authority_ref,
+    ) is not None
+
+
+def fresh_deliverable_owner(
+    state: StoryState, closed: AttemptRecord, operation: Operation
+) -> bool:
+    """Distinguish a new retained reservation from a closed generation's owner."""
+    owner = operation.owner
+    intent = operation.intent.kind
+    if (
+        state.story_id is None
+        or closed.initial_deliverable_event is None
+        or owner.actor.kind != "tool"
+        or owner.actor.harness != "aitm-cli"
+        or intent not in {"jit.record", "state.transition", "workspace-sync"}
+        or owner.generation is None
+        or owner.generation <= closed.generation
+        or owner.binding != closed.binding
+    ):
+        return False
+    attempts = state.domains.get("attempts")
+    evidence = state.domains.get("evidence")
+    if not isinstance(attempts, AttemptState) or not isinstance(
+        evidence, EvidenceState
+    ):
+        return False
+    sessions = evidence.facts.get("core.session.started", ())
+    prior = next(
+        (
+            row.payload.deliverable
+            for row in sessions
+            if row.envelope.id == closed.initial_deliverable_event
+            and isinstance(row.payload, SessionStarted)
+        ),
+        None,
+    )
+    if prior is None:
+        return False
+    holders = [
+        holder
+        for row in sessions
+        if isinstance(holder := row.payload, SessionStarted)
+        and holder.deliverable is not None
+        and (holder.binding, holder.generation, holder.session)
+        == (owner.binding, owner.generation, owner.actor.session)
+        and (holder.deliverable.authority_store, holder.deliverable.authority_ref)
+        == (prior.authority_store, prior.authority_ref)
+        and holder.attempt not in attempts.attempts
+        and len(_holders(state, holder.attempt, BindingPurpose.DELIVERABLE)) == 1
+    ]
+    if (
+        len(holders) != 1
+        or any(
+            isinstance(row.payload, SessionStarted)
+            and row.payload.binding == owner.binding
+            and row.payload.generation > owner.generation
+            for row in sessions
+        )
+        or any(
+            (row.payload.binding, row.payload.generation, row.payload.session)
+            == (owner.binding, owner.generation, owner.actor.session)
+            for row in evidence.facts.get("core.session.ended", ())
+        )
+    ):
+        return False
+    holder = holders[0]
+    source = holder.deliverable.source
+    change = operation.change
+    if intent == "workspace-sync":
+        # Sync separately holds the workspace lock and authorizes the exact active receipt.
+        return (
+            operation.category == OperationCategory.AUTHORED_SYNC
+            and operation.intent.payload == b"explicit bound authored selection"
+            and not change.events
+            and not operation.guards
+            and not operation.pending_actions
+            and story_event_path(state.story_id)
+            in {item.path for item in change.read_set}
+            and all(story_scope(item.path) == state.story_id for item in change.writes)
+        )
+    if change.writes:
+        return False
+    try:
+        events = tuple(
+            validate_envelope(raw) for append in change.events for raw in append.records
+        )
+        if any(
+            event.story != state.story_id
+            or event.actor != owner.actor
+            or event.operation_id != operation.operation_id
+            for event in events
+        ):
+            return False
+        if intent == "jit.record":
+            jit = JitEvidence.model_validate_json(operation.intent.payload)
+            return (
+                jit.attempt,
+                jit.attempt_generation,
+                jit.baseline_kind,
+                jit.baseline_snapshot,
+            ) == (holder.attempt, holder.generation, "deliverable", source) and (
+                not events
+                or len(events) == 1
+                and events[0].type == "core.jit.recorded"
+                and JitEvidence.model_validate_json(dumps(events[0].data)) == jit
+            )
+        if not events:
+            # The installed transition preflight has the current observation and only a story read.
+            return (
+                not operation.guards
+                and not operation.pending_actions
+                and tuple(read.path for read in change.read_set)
+                == (story_event_path(state.story_id),)
+                and WorkflowObservation.model_validate_json(operation.intent.payload)
+                == getattr(state.domains.get("lifecycle"), "workflow_state", None)
+            )
+        starts = tuple(
+            AttemptStarted.model_validate_json(dumps(event.data))
+            for event in events
+            if event.type == "core.attempt.started"
+        )
+        return len(starts) == 1 and (
+            starts[0].attempt,
+            starts[0].generation,
+            starts[0].binding,
+            starts[0].source,
+        ) == (holder.attempt, holder.generation, holder.binding, source)
+    except ValueError:
+        return False
 
 
 def _apply_action(

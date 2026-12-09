@@ -35,11 +35,12 @@ from aitm_core.services import (
     preflight_policy,
 )
 from aitm_core.setup.init import _active_installation
+from aitm_core.store.deliverable_binding import observe_deliverable_source
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.sync import PathSelection, sync
-from aitm_core.store.workspace import BindingConflict, Workspace
+from aitm_core.store.workspace import AuthorityUnavailable, BindingConflict, Workspace
 from aitm_core.verification.capture import (
     CaptureUnavailable,
     _source,
@@ -62,7 +63,10 @@ def _run(route, args, identity, ports):
 
     with workspace.lock():
         lease = binding()
-        if lease.purpose not in (
+        deliverable_route = lease.purpose == BindingPurpose.DELIVERABLE and (
+            route == ("demote",) or route == ("promote",) and not args.unverified
+        )
+        if not deliverable_route and lease.purpose not in (
             BindingPurpose.PLANNING,
             BindingPurpose.IMPLEMENTATION,
         ):
@@ -118,7 +122,15 @@ def _run(route, args, identity, ports):
         route == ("demote",) and args.target != profile.recovery.design_rework
     )
     rework_source = None
-    if rework_route and lease.purpose == BindingPurpose.IMPLEMENTATION:
+    if deliverable_route:
+        with workspace.lock():
+            current = binding()
+            if current != lease or lease.source is None:
+                raise BindingConflict(
+                    "The deliverable lease changed before transition."
+                )
+            rework_source = observe_deliverable_source(installation, lease.source)
+    elif rework_route and lease.purpose == BindingPurpose.IMPLEMENTATION:
         with workspace.lock():
             try:
                 rework_source = _source(installation, binding(), policy)
@@ -162,6 +174,11 @@ def _run(route, args, identity, ports):
     def apply(operation, expected):
         with workspace.lock():
             current = current_binding()
+            if deliverable_route:
+                try:
+                    observe_deliverable_source(installation, current.source)
+                except AuthorityUnavailable as error:
+                    raise BindingConflict(str(error)) from error
             if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
                 guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok
                 for guard in operation.guards
@@ -171,9 +188,13 @@ def _run(route, args, identity, ports):
                         "Pinned implementation source changed before mutation."
                     )
 
-            if rework_source is not None and any(
-                guard.guard == HOSTED_DELIVERY.rework_guard and guard.ok
-                for guard in operation.guards
+            if (
+                not deliverable_route
+                and rework_source is not None
+                and any(
+                    guard.guard == HOSTED_DELIVERY.rework_guard and guard.ok
+                    for guard in operation.guards
+                )
             ):
                 try:
                     latest_source = _source(installation, current, policy)
@@ -282,7 +303,7 @@ def _run(route, args, identity, ports):
         direction="forward" if route == ("promote",) else "rework",
         target=args.target,
         reason=args.reason,
-        source=rework_source if rework_route else lease.source,
+        source=rework_source if rework_route or deliverable_route else lease.source,
         binding_ref=lease.branch,
         binding_attempt=lease.attempt,
         deliverable_binding=lease
@@ -371,7 +392,7 @@ def handle(
         )
     except BindingConflict as error:
         outcome, reason = LocalOutcome.CONFLICT, str(error)
-    except (OSError, UnavailablePort) as error:
+    except (OSError, UnavailablePort, AuthorityUnavailable) as error:
         outcome, reason = LocalOutcome.UNAVAILABLE, str(error)
     except (
         ValueError,
