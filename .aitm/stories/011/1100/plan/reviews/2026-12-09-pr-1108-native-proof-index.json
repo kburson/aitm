@@ -1,0 +1,660 @@
+{
+  "candidate": "877e5f9e5638e8a91f5d96411e9c5f79335bb555",
+  "canonical_jit_publication": "90005ae30cefbbdcc6ed6d964562dc81bb42931e",
+  "local": {
+    "active": {
+      "clock_after_sha256": "9fb253054d3a6db10e246eabce5692290444e03405b16a025ea7460470d21ac8",
+      "cold-readers": {
+        "clock_event": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2:clock:1",
+        "disposition": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2:activated:1",
+        "exclusive_unavailable": "proof-unavailable",
+        "mode": "activated",
+        "original_output_tamper_refuses_both": true,
+        "original_review": "recovery-independent-01a25b80-9210-72e3-9303-5c75d6c9df96",
+        "planning": "5d9466d6d35480758b13eb6cd21c7496b0fd8218",
+        "private_holder_absence_holds_current_only": true,
+        "reads": [
+          {
+            "digest": "550c59d70e72a64db345b7b523972c41132f58b819b3a25dc3068da3f726dbf7",
+            "path": ".aitm/stories/000/1/events.jsonl"
+          },
+          {
+            "digest": "bb020bd1c613f29b63bc4b45fa4edc7866cd63e5ce4f1df1b8f51f06955b6527",
+            "path": ".aitm/stories/000/1/retro/completion.md"
+          },
+          {
+            "digest": "501c5ac4042751b0516c3bdb5cfbf2d803c19ed87409feb896485c3cc5e187e2",
+            "path": ".aitm/stories/000/1/evidence/closeout/closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3.json"
+          },
+          {
+            "digest": "ccacd08e28ef42497809bd69a867c3375bd74312b90b07d71fd65615654720e8",
+            "path": ".aitm/stories/000/1/plan/current.md"
+          },
+          {
+            "digest": "af56bb4c49c102d288c857819ccab82a156665a5f3a6ebe58cbcef335a6ec032",
+            "path": ".aitm/operations/f558c5959126c164181265d5b880e54d4fab76e094905eb3f286a7d8e8cdfda0.json"
+          },
+          {
+            "digest": "f34bb00058e2e48ada5dabc634acb401775d39cc83920eb346b8dd6c2526b086",
+            "path": ".aitm/operations/67fb3aef534a30e4d23f5d7655d154f3a99a942141f6a8993dfba00c1a15143c.json"
+          },
+          {
+            "digest": "2225278a2e4b539af79d471311e4b056c8968132f7426331975c734662552a35",
+            "path": ".aitm/operations/ecba42dd56a3b7f8e775f5ef4720cdb033c4a3fe2c659aafa942f6b5a4e408bb.json"
+          },
+          {
+            "digest": "a9ef8fa0d657a6da2fb22b91db42548e880c74453873327823c3e35af6bd36cd",
+            "path": ".aitm/stories/000/1/evidence/source-review/7bb4e0bf337bf1303a64c431eb2d3dca278b3bbe36b0484cdce7b4ba3087ac62.json"
+          },
+          {
+            "digest": "2178b745ab621b7ca3de41569ba561695373e20c01eeab832036ac66ae2965ea",
+            "path": ".aitm/operations/8c7361558a0764a025595b3eb04fde869ccd5370a623375fce2714f8d4b52a81.json"
+          },
+          {
+            "digest": "77518c7d511364f851416bb96f6167ec244c2261ceeb0e3123a43fc13e3ed001",
+            "path": ".aitm/operations/c18631b091005e4e8aa269e91e275c25fe7179952d1b75d45a878359f4618952.json"
+          },
+          {
+            "digest": "16620e62b5bbeb3fef9200efeb35aae34f9877ee9ae963a6d1723fa51ce9c64c",
+            "path": ".aitm/stories/000/1/evidence/source-review/f516b628daf2b9a4d03009d41a39f7e8eaf7e53a9b920f1ad86ff994550b825f.json"
+          },
+          {
+            "digest": "6228f2ebf2f9b2b8b8c97607f0029213dfbf1fb56f717f6de6c7bdebd809f9ee",
+            "path": ".aitm/operations/f4eae5749b5498f286e21d43471c56e0f11771b0a6419b6cc392acb6f87a8497.json"
+          },
+          {
+            "digest": "ae8b6a513240c4cd044af6279490527fcbe4758a5d2ac0a7eb199145974bb053",
+            "path": ".aitm/operations/338107afbed0e74516e5c6eaa6a6292c002b8a4c5a22ec2e30b9e6b9d35f4446.json"
+          }
+        ],
+        "target_advance_holds_current_only": true,
+        "verified_operation": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2"
+      },
+      "fixture": "/private/tmp/aitm-487-delivery/1098-implementation/run-jpifbtqd",
+      "fresh_intake": [
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "attempt": "c49-local-default",
+            "capsule_digest": "16620e62b5bbeb3fef9200efeb35aae34f9877ee9ae963a6d1723fa51ce9c64c",
+            "generation": 3,
+            "proof_refs": [
+              ".aitm/stories/000/1/evidence/source-review/f516b628daf2b9a4d03009d41a39f7e8eaf7e53a9b920f1ad86ff994550b825f.json",
+              "verification-receipt:e491a75430598f7f7c0272171403f028ce9cba248964896d9c46a184fcbfa89f"
+            ],
+            "review_id": "recovery-independent-01a25b80-9210-72e3-9303-5c75d6c9df96",
+            "reviewer_ref": "Independent native Grok code review against the exact retained fixture packet",
+            "source": {
+              "commit": "4b8c51e87936e368c5a3ae218821c6030a5e5771",
+              "tree": "e2e9e56287b1a929e70612fb22952e9b06b8dbb5"
+            },
+            "verdict": "pass"
+          },
+          "id": "167235d9a6d1479cb40db5fa7c0056a0:verdict:1",
+          "operation_id": "167235d9a6d1479cb40db5fa7c0056a0",
+          "policy_digest": "3295069a94654dedde0aacef0a4fd7d096acd1a66075af563e19044a148c974d",
+          "prior_log_digest": "49faf33d4869606e1539ac28564b7443dcd37fbe8163b2c3dbf38da1be394970",
+          "sequence": 65,
+          "story": 1,
+          "ts": "2026-12-09T15:51:53.400317+00:00",
+          "type": "core.review.recorded",
+          "v": 1
+        }
+      ],
+      "generation": 3,
+      "holder_event": "evidence-holder-bfae5c6772c130ca9c0c2b4670a5732f0ee1b220fa11e91c9d468812e82be202:holder:1",
+      "independent-pass": {
+        "command": {
+          "evidence": [
+            "Retained source review recovery-independent-01a25b80-9210-72e3-9303-5c75d6c9df96.",
+            "167235d9a6d1479cb40db5fa7c0056a0:verdict:1"
+          ],
+          "local": "completed",
+          "operation_id": "167235d9a6d1479cb40db5fa7c0056a0",
+          "pending": [],
+          "publication": "not-applicable",
+          "recovery": null,
+          "schema": "aitm.command-result/v1"
+        },
+        "exit": 0
+      },
+      "journal_after": "550c59d70e72a64db345b7b523972c41132f58b819b3a25dc3068da3f726dbf7",
+      "journal_before": "49faf33d4869606e1539ac28564b7443dcd37fbe8163b2c3dbf38da1be394970",
+      "mode": "rerun",
+      "old_capsule_sha256": "a9ef8fa0d657a6da2fb22b91db42548e880c74453873327823c3e35af6bd36cd",
+      "old_signed_close_sha256": "501c5ac4042751b0516c3bdb5cfbf2d803c19ed87409feb896485c3cc5e187e2",
+      "original_clock_sha256": "a82545506ff8b61cb7320706360e4c7971b054114326788ec56d8ec3f7664964",
+      "planning_after": "5d9466d6d35480758b13eb6cd21c7496b0fd8218",
+      "planning_before": "416f4e1129f1fe0b0c7a9a0b2413b8464c573642",
+      "proof_file": {
+        "name": "continuation-proof.json",
+        "sha256": "b7786afd493d2a52443bdbf3af47425ee9a275d176150346bdd8a8d55f6b4544"
+      },
+      "reconcile": [
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "activation_capture": "8ddd073394c7c3f97c4fbe56dc056f49001db087681a863d1c7719ba07ab6989",
+            "attempt": "c49-local-default",
+            "generation": 3,
+            "policy_digest": "3295069a94654dedde0aacef0a4fd7d096acd1a66075af563e19044a148c974d",
+            "proof_refs": [
+              ".aitm/stories/000/1/evidence/source-review/f516b628daf2b9a4d03009d41a39f7e8eaf7e53a9b920f1ad86ff994550b825f.json",
+              "verification-receipt:e491a75430598f7f7c0272171403f028ce9cba248964896d9c46a184fcbfa89f"
+            ],
+            "reason": "Independent recovery review became effective.",
+            "recovery_admission": {
+              "authority_id": "evidence-69253f567e72981796b08260f1d9e16bb7dcd4f1d0c90ff7d63284d29d793039",
+              "binding": "evidence-holder-bfae5c6772c130ca9c0c2b4670a5732f0ee1b220fa11e91c9d468812e82be202",
+              "capsule_digest": "16620e62b5bbeb3fef9200efeb35aae34f9877ee9ae963a6d1723fa51ce9c64c",
+              "close_event": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:stop:1",
+              "holder_event": "evidence-holder-bfae5c6772c130ca9c0c2b4670a5732f0ee1b220fa11e91c9d468812e82be202:holder:1",
+              "recorded_event": "167235d9a6d1479cb40db5fa7c0056a0:verdict:1",
+              "reopen_event": "reopen-8b05c257dbaa698e8552802e850936b9c091dacd6d7712ad406826f3848778a1:authority:1",
+              "verification_event": "8472b458becc44c7b98c3f346cd72722:effective:1"
+            },
+            "review_id": "recovery-independent-01a25b80-9210-72e3-9303-5c75d6c9df96",
+            "source": {
+              "commit": "4b8c51e87936e368c5a3ae218821c6030a5e5771",
+              "tree": "e2e9e56287b1a929e70612fb22952e9b06b8dbb5"
+            }
+          },
+          "id": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2:activated:1",
+          "operation_id": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2",
+          "policy_digest": "3295069a94654dedde0aacef0a4fd7d096acd1a66075af563e19044a148c974d",
+          "prior_log_digest": "e6b56628076386bd9c332b67a7c70f6868982d055c8c311c68413ed3f37bba70",
+          "sequence": 66,
+          "story": 1,
+          "ts": "2026-12-09T15:52:15.359399+00:00",
+          "type": "core.review.activated",
+          "v": 1
+        },
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "attempt": "c49-local-default",
+            "cause_event_id": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2:activated:1",
+            "from": "active",
+            "generation": 3,
+            "observed_at": "2026-12-09T15:52:15.359399Z",
+            "to": "review-stopped",
+            "used_millis": 0
+          },
+          "id": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2:clock:1",
+          "operation_id": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2",
+          "policy_digest": "3295069a94654dedde0aacef0a4fd7d096acd1a66075af563e19044a148c974d",
+          "prior_log_digest": "9bdbd167025aa799e603303f7706995e4c5ec9c4bdc257c1b792c7d63dc97a1d",
+          "sequence": 67,
+          "story": 1,
+          "ts": "2026-12-09T15:52:15.359399+00:00",
+          "type": "core.attempt.clock.changed",
+          "v": 1
+        }
+      ],
+      "registered_operation": "core.review.recover-07af053098ec8f1fba5455a2eec29dad47cf8a84bc6c236847d5d951b6201fc2",
+      "shared_planning_after": null
+    },
+    "stopped": {
+      "clock_after_sha256": "f9020a1cb36ee477a7bc58c65515696ab71a225ec27f51330ab2a2c3132f37ff",
+      "cold-readers": {
+        "clock_event": "23a1916e1d9044989c05815e1eb65597:clock:1",
+        "disposition": "core.review.reconstruct-5936cdf38b029216912e1e6fd8d505d375796e6646eb9c19b8730afab49aac32:reconstructed:1",
+        "exclusive_unavailable": "proof-unavailable",
+        "mode": "restored",
+        "original_output_tamper_refuses_both": true,
+        "original_review": "independent-native-pass",
+        "planning": "32692be28bb03f9e6355613dc4c47260367b7d79",
+        "private_holder_absence_holds_current_only": true,
+        "reads": [
+          {
+            "digest": "dbe326026296c403ce985c3df1a9a5e197e2d663d3810df8b57e8b971be1b75d",
+            "path": ".aitm/stories/000/1/events.jsonl"
+          },
+          {
+            "digest": "bb020bd1c613f29b63bc4b45fa4edc7866cd63e5ce4f1df1b8f51f06955b6527",
+            "path": ".aitm/stories/000/1/retro/completion.md"
+          },
+          {
+            "digest": "b5f7189f9df3ea0a09de002256ae6972c5c20f4d41704910baaa6e0b1afa6bb9",
+            "path": ".aitm/stories/000/1/evidence/closeout/closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3.json"
+          },
+          {
+            "digest": "4d9f8e33e40e96f23ed18504890a92d6e4bc34d2946d1e5adb4377a46ee6bf11",
+            "path": ".aitm/stories/000/1/plan/current.md"
+          },
+          {
+            "digest": "5e66935989298e271772486fce4b3843eeaa33b90e76dfac5557ba8266c96ca7",
+            "path": ".aitm/operations/f558c5959126c164181265d5b880e54d4fab76e094905eb3f286a7d8e8cdfda0.json"
+          },
+          {
+            "digest": "c2053cf33f39f99e33e7673a86ef3b10b43d66b3588eb0a47c0fb136503cd5b2",
+            "path": ".aitm/operations/e1f1ad5c340baf04d1696cf44fed9ab29df0a8d0a0afecd69d93c38dd8bdb738.json"
+          },
+          {
+            "digest": "9f3e444e63a8709147f7ac603847fcaeba01820bc5cb66fcf081ed5c0aa805a4",
+            "path": ".aitm/operations/dcd57dd09b23f9119299c92784861b2ddeb94a8a717c63cc668c887efbe9b1c2.json"
+          },
+          {
+            "digest": "75beba58cb5c721d966f24dbe57d661a272fcc50c4cbc3037cabea16d8a259d3",
+            "path": ".aitm/stories/000/1/evidence/source-review/7bb4e0bf337bf1303a64c431eb2d3dca278b3bbe36b0484cdce7b4ba3087ac62.json"
+          },
+          {
+            "digest": "8df4c39e46e581c502122624c09cd92bb62c7972b552870d5d6116af66d15f38",
+            "path": ".aitm/operations/9bb47880e0cd0a6cd8a86c41e24ca101b0c59ef39b6fe7d6c4a7a0c02e941ccc.json"
+          },
+          {
+            "digest": "c3fe066f3b34f3f68f6690e9c94f1292a0885684dc99fd97ecaa92a38682ed3f",
+            "path": ".aitm/operations/9d459df5b7e7f5d42fac2d1fe7cd1b55fd78acb04ad3cd663ba0525dc3f7778d.json"
+          }
+        ],
+        "target_advance_holds_current_only": true,
+        "verified_operation": "core.review.reconstruct-5936cdf38b029216912e1e6fd8d505d375796e6646eb9c19b8730afab49aac32"
+      },
+      "fixture": "/private/tmp/aitm-487-delivery/1098-implementation/run-ctid3fbm",
+      "fresh_intake": [],
+      "generation": 3,
+      "holder_event": "evidence-holder-9a72ca33a13191a44457c272795e91d52cc885fa5814a1cf11e971d3d4edea39:holder:1",
+      "journal_after": "dbe326026296c403ce985c3df1a9a5e197e2d663d3810df8b57e8b971be1b75d",
+      "journal_before": "eaef1f06c18839a323bc3e640b14f63aa11bf7618df5d4067b890b58a686905f",
+      "mode": "restore-stopped",
+      "old_capsule_sha256": "75beba58cb5c721d966f24dbe57d661a272fcc50c4cbc3037cabea16d8a259d3",
+      "old_signed_close_sha256": "b5f7189f9df3ea0a09de002256ae6972c5c20f4d41704910baaa6e0b1afa6bb9",
+      "original_clock_sha256": "f9020a1cb36ee477a7bc58c65515696ab71a225ec27f51330ab2a2c3132f37ff",
+      "planning_after": "32692be28bb03f9e6355613dc4c47260367b7d79",
+      "planning_before": "9693c19feb4a1c012029f6d200a9dfc7c1b8ceab",
+      "proof_file": {
+        "name": "continuation-proof.json",
+        "sha256": "5ce91277a67f29bf419176fd958d507b8aa78d003c9c2b9d7c015386e5ea1eaf"
+      },
+      "reconcile": [
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "attempt": "c49-local-default",
+            "capture_manifest": "d90656444ec83a7bb62e819b8105f8b6cfdfaef6fdaae9f75ee811ddd45095b5",
+            "custody": {
+              "authority_id": "evidence-cde228db2d98d901ce84c2c75506601bc5f32d734a685ae64a3c91f88d25826f",
+              "binding": "evidence-holder-9a72ca33a13191a44457c272795e91d52cc885fa5814a1cf11e971d3d4edea39",
+              "capsule_digest": "75beba58cb5c721d966f24dbe57d661a272fcc50c4cbc3037cabea16d8a259d3",
+              "close_event": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:stop:1",
+              "holder_event": "evidence-holder-9a72ca33a13191a44457c272795e91d52cc885fa5814a1cf11e971d3d4edea39:holder:1",
+              "recorded_event": "4e0d440a61c8479dbde155abd48cc1eb:verdict:1",
+              "reopen_event": "reopen-a12485012e060a2b7dc489d301e32ca73b140ce18f2457feb102807017abd5e7:authority:1",
+              "verification_event": "ee5cebbb4ab34d0987ac27fa047b9282:effective:1"
+            },
+            "execution_id": "2bd16300c4532482da8e53ed246eac033a15b369eafa525ea7982fa6bb8d3f61",
+            "execution_proof": "verification-receipt:f243a1f38c4faee35b4b78bf4ac39fe81a192cc55ac01dfafd31359d5d419213",
+            "generation": 3,
+            "original_activation": "23a1916e1d9044989c05815e1eb65597:activated:1",
+            "original_activation_at": "2026-12-09T15:48:56.874022+00:00",
+            "original_entry": "9a30e1a35db24549b17cd55d55dea85a:guard:1",
+            "original_generation": 2,
+            "original_stop": "23a1916e1d9044989c05815e1eb65597:clock:1",
+            "original_stop_at": "2026-12-09T15:48:56.874022+00:00",
+            "review_id": "independent-native-pass",
+            "source": {
+              "commit": "45cfeed140efe87c0415d0266b36be356ae94529",
+              "tree": "e1930b1797b18c75b8129fd23e13a72574e47244"
+            }
+          },
+          "id": "core.review.reconstruct-5936cdf38b029216912e1e6fd8d505d375796e6646eb9c19b8730afab49aac32:reconstructed:1",
+          "operation_id": "core.review.reconstruct-5936cdf38b029216912e1e6fd8d505d375796e6646eb9c19b8730afab49aac32",
+          "policy_digest": "0d575d44ba29ec0aa6b19acc7c1c290394fa9a2d5d28f63007f6d5bab79386ed",
+          "prior_log_digest": "eaef1f06c18839a323bc3e640b14f63aa11bf7618df5d4067b890b58a686905f",
+          "sequence": 59,
+          "story": 1,
+          "ts": "2026-12-09T15:50:01.361894+00:00",
+          "type": "core.review.reconstructed",
+          "v": 1
+        }
+      ],
+      "registered_operation": "core.review.reconstruct-5936cdf38b029216912e1e6fd8d505d375796e6646eb9c19b8730afab49aac32",
+      "shared_planning_after": null
+    }
+  },
+  "shared": {
+    "active": {
+      "clock_after_sha256": "d51c39cc90295231aa40bf62dc764866f22c8abab6ab1c63a47a1cbd958d3aaa",
+      "cold-readers": {
+        "clock_event": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5:clock:1",
+        "disposition": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5:activated:1",
+        "exclusive_unavailable": "proof-unavailable",
+        "mode": "activated",
+        "original_output_tamper_refuses_both": true,
+        "original_review": "recovery-independent-01a25b87-bba2-78f1-a038-dfea01b81711",
+        "planning": "37aa79baee0843fe67209b1fd7a9688cc02ab17d",
+        "private_holder_absence_holds_current_only": true,
+        "reads": [
+          {
+            "digest": "385883c84631fe67156829477e07f8784224d45a000fcf738492dacbb659806d",
+            "path": ".aitm/stories/000/1/events.jsonl"
+          },
+          {
+            "digest": "bb020bd1c613f29b63bc4b45fa4edc7866cd63e5ce4f1df1b8f51f06955b6527",
+            "path": ".aitm/stories/000/1/retro/completion.md"
+          },
+          {
+            "digest": "142d1fabfb0ecdc22fe97516a245c9fc84fb71dd1c18d728f78c6adea4e94ecd",
+            "path": ".aitm/stories/000/1/evidence/closeout/closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3.json"
+          },
+          {
+            "digest": "ac9589618e52daa52630bd1f27346a45298e2bde6da89e53ca0c9c82aefd75d9",
+            "path": ".aitm/stories/000/1/plan/current.md"
+          },
+          {
+            "digest": "fa82401fc10ea34d1cda0380da8d29127da53acfb0f958b93bea4824c8ae5d55",
+            "path": ".aitm/operations/f558c5959126c164181265d5b880e54d4fab76e094905eb3f286a7d8e8cdfda0.json"
+          },
+          {
+            "digest": "5eeca073867be62261191c5d1cef6bd0d76d1c09d9b090e8026e62310921c92b",
+            "path": ".aitm/operations/8544219a38761c04d17832d7c12d77bc0ba441e4818d4e72ad7124917f0b83b4.json"
+          },
+          {
+            "digest": "b13c5e8f24e446572ea628dbdfac38c22f0097273c5f625a14704df93d75bcf1",
+            "path": ".aitm/operations/22ab08f94bc0b030954bd190bb400eb30311787e0bc88a7eb8d97e7cb915205e.json"
+          },
+          {
+            "digest": "8d11d25e6d4789c00bb7025625782ce83523ac157e7fedf29ee2d72e608e726e",
+            "path": ".aitm/stories/000/1/evidence/source-review/7bb4e0bf337bf1303a64c431eb2d3dca278b3bbe36b0484cdce7b4ba3087ac62.json"
+          },
+          {
+            "digest": "c7f244487f7da44d825bf63bcdb971300ffe49aec3ab7c31763fe8aa31745411",
+            "path": ".aitm/operations/a38ccf7f65f04e687b521f943d414c234d7a4ff956ea936a19881afe7ff1a41b.json"
+          },
+          {
+            "digest": "9cac65fc6b1ca41711f1260fc655ffdbcda4c2b02d567b82916252836025aa9b",
+            "path": ".aitm/operations/f37ef7ccf5c068ec4d7bb798641f3935826bb036e633ebd9e739fd1cb50f34ab.json"
+          },
+          {
+            "digest": "852075ea6895cf26edf51640360337f414ab4a7e482af9f059b3c66da6523033",
+            "path": ".aitm/stories/000/1/evidence/source-review/e073801506d993adcf7f4010fba20d224b8d95c437ab64ee0bf9d2c6a84952c3.json"
+          },
+          {
+            "digest": "9454767700a532fbfb243595ae653665e4ea77f2d68dd71c5ac9c954b0d48a23",
+            "path": ".aitm/operations/f2605fc5894112c63e74b08d1dad5772a77fd157e88fe3245ebe45e170a2fd71.json"
+          },
+          {
+            "digest": "bc042b6d7c8e0cf963c07e962969ed5184490fa3e0aacdc1658d9805d6baffec",
+            "path": ".aitm/operations/e344792333d94bce99078365c626bc6b239efa3e5fd4a95fd0d5e7fabad0f74a.json"
+          }
+        ],
+        "target_advance_holds_current_only": true,
+        "verified_operation": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5"
+      },
+      "fixture": "/private/tmp/aitm-487-delivery/recovery-shared-bootstrap/run-dj5cgjg7",
+      "fresh_intake": [
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "attempt": "c49-local-default",
+            "capsule_digest": "852075ea6895cf26edf51640360337f414ab4a7e482af9f059b3c66da6523033",
+            "generation": 3,
+            "proof_refs": [
+              ".aitm/stories/000/1/evidence/source-review/e073801506d993adcf7f4010fba20d224b8d95c437ab64ee0bf9d2c6a84952c3.json",
+              "verification-receipt:8ca7a7723ac009b9acba6f75d7d5c2f4ce2221c24c3faf6c14fba73a820d329b"
+            ],
+            "review_id": "recovery-independent-01a25b87-bba2-78f1-a038-dfea01b81711",
+            "reviewer_ref": "Independent native Grok code review against the exact retained fixture packet",
+            "source": {
+              "commit": "862783a9f4dffd542f4cc6fbd8ecf6305d1ded9e",
+              "tree": "c0349b81651eba13103ef8cee8ba0c209f3c0c3e"
+            },
+            "verdict": "pass"
+          },
+          "id": "77f9c539feb24a19bee5d9df91c1ea50:verdict:1",
+          "operation_id": "77f9c539feb24a19bee5d9df91c1ea50",
+          "policy_digest": "d47e04f555a890bf94271ea92a13af834b600ddda561b46ddddd110ddb1359a5",
+          "prior_log_digest": "16eccd02b54cf76e4fe3523a056c01971c26ce63f493442fc2b561cdf5b56f6b",
+          "sequence": 65,
+          "story": 1,
+          "ts": "2026-12-09T15:59:47.417407+00:00",
+          "type": "core.review.recorded",
+          "v": 1
+        }
+      ],
+      "generation": 3,
+      "holder_event": "evidence-holder-1cf8fd4979fa83691cca22ccbbb47ae69ea4c7017bcc7b49c344579f279e4312:holder:1",
+      "independent-pass": {
+        "command": {
+          "evidence": [
+            "Retained source review recovery-independent-01a25b87-bba2-78f1-a038-dfea01b81711.",
+            "77f9c539feb24a19bee5d9df91c1ea50:verdict:1"
+          ],
+          "local": "completed",
+          "operation_id": "77f9c539feb24a19bee5d9df91c1ea50",
+          "pending": [],
+          "publication": "verified",
+          "recovery": null,
+          "schema": "aitm.command-result/v1"
+        },
+        "exit": 0
+      },
+      "journal_after": "385883c84631fe67156829477e07f8784224d45a000fcf738492dacbb659806d",
+      "journal_before": "16eccd02b54cf76e4fe3523a056c01971c26ce63f493442fc2b561cdf5b56f6b",
+      "mode": "rerun",
+      "old_capsule_sha256": "8d11d25e6d4789c00bb7025625782ce83523ac157e7fedf29ee2d72e608e726e",
+      "old_signed_close_sha256": "142d1fabfb0ecdc22fe97516a245c9fc84fb71dd1c18d728f78c6adea4e94ecd",
+      "original_clock_sha256": "68e2e6861cc7eb3000404089f7105ac02bc9303dc9ec95afd5364af49ce6449f",
+      "planning_after": "37aa79baee0843fe67209b1fd7a9688cc02ab17d",
+      "planning_before": "27e130a377823dba566b3087ef405ed1b72dc467",
+      "proof_file": {
+        "name": "continuation-proof.json",
+        "sha256": "5f728d4dc8bd3c71ebeb5bf6582583ab569670cc5755319e65c91b848030d594"
+      },
+      "reconcile": [
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "activation_capture": "2deaa048669b95b52d75fdbfca080ff8757333715568ec6aa79c1073a3f506be",
+            "attempt": "c49-local-default",
+            "generation": 3,
+            "policy_digest": "d47e04f555a890bf94271ea92a13af834b600ddda561b46ddddd110ddb1359a5",
+            "proof_refs": [
+              ".aitm/stories/000/1/evidence/source-review/e073801506d993adcf7f4010fba20d224b8d95c437ab64ee0bf9d2c6a84952c3.json",
+              "verification-receipt:8ca7a7723ac009b9acba6f75d7d5c2f4ce2221c24c3faf6c14fba73a820d329b"
+            ],
+            "reason": "Independent recovery review became effective.",
+            "recovery_admission": {
+              "authority_id": "evidence-5d9177b923f3418ad6257f4f4d4d17404cc1daaf366e4d5f4cab560168afde2c",
+              "binding": "evidence-holder-1cf8fd4979fa83691cca22ccbbb47ae69ea4c7017bcc7b49c344579f279e4312",
+              "capsule_digest": "852075ea6895cf26edf51640360337f414ab4a7e482af9f059b3c66da6523033",
+              "close_event": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:stop:1",
+              "holder_event": "evidence-holder-1cf8fd4979fa83691cca22ccbbb47ae69ea4c7017bcc7b49c344579f279e4312:holder:1",
+              "recorded_event": "77f9c539feb24a19bee5d9df91c1ea50:verdict:1",
+              "reopen_event": "reopen-1f4b22a92d6230c1a89b9a68a0d560304ed7a36023ed0ea4cd521a7ee3482e05:authority:1",
+              "verification_event": "7e3e7219b63f4a41b6799d0624fb5a04:effective:1"
+            },
+            "review_id": "recovery-independent-01a25b87-bba2-78f1-a038-dfea01b81711",
+            "source": {
+              "commit": "862783a9f4dffd542f4cc6fbd8ecf6305d1ded9e",
+              "tree": "c0349b81651eba13103ef8cee8ba0c209f3c0c3e"
+            }
+          },
+          "id": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5:activated:1",
+          "operation_id": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5",
+          "policy_digest": "d47e04f555a890bf94271ea92a13af834b600ddda561b46ddddd110ddb1359a5",
+          "prior_log_digest": "7eb7c20435d75ec79d460e16a5cebeab9ba2d2a6827939bb355638caeb845541",
+          "sequence": 66,
+          "story": 1,
+          "ts": "2026-12-09T16:00:21.649695+00:00",
+          "type": "core.review.activated",
+          "v": 1
+        },
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "attempt": "c49-local-default",
+            "cause_event_id": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5:activated:1",
+            "from": "active",
+            "generation": 3,
+            "observed_at": "2026-12-09T16:00:21.649695Z",
+            "to": "review-stopped",
+            "used_millis": 0
+          },
+          "id": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5:clock:1",
+          "operation_id": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5",
+          "policy_digest": "d47e04f555a890bf94271ea92a13af834b600ddda561b46ddddd110ddb1359a5",
+          "prior_log_digest": "b8bfc89272b439369ccebefa6412c9e4196fde22dfbe3b0c515987ea06f33439",
+          "sequence": 67,
+          "story": 1,
+          "ts": "2026-12-09T16:00:21.649695+00:00",
+          "type": "core.attempt.clock.changed",
+          "v": 1
+        }
+      ],
+      "registered_operation": "core.review.recover-84078bdab60a2c6ecca158597083f746ec2a9cc06b55c5a9ba8706d3f3846bb5",
+      "shared_planning_after": "37aa79baee0843fe67209b1fd7a9688cc02ab17d"
+    },
+    "stopped": {
+      "clock_after_sha256": "c53eb84fe8559310830f0154dc641145ba66116a1e856868f0d92d5990520cf7",
+      "cold-readers": {
+        "clock_event": "daaf25a4037d4e0d8b2c58f6ca249e41:clock:1",
+        "disposition": "core.review.reconstruct-c09fd6f03c97f0adc06f5dc5e3d19f014b08e72b0f7406e435f2e397054e8904:reconstructed:1",
+        "exclusive_unavailable": "proof-unavailable",
+        "mode": "restored",
+        "original_output_tamper_refuses_both": true,
+        "original_review": "independent-native-pass",
+        "planning": "cd05b203dcb9ebdb5108f3aa0e3d2f3bda4172b6",
+        "private_holder_absence_holds_current_only": true,
+        "reads": [
+          {
+            "digest": "53124b106b9d0955d20fb0ce4b45337cb5631fae88bcfb0f61134abe69d29074",
+            "path": ".aitm/stories/000/1/events.jsonl"
+          },
+          {
+            "digest": "133d86020516ce662a4c37f87a0f854a7f390d908c4df55f487e754ea8212a48",
+            "path": ".aitm/stories/000/1/retro/completion.md"
+          },
+          {
+            "digest": "afacba85b2bc67027a9f880893648e56259b74948e1c852d56fe9e8cfc4a2521",
+            "path": ".aitm/stories/000/1/evidence/closeout/closeout-e2bdef0493ea252e83b4aabfda18c0c8327f1a5b8ccbe80379e4609516ce11a4.json"
+          },
+          {
+            "digest": "48691e618416e70ed7ce8033c1502a545afd401963ba1a50bf03b6464b100e6c",
+            "path": ".aitm/stories/000/1/plan/current.md"
+          },
+          {
+            "digest": "a012a7c7e8a581bbb0fdf5275005265523241886359705e31bdc63acb0e24b2f",
+            "path": ".aitm/operations/74ca3aefda0329b189f59aeddc567251c7722e37b6d8e3d0457ba6f00e9ee7f6.json"
+          },
+          {
+            "digest": "d224458ab31eaa541299a952ea183637b2d7951e240a7875eaae77d8e02da163",
+            "path": ".aitm/operations/366ae1ee1237cf5d3cb62e5b2630579bc1410d8c02e22b07038cd14d2fbda891.json"
+          },
+          {
+            "digest": "cad93680423b22a1473e07909432526e959c1ed43334c7e8db52b1da38c5f1ee",
+            "path": ".aitm/operations/9cfbf38eb19f99e2bf1d12a7265f77e8cb6ff9ee7a5b45d6931cdf0c3376cce7.json"
+          },
+          {
+            "digest": "5cafda1289dd6fddf06efbae6d84e89b16c275796a6b54c701b2bb03216f46df",
+            "path": ".aitm/stories/000/1/evidence/source-review/7bb4e0bf337bf1303a64c431eb2d3dca278b3bbe36b0484cdce7b4ba3087ac62.json"
+          },
+          {
+            "digest": "ac85a5e8b793155d55cf7fc6de1fa079283d4fb3ee41bacf3195b8acac6920b6",
+            "path": ".aitm/operations/81d12906ed4dca8ce7a6fdf36f3744c46683d722e9f4cc5a9f6e23d7f21c932d.json"
+          },
+          {
+            "digest": "32989a0b59b02fe18a32f28f4d2bb5863a772b7f5ab88160eb1ada390de62341",
+            "path": ".aitm/operations/99762a671601d3089e8e9a8cdc1b2cc3acf168af2cb3ffbe93201f3cb497d946.json"
+          }
+        ],
+        "target_advance_holds_current_only": true,
+        "verified_operation": "core.review.reconstruct-c09fd6f03c97f0adc06f5dc5e3d19f014b08e72b0f7406e435f2e397054e8904"
+      },
+      "fixture": "/private/tmp/aitm-487-delivery/recovery-shared-bootstrap/run-b5tih_rf",
+      "fresh_intake": [],
+      "generation": 3,
+      "holder_event": "evidence-holder-4724a09520059f7153c24be1d4f71766e36c16344e681848a746cd9b484081a7:holder:1",
+      "journal_after": "53124b106b9d0955d20fb0ce4b45337cb5631fae88bcfb0f61134abe69d29074",
+      "journal_before": "2358c8eb2b8e283b47e721a18b943f51018f773c3a9f7951d8af6862856bec55",
+      "mode": "restore-stopped",
+      "old_capsule_sha256": "5cafda1289dd6fddf06efbae6d84e89b16c275796a6b54c701b2bb03216f46df",
+      "old_signed_close_sha256": "afacba85b2bc67027a9f880893648e56259b74948e1c852d56fe9e8cfc4a2521",
+      "original_clock_sha256": "c53eb84fe8559310830f0154dc641145ba66116a1e856868f0d92d5990520cf7",
+      "planning_after": "cd05b203dcb9ebdb5108f3aa0e3d2f3bda4172b6",
+      "planning_before": "af7abb47545942725b298026b6c3e0d3f871bea3",
+      "proof_file": {
+        "name": "continuation-proof.json",
+        "sha256": "8d2190449f0b4b6eadf04da1523a66dc5e877635998bb89411d561968b29c18a"
+      },
+      "reconcile": [
+        {
+          "actor": {
+            "harness": "aitm-cli",
+            "kind": "tool",
+            "session": "evidence-probe"
+          },
+          "data": {
+            "attempt": "c49-local-default",
+            "capture_manifest": "601e86b9d39cc67f18be633358df32380043b4a8afac9a7b8076f931e840c605",
+            "custody": {
+              "authority_id": "evidence-268258f399c2a9f21ca8ba860d2075c837d069ee0bd126c1ce3455f1fb405fdf",
+              "binding": "evidence-holder-4724a09520059f7153c24be1d4f71766e36c16344e681848a746cd9b484081a7",
+              "capsule_digest": "5cafda1289dd6fddf06efbae6d84e89b16c275796a6b54c701b2bb03216f46df",
+              "close_event": "closeout-e2bdef0493ea252e83b4aabfda18c0c8327f1a5b8ccbe80379e4609516ce11a4:stop:1",
+              "holder_event": "evidence-holder-4724a09520059f7153c24be1d4f71766e36c16344e681848a746cd9b484081a7:holder:1",
+              "recorded_event": "b80707a174c34dbda0c4ae5f88d2a537:verdict:1",
+              "reopen_event": "reopen-5dd300a6517474a9d12a1cd147cdcadb91558b69d1e2de0f2207f8f5f3d50cd5:authority:1",
+              "verification_event": "88f5ccc5b4d64db4ab795c9e67917812:effective:1"
+            },
+            "execution_id": "1eb93dd4c4d309df44250b329a6a0d2d5797a819c820cf7dd296bbb05bd6da8a",
+            "execution_proof": "verification-receipt:885cf59d3d7888903998d9001a1e766b19fadca1a20fe544726a37704a4f2dd1",
+            "generation": 3,
+            "original_activation": "daaf25a4037d4e0d8b2c58f6ca249e41:activated:1",
+            "original_activation_at": "2026-12-09T15:54:51.589463+00:00",
+            "original_entry": "4cfd918b7bd547da96838b99e5e969cc:guard:1",
+            "original_generation": 2,
+            "original_stop": "daaf25a4037d4e0d8b2c58f6ca249e41:clock:1",
+            "original_stop_at": "2026-12-09T15:54:51.589463+00:00",
+            "review_id": "independent-native-pass",
+            "source": {
+              "commit": "02fad995fc517a1566fb36905be6635cc61b7930",
+              "tree": "750b4b2b4fdc10879805a664b85f1806ddf97d2e"
+            }
+          },
+          "id": "core.review.reconstruct-c09fd6f03c97f0adc06f5dc5e3d19f014b08e72b0f7406e435f2e397054e8904:reconstructed:1",
+          "operation_id": "core.review.reconstruct-c09fd6f03c97f0adc06f5dc5e3d19f014b08e72b0f7406e435f2e397054e8904",
+          "policy_digest": "66c90595921e16753738c04df11d78266455f7c667ea9f0859c29d9043008033",
+          "prior_log_digest": "2358c8eb2b8e283b47e721a18b943f51018f773c3a9f7951d8af6862856bec55",
+          "sequence": 59,
+          "story": 1,
+          "ts": "2026-12-09T15:56:57.311372+00:00",
+          "type": "core.review.reconstructed",
+          "v": 1
+        }
+      ],
+      "registered_operation": "core.review.reconstruct-c09fd6f03c97f0adc06f5dc5e3d19f014b08e72b0f7406e435f2e397054e8904",
+      "shared_planning_after": "cd05b203dcb9ebdb5108f3aa0e3d2f3bda4172b6"
+    }
+  },
+  "tracked_plan_blob": "c494b4ec1314c0841653fb75d5c06ecd31b6cc21",
+  "tree": "aa1d2760ec98f28f31ea228162357cf24d7ba503"
+}
