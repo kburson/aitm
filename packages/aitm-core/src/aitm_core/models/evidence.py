@@ -208,10 +208,28 @@ class ActionFailed(ActionScope):
     proof_refs: Proofs
 
 
+class ProvisionalImplementation(EvidenceFact):
+    start_event: Text
+    attempt_generation: Positive
+    prior_binding: Text
+    prior_generation: Positive
+    git_directory: Text
+    authority_ref: Text
+    plan_event: Text
+    plan_path: RepositoryPath
+    plan_generation: Positive
+    plan_raw_digest: Digest
+    plan_digest: Digest
+    policy: Digest
+
+
 class ImplementationSession(EvidenceFact):
     authority_store: Text
     source: SourceSnapshot
     participant: Participant | None = None
+    provisional: ProvisionalImplementation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class DeliverableSession(EvidenceFact):
@@ -261,6 +279,20 @@ class SessionStarted(EvidenceFact):
             raise ValueError(
                 "Implementation session authority disagrees with its binding."
             )
+        if (
+            detail is not None
+            and (provisional := detail.provisional) is not None
+            and (
+                detail.participant is None
+                or not detail.participant.namespace.strip()
+                or not detail.participant.provider.strip()
+                or self.binding != provisional.prior_binding
+                or self.generation != provisional.prior_generation + 1
+                or self.generation <= provisional.attempt_generation
+                or self.allowed_paths != (provisional.plan_path,)
+            )
+        ):
+            raise ValueError("Provisional reservation disagrees with its exact scope.")
         deliverable = self.deliverable
         if deliverable is not None and (
             self.purpose != BindingPurpose.DELIVERABLE

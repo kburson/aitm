@@ -486,6 +486,10 @@ def fold_attempt(state: StoryState, event: EventEnvelope) -> StoryState:
             from aitm_core.reducers.evidence import check_holder_predecessor
 
             check_holder_predecessor(state, previous, fact, event)
+        if isinstance(fact, AttemptReconciled) and fact.adoption is not None:
+            from aitm_core.reducers.evidence import check_implementation_adoption
+
+            check_implementation_adoption(state, previous, fact, event)
         updated = _update(previous, fact, event)
     projection = AttemptState(
         story_id=event.story,

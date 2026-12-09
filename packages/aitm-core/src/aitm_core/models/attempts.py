@@ -106,10 +106,27 @@ class AttemptStarted(AttemptBoundary):
     provisional: bool = False
 
 
+class ImplementationAdoption(AttemptFact):
+    reservation_event: Text
+    reservation_operation: Text
+    generation: Positive
+    observed_at: AwareDatetime
+
+    @field_validator("observed_at")
+    @classmethod
+    def explicit_utc(cls, value):
+        if value.utcoffset() != timedelta(0):
+            raise ValueError("implementation adoption requires UTC")
+        return value
+
+
 class AttemptReconciled(AttemptBoundary):
     plan_generation: Positive
     source: SourceSnapshot
     binding: Text
+    adoption: ImplementationAdoption | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ImplementationRebound(AttemptBoundary):
@@ -252,7 +269,14 @@ class AttemptRecord(AttemptFact):
 
     @property
     def activity_generations(self) -> tuple[tuple[int, str | None], ...]:
+        initial = (
+            ((self.started.generation, self.started.binding),)
+            if self.reconciliation is not None
+            and self.reconciliation.adoption is not None
+            else ()
+        )
         return (
+            *initial,
             *(
                 (change.prior_generation, change.prior_binding)
                 for change in (

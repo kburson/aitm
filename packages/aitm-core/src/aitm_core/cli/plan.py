@@ -1,6 +1,7 @@
 """Installed plan acceptance and provisional attempt reconciliation."""
 
 import argparse
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -8,7 +9,7 @@ from uuid import uuid4
 from aitm_core.cli.review_import import accept
 from aitm_core.events import UnavailableReducer
 from aitm_core.jit import Baseline, Coverage
-from aitm_core.models.attempts import BindingPurpose
+from aitm_core.models.attempts import BindingPurpose, ImplementationAdoption
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import EventActor
@@ -28,7 +29,17 @@ from aitm_core.planning_evidence import (
     record_jit,
     run_estimate,
 )
-from aitm_core.reducers.evidence import qualify_deliverable_holder
+from aitm_core.reducers.evidence import (
+    provisional_implementation_rows,
+    qualify_deliverable_holder,
+)
+from aitm_core.rules.provisional_implementation import (
+    ProvisionalImplementationIntake,
+    adoption_identity,
+    read_adoption,
+    read_reservation,
+    require_pending,
+)
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -101,10 +112,29 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
             binding=args.binding,
             generation=args.generation,
         )
+        reservation = None
 
         def publish(operation: Operation, expected: Snapshot) -> OperationResult:
+            intake = (
+                ProvisionalImplementationIntake(
+                    workspace,
+                    prepared,
+                    expected,
+                    binding,
+                    operation,
+                    reservation=reservation,
+                )
+                if reservation is not None
+                else None
+            )
+
             def authorize(candidate, change):
                 allowed = candidate == owner and operation.change == change
+                if allowed and intake is not None:
+                    try:
+                        allowed = intake.authorized()
+                    except (GitCommandError, OSError, ValueError):
+                        allowed = False
                 if (
                     allowed
                     and route == "jit"
@@ -124,11 +154,14 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                     allowed=allowed, origin=AuthorityOrigin.REGISTERED
                 )
 
+            ports = ServicePorts(write_authorization=authorize)
+            if intake is not None:
+                ports = replace(ports, provisional_implementation=intake)
             return mutate(
                 installation,
                 operation,
                 expected,
-                ports=ServicePorts(write_authorization=authorize),
+                ports=ports,
             )
 
         source = binding.source
@@ -230,6 +263,34 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                         if binding.purpose == BindingPurpose.DELIVERABLE
                         else None
                     ),
+                )
+            )
+        _, state, _ = _state(context)
+        if provisional_implementation_rows(state, binding.attempt):
+            reservation = read_reservation(workspace, context.snapshot, binding)
+        if reservation is not None:
+            pin = reservation.pin
+            if args.attempt_generation != pin.attempt_generation:
+                raise BindingConflict(
+                    "The original provisional attempt generation is stale."
+                )
+            retained = read_adoption(workspace, context.snapshot, binding, reservation)
+            if retained is not None:
+                return _command(retained)
+            require_pending(workspace, prepared, context.snapshot, binding, reservation)
+            context = replace(context, operation_id=adoption_identity(reservation))
+            return _command(
+                reconcile_attempt(
+                    context,
+                    attempt=args.attempt,
+                    generation=args.attempt_generation,
+                    adoption=ImplementationAdoption(
+                        reservation_event=reservation.envelope.id,
+                        reservation_operation=reservation.envelope.operation_id,
+                        generation=binding.generation,
+                        observed_at=datetime.fromisoformat(context.at),
+                    ),
+                    reservation_read=reservation.record_read,
                 )
             )
         return _command(

@@ -52,13 +52,20 @@ from aitm_core.providers.identity import (
     _owner_path,
     reservation_root,
 )
-from aitm_core.reducers.evidence import EvidenceState, fresh_deliverable_owner
+from aitm_core.reducers.evidence import (
+    EvidenceState,
+    fresh_deliverable_owner,
+    provisional_implementation_rows,
+)
 from aitm_core.relationships import EventContext, StoryGraph
 from aitm_core.rules.expansion import ExpansionAuthority
 from aitm_core.rules.timing import activity_in_attempt, engagement
 from aitm_core.store.backend import OperationContext
 
 if TYPE_CHECKING:
+    from aitm_core.rules.provisional_implementation import (
+        ProvisionalImplementationIntake,
+    )
     from aitm_core.rules.provisional_plan import ProvisionalPlanIntake
 
 type Cause = Literal["second-expansion", "nested-expansion", "time-limit"]
@@ -206,6 +213,7 @@ def preflight_attempt(
     mode: Mode,
     *,
     provisional_plan: ProvisionalPlanIntake | None = None,
+    provisional_implementation: ProvisionalImplementationIntake | None = None,
 ) -> TripResult:
     """Classify only confirmed findings, preserving unknown activity separately."""
     if context.operation.category == OperationCategory.STOP_RECONCILIATION:
@@ -321,6 +329,14 @@ def preflight_attempt(
                         PreflightOutcome.BLOCKED, "Expansion resolution is pending."
                     )
                 )
+    can_attach = (
+        provisional_implementation is not None
+        and provisional_implementation.permits(context, graph)
+    )
+    if not can_attach and _pending_implementation(context, graph):
+        return TripResult(
+            _preflight(PreflightOutcome.BLOCKED, "provisional-implementation-pending")
+        )
     if observations is None:
         unqualified_scope = not scope and any(
             not attempt.closed for attempt in context.attempts
@@ -332,9 +348,9 @@ def preflight_attempt(
             and attempt.reconciliation is None
             for number in scope
         )
-        if (
-            provisional
-            and provisional_plan is not None
+        if provisional and (
+            can_attach
+            or provisional_plan is not None
             and provisional_plan.permits(context, graph)
         ):
             return TripResult(_preflight(PreflightOutcome.PASSED, "activity-unknown"))
@@ -346,6 +362,22 @@ def preflight_attempt(
             )
         return TripResult(_preflight(PreflightOutcome.PASSED, "activity-unknown"))
     return TripResult(_preflight(PreflightOutcome.PASSED))
+
+
+def _pending_implementation(context, graph) -> bool:
+    owner = context.operation.owner
+    if owner.binding is None or owner.generation is None:
+        return False
+    return any(
+        (attempt := current_attempt(state)) is not None
+        and (attempt.reconciliation is None or attempt.reconciliation.adoption is None)
+        and any(
+            (row.payload.binding, row.payload.generation)
+            == (owner.binding, owner.generation)
+            for row in provisional_implementation_rows(state, attempt.started.attempt)
+        )
+        for state in graph.states.values()
+    )
 
 
 def _append(

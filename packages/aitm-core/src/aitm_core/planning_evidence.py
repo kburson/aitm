@@ -11,7 +11,11 @@ from aitm_core.documents import canonicalize
 from aitm_core.estimates import observe_estimate
 from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
 from aitm_core.jit import Coverage, prepare_jit
-from aitm_core.models.attempts import AttemptState, SourceSnapshot
+from aitm_core.models.attempts import (
+    AttemptState,
+    ImplementationAdoption,
+    SourceSnapshot,
+)
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.documents import DocumentSchema
@@ -144,7 +148,12 @@ def _refuse(context: PlanningContext, error: Exception) -> OperationResult:
 
 
 def reconcile_attempt(
-    context: PlanningContext, *, attempt: str, generation: int
+    context: PlanningContext,
+    *,
+    attempt: str,
+    generation: int,
+    adoption: ImplementationAdoption | None = None,
+    reservation_read: ReadExpectation | None = None,
 ) -> OperationResult:
     """Attach evidence through normal preflight and CAS."""
     try:
@@ -169,6 +178,7 @@ def reconcile_attempt(
                 plan_generation=plan.plan_generation,
                 source=context.source,
                 binding=context.owner.binding,
+                adoption=adoption,
             )
         except ValueError as error:
             raise PlanningRefusal(str(error)) from error
@@ -182,6 +192,7 @@ def reconcile_attempt(
             "core.attempt.reconciled",
             fact,
             proof,
+            *((reservation_read,) if reservation_read is not None else ()),
             already_retained=fact == current.reconciliation,
         )
     except (UnavailableReducer, ValueError) as error:

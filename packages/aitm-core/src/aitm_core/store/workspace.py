@@ -652,6 +652,8 @@ class Workspace:
         previous: Binding | None,
         export: Path | None,
         identity: str,
+        *,
+        provisional: bool = False,
     ) -> tuple[Binding, Path | None]:
         from aitm_core.store.binding_history import (
             claim_bytes,
@@ -665,12 +667,24 @@ class Workspace:
                 checked.reason
                 or "Implementation binding requires fresh planning authority."
             )
-        candidate = (
-            self._claim(request, previous, stage=True, checked=checked)
-            if request.purpose == BindingPurpose.DELIVERABLE
-            else self._claim(request, previous, stage=True)
-        )
-        claim = prepare_claim(self, request, candidate, previous, identity, export)
+        if provisional:
+            from aitm_core.rules.provisional_implementation import (
+                candidate_from_request,
+            )
+
+            candidate, _, _ = candidate_from_request(
+                self, request, previous, checked, self.repo.tip()
+            )
+            claim = prepare_claim(
+                self, request, candidate, previous, identity, export, provisional=True
+            )
+        else:
+            candidate = (
+                self._claim(request, previous, stage=True, checked=checked)
+                if request.purpose == BindingPurpose.DELIVERABLE
+                else self._claim(request, previous, stage=True)
+            )
+            claim = prepare_claim(self, request, candidate, previous, identity, export)
         path = self._claim_path(request.scope).relative_to(self.state).as_posix()
         raw = claim_bytes(claim)
         self.filesystem.stage_claim(self.state, path, raw)
@@ -713,7 +727,11 @@ class Workspace:
                 raise BindingConflict(
                     f"The recovered {request.purpose} lease is no longer current."
                 )
-            if request.purpose == BindingPurpose.DELIVERABLE:
+            from aitm_core.store.binding_history import provisional_claim
+
+            if request.purpose == BindingPurpose.DELIVERABLE or provisional_claim(
+                claim
+            ):
                 complete_claim(self, claim, activate=False)
         else:
             return None
@@ -810,6 +828,18 @@ class Workspace:
                 / str(previous.generation)
                 / (stable_id or uuid4().hex)
             )
+            if (
+                request.purpose == BindingPurpose.IMPLEMENTATION
+                and previous.purpose == BindingPurpose.PLANNING
+            ):
+                from aitm_core.rules.provisional_implementation import (
+                    is_adoption_request,
+                )
+
+                if is_adoption_request(self, request, previous):
+                    return self._implementation_claim(
+                        request, previous, export, stable_id, provisional=True
+                    )[0], export
             self.filesystem.provision_recovery_export(
                 export, reuse=stable_id is not None
             )
