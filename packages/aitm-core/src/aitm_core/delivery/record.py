@@ -1,16 +1,24 @@
 """Retain exact observed delivery evidence without authorizing target mutation."""
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from errno import ELOOP
 from hashlib import sha256
 from pathlib import PurePosixPath
 from uuid import uuid4
 
-from aitm_core.delivery.observe import DeliveryInputs, DeliveryResult, observe_delivery
+from aitm_core.delivery.observe import (
+    ArchiveObservation,
+    DeliveryInputs,
+    DeliveryResult,
+    observe_archive,
+    observe_delivery,
+)
 from aitm_core.delivery.proofs import DeliveryReview, VerifiedDeliveryProof
+from aitm_core.delivery.trees import DeliveryTreeError, commit_and_parents
 from aitm_core.machine.obligations import HOSTED_DELIVERY
-from aitm_core.models.attempts import SourceSnapshot
-from aitm_core.models.common import CommandResult, LocalOutcome
+from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
+from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.evidence import DeliveryVerified, ReviewActivated
 from aitm_core.models.operations import (
     AuthorityOrigin,
@@ -23,13 +31,30 @@ from aitm_core.models.operations import (
     WriteAuthorization,
     story_event_path,
 )
-from aitm_core.models.source_review import CodeReviewSource, SourceReviewRecord
+from aitm_core.models.source_review import (
+    CodeReviewSource,
+    DeliverableReviewSource,
+    SourceReviewRecord,
+)
 from aitm_core.relationships import EventContext
-from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable, _load
+from aitm_core.reviews.activation import (
+    MissingReviewCapsule,
+    ReviewAuthority,
+    ReviewCustodyMismatch,
+    ReviewUnavailable,
+    _load,
+    resolve_effective_deliverable_review_in_view,
+)
+from aitm_core.reviews.deliverable import DeliverableReviewDrift
 from aitm_core.reviews.source import capsule_path
 from aitm_core.rules.trips import _append
 from aitm_core.services import mutate
 from aitm_core.store.backend import OperationResult
+from aitm_core.store.git_backend import ValidationRejected
+from aitm_core.store.objects import GitCommandError
+from aitm_core.store.remote import read_enumerated_direct_ref
+from aitm_core.store.workspace import AuthorityUnavailable, BindingConflict
+from aitm_core.store.workspace_filesystem import NotRegularFile
 
 
 def delivery_proof_path(story: int, proof_digest: str) -> str:
@@ -145,10 +170,12 @@ def _effective(view, review_id: str) -> DeliveryReview:
     )
 
 
-def _result(view, local: LocalOutcome, reason: str) -> OperationResult:
+def _result(
+    view, local: LocalOutcome, reason: str, *, operation_id=None
+) -> OperationResult:
     return OperationResult(
         CommandResult(
-            operation_id=uuid4().hex,
+            operation_id=operation_id or uuid4().hex,
             local=local,
             publication=view.publication,
             evidence=(reason,),
@@ -158,24 +185,50 @@ def _result(view, local: LocalOutcome, reason: str) -> OperationResult:
     )
 
 
-def _retain(view, proof: VerifiedDeliveryProof, current) -> OperationResult:
+def _retain(
+    view,
+    proof: VerifiedDeliveryProof,
+    current,
+    *,
+    archive_reads: tuple[ReadExpectation, ...] | None = None,
+) -> OperationResult:
     fact = _verified_fact(proof)
     authority = view.authority
     path = delivery_proof_path(view.story, proof.digest)
     reference = capsule_path(view.story, proof.review.review_id)
     event_path = story_event_path(view.story)
     before = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
+    rows = view.evidence.facts.get("core.delivery.verified", ())
     old = [
-        row.payload
-        for row in view.evidence.facts.get("core.delivery.verified", ())
-        if row.payload.receipt_digest == proof.digest
+        row
+        for row in rows
+        if (
+            row.payload.receipt_digest == proof.digest
+            if archive_reads is None
+            else row.payload.attempt == proof.review.attempt
+        )
     ]
     if before is not None or old:
-        if len(old) == 1 and read_delivery_proof(before, old[0]) == proof:
+        reader = (
+            read_delivery_proof
+            if archive_reads is None
+            else (lambda raw, fact: read_archive_delivery_proof(view.repo, raw, fact))
+        )
+        if (
+            len(old) == 1
+            and reader(before, old[0].payload) == proof
+            and (
+                archive_reads is None
+                or old[0].envelope.policy_digest == view.policy.source.digest
+            )
+        ):
             return _result(
                 view,
                 LocalOutcome.COMPLETED,
                 f"Verified delivery {proof.digest} is already retained.",
+                operation_id=old[0].envelope.operation_id
+                if archive_reads is not None
+                else None,
             )
         return _result(
             view, LocalOutcome.CONFLICT, "Retained delivery receipt and event disagree."
@@ -186,6 +239,14 @@ def _retain(view, proof: VerifiedDeliveryProof, current) -> OperationResult:
         ReadExpectation(path=reference, digest=sha256(blob).hexdigest()),
         ReadExpectation(path=path, digest=None),
     )
+    if archive_reads is not None:
+        pinned = {read.path: read for read in reads}
+        for read in archive_reads:
+            if pinned.setdefault(read.path, read) != read:
+                return _result(
+                    view, LocalOutcome.CONFLICT, "Archive read expectations disagree."
+                )
+        reads = tuple(pinned.values())
     context = EventContext(
         uuid4().hex,
         authority.owner,
@@ -217,12 +278,33 @@ def _retain(view, proof: VerifiedDeliveryProof, current) -> OperationResult:
         ),
     )
 
+    failure: ArchiveFailure | None = None
+
     def authorize(owner, change):
+        nonlocal failure
+        if archive_reads is None:
+            return WriteAuthorization(
+                allowed=(owner, change) == (operation.owner, operation.change)
+                and authority.require() == view.binding
+                and current() == proof,
+                origin=AuthorityOrigin.REGISTERED,
+            )
+        try:
+            allowed = (owner, change) == (operation.owner, operation.change)
+            if allowed and authority.require() != view.binding:
+                raise BindingConflict("The archive lease changed.")
+            if allowed and current() != proof:
+                raise ArchiveFailure(
+                    LocalOutcome.REFUSED, "The exact archive observation changed."
+                )
+        except BindingConflict as error:
+            failure = ArchiveFailure(LocalOutcome.CONFLICT, str(error))
+        except ArchiveFailure as error:
+            failure = error
         return WriteAuthorization(
-            allowed=(owner, change) == (operation.owner, operation.change)
-            and authority.require() == view.binding
-            and current() == proof,
+            allowed=allowed and failure is None,
             origin=AuthorityOrigin.REGISTERED,
+            reason=str(failure) if failure is not None else None,
         )
 
     result = mutate(
@@ -231,7 +313,21 @@ def _retain(view, proof: VerifiedDeliveryProof, current) -> OperationResult:
         view.snapshot,
         ports=replace(authority.ports, write_authorization=authorize),
     )
-    if result.command.local == LocalOutcome.COMPLETED:
+    if failure is not None and result.command.local == LocalOutcome.REFUSED:
+        return replace(
+            result,
+            command=result.command.model_copy(
+                update={
+                    "local": failure.outcome,
+                    "evidence": (*result.command.evidence, str(failure)),
+                }
+            ),
+            reason=str(failure),
+        )
+    if result.command.local == LocalOutcome.COMPLETED and (
+        archive_reads is None
+        or result.command.publication != PublicationOutcome.PENDING
+    ):
         result = replace(
             result,
             command=result.command.model_copy(
@@ -283,3 +379,312 @@ def record_delivery(
                 result.reason or "Ordinary delivery evidence is not qualified.",
             )
         return _retain(view, result.proof, lambda: read().proof)
+
+
+_ARCHIVE_AUTHORITY = "local-git-v1"
+
+
+class ArchiveFailure(ValueError):
+    def __init__(self, outcome: LocalOutcome, message: str):
+        super().__init__(message)
+        self.outcome = outcome
+
+
+@dataclass(frozen=True, slots=True)
+class ArchiveBasis:
+    proof: VerifiedDeliveryProof
+    reads: tuple[ReadExpectation, ...]
+    guard_event: str
+    validation_event: str
+
+
+def _archive_ref(repo, ref: str, *, previously_seen: bool = False) -> str:
+    try:
+        observed = read_enumerated_direct_ref(repo, ref)
+    except ValidationRejected as error:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, "The declared archive ref is symbolic."
+        ) from error
+    if observed is not None:
+        return observed
+    if previously_seen:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, "The literal archive ref moved during observation."
+        )
+    raise ArchiveFailure(
+        LocalOutcome.UNAVAILABLE, "The declared archive ref is unavailable."
+    )
+
+
+def _archive_refs(snapshot: SourceSnapshot, digest: str) -> tuple[str, ...]:
+    return (
+        f"archive-authority:{_ARCHIVE_AUTHORITY}",
+        f"archive-commit:{snapshot.commit}",
+        f"archive-tree:{snapshot.tree}",
+        f"archive-blob-sha256:{digest}",
+    )
+
+
+def _has_archive_refs(repo, refs: tuple[str, ...], digest: str) -> bool:
+    if len(refs) != 4:
+        return False
+    _, commit, tree, _ = refs
+    try:
+        snapshot = SourceSnapshot(
+            commit=repo._oid(commit.removeprefix("archive-commit:")),
+            tree=repo._oid(tree.removeprefix("archive-tree:")),
+        )
+    except ValueError:
+        return False
+    return refs == _archive_refs(snapshot, digest)
+
+
+def _qualify_archive_target(installation, target, source) -> None:
+    repo = installation.repository
+    if (
+        target is None
+        or target.repository != installation.code_repository
+        or target.ref != source.scope
+        or not target.ref.startswith("refs/heads/")
+        or target.ref == repo.ref
+    ):
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED,
+            "The archive target does not match the declared code scope.",
+        )
+    try:
+        repo.validate_ref_name(target.ref)
+    except (ValueError, GitCommandError) as error:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, "The declared archive ref name is invalid."
+        ) from error
+    except OSError as error:
+        raise ArchiveFailure(
+            LocalOutcome.UNAVAILABLE, "The declared archive ref cannot be checked."
+        ) from error
+
+
+def _archive_observation(
+    installation, target, source, content: bytes, *, previously_seen: bool = False
+) -> ArchiveObservation:
+    _qualify_archive_target(installation, target, source)
+    repo = installation.repository
+    if installation.code_remote is not None:
+        raise ArchiveFailure(
+            LocalOutcome.UNAVAILABLE,
+            "An authenticated hosted archive observation is unavailable.",
+        )
+    try:
+        tip = _archive_ref(repo, target.ref, previously_seen=previously_seen)
+        snapshot, _ = commit_and_parents(repo, tip)
+        if not repo.has_regular_blob(snapshot.tree, source.path):
+            raise ArchiveFailure(
+                LocalOutcome.REFUSED,
+                "The declared archive does not hold the exact regular artifact.",
+            )
+        raw = repo.read_blobs(snapshot.tree, (source.path,))[source.path]
+        if raw is None:
+            raise ArchiveFailure(
+                LocalOutcome.UNAVAILABLE, "The archive artifact cannot be read."
+            )
+        digest = sha256(raw).hexdigest()
+        if raw != content or digest != source.digest:
+            raise ArchiveFailure(
+                LocalOutcome.REFUSED,
+                "The archived bytes differ from the reviewed deliverable.",
+            )
+        if _archive_ref(repo, target.ref, previously_seen=True) != tip:
+            raise ArchiveFailure(
+                LocalOutcome.REFUSED,
+                "The literal archive ref moved during observation.",
+            )
+    except ArchiveFailure:
+        raise
+    except DeliveryTreeError as error:
+        raise ArchiveFailure(LocalOutcome.REFUSED, str(error)) from error
+    except (GitCommandError, OSError, ValueError) as error:
+        raise ArchiveFailure(
+            LocalOutcome.UNAVAILABLE, "The literal archive observation is unavailable."
+        ) from error
+    return ArchiveObservation(
+        target=target,
+        digest=digest,
+        content=raw,
+        authority=_ARCHIVE_AUTHORITY,
+        proof_refs=_archive_refs(snapshot, digest),
+    )
+
+
+def _confirmed_archive_drift(error: BaseException) -> bool:
+    cause = error.__cause__
+    while cause is not None:
+        if isinstance(cause, (DeliverableReviewDrift, NotRegularFile)) or (
+            isinstance(cause, OSError) and cause.errno == ELOOP
+        ):
+            return True
+        cause = cause.__cause__
+    return False
+
+
+def archive_review(view, review_id: str):
+    if view.life.kind != "spike" or view.binding.purpose != BindingPurpose.DELIVERABLE:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, "Archive delivery requires a Spike deliverable lease."
+        )
+    if (
+        view.attempt.closed
+        or view.life.workflow_state.state_id != HOSTED_DELIVERY.review
+        or view.life.workflow_state.revision != view.policy.workflow.digest
+        or view.attempt.clock_mode != "review-stopped"
+    ):
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED,
+            "Archive delivery requires the current stopped Review entry.",
+        )
+    entry = view.evidence.deliverable_review_entry
+    active = view.evidence.effective_reviews.get(review_id)
+    if (
+        entry is None
+        or not isinstance(active, ReviewActivated)
+        or active.deliverable is None
+        or active.deliverable_guard_event_id != entry.envelope.id
+    ):
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED,
+            "The approval does not belong to the current Review entry.",
+        )
+    target = view.life.delivery_target
+    source = active.deliverable.source
+    install = view.authority.workspace.installation
+    _qualify_archive_target(install, target, source)
+    if review_id not in view.capsules:
+        raise ArchiveFailure(
+            LocalOutcome.UNAVAILABLE,
+            "The effective archive review capsule is unavailable.",
+        )
+    try:
+        witness = resolve_effective_deliverable_review_in_view(view, review_id)
+    except ReviewUnavailable as error:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED
+            if _confirmed_archive_drift(error)
+            else LocalOutcome.UNAVAILABLE,
+            str(error),
+        ) from error
+    except (OSError, AuthorityUnavailable, GitCommandError) as error:
+        raise ArchiveFailure(LocalOutcome.UNAVAILABLE, str(error)) from error
+    if (
+        not view.attempt.clocks
+        or view.attempt.clocks[-1].cause_event_id != witness.activation_event
+    ):
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED,
+            "The clock was not stopped by the exact archive approval.",
+        )
+    review = DeliveryReview(
+        story=view.story,
+        attempt=witness.qualification.attempt,
+        generation=witness.qualification.generation,
+        review_id=witness.review_id,
+        activation_event=witness.activation_event,
+        capsule_digest=witness.capsule_digest,
+        policy_digest=witness.qualification.policy_digest,
+        activation_capture=None,
+        reviewed=witness.qualification.source,
+        proof_refs=witness.proof_refs,
+    )
+    return review, witness, entry.envelope.id
+
+
+def archive_basis(
+    view, review_id: str, *, qualified=None, previously_seen=False
+) -> ArchiveBasis:
+    review, witness, guard = qualified or archive_review(view, review_id)
+    target = view.life.delivery_target
+    _, capsule = view.capsules[review_id]
+    observation = _archive_observation(
+        view.authority.workspace.installation,
+        target,
+        review.reviewed,
+        capsule.source_bytes,
+        previously_seen=previously_seen,
+    )
+    if observation.authority != _ARCHIVE_AUTHORITY or not _has_archive_refs(
+        view.repo, observation.proof_refs, review.reviewed.digest
+    ):
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, "The installed archive evidence is unqualified."
+        )
+    read = observe_archive(review, target, lambda _target, _source: observation)
+    if read.proof is None:
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED, read.reason or "The archive observation was refused."
+        )
+    return ArchiveBasis(
+        read.proof,
+        witness.reads,
+        guard,
+        witness.qualification.validation_event_id,
+    )
+
+
+def read_archive_delivery_proof(repo, raw: bytes | None, fact: DeliveryVerified):
+    proof = read_delivery_proof(raw, fact)
+    if (
+        proof is None
+        or proof.method != "archive"
+        or proof.review.activation_capture is not None
+        or not isinstance(proof.review.reviewed, DeliverableReviewSource)
+        or proof.review.reviewed.scope != proof.target.ref
+        or not _has_archive_refs(repo, proof.proof_refs, proof.review.reviewed.digest)
+    ):
+        return None
+    return proof
+
+
+def _record_archive(view, review_id: str, previous: ArchiveBasis | None):
+    basis = archive_basis(view, review_id, previously_seen=previous is not None)
+    if previous is not None and (
+        basis.proof,
+        basis.guard_event,
+        basis.validation_event,
+    ) != (previous.proof, previous.guard_event, previous.validation_event):
+        raise ArchiveFailure(
+            LocalOutcome.REFUSED,
+            "The exact archive or approval changed after the conflict.",
+        )
+
+    def current():
+        qualified = archive_basis(view, review_id, previously_seen=True)
+        if qualified != basis:
+            raise ArchiveFailure(
+                LocalOutcome.REFUSED,
+                "The exact archive or approval changed before retention.",
+            )
+        return qualified.proof
+
+    return basis, _retain(view, basis.proof, current, archive_reads=basis.reads)
+
+
+def record_archive(authority: ReviewAuthority, review_id: str) -> OperationResult:
+    """Retain one exact current local archive observation for the Spike attempt."""
+    with authority.workspace.lock():
+        previous = None
+        for _ in range(3):
+            try:
+                view = _load(authority, allow_closed=True, allow_epic=True)
+            except MissingReviewCapsule as error:
+                raise ReviewUnavailable(str(error)) from error
+            except ReviewCustodyMismatch as error:
+                raise BindingConflict(str(error)) from error
+            try:
+                previous, result = _record_archive(view, review_id, previous)
+            except ArchiveFailure as error:
+                return _result(view, error.outcome, str(error))
+            if (
+                result.command.local != LocalOutcome.CONFLICT
+                or result.command.recovery is not None
+                or result.reason != "snapshot-changed"
+            ):
+                return result
+        return result

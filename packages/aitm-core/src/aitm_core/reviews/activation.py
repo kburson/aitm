@@ -93,6 +93,18 @@ class ReviewUnavailable(ValueError):
     """A required authoritative review input is unavailable."""
 
 
+class MissingReviewCapsule(SourceReviewRefusal):
+    """An event names a capsule absent from the pinned planning snapshot."""
+
+    def __init__(self, *, terminal: bool):
+        super().__init__("Retained review capsule is missing or changed.")
+        self.terminal = terminal
+
+
+class ReviewCustodyMismatch(SourceReviewRefusal):
+    """The local lease and retained attempt name different authority."""
+
+
 @dataclass(frozen=True, slots=True)
 class ReviewAuthority:
     workspace: Workspace
@@ -229,7 +241,7 @@ def _load(
         bind.identity,
         bind.source,
     ) != (attempt.started.attempt, attempt.generation, attempt.binding, attempt.source):
-        raise SourceReviewRefusal("Review attempt and current binding disagree.")
+        raise ReviewCustodyMismatch("Review attempt and current binding disagree.")
     evidence = state.domains.get("evidence", EvidenceState(authority.story))
     paths = {
         capsule_path(authority.story, identifier): fact
@@ -240,6 +252,8 @@ def _load(
     capsules = {}
     for name, fact in paths.items():
         blob = blobs[name]
+        if blob is None and bind.purpose == BindingPurpose.DELIVERABLE:
+            raise MissingReviewCapsule(terminal=life.workflow_state.terminal)
         capsule = read_capsule(blob, fact, story=authority.story)
         assert blob is not None
         capsules[fact.review_id] = (blob, capsule)

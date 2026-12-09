@@ -5,7 +5,14 @@ from enum import StrEnum
 from hashlib import sha256
 
 from aitm_core.delivery.proofs import VerifiedDeliveryProof
-from aitm_core.delivery.record import delivery_proof_path, read_delivery_proof
+from aitm_core.delivery.record import (
+    ArchiveFailure,
+    archive_basis,
+    archive_review,
+    delivery_proof_path,
+    read_archive_delivery_proof,
+    read_delivery_proof,
+)
 from aitm_core.machine.completion_guards import (
     candidate_admission_matches,
     prior_review_entry,
@@ -17,10 +24,16 @@ from aitm_core.models.evidence import DeliveryVerified
 from aitm_core.models.operations import ReadExpectation
 from aitm_core.models.source_review import CodeReviewSource, SourceReviewRecord
 from aitm_core.models.verification import CaptureManifest
-from aitm_core.reviews.activation import ReviewAuthority, _load, reconcile_review
+from aitm_core.reviews.activation import (
+    ReviewAuthority,
+    _load,
+    _reconcile,
+    reconcile_review,
+)
 from aitm_core.reviews.source import capsule_path
 from aitm_core.rules.trips import expansion_child
 from aitm_core.store.backend import OperationResult
+from aitm_core.store.objects import GitCommandError
 from aitm_core.verification.guards import latest_managed_pre_push
 
 
@@ -42,7 +55,9 @@ class CloseEvidence:
 
 
 def inspect_close_evidence(view) -> CloseEvidence:
-    """Resolve a single eligible ordinary delivery from the same attempt and review."""
+    """Resolve the current delivered close basis for the installed story kind."""
+    if view.life.kind == "spike":
+        return inspect_spike_close_evidence(view)
     active = view.attempt
     key = active.started.attempt
     policy = view.policy.source.digest
@@ -205,15 +220,102 @@ def inspect_close_evidence(view) -> CloseEvidence:
     return CloseEvidence(proof=proof, reads=reads, proof_refs=references)
 
 
+def archive_attempt_deliveries(view):
+    return tuple(
+        row
+        for row in view.evidence.facts.get("core.delivery.verified", ())
+        if row.payload.attempt == view.attempt.started.attempt
+    )
+
+
+def archive_close_references(guard, activation, validation, event, path):
+    return (
+        f"review-entry:{guard}",
+        f"review-activation:{activation}",
+        f"validation:{validation}",
+        f"delivery:{event}",
+        path,
+    )
+
+
+def inspect_spike_close_evidence(view) -> CloseEvidence:
+    if expansion_child(view.state, view.attempt.started.attempt) is not None:
+        return CloseEvidence(requirement=EvidenceRequirement.EXPANSION)
+    active = tuple(
+        review
+        for review in view.evidence.effective_reviews.values()
+        if (review.attempt, review.generation, review.policy_digest)
+        == (
+            view.attempt.started.attempt,
+            view.attempt.generation,
+            view.policy.source.digest,
+        )
+    )
+    if len(active) != 1:
+        return CloseEvidence(requirement=EvidenceRequirement.EFFECTIVE_REVIEW)
+    review_id = active[0].review_id
+    try:
+        qualified = archive_review(view, review_id)
+    except ArchiveFailure:
+        return CloseEvidence(requirement=EvidenceRequirement.EFFECTIVE_REVIEW)
+    reviewed, _, _ = qualified
+    deliveries = archive_attempt_deliveries(view)
+    activation = next(
+        (
+            row
+            for row in view.evidence.facts.get("core.review.activated", ())
+            if row.envelope.id == reviewed.activation_event
+        ),
+        None,
+    )
+    if len(deliveries) != 1 or activation is None:
+        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+    row = deliveries[0]
+    fact = row.payload
+    if (
+        fact.receipt_digest is None
+        or row.envelope.sequence <= activation.envelope.sequence
+        or row.envelope.policy_digest != reviewed.policy_digest
+    ):
+        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+    path = delivery_proof_path(view.story, fact.receipt_digest)
+    try:
+        raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
+        retained = read_archive_delivery_proof(view.repo, raw, fact)
+        if retained is None or retained.review != reviewed:
+            return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+        current = archive_basis(view, review_id, qualified=qualified)
+    except (ArchiveFailure, OSError, GitCommandError):
+        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+    if retained != current.proof:
+        return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
+    proof = current.proof
+    refs = archive_close_references(
+        current.guard_event,
+        reviewed.activation_event,
+        current.validation_event,
+        row.envelope.id,
+        path,
+    )
+    return CloseEvidence(
+        proof=proof,
+        reads=(*current.reads, ReadExpectation(path=path, digest=proof.digest)),
+        proof_refs=refs,
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class EvidenceResult:
     evidence: CloseEvidence
     activation: OperationResult | None = None
+    spike: bool = False
 
 
 def reconcile_evidence(authority: ReviewAuthority) -> EvidenceResult:
     """Rebuild retained evidence and allow C38 to activate a qualifying early verdict once."""
     view = _load(authority)
+    if view.life.kind == "spike":
+        return _reconcile_spike_evidence(authority)
     result = inspect_close_evidence(view)
     if (
         result.requirement != EvidenceRequirement.EFFECTIVE_REVIEW
@@ -227,3 +329,31 @@ def reconcile_evidence(authority: ReviewAuthority) -> EvidenceResult:
     ):
         return EvidenceResult(result, activation)
     return EvidenceResult(inspect_close_evidence(_load(authority)), activation)
+
+
+def _reconcile_spike_evidence(authority: ReviewAuthority) -> EvidenceResult:
+    with authority.workspace.lock():
+        for _ in range(3):
+            view = _load(authority)
+            basis = inspect_spike_close_evidence(view)
+            if (
+                view.life.workflow_state.state_id != HOSTED_DELIVERY.review
+                or archive_attempt_deliveries(view)
+                or basis.requirement != EvidenceRequirement.EFFECTIVE_REVIEW
+            ):
+                return EvidenceResult(basis, spike=True)
+            mutation = _reconcile(view, None)
+            command = mutation.command
+            if command.local == LocalOutcome.CONFLICT and command.recovery is None:
+                continue
+            if (
+                command.local != LocalOutcome.COMPLETED
+                or command.publication == PublicationOutcome.PENDING
+            ):
+                return EvidenceResult(basis, mutation, spike=True)
+            if mutation.snapshot == view.snapshot:
+                return EvidenceResult(basis, spike=True)
+            return EvidenceResult(
+                inspect_spike_close_evidence(_load(authority)), mutation, spike=True
+            )
+        return EvidenceResult(basis, mutation, spike=True)

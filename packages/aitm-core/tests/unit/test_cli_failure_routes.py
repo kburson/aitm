@@ -418,6 +418,7 @@ def test_evidence_reconciliation_exposes_pending_activation_or_qualified_proof(
         "reconcile_evidence",
         lambda _: SimpleNamespace(
             activation=SimpleNamespace(command=activation) if pending else None,
+            spike=False,
             evidence=SimpleNamespace(
                 requirement=None, proof=SimpleNamespace(digest="exact-proof")
             ),
