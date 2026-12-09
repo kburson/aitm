@@ -1,0 +1,1528 @@
+{
+  "candidate": {
+    "base": "12607702258a38e8675b18c889c16fa4bfcf1802",
+    "head": "5bce479968ec544e21318579658e2c859ef2ef5d",
+    "merge": "b48983c491cbd63e63dfa4a56b7efda67020e2b1",
+    "tree": "226b4fde6ca6ddf108ae30e435896d190c9e09c3"
+  },
+  "core": {
+    "conclusion": "success",
+    "databaseId": 48278960351,
+    "event": "pull_request",
+    "headSha": "5bce479968ec544e21318579658e2c859ef2ef5d",
+    "jobs": [
+      {
+        "completedAt": "2026-12-09T10:14:12Z",
+        "conclusion": "success",
+        "databaseId": 148216086596,
+        "name": "Core test plan",
+        "startedAt": "2026-12-09T10:13:54Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:13:56Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:13:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:02Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:13:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:03Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:10Z",
+            "conclusion": "success",
+            "name": "Verify merge identity and plan the full Core collection",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:11Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:11Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 9,
+            "startedAt": "2026-12-09T10:14:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:11Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 10,
+            "startedAt": "2026-12-09T10:14:11Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:11Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-09T10:14:11Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216086596"
+      },
+      {
+        "completedAt": "2026-12-09T10:14:46Z",
+        "conclusion": "success",
+        "databaseId": 148216297778,
+        "name": "Core Linux containment",
+        "startedAt": "2026-12-09T10:14:15Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:14:18Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:14:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:28Z",
+            "conclusion": "success",
+            "name": "Install the Ubuntu Bubblewrap package",
+            "number": 2,
+            "startedAt": "2026-12-09T10:14:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:29Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:31Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:32Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:35Z",
+            "conclusion": "success",
+            "name": "Require actual Bubblewrap containment on the exact merge tree",
+            "number": 6,
+            "startedAt": "2026-12-09T10:14:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:36Z",
+            "conclusion": "success",
+            "name": "Calibrate Git start observation without changing containment",
+            "number": 7,
+            "startedAt": "2026-12-09T10:14:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:37Z",
+            "conclusion": "success",
+            "name": "Enforce the named G03 file-transport Git budget",
+            "number": 8,
+            "startedAt": "2026-12-09T10:14:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:38Z",
+            "conclusion": "success",
+            "name": "Enforce the named G11 leased file-transport Git budget",
+            "number": 9,
+            "startedAt": "2026-12-09T10:14:37Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:40Z",
+            "conclusion": "success",
+            "name": "Enforce the named R02 relative-hook Git budget",
+            "number": 10,
+            "startedAt": "2026-12-09T10:14:38Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:41Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 11,
+            "startedAt": "2026-12-09T10:14:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:42Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 12,
+            "startedAt": "2026-12-09T10:14:41Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:44Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 13,
+            "startedAt": "2026-12-09T10:14:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:44Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 25,
+            "startedAt": "2026-12-09T10:14:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:44Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 26,
+            "startedAt": "2026-12-09T10:14:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:44Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 27,
+            "startedAt": "2026-12-09T10:14:44Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216297778"
+      },
+      {
+        "completedAt": "2026-12-09T10:15:11Z",
+        "conclusion": "success",
+        "databaseId": 148216297854,
+        "name": "Core tests (unit)",
+        "startedAt": "2026-12-09T10:14:15Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:14:17Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:14:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:19Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:14:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:20Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:21Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:06Z",
+            "conclusion": "success",
+            "name": "Verify merge identity and run the locked shard",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:21Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:07Z",
+            "conclusion": "success",
+            "name": "Run locked Core tooling tests",
+            "number": 6,
+            "startedAt": "2026-12-09T10:15:06Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:07Z",
+            "conclusion": "success",
+            "name": "Check Core lint",
+            "number": 7,
+            "startedAt": "2026-12-09T10:15:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:07Z",
+            "conclusion": "success",
+            "name": "Check Core formatting",
+            "number": 8,
+            "startedAt": "2026-12-09T10:15:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:09Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 9,
+            "startedAt": "2026-12-09T10:15:07Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:09Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 17,
+            "startedAt": "2026-12-09T10:15:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:09Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-12-09T10:15:09Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:09Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-09T10:15:09Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216297854"
+      },
+      {
+        "completedAt": "2026-12-09T10:15:50Z",
+        "conclusion": "success",
+        "databaseId": 148216297887,
+        "name": "Core tests (git-1)",
+        "startedAt": "2026-12-09T10:14:15Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:14:17Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:14:16Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:18Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:14:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:20Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:20Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:46Z",
+            "conclusion": "success",
+            "name": "Verify merge identity and run the locked shard",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:46Z",
+            "conclusion": "skipped",
+            "name": "Run locked Core tooling tests",
+            "number": 6,
+            "startedAt": "2026-12-09T10:15:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:46Z",
+            "conclusion": "skipped",
+            "name": "Check Core lint",
+            "number": 7,
+            "startedAt": "2026-12-09T10:15:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:46Z",
+            "conclusion": "skipped",
+            "name": "Check Core formatting",
+            "number": 8,
+            "startedAt": "2026-12-09T10:15:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:47Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 9,
+            "startedAt": "2026-12-09T10:15:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:48Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 17,
+            "startedAt": "2026-12-09T10:15:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:48Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-12-09T10:15:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:48Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-09T10:15:48Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216297887"
+      },
+      {
+        "completedAt": "2026-12-09T10:15:31Z",
+        "conclusion": "success",
+        "databaseId": 148216297922,
+        "name": "Core tests (git-3)",
+        "startedAt": "2026-12-09T10:14:14Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:14:17Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:14:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:20Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:14:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:21Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:21Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:21Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:28Z",
+            "conclusion": "success",
+            "name": "Verify merge identity and run the locked shard",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:21Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:28Z",
+            "conclusion": "skipped",
+            "name": "Run locked Core tooling tests",
+            "number": 6,
+            "startedAt": "2026-12-09T10:15:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:28Z",
+            "conclusion": "skipped",
+            "name": "Check Core lint",
+            "number": 7,
+            "startedAt": "2026-12-09T10:15:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:28Z",
+            "conclusion": "skipped",
+            "name": "Check Core formatting",
+            "number": 8,
+            "startedAt": "2026-12-09T10:15:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:29Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 9,
+            "startedAt": "2026-12-09T10:15:28Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:29Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 17,
+            "startedAt": "2026-12-09T10:15:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:29Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-12-09T10:15:29Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:29Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-09T10:15:29Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216297922"
+      },
+      {
+        "completedAt": "2026-12-09T10:15:54Z",
+        "conclusion": "success",
+        "databaseId": 148216297928,
+        "name": "Core tests (git-2)",
+        "startedAt": "2026-12-09T10:14:15Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:14:17Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:14:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:18Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:14:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:19Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:20Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:50Z",
+            "conclusion": "success",
+            "name": "Verify merge identity and run the locked shard",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:50Z",
+            "conclusion": "skipped",
+            "name": "Run locked Core tooling tests",
+            "number": 6,
+            "startedAt": "2026-12-09T10:15:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:50Z",
+            "conclusion": "skipped",
+            "name": "Check Core lint",
+            "number": 7,
+            "startedAt": "2026-12-09T10:15:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:50Z",
+            "conclusion": "skipped",
+            "name": "Check Core formatting",
+            "number": 8,
+            "startedAt": "2026-12-09T10:15:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:51Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 9,
+            "startedAt": "2026-12-09T10:15:50Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:51Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 17,
+            "startedAt": "2026-12-09T10:15:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:51Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-12-09T10:15:51Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:52Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-09T10:15:51Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216297928"
+      },
+      {
+        "completedAt": "2026-12-09T10:16:37Z",
+        "conclusion": "success",
+        "databaseId": 148216297979,
+        "name": "Core tests (git-4)",
+        "startedAt": "2026-12-09T10:14:15Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:14:17Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:14:15Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:18Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:14:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:19Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:20Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:35Z",
+            "conclusion": "success",
+            "name": "Verify merge identity and run the locked shard",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:35Z",
+            "conclusion": "skipped",
+            "name": "Run locked Core tooling tests",
+            "number": 6,
+            "startedAt": "2026-12-09T10:16:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:35Z",
+            "conclusion": "skipped",
+            "name": "Check Core lint",
+            "number": 7,
+            "startedAt": "2026-12-09T10:16:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:35Z",
+            "conclusion": "skipped",
+            "name": "Check Core formatting",
+            "number": 8,
+            "startedAt": "2026-12-09T10:16:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:36Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 9,
+            "startedAt": "2026-12-09T10:16:35Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:36Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 17,
+            "startedAt": "2026-12-09T10:16:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:36Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-12-09T10:16:36Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:36Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-09T10:16:36Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148216297979"
+      },
+      {
+        "completedAt": "2026-12-09T10:17:06Z",
+        "conclusion": "success",
+        "databaseId": 148217763359,
+        "name": "Core Python",
+        "startedAt": "2026-12-09T10:16:41Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:16:45Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:16:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:46Z",
+            "conclusion": "success",
+            "name": "Require every prerequisite to pass",
+            "number": 2,
+            "startedAt": "2026-12-09T10:16:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:52Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-12-09T10:16:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:53Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 4,
+            "startedAt": "2026-12-09T10:16:52Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:55Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 5,
+            "startedAt": "2026-12-09T10:16:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:56Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 6,
+            "startedAt": "2026-12-09T10:16:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:17:03Z",
+            "conclusion": "success",
+            "name": "Verify all Core tests ran on the exact merge tree",
+            "number": 7,
+            "startedAt": "2026-12-09T10:16:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:17:03Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 13,
+            "startedAt": "2026-12-09T10:17:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:17:03Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 14,
+            "startedAt": "2026-12-09T10:17:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:17:03Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-12-09T10:17:03Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960351/job/148217763359"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/kburson/aitm/actions/runs/48278960351",
+    "workflowName": "Core CI"
+  },
+  "ci": {
+    "conclusion": "success",
+    "databaseId": 48278960303,
+    "event": "pull_request",
+    "headSha": "5bce479968ec544e21318579658e2c859ef2ef5d",
+    "jobs": [
+      {
+        "completedAt": "2026-12-09T10:14:15Z",
+        "conclusion": "success",
+        "databaseId": 148216085581,
+        "name": "file-checks",
+        "startedAt": "2026-12-09T10:13:54Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:13:56Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:13:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:13:57Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:13:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:03Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 3,
+            "startedAt": "2026-12-09T10:13:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:04Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:10Z",
+            "conclusion": "success",
+            "name": "Check tracked files and external call policy",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:12Z",
+            "conclusion": "success",
+            "name": "Qualify the locked linter executables",
+            "number": 6,
+            "startedAt": "2026-12-09T10:14:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:12Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 10,
+            "startedAt": "2026-12-09T10:14:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:12Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+            "number": 11,
+            "startedAt": "2026-12-09T10:14:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:12Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 12,
+            "startedAt": "2026-12-09T10:14:12Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:12Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 13,
+            "startedAt": "2026-12-09T10:14:12Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960303/job/148216085581"
+      },
+      {
+        "completedAt": "2026-12-09T10:16:36Z",
+        "conclusion": "success",
+        "databaseId": 148216086222,
+        "name": "python",
+        "startedAt": "2026-12-09T10:13:54Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:13:55Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:13:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:13:56Z",
+            "conclusion": "success",
+            "name": "Fetch independently pinned Actions custody sources",
+            "number": 2,
+            "startedAt": "2026-12-09T10:13:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:13:57Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 3,
+            "startedAt": "2026-12-09T10:13:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:13:57Z",
+            "conclusion": "success",
+            "name": "Stage the independently pinned bootstrap",
+            "number": 4,
+            "startedAt": "2026-12-09T10:13:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:01Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 5,
+            "startedAt": "2026-12-09T10:13:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:03Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 6,
+            "startedAt": "2026-12-09T10:14:01Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:03Z",
+            "conclusion": "success",
+            "name": "Qualify and record exact candidate inputs",
+            "number": 7,
+            "startedAt": "2026-12-09T10:14:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:03Z",
+            "conclusion": "skipped",
+            "name": "Restore the full-suite stamp",
+            "number": 8,
+            "startedAt": "2026-12-09T10:14:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:31Z",
+            "conclusion": "success",
+            "name": "Run parallel behavior suite and retain exact coverage",
+            "number": 9,
+            "startedAt": "2026-12-09T10:14:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:32Z",
+            "conclusion": "success",
+            "name": "Build and smoke-test the exact installed wheel",
+            "number": 10,
+            "startedAt": "2026-12-09T10:16:31Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:32Z",
+            "conclusion": "skipped",
+            "name": "Run the full suite once for this selection",
+            "number": 11,
+            "startedAt": "2026-12-09T10:16:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:32Z",
+            "conclusion": "skipped",
+            "name": "Report test migration evidence",
+            "number": 12,
+            "startedAt": "2026-12-09T10:16:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:33Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 13,
+            "startedAt": "2026-12-09T10:16:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:33Z",
+            "conclusion": "skipped",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 14,
+            "startedAt": "2026-12-09T10:16:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:33Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 26,
+            "startedAt": "2026-12-09T10:16:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:34Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 27,
+            "startedAt": "2026-12-09T10:16:33Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:34Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 28,
+            "startedAt": "2026-12-09T10:16:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:34Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 29,
+            "startedAt": "2026-12-09T10:16:34Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960303/job/148216086222"
+      },
+      {
+        "completedAt": "2026-12-09T10:14:25Z",
+        "conclusion": "success",
+        "databaseId": 148216086226,
+        "name": "quality",
+        "startedAt": "2026-12-09T10:13:54Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:13:58Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:13:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:04Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:13:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:08Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:22Z",
+            "conclusion": "success",
+            "name": "Lint and format checks",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:22Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 7,
+            "startedAt": "2026-12-09T10:14:22Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:22Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 8,
+            "startedAt": "2026-12-09T10:14:22Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:22Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-09T10:14:22Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960303/job/148216086226"
+      },
+      {
+        "completedAt": "2026-12-09T10:15:05Z",
+        "conclusion": "success",
+        "databaseId": 148216086228,
+        "name": "python-base",
+        "startedAt": "2026-12-09T10:13:54Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:13:57Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:13:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:02Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 2,
+            "startedAt": "2026-12-09T10:13:57Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:03Z",
+            "conclusion": "success",
+            "name": "Stage the independently pinned bootstrap",
+            "number": 3,
+            "startedAt": "2026-12-09T10:14:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:04Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 4,
+            "startedAt": "2026-12-09T10:14:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:05Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 5,
+            "startedAt": "2026-12-09T10:14:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:05Z",
+            "conclusion": "success",
+            "name": "Stage the tested commit as read-only bootstrap input",
+            "number": 6,
+            "startedAt": "2026-12-09T10:14:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:14:06Z",
+            "conclusion": "success",
+            "name": "Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 7,
+            "startedAt": "2026-12-09T10:14:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:02Z",
+            "conclusion": "success",
+            "name": "Run isolated trusted base inventory and outcomes",
+            "number": 8,
+            "startedAt": "2026-12-09T10:14:06Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:03Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 9,
+            "startedAt": "2026-12-09T10:15:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:03Z",
+            "conclusion": "success",
+            "name": "Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+            "number": 15,
+            "startedAt": "2026-12-09T10:15:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:03Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 16,
+            "startedAt": "2026-12-09T10:15:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:04Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 17,
+            "startedAt": "2026-12-09T10:15:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:04Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 18,
+            "startedAt": "2026-12-09T10:15:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:15:04Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "startedAt": "2026-12-09T10:15:04Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960303/job/148216086228"
+      },
+      {
+        "completedAt": "2026-12-09T10:16:51Z",
+        "conclusion": "success",
+        "databaseId": 148217748362,
+        "name": "collect-evidence",
+        "startedAt": "2026-12-09T10:16:38Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:16:40Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:16:39Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:40Z",
+            "conclusion": "success",
+            "name": "Fetch independently pinned Actions custody sources",
+            "number": 2,
+            "startedAt": "2026-12-09T10:16:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:42Z",
+            "conclusion": "success",
+            "name": "Authorize the exact evidence artifacts and capture provider timing",
+            "number": 3,
+            "startedAt": "2026-12-09T10:16:40Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:44Z",
+            "conclusion": "success",
+            "name": "Check out the independently pinned collector bootstrap",
+            "number": 4,
+            "startedAt": "2026-12-09T10:16:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:44Z",
+            "conclusion": "success",
+            "name": "Verify and stage the collector bootstrap",
+            "number": 5,
+            "startedAt": "2026-12-09T10:16:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:45Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 6,
+            "startedAt": "2026-12-09T10:16:44Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:45Z",
+            "conclusion": "success",
+            "name": "Observe exact candidate Git facts with the pinned bootstrap",
+            "number": 7,
+            "startedAt": "2026-12-09T10:16:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:45Z",
+            "conclusion": "success",
+            "name": "Check every required dependency and its checkout",
+            "number": 8,
+            "startedAt": "2026-12-09T10:16:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:46Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 9,
+            "startedAt": "2026-12-09T10:16:45Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:47Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 10,
+            "startedAt": "2026-12-09T10:16:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:47Z",
+            "conclusion": "success",
+            "name": "Evaluate required evidence and assemble the candidate",
+            "number": 11,
+            "startedAt": "2026-12-09T10:16:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:48Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 12,
+            "startedAt": "2026-12-09T10:16:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:49Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "number": 23,
+            "startedAt": "2026-12-09T10:16:48Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:49Z",
+            "conclusion": "success",
+            "name": "Post Check out the independently pinned collector bootstrap",
+            "number": 24,
+            "startedAt": "2026-12-09T10:16:49Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:49Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 25,
+            "startedAt": "2026-12-09T10:16:49Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960303/job/148217748362"
+      },
+      {
+        "completedAt": "2026-12-09T10:17:00Z",
+        "conclusion": "success",
+        "databaseId": 148217895689,
+        "name": "aitm-ci",
+        "startedAt": "2026-12-09T10:16:53Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-09T10:16:55Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-09T10:16:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:55Z",
+            "conclusion": "success",
+            "name": "Fetch independently pinned Actions custody sources",
+            "number": 2,
+            "startedAt": "2026-12-09T10:16:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:56Z",
+            "conclusion": "success",
+            "name": "Authorize the exact collector archive",
+            "number": 3,
+            "startedAt": "2026-12-09T10:16:55Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:56Z",
+            "conclusion": "success",
+            "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+            "number": 4,
+            "startedAt": "2026-12-09T10:16:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:56Z",
+            "conclusion": "success",
+            "name": "Validate the archive and recover only the fixed subject",
+            "number": 5,
+            "startedAt": "2026-12-09T10:16:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:58Z",
+            "conclusion": "success",
+            "name": "Run actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
+            "number": 6,
+            "startedAt": "2026-12-09T10:16:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:58Z",
+            "conclusion": "success",
+            "name": "Copy the bundle to the evidence directory",
+            "number": 7,
+            "startedAt": "2026-12-09T10:16:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:59Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "number": 8,
+            "startedAt": "2026-12-09T10:16:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:59Z",
+            "conclusion": "skipped",
+            "name": "Publish the full-suite stamp",
+            "number": 9,
+            "startedAt": "2026-12-09T10:16:59Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-09T10:16:59Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 10,
+            "startedAt": "2026-12-09T10:16:59Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/kburson/aitm/actions/runs/48278960303/job/148217895689"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/kburson/aitm/actions/runs/48278960303",
+    "workflowName": "CI"
+  }
+}

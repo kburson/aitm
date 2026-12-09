@@ -3,18 +3,18 @@ schema: "aitm.story/v0"
 id: 1091
 title: "[Core Local] Verify ordinary local completion and Housekeeping"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/1091"
 parent: 487
 children: []
 blocking: [57, 65]
 blocked-by: [46, 49, 80, 1090]
 created: "2026-12-09T05:50:39Z"
-updated: "2026-12-09T10:19:05Z"
+updated: "2026-12-09T10:20:14Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-local-lifecycle-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-local-closeout.md", "plan/2026-12-08-local-closeout-jit.json", "plan/reviews/2026-12-08-local-closeout-jit.md", "plan/2026-12-09-pr-1096-candidate.json"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-local-closeout.md", "plan/2026-12-08-local-closeout-jit.json", "plan/reviews/2026-12-08-local-closeout-jit.md", "plan/2026-12-09-pr-1096-candidate.json", "plan/2026-12-08-pr-1096-hosted.json", "plan/2026-12-08-pr-1096-verifier-review.json"], "attachments": []}
 expansions: []
 trips: []
 ---
