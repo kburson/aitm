@@ -3,18 +3,18 @@ schema: "aitm.story/v0"
 id: 1083
 title: "[Core Spike] Qualify admitted verification for Spike deliverables"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/1083"
 parent: 487
 children: []
 blocking: [52, 1084]
 blocked-by: [1082]
 created: "2026-12-09T03:36:51Z"
-updated: "2026-12-09T04:31:19Z"
+updated: "2026-12-09T04:39:19Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-08-spike-prerequisites.md"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-spike-execution.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-spike-execution.md", "plan/2026-12-08-spike-execution-jit.json", "plan/reviews/2026-12-08-spike-execution-jit.md"], "attachments": []}
 expansions: []
 trips: []
 ---
