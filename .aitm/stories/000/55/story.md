@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 55
 title: "[Core C48] Atomic migration apply and accepted-snapshot binding"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/55"
 parent: 486
 children: []
 blocking: [56, 65, 228, 510]
 blocked-by: [17, 18, 22, 35, 54]
 created: "2026-11-09T08:03:20Z"
-updated: "2026-12-09T01:13:12Z"
+updated: "2026-12-09T01:39:00Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c48-atomic-migration-apply-and-accepted-snapshot-binding"
-files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c48.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c48-jit-round-2.md"], "attachments": []}
+files: {"draft": "draft.md", "events": "events.jsonl", "design": [], "plan": ["plan/2026-12-08-planning-admission.json", "plan/2026-12-08-c48.md", "plan/2026-12-08-dev-admission.json", "plan/reviews/2026-12-08-c48-jit-round-2.md", "plan/2026-12-08-test-admission.json"], "attachments": []}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C48", "parent": 486}
