@@ -1,0 +1,9 @@
+FAIL
+
+The plan's local route, write-time recheck, C97 split, and installed enforce witness are concrete. Two contract holes still let a compliant implementation admit the wrong stories or report a different hold for the same evidence.
+
+1. **Negative proof is not a shared, testable result.** `observe_local_pickup` returns `LocalPickupProof | None`, and `None` covers every missing or inconsistent proof. Explain and promote still have to share one guard status and code. The plan assigns only part of that map: conflicting custody and a symbolic ref are refusals, and `GitCommandError` or `OSError` is unavailable. `ValidationRejected` is caught and then has no disposition. A missing binding-ready proof has no status (`unknown`, `refused`, or `unavailable`) and no reason code. The only named new code is the preparation success `qualified-local-binding-preparation`. The unit failures and the installed witness do not pin the held reasons, so two adapters can disagree on the wire while both matching this text.
+
+2. **The registered route is wider than the authority it claims.** Selection is forward `HOSTED_DELIVERY.start` for an implementation-backed kind on a strictly local install (`code_remote` and `planning_remote` absent, plus admitted `Freshness.LOCAL_ONLY`). Spike, aggregate Epic, and plan-entry child pickup are required to keep their own authority, but the selector names no kind or placement check that keeps them off this adapter. The new unit file does not require those three refusals. Existing spike coverage does not register Epic or plan-entry child as out of scope. A local start of one of those kinds can take the ordinary C16/JIT shortcut.
+
+Hosted and mixed routing, the no-preparation advisory provisional path, legacy readback, unchanged `preparation.py` and CLI flags, and the separation between this prerequisite and the #65 full lifecycle walk are specified tightly enough to hold.
