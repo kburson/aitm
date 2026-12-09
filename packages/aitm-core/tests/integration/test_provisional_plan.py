@@ -1,5 +1,6 @@
 """Installed authored Plan intake on the original advisory provisional attempt."""
 
+from dataclasses import dataclass
 from hashlib import sha256
 from json import dumps
 from os import devnull
@@ -85,7 +86,15 @@ def _portable_review(tmp_path, story, path, plan):
     return bundle, mapping
 
 
-def test_provisional_plan_sync_review_and_accept(tmp_path, monkeypatch, policy_inputs):
+@dataclass(frozen=True)
+class ProvisionalPlan:
+    root: Path
+    repo: Repository
+    story: int
+    path: str
+
+
+def accept_provisional_plan(tmp_path, monkeypatch, policy_inputs) -> ProvisionalPlan:
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", devnull)
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
@@ -380,3 +389,8 @@ def test_provisional_plan_sync_review_and_accept(tmp_path, monkeypatch, policy_i
             indent=2,
         ),
     )
+    return ProvisionalPlan(root, repo, story, path)
+
+
+def test_provisional_plan_sync_review_and_accept(tmp_path, monkeypatch, policy_inputs):
+    accept_provisional_plan(tmp_path, monkeypatch, policy_inputs)
