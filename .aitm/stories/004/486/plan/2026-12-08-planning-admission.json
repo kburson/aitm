@@ -1,0 +1,39 @@
+{
+  "issue": 486,
+  "project": 24,
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "08afe404",
+          "name": "Ready for Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN",
+    "stateReason": ""
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "658d1445",
+          "name": "Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN",
+    "stateReason": ""
+  },
+  "mutation": {
+    "request_at": "2026-12-09T00:00:23Z",
+    "response_at": "2026-12-09T00:00:24Z"
+  },
+  "verification_read": {
+    "response_at": "2026-12-09T00:00:25Z"
+  },
+  "trunk": "f414ab0c161264f94d5d5b42c3f935895b6c3019",
+  "planning": "458238c32fe284e1a7a3facb8869b5b2e13e6cd3"
+}
