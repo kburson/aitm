@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1114
 title: "[Core C28 CLI] Accept --to for promote and demote"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1118"
 issue: "https://github.com/kburson/aitm/issues/1114"
 parent: 487
 children: []
 blocking: [66, 1113]
 blocked-by: [37, 67]
 created: "2026-12-09T20:18:31Z"
-updated: "2026-12-09T22:25:24Z"
+updated: "2026-12-09T22:27:08Z"
 last-branch: "planning"
 priority: "P1"
 origin: ".aitm/stories/004/487/plan/2026-12-09-cli-compatibility-prerequisites.md"
