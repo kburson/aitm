@@ -1,0 +1,5 @@
+# PR #1086 claim authority rework
+
+On candidate head `5913c7373e14785754ccbbbd354e1c87ee0c68db`, local coverage, hosted CI and the trusted verifier passed. A coordinator review independently identified a source-authority gap in the staged deliverable claim. The existing code rechecks the source before and after mutation, while the write authorization compares operation owner and contents. When refresh admits a different code tip with identical policy bytes, source reachability can change before the retained holder is written. The later check can refuse the lease after a durable row has been recorded.
+
+Require installed source qualification at the claim's existing write authorization fence. Keep normal publication behavior for historically valid records and recheck current authority before exposing a lease. Prove that admitting a rewritten code tip before mutation cannot retain a holder or rebound on the old source. Preserve existing implementation claim behavior. Return to Develop for a replacement exact candidate and retain all original check identities.
