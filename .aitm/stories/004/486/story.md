@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 486
 title: "[Epic] Core — Legacy adoption and workflow cutover"
 kind: "epic"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1073"
 issue: "https://github.com/kburson/aitm/issues/486"
 parent: 1
 children: [53, 54, 55, 56, 78, 510]
 blocking: []
 blocked-by: [8, 13, 23, 35, 81, 500, 502, 504, 508]
 created: "2026-11-27T04:48:53Z"
-updated: "2026-12-09T02:43:53Z"
+updated: "2026-12-09T02:50:40Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 21.0, "size": "Feature"}
