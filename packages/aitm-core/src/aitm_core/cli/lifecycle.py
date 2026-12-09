@@ -6,7 +6,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from aitm_core.deliverables import check_registration_fence, evaluate_registration_guard
+from aitm_core.deliverables import (
+    DeliverableOperationError,
+    check_registration_fence,
+    evaluate_registration_guard,
+)
 from aitm_core.events import core_reducers, fold
 from aitm_core.ext.registry import load_extensions
 from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
@@ -236,7 +240,7 @@ def _run(route, args, identity, ports):
                     check_registration_fence(
                         installation, expected, current, pinned, raw, operation.guards
                     )
-                except AuthorityUnavailable as error:
+                except (AuthorityUnavailable, DeliverableOperationError) as error:
                     raise BindingConflict(str(error)) from error
             if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
                 guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok

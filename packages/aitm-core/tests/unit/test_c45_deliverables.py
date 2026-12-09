@@ -313,3 +313,30 @@ def test_publication_retries_only_same_read_set_after_unrelated_tree_movement(
     assert result.local == LocalOutcome.COMPLETED
     assert [snapshot for _, snapshot in operations] == [view.snapshot, newer.snapshot]
     assert operations[0][0] == operations[1][0]
+
+
+def test_format_validation_refuses_invalid_utf8_before_managed_or_publication(
+    tmp_path, monkeypatch
+):
+    view = _view(tmp_path)
+    record = Namespace(
+        attempt="attempt-a",
+        deliverable_id="artifact",
+        path=ARTIFACT,
+        raw_digest=DIGEST,
+        canonical_digest=DIGEST,
+    )
+    event = Namespace(id="added", operation_id="operation")
+    ref = deliverables._ref(view, record, event)
+    monkeypatch.setattr(deliverables, "_load", lambda *_: view)
+    monkeypatch.setattr(deliverables, "_retained", lambda *_: (record, event, b"\xff"))
+    touches = Mock(side_effect=AssertionError("invalid UTF-8 reached producer"))
+    for name in ("_run_check", "_publish", "_confirm_replay"):
+        monkeypatch.setattr(deliverables, name, touches)
+    monkeypatch.setattr(deliverables, "load_profile", Mock())
+    with pytest.raises(deliverables.DeliverableOperationError, match="utf-8") as held:
+        deliverables.validate_deliverable(
+            ref, (), installation=view.installation, binding=view.binding
+        )
+    assert held.value.command.local == LocalOutcome.REFUSED
+    touches.assert_not_called()

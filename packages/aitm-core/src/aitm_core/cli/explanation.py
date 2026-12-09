@@ -19,10 +19,14 @@ from aitm_core.machine.transitions import (
 from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
 from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import Binding, StoryRef
-from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventActor
 from aitm_core.models.operations import OperationOwner
-from aitm_core.services import PolicyPreflight, ServicePorts, backend, policy
+from aitm_core.services import (
+    ServicePorts,
+    backend,
+    policy,
+    preflight_policy_observation,
+)
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.fetch import Freshness, RefreshedViews
 from aitm_core.store.installation import Installation
@@ -83,7 +87,8 @@ def explain_installed(
     views: RefreshedViews,
 ) -> tuple[ExplainEvidence | None, tuple[str, ...]]:
     try:
-        selected = policy(installation, views)
+        checked = preflight_policy_observation(installation, views)
+        selected = checked.policy or policy(installation, views)
         profile = load_profile(selected)
     except (PolicyUnavailable, ValueError) as error:
         return None, (f"Transition explanation is unavailable. {error}",)
@@ -128,12 +133,7 @@ def explain_installed(
                     source = observe_deliverable_source(
                         installation,
                         binding.source,
-                        checked=PolicyPreflight(
-                            views,
-                            selected,
-                            LocalOutcome.COMPLETED,
-                            PublicationOutcome.NOT_APPLICABLE,
-                        ),
+                        checked=checked,
                     )
         except (AuthorityUnavailable, BindingConflict):
             source = None
@@ -151,12 +151,7 @@ def explain_installed(
                 call,
                 installation,
                 binding,
-                PolicyPreflight(
-                    views,
-                    selected,
-                    LocalOutcome.COMPLETED,
-                    PublicationOutcome.NOT_APPLICABLE,
-                ),
+                checked,
             )
         if (
             call.story.kind == "spike"
