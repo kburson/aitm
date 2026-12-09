@@ -65,7 +65,11 @@ def test_signoff_is_atomic_and_cold_restart_replays_the_exact_result(
     replay_commands.register(repo)
     cli = replay_commands.cli
     genesis = repo.genesis.revision
-    settings = settings_at(genesis).replace("enabled = []", 'enabled = ["fixture"]')
+    settings = (
+        settings_at(genesis)
+        .replace("enabled = []", 'enabled = ["fixture"]')
+        .replace('githost = "none"', 'githost = "github"')
+    )
     configured_profile = PROFILE.replace(
         b'id = "closed"\nlabel = "Close"\n',
         b'id = "closed"\nlabel = "Close"\n'

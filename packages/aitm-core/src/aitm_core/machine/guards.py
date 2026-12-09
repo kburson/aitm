@@ -8,7 +8,11 @@ from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
-from aitm_core.models.evidence import CandidateAdmissionEvidence, SourceCommitEvidence
+from aitm_core.models.evidence import (
+    CandidateAdmissionEvidence,
+    LocalCandidateAdmissionEvidence,
+    SourceCommitEvidence,
+)
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.models.source_review import DeliverableReviewQualification
@@ -75,6 +79,7 @@ class GuardDecision:
     binding: ImplementationBinding | None = None
     source_commits: SourceCommitEvidence | None = None
     candidate_admission: CandidateAdmissionEvidence | None = None
+    local_candidate_admission: LocalCandidateAdmissionEvidence | None = None
     deliverable: DeliverableReviewQualification | None = None
 
 

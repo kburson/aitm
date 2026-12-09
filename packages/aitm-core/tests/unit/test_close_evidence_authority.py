@@ -26,6 +26,7 @@ def retained_closeout(git_delivery, monkeypatch):
         policy_digest=review.policy_digest,
         activation_capture=review.activation_capture,
         candidate_admission=None,
+        local_candidate_admission=None,
         source=source,
         proof_refs=review.proof_refs,
     )
@@ -119,7 +120,11 @@ def retained_closeout(git_delivery, monkeypatch):
     monkeypatch.setattr(evidence, "expansion_child", lambda *_: None)
     predecessor = SimpleNamespace(
         envelope=SimpleNamespace(id="required-entry"),
-        payload=SimpleNamespace(candidate_admission=None, source_commits=None),
+        payload=SimpleNamespace(
+            candidate_admission=None,
+            source_commits=None,
+            local_candidate_admission=None,
+        ),
     )
     monkeypatch.setattr(evidence, "prior_review_entry", lambda *_: predecessor)
     monkeypatch.setattr(

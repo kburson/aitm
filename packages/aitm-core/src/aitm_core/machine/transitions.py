@@ -598,6 +598,7 @@ def _facts(
                     mode=request.mode,
                     source_commits=decision.source_commits,
                     candidate_admission=decision.candidate_admission,
+                    local_candidate_admission=decision.local_candidate_admission,
                     deliverable=decision.deliverable,
                 )
             )

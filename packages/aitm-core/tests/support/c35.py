@@ -208,8 +208,10 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
     )
     monkeypatch.chdir(root)
 
-    settings = settings_at(anchor.store.root_commit).replace(
-        "uv run pytest", "uv run python verify.py"
+    settings = (
+        settings_at(anchor.store.root_commit)
+        .replace("uv run pytest", "uv run python verify.py")
+        .replace('githost = "none"', 'githost = "github"')
     )
     allow = settings.replace('prepare_network = "deny"', 'prepare_network = "allow"')
 

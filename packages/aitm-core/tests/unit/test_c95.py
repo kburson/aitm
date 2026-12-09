@@ -59,7 +59,11 @@ def fixture(*, on_unavailable="baseline", enabled=("fixture",), selection=True):
         revision=POLICY.commit,
         tree=POLICY.tree,
         source=CONTENT,
-        config=SimpleNamespace(test=test, extensions=ExtensionConfig(enabled=enabled)),
+        config=SimpleNamespace(
+            test=test,
+            extensions=ExtensionConfig(enabled=enabled),
+            providers=SimpleNamespace(githost="github"),
+        ),
     )
     manifest = CaptureManifest(
         authority_store="planning",

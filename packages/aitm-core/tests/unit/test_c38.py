@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from json import dumps, loads
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -402,6 +403,7 @@ def source_boundary(tmp_path, monkeypatch, request):
     policy = policy_snapshot(PROFILE)
     policy.source = SimpleNamespace(digest="e" * 64)
     policy.config.test = SimpleNamespace(inputs=())
+    policy.config.providers = SimpleNamespace(githost="github")
     policy.config.extensions = SimpleNamespace(enabled=())
     policy.config.review = SimpleNamespace(
         source=SourcePolicy(
@@ -754,7 +756,7 @@ def source_boundary(tmp_path, monkeypatch, request):
             ports=selected,
         )
 
-    def enter_review():
+    def enter_review(local_guard=None):
         edge = next(edge for edge in profile.ordinary_edges if edge.target == "review")
         states = {state.id: state for state in profile.states}
         identifiers = dict.fromkeys(
@@ -787,17 +789,20 @@ def source_boundary(tmp_path, monkeypatch, request):
             registry=registry,
             policy_digest=policy.source.digest,
             mode="enforce",
-            guard=lambda call: verification(
-                call,
-                ordinary_source=lambda basis: evaluate_source_exit(
-                    call, repo, binding, basis.candidate.source
-                ),
-                managed_capture=lambda row: (
-                    read_retained_capture(
-                        repo, row, story=16, policy=policy.source.digest
-                    )
-                    is not None
-                ),
+            guard=local_guard
+            or (
+                lambda call: verification(
+                    call,
+                    ordinary_source=lambda basis: evaluate_source_exit(
+                        call, repo, binding, basis.candidate.source
+                    ),
+                    managed_capture=lambda row: (
+                        read_retained_capture(
+                            repo, row, story=16, policy=policy.source.digest
+                        )
+                        is not None
+                    ),
+                )
             ),
             allowance_millis=3000,
             target="review",
@@ -835,6 +840,8 @@ def source_boundary(tmp_path, monkeypatch, request):
         binding=binding,
         anchor=anchor,
         ports=ports,
+        policy=policy,
+        execution=execution,
         review=review,
         enter_review=enter_review,
         supersede=supersede,
@@ -1090,3 +1097,220 @@ def test_required_changes_resume_clock_and_time_limit_beats_new_pass(source_boun
     assert not state.domains["evidence"].effective_reviews
     assert trips.facts(state, "core.trip.recorded")[-1].cause == "time-limit"
     assert trips.current_attempt(state).clock_mode == "terminal-closed"
+
+
+@pytest.fixture
+def local_source_boundary(source_boundary, monkeypatch):
+    from aitm_core.models.evidence import (
+        LocalCandidateAdmissionEvidence,
+        SourceCommitEvidence,
+    )
+    from aitm_core.models.operations import ReadExpectation
+    from aitm_core.verification.local_candidate import (
+        LocalCandidateBasis,
+        LocalVerificationEffect,
+    )
+
+    fixture = source_boundary
+    fixture.policy.config.providers.githost = "none"
+    fixture.ports = replace(fixture.ports, candidate_verification=None)
+    attempt = fixture.repo.state().domains["attempts"].attempts[fixture.binding.attempt]
+    execution = attempt.executions[fixture.execution.execution_id][-1]
+    admitted = LocalCandidateAdmissionEvidence(
+        attempt=fixture.binding.attempt,
+        generation=fixture.binding.generation,
+        binding=fixture.binding.identity,
+        repository=fixture.hosted.repository,
+        target=fixture.hosted.target,
+        target_base=fixture.binding.source,
+        branch=fixture.binding.branch,
+        authority_store=fixture.anchor.store.store_uuid,
+        authority_ref=fixture.repo.ref,
+        policy_digest=fixture.policy.source.digest,
+        workflow_digest=fixture.policy.workflow.digest,
+        policy_snapshot=SourceSnapshot(
+            commit=fixture.policy.revision,
+            tree=fixture.policy.tree,
+        ),
+        candidate=execution.candidate,
+        execution_id=execution.execution_id,
+        admission_commit=execution.admission_commit,
+        execution_proof=execution.proof,
+    )
+    effect = LocalVerificationEffect(
+        admitted,
+        execution,
+        fixture.manifest.read_bytes(),
+        Mock(),
+        ReadExpectation(path=".aitm/operations/local-test-marker.json", digest=None),
+    )
+    lineage = SourceCommitEvidence(
+        baseline=admitted.target_base,
+        candidate=admitted.candidate.source,
+        commits=(admitted.candidate.source.commit,),
+    )
+    current = SimpleNamespace(
+        target_ok=True, scope_ok=True, old_admission=admitted, lineage=lineage
+    )
+
+    def basis(raw):
+        return LocalCandidateBasis(
+            replace(effect, admission=current.old_admission),
+            current.lineage,
+            ReadExpectation(path=REVIEW_STORY, digest=sha256(raw).hexdigest()),
+        )
+
+    def observe(installation, *, binding, checked, snapshot, raw):
+        from aitm_core.verification.local_candidate import LocalCandidateHold
+
+        assert installation is fixture.anchor
+        assert (binding.identity, binding.generation) == (
+            fixture.binding.identity,
+            fixture.binding.generation,
+        )
+        assert checked.policy == fixture.policy
+        assert snapshot == fixture.repo.tip()
+        if not current.target_ok:
+            raise LocalCandidateHold(
+                "blocked", "candidate-target-stale", "Exact target advanced."
+            )
+        return basis(raw)
+
+    monkeypatch.setattr(activation, "qualify_local_candidate", observe)
+    monkeypatch.setattr(
+        activation,
+        "read_local_effectiveness",
+        lambda *_, **__: effect if current.scope_ok else None,
+    )
+    fixture.local_guard = lambda call: basis(call.blobs[REVIEW_STORY]).guard(call.phase)
+    fixture.current = current
+    fixture.local_admission = admitted
+    return fixture
+
+
+@pytest.mark.parametrize("early", [True, False])
+def test_local_review_uses_entry_proof_and_stops_once(local_source_boundary, early):
+    b = local_source_boundary
+
+    def state():
+        current = b.repo.state()
+        return current.domains["evidence"], current.domains["attempts"].attempts[
+            b.binding.attempt
+        ]
+
+    def reconcile():
+        return activation.reconcile_review(
+            activation.ReviewAuthority(
+                Workspace(b.anchor),
+                16,
+                b.binding.identity,
+                b.binding.generation,
+                b.binding.session,
+                b.ports,
+            )
+        ).command
+
+    if early:
+        assert_review_published(b.review(selected=b.ports))
+        evidence, attempt = state()
+        assert len(evidence.reviews) == 1
+        assert not evidence.effective_reviews
+        assert attempt.clock_mode == "active"
+    assert b.enter_review(b.local_guard).local == LocalOutcome.COMPLETED
+
+    if early:
+        assert_review_published(reconcile())
+    else:
+        assert_review_published(b.review(selected=b.ports))
+    evidence, attempt = state()
+    (active,) = evidence.effective_reviews.values()
+    assert active.local_candidate_admission == b.local_admission
+    assert attempt.clock_mode == "review-stopped"
+    before = b.repo.tip()
+    assert_review_published(reconcile())
+    assert b.repo.tip() == before
+    b.current.scope_ok = False
+    with pytest.raises(
+        activation.ReviewUnavailable, match="effective local review proof"
+    ):
+        reconcile()
+    assert b.repo.tip() == before
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "legacy-entry",
+        "target-advance",
+        "lineage-drift",
+        "generation-drift",
+        "capsule-source",
+        "current-read-unavailable",
+    ],
+)
+def test_local_review_never_falls_back_or_moves_clock_on_mismatch(
+    local_source_boundary, failure
+):
+    b = local_source_boundary
+    if failure == "legacy-entry":
+        assert b.enter_review().local == LocalOutcome.COMPLETED
+        before = b.repo.tip()
+        result = b.review(selected=b.ports)
+        assert result.local == LocalOutcome.UNAVAILABLE
+        assert b.repo.tip() == before
+        return
+    assert_review_published(b.review(selected=b.ports))
+    assert b.enter_review(b.local_guard).local == LocalOutcome.COMPLETED
+    before = b.repo.tip()
+    if failure == "target-advance":
+        b.current.target_ok = False
+    elif failure == "lineage-drift":
+        b.current.lineage = b.current.lineage.model_copy(
+            update={"commits": (b.local_admission.target_base.commit,)}
+        )
+    elif failure in {"generation-drift", "capsule-source"}:
+        state = b.repo.state()
+        recorded = state.domains["evidence"].reviews["pass-1"]
+        if failure == "generation-drift":
+            state.domains["evidence"].reviews["pass-1"] = recorded.model_copy(
+                update={"generation": 2}
+            )
+        else:
+            state.domains["evidence"].reviews["pass-1"] = recorded.model_copy(
+                update={"source": b.local_admission.target_base}
+            )
+        view = activation._load(
+            activation.ReviewAuthority(
+                Workspace(b.anchor),
+                16,
+                b.binding.identity,
+                1,
+                b.binding.session,
+                b.ports,
+            )
+        )
+        view.evidence.reviews["pass-1"] = state.domains["evidence"].reviews["pass-1"]
+        with pytest.raises(
+            activation.ReviewUnavailable, match="no longer matches local admission"
+        ):
+            activation._reconcile(view, None)
+        assert b.repo.tip() == before
+        return
+    else:
+        b.current.target_ok = False
+    with pytest.raises(activation.ReviewUnavailable):
+        activation.reconcile_review(
+            activation.ReviewAuthority(
+                Workspace(b.anchor),
+                16,
+                b.binding.identity,
+                1,
+                b.binding.session,
+                b.ports,
+            )
+        )
+    assert b.repo.tip() == before
+    assert (
+        b.repo.state().domains["attempts"].attempts[b.binding.attempt].clock_mode
+        == "active"
+    )
