@@ -1,0 +1,275 @@
+{
+  "candidate": "b0ce89cb2c396ec238b69cf5eab0965c9be91ad7",
+  "canonical_jit_publication": "51efc34d9cbc00471a3d63e85133b7de845c125d",
+  "local": {
+    "candidate": "b0ce89cb2c396ec238b69cf5eab0965c9be91ad7",
+    "candidate_tree": "6d1e60e72a9cfa5549dff81a283041db0db32f5a",
+    "candidate_wheel": {
+      "build_qualifications": [
+        "locked",
+        "no-editable",
+        "no-cache",
+        "installed Core package source bytes compared to frozen Git checkout"
+      ],
+      "log": "wheel-b0ce89cb2.log"
+    },
+    "canonical_plan_blob": "efdb768d1f380e71618aae3e8aa586900bed73da",
+    "canonical_plan_publication": "51efc34d9cbc00471a3d63e85133b7de845c125d",
+    "harness_qualification": "Both installed command walks and assertions completed with exit 0. A separate pass on the same exact wheel repeated reopen and bind cold, reauthenticated the immutable original close and current holder, and verified original raw clock bytes, exact changed clock suffix and original/new timing attribution.",
+    "incumbent_installed_tests": {
+      "log": "incumbents-b0ce89cb2.log",
+      "passed": 2
+    },
+    "isolated_cas_race_checks": {
+      "modes": [
+        "staged private output byte drift before submit",
+        "private output byte drift under final registered authorization"
+      ],
+      "passed": 2,
+      "separate_from_tracked_unit_tests": false,
+      "test": "packages/aitm-core/tests/unit/test_recovery_custody.py"
+    },
+    "local_cases": {
+      "rerun": {
+        "application_planning_refs": {
+          "bound": "e100859c5386f43a41cd8ed60082fc711cf42b0a",
+          "opened": "7311c79834a12ef43ab0debe2646168247f522e3",
+          "terminal": "252050b5d3b8ed52764d5fca8676f5b6723e2236"
+        },
+        "commands": "run-e1da6beh/commands.jsonl",
+        "directory": "run-e1da6beh",
+        "evidence": "run-e1da6beh/verified-recovery-custody.json",
+        "evidence_holder_generation": 3,
+        "holder_identity": "evidence-holder-6e4d63d4b8b0ee28410d6d07f036e06ef4d110578ef684242b5a8fb223949110",
+        "inclusive_negative_scope_codes": {
+          "bind-altered-original-manifest": "recovery-original-private-manifest-mismatch",
+          "bind-tampered-private-receipt": "recovery-original-private-receipt-mismatch",
+          "bind-unsafe-original-companion": "[Errno 62] Too many levels of symbolic links: 'stdout.log'",
+          "bind-wrong-authority": "recovery-authority-or-session-mismatch",
+          "reopen-drifted-work": "recovery-terminal-source-changed"
+        },
+        "original_native_evidence": "run-e1da6beh/verified-recovery-native-original.json",
+        "raw_clock_sha256": {
+          "final": "71320e753ffd01e13e3b1d00f626569125c24e1f85427ce7cdeab76f6815f58b",
+          "original": "c5efad95a7cbd3c9784fb163a755f25097972ea5596a7d3ba7f7b0a159a6a6a6"
+        },
+        "replay": "run-e1da6beh/replay-invariants.json"
+      },
+      "restore-stopped": {
+        "application_planning_refs": {
+          "bound": "7bedc2c149f62aa336daee6cbfd011cb2e957fc1",
+          "opened": "048c2e81eb439ae2f44e96d29e1e4409321aed70",
+          "terminal": "6cad23f8a1ba0580071bbd994f359b1e8b33b306"
+        },
+        "commands": "run-c5oowt72/commands.jsonl",
+        "directory": "run-c5oowt72",
+        "evidence": "run-c5oowt72/verified-recovery-custody.json",
+        "evidence_holder_generation": 3,
+        "holder_identity": "evidence-holder-df4cc5c0205142f53e08cc8cbd0f6579fd83d66c707af0a803f820339e2d7dd6",
+        "inclusive_negative_scope_codes": {
+          "bind-altered-original-manifest": "recovery-original-private-manifest-mismatch",
+          "bind-tampered-private-receipt": "recovery-original-private-receipt-mismatch",
+          "bind-unsafe-original-companion": "[Errno 62] Too many levels of symbolic links: 'stdout.log'",
+          "bind-wrong-authority": "recovery-authority-or-session-mismatch",
+          "reopen-drifted-work": "recovery-terminal-source-changed"
+        },
+        "original_native_evidence": "run-c5oowt72/verified-recovery-native-original.json",
+        "raw_clock_sha256": {
+          "final": "8bcf6929ff420d4a58255c7d93435ffff3d8064a5d3e1245f6084a231e02884c",
+          "original": "8bcf6929ff420d4a58255c7d93435ffff3d8064a5d3e1245f6084a231e02884c"
+        },
+        "replay": "run-c5oowt72/replay-invariants.json"
+      }
+    },
+    "source_base": "68c4bf504d988e16f6f99f3aa3cd5e15356ef9f8",
+    "unit_tests": {
+      "coverage_floors_passed": 87,
+      "passed": 3774
+    }
+  },
+  "review_pr": 1106,
+  "shared_rerun": {
+    "case_id": "run-wpl6s0wo",
+    "consumed_journal_sha256": "6fa714214f7a9f3427a22b553524cb8ddee6c3a8355b9394283e7791d264dbfc",
+    "consumed_planning": "27ab035e45f2ff224b45b0e8427e75f05dc6f3cc",
+    "earlier_journal_sha256": "54f45777353380d061642f41fc224cdbce4c0656e5d195f23319dc21d79bfe09",
+    "earlier_receipt_sha256": "24c7a673236f1ff56ce8635f06bf790f676e790f3409308588bdcafcc4f297e5",
+    "evidence": [
+      {
+        "name": "rerun-race.log",
+        "sha256": "55d3d836f0378842ebd0a2ffdf315eba6b5ab96a65bed758c572356e43a1e031"
+      },
+      {
+        "name": "custody-proof.json",
+        "sha256": "60781f291fc7370c276f5c48e34d8f5f97ae97f6c5af1b11819031eff0541714"
+      }
+    ],
+    "initial_planning": "8cbadccb93df0d72826763c4627008d5ed644f96",
+    "initial_terminal_clock": "closeout-bfdbf3174286773b7d96e8439932fef5bdb290d403ac0621fd7e362d90d9b0d3:clock-stopped:1",
+    "loser_pending_stage_remaining": false,
+    "loser_retry": {
+      "evidence": [
+        "recovery-planning-authority-unavailable"
+      ],
+      "local": "unavailable",
+      "operation_id": "3374760ab03d47ed9d7ba070e9d21d08",
+      "publication": "not-applicable"
+    },
+    "mode": "rerun",
+    "new_clock": {
+      "actor": {
+        "harness": "aitm-cli",
+        "kind": "tool",
+        "session": "evidence-probe"
+      },
+      "data": {
+        "attempt": "c49-local-default",
+        "cause_event_id": "evidence-holder-6802ea97687a38b47ca5ffcc09a653e936c187f43bcbaabcb39a4c6e2ecec8d6:holder:1",
+        "from": "terminal-closed",
+        "generation": 3,
+        "observed_at": "2026-12-09T14:10:01.631934Z",
+        "to": "active",
+        "used_millis": 0
+      },
+      "id": "evidence-holder-6802ea97687a38b47ca5ffcc09a653e936c187f43bcbaabcb39a4c6e2ecec8d6:clock:1",
+      "operation_id": "evidence-holder-6802ea97687a38b47ca5ffcc09a653e936c187f43bcbaabcb39a4c6e2ecec8d6",
+      "policy_digest": "6a0567e17214b022d6c693512eef716c074def6c48a2c708232d55e63c59676d",
+      "prior_log_digest": "60751c72feae964043cb3f1007decc0d6e36f4995f1f2ab5fc02a833cbead690",
+      "sequence": 59,
+      "story": 1,
+      "ts": "2026-12-09T14:10:01.631934+00:00",
+      "type": "core.attempt.clock.changed",
+      "v": 1
+    },
+    "new_generation": 3,
+    "new_holder": "evidence-holder-6802ea97687a38b47ca5ffcc09a653e936c187f43bcbaabcb39a4c6e2ecec8d6:holder:1",
+    "old_generation": 2,
+    "one_reopen": "reopen-2c775f79e9af2ff7bb0db848a3732a625fcfc00211927e7d17cc04bfa605a65f:authority:1",
+    "race_statuses": [
+      {
+        "local": "conflict",
+        "operation_id": "9d097b081b49419ebaf000edc7065922",
+        "publication": "not-applicable"
+      },
+      {
+        "local": "completed",
+        "operation_id": "evidence-holder-6802ea97687a38b47ca5ffcc09a653e936c187f43bcbaabcb39a4c6e2ecec8d6",
+        "publication": "verified"
+      }
+    ],
+    "reopened_journal_sha256": "546bea7f049b483ec22a571b0d44e56020843eccda7ea0443ef1e242d35a1993",
+    "reopened_planning": "3358fadcd7b8509bc26691a60afd3530963486da",
+    "source": {
+      "commit": "b0ce89cb2c396ec238b69cf5eab0965c9be91ad7",
+      "entrypoint": "/tmp/aitm-487-delivery/1098-frozen/b0ce89cb2c396ec238b69cf5eab0965c9be91ad7/wheel/bin/aitm",
+      "import_origin": "/private/tmp/aitm-487-delivery/1098-frozen/b0ce89cb2c396ec238b69cf5eab0965c9be91ad7/wheel/lib/python3.13/site-packages/aitm_core/__init__.py",
+      "profile": "/private/tmp/aitm-487-delivery/recovery-terminal-native/recovery-review-close.toml",
+      "profile_sha256": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+      "tree": "6d1e60e72a9cfa5549dff81a283041db0db32f5a"
+    },
+    "winner_retry": {
+      "local": "completed",
+      "operation_id": "evidence-holder-6802ea97687a38b47ca5ffcc09a653e936c187f43bcbaabcb39a4c6e2ecec8d6",
+      "publication": "verified"
+    }
+  },
+  "shared_stopped": {
+    "bind_retry": [
+      {
+        "local": "unavailable",
+        "operation_id": "evidence-holder-159c02e7aef111882cbdba7942b4e44a74616e3cdb703995707c5842076568b7",
+        "publication": "pending"
+      },
+      {
+        "local": "unavailable",
+        "operation_id": "evidence-holder-159c02e7aef111882cbdba7942b4e44a74616e3cdb703995707c5842076568b7",
+        "publication": "pending"
+      },
+      {
+        "local": "completed",
+        "operation_id": "evidence-holder-159c02e7aef111882cbdba7942b4e44a74616e3cdb703995707c5842076568b7",
+        "publication": "verified"
+      },
+      {
+        "local": "completed",
+        "operation_id": "evidence-holder-159c02e7aef111882cbdba7942b4e44a74616e3cdb703995707c5842076568b7",
+        "publication": "verified"
+      }
+    ],
+    "bind_transport": {
+      "one_successful_real_push_from": "c47cd03f70edc6cc412ae8e45f5dfd0c8e74904b",
+      "one_successful_real_push_to": "076c305a923d0a3ce4a54f0806ec81ef349a72d1",
+      "publication_observation_masked": true,
+      "transport_log": {
+        "name": "bind-transport.jsonl",
+        "sha256": "bc78025c4f6035e5ba62b0032016d4961a4279566be69110d2f980c136c04082"
+      }
+    },
+    "case_id": "run-0tzkk01r",
+    "consumed_journal_sha256": "d6434d07f98d9a6baea3377e491201d7fb969ef47cc25207e2137045bb332919",
+    "consumed_planning": "076c305a923d0a3ce4a54f0806ec81ef349a72d1",
+    "earlier_journal_sha256": "1205930bfbfefe3d3accf49c5d8bc0d4cac7a46231fb3c1c4cf49199464e9e6c",
+    "earlier_receipt_sha256": "479fbf9ad5ba18c6060ac7090c65c7f68c6f304e0cc4d8d70d9805eca2a617db",
+    "evidence": [
+      {
+        "name": "stopped-ack.log",
+        "sha256": "e02569f7eb7f3fc9911aab9fb33659cdc34abf6841d1e01c079ac1834916b92c"
+      },
+      {
+        "name": "custody-proof.json",
+        "sha256": "855871c610be376a95a5f0493d32dd97ff50ec776574e383c7cdb096612a5870"
+      }
+    ],
+    "initial_planning": "3c896fd9c2607f22bdf7cb3f546012afb8befe08",
+    "initial_terminal_clock": "closeout-e2bdef0493ea252e83b4aabfda18c0c8327f1a5b8ccbe80379e4609516ce11a4:clock-stopped:1",
+    "mode": "restore-stopped",
+    "new_clock": null,
+    "new_generation": 3,
+    "new_holder": "evidence-holder-159c02e7aef111882cbdba7942b4e44a74616e3cdb703995707c5842076568b7:holder:1",
+    "old_generation": 2,
+    "one_reopen": "reopen-61730971645aa634ef2cd88619d7333032ec000ac6a8fed515e5029f680e3e5c:authority:1",
+    "reopen_retry": [
+      {
+        "local": "completed",
+        "operation_id": "reopen-61730971645aa634ef2cd88619d7333032ec000ac6a8fed515e5029f680e3e5c",
+        "publication": "pending"
+      },
+      {
+        "local": "completed",
+        "operation_id": "reopen-61730971645aa634ef2cd88619d7333032ec000ac6a8fed515e5029f680e3e5c",
+        "publication": "pending"
+      },
+      {
+        "local": "completed",
+        "operation_id": "reopen-61730971645aa634ef2cd88619d7333032ec000ac6a8fed515e5029f680e3e5c",
+        "publication": "verified"
+      },
+      {
+        "local": "completed",
+        "operation_id": "reopen-61730971645aa634ef2cd88619d7333032ec000ac6a8fed515e5029f680e3e5c",
+        "publication": "verified"
+      }
+    ],
+    "reopen_transport": {
+      "one_successful_real_push_from": "3c896fd9c2607f22bdf7cb3f546012afb8befe08",
+      "one_successful_real_push_to": "c47cd03f70edc6cc412ae8e45f5dfd0c8e74904b",
+      "publication_observation_masked": true,
+      "transport_log": {
+        "name": "reopen-transport.jsonl",
+        "sha256": "a0888a98fd7fb7aa26b1ac752f621d59898abf106a23a00874a215d6417e9034"
+      }
+    },
+    "reopened_journal_sha256": "793f3206de70b6afa9bc20c95e6a0c200d13a6841bc529949edcf38330d322d3",
+    "reopened_planning": "c47cd03f70edc6cc412ae8e45f5dfd0c8e74904b",
+    "source": {
+      "commit": "b0ce89cb2c396ec238b69cf5eab0965c9be91ad7",
+      "entrypoint": "/tmp/aitm-487-delivery/1098-frozen/b0ce89cb2c396ec238b69cf5eab0965c9be91ad7/wheel/bin/aitm",
+      "import_origin": "/private/tmp/aitm-487-delivery/1098-frozen/b0ce89cb2c396ec238b69cf5eab0965c9be91ad7/wheel/lib/python3.13/site-packages/aitm_core/__init__.py",
+      "profile": "/private/tmp/aitm-487-delivery/recovery-terminal-native/recovery-review-close.toml",
+      "profile_sha256": "437cf74253fbae914f6c2520fd31a53f91bcc1f1f148f08efefe38efe16f5498",
+      "tree": "6d1e60e72a9cfa5549dff81a283041db0db32f5a"
+    }
+  },
+  "tracked_plan_blob": "efdb768d1f380e71618aae3e8aa586900bed73da",
+  "tree": "6d1e60e72a9cfa5549dff81a283041db0db32f5a"
+}
