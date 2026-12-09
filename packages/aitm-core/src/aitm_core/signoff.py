@@ -67,6 +67,14 @@ from aitm_core.models.operations import (
     story_event_path,
 )
 from aitm_core.outcomes import CloseOutcomeInput, build_close_outcome
+from aitm_core.recovery_terminal import (
+    SOURCE_CHANGED,
+    RecoveryWorkPin,
+    TerminalCheckpoint,
+    observe_terminal_work,
+    read_terminal_checkpoint,
+    terminal_close_reads,
+)
 from aitm_core.reducers.evidence import deliverable_holder_lineage
 from aitm_core.relationships import EventContext, read_graph
 from aitm_core.reviews.activation import (
@@ -159,6 +167,24 @@ class CloseReceipt(AttemptFact):
     pending_actions: tuple[ActionScope, ...] = Field(
         default=(), exclude_if=lambda actions: not actions
     )
+
+    recovery_work: RecoveryWorkPin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_recovery_checkpoint(self) -> Self:
+        if self.recovery_work is not None and (
+            self.attempt is None
+            or self.disposition != "unverified"
+            or not self.workflow.terminal
+            or self.delivery_digest is not None
+            or self.expansion_origin is not None
+            or self.epic_metrics_digest is not None
+            or self.pending_actions
+        ):
+            raise ValueError("Recovery work requires a plain unverified close.")
+        return self
 
     @property
     def content(self) -> bytes:
@@ -605,6 +631,18 @@ def _replay(view, retro: RetroInput, identity: str) -> OperationResult:
             raise SignoffRefused(
                 "The retained expansion resolution disagrees with the closeout."
             )
+    if receipt.recovery_work is not None:
+        checkpoint = read_terminal_checkpoint(
+            view.authority.workspace.installation,
+            checked=view.checked,
+            snapshot=view.snapshot,
+            story=view.story,
+        )
+        if (
+            not isinstance(checkpoint, TerminalCheckpoint)
+            or checkpoint.receipt != receipt
+        ):
+            raise SignoffRefused("The exact terminal work checkpoint is unavailable.")
     reason = f"Retained exact sign-off for {receipt.disposition}."
     if view.life.kind == "spike" and receipt.disposition == "delivered":
         archive = _historical_archive(view, receipt, min(row.sequence for row in batch))
@@ -899,9 +937,10 @@ def _local_close_write_requirement(view, basis, retro) -> str | None:
     return None
 
 
-def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
+def _sign(view, retro: RetroInput, identity: str) -> tuple[OperationResult, bool]:
+    """Return the operation result and whether its conflict may be retried."""
     if view.life.workflow_state.terminal:
-        return _replay(view, retro, identity)
+        return _replay(view, retro, identity), False
     attempt = view.attempt
     if (
         attempt is not None
@@ -935,22 +974,28 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             and archive_attempt_deliveries(view)
         ):
             assert basis.requirement is not None
-            return _result(
-                view,
-                identity,
-                LocalOutcome.UNAVAILABLE,
-                basis.requirement.value,
-                (basis.requirement.value,),
+            return (
+                _result(
+                    view,
+                    identity,
+                    LocalOutcome.UNAVAILABLE,
+                    basis.requirement.value,
+                    (basis.requirement.value,),
+                ),
+                False,
             )
         disposition = _disposition(basis, mode, retro.advisory_unverified)
         if disposition is None:
             assert basis.requirement is not None
-            return _result(
-                view,
-                identity,
-                LocalOutcome.UNAVAILABLE,
-                basis.requirement.value,
-                (basis.requirement.value,),
+            return (
+                _result(
+                    view,
+                    identity,
+                    LocalOutcome.UNAVAILABLE,
+                    basis.requirement.value,
+                    (basis.requirement.value,),
+                ),
+                False,
             )
     guard_reads = _guards(
         view, profile, edge, basis, disposition, retro, aggregate=aggregate
@@ -1099,6 +1144,21 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
     origin, siblings, related_reads = _related(
         view, context, disposition, rows, close_path
     )
+    recovery_work = None
+    if (
+        disposition == "unverified"
+        and profile is not None
+        and not (action_scopes or pending)
+        and not (
+            origin
+            or siblings
+            or related_reads
+            or basis.reads
+            or guard_reads
+            or metrics_reads
+        )
+    ):
+        recovery_work = observe_terminal_work(view, profile)
     receipt = CloseReceipt(
         operation=identity,
         story=view.story,
@@ -1118,6 +1178,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         if metrics is not None
         else None,
         pending_actions=tuple(action_scopes),
+        recovery_work=recovery_work,
     )
     outcome = outcome.model_copy(
         update={
@@ -1146,6 +1207,15 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             *metrics_reads,
         )
     )
+    if recovery_work is not None:
+        reads = terminal_close_reads(
+            story_event_path(view.story),
+            view.raw,
+            retro.path,
+            prior[retro.path],
+            close_path,
+            recovery_work.plan.read,
+        )
     writes = (BlobWrite(path=close_path, content=receipt.content),)
     if prior[retro.path] is None:
         writes = (*writes, BlobWrite(path=retro.path, content=retro.content))
@@ -1202,7 +1272,23 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
     def authorize(owner, change):
         nonlocal requirement
         allowed = (owner, change) == (operation.owner, operation.change)
-        if allowed:
+        if allowed and recovery_work is not None:
+            try:
+                authored, _ = read_stable_workspace(view.repo.root, retro.path)
+                current = (
+                    view.authority.require() == view.binding
+                    and authored == retro.content
+                    and observe_terminal_work(view, profile) == recovery_work
+                )
+            except (OSError, ValueError, GitCommandError):
+                current = False
+            if not current:
+                return WriteAuthorization(
+                    allowed=False,
+                    origin=AuthorityOrigin.REGISTERED,
+                    reason=SOURCE_CHANGED,
+                )
+        elif allowed:
             try:
                 allowed = view.authority.require() == view.binding
             except BindingConflict:
@@ -1225,8 +1311,24 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
         view.snapshot,
         ports=replace(view.authority.ports, write_authorization=authorize),
     )
+    if recovery_work is not None:
+        # Do not reload after proposing a pin. A fresh observation may omit it.
+        outcome = result.command.local
+        if outcome == LocalOutcome.REFUSED and result.reason == SOURCE_CHANGED:
+            outcome = LocalOutcome.CONFLICT
+        if outcome == LocalOutcome.CONFLICT:
+            evidence = result.command.evidence
+            if result.reason is not None and result.reason not in evidence:
+                evidence = (*evidence, result.reason)
+            result = replace(
+                result,
+                command=result.command.model_copy(
+                    update={"local": outcome, "evidence": evidence}
+                ),
+            )
+        return result, False
     if result.command.local == LocalOutcome.REFUSED and requirement is not None:
-        return replace(
+        result = replace(
             result,
             command=result.command.model_copy(
                 update={
@@ -1239,7 +1341,7 @@ def _sign(view, retro: RetroInput, identity: str) -> OperationResult:
             ),
             reason=requirement,
         )
-    return result
+    return result, True
 
 
 def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
@@ -1258,9 +1360,10 @@ def signoff(authority: ReviewAuthority, retro: RetroInput) -> OperationResult:
                 raise ReviewUnavailable(
                     EvidenceRequirement.EFFECTIVE_REVIEW.value
                 ) from error
-            result = _sign(view, retro, _identity(view, retro))
+            result, retryable = _sign(view, retro, _identity(view, retro))
             if (
-                result.command.local != LocalOutcome.CONFLICT
+                not retryable
+                or result.command.local != LocalOutcome.CONFLICT
                 or result.command.recovery is not None
             ):
                 return result

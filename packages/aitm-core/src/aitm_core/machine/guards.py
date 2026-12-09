@@ -5,7 +5,7 @@ from typing import Literal, Protocol
 
 from aitm_core.ext.api import CapabilityScope, CapabilitySlot
 from aitm_core.machine.obligations import HOSTED_DELIVERY
-from aitm_core.machine.profile import WorkflowEdge
+from aitm_core.machine.profile import RECOVERY_CHECKPOINT_GUARD, WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.evidence import (
@@ -45,6 +45,13 @@ BUILTIN_GUARDS = tuple(
     CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
     for rule in CORE_GUARDS
 ) + (
+    CapabilitySlot(
+        id=RECOVERY_CHECKPOINT_GUARD,
+        version=1,
+        kind="guard",
+        placements=("onExit",),
+        scope=CapabilityScope(story_kinds=("story", "defect")),
+    ),
     CapabilitySlot(
         id=SPIKE_REGISTRATION,
         version=1,
@@ -152,6 +159,8 @@ def core_guard(
         return GuardDecision("pass" if ok else "blocked", code)
 
     story = call.story
+    if call.identifier == RECOVERY_CHECKPOINT_GUARD:
+        return GuardDecision("unavailable", "recovery-authority-producer-unavailable")
     match call.identifier:
         case "core.story.identity-recorded":
             return checked(bool(story.graduation.issue.strip()), "story-identity")

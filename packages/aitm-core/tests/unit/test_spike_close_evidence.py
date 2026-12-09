@@ -579,7 +579,7 @@ def test_signoff_transaction_fences_the_actual_spike_close_batch(
         )
 
     monkeypatch.setattr(signoff, "mutate", mutate)
-    result = signoff._sign(view, retro, "close")
+    result, _ = signoff._sign(view, retro, "close")
     if case in {"exact", "advisory-unverified"}:
         (operation,) = written
         assert result.command.local == LocalOutcome.COMPLETED
