@@ -269,11 +269,8 @@ class _ObservedReviewWalk(LocalWalk):
         result = super().review(name, binding, source, implementers)
         tip, raw, state = self.published()
         (row,) = _added(before, raw)
-        assert (
-            row["type"] == "core.review.recorded"
-            and row["operation_id"] == result["operation_id"]
-        )
-        recorded = ReviewRecorded.model_validate(row["data"])
+        assert row["type"] == "core.review.recorded"
+        recorded = ReviewRecorded.model_validate_json(dumps(row["data"]))
         assert recorded.verdict == "pass" and recorded.review_id == name
         assert (recorded.source.commit, recorded.source.tree) == (
             source.head,
@@ -297,7 +294,10 @@ class _ObservedReviewWalk(LocalWalk):
                 "early-approval",
                 self.repo,
                 self.story,
-                {"review-pass": row["operation_id"]},
+                {
+                    "review-pass": result["operation_id"],
+                    "review-intake": row["operation_id"],
+                },
                 snapshot=tip,
                 observations={
                     "state": "dev",
@@ -342,8 +342,8 @@ def _late_review_activation(walk, monkeypatch):
                 "core.review.activated",
                 CLOCK,
             )
-            active = ReviewActivated.model_validate(active_envelope["data"])
-            stop = ClockChanged.model_validate(clock_envelope["data"])
+            active = ReviewActivated.model_validate_json(dumps(active_envelope["data"]))
+            stop = ClockChanged.model_validate_json(dumps(clock_envelope["data"]))
             operation = active_envelope["operation_id"]
             assert clock_envelope["operation_id"] == operation
             assert active.source == source and active.review_id == "c49-peer"
