@@ -1,0 +1,25 @@
+# AITM #57 implementation retrospective
+
+Signed by Codex as recovery service author and delivery coordinator at `2026-12-09T17:53:50Z`.
+
+**Delivered.** PR #1110 landed at `8b424a8c4bc38bcc4ec30795b1bece8491dde8b1` on the EP18 integration branch. Verified tested tree `11e14fec453e49cc4d4fd6e449c29f3afc67f46f` and its ordered parents.
+
+The named typed service checks the exact original terminal work source before reopening or retrying a pending reopen. It observes qualified recovery evidence and independent original and delivered closure proofs from one selected snapshot. Existing installed lifecycle actions remain the mutation routes. The new native cases verified both a genuine local rerun and file-backed stopped reconstruction, including separate Git integrations, authored terminal sign-offs and stable cold results.
+
+The frozen run found a fixture regression after removal of the draft reference used by the expansion refusal. Restoring it returned the tree byte-for-byte to the independently implemented and originally passing tree. Final frozen qualification, both authenticated hosted workflows, the trusted verifier and independent exact source review were run on the restored candidate. The prior unchanged Usage test failure and the exact green hosted evidence are retained in the Plan.
+
+Local implementation and coordination usage and billed cost are unknown. Known reviewer usage and explicit unknowns are recorded in Agent Cost.
+
+## Integration author contribution
+
+# #57 C61 integration contribution
+
+I implemented and locally committed only `packages/aitm-core/tests/integration/test_c61.py` as `fa0c56913c33e2de694790e6efd99bcbb58d51fd`, tree `11e14fec453e49cc4d4fd6e449c29f3afc67f46f`, parent `b1bf74234b4194342a7f1d02a73b0e8d4624de28`, source blob `c47ef6943838f886ee9c63fab7052af2acf13605`. The non-editable wheel matches all 221 tracked Core source files at that commit. The accepted JIT Plan is publication `d3b2d8406cb10f7325577d9f231a720abadbe3b0`, blob `6e2a6c79f5b2464dd92f23a6955b8cbf6cbf9d8a`. The initial exact integration selector exited 4 because the file was absent. [Initial selector log](/tmp/aitm-487-delivery/57-c61-selector-red.log).
+
+- **Local rerun** passed in 330.57 s. The case removed only the original private C35 receipt after a genuine original review stop, kept the signed unverified closure, and used the reopened same attempt and one new holder. It observed one true prepared/admitted/started/finished/effective execution with committed checker output, distinct C73 intake, one later C38 activation and stop, and three scoped clock rows through final close. It checked live moved-work and old-generation refusals before dispatch. [Transcript](/tmp/aitm-487-delivery/57-c61-checked-local.log) · [Retained fixture](/tmp/aitm-487-delivery/57-c61-checked-local).
+- **File-backed shared stopped recovery** passed in 620.54 s. A real disposable bare planning repository received the locally observed checkpoints. The installed stopped holder reconstructed exactly the original review and runtime proof, preserved the complete raw clock prefix byte-for-byte through signed delivery, and started no managed run. [Transcript](/tmp/aitm-487-delivery/57-c61-checked-shared.log) · [Retained fixture](/tmp/aitm-487-delivery/57-c61-checked-shared).
+- Both cases used installed intake/C26/C16/JIT, original real managed verification, portable C73 review, and authored unverified C42. They rejected authored sync, expansion and managed target mutation without moving protected refs or authored planning data. A distinct fixture actor performed a real fast-forward, then installed C39 observed it without moving code refs and installed C42 signed the distinct delivered result. Cold replays preserved operation IDs and durable post-images. The final read authenticated both original and delivered closes, exact old signed/waived journal bytes, original receipt and Plan, original review capsule, and the new authored retro. [Native case index](/tmp/aitm-487-delivery/57-c61-exact-case-index.json).
+- The shared pre-Develop fixture uses only the approved typed preparation/binding seam after checking the authentic holder, branch/tree and published intent. All subsequent producers use the installed commands. C73 fixture records use separately attributable declared-manual identities. This deterministic test evidence does not represent an external model review of the software candidate.
+- Verified Ruff lint and formatting, both native nodes, and 154 focused predecessor units. Local Core inventory collected 80 integration nodes out of 3,943 (2.03%) with only two new C61 nodes. The full hosted and independent acceptance and landing belong to the combined candidate qualification. [Predecessor units](/tmp/aitm-487-delivery/57-c61-predecessor-units.log) · [Collection](/tmp/aitm-487-delivery/57-c61-full-collect.log).
+
+Signed implementation contribution — Codex `/root/c45_verification_recon`, integration fixture author. Cached input tokens, new input tokens, output tokens and measured active effort are unknown for this contribution.
