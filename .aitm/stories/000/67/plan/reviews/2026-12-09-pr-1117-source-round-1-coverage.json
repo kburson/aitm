@@ -1,0 +1,33 @@
+{
+  "candidate": {
+    "base": "c836940c59729a8e43503e3c6831ddbdc2296fc0",
+    "head": "a8347102a1a02a936f017c9e4823119a65f98f2b",
+    "merge": "550b7da6fcc9c61cfb434f1f8e7b744c73bba306",
+    "tree": "da89b93c4937b1d8a4ed49c4ecab5ec1f6940254"
+  },
+  "packet_sha256": "7a1c155e043f104408bceb83d6ff5e131fb9cb56b264f38f351bdc0e5c704733",
+  "review_session": "01a25cce-6c23-71c3-a8ac-d31ee0a9aa5b",
+  "verdict": "FAIL",
+  "parts": [
+    {
+      "part": "part-aa",
+      "lines": 480,
+      "call": "call-d6e6d59b-2a08-4ea4-bf40-a254f6f34c6e-0"
+    },
+    {
+      "part": "part-ab",
+      "lines": 480,
+      "call": "call-b24cd95e-872b-4722-9389-0f8dfa0f574a-3"
+    },
+    {
+      "part": "part-ac",
+      "lines": 480,
+      "call": "call-d24c888d-4107-44e0-95b9-81e7c4c007ef-5"
+    },
+    {
+      "part": "part-ad",
+      "lines": 394,
+      "call": "call-75e17530-8415-4eec-931e-2d060c5fe2bb-7"
+    }
+  ]
+}
