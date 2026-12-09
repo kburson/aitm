@@ -830,6 +830,7 @@ class Workspace:
             )
             if (
                 request.purpose == BindingPurpose.IMPLEMENTATION
+                and isinstance(previous, Binding)
                 and previous.purpose == BindingPurpose.PLANNING
             ):
                 from aitm_core.rules.provisional_implementation import (

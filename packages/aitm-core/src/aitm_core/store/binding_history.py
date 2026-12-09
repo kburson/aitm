@@ -605,6 +605,8 @@ def _complete_provisional(workspace, claim, pin, *, activate):
             reserved=True,
         )
     if activate:
+        if not retained_staging():
+            raise BindingConflict("The exact staged implementation request changed.")
         workspace.filesystem.provision_recovery_export(export, reuse=True)
         _atomic_write(
             export / "receipt.json",

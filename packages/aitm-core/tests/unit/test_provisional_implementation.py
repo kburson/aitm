@@ -460,3 +460,132 @@ def test_ineligible_first_holder_is_refused_before_export_or_stage(monkeypatch):
     )
     with pytest.raises(workspace_module.BindingConflict, match="existing work ref"):
         owner.recover_binding(request, lease.identity, lease.generation)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [None, "substituted receipt", "extra write", "wrong parent", "unregistered"],
+)
+def test_origin_authenticates_exact_registered_append_with_retained_line_terminator(
+    first_holder, change
+):
+    from aitm_core.events import validate_envelope
+    from aitm_core.models.common import CommandResult, LocalOutcome
+    from aitm_core.models.operations import (
+        AuthorityOrigin,
+        PreflightResult,
+        WriteAuthorization,
+    )
+    from aitm_core.store.git_backend import _Record, _record_path
+
+    prefix, holder, _ = first_holder
+    before = _retained(*prefix)[0]
+    after = _retained(*prefix, (holder,))[0]
+    row = validate_envelope(after.splitlines(keepends=True)[-1])
+    journal = story_event_path(7)
+    path = _record_path(row.operation_id)
+    parent, origin, snap = (
+        Snapshot("refs/heads/planning", "a" * 40, "b" * 40),
+        Snapshot("refs/heads/planning", "c" * 40, "d" * 40),
+        Snapshot("refs/heads/planning", "e" * 40, "f" * 40),
+    )
+    record = _Record(
+        base=parent.revision,
+        request_digest=POLICY,
+        reason=None,
+        guards=(),
+        command=CommandResult(
+            operation_id=row.operation_id, local=LocalOutcome.COMPLETED
+        ),
+        preflight=PreflightResult(
+            outcome=PreflightOutcome.PASSED, origin=AuthorityOrigin.REGISTERED
+        ),
+        authorization=WriteAuthorization(
+            allowed=True,
+            origin=(
+                AuthorityOrigin.FIXTURE
+                if change == "unregistered"
+                else AuthorityOrigin.REGISTERED
+            ),
+        ),
+    )
+    retained = record.model_dump_json().encode()
+    blobs = {
+        parent.tree: {journal: before, path: None},
+        origin.tree: {journal: after, path: retained},
+        snap.tree: {
+            journal: after,
+            path: retained + (b" " if change == "substituted receipt" else b""),
+        },
+    }
+    changed = f"{journal}\0{path}\0".encode()
+    repo = SimpleNamespace(
+        read_blobs=lambda tree, paths: {name: blobs[tree][name] for name in paths},
+        has_regular_blob=lambda tree, name: blobs[tree][name] is not None,
+        record_origin=lambda *_: origin,
+        parent=lambda _: snap.revision if change == "wrong parent" else parent.revision,
+        read_tree=lambda _: parent,
+        read_changed_path_records=lambda *_: (
+            changed + (b"foreign\0" if change == "extra write" else b"")
+        ),
+    )
+    if change is None:
+        assert implementation._origin(repo, snap, row)[:3] == (parent, before, record)
+    else:
+        with pytest.raises(
+            workspace_module.BindingConflict, match="registered original append"
+        ):
+            implementation._origin(repo, snap, row)
+
+
+@pytest.mark.parametrize(
+    "case", ["positive", "symbolic", "moved", "unrelated", "occupied", "default"]
+)
+def test_existing_branch_qualification_holds_unproved_history_without_ref_effects(
+    monkeypatch, case
+):
+    from aitm_core.store.git_backend import ValidationRejected
+
+    source = SourceSnapshot(**SOURCE)
+    default, branch = "refs/heads/trunk", "refs/heads/work"
+    anchor = SimpleNamespace(root_commit="root", code_default_ref=default)
+    authority = "admitted-head"
+    repo = SimpleNamespace(
+        ref="refs/heads/planning",
+        validate_ref_name=lambda _: None,
+        is_commit=lambda _: True,
+        commit_tree_oid=lambda _: source.tree,
+    )
+    owner = SimpleNamespace(
+        repo=repo,
+        installation=SimpleNamespace(store=anchor),
+        _coordinates=lambda: ("/fixture", "/fixture/.git"),
+    )
+
+    def ref_read(_repo, name):
+        assert name == branch
+        if case == "symbolic":
+            raise ValidationRejected("native row is symbolic at matching OID")
+        return "different" if case == "moved" else source.commit
+
+    monkeypatch.setattr(implementation, "read_enumerated_direct_ref", ref_read)
+    monkeypatch.setattr(
+        implementation,
+        "_worktrees",
+        lambda *_: ("/foreign",) if case == "occupied" else (),
+    )
+    monkeypatch.setattr(
+        implementation,
+        "_is_ancestor",
+        lambda _, left, right: (
+            (left, right) == (source.commit, authority) and case != "unrelated"
+        ),
+    )
+    life = SimpleNamespace(delivery_target=None)
+    if case == "positive":
+        implementation._branch(owner, life, branch, source, authority)
+    else:
+        with pytest.raises(ValueError):
+            implementation._branch(
+                owner, life, default if case == "default" else branch, source, authority
+            )

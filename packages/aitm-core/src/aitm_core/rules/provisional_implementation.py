@@ -16,6 +16,7 @@ from aitm_core.machine.profile import load_profile
 from aitm_core.models.attempts import AttemptReconciled, BindingPurpose
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import LocalOutcome
+from aitm_core.models.events import EventEnvelope
 from aitm_core.models.evidence import ProvisionalImplementation, SessionStarted
 from aitm_core.models.lifecycle import DocumentAcceptance, StateChange
 from aitm_core.models.operations import (
@@ -25,11 +26,12 @@ from aitm_core.models.operations import (
     Operation,
     OperationCategory,
     OperationOwner,
+    PreflightOutcome,
     ReadExpectation,
     RelatedWriteSet,
     story_event_path,
 )
-from aitm_core.reducers.evidence import provisional_implementation_rows
+from aitm_core.reducers.evidence import EvidenceState, provisional_implementation_rows
 from aitm_core.rules.trips import current_attempt
 from aitm_core.store.fetch import Freshness, _is_ancestor
 from aitm_core.store.gate import RefIdentity, _worktrees
@@ -184,7 +186,13 @@ def _entry(life, attempt, raw, profile, actor, revision):
     (clock,) = attempt.clocks
     start = next((row for row in events if row.id == clock.cause_event_id), None)
     clock_event = next(
-        (row for row in events if row.type == "core.attempt.clock.changed"), None
+        (
+            row
+            for row in events
+            if row.type == "core.attempt.clock.changed"
+            and row.data.get("cause_event_id") == clock.cause_event_id
+        ),
+        None,
     )
     _require(
         last.actor == actor
@@ -237,6 +245,17 @@ def _basis(workspace, checked, snapshot, binding, pin, actor, *, reserved):
     state = fold(raw.splitlines(keepends=True), core_reducers())
     attempt = current_attempt(state)
     life = state.domains["lifecycle"]
+    evidence = state.domains.get("evidence")
+    sessions = (
+        tuple(
+            row
+            for row in evidence.facts.get("core.session.started", ())
+            if row.payload.attempt == binding.attempt
+            and row.payload.purpose != BindingPurpose.PLANNING
+        )
+        if isinstance(evidence, EvidenceState)
+        else ()
+    )
     _require(
         life.kind in {"story", "defect"}
         and life.graduation.source_kind == "draft"
@@ -253,8 +272,16 @@ def _basis(workspace, checked, snapshot, binding, pin, actor, *, reserved):
         and attempt.reconciliation is None
         and attempt.recovery is None
         and attempt.initial_implementation_event is None
-        and len(provisional_implementation_rows(state, binding.attempt))
-        == int(reserved),
+        and len(sessions) == int(reserved)
+        and sessions == provisional_implementation_rows(state, binding.attempt)
+        and not (
+            reserved
+            and any(
+                (row.payload.binding, row.payload.generation)
+                == (binding.identity, binding.generation)
+                for row in evidence.facts.get("core.session.ended", ())
+            )
+        ),
         "No unique open unbound provisional implementation attempt.",
     )
     source = binding.source
@@ -371,7 +398,11 @@ def _operation(row, kind, owner, payload, reads):
         ),
         change=RelatedWriteSet(
             read_set=reads,
-            events=(EventAppend(story=row.story, records=(row.raw_record,)),),
+            events=(
+                EventAppend(
+                    story=row.story, records=(row.raw_record.removesuffix(b"\n"),)
+                ),
+            ),
         ),
     )
 
@@ -390,11 +421,20 @@ def _origin(repo, snapshot, row):
         repo.parent(origin) == record.base
         and _raw(repo, origin, path) == raw
         and repo.read_blobs(parent.tree, (path,))[path] is None
-        and after == before.removesuffix(b"\n") + b"\n" + row.raw_record + b"\n"
+        and set(repo.read_changed_path_records(parent.tree, origin.tree).split(b"\0"))
+        == {b"", path.encode(), journal.encode()}
+        and after
+        == before.removesuffix(b"\n")
+        + b"\n"
+        + row.raw_record.removesuffix(b"\n")
+        + b"\n"
         and actual.startswith(after)
         and record.authorization is not None
         and record.authorization.allowed
         and record.authorization.origin == AuthorityOrigin.REGISTERED
+        and record.preflight is not None
+        and record.preflight.outcome == PreflightOutcome.PASSED
+        and record.preflight.origin == AuthorityOrigin.REGISTERED
         and record.command.operation_id == row.operation_id
         and record.command.local == LocalOutcome.COMPLETED,
         "The first implementation operation lacks its exact registered original append.",
@@ -404,7 +444,7 @@ def _origin(repo, snapshot, row):
 
 @dataclass(frozen=True, slots=True)
 class Reservation:
-    envelope: object
+    envelope: EventEnvelope
     holder: SessionStarted
     operation: Operation
     record_read: ReadExpectation
@@ -421,6 +461,8 @@ def _holder_matches(workspace, binding, holder):
     pin = detail.provisional
     _require(
         binding.purpose == BindingPurpose.IMPLEMENTATION
+        and workspace.installation.code_remote is None
+        and workspace.installation.store.planning_remote is None
         and binding.anchor == workspace.installation.store
         and detail.authority_store == binding.anchor.store_uuid
         and pin.authority_ref == workspace.repo.ref
