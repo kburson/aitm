@@ -1,0 +1,34 @@
+{
+  "issue": 53,
+  "project": 24,
+  "observed_at": "2026-12-09T00:29:50Z",
+  "before": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "4de1ce11",
+          "name": "Test"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "after": {
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "47fc9ee4",
+          "name": "Dev"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN"
+  },
+  "superseded_head": "bb7a59c1b7376f7b7ff0a02c81f59899cd133cd7",
+  "findings": [
+    "The code reordered historical per-file append order by timestamp.",
+    "The code did not reconcile the reciprocal parent and child records or the accepted-parent-decomposition graduation origin."
+  ]
+}
