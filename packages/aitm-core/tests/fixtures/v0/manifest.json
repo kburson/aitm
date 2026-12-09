@@ -7,7 +7,7 @@
       "source_path": ".aitm/stories/000/1/story.md",
       "source_blob": "3c3db3680ec30d10070ad710cc78ec3d1d0a9f5f",
       "source_sha256": "b5a6c85e6b922aabcaf62a6c769225d8ea8400dc9e6b709006c0c1c62525a4b9",
-      "fixture_sha256": "9cd68d80197a82c317160a49201ed5a7843d0904371040874ac143bf6ba67f18"
+      "fixture_sha256": "83c98d30f6096e008a1b19687ed490d47c72a6bd3610302c369f6f841ae81a0c"
     },
     {
       "source_path": ".aitm/stories/000/1/events.jsonl",
@@ -19,7 +19,7 @@
       "source_path": ".aitm/stories/000/2/story.md",
       "source_blob": "e42f9f4cb5a21390a3808420a94686a0a1750e84",
       "source_sha256": "f4a22412dd51e0a3eef21165ed8288c5b054f38f96f3dd8e7ea85368f7a116aa",
-      "fixture_sha256": "1cb9470380cb4b7fe0af7f4b18d8240716b1121c375e1525816fcbaf675f46bb"
+      "fixture_sha256": "55c09a99bc6130dbf364d8e504de6ff58ef81803b2fe521c51abfa6c621e991b"
     },
     {
       "source_path": ".aitm/stories/000/2/events.jsonl",
@@ -31,7 +31,7 @@
       "source_path": ".aitm/stories/000/53/story.md",
       "source_blob": "7c3d7e2f43effc87c3e1d99e5ea7f0843bf8468f",
       "source_sha256": "66d32c635a04bed17108713e7ef93958866b8700bcac7488594c64f51ba08258",
-      "fixture_sha256": "4d9303c32a8bc4553406c32e7214c20b46b37901b9799dc07891f16d4b97e75a"
+      "fixture_sha256": "bf1953ab4ea4e9dd85d7b726b745d01f669472e841adb2634b2832781e6bc0cc"
     },
     {
       "source_path": ".aitm/stories/000/53/events.jsonl",

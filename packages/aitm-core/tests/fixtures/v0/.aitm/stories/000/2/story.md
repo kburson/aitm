@@ -9,4 +9,6 @@ last-worktree: "/fixture-machine/legacy/planning"
 
 # Fixture
 
+```text
 <details>Unparsed fixture projection</details>
+```

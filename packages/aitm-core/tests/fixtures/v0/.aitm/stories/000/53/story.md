@@ -10,4 +10,6 @@ plan-origin: {"key": "C46", "story": 2, "runtime-acceptance": false}
 
 # Fixture
 
+```text
 <details>Unparsed fixture projection</details>
+```
