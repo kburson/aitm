@@ -222,3 +222,32 @@ def test_parent_validation_rejects_unreadable_or_moved_parent(unreadable, monkey
     )
     with pytest.raises(BindingConflict, match="Workspace parent changed"):
         fs._verify_parent(root, "leaf", 3)
+
+
+@pytest.mark.parametrize("preimage_changed", [False, True])
+def test_confirmed_loser_discard_checks_exact_preimage_without_publishing(
+    preimage_changed, monkeypatch
+):
+    from contextlib import nullcontext
+    from unittest.mock import Mock, call
+
+    fs = PosixWorkspaceFilesystem()
+    root = Path("/fake")
+    monkeypatch.setattr(fs, "_parent", lambda *_: nullcontext((3, "pending")))
+    order = Mock()
+    monkeypatch.setattr(fs, "_check_claim", order.check_claim)
+    monkeypatch.setattr(fs, "_verify_parent", order.verify_parent)
+    monkeypatch.setattr(workspace_filesystem, "os", order)
+    if preimage_changed:
+        order.check_claim.side_effect = BindingConflict("changed stage")
+        with pytest.raises(BindingConflict, match="changed stage"):
+            fs.discard_claim(root, "pending", b"exact")
+        assert order.mock_calls == [call.check_claim(3, "pending", b"exact")]
+    else:
+        fs.discard_claim(root, "pending", b"exact")
+        assert order.mock_calls == [
+            call.check_claim(3, "pending", b"exact"),
+            call.verify_parent(root, "pending", 3),
+            call.unlink("pending", dir_fd=3),
+            call.fsync(3),
+        ]

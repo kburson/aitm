@@ -48,6 +48,39 @@ class ExecutionCandidate(AttemptFact):
     )
 
 
+class RecoveryOrigin(AttemptFact):
+    story: Positive
+    session: Text
+    binding: Text
+    closure_event: Text
+    session_end_event: Text
+    close_operation: Text
+    close_digest: DIGEST
+    authority_store: Text
+    authority_ref: Text
+    repository: Text
+    policy_digest: DIGEST
+    workflow_digest: DIGEST
+    work_ref: Text
+    work: SourceSnapshot
+    plan_digest: DIGEST
+    reason: Text
+
+
+class RecoveryProofRead(AttemptFact):
+    path: Text
+    digest: DIGEST
+
+
+class RecoveryConsumption(AttemptFact):
+    mode: Literal["rerun", "restore-stopped"]
+    git_directory: Text
+    reopen_event: Text
+    planning_base: SourceSnapshot
+    proof_refs: tuple[Text, ...] = ()
+    proof_reads: tuple[RecoveryProofRead, ...] = ()
+
+
 class RecoveryAuthority(AttemptFact):
     purpose: Literal[BindingPurpose.EVIDENCE]
     authority_id: Text
@@ -55,6 +88,9 @@ class RecoveryAuthority(AttemptFact):
     ended_generation: Positive
     source: SourceSnapshot
     allowed: Annotated[tuple[EvidenceOperation, ...], Field(min_length=1)]
+    origin: RecoveryOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class AttemptBoundary(AttemptFact):
@@ -131,6 +167,18 @@ class RecoveryBinding(AttemptBoundary):
     binding: Text
     source: SourceSnapshot
     needs_verification: bool
+    consumption: RecoveryConsumption | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+class RecoveryGeneration(AttemptFact):
+    generation: Positive
+    binding: Text
+    prior_generation: Positive
+    prior_binding: Text
+    ended_at: AwareDatetime
+    bound_at: AwareDatetime
 
 
 class ClockChanged(AttemptBoundary):
@@ -184,6 +232,9 @@ class AttemptRecord(AttemptFact):
     recovery_generations: dict[Positive, RecoveryAuthority] = Field(
         default_factory=dict
     )
+    evidence_generations: tuple[RecoveryGeneration, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     executions: dict[str, tuple[ExecutionRecorded, ...]] = Field(default_factory=dict)
     initial_implementation_event: Text | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -207,6 +258,7 @@ class AttemptRecord(AttemptFact):
                 for change in (
                     *self.implementation_rebounds,
                     *self.deliverable_rebounds,
+                    *self.evidence_generations,
                 )
             ),
             (self.generation, self.binding),

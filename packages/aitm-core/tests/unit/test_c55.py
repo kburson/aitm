@@ -400,3 +400,63 @@ def test_boundary_cannot_reset_accumulated_usage_or_move_for_raw_verdict():
                 [fact("core.review.recorded"), clock("e1", "active", "review-stopped")]
             )
         )
+
+
+@pytest.mark.parametrize(
+    ("subject", "observed_offset", "recorded_offset", "ended_offset", "eligible"),
+    [
+        ("prior", -3, -1, -1, True),
+        ("prior", -3, 1, -1, False),
+        ("prior", -3, -1, 1, False),
+        ("current", 8, 10, 10, False),
+        ("current", 10, 11, 11, True),
+        ("foreign", 10, 11, 11, False),
+        ("later", 10, 11, 11, False),
+    ],
+)
+def test_typed_recovery_activity_uses_the_original_stop_and_new_claim_cutoffs(
+    subject, observed_offset, recorded_offset, ended_offset, eligible
+):
+    from datetime import datetime, timedelta
+
+    from aitm_core.activity import ActivityObservation
+    from aitm_core.models.attempts import RecoveryGeneration
+    from aitm_core.rules.timing import activity_in_attempt
+
+    ended = datetime.fromisoformat(TIME)
+    recovery = RecoveryGeneration(
+        generation=2,
+        binding="evidence-holder",
+        prior_generation=1,
+        prior_binding="binding-1",
+        ended_at=ended,
+        bound_at=ended + timedelta(seconds=10),
+    )
+    previous = replay(start_clock())
+    state = previous.model_copy(
+        update={
+            "generation": recovery.generation,
+            "binding": recovery.binding,
+            "evidence_generations": (recovery,),
+        }
+    )
+    generation, binding = {
+        "prior": (1, "binding-1"),
+        "current": (2, "evidence-holder"),
+        "foreign": (2, "foreign"),
+        "later": (3, "evidence-holder"),
+    }[subject]
+    activity = ActivityObservation(
+        source_id="observation",
+        actor="author",
+        actor_kind="agent",
+        session="author",
+        attempt="a1",
+        generation=generation,
+        binding=binding,
+        observed_at=ended + timedelta(seconds=observed_offset),
+        recorded_at=ended + timedelta(seconds=recorded_offset),
+        ended_at=ended + timedelta(seconds=ended_offset),
+    )
+
+    assert activity_in_attempt(state, activity) is eligible

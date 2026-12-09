@@ -174,7 +174,11 @@ def _attempt_binding(event: EventEnvelope) -> EventEnvelope:
     # evidence record retains the original envelope and the full session payload.
     return event.model_copy(
         update={
-            "data": {name: event.data[name] for name in RecoveryBinding.model_fields}
+            "data": {
+                name: event.data[name]
+                for name in RecoveryBinding.model_fields
+                if name in event.data
+            }
         }
     )
 
@@ -1019,6 +1023,10 @@ def fold_session_started(state: StoryState, event: EventEnvelope) -> StoryState:
     projected = fold_evidence(state, event)
     observed = projected.domains["evidence"].facts[event.type][-1].payload
     if isinstance(observed, EvidenceSessionStarted):
+        if observed.consumption is not None and observed.session != event.actor.session:
+            raise EvidenceIntegrityError(
+                "Evidence holder session disagrees with its author."
+            )
         return fold_attempt(projected, _attempt_binding(event))
     return projected
 

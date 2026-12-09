@@ -63,8 +63,10 @@ class WorkspaceFilesystem(Protocol):
     def stage_claim(self, root: Path, path: str, data: bytes) -> None: ...
 
     def finish_claim(
-        self, root: Path, path: str, completed: str, observed: bytes
+        self, root: Path, path: str, completed: str | None, observed: bytes
     ) -> None: ...
+
+    def discard_claim(self, root: Path, path: str, observed: bytes) -> None: ...
 
     def list_binding_records(self, root: Path) -> tuple[str, ...]: ...
 
@@ -231,35 +233,40 @@ class PosixWorkspaceFilesystem:
             os.fsync(parent)
 
     def finish_claim(
-        self, root: Path, path: str, completed: str, observed: bytes
+        self, root: Path, path: str, completed: str | None, observed: bytes
     ) -> None:
-        """Publish the completed name before removing the pending name under lock."""
-        if self._path_parts(completed) != (completed,):
+        """Close an exact pending claim, optionally retaining its completed name."""
+        if completed is not None and self._path_parts(completed) != (completed,):
             raise ValueError("Expected a completion filename.")
         with self._parent(root, path) as (parent, pending):
             if pending == completed:
                 raise ValueError("Expected distinct pending and completed names.")
             self._check_claim(parent, pending, observed)
-            # Publish the observed bytes independently of the mutable pending name.
-            with self._staged(parent, observed, 0o600) as temporary:
-                self._verify_parent(root, path, parent)
-                try:
-                    os.link(
-                        temporary,
-                        completed,
-                        src_dir_fd=parent,
-                        dst_dir_fd=parent,
-                        follow_symlinks=False,
-                    )
-                except FileExistsError:
-                    pass
-            self._check_claim(parent, completed, observed)
-            # A restart may see both names if cleanup was interrupted.
-            os.fsync(parent)
-            self._check_claim(parent, pending, observed)
+            if completed is not None:
+                # Publish the observed bytes independently of the mutable pending name.
+                with self._staged(parent, observed, 0o600) as temporary:
+                    self._verify_parent(root, path, parent)
+                    try:
+                        os.link(
+                            temporary,
+                            completed,
+                            src_dir_fd=parent,
+                            dst_dir_fd=parent,
+                            follow_symlinks=False,
+                        )
+                    except FileExistsError:
+                        pass
+                self._check_claim(parent, completed, observed)
+                # A restart may see both names if cleanup was interrupted.
+                os.fsync(parent)
+                self._check_claim(parent, pending, observed)
             self._verify_parent(root, path, parent)
             os.unlink(pending, dir_fd=parent)
             os.fsync(parent)
+
+    def discard_claim(self, root: Path, path: str, observed: bytes) -> None:
+        """Remove exactly a confirmed, unconsumed pending claim."""
+        self.finish_claim(root, path, None, observed)
 
     def _check_claim(self, parent: int, name: str, expected: bytes) -> None:
         try:

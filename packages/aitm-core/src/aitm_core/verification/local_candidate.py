@@ -410,6 +410,29 @@ def read_local_effectiveness(
 
 
 def _read_effectiveness(installation, snapshot, state, admitted, before_sequence):
+    durable = _durable_effectiveness(
+        installation, snapshot, state, admitted, before_sequence
+    )
+    if durable is None:
+        return None
+    execution, marker, record_read, pinned, attempt = durable
+    content = _read_managed(installation, pinned, attempt, admitted, execution)
+    if content is None:
+        return None
+    return LocalVerificationEffect(admitted, execution, content, marker, record_read)
+
+
+def read_durable_local_effectiveness(
+    installation, *, snapshot, state, admitted, before_sequence
+):
+    """Authenticate the original planning effect without interpreting private absence."""
+    durable = _durable_effectiveness(
+        installation, snapshot, state, admitted, before_sequence
+    )
+    return durable[:3] if durable is not None else None
+
+
+def _durable_effectiveness(installation, snapshot, state, admitted, before_sequence):
     repo, store = installation.repository, installation.store
     story = state.story_id
     if story is None:
@@ -502,10 +525,9 @@ def _read_effectiveness(installation, snapshot, state, admitted, before_sequence
     ):
         return None
     record_read = _origin_read(repo, snapshot, marker, admitted)
-    content = _read_managed(installation, pinned, attempt, admitted, execution)
-    if record_read is None or content is None:
+    if record_read is None:
         return None
-    return LocalVerificationEffect(admitted, execution, content, marker, record_read)
+    return execution, marker, record_read, pinned, attempt
 
 
 def observe_local_execution(

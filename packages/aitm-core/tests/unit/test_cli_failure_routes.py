@@ -336,10 +336,27 @@ def test_action_retry_maps_unreadable_installation_to_unavailable(monkeypatch):
     assert result.evidence == ("installation unreadable",)
 
 
-def test_reopening_requires_registered_recovery_adapter():
-    result = evidence.handle(("reopen",), ())
+def test_reopening_refuses_an_unsupported_purpose():
+    result = evidence.handle(
+        ("reopen",),
+        ("42", "--for", "implementation", "--reason", "scope", "--session", "operator"),
+    )
+    assert result.local == LocalOutcome.REFUSED
+    assert "implementation" in result.evidence[0]
+
+
+def test_reopening_reports_unavailable_installation(monkeypatch):
+    def missing(_):
+        raise OSError("installation unreadable")
+
+    monkeypatch.setattr(evidence, "Repository", lambda *_: object())
+    monkeypatch.setattr(evidence, "_active_installation", missing)
+    result = evidence.handle(
+        ("reopen",),
+        ("42", "--for", "evidence", "--reason", "scope", "--session", "operator"),
+    )
     assert result.local == LocalOutcome.UNAVAILABLE
-    assert "registered recovery adapter" in result.evidence[0]
+    assert result.evidence == ("installation unreadable",)
 
 
 def test_signoff_requires_exactly_one_story():

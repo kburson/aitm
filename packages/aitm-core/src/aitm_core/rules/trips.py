@@ -252,6 +252,16 @@ def preflight_attempt(
                 )
         if attempt.closed:
             if (
+                attempt.recovery is not None
+                and attempt.recovery.origin is not None
+                and context.operation.intent.kind != "core.binding.evidence"
+            ):
+                return TripResult(
+                    _preflight(
+                        PreflightOutcome.BLOCKED, "recovery-consumption-required"
+                    )
+                )
+            if (
                 context.operation.owner.binding == attempt.binding
                 and attempt.binding is not None
                 and not fresh_deliverable_owner(state, attempt, context.operation)
