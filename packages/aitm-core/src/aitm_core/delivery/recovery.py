@@ -891,8 +891,8 @@ def _historical_close(installation, snapshot, state, subject, closure, rows):
         _hold("proof-conflict")
     observed = _historical_delivery(
         installation,
-        parent,
-        prior,
+        snapshot,
+        state,
         _one(_facts(prior, receipt.attempt)),
         subject,
     )
