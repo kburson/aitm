@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 68
 title: "[Core C52] Entrypoint performance and unit-isolation budgets"
 kind: "story"
-state: review
+state: done
 issue: "https://github.com/kburson/aitm/issues/68"
 linked-pr: "https://github.com/kburson/aitm/pull/1154"
 parent: 491
@@ -11,7 +11,7 @@ children: []
 blocking: [69]
 blocked-by: [23, 56, 59, 60, 61, 62, 65, 66, 67]
 created: "2026-11-09T08:04:18Z"
-updated: "2026-12-10T23:51:50Z"
+updated: "2026-12-10T23:55:35Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -117,3 +117,5 @@ The owner-approved per-command measured read gate supersedes the historical `<15
 The current candidate passed laptop qualification, focused native integration tests, generic hosted CI and Core CI. Independent source review is required before supplying the exact reviewed tree to the trusted verifier for the adapter policy change. [Exact hosted and local test evidence](plan/pr-1154-hosted-exact-5f70622d.json)
 
 [Signed delivery and agent costs](retro/delivery-signoff.md)
+
+GitHub closed the issue at `2026-12-10T23:55:14Z`. Project 24 reads Done with [PR #1154](https://github.com/kburson/aitm/pull/1154) in Linked pull requests. [Native closeout](retro/native-closeout.json)
