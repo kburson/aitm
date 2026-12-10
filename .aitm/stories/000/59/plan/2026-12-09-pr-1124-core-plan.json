@@ -1,0 +1,37 @@
+{
+  "source": {
+    "commit": "a700f0992fba4b91e3f0618e5900c4596957641d",
+    "parents": [
+      "89efe7fc96065f4a0f1d4cff6a5add224da27490",
+      "f51ef112b78db350c9134f624004018ff398f809"
+    ],
+    "tree": "4300ae7304cf2c2aa23ed9be5f72fdba75642f92"
+  },
+  "lanes": [
+    {
+      "lane": "git-1",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[compete-lost-ack]",
+        "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_reconcile_with_real_preflight"
+      ]
+    },
+    {
+      "lane": "git-2",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[local-build]"
+      ]
+    },
+    {
+      "lane": "git-3",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[shared-build]"
+      ]
+    },
+    {
+      "lane": "git-4",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight"
+      ]
+    }
+  ]
+}
