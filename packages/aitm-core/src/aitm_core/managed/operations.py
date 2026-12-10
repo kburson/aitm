@@ -172,6 +172,7 @@ class DestinationAdmission:
     base: str
     incarnation: str | None
     proof_ref: str
+    reads: tuple[ReadExpectation, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -401,6 +402,7 @@ def admit_governed_operation(
             return GovernedPrDecision("blocked", local.code)
 
     default_target = expected.target
+    reads = live.read_pins
     if isinstance(request, RetargetManagedPullRequest):
         grant = live.retarget
         if (
@@ -415,9 +417,11 @@ def admit_governed_operation(
                 request.destination_base,
                 request.destination_incarnation,
             )
-            or (grant.proof_ref not in live.proof_refs)
+            or grant.proof_ref not in live.proof_refs
+            or not grant.reads
         ):
             return GovernedPrDecision("blocked", "retarget-destination-unqualified")
+        reads = (*reads, *grant.reads)
         if request.destination == live.policy.default_target:
             default_target = request.destination
 
@@ -452,7 +456,6 @@ def admit_governed_operation(
 
     hold = default.hold
     predicate = None
-    reads = live.read_pins
     if hold is not None:
         if not hold.reads:
             return GovernedPrDecision(
@@ -478,7 +481,7 @@ def admit_governed_operation(
             custody=live.custody,
             policy=live.policy_digest,
             workflow=live.workflow_digest,
-            preconditions=reads,
+            preconditions=tuple(dict.fromkeys(reads)),
         )
     except ValueError:
         return GovernedPrDecision("unavailable", "managed-effect-authority-invalid")
@@ -731,6 +734,7 @@ class GovernedPrService:
         return MergeDispatchAuthority(
             delivery_claim=created.claim.digest,
             preconditions=created.preconditions,
+            newly_published=True,
         )
 
     def reconcile(
@@ -796,23 +800,29 @@ def _retain_landed_merge(
     live: GovernedPrBasis, effect: "GovernedEffectResult"
 ) -> "GovernedEffectResult | ManagedDeliveryResult":
     from aitm_core.delivery.hosted import HostedMergeObservation, reconcile_hosted_claim
+    from aitm_core.delivery.reconcile import ManagedDeliveryResult
     from aitm_core.providers.managed import MergeManagedPullRequest
 
     receipt, publication = effect.receipt, effect.publication
+    if effect.status != "verified":
+        return effect
     if (
-        effect.status != "verified"
-        or receipt is None
+        receipt is None
         or publication is None
         or receipt.landed is None
         or receipt.send.delivery_claim is None
         or live.delivery_intent is None
         or live.review_authority is None
     ):
-        return effect
+        return ManagedDeliveryResult(
+            "pending", "The exact hosted merge has no attributable C41 readback."
+        )
     request = receipt.send.request
     reservation = _merge_reservation(live, publication)
     if reservation is None or not isinstance(request, MergeManagedPullRequest):
-        return effect
+        return ManagedDeliveryResult(
+            "pending", "The hosted merge reservation could not be verified."
+        )
     observed = HostedMergeObservation(
         repository=reservation.repository,
         pull_request=reservation.pull_request,

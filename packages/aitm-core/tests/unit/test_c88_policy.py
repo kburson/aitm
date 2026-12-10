@@ -141,3 +141,88 @@ def test_scope_is_checked_before_scoped_observation():
         "state": "open"
     }
     assert seen == [(exact, allowed)]
+
+
+def test_governed_retarget_rejects_foreign_scope_and_pins_its_granted_destination():
+    from aitm_core.managed.claims import Custody
+    from aitm_core.managed.operations import (
+        DestinationAdmission,
+        GovernedPrBasis,
+        ObservationScope,
+        admit_governed_operation,
+    )
+    from aitm_core.models.operations import ReadExpectation
+    from aitm_core.providers.managed import (
+        ManagedPrCoordinates,
+        OrderedScope,
+        RetargetManagedPullRequest,
+    )
+    from aitm_core.store.backend import Snapshot
+
+    source = DeliveryTarget(repository=REPO, ref="refs/heads/story-22")
+    destination = DeliveryTarget(repository=REPO, ref="refs/heads/epics/21")
+    coordinates = ManagedPrCoordinates(
+        source=HEAD, target=PARENT, target_base=BASE, pull_request="22", draft=True
+    )
+    pin = ReadExpectation(path=".aitm/governed/destination.json", digest="a" * 64)
+    live = GovernedPrBasis(
+        session="session",
+        snapshot=Snapshot("planning", "f" * 40, "a" * 40),
+        access=ObservationScope(REPO, "22", "incarnation", 22, "binding", 2),
+        provider="fixture",
+        role="implementation",
+        source=source,
+        expected=coordinates,
+        custody=Custody(
+            kind="session", principal="holder", generation=2, attempt="attempt"
+        ),
+        policy_digest="d" * 64,
+        workflow_digest="c" * 64,
+        policy=GovernedPrPolicy(DEFAULT),
+        capabilities=frozenset({("retarget", 1)}),
+        proof_refs=("committed-destination-grant",),
+        read_pins=(),
+        retarget=DestinationAdmission(
+            destination,
+            BASE,
+            "target-incarnation",
+            "committed-destination-grant",
+            (pin,),
+        ),
+    )
+    scope = OrderedScope(
+        provider="fixture",
+        capability_version=1,
+        operation_id="request-1",
+        story=22,
+        role="implementation",
+        incarnation="incarnation",
+        source=source,
+        expected=coordinates,
+        proof_refs=("untrusted-request-ref",),
+    )
+    request = RetargetManagedPullRequest(
+        scope=scope,
+        destination=destination,
+        destination_base=BASE,
+        destination_incarnation="target-incarnation",
+    )
+
+    def no_hold(_):
+        pytest.fail("non-default retarget must not read default hold")
+
+    assert (
+        admit_governed_operation(live, "foreign-session", request, no_hold).status
+        == "blocked"
+    )
+    assert (
+        admit_governed_operation(
+            replace(live, retarget=None), "session", request, no_hold
+        ).status
+        == "blocked"
+    )
+    accepted = admit_governed_operation(live, "session", request, no_hold)
+    assert accepted.status == "admitted"
+    assert accepted.intent is not None
+    assert accepted.intent.preconditions == (pin,)
+    assert accepted.intent.request.scope.proof_refs == ("committed-destination-grant",)
