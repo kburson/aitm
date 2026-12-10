@@ -1,0 +1,79 @@
+{
+  "pr": {
+    "baseRefName": "codex/491-integration",
+    "baseRefOid": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+    "headRefName": "codex/491-68",
+    "headRefOid": "bef354946ada8ef1410c71c632a2fc353b27881f",
+    "isDraft": true,
+    "url": "https://github.com/kburson/aitm/pull/1154"
+  },
+  "exit_code": 1,
+  "summary": "4 passed, 1 failed. Read, pinned dependencies, guarded worker controls and the full unit budget passed. Three local transition trials missed 1000 ms.",
+  "results": {
+    "read_budgets": {
+      "index_rebuild_ms": {
+        "backlog": 812.213958,
+        "development": 651.203833
+      },
+      "samples_ms": {
+        "show": [
+          572.2755,
+          518.793666,
+          561.723916,
+          502.08175,
+          483.195417
+        ],
+        "list": [
+          559.753083,
+          539.914625,
+          510.068416,
+          489.083625,
+          509.096834
+        ],
+        "explain": [
+          1438.223,
+          1422.1175,
+          1380.099875,
+          1431.712791,
+          1405.745125
+        ]
+      }
+    },
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3776.795875,
+        "evaluation_ms": 34.318417,
+        "commit_ms": 987.880417
+      },
+      {
+        "wall_ms": 3451.390708,
+        "evaluation_ms": 23.802375,
+        "commit_ms": 765.366083
+      },
+      {
+        "wall_ms": 3538.395041,
+        "evaluation_ms": 31.364542,
+        "commit_ms": 882.438792
+      },
+      {
+        "wall_ms": 3598.669,
+        "evaluation_ms": 34.319708,
+        "commit_ms": 984.1365
+      },
+      {
+        "wall_ms": 3804.487167,
+        "evaluation_ms": 25.37225,
+        "commit_ms": 1042.195375
+      }
+    ],
+    "unit_count": 4242,
+    "unit_wall_ms": [
+      7597.817459,
+      7821.959791,
+      7669.657417,
+      7956.205125,
+      7942.185042
+    ]
+  }
+}
