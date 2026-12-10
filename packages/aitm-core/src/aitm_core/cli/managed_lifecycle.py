@@ -27,6 +27,7 @@ from aitm_core.managed.claims import ManagedConflict
 from aitm_core.managed.incarnations import ManagedPublicationPending
 from aitm_core.managed.lifecycle_runtime import (
     BackfillInvocation,
+    InstalledManagedRuntime,
     ManagedLifecycleAccess,
     ManagedLifecycleInvocation,
     ManagedLifecycleRuntime,
@@ -210,7 +211,9 @@ def _installed_runtime() -> ManagedLifecycleRuntime | None:
         runtime = extension.managed_lifecycle.factory(installation, policy)
     except (OSError, GitCommandError, RegistrationError, ValueError):
         return None
-    return runtime if isinstance(runtime, ManagedLifecycleRuntime) else None
+    if not isinstance(runtime, ManagedLifecycleRuntime):
+        return None
+    return InstalledManagedRuntime(installation, runtime)
 
 
 def _parser(spec: ManagedRouteSpec) -> argparse.ArgumentParser:

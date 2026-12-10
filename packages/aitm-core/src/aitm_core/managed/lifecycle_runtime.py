@@ -74,3 +74,23 @@ class ManagedLifecycleRuntime(Protocol):
     ) -> ManagedLifecycleInvocation | None:
         """Authenticate the caller and derive scoped authority from verified current state."""
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class InstalledManagedRuntime:
+    """Keep the installed provider's projected authority inside its selected anchor."""
+
+    installation: Installation
+    runtime: ManagedLifecycleRuntime
+
+    def resolve(
+        self, operation: str, expected: ManagedArguments
+    ) -> ManagedLifecycleInvocation | None:
+        invocation = self.runtime.resolve(operation, expected)
+        access = getattr(invocation, "access", None)
+        if (
+            not isinstance(access, ManagedLifecycleAccess)
+            or access.installation != self.installation
+        ):
+            return None
+        return invocation

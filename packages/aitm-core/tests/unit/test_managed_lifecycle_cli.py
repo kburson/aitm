@@ -237,7 +237,28 @@ def test_installed_runtime_requires_selected_committed_provider_and_typed_factor
         ),
     )
     monkeypatch.setattr(discovery, "discover_installed", discover)
-    assert _installed_runtime() is (runtime if case == "qualified" else None)
+    loaded = _installed_runtime()
+    if case == "qualified":
+        from aitm_core.cli.managed_catalog import CreateArguments
+        from aitm_core.managed.lifecycle_runtime import (
+            ManagedLifecycleAccess,
+            ProvisionInvocation,
+        )
+
+        operation = "core.managed.create"
+        args = CreateArguments(story=42, session="writer")
+        current = ProvisionInvocation(
+            ManagedLifecycleAccess(installation, 42, "writer", operation), None, None
+        )
+        foreign = ProvisionInvocation(
+            ManagedLifecycleAccess(object(), 42, "writer", operation), None, None
+        )
+        runtime.invocations[operation] = current
+        assert loaded.resolve(operation, args) == current
+        runtime.invocations[operation] = foreign
+        assert loaded.resolve(operation, args) is None
+    else:
+        assert loaded is None
     assert calls == (
         [] if case in ("writes fenced", "disabled extension") else [policy]
     )
