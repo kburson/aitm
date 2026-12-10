@@ -3,8 +3,9 @@ schema: "aitm.story/v0"
 id: 68
 title: "[Core C52] Entrypoint performance and unit-isolation budgets"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/68"
+linked-pr: "https://github.com/kburson/aitm/pull/1154"
 parent: 491
 children: []
 blocking: [69]
@@ -106,3 +107,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Current measured performance requirements
 
 The owner-approved per-command measured read gate supersedes the historical `<150ms` acceptance clause above. C52 uses the pinned test-only xdist runner and the eight-worker reference laptop for the guarded 10-second suite. The one-second local transition and full guarded suite on every host remain required. #1146 is a separate follow-up. The 3.5-hour estimate includes existing reference evidence and the second baseline session needed to freeze per-command ceilings. [Approved Core M1 decision](../../004/491/plan/2026-12-10-approved-measured-read-gate.md) · [Current JIT](plan/2026-12-10-c52-pickup.md)
+
+## Candidate Test
+
+[Draft PR #1154](https://github.com/kburson/aitm/pull/1154) supplies the first C52 source candidate. The read, guarded inventory, dependency and worker control checks passed. The initial reference transition misses are retained, and all five strict transition trials passed on the same candidate in an isolated rerun. Exact hosted CI, trusted verifier, and independent source acceptance govern advancement. [First attempt](plan/pr-1154-local-first-attempt.json) · [Transition rerun](plan/pr-1154-local-transition-rerun.json)

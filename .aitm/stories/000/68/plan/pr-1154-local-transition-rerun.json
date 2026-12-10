@@ -1,0 +1,36 @@
+{
+  "candidate": "bef354946ada8ef1410c71c632a2fc353b27881f",
+  "qualified_scope": "Exact reference-laptop transition node only, rerun after the first full performance invocation. The first latency miss is retained, and no limit was adjusted.",
+  "result": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3538.473208,
+        "evaluation_ms": 38.618542,
+        "commit_ms": 863.958834
+      },
+      {
+        "wall_ms": 3498.023875,
+        "evaluation_ms": 28.141583,
+        "commit_ms": 861.031833
+      },
+      {
+        "wall_ms": 3285.327667,
+        "evaluation_ms": 33.701833,
+        "commit_ms": 808.18275
+      },
+      {
+        "wall_ms": 3365.202584,
+        "evaluation_ms": 25.139291,
+        "commit_ms": 888.047834
+      },
+      {
+        "wall_ms": 3700.328167,
+        "evaluation_ms": 25.456375,
+        "commit_ms": 840.628042
+      }
+    ]
+  },
+  "command": "AITM_C52_REFERENCE_LAPTOP=1 uv run --locked --no-editable --package aitm-core pytest -q -s packages/aitm-core/tests/performance/c52_performance_budgets.py::test_local_transition_budget",
+  "exit_code": 0
+}
