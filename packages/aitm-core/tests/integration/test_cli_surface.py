@@ -1242,6 +1242,14 @@ _C87_MANAGED_PATHS = frozenset(
         "managed pickup",
         "managed reconcile",
         "managed retire",
+        "managed pr-push",
+        "managed pr-refresh-source",
+        "managed pr-refresh-target",
+        "managed pr-ready",
+        "managed pr-retarget",
+        "managed pr-merge",
+        "managed pr-reconcile",
+        "managed pr-observe",
     )
 )
 

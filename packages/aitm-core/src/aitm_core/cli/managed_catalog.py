@@ -7,7 +7,11 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.common import CommandResult, LocalOutcome
+from aitm_core.models.config import Oid
+from aitm_core.models.events import DIGEST
+from aitm_core.models.source_review import CodeReviewSource, SourceFinding
 
 from .catalog import MANAGED_MODULE
 
@@ -70,6 +74,106 @@ class RetireArguments(ScopedArguments):
     operation_id: Text = Field(
         description="Exact terminal intent or recovery identity."
     )
+
+
+class PrArguments(ScopedArguments):
+    binding: Text = Field(description="Expected implementation binding.")
+    generation: Positive = Field(description="Expected binding generation.")
+    pull_request: Text = Field(description="Expected managed pull request.")
+    incarnation: Text = Field(description="Expected managed resource incarnation.")
+
+
+class PrOperationArguments(PrArguments):
+    operation_id: Text = Field(description="Exact governed operation identity.")
+
+
+class PrSourceArguments(PrOperationArguments):
+    head: Oid = Field(description="Proposed exact source commit.")
+    tree: Oid = Field(description="Proposed exact source tree.")
+
+
+class PrRetargetArguments(PrOperationArguments):
+    destination: Branch = Field(description="Literal target branch.")
+    destination_base: Oid = Field(description="Expected destination tip.")
+    destination_incarnation: Text | None = Field(
+        default=None, description="Expected managed destination incarnation."
+    )
+
+
+class PrMergeArguments(PrOperationArguments):
+    head: Oid = Field(description="Proposed exact landed commit.")
+    tree: Oid = Field(description="Proposed exact landed tree.")
+    method: Literal["fast-forward", "merge", "squash", "rebase"] = Field(
+        description="Independently authorized delivery method."
+    )
+
+
+class PrObserveArguments(PrArguments):
+    fields: tuple[Literal["state", "ci", "review"], ...] = Field(
+        strict=False, description="JSON array of the requested scoped evidence fields."
+    )
+
+
+class PrDetail(ManagedFact):
+    story: Positive
+    repository: Text
+    pull_request: Text
+    incarnation: Text
+
+
+class PrEffectDetail(PrDetail):
+    operation_id: Text
+    status: Literal[
+        "admitted",
+        "blocked",
+        "unavailable",
+        "prepared",
+        "pending",
+        "verified",
+        "unsupported",
+        "held",
+        "refused",
+        "conflict",
+        "historical",
+    ]
+    reason: Text | None = None
+    dispatch: Text | None = None
+    ordered_claim: DIGEST | None = None
+    delivery_claim: DIGEST | None = None
+    source: SourceSnapshot | None = None
+    target: Branch | None = None
+    target_base: Oid | None = None
+    draft: bool | None = None
+    result: SourceSnapshot | None = None
+    proof_refs: tuple[Text, ...] = ()
+
+
+class PrRefreshDetail(PrDetail):
+    status: Literal["retained", "rework", "unchanged", "unavailable"]
+    reason: Text | None = None
+    previous_base: Oid | None = None
+    current_base: Oid | None = None
+    review_id: Text | None = None
+    activation_event: Text | None = None
+    proof_ref: Text | None = None
+
+
+class PrReviewDetail(ManagedFact):
+    review_id: Text
+    source: CodeReviewSource
+    verdict: Literal["pass", "changes"]
+    findings: tuple[SourceFinding, ...]
+    projection: Literal["pending", "verified", "unavailable"]
+    projection_refs: tuple[Text, ...] = ()
+
+
+class PrObserveDetail(PrDetail):
+    state: Literal["draft", "open", "closed", "merged"] | None = None
+    ci: Literal["pending", "passed", "failed", "unavailable"] | None = None
+    review: (
+        Literal["pending", "approved", "changes-requested", "unavailable"] | None
+    ) = None
+    independent_review: PrReviewDetail | None = None
 
 
 class ProvisionDetail(ManagedFact):
@@ -183,6 +287,21 @@ def build_managed_registry(
     return MappingProxyType(entries)
 
 
+def _pr_spec(suffix, help_text, effect, arguments, detail, handler) -> ManagedRouteSpec:
+    operation = f"core.managed.pr.{suffix}"
+    return ManagedRouteSpec(
+        operation,
+        ("managed", f"pr-{suffix}"),
+        help_text,
+        effect,
+        operation,
+        arguments,
+        ManagedLifecycleResult[detail],
+        handler,
+        module="aitm_core.cli.managed_pr",
+    )
+
+
 MANAGED_OPERATIONS = build_managed_registry(
     (
         ManagedRouteSpec(
@@ -244,6 +363,70 @@ MANAGED_OPERATIONS = build_managed_registry(
             RetireArguments,
             ManagedLifecycleResult[RetirementDetail],
             "retire",
+        ),
+        _pr_spec(
+            "push",
+            "Push the exact locally qualified source.",
+            "host-write",
+            PrSourceArguments,
+            PrEffectDetail,
+            "push",
+        ),
+        _pr_spec(
+            "refresh-source",
+            "Refresh the source through its exact grant.",
+            "host-write",
+            PrSourceArguments,
+            PrEffectDetail,
+            "refresh_source",
+        ),
+        _pr_spec(
+            "refresh-target",
+            "Refresh same-target evidence on the exact pull request.",
+            "evidence",
+            PrArguments,
+            PrRefreshDetail,
+            "refresh_target",
+        ),
+        _pr_spec(
+            "ready",
+            "Mark the current qualified pull request ready.",
+            "host-write",
+            PrOperationArguments,
+            PrEffectDetail,
+            "ready",
+        ),
+        _pr_spec(
+            "retarget",
+            "Retarget the exact draft with destination authority.",
+            "host-write",
+            PrRetargetArguments,
+            PrEffectDetail,
+            "retarget",
+        ),
+        _pr_spec(
+            "merge",
+            "Deliver through exact governed merge and C41 admission.",
+            "host-write",
+            PrMergeArguments,
+            PrEffectDetail,
+            "merge",
+        ),
+        _pr_spec(
+            "reconcile",
+            "Reconcile an original governed pull request effect.",
+            "recover",
+            PrOperationArguments,
+            PrEffectDetail,
+            "reconcile",
+        ),
+        _pr_spec(
+            "observe",
+            "Read scoped pull request, Review and Test evidence.",
+            "read",
+            PrObserveArguments,
+            PrObserveDetail,
+            "observe",
         ),
     )
 )
