@@ -182,7 +182,18 @@
           "policy": 15.9,
           "python_hook": 17.0,
           "refs": 50.9
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          16.2,
+          16.2,
+          17.2,
+          20.3,
+          16.4,
+          16.6,
+          17.5,
+          13.4
+        ],
+        "median_outside_instrumented_spans_ms": 16.5
       },
       {
         "route": "list",
@@ -361,7 +372,18 @@
           "policy": 14.7,
           "python_hook": 16.2,
           "refs": 44.5
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          16.9,
+          14.6,
+          15.8,
+          18.1,
+          16.2,
+          17.1,
+          16.2,
+          16.0
+        ],
+        "median_outside_instrumented_spans_ms": 16.2
       },
       {
         "route": "explain",
@@ -558,7 +580,18 @@
           "policy": 14.2,
           "python_hook": 17.1,
           "refs": 48.1
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          55.4,
+          52.1,
+          60.6,
+          52.7,
+          55.1,
+          56.5,
+          60.6,
+          59.4
+        ],
+        "median_outside_instrumented_spans_ms": 56.0
       }
     ],
     "four-start": [
@@ -681,7 +714,18 @@
           "policy": 15.2,
           "python_hook": 17.1,
           "refs": 27.8
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          20.6,
+          19.4,
+          22.7,
+          20.4,
+          20.4,
+          18.7,
+          20.9,
+          19.8
+        ],
+        "median_outside_instrumented_spans_ms": 20.4
       },
       {
         "route": "list",
@@ -802,7 +846,18 @@
           "policy": 13.9,
           "python_hook": 17.0,
           "refs": 27.4
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          21.5,
+          16.7,
+          15.7,
+          22.5,
+          15.3,
+          20.2,
+          17.3,
+          19.6
+        ],
+        "median_outside_instrumented_spans_ms": 18.5
       },
       {
         "route": "explain",
@@ -941,7 +996,18 @@
           "policy": 16.1,
           "python_hook": 16.8,
           "refs": 30.4
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          62.2,
+          65.8,
+          60.7,
+          67.2,
+          76.1,
+          73.6,
+          68.8,
+          106.7
+        ],
+        "median_outside_instrumented_spans_ms": 68.0
       }
     ],
     "split-catalog": [
@@ -1064,7 +1130,18 @@
           "policy": 16.1,
           "python_hook": 17.3,
           "refs": 29.6
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          20.9,
+          19.7,
+          14.3,
+          17.0,
+          21.3,
+          16.1,
+          19.1,
+          17.3
+        ],
+        "median_outside_instrumented_spans_ms": 18.2
       },
       {
         "route": "list",
@@ -1185,7 +1262,18 @@
           "policy": 16.9,
           "python_hook": 16.8,
           "refs": 30.4
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          20.8,
+          14.7,
+          14.9,
+          16.0,
+          18.7,
+          24.5,
+          21.7,
+          19.7
+        ],
+        "median_outside_instrumented_spans_ms": 19.2
       },
       {
         "route": "explain",
@@ -1324,7 +1412,18 @@
           "policy": 14.4,
           "python_hook": 17.1,
           "refs": 29.1
-        }
+        },
+        "outside_instrumented_spans_ms": [
+          68.5,
+          70.9,
+          63.1,
+          52.3,
+          53.6,
+          60.6,
+          60.0,
+          52.3
+        ],
+        "median_outside_instrumented_spans_ms": 60.3
       }
     ],
     "fault": [
@@ -1362,7 +1461,74 @@
       "cli.read.SQLITE_INDEX",
       "cli.explanation.ServicePorts",
       "cli.explanation.preflight_policy_observation"
+    ],
+    "collected_existing_case_ids": [
+      "tests/unit/test_c78_workflow.py::test_installed_explain_reports_the_registered_kind_guard[story-kind-capability-unavailable]",
+      "tests/unit/test_c78_workflow.py::test_installed_explain_reports_the_registered_kind_guard[spike-deliverable]",
+      "tests/unit/test_c78_workflow.py::test_installed_explain_reports_the_registered_kind_guard[epic-aggregate]",
+      "tests/unit/test_c78_workflow.py::test_explain_reports_actions_and_explicit_refresh_repins",
+      "tests/unit/test_c78_workflow.py::test_explain_closeout_names_required_inputs_without_running_it",
+      "tests/unit/test_c78_workflow.py::test_explain_pickup_keeps_unproved_binding_and_source_unknown",
+      "tests/unit/test_c78_workflow.py::test_explain_reports_pass_and_fail_without_projecting_actions",
+      "tests/unit/test_c78_workflow.py::test_current_directive_is_pinned_even_without_an_eligible_edge[plan]",
+      "tests/unit/test_c78_workflow.py::test_current_directive_is_pinned_even_without_an_eligible_edge[closed]",
+      "tests/unit/test_c78_workflow.py::test_directive_uses_admitted_code_tree_if_the_ref_moves",
+      "tests/unit/test_c78_workflow.py::test_current_directive_holds_without_releasing_content[disabled]",
+      "tests/unit/test_c78_workflow.py::test_current_directive_holds_without_releasing_content[incompatible]",
+      "tests/unit/test_c78_workflow.py::test_current_directive_holds_without_releasing_content[missing-blob]",
+      "tests/unit/test_c78_workflow.py::test_current_directive_holds_without_releasing_content[invalid-utf8]",
+      "tests/unit/test_c78_workflow.py::test_current_directive_holds_without_releasing_content[unreadable-blob]",
+      "tests/unit/test_c78_workflow.py::test_current_directive_holds_without_releasing_content[nonregular]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[missing-action]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[invalid-profile]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[ordinary-action]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[absent-state]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[state-scope]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[kind-scope]",
+      "tests/unit/test_c78_workflow.py::test_unproven_current_directive_never_reads_markdown[stale-workflow]",
+      "tests/unit/test_c78_workflow.py::test_multiple_current_directives_follow_profile_order",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[absent]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[invalid-encoding]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[path-traversal]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[bad-length]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[extra-hex-digit]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[suffix-after-valid-name]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[missing-generation-prefix]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[uppercase]",
+      "tests/unit/test_index_build_generation.py::test_active_index_honors_only_exact_local_generation_basename[exact]",
+      "tests/unit/test_index_build_generation.py::test_generation_publication_replaces_only_the_pointer_and_cleans_stage[replace]",
+      "tests/unit/test_index_build_generation.py::test_generation_publication_replaces_only_the_pointer_and_cleans_stage[failed-replace]",
+      "tests/unit/test_index_build_generation.py::test_index_refuses_snapshot_when_repository_lookup_differs",
+      "tests/unit/test_index_build_generation.py::test_index_build_reuses_current_generation_on_success",
+      "tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[header]",
+      "tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[corrupt]",
+      "tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[extended-corrupt]",
+      "tests/unit/test_index_build_generation.py::test_index_recovery_builds_new_generation_before_swapping_pointer[not-a-db]",
+      "tests/unit/test_index_build_generation.py::test_busy_index_does_not_start_a_recovery_generation",
+      "tests/unit/test_index_build_generation.py::test_failed_recovery_build_never_switches_readers",
+      "tests/unit/test_index_storage_ports.py::test_open_requires_a_valid_main_header_if_database_or_wal_exists[None-False-False-False]",
+      "tests/unit/test_index_storage_ports.py::test_open_requires_a_valid_main_header_if_database_or_wal_exists[SQLite format 3\\x00-False-True-False]",
+      "tests/unit/test_index_storage_ports.py::test_open_requires_a_valid_main_header_if_database_or_wal_exists[-False-False-False]",
+      "tests/unit/test_index_storage_ports.py::test_open_requires_a_valid_main_header_if_database_or_wal_exists[-True-True-True]",
+      "tests/unit/test_index_storage_ports.py::test_open_requires_a_valid_main_header_if_database_or_wal_exists[wrong-False-True-True]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_binds_literal_search_and_story_scope[filter_0-bindings0-tables0]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_binds_literal_search_and_story_scope[filter_1-bindings1-tables1]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_binds_literal_search_and_story_scope[filter_2-bindings2-tables2]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_binds_literal_search_and_story_scope[filter_3-bindings3-tables3]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_ignores_stale_metadata_or_schema[0-cached0]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_ignores_stale_metadata_or_schema[1-cached1]",
+      "tests/unit/test_index_storage_ports.py::test_cached_query_ignores_stale_metadata_or_schema[1-None]",
+      "tests/unit/test_index_storage_ports.py::test_database_errors_map_to_typed_index_failure_at_each_entry_point[read]",
+      "tests/unit/test_index_storage_ports.py::test_database_errors_map_to_typed_index_failure_at_each_entry_point[replace]",
+      "tests/unit/test_index_storage_ports.py::test_database_errors_map_to_typed_index_failure_at_each_entry_point[exact]",
+      "tests/unit/test_index_storage_ports.py::test_exact_query_uses_one_transient_connection_and_closes_it"
     ]
   },
-  "disposition": "Timing FAIL. No product or regression-suite changes."
+  "disposition": "Timing FAIL. No product or regression-suite changes.",
+  "measurement_base_verification": {
+    "trunk": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+    "integration_head": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+    "same_source_tree": true,
+    "planning_branch_is_evidence_only": true
+  }
 }
