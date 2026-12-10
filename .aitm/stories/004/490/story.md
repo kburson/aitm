@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 490
 title: "[Epic] Core — Installed hosted delivery composition"
 kind: "epic"
-state: planning
+state: dev
 issue: "https://github.com/kburson/aitm/issues/490"
 parent: 1
 children: [240, 242, 513, 514]
 blocking: []
 blocked-by: [15, 66, 81, 508, 512]
 created: "2026-11-27T04:48:56Z"
-updated: "2026-12-10T08:07:53Z"
+updated: "2026-12-10T08:12:45Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.5, "size": "Feature"}
