@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 66
 title: "[Core C67] Complete installed CLI surface audit"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1120"
 issue: "https://github.com/kburson/aitm/issues/66"
 parent: 487
 children: []
 blocking: [68, 69, 240, 488, 490, 491]
 blocked-by: [51, 56, 64, 65, 74, 76, 79, 80, 81, 82, 1114, 1113]
 created: "2026-11-09T08:04:10Z"
-updated: "2026-12-09T23:28:03Z"
+updated: "2026-12-10T00:56:59Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
