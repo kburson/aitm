@@ -292,10 +292,24 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
             if effect is not None:
                 raise LocalCompletionHold(EvidenceRequirement.DELIVERY, refused=True)
             continue
-        receipts.append((proof, path, row.envelope))
+        claim_read = None
+        if proof.application is not None:
+            from aitm_core.delivery.hosted import hosted_closeout_claim
+
+            if (
+                effect is not None
+                or proof.application.equivalence.invalidated_admission != admission
+            ):
+                continue
+            claim_read = hosted_closeout_claim(
+                view, proof, before_sequence=row.envelope.sequence
+            )
+            if claim_read is None:
+                continue
+        receipts.append((proof, path, row.envelope, claim_read))
     if len(receipts) != 1:
         return CloseEvidence(requirement=EvidenceRequirement.DELIVERY)
-    proof, path, event = receipts[0]
+    proof, path, event, claim_read = receipts[0]
     references = (
         f"review-entry:{predecessor.envelope.id}",
         f"review-activation:{activated.envelope.id}",
@@ -311,6 +325,8 @@ def inspect_close_evidence(view, *, historical: bool = False) -> CloseEvidence:
         ReadExpectation(path=path, digest=proof.digest),
     )
     if effect is None:
+        if claim_read is not None:
+            reads = (*reads, claim_read)
         return CloseEvidence(proof=proof, reads=reads, proof_refs=references)
     assert local is not None
     assert proof.result is not None

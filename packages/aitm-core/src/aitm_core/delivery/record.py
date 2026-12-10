@@ -192,6 +192,7 @@ def _retain(
     current,
     *,
     archive_reads: tuple[ReadExpectation, ...] | None = None,
+    related_reads: tuple[ReadExpectation, ...] = (),
 ) -> OperationResult:
     fact = _verified_fact(proof)
     authority = view.authority
@@ -240,12 +241,12 @@ def _retain(
         ReadExpectation(path=reference, digest=sha256(blob).hexdigest()),
         ReadExpectation(path=path, digest=None),
     )
-    if archive_reads is not None:
+    if archive_reads is not None or related_reads:
         pinned = {read.path: read for read in reads}
-        for read in archive_reads:
+        for read in (*(archive_reads or ()), *related_reads):
             if pinned.setdefault(read.path, read) != read:
                 return _result(
-                    view, LocalOutcome.CONFLICT, "Archive read expectations disagree."
+                    view, LocalOutcome.CONFLICT, "Delivery read expectations disagree."
                 )
         reads = tuple(pinned.values())
     context = EventContext(

@@ -9,6 +9,7 @@ from aitm_core.models.events import DIGEST
 from aitm_core.models.operations import OperationFact, Positive
 
 Effect = Literal["branch", "draft"]
+GovernedEffect = Literal["push", "refresh", "ready", "redraft", "retarget", "merge"]
 
 
 class ManagedConflict(ValueError):
@@ -59,7 +60,7 @@ class EffectProof(OperationFact):
 
 class EffectClaim(OperationFact):
     identity: DIGEST
-    effect: Effect
+    effect: Effect | GovernedEffect
     policy: DIGEST
     state: Literal["prepared", "sent", "settled"] = "prepared"
     dispatch: Name | None = None

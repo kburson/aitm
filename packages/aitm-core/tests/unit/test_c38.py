@@ -312,6 +312,8 @@ class ReviewStore:
         return (self.code_baseline.commit,)
 
     def read_commit_message(self, revision):
+        if self.code_repo is not None:
+            return self.code_repo.read_commit_message(revision)
         assert revision == self.code_source.commit
         return b"[#16] Verify prepared inputs\n"
 
@@ -356,7 +358,13 @@ class ReviewStore:
                 context, graph, observations, at, "enforce"
             )
             stop = trips.record_trip(
-                context, finding, graph, self.profile, "enforce", at, repository=self
+                context,
+                finding,
+                graph,
+                self.workflow_profile,
+                "enforce",
+                at,
+                repository=self,
             )
             assert stop is not None
             (append,) = stop.change.events
@@ -422,8 +430,12 @@ def source_boundary(tmp_path, monkeypatch, request):
     )
 
 
-def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=None):
-    story = 16 if composed is None else composed.story
+def build_source_boundary(
+    tmp_path, monkeypatch, *, interleave=False, composed=None, code=None
+):
+    code = code if code is not None else composed
+    story = 16 if code is None else code.story
+    generation = 1 if code is None else getattr(code, "generation", 1)
     story_path = story_event_path(story)
     policy = policy_snapshot(PROFILE)
     policy.source = SimpleNamespace(digest="e" * 64)
@@ -439,22 +451,20 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
     )
     profile = load_profile(policy)
     source = (
-        SourceSnapshot(commit="1" * 40, tree="2" * 40)
-        if composed is None
-        else composed.source
+        SourceSnapshot(commit="1" * 40, tree="2" * 40) if code is None else code.source
     )
     baseline = (
         SourceSnapshot(commit="b" * 40, tree="c" * 40)
-        if composed is None
-        else composed.baseline
+        if code is None
+        else code.baseline
     )
     target = (
         DeliveryTarget(repository="fixtures/core", ref=DEFAULT)
-        if composed is None
-        else composed.target
+        if code is None
+        else code.target
     )
-    files = {} if composed is None else composed.files
-    seed = loads(graduated() if composed is None else files[story_path])
+    files = {} if code is None else code.files
+    seed = loads(files.get(story_path, graduated()))
     seed["data"]["initial_state"] = {
         "workflow_id": profile.id,
         "revision": profile.source.digest,
@@ -467,12 +477,14 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         tmp_path,
         files | {story_path: raw},
         story=story,
-        code_repo=None if composed is None else composed.repo,
+        code_repo=None if code is None else code.repo,
     )
-    repo.profile = profile
+    repo.workflow_profile = profile
     repo.code_baseline, repo.code_source = baseline, source
-    for code in (baseline, source):
-        repo.versions[code.commit] = Snapshot("review-memory", code.commit, code.tree)
+    for observed in (baseline, source):
+        repo.versions[observed.commit] = Snapshot(
+            "review-memory", observed.commit, observed.tree
+        )
     anchor = installation(repo, repo.tip().revision)
     anchor = replace(
         anchor,
@@ -483,23 +495,25 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
     reviewer = {"namespace": "fixture", "session": "reviewer", "provider": "grok"}
     binding = Binding(
         identity="fixture-binding",
-        generation=1,
+        generation=generation,
         anchor=anchor.store,
         scope=StoryRef(story=story),
         purpose="implementation",
         session=author["session"],
         attempt="fixture-attempt",
-        branch="refs/heads/verification" if composed is None else composed.branch,
+        branch="refs/heads/verification" if code is None else code.branch,
         source=baseline,
         worktree=str(tmp_path),
         git_directory=str(tmp_path),
         planning={"commit": repo.tip().revision, "tree": repo.tip().tree},
         paths=(),
     )
-    owner = OperationOwner(actor=OWNER.actor, binding=binding.identity, generation=1)
+    owner = OperationOwner(
+        actor=OWNER.actor, binding=binding.identity, generation=generation
+    )
     started = SessionStarted(
         session=binding.session,
-        generation=1,
+        generation=generation,
         attempt=binding.attempt,
         purpose=binding.purpose,
         binding=binding.identity,
@@ -523,13 +537,14 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         ),
         story,
         source=baseline,
+        generation=generation,
     )
     manifest = capture._manifest(anchor, binding, policy, source, (), ())
     candidate = ExecutionCandidate(source=source, capture_manifest=manifest.digest)
     request = ExecutionRequest(
         story=story,
         attempt=binding.attempt,
-        generation=1,
+        generation=generation,
         binding=binding.identity,
         session=binding.session,
         request_id="managed",
@@ -558,7 +573,7 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
     receipt.retain(custody / "receipt.json", manifest)
     execution = ExecutionRecorded(
         attempt=request.attempt,
-        generation=1,
+        generation=generation,
         execution_id=request.execution_id,
         request_id=request.request_id,
         action_key=request.action_key,
@@ -648,7 +663,7 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         assert (scope, identity, generation, session) == (
             binding.scope,
             binding.identity,
-            1,
+            generation,
             binding.session,
         )
         return binding
@@ -670,14 +685,14 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         target.repository,
         123,
         target.ref,
-        baseline.commit if composed is None else composed.upstream_head,
+        baseline.commit if code is None else code.upstream_head,
         source,
         source,
     )
     basis = VerificationBasis(
         story,
         binding.attempt,
-        1,
+        generation,
         candidate,
         policy.source.digest,
         "story-tagged" if composed is None else "composed",
@@ -685,7 +700,7 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         hosted,
     )
     local = LocalCandidateProof(
-        story, binding.attempt, 1, candidate, policy.source.digest, "passed"
+        story, binding.attempt, generation, candidate, policy.source.digest, "passed"
     )
     checks = repo.hosted_checks
 
@@ -743,7 +758,7 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         "schema": "aitm.source-review/v1",
         "story": story,
         "attempt": binding.attempt,
-        "generation": 1,
+        "generation": generation,
         "implementations": [author],
         "source": {
             "kind": "code",
@@ -770,7 +785,7 @@ def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=N
         "--binding",
         binding.identity,
         "--generation",
-        "1",
+        str(generation),
         "--session",
         binding.session,
     )

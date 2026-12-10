@@ -12,6 +12,7 @@ from pydantic import Field, model_validator
 from aitm_core.managed.claims import Custody as Custody
 from aitm_core.managed.claims import Effect, EffectClaim, EffectProof
 from aitm_core.managed.claims import ManagedConflict as ManagedConflict
+from aitm_core.managed.governed_state import GovernedState, check_governed_successor
 from aitm_core.managed.retirement_fence import (
     RetirementState,
     check_retirement_successor,
@@ -107,6 +108,9 @@ class IncarnationRecord(OperationFact):
     revision: Positive = 1
     branch: EffectClaim | None = None
     draft: EffectClaim | None = None
+    governed: GovernedState | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     retirement: RetirementState = Field(
         default_factory=RetirementState,
         exclude_if=lambda value: not (value.fence or value.admissions),
@@ -136,6 +140,30 @@ class IncarnationRecord(OperationFact):
                 or claim.identity != self.incarnation.claim_identity(effect)
             ):
                 raise ValueError("claim belongs to a different resource effect")
+        if self.governed is not None:
+            scope = self.governed.slot.intent.request.scope
+            if (
+                (scope.story, scope.source.repository, scope.role)
+                != (
+                    self.incarnation.key.story,
+                    self.incarnation.key.repository,
+                    self.incarnation.key.role,
+                )
+                or scope.source != self.incarnation.source
+                or scope.incarnation != self.incarnation.identity
+                or self.settled_branch_proof is None
+                or self.draft is None
+                or self.draft.state != "settled"
+                or self.draft.proof is None
+                or self.draft.proof.result != scope.expected.pull_request
+                or self.governed.uncertain
+                and (
+                    self.custody.kind != "session" or self.retirement.fence is not None
+                )
+            ):
+                raise ValueError(
+                    "Governed effects must belong to the provisioned resource."
+                )
         parents = [admission.parent for admission in self.retirement.admissions]
         if self.retirement.fence is not None:
             parents.append(self.retirement.fence.parent)
@@ -186,7 +214,41 @@ def _check_successor(previous: IncarnationRecord, current: IncarnationRecord) ->
         )
         if old != new
     )
+    if previous.governed != current.governed:
+        if (
+            previous.custody != current.custody
+            or changed
+            or previous.retirement != current.retirement
+        ):
+            raise ValueError("A governed effect cannot bundle other resource changes.")
+        if previous.retirement.fence is not None:
+            raise ValueError("The retirement fence excludes new governed changes.")
+        if previous.governed is None:
+            original = previous.incarnation
+            assert current.governed is not None
+            effective = current.governed.effective
+            if (
+                effective.source.commit != original.source_head
+                or effective.target != original.target
+                or effective.target_incarnation != original.target_incarnation
+                or effective.authorization_epoch != 0
+                or not effective.draft
+            ):
+                raise ValueError(
+                    "The initial governed scope must match its settled provisioning."
+                )
+        check_governed_successor(previous.governed, current.governed, current.custody)
+        return
     if previous.retirement != current.retirement:
+        if (
+            previous.governed is not None
+            and previous.governed.uncertain
+            and previous.governed.slot.intent.request.route in ("push", "refresh")
+            and len(current.retirement.admissions) > len(previous.retirement.admissions)
+        ):
+            raise ValueError(
+                "An uncertain parent source write holds new dependent admission."
+            )
         if previous.settled_branch_proof is None:
             raise ValueError("retirement requires its settled parent branch receipt")
         if changed or previous.custody != current.custody:
@@ -196,7 +258,12 @@ def _check_successor(previous: IncarnationRecord, current: IncarnationRecord) ->
         )
         return
     if previous.custody != current.custody:
-        if changed or not previous.custody.can_transfer_to(current.custody):
+        if (
+            changed
+            or previous.governed is not None
+            and previous.governed.uncertain
+            or not previous.custody.can_transfer_to(current.custody)
+        ):
             raise ValueError("invalid resource custody transfer")
         return
     if len(changed) != 1:
@@ -259,6 +326,7 @@ def validate_managed_record(
             or record.branch is not None
             or record.draft is not None
             or record.custody.kind != "provisioning"
+            or record.governed is not None
             or record.retirement.admissions
             or record.retirement.fence is not None
         ):
