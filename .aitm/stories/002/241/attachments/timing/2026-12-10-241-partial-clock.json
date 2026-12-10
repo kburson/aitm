@@ -1,0 +1,98 @@
+{
+  "story": 241,
+  "coverage": "Partial",
+  "known_active_agent_seconds": 2657.571,
+  "actual_agent_hours": 0.73821417,
+  "measured_turns": [
+    {
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25e98-c487-7922-9fd1-8bb6f87fd6f9",
+      "started": "2026-12-10T06:16:39.825Z",
+      "completed": "2026-12-10T06:19:34.621Z",
+      "observed_turn_wall_seconds": 174.796,
+      "cached_input_tokens": 1561472,
+      "new_input_tokens": 170972,
+      "output_tokens": 8090,
+      "billed_cost": null,
+      "component": "ordered broker plan",
+      "excluded_passive_seconds": 0.0,
+      "qualified_seconds": 174.796
+    },
+    {
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25eb6-f17c-72c1-a7c2-29ebe8e82cc4",
+      "started": "2026-12-10T06:49:37.423Z",
+      "completed": "2026-12-10T07:04:46.476Z",
+      "observed_turn_wall_seconds": 909.053,
+      "cached_input_tokens": 13244032,
+      "new_input_tokens": 52082,
+      "output_tokens": 39121,
+      "billed_cost": null,
+      "component": "ordered broker implementation",
+      "excluded_passive_seconds": 0.0,
+      "qualified_seconds": 909.053
+    },
+    {
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "turn": "01a25e8a-c724-7c10-a22f-632968fe2411",
+      "started": "2026-12-10T06:01:23.049Z",
+      "completed": "2026-12-10T06:03:18.833Z",
+      "observed_turn_wall_seconds": 115.784,
+      "cached_input_tokens": 2178688,
+      "new_input_tokens": 30713,
+      "output_tokens": 4907,
+      "billed_cost": null,
+      "component": "hosted authority research",
+      "excluded_passive_seconds": 0.0,
+      "qualified_seconds": 115.784
+    },
+    {
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "turn": "01a25e98-b1b6-7072-997f-1f70abffa294",
+      "started": "2026-12-10T06:16:35.009Z",
+      "completed": "2026-12-10T06:19:00.922Z",
+      "observed_turn_wall_seconds": 145.913,
+      "cached_input_tokens": 1742720,
+      "new_input_tokens": 14138,
+      "output_tokens": 6693,
+      "billed_cost": null,
+      "component": "hosted authority plan",
+      "excluded_passive_seconds": 0.0,
+      "qualified_seconds": 145.913
+    },
+    {
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "turn": "01a25eb7-09ef-7431-9457-634bf7c1f556",
+      "started": "2026-12-10T06:49:43.673Z",
+      "completed": "2026-12-10T07:03:07.889Z",
+      "observed_turn_wall_seconds": 804.216,
+      "cached_input_tokens": 15057024,
+      "new_input_tokens": 242024,
+      "output_tokens": 32609,
+      "billed_cost": null,
+      "component": "hosted authority implementation",
+      "excluded_passive_seconds": 0.0,
+      "qualified_seconds": 804.216
+    },
+    {
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25ebf-6f2e-7290-8c0c-5d58c7a735ea",
+      "started": "2026-12-10T06:58:53.891Z",
+      "completed": "2026-12-10T07:07:21.700Z",
+      "observed_turn_wall_seconds": 507.809,
+      "cached_input_tokens": 11185280,
+      "new_input_tokens": 297674,
+      "output_tokens": 19735,
+      "billed_cost": null,
+      "component": "composed integration witness",
+      "excluded_passive_seconds": 0.0,
+      "qualified_seconds": 507.809
+    }
+  ],
+  "unknown": [
+    "mixed coordinator/implementation turn",
+    "independent reviewer active intervals",
+    "late sign-off",
+    "billed cost"
+  ]
+}
