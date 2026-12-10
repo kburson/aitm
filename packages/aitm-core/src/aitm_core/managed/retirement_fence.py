@@ -6,7 +6,7 @@ from collections.abc import Callable
 from hashlib import sha256
 from typing import TYPE_CHECKING, Literal, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from aitm_core.managed.claims import Custody, EffectProof, ManagedConflict
 from aitm_core.models.config import DeliveryTarget, Name, Oid
@@ -154,9 +154,63 @@ class RetirementFence(OperationFact):
         return self
 
 
+class HostControlProof(OperationFact):
+    fence: RetirementFence
+    evidence: Name
+    routes: tuple[HostRoute, ...]
+    deletion: Literal["expected-oid", "exclusive-writer"]
+    receipt_digest: DIGEST | None = None
+    retention: Literal["continuous", "unknown"] = "unknown"
+
+
+CleanupKind = Literal["close-pr", "delete-source", "remove-worktree"]
+_CLEANUP_ORDER = ("close-pr", "delete-source", "remove-worktree")
+
+
+class CleanupEffect(OperationFact):
+    kind: CleanupKind
+    observe_only: bool = False
+    control: HostControlProof | None = None
+    preconditions: tuple[ReadExpectation, ...] = ()
+    evidence: Name | None = None
+
+    @model_validator(mode="after")
+    def check_delete_fence(self) -> Self:
+        if self.observe_only and self.kind != "close-pr":
+            raise ValueError("Only an already closed PR can settle without a send.")
+        if self.kind == "delete-source":
+            if self.control is None or not self.preconditions:
+                raise ValueError("Source deletion requires its exact C84 admission.")
+        elif self.control is not None or self.preconditions:
+            raise ValueError("Only source deletion carries C84 host control.")
+        return self
+
+
+class CleanupCursor(OperationFact):
+    intent: DIGEST
+    plan: tuple[CleanupKind, ...]
+    effects: tuple[CleanupEffect, ...]
+
+    @model_validator(mode="after")
+    def check_order(self) -> Self:
+        if (
+            "delete-source" not in self.plan
+            or self.plan != tuple(kind for kind in _CLEANUP_ORDER if kind in self.plan)
+            or not self.effects
+            or tuple(effect.kind for effect in self.effects)
+            != self.plan[: len(self.effects)]
+            or any(effect.evidence is None for effect in self.effects[:-1])
+        ):
+            raise ValueError("Cleanup must follow its declared retirement order.")
+        return self
+
+
 class RetirementState(OperationFact):
     admissions: tuple[DependentAdmission, ...] = ()
     fence: RetirementFence | None = None
+    cleanup: CleanupCursor | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def check_operations(self) -> Self:
@@ -164,6 +218,17 @@ class RetirementState(OperationFact):
             self.admissions
         ):
             raise ValueError("dependent operation identity cannot be reused")
+        if self.cleanup is not None and (
+            self.fence is None
+            or any(entry.resolution is None for entry in self.admissions)
+            or any(
+                effect.control is not None and effect.control.fence != self.fence
+                for effect in self.cleanup.effects
+            )
+        ):
+            raise ValueError(
+                "Cleanup requires the retained, resolved retirement fence."
+            )
         return self
 
     def admission(self, operation: str) -> DependentAdmission | None:
@@ -187,15 +252,6 @@ class RetirementState(OperationFact):
         )
 
 
-class HostControlProof(OperationFact):
-    fence: RetirementFence
-    evidence: Name
-    routes: tuple[HostRoute, ...]
-    deletion: Literal["expected-oid", "exclusive-writer"]
-    receipt_digest: DIGEST | None = None
-    retention: Literal["continuous", "unknown"] = "unknown"
-
-
 class RetirementReadiness(OperationFact):
     status: Literal["ready", "held"]
     reason: HoldReason | None = None
@@ -206,6 +262,16 @@ class RetirementReadiness(OperationFact):
 def check_retirement_successor(
     previous: RetirementState, current: RetirementState, custody: Custody
 ) -> None:
+    if previous.cleanup != current.cleanup:
+        if (
+            previous.fence is None
+            or current.fence != previous.fence
+            or previous.fence.custody != custody
+            or current.admissions != previous.admissions
+        ):
+            raise ValueError("Cleanup cannot change the fence, custody or dependents.")
+        _check_cleanup_successor(previous.cleanup, current.cleanup)
+        return
     if previous.fence is None and current.fence is not None:
         if (
             current.admissions == previous.admissions
@@ -245,6 +311,34 @@ def check_retirement_successor(
                 return
     raise ValueError(
         "a retirement record must append an admission or resolve one dependent"
+    )
+
+
+def _check_cleanup_successor(
+    previous: CleanupCursor | None, current: CleanupCursor | None
+) -> None:
+    if current is not None:
+        tail = current.effects[-1]
+        if previous is None and len(current.effects) == 1 and tail.evidence is None:
+            return
+        if previous is not None and (previous.intent, previous.plan) == (
+            current.intent,
+            current.plan,
+        ):
+            old_tail = previous.effects[-1]
+            if (
+                current.effects[:-1] == previous.effects
+                and old_tail.evidence is not None
+                and tail.evidence is None
+            ) or (
+                current.effects[:-1] == previous.effects[:-1]
+                and old_tail.evidence is None
+                and tail.evidence is not None
+                and tail.model_copy(update={"evidence": None}) == old_tail
+            ):
+                return
+    raise ValueError(
+        "Cleanup must publish one new claim or settle its outstanding effect."
     )
 
 
