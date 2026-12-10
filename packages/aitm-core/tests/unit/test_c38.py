@@ -253,14 +253,22 @@ class ReviewStore:
 
     ref = PLANNING
 
-    def __init__(self, directory, files):
+    def __init__(self, directory, files, *, story=16, code_repo=None):
         self.directory = directory
+        self.story = story
+        self.story_path = story_event_path(story)
+        self.code_repo = code_repo
         self.versions = {}
         self.files = {}
         self.conflict = None
         self.checked = []
         self.hosted_checks = []
         self.publish(files)
+
+    def __getattr__(self, name):
+        if self.code_repo is None:
+            raise AttributeError(name)
+        return getattr(self.code_repo, name)
 
     def publish(self, files):
         index = len(self.versions) + 1
@@ -283,10 +291,14 @@ class ReviewStore:
     def _git(self, *args):
         if args == ("rev-parse", "--path-format=absolute", "--git-common-dir"):
             return str(self.directory).encode() + b"\n"
+        if self.code_repo is not None:
+            return self.code_repo._git(*args)
         assert args == ("check-ref-format", DEFAULT)
         return b""
 
     def replay_revisions(self, baseline, candidate):
+        if self.code_repo is not None:
+            return self.code_repo.replay_revisions(baseline, candidate)
         assert (baseline, candidate) == (
             self.code_baseline.commit,
             self.code_source.commit,
@@ -294,6 +306,8 @@ class ReviewStore:
         return [candidate]
 
     def commit_header_parents(self, revision):
+        if self.code_repo is not None:
+            return self.code_repo.commit_header_parents(revision)
         assert revision == self.code_source.commit
         return (self.code_baseline.commit,)
 
@@ -302,10 +316,14 @@ class ReviewStore:
         return b"[#16] Verify prepared inputs\n"
 
     def _oid(self, oid):
+        if self.code_repo is not None:
+            return self.code_repo._oid(oid)
         assert oid in self.versions
         return oid
 
     def _run(self, *args):
+        if self.code_repo is not None:
+            return self.code_repo._run(*args)
         branch = "refs/heads/verification"
         if args == ("symbolic-ref", "-q", branch):
             return SimpleNamespace(returncode=1, stderr=b"")
@@ -318,7 +336,7 @@ class ReviewStore:
         )
 
     def state(self):
-        raw = self.files[self.current.tree][REVIEW_STORY]
+        raw = self.files[self.current.tree][self.story_path]
         return fold(raw.splitlines(keepends=True), core_reducers())
 
     def mutate(self, anchor, operation, expected, *, ports, categories=None):
@@ -399,7 +417,14 @@ def add_facts(raw, owner, digest, operation, *rows):
 
 @pytest.fixture
 def source_boundary(tmp_path, monkeypatch, request):
-    interleave = getattr(request, "param", False)
+    return build_source_boundary(
+        tmp_path, monkeypatch, interleave=getattr(request, "param", False)
+    )
+
+
+def build_source_boundary(tmp_path, monkeypatch, *, interleave=False, composed=None):
+    story = 16 if composed is None else composed.story
+    story_path = story_event_path(story)
     policy = policy_snapshot(PROFILE)
     policy.source = SimpleNamespace(digest="e" * 64)
     policy.config.test = SimpleNamespace(inputs=())
@@ -413,10 +438,23 @@ def source_boundary(tmp_path, monkeypatch, request):
         )
     )
     profile = load_profile(policy)
-    source = SourceSnapshot(commit="1" * 40, tree="2" * 40)
-    baseline = SourceSnapshot(commit="b" * 40, tree="c" * 40)
-    target = DeliveryTarget(repository="fixtures/core", ref=DEFAULT)
-    seed = loads(graduated())
+    source = (
+        SourceSnapshot(commit="1" * 40, tree="2" * 40)
+        if composed is None
+        else composed.source
+    )
+    baseline = (
+        SourceSnapshot(commit="b" * 40, tree="c" * 40)
+        if composed is None
+        else composed.baseline
+    )
+    target = (
+        DeliveryTarget(repository="fixtures/core", ref=DEFAULT)
+        if composed is None
+        else composed.target
+    )
+    files = {} if composed is None else composed.files
+    seed = loads(graduated() if composed is None else files[story_path])
     seed["data"]["initial_state"] = {
         "workflow_id": profile.id,
         "revision": profile.source.digest,
@@ -425,14 +463,21 @@ def source_boundary(tmp_path, monkeypatch, request):
     }
     seed["data"]["delivery_target"] = target.model_dump()
     raw = dumps(seed).encode() + b"\n"
-    repo = ReviewStore(tmp_path, {REVIEW_STORY: raw})
+    repo = ReviewStore(
+        tmp_path,
+        files | {story_path: raw},
+        story=story,
+        code_repo=None if composed is None else composed.repo,
+    )
     repo.profile = profile
     repo.code_baseline, repo.code_source = baseline, source
     for code in (baseline, source):
         repo.versions[code.commit] = Snapshot("review-memory", code.commit, code.tree)
     anchor = installation(repo, repo.tip().revision)
     anchor = replace(
-        anchor, store=anchor.store.model_copy(update={"planning_remote": "fixture"})
+        anchor,
+        store=anchor.store.model_copy(update={"planning_remote": "fixture"}),
+        code_repository=target.repository,
     )
     author = {"namespace": "fixture", "session": "writer", "provider": "codex"}
     reviewer = {"namespace": "fixture", "session": "reviewer", "provider": "grok"}
@@ -440,11 +485,11 @@ def source_boundary(tmp_path, monkeypatch, request):
         identity="fixture-binding",
         generation=1,
         anchor=anchor.store,
-        scope=StoryRef(story=16),
+        scope=StoryRef(story=story),
         purpose="implementation",
         session=author["session"],
         attempt="fixture-attempt",
-        branch="refs/heads/verification",
+        branch="refs/heads/verification" if composed is None else composed.branch,
         source=baseline,
         worktree=str(tmp_path),
         git_directory=str(tmp_path),
@@ -476,12 +521,13 @@ def source_boundary(tmp_path, monkeypatch, request):
             "holder",
             ("core.session.started", started, "start"),
         ),
-        16,
+        story,
+        source=baseline,
     )
     manifest = capture._manifest(anchor, binding, policy, source, (), ())
     candidate = ExecutionCandidate(source=source, capture_manifest=manifest.digest)
     request = ExecutionRequest(
-        story=16,
+        story=story,
         attempt=binding.attempt,
         generation=1,
         binding=binding.identity,
@@ -582,7 +628,7 @@ def source_boundary(tmp_path, monkeypatch, request):
             "finished",
         ),
     )
-    repo.publish({REVIEW_STORY: raw})
+    repo.publish({**repo.files[repo.tip().tree], story_path: raw})
 
     def preflight(installation, **_):
         assert installation is anchor
@@ -621,20 +667,25 @@ def source_boundary(tmp_path, monkeypatch, request):
     monkeypatch.setattr(capture, "_tracked", lambda *_: {})
 
     hosted = HostedCandidate(
-        target.repository, 123, target.ref, baseline.commit, source, source
+        target.repository,
+        123,
+        target.ref,
+        baseline.commit if composed is None else composed.upstream_head,
+        source,
+        source,
     )
     basis = VerificationBasis(
-        16,
+        story,
         binding.attempt,
         1,
         candidate,
         policy.source.digest,
-        "story-tagged",
+        "story-tagged" if composed is None else "composed",
         True,
         hosted,
     )
     local = LocalCandidateProof(
-        16, binding.attempt, 1, candidate, policy.source.digest, "passed"
+        story, binding.attempt, 1, candidate, policy.source.digest, "passed"
     )
     checks = repo.hosted_checks
 
@@ -645,8 +696,8 @@ def source_boundary(tmp_path, monkeypatch, request):
     def current_basis(call):
         assert call.snapshot == repo.tip()
         assert (
-            call.blobs[REVIEW_STORY]
-            == repo.read_blobs(repo.tip().tree, (REVIEW_STORY,))[REVIEW_STORY]
+            call.blobs[story_path]
+            == repo.read_blobs(repo.tip().tree, (story_path,))[story_path]
         )
         return basis
 
@@ -658,7 +709,9 @@ def source_boundary(tmp_path, monkeypatch, request):
         )
 
     ports = ServicePorts(
-        candidate_verification=verification, attempt_preflight=qualified_attempt
+        candidate_verification=verification,
+        attempt_preflight=qualified_attempt,
+        composed_source_observation=None if composed is None else composed.observe,
     )
     folder = tmp_path / "review"
     folder.mkdir()
@@ -688,7 +741,7 @@ def source_boundary(tmp_path, monkeypatch, request):
     )
     envelope = {
         "schema": "aitm.source-review/v1",
-        "story": 16,
+        "story": story,
         "attempt": binding.attempt,
         "generation": 1,
         "implementations": [author],
@@ -746,7 +799,7 @@ def source_boundary(tmp_path, monkeypatch, request):
             ("review", verdict),
             (
                 "--story",
-                "16",
+                str(story),
                 "--evidence",
                 str(evidence if evidence_path is None else evidence_path),
                 "--identity-map",
@@ -779,7 +832,7 @@ def source_boundary(tmp_path, monkeypatch, request):
             ),
         )
         request = TransitionRequest(
-            story=16,
+            story=story,
             operation_id="promote",
             owner=owner,
             at=datetime.now(UTC).isoformat(),
@@ -796,9 +849,19 @@ def source_boundary(tmp_path, monkeypatch, request):
                     ordinary_source=lambda basis: evaluate_source_exit(
                         call, repo, binding, basis.candidate.source
                     ),
+                    composed_source=None
+                    if composed is None
+                    else lambda basis: evaluate_source_exit(
+                        call,
+                        repo,
+                        binding,
+                        basis.candidate.source,
+                        composed=composed.observe(call),
+                        store=repo,
+                    ),
                     managed_capture=lambda row: (
                         read_retained_capture(
-                            repo, row, story=16, policy=policy.source.digest
+                            repo, row, story=story, policy=policy.source.digest
                         )
                         is not None
                     ),
@@ -814,7 +877,7 @@ def source_boundary(tmp_path, monkeypatch, request):
 
     def supersede(outcome):
         snapshot = repo.tip()
-        raw = repo.read_blobs(snapshot.tree, (REVIEW_STORY,))[REVIEW_STORY]
+        raw = repo.read_blobs(snapshot.tree, (story_path,))[story_path]
         prepared, admitted, started, failed = superseding_managed_run(
             repo.state()
             .domains["attempts"]
@@ -833,10 +896,11 @@ def source_boundary(tmp_path, monkeypatch, request):
             "newer-verification",
             *(("core.execution.recorded", row, row.phase) for row in entries),
         )
-        repo.publish({**repo.files[snapshot.tree], REVIEW_STORY: updated})
+        repo.publish({**repo.files[snapshot.tree], story_path: updated})
 
     return SimpleNamespace(
         repo=repo,
+        story=story,
         binding=binding,
         anchor=anchor,
         ports=ports,

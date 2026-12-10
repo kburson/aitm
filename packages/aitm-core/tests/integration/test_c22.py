@@ -48,7 +48,7 @@ def create_draft(installation, title):
     return EntityRef(identity=created.identity, document=created.document)
 
 
-def with_attempt(raw, story):
+def with_attempt(raw, story, *, source=None):
     context = EventContext("fixture-attempt", OWNER, STAMP, "a" * 64)
     opened = (
         context.encode(
@@ -59,7 +59,7 @@ def with_attempt(raw, story):
                 attempt="fixture-attempt",
                 generation=1,
                 plan_generation=1,
-                source=SourceSnapshot(commit="b" * 40, tree="c" * 40),
+                source=source or SourceSnapshot(commit="b" * 40, tree="c" * 40),
                 binding="fixture-binding",
                 allowance_millis=3000,
             ),

@@ -8,7 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 from aitm_core.events import StoryState
-from aitm_core.models.attempts import BindingPurpose, SourceSnapshot
+from aitm_core.models.attempts import BindingPurpose, ExecutionCandidate, SourceSnapshot
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.evidence import ReviewActivated, ReviewRecorded
 from aitm_core.models.lifecycle import LifecycleState
@@ -17,6 +17,7 @@ from aitm_core.models.verification import CaptureManifest
 from aitm_core.reviews import activation as review
 from aitm_core.services import ServicePorts
 from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.verification.guards import VerificationBasis
 
 STORY = 36
 POLICY = "a" * 64
@@ -364,7 +365,9 @@ def test_reconciliation_requires_current_independent_pass_to_stop_time(
     elif mode == "missing-capsule":
         view.capsules.clear()
     basis = Mock(return_value=("basis", CODE))
-    qualify = Mock(return_value=(view.evidence.reviews[RECORD_ID], ("proof",), None))
+    qualify = Mock(
+        return_value=(view.evidence.reviews[RECORD_ID], ("proof",), None, ())
+    )
     monkeypatch.setattr(review, "_basis", basis)
     monkeypatch.setattr(review, "_qualify_retained", qualify)
     monkeypatch.setattr(review, "_in_review", lambda _: True)
@@ -516,6 +519,15 @@ def test_retained_review_rechecks_capture_and_replacement_authority(
             )
         ),
     )
+    basis = VerificationBasis(
+        story=STORY,
+        attempt=view.attempt.started.attempt,
+        generation=view.attempt.generation,
+        candidate=ExecutionCandidate(source=SOURCE, capture_manifest=MANIFEST),
+        policy=POLICY,
+        source_proof="story-tagged",
+        expansion_resolved=True,
+    )
     message = {
         "wrong-policy": "different source or policy",
         "old-generation-mismatch": "unchanged-source recovery",
@@ -527,12 +539,13 @@ def test_retained_review_rechecks_capture_and_replacement_authority(
     }.get(mode)
     if message:
         with pytest.raises(ValueError, match=message):
-            review._qualify_retained(view, RECORD_ID, "basis", CODE)
+            review._qualify_retained(view, RECORD_ID, basis, CODE)
     else:
-        recorded, proofs, admission = review._qualify_retained(
-            view, RECORD_ID, "basis", CODE
+        recorded, proofs, admission, reads = review._qualify_retained(
+            view, RECORD_ID, basis, CODE
         )
         assert admission is None
+        assert reads == ()
         assert recorded == RECORDED
         assert proofs == ("proof", "new-proof")
         retained.assert_called_once_with(view, reviewed_generation, CODE)

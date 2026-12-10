@@ -12,6 +12,7 @@ from aitm_core.models.attempts import (
     RecoveryBinding,
     SourceSnapshot,
 )
+from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.deliverable_validation import DeliverableValidationRef
 from aitm_core.models.events import UTC_TIMESTAMP, EventActor
 from aitm_core.models.lifecycle import (
@@ -59,6 +60,38 @@ class SourceCommitEvidence(EvidenceFact):
     baseline: SourceSnapshot
     candidate: SourceSnapshot
     commits: Annotated[tuple[ObjectId, ...], Field(min_length=1)]
+
+
+class ComposedSourceReceipt(EvidenceFact):
+    """Source eligibility for one accepted managed integration owner."""
+
+    story: Positive
+    attempt: Text
+    generation: Positive
+    binding: Text
+    attempt_source: SourceSnapshot
+    branch: Annotated[str, Field(pattern=r"^refs/heads/[^\s]+$")]
+    incarnation: Text
+    upstream: DeliveryTarget
+    upstream_incarnation: Text | None
+    provisioned_base: ObjectId
+    upstream_source: SourceSnapshot
+    candidate: SourceSnapshot
+    deliveries: Annotated[tuple[Digest, ...], Field(min_length=1)]
+    bootstrap: ObjectId | None
+    refresh: ObjectId | None
+
+    @model_validator(mode="after")
+    def exact_composition(self) -> Self:
+        if (
+            self.upstream.ref == self.branch
+            or self.upstream_source.tree == self.candidate.tree
+            or len(set(self.deliveries)) != len(self.deliveries)
+        ):
+            raise ValueError(
+                "Composition requires a distinct upstream and verified nonempty delta."
+            )
+        return self
 
 
 class CandidateAdmissionEvidence(EvidenceFact):
@@ -129,6 +162,9 @@ class GuardEvaluated(EvidenceFact):
     source_commits: SourceCommitEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    composed_source: ComposedSourceReceipt | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     candidate_admission: CandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -145,6 +181,36 @@ class GuardEvaluated(EvidenceFact):
 
     @model_validator(mode="after")
     def exact_deliverable(self) -> Self:
+        composed = self.composed_source
+        admission = self.candidate_admission
+        if composed is not None and (
+            self.guard != "core.dev.review-candidate-current"
+            or not self.ok
+            or self.source_commits is not None
+            or self.local_candidate_admission is not None
+            or self.local_delivery_phase is not None
+            or self.deliverable is not None
+            or admission is not None
+            and (
+                admission.attempt,
+                admission.generation,
+                admission.repository,
+                admission.target,
+                admission.base,
+                admission.candidate.source,
+            )
+            != (
+                composed.attempt,
+                composed.generation,
+                composed.upstream.repository,
+                composed.upstream.ref,
+                composed.upstream_source.commit,
+                composed.candidate,
+            )
+        ):
+            raise ValueError(
+                "The candidate guard has incompatible composed-source proof."
+            )
         local = self.local_candidate_admission
         if self.local_delivery_phase is not None and (
             self.guard != "core.delivery.verified"
