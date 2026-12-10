@@ -568,6 +568,18 @@ class DeliveryRecorder:
         with self._connect(write=False) as db:
             return self._checkpoint(db, scope)
 
+    def child_checkpoints(self, scope: DeliveryScope) -> list[dict]:
+        """Read terminal child checkpoints from the producer, not from an export."""
+        with self._connect(write=False) as db:
+            self._checkpoint(db, scope)
+            rows = self._records(db, scope)
+            if _fold(rows, scope).phase != "done":
+                raise CaptureFault("missing terminal child roster")
+            return [
+                self._checkpoint(db, _scope(mark["scope"]))
+                for mark in rows[-1]["facts"]["children"]
+            ]
+
     def bundle(self, scope: DeliveryScope) -> bytes:
         with self._connect(write=False) as db:
             return _canonical(

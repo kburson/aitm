@@ -35,7 +35,12 @@ def publish_delivery(
     bundle = recorder.bundle(scope)
     verify_bundle(bundle, checkpoint, child_checkpoints)
     path = _artifact_path(scope)
-    children = [_scope(mark["scope"]) for mark in child_checkpoints]
+    children = {}
+    for mark in child_checkpoints:
+        child = _scope(mark["scope"])
+        child_bundle = recorder.bundle(child)
+        verify_bundle(child_bundle, mark, recorder.child_checkpoints(child))
+        children[_artifact_path(child)] = child_bundle
     git = GitReceiptPublisher(repository)
     fetch_ref = f"refs/aitm/pinned-report-publication/{uuid4().hex}"
     try:
@@ -47,12 +52,12 @@ def publish_delivery(
                     continue
                 tree = _PlanningTree(repository, tip, git=git)
                 _validate_tree(tree, scope.story, path)
-                for child in children:
-                    child_entry = tree.entry(_artifact_path(child))
+                for child_path, child_bundle in children.items():
+                    child_entry = tree.entry(child_path)
                     if (
                         child_entry is None
                         or child_entry[0] != b"100644"
-                        or tree.blob(child_entry[1]) != recorder.bundle(child)
+                        or tree.blob(child_entry[1]) != child_bundle
                     ):
                         raise PublicationHold(
                             "epic child artifact is missing or differs at planning tip"
