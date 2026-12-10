@@ -104,3 +104,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **40** · **P1/S** · **3.5 agent-hours**. Design accepted for this manual workflow through issue #491 with scope entry **C69**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Approved EP22 performance amendment
+
+Exact source admission consumes all four sibling deliveries #1146, #68, #69 and #70. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)

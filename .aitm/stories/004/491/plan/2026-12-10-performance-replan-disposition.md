@@ -7,3 +7,7 @@ The 135 ms criterion is the prototype checkpoint on the provisional one-story C4
 The second review covers amendment SHA-256 `7247da7cb8c4a2302df2e49f54ba925fea481b9ecb5bf6c93fee63c7044906da`. There is no active new story, changed estimate, dependency edge, Develop admission or release operation yet.
 
 The [read-path pickup draft](2026-12-10-read-path-pickup-draft.md) identifies the exact candidate paths and regression witnesses for the feasibility review. The five additional shared-file predecessors (#55, #240, #691, #831 and #1104) were read back closed and Done with merged PRs #1077, #1134, #716, #846 and #1116 respectively, each ancestral to the pinned trunk. All proposed product paths exist on that trunk.
+
+## Owner decision and active scope
+
+On December 10, 2026, Kendrick approved the eight-worker laptop fixture for the 10-second budget and explicitly required the full guarded unit suite on every host. This resolves the fixture decision. The numerical budgets and exact release qualification are retained. The sixth leaf is [#1146](https://github.com/kburson/aitm/issues/1146), scope key `EP22/C52-read-path`, rank 5. The 20.5-hour forecast is active and preserves the historical Refine estimates. The 135 ms condition is a feasibility checkpoint on the provisional fixture, separate from release-corpus acceptance.

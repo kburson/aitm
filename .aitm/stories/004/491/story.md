@@ -3,10 +3,10 @@ schema: "aitm.story/v0"
 id: 491
 title: "[Epic] Core — Core packaging and release qualification"
 kind: "epic"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/491"
 parent: 1
-children: [68, 69, 70, 71, 72]
+children: [68, 69, 70, 71, 72, 1146]
 blocking: []
 blocked-by: [8, 23, 56, 58, 62, 66, 81, 505]
 created: "2026-11-27T04:48:57Z"
@@ -52,3 +52,7 @@ Estimate: **15.5 implementation agent-hours**, including verification and review
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **220** · **P1/Feature** · **15.5 agent-hours**. Design accepted for this manual workflow through issue #1 with scope entry **EP22**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Approved EP22 performance amendment
+
+#1146 is the bounded installed read-path predecessor for #68 and a fourth source sibling for #71. The approved forecast is 20.5 agent-hours. [Recorded decision and scope](plan/2026-12-10-performance-replan-disposition.md)

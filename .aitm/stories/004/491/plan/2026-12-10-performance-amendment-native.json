@@ -1,0 +1,90 @@
+{
+  "epic": 491,
+  "child": 1146,
+  "children": [
+    68,
+    69,
+    70,
+    71,
+    72,
+    1146
+  ],
+  "child_predecessors": [
+    23,
+    55,
+    56,
+    59,
+    60,
+    61,
+    62,
+    65,
+    66,
+    67,
+    240,
+    691,
+    831,
+    1104
+  ],
+  "c52_predecessors": [
+    23,
+    56,
+    59,
+    60,
+    61,
+    62,
+    65,
+    66,
+    67,
+    1146
+  ],
+  "project": {
+    "491": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhMSxbM",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Planning"
+      },
+      "rank": {
+        "number": 220.0
+      },
+      "estimate": {
+        "number": 15.5
+      },
+      "priority": {
+        "name": "P1"
+      },
+      "size": {
+        "name": "XL"
+      }
+    },
+    "1146": {
+      "id": "PVTI_lAHOABCEY84Bq1hZzhQO3Uk",
+      "project": {
+        "number": 24
+      },
+      "status": {
+        "name": "Planning"
+      },
+      "rank": {
+        "number": 5.0
+      },
+      "estimate": {
+        "number": 4.0
+      },
+      "priority": {
+        "name": "P1"
+      },
+      "size": {
+        "name": "S"
+      }
+    }
+  },
+  "forecast_agent_hours": 20.5,
+  "native_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": []
+  }
+}

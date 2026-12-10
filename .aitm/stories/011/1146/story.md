@@ -1,0 +1,30 @@
+---
+schema: "aitm.story/v0"
+id: 1146
+title: "[Core] Reduce installed Core read latency"
+kind: "story"
+state: "plan"
+issue: "https://github.com/kburson/aitm/issues/1146"
+parent: 491
+children: []
+blocking: [68]
+blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
+created: "2026-12-10T13:40:26Z"
+updated: "2026-12-10T13:41:13Z"
+last-branch: "planning"
+estimate: {"agent-hours": 4, "size": "S"}
+priority: "P1"
+origin: ".aitm/stories/004/491/plan/2026-12-10-performance-replan-draft.md"
+files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+expansions: []
+trips: []
+design-acceptance: {"mode": "owner-directed-manual-inheritance", "parent": 491, "design_sources": [2], "scope_entry": "EP22/C52-read-path", "evidence": ".aitm/stories/004/491/plan/2026-12-10-performance-replan-draft.md"}
+---
+
+# [Core] Reduce installed Core read latency
+
+Parent #491. Blocks #68. Rank 5, P1/S, four implementation agent-hours.
+
+Reduce installed read latency while preserving the pinned tree, committed policy, full guard explanation, and failure semantics. The first 0.5 agent-hour checkpoint measures real installed invocations on the provisional one-story C49 fixture. Five consecutive complete results per route must take at most 135 ms. The final release-corpus gate remains #68's 150 ms.
+
+[Approved amendment](../../004/491/plan/2026-12-10-performance-replan-draft.md) · [Pickup draft](../../004/491/plan/2026-12-10-read-path-pickup-draft.md)

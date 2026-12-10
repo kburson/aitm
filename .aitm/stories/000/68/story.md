@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/68"
 parent: 491
 children: []
 blocking: [69]
-blocked-by: [23, 56, 59, 60, 61, 62, 65, 66, 67]
+blocked-by: [23, 56, 59, 60, 61, 62, 65, 66, 67, 1146]
 created: "2026-11-09T08:04:18Z"
 updated: "2026-11-27T06:32:11.294Z"
 last-branch: "planning"
@@ -102,3 +102,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #491 with scope entry **C52**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Approved EP22 performance amendment
+
+#1146 must deliver before pickup. The approved 3.5-hour forecast adds the pinned test-only runner and the eight-worker reference-laptop timing gate. The full guarded suite remains required on every host. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)

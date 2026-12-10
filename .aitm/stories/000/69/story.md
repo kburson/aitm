@@ -104,3 +104,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #491 with scope entry **C59**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Approved EP22 performance amendment
+
+The approved 3.5-hour forecast carries #68’s pinned test-only runner into the isolated wheel harness. Both candidate and released-wheel runs use the same full guarded manifest on every host. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)

@@ -106,3 +106,7 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **50** · **P1/S** · **2.5 agent-hours**. Design accepted for this manual workflow through issue #491 with scope entry **C60**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Approved EP22 performance amendment
+
+Qualification uses the same full guarded suite manifest on every host. The 10-second gate is measured on the owner-approved eight-worker laptop fixture. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)
