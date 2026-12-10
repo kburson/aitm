@@ -1,6 +1,6 @@
 {
   "epic": 488,
-  "captured_at": "2026-12-10T02:41:02.739770+00:00",
+  "captured_at": "2026-12-10T02:55:03.732208+00:00",
   "definition": "Sum unique completed Codex task durations, Grok turn start-to-end intervals and dedicated coordinator work windows per story. Both include agent waits for tool responses; the waits are already inside each interval. Excludes between-turn time, standalone hosted CI elapsed time, and unallocated coordinator time. Parallel agents contribute their own active time.",
   "coverage": "Partial during delivery. A running turn is added after completion when the source logs its elapsed duration. Tool-wait breakout unions paired tool-call intervals and available Grok tool durations; unpaired waits remain in the active-turn remainder to avoid losing or double-counting time.",
   "children": {
@@ -257,7 +257,7 @@
       ]
     },
     "61": {
-      "active_wall_ms": 2946244,
+      "active_wall_ms": 3108720,
       "intervals": [
         {
           "agent": "Codex implementer",
@@ -336,6 +336,18 @@
           "active_wall_ms_including_tool_waits": 263984,
           "attributed_tool_response_wait_ms": 552,
           "remaining_active_turn_ms": 263432
+        },
+        {
+          "agent": "Grok independent review",
+          "review_receipt": "sar-1127-2-review.json",
+          "session": "01a25ddc-e223-7da0-a6cd-e68cd2954a80",
+          "turn": 0,
+          "started_at": "2026-12-10T02:51:27.022000+00:00",
+          "completed_at": "2026-12-10T02:54:09.498000+00:00",
+          "outcome": "completed",
+          "active_wall_ms_including_tool_waits": 162476,
+          "attributed_tool_response_wait_ms": 15409,
+          "remaining_active_turn_ms": 147067
         }
       ],
       "measured_token_usage": [
@@ -348,9 +360,9 @@
         },
         {
           "agent": "Grok independent review",
-          "cached_input": 1436800,
-          "new_input": 284107,
-          "output": 31893,
+          "cached_input": 2190080,
+          "new_input": 393480,
+          "output": 42198,
           "billed_cost": null
         }
       ]
