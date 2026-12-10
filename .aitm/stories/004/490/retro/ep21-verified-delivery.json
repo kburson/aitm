@@ -1,0 +1,249 @@
+{
+  "issue": 490,
+  "signed_at": "2026-12-10T12:56:16Z",
+  "landing": {
+    "baseRefName": "trunk",
+    "headRefOid": "33e707870d3f416d3346166ea70860704cafaca6",
+    "mergeCommit": {
+      "oid": "e7fd060643959d3f86a1784ee579731e20e9ddfd"
+    },
+    "mergedAt": "2026-12-10T12:52:22Z",
+    "state": "MERGED",
+    "url": "https://github.com/kburson/aitm/pull/1133",
+    "verified_tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+    "verified_ordered_parents": [
+      "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+      "33e707870d3f416d3346166ea70860704cafaca6"
+    ]
+  },
+  "children": [
+    {
+      "number": 240,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-10T08:53:04Z",
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            },
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 1134,
+                    "url": "https://github.com/kburson/aitm/pull/1134"
+                  }
+                ]
+              }
+            },
+            "actual": {
+              "number": 0.39342333
+            },
+            "coverage": {
+              "text": "Partial"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "number": 242,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-10T09:24:44Z",
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            },
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 1135,
+                    "url": "https://github.com/kburson/aitm/pull/1135"
+                  }
+                ]
+              }
+            },
+            "actual": {
+              "number": 0.23355722
+            },
+            "coverage": {
+              "text": "Partial"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "number": 1136,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-10T10:15:04Z",
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            },
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 1137,
+                    "url": "https://github.com/kburson/aitm/pull/1137"
+                  }
+                ]
+              }
+            },
+            "actual": {
+              "number": 0.38692944
+            },
+            "coverage": {
+              "text": "Partial"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "number": 513,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-10T11:31:02Z",
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            },
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 1138,
+                    "url": "https://github.com/kburson/aitm/pull/1138"
+                  }
+                ]
+              }
+            },
+            "actual": {
+              "number": 0.83657
+            },
+            "coverage": {
+              "text": "Partial"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "number": 514,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-10T12:56:05Z",
+      "projectItems": {
+        "nodes": [
+          {
+            "project": {
+              "number": 24
+            },
+            "status": {
+              "name": "Done"
+            },
+            "linked": {
+              "pullRequests": {
+                "nodes": [
+                  {
+                    "number": 1139,
+                    "url": "https://github.com/kburson/aitm/pull/1139"
+                  }
+                ]
+              }
+            },
+            "actual": {
+              "number": 0.54195889
+            },
+            "coverage": {
+              "text": "Partial"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "postmerge_ci": {
+    "id": 48550129827,
+    "run_attempt": 1,
+    "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827",
+    "event": "push",
+    "head_branch": "trunk",
+    "head_sha": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 149164592323,
+        "name": "python",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827/job/149164592323"
+      },
+      {
+        "id": 149164592712,
+        "name": "quality",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827/job/149164592712"
+      },
+      {
+        "id": 149164593036,
+        "name": "file-checks",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827/job/149164593036"
+      },
+      {
+        "id": 149164594830,
+        "name": "python-base",
+        "conclusion": "skipped",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827/job/149164594830"
+      },
+      {
+        "id": 149166528880,
+        "name": "collect-evidence",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827/job/149166528880"
+      },
+      {
+        "id": 149166640196,
+        "name": "aitm-ci",
+        "conclusion": "skipped",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48550129827/job/149166640196"
+      }
+    ]
+  },
+  "core_qualified_nodes": 304,
+  "reviewed_tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "source_review_session": "01a25ffe-a3e0-76e3-9abc-c9d1dc0da0b7",
+  "verified_coverage_job": "https://github.com/kburson/aitm/actions/runs/48546974753/job/149154967756"
+}

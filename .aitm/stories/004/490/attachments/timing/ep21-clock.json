@@ -1,0 +1,33 @@
+{
+  "issue": 490,
+  "coverage": "Partial",
+  "measured_seconds": 8612.78,
+  "actual_agent_hours": 2.39243889,
+  "children": [
+    {
+      "issue": 240,
+      "linked_pr": 1134,
+      "measured_seconds": 1416.324
+    },
+    {
+      "issue": 242,
+      "linked_pr": 1135,
+      "measured_seconds": 840.806
+    },
+    {
+      "issue": 1136,
+      "linked_pr": 1137,
+      "measured_seconds": 1392.946
+    },
+    {
+      "issue": 513,
+      "linked_pr": 1138,
+      "measured_seconds": 3011.652
+    },
+    {
+      "issue": 514,
+      "linked_pr": 1139,
+      "measured_seconds": 1951.052
+    }
+  ]
+}
