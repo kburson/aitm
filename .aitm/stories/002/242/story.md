@@ -15,7 +15,7 @@ last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md#c89"
-files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/reviews/2026-12-10-jit-initial-findings.md","plan/pr-1135-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1135-initial-verifier.json","plan/pr-1135-initial-core.json"],"attachments":[]}
+files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/reviews/2026-12-10-jit-initial-findings.md","plan/pr-1135-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1135-initial-verifier.json","plan/pr-1135-initial-core.json","plan/reviews/pr-1135-initial-source-acceptance.md","plan/reviews/pr-1135-initial-source-acceptance.json"],"attachments":[]}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C89", "parent": 490}
