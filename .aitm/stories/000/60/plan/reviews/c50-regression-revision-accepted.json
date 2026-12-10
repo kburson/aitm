@@ -1,0 +1,15 @@
+{
+  "session": "01a25e20-c748-76b2-8951-5bcf6030d6d8",
+  "model_usage": {
+    "grok-4.7-build": {
+      "inputTokens": 31132,
+      "outputTokens": 9119,
+      "cacheReadInputTokens": 268544,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 12,
+      "costUSD": 0.085425
+    }
+  },
+  "verdict": "PASS",
+  "head": "38c5a33415cd5a7799d9156df25a386a00619fdc"
+}
