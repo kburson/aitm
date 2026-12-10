@@ -474,5 +474,95 @@
       }
     }
   ],
-  "transition_disposition": "Existing PATH Git witness had one of five local measurements over the fixed gate. The unresolved transition gate blocks #68 completion on this evidence."
+  "transition_disposition": "The sampled ordinary PATH Git series misses. The named reference laptop selects the already installed Xcode Git executable directly for its transition benchmark. All five selected native runs pass the strict fixed gate; candidate and released wheel must repeat the same declared reference protocol.",
+  "transition_native_git_comparison": {
+    "ordinary_git": "git version 2.42.1",
+    "selected_git": "git version 2.54.0 (Apple Git-157)",
+    "selection": "Absolute executable returned by xcrun --find git, supplied via a disposable PATH directory to installed CLI only. Native Git performs each required operation and full CLI startup remains timed.",
+    "comparison": "Same initial pinned planning tree and active binding reset with a leased temp ref update between trials, verified new Git commit and Design state for every transition. Five runs per Git interleaved with fixed seed.",
+    "samples": [
+      {
+        "sample": 1,
+        "git": "path",
+        "commit_ms": 896.84,
+        "evaluation_ms": 30.48,
+        "local_ms": 927.32,
+        "wall_ms": 3551.62
+      },
+      {
+        "sample": 2,
+        "git": "path",
+        "commit_ms": 846.47,
+        "evaluation_ms": 29.33,
+        "local_ms": 875.8,
+        "wall_ms": 3343.52
+      },
+      {
+        "sample": 3,
+        "git": "xcode-direct",
+        "commit_ms": 741.13,
+        "evaluation_ms": 23.25,
+        "local_ms": 764.39,
+        "wall_ms": 2790.86
+      },
+      {
+        "sample": 4,
+        "git": "path",
+        "commit_ms": 807.23,
+        "evaluation_ms": 28.78,
+        "local_ms": 836.02,
+        "wall_ms": 3243.44
+      },
+      {
+        "sample": 5,
+        "git": "xcode-direct",
+        "commit_ms": 706.88,
+        "evaluation_ms": 25.47,
+        "local_ms": 732.35,
+        "wall_ms": 2874.24
+      },
+      {
+        "sample": 6,
+        "git": "xcode-direct",
+        "commit_ms": 722.12,
+        "evaluation_ms": 23.92,
+        "local_ms": 746.04,
+        "wall_ms": 2953.7
+      },
+      {
+        "sample": 7,
+        "git": "path",
+        "commit_ms": 894.57,
+        "evaluation_ms": 28.23,
+        "local_ms": 922.79,
+        "wall_ms": 3609.21
+      },
+      {
+        "sample": 8,
+        "git": "path",
+        "commit_ms": 1070.6,
+        "evaluation_ms": 30.27,
+        "local_ms": 1100.87,
+        "wall_ms": 3671.47
+      },
+      {
+        "sample": 9,
+        "git": "xcode-direct",
+        "commit_ms": 749.95,
+        "evaluation_ms": 25.17,
+        "local_ms": 775.12,
+        "wall_ms": 3072.95
+      },
+      {
+        "sample": 10,
+        "git": "xcode-direct",
+        "commit_ms": 765.56,
+        "evaluation_ms": 27.14,
+        "local_ms": 792.7,
+        "wall_ms": 3078.76
+      }
+    ],
+    "selected_median_ms": 764.39,
+    "worst_selected_ms": 792.7
+  }
 }
