@@ -1,0 +1,33 @@
+{
+  "reviewer": "Grok 4.7",
+  "requested_model": "grok-4.7",
+  "reported_models": [
+    "grok-4.7-build"
+  ],
+  "route": "direct-read-only-grok-cli",
+  "verdict": "PASS",
+  "planning_commit": "8e27cf8a853d243cc500175c11799a72b4a5c2d9",
+  "inputs": {
+    ".aitm/stories/011/1141/plan/2026-12-10-event-measurement-spikes.md": "d345d799c0081f35f2414f15e310ad603249b4e66022456d672c280e80809616",
+    ".aitm/stories/011/1143/plan/2026-12-10-spike.md": "984287383caf6fb469ee937af51a404c1bf2edceac9fe75438bdd0483893a942",
+    ".aitm/stories/011/1144/plan/2026-12-10-spike.md": "f3a36642ab9e54d7e88451d5180c4e1448f09c3e0878152c46041d4d458b5d37",
+    ".aitm/stories/011/1145/plan/2026-12-10-spike.md": "bcb6179ed63bd9ff6abbbe81d6a3342498a0444864e8040bc4d1b03e96ec0d92",
+    ".aitm/stories/011/1147/plan/2026-12-10-spike.md": "a2202930637a4467182a3a48af2e89e0c42d7f317ec4015cf274ec09b37b1d03",
+    ".aitm/stories/011/1148/plan/2026-12-10-spike.md": "6c38eecd0fed4c8da07b0be38182f456a69cbfdc632a01fc572ef00448d53850",
+    ".aitm/stories/011/1141/design/actual-delivery-time-design.md": "fd86e604c3c19ab91326e4a4001de269eddd5f1c75c1a6b9573431f9e324a24f"
+  },
+  "prompt_sha256": "0d026285d44cf12a97fc977144b77dc74f0872bd7e1284e487b80e5849ca772f",
+  "response_sha256": "a6d2ba6ff8559e9c63664784624061667ab410b25b485c3c0b9a70b17c41d117",
+  "recorded_at": "2026-12-10T13:51:37Z",
+  "turns": 1,
+  "usage": {
+    "input_tokens": 23189,
+    "cache_read_input_tokens": 1664,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 5876,
+    "reasoning_tokens": 5179,
+    "total_tokens": 30729
+  },
+  "provider_reported_cost_usd": 0.02803844,
+  "verified_billed_cost_usd": null
+}
