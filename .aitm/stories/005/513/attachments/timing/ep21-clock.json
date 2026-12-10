@@ -1,0 +1,60 @@
+{
+  "issue": 513,
+  "source": "0974ac61d096a96dcbea98c3249a985a4aacc6f7",
+  "coverage": "Partial",
+  "intervals": [
+    {
+      "scope": "Codex C100 strategy and mounted fixture preparation",
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "native_turns": [
+        [
+          "01a25f51-525a-78e1-9882-1fbb46ee0161",
+          "2026-12-10T09:38:14.756Z",
+          "2026-12-10T09:41:58.854Z"
+        ],
+        [
+          "01a25f73-6282-7432-bfd7-6f15ba4f9e6b",
+          "2026-12-10T10:15:27.128Z",
+          "2026-12-10T10:16:06.980Z"
+        ]
+      ],
+      "seconds": 263.95,
+      "cached_input_tokens": 1746816,
+      "new_input_tokens": 148460,
+      "output_tokens": 8765,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C100 installed workflow implementation and verification",
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25f78-a286-7680-b35d-81983a21c3c6",
+      "started": "2026-12-10T10:21:11.196Z",
+      "cutoff": "2026-12-10T11:13:04Z",
+      "token_cutoff": "2026-12-10T11:13:04.176Z",
+      "elapsed_seconds": 3112.804,
+      "passive_seconds": 620.822,
+      "seconds": 2491.982,
+      "excluded_idle_seconds": 480.116,
+      "excluded_monitoring_seconds": 140.706,
+      "cached_input_tokens": 47375744,
+      "new_input_tokens": 210756,
+      "output_tokens": 63489,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C100 durable host fixture",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25f79-6948-71c2-82e8-ef91bf56c21e",
+      "started": "2026-12-10T10:22:02.070Z",
+      "cutoff": "2026-12-10T10:26:17.790Z",
+      "seconds": 255.72,
+      "cached_input_tokens": 1751808,
+      "new_input_tokens": 56913,
+      "output_tokens": 10942,
+      "billed_cost": null
+    }
+  ],
+  "measured_seconds": 3011.652,
+  "actual_agent_hours": 0.83657,
+  "basis": "Measured activity covers attributable fixture strategy, implementation and candidate checks. Concurrent agents each contribute active time once. Explicit passive waits, independent review duration, hosted CI and unallocated coordination are excluded."
+}

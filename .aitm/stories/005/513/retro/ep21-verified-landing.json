@@ -1,0 +1,15 @@
+{
+  "baseRefName": "codex/490-integration",
+  "headRefOid": "0974ac61d096a96dcbea98c3249a985a4aacc6f7",
+  "mergeCommit": {
+    "oid": "7ff10939b2574a99b857e339d0ce70a608f6bbce"
+  },
+  "mergedAt": "2026-12-10T11:30:51Z",
+  "state": "MERGED",
+  "url": "https://github.com/kburson/aitm/pull/1138",
+  "verified_tree": "81e59f8d7bf0be605e849ef9f43d23869b028b33",
+  "verified_ordered_parents": [
+    "9ec9ba3f97f928785101659cb8e9367b54954fe4",
+    "0974ac61d096a96dcbea98c3249a985a4aacc6f7"
+  ]
+}
