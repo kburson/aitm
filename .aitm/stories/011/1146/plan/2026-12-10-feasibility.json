@@ -1,0 +1,125 @@
+{
+  "issue": 1146,
+  "source": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "fixture": "C49 LocalWalk with C11 committed policy, one local-only story, warmed exact index",
+  "interpreter": "CPython 3.13.9 arm64",
+  "os": "macOS 26.6.2",
+  "host": "Apple M1 Max",
+  "installation": "locked non-editable Core distribution installed from an archive of exact integration head",
+  "wall_clock": "fresh installed CLI subprocess, five consecutive runs with no excluded samples",
+  "git": "native process for every live ref observation and each distinct immutable request; successful exact immutable results reused within a single invocation in memo lane",
+  "comparison": "exit status and full JSON payload excluding operation UUID match the unmodified installed command for every measured invocation",
+  "threshold_ms": 135,
+  "verdict": "FAIL",
+  "rows": [
+    {
+      "route": "show",
+      "mode": "control",
+      "milliseconds": [
+        465.7,
+        484.1,
+        458.8,
+        443.9,
+        447.4
+      ],
+      "median_ms": 458.8
+    },
+    {
+      "route": "show",
+      "mode": "real",
+      "milliseconds": [
+        414.3,
+        455.0,
+        414.9,
+        406.8,
+        403.4
+      ],
+      "median_ms": 414.3
+    },
+    {
+      "route": "show",
+      "mode": "memo",
+      "milliseconds": [
+        397.6,
+        403.8,
+        368.7,
+        376.2,
+        426.5
+      ],
+      "median_ms": 397.6
+    },
+    {
+      "route": "list",
+      "mode": "control",
+      "milliseconds": [
+        455.3,
+        439.7,
+        447.4,
+        472.1,
+        446.3
+      ],
+      "median_ms": 447.4
+    },
+    {
+      "route": "list",
+      "mode": "real",
+      "milliseconds": [
+        423.1,
+        406.7,
+        406.3,
+        434.8,
+        434.7
+      ],
+      "median_ms": 423.1
+    },
+    {
+      "route": "list",
+      "mode": "memo",
+      "milliseconds": [
+        366.0,
+        374.2,
+        429.8,
+        541.6,
+        423.0
+      ],
+      "median_ms": 423.0
+    },
+    {
+      "route": "explain",
+      "mode": "control",
+      "milliseconds": [
+        870.8,
+        754.5,
+        797.7,
+        735.0,
+        741.7
+      ],
+      "median_ms": 754.5
+    },
+    {
+      "route": "explain",
+      "mode": "real",
+      "milliseconds": [
+        701.1,
+        704.1,
+        674.2,
+        657.8,
+        727.0
+      ],
+      "median_ms": 701.1
+    },
+    {
+      "route": "explain",
+      "mode": "memo",
+      "milliseconds": [
+        554.0,
+        570.0,
+        556.0,
+        813.8,
+        782.7
+      ],
+      "median_ms": 570.0
+    }
+  ]
+}
