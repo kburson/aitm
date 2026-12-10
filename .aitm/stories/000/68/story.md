@@ -115,3 +115,5 @@ The owner-approved per-command measured read gate supersedes the historical `<15
 ## Current exact source review
 
 The current candidate passed laptop qualification, focused native integration tests, generic hosted CI and Core CI. Independent source review is required before supplying the exact reviewed tree to the trusted verifier for the adapter policy change. [Exact hosted and local test evidence](plan/pr-1154-hosted-exact-5f70622d.json)
+
+[Signed delivery and agent costs](retro/delivery-signoff.md)

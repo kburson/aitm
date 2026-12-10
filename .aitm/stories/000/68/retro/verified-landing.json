@@ -1,0 +1,27 @@
+{
+  "observed_at": "2026-12-10T23:54:52Z",
+  "pr": {
+    "baseRefName": "codex/491-integration",
+    "headRefOid": "5f70622d7e60419c0aa88d0fcc47a54d0187f619",
+    "mergeCommit": {
+      "oid": "129e8c05a4d0e17ddd43b50e3658f85e8c141652"
+    },
+    "mergedAt": "2026-12-10T23:54:25Z",
+    "state": "MERGED",
+    "url": "https://github.com/kburson/aitm/pull/1154"
+  },
+  "remote_tip": "129e8c05a4d0e17ddd43b50e3658f85e8c141652",
+  "parents": [
+    "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+    "5f70622d7e60419c0aa88d0fcc47a54d0187f619"
+  ],
+  "delivered_tree": "5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4",
+  "method": "GitHub merge commit",
+  "native_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": []
+  },
+  "release_follow_on": "#69 and #72",
+  "deferred_selector_registration": "None. The diff does not alter any deferred native selector."
+}
