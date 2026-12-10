@@ -1,0 +1,125 @@
+{
+  "trunk": "a3ac6c8a9e201c5f19146722065cc395f891429f",
+  "ancestry_verified": true,
+  "required_upstream": {
+    "15": {
+      "baseRefName": "codex/core-473-integration",
+      "mergeCommit": {
+        "oid": "e8259e9501387731f4f081ef345c06fdfb26e1c1"
+      },
+      "number": 554,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/554"
+    },
+    "48": {
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "510d3e5655fd41c9247fb21a25de3da9bb78036a"
+      },
+      "number": 605,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/605"
+    },
+    "81": {
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8"
+      },
+      "number": 1062,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1062"
+    },
+    "497": {
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "44ca79c17f80a657d6278cfd82cb988e8a19820a"
+      },
+      "number": 536,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/536"
+    },
+    "505": {
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7"
+      },
+      "number": 600,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/600"
+    },
+    "508": {
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "b28309b944b68593af18376e34e746268d94a8fc"
+      },
+      "number": 1070,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1070"
+    }
+  },
+  "external_leaf_dependencies": {
+    "80": {
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "9ee815b385fd3ba94afc77576694f74016317f8e"
+      },
+      "number": 630,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/630"
+    },
+    "237": {
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "5299c092c8f3557393733ebcd87cc6fb1346abaa"
+      },
+      "number": 1069,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1069"
+    },
+    "45": {
+      "baseRefName": "codex/core-482-integration",
+      "mergeCommit": {
+        "oid": "97babf5827e9d3c4395e286755c96531ea3f68c5"
+      },
+      "number": 607,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/607"
+    },
+    "77": {
+      "baseRefName": "codex/core-482-integration",
+      "mergeCommit": {
+        "oid": "298467edb41cba639faa6f9283c5351fd0b4c4a9"
+      },
+      "number": 606,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/606"
+    },
+    "233": {
+      "baseRefName": "codex/core-473-integration",
+      "mergeCommit": {
+        "oid": "7fe2cc7e4b4820f5be6be4c54d619cd7cb22eab5"
+      },
+      "number": 551,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/551"
+    },
+    "236": {
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "e3226a0f16175dcde10d9551585714eb14a333e2"
+      },
+      "number": 1068,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1068"
+    },
+    "507": {
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "2f947994fb551dc51e56af78c1642909a9c21411"
+      },
+      "number": 629,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/629"
+    }
+  }
+}
