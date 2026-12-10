@@ -109,6 +109,18 @@ def activity_in_attempt(state: AttemptRecord, obs: ActivityObservation) -> bool:
     identity = (obs.generation, obs.binding)
     if identity not in state.activity_generations:
         return False
+    adopted = state.reconciliation
+    if adopted is not None and (boundary := adopted.adoption) is not None:
+        if (
+            identity == (boundary.generation, adopted.binding)
+            and obs.observed_at < boundary.observed_at
+        ):
+            return False
+        if identity == (state.started.generation, state.started.binding) and (
+            obs.recorded_at > boundary.observed_at
+            or (obs.ended_at or obs.observed_at) > boundary.observed_at
+        ):
+            return False
     for change in state.implementation_rebounds:
         if (
             identity == (change.generation, change.binding)
@@ -118,6 +130,17 @@ def activity_in_attempt(state: AttemptRecord, obs: ActivityObservation) -> bool:
         if identity == (change.prior_generation, change.prior_binding) and (
             obs.recorded_at > change.observed_at
             or (obs.ended_at or obs.observed_at) > change.observed_at
+        ):
+            return False
+    for generation in state.evidence_generations:
+        if (
+            identity == (generation.generation, generation.binding)
+            and obs.observed_at < generation.bound_at
+        ):
+            return False
+        if identity == (generation.prior_generation, generation.prior_binding) and (
+            obs.recorded_at > generation.ended_at
+            or (obs.ended_at or obs.observed_at) > generation.ended_at
         ):
             return False
     return True

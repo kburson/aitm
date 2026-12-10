@@ -1,18 +1,28 @@
 """Read one transition from the pinned workflow without dispatching any operation."""
 
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from shlex import join
 
 from aitm_core.cli.read import ExplainEvidence, ExplainGuard
-from aitm_core.config import PolicyUnavailable
-from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import GuardDecision, core_guard
+from aitm_core.config import PolicyUnavailable, _committed_file
+from aitm_core.deliverables import evaluate_registration_guard
+from aitm_core.events import UnavailableReducer
+from aitm_core.evidence import local_delivery_guard
+from aitm_core.ext.directives import DirectiveSnapshot, DirectiveView, resolve_directive
+from aitm_core.ext.registry import RegistryStatus, load_extensions
+from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
+from aitm_core.machine.local_pickup import (
+    local_pickup_installation,
+    observe_local_pickup,
+)
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.transitions import (
     TransitionExplanation,
     TransitionRequest,
+    _read,
     explain,
 )
 from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
@@ -20,11 +30,24 @@ from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.events import EventActor
 from aitm_core.models.operations import OperationOwner
-from aitm_core.services import ServicePorts, backend, policy
+from aitm_core.services import (
+    ServicePorts,
+    UnavailablePort,
+    backend,
+    policy,
+    preflight_policy_observation,
+)
 from aitm_core.store.backend import Snapshot
 from aitm_core.store.fetch import Freshness, RefreshedViews
 from aitm_core.store.installation import Installation
+from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.workspace import BindingConflict, Workspace
+from aitm_core.verification.local_candidate import (
+    LocalCandidateBasis,
+    local_candidate_slot,
+    local_code,
+    qualify_local_guard,
+)
 
 
 def _command(story: int, details: TransitionExplanation, binding: Binding | None):
@@ -42,7 +65,11 @@ def _command(story: int, details: TransitionExplanation, binding: Binding | None
     allowed_purposes = (
         (BindingPurpose.IMPLEMENTATION,)
         if closing
-        else (BindingPurpose.PLANNING, BindingPurpose.IMPLEMENTATION)
+        else (
+            BindingPurpose.PLANNING,
+            BindingPurpose.IMPLEMENTATION,
+            BindingPurpose.DELIVERABLE,
+        )
     )
     if binding is None or binding.purpose not in allowed_purposes:
         words += (
@@ -69,6 +96,58 @@ def _command(story: int, details: TransitionExplanation, binding: Binding | None
     return words, required
 
 
+def _current_directives(
+    request: TransitionRequest, snapshot: Snapshot, repository: Repository
+) -> tuple[tuple[DirectiveView, ...], tuple[str, ...]]:
+    profile = request.profile
+    if not any(state.action for state in profile.states):
+        return (), ()
+    try:
+        _, _, _, lifecycle = _read(request, snapshot)
+    except (GitCommandError, OSError, UnavailablePort, UnavailableReducer, ValueError):
+        return (), ()
+    current = lifecycle.workflow_state
+    if (current.workflow_id, current.revision) != (profile.id, profile.source.digest):
+        return (), ()
+    state = next((item for item in profile.states if item.id == current.state_id), None)
+    if state is None:
+        return (), ()
+
+    registry = request.registry
+    committed = DirectiveSnapshot(profile.source, partial(_committed_file, repository))
+    views = []
+    messages = []
+    for identifier in state.action:
+        declaration = registry.directive_declaration(identifier)
+        if declaration is None:
+            resolution = registry.resolve(identifier)
+            if resolution.status is RegistryStatus.MISSING:
+                messages.append(
+                    f"Configured action {identifier} is {resolution.status}. {resolution.reason}"
+                )
+            continue
+        scope = declaration.slot.scope
+        if (scope.state_ids and state.id not in scope.state_ids) or (
+            scope.story_kinds and lifecycle.kind not in scope.story_kinds
+        ):
+            continue
+        view = resolve_directive(
+            registry, committed, identifier, version=declaration.slot.version
+        )
+        views.append(view)
+        if view.content is None:
+            messages.append(f"Directive {identifier} is {view.status}. {view.reason}")
+        else:
+            content = view.content
+            messages.extend(
+                (
+                    f"Directive {identifier} from {content.path} at {content.revision}.",
+                    content.markdown,
+                )
+            )
+    return tuple(views), tuple(messages)
+
+
 def explain_installed(
     identity: str,
     story: int,
@@ -77,14 +156,29 @@ def explain_installed(
     views: RefreshedViews,
 ) -> tuple[ExplainEvidence | None, tuple[str, ...]]:
     try:
-        selected = policy(installation, views)
+        checked = preflight_policy_observation(installation, views)
+        selected = checked.policy or policy(installation, views)
         profile = load_profile(selected)
     except (PolicyUnavailable, ValueError) as error:
         return None, (f"Transition explanation is unavailable. {error}",)
+    workspace = Workspace(installation)
+    scope = StoryRef(story=story)
+    local_pickup = local_pickup_installation(installation)
+    pickup_lease = None
+    custody_hold = None
     try:
-        binding = Workspace(installation).lookup(StoryRef(story=story))
-    except BindingConflict:
-        binding = None
+        pickup_lease = workspace.lookup(scope)
+    except BindingConflict as error:
+        custody_hold = GuardDecision(
+            "blocked", "local-pickup-custody-conflict", str(error)
+        )
+    except (GitCommandError, OSError) as error:
+        if not local_pickup:
+            raise
+        custody_hold = GuardDecision(
+            "unavailable", "local-pickup-evidence-unavailable", str(error)
+        )
+    binding = pickup_lease
     repo = installation.repository
     if binding is not None and (
         not binding.active or Path(binding.worktree).resolve() != repo.root.resolve()
@@ -93,14 +187,45 @@ def explain_installed(
     source = None
     if (
         binding is not None
+        and binding.purpose != BindingPurpose.DELIVERABLE
         and binding.source is not None
         and binding.branch is not None
         and not selected.writes_fenced
         and views.code_freshness in (Freshness.FRESH, Freshness.LOCAL_ONLY)
-        and repo.try_read_exact_ref(binding.branch) == binding.source.commit
-        and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
     ):
-        source = binding.source
+        try:
+            if (
+                repo.try_read_exact_ref(binding.branch) == binding.source.commit
+                and repo.commit_tree_oid(binding.source.commit) == binding.source.tree
+            ):
+                source = binding.source
+        except (GitCommandError, OSError):
+            if not local_pickup:
+                raise
+    if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE:
+        from aitm_core.store.deliverable_binding import observe_deliverable_source
+        from aitm_core.store.workspace import AuthorityUnavailable
+
+        try:
+            workspace = Workspace(installation)
+            with workspace.lock():
+                if (
+                    workspace.require(
+                        binding.scope,
+                        binding.identity,
+                        binding.generation,
+                        binding.session,
+                    )
+                    == binding
+                    and binding.source is not None
+                ):
+                    source = observe_deliverable_source(
+                        installation,
+                        binding.source,
+                        checked=checked,
+                    )
+        except (AuthorityUnavailable, BindingConflict):
+            source = None
     ports = ServicePorts()
     registry = load_extensions(
         selected,
@@ -109,7 +234,48 @@ def explain_installed(
     )
     kind, exit_guard = ports.workflow_guard_ports(source)
 
+    def observe_pickup(call):
+        if custody_hold is not None:
+            return custody_hold
+        with workspace.lock():
+            return observe_local_pickup(
+                workspace, pickup_lease, call, views=views, policy=selected
+            ).guard(call)
+
     def guard(call):
+        signing = (
+            call.identifier
+            in (HOSTED_DELIVERY.closeout_guard, HOSTED_DELIVERY.terminal_guard)
+            and call.edge.operation == HOSTED_DELIVERY.finalize
+        )
+        if (
+            signing or call.identifier == HOSTED_DELIVERY.delivered_guard
+        ) and local_code(installation, selected, call.story.kind):
+            return local_delivery_guard(
+                call, workspace, binding, checked, profile, signing=signing
+            )
+        if local_candidate_slot(installation, selected, profile, call):
+            with workspace.lock():
+                local = qualify_local_guard(installation, binding, checked, call)
+            return (
+                local.guard(call.phase)
+                if isinstance(local, LocalCandidateBasis)
+                else local
+            )
+        if call.identifier == SPIKE_REGISTRATION:
+            return evaluate_registration_guard(
+                call,
+                installation,
+                binding,
+                checked,
+            )
+        if (
+            call.story.kind == "spike"
+            and call.identifier == HOSTED_DELIVERY.candidate_guard
+        ):
+            return GuardDecision(
+                "unavailable", "installed-deliverable-qualification-required"
+            )
         if (
             call.identifier == HOSTED_DELIVERY.pickup_guard
             and call.story.kind != "epic"
@@ -123,38 +289,39 @@ def explain_installed(
             story_exit_guards=exit_guard,
         )
 
-    details = explain(
-        TransitionRequest(
-            story=story,
-            operation_id=identity,
-            owner=OperationOwner(
-                actor=EventActor(
-                    kind="tool",
-                    harness="aitm-cli",
-                    session=binding.session if binding is not None else None,
-                ),
-                binding=binding.identity if binding is not None else None,
-                generation=binding.generation if binding is not None else None,
+    request = TransitionRequest(
+        story=story,
+        operation_id=identity,
+        owner=OperationOwner(
+            actor=EventActor(
+                kind="tool",
+                harness="aitm-cli",
+                session=binding.session if binding is not None else None,
             ),
-            at=datetime.now(UTC).isoformat(),
-            backend=backend(installation.repository, installation.store),
-            profile=profile,
-            registry=registry,
-            policy_digest=selected.source.digest,
-            mode=selected.config.enforcement.mode,
-            guard=guard,
-            allowance_millis=max(
-                1, round(selected.config.limits.leaf_agent_hours * 3_600_000)
-            ),
-            source=source,
-            binding_ref=binding.branch if binding is not None else None,
-            binding_attempt=binding.attempt if binding is not None else None,
-            deliverable_binding=binding
-            if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
-            else None,
-            latest_snapshot=lambda: snapshot,
-        )
+            binding=binding.identity if binding is not None else None,
+            generation=binding.generation if binding is not None else None,
+        ),
+        at=datetime.now(UTC).isoformat(),
+        backend=backend(installation.repository, installation.store),
+        profile=profile,
+        registry=registry,
+        policy_digest=selected.source.digest,
+        mode=selected.config.enforcement.mode,
+        guard=guard,
+        allowance_millis=max(
+            1, round(selected.config.limits.leaf_agent_hours * 3_600_000)
+        ),
+        source=source,
+        binding_ref=binding.branch if binding is not None else None,
+        binding_attempt=binding.attempt if binding is not None else None,
+        deliverable_binding=binding
+        if binding is not None and binding.purpose == BindingPurpose.DELIVERABLE
+        else None,
+        deliverable_authority=(installation.store.store_uuid, repo.ref),
+        latest_snapshot=lambda: snapshot,
+        local_pickup=observe_pickup if local_pickup else None,
     )
+    details = explain(request)
     guards = tuple(
         ExplainGuard(
             guard=row.guard,
@@ -170,6 +337,7 @@ def explain_installed(
         for row in details.guards
     )
     command, required = _command(story, details, binding)
+    directives, directive_messages = _current_directives(request, snapshot, repo)
     result = ExplainEvidence(
         workflow=profile.id,
         workflow_revision=profile.source.digest,
@@ -185,6 +353,7 @@ def explain_installed(
         pending_actions=details.pending_actions,
         next_command=command,
         required_inputs=required,
+        directives=directives,
     )
     messages = ()
     if details.target is not None:
@@ -198,4 +367,4 @@ def explain_installed(
         messages += (f"Next command {join(command)}",)
     if details.pending_actions:
         messages += ("Actions after promotion: " + ", ".join(details.pending_actions),)
-    return result, messages
+    return result, (*messages, *directive_messages)

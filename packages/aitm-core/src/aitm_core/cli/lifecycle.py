@@ -6,8 +6,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.deliverables import (
+    DeliverableOperationError,
+    check_registration_fence,
+    evaluate_registration_guard,
+)
+from aitm_core.events import core_reducers, fold
+from aitm_core.evidence import local_delivery_guard
 from aitm_core.ext.registry import load_extensions
-from aitm_core.machine.guards import GuardDecision, core_guard
+from aitm_core.machine.guards import SPIKE_REGISTRATION, GuardDecision, core_guard
+from aitm_core.machine.local_pickup import (
+    LocalPickupHold,
+    local_pickup_installation,
+    observe_local_pickup,
+)
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.preparation import (
     qualified_shared_preparation,
@@ -25,25 +37,39 @@ from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import EventActor
-from aitm_core.models.operations import AuthorityOrigin, WriteAuthorization
+from aitm_core.models.operations import (
+    AuthorityOrigin,
+    WriteAuthorization,
+    story_event_path,
+)
 from aitm_core.models.verification import CaptureManifest
+from aitm_core.reducers.evidence import qualify_deliverable_holder
+from aitm_core.reviews.deliverable import check_entry_fence, evaluate_entry
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
     backend,
     mutate,
     preflight_policy,
+    preflight_policy_observation,
 )
 from aitm_core.setup.init import _active_installation
+from aitm_core.store.deliverable_binding import observe_deliverable_source
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
 from aitm_core.store.sync import PathSelection, sync
-from aitm_core.store.workspace import BindingConflict, Workspace
+from aitm_core.store.workspace import AuthorityUnavailable, BindingConflict, Workspace
 from aitm_core.verification.capture import (
     CaptureUnavailable,
     _source,
     manifest_applicable,
+)
+from aitm_core.verification.local_candidate import (
+    LocalCandidateBasis,
+    local_candidate_slot,
+    local_code,
+    qualify_local_guard,
 )
 from aitm_core.verification.receipts import read_retained_capture
 
@@ -62,7 +88,10 @@ def _run(route, args, identity, ports):
 
     with workspace.lock():
         lease = binding()
-        if lease.purpose not in (
+        deliverable_route = lease.purpose == BindingPurpose.DELIVERABLE and (
+            route == ("demote",) or route == ("promote",) and not args.unverified
+        )
+        if not deliverable_route and lease.purpose not in (
             BindingPurpose.PLANNING,
             BindingPurpose.IMPLEMENTATION,
         ):
@@ -92,7 +121,18 @@ def _run(route, args, identity, ports):
         generation=args.generation,
     )
 
+    local_pickup = (
+        route == ("promote",)
+        and not deliverable_route
+        and not args.unverified
+        and local_pickup_installation(installation)
+    )
+    pickup_observations = {}
+    review_observations = {}
+    latest_views = staged.views
+
     def latest(*, preparation=False):
+        nonlocal latest_views
         prepared = preflight_policy(installation, ports=ports)
         revision = prepared.views.planning.observed_commit
         if (
@@ -105,7 +145,40 @@ def _run(route, args, identity, ports):
             raise UnavailablePort("policy_refresh")
         if preparation and not qualified_shared_preparation(prepared.views):
             raise UnavailablePort("transition_preparation")
+        latest_views = prepared.views
         return store.read_tree(revision)
+
+    def observe_pickup(call):
+        key = call.identifier, call.phase
+        pickup_observations.pop(key, None)
+        with workspace.lock():
+            # Authored sync may repin path bytes without changing custody.
+            try:
+                current = workspace.lookup(scope)
+            except BindingConflict as error:
+                return GuardDecision(
+                    "blocked", "local-pickup-custody-conflict", str(error)
+                )
+            except (GitCommandError, OSError) as error:
+                return GuardDecision(
+                    "unavailable", "local-pickup-evidence-unavailable", str(error)
+                )
+            if current is not None and (
+                current.identity,
+                current.generation,
+                current.session,
+            ) != (lease.identity, lease.generation, lease.session):
+                return GuardDecision(
+                    "blocked",
+                    "local-pickup-custody-conflict",
+                    "The current implementation holder changed before pickup.",
+                )
+            result = observe_local_pickup(
+                workspace, current, call, views=latest_views, policy=policy
+            )
+        if not isinstance(result, LocalPickupHold):
+            pickup_observations[key] = (call, current, result)
+        return result.guard(call)
 
     def implementation_head_is_current():
         if lease.branch is None or lease.source is None:
@@ -114,11 +187,55 @@ def _run(route, args, identity, ports):
             return False
         return workspace.repo.commit_tree_oid(lease.source.commit) == lease.source.tree
 
+    def current_binding():
+        current = binding()
+        if (current.purpose, current.source, current.branch, current.attempt) != (
+            lease.purpose,
+            lease.source,
+            lease.branch,
+            lease.attempt,
+        ):
+            raise BindingConflict("Transition binding changed before mutation.")
+        if deliverable_route and (
+            current.anchor != installation.store
+            or current.scope != scope
+            or current.branch is not None
+            or current.source is None
+            or (
+                current.identity,
+                current.generation,
+                current.session,
+                current.worktree,
+                current.git_directory,
+                tuple(item.path for item in current.paths),
+            )
+            != (
+                lease.identity,
+                lease.generation,
+                lease.session,
+                lease.worktree,
+                lease.git_directory,
+                tuple(item.path for item in lease.paths),
+            )
+        ):
+            raise BindingConflict(
+                "Transition deliverable lease changed before mutation."
+            )
+        return current
+
     rework_route = (
         route == ("demote",) and args.target != profile.recovery.design_rework
     )
     rework_source = None
-    if rework_route and lease.purpose == BindingPurpose.IMPLEMENTATION:
+    if deliverable_route:
+        with workspace.lock():
+            current = binding()
+            if current != lease or lease.source is None:
+                raise BindingConflict(
+                    "The deliverable lease changed before transition."
+                )
+            rework_source = observe_deliverable_source(installation, lease.source)
+    elif rework_route and lease.purpose == BindingPurpose.IMPLEMENTATION:
         with workspace.lock():
             try:
                 rework_source = _source(installation, binding(), policy)
@@ -148,32 +265,97 @@ def _run(route, args, identity, ports):
             captured[execution.execution_id] = execution
             return True
 
-    def current_binding():
-        current = binding()
-        if (current.purpose, current.source, current.branch, current.attempt) != (
-            lease.purpose,
-            lease.source,
-            lease.branch,
-            lease.attempt,
-        ):
-            raise BindingConflict("Transition binding changed before mutation.")
-        return current
-
     def apply(operation, expected):
-        with workspace.lock():
-            current = current_binding()
-            if lease.purpose == BindingPurpose.IMPLEMENTATION and any(
-                guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok
+        review_proofs = ()
+        if review_observations:
+            review_proofs = tuple(
+                (guard, *review_observations[guard.slot])
                 for guard in operation.guards
+                if guard.ok
+                and guard.guard == HOSTED_DELIVERY.candidate_guard
+                and guard.slot in review_observations
+            )
+
+        def local_review_current():
+            return all(
+                call.snapshot == expected
+                and guard.read_set_digest == operation.change.read_set_digest
+                and set(proof.reads).issubset(operation.change.read_set)
+                and current_binding() == observed_binding
+                and qualify_local_guard(installation, observed_binding, checked, call)
+                == proof
+                for guard, call, observed_binding, checked, proof in review_proofs
+            )
+
+        local_proofs = ()
+        if pickup_observations:
+            local_proofs = tuple(
+                (guard, *observation)
+                for guard in operation.guards
+                if guard.ok
+                and (observation := pickup_observations.get((guard.guard, guard.slot)))
+                is not None
+            )
+        local_pin = (
+            preflight_policy(installation, ports=ports) if local_proofs else None
+        )
+        pinned = (
+            preflight_policy(installation, ports=ports) if deliverable_route else None
+        )
+        with workspace.lock():
+            current = lease if local_proofs else current_binding()
+            if not local_review_current():
+                raise BindingConflict(
+                    "The exact local Review proof changed before mutation."
+                )
+            if pinned is not None:
+                if (
+                    pinned.policy != policy
+                    or pinned.views.planning.observed_commit != expected.revision
+                ):
+                    raise BindingConflict(
+                        "Deliverable transition authority changed before mutation."
+                    )
+                events_path = story_event_path(scope.story)
+                raw = store.read(expected, (events_path,))[events_path]
+                if raw is None or not qualify_deliverable_holder(
+                    fold(raw.splitlines(keepends=True), core_reducers()),
+                    current,
+                    authority_store=installation.store.store_uuid,
+                    authority_ref=workspace.repo.ref,
+                ):
+                    raise BindingConflict(
+                        "Transition deliverable holder is no longer current."
+                    )
+                try:
+                    observe_deliverable_source(
+                        installation, current.source, checked=pinned
+                    )
+                    check_registration_fence(
+                        installation, expected, current, pinned, raw, operation.guards
+                    )
+                except (AuthorityUnavailable, DeliverableOperationError) as error:
+                    raise BindingConflict(str(error)) from error
+            if (
+                not local_proofs
+                and lease.purpose == BindingPurpose.IMPLEMENTATION
+                and any(
+                    guard.guard == HOSTED_DELIVERY.binding_guard and guard.ok
+                    for guard in operation.guards
+                )
             ):
                 if not implementation_head_is_current():
                     raise BindingConflict(
                         "Pinned implementation source changed before mutation."
                     )
 
-            if rework_source is not None and any(
-                guard.guard == HOSTED_DELIVERY.rework_guard and guard.ok
-                for guard in operation.guards
+            if (
+                not deliverable_route
+                and rework_source is not None
+                and any(
+                    guard.guard == HOSTED_DELIVERY.rework_guard and guard.ok
+                    for guard in operation.guards
+                )
             ):
                 try:
                     latest_source = _source(installation, current, policy)
@@ -203,17 +385,79 @@ def _run(route, args, identity, ports):
                         )
 
             def authorize(candidate, change):
+                allowed = (
+                    candidate == owner
+                    and change == operation.change
+                    and local_review_current()
+                )
+                if allowed and local_pin is not None:
+                    for guard, call, observed_lease, proof in local_proofs:
+                        if (
+                            call.snapshot != expected
+                            or guard.read_set_digest != change.read_set_digest
+                            or not set(proof.reads).issubset(change.read_set)
+                        ):
+                            return WriteAuthorization(
+                                allowed=False,
+                                origin=AuthorityOrigin.REGISTERED,
+                                reason="local-pickup-custody-conflict. The operation omits the pinned Plan or journal.",
+                            )
+                        checked = observe_local_pickup(
+                            workspace,
+                            observed_lease,
+                            call,
+                            views=local_pin.views,
+                            policy=policy,
+                        )
+                        if isinstance(checked, LocalPickupHold) or checked != proof:
+                            return WriteAuthorization(
+                                allowed=False,
+                                origin=AuthorityOrigin.REGISTERED,
+                                reason=str(checked)
+                                if isinstance(checked, LocalPickupHold)
+                                else "local-pickup-custody-conflict. The exact pickup proof changed before authorization.",
+                            )
+                if allowed and pinned is not None:
+                    try:
+                        exact = current_binding()
+                        observe_deliverable_source(
+                            installation, exact.source, checked=pinned
+                        )
+                        check_registration_fence(
+                            installation, expected, exact, pinned, raw, operation.guards
+                        )
+                        check_entry_fence(
+                            installation, expected, exact, pinned, raw, operation.guards
+                        )
+                    except (GitCommandError, OSError, ValueError) as error:
+                        return WriteAuthorization(
+                            allowed=False,
+                            origin=AuthorityOrigin.REGISTERED,
+                            reason=str(error),
+                        )
                 return WriteAuthorization(
-                    allowed=candidate == owner and change == operation.change,
-                    origin=AuthorityOrigin.REGISTERED,
+                    allowed=allowed, origin=AuthorityOrigin.REGISTERED
                 )
 
-            return mutate(
+            result = mutate(
                 installation,
                 operation,
                 expected,
                 ports=replace(ports, write_authorization=authorize),
             )
+            if (
+                local_proofs
+                and result.reason
+                and result.reason.startswith("local-pickup-")
+            ):
+                command = result.command
+                return replace(
+                    result,
+                    command=command.model_copy(
+                        update={"evidence": (*command.evidence, result.reason)},
+                    ),
+                )
+            return result
 
     def observe_binding(call):
         if (
@@ -241,6 +485,38 @@ def _run(route, args, identity, ports):
     )
 
     def guard(call):
+        if getattr(
+            call, "identifier", None
+        ) == HOSTED_DELIVERY.delivered_guard and local_code(
+            installation, policy, call.story.kind
+        ):
+            checked = preflight_policy_observation(installation, latest_views)
+            return local_delivery_guard(
+                call, workspace, current_binding(), checked, profile
+            )
+        if local_candidate_slot(installation, policy, profile, call):
+            checked = preflight_policy_observation(installation, latest_views)
+            with workspace.lock():
+                current = current_binding()
+                local = qualify_local_guard(installation, current, checked, call)
+            if isinstance(local, LocalCandidateBasis):
+                review_observations[call.phase] = (call, current, checked, local)
+                return local.guard(call.phase)
+            return local
+        if deliverable_route and call.identifier == SPIKE_REGISTRATION:
+            return evaluate_registration_guard(
+                call,
+                installation,
+                current_binding(),
+                preflight_policy(installation, ports=ports),
+            )
+        if deliverable_route and call.identifier == HOSTED_DELIVERY.candidate_guard:
+            return evaluate_entry(
+                call,
+                installation,
+                current_binding,
+                lambda: preflight_policy(installation, ports=ports),
+            )
         return core_guard(
             call,
             leaf_hours=policy.config.limits.leaf_agent_hours,
@@ -282,18 +558,22 @@ def _run(route, args, identity, ports):
         direction="forward" if route == ("promote",) else "rework",
         target=args.target,
         reason=args.reason,
-        source=rework_source if rework_route else lease.source,
+        source=rework_source if rework_route or deliverable_route else lease.source,
         binding_ref=lease.branch,
         binding_attempt=lease.attempt,
-        deliverable_binding=lease
-        if lease.purpose == BindingPurpose.DELIVERABLE
-        else None,
+        deliverable_binding=lease if deliverable_route else None,
+        deliverable_authority=(
+            (installation.store.store_uuid, workspace.repo.ref)
+            if deliverable_route
+            else None
+        ),
         latest_snapshot=latest,
         sync=authored,
         transact=apply,
         preparation=ports.transition_preparation,
         preparation_preflight=preparation_preflight,
         preparation_snapshot=lambda: latest(preparation=True),
+        local_pickup=observe_pickup if local_pickup else None,
     )
     request = replace(
         request,
@@ -355,12 +635,19 @@ def handle(
     parser.add_argument("--binding", required=True)
     parser.add_argument("--generation", type=int, required=True)
     parser.add_argument("--session", required=True)
-    parser.add_argument("--target")
+    if route in {("promote",), ("demote",)}:
+        # Preserve the previously unambiguous --t abbreviation alongside --to.
+        parser.add_argument("--target", "--to", "--t")
+    else:
+        parser.add_argument("--target")
     parser.add_argument(
         "--reason", required=route[0] in {"split", "abandon", "supersede", "duplicate"}
     )
     if route[0] in {"supersede", "duplicate"}:
-        parser.add_argument("--replacement", required=True, type=int)
+        replacement_options = (
+            ("--replacement", "--of") if route == ("duplicate",) else ("--replacement",)
+        )
+        parser.add_argument(*replacement_options, required=True, type=int)
     if route == ("promote",):
         parser.add_argument("--unverified", action="store_true")
     if route == ("split",):
@@ -371,7 +658,7 @@ def handle(
         )
     except BindingConflict as error:
         outcome, reason = LocalOutcome.CONFLICT, str(error)
-    except (OSError, UnavailablePort) as error:
+    except (OSError, UnavailablePort, AuthorityUnavailable) as error:
         outcome, reason = LocalOutcome.UNAVAILABLE, str(error)
     except (
         ValueError,

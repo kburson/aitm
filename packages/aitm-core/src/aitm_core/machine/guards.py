@@ -3,14 +3,20 @@
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-from aitm_core.ext.api import CapabilitySlot
+from aitm_core.ext.api import CapabilityScope, CapabilitySlot
 from aitm_core.machine.obligations import HOSTED_DELIVERY
-from aitm_core.machine.profile import WorkflowEdge
+from aitm_core.machine.profile import RECOVERY_CHECKPOINT_GUARD, WorkflowEdge
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
-from aitm_core.models.evidence import CandidateAdmissionEvidence, SourceCommitEvidence
+from aitm_core.models.evidence import (
+    CandidateAdmissionEvidence,
+    LocalCandidateAdmissionEvidence,
+    LocalDeliveryPhaseUse,
+    SourceCommitEvidence,
+)
 from aitm_core.models.lifecycle import LifecycleState
 from aitm_core.models.operations import ReadExpectation, story_event_path
+from aitm_core.models.source_review import DeliverableReviewQualification
 from aitm_core.store.backend import Blobs, Snapshot
 
 type GuardStatus = Literal["pass", "blocked", "unavailable"]
@@ -32,9 +38,27 @@ CORE_GUARDS = (
     HOSTED_DELIVERY.terminal_guard,
     HOSTED_DELIVERY.delivered_guard,
 )
+SPIKE_REGISTRATION = "core.dev.deliverable-registered"
+
+
 BUILTIN_GUARDS = tuple(
     CapabilitySlot(id=rule, version=1, kind="guard", placements=("onEnter", "onExit"))
     for rule in CORE_GUARDS
+) + (
+    CapabilitySlot(
+        id=RECOVERY_CHECKPOINT_GUARD,
+        version=1,
+        kind="guard",
+        placements=("onExit",),
+        scope=CapabilityScope(story_kinds=("story", "defect")),
+    ),
+    CapabilitySlot(
+        id=SPIKE_REGISTRATION,
+        version=1,
+        kind="guard",
+        placements=("onExit",),
+        scope=CapabilityScope(story_kinds=("spike",), state_ids=("dev",)),
+    ),
 )
 
 
@@ -63,6 +87,9 @@ class GuardDecision:
     binding: ImplementationBinding | None = None
     source_commits: SourceCommitEvidence | None = None
     candidate_admission: CandidateAdmissionEvidence | None = None
+    local_candidate_admission: LocalCandidateAdmissionEvidence | None = None
+    local_delivery_phase: LocalDeliveryPhaseUse | None = None
+    deliverable: DeliverableReviewQualification | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +159,8 @@ def core_guard(
         return GuardDecision("pass" if ok else "blocked", code)
 
     story = call.story
+    if call.identifier == RECOVERY_CHECKPOINT_GUARD:
+        return GuardDecision("unavailable", "recovery-authority-producer-unavailable")
     match call.identifier:
         case "core.story.identity-recorded":
             return checked(bool(story.graduation.issue.strip()), "story-identity")

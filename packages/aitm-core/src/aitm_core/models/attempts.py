@@ -48,6 +48,39 @@ class ExecutionCandidate(AttemptFact):
     )
 
 
+class RecoveryOrigin(AttemptFact):
+    story: Positive
+    session: Text
+    binding: Text
+    closure_event: Text
+    session_end_event: Text
+    close_operation: Text
+    close_digest: DIGEST
+    authority_store: Text
+    authority_ref: Text
+    repository: Text
+    policy_digest: DIGEST
+    workflow_digest: DIGEST
+    work_ref: Text
+    work: SourceSnapshot
+    plan_digest: DIGEST
+    reason: Text
+
+
+class RecoveryProofRead(AttemptFact):
+    path: Text
+    digest: DIGEST
+
+
+class RecoveryConsumption(AttemptFact):
+    mode: Literal["rerun", "restore-stopped"]
+    git_directory: Text
+    reopen_event: Text
+    planning_base: SourceSnapshot
+    proof_refs: tuple[Text, ...] = ()
+    proof_reads: tuple[RecoveryProofRead, ...] = ()
+
+
 class RecoveryAuthority(AttemptFact):
     purpose: Literal[BindingPurpose.EVIDENCE]
     authority_id: Text
@@ -55,6 +88,9 @@ class RecoveryAuthority(AttemptFact):
     ended_generation: Positive
     source: SourceSnapshot
     allowed: Annotated[tuple[EvidenceOperation, ...], Field(min_length=1)]
+    origin: RecoveryOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class AttemptBoundary(AttemptFact):
@@ -70,10 +106,27 @@ class AttemptStarted(AttemptBoundary):
     provisional: bool = False
 
 
+class ImplementationAdoption(AttemptFact):
+    reservation_event: Text
+    reservation_operation: Text
+    generation: Positive
+    observed_at: AwareDatetime
+
+    @field_validator("observed_at")
+    @classmethod
+    def explicit_utc(cls, value):
+        if value.utcoffset() != timedelta(0):
+            raise ValueError("implementation adoption requires UTC")
+        return value
+
+
 class AttemptReconciled(AttemptBoundary):
     plan_generation: Positive
     source: SourceSnapshot
     binding: Text
+    adoption: ImplementationAdoption | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ImplementationRebound(AttemptBoundary):
@@ -84,6 +137,22 @@ class ImplementationRebound(AttemptBoundary):
     branch: Text
     recovery_id: Text
     observed_at: AwareDatetime
+
+
+class DeliverableRebound(AttemptBoundary):
+    prior_generation: Positive
+    prior_binding: Text
+    binding: Text
+    source: SourceSnapshot
+    recovery_id: Text
+    observed_at: AwareDatetime
+
+    @field_validator("observed_at")
+    @classmethod
+    def explicit_utc(cls, value: AwareDatetime) -> AwareDatetime:
+        if value.utcoffset() != timedelta(0):
+            raise ValueError("deliverable handoff observation requires UTC")
+        return value
 
 
 class AttemptClosed(AttemptBoundary):
@@ -115,6 +184,18 @@ class RecoveryBinding(AttemptBoundary):
     binding: Text
     source: SourceSnapshot
     needs_verification: bool
+    consumption: RecoveryConsumption | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+class RecoveryGeneration(AttemptFact):
+    generation: Positive
+    binding: Text
+    prior_generation: Positive
+    prior_binding: Text
+    ended_at: AwareDatetime
+    bound_at: AwareDatetime
 
 
 class ClockChanged(AttemptBoundary):
@@ -168,6 +249,9 @@ class AttemptRecord(AttemptFact):
     recovery_generations: dict[Positive, RecoveryAuthority] = Field(
         default_factory=dict
     )
+    evidence_generations: tuple[RecoveryGeneration, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     executions: dict[str, tuple[ExecutionRecorded, ...]] = Field(default_factory=dict)
     initial_implementation_event: Text | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -176,12 +260,30 @@ class AttemptRecord(AttemptFact):
         default=(), exclude_if=lambda value: not value
     )
 
+    initial_deliverable_event: Text | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    deliverable_rebounds: tuple[DeliverableRebound, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+
     @property
     def activity_generations(self) -> tuple[tuple[int, str | None], ...]:
+        initial = (
+            ((self.started.generation, self.started.binding),)
+            if self.reconciliation is not None
+            and self.reconciliation.adoption is not None
+            else ()
+        )
         return (
+            *initial,
             *(
                 (change.prior_generation, change.prior_binding)
-                for change in self.implementation_rebounds
+                for change in (
+                    *self.implementation_rebounds,
+                    *self.deliverable_rebounds,
+                    *self.evidence_generations,
+                )
             ),
             (self.generation, self.binding),
         )

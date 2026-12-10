@@ -14,6 +14,8 @@ from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
 from aitm_core.ext.api import DirectiveRegistration
 from aitm_core.ext.registry import Registry
 from aitm_core.machine.guards import (
+    BUILTIN_GUARDS,
+    SPIKE_REGISTRATION,
     GuardCall,
     GuardDecision,
     GuardPhase,
@@ -44,7 +46,7 @@ from aitm_core.models.attempts import (
     ClockChanged,
     SourceSnapshot,
 )
-from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.binding import Binding
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.events import EventEnvelope, validate_envelope
 from aitm_core.models.evidence import GuardEvaluated
@@ -61,6 +63,7 @@ from aitm_core.models.operations import (
     RelatedWriteSet,
     story_event_path,
 )
+from aitm_core.reducers.evidence import qualify_deliverable_holder
 from aitm_core.services import (
     INSTALLED_ATTEMPT_PREFLIGHT,
     ServicePorts,
@@ -101,6 +104,7 @@ class TransitionRequest:
     binding_ref: str | None = None
     binding_attempt: str | None = None
     deliverable_binding: Binding | None = None
+    deliverable_authority: tuple[str, str] | None = None
     latest_snapshot: Callable[[], Snapshot] | None = None
     before_sync: Phase | None = None
     sync: Phase | None = None
@@ -108,6 +112,7 @@ class TransitionRequest:
     preparation: PreparationPort | None = None
     preparation_preflight: Phase | None = None
     preparation_snapshot: Callable[[], Snapshot] | None = None
+    local_pickup: Callable[[GuardCall], GuardDecision] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +133,21 @@ class _Evaluation:
     edge: WorkflowEdge | None = None
     operation: Operation | None = None
     preparation: PreparationIntent | None = None
+    local_pickup_refusal: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _LocalPickupHold:
+    phase: GuardPhase
+    decision: GuardDecision
+
+    @property
+    def reason(self) -> str:
+        return (
+            f"{self.decision.code}. {self.decision.reason}"
+            if self.decision.reason
+            else self.decision.code
+        )
 
 
 def _read(request: TransitionRequest, snapshot: Snapshot):
@@ -161,6 +181,31 @@ def _find_edge(request: TransitionRequest, current: str) -> WorkflowEdge | None:
     return eligible[0] if len(eligible) == 1 else None
 
 
+def _local_start(request, lifecycle, edge) -> bool:
+    return (
+        request.local_pickup is not None
+        and request.direction == "forward"
+        and edge.kind == "normal"
+        and edge.operation == HOSTED_DELIVERY.start
+        and lifecycle.kind in ("story", "defect")
+        and lifecycle.graduation.source_kind != "plan-entry"
+    )
+
+
+def _local_preparation(request, lifecycle, edge, slot) -> bool:
+    return slot == BINDING_PREPARATION and _local_start(request, lifecycle, edge)
+
+
+def _local_binding_slot(request, lifecycle, edge, slot, phase) -> bool:
+    return (
+        phase == "onEnter"
+        and slot is not None
+        and slot.id == HOSTED_DELIVERY.binding_guard
+        and slot in BUILTIN_GUARDS
+        and _local_start(request, lifecycle, edge)
+    )
+
+
 def _preparation_actions(request, lifecycle, edge):
     lane = kind_requirements(lifecycle.kind, "implementation")
     actions = []
@@ -176,8 +221,92 @@ def _preparation_actions(request, lifecycle, edge):
             return None
         if slot.scope.story_kinds and lifecycle.kind not in slot.scope.story_kinds:
             continue
-        actions.append(PreparationAction(identifier=identifier, version=slot.version))
+        if not _local_preparation(request, lifecycle, edge, slot):
+            actions.append(
+                PreparationAction(identifier=identifier, version=slot.version)
+            )
     return tuple(actions)
+
+
+def current_deliverable_binding(request: TransitionRequest, state) -> bool:
+    lease = request.deliverable_binding
+    return (
+        isinstance(lease, Binding)
+        and (
+            lease.identity,
+            lease.generation,
+            lease.session,
+            lease.attempt,
+            lease.source,
+        )
+        == (
+            request.owner.binding,
+            request.owner.generation,
+            request.owner.actor.session,
+            request.binding_attempt,
+            request.source,
+        )
+        and state.story_id == request.story
+        and request.binding_ref is None
+        and request.deliverable_authority is not None
+        and qualify_deliverable_holder(
+            state,
+            lease,
+            authority_store=request.deliverable_authority[0],
+            authority_ref=request.deliverable_authority[1],
+        )
+    )
+
+
+def _spike_jit_current(request, state, lifecycle, raw) -> bool:
+    from aitm_core.jit import Baseline, Coverage, assess_jit
+
+    lease = request.deliverable_binding
+    plan = lifecycle.accepted_documents.get("plan")
+    jit = lifecycle.jit
+    if (
+        lease is None
+        or plan is None
+        or jit is None
+        or jit.outcome != "accepted"
+        or jit.baseline_snapshot is None
+        or jit.attempt_generation is None
+        or jit.baseline_kind != "deliverable"
+        or not current_deliverable_binding(request, state)
+    ):
+        return False
+    latest = next(
+        (
+            event
+            for line in reversed(raw.splitlines())
+            if (event := validate_envelope(line)).type == "core.jit.recorded"
+        ),
+        None,
+    )
+    return (
+        latest is not None
+        and latest.policy_digest == request.policy_digest
+        and bool(
+            assess_jit(
+                Coverage(
+                    baseline=Baseline(
+                        kind=jit.baseline_kind, snapshot=jit.baseline_snapshot
+                    ),
+                    plan_digest=jit.plan_digest,
+                    plan_generation=jit.plan_generation,
+                    attempt=jit.attempt,
+                    attempt_generation=jit.attempt_generation,
+                    paths=jit.coverage_paths,
+                    complete=jit.coverage_status == "complete",
+                ),
+                Baseline(kind="deliverable", snapshot=lease.source),
+                plan_digest=plan.canonical_digest,
+                plan_generation=plan.plan_generation,
+                attempt=lease.attempt,
+                attempt_generation=lease.generation,
+            )
+        )
+    )
 
 
 def _facts(
@@ -258,12 +387,6 @@ def _facts(
         ("edge", edge.guards),
         ("onEnter", profile_states[target].on_enter if edge.kind != "rework" else ()),
     )
-    if preparing:
-        phases = tuple(
-            (phase, identifiers)
-            for phase, identifiers in phases
-            if phase in ("onExit", "edge")
-        )
     observation = WorkflowObservation(
         workflow_id=request.profile.id,
         revision=request.profile.source.digest,
@@ -272,6 +395,7 @@ def _facts(
         terminal=target == request.profile.lifecycle.terminal,
     )
     observations = []
+    local_hold = None
     for phase, identifiers in phases:
         for identifier in identifiers:
             registration = request.registry.resolve(identifier).registration
@@ -292,30 +416,22 @@ def _facts(
                 and lane.binding != BindingPurpose.IMPLEMENTATION
             ):
                 continue
+            local_prepare = phase == "prepare" and _local_preparation(
+                request, lifecycle, edge, slot
+            )
+            if preparing and phase not in ("onExit", "edge") and not local_prepare:
+                continue
             if identifier == request.contract.binding_guard and lane.binding is None:
                 continue
             if (
                 identifier == request.contract.binding_guard
                 and lane.binding == BindingPurpose.DELIVERABLE
             ):
-                local = request.deliverable_binding
-                qualified = (
-                    isinstance(local, Binding)
-                    and local.active
-                    and local.purpose == BindingPurpose.DELIVERABLE
-                    and local.scope == StoryRef(story=request.story)
-                    and local.identity == request.owner.binding
-                    and local.generation == request.owner.generation
-                    and local.source is not None
-                    and local.source == request.source
-                    and (
-                        local.attempt is None
-                        or attempt is None
-                        or local.attempt == attempt
-                    )
+                qualified = current_deliverable_binding(
+                    request, fold(raw.splitlines(keepends=True), core_reducers())
                 )
                 if qualified:
-                    binding = local
+                    binding = request.deliverable_binding
                 decision = GuardDecision(
                     "pass" if qualified else "unavailable",
                     "deliverable-binding-current"
@@ -323,6 +439,25 @@ def _facts(
                     else "deliverable-binding-unavailable",
                 )
                 version = str(slot.version) if slot is not None else "unavailable"
+            elif local_prepare or _local_binding_slot(
+                request, lifecycle, edge, slot, phase
+            ):
+                assert request.local_pickup is not None
+                decision = request.local_pickup(
+                    GuardCall(
+                        identifier,
+                        slot.version,
+                        phase,
+                        snapshot,
+                        lifecycle,
+                        edge,
+                        pinned_blobs,
+                        request.policy_digest,
+                    )
+                )
+                if decision.status != "pass" and local_hold is None:
+                    local_hold = _LocalPickupHold(phase, decision)
+                version = str(slot.version)
             elif phase == "prepare":
                 complete = prepared is not None and any(
                     action.identifier == identifier and action.version == slot.version
@@ -356,6 +491,15 @@ def _facts(
                 except UnavailablePort as error:
                     decision = GuardDecision(
                         "unavailable", "guard-unavailable", str(error)
+                    )
+                except ValueError as error:
+                    if not (
+                        identifier == HOSTED_DELIVERY.pickup_guard
+                        and _local_start(request, lifecycle, edge)
+                    ):
+                        raise
+                    decision = GuardDecision(
+                        "blocked", "accepted-pickup-basis-invalid", str(error)
                     )
                 if not isinstance(decision, GuardDecision) or decision.status not in {
                     "pass",
@@ -419,6 +563,9 @@ def _facts(
                 )
                 if valid:
                     binding = candidate
+                if valid and not _local_binding_slot(
+                    request, lifecycle, edge, slot, phase
+                ):
                     decision = replace(
                         decision,
                         reason=(
@@ -428,7 +575,7 @@ def _facts(
                             f"{candidate.target.repository}:{candidate.target.ref}."
                         ),
                     )
-                else:
+                elif not valid:
                     decision = GuardDecision(
                         "unavailable", "implementation-binding-unqualified"
                     )
@@ -451,6 +598,9 @@ def _facts(
                     mode=request.mode,
                     source_commits=decision.source_commits,
                     candidate_admission=decision.candidate_admission,
+                    local_candidate_admission=decision.local_candidate_admission,
+                    local_delivery_phase=decision.local_delivery_phase,
+                    deliverable=decision.deliverable,
                 )
             )
     reads = tuple(reads_by_path.values())
@@ -458,7 +608,7 @@ def _facts(
     guards = tuple(
         row.model_copy(update={"read_set_digest": read_digest}) for row in observations
     )
-    return reads, read_digest, observation, guards, plan_generation, binding
+    return reads, read_digest, observation, guards, plan_generation, binding, local_hold
 
 
 def _result(
@@ -636,13 +786,14 @@ def _make_operation(
                 "prepared attempt identity already exists",
             )
         started_id = f"{request.operation_id}:started"
+        resource_generation = binding.generation if binding is not None else 1
         append.append(
             (
                 "core.attempt.started",
                 started_id,
                 AttemptStarted(
                     attempt=attempt,
-                    generation=1,
+                    generation=resource_generation,
                     plan_generation=plan_generation,
                     binding=binding.identity if binding else None,
                     source=request.source,
@@ -657,7 +808,7 @@ def _make_operation(
                 f"{request.operation_id}:clock",
                 ClockChanged(
                     attempt=attempt,
-                    generation=1,
+                    generation=resource_generation,
                     cause_event_id=started_id,
                     **{"from": None, "to": "active"},
                     observed_at=datetime.fromisoformat(request.at),
@@ -833,6 +984,36 @@ def _evaluate(
                     reason="configured edge is unavailable",
                 )
             )
+        if lifecycle.kind == "spike" and (edge.kind, edge.source, edge.target) == (
+            "normal",
+            "dev",
+            "test",
+        ):
+            develop = next(
+                state for state in request.profile.states if state.id == "dev"
+            )
+            test = next(state for state in request.profile.states if state.id == "test")
+            if (
+                SPIKE_REGISTRATION not in develop.on_exit
+                or request.contract.candidate_guard
+                in (
+                    *develop.on_exit,
+                    *edge.prepare,
+                    *edge.guards,
+                    *test.on_enter,
+                )
+            ):
+                return _Evaluation(
+                    TransitionExplanation(
+                        snapshot,
+                        edge.source,
+                        edge.target,
+                        edge.operation,
+                        outcome=LocalOutcome.INTEGRITY_ERROR,
+                        reason="spike-test-registration-guard-required",
+                    ),
+                    edge,
+                )
         attempts = state.domains.get("attempts")
         attempt = (
             attempts.current_attempt if isinstance(attempts, AttemptState) else None
@@ -871,7 +1052,10 @@ def _evaluate(
             from aitm_core.machine.rework import evaluate_rework, last_review_exit
 
             rework, rework_events = evaluate_rework(
-                request, state, last_exit=last_review_exit(raw, request.contract.review)
+                request,
+                state,
+                last_exit=last_review_exit(raw, request.contract.review),
+                snapshot=snapshot,
             )
             fallback = request.guard
             rework_guard = request.contract.rework_guard
@@ -881,7 +1065,7 @@ def _evaluate(
 
             request = replace(request, guard=guarded)
         actions = _preparation_actions(request, lifecycle, edge) if preparing else ()
-        reads, digest, observation, guards, generation, binding = _facts(
+        reads, digest, observation, guards, generation, binding, local_hold = _facts(
             request,
             snapshot,
             lifecycle,
@@ -894,6 +1078,94 @@ def _evaluate(
             prepared=prepared,
             receipt=receipt,
         )
+        spike = lifecycle.kind == "spike"
+        spike_start = spike and edge.operation == request.contract.start
+        if (
+            request.deliverable_binding is not None
+            or spike_start
+            or spike
+            and attempt is not None
+        ) and not current_deliverable_binding(request, state):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    outcome=LocalOutcome.UNAVAILABLE,
+                    reason="deliverable-binding-unavailable",
+                ),
+                edge,
+            )
+        if (
+            spike_start
+            and (
+                pickup_failure := next(
+                    (
+                        guard
+                        for guard in guards
+                        if guard.guard == request.contract.pickup_guard and not guard.ok
+                    ),
+                    None,
+                )
+            )
+            is not None
+        ):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    outcome=LocalOutcome.UNAVAILABLE
+                    if pickup_failure.code.startswith("unavailable:")
+                    else LocalOutcome.REFUSED,
+                    reason=pickup_failure.reason or pickup_failure.code,
+                ),
+                edge,
+            )
+        if (
+            spike_start
+            and lifecycle.graduation.source_kind != "plan-entry"
+            and not _spike_jit_current(request, state, lifecycle, raw)
+        ):
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    tuple(
+                        guard.model_copy(
+                            update={
+                                "ok": False,
+                                "code": "blocked:deliverable-jit-unqualified",
+                            }
+                        )
+                        if guard.guard == request.contract.pickup_guard and guard.ok
+                        else guard
+                        for guard in guards
+                    ),
+                    outcome=LocalOutcome.REFUSED,
+                    reason="deliverable-jit-unqualified",
+                ),
+                edge,
+            )
+        if local_hold is not None and local_hold.phase == "prepare":
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.UNAVAILABLE,
+                    local_hold.reason,
+                ),
+                edge,
+            )
         if actions:
             detail = TransitionExplanation(
                 snapshot, edge.source, edge.target, edge.operation, guards
@@ -1012,6 +1284,33 @@ def _evaluate(
                 ),
                 edge,
             )
+        local_delivery_hold = next(
+            (
+                guard
+                for guard in guards
+                if not guard.ok
+                and guard.guard == request.contract.delivered_guard
+                and guard.slot == "onEnter"
+                and guard.code.partition(":")[2].startswith("local-delivery-")
+            ),
+            None,
+        )
+        if local_delivery_hold is not None:
+            return _Evaluation(
+                TransitionExplanation(
+                    snapshot,
+                    edge.source,
+                    edge.target,
+                    edge.operation,
+                    guards,
+                    LocalOutcome.UNAVAILABLE
+                    if local_delivery_hold.code.startswith("unavailable:")
+                    else LocalOutcome.REFUSED,
+                    local_delivery_hold.reason
+                    or local_delivery_hold.code.partition(":")[2],
+                ),
+                edge,
+            )
         operation, outcome, reason = _make_operation(
             request,
             edge,
@@ -1026,6 +1325,11 @@ def _evaluate(
             binding,
             rework_events,
         )
+        local_refusal = (
+            local_hold.reason
+            if local_hold is not None and outcome == LocalOutcome.REFUSED
+            else None
+        )
         return _Evaluation(
             TransitionExplanation(
                 snapshot,
@@ -1034,7 +1338,7 @@ def _evaluate(
                 edge.operation,
                 guards,
                 outcome,
-                reason,
+                local_refusal or reason,
                 tuple(
                     value.removeprefix(f"{request.operation_id}:action:")
                     for value in operation.pending_actions
@@ -1044,6 +1348,7 @@ def _evaluate(
             ),
             edge,
             operation,
+            local_pickup_refusal=local_refusal,
         )
     except (UnavailablePort, UnavailableReducer) as error:
         return _Evaluation(
@@ -1071,9 +1376,21 @@ def preflight_transition(
     """Fence an already-open attempt before the independent authored-sync operation."""
     snapshot = _snapshot(request)
     path, raw, state, lifecycle = _read(request, snapshot)
+    if request.deliverable_binding is not None and not current_deliverable_binding(
+        request, state
+    ):
+        return CommandResult(
+            operation_id=request.operation_id,
+            local=LocalOutcome.UNAVAILABLE,
+            evidence=("deliverable-binding-unavailable",),
+        )
     attempts = state.domains.get("attempts")
     if not isinstance(attempts, AttemptState) or attempts.current_attempt is None:
         return None
+    from aitm_core.machine.completion_guards import local_completion_phase
+
+    edge = _find_edge(request, lifecycle.workflow_state.state_id)
+    phase_probe = local_completion_phase(request.profile, edge)
     read = ReadExpectation(path=path, digest=sha256(raw).hexdigest())
     operation = Operation(
         operation_id=request.operation_id,
@@ -1082,10 +1399,14 @@ def preflight_transition(
         category=OperationCategory.NORMAL,
         change=RelatedWriteSet(read_set=(read,)),
         intent=FinalizationIntent(
-            kind=TRANSITION_INTENT,
+            kind="local-delivery-phase.probe" if phase_probe else TRANSITION_INTENT,
             version=1,
             related_preconditions=(read,),
-            payload=lifecycle.workflow_state.model_dump_json().encode(),
+            payload=(
+                edge.model_dump_json(by_alias=True).encode()
+                if phase_probe and edge is not None
+                else lifecycle.workflow_state.model_dump_json().encode()
+            ),
         ),
     )
     context = OperationContext(
@@ -1095,6 +1416,13 @@ def preflight_transition(
         from aitm_core.rules.trips import record_trip
         from aitm_core.services import installed_attempt_observation
 
+        installation = checked = None
+        if phase_probe:
+            from aitm_core.services import preflight_policy
+            from aitm_core.setup.init import _active_installation
+
+            installation, _ = _active_installation(request.backend.repository)
+            checked = preflight_policy(installation)
         at = datetime.fromisoformat(request.at)
         services = request.backend._ports
         finding, graph = installed_attempt_observation(
@@ -1104,6 +1432,8 @@ def preflight_transition(
             request.mode,
             services,
             at,
+            installation=installation,
+            checked=checked,
         )
         result = finding.preflight
         if finding.cause is not None:
@@ -1318,6 +1648,15 @@ def transition(request: TransitionRequest) -> OperationResult:
             )
         outcome = apply(evaluation.operation, evaluation.details.snapshot)
         if outcome.command.local != LocalOutcome.CONFLICT:
+            reason = evaluation.local_pickup_refusal
+            if outcome.command.local == LocalOutcome.REFUSED and reason is not None:
+                command = outcome.command
+                outcome = replace(
+                    outcome,
+                    command=command.model_copy(
+                        update={"evidence": (*command.evidence, reason)}
+                    ),
+                )
             return include_preparation(outcome)
         if prepared is None:
             snapshot = _snapshot(request)

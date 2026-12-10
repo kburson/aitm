@@ -12,6 +12,7 @@ from aitm_core.models.attempts import (
     RecoveryBinding,
     SourceSnapshot,
 )
+from aitm_core.models.deliverable_validation import DeliverableValidationRef
 from aitm_core.models.events import UTC_TIMESTAMP, EventActor
 from aitm_core.models.lifecycle import (
     Commit,
@@ -21,6 +22,7 @@ from aitm_core.models.lifecycle import (
     Text,
     WorkflowObservation,
 )
+from aitm_core.models.source_review import DeliverableReviewQualification
 from aitm_core.reviews.topology import Participant
 
 
@@ -72,6 +74,46 @@ class CandidateAdmissionEvidence(EvidenceFact):
     hosted_tested: SourceSnapshot
 
 
+class LocalCandidateAdmissionEvidence(EvidenceFact):
+    attempt: Text
+    generation: Positive
+    binding: Text
+    repository: Text
+    target: Annotated[str, Field(pattern=r"^refs/heads/[^\s]+$")]
+    target_base: SourceSnapshot
+    branch: Annotated[str, Field(pattern=r"^refs/heads/[^\s]+$")]
+    authority_store: Text
+    authority_ref: Text
+    policy_digest: Digest
+    workflow_digest: Digest
+    policy_snapshot: SourceSnapshot
+    candidate: ExecutionCandidate
+    execution_id: Digest
+    admission_commit: ObjectId
+    execution_proof: Text
+
+    @model_validator(mode="after")
+    def require_exact_local_inputs(self) -> Self:
+        if (
+            self.candidate.capture_manifest is None
+            or self.target == self.branch
+            or self.authority_ref in {self.target, self.branch}
+        ):
+            raise ValueError(
+                "Local verification requires distinct literal refs and an exact capture."
+            )
+        return self
+
+
+class LocalVerificationEffective(LocalCandidateAdmissionEvidence):
+    """One authenticated post-dispatch execution becomes eligible for local review."""
+
+
+class LocalDeliveryPhaseUse(EvidenceFact):
+    delivery_event: Text
+    receipt_digest: Digest
+
+
 class GuardEvaluated(EvidenceFact):
     operation: Text
     read_set_digest: Digest
@@ -90,6 +132,56 @@ class GuardEvaluated(EvidenceFact):
     candidate_admission: CandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    local_candidate_admission: LocalCandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    deliverable: DeliverableReviewQualification | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    local_delivery_phase: LocalDeliveryPhaseUse | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_deliverable(self) -> Self:
+        local = self.local_candidate_admission
+        if self.local_delivery_phase is not None and (
+            self.guard != "core.delivery.verified"
+            or self.slot != "onEnter"
+            or not self.ok
+            or self.workflow.terminal
+            or self.source_commits is not None
+            or self.candidate_admission is not None
+            or local is not None
+            or self.deliverable is not None
+        ):
+            raise ValueError("The local completion entry has incompatible proof.")
+        if local is not None and (
+            self.candidate_admission is not None
+            or self.deliverable is not None
+            or self.guard != "core.dev.review-candidate-current"
+            or self.slot != "onEnter"
+            or self.workflow.state_id != "review"
+            or not self.ok
+            or self.policy_digest != local.policy_digest
+            or self.workflow.revision != local.workflow_digest
+            or self.source_commits is None
+            or self.source_commits.baseline != local.target_base
+            or self.source_commits.candidate != local.candidate.source
+        ):
+            raise ValueError("The local Review-entry guard has incompatible proof.")
+        if self.deliverable is not None and (
+            self.guard != "core.dev.review-candidate-current"
+            or not self.ok
+            or self.policy_digest != self.deliverable.policy_digest
+            or self.source_commits is not None
+            or self.candidate_admission is not None
+        ):
+            raise ValueError(
+                "The passing deliverable candidate guard has incompatible proof."
+            )
+        return self
 
 
 class ActionScope(EvidenceFact):
@@ -116,10 +208,35 @@ class ActionFailed(ActionScope):
     proof_refs: Proofs
 
 
+class ProvisionalImplementation(EvidenceFact):
+    start_event: Text
+    attempt_generation: Positive
+    prior_binding: Text
+    prior_generation: Positive
+    git_directory: Text
+    authority_ref: Text
+    plan_event: Text
+    plan_path: RepositoryPath
+    plan_generation: Positive
+    plan_raw_digest: Digest
+    plan_digest: Digest
+    policy: Digest
+
+
 class ImplementationSession(EvidenceFact):
     authority_store: Text
     source: SourceSnapshot
     participant: Participant | None = None
+    provisional: ProvisionalImplementation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+class DeliverableSession(EvidenceFact):
+    authority_store: Text
+    authority_ref: Text
+    source: SourceSnapshot
+    participant: Participant
 
 
 class SessionStarted(EvidenceFact):
@@ -140,9 +257,17 @@ class SessionStarted(EvidenceFact):
         default=None, exclude_if=lambda value: value is None
     )
 
+    deliverable: DeliverableSession | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def exact_implementation_session(self) -> Self:
         detail = self.implementation
+        if detail is not None and self.deliverable is not None:
+            raise ValueError(
+                "Session authority cannot mix implementation and deliverable details."
+            )
         if detail is not None and (
             self.purpose != BindingPurpose.IMPLEMENTATION
             or self.attempt is None
@@ -154,6 +279,42 @@ class SessionStarted(EvidenceFact):
             raise ValueError(
                 "Implementation session authority disagrees with its binding."
             )
+        if (
+            detail is not None
+            and (provisional := detail.provisional) is not None
+            and (
+                detail.participant is None
+                or not detail.participant.namespace.strip()
+                or not detail.participant.provider.strip()
+                or self.binding != provisional.prior_binding
+                or self.generation != provisional.prior_generation + 1
+                or self.generation <= provisional.attempt_generation
+                or self.allowed_paths != (provisional.plan_path,)
+            )
+        ):
+            raise ValueError("Provisional reservation disagrees with its exact scope.")
+        deliverable = self.deliverable
+        if deliverable is not None and (
+            self.purpose != BindingPurpose.DELIVERABLE
+            or self.attempt is None
+            or not self.attempt.strip()
+            or self.branch is not None
+            or self.head != deliverable.source.commit
+            or deliverable.participant.session != self.session
+            or not all(
+                value.strip()
+                for value in (
+                    deliverable.authority_store,
+                    deliverable.authority_ref,
+                    deliverable.participant.namespace,
+                    deliverable.participant.session,
+                    deliverable.participant.provider,
+                )
+            )
+        ):
+            raise ValueError(
+                "Deliverable session authority disagrees with its binding."
+            )
         return self
 
 
@@ -162,6 +323,16 @@ class EvidenceSessionStarted(RecoveryBinding):
     worktree: Text
     branch: Text | None
     allowed_paths: tuple[RepositoryPath, ...]
+
+    @model_validator(mode="after")
+    def exact_recovery_scope(self) -> Self:
+        if self.consumption is not None and (
+            self.branch is not None or self.allowed_paths
+        ):
+            raise ValueError(
+                "Evidence custody permits no implementation branch or authored paths."
+            )
+        return self
 
 
 class SessionEnded(EvidenceFact):
@@ -294,7 +465,29 @@ class TestReceipt(SourceObservation):
     output_digest: Digest | None
 
 
-class ReviewRecorded(SourceObservation):
+class ReviewSubject(SourceObservation):
+    deliverable: DeliverableReviewQualification | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_deliverable_subject(self) -> Self:
+        if self.deliverable is not None and (
+            self.source,
+            self.attempt,
+            self.generation,
+        ) != (
+            self.deliverable.research_snapshot,
+            self.deliverable.attempt,
+            self.deliverable.generation,
+        ):
+            raise ValueError(
+                "The review event differs from the qualified research snapshot or attempt."
+            )
+        return self
+
+
+class ReviewRecorded(ReviewSubject):
     review_id: Text
     verdict: Literal["pass", "changes"]
     reviewer_ref: Text
@@ -304,9 +497,40 @@ class ReviewRecorded(SourceObservation):
     )
 
 
-class ReviewActivated(SourceObservation):
+class RecoveryReviewAdmission(EvidenceFact):
+    authority_id: Text
+    close_event: Text
+    reopen_event: Text
+    holder_event: Text
+    binding: Text
+    verification_event: Text
+    recorded_event: Text
+    capsule_digest: Digest
+
+
+class ReviewReconstructed(SourceObservation):
+    review_id: Text
+    original_generation: Positive
+    original_entry: Text
+    original_activation: Text
+    original_stop: Text
+    original_activation_at: UtcText
+    original_stop_at: UtcText
+    original_reviewed_at: UtcText | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    execution_id: Digest
+    execution_proof: Text
+    capture_manifest: Digest
+    custody: RecoveryReviewAdmission
+
+
+class ReviewActivated(ReviewSubject):
     review_id: Text
     candidate_admission: CandidateAdmissionEvidence | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    local_candidate_admission: LocalCandidateAdmissionEvidence | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     activation_capture: Digest | None = Field(
@@ -318,6 +542,67 @@ class ReviewActivated(SourceObservation):
     policy_digest: Digest
     proof_refs: Proofs
     reason: Text
+    deliverable_guard_event_id: Text | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    recovery_admission: RecoveryReviewAdmission | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def exact_recovery_admission(self) -> Self:
+        if self.recovery_admission is not None and (
+            self.activation_capture is None
+            or any(
+                value is not None
+                for value in (
+                    self.candidate_admission,
+                    self.local_candidate_admission,
+                    self.deliverable,
+                    self.reviewed_generation,
+                )
+            )
+        ):
+            raise ValueError("Recovery Review activation has incompatible evidence.")
+        return self
+
+    @model_validator(mode="after")
+    def exact_deliverable_guard(self) -> Self:
+        local = self.local_candidate_admission
+        if local is not None and (
+            self.candidate_admission is not None
+            or self.deliverable is not None
+            or self.reviewed_generation is not None
+            or (
+                self.attempt,
+                self.generation,
+                self.source,
+                self.activation_capture,
+                self.policy_digest,
+            )
+            != (
+                local.attempt,
+                local.generation,
+                local.candidate.source,
+                local.candidate.capture_manifest,
+                local.policy_digest,
+            )
+        ):
+            raise ValueError("The local Review activation has incompatible proof.")
+        if self.deliverable is None:
+            if self.deliverable_guard_event_id is not None:
+                raise ValueError("A deliverable guard requires deliverable proof.")
+        elif (
+            self.deliverable_guard_event_id is None
+            or self.activation_capture is not None
+            or self.reviewed_generation is not None
+            or self.candidate_admission is not None
+            or self.deliverable.policy_digest != self.policy_digest
+        ):
+            raise ValueError(
+                "The deliverable review activation has incompatible proof."
+            )
+        return self
 
 
 class ReviewInvalidated(ReviewActivated):
@@ -375,6 +660,32 @@ class DocumentReviewCompleted(DocumentReviewFact):
     manifest_path: RepositoryPath
 
 
+class RecoveryVerificationEffective(AttemptObservation):
+    authority_id: Text
+    binding: Text
+    close_event: Text
+    reopen_event: Text
+    holder_event: Text
+    execution_id: Digest
+    request_id: Text
+    admission_commit: ObjectId
+    capture_manifest: Digest
+    receipt_proof: Annotated[str, Field(pattern=r"^verification-receipt:[0-9a-f]{64}$")]
+    policy_digest: Digest
+    workflow_digest: Digest
+
+
+class DeliverableCheckEffective(AttemptObservation):
+    binding: Text
+    execution_id: Digest
+    slot_digest: Digest
+    ordinal: Positive
+    admission_commit: ObjectId
+    capture_manifest: Digest
+    receipt_proof: Annotated[str, Field(pattern=r"^verification-receipt:[0-9a-f]{64}$")]
+    policy_digest: Digest
+
+
 class DeliverableValidated(AttemptObservation):
     deliverable_id: Text
     deliverable_digest: Digest
@@ -382,6 +693,9 @@ class DeliverableValidated(AttemptObservation):
     check_policy: Digest
     result: Result
     proof_refs: Proofs
+    validation_receipt: DeliverableValidationRef | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class DeliveryAdmitted(AttemptObservation):
@@ -417,13 +731,23 @@ class OutcomeRecorded(EvidenceFact):
     proof_refs: tuple[Text, ...]
 
 
+class UsageProvenance(EvidenceFact):
+    extension: Text
+    extension_version: Text
+    event_version: Positive
+    source_digest: Digest
+
+
 class UsageRecorded(EvidenceFact):
     producer: Text
     receipt_id: Text
     unit: Text
     quantity: Count | Nonnegative | None
-    availability: Literal["observed", "estimated", "unknown"]
+    availability: Literal["observed", "estimated", "partial", "unknown"]
     proof_refs: tuple[Text, ...]
+    provenance: UsageProvenance | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class ActivityProvenance(EvidenceFact):

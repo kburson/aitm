@@ -27,7 +27,7 @@ def qualified_lifecycle(monkeypatch):
         commit_tree_oid=lambda _: source.tree,
     )
     workspace = SimpleNamespace(repo=repo, lock=nullcontext, require=lambda *_: lease)
-    installation = SimpleNamespace(store=object())
+    installation = SimpleNamespace(store=object(), code_remote="origin")
     digest = "a" * 64
     selected_policy = SimpleNamespace(
         revision="current-policy",
@@ -197,3 +197,170 @@ def test_design_rework_routes_through_specialized_planning_operation(
         lifecycle.handle(("demote",), (*args, "--target", "design"), ports=ports)
         == selected
     )
+
+
+@pytest.mark.parametrize("route", ["promote", "demote"])
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        (("--target", "plan"), "plan"),
+        (("--to", "plan"), "plan"),
+        (("--t", "plan"), "plan"),
+        (("--t=plan",), "plan"),
+        (("--target", "plan", "--to", "build"), "build"),
+        (("--to", "build", "--t=plan"), "plan"),
+        ((), None),
+    ],
+)
+def test_transition_target_spellings_share_one_argument(
+    monkeypatch, route, options, expected
+):
+    def capture(selected, args, identity, _ports):
+        assert selected == (route,)
+        assert (args.story, args.binding, args.generation, args.session) == (
+            42,
+            "holder",
+            3,
+            "author",
+        )
+        assert (args.target, args.reason) == (expected, "preserve reason")
+        return CommandResult(operation_id=identity, local=LocalOutcome.COMPLETED)
+
+    monkeypatch.setattr(lifecycle, "_run", capture)
+    result = lifecycle.handle(
+        (route,),
+        (
+            "42",
+            "--binding",
+            "holder",
+            "--generation",
+            "3",
+            "--session",
+            "author",
+            "--reason",
+            "preserve reason",
+            *options,
+        ),
+    )
+    assert result.local == LocalOutcome.COMPLETED
+
+
+@pytest.mark.parametrize(
+    ("route", "args", "diagnostic"),
+    [
+        (
+            "promote",
+            ("42", "--generation", "3", "--session", "author", "--to", "plan"),
+            "--binding",
+        ),
+        (
+            "split",
+            (
+                "42",
+                "--binding",
+                "holder",
+                "--generation",
+                "3",
+                "--session",
+                "author",
+                "--reason",
+                "split",
+                "--scope-file",
+                "scope.md",
+                "--to",
+                "plan",
+            ),
+            "unrecognized arguments: --to plan",
+        ),
+    ],
+)
+def test_transition_target_alias_preserves_parser_boundaries(
+    monkeypatch, route, args, diagnostic
+):
+    monkeypatch.setattr(
+        lifecycle, "_run", lambda *args: pytest.fail("unexpected handler dispatch")
+    )
+    result = lifecycle.handle((route,), args)
+    assert result.local == LocalOutcome.INTEGRITY_ERROR
+    assert any(diagnostic in line for line in result.evidence)
+
+
+@pytest.mark.parametrize(
+    ("route", "options", "expected"),
+    [
+        ("duplicate", ("--replacement", "2"), 2),
+        ("duplicate", ("--of", "2"), 2),
+        ("duplicate", ("--replacement", "2", "--of", "3"), 3),
+        ("duplicate", ("--of", "3", "--replacement", "2"), 2),
+        ("supersede", ("--replacement", "2"), 2),
+    ],
+)
+def test_disposition_replacement_spellings_share_one_integer_argument(
+    monkeypatch, route, options, expected
+):
+    def capture(selected, args, identity, _ports):
+        assert selected == (route,)
+        assert (args.story, args.binding, args.generation, args.session) == (
+            42,
+            "holder",
+            3,
+            "author",
+        )
+        assert type(args.replacement) is int and args.replacement == expected
+        assert args.reason == "preserve reason"
+        return CommandResult(operation_id=identity, local=LocalOutcome.COMPLETED)
+
+    monkeypatch.setattr(lifecycle, "_run", capture)
+    result = lifecycle.handle(
+        (route,),
+        (
+            "42",
+            "--binding",
+            "holder",
+            "--generation",
+            "3",
+            "--session",
+            "author",
+            "--reason",
+            "preserve reason",
+            *options,
+        ),
+    )
+    assert result.local == LocalOutcome.COMPLETED
+
+
+@pytest.mark.parametrize(
+    ("route", "options", "diagnostic"),
+    [
+        ("duplicate", (), "the following arguments are required: --replacement"),
+        ("duplicate", ("--of", "invalid"), "invalid int value"),
+        (
+            "supersede",
+            ("--replacement", "2", "--of", "3"),
+            "unrecognized arguments: --of 3",
+        ),
+    ],
+)
+def test_duplicate_alias_preserves_replacement_validation(
+    monkeypatch, route, options, diagnostic
+):
+    monkeypatch.setattr(
+        lifecycle, "_run", lambda *args: pytest.fail("unexpected handler dispatch")
+    )
+    result = lifecycle.handle(
+        (route,),
+        (
+            "42",
+            "--binding",
+            "holder",
+            "--generation",
+            "3",
+            "--session",
+            "author",
+            "--reason",
+            "preserve reason",
+            *options,
+        ),
+    )
+    assert result.local == LocalOutcome.INTEGRITY_ERROR
+    assert any(diagnostic in line for line in result.evidence)

@@ -25,6 +25,16 @@ DeliveryMethod = Literal["fast-forward", "merge", "squash", "rebase", "archive"]
 ProofRefs = Annotated[tuple[Text, ...], Field(min_length=1)]
 
 
+class RecoveryDeliveryReference(AttemptFact):
+    authority_id: Text
+    close_event: Text
+    reopen_event: Text
+    holder_event: Text
+    binding: Text
+    disposition_event: Text
+    mode: Literal["activated", "restored"]
+
+
 class DeliveryReview(AttemptFact):
     story: Positive
     attempt: Text
@@ -36,6 +46,9 @@ class DeliveryReview(AttemptFact):
     activation_capture: DIGEST | None
     reviewed: ReviewSource
     proof_refs: ProofRefs
+    recovery: RecoveryDeliveryReference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class RevisionMapping(AttemptFact):
@@ -62,6 +75,11 @@ class VerifiedDeliveryProof(AttemptFact):
     @model_validator(mode="after")
     def exact_result(self) -> Self:
         reviewed = self.review.reviewed
+        if self.review.recovery is not None and (
+            self.authority != "ordinary-git"
+            or self.method not in {"merge", "fast-forward"}
+        ):
+            raise ValueError("Recovery delivery requires ordinary Git observation.")
         if self.method == "archive":
             if (
                 self.authority != "registered-archive"

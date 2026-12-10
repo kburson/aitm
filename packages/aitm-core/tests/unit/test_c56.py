@@ -40,13 +40,13 @@ CORE_TYPES = set(
 core.idea.created core.draft.created core.draft.discarded core.story.graduated
 core.kind.changed core.plan-entry.reconciled core.design.invalidated core.state.changed core.guard.evaluated core.action.pending
 core.action.completed core.action.failed core.session.started core.session.ended
-core.attempt.started core.attempt.reconciled core.attempt.implementation-rebound core.attempt.closed core.attempt.reopened core.attempt.clock.changed
+core.attempt.started core.attempt.reconciled core.attempt.implementation-rebound core.attempt.deliverable-rebound core.attempt.closed core.attempt.reopened core.attempt.clock.changed
 core.execution.recorded core.estimate.set core.doc.accepted core.jit.recorded
 core.expansion.reserved core.expansion.reservation-resolved core.expansion.recorded core.expansion.custody-recorded
 core.expansion.resolved core.trip.recorded core.trip.decided core.pivot.recorded core.test.receipt
-core.review.recorded core.review.activated core.review.invalidated core.doc-review.opened
+core.review.recorded core.review.reconstructed core.review.activated core.review.invalidated core.doc-review.opened
 core.doc-review.submitted core.doc-review.completed core.signoff.recorded core.link.changed
-core.description.set core.deliverable.added core.deliverable.validated core.delivery.admitted core.delivery.verified core.delivery.target-backfilled
+core.description.set core.deliverable.added core.deliverable.validated core.deliverable.check-effective core.verification.local-effective core.verification.recovery-effective core.delivery.admitted core.delivery.verified core.delivery.target-backfilled
 core.outcome.recorded core.usage.recorded core.activity.recorded
 """.split()
 )

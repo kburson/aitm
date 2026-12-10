@@ -24,6 +24,10 @@ if TYPE_CHECKING:
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
+    from aitm_core.rules.provisional_implementation import (
+        ProvisionalImplementationIntake,
+    )
+    from aitm_core.rules.provisional_plan import ProvisionalPlanIntake
     from aitm_core.store.backend import OperationCategories, OperationResult, Snapshot
     from aitm_core.store.fetch import RefreshedViews
     from aitm_core.store.gate import Gate
@@ -114,6 +118,8 @@ class ServicePorts:
     ordinary_delivery_observation: RemoteObserver | None = None
     delivery_mutation_authority: MutationAuthority | None = None
     transformation_approval: ApprovalObserver | None = None
+    provisional_plan: ProvisionalPlanIntake | None = None
+    provisional_implementation: ProvisionalImplementationIntake | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)
@@ -306,13 +312,21 @@ def preflight_policy(
     trusted_checkpoint: str | None = None,
 ) -> PolicyPreflight:
     """Resolve only the admitted policy and distinguish permission from freshness."""
+    views = refresh(
+        anchor, cached=cached, ports=ports, trusted_checkpoint=trusted_checkpoint
+    )
+    return preflight_policy_observation(anchor, views)
+
+
+def preflight_policy_observation(
+    anchor: Installation,
+    views: RefreshedViews,
+) -> PolicyPreflight:
+    """Evaluate an already-observed view without refreshing or changing refs."""
     from aitm_core.config import PolicyUnavailable
     from aitm_core.store.continuity import ContinuityStatus
     from aitm_core.store.fetch import Freshness
 
-    views = refresh(
-        anchor, cached=cached, ports=ports, trusted_checkpoint=trusted_checkpoint
-    )
     shared = views.shared
     pending = views.code_freshness == Freshness.STALE or (
         shared is not None and shared.status != ContinuityStatus.LOCAL_ONLY
@@ -435,16 +449,40 @@ def prepare_mutation(
     return result
 
 
-def installed_attempt_observation(repository, context, profile, mode, ports, at):
+def installed_attempt_observation(
+    repository,
+    context,
+    profile,
+    mode,
+    ports,
+    at,
+    *,
+    installation=None,
+    checked=None,
+):
     """Resolve qualified observations and pinned attempt facts for C31."""
     from aitm_core.activity import ActivityEvidence, retained_activity
-    from aitm_core.machine.delivery_fence import admit_after_delivery_observation
+    from aitm_core.machine.delivery_fence import (
+        admit_after_delivery_observation,
+        installed_local_phase,
+    )
     from aitm_core.models.operations import PreflightOutcome, PreflightResult
     from aitm_core.relationships import read_graph
     from aitm_core.rules.trips import TripResult, facts, preflight_attempt
 
     graph = read_graph(repository, context.snapshot)
-    delivery = admit_after_delivery_observation(graph.states, context.operation)
+    phase = (
+        installed_local_phase(installation, checked, profile, context, graph.states)
+        if installation is not None and checked is not None
+        else None
+    )
+    delivery = (
+        admit_after_delivery_observation(graph.states, context.operation)
+        if phase is None
+        else admit_after_delivery_observation(
+            graph.states, context.operation, phase=phase
+        )
+    )
     if delivery.outcome in (PreflightOutcome.BLOCKED, PreflightOutcome.UNAVAILABLE):
         return TripResult(delivery), graph
     fence = ports.post_delivery_fence
@@ -484,6 +522,25 @@ def installed_attempt_observation(repository, context, profile, mode, ports, at)
     )
     if retained:
         observations = (*retained, *(observations or ()))
+    if ports.provisional_implementation is not None:
+        return preflight_attempt(
+            context,
+            graph,
+            observations,
+            at,
+            mode,
+            provisional_plan=ports.provisional_plan,
+            provisional_implementation=ports.provisional_implementation,
+        ), graph
+    if ports.provisional_plan is not None:
+        return preflight_attempt(
+            context,
+            graph,
+            observations,
+            at,
+            mode,
+            provisional_plan=ports.provisional_plan,
+        ), graph
     return preflight_attempt(context, graph, observations, at, mode), graph
 
 
@@ -498,6 +555,12 @@ def _trip_categories(operation, categories):
     ):
         return {**(categories or {}), key: STOP_CATEGORIES[key]}
     return categories
+
+
+def _local_phase_inputs(operation, anchor, prepared):
+    if any(guard.local_delivery_phase is not None for guard in operation.guards):
+        return {"installation": anchor, "checked": prepared}
+    return {}
 
 
 def _compose_attempt_policy(anchor, prepared, ports):
@@ -519,6 +582,7 @@ def _compose_attempt_policy(anchor, prepared, ports):
             policy_snapshot.config.enforcement.mode,
             ports,
             datetime.now(UTC),
+            **_local_phase_inputs(context.operation, anchor, prepared),
         )
         return result.preflight
 
@@ -556,6 +620,7 @@ def bound_attempt_check(context, ports):
         policy_snapshot.config.enforcement.mode,
         ports,
         datetime.now(UTC),
+        **_local_phase_inputs(context.operation, anchor, prepared),
     )
     if finding.cause is not None:
         stopped = _stop_before_dispatch(
@@ -617,9 +682,33 @@ def _stop_before_dispatch(anchor, operation, expected, prepared, ports):
     now = datetime.now(UTC)
     context = OperationContext(operation, expected, attempts)
     finding, graph = installed_attempt_observation(
-        anchor.repository, context, profile, mode, ports, now
+        anchor.repository,
+        context,
+        profile,
+        mode,
+        ports,
+        now,
+        **_local_phase_inputs(context.operation, anchor, prepared),
     )
     if finding.cause is None:
+        if _local_phase_inputs(
+            operation, anchor, prepared
+        ) and finding.preflight.outcome in (
+            PreflightOutcome.BLOCKED,
+            PreflightOutcome.UNAVAILABLE,
+        ):
+            return OperationResult(
+                CommandResult(
+                    operation_id=operation.operation_id,
+                    local=LocalOutcome.CONFLICT,
+                    publication=prepared.publication,
+                    evidence=(
+                        finding.preflight.reason or "local-delivery-phase-changed",
+                    ),
+                ),
+                expected,
+                finding.preflight.reason,
+            )
         return None
     stop = record_trip(
         context, finding, graph, profile, mode, now, repository=anchor.repository
@@ -735,6 +824,24 @@ def mutate(
         categories=categories,
         code_pin=(ref, admitted.observed_commit),
     )
+    if isinstance(operation, Operation) and any(
+        guard.local_delivery_phase is not None for guard in operation.guards
+    ):
+        from aitm_core.machine.delivery_fence import installed_local_phase
+        from aitm_core.machine.profile import load_profile
+
+        profile = load_profile(prepared.policy)
+
+        def qualify_phase(context, states):
+            if (
+                context.snapshot != expected
+                or context.operation != operation
+                or context.operation.request_digest != operation.request_digest
+            ):
+                return None
+            return installed_local_phase(anchor, prepared, profile, context, states)
+
+        target._installed_delivery_phase = qualify_phase
     return CommandService(anchor, target, ports, categories).execute(
         operation, expected, prepared
     )

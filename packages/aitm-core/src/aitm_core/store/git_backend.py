@@ -19,7 +19,7 @@ from aitm_core.store.backend import (
     OperationEvaluation,
     OperationResult,
     Snapshot,
-    evaluate_operation,
+    _evaluate_operation,
 )
 from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
 
@@ -83,6 +83,7 @@ class GitBackend:
         self._gate = gate
         self._ports = ports if ports is not None else ServicePorts()
         self._categories = dict(categories or {})
+        self._installed_delivery_phase = None
 
     def snapshot(self) -> Snapshot:
         return self.repository.tip()
@@ -206,12 +207,13 @@ class GitBackend:
                     )
                 read_paths = tuple(read.path for read in op.change.read_set)
                 evidence = self.repository.read_blobs(current.tree, read_paths)
-                evaluation = evaluate_operation(
+                evaluation = _evaluate_operation(
                     op,
                     current,
                     evidence,
                     ports=self._ports,
                     categories=self._categories,
+                    installed_phase=self._installed_delivery_phase,
                 )
                 record = self._record(op, digest, current, evaluation)
                 if not evaluation.record:

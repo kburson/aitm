@@ -9,19 +9,23 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from aitm_core.events import StoryState
 from aitm_core.models.attempts import (
+    AttemptReconciled,
     AttemptRecord,
     AttemptStarted,
     AttemptState,
     BindingPurpose,
+    DeliverableRebound,
     ImplementationRebound,
     RecoveryBinding,
 )
-from aitm_core.models.events import EventEnvelope
+from aitm_core.models.binding import Binding, StoryRef
+from aitm_core.models.events import EventEnvelope, validate_envelope
 from aitm_core.models.evidence import (
     ActionCompleted,
     ActionFailed,
     ActionScope,
     ActivityRecorded,
+    DeliverableCheckEffective,
     DeliverableValidated,
     DeliveryAdmitted,
     DeliveryVerified,
@@ -38,10 +42,13 @@ from aitm_core.models.evidence import (
     ExpansionResolved,
     GuardEvaluated,
     IdeaCreated,
+    LocalVerificationEffective,
     OutcomeRecorded,
     PivotRecorded,
+    RecoveryVerificationEffective,
     ReviewActivated,
     ReviewInvalidated,
+    ReviewReconstructed,
     ReviewRecorded,
     SessionEnded,
     SessionStarted,
@@ -49,6 +56,13 @@ from aitm_core.models.evidence import (
     TripDecided,
     TripRecorded,
     UsageRecorded,
+)
+from aitm_core.models.lifecycle import JitEvidence, WorkflowObservation
+from aitm_core.models.operations import (
+    Operation,
+    OperationCategory,
+    story_event_path,
+    story_scope,
 )
 from aitm_core.reducers.attempts import fold_attempt, validate_boundary_batch
 from aitm_core.reviews.topology import Participant
@@ -73,11 +87,15 @@ _SCHEMAS = {
     "core.pivot.recorded": PivotRecorded,
     "core.test.receipt": TestReceipt,
     "core.review.recorded": ReviewRecorded,
+    "core.review.reconstructed": ReviewReconstructed,
     "core.review.activated": ReviewActivated,
     "core.review.invalidated": ReviewInvalidated,
     "core.doc-review.opened": DocumentReviewOpened,
     "core.doc-review.submitted": DocumentReviewTurn,
     "core.doc-review.completed": DocumentReviewCompleted,
+    "core.verification.local-effective": LocalVerificationEffective,
+    "core.verification.recovery-effective": RecoveryVerificationEffective,
+    "core.deliverable.check-effective": DeliverableCheckEffective,
     "core.deliverable.validated": DeliverableValidated,
     "core.delivery.admitted": DeliveryAdmitted,
     "core.delivery.verified": DeliveryVerified,
@@ -132,6 +150,10 @@ class EvidenceState:
     actions: dict[tuple[str, str, str, int], ActionRecord] = field(default_factory=dict)
     reviews: dict[str, ReviewRecorded] = field(default_factory=dict)
     effective_reviews: dict[str, ReviewActivated] = field(default_factory=dict)
+    deliverable_review_entry: ObservedFact | None = None
+    deliverable_registration_events: dict[str, tuple[str, ...]] = field(
+        default_factory=dict
+    )
     document_reviews: dict[str, DocumentReview] = field(default_factory=dict)
     usage: dict[tuple[str, str], UsageRecorded] = field(default_factory=dict)
 
@@ -157,7 +179,11 @@ def _attempt_binding(event: EventEnvelope) -> EventEnvelope:
     # evidence record retains the original envelope and the full session payload.
     return event.model_copy(
         update={
-            "data": {name: event.data[name] for name in RecoveryBinding.model_fields}
+            "data": {
+                name: event.data[name]
+                for name in RecoveryBinding.model_fields
+                if name in event.data
+            }
         }
     )
 
@@ -175,40 +201,120 @@ def _boundary_event(event: EventEnvelope) -> EventEnvelope:
 def validate_core_batch(batch: Iterable[EventEnvelope]) -> None:
     rows = tuple(batch)
     validate_boundary_batch(_boundary_event(event) for event in rows)
-    if not any(event.type == "core.attempt.implementation-rebound" for event in rows):
+    if len(rows) != 1 and any(
+        row.type == "core.session.started"
+        and isinstance(row.data.get("implementation"), dict)
+        and row.data["implementation"].get("provisional") is not None
+        or row.type == "core.attempt.reconciled"
+        and row.data.get("adoption") is not None
+        for row in rows
+    ):
+        raise EvidenceIntegrityError(
+            "First implementation authority requires standalone facts."
+        )
+    recovery = tuple(row for row in rows if row.type == "core.review.reconstructed")
+    if recovery and rows != recovery[:1]:
+        raise EvidenceIntegrityError(
+            "Recovery reconstruction requires one standalone fact."
+        )
+    fresh_recovery = tuple(
+        row
+        for row in rows
+        if row.type == "core.review.activated"
+        and row.data.get("recovery_admission") is not None
+    )
+    if fresh_recovery and (
+        len(fresh_recovery) != 1
+        or tuple(row.type for row in rows)
+        != ("core.review.activated", "core.attempt.clock.changed")
+    ):
+        raise EvidenceIntegrityError(
+            "Recovery activation requires one causal clock stop."
+        )
+    typed_review = tuple(
+        event
+        for event in rows
+        if event.type in {"core.review.activated", "core.review.invalidated"}
+        and event.data.get("deliverable") is not None
+    )
+    if typed_review:
+        event = typed_review[0]
+        standalone = tuple(row.type for row in rows) == (
+            event.type,
+            "core.attempt.clock.changed",
+        )
+        rework = (
+            event.type == "core.review.invalidated"
+            and rows[0] == event
+            and len(rows) >= 4
+            and rows[1].type == "core.attempt.clock.changed"
+            and all(row.type == "core.guard.evaluated" for row in rows[2:-1])
+            and rows[-1].type == "core.state.changed"
+            and rows[-1].data.get("edge", {}).get("kind") == "rework"
+            and rows[-1].data.get("attempt") == event.data.get("attempt")
+        )
+        if len(typed_review) != 1 or not (standalone or rework):
+            raise EvidenceIntegrityError(
+                "The deliverable review lacks one exact clock boundary."
+            )
+    rebound_types = {
+        "core.attempt.implementation-rebound": ImplementationRebound,
+        "core.attempt.deliverable-rebound": DeliverableRebound,
+    }
+    matches = tuple(event.type for event in rows if event.type in rebound_types)
+    if not matches:
         return
+    kind = matches[0]
+    purpose = (
+        BindingPurpose.DELIVERABLE
+        if rebound_types[kind] is DeliverableRebound
+        else BindingPurpose.IMPLEMENTATION
+    )
     if tuple(event.type for event in rows) != (
         "core.session.ended",
         "core.session.started",
-        "core.attempt.implementation-rebound",
+        kind,
     ):
         raise EvidenceIntegrityError(
-            "Implementation recovery requires one atomic session handoff."
+            f"{purpose.title()} recovery requires one atomic session handoff."
         )
     ended = _decode(rows[0])
     started = _decode(rows[1])
-    change = ImplementationRebound.model_validate_json(dumps(rows[2].data))
+    change = rebound_types[kind].model_validate_json(dumps(rows[2].data))
+    detail = _holder_detail(started, purpose)
     if (
         len({(event.story, event.operation_id) for event in rows}) != 1
         or (rows[0].sequence, rows[1].sequence)
         != (rows[2].sequence - 2, rows[2].sequence - 1)
         or not isinstance(ended, SessionEnded)
         or not isinstance(started, SessionStarted)
-        or started.implementation is None
-        or ended.reason != "implementation-recovery"
+        or detail is None
+        or ended.reason != f"{purpose}-recovery"
         or (ended.attempt, ended.generation, ended.binding)
         != (change.attempt, change.prior_generation, change.prior_binding)
         or (started.attempt, started.generation, started.binding)
         != (change.attempt, change.generation, change.binding)
-        or started.implementation.source != change.source
-        or started.branch != change.branch
+        or detail.source != change.source
+        or started.branch != getattr(change, "branch", None)
         or change.recovery_id != rows[2].operation_id
         or change.observed_at != datetime.fromisoformat(rows[2].ts)
     ):
-        raise EvidenceIntegrityError("Implementation recovery facts disagree.")
+        raise EvidenceIntegrityError(f"{purpose.title()} recovery facts disagree.")
 
 
-def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
+def _holder_detail(payload, purpose):
+    if isinstance(payload, SessionStarted) and payload.purpose == purpose:
+        return (
+            payload.deliverable
+            if purpose == BindingPurpose.DELIVERABLE
+            else payload.implementation
+        )
+    return None
+
+
+def _holders(
+    state: StoryState, attempt: str, purpose: BindingPurpose
+) -> tuple[ObservedFact, ...]:
     domain = state.domains.get("evidence")
     if not isinstance(domain, EvidenceState):
         return ()
@@ -216,7 +322,7 @@ def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
         row
         for row in domain.facts.get("core.session.started", ())
         if isinstance(row.payload, SessionStarted)
-        and row.payload.purpose == BindingPurpose.IMPLEMENTATION
+        and row.payload.purpose == purpose
         and row.payload.attempt == attempt
     )
 
@@ -224,7 +330,7 @@ def _implementers(state: StoryState, attempt: str) -> tuple[ObservedFact, ...]:
 def initial_implementation_event(
     state: StoryState, started: AttemptStarted
 ) -> str | None:
-    rows = _implementers(state, started.attempt)
+    rows = _holders(state, started.attempt, BindingPurpose.IMPLEMENTATION)
     if not rows or all(row.payload.implementation is None for row in rows):
         # Existing attempts remain replayable without review authority.
         return None
@@ -242,13 +348,150 @@ def initial_implementation_event(
     return row.envelope.id
 
 
-def check_implementation_predecessor(
+def provisional_implementation_rows(
+    state: StoryState, attempt: str
+) -> tuple[ObservedFact, ...]:
+    return tuple(
+        row
+        for row in _holders(state, attempt, BindingPurpose.IMPLEMENTATION)
+        if row.payload.implementation is not None
+        and row.payload.implementation.provisional is not None
+    )
+
+
+def _check_provisional_reservation(state, attempt, holder, event):
+    detail = holder.implementation
+    pin = detail.provisional
+    life = state.domains.get("lifecycle")
+    plan = life.accepted_documents.get("plan") if life is not None else None
+    if (
+        life is None
+        or life.kind not in {"story", "defect"}
+        or life.graduation.source_kind != "draft"
+        or attempt is None
+        or attempt.closed
+        or attempt.clock_mode != "active"
+        or attempt.binding is not None
+        or attempt.reconciliation is not None
+        or attempt.initial_implementation_event is not None
+        or attempt.recovery is not None
+        or not attempt.started.provisional
+        or any(
+            (
+                attempt.started.binding,
+                attempt.started.source,
+                attempt.started.plan_generation,
+            )
+        )
+        or len(attempt.clocks) != 1
+        or (
+            attempt.started.attempt,
+            attempt.generation,
+            attempt.clocks[0].cause_event_id,
+        )
+        != (holder.attempt, pin.attempt_generation, pin.start_event)
+        or (
+            event.actor.kind,
+            event.actor.harness,
+            event.actor.session,
+            event.policy_digest,
+        )
+        != ("tool", "aitm-cli", holder.session, pin.policy)
+        or plan is None
+        or (
+            plan.path,
+            plan.plan_generation,
+            plan.canonical_digest,
+            plan.raw_digest,
+            plan.policy_digest,
+        )
+        != (
+            pin.plan_path,
+            pin.plan_generation,
+            pin.plan_digest,
+            pin.plan_raw_digest,
+            pin.policy,
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Provisional implementation reservation has no matching open start and Plan."
+        )
+
+
+def check_implementation_adoption(state, attempt, fact: AttemptReconciled, event):
+    adoption = fact.adoption
+    assert adoption is not None
+    rows = _holders(state, fact.attempt, BindingPurpose.IMPLEMENTATION)
+    if len(rows) != 1 or not provisional_implementation_rows(state, fact.attempt):
+        raise EvidenceIntegrityError(
+            "Implementation adoption requires one first reservation."
+        )
+    (row,) = rows
+    holder = row.payload
+    _check_provisional_reservation(state, attempt, holder, row.envelope)
+    domain = state.domains["evidence"]
+    if (
+        (
+            adoption.reservation_event,
+            adoption.reservation_operation,
+            adoption.generation,
+        )
+        != (row.envelope.id, row.envelope.operation_id, holder.generation)
+        or (fact.binding, fact.source, fact.plan_generation)
+        != (
+            holder.binding,
+            holder.implementation.source,
+            holder.implementation.provisional.plan_generation,
+        )
+        or event.actor != row.envelope.actor
+        or event.policy_digest != row.envelope.policy_digest
+        or adoption.observed_at != datetime.fromisoformat(event.ts)
+        or adoption.observed_at < datetime.fromisoformat(row.envelope.ts)
+        or any(
+            (end.payload.binding, end.payload.generation)
+            == (holder.binding, holder.generation)
+            for end in domain.facts.get("core.session.ended", ())
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Implementation adoption disagrees with its retained reservation."
+        )
+
+
+def initial_deliverable_event(state: StoryState, started: AttemptStarted) -> str | None:
+    rows = _holders(state, started.attempt, BindingPurpose.DELIVERABLE)
+    if not any(row.payload.deliverable is not None for row in rows):
+        return None
+    row, *extra = rows
+    payload = row.payload
+    if (
+        extra
+        or payload.deliverable is None
+        or (payload.generation, payload.binding, payload.deliverable.source)
+        != (started.generation, started.binding, started.source)
+        or any(
+            prior.payload.implementation is not None
+            for prior in _holders(state, started.attempt, BindingPurpose.IMPLEMENTATION)
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "The attempt disagrees with its initial deliverable binding."
+        )
+    return row.envelope.id
+
+
+def check_holder_predecessor(
     state: StoryState,
     attempt: AttemptRecord,
-    change: ImplementationRebound,
+    change: ImplementationRebound | DeliverableRebound,
     event: EventEnvelope,
 ) -> None:
-    starts = _implementers(state, change.attempt)
+    purpose = (
+        BindingPurpose.DELIVERABLE
+        if isinstance(change, DeliverableRebound)
+        else BindingPurpose.IMPLEMENTATION
+    )
+    starts = _holders(state, change.attempt, purpose)
     prior = [
         row.payload
         for row in starts
@@ -267,23 +510,27 @@ def check_implementation_predecessor(
     )
     if len(prior) != 1 or len(replacement) != 1 or len(ended) != 1:
         raise EvidenceIntegrityError(
-            "Implementation recovery requires one retained session handoff."
+            f"{purpose.title()} recovery requires one retained session handoff."
         )
     previous = prior[0]
     successor = replacement[0]
     retired = ended[0]
     validate_core_batch((retired.envelope, successor.envelope, event))
+    prior_detail = _holder_detail(previous, purpose)
+    new_detail = _holder_detail(successor.payload, purpose)
     if (
         previous.session != retired.payload.session
-        or previous.implementation is None
-        or previous.branch != change.branch
-        or previous.implementation.authority_store
-        != successor.payload.implementation.authority_store
-        or previous.implementation.source != change.source
+        or prior_detail is None
+        or new_detail is None
+        or previous.branch != getattr(change, "branch", None)
+        or prior_detail.authority_store != new_detail.authority_store
+        or getattr(prior_detail, "authority_ref", None)
+        != getattr(new_detail, "authority_ref", None)
+        or prior_detail.source != change.source
         or attempt.binding != previous.binding
     ):
         raise EvidenceIntegrityError(
-            "Implementation recovery has no retained predecessor session."
+            f"{purpose.title()} recovery has no retained predecessor session."
         )
 
 
@@ -293,7 +540,13 @@ def implementation_participants(
     """Return every comparable implementing holder through one reviewed generation."""
     if attempt.initial_implementation_event is None or generation > attempt.generation:
         return None
-    expected = [(attempt.started.generation, attempt.started.binding)]
+    adopted = attempt.reconciliation
+    initial = (
+        (adopted.adoption.generation, adopted.binding)
+        if adopted is not None and adopted.adoption is not None
+        else (attempt.started.generation, attempt.started.binding)
+    )
+    expected = [initial]
     expected.extend(
         (change.generation, change.binding)
         for change in attempt.implementation_rebounds
@@ -303,7 +556,9 @@ def implementation_participants(
         return None
     rows = tuple(
         row
-        for row in _implementers(state, attempt.started.attempt)
+        for row in _holders(
+            state, attempt.started.attempt, BindingPurpose.IMPLEMENTATION
+        )
         if row.payload.generation <= generation
     )
     if [
@@ -330,6 +585,282 @@ def implementation_participants(
             return None
         participants.append(detail.participant)
     return tuple(dict.fromkeys(participants))
+
+
+def deliverable_holder_lineage(
+    state: StoryState,
+    attempt: AttemptRecord,
+    generation: int,
+    *,
+    authority_store: str,
+    authority_ref: str,
+) -> tuple[ObservedFact, ...] | None:
+    """Return the exact ordered holder observations through the reviewed generation."""
+    attempts = state.domains.get("attempts")
+    if (
+        not isinstance(attempts, AttemptState)
+        or attempts.attempts.get(attempt.started.attempt) != attempt
+        or attempt.initial_deliverable_event is None
+        or generation > attempt.generation
+    ):
+        return None
+    identity = attempt.started.attempt
+    if any(
+        row.payload.implementation is not None
+        for row in _holders(state, identity, BindingPurpose.IMPLEMENTATION)
+    ):
+        return None
+    expected = [(attempt.started.generation, attempt.started.binding)]
+    expected.extend(
+        (change.generation, change.binding)
+        for change in attempt.deliverable_rebounds
+        if change.generation <= generation
+    )
+    rows = tuple(
+        row
+        for row in _holders(state, identity, BindingPurpose.DELIVERABLE)
+        if row.payload.generation <= generation
+    )
+    if (
+        expected[-1][0] != generation
+        or [(row.payload.generation, row.payload.binding) for row in rows] != expected
+        or rows[0].envelope.id != attempt.initial_deliverable_event
+    ):
+        return None
+    for row in rows:
+        detail = row.payload.deliverable
+        if detail is None or (
+            detail.authority_store,
+            detail.authority_ref,
+            detail.source,
+        ) != (authority_store, authority_ref, attempt.source):
+            return None
+    return rows
+
+
+def deliverable_participants(
+    state: StoryState,
+    attempt: AttemptRecord,
+    generation: int,
+    *,
+    authority_store: str,
+    authority_ref: str,
+) -> tuple[Participant, ...] | None:
+    """Return comparable, deduplicated branchless authors."""
+    rows = deliverable_holder_lineage(
+        state,
+        attempt,
+        generation,
+        authority_store=authority_store,
+        authority_ref=authority_ref,
+    )
+    if rows is None:
+        return None
+    return tuple(dict.fromkeys(row.payload.deliverable.participant for row in rows))
+
+
+def qualify_deliverable_holder(
+    state: StoryState, lease: Binding, *, authority_store: str, authority_ref: str
+) -> bool:
+    """Match the local receipt to the current retained reservation or attempt."""
+    if (
+        not lease.active
+        or not isinstance(lease.scope, StoryRef)
+        or lease.scope.story != state.story_id
+        or getattr(state.domains.get("lifecycle"), "kind", None) != "spike"
+        or lease.purpose != BindingPurpose.DELIVERABLE
+        or not lease.attempt
+        or lease.branch is not None
+        or lease.source is None
+        or (lease.anchor.store_uuid, lease.anchor.planning_ref)
+        != (authority_store, authority_ref)
+    ):
+        return False
+    rows = _holders(state, lease.attempt, BindingPurpose.DELIVERABLE)
+    current = [
+        row
+        for row in rows
+        if (row.payload.generation, row.payload.binding, row.payload.session)
+        == (lease.generation, lease.identity, lease.session)
+    ]
+    if len(current) != 1:
+        return False
+    holder = current[0].payload
+    if (holder.worktree, holder.allowed_paths) != (
+        lease.worktree,
+        tuple(item.path for item in lease.paths),
+    ):
+        return False
+    detail = holder.deliverable
+    if detail is None or (
+        detail.authority_store,
+        detail.authority_ref,
+        detail.source,
+    ) != (authority_store, authority_ref, lease.source):
+        return False
+    attempts = state.domains.get("attempts")
+    active = (
+        attempts.attempts[attempts.current_attempt]
+        if isinstance(attempts, AttemptState) and attempts.current_attempt
+        else None
+    )
+    if active is None or active.closed:
+        return (
+            len(rows) == 1
+            and (
+                not isinstance(attempts, AttemptState)
+                or lease.attempt not in attempts.attempts
+            )
+            and not any(
+                row.payload.implementation is not None
+                for row in _holders(state, lease.attempt, BindingPurpose.IMPLEMENTATION)
+            )
+        )
+    return (
+        active.started.attempt,
+        active.generation,
+        active.binding,
+        active.source,
+    ) == (
+        lease.attempt,
+        lease.generation,
+        lease.identity,
+        lease.source,
+    ) and deliverable_participants(
+        state,
+        active,
+        lease.generation,
+        authority_store=authority_store,
+        authority_ref=authority_ref,
+    ) is not None
+
+
+def fresh_deliverable_owner(
+    state: StoryState, closed: AttemptRecord, operation: Operation
+) -> bool:
+    """Distinguish a new retained reservation from a closed generation's owner."""
+    owner = operation.owner
+    intent = operation.intent.kind
+    if (
+        state.story_id is None
+        or closed.initial_deliverable_event is None
+        or owner.actor.kind != "tool"
+        or owner.actor.harness != "aitm-cli"
+        or intent not in {"jit.record", "state.transition", "workspace-sync"}
+        or owner.generation is None
+        or owner.generation <= closed.generation
+        or owner.binding != closed.binding
+    ):
+        return False
+    attempts = state.domains.get("attempts")
+    evidence = state.domains.get("evidence")
+    if not isinstance(attempts, AttemptState) or not isinstance(
+        evidence, EvidenceState
+    ):
+        return False
+    sessions = evidence.facts.get("core.session.started", ())
+    prior = next(
+        (
+            row.payload.deliverable
+            for row in sessions
+            if row.envelope.id == closed.initial_deliverable_event
+            and isinstance(row.payload, SessionStarted)
+        ),
+        None,
+    )
+    if prior is None:
+        return False
+    holders = [
+        holder
+        for row in sessions
+        if isinstance(holder := row.payload, SessionStarted)
+        and holder.deliverable is not None
+        and (holder.binding, holder.generation, holder.session)
+        == (owner.binding, owner.generation, owner.actor.session)
+        and (holder.deliverable.authority_store, holder.deliverable.authority_ref)
+        == (prior.authority_store, prior.authority_ref)
+        and holder.attempt not in attempts.attempts
+        and len(_holders(state, holder.attempt, BindingPurpose.DELIVERABLE)) == 1
+    ]
+    if (
+        len(holders) != 1
+        or any(
+            isinstance(row.payload, SessionStarted)
+            and row.payload.binding == owner.binding
+            and row.payload.generation > owner.generation
+            for row in sessions
+        )
+        or any(
+            (row.payload.binding, row.payload.generation, row.payload.session)
+            == (owner.binding, owner.generation, owner.actor.session)
+            for row in evidence.facts.get("core.session.ended", ())
+        )
+    ):
+        return False
+    holder = holders[0]
+    source = holder.deliverable.source
+    change = operation.change
+    if intent == "workspace-sync":
+        # Sync separately holds the workspace lock and authorizes the exact active receipt.
+        return (
+            operation.category == OperationCategory.AUTHORED_SYNC
+            and operation.intent.payload == b"explicit bound authored selection"
+            and not change.events
+            and not operation.guards
+            and not operation.pending_actions
+            and story_event_path(state.story_id)
+            in {item.path for item in change.read_set}
+            and all(story_scope(item.path) == state.story_id for item in change.writes)
+        )
+    if change.writes:
+        return False
+    try:
+        events = tuple(
+            validate_envelope(raw) for append in change.events for raw in append.records
+        )
+        if any(
+            event.story != state.story_id
+            or event.actor != owner.actor
+            or event.operation_id != operation.operation_id
+            for event in events
+        ):
+            return False
+        if intent == "jit.record":
+            jit = JitEvidence.model_validate_json(operation.intent.payload)
+            return (
+                jit.attempt,
+                jit.attempt_generation,
+                jit.baseline_kind,
+                jit.baseline_snapshot,
+            ) == (holder.attempt, holder.generation, "deliverable", source) and (
+                not events
+                or len(events) == 1
+                and events[0].type == "core.jit.recorded"
+                and JitEvidence.model_validate_json(dumps(events[0].data)) == jit
+            )
+        if not events:
+            # The installed transition preflight has the current observation and only a story read.
+            return (
+                not operation.guards
+                and not operation.pending_actions
+                and tuple(read.path for read in change.read_set)
+                == (story_event_path(state.story_id),)
+                and WorkflowObservation.model_validate_json(operation.intent.payload)
+                == getattr(state.domains.get("lifecycle"), "workflow_state", None)
+            )
+        starts = tuple(
+            AttemptStarted.model_validate_json(dumps(event.data))
+            for event in events
+            if event.type == "core.attempt.started"
+        )
+        return len(starts) == 1 and (
+            starts[0].attempt,
+            starts[0].generation,
+            starts[0].binding,
+            starts[0].source,
+        ) == (holder.attempt, holder.generation, holder.binding, source)
+    except ValueError:
+        return False
 
 
 def _apply_action(
@@ -378,7 +909,7 @@ def _review_scope(fact: ReviewRecorded | ReviewActivated) -> tuple:
     generation = fact.generation
     if isinstance(fact, ReviewActivated):
         generation = fact.reviewed_generation or generation
-    return fact.attempt, generation, fact.source
+    return fact.attempt, generation, fact.source, fact.deliverable
 
 
 def _apply_review(
@@ -596,6 +1127,76 @@ def _check_expansion_custody(
         )
 
 
+def _check_recovery_review(state, evidence, fact, event):
+    restored = isinstance(fact, ReviewReconstructed)
+    custody = fact.custody if restored else fact.recovery_admission
+    attempts = state.domains.get("attempts")
+    active = (
+        attempts.attempts.get(fact.attempt)
+        if isinstance(attempts, AttemptState)
+        else None
+    )
+    if (
+        active is None
+        or attempts.current_attempt != fact.attempt
+        or active.closed
+        or active.generation != fact.generation
+        or active.binding != custody.binding
+        or not active.recovery_bound
+        or active.recovery is None
+        or active.recovery.origin is None
+        or active.recovery.authority_id != custody.authority_id
+        or active.recovery.origin.session != event.actor.session
+        or active.clock_mode != ("terminal-closed" if restored else "active")
+        or active.recovery.origin.closure_event != custody.close_event
+    ):
+        raise EvidenceIntegrityError(
+            "Review proof lacks its exact current recovery custody."
+        )
+    holders = [
+        row
+        for row in evidence.facts.get("core.session.started", ())
+        if row.envelope.id == custody.holder_event
+        and isinstance(row.payload, EvidenceSessionStarted)
+        and row.payload.authority_id == custody.authority_id
+        and row.payload.binding == custody.binding
+        and row.payload.consumption is not None
+        and row.payload.consumption.reopen_event == custody.reopen_event
+        and row.payload.consumption.mode == ("restore-stopped" if restored else "rerun")
+    ]
+    prior = evidence.reviews.get(fact.review_id)
+    if (
+        len(holders) != 1
+        or prior is None
+        or prior.verdict != "pass"
+        or prior.capsule_digest != custody.capsule_digest
+        or prior.generation
+        != (fact.original_generation if restored else fact.generation)
+        or not any(
+            row.envelope.id == custody.recorded_event and row.payload == prior
+            for row in evidence.facts.get("core.review.recorded", ())
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Review proof lacks its exact holder and passing capsule."
+        )
+    if restored and (
+        fact.original_generation != active.recovery.ended_generation
+        or not {
+            fact.original_activation,
+            fact.original_stop,
+            custody.verification_event,
+        }.issubset(holders[0].payload.consumption.proof_refs)
+        or any(
+            row.payload.generation == fact.generation
+            for row in evidence.facts.get(event.type, ())
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Review reconstruction differs from original stopped evidence."
+        )
+
+
 def fold_evidence(state: StoryState, event: EventEnvelope) -> StoryState:
     """Fold one C56-owned fact into the evidence projection."""
     current = state.domains.get("evidence", EvidenceState(event.story))
@@ -607,6 +1208,17 @@ def fold_evidence(state: StoryState, event: EventEnvelope) -> StoryState:
     fact = _decode(event)
     if isinstance(fact, ExpansionCustody):
         _check_expansion_custody(state, current, fact)
+    if isinstance(fact, ReviewReconstructed) or (
+        isinstance(fact, ReviewActivated)
+        and fact.recovery_admission is not None
+        and not isinstance(fact, ReviewInvalidated)
+    ):
+        _check_recovery_review(state, current, fact, event)
+    if (
+        isinstance(fact, (ReviewRecorded, ReviewActivated))
+        and fact.deliverable is not None
+    ):
+        _check_typed_deliverable_review(state, current, fact, event)
     if isinstance(fact, ReviewActivated) and fact.reviewed_generation is not None:
         attempts = state.domains.get("attempts")
         attempt = (
@@ -638,5 +1250,202 @@ def fold_session_started(state: StoryState, event: EventEnvelope) -> StoryState:
     projected = fold_evidence(state, event)
     observed = projected.domains["evidence"].facts[event.type][-1].payload
     if isinstance(observed, EvidenceSessionStarted):
+        if observed.consumption is not None and observed.session != event.actor.session:
+            raise EvidenceIntegrityError(
+                "Evidence holder session disagrees with its author."
+            )
         return fold_attempt(projected, _attempt_binding(event))
+    if (
+        observed.implementation is not None
+        and observed.implementation.provisional is not None
+    ):
+        from aitm_core.rules.trips import current_attempt
+
+        if _holders(state, observed.attempt, BindingPurpose.IMPLEMENTATION):
+            raise EvidenceIntegrityError(
+                "Provisional attempt already has an implementation reservation."
+            )
+        _check_provisional_reservation(state, current_attempt(state), observed, event)
     return projected
+
+
+def _exact_review_attempt(state, proof):
+    attempts = state.domains.get("attempts")
+    if not isinstance(attempts, AttemptState) or attempts.current_attempt is None:
+        return None
+    active = attempts.attempts[attempts.current_attempt]
+    if (
+        active.closed
+        or active.started.provisional
+        or (active.started.attempt, active.generation, active.binding, active.source)
+        != (proof.attempt, proof.generation, proof.binding, proof.research_snapshot)
+    ):
+        return None
+    return active
+
+
+def _retained_deliverable_qualification(life, evidence, proof):
+    summary = next(
+        (
+            item
+            for item in reversed(evidence.facts.get("core.deliverable.validated", ()))
+            if (
+                item.payload.attempt,
+                item.payload.generation,
+                item.payload.deliverable_id,
+            )
+            == (proof.attempt, proof.generation, proof.registration_id)
+        ),
+        None,
+    )
+    registered = life.deliverables.get(proof.registration_id)
+    return not (
+        summary is None
+        or summary.envelope.id != proof.validation_event_id
+        or summary.envelope.policy_digest != proof.policy_digest
+        or summary.payload.check_policy != proof.policy_digest
+        or summary.payload.result != "pass"
+        or summary.payload.validation_receipt != proof.validation_receipt
+        or summary.payload.input_baseline != proof.research_snapshot.commit
+        or registered is None
+        or evidence.deliverable_registration_events.get(proof.registration_id)
+        != (proof.registration_event_id,)
+        or getattr(life.delivery_target, "ref", None) != proof.source.scope
+        or getattr(life.accepted_documents.get("plan"), "canonical_digest", None)
+        != proof.plan_digest
+        or registered.attempt != proof.attempt
+        or registered.path != proof.source.path
+        or registered.raw_digest != proof.source.digest
+        or registered.canonical_digest != summary.payload.deliverable_digest
+        or registered.source_snapshot != proof.research_snapshot.commit
+    )
+
+
+def _check_typed_deliverable_review(state, evidence, fact, event):
+    proof = fact.deliverable
+    life = state.domains.get("lifecycle")
+    active = _exact_review_attempt(state, proof)
+    if (
+        getattr(life, "kind", None) != "spike"
+        or active is None
+        or active.initial_deliverable_event is None
+        or (
+            not isinstance(fact, ReviewInvalidated)
+            and event.policy_digest != proof.policy_digest
+        )
+    ):
+        raise EvidenceIntegrityError(
+            "Deliverable review does not match the current research attempt."
+        )
+    if isinstance(fact, ReviewInvalidated):
+        if active.clock_mode != "review-stopped" or not fact.resumes_execution:
+            raise EvidenceIntegrityError(
+                "Deliverable invalidation has no exact stopped clock."
+            )
+        return
+    if not _retained_deliverable_qualification(life, evidence, proof):
+        raise EvidenceIntegrityError(
+            "Deliverable review lacks the current retained validation."
+        )
+    if isinstance(fact, ReviewActivated):
+        entry = evidence.deliverable_review_entry
+        latest = next(
+            (
+                row.payload
+                for row in reversed(evidence.facts.get("core.review.recorded", ()))
+                if row.payload.deliverable == proof
+            ),
+            None,
+        )
+        if (
+            active.clock_mode != "active"
+            or entry is None
+            or entry.envelope.id != fact.deliverable_guard_event_id
+            or entry.payload.deliverable != proof
+            or life.workflow_state != entry.payload.workflow
+            or latest is None
+            or latest.review_id != fact.review_id
+            or latest.verdict != "pass"
+            or any(
+                approval.attempt == proof.attempt
+                for approval in evidence.effective_reviews.values()
+            )
+        ):
+            raise EvidenceIntegrityError(
+                "The current Review entry did not admit this deliverable."
+            )
+
+
+def _with_deliverable_entry(state, evidence, entry):
+    if evidence is None or evidence.deliverable_review_entry == entry:
+        return state
+    return replace(
+        state,
+        domains={
+            **state.domains,
+            "evidence": replace(evidence, deliverable_review_entry=entry),
+        },
+    )
+
+
+def fold_spike_registration(state: StoryState, event: EventEnvelope) -> StoryState:
+    from aitm_core.reducers.lifecycle import fold_lifecycle
+
+    projected = fold_lifecycle(state, event)
+    if projected.domains["lifecycle"].kind != "spike":
+        return projected
+    evidence = projected.domains.get("evidence", EvidenceState(event.story))
+    identity = event.data["deliverable_id"]
+    prior = evidence.deliverable_registration_events
+    events = (*prior.get(identity, ()), event.id)
+    updated = replace(
+        evidence, deliverable_registration_events={**prior, identity: events}
+    )
+    return replace(projected, domains={**projected.domains, "evidence": updated})
+
+
+def fold_spike_review_entry(state: StoryState, event: EventEnvelope) -> StoryState:
+    from aitm_core.machine.obligations import HOSTED_DELIVERY
+    from aitm_core.reducers.lifecycle import fold_lifecycle
+
+    projected = fold_lifecycle(state, event)
+    life = projected.domains["lifecycle"]
+    evidence = projected.domains.get("evidence")
+    if life.kind != "spike" or evidence is None:
+        return projected
+    review = life.workflow_state
+    if review.state_id != HOSTED_DELIVERY.review:
+        return _with_deliverable_entry(projected, evidence, None)
+    matches = tuple(
+        row
+        for row in evidence.facts.get("core.guard.evaluated", ())
+        if row.envelope.operation_id == event.operation_id
+        and row.envelope.sequence < event.sequence
+        and row.payload.guard == HOSTED_DELIVERY.candidate_guard
+    )
+    row = matches[0] if len(matches) == 1 else None
+    if row is None or not row.payload.ok or row.payload.deliverable is None:
+        return _with_deliverable_entry(projected, evidence, None)
+    guard, proof = row.payload, row.payload.deliverable
+    active = _exact_review_attempt(projected, proof)
+    if (
+        active is None
+        or active.clock_mode != "active"
+        or active.initial_deliverable_event is None
+        or event.data.get("attempt") != proof.attempt
+        or guard.workflow != review
+        or event.policy_digest != guard.policy_digest
+        or row.envelope.policy_digest != guard.policy_digest
+        or event.read_set_digest != guard.read_set_digest
+        or row.envelope.read_set_digest != guard.read_set_digest
+        or not _retained_deliverable_qualification(life, evidence, proof)
+    ):
+        raise EvidenceIntegrityError(
+            "Typed Review entry disagrees with its exact deliverable authority."
+        )
+    return _with_deliverable_entry(projected, evidence, row)
+
+
+def fold_spike_rebound(state: StoryState, event: EventEnvelope) -> StoryState:
+    projected = fold_attempt(state, event)
+    return _with_deliverable_entry(projected, projected.domains.get("evidence"), None)

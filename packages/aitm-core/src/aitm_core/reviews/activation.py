@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from aitm_core.config import PolicySnapshot
 from aitm_core.events import StoryState, core_reducers, fold
+from aitm_core.ext.registry import RegistryStatus, load_extensions
 from aitm_core.machine.completion_guards import (
     candidate_admission_matches,
     prior_review_entry,
@@ -26,6 +27,7 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 from aitm_core.models.events import EventActor
 from aitm_core.models.evidence import (
     CandidateAdmissionEvidence,
+    LocalCandidateAdmissionEvidence,
     ReviewActivated,
     ReviewInvalidated,
     ReviewRecorded,
@@ -53,6 +55,7 @@ from aitm_core.models.source_review import (
 from aitm_core.models.verification import CaptureManifest
 from aitm_core.reducers.evidence import EvidenceState, implementation_participants
 from aitm_core.relationships import EventContext
+from aitm_core.reviews import deliverable as spike_review
 from aitm_core.reviews.source import (
     ReviewCapsule,
     capsule_path,
@@ -69,7 +72,13 @@ from aitm_core.reviews.topology import (
     resolve_participant,
 )
 from aitm_core.rules.trips import _append, current_attempt, expansion_child
-from aitm_core.services import ServicePorts, backend, mutate, preflight_policy
+from aitm_core.services import (
+    PolicyPreflight,
+    ServicePorts,
+    backend,
+    mutate,
+    preflight_policy,
+)
 from aitm_core.store.backend import OperationResult, Snapshot
 from aitm_core.store.continuity import ContinuityStatus
 from aitm_core.store.workspace import Workspace
@@ -79,11 +88,30 @@ from aitm_core.verification.guards import (
     candidate_guard,
     latest_managed_pre_push,
 )
+from aitm_core.verification.local_candidate import (
+    LocalCandidateBasis,
+    LocalCandidateHold,
+    local_code,
+    qualify_local_candidate,
+    read_local_effectiveness,
+)
 from aitm_core.verification.receipts import read_retained_capture
 
 
 class ReviewUnavailable(ValueError):
     """A required authoritative review input is unavailable."""
+
+
+class MissingReviewCapsule(SourceReviewRefusal):
+    """An event names a capsule absent from the pinned planning snapshot."""
+
+    def __init__(self, *, terminal: bool):
+        super().__init__("Retained review capsule is missing or changed.")
+        self.terminal = terminal
+
+
+class ReviewCustodyMismatch(SourceReviewRefusal):
+    """The local lease and retained attempt name different authority."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +159,7 @@ class _View:
     raw: bytes
     capsules: dict[str, tuple[bytes, ReviewCapsule]]
     publication: PublicationOutcome
+    checked: PolicyPreflight
 
     @property
     def story(self) -> int:
@@ -142,17 +171,22 @@ class _View:
 
 
 def _load(
-    authority: ReviewAuthority, *, allow_closed: bool = False, allow_epic: bool = False
+    authority: ReviewAuthority,
+    *,
+    allow_closed: bool = False,
+    allow_epic: bool = False,
+    checked: PolicyPreflight | None = None,
 ) -> _View:
     workspace = authority.workspace
     bind = authority.require()
-    if bind.purpose != BindingPurpose.IMPLEMENTATION and not (
-        allow_epic and bind.purpose == BindingPurpose.PLANNING
-    ):
+    if bind.purpose not in {
+        BindingPurpose.IMPLEMENTATION,
+        BindingPurpose.DELIVERABLE,
+    } and not (allow_epic and bind.purpose == BindingPurpose.PLANNING):
         raise SourceReviewRefusal(
-            "Source review requires a current implementation binding."
+            "Source review requires a current implementation binding or a current Spike deliverable binding."
         )
-    stage = preflight_policy(workspace.installation, ports=authority.ports)
+    stage = checked or preflight_policy(workspace.installation, ports=authority.ports)
     revision = stage.views.planning.observed_commit
     if (
         stage.outcome != LocalOutcome.COMPLETED
@@ -200,10 +234,16 @@ def _load(
             raw,
             {},
             publication,
+            stage,
         )
     if (
-        bind.purpose != BindingPurpose.IMPLEMENTATION
-        or not isinstance(life, LifecycleState)
+        not isinstance(life, LifecycleState)
+        or bind.purpose
+        != (
+            BindingPurpose.DELIVERABLE
+            if life.kind == "spike"
+            else BindingPurpose.IMPLEMENTATION
+        )
         or attempt is None
         or (attempt.closed and not allow_closed)
     ):
@@ -214,7 +254,7 @@ def _load(
         bind.identity,
         bind.source,
     ) != (attempt.started.attempt, attempt.generation, attempt.binding, attempt.source):
-        raise SourceReviewRefusal("Review attempt and current binding disagree.")
+        raise ReviewCustodyMismatch("Review attempt and current binding disagree.")
     evidence = state.domains.get("evidence", EvidenceState(authority.story))
     paths = {
         capsule_path(authority.story, identifier): fact
@@ -225,7 +265,9 @@ def _load(
     capsules = {}
     for name, fact in paths.items():
         blob = blobs[name]
-        capsule = read_capsule(blob, fact)
+        if blob is None and bind.purpose == BindingPurpose.DELIVERABLE:
+            raise MissingReviewCapsule(terminal=life.workflow_state.terminal)
+        capsule = read_capsule(blob, fact, story=authority.story)
         assert blob is not None
         capsules[fact.review_id] = (blob, capsule)
     return _View(
@@ -240,10 +282,74 @@ def _load(
         raw,
         capsules,
         publication,
+        stage,
     )
 
 
-def _basis(view: _View) -> tuple[VerificationBasis, CodeReviewSource]:
+def _local_entry(view: _View, admission: LocalCandidateAdmissionEvidence):
+    predecessor = prior_review_entry(view)
+    if (
+        predecessor is None
+        or predecessor.payload.slot != "onEnter"
+        or predecessor.payload.local_candidate_admission != admission
+    ):
+        raise ReviewUnavailable(
+            "The exact local candidate is absent or changed since Review entry."
+        )
+    return predecessor
+
+
+def _local_basis(view: _View) -> LocalCandidateBasis:
+    from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
+
+    profile = load_profile(view.policy)
+    registry = load_extensions(
+        view.policy,
+        view.authority.ports.extension_declarations,
+        builtins=WORKFLOW_BUILTINS,
+    )
+    guard = HOSTED_DELIVERY.candidate_guard
+    if (
+        registry.resolve(guard).status is not RegistryStatus.ENABLED
+        or not any(
+            edge.kind == "normal" and edge.target == HOSTED_DELIVERY.review
+            for edge in profile.ordinary_edges
+        )
+        or not any(
+            state.id == HOSTED_DELIVERY.review and guard in state.on_enter
+            for state in profile.states
+        )
+    ):
+        raise ReviewUnavailable(
+            "The committed workflow has no configured local Review admission."
+        )
+    try:
+        basis = qualify_local_candidate(
+            view.authority.workspace.installation,
+            binding=view.binding,
+            checked=view.checked,
+            snapshot=view.snapshot,
+            raw=view.raw,
+        )
+    except LocalCandidateHold as error:
+        raise ReviewUnavailable(str(error)) from error
+    if (
+        _in_review(view)
+        and _local_entry(view, basis.admission).payload.source_commits
+        != basis.source_commits
+    ):
+        raise ReviewUnavailable(
+            "The exact local source proof changed since Review entry."
+        )
+    return basis
+
+
+def _basis(
+    view: _View,
+) -> tuple[VerificationBasis | LocalCandidateBasis, CodeReviewSource]:
+    if local_code(view.authority.workspace.installation, view.policy, view.life.kind):
+        local = _local_basis(view)
+        return local, local.source
     provider = view.authority.ports.candidate_verification
     if provider is None:
         raise ReviewUnavailable("The exact review candidate evaluator is unavailable.")
@@ -391,7 +497,12 @@ def _validate(
 
 
 def _apply(
-    view: _View, rows, *, write: BlobWrite | None = None, still_current=None
+    view: _View,
+    rows,
+    *,
+    write: BlobWrite | None = None,
+    still_current=None,
+    extra_reads: tuple[ReadExpectation, ...] = (),
 ) -> OperationResult:
     authority = view.authority
     stamp = datetime.now(UTC).isoformat()
@@ -415,12 +526,16 @@ def _apply(
                 "A review capsule already exists without matching evidence."
             )
         blobs[write.path] = None
-    reads = tuple(
-        ReadExpectation(
+    by_path = {
+        name: ReadExpectation(
             path=name, digest=None if blob is None else sha256(blob).hexdigest()
         )
-        for name, blob in sorted(blobs.items())
-    )
+        for name, blob in blobs.items()
+    }
+    for read in extra_reads:
+        if by_path.setdefault(read.path, read) != read:
+            raise SourceReviewRefusal("Review read expectations disagree.")
+    reads = tuple(by_path[name] for name in sorted(by_path))
     append = _append(context, view.state, view.raw, rows(context))
     kind = "review.source-intake" if write is not None else "review.reconcile"
     category = (
@@ -463,6 +578,13 @@ def record_source_review(
 ) -> OperationResult:
     """Validate C73 against both #608 producers and retain the verdict without stopping time."""
     with authority.workspace.lock():
+        binding = (
+            authority.require() if isinstance(authority, ReviewAuthority) else None
+        )
+        if binding is not None and binding.purpose == BindingPurpose.EVIDENCE:
+            from aitm_core.reviews.recovery import record_recovery_review
+
+            return record_recovery_review(authority, binding, evidence)
         return _record_source_review(authority, evidence)
 
 
@@ -470,8 +592,15 @@ def _record_source_review(
     authority: ReviewAuthority, evidence: SourceReviewInput
 ) -> OperationResult:
     view = _load(authority)
-    _, source = _basis(view)
-    execution, raw_capture = _capture(view, source)
+    if view.binding.purpose == BindingPurpose.DELIVERABLE:
+        return spike_review.record_deliverable_review(view, evidence)
+    basis, source = _basis(view)
+    local = basis if isinstance(basis, LocalCandidateBasis) else None
+    execution, raw_capture = (
+        (local.effect.execution, local.effect.raw_manifest)
+        if local is not None
+        else _capture(view, source)
+    )
     valid = _validate(
         view,
         source,
@@ -526,10 +655,19 @@ def _record_source_review(
         proof_refs=(path, execution.proof),
         capsule_digest=capsule.digest,
     )
+
+    def current():
+        try:
+            return _local_basis(view) == local
+        except ReviewUnavailable:
+            return False
+
     return _apply(
         view,
         lambda _: [("core.review.recorded", fact, "verdict")],
         write=BlobWrite(path=path, content=capsule.content),
+        still_current=current if local is not None else None,
+        extra_reads=local.reads if local is not None else (),
     )
 
 
@@ -558,9 +696,55 @@ def _independent(view, record, holder, mapping):
     )
 
 
+def _qualify_local_retained(view: _View, identity: str, basis: LocalCandidateBasis):
+    recorded = view.evidence.reviews[identity]
+    _, capsule = view.capsules[identity]
+    predecessor = _local_entry(view, basis.admission)
+    if (
+        predecessor.payload.source_commits != basis.source_commits
+        or capsule.policy_digest != basis.admission.policy_digest
+        or recorded.generation != basis.admission.generation
+        or recorded.attempt != basis.admission.attempt
+        or recorded.verdict != "pass"
+        or recorded.source != basis.admission.candidate.source
+        or (capsule.execution_id, capsule.execution_proof, capsule.source_bytes)
+        != (
+            basis.admission.execution_id,
+            basis.admission.execution_proof,
+            basis.effect.raw_manifest,
+        )
+    ):
+        raise ReviewUnavailable(
+            "The retained review no longer matches local admission."
+        )
+    original = SourceReviewRecord.model_validate_json(capsule.record)
+    if original.source != basis.source:
+        raise SourceReviewRefusal("The retained review has a different local source.")
+    valid = _validate(
+        view,
+        basis.source,
+        capsule.record,
+        capsule.files,
+        capsule.identities,
+        capsule.source_bytes,
+        observation=capsule.observation,
+    )
+    validate_outstanding(_findings(view, identity), valid.record.findings)
+    return recorded, recorded.proof_refs, basis.admission
+
+
 def _qualify_retained(
-    view: _View, identity: str, basis: VerificationBasis, source: CodeReviewSource
-) -> tuple[ReviewRecorded, tuple[str, ...], CandidateAdmissionEvidence | None]:
+    view: _View,
+    identity: str,
+    basis: VerificationBasis | LocalCandidateBasis,
+    source: CodeReviewSource,
+) -> tuple[
+    ReviewRecorded,
+    tuple[str, ...],
+    CandidateAdmissionEvidence | LocalCandidateAdmissionEvidence | None,
+]:
+    if isinstance(basis, LocalCandidateBasis):
+        return _qualify_local_retained(view, identity, basis)
     _, capsule = view.capsules[identity]
     recorded = view.evidence.reviews[identity]
     record = SourceReviewRecord.model_validate_json(capsule.record)
@@ -729,6 +913,8 @@ def _activation_source_matches(
 
 
 def _reconcile(view: _View, preferred: str | None) -> OperationResult:
+    if view.binding.purpose == BindingPurpose.DELIVERABLE:
+        return spike_review.reconcile_deliverable(view, preferred)
     candidates = tuple(view.capsules)
     last_exit = last_review_exit(view.raw, HOSTED_DELIVERY.review)
     activation_events = view.evidence.facts.get("core.review.activated", ())
@@ -770,6 +956,21 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
                 for row in activation_events
             )
         )
+        local_admission = active.local_candidate_admission
+        if not stale and local_admission is not None:
+            predecessor = _local_entry(view, local_admission)
+            retained = read_local_effectiveness(
+                view.authority.workspace.installation,
+                snapshot=view.snapshot,
+                state=view.state,
+                admitted=local_admission,
+                before_sequence=predecessor.envelope.sequence,
+            )
+            if retained is None:
+                raise ReviewUnavailable(
+                    "The effective local review proof is unavailable."
+                )
+            return _unchanged(view, "Source review is already effective.")
         if not stale:
             branch = view.binding.branch
             if branch is None:
@@ -818,7 +1019,12 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
             attempt=recorded.attempt,
             generation=generation,
             activation_capture=source.input_manifest,
-            candidate_admission=admission,
+            candidate_admission=admission
+            if isinstance(admission, CandidateAdmissionEvidence)
+            else None,
+            local_candidate_admission=admission
+            if isinstance(admission, LocalCandidateAdmissionEvidence)
+            else None,
             reviewed_generation=recorded.generation
             if recorded.generation != generation
             else None,
@@ -841,7 +1047,10 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
                 return False
 
         return _apply(
-            view, _clock_rows(view, active, "review-stopped"), still_current=applicable
+            view,
+            _clock_rows(view, active, "review-stopped"),
+            still_current=applicable,
+            extra_reads=basis.reads if isinstance(basis, LocalCandidateBasis) else (),
         )
     return _unchanged(view, "No eligible retained independent pass.")
 
@@ -851,6 +1060,13 @@ def reconcile_review(
 ) -> OperationResult:
     """Activate or invalidate once, re-reading pinned inputs on each actual CAS retry."""
     with authority.workspace.lock():
+        binding = (
+            authority.require() if isinstance(authority, ReviewAuthority) else None
+        )
+        if binding is not None and binding.purpose == BindingPurpose.EVIDENCE:
+            from aitm_core.reviews.recovery import observe_recovery_intake
+
+            return observe_recovery_intake(authority, binding, source)
         for _ in range(3):
             result = _reconcile(_load(authority), source)
             if (
@@ -859,3 +1075,11 @@ def reconcile_review(
             ):
                 return result
         return result
+
+
+def resolve_effective_deliverable_review_in_view(view, review_id):
+    return spike_review.resolve_effective_deliverable_review_in_view(view, review_id)
+
+
+def resolve_effective_deliverable_review(authority, review_id):
+    return spike_review.resolve_effective_deliverable_review(authority, review_id)

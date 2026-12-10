@@ -1,6 +1,7 @@
 """Installed plan acceptance and provisional attempt reconciliation."""
 
 import argparse
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -8,7 +9,7 @@ from uuid import uuid4
 from aitm_core.cli.review_import import accept
 from aitm_core.events import UnavailableReducer
 from aitm_core.jit import Baseline, Coverage
-from aitm_core.models.attempts import BindingPurpose
+from aitm_core.models.attempts import BindingPurpose, ImplementationAdoption
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.events import EventActor
@@ -28,6 +29,17 @@ from aitm_core.planning_evidence import (
     record_jit,
     run_estimate,
 )
+from aitm_core.reducers.evidence import (
+    provisional_implementation_rows,
+    qualify_deliverable_holder,
+)
+from aitm_core.rules.provisional_implementation import (
+    ProvisionalImplementationIntake,
+    adoption_identity,
+    read_adoption,
+    read_reservation,
+    require_pending,
+)
 from aitm_core.services import (
     ServicePorts,
     UnavailablePort,
@@ -37,8 +49,9 @@ from aitm_core.services import (
 )
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.backend import OperationResult, Snapshot
+from aitm_core.store.deliverable_binding import observe_deliverable_source
 from aitm_core.store.objects import GitCommandError, Repository
-from aitm_core.store.workspace import BindingConflict, Workspace
+from aitm_core.store.workspace import AuthorityUnavailable, BindingConflict, Workspace
 
 
 def _parse_arguments(route: str, arguments: tuple[str, ...]) -> argparse.Namespace:
@@ -99,19 +112,56 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
             binding=args.binding,
             generation=args.generation,
         )
+        reservation = None
 
         def publish(operation: Operation, expected: Snapshot) -> OperationResult:
+            intake = (
+                ProvisionalImplementationIntake(
+                    workspace,
+                    prepared,
+                    expected,
+                    binding,
+                    operation,
+                    reservation=reservation,
+                )
+                if reservation is not None
+                else None
+            )
+
             def authorize(candidate, change):
+                allowed = candidate == owner and operation.change == change
+                if allowed and intake is not None:
+                    try:
+                        allowed = intake.authorized()
+                    except (GitCommandError, OSError, ValueError):
+                        allowed = False
+                if (
+                    allowed
+                    and route == "jit"
+                    and binding.purpose == BindingPurpose.DELIVERABLE
+                ):
+                    try:
+                        observe_deliverable_source(
+                            installation, binding.source, checked=prepared
+                        )
+                    except AuthorityUnavailable as error:
+                        return WriteAuthorization(
+                            allowed=False,
+                            origin=AuthorityOrigin.REGISTERED,
+                            reason=str(error),
+                        )
                 return WriteAuthorization(
-                    allowed=candidate == owner and operation.change == change,
-                    origin=AuthorityOrigin.REGISTERED,
+                    allowed=allowed, origin=AuthorityOrigin.REGISTERED
                 )
 
+            ports = ServicePorts(write_authorization=authorize)
+            if intake is not None:
+                ports = replace(ports, provisional_implementation=intake)
             return mutate(
                 installation,
                 operation,
                 expected,
-                ports=ServicePorts(write_authorization=authorize),
+                ports=ports,
             )
 
         source = binding.source
@@ -166,10 +216,31 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                 )
             )
         if route == "jit":
-            _, _, lifecycle = _state(context)
+            _, state, lifecycle = _state(context)
             plan = lifecycle.accepted_documents.get("plan")
             if plan is None or source is None:
                 raise PlanningRefusal("No current accepted plan or baseline.")
+            if (
+                lifecycle.kind == "spike"
+                and binding.purpose != BindingPurpose.DELIVERABLE
+            ):
+                raise BindingConflict(
+                    "Spike JIT requires a retained deliverable reservation."
+                )
+            if binding.purpose == BindingPurpose.DELIVERABLE:
+                if (args.attempt, args.attempt_generation) != (
+                    binding.attempt,
+                    binding.generation,
+                ) or not qualify_deliverable_holder(
+                    state,
+                    binding,
+                    authority_store=installation.store.store_uuid,
+                    authority_ref=workspace.repo.ref,
+                ):
+                    raise BindingConflict(
+                        "JIT requires the exact retained deliverable reservation."
+                    )
+                observe_deliverable_source(installation, source, checked=prepared)
             return _command(
                 record_jit(
                     context,
@@ -187,6 +258,39 @@ def _run(route: str, arguments: tuple[str, ...], identity: str) -> CommandResult
                         paths=tuple(args.coverage),
                         complete=not args.partial,
                     ),
+                    deliverable_binding=(
+                        binding
+                        if binding.purpose == BindingPurpose.DELIVERABLE
+                        else None
+                    ),
+                )
+            )
+        _, state, _ = _state(context)
+        if provisional_implementation_rows(state, binding.attempt):
+            reservation = read_reservation(workspace, context.snapshot, binding)
+        if reservation is not None:
+            pin = reservation.pin
+            if args.attempt_generation != pin.attempt_generation:
+                raise BindingConflict(
+                    "The original provisional attempt generation is stale."
+                )
+            retained = read_adoption(workspace, context.snapshot, binding, reservation)
+            if retained is not None:
+                return _command(retained)
+            require_pending(workspace, prepared, context.snapshot, binding, reservation)
+            context = replace(context, operation_id=adoption_identity(reservation))
+            return _command(
+                reconcile_attempt(
+                    context,
+                    attempt=args.attempt,
+                    generation=args.attempt_generation,
+                    adoption=ImplementationAdoption(
+                        reservation_event=reservation.envelope.id,
+                        reservation_operation=reservation.envelope.operation_id,
+                        generation=binding.generation,
+                        observed_at=datetime.fromisoformat(context.at),
+                    ),
+                    reservation_read=reservation.record_read,
                 )
             )
         return _command(
@@ -209,7 +313,13 @@ def handle(route: tuple[str, ...], arguments: tuple[str, ...]) -> CommandResult:
     if route in (("attempt", "reconcile"), ("estimate",), ("jit",)):
         try:
             return _run(route[0], arguments, identity)
-        except (UnavailablePort, UnavailableReducer, GitCommandError, OSError) as error:
+        except (
+            AuthorityUnavailable,
+            UnavailablePort,
+            UnavailableReducer,
+            GitCommandError,
+            OSError,
+        ) as error:
             return _result(identity, LocalOutcome.UNAVAILABLE, str(error))
         except (argparse.ArgumentError, BindingConflict, PlanningRefusal) as error:
             return _result(identity, LocalOutcome.REFUSED, str(error))

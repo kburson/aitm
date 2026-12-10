@@ -11,8 +11,12 @@ from aitm_core.documents import canonicalize
 from aitm_core.estimates import observe_estimate
 from aitm_core.events import StoryState, UnavailableReducer, core_reducers, fold
 from aitm_core.jit import Coverage, prepare_jit
-from aitm_core.models.attempts import AttemptState, SourceSnapshot
-from aitm_core.models.binding import StoryRef
+from aitm_core.models.attempts import (
+    AttemptState,
+    ImplementationAdoption,
+    SourceSnapshot,
+)
+from aitm_core.models.binding import Binding, StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
 from aitm_core.models.documents import DocumentSchema
 from aitm_core.models.events import EventEnvelope
@@ -144,7 +148,12 @@ def _refuse(context: PlanningContext, error: Exception) -> OperationResult:
 
 
 def reconcile_attempt(
-    context: PlanningContext, *, attempt: str, generation: int
+    context: PlanningContext,
+    *,
+    attempt: str,
+    generation: int,
+    adoption: ImplementationAdoption | None = None,
+    reservation_read: ReadExpectation | None = None,
 ) -> OperationResult:
     """Attach evidence through normal preflight and CAS."""
     try:
@@ -169,6 +178,7 @@ def reconcile_attempt(
                 plan_generation=plan.plan_generation,
                 source=context.source,
                 binding=context.owner.binding,
+                adoption=adoption,
             )
         except ValueError as error:
             raise PlanningRefusal(str(error)) from error
@@ -182,13 +192,19 @@ def reconcile_attempt(
             "core.attempt.reconciled",
             fact,
             proof,
+            *((reservation_read,) if reservation_read is not None else ()),
             already_retained=fact == current.reconciliation,
         )
     except (UnavailableReducer, ValueError) as error:
         return _refuse(context, error)
 
 
-def record_jit(context: PlanningContext, coverage: Coverage) -> OperationResult:
+def record_jit(
+    context: PlanningContext,
+    coverage: Coverage,
+    *,
+    deliverable_binding: Binding | None = None,
+) -> OperationResult:
     try:
         raw, state, lifecycle = _state(context)
         plan = lifecycle.accepted_documents.get("plan")
@@ -199,10 +215,20 @@ def record_jit(context: PlanningContext, coverage: Coverage) -> OperationResult:
         attempts = state.domains.get("attempts")
         if isinstance(attempts, AttemptState) and attempts.current_attempt:
             current = attempts.attempts[attempts.current_attempt]
-            if current.closed or (
-                attempts.current_attempt,
-                current.generation,
-            ) != (coverage.attempt, coverage.attempt_generation):
+            allow_fresh_spike = (
+                current.closed
+                and lifecycle.kind == "spike"
+                and coverage.baseline.kind == "deliverable"
+                and deliverable_binding is not None
+                and (deliverable_binding.attempt, deliverable_binding.generation)
+                == (coverage.attempt, coverage.attempt_generation)
+                and coverage.attempt not in attempts.attempts
+            )
+            if not allow_fresh_spike and (
+                current.closed
+                or (attempts.current_attempt, current.generation)
+                != (coverage.attempt, coverage.attempt_generation)
+            ):
                 raise PlanningRefusal("JIT names a stale attempt or generation.")
         try:
             fact = prepare_jit(coverage, plan)

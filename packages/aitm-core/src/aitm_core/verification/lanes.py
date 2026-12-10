@@ -35,12 +35,16 @@ class LaneAdapter(Protocol):
     def command(self, resources: LaunchResources) -> ProcessLaunch: ...
 
 
-def capture_command(command: str, installer: Path) -> tuple[str, ...]:
+def managed_command_args(command: str) -> tuple[str, ...]:
     args = shlex.split(command)
     if len(args) < 3 or args[:2] != ["uv", "run"] or args[2].startswith("-"):
         raise ValueError(
             "Use one managed verification command in the form uv run COMMAND."
         )
+    return tuple(args[2:])
+
+
+def capture_command(command: str, installer: Path) -> tuple[str, ...]:
     return (
         os.fspath(installer),
         "--no-config",
@@ -49,7 +53,7 @@ def capture_command(command: str, installer: Path) -> tuple[str, ...]:
         "--offline",
         "--no-python-downloads",
         "--",
-        *args[2:],
+        *managed_command_args(command),
     )
 
 
