@@ -1,0 +1,13 @@
+I'll compare the tested merge to the C70 qualifications and the production decision path, without changing the tree.
+
+**PASS**
+
+The tested merge `a4a71987d4a617b89e61d5f7ad5f8272c9fc4cd4` (parents `89efe7fc` and `c50187fb`, tree `67ae1033568a100cc7fc81f514b2fe0258fdfeb7`) adds only `packages/aitm-core/tests/integration/test_preflight_consumers.py` (blob `34e20091fa064ecef0b6cf184380c795f6963ca0`). No material qualification, decision-authority, or assertion gap.
+
+The prior failures are closed in this file. Shared tips and the retained request are read with `tests.integration.test_c08.git` against the C08 bare remote and a raw `cat-file blob <oid>`. There is no `SharedStoreFixture.git` ref-map read and no `refs[oid] = oid` write. Local, shared-build, and compete-lost-ack expansion all go through `CliRunner` and `build_cli()` with no ports argument, so `cli.expand.handle` calls `expansion_graduation`. The rival stays on the ordinary `GraduationService` entry with an empty activity observation.
+
+Decision authority matches the installed route. `ServicePorts().attempt_preflight` stays `INSTALLED_ATTEMPT_PREFLIGHT`. The suite never assigns `attempt_preflight` or `attempt_installation` and never calls `bound_attempt_check`. The profiler accepts a `preflight_attempt` return only from `installed_attempt_observation`, requires `AuthorityOrigin.REGISTERED`, and rejects `AuthorityOrigin.FIXTURE` from `_preflight`. `expansion_graduation` returns are checked for the installation anchor and the sentinel. Reservation and graduation require both `_stop_before_dispatch` and `check`. Replay and the second expansion require `bound_attempt_check`, with `PASSED` / `activity-unknown` and `BLOCKED` / `second-expansion`. The refusal evidence is exactly `("second-expansion",)`, not the unavailable or different-reservation strings. The `_append_custody` closure is not used.
+
+The helpers assert the rest of the mandated outcomes before the three tests check the report: binding refusals and an unchanged tip, `provisional-implementation-pending` with no attachment, idempotent reconcile, retained provisional start, clocks, allowance, consumed time, holder, source, and plan generation, failed entry guards, construction failure with only the paused reservation, one winner, reciprocal links, receipt and projection, a durable `core.trip.recorded`, a closed `terminal-closed` clock, and recovery state `plan`. `qualify_preflight_consumers` returns a frozen `QualificationReport`. C64 allocation, barrier, and `publication_ack` are the fault hooks.
+
+This is source acceptance only. The suite was not re-executed.

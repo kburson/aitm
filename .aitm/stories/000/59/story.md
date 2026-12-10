@@ -3,20 +3,21 @@ schema: "aitm.story/v0"
 id: 59
 title: "[Core C70] Post-preflight consumer integration qualification"
 kind: "story"
-state: dev
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1124"
 issue: "https://github.com/kburson/aitm/issues/59"
 parent: 488
 children: []
 blocking: [68, 69]
 blocked-by: [36, 37, 39, 40, 58]
 created: "2026-11-09T08:03:37Z"
-updated: "2026-12-10T01:56:04Z"
+updated: "2026-12-10T02:36:19Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c70-post-preflight-consumer-integration-qualification"
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-jit-acceptance.json","plan/2026-12-09-jit.md","plan/reviews/2026-12-09-jit.md"],"attachments":[]}
+files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-jit-acceptance.json","plan/2026-12-09-jit.md","plan/2026-12-09-pr-1124-core-final.json","plan/2026-12-09-pr-1124-core-plan.json","plan/2026-12-09-pr-1124-core-run.json","plan/2026-12-09-pr-1124-reviewed-verifier.json","plan/2026-12-09-pr-1124-test-verifier.json","plan/reviews/2026-12-09-jit.md","plan/reviews/2026-12-09-pr-1124-source-final.json","plan/reviews/2026-12-09-pr-1124-source-final.md","plan/reviews/2026-12-09-pr-1124-source-response.md","plan/reviews/2026-12-09-pr-1124-source-round-1.json","plan/reviews/2026-12-09-pr-1124-source-round-1.md"],"attachments":["attachments/timing/2026-12-09-59-active-clock.json"]}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C70", "parent": 488}
@@ -102,3 +103,19 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #488 with scope entry **C70**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Delivery
+
+[PR #1124](https://github.com/kburson/aitm/pull/1124) landed on the EP19 integration branch at `0a5762c6dfaf9d5ffbbd9a28818dc1f0885ec111`. GitHub reports **Closed Completed** and Project 24 reports **Done**. [Verified delivery and sign-off](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/59/retro/2026-12-09-59-delivery.md)
+
+## Actual clock time
+
+Recorded 1888.375 active agent seconds (0.524549 agent-hours) from completed agent turns and independent reviews. Tool-response waits are included once. Shared coordinator time remains unattributed, so coverage is Partial. [Clock evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/59/attachments/timing/2026-12-09-59-active-clock.json)
+
+## Agent Cost
+
+| Agent | Cached input tokens | New input tokens | Output tokens | Billed cost |
+| --- | ---: | ---: | ---: | --- |
+| Codex implementer | 17,464,448 | 297,791 | 27,404 | Unknown |
+| Grok independent review | 2,264,320 | 460,208 | 50,615 | Unknown |
+| Shared coordination | Unknown | Unknown | Unknown | Unknown |
