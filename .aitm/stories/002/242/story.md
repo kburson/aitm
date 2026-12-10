@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 242
 title: "[Core C89] Installed managed PR and evidence commands"
 kind: "story"
-state: test
+state: review
 issue: "https://github.com/kburson/aitm/issues/242"
 parent: 490
 children: []
 blocking: [513, 514]
 blocked-by: [240, 241, 499]
 created: "2026-11-11T15:58:21Z"
-updated: "2026-12-10T09:09:32Z"
+updated: "2026-12-10T09:19:52Z"
 last-branch: "planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md#c89"
-files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/reviews/2026-12-10-jit-initial-findings.md","plan/pr-1135-test-candidate.json","plan/2026-12-10-test-admission.md"],"attachments":[]}
+files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/reviews/2026-12-10-jit-initial-findings.md","plan/pr-1135-test-candidate.json","plan/2026-12-10-test-admission.md","plan/pr-1135-initial-verifier.json","plan/pr-1135-initial-core.json"],"attachments":[]}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C89", "parent": 490}
