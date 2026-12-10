@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 69
 title: "[Core C59] Cross-platform wheel and CI qualification"
 kind: "story"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/69"
 parent: 491
 children: []
 blocking: [70]
 blocked-by: [43, 44, 56, 59, 60, 61, 62, 64, 65, 66, 67, 68, 82]
 created: "2026-11-09T08:04:23Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-10T23:56:41Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.0, "size": "S"}
@@ -108,3 +108,5 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Approved EP22 performance amendment
 
 The approved 3.5-hour forecast carries #68’s pinned test-only runner into the isolated wheel harness. Both candidate and released-wheel runs use the same full guarded manifest on every host. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)
+
+The candidate-wheel pickup is in Planning on the delivered #68 tree. [Exact C59 implementation plan](plan/2026-12-10-69-wheel-qualification.md)
