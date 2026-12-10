@@ -1,0 +1,881 @@
+{
+  "head": "c55c638603d94967fa2d2ce489cc5e07bd6149b2",
+  "tree": "49623d76b819c7b68da6a97a9e997293b8225f29",
+  "component": "core",
+  "coverage_tool": "coverage.py 7.17.2, branch measurement",
+  "suite": "Core unit",
+  "passed": 4143,
+  "protected_files": 87,
+  "measurements": {
+    "packages/aitm-core/src/aitm_core/aggregation.py": {
+      "lines": [
+        163,
+        170
+      ],
+      "branches": [
+        67,
+        74
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/attempts.py": {
+      "lines": [
+        16,
+        17
+      ],
+      "branches": [
+        11,
+        12
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/actions.py": {
+      "lines": [
+        33,
+        33
+      ],
+      "branches": [
+        4,
+        4
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/app.py": {
+      "lines": [
+        97,
+        97
+      ],
+      "branches": [
+        28,
+        28
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/bind.py": {
+      "lines": [
+        66,
+        67
+      ],
+      "branches": [
+        17,
+        18
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/deliver.py": {
+      "lines": [
+        65,
+        66
+      ],
+      "branches": [
+        20,
+        20
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/describe.py": {
+      "lines": [
+        60,
+        60
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/doctor.py": {
+      "lines": [
+        24,
+        24
+      ],
+      "branches": [
+        4,
+        4
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/evidence.py": {
+      "lines": [
+        78,
+        80
+      ],
+      "branches": [
+        20,
+        20
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/expand.py": {
+      "lines": [
+        47,
+        47
+      ],
+      "branches": [
+        2,
+        2
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/lifecycle.py": {
+      "lines": [
+        278,
+        291
+      ],
+      "branches": [
+        104,
+        110
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/pivot.py": {
+      "lines": [
+        1,
+        1
+      ],
+      "branches": [
+        0,
+        0
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/plan.py": {
+      "lines": [
+        136,
+        141
+      ],
+      "branches": [
+        53,
+        56
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/review_import.py": {
+      "lines": [
+        171,
+        171
+      ],
+      "branches": [
+        49,
+        50
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/review_source.py": {
+      "lines": [
+        48,
+        50
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/review_turns.py": {
+      "lines": [
+        95,
+        95
+      ],
+      "branches": [
+        20,
+        20
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/stories.py": {
+      "lines": [
+        104,
+        104
+      ],
+      "branches": [
+        32,
+        32
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/sync.py": {
+      "lines": [
+        63,
+        64
+      ],
+      "branches": [
+        18,
+        18
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/test_prepare.py": {
+      "lines": [
+        55,
+        55
+      ],
+      "branches": [
+        12,
+        12
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/cli/trips.py": {
+      "lines": [
+        60,
+        65
+      ],
+      "branches": [
+        10,
+        10
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/context.py": {
+      "lines": [
+        24,
+        24
+      ],
+      "branches": [
+        4,
+        4
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/decomposition.py": {
+      "lines": [
+        162,
+        175
+      ],
+      "branches": [
+        49,
+        54
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/intent.py": {
+      "lines": [
+        99,
+        99
+      ],
+      "branches": [
+        24,
+        24
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/mutate.py": {
+      "lines": [
+        131,
+        131
+      ],
+      "branches": [
+        50,
+        50
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/observe.py": {
+      "lines": [
+        112,
+        115
+      ],
+      "branches": [
+        37,
+        38
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/proofs.py": {
+      "lines": [
+        72,
+        72
+      ],
+      "branches": [
+        14,
+        14
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/reconcile.py": {
+      "lines": [
+        136,
+        139
+      ],
+      "branches": [
+        50,
+        54
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/record.py": {
+      "lines": [
+        268,
+        281
+      ],
+      "branches": [
+        77,
+        84
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/transforms.py": {
+      "lines": [
+        229,
+        229
+      ],
+      "branches": [
+        61,
+        62
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/delivery/trees.py": {
+      "lines": [
+        51,
+        51
+      ],
+      "branches": [
+        14,
+        14
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/description.py": {
+      "lines": [
+        52,
+        52
+      ],
+      "branches": [
+        6,
+        6
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/dispositions.py": {
+      "lines": [
+        93,
+        96
+      ],
+      "branches": [
+        30,
+        32
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/drafts.py": {
+      "lines": [
+        244,
+        248
+      ],
+      "branches": [
+        68,
+        74
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/entities.py": {
+      "lines": [
+        81,
+        81
+      ],
+      "branches": [
+        32,
+        32
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/estimates.py": {
+      "lines": [
+        9,
+        9
+      ],
+      "branches": [
+        4,
+        4
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/evidence.py": {
+      "lines": [
+        301,
+        316
+      ],
+      "branches": [
+        120,
+        132
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/execution/executor.py": {
+      "lines": [
+        151,
+        151
+      ],
+      "branches": [
+        36,
+        36
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/ext/api.py": {
+      "lines": [
+        91,
+        91
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/ext/discovery.py": {
+      "lines": [
+        80,
+        80
+      ],
+      "branches": [
+        24,
+        24
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/graduation.py": {
+      "lines": [
+        354,
+        354
+      ],
+      "branches": [
+        106,
+        106
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/index/storage.py": {
+      "lines": [
+        159,
+        159
+      ],
+      "branches": [
+        36,
+        36
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/machine/actions.py": {
+      "lines": [
+        208,
+        210
+      ],
+      "branches": [
+        66,
+        70
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/machine/guards.py": {
+      "lines": [
+        115,
+        116
+      ],
+      "branches": [
+        40,
+        42
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/machine/kinds.py": {
+      "lines": [
+        100,
+        101
+      ],
+      "branches": [
+        46,
+        48
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/machine/pickup_basis.py": {
+      "lines": [
+        120,
+        121
+      ],
+      "branches": [
+        37,
+        38
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/machine/transitions.py": {
+      "lines": [
+        503,
+        526
+      ],
+      "branches": [
+        213,
+        230
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/models/attempts.py": {
+      "lines": [
+        194,
+        194
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/models/decomposition.py": {
+      "lines": [
+        47,
+        47
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/models/evidence.py": {
+      "lines": [
+        475,
+        475
+      ],
+      "branches": [
+        46,
+        46
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/models/identity.py": {
+      "lines": [
+        49,
+        49
+      ],
+      "branches": [
+        4,
+        4
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/models/source_review.py": {
+      "lines": [
+        108,
+        108
+      ],
+      "branches": [
+        4,
+        4
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/pivots.py": {
+      "lines": [
+        44,
+        44
+      ],
+      "branches": [
+        18,
+        18
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/planning_evidence.py": {
+      "lines": [
+        121,
+        121
+      ],
+      "branches": [
+        24,
+        24
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/providers/identity.py": {
+      "lines": [
+        376,
+        391
+      ],
+      "branches": [
+        142,
+        156
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/providers/local.py": {
+      "lines": [
+        185,
+        185
+      ],
+      "branches": [
+        59,
+        60
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/relationships.py": {
+      "lines": [
+        111,
+        112
+      ],
+      "branches": [
+        41,
+        44
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/reviews/acceptance.py": {
+      "lines": [
+        215,
+        216
+      ],
+      "branches": [
+        78,
+        80
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/reviews/activation.py": {
+      "lines": [
+        426,
+        440
+      ],
+      "branches": [
+        147,
+        158
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/reviews/importer.py": {
+      "lines": [
+        233,
+        238
+      ],
+      "branches": [
+        104,
+        108
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/reviews/native.py": {
+      "lines": [
+        276,
+        282
+      ],
+      "branches": [
+        88,
+        88
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/reviews/source.py": {
+      "lines": [
+        101,
+        101
+      ],
+      "branches": [
+        39,
+        40
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/reviews/turns.py": {
+      "lines": [
+        262,
+        262
+      ],
+      "branches": [
+        109,
+        112
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/rules/expansion.py": {
+      "lines": [
+        404,
+        416
+      ],
+      "branches": [
+        139,
+        150
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/rules/trips.py": {
+      "lines": [
+        318,
+        318
+      ],
+      "branches": [
+        149,
+        150
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/services.py": {
+      "lines": [
+        442,
+        458
+      ],
+      "branches": [
+        138,
+        152
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/setup/adoption.py": {
+      "lines": [
+        106,
+        106
+      ],
+      "branches": [
+        36,
+        36
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/setup/doctor.py": {
+      "lines": [
+        104,
+        104
+      ],
+      "branches": [
+        34,
+        34
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/setup/hooks.py": {
+      "lines": [
+        193,
+        194
+      ],
+      "branches": [
+        67,
+        68
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/setup/init.py": {
+      "lines": [
+        395,
+        395
+      ],
+      "branches": [
+        158,
+        160
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/signoff.py": {
+      "lines": [
+        505,
+        521
+      ],
+      "branches": [
+        179,
+        196
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/splitting.py": {
+      "lines": [
+        118,
+        124
+      ],
+      "branches": [
+        38,
+        40
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/binding_history.py": {
+      "lines": [
+        229,
+        230
+      ],
+      "branches": [
+        93,
+        94
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/bundle_filesystem.py": {
+      "lines": [
+        122,
+        130
+      ],
+      "branches": [
+        15,
+        16
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/managed_files.py": {
+      "lines": [
+        137,
+        137
+      ],
+      "branches": [
+        20,
+        20
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/publication.py": {
+      "lines": [
+        208,
+        208
+      ],
+      "branches": [
+        66,
+        68
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/reconcile.py": {
+      "lines": [
+        72,
+        73
+      ],
+      "branches": [
+        25,
+        26
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/remote.py": {
+      "lines": [
+        232,
+        235
+      ],
+      "branches": [
+        95,
+        98
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/repair.py": {
+      "lines": [
+        119,
+        119
+      ],
+      "branches": [
+        26,
+        26
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/state_filesystem.py": {
+      "lines": [
+        98,
+        101
+      ],
+      "branches": [
+        12,
+        12
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/workspace.py": {
+      "lines": [
+        382,
+        392
+      ],
+      "branches": [
+        166,
+        176
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/store/workspace_filesystem.py": {
+      "lines": [
+        196,
+        201
+      ],
+      "branches": [
+        34,
+        36
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/verification/containment_linux.py": {
+      "lines": [
+        67,
+        67
+      ],
+      "branches": [
+        18,
+        18
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/verification/containment_macos.py": {
+      "lines": [
+        71,
+        71
+      ],
+      "branches": [
+        12,
+        12
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/verification/guards.py": {
+      "lines": [
+        133,
+        133
+      ],
+      "branches": [
+        58,
+        58
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/verification/lanes.py": {
+      "lines": [
+        57,
+        57
+      ],
+      "branches": [
+        8,
+        8
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/verification/process.py": {
+      "lines": [
+        179,
+        180
+      ],
+      "branches": [
+        59,
+        60
+      ]
+    },
+    "packages/aitm-core/src/aitm_core/verification/receipts.py": {
+      "lines": [
+        76,
+        78
+      ],
+      "branches": [
+        13,
+        14
+      ]
+    }
+  }
+}
