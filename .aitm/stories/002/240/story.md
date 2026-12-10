@@ -3,19 +3,19 @@ schema: "aitm.story/v0"
 id: 240
 title: "[Core C87] Installed managed lifecycle commands and operation catalog"
 kind: "story"
-state: ready-for-plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/240"
 parent: 490
 children: []
 blocking: [242]
 blocked-by: [66, 235, 238, 508, 509]
 created: "2026-11-11T15:58:20Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-10T08:12:39Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/2026-11-11-2-governed-pr-lifecycle-reconciliation.md#c87"
-files: {"draft": null, "events": "events.jsonl", "design": [], "plan": [], "attachments": []}
+files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md"],"attachments":[]}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C87", "parent": 490}
