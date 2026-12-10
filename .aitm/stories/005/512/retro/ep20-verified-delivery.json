@@ -1,0 +1,78 @@
+{
+  "issue": 512,
+  "signed_at": "2026-12-10T08:04:46Z",
+  "role": "Codex delivery coordinator",
+  "landing": {
+    "baseRefName": "trunk",
+    "headRefOid": "c55c638603d94967fa2d2ce489cc5e07bd6149b2",
+    "mergeCommit": {
+      "oid": "c150d8fec1fb40462ec78d5decb7485e1597e87f"
+    },
+    "mergedAt": "2026-12-10T08:01:23Z",
+    "state": "MERGED",
+    "url": "https://github.com/kburson/aitm/pull/1128",
+    "verified_tree": "49623d76b819c7b68da6a97a9e997293b8225f29",
+    "verified_ordered_parents": [
+      "a3ac6c8a9e201c5f19146722065cc395f891429f",
+      "c55c638603d94967fa2d2ce489cc5e07bd6149b2"
+    ]
+  },
+  "postmerge_ci": {
+    "id": 48500741681,
+    "run_attempt": 1,
+    "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681",
+    "event": "push",
+    "head_branch": "trunk",
+    "head_sha": "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 148994126496,
+        "name": "file-checks",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681/job/148994126496"
+      },
+      {
+        "id": 148994126729,
+        "name": "quality",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681/job/148994126729"
+      },
+      {
+        "id": 148994127702,
+        "name": "python",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681/job/148994127702"
+      },
+      {
+        "id": 148994129478,
+        "name": "python-base",
+        "conclusion": "skipped",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681/job/148994129478"
+      },
+      {
+        "id": 148995607896,
+        "name": "collect-evidence",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681/job/148995607896"
+      },
+      {
+        "id": 148995777247,
+        "name": "aitm-ci",
+        "conclusion": "skipped",
+        "status": "completed",
+        "html_url": "https://github.com/kburson/aitm/actions/runs/48500741681/job/148995777247"
+      }
+    ]
+  },
+  "qualified_nodes": 278,
+  "trusted_reviewed_tree": "49623d76b819c7b68da6a97a9e997293b8225f29",
+  "review_session": "01a25ef5-05c5-7743-969d-b813b9c712ea",
+  "coverage_gate": "https://github.com/kburson/aitm/actions/runs/48498421838/job/148987515070"
+}

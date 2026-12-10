@@ -1,0 +1,58 @@
+{
+  "story": 512,
+  "coverage": "Partial",
+  "actual_agent_hours": 0.08711444,
+  "units": "agent-seconds",
+  "basis": "Separate scoped worker intervals through local qualification. Token counts use complete identified turns. Mixed coordinator turn, hosted CI and any unqualified intervals are excluded.",
+  "intervals": [
+    {
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25ee7-a8a9-7f92-a189-307c0015cf5a",
+      "started": "2026-12-10T07:42:50.049Z",
+      "completed": "2026-12-10T07:45:33.277Z",
+      "observed_turn_wall_seconds": 163.228,
+      "cached_input_tokens": 3743616,
+      "new_input_tokens": 28498,
+      "output_tokens": 6301,
+      "billed_cost": null,
+      "commit": "37b085d01bfd64b7f2d97cfe6032ef908040c33a",
+      "scope": "Core lifecycle and evidence",
+      "active_seconds": 137.951,
+      "active_from": "2026-12-10T07:42:50.049Z",
+      "active_to": "2026-12-10T07:45:08Z"
+    },
+    {
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25ee7-b90e-78b1-bbdc-b9ffd662a03a",
+      "started": "2026-12-10T07:42:54.229Z",
+      "completed": "2026-12-10T07:45:22.947Z",
+      "observed_turn_wall_seconds": 148.718,
+      "cached_input_tokens": 4766464,
+      "new_input_tokens": 13260,
+      "output_tokens": 3887,
+      "billed_cost": null,
+      "commit": "2be207116ea5ca4d697e61c229a2d221883b609f",
+      "scope": "Core review activation",
+      "active_seconds": 81.661,
+      "active_from": "2026-12-10T07:42:54.229Z",
+      "active_to": "2026-12-10T07:44:15.890Z"
+    },
+    {
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "turn": "01a25ee7-ca0a-7b90-8a59-b4f7bc0fe21c",
+      "started": "2026-12-10T07:42:58.578Z",
+      "completed": "2026-12-10T07:45:16.709Z",
+      "observed_turn_wall_seconds": 138.131,
+      "cached_input_tokens": 4302848,
+      "new_input_tokens": 262535,
+      "output_tokens": 4808,
+      "billed_cost": null,
+      "commit": "eca8f206699fdcc67ded1f387c8c6a2a418ecf5f",
+      "scope": "Core verification guards",
+      "active_seconds": 94.0,
+      "active_from": "2026-12-10T07:43:11Z",
+      "active_to": "2026-12-10T07:44:45Z"
+    }
+  ],
+  "measured_seconds": 313.61199999999997
+}
