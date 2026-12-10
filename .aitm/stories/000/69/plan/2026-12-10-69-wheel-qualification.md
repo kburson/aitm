@@ -10,7 +10,7 @@
 
 ## Files and responsibilities
 
-- `packages/aitm-core/tests/packaging/{installed_runner.py,suite_manifest.json,harness-pytest.ini,test_wheel.py}` own exact artifact custody, copied package fixtures and reports. Use a small typed request/report and the named `run_installed_suites` and `qualify_wheel` entry points. Reuse `run_installed_suites` from C69/C60. No product-runtime dependency.
+- `packages/aitm-core/tests/packaging/{installed_runner.py,suite_manifest.json,harness-pytest.ini,test_wheel.py}` own exact artifact custody, copied package fixtures and reports. Use a small typed request/report and the named `run_installed_suites` and `qualify_wheel` entry points. C69 and C60 consume this story's `run_installed_suites`. No product-runtime dependency.
 - `packages/aitm-core/tests/integration/test_c01.py` adds an explicit preinstalled test seam for its CLI and extension smoke. Preserve the existing normal smoke, including the ordinary source-build fixture. The copied runner invokes the exact same two test nodes against its preinstalled prefix. Validate the prefix against the invoking interpreter and its installed module and distribution before reusing it. The fixture extension can stage its own unique wheel.
 - `packages/aitm-core/tests/conftest.py` names only the C59 packaging entry file as explicit-use collection. The new job and local gate invoke that exact file. Verify normal unit/integration inventories remain unchanged. `.github/workflows/core-ci.yml` adds a dedicated wheel matrix without modifying the existing unit, integration or containment contracts.
 
@@ -23,3 +23,10 @@
 - [ ] Qualify the exact candidate with the reviewed matrix on ordinary hosted macOS/Linux and the named laptop where its timing applies. Capture actual installed suite results and provenance. Validate Ruff, file checks, strict integration cap and both unit floors. Retain exact hosted verification, independent review, source delivery and signed closeout, then unblock #70.
 
 The existing revised pickup forecast is 3.5 implementation agent-hours. This assumes reuse of the delivered test helpers and scoped C01 seam. Reassess if a missing delivered contract requires product work.
+
+## Accepted implementation conditions
+
+- Generate a pytest-only staged `pyproject.toml` from the harness initializer settings. No project or build metadata is staged. Assert equivalence to `harness-pytest.ini` so fixed C67 collection and C52's nested unit runner get the same import mode, testpaths and markers.
+- Run the preinstalled C01 startup and extension smoke last. The extension installer changes only the disposable prefix. Recheck the installed Core RECORD and wheel payload bytes after smoke. A uv local-wheel install can leave `direct_url.json.archive_info` empty, so compare checked wheel files to the observed installed payload rather than depending on that optional hash.
+- Build the universal artifact once from the exact merge tree and upload it with its hash, source identity and pinned recipe. Download and authenticate it in both OS jobs. Each job runs the common manifest; an aggregate wheel check must pass before #69 and before #491 aggregate delivery. Preserve the existing Core Python job and its required checks.
+- Use the existing Linux Bubblewrap setup and require actual C37 containment. Select C36 on macOS and report failure or unavailable evidence if that proof cannot execute. Run the real captured-export lane separately. Do not add ordinary unit or integration nodes. Confirm both inventories and the strict Core cap.
