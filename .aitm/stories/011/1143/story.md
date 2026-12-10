@@ -21,3 +21,5 @@ files: {"events":"events.jsonl","plan":["plan/2026-12-10-spike.md","plan/2026-12
 Research child of [#1141](https://github.com/kburson/aitm/issues/1141). [Experiment and exit evidence](plan/2026-12-10-spike.md).
 
 [Accepted research pickup](plan/2026-12-10-research-pickup.md).
+
+[Initial evidence trace](plan/2026-12-10-initial-evidence-trace.md).

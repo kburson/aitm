@@ -1,0 +1,125 @@
+{
+  "planning_commit": "8e27cf8a853d243cc500175c11799a72b4a5c2d9",
+  "project": 24,
+  "board_items": 626,
+  "board_export_sha256": "fb7650ad0f1d3914e39effbc87013a12799aa30294015318af3492cec84b77f1",
+  "legacy_projector": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+  "legacy_snapshot_sha256": "f9d8aa537d6500e59838a03165a0c43581727621d8656e2105e578afc2fff5df",
+  "sample": [
+    {
+      "issue": 10,
+      "board_actual_hours": 0.1655,
+      "board_coverage": "Partial through 2026-11-27T12:50:11.782000Z",
+      "dashboard_engagement_ms": 595656,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "incomplete-story-session-coverage"
+      ],
+      "story_path": ".aitm/stories/000/10/story.md"
+    },
+    {
+      "issue": 81,
+      "board_actual_hours": 0.015,
+      "board_coverage": "Partial through 2026-12-08T06:18:20.797000Z",
+      "dashboard_engagement_ms": 53956,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "invalid-event",
+        "missing-evidence"
+      ],
+      "story_path": ".aitm/stories/000/81/story.md"
+    },
+    {
+      "issue": 485,
+      "board_actual_hours": 0.1939,
+      "board_coverage": "Partial through 2026-12-08T16:22:51.431000Z",
+      "dashboard_engagement_ms": 697888,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "missing-evidence",
+        "missing-work-evidence"
+      ],
+      "story_path": ".aitm/stories/004/485/story.md"
+    },
+    {
+      "issue": 486,
+      "board_actual_hours": null,
+      "board_coverage": null,
+      "dashboard_engagement_ms": 579248,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "missing-evidence",
+        "missing-work-evidence"
+      ],
+      "story_path": ".aitm/stories/004/486/story.md"
+    },
+    {
+      "issue": 487,
+      "board_actual_hours": 0.8739,
+      "board_coverage": "Partial through 2026-12-10T00:08:47.029000Z",
+      "dashboard_engagement_ms": 3146151,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "missing-evidence",
+        "missing-work-evidence"
+      ],
+      "story_path": ".aitm/stories/004/487/story.md"
+    },
+    {
+      "issue": 513,
+      "board_actual_hours": 0.83657,
+      "board_coverage": "Partial",
+      "dashboard_engagement_ms": null,
+      "dashboard_coverage": "unknown",
+      "reasons": [
+        "missing-work-evidence"
+      ],
+      "story_path": ".aitm/stories/005/513/story.md"
+    },
+    {
+      "issue": 514,
+      "board_actual_hours": 0.54195889,
+      "board_coverage": "Partial",
+      "dashboard_engagement_ms": null,
+      "dashboard_coverage": "unknown",
+      "reasons": [
+        "missing-work-evidence"
+      ],
+      "story_path": ".aitm/stories/005/514/story.md"
+    },
+    {
+      "issue": 594,
+      "board_actual_hours": 0.0978,
+      "board_coverage": "Partial through 2026-11-28T16:46:17.566000Z",
+      "dashboard_engagement_ms": 351974,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "cross-story-overlap",
+        "incomplete-story-session-coverage"
+      ],
+      "story_path": ".aitm/stories/005/594/story.md"
+    },
+    {
+      "issue": 614,
+      "board_actual_hours": 0.2291,
+      "board_coverage": "Partial through 2026-11-30T03:01:10.532000Z",
+      "dashboard_engagement_ms": 824937,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "missing-evidence"
+      ],
+      "story_path": ".aitm/stories/006/614/story.md"
+    },
+    {
+      "issue": 1082,
+      "board_actual_hours": 0.0697,
+      "board_coverage": "Partial through 2026-12-09T04:19:26.815000Z",
+      "dashboard_engagement_ms": 251045,
+      "dashboard_coverage": "partial",
+      "reasons": [
+        "missing-evidence"
+      ],
+      "story_path": ".aitm/stories/010/1082/story.md"
+    }
+  ]
+}
