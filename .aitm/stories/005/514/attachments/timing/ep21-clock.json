@@ -1,0 +1,73 @@
+{
+  "issue": 514,
+  "source": "e28d29fc8ac3455f1cbc3b2b9b5e10b79410b50f",
+  "coverage": "Partial",
+  "intervals": [
+    {
+      "scope": "Codex installed C101 workflow witness, durable recovery and active verification",
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "turn": "01a25fc4-c968-79a2-93b1-5641a04fe375",
+      "started": "2026-12-10T11:44:21.877Z",
+      "cutoff": "2026-12-10T12:11:59.161Z",
+      "elapsed_seconds": 1657.284,
+      "passive_seconds": 317.569,
+      "seconds": 1339.715,
+      "cached_input_tokens": 37060480,
+      "new_input_tokens": 83654,
+      "output_tokens": 48782,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex test-only MCP protocol discovery",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25fb9-0f33-7813-b04e-154490af097a",
+      "started": "2026-12-10T11:31:33.321Z",
+      "cutoff": "2026-12-10T11:32:31.447Z",
+      "seconds": 58.126,
+      "cached_input_tokens": 898176,
+      "new_input_tokens": 19259,
+      "output_tokens": 2132,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex installed MCP adapter and isolated validation",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25fc4-e0ee-7be0-b394-c2cfb8a1dc6a",
+      "started": "2026-12-10T11:44:27.894Z",
+      "cutoff": "2026-12-10T11:47:09.579Z",
+      "seconds": 161.685,
+      "cached_input_tokens": 1522816,
+      "new_input_tokens": 16572,
+      "output_tokens": 6563,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex test planning Git acknowledgement fault study",
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25fbf-3be8-76a3-a698-23f310f34d31",
+      "started": "2026-12-10T11:38:17.979Z",
+      "cutoff": "2026-12-10T11:41:12.976Z",
+      "seconds": 174.997,
+      "cached_input_tokens": 3455104,
+      "new_input_tokens": 19332,
+      "output_tokens": 3755,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex exact shared closeout acknowledgement fault and verification",
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25fc5-6fc9-72a2-9e11-13e689f0704e",
+      "started": "2026-12-10T11:45:04.471Z",
+      "cutoff": "2026-12-10T11:48:41Z",
+      "token_cutoff": "2026-12-10T11:48:41.087Z",
+      "seconds": 216.529,
+      "cached_input_tokens": 2622976,
+      "new_input_tokens": 12964,
+      "output_tokens": 6518,
+      "billed_cost": null
+    }
+  ],
+  "measured_seconds": 1951.052,
+  "actual_agent_hours": 0.54195889,
+  "basis": "Measured activity covers attributable fixture study, implementation and active local checks. Parallel agents each contribute observed active time once. Passive local waits, hosted CI, independent review duration and unallocated coordination are excluded."
+}
