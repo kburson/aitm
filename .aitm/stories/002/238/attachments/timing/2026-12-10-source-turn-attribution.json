@@ -1,0 +1,10 @@
+{
+  "story": 238,
+  "qualification": "Partial",
+  "implementer_session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+  "implementer_turn": "01a25e7c-d16f-75a2-8a40-bc83d84e842d",
+  "implementer_turn_started": "2026-12-10T05:46:08.125Z",
+  "qualified_active_seconds": 862.113,
+  "actual_agent_hours": 0.23947583,
+  "source": "Implementer readback of native session events. The earlier 41 ms marker was inherited coordinator context. Rounded Actual and attributed usage are unchanged."
+}
