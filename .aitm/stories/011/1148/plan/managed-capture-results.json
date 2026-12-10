@@ -1,0 +1,430 @@
+{
+  "scope": "controlled managed pilot",
+  "native_transport": "real isolated Codex app-server with loopback model fixture",
+  "local_processes": "real",
+  "ci_and_review": "local stand-ins with separate scoped source identities",
+  "workflow_phase_and_done": "fixture authority; installed Core C100 checked separately",
+  "forwarded": [
+    "notify",
+    "reply"
+  ],
+  "withdrawn_ack_verified_by_git_readback": true,
+  "unrelated_annotated_tag_not_published": true,
+  "epic_rejected_before_child_artifacts_were_published": true,
+  "deleted_middle_and_tail_rejected_for_each_stream": true,
+  "pending_forward_prevented_seal": true,
+  "streams": [
+    {
+      "scope": {
+        "project": "00000000-0000-0000-0000-0000000003ee",
+        "story": 16,
+        "cycle": "00000000-0000-0000-0000-000000000065"
+      },
+      "checkpoint": {
+        "count": 17,
+        "digest": "81f7923120d95d595404ea7e36149ce6ebd2e83f33b52303401731712d46fcb3",
+        "scope": {
+          "cycle": "00000000-0000-0000-0000-000000000065",
+          "project": "00000000-0000-0000-0000-0000000003ee",
+          "story": 16
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "id": "enroll",
+          "kind": "enroll",
+          "assignment": "owner",
+          "facts": {
+            "children": []
+          },
+          "elapsed_ms": 0
+        },
+        {
+          "sequence": 2,
+          "id": "ready",
+          "kind": "phase",
+          "assignment": "owner",
+          "facts": {
+            "phase": "ready",
+            "source": "fixture:workflow:ready"
+          },
+          "elapsed_ms": 47
+        },
+        {
+          "sequence": 3,
+          "id": "active",
+          "kind": "phase",
+          "assignment": "owner",
+          "facts": {
+            "phase": "active",
+            "source": "fixture:workflow:active"
+          },
+          "elapsed_ms": 93
+        },
+        {
+          "sequence": 4,
+          "id": "block-a",
+          "kind": "block",
+          "assignment": "owner",
+          "facts": {
+            "request": "native-gate",
+            "source": "codex:4efcfc804335048a32bcd57d0535001b55d86c3912a8e1af33e4d791807baabe"
+          },
+          "elapsed_ms": 466
+        },
+        {
+          "sequence": 5,
+          "id": "block-a:observed",
+          "kind": "block-observed",
+          "assignment": "owner",
+          "facts": {
+            "intent": "block-a",
+            "request": "native-gate"
+          },
+          "elapsed_ms": 467
+        },
+        {
+          "sequence": 6,
+          "id": "local:start",
+          "kind": "work-start",
+          "assignment": "owner",
+          "facts": {
+            "operation": "local",
+            "role": "tool",
+            "source": "fixture:local-tool"
+          },
+          "elapsed_ms": 470
+        },
+        {
+          "sequence": 7,
+          "id": "ci:start",
+          "kind": "work-start",
+          "assignment": "owner",
+          "facts": {
+            "operation": "ci",
+            "role": "ci",
+            "source": "fixture:ci-run"
+          },
+          "elapsed_ms": 475
+        },
+        {
+          "sequence": 8,
+          "id": "review:start",
+          "kind": "work-start",
+          "assignment": "owner",
+          "facts": {
+            "operation": "review",
+            "role": "review",
+            "source": "fixture:review-run"
+          },
+          "elapsed_ms": 492
+        },
+        {
+          "sequence": 9,
+          "id": "review:end",
+          "kind": "work-end",
+          "assignment": "owner",
+          "facts": {
+            "exit_code": 0,
+            "operation": "review",
+            "outcome": "exited"
+          },
+          "elapsed_ms": 656
+        },
+        {
+          "sequence": 10,
+          "id": "ci:end",
+          "kind": "work-end",
+          "assignment": "owner",
+          "facts": {
+            "exit_code": 0,
+            "operation": "ci",
+            "outcome": "exited"
+          },
+          "elapsed_ms": 658
+        },
+        {
+          "sequence": 11,
+          "id": "local:end",
+          "kind": "work-end",
+          "assignment": "owner",
+          "facts": {
+            "exit_code": 0,
+            "operation": "local",
+            "outcome": "exited"
+          },
+          "elapsed_ms": 702
+        },
+        {
+          "sequence": 12,
+          "id": "transfer",
+          "kind": "transfer",
+          "assignment": "owner",
+          "facts": {
+            "successor": "successor"
+          },
+          "elapsed_ms": 703
+        },
+        {
+          "sequence": 13,
+          "id": "reply-a",
+          "kind": "decision",
+          "assignment": "successor",
+          "facts": {
+            "disposition": "reply",
+            "request": "native-gate",
+            "source": "codex:4efcfc804335048a32bcd57d0535001b55d86c3912a8e1af33e4d791807baabe"
+          },
+          "elapsed_ms": 704
+        },
+        {
+          "sequence": 14,
+          "id": "reply-a:observed",
+          "kind": "decision-observed",
+          "assignment": "successor",
+          "facts": {
+            "intent": "reply-a",
+            "request": "native-gate"
+          },
+          "elapsed_ms": 706
+        },
+        {
+          "sequence": 15,
+          "id": "successor-work:start",
+          "kind": "work-start",
+          "assignment": "successor",
+          "facts": {
+            "operation": "successor-work",
+            "role": "agent",
+            "source": "fixture:successor-work"
+          },
+          "elapsed_ms": 718
+        },
+        {
+          "sequence": 16,
+          "id": "successor-work:end",
+          "kind": "work-end",
+          "assignment": "successor",
+          "facts": {
+            "exit_code": 0,
+            "operation": "successor-work",
+            "outcome": "exited"
+          },
+          "elapsed_ms": 796
+        },
+        {
+          "sequence": 17,
+          "id": "done",
+          "kind": "done",
+          "assignment": "successor",
+          "facts": {
+            "children": [],
+            "source": "fixture:workflow:done-a"
+          },
+          "elapsed_ms": 798
+        }
+      ]
+    },
+    {
+      "scope": {
+        "project": "00000000-0000-0000-0000-0000000003ee",
+        "story": 17,
+        "cycle": "00000000-0000-0000-0000-000000000066"
+      },
+      "checkpoint": {
+        "count": 6,
+        "digest": "5b775e480778021f0e74881465e7dd156564f8678a85f2dc4f49ddf1f63a649c",
+        "scope": {
+          "cycle": "00000000-0000-0000-0000-000000000066",
+          "project": "00000000-0000-0000-0000-0000000003ee",
+          "story": 17
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "id": "enroll",
+          "kind": "enroll",
+          "assignment": "owner",
+          "facts": {
+            "children": []
+          },
+          "elapsed_ms": 0
+        },
+        {
+          "sequence": 2,
+          "id": "ready",
+          "kind": "phase",
+          "assignment": "owner",
+          "facts": {
+            "phase": "ready",
+            "source": "fixture:workflow:ready"
+          },
+          "elapsed_ms": 48
+        },
+        {
+          "sequence": 3,
+          "id": "active",
+          "kind": "phase",
+          "assignment": "owner",
+          "facts": {
+            "phase": "active",
+            "source": "fixture:workflow:active"
+          },
+          "elapsed_ms": 93
+        },
+        {
+          "sequence": 4,
+          "id": "worker:start",
+          "kind": "work-start",
+          "assignment": "owner",
+          "facts": {
+            "operation": "worker",
+            "role": "agent",
+            "source": "fixture:child-b-worker"
+          },
+          "elapsed_ms": 479
+        },
+        {
+          "sequence": 5,
+          "id": "worker:end",
+          "kind": "work-end",
+          "assignment": "owner",
+          "facts": {
+            "exit_code": 0,
+            "operation": "worker",
+            "outcome": "exited"
+          },
+          "elapsed_ms": 595
+        },
+        {
+          "sequence": 6,
+          "id": "done",
+          "kind": "done",
+          "assignment": "owner",
+          "facts": {
+            "children": [],
+            "source": "fixture:workflow:done-b"
+          },
+          "elapsed_ms": 798
+        }
+      ]
+    },
+    {
+      "scope": {
+        "project": "00000000-0000-0000-0000-0000000003ee",
+        "story": 18,
+        "cycle": "00000000-0000-0000-0000-000000000067"
+      },
+      "checkpoint": {
+        "count": 6,
+        "digest": "5895edfb0f06231da7b81a994adfbd15f50cc83e131f9e03817de21cc2888305",
+        "scope": {
+          "cycle": "00000000-0000-0000-0000-000000000067",
+          "project": "00000000-0000-0000-0000-0000000003ee",
+          "story": 18
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "id": "enroll",
+          "kind": "enroll",
+          "assignment": "owner",
+          "facts": {
+            "children": [
+              {
+                "cycle": "00000000-0000-0000-0000-000000000065",
+                "project": "00000000-0000-0000-0000-0000000003ee",
+                "story": 16
+              },
+              {
+                "cycle": "00000000-0000-0000-0000-000000000066",
+                "project": "00000000-0000-0000-0000-0000000003ee",
+                "story": 17
+              }
+            ]
+          },
+          "elapsed_ms": 0
+        },
+        {
+          "sequence": 2,
+          "id": "ready",
+          "kind": "phase",
+          "assignment": "owner",
+          "facts": {
+            "phase": "ready",
+            "source": "fixture:workflow:ready"
+          },
+          "elapsed_ms": 49
+        },
+        {
+          "sequence": 3,
+          "id": "active",
+          "kind": "phase",
+          "assignment": "owner",
+          "facts": {
+            "phase": "active",
+            "source": "fixture:workflow:active"
+          },
+          "elapsed_ms": 93
+        },
+        {
+          "sequence": 4,
+          "id": "orchestrate:start",
+          "kind": "work-start",
+          "assignment": "owner",
+          "facts": {
+            "operation": "orchestrate",
+            "role": "agent",
+            "source": "fixture:epic-worker"
+          },
+          "elapsed_ms": 95
+        },
+        {
+          "sequence": 5,
+          "id": "orchestrate:end",
+          "kind": "work-end",
+          "assignment": "owner",
+          "facts": {
+            "exit_code": 0,
+            "operation": "orchestrate",
+            "outcome": "exited"
+          },
+          "elapsed_ms": 174
+        },
+        {
+          "sequence": 6,
+          "id": "done",
+          "kind": "done",
+          "assignment": "owner",
+          "facts": {
+            "children": [
+              {
+                "count": 17,
+                "digest": "81f7923120d95d595404ea7e36149ce6ebd2e83f33b52303401731712d46fcb3",
+                "scope": {
+                  "cycle": "00000000-0000-0000-0000-000000000065",
+                  "project": "00000000-0000-0000-0000-0000000003ee",
+                  "story": 16
+                }
+              },
+              {
+                "count": 6,
+                "digest": "5b775e480778021f0e74881465e7dd156564f8678a85f2dc4f49ddf1f63a649c",
+                "scope": {
+                  "cycle": "00000000-0000-0000-0000-000000000066",
+                  "project": "00000000-0000-0000-0000-0000000003ee",
+                  "story": 17
+                }
+              }
+            ],
+            "source": "fixture:workflow:done-epic"
+          },
+          "elapsed_ms": 799
+        }
+      ]
+    }
+  ]
+}

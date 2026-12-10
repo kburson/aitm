@@ -1,0 +1,52 @@
+{
+  "verdict": "supported for source observability; Hold for prospectively enrolled same-story qualification",
+  "hosted_ci": {
+    "repository_id": 1450406435,
+    "workflow_id": 412848571,
+    "head_sha": "93ffde2b07ac98d06d92561e8ca1bb3f84bdd71d",
+    "run_id": 48570840067,
+    "run_attempt": 1,
+    "job_id": 149238103183,
+    "pull_request": 1152,
+    "started_at": "2026-12-10T14:41:22Z",
+    "completed_at": "2026-12-10T14:41:43Z",
+    "duration_ms": 21000,
+    "conclusion": "success",
+    "url": "https://github.com/kburson/aitm/actions/runs/48570840067/job/149238103183"
+  },
+  "earlier_candidate_rejected": true,
+  "installed_core_fixture": {
+    "planning_tip": "4f03839b6c99c9d29367383dc2a3218d34b668c5",
+    "journal_sha256": "d78edbfc5a81ec11d631e3a56ff7003cb1e21222122e41b79e7b0c1547c66235",
+    "source_commit": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+    "state_transitions": [
+      "dev",
+      "review",
+      "dev",
+      "review",
+      "done"
+    ],
+    "counts": {
+      "core.action.pending": 1,
+      "core.attempt.clock.changed": 3,
+      "core.attempt.closed": 1,
+      "core.attempt.started": 1,
+      "core.delivery.admitted": 1,
+      "core.delivery.verified": 1,
+      "core.doc.accepted": 1,
+      "core.execution.recorded": 12,
+      "core.guard.evaluated": 8,
+      "core.outcome.recorded": 1,
+      "core.review.activated": 1,
+      "core.review.recorded": 2,
+      "core.session.ended": 1,
+      "core.session.started": 1,
+      "core.signoff.recorded": 1,
+      "core.state.changed": 5,
+      "core.story.graduated": 1
+    },
+    "test_call_passed": true,
+    "test": "test_installed_configured_hosted_rework_and_closeout"
+  },
+  "scope_limit": "The installed fixture story and PR CI are separate authorities. No trusted prelaunch link to one pilot cycle or production signed Done was established."
+}

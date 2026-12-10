@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/1148"
 parent: 1141
 children: []
 blocking: []
-blocked-by: [1143, 1144, 1145, 1147]
+blocked-by: [1143, 1144, 1145, 1147, 1153]
 created: "2026-12-10T13:40:48Z"
 updated: "2026-12-10T14:07:18Z"
 estimate: {"hours": 4, "basis": "clock", "size": "S"}
@@ -23,3 +23,5 @@ Research child of [#1141](https://github.com/kburson/aitm/issues/1141). [Experim
 [Controlled pilot pickup](plan/2026-12-10-pilot-pickup.md).
 
 [Prospective capture pilot readiness · Hold](plan/2026-12-10-pilot-readiness.md).
+
+[Managed recorder pilot evidence and remaining qualification](plan/2026-12-10-managed-capture-pilot.md).
