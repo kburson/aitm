@@ -1,0 +1,109 @@
+{
+  "base": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+  "source_head": "5f70622d7e60419c0aa88d0fcc47a54d0187f619",
+  "source_tree": "5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4",
+  "laptop_transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3126.498333,
+        "evaluation_ms": 26.433334,
+        "commit_ms": 643.107333
+      },
+      {
+        "wall_ms": 3294.838042,
+        "evaluation_ms": 25.907792,
+        "commit_ms": 678.244292
+      },
+      {
+        "wall_ms": 3184.655375,
+        "evaluation_ms": 30.610208,
+        "commit_ms": 657.748625
+      },
+      {
+        "wall_ms": 3443.535666,
+        "evaluation_ms": 30.655375,
+        "commit_ms": 773.7445
+      },
+      {
+        "wall_ms": 3536.582542,
+        "evaluation_ms": 31.84625,
+        "commit_ms": 670.951959
+      }
+    ],
+    "load_before": [
+      59.833984375,
+      54.4150390625,
+      47.96435546875
+    ],
+    "load_after": [
+      54.80908203125,
+      53.58837890625,
+      47.783203125
+    ]
+  },
+  "other_laptop_nodes": [
+    {
+      "read_budgets": {
+        "index_rebuild_ms": {
+          "backlog": 557.573333,
+          "development": 613.428167
+        },
+        "samples_ms": {
+          "show": [
+            520.300458,
+            520.218875,
+            526.798083,
+            502.017875,
+            521.447709
+          ],
+          "list": [
+            537.085958,
+            545.956417,
+            558.8725,
+            521.164083,
+            507.001083
+          ],
+          "explain": [
+            1398.964542,
+            1377.28875,
+            1383.250333,
+            1336.903458,
+            1411.094917
+          ]
+        }
+      }
+    },
+    {
+      "unit_count": 4255,
+      "unit_wall_ms": [
+        9162.758625,
+        7754.838042,
+        8293.413708,
+        8232.14125,
+        8734.10125
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "record_sha256": "961da3280a4005ec6c1635553cf79c4a8000e1f303be6bec51b755200cebb683",
+      "launcher_sha256": "bb039034d655afe5360b1520506e6da6c2ada07b2d7a518dfe6f2ae3ca2dc842"
+    }
+  ],
+  "local_transition_totals_ms": [
+    669.540667,
+    704.152084,
+    688.358833,
+    804.3998750000001,
+    702.798209
+  ],
+  "read_medians_ms": {
+    "show": 520.300458,
+    "list": 537.085958,
+    "explain": 1383.250333
+  },
+  "unit_median_ms": 8293.413708,
+  "local_laptop_verdict": "pass; 5/5 qualification nodes",
+  "file_checks": "https://github.com/kburson/aitm/actions/runs/48673786526",
+  "core_ci": "https://github.com/kburson/aitm/actions/runs/48673786502"
+}
