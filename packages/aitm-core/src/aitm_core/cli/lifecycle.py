@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.cli.phase_ports import installed_hosted_phase_ports
 from aitm_core.deliverables import (
     DeliverableOperationError,
     check_registration_fence,
@@ -34,6 +35,7 @@ from aitm_core.machine.transitions import (
     transition,
 )
 from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
+from aitm_core.managed.lifecycle_runtime import HostedPhaseRequest
 from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
@@ -102,6 +104,8 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
                 "Transition requires a current planning or implementation binding."
             )
 
+    existing = ports
+    ports = ports or ServicePorts()
     staged = preflight_policy(installation, ports=ports)
     if staged.outcome != LocalOutcome.COMPLETED or staged.policy is None:
         return CommandResult(
@@ -111,8 +115,33 @@ def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
             evidence=staged.evidence,
         )
     policy = staged.policy
-    store = backend(workspace.repo, installation.store, ports=ports)
     profile = load_profile(policy)
+    if (
+        existing is None
+        and lease.purpose == BindingPurpose.IMPLEMENTATION
+        and (
+            route == ("promote",)
+            and args.target in (None, HOSTED_DELIVERY.review)
+            or route == ("demote",)
+            and args.reason
+            and args.target != profile.recovery.design_rework
+            and args.target in (None, HOSTED_DELIVERY.implementation)
+        )
+        and profile.contract == HOSTED_DELIVERY.id
+    ):
+        ports = installed_hosted_phase_ports(
+            installation,
+            HostedPhaseRequest(
+                "promote" if route == ("promote",) else "demote",
+                args.story,
+                args.binding,
+                args.generation,
+                args.session,
+            ),
+            existing=existing,
+            checked=staged,
+        )
+    store = backend(workspace.repo, installation.store, ports=ports)
     if managed_pickup and (
         profile.contract != HOSTED_DELIVERY.id
         or not any(
@@ -693,14 +722,13 @@ def handle(
         parser.add_argument("--scope-file", required=True)
     try:
         parsed = parser.parse_args(arguments)
-        selected = ports or ServicePorts()
         if installed is None and not managed_pickup:
-            return _run(route, parsed, identity, selected)
+            return _run(route, parsed, identity, ports)
         return _run(
             route,
             parsed,
             identity,
-            selected,
+            ports,
             installed=installed,
             managed_pickup=managed_pickup,
         )

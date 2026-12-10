@@ -254,6 +254,7 @@ def test_source_review_refuses_mismatched_envelope_or_reports_retention_pending(
             "--identity-map",
             "identities.json",
         ),
+        ports=ServicePorts(),
     )
     if mismatched:
         assert result.local == LocalOutcome.REFUSED
@@ -441,7 +442,7 @@ def test_evidence_reconciliation_exposes_pending_activation_or_qualified_proof(
             ),
         ),
     )
-    result = evidence.handle(("reconcile",), ("42", *_BIND))
+    result = evidence.handle(("reconcile",), ("42", *_BIND), ports=ServicePorts())
     if pending:
         assert result == activation
     else:

@@ -18,6 +18,7 @@ def configured_slot():
         config=SimpleNamespace(providers=SimpleNamespace(githost="none"))
     )
     profile = SimpleNamespace(
+        contract="core.hosted-delivery/v1",
         ordinary_edges=(edge,),
         states=(
             SimpleNamespace(id="dev", on_exit=(guard,)),

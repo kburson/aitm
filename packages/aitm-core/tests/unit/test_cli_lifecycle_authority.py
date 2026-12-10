@@ -46,6 +46,7 @@ def qualified_lifecycle(monkeypatch):
         views=SimpleNamespace(planning=SimpleNamespace(observed_commit="planning-tip")),
     )
     profile = SimpleNamespace(
+        contract="legacy-test-fixture",
         source=SimpleNamespace(digest=digest),
         recovery=SimpleNamespace(design_rework="design"),
     )
