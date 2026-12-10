@@ -1,0 +1,62 @@
+{
+  "issue": 240,
+  "source": "aac250187de4803b16034247cd475719495634c1",
+  "coverage": "Partial",
+  "intervals": [
+    {
+      "scope": "Codex C87 plan preparation",
+      "turn": "01a25efd-1bfc-79b2-8bd7-dac8404f3b75",
+      "started": "2026-12-10T08:06:15.828Z",
+      "cutoff": "2026-12-10T08:09:27Z",
+      "token_cutoff": "2026-12-10T08:09:27.938Z",
+      "seconds": 191.172,
+      "cached_input_tokens": 2895744,
+      "new_input_tokens": 36187,
+      "output_tokens": 8157,
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C87 implementation",
+      "turn": "01a25f03-386d-7c20-b95f-ced0544f985f",
+      "started": "2026-12-10T08:12:56.325Z",
+      "cutoff": "2026-12-10T08:28:52Z",
+      "token_cutoff": "2026-12-10T08:28:52.268Z",
+      "seconds": 955.675,
+      "cached_input_tokens": 18954112,
+      "new_input_tokens": 56679,
+      "output_tokens": 39892,
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C87 installed compatibility correction",
+      "session": "01a25e7c-d11b-7df3-831a-009fac3ea20e",
+      "turn": "01a25f03-386d-7c20-b95f-ced0544f985f",
+      "started": "2026-12-10T08:34:02.504Z",
+      "cutoff": "2026-12-10T08:39:32Z",
+      "token_begin": "2026-12-10T08:33:54.284Z",
+      "token_cutoff": "2026-12-10T08:39:32.228Z",
+      "elapsed_seconds": 329.496,
+      "passive_seconds": 60.019,
+      "seconds": 269.477,
+      "excluded_waits": [
+        [
+          "2026-12-10T08:38:04.470Z",
+          "2026-12-10T08:38:34.479Z"
+        ],
+        [
+          "2026-12-10T08:38:54.191Z",
+          "2026-12-10T08:39:24.201Z"
+        ]
+      ],
+      "cached_input_tokens": 10152832,
+      "new_input_tokens": 18743,
+      "output_tokens": 9770,
+      "billed_cost": null
+    }
+  ],
+  "measured_seconds": 1416.324,
+  "actual_agent_hours": 0.39342333,
+  "basis": "Measured activity covers the attributable plan, implementation and installed compatibility intervals through exact source cutoffs. Explicit passive waits, independent review duration, hosted CI and unallocated coordinator time are outside measured Actual."
+}
