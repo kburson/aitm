@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-10T02:26:15.711433+00:00",
+  "candidate": "d64584c927cc6ef6a55eee682b0938758648ab5d",
+  "fence": {
+    "candidate": "cbc4346c85250f45afcc0dffa7f6becb7b8af61a",
+    "observed": "cbc4346c85250f45afcc0dffa7f6becb7b8af61a",
+    "old": "32eb9382892840773b99fc779fe2efc31abcc12f",
+    "recovery_refs": [
+      "refs/aitm/recovery/checkout-850cea5c3efe41ea9e005ea3e0ddf387/old",
+      "refs/aitm/recovery/checkout-850cea5c3efe41ea9e005ea3e0ddf387/observed"
+    ],
+    "ref": "refs/heads/trunk",
+    "schema": "aitm.checkout-fence/v1",
+    "worktrees": [
+      "/private/var/folders/j0/f32tkg_96mb236vycdn8bj5w0000gn/T/pytest-of-kpburson/pytest-4736/test_delivery_checkout_race0/shared-store-m7wh3qo2/checkout-7wgfxnvt/external-worktree"
+    ]
+  },
+  "recovery_refs": {
+    "refs/aitm/recovery/checkout-850cea5c3efe41ea9e005ea3e0ddf387/old": "32eb9382892840773b99fc779fe2efc31abcc12f",
+    "refs/aitm/recovery/checkout-850cea5c3efe41ea9e005ea3e0ddf387/observed": "cbc4346c85250f45afcc0dffa7f6becb7b8af61a"
+  },
+  "target_log": [
+    "cbc4346c85250f45afcc0dffa7f6becb7b8af61a aitm-managed-delivery:ccc30f487a741e3c0d4b34ce2784c3d202d1367ec9bb5e1c0118f732f8602d0b",
+    "32eb9382892840773b99fc779fe2efc31abcc12f commit: Select enforce mode and the locked checker",
+    "375cf73484121cd9456603df53719711ba2a27df commit: Commit the prepared local policy",
+    "08b9d73a22ccc43b9f8d8e245dcfa541a68b31f7 commit (initial): Start isolated ordinary work"
+  ],
+  "planning": "14923f6e004395690d1b4bb17177e1f4750306ea",
+  "delivery_events": [
+    {
+      "v": 1,
+      "id": "delivery-claim-ccc30f487a741e3c0d4b34ce2784c3d202d1367ec9bb5e1c0118f732f8602d0b:admitted:1",
+      "ts": "2026-12-10T02:26:10.520584+00:00",
+      "type": "core.delivery.admitted",
+      "story": 1,
+      "actor": {
+        "kind": "tool",
+        "harness": "aitm-cli",
+        "session": "fixture"
+      },
+      "operation_id": "delivery-claim-ccc30f487a741e3c0d4b34ce2784c3d202d1367ec9bb5e1c0118f732f8602d0b",
+      "sequence": 49,
+      "prior_log_digest": "38344c31590e1790fc6457175ea829d5df2c828a6b0edab0570b85ac12e836c2",
+      "data": {
+        "attempt": "c61-attempt",
+        "generation": 2,
+        "intent": "ccc30f487a741e3c0d4b34ce2784c3d202d1367ec9bb5e1c0118f732f8602d0b",
+        "claim": "38487bb7e2d8b07a54ac760ba9ecda3c8d835ccff5008d4c81da98c02cfab710",
+        "path": ".aitm/stories/000/1/evidence/delivery-admission/ccc30f487a741e3c0d4b34ce2784c3d202d1367ec9bb5e1c0118f732f8602d0b.json",
+        "binding": "dde8f5b91dd6848424b11a4dedcbc9681db47933c64f34fd52b09423e0b0990b",
+        "target": "refs/heads/trunk",
+        "previous": "32eb9382892840773b99fc779fe2efc31abcc12f",
+        "result": "cbc4346c85250f45afcc0dffa7f6becb7b8af61a"
+      },
+      "policy_digest": "ac4a8508f2b3637bf9549533c46590bec128209ed6c95d3f1b7a7be2649d320d"
+    }
+  ]
+}
