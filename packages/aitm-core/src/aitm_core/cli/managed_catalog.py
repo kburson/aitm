@@ -7,7 +7,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from aitm_core.models.common import CommandResult
+from aitm_core.models.common import CommandResult, LocalOutcome
+
+from .catalog import MANAGED_MODULE
 
 Text = Annotated[str, Field(min_length=1, pattern=r"\S")]
 Positive = Annotated[int, Field(gt=0)]
@@ -142,9 +144,6 @@ class ManagedLifecycleResult[Detail: ManagedFact](ManagedFact):
         return self.result.evidence
 
 
-MANAGED_MODULE = "aitm_core.cli.managed_lifecycle"
-
-
 @dataclass(frozen=True, slots=True)
 class ManagedRouteSpec:
     operation: str
@@ -252,3 +251,15 @@ MANAGED_OPERATIONS = build_managed_registry(
 MANAGED_COMMANDS = MappingProxyType(
     {spec.command: spec for spec in MANAGED_OPERATIONS.values()}
 )
+
+
+def group_help(identity: str) -> ManagedLifecycleResult:
+    children = ", ".join(sorted(command[1] for command in MANAGED_COMMANDS))
+    return ManagedLifecycleResult(
+        operation="core.managed.catalog",
+        result=CommandResult(
+            operation_id=identity,
+            local=LocalOutcome.COMPLETED,
+            evidence=(f"Managed Core commands. Subcommands: {children}.",),
+        ),
+    )

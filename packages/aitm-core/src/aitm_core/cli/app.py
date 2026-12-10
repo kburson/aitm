@@ -10,8 +10,7 @@ import typer
 from typer.core import TyperGroup
 from typer.main import get_command
 
-from .catalog import ROUTES
-from .managed_catalog import MANAGED_MODULE
+from .catalog import MANAGED_MODULE, ROUTES
 
 if TYPE_CHECKING:
     from aitm_core.services import ServicePorts
@@ -36,6 +35,15 @@ def _execute(
         json_output = True
 
     module = routes.get(path)
+    if (
+        module == MANAGED_MODULE
+        and len(path) == 1
+        and arguments in ([], ["--help"], ["-h"])
+    ):
+        from .managed_catalog import group_help
+
+        _emit(group_help(uuid4().hex), json_output)
+        return
     handle = None
     if module:
         try:

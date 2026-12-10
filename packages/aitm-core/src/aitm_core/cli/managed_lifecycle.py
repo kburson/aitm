@@ -22,6 +22,7 @@ from aitm_core.cli.managed_catalog import (
     ProvisionDetail,
     RetirementDetail,
     ScopedArguments,
+    group_help,
 )
 from aitm_core.managed.claims import ManagedConflict
 from aitm_core.managed.incarnations import ManagedPublicationPending
@@ -260,13 +261,7 @@ def handle(
 ) -> ManagedLifecycleResult:
     identity = uuid4().hex
     if route == ("managed",) and (not arguments or arguments in (("--help",), ("-h",))):
-        summary = "\n".join(
-            f"  {' '.join(entry.command)}  {entry.help}"
-            for entry in MANAGED_OPERATIONS.values()
-        )
-        return _result(
-            None, identity, LocalOutcome.COMPLETED, "Managed Core commands:\n" + summary
-        )
+        return group_help(identity)
     spec = MANAGED_COMMANDS.get(route)
     if spec is None:
         return _result(

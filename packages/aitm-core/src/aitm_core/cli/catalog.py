@@ -1,13 +1,14 @@
 """The fixed Core CLI routes and their owning modules."""
 
+from collections.abc import Iterator, Mapping
+from functools import cache
 from types import MappingProxyType
 
-from .managed_catalog import MANAGED_COMMANDS, MANAGED_MODULE
+MANAGED_MODULE = "aitm_core.cli.managed_lifecycle"
 
-ROUTES = MappingProxyType(
+_FIXED_ROUTES = MappingProxyType(
     {
         ("managed",): MANAGED_MODULE,
-        **dict.fromkeys(MANAGED_COMMANDS, MANAGED_MODULE),
         ("init",): "aitm_core.cli.setup",
         ("doctor",): "aitm_core.cli.doctor",
         ("planning", "validate"): "aitm_core.cli.planning",
@@ -66,3 +67,28 @@ ROUTES = MappingProxyType(
         ("migrate", "v0"): "aitm_core.cli.migrate",
     }
 )
+
+
+@cache
+def _registered_routes() -> Mapping[tuple[str, ...], str]:
+    from .managed_catalog import MANAGED_COMMANDS
+
+    return MappingProxyType(
+        {**_FIXED_ROUTES, **dict.fromkeys(MANAGED_COMMANDS, MANAGED_MODULE)}
+    )
+
+
+class _Routes(Mapping[tuple[str, ...], str]):
+    """Expose the fixed route map without loading command models at import."""
+
+    def __getitem__(self, route: tuple[str, ...]) -> str:
+        return _registered_routes()[route]
+
+    def __iter__(self) -> Iterator[tuple[str, ...]]:
+        return iter(_registered_routes())
+
+    def __len__(self) -> int:
+        return len(_registered_routes())
+
+
+ROUTES: Mapping[tuple[str, ...], str] = _Routes()
