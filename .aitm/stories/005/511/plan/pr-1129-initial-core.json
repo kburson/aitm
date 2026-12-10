@@ -1,0 +1,80 @@
+{
+  "pr": 1129,
+  "base": "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+  "head": "60d8c045f06651e3df0a221a236f9eceb68c14a7",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48483758279",
+  "attempt": 1,
+  "source": {
+    "commit": "75cf6a4ed60c93b0c3b62a9cb1f1ed410cb74a89",
+    "parents": [
+      "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+      "60d8c045f06651e3df0a221a236f9eceb68c14a7"
+    ],
+    "tree": "a909bcf40f8b370fb1648c34d7bbe9058e63c149"
+  },
+  "successful_jobs": {
+    "Core test plan": 148937487886,
+    "Core Linux containment": 148937607774,
+    "Core tests (unit)": 148937607804,
+    "Core tests (git-2)": 148937607805,
+    "Core tests (git-4)": 148937607852,
+    "Core tests (git-3)": 148937607867,
+    "Core tests (git-1)": 148937607940,
+    "Core Python": 148941333531
+  },
+  "qualified_nodes": {
+    "git-2": [
+      "packages/aitm-core/tests/integration/test_c99.py::test_review_equivalence_and_hosted_observation_remain_independent"
+    ],
+    "unit": [
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_changed_tested_snapshot_without_target_advance_requires_fresh_review",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[attempt-foreign-attempt]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[base-7777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[candidate-value8]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[execution_proof-foreign-execution-proof]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[generation-2]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[hosted_tested-value6]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[pull_request-18]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[repository-foreign/core]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_prior_admission_must_match_entire_original_candidate[target-refs/heads/integration/sibling]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[attempt-attempt-2]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[diff_digest-7777777777777777777777777777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[generation-2]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[incarnation-implementation-2]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[policy_digest-7777777777777777777777777777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[pull_request-18]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[requirements_digest-7777777777777777777777777777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_review_scope_drift_requires_fresh_review[story-512]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_same_target_advance_preserves_review_only",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_source_or_target_change_requires_fresh_review[head-7777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_source_or_target_change_requires_fresh_review[input_manifest-7777777777777777777777777777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_source_or_target_change_requires_fresh_review[repository-foreign/core]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_source_or_target_change_requires_fresh_review[scope-refs/heads/integration/sibling]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_source_or_target_change_requires_fresh_review[tree-7777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_stale_activation_cannot_carry_review_or_admission[activation_capture-7777777777777777777777777777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_stale_activation_cannot_carry_review_or_admission[attempt-foreign-attempt]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_stale_activation_cannot_carry_review_or_admission[candidate_admission-None]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_stale_activation_cannot_carry_review_or_admission[generation-2]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_stale_activation_cannot_carry_review_or_admission[policy_digest-7777777777777777777777777777777777777777777777777777777777777777]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_stale_activation_cannot_carry_review_or_admission[source-value5]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_unchanged_candidate_keeps_existing_review_and_ci",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_unproved_target_advance_requires_fresh_review[None]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_unproved_target_advance_requires_fresh_review[candidate]",
+      "packages/aitm-core/tests/unit/test_c99_review_equivalence.py::test_unproved_target_advance_requires_fresh_review[previous]"
+    ]
+  },
+  "plan_artifact": {
+    "id": 16371331685,
+    "digest": "sha256:cd4987b7862a65ae2ad607de267f14b8056a2415eabef53e267120f02a0b406e"
+  },
+  "proof_artifacts": {
+    "git-2": {
+      "id": 16371728364,
+      "digest": "sha256:fb5fce5b5793213022da330fdef553ffd3a63dc2985f94595a1982d10ea7718e"
+    },
+    "unit": {
+      "id": 16371850903,
+      "digest": "sha256:73d7cc15dcf6d9c777ad0e0eb24c2c5f332b4d86f807667e9c354e99b086a89b"
+    }
+  }
+}
