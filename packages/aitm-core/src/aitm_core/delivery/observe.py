@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from aitm_core.delivery.proofs import (
     DeliveryReview,
@@ -13,6 +13,7 @@ from aitm_core.delivery.proofs import (
     RevisionMapping,
     VerifiedDeliveryProof,
 )
+from aitm_core.delivery.refresh import RefreshedDeliveryApplication, effective_source
 from aitm_core.delivery.trees import (
     DeliveryTreeError,
     clean_integration_tree,
@@ -34,10 +35,13 @@ class DeliveryInputs(AttemptFact):
     merge_base: ObjectId
     method: Method
     review: DeliveryReview
+    application: RefreshedDeliveryApplication | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def pinned_review(self) -> Self:
-        source = self.review.reviewed
+        source = effective_source(self.review, self.application)
         if (
             not isinstance(source, CodeReviewSource)
             or self.review.activation_capture is None
@@ -119,10 +123,18 @@ def _local_observation(
 
 
 def verify_integration(
-    repo: Repository, inputs: DeliveryInputs, observed: DeliveryObservation
+    repo: Repository,
+    inputs: DeliveryInputs,
+    observed: DeliveryObservation,
+    *,
+    authority: Literal["ordinary-git", "managed-git"] = "ordinary-git",
 ) -> DeliveryResult:
     """Verify ordered history and independently computed content of an observed edge."""
-    reviewed = inputs.review.reviewed
+    if inputs.application is not None and authority != "managed-git":
+        return DeliveryResult(
+            "refused", "Refreshed delivery requires managed hosted authority."
+        )
+    reviewed = effective_source(inputs.review, inputs.application)
     assert isinstance(reviewed, CodeReviewSource)
     expected = SourceSnapshot(commit=reviewed.head, tree=reviewed.tree)
     if (
@@ -162,7 +174,8 @@ def verify_integration(
     proof = VerifiedDeliveryProof(
         review=inputs.review,
         target=inputs.target,
-        authority="ordinary-git",
+        authority=authority,
+        application=inputs.application,
         method=inputs.method,
         previous_target=inputs.previous_target,
         merge_base=base,
@@ -182,6 +195,10 @@ def observe_delivery(
     observer: RemoteObserver | None = None,
 ) -> DeliveryResult:
     """Observe with local Git or an explicit authenticated remote authority."""
+    if inputs.application is not None:
+        return DeliveryResult(
+            "refused", "Refreshed delivery requires a qualified host readback."
+        )
     try:
         if remote is None:
             observed = _local_observation(repo, inputs)

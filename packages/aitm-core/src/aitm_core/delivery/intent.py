@@ -9,11 +9,18 @@ import rfc8785
 from pydantic import Field, model_validator
 
 from aitm_core.delivery.proofs import DeliveryReview, ProofRefs
+from aitm_core.delivery.refresh import RefreshedDeliveryApplication, effective_source
 from aitm_core.delivery.transforms import ApprovedTransformation
-from aitm_core.models.attempts import AttemptFact, ObjectId, SourceSnapshot, Text
+from aitm_core.models.attempts import (
+    AttemptFact,
+    ObjectId,
+    Positive,
+    SourceSnapshot,
+    Text,
+)
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.events import DIGEST
-from aitm_core.models.operations import story_event_path
+from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.models.source_review import CodeReviewSource
 
 
@@ -28,10 +35,13 @@ class DeliveryIntent(AttemptFact):
     method: Literal["fast-forward", "merge", "squash", "rebase"]
     result: SourceSnapshot
     transformation: ApprovedTransformation | None = None
+    application: RefreshedDeliveryApplication | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_result(self) -> Self:
-        source = self.review.reviewed
+        source = effective_source(self.review, self.application)
         if (
             not isinstance(source, CodeReviewSource)
             or self.review.activation_capture is None
@@ -58,6 +68,7 @@ class DeliveryIntent(AttemptFact):
                 approved.plan.inputs.previous_target,
                 approved.plan.inputs.merge_base,
                 approved.plan.inputs.method,
+                approved.plan.inputs.application,
                 approved.plan.result,
             ) != (
                 self.review,
@@ -65,6 +76,7 @@ class DeliveryIntent(AttemptFact):
                 self.previous_target,
                 self.merge_base,
                 self.method,
+                self.application,
                 self.result,
             ):
                 raise ValueError(
@@ -103,6 +115,22 @@ class TargetMutationGrant(AttemptFact):
 type MutationAuthority = Callable[[DeliveryIntent], TargetMutationGrant | None]
 
 
+class HostedMergeReservation(AttemptFact):
+    """A published C83 dispatch reservation for the exact hosted operation."""
+
+    repository: Text
+    pull_request: Positive
+    incarnation: Text
+    dispatch: Text
+    read: ReadExpectation
+
+    @model_validator(mode="after")
+    def published_reservation(self) -> Self:
+        if self.read.digest is None:
+            raise ValueError("A hosted dispatch requires a published reservation.")
+        return self
+
+
 class DeliveryClaim(AttemptFact):
     schema_version: Literal["aitm.delivery-claim/v1"] = Field(
         default="aitm.delivery-claim/v1", alias="schema"
@@ -111,6 +139,9 @@ class DeliveryClaim(AttemptFact):
     grant: TargetMutationGrant
     binding: Text
     code_revision: ObjectId
+    hosted: HostedMergeReservation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_grant(self) -> Self:
@@ -118,6 +149,20 @@ class DeliveryClaim(AttemptFact):
             raise ValueError(
                 "The explicit grant does not authorize this exact delivery intent."
             )
+        if (
+            self.hosted is not None
+            and self.hosted.repository != self.intent.target.repository
+        ):
+            raise ValueError("The hosted claim belongs to a different repository.")
+        if self.intent.application is not None:
+            current = self.intent.application.equivalence.candidate
+            if self.hosted is None or (
+                self.hosted.pull_request,
+                self.hosted.incarnation,
+            ) != (current.pull_request, current.incarnation):
+                raise ValueError(
+                    "The refreshed application differs from the hosted reservation."
+                )
         return self
 
     @property

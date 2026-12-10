@@ -6,6 +6,7 @@ from typing import Annotated, Literal, Self
 import rfc8785
 from pydantic import Field, model_validator
 
+from aitm_core.delivery.refresh import RefreshedDeliveryApplication, effective_source
 from aitm_core.models.attempts import (
     AttemptFact,
     ObjectId,
@@ -70,11 +71,16 @@ class VerifiedDeliveryProof(AttemptFact):
     ordered_parents: tuple[ObjectId, ...] = ()
     mapping: tuple[RevisionMapping, ...] = ()
     archive_digest: DIGEST | None = None
+    application: RefreshedDeliveryApplication | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     proof_refs: ProofRefs
 
     @model_validator(mode="after")
     def exact_result(self) -> Self:
-        reviewed = self.review.reviewed
+        reviewed = effective_source(self.review, self.application)
+        if self.application is not None and self.authority != "managed-git":
+            raise ValueError("Refreshed delivery requires managed hosted authority.")
         if self.review.recovery is not None and (
             self.authority != "ordinary-git"
             or self.method not in {"merge", "fast-forward"}

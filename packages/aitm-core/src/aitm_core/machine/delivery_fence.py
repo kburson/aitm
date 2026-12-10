@@ -82,6 +82,13 @@ def _observation(operation: Operation, story: int, claim: DeliveryAdmitted) -> b
         )
         == (claim.attempt, claim.generation, claim.target, claim.previous, claim.result)
         and f"delivery-claim:{claim.claim}" in proof.proof_refs
+        and (
+            proof.application is None
+            or any(
+                read.path == claim.path and read.digest == claim.claim
+                for read in operation.change.read_set
+            )
+        )
     )
 
 
