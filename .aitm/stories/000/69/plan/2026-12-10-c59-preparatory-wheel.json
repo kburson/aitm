@@ -1,0 +1,13 @@
+{
+  "scope": "C59 preparatory macOS candidate-wheel smoke. No release operation or complete C59 qualification.",
+  "source": "bef354946ada8ef1410c71c632a2fc353b27881f",
+  "tree": "b491c1a5168f128d82d03801537da9c52cfd6677",
+  "wheel": "aitm_core-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "ac634f46586cec11422a25bffd023d4bc2ab97a877aeef94b7d58b839d9fff32",
+  "distribution": {
+    "version": "0.1.0",
+    "record_sha256": "2340f680d8ee9ac22884e534462b5969b32530536cf8e5e48585b61b526cd38d",
+    "under_fresh_prefix": true
+  },
+  "cli_help_exit": 0
+}
