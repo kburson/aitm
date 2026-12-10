@@ -58,14 +58,13 @@ type AuthenticatedHostedPort = Callable[
 ]
 
 
-def candidate_guard(
+def local_candidate_guard(
     current: VerificationBasis,
     local: LocalVerificationPort | None,
-    hosted: AuthenticatedHostedPort | None,
     *,
     composed: ComposedSourceReceipt | None = None,
 ) -> GuardDecision:
-    """Require exact proof before pre-Review or final closeout."""
+    """Require exact source and local proof before any hosted operation."""
     if current.source_proof not in ("story-tagged", "composed"):
         return GuardDecision("blocked", "candidate-source-proof-missing")
     if current.source_proof == "composed":
@@ -106,6 +105,20 @@ def candidate_guard(
     if receipt != expected:
         return GuardDecision("blocked", "local-verification-failed-or-stale")
 
+    return GuardDecision("pass", "exact-local-candidate-verification-current")
+
+
+def candidate_guard(
+    current: VerificationBasis,
+    local: LocalVerificationPort | None,
+    hosted: AuthenticatedHostedPort | None,
+    *,
+    composed: ComposedSourceReceipt | None = None,
+) -> GuardDecision:
+    """Require exact proof before pre-Review or final closeout."""
+    decision = local_candidate_guard(current, local, composed=composed)
+    if decision.status != "pass":
+        return decision
     target = current.hosted
     if target is None or hosted is None:
         return GuardDecision("unavailable", "hosted-verification-unavailable")
