@@ -1,0 +1,35 @@
+{
+  "reviewer": "Grok 4.7",
+  "models": [
+    "grok-4.7-build"
+  ],
+  "route": "direct read-only Grok CLI",
+  "decision": "PASS",
+  "recorded_at": "2026-12-10T14:21:48Z",
+  "source": {
+    "commit": "a62004b66697445ca84fff3b781aae1c472b31f0",
+    "inputs": {
+      ".aitm/stories/011/1151/design/2026-12-10-1151-managed-delivery-capture-design.md": "674b8888d0b45f0192f42a2524e7fb958febdf7073c43ec66d6e6ad753e013fb",
+      ".aitm/stories/011/1151/plan/2026-12-10-1151-managed-delivery-capture.md": "add8727c3d8a2d9c67efbda82d010a46d5819ab31e65e60dba48db5b21d336db",
+      ".aitm/stories/011/1148/plan/2026-12-10-pilot-readiness.md": "0d95ac04b5349f0141f94603e6b14113c3c9548f406d207cf9304b27910b7136",
+      ".aitm/stories/011/1149/plan/2026-12-10-spike.md": "40c5f99bf0e1be1b31f8cff1d6d5a5ff5e927aed70c1fe3ab71736ed092b4afb",
+      ".aitm/stories/011/1149/retro/findings.md": "3c62a10f105beb5079fe3cd38dcad335cef5d84c6182b38a10fcc76e965a38d7",
+      ".aitm/stories/011/1149/retro/result.json": "436a075ab6c4492c14dbbdcc5eda051fe42cc94346cc24ef4edb63397e153ea9",
+      ".aitm/stories/011/1150/plan/2026-12-10-spike.md": "b2ee92136b06b93f8b18ad995c415bbe1e2ee1ecb1846ecb8537ac17ecf279ed",
+      ".aitm/stories/011/1150/retro/findings.md": "46b7d8b946df6838dc15b194b92e638eed93c84d651ecb6edd37acea67ca4606",
+      ".aitm/stories/011/1150/retro/result.json": "4da3c83d3305b1b1c21a0436f34e3a94f5ba17b67d6c9f35ac53a1763079ef2b"
+    }
+  },
+  "prompt_sha256": "7e8f7e2e72bd2fbb9bb4b52055e91914c31f89bae63e843bba03b1621363ba4b",
+  "response_sha256": "1dcc452f359d02f105d5421eeaa04ae08be3831c955d434fbf8f69d7af464310",
+  "provider_usage": {
+    "input_tokens": 19909,
+    "cache_read_input_tokens": 2304,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 8162,
+    "reasoning_tokens": 7567,
+    "total_tokens": 30375
+  },
+  "provider_reported_cost_usd": 0.03058028,
+  "verified_billed_usd": null
+}
