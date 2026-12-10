@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import typer
@@ -10,10 +11,17 @@ from typer.core import TyperGroup
 from typer.main import get_command
 
 from .catalog import ROUTES
+from .managed_catalog import MANAGED_MODULE
+
+if TYPE_CHECKING:
+    from aitm_core.services import ServicePorts
 
 
 def _execute(
-    ctx: typer.Context, prefix: str, routes: Mapping[tuple[str, ...], str]
+    ctx: typer.Context,
+    prefix: str,
+    routes: Mapping[tuple[str, ...], str],
+    ports: "ServicePorts | None" = None,
 ) -> None:
     from aitm_core.models.common import CommandResult, LocalOutcome
 
@@ -41,6 +49,12 @@ def _execute(
             operation_id=uuid4().hex,
             local=LocalOutcome.UNAVAILABLE,
             evidence=(f"Core route is unavailable: {' '.join(path)}",),
+        )
+    elif module == MANAGED_MODULE:
+        result = handle(
+            path,
+            tuple(arguments),
+            runtime=None if ports is None else ports.managed_lifecycle,
         )
     else:
         result = handle(path, tuple(arguments))
@@ -128,7 +142,11 @@ class InstalledGroup(TyperGroup):
             return _unavailable_command(cmd_name, str(error))
 
 
-def build_cli(routes: Mapping[tuple[str, ...], str] = ROUTES) -> typer.Typer:
+def build_cli(
+    routes: Mapping[tuple[str, ...], str] = ROUTES,
+    *,
+    ports: "ServicePorts | None" = None,
+) -> typer.Typer:
     app = typer.Typer(
         name="aitm",
         cls=InstalledGroup,
@@ -145,7 +163,7 @@ def build_cli(routes: Mapping[tuple[str, ...], str] = ROUTES) -> typer.Typer:
 
     def route_callback(prefix: str):
         def run(ctx: typer.Context) -> None:
-            _execute(ctx, prefix, routes)
+            _execute(ctx, prefix, routes, ports)
 
         return run
 
@@ -154,11 +172,12 @@ def build_cli(routes: Mapping[tuple[str, ...], str] = ROUTES) -> typer.Typer:
             path[1] for path in routes if len(path) == 2 and path[0] == prefix
         )
         help_text = f"Subcommands: {', '.join(children)}." if children else None
-        app.command(
-            prefix,
-            help=help_text,
-            context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
-        )(route_callback(prefix))
+        settings = {"allow_extra_args": True, "ignore_unknown_options": True}
+        if routes.get((prefix,)) == MANAGED_MODULE:
+            settings["help_option_names"] = []
+        app.command(prefix, help=help_text, context_settings=settings)(
+            route_callback(prefix)
+        )
     return app
 
 

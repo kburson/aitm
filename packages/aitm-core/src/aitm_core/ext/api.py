@@ -5,6 +5,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from aitm_core.managed.lifecycle_runtime import ManagedLifecycleRuntime
 from aitm_core.models.events import EVENT_TYPE_PATTERN
 from aitm_core.models.lifecycle import RepositoryPath, StoryKind, Text
 from aitm_core.models.selection import SelectionRequest, SelectorProof
@@ -104,6 +105,12 @@ class TestSelectorRegistration(Registration):
     select: Callable[[SelectionRequest], SelectorProof]
 
 
+class ManagedLifecycleRegistration(Registration):
+    """Optional trusted runtime factory for the selected installed Git host."""
+
+    factory: Callable[..., ManagedLifecycleRuntime]
+
+
 class Extension(Registration):
     """Installed declaration. Construction and lookup leave all factories lazy."""
 
@@ -122,5 +129,8 @@ class Extension(Registration):
     backlog_factory: Callable[[], BacklogProvider] | None = None
     githost_factory: Callable[[], GitHostProvider] | None = None
     managed_provider: ManagedProviderRegistration | None = None
+    managed_lifecycle: ManagedLifecycleRegistration | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     config_model: type[BaseModel] | None = None
     test_selector: TestSelectorRegistration | None = None

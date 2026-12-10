@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from aitm_core.machine.kinds import AggregateEvidence
     from aitm_core.machine.preparation import PreparationPort
     from aitm_core.managed.composed_source import ComposedSourcePort
+    from aitm_core.managed.lifecycle_runtime import ManagedLifecycleRuntime
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
@@ -123,6 +124,7 @@ class ServicePorts:
     transformation_approval: ApprovalObserver | None = None
     provisional_plan: ProvisionalPlanIntake | None = None
     provisional_implementation: ProvisionalImplementationIntake | None = None
+    managed_lifecycle: ManagedLifecycleRuntime | None = None
 
     def require(self, port: ServicePortName) -> object:
         implementation = getattr(self, port)

@@ -2,8 +2,12 @@
 
 from types import MappingProxyType
 
+from .managed_catalog import MANAGED_COMMANDS, MANAGED_MODULE
+
 ROUTES = MappingProxyType(
     {
+        ("managed",): MANAGED_MODULE,
+        **dict.fromkeys(MANAGED_COMMANDS, MANAGED_MODULE),
         ("init",): "aitm_core.cli.setup",
         ("doctor",): "aitm_core.cli.doctor",
         ("planning", "validate"): "aitm_core.cli.planning",
