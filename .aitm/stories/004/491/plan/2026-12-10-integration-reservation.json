@@ -7,5 +7,118 @@
   "number": 1140,
   "state": "OPEN",
   "url": "https://github.com/kburson/aitm/pull/1140",
-  "tree": "09eadf597f93d2608f4bc5533755fece820b1042"
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "checks": [
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149181745652",
+      "name": "Core Python",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149179474997",
+      "name": "Integration cap and #1045 coverage floor",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149172561844",
+      "name": "Collect full test inventory (darwin)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395110/job/149174960677",
+      "name": "aitm-ci",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395110/job/149174654812",
+      "name": "collect-evidence",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149174534765",
+      "name": "Refresh GitHub Pages",
+      "state": "SKIPPED"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149174531034",
+      "name": "Build and archive the HTML coverage report",
+      "state": "SKIPPED"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172801694",
+      "name": "Core Linux containment",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172801111",
+      "name": "Core tests (git-4)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172801545",
+      "name": "Core tests (git-2)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172801054",
+      "name": "Core tests (git-3)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172801002",
+      "name": "Core tests (git-1)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172800878",
+      "name": "Core tests (unit)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395110/job/149172561729",
+      "name": "python-base",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149172561522",
+      "name": "Collect full test inventory (linux)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395110/job/149172561158",
+      "name": "quality",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395110/job/149172561592",
+      "name": "file-checks",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395110/job/149172561489",
+      "name": "python",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149172560926",
+      "name": "Measure usage coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149172561551",
+      "name": "Measure tooling coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395165/job/149172561543",
+      "name": "Measure core coverage",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/kburson/aitm/actions/runs/48552395538/job/149172565642",
+      "name": "Core test plan",
+      "state": "SUCCESS"
+    }
+  ],
+  "verification_scope": "Resource reservation on unchanged pinned trunk tree. Results do not qualify subsequent product changes."
 }
