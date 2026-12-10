@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 239
 title: "[Core C86] Composed-source eligibility for integration delivery"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1130"
 issue: "https://github.com/kburson/aitm/issues/239"
 parent: 489
 children: []
 blocking: [241]
 blocked-by: [80, 237]
 created: "2026-11-11T15:58:19Z"
-updated: "2026-12-10T06:43:11Z"
+updated: "2026-12-10T06:48:57Z"
 last-branch: "planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
 priority: "P1"
@@ -60,3 +61,7 @@ The leaf's own applicable Design, Plan, JIT and pickup authority are separate.
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **20** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #489 with scope entry **C86**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Verified delivery
+
+[Linked PR #1130](https://github.com/kburson/aitm/pull/1130) landed the independently accepted C86 composed-source tree on the EP20 integration branch. [Implementer sign-off and Agent Cost](retro/2026-12-10-239-delivery-retro.md) · [Verified landing](retro/pr-1130-verified-landing.json) · [GitHub closure and Project Done readback](retro/2026-12-10-239-closeout-readback.json).
