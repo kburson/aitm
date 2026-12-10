@@ -1,0 +1,4 @@
+1 d6657c917f3446873fded765aea0bc9193001027 completed 0.144 8 {'rev-parse': 3, 'merge-base': 1, 'rev-list': 1, 'cat-file': 1, 'ls-tree': 1, 'show': 1}
+8 8f40fadd0f15797c41916cb07721844a6318b6af completed 0.764 36 {'rev-parse': 10, 'merge-base': 1, 'rev-list': 1, 'cat-file': 15, 'ls-tree': 8, 'show': 1}
+16 32dda5a6889506d1a6445d696d0233fa4b2a5169 completed 0.973 68 {'rev-parse': 18, 'merge-base': 1, 'rev-list': 1, 'cat-file': 31, 'ls-tree': 16, 'show': 1}
+24 23e26aa0b1ad4ba919044d0197cae0fe25546fc6 completed 1.773 100 {'rev-parse': 26, 'merge-base': 1, 'rev-list': 1, 'cat-file': 47, 'ls-tree': 24, 'show': 1}
