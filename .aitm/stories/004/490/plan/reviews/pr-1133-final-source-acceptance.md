@@ -1,0 +1,13 @@
+# Independent source acceptance for #490
+
+Grok 4.7 read-only review completed by `2026-12-10T12:51:26Z` in provider session `01a25ffe-a3e0-76e3-9abc-c9d1dc0da0b7`.
+
+Tested merge `1a3aaec14002bd84a450810d992932dd3179eb68` and tree `09eadf597f93d2608f4bc5533755fece820b1042`. [Trusted CI verification](../pr-1133-final-verifier.json) · [Core results](../pr-1133-final-core.json)
+
+I'll review the exact PR #1133 tree against the trusted verifier, Core selection, JIT, composition, and coverage receipts, using only read-only file access.
+
+**PASS**. The reviewed tree is `09eadf597f93d2608f4bc5533755fece820b1042` (PR #1133 head `33e707870d3f416d3346166ea70860704cafaca6`, base `c150d8fec1fb40462ec78d5decb7485e1597e87f`, tested merge `1a3aaec14002bd84a450810d992932dd3179eb68`). No material production or proof-observability findings.
+
+The five-leaf lineage in `1133-final-composition.json` matches the accepted #514 JIT: #240 `7559a8931eecc4d82207deb5a6dea1a4bea60ed2` / `775bd0cfcdd65937cfaadbd34a8bc8824f371be5`, #242 `13d7b4dcb1e04c3f6d3523d4d127c1fa63d1200e` / `8cc8b6c6faef8ae3e9245705b8b56f8dbdda0e21`, #1136 `9ec9ba3f97f928785101659cb8e9367b54954fe4` / `98e24ded13ad9bd67d8be75f7b6e8b55d8185e98`, #513 `7ff10939b2574a99b857e339d0ce70a608f6bbce` / `81e59f8d7bf0be605e849ef9f43d23869b028b33`, and #514 `33e707870d3f416d3346166ea70860704cafaca6` / `09eadf597f93d2608f4bc5533755fece820b1042`, from reservation `5b81225c46288f636e3df90c8850cdaa57fc66e5`. The trusted verifier and coverage receipt bind that same base, head, tested commit, and tree, with verifier status `pass` and coverage job conclusion `success`.
+
+Installed proof matches the accepted contracts. Qualified Core nodes include C87 `test_installed_dispatch_recovers_a_bound_plan_resource_before_pickup`, C89 `test_installed_managed_pr_routes_keep_scope_and_exact_recovery`, the hosted phase runtime scope test, cold C100 `test_installed_configured_hosted_rework_and_closeout`, and C101 `test_installed_cli_and_mcp_replay_exact_hosted_delivery_and_closeout`. C101 uses the real `aitm` entry point and a test-only stdio adapter over `dispatch_managed` for `core.managed.pr.reconcile` version 1. The post-delivery expand route retains `verified-delivery-mutation-fenced` with an unchanged frontier. The installed pivot is a typed refusal with ordinary preflight evidence, and `admit_after_delivery_observation` is the separate blocked fence. Direct abandon returns `Verified delivery requires the dedicated closeout route.` Pending delivery keeps `delivery-observation-unresolved`. Legacy `deliver --managed-intent` stays off the host. Interrupted sign-off replays one operation and one planning receive. `phase_ports.py` qualifies the selected provider and projects only the existing evidence ports.
