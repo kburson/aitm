@@ -1,0 +1,30 @@
+{
+  "cross_producer_pause": {
+    "combined_receipt_paired": true,
+    "predecessor": "unresolved user block",
+    "successor": "unblock has no recorded user block"
+  },
+  "future_pin": {
+    "current_child_a_minutes": 80,
+    "epic_coverage": "partial",
+    "epic_minutes": 80,
+    "epic_reasons": [
+      "missing-pinned-child-close"
+    ]
+  },
+  "missing_pin": {
+    "current_child_a_minutes": 80,
+    "epic_coverage": "partial",
+    "epic_minutes": 140,
+    "epic_reasons": [
+      "unpinned-child-close"
+    ]
+  },
+  "pinned": {
+    "current_child_a_minutes": 80,
+    "epic_coverage": "complete",
+    "epic_minutes": 140,
+    "epic_reasons": []
+  },
+  "qualification": "synthetic against prototype source"
+}

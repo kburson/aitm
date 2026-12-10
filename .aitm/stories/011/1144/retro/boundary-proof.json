@@ -1,0 +1,587 @@
+{
+  "context": {
+    "trunk": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+    "prototype_source_only": "afe8814501269dde991a65eee8fc32cbcaf6ebaf",
+    "codex_cli": "0.174.0-alpha.17",
+    "native_transport": "real app-server with scripted localhost Responses endpoint",
+    "arm": "disposable fixture"
+  },
+  "native_turns": [
+    {
+      "probe": "PROBE_PICKUP",
+      "thread": "thread-1",
+      "turn": "turn-1",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_ORDINARY",
+      "thread": "thread-1",
+      "turn": "turn-2",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_OPTIONAL",
+      "thread": "thread-1",
+      "turn": "turn-3",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_BLOCK",
+      "thread": "thread-1",
+      "turn": "turn-4",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_REPLY",
+      "thread": "thread-1",
+      "turn": "turn-5",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_CANCELLATION",
+      "thread": "thread-1",
+      "turn": "turn-6",
+      "turn_status": "interrupted",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "declined"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_TOOL_INPUT",
+      "thread": "thread-1",
+      "turn": "turn-7",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_CONCURRENT",
+      "thread": "thread-2",
+      "turn": "turn-8",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_TOOL_CANCEL",
+      "thread": "thread-1",
+      "turn": "turn-9",
+      "turn_status": "interrupted",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_RELEASE",
+      "thread": "thread-1",
+      "turn": "turn-10",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_LATE_REPLY",
+      "thread": "thread-3",
+      "turn": "turn-11",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_DONE",
+      "thread": "thread-3",
+      "turn": "turn-12",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_MANUAL_PICKUP",
+      "thread": "thread-4",
+      "turn": "turn-13",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_MANUAL_DONE",
+      "thread": "thread-4",
+      "turn": "turn-14",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_MANUAL_PICKUP",
+      "thread": "thread-5",
+      "turn": "turn-15",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    },
+    {
+      "probe": "PROBE_MANUAL_DONE",
+      "thread": "thread-6",
+      "turn": "turn-16",
+      "turn_status": "completed",
+      "completed_items": [
+        {
+          "type": "userMessage"
+        },
+        {
+          "type": "commandExecution",
+          "status": "completed"
+        },
+        {
+          "type": "agentMessage"
+        }
+      ]
+    }
+  ],
+  "native_requests": [
+    {
+      "id": 0,
+      "method": "item/commandExecution/requestApproval",
+      "active_flag": "waitingOnApproval",
+      "thread": "thread-1",
+      "turn": "turn-4",
+      "item_id": "call-fixture-5",
+      "question_ids": [],
+      "matching_resolved": true,
+      "turn_status": "completed"
+    },
+    {
+      "id": 1,
+      "method": "item/commandExecution/requestApproval",
+      "active_flag": "waitingOnApproval",
+      "thread": "thread-1",
+      "turn": "turn-6",
+      "item_id": "call-fixture-8",
+      "question_ids": [],
+      "matching_resolved": true,
+      "turn_status": "interrupted"
+    },
+    {
+      "id": 2,
+      "method": "item/tool/requestUserInput",
+      "active_flag": "waitingOnUserInput",
+      "thread": "thread-1",
+      "turn": "turn-7",
+      "item_id": "call-fixture-9",
+      "question_ids": [
+        "approval1144"
+      ],
+      "matching_resolved": true,
+      "turn_status": "completed"
+    },
+    {
+      "id": 3,
+      "method": "item/tool/requestUserInput",
+      "active_flag": "waitingOnUserInput",
+      "thread": "thread-1",
+      "turn": "turn-9",
+      "item_id": "call-fixture-13",
+      "question_ids": [
+        "approval1144"
+      ],
+      "matching_resolved": true,
+      "turn_status": "interrupted"
+    }
+  ],
+  "continuing_work_order": [
+    "structured request open",
+    "CI run pending",
+    "separate native command completed",
+    "CI success",
+    "native resolution"
+  ],
+  "ci_adapter_simulated": [
+    {
+      "run": "run1144",
+      "status": "pending",
+      "candidate": "candidate1144"
+    },
+    {
+      "run": "run1144",
+      "status": "completed",
+      "conclusion": "success",
+      "rc": 0
+    }
+  ],
+  "explicit_protocol": [
+    {
+      "kind": "assignment",
+      "event": "story-16:assignment-A:-:assignment",
+      "committed": true,
+      "replay": false,
+      "disposition": "active"
+    },
+    {
+      "kind": "block",
+      "event": "story-16:assignment-A:request-A:block",
+      "committed": true,
+      "replay": false,
+      "disposition": "story-blocked"
+    },
+    {
+      "kind": "reply",
+      "event": "story-16:assignment-A:unknown:reply",
+      "committed": false,
+      "disposition": "unmatched"
+    },
+    {
+      "kind": "reply",
+      "event": "story-16:assignment-A:request-A:reply",
+      "committed": true,
+      "replay": false,
+      "disposition": "resume-assignment"
+    },
+    {
+      "kind": "reply",
+      "event": "story-16:assignment-A:request-A:reply",
+      "committed": true,
+      "replay": true,
+      "disposition": "resume-assignment"
+    },
+    {
+      "kind": "block",
+      "event": "story-16:assignment-A:request-B:block",
+      "committed": true,
+      "replay": false,
+      "disposition": "story-blocked"
+    },
+    {
+      "kind": "cancel",
+      "event": "story-16:assignment-A:request-B:cancel",
+      "committed": true,
+      "replay": false,
+      "disposition": "request-canceled"
+    },
+    {
+      "kind": "block",
+      "event": "story-16:assignment-A:request-C:block",
+      "committed": true,
+      "replay": false,
+      "disposition": "story-blocked"
+    },
+    {
+      "kind": "release",
+      "event": "story-16:assignment-A:-:release",
+      "committed": true,
+      "replay": false,
+      "disposition": "assignment-ended"
+    },
+    {
+      "kind": "reply",
+      "event": "story-16:assignment-A:request-C:reply",
+      "committed": true,
+      "replay": false,
+      "disposition": "late-reply-no-resume"
+    },
+    {
+      "kind": "assignment",
+      "event": "story-16:assignment-B:-:assignment",
+      "committed": true,
+      "replay": false,
+      "disposition": "active"
+    }
+  ],
+  "manual_controls": [
+    {
+      "arm": "manual-fresh",
+      "independent": [
+        {
+          "event": "pickup",
+          "phase": "dev"
+        },
+        {
+          "event": "done",
+          "phase": "done",
+          "commit_subject": "Deliver fixture"
+        }
+      ],
+      "captured": [
+        "pickup",
+        "done"
+      ],
+      "context_replaced": false
+    },
+    {
+      "arm": "manual-replaced",
+      "independent": [
+        {
+          "event": "pickup",
+          "phase": "dev"
+        },
+        {
+          "event": "done",
+          "phase": "done",
+          "commit_subject": "Deliver fixture"
+        }
+      ],
+      "captured": [
+        "pickup"
+      ],
+      "context_replaced": true
+    }
+  ],
+  "core_installed": {
+    "commands": [
+      {
+        "command": [
+          "init"
+        ],
+        "exit": 4,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "init"
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "bind"
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "unbind"
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "bind"
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "managed",
+          "pickup"
+        ],
+        "exit": 5,
+        "local": "unavailable"
+      },
+      {
+        "command": [
+          "managed",
+          "pickup"
+        ],
+        "exit": 5,
+        "local": "unavailable"
+      },
+      {
+        "command": [
+          "managed",
+          "pickup"
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "test",
+          "prepare"
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "test",
+          16
+        ],
+        "exit": 0,
+        "local": "completed"
+      },
+      {
+        "command": [
+          "managed",
+          "pr-push"
+        ],
+        "exit": 1,
+        "local": "refused"
+      },
+      {
+        "command": [
+          "test",
+          "prepare"
+        ],
+        "exit": 0,
+        "local": "completed"
+      }
+    ],
+    "journal_checkpoints": [
+      {
+        "phase": "plan",
+        "new_events": [
+          "core.story.graduated",
+          "core.doc.accepted",
+          "core.session.started"
+        ]
+      },
+      {
+        "phase": "plan",
+        "new_events": []
+      },
+      {
+        "phase": "plan",
+        "new_events": []
+      },
+      {
+        "phase": "dev",
+        "new_events": [
+          "core.attempt.started",
+          "core.attempt.clock.changed",
+          "core.guard.evaluated",
+          "core.guard.evaluated",
+          "core.guard.evaluated",
+          "core.state.changed"
+        ]
+      },
+      {
+        "phase": "dev",
+        "new_events": [
+          "core.execution.recorded",
+          "core.execution.recorded",
+          "core.execution.recorded",
+          "core.execution.recorded"
+        ]
+      }
+    ],
+    "pytest": [
+      {
+        "stage": "setup",
+        "outcome": "passed"
+      }
+    ]
+  }
+}

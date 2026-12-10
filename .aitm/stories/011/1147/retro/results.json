@@ -1,0 +1,114 @@
+{
+  "accepted": {
+    "alice-work": [
+      "A",
+      "A.1",
+      "a1",
+      "delivery",
+      "alice"
+    ],
+    "bob-reopened": [
+      "A",
+      "A.2",
+      "a3",
+      "delivery",
+      "bob"
+    ],
+    "bob-work": [
+      "A",
+      "A.1",
+      "a2",
+      "delivery",
+      "bob"
+    ],
+    "casey-parallel": [
+      "B",
+      "B.1",
+      "b1",
+      "delivery",
+      "casey"
+    ],
+    "ci-action": [
+      "A",
+      "A.1",
+      "ci-request",
+      "ci",
+      "actions"
+    ],
+    "direct-orchestration": [
+      "E",
+      "E.1",
+      "e1",
+      "orchestration",
+      "coord"
+    ],
+    "handoff": [
+      "A",
+      "A.1",
+      "handoff-a1-a2",
+      "handoff",
+      "alice"
+    ],
+    "review-activity": [
+      "A",
+      "A.1",
+      "r1",
+      "review",
+      "reviewer"
+    ],
+    "user-block": [
+      "A",
+      "A.1",
+      "a1",
+      "user-block",
+      "alice"
+    ],
+    "user-unblock": [
+      "A",
+      "A.1",
+      "a2",
+      "user-unblock",
+      "bob"
+    ]
+  },
+  "altered_same_source": "conflicting-source-payload",
+  "exact_replays": [
+    "replayed-review"
+  ],
+  "fixture_minutes": {
+    "A-close-1": 50,
+    "A-close-2": 70,
+    "B-close-1": 70,
+    "E-close-1_calendar": 80,
+    "E-close-1_rollup": 130,
+    "E-close-2_rollup": 150,
+    "epic_direct_minutes": 10,
+    "user_only_minutes": 10
+  },
+  "held": {
+    "ambiguous": "ambiguous-binding",
+    "parent-copy-of-review": "conflicting-story-claim",
+    "unbound": "unbound",
+    "wrong-ci-head": "conflicting-candidate",
+    "wrong-reviewer": "conflicting-actor"
+  },
+  "qualification": "synthetic",
+  "snapshots": {
+    "missing_pin": {
+      "B": "missing-close-pin"
+    },
+    "original": {
+      "A": "A-close-1",
+      "B": "B-close-1"
+    },
+    "reclosed": {
+      "A": "A-close-2",
+      "B": "B-close-1"
+    },
+    "wrong_or_future_pin": {
+      "A": "missing-or-ineligible-pinned-close",
+      "B": "missing-or-ineligible-pinned-close"
+    }
+  },
+  "timestamp_free_join_reordered": "pass"
+}

@@ -1,0 +1,59 @@
+{
+  "source_sha256": "428217b97946d8b6c006cb353b3ea2257644ee59e1a84bf4817c88b50ac85d22",
+  "markers": [
+    [
+      "2026-12-09T01:19:35.764Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T02:45:37.432Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T05:09:28.655Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T07:18:42.136Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T09:20:06.365Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T13:05:55.625Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T16:27:27.330Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T18:25:39.297Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T21:10:47.348Z",
+      "compacted",
+      null
+    ],
+    [
+      "2026-12-09T23:00:39.652Z",
+      "compacted",
+      null
+    ]
+  ],
+  "observed_before_done": {
+    "486": 2,
+    "487": 10
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "attachment_only": {
+    "coverage": "unknown",
+    "engagement_ms": null,
+    "gaps": [],
+    "receipt_count": 0
+  },
+  "registered_legacy_shape": {
+    "coverage": "unknown",
+    "engagement_ms": null,
+    "gaps": [
+      "invalid-receipt"
+    ],
+    "receipt_count": 0
+  },
+  "registered_receipt": {
+    "coverage": "complete",
+    "engagement_ms": 900000,
+    "gaps": [],
+    "receipt_count": 1
+  }
+}
