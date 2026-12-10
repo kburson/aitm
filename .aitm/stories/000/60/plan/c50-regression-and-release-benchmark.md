@@ -13,7 +13,12 @@ The C50 source candidate and EP19 integration require current JIT and source acc
 #72 consumes the C50 scale result during exact Core release qualification. Run this workload once by explicitly selecting its file from the pinned release source and installed Core environment. Ordinary pytest collection and recurring hosted Core shards omit the benchmark.
 
 ```sh
-uv run --locked --no-editable --package aitm-core pytest packages/aitm-core/tests/performance/c50_release_benchmark.py -q --junitxml=c50-release-benchmark.xml
+benchmark_result_dir=$(mktemp -d)
+uv run --locked --no-editable --package aitm-core pytest \
+  packages/aitm-core/tests/performance/c50_release_benchmark.py -q \
+  --basetemp "$benchmark_result_dir/pytest" \
+  --junitxml "$benchmark_result_dir/c50-release-benchmark.xml"
+find "$benchmark_result_dir" -name c50-release-result.json -print
 ```
 
-Require 400 unique verified publications in a common real planning history and the final exact 50-line body for each of eight stories. Retain the release commit and tree, installed build identity, elapsed wall time, platform and Git version, pytest receipt, and the final shared ref readback. Run outside the recurring CI time budget in an isolated environment with enough time for the full workload. #60 hands off the runner, bounded regression proof and release requirement. #72 owns executing and retaining the full benchmark result.
+Require 400 unique verified publications in a common real planning history and the final exact 50-line body for each of eight stories. Retain the release commit and tree, installed build identity, elapsed wall time, platform and Git version, pytest receipt, and the benchmark JSON with final shared ref, all operation IDs and body digests. Run outside the recurring CI time budget in an isolated environment with enough time for the full workload. #60 hands off the runner, bounded regression proof and release requirement. #72 owns executing and retaining the full benchmark result.
