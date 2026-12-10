@@ -1,0 +1,73 @@
+{
+  "candidate": "bef354946ada8ef1410c71c632a2fc353b27881f",
+  "exit_code": 1,
+  "summary": "4 passed, 1 failed. Reads and all full guarded suite repeats passed. One local transition trial missed 1000 ms. Isolated exact transition success is recorded separately.",
+  "transition_overrun_ms": 1120.298542,
+  "results": {
+    "read_budgets": {
+      "index_rebuild_ms": {
+        "backlog": 602.236792,
+        "development": 602.531541
+      },
+      "samples_ms": {
+        "show": [
+          509.807417,
+          533.144166,
+          499.275666,
+          514.672208,
+          530.003417
+        ],
+        "list": [
+          537.7705,
+          615.715,
+          542.574042,
+          509.824708,
+          559.085333
+        ],
+        "explain": [
+          1442.955167,
+          1527.578333,
+          1603.56575,
+          1439.889542,
+          1525.263792
+        ]
+      }
+    },
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3709.940208,
+        "evaluation_ms": 29.727334,
+        "commit_ms": 936.644125
+      },
+      {
+        "wall_ms": 3713.360584,
+        "evaluation_ms": 46.742041,
+        "commit_ms": 899.604041
+      },
+      {
+        "wall_ms": 3509.488708,
+        "evaluation_ms": 27.546375,
+        "commit_ms": 901.83275
+      },
+      {
+        "wall_ms": 3464.12875,
+        "evaluation_ms": 35.6735,
+        "commit_ms": 817.791416
+      },
+      {
+        "wall_ms": 3912.941875,
+        "evaluation_ms": 26.829459,
+        "commit_ms": 1093.469083
+      }
+    ],
+    "unit_count": 4242,
+    "unit_wall_ms": [
+      8427.553,
+      7899.560125,
+      8182.584,
+      8284.342708,
+      9110.134625
+    ]
+  }
+}
