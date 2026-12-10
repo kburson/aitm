@@ -44,6 +44,7 @@ from aitm_core.relationships import EventContext
 from aitm_core.reviews.source import (
     ReviewCapsule,
     capsule_path,
+    outstanding,
     read_capsule,
     validate_outstanding,
 )
@@ -274,6 +275,20 @@ def _capsule(installation, snapshot, row):
     return fact, result, ReadExpectation(path=path, digest=sha256(raw).hexdigest())
 
 
+def _validate_prior_findings(installation, snapshot, events, record):
+    """Qualify required findings and the exact earlier capsules that contain them."""
+    reviews = []
+    reads = []
+    for event in events:
+        if event.type != RECORDED or event.data.get("capsule_digest") is None:
+            continue
+        _, capsule, read = _capsule(installation, snapshot, event)
+        reviews.append(SourceReviewRecord.model_validate_json(capsule.record))
+        reads.append(read)
+    validate_outstanding(outstanding(reviews), record.findings)
+    return tuple(reads)
+
+
 def _review_record(
     state,
     subject,
@@ -408,18 +423,29 @@ def _intake_origin(installation, snapshot, raw, subject, effect, review, policy)
         effect.reads,
         (ReadExpectation(path=path, digest=None),),
     )
-    operation = _retained_operation(
-        row,
-        OperationOwner(
-            actor=row.actor, binding=subject.binding, generation=subject.generation
-        ),
-        "review.source-intake",
-        row.raw_record.removesuffix(b"\n"),
-        tuple(sorted(reads, key=lambda read: read.path)),
-        (row,),
-        category=OperationCategory.REVIEW_INTAKE,
-        writes=(BlobWrite(path=path, content=review.capsule.content),),
+    prior_reads = _validate_prior_findings(
+        installation, base, _events(before), review.record
     )
+
+    def operation_with(read_set):
+        return _retained_operation(
+            row,
+            OperationOwner(
+                actor=row.actor, binding=subject.binding, generation=subject.generation
+            ),
+            "review.source-intake",
+            row.raw_record.removesuffix(b"\n"),
+            tuple(sorted(read_set, key=lambda read: read.path)),
+            (row,),
+            category=OperationCategory.REVIEW_INTAKE,
+            writes=(BlobWrite(path=path, content=review.capsule.content),),
+        )
+
+    operation = operation_with(_reads(subject.story, before, reads, prior_reads))
+    if prior_reads and operation.request_digest != record.request_digest:
+        # Older intakes did not pin the prior capsules. The original Git tree
+        # still authenticates them, and the same findings check applies.
+        operation = operation_with(reads)
     _authenticate_operation(operation, record, before, after, raw)
     return record_read
 
@@ -856,7 +882,7 @@ def _review_rows(raw, subject, attempt):
 
 def record_recovery_review(authority, binding, submitted):
     """Retain a fresh and independent pass for an actual current managed rerun."""
-    from aitm_core.reviews.activation import _apply, _findings
+    from aitm_core.reviews.activation import _apply
     from aitm_core.reviews.activation import _View as ActivationView
 
     installation, checked, snapshot, _, state = _open(authority, binding)
@@ -911,6 +937,9 @@ def record_recovery_review(authority, binding, submitted):
             proof_refs=(path, effect.receipt.proof),
             capsule_digest=capsule.digest,
         )
+        prior_reads = _validate_prior_findings(
+            installation, snapshot, _events(view.raw), record
+        )
         native = ActivationView(
             authority,
             view.policy,
@@ -927,7 +956,6 @@ def record_recovery_review(authority, binding, submitted):
             else PublicationOutcome.NOT_APPLICABLE,
             checked,
         )
-        validate_outstanding(_findings(native), record.findings)
 
         def confirm():
             try:
@@ -942,7 +970,11 @@ def record_recovery_review(authority, binding, submitted):
             write=BlobWrite(path=path, content=capsule.content),
             still_current=confirm,
             extra_reads=_reads(
-                binding.scope.story, view.raw, view.holder.reads, effect.reads
+                binding.scope.story,
+                view.raw,
+                view.holder.reads,
+                effect.reads,
+                prior_reads,
             )[1:],
         )
     except (
