@@ -199,6 +199,7 @@ class GovernedPrBasis:
     retarget: DestinationAdmission | None = None
     attempt: AttemptRecord | None = None
     verification: VerificationBasis | None = None
+    verification_epoch: int = 0
     local: LocalCandidateProof | None = None
     hosted: AuthenticatedHostedPort | None = None
     composed: ComposedSourceReceipt | None = None
@@ -248,6 +249,7 @@ def _matching_verification(
         check is None
         or attempt is None
         or attempt.closed
+        or live.verification_epoch != live.expected.authorization_epoch
         or (attempt.binding, attempt.generation, attempt.started.attempt)
         != (live.access.binding, live.custody.generation, live.custody.attempt)
         or (check.story, check.attempt, check.generation, check.policy)
@@ -297,6 +299,7 @@ def _current_review(live: GovernedPrBasis) -> EquivalenceResult | None:
         or verification.hosted is None
         or previous is None
         or candidate is None
+        or live.verification_epoch != live.expected.authorization_epoch
         or not _on_current_pr(live, verification)
     ):
         return None
@@ -401,7 +404,8 @@ def admit_governed_operation(
             current[0], request.result, live.local, composed=live.composed
         )
         if local.status != "pass":
-            return GovernedPrDecision("blocked", local.code)
+            status = "unavailable" if local.status == "unavailable" else "blocked"
+            return GovernedPrDecision(status, local.code)
 
     default_target = expected.target
     reads = live.read_pins
@@ -431,7 +435,8 @@ def admit_governed_operation(
     if route in ("ready", "merge"):
         checked = _hosted_guard(live)
         if checked.status != "pass":
-            return GovernedPrDecision("blocked", checked.code, equivalence=reviewed)
+            status = "unavailable" if checked.status == "unavailable" else "blocked"
+            return GovernedPrDecision(status, checked.code, equivalence=reviewed)
 
     default = protect_default_target(
         live.policy,
