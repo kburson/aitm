@@ -1,0 +1,1065 @@
+{
+  "candidate": {
+    "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+    "head": "036ce1fa936743a1547eeaa44521f442b550ff96",
+    "merge": "7e1eb22a235fa5c90722262117a99ff7607bd3c6",
+    "tree": "0b112276285361c4574ea852ea481df8212bbc6d"
+  },
+  "packet_sha256": "94de09a3e6a83983425c565c918ed2ceaf859779829e8b1146a86c0c2175aca4",
+  "transport": "complete",
+  "prior_packet_sha256": "e1ece248fccae078e36a984833208bb0433bcc0fd9dbfe3fb7162da281862015",
+  "application": {
+    "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+    "head": "036ce1fa936743a1547eeaa44521f442b550ff96",
+    "tested": "7e1eb22a235fa5c90722262117a99ff7607bd3c6",
+    "git_apply_verified_tree": "0b112276285361c4574ea852ea481df8212bbc6d",
+    "source_diff_sha256": "62043cd1731f9885abcba04f73ae53dc469629084c0e867ebccf0b8c266f82b9",
+    "prior_tested": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb",
+    "prior_tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+    "verified_identical_delta_leaf_pr": 1122
+  },
+  "groups": [
+    {
+      "name": "1080-2ee870d4251b-group-01",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "e64f3b4ef0bc39d543b0c3e6e4d6dcf0a9a92b8d1cf7962588a82d666ac7ca17",
+      "review_session": "01a25d26-cd8f-77c1-b2ce-4b48f9589bef",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-d989e724-9e79-4f41-8846-de3b6f6bd46a-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-d989e724-9e79-4f41-8846-de3b6f6bd46a-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-d989e724-9e79-4f41-8846-de3b6f6bd46a-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-d989e724-9e79-4f41-8846-de3b6f6bd46a-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-d989e724-9e79-4f41-8846-de3b6f6bd46a-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-496155ad-6047-4df4-bc36-ee0ae2741c2d-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-496155ad-6047-4df4-bc36-ee0ae2741c2d-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-496155ad-6047-4df4-bc36-ee0ae2741c2d-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-496155ad-6047-4df4-bc36-ee0ae2741c2d-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-496155ad-6047-4df4-bc36-ee0ae2741c2d-9"
+          ]
+        }
+      ],
+      "opinion": "I'll read the ten ordered slice files in full and review that aggregate patch group for integration correctness.\n\nThe first reads stopped at 400 lines. I'll continue each part from that offset so the slice is covered in full.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n- `packages/aitm-core/src/aitm_core/deliverables.py` is introduced as `@@ -0,0 +1,846 @@`, and the hunk is closed in this slice before `delivery/proofs.py`. The visible body is about 446 lines, ending at `check_registration_fence`. The hunk header and body do not match, so this slice is not a consistent apply of that new file.\n- `explain_installed` and lifecycle `guard` diverge on the same spike edge. Explain returns `unavailable` / `installed-deliverable-qualification-required` for every spike `HOSTED_DELIVERY.candidate_guard` and never calls `evaluate_entry`. Lifecycle calls `evaluate_entry` when `deliverable_route` is set. The walk in this slice says Explain reports the current proof and the eligible command.\n- `_current_directives` turns `GitCommandError`, `OSError`, `UnavailablePort`, `UnavailableReducer`, and `ValueError` into empty directive views and no messages. The same walk says an unavailable configured directive is reported by name. A failed workflow read is silent.\n- `delivery/record.py` calls `_load(authority, allow_closed=True, allow_epic=True)` from `record_archive`. This slice does not show a signature that accepts those keywords. `record_delivery` still calls `_load(authority)` with one argument.\n- `delivery/recovery.py` is opened as `@@ -0,0 +1,1198 @@` and this group stops at `_one`. `record_recovery_delivery(authority, binding, review_id, merge_base, method)` is invoked from `record_delivery`, but that function’s definition is outside this slice. Whether the recovery closeout, proof, and publication behavior match that call is unverified here.\n- The packet’s last child, issue 66 / PR 1120, has landing `2ee870d4251bc5e2cec9b874af2c21a6122eb53d` and tree `28273876b8ddb1c2346e0d9d373e6b58c34934f0`, matching the required head and tree. Its own head is `f528fcd05ccaf018f35de2416d513d69dbd5ead0`. The packet’s `tested` value matches the required merge. The parent list is only base and head. Later groups still have to show that the closed deliverable hunk and the unfinished recovery hunk land in that tree."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-02",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "6e6f03e42d9dcd9dccb997b6ef5d3dc657aefa83138b656ee1cb68c8f2c78f1f",
+      "review_session": "01a25d26-cd8f-78e2-ae39-92f923bc70b8",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-9"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-d8d9d75d-9558-4ac1-a337-c1eb7e8f8adc-10"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 2 slice in order and review that exact aggregate patch for integration correctness.\n\nFAIL\n\nbase: b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead: 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree: 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge: 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n1. `core_reducers()` now owns every `core.state.changed` with `fold_spike_review_entry`, and likewise sends `core.deliverable.added` and `core.attempt.deliverable-rebound` to spike-only folds. Those functions are not in this slice. Unless each one always delegates to the previous domain reducer, ordinary story and defect replay no longer applies lifecycle transitions. That delegation is unresolved adjacent context.\n\n2. `reconcile_evidence` calls `inspect_close_evidence` with no handler. On a local-code route, a mismatched local admission raises `LocalCompletionHold` instead of returning `EvidenceResult`. `local_delivery_guard` catches that exception; the reconcile path does not.\n\n3. `admit_after_delivery_observation` returns the local-phase preflight before `_permitted` whenever a verified delivery exists and no admission claim does. A passing `installed_local_phase` result therefore skips the rest of the in-flight delivery admission policy. Whether every caller only passes a phase that is already fully constrained is outside this slice.\n\n4. `retained_local_phase` rebuilds the transition read set from relationship journals, accepted documents, and proof reads, then requires `request_digest` and `read_set_digest` to match the retained operation. `_facts` publishes `tuple(reads_by_path.values())` in a different construction. Digest equality depends on producer order that is only partly in this group.\n\n5. `AttemptRecord.activity_generations` concatenates implementation rebounds, deliverable rebounds, and evidence generations rather than one ordered handoff chain. A story that has more than one of those lists can report a generation sequence the reducers did not record. The reducer that writes `evidence_generations` and `deliverable_rebounds` is not in this slice."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-03",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "18af005d0b96971730ab28f761a1f1dcf9636547dff91e557cf47c70cf4f60b3",
+      "review_session": "01a25d26-cd8f-7161-8c3a-5d1b6babd8a1",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-8af003f1-e63e-4f60-a607-ec4ebc6bb740-0",
+            "call-f829ab86-c653-440a-ab33-e5807943047c-4"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-8af003f1-e63e-4f60-a607-ec4ebc6bb740-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-8af003f1-e63e-4f60-a607-ec4ebc6bb740-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-8af003f1-e63e-4f60-a607-ec4ebc6bb740-3",
+            "call-f829ab86-c653-440a-ab33-e5807943047c-5"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-f829ab86-c653-440a-ab33-e5807943047c-6"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-f829ab86-c653-440a-ab33-e5807943047c-7"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-6dad3ee3-287a-4070-81f6-198440356375-14"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-6dad3ee3-287a-4070-81f6-198440356375-15"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-73fa127f-8c8c-4457-9256-ed9cc6389295-17"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-73fa127f-8c8c-4457-9256-ed9cc6389295-18"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-73fa127f-8c8c-4457-9256-ed9cc6389295-19"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 3 slice in order and review that aggregate patch for integration correctness.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n1. `implementation_participants` cannot succeed for an adopted provisional attempt. After adoption, `expected` starts at `(adoption.generation, reconciliation.binding)`, but the row filter still keeps every implementation holder with `generation <= reviewed`, including the earlier provisional session. Those lists differ, so the function returns `None`. `classify_recovery_proof` then treats that as `recovery-original-review-independence-unavailable`. Review independence and restore-stopped recovery do not integrate with the new reservation path.\n\n2. Rerun clock linkage disagrees across writer and reader. `recovery_binding._operation` sets `ClockChanged.cause_event_id` to `f\"{binding}:holder:{story}\"`. `_consumed` only records a clock whose `cause_event_id` equals the `core.session.started` envelope id. Unless `_append` (not in this slice) uses that same string as the session event id, `EvidenceHolderBasis.clock_event` stays `None` for `needs_verification` holds.\n\n3. `_qualified_recovery_execution` skips the current-holder check once `fact.phase` is outside `{prepared, admitted, started}`. Because `and` binds tighter than `or`, a later phase can pass with a mismatched binding or with `recovery_bound` false, as long as the action, executor, and work pin match.\n\n4. This ordered slice is not a single contiguous window. `part-04.txt` repeats `part-03.txt` verbatim (`_read_open` through `_delivered_result`). `part-01` also holds the new `allow_fresh_spike` body, while `part-02` ends on the old `record_jit` lines that body replaces. `part-11` stops at the `fresh_deliverable_owner` signature, so that function’s body is outside this group.\n\n5. Adjacent context still open, and not judged as defects: the full `fold_attempt` start predicate (whether provisional starts bypass the required plan, source, and binding check that `_check_provisional_reservation` rejects when any of those is truthy); `BindingPurpose.title()`; `CaptureManifest.content`; `_append` event ids; the remainder of `source_review.py` after the cut import; and callers of optional `CaptureManifest.branch` that are not in this slice."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-04",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "49bc7560dfb541f30f72474fee0cc15b015fbea19c966b5346af851bd3671354",
+      "review_session": "01a25d28-7a0e-7aa2-8f33-30186f9fa753",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-ce1450d6-96e8-4ca7-82a3-73fdacced6e1-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-ce1450d6-96e8-4ca7-82a3-73fdacced6e1-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-ce1450d6-96e8-4ca7-82a3-73fdacced6e1-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-ce1450d6-96e8-4ca7-82a3-73fdacced6e1-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-9c198a2e-b1df-4330-9a1a-2578f296f0b0-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-9c198a2e-b1df-4330-9a1a-2578f296f0b0-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-9c198a2e-b1df-4330-9a1a-2578f296f0b0-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-9c198a2e-b1df-4330-9a1a-2578f296f0b0-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-d5d65631-b5e1-4462-a0c1-e2e2ed0cd1f5-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-d5d65631-b5e1-4462-a0c1-e2e2ed0cd1f5-9"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-d5d65631-b5e1-4462-a0c1-e2e2ed0cd1f5-10",
+            "call-265355ac-88ad-4f7f-ab35-145cf7a94b0d-12"
+          ]
+        }
+      ],
+      "opinion": "I'll review group 4 by reading the eleven slice files in order and checking integration against the supplied identities.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n- `fresh_deliverable_owner` (evidence reducer, opened in this slice) is the exception `preflight_attempt` uses to let a closed attempt proceed. For `state.transition` batches that contain events, it requires one matching `core.attempt.started` and ignores every other event in the batch. A closed-generation deliverable owner can therefore carry unrelated appends through the new custody gate. The `jit.record` arm does not have this hole.\n- `_review_scope` now returns `(attempt, generation, source, deliverable)`. This slice does not show the call sites that previously unpacked the 3-tuple. Whether those updates live in another group is unresolved; a remaining 3-way unpack will break review folding.\n- `part-10.txt` and `part-11.txt` are the same excerpt (provisional plan tail, `timing.py`, `trips.py`, and the start of the `services.py` import). `services.py` stops at the `ProvisionalImplementationIntake` import, so this group does not show that the new type is actually used.\n- `ReviewCapsule` passes `exclude_if=` to pydantic `Field`. That argument is not part of the stock Field API visible from this slice. If it is ignored or rejected, deliverable capsules either fail to import or persist null `execution_id` / `execution_proof` contrary to `exact_qualification`.\n- `ActivationView` in `record_recovery_review` is built with `capsules={}`. Outstanding-finding checks on that view cannot see capsules loaded elsewhere. Recovery versus source-review finding carry-forward is not established in this slice.\n- `ProvisionalPlanIntake._import` stages a timing blob when a retained turn differs (`prior != fact`) but still requires `submitted == submissions`, which only includes new turns. A changed turn cannot import successfully; that branch does not meet the submission check.\n- `read_capsule(..., story=)` is optional. Updated call sites in this slice pass `story`; call sites outside the slice are not visible.\n- `ReviewInvalidated` is handled inside `_check_typed_deliverable_review`, but the fold only calls that helper for `ReviewRecorded` and `ReviewActivated`. That is consistent only if `ReviewInvalidated` is a subclass. The model hierarchy is not in this slice.\n- Local reconcile treats any non-null `read_local_effectiveness` result as “already effective” without a comparison shown here. Match semantics of that helper are outside this group."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-05",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "56802236791c8bd3e1ab0c39b216c47f8bdb5d02b5c3a4ef8ff2bb3021f9c75b",
+      "review_session": "01a25d28-b579-7e90-ae6d-1c127addfb0d",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-82ec195b-c62f-4e23-9c7d-06a93dc1eff7-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-82ec195b-c62f-4e23-9c7d-06a93dc1eff7-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-82ec195b-c62f-4e23-9c7d-06a93dc1eff7-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-82ec195b-c62f-4e23-9c7d-06a93dc1eff7-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-82ec195b-c62f-4e23-9c7d-06a93dc1eff7-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-b8dc27d3-fa5d-48f8-a6ff-2b33c000a568-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-b8dc27d3-fa5d-48f8-a6ff-2b33c000a568-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-b8dc27d3-fa5d-48f8-a6ff-2b33c000a568-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-b8dc27d3-fa5d-48f8-a6ff-2b33c000a568-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-b8dc27d3-fa5d-48f8-a6ff-2b33c000a568-9"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 5 patch slice in order and judge integration correctness from the full text.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n1. Local-delivery phase admission disagrees between preflight and commit. In `services.installed_attempt_observation`, a `None` result from `installed_local_phase` takes the same path as “hook not installed” and calls `admit_after_delivery_observation` without `phase`. In `store.backend._evaluate_operation`, an installed hook that returns `None` is always `LocalOutcome.CONFLICT` (`local-delivery-phase-changed`) and never reaches admission. `mutate` installs that hook exactly when a guard has `local_delivery_phase`, which is also when `_local_phase_inputs` passes `installation` and `checked`. A `None` phase can therefore pass preflight and still be refused at commit. `_stop_before_dispatch` does not close that gap: its new conflict return runs only when the preflight outcome is already `BLOCKED` or `UNAVAILABLE`.\n\n2. Deliverable registration denial is not pinned to the mutation snapshot. `store.sync._ports` calls `_registered_write_denial` with `workspace.repo.tip()` at authorization time. The sync path and `_retry_pending` otherwise reason about `current`, `tip()`, and the verified shared snapshot separately. A tip that has moved can refuse a write that matched the operation’s read set, or allow one that matched the new tip rather than the CAS base.\n\n3. Adjacent context is not in this slice, so these calls stay unresolved: `EventContext.encode` (`usage.ingest_usage`, including `include_null_data`); `_append(..., include_null_data=deliverable)`; `installed_local_phase`’s contract for `None`; `admission_commit` on a full journal while `read_local_effectiveness` also folds a `before_sequence` prefix; `RecoveryDeliveryView.recovery`; and `batch` inside `_replay` for `min(row.sequence for row in batch)`. `_historical_local` builds the close path from `receipt.story`, while `_historical_archive` uses `view.story`. Equality of those identities is not established here.\n\n4. The concatenated group text breaks between `verification/capture.py` (`_manifest_matches`) and the next hunk (`managed_command_args` / `capture_command`). That hunk’s file header is not in the slice. `verification/lanes.py` later replaces `capture_command` with `managed_command_args`. Whether the earlier call site is the same module, and whether the hunks are in apply order, cannot be confirmed from this group alone."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-06",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "a2c12aada8e1bb580aaefa73a5c853c008a2930bf7add987322948f5a264b693",
+      "review_session": "01a25d29-0e55-75b2-97b7-f3b4505b65b6",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-4b702d4c-646b-4faa-98a8-5e85712cf1e4-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-4b702d4c-646b-4faa-98a8-5e85712cf1e4-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-4b702d4c-646b-4faa-98a8-5e85712cf1e4-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-4b702d4c-646b-4faa-98a8-5e85712cf1e4-3",
+            "call-abf4671a-4cc4-4ee2-9917-2d45882e1a1b-4"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-abf4671a-4cc4-4ee2-9917-2d45882e1a1b-5"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-abf4671a-4cc4-4ee2-9917-2d45882e1a1b-6"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-abf4671a-4cc4-4ee2-9917-2d45882e1a1b-7"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-b62051dd-7a58-45df-a0ce-e87a0c790beb-8"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-b62051dd-7a58-45df-a0ce-e87a0c790beb-9"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-b62051dd-7a58-45df-a0ce-e87a0c790beb-10"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-b62051dd-7a58-45df-a0ce-e87a0c790beb-11"
+          ]
+        },
+        {
+          "part": "part-12.txt",
+          "lines": 400,
+          "calls": [
+            "call-b62051dd-7a58-45df-a0ce-e87a0c790beb-12"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 6 patch slice in order and review it for integration correctness.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n- The ordered slice does not concatenate as one diff. `part-01` is the tail of `_original_policy` (`PolicySnapshot` from `snapshot.tree` onward) through the start of `_read_effect`. `part-02` is the earlier `recovery.py` text (import continuation through `return PolicySnapshot(snapshot.commit,`). `part-03` continues `_read_effect` after `part-01`. In listed order the function body appears before its header, so this group is not a linear patch.\n- `part-04` repeats the `verification/run.py` hunk already contained in `part-03` (from the `from json import dumps` context through `service.admit(request, allow_deliverable_retry=retry)`). `part-05` is the real continuation (`+            )` and `admission = decision.admission`). A second copy of that hunk will not apply.\n- `prepare_deliverable_verification` and `_run` raise `AuthorityUnavailable` (missing policy, shared planning, provision not ready) but their handlers only map `BindingConflict` and `(OSError, ValueError, GitCommandError, UnavailableReducer)`. Unless `AuthorityUnavailable` is a subclass of one of those — not established in this slice — those paths escape as raw exceptions instead of a `CommandResult`.\n- `_read_effect` always calls `_original_custody` with the default `expected_mode=\"rerun\"`. A retained `restore-stopped` holder fails the consumption-mode check and becomes `proof-conflict` / `proof-unavailable`. `replay_recovery_effect` calls `read_recovery_effectiveness` before any mode check, so a shared stopped recovery that still has a `core.verification.recovery-effective` row cannot be republished through this reader. The C61 shared walk does not mint that row; behavior for a retained restore-stopped effect is outside this slice.\n- `replay_recovery_effect` refuses publication unless `shared.status.value != \"verified\"`. Callers and tests compare `shared.status` itself to `ContinuityStatus.VERIFIED` or the string `\"verified\"`. Whether `.value` is valid is not in this slice.\n- Adjacent context is missing: the import block and the start of `_original_policy` begin in a previous group, and `run.py`’s pre-change body (`cleanup_confirmed`, `verification_command`, `ExecutionRequest` fields, `AdmissionService.admit` / `_published` / `_record_effective`) is only partially visible. `reads[1:]` in `_authenticate_execution` assumes `_proof_reads` puts the journal read at index 0. `Workspace.lock` re-entry is not shown. Those contracts are not proven here."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-07",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "a06dd84871908355eab6c182f753b95bb62543e5fed38db0311200a0ddae3c92",
+      "review_session": "01a25d2a-7d37-7250-905e-6829f5994e24",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-5aedc264-9875-4b51-8fd7-c2a037d812af-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-5aedc264-9875-4b51-8fd7-c2a037d812af-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-5aedc264-9875-4b51-8fd7-c2a037d812af-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-5aedc264-9875-4b51-8fd7-c2a037d812af-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-a72bc21a-48cc-4560-baad-1180bd50ccdd-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-a72bc21a-48cc-4560-baad-1180bd50ccdd-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-a72bc21a-48cc-4560-baad-1180bd50ccdd-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-a72bc21a-48cc-4560-baad-1180bd50ccdd-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-b54cbbc0-2ba1-46e1-a7a2-7a0fef88b92e-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-b54cbbc0-2ba1-46e1-a7a2-7a0fef88b92e-9"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-b54cbbc0-2ba1-46e1-a7a2-7a0fef88b92e-10"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 7 slice in order and review that aggregate patch for integration correctness.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nPacket e1ece248fccae078e36a984833208bb0433bcc0fd9dbfe3fb7162da281862015. Overall a06dd84871908355eab6c182f753b95bb62543e5fed38db0311200a0ddae3c92.\n\nGroup 7 is the installed-CLI integration block: the rest of `test_cli_surface.py`, then new `test_core_walk.py`, `test_deliverable_verification.py`, `test_explain_directives.py`, `test_lifecycle_recovery.py`, `test_local_pickup.py`, and the start of `test_provisional_implementation.py`. The surface audit, C49 walk, publication shim, directive explain, and recovery checkpoints agree with each other where their contracts overlap (promote aliases, candidate guard slots, review activation plus clock stop, provisional bind/reconcile operation ids).\n\nFindings:\n\n1. `test_local_pickup.py` `setup_pickup` opens the installation with `Repository(root, \"refs/heads/pickup-probe\")`. Nothing in this slice creates `pickup-probe`. Init is `init --local --default-branch trunk` plus `policy_inputs`, with no `--planning-branch`. Every other open in this slice uses `refs/heads/planning`, `PLANNING`, or an explicit planning ref that init actually created (`cli-audit-planning`). Later `create_commit` and `compare_and_swap` run on `installation.repository`. This is wrong if that repository keeps the passed ref. It is only safe if `_active_installation` discards the ref and rebinds from config. That helper is outside this slice.\n\n2. The same fixture writes the anchor as `loads(installation.json)[\"anchor\"]`. Sibling fixtures in this slice write `installation.store.model_dump_json()` and pass that file to `--anchor`. Whether `--anchor` wants the inner anchor object or the store document is not settled here. A wrong shape fails explain and promote before pickup is tested.\n\n3. `attest_fixture` builds `ClockChanged` with `from` and `to`. The same slice reads `from_mode` and `to_mode` after `model_validate_json`. That constructor is correct only if the model accepts those aliases positionally. The model definition is not in this slice.\n\n4. `test_cli_surface` expects `pytest.raises(..., match=\"Duplicate route declaration: init\")` for `(*REQUIRED_ROUTES, REQUIRED_ROUTES[0])`. `REQUIRED_ROUTES` is not in this slice, so the hard-coded name `init` is unchecked here.\n\n5. `policy_inputs.__wrapped__(Inputs())` assumes the unwrapped `test_c11` fixture takes an object with `mktemp`. The real parameter list is outside this slice.\n\n6. `FixturePolicy.profile` appends `[[states]]` and plan to dev, review to dev, and closing to done edges onto `PROFILE`. This is valid only if `PROFILE` and `STATES` do not already contain those ids and edges. Both constants are outside this slice.\n\n7. This ordered slice ends inside `test_provisional_implementation_adoption`, at the plan pin equality, before the function returns. Behavior after that line is not visible here. `test_lifecycle_recovery._qualify_provisional` calls that test and then assumes `adoption-proof.json` fields (`accepted`, `reserved`, `reconciled`, `holder`, `branch`, `source`, `start`, `clock`, `participant`, `journal_sha256`). Those writes are not in this group."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-08",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "0c2ea1c229c5598dbf572b1a8db1c63386d8993deaa2d6726f9b25c44864316b",
+      "review_session": "01a25d2b-6cd4-7d93-9fe6-87786c6fd76c",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-6f6da860-afc8-43e0-a36c-fdb6eb489c6f-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-6f6da860-afc8-43e0-a36c-fdb6eb489c6f-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-6f6da860-afc8-43e0-a36c-fdb6eb489c6f-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-6f6da860-afc8-43e0-a36c-fdb6eb489c6f-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-6f6da860-afc8-43e0-a36c-fdb6eb489c6f-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-6f6da860-afc8-43e0-a36c-fdb6eb489c6f-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-2c556966-bf2f-40fc-8a9f-6bfc077f7c8a-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-2c556966-bf2f-40fc-8a9f-6bfc077f7c8a-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-2c556966-bf2f-40fc-8a9f-6bfc077f7c8a-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-2c556966-bf2f-40fc-8a9f-6bfc077f7c8a-9"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-2c556966-bf2f-40fc-8a9f-6bfc077f7c8a-10"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 8 patch slice in order and review it for integration correctness.\n\nFAIL\n\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nGroup 8 of 11 is the ordered test slice from the tail of the provisional-plan integration test through `packages/aitm-core/tests/unit/test_c61.py`, which ends mid-function at `effect = object()` in `test_live_rerun_result_retains_only_qualified_evidence`. Packet SHA-256 e1ece248fccae078e36a984833208bb0433bcc0fd9dbfe3fb7162da281862015. Overall SHA-256 0c2ea1c229c5598dbf572b1a8db1c63386d8993deaa2d6726f9b25c44864316b.\n\nFindings:\n\n1. `test_spike_archive_closeout.build_fixture` treats `allocated[\"issue\"]` as the story id for `story_event_path`, `--story`, and expected ids such as `c45-validate:validate:{story}`. In the same slice, `accept_provisional_plan` parses that same graduate `issue` field with `int(str(...).rsplit(\"-\", 1)[-1])`. Both shapes cannot match one graduate contract. If `issue` is a prefixed identifier, the archive fixture builds the wrong journal path and the validation-event assertion cannot match production. If `issue` is already an int, the provisional parse is only accidentally compatible.\n\n2. Demote and promote flags disagree inside this slice. Archive closeout demotes with `--target`. `test_spike_source_review.py` demotes with `--to` and then promotes once with `--to` and once with `--target`, while every earlier promote in that file uses `--target`. Both new tests expect `local == completed`. That holds only if the CLI accepts both names as aliases. The CLI definition is outside this group.\n\n3. Adjacent context is not in this slice, so these alignments are unverified here: `workspace.recover_binding` in `test_c16_workflow.py` (names `workspace` and `request` come from earlier lines); `_sign` now mocked as `(conflict, True)` while the rest of `test_signoff_retries_only_conflicts_without_a_recovery_receipt` is outside the hunk; `--replacement` to `--of` in `test_c29_workflow.py`; `githost = \"github\"` replacements in `c35.py`, `c41.py`, `c38.py`, and `test_c42_workflow.py`; `code_remote` plus `views=None` in `test_c11_workflow.py`; `complete_claim(..., activate=...)`; `CORE_TYPES` additions (`core.attempt.deliverable-rebound`, `core.review.reconstructed`, `core.deliverable.check-effective`, `core.verification.local-effective`, `core.verification.recovery-effective`); and `PROFILE_WITH_TEST` byte replacements against `PROFILE` from `test_c28`. `test_c61.py` is cut off before the live-rerun assertions.\n\n4. The visible new tests are otherwise internally consistent on the paths they fully contain: provisional plan acceptance keeps the original attempt and start/clock rows; archive closeout resets competing validation with compare-and-swap before delivery; managed-receipt unlink/restore is ordered so `receipt` is assigned before the signoff reuse; format-only re-entry refuses the older review id; local-review mismatch cases leave the tip and clock unmoved; registration-guard tests require the literal dev-to-test edge and refuse artifact drift before mutation."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-09",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "3c6b8982f93812838a40ba6e85e9b6447ffa10e9e39cd28dea2414759266bfe0",
+      "review_session": "01a25d2b-9709-7b51-821e-bb7e0ec8db94",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-9183c309-6ebf-4187-a44b-e908a7eb253b-1"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-9183c309-6ebf-4187-a44b-e908a7eb253b-2"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-9183c309-6ebf-4187-a44b-e908a7eb253b-3"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-7ba2f797-65fe-4050-830d-21411a7e51c4-7",
+            "call-e56857b1-7aa2-4c61-bebd-b04784653343-8"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-e56857b1-7aa2-4c61-bebd-b04784653343-9"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-e56857b1-7aa2-4c61-bebd-b04784653343-10"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-e56857b1-7aa2-4c61-bebd-b04784653343-11"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-b20a3e1a-4c4a-4008-bee8-41257da4c369-13"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-b20a3e1a-4c4a-4008-bee8-41257da4c369-14"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-b20a3e1a-4c4a-4008-bee8-41257da4c369-15"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-b20a3e1a-4c4a-4008-bee8-41257da4c369-16"
+          ]
+        }
+      ],
+      "opinion": "I'll review group 9 by reading the ordered slice in full, then judge integration correctness against the four identities you supplied.\n\nThe first three parts are long diffs. I’ll keep reading them from where they cut off, then the rest of the slice in order.\n\nFAIL\nbase b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n- `test_plan_only_change_reuses_the_exact_c34_environment` in `packages/aitm-core/tests/unit/test_deliverable_capture.py` never supplies the updated pin. `capture(material=pin)` calls `capture_inputs(..., deliverable=pin)`, so `capture(before.pin.artifact)` and `capture(after.pin.artifact)` both seal the fixture `DeliverableArtifact`. The later assertions that manifest bytes match and that the second `provision(..., offline=True)` reuses the first environment are true even if a plan-digest change rebuilds the capture. Slot inequality is computed only on `DeliverableVerificationSubject` and does not repair that. This slice also does not show a `DeliverableCapturePin.artifact` attribute; if that accessor is absent, the call raises before the assertion.\n\n- Adjacent context stays unresolved because this group is only tests. Production bodies for `capture_inputs`, `pin_deliverable_checks`, `read_deliverable_verification_receipt`, `read_enumerated_direct_ref`, `_record_local_effective`, `inspect_close_evidence`, and `observe_local_pickup` are outside the slice, so string contracts such as `\"Evidence binding requires existing recovery authority.\"` and `\"local Review-entry\"` cannot be checked against implementation here. The slice opens mid-handler in the duplicate/supersede argument test and closes mid-assertion in `test_pickup_holds_share_explain_and_promote_evidence` (`observed.reason`). `installed_pickup` builds `Binding` paths as `dict(path=plan, digest=None)` and omits `config.providers`, while other new fixtures in this group set `githost`. Whether those shapes satisfy the models those commands now require is not visible in this group."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-10",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "201c6b7869afa5cc7457628bf957fd65c646e96ce5d8808e25531092a91cff54",
+      "review_session": "01a25d2c-edf6-7442-93ef-1ef748d9d7bf",
+      "verdict": "PASS",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-c03056a8-3462-4898-a371-6e02d08f669a-0",
+            "call-e9ac39ce-3652-42ae-baf8-23ae44b15c69-16"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-c03056a8-3462-4898-a371-6e02d08f669a-1",
+            "call-14f002dd-63b0-436a-8029-e22c7a08cd10-14"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-c03056a8-3462-4898-a371-6e02d08f669a-2",
+            "call-14f002dd-63b0-436a-8029-e22c7a08cd10-13",
+            "call-e9ac39ce-3652-42ae-baf8-23ae44b15c69-17",
+            "call-e9ac39ce-3652-42ae-baf8-23ae44b15c69-19"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-c03056a8-3462-4898-a371-6e02d08f669a-3",
+            "call-e9ac39ce-3652-42ae-baf8-23ae44b15c69-18",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-20"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-3ed06c7d-8ac7-46fa-924b-da1753ecb397-4",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-21"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-3ed06c7d-8ac7-46fa-924b-da1753ecb397-5",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-22"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-3ed06c7d-8ac7-46fa-924b-da1753ecb397-6",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-23"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-3ed06c7d-8ac7-46fa-924b-da1753ecb397-7",
+            "call-3383e916-ec06-4df3-8553-711f861a8d6c-8",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-24"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-3383e916-ec06-4df3-8553-711f861a8d6c-9",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-25"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 400,
+          "calls": [
+            "call-3383e916-ec06-4df3-8553-711f861a8d6c-10",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-26"
+          ]
+        },
+        {
+          "part": "part-11.txt",
+          "lines": 400,
+          "calls": [
+            "call-3383e916-ec06-4df3-8553-711f861a8d6c-11",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-27"
+          ]
+        },
+        {
+          "part": "part-12.txt",
+          "lines": 400,
+          "calls": [
+            "call-3383e916-ec06-4df3-8553-711f861a8d6c-12",
+            "call-14f002dd-63b0-436a-8029-e22c7a08cd10-15",
+            "call-3160320c-3484-4696-ba6c-89e665a6f572-28"
+          ]
+        }
+      ],
+      "opinion": "PASS\nbase: b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead: 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree: 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge: 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n- Group 10 is only new or extended unit tests (`test_provisional_implementation.py`, `test_provisional_plan.py`, `test_recovery_closeout.py`, `test_recovery_custody.py`, `test_recovery_proof.py`, `test_recovery_review.py`, `test_recovery_terminal.py`, `test_recovery_verification.py`, plus the local-pickup tail). The reducers, intake authorizers, and CLI handlers those tests call are not in this slice, so those contracts are unverified here.\n- The slice ends inside `test_recovery_spend_identity_excludes_adjacent_capture_and_preserves_holder_scope`, with `request(recovery_authority_id=\"authority\",` still open. The right-hand side of the `execution_id` comparison is not in this group.\n- `test_malformed_or_misplaced_checkpoint_edge_is_not_admitted` assumes `tests.unit.test_c91.document()` already has `review.onEnter` and `review.onExit`. The `legacy-alias` case only sets `lifecycle.reopen_plan` and leaves the valid evidence edge in place. Whether that is invalid depends on the profile validator, which is outside this slice.\n- `test_ineligible_first_holder_is_refused_before_export_or_stage` builds `Binding` with `purpose=\"planning\"`. `staged_first_holder` uses `BindingPurpose.PLANNING`. Whether the string coerces is outside this slice.\n- `staged_first_holder` stubs `read_blobs` so every path returns the journal bytes, then calls real `prepare_claim`. `test_installed_recovery_dispatch_is_scoped_to_evidence_purpose` patches `recovery.record_recovery_delivery` but invokes `record.record_delivery`. Both only match production if those seams behave as the tests assume.\n- `test_typed_evidence_holder_rejects_branch_and_authored_paths` expects the same `permits no implementation branch` message for a forged branch and for `branch=None` with an authored path. A distinct path error would fail the second case. The model text is not in this slice."
+    },
+    {
+      "name": "1080-2ee870d4251b-group-11",
+      "candidate": {
+        "base": "b7058949efc3e86d39dc04e6e6c84a03e70aa444",
+        "head": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "tree": "28273876b8ddb1c2346e0d9d373e6b58c34934f0",
+        "merge": "0e7337f08f1edaa22be97bd6fbf4748a76c96dbb"
+      },
+      "packet_sha256": "09b88355f4c0741537a5ec97bbeccae900637776fa6a415ed1b8080b25942155",
+      "review_session": "01a25d2d-4693-74a2-be44-8d0562b67f4f",
+      "verdict": "FAIL",
+      "parts": [
+        {
+          "part": "part-01.txt",
+          "lines": 400,
+          "calls": [
+            "call-033fa86d-0808-4f66-aa3b-531a75dbfe98-0"
+          ]
+        },
+        {
+          "part": "part-02.txt",
+          "lines": 400,
+          "calls": [
+            "call-033fa86d-0808-4f66-aa3b-531a75dbfe98-1"
+          ]
+        },
+        {
+          "part": "part-03.txt",
+          "lines": 400,
+          "calls": [
+            "call-033fa86d-0808-4f66-aa3b-531a75dbfe98-2"
+          ]
+        },
+        {
+          "part": "part-04.txt",
+          "lines": 400,
+          "calls": [
+            "call-033fa86d-0808-4f66-aa3b-531a75dbfe98-3"
+          ]
+        },
+        {
+          "part": "part-05.txt",
+          "lines": 400,
+          "calls": [
+            "call-033fa86d-0808-4f66-aa3b-531a75dbfe98-4"
+          ]
+        },
+        {
+          "part": "part-06.txt",
+          "lines": 400,
+          "calls": [
+            "call-40bffd72-4334-4c5b-a29e-5a9c21093810-5"
+          ]
+        },
+        {
+          "part": "part-07.txt",
+          "lines": 400,
+          "calls": [
+            "call-40bffd72-4334-4c5b-a29e-5a9c21093810-6"
+          ]
+        },
+        {
+          "part": "part-08.txt",
+          "lines": 400,
+          "calls": [
+            "call-40bffd72-4334-4c5b-a29e-5a9c21093810-7"
+          ]
+        },
+        {
+          "part": "part-09.txt",
+          "lines": 400,
+          "calls": [
+            "call-40bffd72-4334-4c5b-a29e-5a9c21093810-8"
+          ]
+        },
+        {
+          "part": "part-10.txt",
+          "lines": 42,
+          "calls": [
+            "call-40bffd72-4334-4c5b-a29e-5a9c21093810-9"
+          ]
+        }
+      ],
+      "opinion": "I'll read the group 11 slice in order and review it against the supplied identities.\n\nFAIL\n\nbase: b7058949efc3e86d39dc04e6e6c84a03e70aa444\nhead: 2ee870d4251bc5e2cec9b874af2c21a6122eb53d\ntree: 28273876b8ddb1c2346e0d9d373e6b58c34934f0\nmerge: 0e7337f08f1edaa22be97bd6fbf4748a76c96dbb\n\nFindings:\n\n1. `packages/aitm-core/tests/unit/test_spike_source_review.py` (`test_review_capsule_forms_require_their_own_evidence`) builds `fields = dict(capsule)` and then `ReviewCapsule(**(fields | changes))`. The same new test constructs that capsule with `model_copy`, `model_dump`, and `model_validate`-style fields, so `ReviewCapsule` is a Pydantic v2 model. `dict(model)` is not the Pydantic mapping API and raises `TypeError` before any of the form checks run. The reconstruction has to start from `model_dump()` (or an explicit field map). This test cannot pass as written.\n\n2. Uncertainty, adjacent to this slice: `test_transition_unit_policies.py` changes `_facts` to `*facts, local_hold = machine._facts(...)` and asserts `local_hold is None` for every caller of the helper. The new seventh return value is not in this group. If any unshown caller in that file is supposed to hold a local fence, or if `machine._facts` still returns six values, the unpack or the assert fails for the whole module. The renamed spike test (`test_spike_gate_refuses_lease_without_durable_history`) only covers the active lease with no durable history (`observed is None`, binding guard not ok).\n\n3. Uncertainty, slice boundary: `part-01` starts mid-hunk (`.model_copy` into an execution id, then `test_spent_run_does_not_reopen_the_executor_on_retry`). The enclosing production helper and the prior lines of that diff are outside group 11, so the retry/spent-launch assertions were not checked against their definitions."
+    },
+    {
+      "candidate": {
+        "base": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+        "head": "964a2b484a9d707794600e5030f1b9f3bd5a4e92",
+        "merge": "e9d409ffc0d173007be1fc61d154e45e6ff50d75",
+        "tree": "0b112276285361c4574ea852ea481df8212bbc6d"
+      },
+      "packet_sha256": "00f3e69a14ac60c9d73b316bb33b53005bb94e64935d77e9d8e547c9f59d9a6d",
+      "review_session": "01a25d55-8d4b-7293-8ab3-b498d84af14c",
+      "verdict": "PASS",
+      "parts": [],
+      "transport": "complete-inline-prompt",
+      "name": "1121-pr-1122",
+      "opinion": "PASS\n\nbase `2ee870d4251bc5e2cec9b874af2c21a6122eb53d`\nhead `964a2b484a9d707794600e5030f1b9f3bd5a4e92`\nsynthetic merge `e9d409ffc0d173007be1fc61d154e45e6ff50d75`\ntree `0b112276285361c4574ea852ea481df8212bbc6d`\n\nNo material findings.\n\nThe patch stays inside `packages/aitm-core/src/aitm_core/reviews/recovery.py` and `packages/aitm-core/tests/unit/test_recovery_review.py`. A fresh recovery pass loads earlier `core.review.recorded` rows from the fenced journal, skips null capsule digests, authenticates the selected capsule bytes, and runs the existing outstanding-finding check in journal order. Omission, a missing capsule, a tampered capsule, and a later reopening are refused with no append. An explicit resolution, an already resolved required finding, a capsule-less legacy row, and an optional open finding proceed, and the extra reads are the selected capsule path/digest pairs. Historical replay validates that prefix on the committed base tree before digest matching. A modern read set is tried first. The legacy custody/effect/absent-output set is accepted only after that validation succeeds and only when its digest, single verdict append, and postimage match. An unknown digest, a changed postimage, and an unresolved prior finding are refused. Later-tree bytes are not the authentication source. The supplied receipts match these pins: focused 138 passed, local C61 rerun passed, shared stopped rerun passed, strict 4006 passed, collection 4097, Ruff clean, and hosted Core CI `48437106551` and CI `48437106587` both success. Plan blob `0d479cdfd8e990e548cc2936490feb7306b7e952`."
+    }
+  ]
+}
