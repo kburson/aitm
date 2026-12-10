@@ -1,18 +1,19 @@
 """Durable boundaries for an explicitly enrolled delivery workflow."""
 
+import asyncio
 import json
 import re
-import sqlite3
-import subprocess
 import time
 from collections.abc import Callable, Sequence
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 from uuid import UUID
 
+from ..sqlite_storage import AccessMode, SQLiteStorage
 from ..types import _unique_fields
+from .capture import CaptureLimits, HarnessCommand, NativeProcessCapture, ProcessState
 
 SCHEMA = "aitm.delivery-capture/v1"
 MAX_BUNDLE = 2 * 1024 * 1024
@@ -389,31 +390,29 @@ class DeliveryRecorder:
 
     @contextmanager
     def _connect(self, write: bool):
-        mode = "rwc" if write else "ro"
-        with closing(
-            sqlite3.connect(f"{self.database.as_uri()}?mode={mode}", uri=True)
-        ) as db:
+        storage = SQLiteStorage(5.0, private_ledger=True)
+        mode = AccessMode.CREATE if write else AccessMode.READ_ONLY
+        with (
+            storage.open(self.database, mode) as db,
+            storage.transaction(db, write=write),
+        ):
             if write:
-                db.execute("PRAGMA synchronous=FULL")
-            with db:
-                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
-                if write:
-                    db.execute("""CREATE TABLE IF NOT EXISTS delivery_events (
-                        stream TEXT NOT NULL, seq INTEGER NOT NULL, event TEXT NOT NULL,
-                        record BLOB NOT NULL, PRIMARY KEY (stream, seq), UNIQUE(stream, event)
-                    )""")
-                    db.execute("""CREATE TABLE IF NOT EXISTS delivery_checkpoints (
-                        stream TEXT PRIMARY KEY, checkpoint BLOB NOT NULL
-                    )""")
-                    db.execute("""CREATE TABLE IF NOT EXISTS delivery_open_cycles (
-                        project TEXT NOT NULL, story INTEGER NOT NULL, stream TEXT NOT NULL,
-                        PRIMARY KEY (project, story)
-                    )""")
-                    db.execute("""CREATE TABLE IF NOT EXISTS delivery_clock_faults (
-                        stream TEXT PRIMARY KEY, previous_ms INTEGER NOT NULL,
-                        observed_ms INTEGER NOT NULL
-                    )""")
-                yield db
+                db.execute("""CREATE TABLE IF NOT EXISTS delivery_events (
+                    stream TEXT NOT NULL, seq INTEGER NOT NULL, event TEXT NOT NULL,
+                    record BLOB NOT NULL, PRIMARY KEY (stream, seq), UNIQUE(stream, event)
+                )""")
+                db.execute("""CREATE TABLE IF NOT EXISTS delivery_checkpoints (
+                    stream TEXT PRIMARY KEY, checkpoint BLOB NOT NULL
+                )""")
+                db.execute("""CREATE TABLE IF NOT EXISTS delivery_open_cycles (
+                    project TEXT NOT NULL, story INTEGER NOT NULL, stream TEXT NOT NULL,
+                    PRIMARY KEY (project, story)
+                )""")
+                db.execute("""CREATE TABLE IF NOT EXISTS delivery_clock_faults (
+                    stream TEXT PRIMARY KEY, previous_ms INTEGER NOT NULL,
+                    observed_ms INTEGER NOT NULL
+                )""")
+            yield db
 
     @staticmethod
     def _key(scope):
@@ -630,6 +629,7 @@ def run_work(
     """Run explicitly enrolled work once and never infer a lost outcome."""
     if not command or not _token(operation + ":end"):
         raise CaptureFault("work requires a command and bounded operation identity")
+    selected = HarnessCommand(tuple(command), Path.cwd())
     if not recorder.append(
         scope,
         operation + ":start",
@@ -643,13 +643,15 @@ def run_work(
         if end is None:
             return WorkResult("pending", None, True)
         return WorkResult(end["facts"]["outcome"], end["facts"]["exit_code"], True)
-    try:
-        code = subprocess.run(
-            command, check=False, stdout=subprocess.DEVNULL
-        ).returncode
-        outcome = "exited"
-    except OSError:
+    status = asyncio.run(
+        NativeProcessCapture().run(selected, CaptureLimits(timeout_seconds=3600))
+    ).process
+    if status.state == ProcessState.LAUNCH_FAILED:
         code, outcome = 127, "spawn-failed"
+    elif status.state == ProcessState.EXITED and status.returncode is not None:
+        code, outcome = status.returncode, "exited"
+    else:
+        return WorkResult("pending", None, False)
     recorder.append(
         scope,
         operation + ":end",
