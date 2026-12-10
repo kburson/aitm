@@ -433,7 +433,11 @@ or process output.
 The installed entry point is
 `aitm-effort --database PATH --project UUID delivery --story ID --cycle UUID`.
 Use `record` for the client's scoped lifecycle observations, `run` to supervise
-an enrolled subprocess, and `status` to inspect pending effects. The
+an enrolled subprocess, and `status` to inspect pending effects. Pass an absolute
+executable path to `run`. Supervision uses the existing environment allowlist,
+discards command output, and retains a pending intent when its one-hour
+timeout leaves the work unverified. Async clients can await `run_work_async`.
+The
 `dispatch_gate` integration commits a user notification or decision before
 invoking its forwarding callback. Return true from the callback only after the
 destination confirms forwarding. Interrupted forwarding remains pending. Exact

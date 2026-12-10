@@ -481,3 +481,31 @@ def test_single_open_cycle_per_project_story(tmp_path):
         scope(8, 2), "done", "owner", "done", source="core:first", children=[]
     )
     assert recorder.append(new_cycle, "enroll", "owner", "enroll", children=[]).created
+
+
+def test_async_client_uses_awaitable_boundary_without_stranding_intent(tmp_path):
+    import asyncio
+    import sys
+
+    from aitm_usage.effort.delivery_capture import run_work_async
+
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    enroll(recorder)
+    args = (
+        recorder,
+        scope(),
+        "op",
+        "owner",
+        "tool",
+        "local:op",
+        [sys.executable, "-c", "import sys; sys.stderr.write('x'*131072)"],
+    )
+
+    async def drive():
+        with pytest.raises(CaptureFault, match="run_work_async"):
+            run_work(*args)
+        assert recorder.status(scope())["pending_work"] == []
+        result = await run_work_async(*args)
+        assert (result.outcome, result.exit_code) == ("exited", 0)
+
+    asyncio.run(drive())

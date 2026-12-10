@@ -626,6 +626,27 @@ def run_work(
     source: str,
     command: Sequence[str],
 ) -> WorkResult:
+    """Synchronous entry point for managed supervision."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(
+            run_work_async(
+                recorder, scope, operation, assignment, role, source, command
+            )
+        )
+    raise CaptureFault("an active event loop requires run_work_async")
+
+
+async def run_work_async(
+    recorder: DeliveryRecorder,
+    scope: DeliveryScope,
+    operation: str,
+    assignment: str,
+    role: str,
+    source: str,
+    command: Sequence[str],
+) -> WorkResult:
     """Run explicitly enrolled work once and never infer a lost outcome."""
     if not command or not _token(operation + ":end"):
         raise CaptureFault("work requires a command and bounded operation identity")
@@ -643,9 +664,10 @@ def run_work(
         if end is None:
             return WorkResult("pending", None, True)
         return WorkResult(end["facts"]["outcome"], end["facts"]["exit_code"], True)
-    status = asyncio.run(
-        NativeProcessCapture().run(selected, CaptureLimits(timeout_seconds=3600))
-    ).process
+    captured = await NativeProcessCapture(discard_output=True).run(
+        selected, CaptureLimits(timeout_seconds=3600)
+    )
+    status = captured.process
     if status.state == ProcessState.LAUNCH_FAILED:
         code, outcome = 127, "spawn-failed"
     elif status.state == ProcessState.EXITED and status.returncode is not None:
