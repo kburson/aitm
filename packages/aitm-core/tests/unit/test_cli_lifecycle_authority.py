@@ -364,3 +364,121 @@ def test_duplicate_alias_preserves_replacement_validation(
     )
     assert result.local == LocalOutcome.INTEGRITY_ERROR
     assert any(diagnostic in line for line in result.evidence)
+
+
+@pytest.mark.parametrize(
+    ("source_state", "expected"),
+    [
+        ("missing provider", "composed-source-provider-unavailable"),
+        ("capture unavailable", "candidate-source-unavailable"),
+        ("changed source", "candidate-source-stale"),
+        ("exact source", "fixture-qualified"),
+    ],
+)
+def test_composed_review_dispatch_requires_current_source_and_provider(
+    qualified_lifecycle, source_state, expected, monkeypatch
+):
+    workspace, lease, _prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    basis = SimpleNamespace(candidate=SimpleNamespace(source=lease.source))
+    call, composed = object(), object()
+    provider_calls = []
+    evaluated = []
+    callbacks = {}
+
+    def source(_installation, current, _policy):
+        assert current is lease
+        if source_state == "capture unavailable":
+            raise lifecycle.CaptureUnavailable("The worktree capture vanished.")
+        if source_state == "changed source":
+            return SourceSnapshot(commit="3" * 40, tree="4" * 40)
+        return lease.source
+
+    def provider(observed):
+        provider_calls.append(observed)
+        return composed
+
+    def evaluate(observed, repo, current, captured, *, composed, store):
+        evaluated.append((observed, repo, current, captured, composed))
+        return lifecycle.GuardDecision("passed", "fixture-qualified")
+
+    def wire(_ports, captured, **supplied):
+        assert captured == lease.source
+        callbacks.update(supplied)
+        return None, None
+
+    def transition(_request):
+        decision = callbacks["composed_source"](call, basis)
+        assert decision.code == expected
+        if source_state == "changed source":
+            assert decision.status == "blocked"
+        elif source_state == "exact source":
+            assert decision.status == "passed"
+        else:
+            assert decision.status == "unavailable"
+        return SimpleNamespace(
+            command=CommandResult(operation_id="observed", local=LocalOutcome.COMPLETED)
+        )
+
+    ports = replace(
+        ServicePorts(),
+        composed_source_observation=None
+        if source_state == "missing provider"
+        else provider,
+    )
+    monkeypatch.setattr(lifecycle, "_source", source)
+    monkeypatch.setattr(lifecycle, "evaluate_source_exit", evaluate)
+    monkeypatch.setattr(ServicePorts, "workflow_guard_ports", wire)
+    monkeypatch.setattr(lifecycle, "transition", transition)
+
+    assert (
+        lifecycle.handle(("promote",), args, ports=ports).local
+        == LocalOutcome.COMPLETED
+    )
+    assert provider_calls == ([] if source_state == "missing provider" else [call])
+    assert evaluated == (
+        [(call, workspace.repo, lease, lease.source, composed)]
+        if source_state == "exact source"
+        else []
+    )
+
+
+@pytest.mark.parametrize(
+    ("authority_store", "authority_ref"),
+    [
+        ("other-store", "refs/heads/planning"),
+        ("planning-store", "refs/heads/other"),
+    ],
+)
+def test_managed_capture_callback_rejects_foreign_store_or_ref(
+    qualified_lifecycle, authority_store, authority_ref, monkeypatch
+):
+    workspace, lease, _prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    lease.anchor = SimpleNamespace(store_uuid="planning-store")
+    workspace.repo.ref = "refs/heads/planning"
+    execution = SimpleNamespace(
+        authority_store=authority_store, authority_ref=authority_ref
+    )
+    callbacks = {}
+
+    def wire(_ports, _source, **supplied):
+        callbacks.update(supplied)
+        return None, None
+
+    def transition(_request):
+        assert callbacks["managed_capture"](execution) is False
+        return SimpleNamespace(
+            command=CommandResult(operation_id="observed", local=LocalOutcome.COMPLETED)
+        )
+
+    monkeypatch.setattr(
+        lifecycle,
+        "read_retained_capture",
+        lambda *_args, **_kwargs: pytest.fail(
+            "A foreign capture reached retained evidence"
+        ),
+    )
+    monkeypatch.setattr(ServicePorts, "workflow_guard_ports", wire)
+    monkeypatch.setattr(lifecycle, "transition", transition)
+    assert lifecycle.handle(("promote",), args).local == LocalOutcome.COMPLETED

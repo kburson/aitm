@@ -16,6 +16,7 @@ from aitm_core.machine.guards import GuardCall
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.profile import load_profile
 from aitm_core.machine.rework import last_review_exit
+from aitm_core.machine.source_guards import evaluate_source_exit
 from aitm_core.models.attempts import (
     AttemptRecord,
     BindingPurpose,
@@ -27,6 +28,7 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 from aitm_core.models.events import EventActor
 from aitm_core.models.evidence import (
     CandidateAdmissionEvidence,
+    ComposedSourceReceipt,
     LocalCandidateAdmissionEvidence,
     ReviewActivated,
     ReviewInvalidated,
@@ -344,15 +346,7 @@ def _local_basis(view: _View) -> LocalCandidateBasis:
     return basis
 
 
-def _basis(
-    view: _View,
-) -> tuple[VerificationBasis | LocalCandidateBasis, CodeReviewSource]:
-    if local_code(view.authority.workspace.installation, view.policy, view.life.kind):
-        local = _local_basis(view)
-        return local, local.source
-    provider = view.authority.ports.candidate_verification
-    if provider is None:
-        raise ReviewUnavailable("The exact review candidate evaluator is unavailable.")
+def _review_guard_call(view: _View) -> GuardCall:
     profile = load_profile(view.policy)
     edge = next(
         (
@@ -364,7 +358,7 @@ def _basis(
     )
     if edge is None:
         raise ReviewUnavailable("The committed workflow has no Review entry.")
-    call = GuardCall(
+    return GuardCall(
         HOSTED_DELIVERY.candidate_guard,
         1,
         "onEnter",
@@ -374,6 +368,18 @@ def _basis(
         {story_event_path(view.story): view.raw},
         view.policy.source.digest,
     )
+
+
+def _basis(
+    view: _View,
+) -> tuple[VerificationBasis | LocalCandidateBasis, CodeReviewSource]:
+    if local_code(view.authority.workspace.installation, view.policy, view.life.kind):
+        local = _local_basis(view)
+        return local, local.source
+    provider = view.authority.ports.candidate_verification
+    if provider is None:
+        raise ReviewUnavailable("The exact review candidate evaluator is unavailable.")
+    call = _review_guard_call(view)
     basis = provider.basis(call)
     hosted = basis.hosted if basis is not None else None
     target = view.life.delivery_target
@@ -733,6 +739,41 @@ def _qualify_local_retained(view: _View, identity: str, basis: LocalCandidateBas
     return recorded, recorded.proof_refs, basis.admission
 
 
+def _current_composed_source(
+    view: _View,
+    basis: VerificationBasis,
+    retained: ComposedSourceReceipt | None,
+) -> tuple[ComposedSourceReceipt | None, tuple[ReadExpectation, ...]]:
+    if basis.source_proof != "composed":
+        if retained is not None:
+            raise ReviewUnavailable(
+                "The composed Review entry cannot use an ordinary source proof."
+            )
+        return None, ()
+    if retained is None:
+        raise ReviewUnavailable(
+            "An exact composed-source proof is required from Review entry."
+        )
+    port = view.authority.ports.composed_source_observation
+    call = _review_guard_call(view)
+    observed = port(call) if port is not None else None
+    if observed is None:
+        raise ReviewUnavailable("composed-source-provider-unavailable")
+    decision = evaluate_source_exit(
+        call,
+        view.repo,
+        view.binding,
+        basis.candidate.source,
+        composed=observed,
+        store=backend(view.repo, view.authority.workspace.installation.store),
+    )
+    if decision.status != "pass":
+        raise ReviewUnavailable(decision.reason or decision.code)
+    if decision.composed_source != retained:
+        raise ReviewUnavailable("The composed-source proof changed since Review entry.")
+    return retained, decision.reads
+
+
 def _qualify_retained(
     view: _View,
     identity: str,
@@ -742,9 +783,11 @@ def _qualify_retained(
     ReviewRecorded,
     tuple[str, ...],
     CandidateAdmissionEvidence | LocalCandidateAdmissionEvidence | None,
+    tuple[ReadExpectation, ...],
 ]:
     if isinstance(basis, LocalCandidateBasis):
-        return _qualify_local_retained(view, identity, basis)
+        recorded, proofs, admission = _qualify_local_retained(view, identity, basis)
+        return recorded, proofs, admission, basis.reads
     _, capsule = view.capsules[identity]
     recorded = view.evidence.reviews[identity]
     record = SourceReviewRecord.model_validate_json(capsule.record)
@@ -850,12 +893,21 @@ def _qualify_retained(
         raise SourceReviewRefusal("Review expansion is unresolved.")
     provider = view.authority.ports.candidate_verification
     assert provider is not None
-    guard = candidate_guard(basis, provider.local, provider.hosted)
+    composed, reads = _current_composed_source(
+        view,
+        basis,
+        predecessor.payload.composed_source if predecessor is not None else None,
+    )
+    if composed is not None and admission is None:
+        raise ReviewUnavailable(
+            "Exact local and hosted Test admission is required for composed source."
+        )
+    guard = candidate_guard(basis, provider.local, provider.hosted, composed=composed)
     if guard.status != "pass":
         raise ReviewUnavailable(guard.reason or guard.code)
     assert current_execution.proof is not None
     proofs = tuple(dict.fromkeys((*recorded.proof_refs, current_execution.proof)))
-    return recorded, proofs, admission
+    return recorded, proofs, admission, reads
 
 
 def _clock_rows(view: _View, fact: ReviewActivated, target: str):
@@ -1012,7 +1064,9 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
             )
         if preferred is not None and preferred != identity:
             continue
-        recorded, proofs, admission = _qualify_retained(view, identity, basis, source)
+        recorded, proofs, admission, reads = _qualify_retained(
+            view, identity, basis, source
+        )
         generation = view.attempt.generation
         active = ReviewActivated(
             review_id=identity,
@@ -1042,7 +1096,7 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
                     source,
                 ) and _qualify_retained(
                     view, identity, latest_basis, latest_source
-                ) == (recorded, proofs, admission)
+                ) == (recorded, proofs, admission, reads)
             except (ReviewUnavailable, SourceReviewRefusal):
                 return False
 
@@ -1050,7 +1104,7 @@ def _reconcile(view: _View, preferred: str | None) -> OperationResult:
             view,
             _clock_rows(view, active, "review-stopped"),
             still_current=applicable,
-            extra_reads=basis.reads if isinstance(basis, LocalCandidateBasis) else (),
+            extra_reads=reads,
         )
     return _unchanged(view, "No eligible retained independent pass.")
 

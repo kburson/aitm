@@ -1,4 +1,8 @@
-"""Observe ordinary candidate source against the exact bound Git history."""
+"""Observe candidate source against the exact bound Git history."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from aitm_core.events import core_reducers, fold
 from aitm_core.machine.guards import GuardCall, GuardDecision
@@ -7,9 +11,13 @@ from aitm_core.models.binding import Binding
 from aitm_core.models.evidence import SourceCommitEvidence
 from aitm_core.models.operations import story_event_path
 from aitm_core.rules.trips import current_attempt, expansion_child
+from aitm_core.store.backend import Backend
 from aitm_core.store.fetch import _direct_ref
 from aitm_core.store.git_backend import ValidationRejected
 from aitm_core.store.objects import GitCommandError, Repository, UnknownTree
+
+if TYPE_CHECKING:
+    from aitm_core.managed.composed_source import ComposedSourceObservation
 
 
 def _has_story_subject(message: bytes, story: int) -> bool:
@@ -75,6 +83,9 @@ def evaluate_source_exit(
     repo: Repository,
     binding: Binding,
     candidate: SourceSnapshot,
+    *,
+    composed: ComposedSourceObservation | None = None,
+    store: Backend | None = None,
 ) -> GuardDecision:
     raw = call.blobs.get(story_event_path(call.story.story_id))
     if not raw:
@@ -96,6 +107,12 @@ def evaluate_source_exit(
         or expansion_child(state, active.started.attempt) is not None
     ):
         return GuardDecision("blocked", "candidate-attempt-or-expansion-stale")
+    if composed is not None and store is not None:
+        from aitm_core.managed.composed_source import observe_composed_source
+
+        return observe_composed_source(
+            call, repo, store, binding, active, candidate, composed
+        )
     return capture_source_commits(
         repo,
         binding.branch,

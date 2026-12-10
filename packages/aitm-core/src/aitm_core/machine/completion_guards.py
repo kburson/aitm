@@ -251,6 +251,23 @@ def candidate_admission_matches(
         and guard.source_commits.candidate != candidate.source
     ):
         return False
+    composed = getattr(guard, "composed_source", None)
+    if composed is not None and (
+        composed.attempt,
+        composed.generation,
+        composed.upstream.repository,
+        composed.upstream.ref,
+        composed.upstream_source.commit,
+        composed.candidate,
+    ) != (
+        attempt,
+        generation,
+        source.repository,
+        source.scope,
+        source.base,
+        candidate.source,
+    ):
+        return False
     admission = guard.candidate_admission
     if admission is None:
         # Pre-C79 histories have no managed-capture/hosted witness to compare.

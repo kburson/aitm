@@ -13,7 +13,7 @@ from aitm_core.models.attempts import (
     ExecutionRecorded,
     SourceSnapshot,
 )
-from aitm_core.models.evidence import CandidateAdmissionEvidence
+from aitm_core.models.evidence import CandidateAdmissionEvidence, ComposedSourceReceipt
 from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.rules.trips import current_attempt, expansion_child
 
@@ -58,14 +58,35 @@ type AuthenticatedHostedPort = Callable[
 ]
 
 
-def candidate_guard(
+def local_candidate_guard(
     current: VerificationBasis,
     local: LocalVerificationPort | None,
-    hosted: AuthenticatedHostedPort | None,
+    *,
+    composed: ComposedSourceReceipt | None = None,
 ) -> GuardDecision:
-    """Require exact proof before pre-Review or final closeout."""
+    """Require exact source and local proof before any hosted operation."""
     if current.source_proof not in ("story-tagged", "composed"):
         return GuardDecision("blocked", "candidate-source-proof-missing")
+    if current.source_proof == "composed":
+        if not isinstance(composed, ComposedSourceReceipt):
+            return GuardDecision("unavailable", "composed-source-provider-unavailable")
+        if (
+            (composed.story, composed.attempt, composed.generation, composed.candidate)
+            != (
+                current.story,
+                current.attempt,
+                current.generation,
+                current.candidate.source,
+            )
+            or current.hosted is not None
+            and (
+                composed.upstream.repository,
+                composed.upstream.ref,
+                composed.upstream_source.commit,
+            )
+            != (current.hosted.repository, current.hosted.target, current.hosted.base)
+        ):
+            return GuardDecision("blocked", "composed-source-candidate-stale")
     if not current.expansion_resolved:
         return GuardDecision("blocked", "candidate-expansion-unresolved")
     if current.candidate.capture_manifest is None:
@@ -84,6 +105,20 @@ def candidate_guard(
     if receipt != expected:
         return GuardDecision("blocked", "local-verification-failed-or-stale")
 
+    return GuardDecision("pass", "exact-local-candidate-verification-current")
+
+
+def candidate_guard(
+    current: VerificationBasis,
+    local: LocalVerificationPort | None,
+    hosted: AuthenticatedHostedPort | None,
+    *,
+    composed: ComposedSourceReceipt | None = None,
+) -> GuardDecision:
+    """Require exact proof before pre-Review or final closeout."""
+    decision = local_candidate_guard(current, local, composed=composed)
+    if decision.status != "pass":
+        return decision
     target = current.hosted
     if target is None or hosted is None:
         return GuardDecision("unavailable", "hosted-verification-unavailable")
@@ -142,6 +177,7 @@ class CandidateVerification:
         call: GuardCall,
         *,
         ordinary_source: Callable[[VerificationBasis], GuardDecision] | None = None,
+        composed_source: Callable[[VerificationBasis], GuardDecision] | None = None,
         managed_capture: Callable[[ExecutionRecorded], bool] | None = None,
     ) -> GuardDecision:
         path = story_event_path(call.story.story_id)
@@ -161,8 +197,11 @@ class CandidateVerification:
             or expansion_child(state, current.attempt) is not None
         ):
             return GuardDecision("blocked", "candidate-attempt-or-expansion-stale")
-        source_commits = None
-        if ordinary_source is not None and current.hosted is not None:
+        source_commits = composed = None
+        source_reads = ()
+        if (
+            ordinary_source is not None or composed_source is not None
+        ) and current.hosted is not None:
             target = call.story.delivery_target
             if target is None or (current.hosted.repository, current.hosted.target) != (
                 target.repository,
@@ -174,8 +213,18 @@ class CandidateVerification:
             if source.status != "pass":
                 return source
             source_commits = source.source_commits
-        elif ordinary_source is not None and current.source_proof == "composed":
-            return GuardDecision("unavailable", "composed-source-provider-unavailable")
+        elif current.source_proof == "composed":
+            if composed_source is None:
+                return GuardDecision(
+                    "unavailable", "composed-source-provider-unavailable"
+                )
+            source = composed_source(current)
+            if source.status != "pass":
+                return source
+            composed = source.composed_source
+            source_reads = source.reads
+            if composed is not None and composed.binding != active.binding:
+                return GuardDecision("blocked", "composed-source-candidate-stale")
         execution = None
         if managed_capture is not None:
             execution = _current_managed_capture(
@@ -183,7 +232,7 @@ class CandidateVerification:
             )
             if execution is None:
                 return GuardDecision("unavailable", "candidate-capture-unavailable")
-        decision = candidate_guard(current, self.local, self.hosted)
+        decision = candidate_guard(current, self.local, self.hosted, composed=composed)
         if decision.status != "pass":
             return decision
         read = ReadExpectation(path=path, digest=sha256(raw).hexdigest())
@@ -205,7 +254,8 @@ class CandidateVerification:
             )
         return replace(
             decision,
-            reads=(*decision.reads, read),
+            reads=tuple(dict.fromkeys((*decision.reads, read, *source_reads))),
             source_commits=source_commits,
+            composed_source=composed,
             candidate_admission=admission,
         )

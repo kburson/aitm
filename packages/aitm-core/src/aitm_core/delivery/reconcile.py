@@ -14,6 +14,7 @@ from aitm_core.delivery.record import _effective, _retain
 from aitm_core.delivery.trees import commit_and_parents
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.evidence import DeliveryAdmitted
+from aitm_core.reducers.evidence import ObservedFact
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable, _load
 from aitm_core.store.backend import OperationResult
 from aitm_core.store.gate import RefIdentity, _receipt_path
@@ -49,20 +50,35 @@ def read_claim(view, intent: DeliveryIntent) -> DeliveryClaim | None:
         for row in view.evidence.facts.get("core.delivery.admitted", ())
         if row.payload.intent == intent.digest
     ]
-    raw = view.repo.read_blobs(view.snapshot.tree, (intent.manifest_path,))[
-        intent.manifest_path
-    ]
-    if not matching and raw is None:
-        return None
-    if len(matching) != 1 or raw is None:
+    if not matching:
+        raw = view.repo.read_blobs(view.snapshot.tree, (intent.manifest_path,))[
+            intent.manifest_path
+        ]
+        if raw is None:
+            return None
+    if len(matching) != 1:
+        raise ValueError("The exact delivery admission is missing or inconsistent.")
+    claim = read_admitted_claim(view, matching[0])
+    if claim.intent != intent:
+        raise ValueError(
+            "The exact delivery admission differs from the requested intent."
+        )
+    return claim
+
+
+def read_admitted_claim(view, row: ObservedFact) -> DeliveryClaim:
+    """Read the canonical claim bound to the admitted journal fact."""
+
+    path = row.payload.path
+    raw = view.repo.read_blobs(view.snapshot.tree, (path,))[path]
+    if raw is None:
         raise ValueError("The exact delivery admission is missing or inconsistent.")
     claim = DeliveryClaim.model_validate_json(raw)
-    row = matching[0]
+    intent = claim.intent
     if (
-        claim.intent != intent
-        or claim.content != raw
+        claim.content != raw
         or row.payload != claim_fact(claim)
-        or row.envelope.operation_id != intent.operation
+        or row.envelope.operation_id != claim.operation
         or row.envelope.policy_digest != intent.review.policy_digest
     ):
         raise ValueError(
@@ -84,6 +100,8 @@ def target_tip(repo: Repository, ref: str) -> str | None:
 def observed_proof(
     repo: Repository, claim: DeliveryClaim
 ) -> VerifiedDeliveryProof | None:
+    if claim.hosted is not None:
+        return None
     intent = claim.intent
     ref = intent.target.ref
     tip = target_tip(repo, ref)
@@ -157,6 +175,15 @@ def observed_proof(
         if result.proof is None or result.proof.result != intent.result:
             return None
         return result.proof.model_copy(update={"authority": "managed-git"})
+    return _verified_transformation(repo, claim, proof_refs)
+
+
+def _verified_transformation(
+    repo: Repository, claim: DeliveryClaim, proof_refs: tuple[str, ...]
+) -> VerifiedDeliveryProof | None:
+    intent = claim.intent
+    approved = intent.transformation
+    assert approved is not None
     plan = approved.plan
     mapping = plan.mapping
     commits = (
@@ -182,6 +209,7 @@ def observed_proof(
         result=result,
         ordered_parents=parents,
         mapping=mapping,
+        application=intent.application,
         proof_refs=(
             *proof_refs,
             f"approved-transformation:{approved.digest}",

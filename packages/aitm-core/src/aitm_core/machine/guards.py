@@ -10,6 +10,7 @@ from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
 from aitm_core.models.evidence import (
     CandidateAdmissionEvidence,
+    ComposedSourceReceipt,
     LocalCandidateAdmissionEvidence,
     LocalDeliveryPhaseUse,
     SourceCommitEvidence,
@@ -90,6 +91,7 @@ class GuardDecision:
     local_candidate_admission: LocalCandidateAdmissionEvidence | None = None
     local_delivery_phase: LocalDeliveryPhaseUse | None = None
     deliverable: DeliverableReviewQualification | None = None
+    composed_source: ComposedSourceReceipt | None = None
 
 
 @dataclass(frozen=True, slots=True)

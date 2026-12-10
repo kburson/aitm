@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from aitm_core.machine.guards import GuardCall, GuardDecision
     from aitm_core.machine.kinds import AggregateEvidence
     from aitm_core.machine.preparation import PreparationPort
+    from aitm_core.managed.composed_source import ComposedSourcePort
     from aitm_core.models.common import RefreshResult, StoreAnchor
     from aitm_core.models.operations import Operation, ReadExpectation
     from aitm_core.providers.githost import BranchProtectionProvider
@@ -65,6 +66,7 @@ ServicePortName = Literal[
     "aggregate_evidence",
     "story_exit_guards",
     "candidate_verification",
+    "composed_source_observation",
     "ordinary_delivery_observation",
     "delivery_mutation_authority",
     "transformation_approval",
@@ -115,6 +117,7 @@ class ServicePorts:
     extension_declarations: tuple[Extension, ...] | None = None
     entity_sync: object | None = None
     candidate_verification: CandidateVerification | None = None
+    composed_source_observation: ComposedSourcePort | None = None
     ordinary_delivery_observation: RemoteObserver | None = None
     delivery_mutation_authority: MutationAuthority | None = None
     transformation_approval: ApprovalObserver | None = None
@@ -132,7 +135,12 @@ class ServicePorts:
         return implementation
 
     def workflow_guard_ports(
-        self, source, *, ordinary_source=None, managed_capture=None
+        self,
+        source,
+        *,
+        ordinary_source=None,
+        composed_source=None,
+        managed_capture=None,
     ):
         """Compose the installed kind policy with any qualified provider ports."""
         from aitm_core.machine.kinds import KIND_EXIT_RULES, evaluate_kind_guard
@@ -156,7 +164,11 @@ class ServicePorts:
                 call.identifier == "core.dev.review-candidate-current"
                 and self.candidate_verification is not None
             ):
-                if ordinary_source is None and managed_capture is None:
+                if (
+                    ordinary_source is None
+                    and composed_source is None
+                    and managed_capture is None
+                ):
                     return self.candidate_verification(call)
                 return self.candidate_verification(
                     call,
@@ -164,6 +176,11 @@ class ServicePorts:
                         None
                         if ordinary_source is None
                         else lambda basis: ordinary_source(call, basis)
+                    ),
+                    composed_source=(
+                        None
+                        if composed_source is None
+                        else lambda basis: composed_source(call, basis)
                     ),
                     managed_capture=managed_capture,
                 )

@@ -10,6 +10,7 @@ import rfc8785
 from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 
 from aitm_core.delivery.proofs import DeliveryReview, ProofRefs, RevisionMapping
+from aitm_core.delivery.refresh import RefreshedDeliveryApplication, effective_source
 from aitm_core.delivery.trees import (
     DeliveryTreeError,
     commit_and_parents,
@@ -76,10 +77,13 @@ class TransformInputs(AttemptFact):
     method: TransformMethod
     committer: CommitActor
     squash_message: str | None = None
+    application: RefreshedDeliveryApplication | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_inputs(self) -> Self:
-        reviewed = self.review.reviewed
+        reviewed = effective_source(self.review, self.application)
         if (
             not isinstance(reviewed, CodeReviewSource)
             or self.review.activation_capture is None
