@@ -295,6 +295,8 @@ def test_fresh_result_and_historical_replay_have_distinct_git_requirements(
     "condition",
     [
         "exact",
+        "signing",
+        "unknown-guard-version",
         "no-holder",
         "different-story",
         "advanced",
@@ -310,7 +312,14 @@ def test_promote_and_explain_read_only_delivery_guard(monkeypatch, condition):
     )
     story = NS(story_id=16)
     call = GuardCall(
-        CONTRACT.delivered_guard, 1, "onEnter", object(), story, edge, {}, "a" * 64
+        CONTRACT.delivered_guard,
+        2 if condition == "unknown-guard-version" else 1,
+        "onEnter",
+        object(),
+        story,
+        edge,
+        {},
+        "a" * 64,
     )
     binding = NS(identity="binding", generation=2, session="author")
     if condition == "no-holder":
@@ -343,11 +352,22 @@ def test_promote_and_explain_read_only_delivery_guard(monkeypatch, condition):
         )
     monkeypatch.setattr(evidence, "_load", Mock(return_value=loaded))
     monkeypatch.setattr(evidence, "inspect_close_evidence", effect)
-    answer = evidence.local_delivery_guard(call, object(), binding, object(), profile)
-    assert answer.status == {"exact": "pass", "contradiction": "blocked"}.get(
-        condition, "unavailable"
+    answer = evidence.local_delivery_guard(
+        call, object(), binding, object(), profile, signing=condition == "signing"
     )
-    if condition == "advanced":
+    assert answer.status == {
+        "exact": "pass",
+        "contradiction": "blocked",
+        "unknown-guard-version": "blocked",
+    }.get(condition, "unavailable")
+    if condition == "unknown-guard-version":
+        assert answer.code == "local-delivery-phase-unqualified"
+        effect.assert_not_called()
+    elif condition == "signing":
+        assert answer.code == "authored-retrospective-required"
+        assert answer.reads == (read,)
+        assert answer.local_delivery_phase is None
+    elif condition == "advanced":
         assert answer.code == "local-delivery-result-advanced"
     elif condition == "exact":
         assert (answer.reads, answer.local_delivery_phase) == (

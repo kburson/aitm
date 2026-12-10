@@ -5,10 +5,16 @@ from unittest.mock import Mock
 import pytest
 
 from aitm_core.delivery import observe
-from aitm_core.delivery.intent import DeliveryClaim, DeliveryIntent, TargetMutationGrant
+from aitm_core.delivery.intent import (
+    DeliveryClaim,
+    DeliveryIntent,
+    HostedMergeReservation,
+    TargetMutationGrant,
+)
 from aitm_core.delivery.observe import DeliveryInputs, DeliveryObservation
 from aitm_core.delivery.proofs import (
     DeliveryReview,
+    RecoveryDeliveryReference,
     RevisionMapping,
     VerifiedDeliveryProof,
 )
@@ -16,6 +22,7 @@ from aitm_core.delivery.record import _verified_fact, read_delivery_proof
 from aitm_core.delivery.refresh import HostedCheckReceipt, RefreshedDeliveryApplication
 from aitm_core.models.attempts import SourceSnapshot
 from aitm_core.models.config import DeliveryTarget
+from aitm_core.models.operations import ReadExpectation
 from aitm_core.verification.review_equivalence import compare_review_scope
 from tests.unit.test_c99_review_equivalence import scopes
 
@@ -432,3 +439,108 @@ def test_hosted_publication_replay_cannot_authorize_a_second_send(monkeypatch):
     assert claims[0].digest != claims[1].digest
     assert claims[0].operation != claims[1].operation
     assert claims[0].intent.manifest_path == claims[1].intent.manifest_path
+
+
+@pytest.mark.parametrize(
+    ("condition", "message"),
+    [
+        ("unpublished", "published reservation"),
+        ("missing-attempt", "fresh publication identity"),
+        ("foreign-repository", "different repository"),
+        ("foreign-incarnation", "differs from the hosted reservation"),
+        ("exact", None),
+    ],
+)
+def test_refreshed_claim_requires_exact_published_reservation(condition, message):
+    intent = intent_for(delivery_material(), True)
+    candidate = intent.application.equivalence.candidate
+    reservation_fields = {
+        "repository": (
+            "alternate/repository"
+            if condition == "foreign-repository"
+            else intent.target.repository
+        ),
+        "pull_request": candidate.pull_request,
+        "incarnation": (
+            "alternate-incarnation"
+            if condition == "foreign-incarnation"
+            else candidate.incarnation
+        ),
+        "dispatch": "send-current",
+        "read": ReadExpectation(
+            path=".aitm/managed/revision-1.json",
+            digest=None if condition == "unpublished" else "7" * 64,
+        ),
+    }
+    if condition == "unpublished":
+        with pytest.raises(ValueError, match=message):
+            HostedMergeReservation(**reservation_fields)
+        return
+
+    reservation = HostedMergeReservation(**reservation_fields)
+    claim_fields = {
+        "intent": intent,
+        "grant": TargetMutationGrant(
+            intent=intent.digest, authorization="exact-grant", proof_refs=("grant",)
+        ),
+        "binding": "binding",
+        "code_revision": "a" * 40,
+        "hosted": reservation,
+        "publication_attempt": None if condition == "missing-attempt" else "1" * 32,
+    }
+    if message is not None:
+        with pytest.raises(ValueError, match=message):
+            DeliveryClaim(**claim_fields)
+        return
+
+    claim = DeliveryClaim(**claim_fields)
+    assert claim.hosted == reservation
+    assert DeliveryClaim.model_validate_json(claim.content) == claim
+    assert claim.operation == f"{intent.operation}-{claim.publication_attempt}"
+
+
+def test_refreshed_proof_rejects_ordinary_git_authority():
+    application, review, target, result = delivery_material()
+    source = application.ci.candidate.source
+    previous = application.ci.candidate.base
+    with pytest.raises(ValueError, match="requires managed hosted authority"):
+        VerifiedDeliveryProof(
+            review=review,
+            target=target,
+            authority="ordinary-git",
+            method="merge",
+            previous_target=previous,
+            merge_base=review.reviewed.base,
+            result=result,
+            ordered_parents=(previous, source.commit),
+            mapping=(RevisionMapping(source=source, result=result),),
+            application=application,
+            proof_refs=("observation",),
+        )
+
+
+def test_recovery_proof_rejects_managed_git_authority():
+    _, review, target, result = delivery_material()
+    recovery = RecoveryDeliveryReference(
+        authority_id="recovery-authority",
+        close_event="close",
+        reopen_event="reopen",
+        holder_event="holder",
+        binding="recovered-binding",
+        disposition_event="restore",
+        mode="restored",
+    )
+    source = SourceSnapshot(commit=review.reviewed.head, tree=review.reviewed.tree)
+    with pytest.raises(ValueError, match="requires ordinary Git observation"):
+        VerifiedDeliveryProof(
+            review=review.model_copy(update={"recovery": recovery}),
+            target=target,
+            authority="managed-git",
+            method="merge",
+            previous_target=review.reviewed.base,
+            merge_base=review.reviewed.base,
+            result=result,
+            ordered_parents=(review.reviewed.base, source.commit),
+            mapping=(RevisionMapping(source=source, result=result),),
+            proof_refs=("observation",),
+        )
