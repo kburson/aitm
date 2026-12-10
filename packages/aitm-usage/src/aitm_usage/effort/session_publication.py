@@ -377,6 +377,17 @@ class GitReceiptPublisher:
             self._read_report,
         )
 
+    def stage_delivery(
+        self, index: Path, tip: str, path: str, bundle: bytes
+    ) -> _StagedReceiptCommit:
+        return self._stage(
+            index,
+            tip,
+            {path: bundle},
+            "Publish managed delivery capture",
+            self._read_report,
+        )
+
     def _stage(
         self,
         index: Path,
@@ -419,6 +430,8 @@ class GitReceiptPublisher:
         self._run(
             "push",
             "--porcelain",
+            "--no-follow-tags",
+            "--no-recurse-submodules",
             f"--force-with-lease={_PLANNING}:{commit.parent}",
             "origin",
             f"{commit.revision}:{_PLANNING}",

@@ -421,3 +421,30 @@ Missing actor or phase can leave a row pending. Unsupported providers and
 report-excluded evidence remain visible in provenance. A disputed omission
 leaves earlier accepted rows in the fixture. Live receiver delivery and
 reconciliation are qualified separately in #230.
+
+### Managed delivery event capture
+
+Use a dedicated local SQLite database for an enrolled workflow. The workflow
+client assigns a project, story, cycle and primary assignment. A reopen uses a
+fresh cycle after the previous cycle seals. Use opaque source references and
+stable operation IDs from the client. The recorder stores no prompts, replies
+or process output.
+
+The installed entry point is
+`aitm-effort --database PATH --project UUID delivery --story ID --cycle UUID`.
+Use `record` for the client's scoped lifecycle observations, `run` to supervise
+an enrolled subprocess, and `status` to inspect pending effects. The
+`dispatch_gate` integration commits a user notification or decision before
+invoking its forwarding callback. Return true from the callback only after the
+destination confirms forwarding. Interrupted forwarding remains pending. Exact
+replays read the original outcome and cannot re-execute a subprocess or send
+another notification.
+
+A sealed producer supplies `checkpoint` separately from `export`. Pass both
+to `verify` and supply the independently read child checkpoints for an epic.
+For `publish`, specify the checkout and its approved `origin`. Publish children
+before the epic. The epic pins each child's enrolled cycle and exact digest,
+and the publisher checks the child artifacts on planning before publishing
+the epic. Capture verification covers the enrolled recorder and transport.
+Core transitions and hosted CI/review timing still require evidence from
+their own authorities before an Actual can use the records.

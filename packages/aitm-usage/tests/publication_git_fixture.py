@@ -315,7 +315,15 @@ class PublicationGit:
             case ("merge-base", "--is-ancestor", candidate, tip):
                 assert tip in checkout.available
                 return b"" if candidate in self._history(tip) else None
-            case ("push", "--porcelain", lease, "origin", refspec):
+            case (
+                "push",
+                "--porcelain",
+                "--no-follow-tags",
+                "--no-recurse-submodules",
+                lease,
+                "origin",
+                refspec,
+            ):
                 return self._push_with_lease(checkout, lease, refspec)
             case (
                 "push",

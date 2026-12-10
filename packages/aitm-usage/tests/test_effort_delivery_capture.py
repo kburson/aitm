@@ -1,0 +1,483 @@
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from uuid import UUID
+
+import pytest
+
+from aitm_usage.effort.delivery_capture import (
+    CaptureFault,
+    DeliveryRecorder,
+    DeliveryScope,
+    dispatch_gate,
+    run_work,
+    verify_bundle,
+)
+
+PROJECT = UUID(int=1)
+
+
+def scope(story=8, cycle=2):
+    return DeliveryScope(PROJECT, story, UUID(int=cycle))
+
+
+def enroll(recorder, stream=None, children=None):
+    stream = stream or scope()
+    recorder.append(stream, "enroll", "owner", "enroll", children=children or [])
+    recorder.append(
+        stream, "pickup", "owner", "phase", phase="active", source="core:pickup"
+    )
+
+
+def test_cold_handoff_after_durable_notification_and_exact_reply(tmp_path):
+    database = tmp_path / "delivery.sqlite"
+    recorder = DeliveryRecorder(database)
+    enroll(recorder)
+    seen = []
+
+    def notify():
+        assert recorder.status(scope())["request"] == "input:1"
+        seen.append("notify")
+        return True
+
+    dispatch_gate(
+        recorder,
+        scope(),
+        "open",
+        "owner",
+        "block",
+        notify,
+        request="input:1",
+        source="codex:request",
+    )
+    reopened = DeliveryRecorder(database)
+    with pytest.raises(CaptureFault, match="blocked"):
+        reopened.append(
+            scope(),
+            "blocked-agent",
+            "owner",
+            "work-start",
+            operation="new",
+            role="agent",
+            source="codex:turn",
+        )
+    reopened.append(scope(), "handoff", "owner", "transfer", successor="next")
+    with pytest.raises(CaptureFault, match="assignment"):
+        dispatch_gate(
+            reopened,
+            scope(),
+            "obsolete",
+            "owner",
+            "decision",
+            lambda: seen.append("obsolete"),
+            request="input:1",
+            disposition="reply",
+            source="codex:reply",
+        )
+
+    def resume():
+        assert reopened.status(scope())["request"] == "input:1"
+        seen.append("resume")
+        return True
+
+    assert dispatch_gate(
+        reopened,
+        scope(),
+        "reply",
+        "next",
+        "decision",
+        resume,
+        request="input:1",
+        disposition="reply",
+        source="codex:reply",
+    )
+    assert not dispatch_gate(
+        reopened,
+        scope(),
+        "reply",
+        "next",
+        "decision",
+        resume,
+        request="input:1",
+        disposition="reply",
+        source="codex:reply",
+    )
+    assert seen == ["notify", "resume"]
+    assert reopened.status(scope())["request"] is None
+
+
+def test_failed_forward_keeps_a_pending_intent_and_prevents_done(tmp_path):
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    enroll(recorder)
+
+    def lose_ack():
+        raise RuntimeError("transport failed")
+
+    with pytest.raises(RuntimeError, match="transport"):
+        dispatch_gate(
+            recorder,
+            scope(),
+            "open",
+            "owner",
+            "block",
+            lose_ack,
+            request="one",
+            source="codex:request",
+        )
+    assert not dispatch_gate(
+        recorder,
+        scope(),
+        "open",
+        "owner",
+        "block",
+        lambda: pytest.fail("duplicate callback"),
+        request="one",
+        source="codex:request",
+    )
+    with pytest.raises(CaptureFault, match="unfinished"):
+        recorder.append(
+            scope(), "done", "owner", "done", source="core:close", children=[]
+        )
+    with pytest.raises(CaptureFault, match="pending"):
+        recorder.append(scope(), "transfer", "owner", "transfer", successor="next")
+    assert recorder.status(scope())["request"] == "one"
+
+
+def test_duplicate_claim_has_one_owner_and_original_timestamp(tmp_path):
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    enroll(recorder)
+
+    def append():
+        return recorder.append(
+            scope(),
+            "start",
+            "owner",
+            "work-start",
+            operation="op",
+            role="tool",
+            source="local:op",
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _: append(), range(2)))
+    assert sorted(x.created for x in results) == [False, True]
+    assert results[0].record == results[1].record
+    with pytest.raises(CaptureFault, match="changed bytes"):
+        recorder.append(
+            scope(),
+            "start",
+            "owner",
+            "work-start",
+            operation="op",
+            role="tool",
+            source="local:other",
+        )
+
+
+def test_roles_preserve_auxiliary_work_and_block_only_primary(tmp_path):
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    stream = scope()
+    recorder.append(stream, "enroll", "owner", "enroll", children=[])
+    recorder.append(
+        stream, "ready", "owner", "phase", phase="ready", source="core:ready"
+    )
+    with pytest.raises(CaptureFault, match="parked"):
+        recorder.append(
+            stream,
+            "start",
+            "owner",
+            "work-start",
+            operation="op",
+            role="agent",
+            source="codex:turn",
+        )
+    recorder.append(
+        stream, "pickup", "owner", "phase", phase="active", source="core:pickup"
+    )
+    recorder.append(
+        stream,
+        "start",
+        "owner",
+        "work-start",
+        operation="op",
+        role="tool",
+        source="local:tool",
+    )
+    dispatch_gate(
+        recorder,
+        stream,
+        "b",
+        "owner",
+        "block",
+        lambda: True,
+        request="rq",
+        source="codex:req",
+    )
+    with pytest.raises(CaptureFault, match="request"):
+        recorder.append(
+            stream, "extra", "owner", "block", request="rq2", source="codex:req2"
+        )
+    recorder.append(
+        stream,
+        "stop",
+        "owner",
+        "work-end",
+        operation="op",
+        outcome="exited",
+        exit_code=0,
+    )
+    dispatch_gate(
+        recorder,
+        stream,
+        "r",
+        "owner",
+        "decision",
+        lambda: True,
+        request="rq",
+        disposition="cancel",
+        source="codex:cancel",
+    )
+    recorder.append(stream, "done", "owner", "done", source="core:done", children=[])
+    verified = verify_bundle(recorder.bundle(stream), recorder.checkpoint(stream))
+    assert [event["kind"] for event in verified][-5:] == [
+        "block-observed",
+        "work-end",
+        "decision",
+        "decision-observed",
+        "done",
+    ]
+
+
+def test_epic_roster_pins_closed_cycle_and_bundle_detects_tampering(tmp_path):
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    child = scope(8, 3)
+    reopened_child = scope(8, 4)
+    epic = scope(10)
+    for stream in (child, reopened_child):
+        enroll(recorder, stream)
+        recorder.append(
+            stream, "done", "owner", "done", source="core:child", children=[]
+        )
+    enroll(recorder, epic, [child.wire()])
+    child_checkpoint = recorder.checkpoint(child)
+    with pytest.raises(CaptureFault, match="child"):
+        recorder.append(epic, "done", "owner", "done", source="core:epic", children=[])
+    with pytest.raises(CaptureFault, match="child"):
+        recorder.append(
+            epic,
+            "done",
+            "owner",
+            "done",
+            source="core:epic",
+            children=[recorder.checkpoint(reopened_child)],
+        )
+    wrong_pin = dict(child_checkpoint, digest="0" * 64)
+    with pytest.raises(CaptureFault, match="child"):
+        recorder.append(
+            epic, "done", "owner", "done", source="core:epic", children=[wrong_pin]
+        )
+    recorder.append(
+        epic, "done", "owner", "done", source="core:epic", children=[child_checkpoint]
+    )
+    export = recorder.bundle(epic)
+    checkpoint = recorder.checkpoint(epic)
+    with pytest.raises(CaptureFault, match="child"):
+        verify_bundle(export, checkpoint, [recorder.checkpoint(reopened_child)])
+    rows = verify_bundle(export, checkpoint, [child_checkpoint])
+    assert rows[-1]["facts"]["children"] == [child_checkpoint]
+    with pytest.raises(CaptureFault, match="checkpoint"):
+        verify_bundle(
+            export.replace(b"core:epic", b"core:fake"), checkpoint, [child_checkpoint]
+        )
+
+
+def test_clock_regression_is_retained_and_seal_fails(tmp_path):
+    stamps = iter((8, 7, 9))
+    recorder = DeliveryRecorder(
+        tmp_path / "delivery.sqlite", clock=lambda: next(stamps)
+    )
+    enroll(recorder)
+    assert recorder.status(scope())["clock_fault"]
+    with pytest.raises(CaptureFault, match="clock"):
+        recorder.append(
+            scope(), "done", "owner", "done", source="core:close", children=[]
+        )
+
+
+def test_process_failure_and_replay_do_not_launch_again(tmp_path):
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    enroll(recorder)
+    command = [str(Path("/invalid-path-for-delivery-capture-test"))]
+    first = run_work(recorder, scope(), "once", "owner", "tool", "local:test", command)
+    assert (first.outcome, first.exit_code, first.replay) == (
+        "spawn-failed",
+        127,
+        False,
+    )
+    replay = run_work(recorder, scope(), "once", "owner", "tool", "local:test", command)
+    assert (replay.outcome, replay.exit_code, replay.replay) == (
+        "spawn-failed",
+        127,
+        True,
+    )
+    recorder.append(scope(), "done", "owner", "done", source="core:done", children=[])
+    rows = verify_bundle(recorder.bundle(scope()), recorder.checkpoint(scope()))
+    assert rows[-2]["facts"]["outcome"] == "spawn-failed"
+
+
+def test_missing_middle_and_terminal_fail_even_with_retained_prefix(tmp_path):
+    import json
+
+    recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
+    enroll(recorder)
+    recorder.append(scope(), "done", "owner", "done", source="core:done", children=[])
+    for index in (1, 2):
+        evidence = json.loads(recorder.bundle(scope()))
+        evidence["events"].pop(index)
+        partial = json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode()
+        with pytest.raises(CaptureFault, match="sequence|checkpoint"):
+            verify_bundle(partial, recorder.checkpoint(scope()))
+
+
+def test_installed_cli_record_export_and_independent_verify(tmp_path, capsys):
+    import json
+
+    from aitm_usage.effort.cli import main
+
+    database = tmp_path / "producer.sqlite"
+    base = [
+        "--database",
+        str(database),
+        "--project",
+        str(PROJECT),
+        "delivery",
+        "--story",
+        "8",
+        "--cycle",
+        str(scope().cycle),
+    ]
+    assert (
+        main(
+            [*base, "record", "enroll", "owner", "enroll", "--facts", '{"children":[]}']
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["record"]["sequence"] == 1
+    assert (
+        main(
+            [
+                *base,
+                "record",
+                "pickup",
+                "owner",
+                "phase",
+                "--facts",
+                '{"phase":"active","source":"core:pickup"}',
+            ]
+        )
+        == 0
+    )
+    assert (
+        main(
+            [
+                *base,
+                "record",
+                "done",
+                "owner",
+                "done",
+                "--facts",
+                '{"children":[],"source":"core:done"}',
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert main([*base, "checkpoint"]) == 0
+    expected = tmp_path / "observer.json"
+    expected.write_text(capsys.readouterr().out)
+    assert main([*base, "export"]) == 0
+    bundle = tmp_path / "export.json"
+    bundle.write_text(capsys.readouterr().out)
+    assert main([*base, "verify", str(bundle), str(expected)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result == {
+        "managed_capture": "verified",
+        "events": 3,
+        "external_qualification": "unverified",
+    }
+
+
+def test_backwards_done_preserves_fault_across_restart(tmp_path):
+    clock = iter((10, 12, 11))
+    database = tmp_path / "producer.sqlite"
+    recorder = DeliveryRecorder(database, clock=lambda: next(clock))
+    enroll(recorder)
+    with pytest.raises(CaptureFault, match="clock"):
+        recorder.append(
+            scope(), "done", "owner", "done", source="core:close", children=[]
+        )
+    cold = DeliveryRecorder(database)
+    assert cold.status(scope())["clock_fault"]
+    with pytest.raises(CaptureFault, match="clock"):
+        cold.append(scope(), "done", "owner", "done", source="core:close", children=[])
+
+
+def test_cli_rejects_control_fields_in_facts(tmp_path, capsys):
+    from aitm_usage.effort.cli import main
+
+    code = main(
+        [
+            "--database",
+            str(tmp_path / "producer.sqlite"),
+            "--project",
+            str(PROJECT),
+            "delivery",
+            "--story",
+            "8",
+            "--cycle",
+            str(scope().cycle),
+            "record",
+            "e1",
+            "owner",
+            "enroll",
+            "--facts",
+            '{"scope":55,"children":[]}',
+        ]
+    )
+    assert code == 2
+    assert "invalid delivery event" in capsys.readouterr().err
+
+
+def test_unrelated_event_cannot_claim_managed_ack_identity(tmp_path):
+    recorder = DeliveryRecorder(tmp_path / "producer.sqlite")
+    enroll(recorder)
+    with pytest.raises(CaptureFault, match="reserved"):
+        recorder.append(
+            scope(), "gate:observed", "owner", "transfer", successor="other"
+        )
+    with pytest.raises(CaptureFault, match="reserved"):
+        recorder.append(scope(), "command:end", "owner", "transfer", successor="other")
+    assert dispatch_gate(
+        recorder,
+        scope(),
+        "gate",
+        "owner",
+        "block",
+        lambda: True,
+        request="pending",
+        source="fixture:req",
+    )
+
+
+def test_single_open_cycle_per_project_story(tmp_path):
+    database = tmp_path / "producer.sqlite"
+    recorder = DeliveryRecorder(database)
+    enroll(recorder, scope(8, 2))
+    new_cycle = scope(8, 3)
+    with pytest.raises(CaptureFault, match="open cycle"):
+        DeliveryRecorder(database).append(
+            new_cycle, "enroll", "owner", "enroll", children=[]
+        )
+    recorder.append(
+        scope(8, 2), "done", "owner", "done", source="core:first", children=[]
+    )
+    assert recorder.append(new_cycle, "enroll", "owner", "enroll", children=[]).created
