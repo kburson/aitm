@@ -1,5 +1,4 @@
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -306,7 +305,7 @@ def test_clock_regression_is_retained_and_seal_fails(tmp_path):
 def test_process_failure_and_replay_do_not_launch_again(tmp_path):
     recorder = DeliveryRecorder(tmp_path / "delivery.sqlite")
     enroll(recorder)
-    command = [str(Path("/invalid-path-for-delivery-capture-test"))]
+    command = [str(tmp_path / "missing-executable")]
     first = run_work(recorder, scope(), "once", "owner", "tool", "local:test", command)
     assert (first.outcome, first.exit_code, first.replay) == (
         "spawn-failed",
