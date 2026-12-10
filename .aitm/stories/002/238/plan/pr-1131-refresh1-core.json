@@ -1,0 +1,61 @@
+{
+  "pr": 1131,
+  "base": "45c442ec7182e53cdae19c88d45a1ba734d1c3e6",
+  "head": "16c90cb2921c4ac03a64cc78e76aeef91b26a34c",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48486004588",
+  "attempt": 1,
+  "source": {
+    "commit": "54806304ab381401f6ae7c789cfc0b5506c456d7",
+    "parents": [
+      "45c442ec7182e53cdae19c88d45a1ba734d1c3e6",
+      "16c90cb2921c4ac03a64cc78e76aeef91b26a34c"
+    ],
+    "tree": "b8bb7c84d974bacf5ef2afe5f59db6ae0e34f59d"
+  },
+  "successful_jobs": {
+    "Core test plan": 148944916213,
+    "Core tests (git-1)": 148945065763,
+    "Core tests (git-4)": 148945065808,
+    "Core tests (unit)": 148945065816,
+    "Core tests (git-2)": 148945065839,
+    "Core Linux containment": 148945065891,
+    "Core tests (git-3)": 148945065928,
+    "Core Python": 148948795014
+  },
+  "qualified_nodes": {
+    "git-3": [
+      "packages/aitm-core/tests/integration/test_c85.py::test_terminal_cleanup_restarts_lost_effects_from_the_published_intent"
+    ],
+    "unit": [
+      "packages/aitm-core/tests/unit/test_c85.py::test_abandoned_retirement_names_the_exact_effects",
+      "packages/aitm-core/tests/unit/test_c85.py::test_already_closed_abandonment_does_not_send_close",
+      "packages/aitm-core/tests/unit/test_c85.py::test_delete_dispatch_cannot_act_on_changed_coordinates[head-ffffffffffffffffffffffffffffffffffffffff]",
+      "packages/aitm-core/tests/unit/test_c85.py::test_delete_dispatch_cannot_act_on_changed_coordinates[incarnation-foreign-incarnation]",
+      "packages/aitm-core/tests/unit/test_c85.py::test_delivered_retirement_preserves_the_merged_pr_and_source_mapping",
+      "packages/aitm-core/tests/unit/test_c85.py::test_host_retarget_invalidates_previous_host_evidence",
+      "packages/aitm-core/tests/unit/test_c85.py::test_retirement_history_cannot_reorder_or_replace_the_cleanup_intent",
+      "packages/aitm-core/tests/unit/test_c85.py::test_same_intent_caller_cannot_duplicate_the_published_claim",
+      "packages/aitm-core/tests/unit/test_c85.py::test_scrap_requires_a_recoverable_source_independent_of_the_working_ref",
+      "packages/aitm-core/tests/unit/test_c85.py::test_unattributed_close_readback_cannot_settle_a_dispatched_effect",
+      "packages/aitm-core/tests/unit/test_c85.py::test_unqualified_exclusive_writer_and_foreign_worktree_hold",
+      "packages/aitm-core/tests/unit/test_c85.py::test_unresolved_dependent_keeps_the_terminal_ref_and_worktree",
+      "packages/aitm-core/tests/unit/test_c85.py::test_without_exact_host_capability_the_stage_has_no_send[ClosePullRequest]",
+      "packages/aitm-core/tests/unit/test_c85.py::test_without_exact_host_capability_the_stage_has_no_send[DeleteSourceRef]",
+      "packages/aitm-core/tests/unit/test_c85.py::test_wrong_delete_predicate_or_unattributed_absence_cannot_remove_worktree"
+    ]
+  },
+  "plan_artifact": {
+    "id": 16372502195,
+    "digest": "sha256:3a564df50e34b3485f2874fba316e28f747c54b7bd411c0361e8cac38f0e01ab"
+  },
+  "proof_artifacts": {
+    "git-3": {
+      "id": 16371884380,
+      "digest": "sha256:7e20ce7fff358a4898ae0d5ee18bbb193791930a0db7d0315711d39e13420160"
+    },
+    "unit": {
+      "id": 16372496646,
+      "digest": "sha256:ceff3f5968062be21a49d89fb9c251db00a08d465f4c45472ee6e2172af34bdc"
+    }
+  }
+}
