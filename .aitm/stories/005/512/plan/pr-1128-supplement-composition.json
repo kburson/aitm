@@ -1,0 +1,86 @@
+{
+  "epic": 489,
+  "integration_owner": 512,
+  "trunk": "a3ac6c8a9e201c5f19146722065cc395f891429f",
+  "integration": "c55c638603d94967fa2d2ce489cc5e07bd6149b2",
+  "integration_tree": "49623d76b819c7b68da6a97a9e997293b8225f29",
+  "reservation_commit": "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+  "verified_children": [
+    {
+      "story": 511,
+      "pr": 1129,
+      "landing": "45c442ec7182e53cdae19c88d45a1ba734d1c3e6",
+      "parents": [
+        "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+        "60d8c045f06651e3df0a221a236f9eceb68c14a7"
+      ],
+      "tree": "a909bcf40f8b370fb1648c34d7bbe9058e63c149"
+    },
+    {
+      "story": 238,
+      "pr": 1131,
+      "landing": "76cf2ddb1624796c80fecfe07c49e4b54af2c72d",
+      "parents": [
+        "45c442ec7182e53cdae19c88d45a1ba734d1c3e6",
+        "16c90cb2921c4ac03a64cc78e76aeef91b26a34c"
+      ],
+      "tree": "b8bb7c84d974bacf5ef2afe5f59db6ae0e34f59d"
+    },
+    {
+      "story": 239,
+      "pr": 1130,
+      "landing": "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+      "parents": [
+        "76cf2ddb1624796c80fecfe07c49e4b54af2c72d",
+        "54bfb26ef6277b3c519205f815fa7f28f745b871"
+      ],
+      "tree": "4dcd075a23f9e1834d6858bc5204f5ba3c0c9b78"
+    },
+    {
+      "story": 241,
+      "pr": 1132,
+      "landing": "038b5ca58ec3599f914ced88caec924455ee95fd",
+      "parents": [
+        "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+        "a607bb7be150e15c344e759694ff946ccdbf4dad"
+      ],
+      "tree": "e908257d91b6a2524c3cfad904b9b9b1c993590e"
+    }
+  ],
+  "qualification_supplements": [
+    {
+      "commit": "84ba633f26ea8093d0aecc1d51f4dfce08c2a52a",
+      "parent": "038b5ca58ec3599f914ced88caec924455ee95fd",
+      "tree": "a5ee0601b8cba60fb954c5376017b9f2a7ca24a1",
+      "files": [
+        "packages/aitm-core/tests/unit/test_c88_hosted_refresh.py",
+        "packages/aitm-core/tests/unit/test_local_completion.py"
+      ]
+    },
+    {
+      "commit": "0f17d502551cdfdeda525a60790418049ed0a7f9",
+      "parent": "84ba633f26ea8093d0aecc1d51f4dfce08c2a52a",
+      "tree": "141b58de611875bb7cfbecc596098f99f5dbb039",
+      "files": [
+        "packages/aitm-core/tests/unit/test_review_activation_ports.py"
+      ]
+    },
+    {
+      "commit": "775d7de1ba51e17b2c96240ccfc3ba703ac8c765",
+      "parent": "0f17d502551cdfdeda525a60790418049ed0a7f9",
+      "tree": "37f1d41624156b9cfa518e245eaf95ebfff94f03",
+      "files": [
+        "packages/aitm-core/tests/unit/test_candidate_verification_failures.py"
+      ]
+    },
+    {
+      "commit": "c55c638603d94967fa2d2ce489cc5e07bd6149b2",
+      "parent": "775d7de1ba51e17b2c96240ccfc3ba703ac8c765",
+      "tree": "49623d76b819c7b68da6a97a9e997293b8225f29",
+      "files": [
+        "packages/aitm-core/tests/unit/test_cli_lifecycle_authority.py",
+        "packages/aitm-core/tests/unit/test_evidence_model_boundaries.py"
+      ]
+    }
+  ]
+}
