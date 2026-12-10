@@ -1,0 +1,31 @@
+{
+  "story": 514,
+  "pr": 1139,
+  "verdict": "PASS",
+  "base": "7ff10939b2574a99b857e339d0ce70a608f6bbce",
+  "head": "e28d29fc8ac3455f1cbc3b2b9b5e10b79410b50f",
+  "tested": "2009bcfe8a6351dbe5637c7f561cceca06390665",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "review": {
+    "sessionId": "01a25fec-af90-7091-b89b-5dbf5e9f1cfe",
+    "stopReason": "end_turn",
+    "usage": {
+      "input_tokens": 101921,
+      "cache_read_input_tokens": 2944128,
+      "cache_creation_input_tokens": 0,
+      "output_tokens": 19875,
+      "reasoning_tokens": 13786,
+      "total_tokens": 3065924
+    },
+    "modelUsage": {
+      "grok-4.7-build": {
+        "inputTokens": 101921,
+        "outputTokens": 19875,
+        "cacheReadInputTokens": 2944128,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 41,
+        "costUSD": 0.61035304
+      }
+    }
+  }
+}
