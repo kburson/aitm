@@ -1,0 +1,50 @@
+{
+  "epic": 489,
+  "integration_owner": 512,
+  "trunk": "a3ac6c8a9e201c5f19146722065cc395f891429f",
+  "integration": "038b5ca58ec3599f914ced88caec924455ee95fd",
+  "integration_tree": "e908257d91b6a2524c3cfad904b9b9b1c993590e",
+  "reservation_commit": "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+  "verified_children": [
+    {
+      "story": 511,
+      "pr": 1129,
+      "landing": "45c442ec7182e53cdae19c88d45a1ba734d1c3e6",
+      "parents": [
+        "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+        "60d8c045f06651e3df0a221a236f9eceb68c14a7"
+      ],
+      "tree": "a909bcf40f8b370fb1648c34d7bbe9058e63c149"
+    },
+    {
+      "story": 238,
+      "pr": 1131,
+      "landing": "76cf2ddb1624796c80fecfe07c49e4b54af2c72d",
+      "parents": [
+        "45c442ec7182e53cdae19c88d45a1ba734d1c3e6",
+        "16c90cb2921c4ac03a64cc78e76aeef91b26a34c"
+      ],
+      "tree": "b8bb7c84d974bacf5ef2afe5f59db6ae0e34f59d"
+    },
+    {
+      "story": 239,
+      "pr": 1130,
+      "landing": "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+      "parents": [
+        "76cf2ddb1624796c80fecfe07c49e4b54af2c72d",
+        "54bfb26ef6277b3c519205f815fa7f28f745b871"
+      ],
+      "tree": "4dcd075a23f9e1834d6858bc5204f5ba3c0c9b78"
+    },
+    {
+      "story": 241,
+      "pr": 1132,
+      "landing": "038b5ca58ec3599f914ced88caec924455ee95fd",
+      "parents": [
+        "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+        "a607bb7be150e15c344e759694ff946ccdbf4dad"
+      ],
+      "tree": "e908257d91b6a2524c3cfad904b9b9b1c993590e"
+    }
+  ]
+}
