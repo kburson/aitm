@@ -1,0 +1,74 @@
+{
+  "epic": 490,
+  "phase_child": 1136,
+  "issue": {
+    "body": "<!-- aitm-ep21-qualified-hosted-phase-ports -->\n\n## Scope\n\nSupply qualified installed port context to the existing hosted lifecycle, review, verification and closeout handlers used by #513. Resolve exact story, binding, generation and session through the already selected committed provider and policy. Keep existing commands, results, policy gates and local behavior. Exercise the installed executable with a deterministic authorized fixture and prove unavailable or foreign runtime authority causes no effect.\n\nParent #490. Prerequisite #242. Blocks #513. Estimated 2.5 implementation agent-hours including verification and independent source acceptance. [Reviewed EP21 amendment](https://github.com/kburson/aitm/blob/ca39c24dfae946dae9abc35040f5d525e88fffb0/.aitm/stories/004/490/plan/2026-12-10-phase-prerequisite.md)\n",
+    "createdAt": "2026-12-10T09:34:23Z",
+    "id": "I_kwDOVnNyI88AAAABnEbxrw",
+    "number": 1136,
+    "projectItems": [
+      {
+        "status": {
+          "optionId": "08afe404",
+          "name": "Ready for Planning"
+        },
+        "title": "AITM-PY Backlog"
+      }
+    ],
+    "state": "OPEN",
+    "title": "[Core] Supply qualified installed hosted phase ports",
+    "url": "https://github.com/kburson/aitm/issues/1136"
+  },
+  "direct_children": [
+    240,
+    242,
+    513,
+    514,
+    1136
+  ],
+  "native_dependencies": {
+    "1136": [
+      242
+    ],
+    "513": [
+      242,
+      506,
+      507,
+      508,
+      509,
+      511,
+      1136
+    ],
+    "514": [
+      81,
+      242,
+      499,
+      513
+    ]
+  },
+  "project": {
+    "id": "PVTI_lAHOABCEY84Bq1hZzhQKdHg",
+    "project": {
+      "number": 24
+    },
+    "rank": {
+      "number": 25.0
+    },
+    "estimate": {
+      "number": 2.5
+    },
+    "size": {
+      "name": "S"
+    },
+    "priority": {
+      "name": "P1"
+    },
+    "status": {
+      "name": "Ready for Planning"
+    }
+  },
+  "epic_estimate": 15.5,
+  "forecast_agent_hours": 18,
+  "reviewed_amendment": "https://github.com/kburson/aitm/blob/ca39c24dfae946dae9abc35040f5d525e88fffb0/.aitm/stories/004/490/plan/2026-12-10-phase-prerequisite.md",
+  "integration_base": "13d7b4dcb1e04c3f6d3523d4d127c1fa63d1200e"
+}

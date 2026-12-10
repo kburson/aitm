@@ -10,7 +10,7 @@ children: []
 blocking: []
 blocked-by: [81, 242, 499, 513]
 created: "2026-11-27T04:49:18Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-10T09:35:06Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -33,7 +33,7 @@ Parent: #490. Core coordination: #2. State: Ready for Planning.
 
 `tests/integration/test_c101.py` · installed CLI/MCP parity and restart scenarios. Use identical versioned operations, refuse direct managed effects on the qualified route, and replay interrupted post-merge closeout while refusing trip demotion, pivot, and abandon. Real host proof remains with M2/M3.
 
-**Integration owner.** Prepare the authorized slice resource if applicable. Require exact sibling deliveries #240, #242, #513, slice proof, and the applicable trunk gates before landing. The sibling-delivery set gates merge and is separate from native code prerequisites.
+**Integration owner.** Prepare the authorized slice resource if applicable. Require exact sibling deliveries #240, #242, #1136, #513, slice proof, and the applicable trunk gates before landing. The sibling-delivery set gates merge and is separate from native code prerequisites.
 
 **Estimate:** 4 implementation agent-hours including verification and review. **Blocked by:** #81, #242, #499, #513.
 

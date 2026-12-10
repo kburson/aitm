@@ -8,9 +8,9 @@ issue: "https://github.com/kburson/aitm/issues/513"
 parent: 490
 children: []
 blocking: [514]
-blocked-by: [242, 506, 507, 508, 509, 511]
+blocked-by: [242, 506, 507, 508, 509, 511, 1136]
 created: "2026-11-27T04:49:17Z"
-updated: "2026-12-10T09:25:02Z"
+updated: "2026-12-10T09:35:06Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 4.0, "size": "S"}
@@ -40,3 +40,5 @@ Parent: #490. Core coordination: #2. State: Ready for Planning.
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **30** · **P1/S** · **4 agent-hours**. Design accepted for this manual workflow through issue #490 with scope entry **C100**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+The installed workflow witness depends on the phase-port delivery in [#1136](https://github.com/kburson/aitm/issues/1136). [Reviewed EP21 prerequisite](../../004/490/plan/2026-12-10-phase-prerequisite.md)
