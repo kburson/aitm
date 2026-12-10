@@ -1,0 +1,114 @@
+{
+  "pr": 1130,
+  "base": "76cf2ddb1624796c80fecfe07c49e4b54af2c72d",
+  "head": "54bfb26ef6277b3c519205f815fa7f28f745b871",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48488266120",
+  "attempt": 1,
+  "source": {
+    "commit": "c2a0dabba94cbdb54e7864c33ceb9ba477ef6005",
+    "parents": [
+      "76cf2ddb1624796c80fecfe07c49e4b54af2c72d",
+      "54bfb26ef6277b3c519205f815fa7f28f745b871"
+    ],
+    "tree": "4dcd075a23f9e1834d6858bc5204f5ba3c0c9b78"
+  },
+  "successful_jobs": {
+    "Core test plan": 148952485024,
+    "Core Linux containment": 148952658057,
+    "Core tests (git-3)": 148952658104,
+    "Core tests (git-2)": 148952658113,
+    "Core tests (git-4)": 148952658115,
+    "Core tests (unit)": 148952658162,
+    "Core tests (git-1)": 148952658172,
+    "Core Python": 148956482123
+  },
+  "qualified_nodes": {
+    "git-1": [
+      "packages/aitm-core/tests/integration/test_c86.py::test_composition_requires_all_history_and_the_exact_recorded_bootstrap"
+    ],
+    "git-2": [
+      "packages/aitm-core/tests/integration/test_c86.py::test_composition_requires_the_clean_exact_refreshed_upstream"
+    ],
+    "git-3": [
+      "packages/aitm-core/tests/integration/test_c86.py::test_dev_exit_uses_the_exact_accepted_component_proofs"
+    ],
+    "git-4": [
+      "packages/aitm-core/tests/integration/test_c86.py::test_composed_review_activation_and_c41_admission",
+      "packages/aitm-core/tests/integration/test_c86.py::test_exact_component_composition_explains_the_source_ref"
+    ],
+    "unit": [
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_gate_preserves_specific_missing_and_stale_proof_reasons[basis0-_local-_hosted-blocked-candidate-source-proof-missing]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_gate_preserves_specific_missing_and_stale_proof_reasons[basis1-_local-_hosted-blocked-candidate-capture-unavailable]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_gate_preserves_specific_missing_and_stale_proof_reasons[basis2-None-_hosted-unavailable-local-verification-pending]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_gate_preserves_specific_missing_and_stale_proof_reasons[basis3-<lambda>-_hosted-blocked-local-verification-failed-or-stale]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_gate_preserves_specific_missing_and_stale_proof_reasons[basis4-_local-_hosted-blocked-hosted-candidate-stale]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_gate_preserves_specific_missing_and_stale_proof_reasons[basis5-_local-<lambda>-unavailable-hosted-verification-pending]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_verification_pins_story_log_only_with_qualified_proof[closed attempt-unavailable-candidate-attempt-unavailable]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_verification_pins_story_log_only_with_qualified_proof[missing log-unavailable-candidate-attempt-unavailable]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_verification_pins_story_log_only_with_qualified_proof[pending host-unavailable-hosted-verification-pending]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_verification_pins_story_log_only_with_qualified_proof[qualified-pass-exact-candidate-verification-current]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_candidate_verification_pins_story_log_only_with_qualified_proof[stale policy-blocked-candidate-attempt-or-expansion-stale]",
+      "packages/aitm-core/tests/unit/test_candidate_verification_failures.py::test_composed_source_label_without_typed_proof_cannot_grant_candidate",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_candidate_basis_pins_review_guard_to_literal_target[exact]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_candidate_basis_pins_review_guard_to_literal_target[no-basis]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_candidate_basis_pins_review_guard_to_literal_target[no-entry]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_candidate_basis_pins_review_guard_to_literal_target[wrong-target]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_bounds_conflict_retries_and_reloads_exact_view",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[active-matches]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[clock-mismatch]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[later-changes]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[missing-branch]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[missing-capsule]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[missing-ref]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[new-pass]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[preferred-mismatch]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[retry-refused]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[stale-activation]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_reconciliation_requires_current_independent_pass_to_stop_time[verdict-blocked]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[capture-drift]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[expansion-open]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[guard-denied]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[lost-execution]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[old-generation-mismatch]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[qualifies]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[recovery-undocumented]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_retained_review_rechecks_capture_and_replacement_authority[wrong-policy]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[closed-no open attempt]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[empty-history-Story event history]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[foreign-binding-attempt and current binding disagree]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[no-policy-policy or planning is unavailable]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[unverified-shared-Shared planning evidence is unavailable]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[verified-shared-None]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_review_authority_requires_bound_open_attempt_in_exact_planning_history[wrong-purpose-implementation binding]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_source_review_refuses_conflicting_verdict_or_capsule_write[different-capsule]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_source_review_refuses_conflicting_verdict_or_capsule_write[exact-replay]",
+      "packages/aitm-core/tests/unit/test_review_activation_ports.py::test_source_review_refuses_conflicting_verdict_or_capsule_write[scope-mismatch]"
+    ]
+  },
+  "plan_artifact": {
+    "id": 16374405164,
+    "digest": "sha256:596f88a4e3872b16ca4be955e85800ce3e939b3e9cfe7fa5e9210ca0da7a46d1"
+  },
+  "proof_artifacts": {
+    "git-1": {
+      "id": 16374471599,
+      "digest": "sha256:5ef13077b657cc79b69e2ae820d50ee2df09ed70b3cb4ae940878707dffeb0e5"
+    },
+    "git-2": {
+      "id": 16373552371,
+      "digest": "sha256:be8e981f437107f3e6364c44bd92ea4757b3c02bf718a9fcd34d4804f0dd83ea"
+    },
+    "git-3": {
+      "id": 16374551785,
+      "digest": "sha256:19401619700eaab0cf47e9d147d5c920d2827925d5f9a280e7e106fe1a891747"
+    },
+    "git-4": {
+      "id": 16372359270,
+      "digest": "sha256:3d1a9a55bc71c1b8c4a1527fe9a2f7841448fdc77b159a997b9185b3d5833d70"
+    },
+    "unit": {
+      "id": 16372074479,
+      "digest": "sha256:c209e683b43a5cd23a78e934df36839d1181bb228b30ceb152f391f6ab92cdc9"
+    }
+  }
+}
