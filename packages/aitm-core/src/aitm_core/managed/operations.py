@@ -384,6 +384,7 @@ def admit_governed_operation(
         MergeManagedPullRequest,
         OrderedHold,
         PushManagedSource,
+        RefreshManagedSource,
         RetargetManagedPullRequest,
     )
 
@@ -392,7 +393,7 @@ def admit_governed_operation(
     if live.delivery_fenced:
         return GovernedPrDecision("blocked", "managed-delivery-fenced")
     route, expected = request.route, live.expected
-    if isinstance(request, PushManagedSource):
+    if isinstance(request, (PushManagedSource, RefreshManagedSource)):
         if not _grant_source_write(live, request):
             return GovernedPrDecision("blocked", "source-ref-write-policy")
         current = _matching_verification(live)

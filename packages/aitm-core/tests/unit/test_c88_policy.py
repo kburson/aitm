@@ -226,3 +226,125 @@ def test_governed_retarget_rejects_foreign_scope_and_pins_its_granted_destinatio
     assert accepted.intent is not None
     assert accepted.intent.preconditions == (pin,)
     assert accepted.intent.request.scope.proof_refs == ("committed-destination-grant",)
+
+
+@pytest.mark.parametrize(
+    "role", ["working", "reviewed-target", "owner-work-target", "unknown"]
+)
+def test_governed_source_refresh_never_bypasses_an_explicit_grant(role):
+    from aitm_core.managed.claims import Custody
+    from aitm_core.managed.operations import (
+        GovernedPrBasis,
+        ObservationScope,
+        SourceWriteGrant,
+        admit_governed_operation,
+    )
+    from aitm_core.models.attempts import (
+        AttemptRecord,
+        AttemptStarted,
+        ExecutionCandidate,
+        ExecutionRecorded,
+    )
+    from aitm_core.providers.managed import (
+        ManagedPrCoordinates,
+        OrderedScope,
+        RefreshManagedSource,
+    )
+    from aitm_core.store.backend import Snapshot
+    from aitm_core.verification.guards import LocalCandidateProof, VerificationBasis
+
+    source = DeliveryTarget(repository=REPO, ref="refs/heads/story-22")
+    expected = ManagedPrCoordinates(
+        source=HEAD, target=PARENT, target_base=BASE, pull_request="22", draft=True
+    )
+    live = GovernedPrBasis(
+        session="session",
+        snapshot=Snapshot("planning", "f" * 40, "a" * 40),
+        access=ObservationScope(REPO, "22", "incarnation", 22, "binding", 2),
+        provider="fixture",
+        role="implementation",
+        source=source,
+        expected=expected,
+        custody=Custody(
+            kind="session", principal="holder", generation=2, attempt="attempt"
+        ),
+        policy_digest="d" * 64,
+        workflow_digest="c" * 64,
+        policy=GovernedPrPolicy(DEFAULT),
+        capabilities=frozenset({("refresh", 1)}),
+        proof_refs=("qualified-route",),
+        read_pins=(),
+        source_role=role,
+    )
+    request = RefreshManagedSource(
+        scope=OrderedScope(
+            provider="fixture",
+            capability_version=1,
+            operation_id="refresh-1",
+            story=22,
+            role="implementation",
+            incarnation="incarnation",
+            source=source,
+            expected=expected,
+            proof_refs=("untrusted-refresh-grant",),
+        ),
+        result=HEAD.model_copy(update={"commit": "e" * 40}),
+    )
+    outcome = admit_governed_operation(live, "session", request, lambda _: None)
+    assert outcome.status == "blocked"
+    assert outcome.reason == "source-ref-write-policy"
+    assert outcome.intent is None
+
+    candidate = ExecutionCandidate(source=request.result, capture_manifest="e" * 64)
+    execution = ExecutionRecorded(
+        attempt="attempt",
+        generation=2,
+        execution_id="exec",
+        request_id="test",
+        action_key="core.verify.local-pre-push",
+        executor="fixture",
+        authority_store="planning",
+        authority_ref="refs/heads/planning",
+        expected_prior_version=BASE,
+        source=request.result,
+        phase="finished",
+        candidate=candidate,
+        outcome="passed",
+        proof="fresh-local-proof",
+    )
+    started = AttemptStarted(
+        attempt="attempt",
+        generation=2,
+        plan_generation=1,
+        source=HEAD,
+        binding="binding",
+        allowance_millis=3600,
+    )
+    qualified = replace(
+        live,
+        source_write=SourceWriteGrant(
+            "refresh", HEAD, request.result, source, BASE, "qualified-route"
+        ),
+        attempt=AttemptRecord(
+            started=started,
+            generation=2,
+            binding="binding",
+            allowance_millis=3600,
+            executions={"exec": (execution,)},
+        ),
+        verification=VerificationBasis(
+            22, "attempt", 2, candidate, live.policy_digest, "story-tagged", True
+        ),
+        local=LocalCandidateProof(
+            22, "attempt", 2, candidate, live.policy_digest, "passed"
+        ),
+        proof_refs=("qualified-route", "fresh-local-proof"),
+    )
+    accepted = admit_governed_operation(qualified, "session", request, lambda _: None)
+    assert accepted.status == ("blocked" if role == "unknown" else "admitted")
+    if role != "unknown":
+        stale = admit_governed_operation(
+            replace(qualified, verification_epoch=1), "session", request, lambda _: None
+        )
+        assert stale.status == "unavailable"
+        assert stale.reason == "managed-candidate-proof-unavailable"
