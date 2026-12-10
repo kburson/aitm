@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 1121
 title: "[Core] Preserve required review findings across evidence recovery"
 kind: "story"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1122"
 issue: "https://github.com/kburson/aitm/issues/1121"
 parent: 487
 children: []
 blocking: []
 blocked-by: [1100]
 created: "2026-12-09T23:42:57Z"
-updated: "2026-12-10T00:23:31Z"
+updated: "2026-12-10T00:25:32Z"
 last-branch: "planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P1"
