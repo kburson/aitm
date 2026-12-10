@@ -1,7 +1,9 @@
 """One-time release benchmark, collected only when explicitly selected."""
 
 from concurrent.futures import ThreadPoolExecutor
-from json import loads
+from hashlib import sha256
+from json import dumps, loads
+from time import monotonic
 
 from aitm_core.models.operations import story_event_path
 from aitm_core.store.git_backend import _record_path
@@ -67,14 +69,26 @@ def _run_scale_trial(root, fixture, *, rounds):
     for path, identity in zip(records, operations, strict=True):
         command = loads(data[path])["command"]
         assert command["operation_id"] == identity and command["local"] == "completed"
-    return tuple(operations), {story: data[_path(story)] for story in participants}
+    return tip, tuple(operations), {story: data[_path(story)] for story in participants}
 
 
 def test_c50_release_benchmark(tmp_path, monkeypatch):
     _isolated_git(monkeypatch)
+    start = monotonic()
     with SharedStoreFixture.create(
         tmp_path, tmp_path / "schedule-failure.json"
     ) as fixture:
-        operations, bodies = _run_scale_trial(tmp_path / "writers", fixture, rounds=50)
+        tip, operations, bodies = _run_scale_trial(
+            tmp_path / "writers", fixture, rounds=50
+        )
     assert len(operations) == len(set(operations)) == 400
     assert bodies == {story: _body(story, 50) for story in range(16, 24)}
+    receipt = {
+        "elapsed_seconds": monotonic() - start,
+        "shared_tip": tip,
+        "published_operation_ids": operations,
+        "retained_body_sha256": {
+            story: sha256(body).hexdigest() for story, body in bodies.items()
+        },
+    }
+    (tmp_path / "c50-release-result.json").write_text(dumps(receipt, indent=2) + "\n")
