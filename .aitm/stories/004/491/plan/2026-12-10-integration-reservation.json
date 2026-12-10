@@ -1,0 +1,11 @@
+{
+  "baseRefName": "trunk",
+  "baseRefOid": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+  "headRefName": "codex/491-integration",
+  "headRefOid": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+  "isDraft": true,
+  "number": 1140,
+  "state": "OPEN",
+  "url": "https://github.com/kburson/aitm/pull/1140",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042"
+}

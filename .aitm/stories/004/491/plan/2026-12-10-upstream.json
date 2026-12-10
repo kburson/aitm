@@ -1,0 +1,221 @@
+{
+  "trunk": "e7fd060643959d3f86a1784ee579731e20e9ddfd",
+  "epic_prerequisites": {
+    "8": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 534,
+          "merge_commit": "8912327b311b66fa2f557fa0e04c34ecf1d5afe1",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "23": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 559,
+          "merge_commit": "4b9d66a2f97f1350800847b8c35879949f61c064",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "56": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1079,
+          "merge_commit": "0364beee4cc1cc1bc8eeb6fd90ac7fb71e0fdb99",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "58": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 623,
+          "merge_commit": "1365e64a1553bd50934a22a7f135c0df4c74f5f8",
+          "ancestral_to_trunk": true
+        },
+        {
+          "number": 616,
+          "merge_commit": "a506d168498595d62bb7cc8ca36ad869e87065cd",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "62": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1126,
+          "merge_commit": "b4b81fe9cd09704191b42cbebce41e5a98fa1a19",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "66": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1120,
+          "merge_commit": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "81": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1062,
+          "merge_commit": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "505": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 604,
+          "merge_commit": "303727b4a87a32325d68784abf6fe916de6178ae",
+          "ancestral_to_trunk": true
+        },
+        {
+          "number": 600,
+          "merge_commit": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7",
+          "ancestral_to_trunk": true
+        }
+      ]
+    }
+  },
+  "additional_external_child_prerequisites": {
+    "5": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 531,
+          "merge_commit": "7a378bb8b816020186bf30c5669f2170fcebc4cc",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "43": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 602,
+          "merge_commit": "42aa553d368bc183320c3a0139333179fec44c9c",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "44": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 603,
+          "merge_commit": "38fb280f1ad7000a9c8baa38be836580bb93421f",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "59": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1124,
+          "merge_commit": "0a5762c6dfaf9d5ffbbd9a28818dc1f0885ec111",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "60": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1125,
+          "merge_commit": "6a7654526727f3ca8ef54853da30051993ba8628",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "61": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1127,
+          "merge_commit": "5098eac1b17ed30946c9adf4c806cba2dd93e1f6",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "64": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 622,
+          "merge_commit": "c81f990c421d5df690c40304f9792f22134ea133",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "65": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1111,
+          "merge_commit": "5d8ad39afb03f08be6641e855a938942954bbca8",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "67": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1117,
+          "merge_commit": "03be64d80a258f396b798618508cdfb6da4d4902",
+          "ancestral_to_trunk": true
+        }
+      ]
+    },
+    "82": {
+      "issue_state": "CLOSED",
+      "project_status": "Done",
+      "pull_requests": [
+        {
+          "number": 1061,
+          "merge_commit": "6b8afe406f0241b325149849b8de8408ee735e2f",
+          "ancestral_to_trunk": true
+        }
+      ]
+    }
+  },
+  "native_ordinary_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": [],
+    "observations_commit": "cb19e25c05e762bc9857f1de0450e87e231d6f2f"
+  }
+}
