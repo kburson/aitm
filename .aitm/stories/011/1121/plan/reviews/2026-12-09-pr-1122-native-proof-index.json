@@ -1,0 +1,20 @@
+{
+  "pins": {
+    "base": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d",
+    "head": "964a2b484a9d707794600e5030f1b9f3bd5a4e92",
+    "tree": "0b112276285361c4574ea852ea481df8212bbc6d",
+    "canonical_jit_publication": "bb583c3fec1a39970c28447f9ea50fbb45f3fa41",
+    "tracked_plan_blob": "0d479cdfd8e990e548cc2936490feb7306b7e952"
+  },
+  "results": {
+    "focused": 0,
+    "rerun": 0,
+    "stopped": 0,
+    "strict": 0,
+    "collection": 0
+  },
+  "legacy": "Authenticated historical native recovery intake and activation at 00ba773e939fb992c421680e06ab174049c7471b.",
+  "mounted_unit": "138 passed in 2.90s",
+  "rerun": "======================== 1 passed in 433.60s (0:07:13) =========================",
+  "stopped": "======================== 1 passed in 809.68s (0:13:29) ========================="
+}
