@@ -48,7 +48,7 @@ def create_draft(installation, title):
     return EntityRef(identity=created.identity, document=created.document)
 
 
-def with_attempt(raw, story, *, source=None):
+def with_attempt(raw, story, *, source=None, generation=1):
     context = EventContext("fixture-attempt", OWNER, STAMP, "a" * 64)
     opened = (
         context.encode(
@@ -57,8 +57,8 @@ def with_attempt(raw, story, *, source=None):
             fold(raw.splitlines(keepends=True), core_reducers()),
             AttemptStarted(
                 attempt="fixture-attempt",
-                generation=1,
-                plan_generation=1,
+                generation=generation,
+                plan_generation=generation,
                 source=source or SourceSnapshot(commit="b" * 40, tree="c" * 40),
                 binding="fixture-binding",
                 allowance_millis=3000,
@@ -82,7 +82,7 @@ def with_attempt(raw, story, *, source=None):
         after_open,
         ClockChanged(
             attempt="fixture-attempt",
-            generation=1,
+            generation=generation,
             cause_event_id=started.id,
             **{"from": None, "to": "active"},
             observed_at=datetime.fromisoformat(STAMP),
