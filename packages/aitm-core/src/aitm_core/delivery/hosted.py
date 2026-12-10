@@ -37,8 +37,9 @@ from aitm_core.models.attempts import (
 )
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.models.events import DIGEST
-from aitm_core.models.operations import ReadExpectation
+from aitm_core.models.operations import ReadExpectation, story_event_path
 from aitm_core.reviews.activation import ReviewAuthority, ReviewUnavailable, _load
+from aitm_core.reviews.source import capsule_path
 from aitm_core.store.objects import GitCommandError
 
 
@@ -95,10 +96,24 @@ def _reservation_reads(view, intent, reservation, *, current):
     return (read, ReadExpectation(path=successor, digest=None)) if current else (read,)
 
 
-def _review_current(view, intent):
+def _review_current(view, intent, *, before_send=True):
     review = intent.review
     if _effective(view, review.review_id) != review:
         return False
+    facts = view.evidence.facts
+    if before_send:
+        activation = next(
+            row.envelope.sequence
+            for row in facts.get("core.review.activated", ())
+            if row.envelope.id == review.activation_event
+        )
+        if any(
+            row.payload.attempt == review.attempt
+            and row.payload.verdict == "changes"
+            and row.envelope.sequence > activation
+            for row in facts.get("core.review.recorded", ())
+        ):
+            return False
     if intent.application is None:
         return True
     active = view.evidence.effective_reviews.get(review.review_id)
@@ -187,6 +202,14 @@ def publish_hosted_claim(
                 *_reservation_reads(current, intent, reservation, current=True),
                 *related_reads,
                 ReadExpectation(path=intent.manifest_path, digest=claim.digest),
+                ReadExpectation(
+                    path=story_event_path(current.story),
+                    digest=sha256(current.raw).hexdigest(),
+                ),
+                ReadExpectation(
+                    path=capsule_path(current.story, intent.review.review_id),
+                    digest=intent.review.capsule_digest,
+                ),
             )
             return HostedClaimResult("admitted", claim, preconditions=pins)
     except (ReviewUnavailable, OSError, GitCommandError) as error:
@@ -320,7 +343,7 @@ def reconcile_hosted_claim(
                     "historical", "The exact hosted result is historical.", proof
                 )
             try:
-                current = _review_current(view, intent)
+                current = _review_current(view, intent, before_send=False)
             except ReviewUnavailable:
                 return ManagedDeliveryResult(
                     "historical",

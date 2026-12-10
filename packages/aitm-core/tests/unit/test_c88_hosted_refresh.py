@@ -336,3 +336,30 @@ def test_hosted_closeout_uses_exact_admitted_manifest():
     assert hosted_closeout_claim(view, forged, before_sequence=11) is None
     repo.read_blobs.return_value = {intent.manifest_path: None}
     assert hosted_closeout_claim(view, proof, before_sequence=11) is None
+
+
+def test_hosted_claim_cannot_use_xpr_superseded_by_new_changes(monkeypatch):
+    from types import SimpleNamespace
+
+    from aitm_core.delivery import hosted
+
+    material = delivery_material()
+    intent = intent_for(material, True)
+    previous, _ = scopes()
+    activation = SimpleNamespace(
+        envelope=SimpleNamespace(id=intent.review.activation_event, sequence=5)
+    )
+    revised = SimpleNamespace(
+        envelope=SimpleNamespace(sequence=7),
+        payload=SimpleNamespace(attempt=intent.review.attempt, verdict="changes"),
+    )
+    effective = {intent.review.review_id: previous.activation}
+    facts = {"core.review.activated": (activation,)}
+    view = SimpleNamespace(
+        evidence=SimpleNamespace(effective_reviews=effective, facts=facts)
+    )
+    monkeypatch.setattr(hosted, "_effective", lambda *_: intent.review)
+    assert hosted._review_current(view, intent)
+    facts["core.review.recorded"] = (revised,)
+    assert not hosted._review_current(view, intent)
+    assert hosted._review_current(view, intent, before_send=False)
