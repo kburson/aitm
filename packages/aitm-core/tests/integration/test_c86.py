@@ -298,7 +298,7 @@ def provisioned_resource(histories, custody):
     return record, files
 
 
-def candidate_scope(histories):
+def component_files(histories):
     _, component = next(iter(ENTRIES.items()))
     files, _, _ = epic_fixture(
         POLICY,
@@ -310,6 +310,11 @@ def candidate_scope(histories):
         path = story_event_path(story)
         files[path] = component_history(files[path], proof)
         files[delivery_proof_path(story, proof.digest)] = proof.content
+    return files
+
+
+def candidate_scope(histories):
+    files = component_files(histories)
     number = histories.resource.key.story
     path = story_event_path(number)
     initial = loads(files[path])
@@ -494,3 +499,119 @@ def test_dev_exit_uses_the_exact_accepted_component_proofs(histories):
             b, binding=binding.model_copy(update={"identity": "other"})
         )
     ).code == ("candidate-attempt-or-expansion-stale")
+
+
+def test_composed_review_activation_and_c41_admission(histories, tmp_path, monkeypatch):
+    from aitm_core.delivery.intent import DeliveryIntent
+    from aitm_core.delivery.mutate import execute_delivery
+    from aitm_core.delivery.record import _effective
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.reviews.activation import ReviewAuthority, _load
+    from aitm_core.rules.trips import current_attempt
+    from aitm_core.store.workspace import Workspace
+    from tests.unit.test_c38 import build_source_boundary
+
+    custody = Custody(
+        kind="session", principal="writer", generation=1, attempt="fixture-attempt"
+    )
+    resource, resource_files = provisioned_resource(histories, custody)
+    source = histories.candidate
+    base = histories.base
+    upstream = observation(UPSTREAM, commit=base.commit)
+
+    def observe(call, incarnation=histories.resource.target_incarnation):
+        return composed_source.ComposedSourceObservation(
+            call.snapshot, resource, upstream, incarnation
+        )
+
+    boundary = build_source_boundary(
+        tmp_path,
+        monkeypatch,
+        composed=SimpleNamespace(
+            story=histories.resource.key.story,
+            repo=histories.repo,
+            files=component_files(histories) | resource_files,
+            source=source,
+            baseline=base.model_copy(update={"commit": histories.bootstrap.commit}),
+            target=UPSTREAM,
+            branch=WORK.ref,
+            upstream_head=base.commit,
+            observe=observe,
+        ),
+    )
+    assert boundary.enter_review().local == LocalOutcome.COMPLETED
+    guard_rows = boundary.repo.state().domains["evidence"].facts["core.guard.evaluated"]
+    assert any(row.payload.composed_source is not None for row in guard_rows)
+
+    # An unchanged hosted test alone does not authorize the stale incarnation.
+    stale = replace(
+        boundary.ports,
+        composed_source_observation=lambda call: observe(call, "other-incarnation"),
+    )
+    refused = boundary.review(selected=stale)
+    assert refused.local == LocalOutcome.UNAVAILABLE
+    assert any(
+        "composed-source-resource-mismatch" in reason for reason in refused.evidence
+    )
+    state = boundary.repo.state()
+    assert not state.domains["evidence"].effective_reviews
+    assert current_attempt(state).clock_mode == "active"
+
+    provider = boundary.ports.candidate_verification
+    assert provider is not None
+    tagged = replace(
+        boundary.ports,
+        candidate_verification=replace(
+            provider,
+            basis=lambda call: replace(
+                provider.basis(call), source_proof="story-tagged"
+            ),
+        ),
+    )
+    assert boundary.review(selected=tagged).local == LocalOutcome.UNAVAILABLE
+    assert not boundary.repo.state().domains["evidence"].effective_reviews
+
+    # A real review capsule is retained and activated against the current typed proof.
+    assert boundary.review().local == LocalOutcome.COMPLETED
+    state = boundary.repo.state()
+    assert current_attempt(state).clock_mode == "review-stopped"
+    (active,) = state.domains["evidence"].effective_reviews.values()
+    assert active.candidate_admission.hosted_tested == source
+    activated_reads = boundary.repo.checked[-1][1]
+    assert {
+        delivery_proof_path(p.review.story, p.digest) for p in histories.receipts
+    } <= {read.path for read in activated_reads}
+
+    binding = boundary.binding
+    authority = ReviewAuthority(
+        Workspace(boundary.anchor),
+        boundary.story,
+        binding.identity,
+        binding.generation,
+        binding.session,
+        boundary.ports,
+    )
+    review = _effective(_load(authority), active.review_id)
+    intent = DeliveryIntent(
+        review=review,
+        target=UPSTREAM,
+        previous_target=base.commit,
+        merge_base=base.commit,
+        method="fast-forward",
+        result=source,
+    )
+    before = boundary.repo.tip()
+    result = execute_delivery(authority, intent)
+
+    assert result.status == "pending"
+    assert result.reason == "Explicit target mutation authority is unavailable."
+    assert boundary.repo.tip() == before
+    assert (
+        source != base
+        and histories.repo.resolve_commit_ref(UPSTREAM.ref) == base.commit
+    )
+    assert (
+        not boundary.repo.state()
+        .domains["evidence"]
+        .facts.get("core.delivery.admitted")
+    )
