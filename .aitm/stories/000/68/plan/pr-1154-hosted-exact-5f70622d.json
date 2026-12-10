@@ -1,0 +1,139 @@
+{
+  "observed": "2026-12-10T23:51:50Z",
+  "source": {
+    "commit": "5ea6410e35be50d07e015cbfaa5c0f4a00307180",
+    "parents": [
+      "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+      "5f70622d7e60419c0aa88d0fcc47a54d0187f619"
+    ],
+    "tree": "5d8eed837a98ddbc79b8f8d8d80d1fa858cb8dd4"
+  },
+  "core": {
+    "attempt": 1,
+    "conclusion": "success",
+    "headSha": "5f70622d7e60419c0aa88d0fcc47a54d0187f619",
+    "jobs": [
+      {
+        "completedAt": "2026-12-10T23:36:02Z",
+        "conclusion": "success",
+        "name": "Core test plan",
+        "startedAt": "2026-12-10T23:35:38Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606607923"
+      },
+      {
+        "completedAt": "2026-12-10T23:36:41Z",
+        "conclusion": "success",
+        "name": "Core Linux containment",
+        "startedAt": "2026-12-10T23:36:05Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606861170"
+      },
+      {
+        "completedAt": "2026-12-10T23:44:44Z",
+        "conclusion": "success",
+        "name": "Core tests (git-2)",
+        "startedAt": "2026-12-10T23:36:05Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606861173"
+      },
+      {
+        "completedAt": "2026-12-10T23:51:02Z",
+        "conclusion": "success",
+        "name": "Core tests (git-1)",
+        "startedAt": "2026-12-10T23:36:04Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606861196"
+      },
+      {
+        "completedAt": "2026-12-10T23:36:55Z",
+        "conclusion": "success",
+        "name": "Core tests (unit)",
+        "startedAt": "2026-12-10T23:36:04Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606861200"
+      },
+      {
+        "completedAt": "2026-12-10T23:43:06Z",
+        "conclusion": "success",
+        "name": "Core tests (git-4)",
+        "startedAt": "2026-12-10T23:36:04Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606861202"
+      },
+      {
+        "completedAt": "2026-12-10T23:43:46Z",
+        "conclusion": "success",
+        "name": "Core tests (git-3)",
+        "startedAt": "2026-12-10T23:36:05Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149606861305"
+      },
+      {
+        "completedAt": "2026-12-10T23:51:19Z",
+        "conclusion": "success",
+        "name": "Core Python",
+        "startedAt": "2026-12-10T23:51:04Z",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786502/job/149614984741"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/kburson/aitm/actions/runs/48673786502"
+  },
+  "generic": {
+    "attempt": 1,
+    "conclusion": "success",
+    "headSha": "5f70622d7e60419c0aa88d0fcc47a54d0187f619",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "python-base",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786526/job/149606551112"
+      },
+      {
+        "conclusion": "success",
+        "name": "file-checks",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786526/job/149606551581"
+      },
+      {
+        "conclusion": "success",
+        "name": "quality",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786526/job/149606551668"
+      },
+      {
+        "conclusion": "success",
+        "name": "python",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786526/job/149606551673"
+      },
+      {
+        "conclusion": "success",
+        "name": "collect-evidence",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786526/job/149608392650"
+      },
+      {
+        "conclusion": "success",
+        "name": "aitm-ci",
+        "status": "completed",
+        "url": "https://github.com/kburson/aitm/actions/runs/48673786526/job/149608507192"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/kburson/aitm/actions/runs/48673786526"
+  },
+  "local_integration": {
+    "passed": 11,
+    "duration_seconds": 218.96
+  },
+  "local_reference": "pr-1154-local-exact-5f70622d.json",
+  "trusted_verifier_before_review": {
+    "reason": "gate controls changed or disposition is stale; provide the exact reviewed tree",
+    "status": "hold",
+    "verified_at": "2026-12-10T23:40:30.744110+00:00"
+  }
+}
