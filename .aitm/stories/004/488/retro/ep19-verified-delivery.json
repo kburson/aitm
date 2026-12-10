@@ -1,0 +1,111 @@
+{
+  "pr": {
+    "baseRefName": "trunk",
+    "id": "PR_kwDOVnNyI88AAAABVnmWEg",
+    "mergeCommit": {
+      "oid": "a3ac6c8a9e201c5f19146722065cc395f891429f"
+    },
+    "mergedAt": "2026-12-10T04:47:42Z",
+    "number": 1123,
+    "state": "MERGED",
+    "url": "https://github.com/kburson/aitm/pull/1123"
+  },
+  "landing": {
+    "sha": "a3ac6c8a9e201c5f19146722065cc395f891429f",
+    "tree": "104c96fed8f25682d58940fd875434076668c8f4",
+    "parents": [
+      "7cb7245ede1121a5812dc7869338ad5e8f3274a8",
+      "b4b81fe9cd09704191b42cbebce41e5a98fa1a19"
+    ]
+  },
+  "native_completion": {
+    "closedAt": "2026-12-10T04:51:40Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 1123
+        }
+      ]
+    },
+    "id": "I_kwDOVnNyI88AAAABi8kcMQ",
+    "number": 488,
+    "projectItems": {
+      "nodes": [
+        {
+          "actual": {
+            "number": 3.047864
+          },
+          "coverage": {
+            "text": "Partial"
+          },
+          "id": "PVTI_lAHOABCEY84Bq1hZzhMSxZs",
+          "project": {
+            "number": 24
+          },
+          "pulls": {
+            "pullRequests": {
+              "nodes": [
+                {
+                  "number": 1123
+                }
+              ]
+            }
+          },
+          "status": {
+            "name": "Done"
+          }
+        }
+      ]
+    },
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
+  },
+  "postmerge_ci": {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 48474642170,
+    "event": "push",
+    "headBranch": "trunk",
+    "headSha": "a3ac6c8a9e201c5f19146722065cc395f891429f",
+    "jobs": [
+      {
+        "name": "python",
+        "databaseId": 148907101400,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "quality",
+        "databaseId": 148907101799,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "file-checks",
+        "databaseId": 148907101854,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "python-base",
+        "databaseId": 148907103902,
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "collect-evidence",
+        "databaseId": 148908346456,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "aitm-ci",
+        "databaseId": 148908439383,
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/kburson/aitm/actions/runs/48474642170"
+  }
+}

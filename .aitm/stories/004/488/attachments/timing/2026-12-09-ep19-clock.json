@@ -1,6 +1,6 @@
 {
   "epic": 488,
-  "captured_at": "2026-12-10T02:55:03.732208+00:00",
+  "captured_at": "2026-12-10T04:51:19.110037+00:00",
   "definition": "Sum unique completed Codex task durations, Grok turn start-to-end intervals and dedicated coordinator work windows per story. Both include agent waits for tool responses; the waits are already inside each interval. Excludes between-turn time, standalone hosted CI elapsed time, and unallocated coordinator time. Parallel agents contribute their own active time.",
   "coverage": "Partial during delivery. A running turn is added after completion when the source logs its elapsed duration. Tool-wait breakout unions paired tool-call intervals and available Grok tool durations; unpaired waits remain in the active-turn remainder to avoid losing or double-counting time.",
   "children": {
@@ -148,7 +148,7 @@
       ]
     },
     "60": {
-      "active_wall_ms": 1465178,
+      "active_wall_ms": 2546471,
       "intervals": [
         {
           "agent": "Codex implementer",
@@ -237,6 +237,52 @@
           "active_wall_ms_including_tool_waits": 117929,
           "attributed_tool_response_wait_ms": 584,
           "remaining_active_turn_ms": 117345
+        },
+        {
+          "agent": "Grok independent review",
+          "review_receipt": "revised-jit-review.json",
+          "session": "01a25e1e-1b92-7d93-8666-e863dd43b182",
+          "turn": 0,
+          "started_at": "2026-12-10T04:02:41.610000+00:00",
+          "completed_at": "2026-12-10T04:04:04.263000+00:00",
+          "outcome": "completed",
+          "active_wall_ms_including_tool_waits": 82653,
+          "attributed_tool_response_wait_ms": 306,
+          "remaining_active_turn_ms": 82347
+        },
+        {
+          "agent": "Grok independent review",
+          "review_receipt": "revised-jit-round-2-review.json",
+          "session": "01a25e20-c748-76b2-8951-5bcf6030d6d8",
+          "turn": 0,
+          "started_at": "2026-12-10T04:05:36.601000+00:00",
+          "completed_at": "2026-12-10T04:07:33.980000+00:00",
+          "outcome": "completed",
+          "active_wall_ms_including_tool_waits": 117379,
+          "attributed_tool_response_wait_ms": 2520,
+          "remaining_active_turn_ms": 114859
+        },
+        {
+          "agent": "Grok independent review",
+          "review_receipt": "sar-1125-1-review.json",
+          "session": "01a25e2a-4587-7f20-991e-24e8abcb7dcb",
+          "turn": 0,
+          "started_at": "2026-12-10T04:15:58.762000+00:00",
+          "completed_at": "2026-12-10T04:18:35.563000+00:00",
+          "outcome": "completed",
+          "active_wall_ms_including_tool_waits": 156801,
+          "attributed_tool_response_wait_ms": 654,
+          "remaining_active_turn_ms": 156147
+        },
+        {
+          "agent": "Codex coordinator",
+          "activity": "Dedicated follow-up delivery work",
+          "started_at": "2026-12-10T03:57:13.362000+00:00",
+          "completed_at": "2026-12-10T04:19:43+00:00",
+          "excluded_passive_wait_ms": 625178,
+          "active_wall_ms_including_tool_waits": 724460,
+          "attributed_tool_response_wait_ms": 85731,
+          "remaining_active_turn_ms": 638729
         }
       ],
       "measured_token_usage": [
@@ -249,9 +295,9 @@
         },
         {
           "agent": "Grok independent review",
-          "cached_input": 1820032,
-          "new_input": 278343,
-          "output": 37056,
+          "cached_input": 3088128,
+          "new_input": 477035,
+          "output": 67301,
           "billed_cost": null
         }
       ]
@@ -368,7 +414,7 @@
       ]
     },
     "62": {
-      "active_wall_ms": 2372431,
+      "active_wall_ms": 3428743,
       "intervals": [
         {
           "agent": "Codex implementer",
@@ -389,6 +435,18 @@
           "active_wall_ms_including_tool_waits": 1248042,
           "attributed_tool_response_wait_ms": 740761,
           "remaining_active_turn_ms": 507281
+        },
+        {
+          "agent": "Grok independent review",
+          "review_receipt": "aggregate-source-review.json",
+          "session": "01a25e43-7285-7742-9124-868c6cc6375d",
+          "turn": 0,
+          "started_at": "2026-12-10T04:43:28.737000+00:00",
+          "completed_at": "2026-12-10T04:46:40.760000+00:00",
+          "outcome": "completed",
+          "active_wall_ms_including_tool_waits": 192023,
+          "attributed_tool_response_wait_ms": 1126,
+          "remaining_active_turn_ms": 190897
         },
         {
           "agent": "Grok independent review",
@@ -463,6 +521,18 @@
           "remaining_active_turn_ms": 242505
         },
         {
+          "agent": "Grok independent review",
+          "review_receipt": "sar-1126-2-review.json",
+          "session": "01a25e36-87fe-70a3-8ca7-25243ab175c8",
+          "turn": 0,
+          "started_at": "2026-12-10T04:29:22.168000+00:00",
+          "completed_at": "2026-12-10T04:32:31.783000+00:00",
+          "outcome": "completed",
+          "active_wall_ms_including_tool_waits": 189615,
+          "attributed_tool_response_wait_ms": 1051,
+          "remaining_active_turn_ms": 188564
+        },
+        {
           "agent": "Codex coordinator",
           "activity": "Initial C66 RED checks and worktree preparation",
           "started_at": "2026-12-10T02:03:01+00:00",
@@ -470,6 +540,16 @@
           "active_wall_ms_including_tool_waits": 35000,
           "attributed_tool_response_wait_ms": 1448,
           "remaining_active_turn_ms": 33552
+        },
+        {
+          "agent": "Codex coordinator",
+          "activity": "Dedicated follow-up delivery work",
+          "started_at": "2026-12-10T04:19:54+00:00",
+          "completed_at": "2026-12-10T04:51:19+00:00",
+          "excluded_passive_wait_ms": 1210326,
+          "active_wall_ms_including_tool_waits": 674674,
+          "attributed_tool_response_wait_ms": 101572,
+          "remaining_active_turn_ms": 573102
         }
       ],
       "measured_token_usage": [
@@ -482,9 +562,9 @@
         },
         {
           "agent": "Grok independent review",
-          "cached_input": 3167616,
-          "new_input": 542097,
-          "output": 48168,
+          "cached_input": 6233984,
+          "new_input": 803277,
+          "output": 75823,
           "billed_cost": null
         }
       ]

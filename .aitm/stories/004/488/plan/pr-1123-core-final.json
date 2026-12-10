@@ -1,0 +1,53 @@
+{
+  "attempt": 1,
+  "conclusion": "",
+  "databaseId": 48472820602,
+  "event": "pull_request",
+  "headSha": "b4b81fe9cd09704191b42cbebce41e5a98fa1a19",
+  "jobs": [
+    {
+      "name": "Core test plan",
+      "databaseId": 148901014517,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core Linux containment",
+      "databaseId": 148901209766,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-1)",
+      "databaseId": 148901209839,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-3)",
+      "databaseId": 148901209845,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (unit)",
+      "databaseId": 148901209889,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-4)",
+      "databaseId": 148901209924,
+      "status": "in_progress",
+      "conclusion": ""
+    },
+    {
+      "name": "Core tests (git-2)",
+      "databaseId": 148901209928,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "status": "in_progress",
+  "url": "https://github.com/kburson/aitm/actions/runs/48472820602"
+}

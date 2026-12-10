@@ -1,0 +1,27 @@
+{
+  "source": {
+    "commit": "a61ed7106e51f4fa9011c84955bf55ee3d016f72",
+    "parents": [
+      "7cb7245ede1121a5812dc7869338ad5e8f3274a8",
+      "b4b81fe9cd09704191b42cbebce41e5a98fa1a19"
+    ],
+    "tree": "104c96fed8f25682d58940fd875434076668c8f4"
+  },
+  "qualification_nodes": [
+    "packages/aitm-core/tests/integration/test_delivery_races.py::test_local_delivery_admission",
+    "packages/aitm-core/tests/integration/test_execution_races.py::test_trip_before_sync_and_pass",
+    "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[local-build]",
+    "packages/aitm-core/tests/integration/test_shared_store.py::test_conflicting_inputs",
+    "packages/aitm-core/tests/integration/test_execution_races.py::test_expansion_completion_fence",
+    "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[shared-build]",
+    "packages/aitm-core/tests/integration/test_shared_store.py::test_disjoint_sync_replays_after_stale_lease",
+    "packages/aitm-core/tests/integration/test_delivery_races.py::test_delivery_checkout_race",
+    "packages/aitm-core/tests/integration/test_execution_races.py::test_reservation_and_review_rebuild",
+    "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_provisional_attempt_with_real_preflight",
+    "packages/aitm-core/tests/integration/test_shared_store.py::test_publication_recovery",
+    "packages/aitm-core/tests/integration/test_delivery_races.py::test_delivery_crash_reconcile",
+    "packages/aitm-core/tests/integration/test_execution_races.py::test_shared_stop_no_test_launch",
+    "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_expand_with_real_preflight[compete-lost-ack]",
+    "packages/aitm-core/tests/integration/test_preflight_consumers.py::test_reconcile_with_real_preflight"
+  ]
+}
