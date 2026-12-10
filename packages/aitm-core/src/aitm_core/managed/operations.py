@@ -204,7 +204,7 @@ class GovernedPrBasis:
     composed: ComposedSourceReceipt | None = None
     full_ci: bool = False
     hosted_pr: int | None = None
-    retained_equivalence: EquivalenceResult | None = None
+    retained_refresh: "RefreshPublication | None" = None
     reviewed: ReviewedScope | None = None
     candidate: ReviewCandidate | None = None
     review_authority: "ReviewAuthority | None" = None
@@ -227,7 +227,9 @@ class GovernedPrBasis:
 
 
 type ReadPrBasis = Callable[[str, "Snapshot | None"], GovernedPrBasis | None]
-type RecordRefresh = Callable[[GovernedPrBasis, EquivalenceResult], str | None]
+type RecordRefresh = Callable[
+    [GovernedPrBasis, EquivalenceResult], "RefreshPublication | None"
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -533,10 +535,21 @@ def _exact_delivery_intent(
     if reviewed.status == "target-tip-equivalent":
         return (
             application is not None
-            and application.equivalence == reviewed == live.retained_equivalence
+            and live.retained_refresh is not None
+            and application.equivalence == reviewed == live.retained_refresh.result
+            and live.retained_refresh.read.digest is not None
+            and live.retained_refresh.read in live.read_pins
             and application.ci.proof_ref in live.proof_refs
         )
     return application is None
+
+
+@dataclass(frozen=True, slots=True)
+class RefreshPublication:
+    """Exact shared publication of a comparison for the current PR."""
+
+    result: EquivalenceResult
+    read: ReadExpectation
 
 
 @dataclass(frozen=True, slots=True)
@@ -597,12 +610,12 @@ class GovernedPrService:
         if result.status == "unchanged":
             return RefreshDecision("unchanged", result.reason, result)
         proof = self.retain_refresh(view, result)
-        if not proof:
+        if proof is None or proof.result != result or proof.read.digest is None:
             return RefreshDecision(
                 "unavailable", "managed-refresh-publication-unavailable"
             )
         status = "rework" if result.requires_fresh_xpr else "retained"
-        return RefreshDecision(status, result.reason, result, proof)
+        return RefreshDecision(status, result.reason, result, proof.read.path)
 
     def _admit(
         self,
