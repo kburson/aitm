@@ -123,3 +123,53 @@ The cost table uses the latest dated direct `*-agent-cost.md` snapshot for each 
 Publish the existing `aitm-effort story-report-build` output with the story’s effort evidence. Epic closeout uses committed `attachments/effort/reports/<report-id>.json` artifacts directly. No new rate card or token receipt format is required for closeout. The Usage producer applies the pinned API rate basis at the request or turn boundary where that provider’s pricing rules can be verified.
 
 The rollup groups estimated subtotals by provider and model, shows the priced and recorded turn counts, and links the report that pins the rate evidence. It selects the latest revision of a repeated turn and excludes conflicting attribution or counts. Missing prices, unresolved turns, and gaps in captured usage remain visible. These estimates are useful for calibration. Billed cost stays Unknown until independent billing can be attributed to the same scope.
+
+## Delivery-time windows
+
+Use a bounded `delivery-window` observation for a leaf when the beginning
+and end of an interval and the workflow's user-block capture are verified
+throughout that interval. Record the delivery agent and attempt. A complete
+observation certifies the bounds and user-pause capture of that interval.
+It can cover a subset of the delivery. Use a separate `workflow-start`
+with phase `all-phase`, or `clock-start`, for evidenced first pickup.
+A merged PR, last model event, or release of an agent does not record Done.
+Use the completed transition in the story's lifecycle journal.
+
+Use `orchestration-window` for verified direct work on an epic. These
+intervals cover its own planning, orchestration and verification, including
+associated tools. Keep child delivery activity on the child. A coordinator
+waiting for children's delivery does not generate a second contribution.
+
+Record entry and exit for Backlog and Ready for Planning in the lifecycle
+journal. Retain them even when they occur before the first assignment. Pair
+actual user blocking and unblocking with the same request identity. A
+bounded `blocked-wait` with reason `ci` or `tool` identifies concurrent
+same-story work that continues during a user pause. Attribute bounded
+review activity to that reviewer with role `reviewer` or
+`independent-reviewer`. Retain the full evidence and mark unobserved
+periods as gaps. Model activity samples do not establish complete
+user-pause capture.
+
+Use basis `verified-delivery-window` or `verified-orchestration-window`
+for the matching observation. Retain the source digest and an accountable
+delivery or orchestration role. To qualify the epic's complete direct
+contribution, record a separate `orchestration-coverage` interval with
+basis `verified-orchestration-coverage`. This certifies that the
+orchestration windows account for all direct epic work over that interval.
+The sum of the direct windows can be zero.
+
+A complete window also has a `capture` object. Record `first_cursor` at
+the start checkpoint and `last_cursor` at the terminal checkpoint from
+the enrolled producer. Capture cursors are consecutive across `records`.
+Each record has a stable `id`, `cursor`, `kind`, and millisecond
+`at_utc` timestamp. Use `start` and `end` at the window boundaries,
+`handoff` or `checkpoint` for continuity, and `user-block` and
+`user-unblock` with the same `request` identifier for an actual pause.
+The projector derives the pause from those events. Retries may repeat
+an identical record. A missing event, missing terminal cursor, conflicting
+replay, or unmatched user block rejects complete capture.
+
+Capture the terminal cursor independently from the retained event export.
+Using the last locally retained row as the terminal cursor cannot detect a
+lost final event. Qualify the producer's emitter and durable acknowledgment
+path before relying on its complete window claims.

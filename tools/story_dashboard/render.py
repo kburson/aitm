@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .delivery import VERSION as DELIVERY_VERSION
 from .evidence import COVERAGES, STATES, UTC_STAMP
 from .filesystem import DashboardFilesystem
 from .snapshot import (
@@ -211,7 +212,7 @@ def _validate_story(value: object) -> None:
         value,
         "story",
         "id title state parent descendants last_progress estimate timing cost",
-        "clock",
+        "clock delivery",
     )
     if not _story_id(row["id"]):
         raise ValueError("snapshot story must have a canonical numeric ID")
@@ -243,7 +244,7 @@ def _validate_story(value: object) -> None:
             raise ValueError("snapshot story has an invalid estimate")
         if not _optional_text(estimate.get("hours")) or estimate.get(
             "measure_basis"
-        ) not in (None, "clock", "effort"):
+        ) not in (None, "clock", "effort", "delivery"):
             raise ValueError("snapshot story has invalid estimate measure")
         if estimate["roles"] is not None:
             _text_array(estimate["roles"], "estimate roles")
@@ -275,6 +276,50 @@ def _validate_story(value: object) -> None:
         raise ValueError("snapshot calibration eligibility must be boolean")
     _text_array(calibration["reasons"], "calibration reasons")
     _validate_evidence(calibration["estimate_evidence"])
+    if "delivery" in row:
+        delivery = _object(
+            row["delivery"],
+            "delivery",
+            "version actual calendar backlog_ms ready_for_planning_ms user_pause_ms reviewer_ms pickup_utc done_utc parking user_pauses variance_ms",
+        )
+        if delivery["version"] != DELIVERY_VERSION:
+            raise ValueError("invalid delivery measure version")
+        for name in ("actual", "calendar"):
+            _validate_measure(delivery[name], is_cost=False)
+        if any(
+            delivery[name] is not None and not _millis(delivery[name])
+            for name in (
+                "backlog_ms",
+                "ready_for_planning_ms",
+                "user_pause_ms",
+                "reviewer_ms",
+            )
+        ):
+            raise ValueError("invalid delivery breakdown")
+        for name in ("pickup_utc", "done_utc"):
+            if delivery[name] is not None and not _is_utc(delivery[name]):
+                raise ValueError("invalid delivery boundary")
+        for name in ("parking", "user_pauses"):
+            for item in _array(delivery[name], name):
+                item = _object(
+                    item,
+                    name,
+                    "start_utc end_utc state"
+                    if name == "parking"
+                    else "start_utc end_utc",
+                )
+                if not _is_utc(item["start_utc"]) or not _is_utc(item["end_utc"]):
+                    raise ValueError("invalid delivery interval")
+                if name == "parking" and item["state"] not in (
+                    "backlog",
+                    "ready-for-plan",
+                ):
+                    raise ValueError("invalid parked state")
+        variance = delivery["variance_ms"]
+        if variance is not None and (
+            type(variance) is not int or not _millis(abs(variance))
+        ):
+            raise ValueError("invalid delivery variance")
     if "clock" in row:
         _validate_clock(row["clock"])
     cost = _object(row["cost"], "Cost", "direct inclusive")

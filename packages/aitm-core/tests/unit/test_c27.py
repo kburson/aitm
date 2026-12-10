@@ -437,7 +437,7 @@ def test_in_process_attempt_reconcile_obeys_transaction_preflight(monkeypatch):
     assert final.domains["lifecycle"].jit is None
 
 
-def test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort():
+def test_estimate_cli_defaults_to_delivery_and_accepts_historical_bases():
     from aitm_core.cli.plan import _parse_arguments
 
     arguments = (
@@ -462,7 +462,10 @@ def test_estimate_cli_defaults_to_clock_and_accepts_explicit_effort():
         "--session",
         "estimate",
     )
-    assert _parse_arguments("estimate", arguments).basis == "clock"
+    assert _parse_arguments("estimate", arguments).basis == "delivery"
+    assert (
+        _parse_arguments("estimate", (*arguments, "--basis", "clock")).basis == "clock"
+    )
     assert (
         _parse_arguments("estimate", (*arguments, "--basis", "effort")).basis
         == "effort"

@@ -792,6 +792,12 @@ class OutcomeRecorded(EvidenceFact):
     workflow: WorkflowObservation
     disposition: Text
     actual_agent_hours: Nonnegative | None
+    delivery_children: tuple[Positive, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    delivery_child_closes: tuple[tuple[Positive, Text], ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     qualification: Literal["observed", "estimated", "partial", "unknown"]
     lessons: tuple[Text, ...] = ()
     proof_refs: tuple[Text, ...]

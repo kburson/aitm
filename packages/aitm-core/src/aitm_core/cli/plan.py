@@ -67,7 +67,9 @@ def _parse_arguments(route: str, arguments: tuple[str, ...]) -> argparse.Namespa
     if route == "estimate":
         parser.add_argument("--phase", choices=("refine", "plan", "jit"), required=True)
         parser.add_argument("--hours", type=float, required=True)
-        parser.add_argument("--basis", choices=("clock", "effort"), default="clock")
+        parser.add_argument(
+            "--basis", choices=("clock", "delivery", "effort"), default="delivery"
+        )
         parser.add_argument("--size", required=True)
         parser.add_argument("--priority", required=True)
         parser.add_argument("--source", required=True)

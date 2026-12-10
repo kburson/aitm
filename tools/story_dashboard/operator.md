@@ -27,7 +27,9 @@ Use this manual workflow while the local dashboard reads evidence from planning.
 
    Match the result to `snapshot_sha256` in `validation.json`. Check the story ID, timing coverage, evidence-through UTC and the receipt digest on its Actual measure. Check the contribution appears once. Confirm the reported owner wait separately. Compare estimates only against complete evidence for the same phase and agent scope.
 
-## Project Actual to AITM-PY
+## Project legacy engaged effort to AITM-PY
+
+This historical protocol documents the engagement field before the delivery-time cutover. Use the delivery projection below for a board on the new measure.
 
 Resolve the AITM-PY project and item by repository and issue number. Verify the numeric Actual and Cost fields and the text Actual coverage field. Record their IDs, existing values, the planning pin, snapshot digest and applicable evidence-through. Confirm the story is still the intended board target and that its planning evidence has not changed since the snapshot. Hold the write if it is stale, if fields are missing, or if the projected Actual is Unknown.
 
@@ -51,3 +53,39 @@ The authorized #191 pilot observed 4,891 ms of agent engagement. That includes 3
 A separate clean reader rebuilt the [published pilot commit](https://github.com/kburson/aitm/commit/527dce9bd7847181a67dc23c6bb2c9844f15c87f) at `2026-11-11T04:45:27Z`. The prior view had Unknown Actual. The new view contained one contribution from the [immutable receipt](https://github.com/kburson/aitm/blob/527dce9bd7847181a67dc23c6bb2c9844f15c87f/.aitm/stories/001/191/attachments/timing/live-pilot-a06-191.json) and one exact registration. Replaying the same bytes and entry left planning unchanged. The new snapshot SHA-256 is `94a2c286b3de1bce4e49eb38cc1b35128ce470de83c644e65f843809a33f6fe9`.
 
 The [AITM-PY item](https://github.com/users/kburson/projects/24) for [#191](https://github.com/kburson/aitm/issues/191) began with all three fields blank. The operator stopped and independently reread after writing the interim coverage label and again after writing the numeric Actual. The final readback was **0.0014 h**, **Partial** through `2026-11-11T04:43:35.855Z`, and blank Cost. This readback records the one-turn pilot.
+
+## Project delivery Actual to AITM-PY
+
+1. Fetch the latest planning branch and build the pinned snapshot with a
+   precise UTC cutoff. Retain `snapshot.json` and its validation digest.
+   Export Project 24 with `gh project item-list 24 --owner kburson --limit
+   1500 --format json` and keep the full export privately. The export's
+   item count must match its total count.
+2. Generate a read-only cutover manifest in the same private directory.
+
+   ```sh
+   python -m tools.story_dashboard.board_delivery \
+     --snapshot "$private_dir/snapshot.json" \
+     --board "$private_dir/board-before.json" \
+     --output "$private_dir/delivery-cutover.json"
+   ```
+
+3. Review the manifest against the planning and board export digests. Keep
+   the previous numeric Actual and coverage pair for each item in the
+   migration record as legacy evidence. Inspect held, Partial, and
+   Unknown items and qualify recoverable history before applying the
+   cutover. The manifest binds targets to specific issue and project-item
+   identities. It does not write to GitHub.
+4. Before writing an item, verify the planning pin is current and reread
+   the exact board item, state and field IDs. Start only from the original
+   pair or an exact checkpoint from the same manifest. Set the intermediate
+   coverage to `Delivery v1 · Pending verification` and read it back with
+   the prior value. Set the target hour value, or clear the number for
+   Unknown. Read the number and interim label back together. Write the
+   final delivery label and confirm the final pair. For an ambiguous
+   response, reread the current values before retrying. Stop on a different
+   pair. Leave held items for separate reconciliation.
+5. Use a text field named **Estimate basis** next to Estimate and Actual.
+   Project the recorded basis from the manifest and read it back. Unknown
+   provenance stays visible. Keep cost and token attribution in their
+   separate records.

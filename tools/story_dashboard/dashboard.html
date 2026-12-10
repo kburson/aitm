@@ -312,11 +312,11 @@ function clockDetails(body, story) {
   section.append(element("h3", "Story clock"));
   const facts = element("dl", null, "facts");
   const estimate = story.estimate;
-  const estimateBasis = estimate?.measure_basis === "clock" ? "clock" : estimate?.measure_basis === "effort" ? "effort" : null;
+  const estimateBasis = estimate?.measure_basis ?? null;
   fact(facts, "Estimate", estimate?.hours == null ? unknown : estimate.hours + " h (" + text(estimateBasis) + ")", "clock-estimate");
   const delta = clock.variance_ms;
   const variance = delta == null ? unknown : delta === 0 ? "On estimate" : duration(Math.abs(delta)) + (delta < 0 ? " under estimate" : " over estimate");
-  fact(facts, estimateBasis ? (estimateBasis === "clock" ? "Clock variance" : "Effort variance") : "Estimate variance", variance, "variance");
+  fact(facts, estimateBasis === "clock" ? "Clock variance" : estimateBasis === "effort" ? "Effort variance" : "Estimate variance", variance, "variance");
   fact(facts, "Clock time", duration(clock.measure.milliseconds), "clock-time");
   fact(facts, "Engaged wall time", duration(clock.engaged_ms), "engaged-wall");
   fact(facts, "Idle time", clock.engaged_ms == null ? unknown : duration(clock.idle.reduce((sum, idle) => sum + idle.milliseconds, 0)), "idle-time");
@@ -356,9 +356,20 @@ function detailsFor(story) {
   const body = element("div", null, "detail-content");
   const facts = element("dl", null, "facts");
   if (story.estimate) {
-    fact(facts, "Estimate basis", text(story.estimate.basis));
+    fact(facts, "Estimate basis", text(story.estimate.measure_basis ?? story.estimate.basis));
     const evidence = story.estimate.evidence;
     if (evidence?.path) fact(facts, "Estimate evidence", link(evidenceLabel(evidence), evidence.url));
+  }
+  if (story.delivery) {
+    fact(facts, "Time in Backlog", duration(story.delivery.backlog_ms));
+    fact(facts, "Time in Ready for Planning", duration(story.delivery.ready_for_planning_ms));
+    fact(facts, "Deducted user pause", duration(story.delivery.user_pause_ms));
+    fact(facts, "Observed review wall time", duration(story.delivery.reviewer_ms));
+    const deliveryVariance = story.delivery.variance_ms;
+    if (deliveryVariance != null) {
+      fact(facts, "Delivery variance", deliveryVariance === 0 ? "On estimate" :
+        duration(Math.abs(deliveryVariance)) + (deliveryVariance < 0 ? " under estimate" : " over estimate"));
+    }
   }
   if (story.descendants.length) fact(facts, "Descendants", story.descendants.map(id => "#" + id).join(", "));
   if (facts.children.length) body.append(facts);
@@ -366,9 +377,9 @@ function detailsFor(story) {
   body.append(element("h3", "Timing measures"));
   const grid = element("div", null, "measure-grid");
   const measures = [
-    ["direct_actual", "Direct Actual", effort],
-    ["descendant_actual", "Descendant Actual", effort],
-    ["actual", "Inclusive Actual", effort],
+    ["direct_actual", "Direct engaged effort", effort],
+    ["descendant_actual", "Descendant engaged effort", effort],
+    ["actual", "Inclusive engaged effort", effort],
     ["working_wall", "Observed working wall time", duration],
     ["all_phase_elapsed", "All-phase elapsed", duration],
     ["all_phase_age", "All-phase age", duration],
@@ -378,6 +389,10 @@ function detailsFor(story) {
     ["owner_wait", "Inclusive owner wait", duration],
   ];
   for (const [key, label, formatter] of measures) detailMeasure(grid, key, label, story.timing[key], formatter);
+  if (story.delivery) {
+    detailMeasure(grid, "delivery_actual", "Actual delivery time", story.delivery.actual, duration);
+    detailMeasure(grid, "calendar_elapsed", "Calendar elapsed", story.delivery.calendar, duration);
+  }
   body.append(grid);
   contributionDetail(body, story.timing.contributions);
   body.append(element("h3", "Selected usage report (USD)"));
@@ -418,15 +433,19 @@ function storyRows(story, table) {
   } else progress.textContent = unknown;
   estimateValue(tableCell(row, "estimate"), story.estimate);
   const actual = tableCell(row, "actual");
-  measureValue(actual, effort(story.timing.actual.milliseconds), story.timing.actual);
-  exactEffortDuration(actual, story.timing.actual.milliseconds);
+  if (story.delivery) {
+    measureValue(actual, duration(story.delivery.actual.milliseconds), story.delivery.actual);
+  } else {
+    measureValue(actual, effort(story.timing.actual.milliseconds), story.timing.actual);
+    exactEffortDuration(actual, story.timing.actual.milliseconds);
+  }
 
   const elapsed = tableCell(row, "elapsed");
-  const elapsedMeasure = story.timing.all_phase_elapsed;
+  const elapsedMeasure = story.delivery?.calendar ?? story.timing.all_phase_elapsed;
   const age = story.timing.all_phase_age;
-  const showAge = elapsedMeasure.milliseconds == null && age.milliseconds != null;
+  const showAge = !story.delivery && elapsedMeasure.milliseconds == null && age.milliseconds != null;
   measureValue(elapsed, duration((showAge ? age : elapsedMeasure).milliseconds), showAge ? age : elapsedMeasure);
-  elapsed.append(element("span", showAge ? "All-phase age" : "All-phase elapsed", "subtle"));
+  elapsed.append(element("span", showAge ? "All-phase age" : story.delivery ? "Calendar elapsed" : "All-phase elapsed", "subtle"));
   measureValue(tableCell(row, "owner-wait"), duration(story.timing.owner_wait.milliseconds), story.timing.owner_wait);
   measureValue(tableCell(row, "cost"), price(story.cost.inclusive.priced_usd), story.cost.inclusive);
 
@@ -492,7 +511,7 @@ function filterRows() {
   for (const {story, row, detailRow} of entries) {
     const visible = (!subjects || subjects.has(story.id)) &&
       (!stateFilter.value || (story.state ?? "unknown") === stateFilter.value) &&
-      (!coverageFilter.value || story.timing.actual.coverage === coverageFilter.value);
+      (!coverageFilter.value || (story.delivery?.actual ?? story.timing.actual).coverage === coverageFilter.value);
     row.hidden = detailRow.hidden = !visible;
     if (visible) count++;
   }

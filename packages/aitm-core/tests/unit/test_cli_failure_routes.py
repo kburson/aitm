@@ -508,7 +508,7 @@ def _ready_planning():
     )
 
 
-def test_estimation_carries_clock_basis_and_exact_scope_to_planning(monkeypatch):
+def test_estimation_carries_delivery_basis_and_exact_scope_to_planning(monkeypatch):
     from aitm_core.cli import plan
     from aitm_core.models.attempts import BindingPurpose
 
@@ -517,7 +517,7 @@ def test_estimation_carries_clock_basis_and_exact_scope_to_planning(monkeypatch)
 
     def observe(context, estimate, *, source, rationale):
         assert context.scope.story == 42
-        assert estimate.basis == "clock" and estimate.agent_hours == 2.5
+        assert estimate.basis == "delivery" and estimate.agent_hours == 2.5
         assert (source, rationale) == ("source-plan", "reviewed")
         return SimpleNamespace(
             command=CommandResult(
