@@ -1,0 +1,42 @@
+{
+  "issue": 1136,
+  "source": "210b63fee7bdd40d9a692c94d1064bb4c3531ebe",
+  "coverage": "Partial",
+  "intervals": [
+    {
+      "scope": "Codex hosted phase JIT preparation",
+      "started": "2026-12-10T09:28:41.933Z",
+      "cutoff": "2026-12-10T09:32:02.543Z",
+      "token_begin": "2026-12-10T09:28:41.932Z",
+      "token_cutoff": "2026-12-10T09:32:02.525Z",
+      "seconds": 200.61,
+      "cached_input_tokens": 2957696,
+      "new_input_tokens": 16082,
+      "output_tokens": 6730,
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex hosted phase implementation and focused verification",
+      "started": "2026-12-10T09:38:02.519Z",
+      "first_tool": "2026-12-10T09:38:21.821Z",
+      "cutoff": "2026-12-10T09:57:54.855Z",
+      "seconds": 1192.336,
+      "cached_input_tokens": 9981312,
+      "new_input_tokens": 145850,
+      "output_tokens": 30296,
+      "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+      "billed_cost": null
+    }
+  ],
+  "measured_seconds": 1392.946,
+  "actual_agent_hours": 0.38692944,
+  "excluded_waits": [
+    {
+      "start": "2026-12-10T09:32:02.543Z",
+      "end": "2026-12-10T09:38:02.519Z",
+      "seconds": 359.976
+    }
+  ],
+  "basis": "Measured activity covers the identifiable JIT and implementation turns through the accepted source commit. The between-turn approval wait, shared coordination, independent review duration, hosted CI and the C100 fixture handoff are excluded."
+}
