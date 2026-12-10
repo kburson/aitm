@@ -1,0 +1,127 @@
+{
+  "pr": 1133,
+  "base": "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+  "head": "5b81225c46288f636e3df90c8850cdaa57fc66e5",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48501621686",
+  "attempt": 1,
+  "source": {
+    "commit": "96e19fb82837ee659fc5774793e3c04bc6242bd0",
+    "parents": [
+      "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+      "5b81225c46288f636e3df90c8850cdaa57fc66e5"
+    ],
+    "tree": "49623d76b819c7b68da6a97a9e997293b8225f29"
+  },
+  "successful_jobs": {
+    "Core test plan": 148997039962,
+    "Core tests (unit)": 148997244305,
+    "Core Linux containment": 148997244351,
+    "Core tests (git-4)": 148997244352,
+    "Core tests (git-3)": 148997244376,
+    "Core tests (git-2)": 148997244460,
+    "Core tests (git-1)": 148997244574,
+    "Core Python": 149003382397
+  },
+  "qualified_nodes": {
+    "unit": [
+      "packages/aitm-core/tests/unit/test_c96.py::test_committed_workflow_is_checked_again_in_the_branch_dispatch",
+      "packages/aitm-core/tests/unit/test_c96.py::test_ordinary_preparation_reuses_original_receipts_at_an_advanced_owner_head[current]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_ordinary_preparation_reuses_original_receipts_at_an_advanced_owner_head[foreign]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_ordinary_preparation_reuses_original_receipts_at_an_advanced_owner_head[missing]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_plan_drift_after_branch_send_prevents_draft[story]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_plan_drift_after_branch_send_prevents_draft[workflow]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_plan_owner_restarts_and_unlocks_current_head_for_exact_child",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[foreign-resource]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[missing-parent]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[session]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[unclassified]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[unrelated]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[upstream]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[wrong-custody]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[wrong-owner]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[wrong-plan]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_gate_rejects_unqualified_plan_routes[wrong-state]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_route_reports_invalid_and_unresolved_profiles[[\"core.plan.pickup-basis-current\", \"core.unknown.slot\"]-pending]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_route_reports_invalid_and_unresolved_profiles[[\"core.unknown.slot\"]-refused]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_resource_route_reports_invalid_and_unresolved_profiles[[]-refused]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_workflow_drift_during_send_publication_recovers_only_after_fenced_absence[branch]",
+      "packages/aitm-core/tests/unit/test_c96.py::test_workflow_drift_during_send_publication_recovers_only_after_fenced_absence[draft]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_blocked_edge_pickup_holds_even_in_advisory",
+      "packages/aitm-core/tests/unit/test_c97.py::test_cas_retry_rechecks_scope_without_redispatch[False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_cas_retry_rechecks_scope_without_redispatch[True]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_conflicting_retained_manifest_stops_before_publication_retry",
+      "packages/aitm-core/tests/unit/test_c97.py::test_contradictory_preparation_read_digests_hold_before_entry",
+      "packages/aitm-core/tests/unit/test_c97.py::test_explain_never_publishes_or_dispatches_but_transition_prepares",
+      "packages/aitm-core/tests/unit/test_c97.py::test_final_guards_cannot_replace_the_prepared_plan_generation",
+      "packages/aitm-core/tests/unit/test_c97.py::test_inexact_publication_never_dispatches[not-applicable]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_inexact_publication_never_dispatches[pending]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_installed_promote_uses_only_current_scoped_preparation[implementation-None-False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_installed_promote_uses_only_current_scoped_preparation[implementation-None-True]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_installed_promote_uses_only_current_scoped_preparation[implementation-stale-False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_installed_promote_uses_only_current_scoped_preparation[implementation-stale-ref-False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_installed_promote_uses_only_current_scoped_preparation[implementation-unknown-False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_installed_promote_uses_only_current_scoped_preparation[planning-None-False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/1111111111111111111111111111111111111111111111111111111111111111/revision-8.json-True-after-cas-conflict]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/1111111111111111111111111111111111111111111111111111111111111111/revision-8.json-True-after-effect]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/1111111111111111111111111111111111111111111111111111111111111111/revision-8.json-True-unchanged]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/1111111111111111111111111111111111111111111111111111111111111111/revision-9.json-False-after-cas-conflict]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/1111111111111111111111111111111111111111111111111111111111111111/revision-9.json-False-after-effect]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/1111111111111111111111111111111111111111111111111111111111111111/revision-9.json-False-unchanged]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/2222222222222222222222222222222222222222222222222222222222222222/revision-5.json-False-after-cas-conflict]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/2222222222222222222222222222222222222222222222222222222222222222/revision-5.json-False-after-effect]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/managed/2222222222222222222222222222222222222222222222222222222222222222/revision-5.json-False-unchanged]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/stories/000/1/evidence/provisioning/draft.json-True-after-cas-conflict]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/stories/000/1/evidence/provisioning/draft.json-True-after-effect]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_managed_preparation_proof_must_remain_current_until_entry[.aitm/stories/000/1/evidence/provisioning/draft.json-True-unchanged]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_missing_adapter_holds_without_publishing",
+      "packages/aitm-core/tests/unit/test_c97.py::test_post_prepare_binding_still_must_be_current",
+      "packages/aitm-core/tests/unit/test_c97.py::test_pre_effect_repin_prevents_dispatch_after_publish_drift",
+      "packages/aitm-core/tests/unit/test_c97.py::test_renewed_pickup_basis_reuses_effect_under_new_published_intent",
+      "packages/aitm-core/tests/unit/test_c97.py::test_repin_after_effect_holds_stale_read_even_when_guard_passes",
+      "packages/aitm-core/tests/unit/test_c97.py::test_restarted_retry_preserves_stable_intent_after_missing_acknowledgement",
+      "packages/aitm-core/tests/unit/test_c97.py::test_trip_preflight_holds_at_both_boundaries[False]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_trip_preflight_holds_at_both_boundaries[True]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_unqualified_literal_work_branch_never_publishes_or_dispatches[refs/heads/trunk]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_unqualified_literal_work_branch_never_publishes_or_dispatches[trunk]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_unverified_effect_proof_holds[empty-proof]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_unverified_effect_proof_holds[lost-ack]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_unverified_effect_proof_holds[wrong-digest]",
+      "packages/aitm-core/tests/unit/test_c97.py::test_verified_publication_for_another_operation_cannot_dispatch",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_dispatch_uses_only_the_selected_route_and_renders_plain_results[child dependency missing-None-None-None]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_dispatch_uses_only_the_selected_route_and_renders_plain_results[empty evidence-completed-completed-0]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_dispatch_uses_only_the_selected_route_and_renders_plain_results[no default handler-unavailable-Core route is unavailable: review-5]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_dispatch_uses_only_the_selected_route_and_renders_plain_results[selected handler-completed-route evidence-0]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_main_preserves_the_installed_command_exit_contract[7]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_main_preserves_the_installed_command_exit_contract[None]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_main_preserves_the_installed_command_exit_contract[nonnumeric exit]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_unknown_command_respects_installation_and_registered_extension_authority[extension absent-No such command]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_unknown_command_respects_installation_and_registered_extension_authority[extension registration error-conflicting extension registrations]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_unknown_command_respects_installation_and_registered_extension_authority[installation unknown-No such command]",
+      "packages/aitm-core/tests/unit/test_cli_dispatch_contract.py::test_unknown_command_respects_installation_and_registered_extension_authority[policy unqualified-committed extension policy is unavailable]"
+    ],
+    "git-2": [
+      "packages/aitm-core/tests/integration/test_c96.py::test_plan_supported_association_is_published_without_lifecycle_writes"
+    ],
+    "git-3": [
+      "packages/aitm-core/tests/integration/test_c97.py::test_published_intent_is_visible_to_second_clone_while_source_remains_plan"
+    ]
+  },
+  "plan_artifact": {
+    "id": 16380875238,
+    "digest": "sha256:200b0af86ede8a940c6450f133e0ce8f9daaebe613921faeb5a68fa40c24453f"
+  },
+  "proof_artifacts": {
+    "unit": {
+      "id": 16380103784,
+      "digest": "sha256:ac2073d9c6fc3b98abd7af38b1868fe57aff74a7b7c5b9f173814de44b58d7fa"
+    },
+    "git-2": {
+      "id": 16381381332,
+      "digest": "sha256:b4065b0e745a4f70c39bb8e37a10004f4cd5f6a9a384db5a3d91005f76e7e5c8"
+    },
+    "git-3": {
+      "id": 16380932947,
+      "digest": "sha256:f215703ac28da93865a7461da07066b8129aa11f52371556fdbac866e657be98"
+    }
+  }
+}

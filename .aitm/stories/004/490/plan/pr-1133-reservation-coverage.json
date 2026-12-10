@@ -1,0 +1,115 @@
+{
+  "pr": 1133,
+  "run": "https://github.com/kburson/aitm/actions/runs/48501621579",
+  "attempt": 2,
+  "job": "https://github.com/kburson/aitm/actions/runs/48501621579/job/148999717423",
+  "conclusion": "success",
+  "base": "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+  "head": "5b81225c46288f636e3df90c8850cdaa57fc66e5",
+  "tested": "96e19fb82837ee659fc5774793e3c04bc6242bd0",
+  "tree": "49623d76b819c7b68da6a97a9e997293b8225f29",
+  "integration": {
+    "count": 543,
+    "total": 9315,
+    "percentage": 5.83
+  },
+  "core_files": {
+    "cli/lifecycle.py": {
+      "lines": [
+        278,
+        291
+      ],
+      "branches": [
+        104,
+        110
+      ]
+    },
+    "delivery/intent.py": {
+      "lines": [
+        99,
+        99
+      ],
+      "branches": [
+        24,
+        24
+      ]
+    },
+    "delivery/proofs.py": {
+      "lines": [
+        72,
+        72
+      ],
+      "branches": [
+        14,
+        14
+      ]
+    },
+    "evidence.py": {
+      "lines": [
+        301,
+        316
+      ],
+      "branches": [
+        120,
+        132
+      ]
+    },
+    "models/evidence.py": {
+      "lines": [
+        475,
+        475
+      ],
+      "branches": [
+        46,
+        46
+      ]
+    },
+    "reviews/activation.py": {
+      "lines": [
+        426,
+        440
+      ],
+      "branches": [
+        147,
+        158
+      ]
+    },
+    "verification/guards.py": {
+      "lines": [
+        133,
+        133
+      ],
+      "branches": [
+        58,
+        58
+      ]
+    }
+  },
+  "artifacts": {
+    "measured-core": {
+      "id": 16380699599,
+      "name": "measured-core-96e19fb82837ee659fc5774793e3c04bc6242bd0-pr",
+      "digest": "sha256:87d97f77e906720b2d22c951a883f8481eb72b1ca99770a87cdbbb89da892044"
+    },
+    "measured-usage": {
+      "id": 16380971132,
+      "name": "measured-usage-96e19fb82837ee659fc5774793e3c04bc6242bd0-pr",
+      "digest": "sha256:8c8bde036f2549e8513f2e0191ac20fcd82dd985ad67ce19297379de216587d0"
+    },
+    "measured-tooling": {
+      "id": 16380910494,
+      "name": "measured-tooling-96e19fb82837ee659fc5774793e3c04bc6242bd0-pr",
+      "digest": "sha256:3cfe1e0023b53699eedc3b9e4f880aae30092e593cc1a2b0e7ed9ff52d91ed48"
+    },
+    "suite-inventory-linux": {
+      "id": 16380624474,
+      "name": "suite-inventory-linux-96e19fb82837ee659fc5774793e3c04bc6242bd0-pr",
+      "digest": "sha256:a582a94e07d49ee9879ebd01b985b04bf1511bf8d1b9df454d644474a38a7b90"
+    },
+    "suite-inventory-darwin": {
+      "id": 16381015046,
+      "name": "suite-inventory-darwin-96e19fb82837ee659fc5774793e3c04bc6242bd0-pr",
+      "digest": "sha256:718dd2fcd141b5c0a8b7722ba769936014dda858e45e8e4bb0b48d649f14b07e"
+    }
+  }
+}
