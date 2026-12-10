@@ -1,0 +1,116 @@
+{
+  "story": 61,
+  "definition": "Sum unique completed Codex task durations, Grok turn start-to-end intervals and dedicated coordinator work windows per story. Both include agent waits for tool responses; the waits are already inside each interval. Excludes between-turn time, standalone hosted CI elapsed time, and unallocated coordinator time. Parallel agents contribute their own active time.",
+  "coverage": "Partial. Shared or unallocated coordinator work remains unattributed.",
+  "measured": {
+    "active_wall_ms": 3108720,
+    "intervals": [
+      {
+        "agent": "Codex implementer",
+        "session": "01a25d9f-9599-7ae2-bd11-8c10811e560d",
+        "turn": "01a25d9f-95b8-7783-b78e-309e7c9a7b42",
+        "start_inferred_from_duration": "2026-12-10T01:44:29.412000+00:00",
+        "completed_at": "2026-12-10T01:46:27.373000+00:00",
+        "active_wall_ms_including_tool_waits": 117961,
+        "attributed_tool_response_wait_ms": 3573,
+        "remaining_active_turn_ms": 114388
+      },
+      {
+        "agent": "Codex implementer",
+        "session": "01a25d9f-9599-7ae2-bd11-8c10811e560d",
+        "turn": "01a25da4-47fa-70f1-b53d-8cf4a3cb53b0",
+        "start_inferred_from_duration": "2026-12-10T01:49:37.153000+00:00",
+        "completed_at": "2026-12-10T01:50:39.606000+00:00",
+        "active_wall_ms_including_tool_waits": 62453,
+        "attributed_tool_response_wait_ms": 1017,
+        "remaining_active_turn_ms": 61436
+      },
+      {
+        "agent": "Codex implementer",
+        "session": "01a25d9f-9599-7ae2-bd11-8c10811e560d",
+        "turn": "01a25da7-4c98-7390-8aac-91dc7b71f5ef",
+        "start_inferred_from_duration": "2026-12-10T01:52:54.908000+00:00",
+        "completed_at": "2026-12-10T02:31:30.744000+00:00",
+        "active_wall_ms_including_tool_waits": 2315836,
+        "attributed_tool_response_wait_ms": 1426053,
+        "remaining_active_turn_ms": 889783
+      },
+      {
+        "agent": "Grok independent review",
+        "review_receipt": "review-2.json",
+        "session": "01a25da2-ab90-7b52-8a4f-9bd19f46e2cf",
+        "turn": 0,
+        "started_at": "2026-12-10T01:47:52.512000+00:00",
+        "completed_at": "2026-12-10T01:49:17.348000+00:00",
+        "outcome": "completed",
+        "active_wall_ms_including_tool_waits": 84836,
+        "attributed_tool_response_wait_ms": 0,
+        "remaining_active_turn_ms": 84836
+      },
+      {
+        "agent": "Grok independent review",
+        "review_receipt": "review-3.json",
+        "session": "01a25da5-768c-7d42-80d6-173a2f99bf39",
+        "turn": 0,
+        "started_at": "2026-12-10T01:50:55.425000+00:00",
+        "completed_at": "2026-12-10T01:52:13.444000+00:00",
+        "outcome": "completed",
+        "active_wall_ms_including_tool_waits": 78019,
+        "attributed_tool_response_wait_ms": 173,
+        "remaining_active_turn_ms": 77846
+      },
+      {
+        "agent": "Grok independent review",
+        "review_receipt": "review.json",
+        "session": "01a25da1-8d4f-7bf0-b184-416371c55bb9",
+        "turn": 0,
+        "started_at": "2026-12-10T01:46:39.051000+00:00",
+        "completed_at": "2026-12-10T01:47:02.206000+00:00",
+        "outcome": "cancelled",
+        "active_wall_ms_including_tool_waits": 23155,
+        "attributed_tool_response_wait_ms": 1373,
+        "remaining_active_turn_ms": 21782
+      },
+      {
+        "agent": "Grok independent review",
+        "review_receipt": "sar-1127-1-review.json",
+        "session": "01a25dca-5b0a-7750-b6e5-8e16444fe556",
+        "turn": 0,
+        "started_at": "2026-12-10T02:31:12.732000+00:00",
+        "completed_at": "2026-12-10T02:35:36.716000+00:00",
+        "outcome": "completed",
+        "active_wall_ms_including_tool_waits": 263984,
+        "attributed_tool_response_wait_ms": 552,
+        "remaining_active_turn_ms": 263432
+      },
+      {
+        "agent": "Grok independent review",
+        "review_receipt": "sar-1127-2-review.json",
+        "session": "01a25ddc-e223-7da0-a6cd-e68cd2954a80",
+        "turn": 0,
+        "started_at": "2026-12-10T02:51:27.022000+00:00",
+        "completed_at": "2026-12-10T02:54:09.498000+00:00",
+        "outcome": "completed",
+        "active_wall_ms_including_tool_waits": 162476,
+        "attributed_tool_response_wait_ms": 15409,
+        "remaining_active_turn_ms": 147067
+      }
+    ],
+    "measured_token_usage": [
+      {
+        "agent": "Codex implementer",
+        "cached_input": 17541888,
+        "new_input": 309809,
+        "output": 30657,
+        "billed_cost": null
+      },
+      {
+        "agent": "Grok independent review",
+        "cached_input": 2190080,
+        "new_input": 393480,
+        "output": 42198,
+        "billed_cost": null
+      }
+    ]
+  }
+}

@@ -3,20 +3,21 @@ schema: "aitm.story/v0"
 id: 61
 title: "[Core C65] Execution fences and clock-rebuild qualification"
 kind: "story"
-state: dev
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1127"
 issue: "https://github.com/kburson/aitm/issues/61"
 parent: 488
 children: []
 blocking: [68, 69]
 blocked-by: [39, 40, 41, 42, 45, 49, 57, 58, 79, 80]
 created: "2026-11-09T08:03:45Z"
-updated: "2026-12-10T01:52:45Z"
+updated: "2026-12-10T02:55:40Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 3.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/core-implementation-plan.md#c65-execution-fences-and-clock-rebuild-qualification"
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-jit-acceptance.json","plan/2026-12-09-jit.md","plan/reviews/2026-12-09-jit.md"],"attachments":[]}
+files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-jit-acceptance.json","plan/2026-12-09-jit.md","plan/2026-12-09-pr-1127-base-refresh.md","plan/2026-12-09-pr-1127-core-final.json","plan/2026-12-09-pr-1127-core-refreshed.json","plan/2026-12-09-pr-1127-reviewed-verifier.json","plan/reviews/2026-12-09-jit.md","plan/reviews/2026-12-09-pr-1127-source-final.json","plan/reviews/2026-12-09-pr-1127-source-final.md","plan/reviews/2026-12-09-pr-1127-source-original-base.json","plan/reviews/2026-12-09-pr-1127-source-original-base.md"],"attachments":["attachments/timing/2026-12-09-61-active-clock.json"]}
 expansions: []
 trips: []
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "C65", "parent": 488}
@@ -102,3 +103,19 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 ## Core kickoff — 2026-11-27
 
 **Ready for Planning** · rank **10** · **P1/S** · **3.5 agent-hours**. Design accepted for this manual workflow through issue #488 with scope entry **C65**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
+
+## Delivery
+
+[PR #1127](https://github.com/kburson/aitm/pull/1127) landed on the EP19 integration branch at `5098eac1b17ed30946c9adf4c806cba2dd93e1f6`. GitHub reports **Closed Completed** and Project 24 reports **Done**. [Verified delivery and sign-off](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/61/retro/2026-12-09-61-delivery.md)
+
+## Actual clock time
+
+Recorded 3108.720 active agent seconds (0.863533 agent-hours) from completed agent turns and independent reviews. Tool-response waits are included once. Shared coordinator time remains unattributed, so coverage is Partial. [Clock evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/61/attachments/timing/2026-12-09-61-active-clock.json)
+
+## Agent Cost
+
+| Agent | Cached input tokens | New input tokens | Output tokens | Billed cost |
+| --- | ---: | ---: | ---: | --- |
+| Codex implementer | 17,541,888 | 309,809 | 30,657 | Unknown |
+| Grok independent review | 2,190,080 | 393,480 | 42,198 | Unknown |
+| Shared coordination | Unknown | Unknown | Unknown | Unknown |
