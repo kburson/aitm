@@ -1,0 +1,15 @@
+{
+  "session": "01a25e7d-06e3-7f93-b96e-50a9fb049715",
+  "turn": "01a25e7d-071e-7550-8c83-6e10c2bacd8c",
+  "started": "2026-12-10T05:46:21.865Z",
+  "completed": "2026-12-10T06:00:40.706Z",
+  "observed_turn_wall_seconds": 858.841,
+  "cached_input_tokens": 6604672,
+  "new_input_tokens": 79008,
+  "output_tokens": 21066,
+  "billed_cost": null,
+  "excluded_pickup_wait_seconds": 342.276,
+  "qualified_active_seconds": 516.565,
+  "actual_agent_hours": 0.14349027777777779,
+  "coverage": "Partial"
+}
