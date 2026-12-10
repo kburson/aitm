@@ -251,7 +251,7 @@ def candidate_admission_matches(
         and guard.source_commits.candidate != candidate.source
     ):
         return False
-    composed = guard.composed_source
+    composed = getattr(guard, "composed_source", None)
     if composed is not None and (
         composed.attempt,
         composed.generation,
