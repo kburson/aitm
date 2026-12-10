@@ -1,0 +1,11 @@
+I'll compare the #241 C88 prep against the accepted C88 and governed PR policy, then check production Core interfaces for producer mismatches.
+
+Material gaps in the #241 C88 prep:
+
+1. **Same-target retention cannot produce a new C41 claim.** C99 may keep review across a same-target tip move and must invalidate the old admission. Production `DeliveryIntent.exact_result` still requires `CodeReviewSource.base` to equal `previous_target` on the new literal target. The prep keeps that XPR provenance immutable, refuses to treat the C99 result as a `TargetMutationGrant`, and still requires a new `DeliveryClaim` whose review base matches the live candidate. After the target moves, those constraints cannot be satisfied without changing C41 or minting a new review binding. The prep does not name which producer does that.
+
+2. **Push, refresh, and retarget have no claim or port producer.** Accepted policy requires one durable dispatch claim per host effect, reconciled on that claim (`adopted`, `fenced-absence`, or `provider-idempotency`). Production `Effect` is only `branch` or `draft`. `ManagedOperation` is only `provision`, `observe`, `readiness`, `deliver`, and `retire`. `READINESS` readback must keep the requested target base, so it cannot retarget. The prep adds a separate ordered dispatch port and operation identity for push, refresh, ready, retarget, and merge. That is a second authorizer beside `EffectClaim` and `ManagedRequest`. Bind those effects to the existing claim machine and name the typed operation and effect extension. Do not add a parallel port.
+
+3. **Default-target hold drops the nominated-repair exception and its place in the admission order.** Accepted policy orders ready, hold acceptance, head-changing writes, and retarget on one durable admission. While held, a new default-target promotion or merge is allowed only for the nominated full-passing reviewed repair. The prep applies the trunk hold at the default boundary and tests that a positive #158 result with missing readiness holds integrated repair. It does not admit that repair binding, and it does not treat hold acceptance as an ordered peer that can win between admission and dispatch. Non-default targets correctly stay off the trunk hold.
+
+Pending C86/C99 delivery evidence and the candidate base are not gaps for this pass.
