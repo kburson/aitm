@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import PurePosixPath
 from typing import Literal
+from uuid import uuid4
 
 from aitm_core.delivery.intent import (
     DeliveryClaim,
@@ -172,6 +173,7 @@ def publish_hosted_claim(
                 binding=view.binding.identity,
                 code_revision=view.policy.revision,
                 hosted=reservation,
+                publication_attempt=uuid4().hex,
             )
 
             def authorized():

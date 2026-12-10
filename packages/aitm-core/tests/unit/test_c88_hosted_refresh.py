@@ -286,6 +286,7 @@ def test_hosted_closeout_uses_exact_admitted_manifest():
     claim = DeliveryClaim(
         intent=intent,
         hosted=reservation,
+        publication_attempt="1" * 32,
         binding="binding",
         code_revision="a" * 40,
         grant=TargetMutationGrant(
@@ -295,7 +296,7 @@ def test_hosted_closeout_uses_exact_admitted_manifest():
     row = ObservedFact(
         envelope=SimpleNamespace(
             sequence=10,
-            operation_id=intent.operation,
+            operation_id=claim.operation,
             policy_digest=intent.review.policy_digest,
         ),
         payload=claim_fact(claim),
@@ -363,3 +364,71 @@ def test_hosted_claim_cannot_use_xpr_superseded_by_new_changes(monkeypatch):
     facts["core.review.recorded"] = (revised,)
     assert not hosted._review_current(view, intent)
     assert hosted._review_current(view, intent, before_send=False)
+
+
+def test_hosted_publication_replay_cannot_authorize_a_second_send(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from aitm_core.delivery import hosted
+    from aitm_core.models.common import LocalOutcome, PublicationOutcome
+    from aitm_core.models.operations import ReadExpectation
+
+    intent = intent_for(delivery_material(), True)
+    reservation = hosted.HostedMergeReservation(
+        repository=intent.target.repository,
+        pull_request=17,
+        incarnation="implementation-1",
+        dispatch="send-current",
+        read=ReadExpectation(path=".aitm/managed/revision-1.json", digest="7" * 64),
+    )
+    grant = TargetMutationGrant(
+        intent=intent.digest, authorization="new", proof_refs=("grant",)
+    )
+    authority = SimpleNamespace(
+        story=intent.review.story,
+        workspace=SimpleNamespace(lock=nullcontext),
+        ports=SimpleNamespace(delivery_mutation_authority=lambda _: grant),
+    )
+    view = SimpleNamespace(
+        story=intent.review.story,
+        raw=b"journal",
+        snapshot=object(),
+        binding=SimpleNamespace(identity="binding"),
+        policy=SimpleNamespace(revision="a" * 40),
+        evidence=SimpleNamespace(facts={}),
+        publication=PublicationOutcome.VERIFIED,
+    )
+    monkeypatch.setattr(hosted, "_load", lambda *a, **kw: view)
+    monkeypatch.setattr(hosted, "_review_current", lambda *_: True)
+    monkeypatch.setattr(
+        hosted, "_reservation_reads", lambda *a, **kw: (reservation.read,)
+    )
+    monkeypatch.setattr(hosted, "_validate_expected", lambda *_: None)
+    claims = []
+
+    def admit(_, claim, **__):
+        claims.append(claim)
+        publication = (
+            PublicationOutcome.PENDING
+            if len(claims) == 1
+            else PublicationOutcome.VERIFIED
+        )
+        return SimpleNamespace(
+            command=SimpleNamespace(
+                local=LocalOutcome.COMPLETED, publication=publication
+            ),
+            reason=None,
+            snapshot=view.snapshot,
+        )
+
+    monkeypatch.setattr(hosted, "_admit", admit)
+    monkeypatch.setattr(hosted, "read_claim", lambda *_: claims[0])
+    first = hosted.publish_hosted_claim(authority, intent, reservation=reservation)
+    second = hosted.publish_hosted_claim(authority, intent, reservation=reservation)
+
+    assert first.status == "pending" and first.claim is None
+    assert second.status == "conflict" and second.claim is None
+    assert claims[0].digest != claims[1].digest
+    assert claims[0].operation != claims[1].operation
+    assert claims[0].intent.manifest_path == claims[1].intent.manifest_path

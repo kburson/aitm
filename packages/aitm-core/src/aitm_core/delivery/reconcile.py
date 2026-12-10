@@ -78,7 +78,7 @@ def read_admitted_claim(view, row: ObservedFact) -> DeliveryClaim:
     if (
         claim.content != raw
         or row.payload != claim_fact(claim)
-        or row.envelope.operation_id != intent.operation
+        or row.envelope.operation_id != claim.operation
         or row.envelope.policy_digest != intent.review.policy_digest
     ):
         raise ValueError(

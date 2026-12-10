@@ -127,7 +127,7 @@ def _admit(
         *related_reads,
     )
     context = EventContext(
-        intent.operation,
+        claim.operation,
         view.authority.owner,
         datetime.now(UTC).isoformat(),
         intent.review.policy_digest,
@@ -139,7 +139,7 @@ def _admit(
         [("core.delivery.admitted", claim_fact(claim), "admitted")],
     )
     operation = Operation(
-        operation_id=intent.operation,
+        operation_id=claim.operation,
         owner=view.authority.owner,
         policy_digest=intent.review.policy_digest,
         category=OperationCategory.NORMAL,

@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from hashlib import sha256
 from pathlib import PurePosixPath
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 import rfc8785
 from pydantic import Field, model_validator
@@ -142,12 +142,19 @@ class DeliveryClaim(AttemptFact):
     hosted: HostedMergeReservation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    publication_attempt: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
+    )
 
     @model_validator(mode="after")
     def exact_grant(self) -> Self:
         if self.grant.intent != self.intent.digest:
             raise ValueError(
                 "The explicit grant does not authorize this exact delivery intent."
+            )
+        if (self.hosted is None) != (self.publication_attempt is None):
+            raise ValueError(
+                "Hosted admission requires its fresh publication identity."
             )
         if (
             self.hosted is not None
@@ -164,6 +171,13 @@ class DeliveryClaim(AttemptFact):
                     "The refreshed application differs from the hosted reservation."
                 )
         return self
+
+    @property
+    def operation(self) -> str:
+        """Give each host publisher its own operation while keeping one manifest path."""
+        if self.publication_attempt is None:
+            return self.intent.operation
+        return f"{self.intent.operation}-{self.publication_attempt}"
 
     @property
     def content(self) -> bytes:
