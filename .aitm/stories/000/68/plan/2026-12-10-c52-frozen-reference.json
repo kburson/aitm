@@ -564,5 +564,16 @@
     ],
     "selected_median_ms": 764.39,
     "worst_selected_ms": 792.7
+  },
+  "fixture_identity": {
+    "second_session": "December 10, 2026 repeat on the named macOS reference laptop using the pinned non-editable Core installation and C49 default LocalWalk/C11 policy. Nine fresh randomized backlog reads per command and nine bound Development reads.",
+    "show_list": "One local backlog story. Query its warmed SQLite index and enforce exact returned planning tree and index source.",
+    "explain": "One local bound Dev story, next Review, refused detail and two unknown guards. Query the warmed exact index. The temporary Git object IDs were checked per invocation; their raw values were not retained for the read fixtures.",
+    "fixture_and_lock_sha256": {
+      "uv.lock": "72d3cb9e09cdb57e5f5c5cf8d494804aa3fc4e97dc050eb606c65248b08b1225",
+      "packages/aitm-core/tests/integration/test_core_walk.py": "7995171daaf1112fe831c493b85e15a355f7c629da687ff6be43e1962d861f80",
+      "packages/aitm-core/tests/integration/test_c11.py": "d631c8f3f8dec9775003314ce148bae2795adeec4e99e1e4d83ac534901d0353",
+      "packages/aitm-core/tests/integration/test_c61.py": "be1f9c4ed848076f6a43a898988f213c5d0a442c3d850633af6bc50f93f2a06c"
+    }
   }
 }

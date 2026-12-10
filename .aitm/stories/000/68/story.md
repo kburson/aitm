@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 68
 title: "[Core C52] Entrypoint performance and unit-isolation budgets"
 kind: "story"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/68"
 parent: 491
 children: []
@@ -65,7 +65,7 @@ The exact current parent-plan section follows. C-keys are stable plan identities
 
 - [ ] **Test first:** test_budgets: declared warm-cache laptop show/list/explain <150ms including interpreter; local transition <1s; measure the entire MemoryBackend unit suite <10s by launching its pytest command from this non-unit performance lane; C01 tests/unit/conftest.py traps child-suite subprocess/network access from the first unit test. Record corpus/hardware/OS/repeats and cold rebuild/remote/actions/push/total wall separately. Keep Git patch replay C24 in integration lane. The parent performance test records complete child-suite wall time including collection/startup, exit status and collection count; it lives outside tests/unit and its own process launch is permitted. CI also runs the unit directory directly under the same C01 guards. C52 never adds a subprocess test inside the unit suite. The warm explain budget covers C78's full guard-explaining installed path, including lazy guard/extension loading and interpreter startup; no freshness-only shortcut or suppressed unknown/pending information is allowed.
 - [ ] **Implement:** the named contract and its owned adapter within the stated paths; preserve every global constraint and failure distinction.
-- [ ] **Verify and retain:** run `uv run --package aitm-core pytest packages/aitm-core/tests/performance/test_budgets.py -q` to PASS plus affected contract suites and Ruff; complete source review/delivery evidence under the common cycle.
+- [ ] **Verify and retain:** run `uv run --package aitm-core pytest packages/aitm-core/tests/performance/c52_performance_budgets.py -q` to PASS plus affected contract suites and Ruff; complete source review/delivery evidence under the common cycle.
 
 **Risk/boundary:** This leaf measures and performs only bounded lazy-import corrections. Any substantive failed budget becomes explicitly bounded replan, never subtraction of startup or hidden optimization scope.
 
