@@ -1,0 +1,121 @@
+{
+  "pr": 1138,
+  "base": "9ec9ba3f97f928785101659cb8e9367b54954fe4",
+  "head": "0974ac61d096a96dcbea98c3249a985a4aacc6f7",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48533199738",
+  "attempt": 1,
+  "source": {
+    "commit": "5d5f51f21cf07f35dc1c8011905f781b0e96922b",
+    "parents": [
+      "9ec9ba3f97f928785101659cb8e9367b54954fe4",
+      "0974ac61d096a96dcbea98c3249a985a4aacc6f7"
+    ],
+    "tree": "81e59f8d7bf0be605e849ef9f43d23869b028b33"
+  },
+  "successful_jobs": {
+    "Core test plan": 149105659467,
+    "Core Linux containment": 149105906817,
+    "Core tests (unit)": 149105906822,
+    "Core tests (git-2)": 149105906876,
+    "Core tests (git-3)": 149105906928,
+    "Core tests (git-4)": 149105906936,
+    "Core tests (git-1)": 149105907004,
+    "Core Python": 149112815287
+  },
+  "qualified_nodes": {
+    "git-1": [
+      "packages/aitm-core/tests/integration/test_c100.py::test_installed_configured_hosted_rework_and_closeout"
+    ],
+    "git-2": [
+      "packages/aitm-core/tests/integration/test_c87.py::test_installed_dispatch_recovers_a_bound_plan_resource_before_pickup",
+      "packages/aitm-core/tests/integration/test_hosted_phase_ports.py::test_installed_hosted_phase_runtime_keeps_its_scope"
+    ],
+    "unit": [
+      "packages/aitm-core/tests/unit/test_c102_workflow.py::test_installed_rework_restarts_effective_clock_and_retains_review_history",
+      "packages/aitm-core/tests/unit/test_c103_workflow.py::test_uncertain_delivery_fences_mutation_until_exact_result_can_be_signed_off",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[None]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[admitted-execution]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[capture-drift]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[failed]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[hosted-subject]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[missing-terminal-action]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[pending]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[preexisting-retro]",
+      "packages/aitm-core/tests/unit/test_c42_workflow.py::test_signoff_is_atomic_and_cold_restart_replays_the_exact_result[source-drift]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_existing_phase_paths_keep_core_ports_and_do_not_load_runtime[epic]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_existing_phase_paths_keep_core_ports_and_do_not_load_runtime[evidence]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_existing_phase_paths_keep_core_ports_and_do_not_load_runtime[injected]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_existing_phase_paths_keep_core_ports_and_do_not_load_runtime[local]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_existing_phase_paths_keep_core_ports_and_do_not_load_runtime[review edge]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_existing_phase_paths_keep_core_ports_and_do_not_load_runtime[spike]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[binding-older-lease]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[capability-demote]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[generation-1]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[installation-value0]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[session-foreign]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[story-17]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_foreign_phase_projection_refuses_before_handler[version-2]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-demote]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-evidence.reconcile]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-promote]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-review.changes]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-review.pass]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-signoff]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[AuthorityUnavailable-unavailable-test]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-demote]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-evidence.reconcile]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-promote]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-review.changes]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-review.pass]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-signoff]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_native_phase_passes_parsed_scope_and_preserves_refusal[BindingConflict-conflict-test]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[demote-forwarded1]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[evidence.reconcile-forwarded4]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[promote-forwarded0]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[review.changes-forwarded3]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[review.pass-forwarded2]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[signoff-forwarded5]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_projects_existing_ports_without_replacing_core_authority[test-forwarded6]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_refuses_unqualified_operation_or_policy[pickup-True-operation]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_refuses_unqualified_operation_or_policy[promote-False-committed policy]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_phase_uses_current_committed_runtime_and_exact_binding",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_selected_host_without_qualified_phase_holds[phase method]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_selected_host_without_qualified_phase_holds[phase scope]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_selected_host_without_qualified_phase_holds[ports]",
+      "packages/aitm-core/tests/unit/test_hosted_phase_ports.py::test_selected_host_without_qualified_phase_holds[runtime]"
+    ],
+    "git-4": [
+      "packages/aitm-core/tests/integration/test_c89.py::test_installed_managed_pr_routes_keep_scope_and_exact_recovery",
+      "packages/aitm-core/tests/integration/test_c99.py::test_review_equivalence_and_hosted_observation_remain_independent"
+    ],
+    "git-3": [
+      "packages/aitm-core/tests/integration/test_c88.py::test_target_advance_requires_fresh_ci_and_new_exact_claim"
+    ]
+  },
+  "plan_artifact": {
+    "id": 16399224226,
+    "digest": "sha256:b3adabbb7a16ba5ea6591fc036791ba107e99f56f1deb9fc421819d5856deb36"
+  },
+  "proof_artifacts": {
+    "git-1": {
+      "id": 16399982859,
+      "digest": "sha256:a5c992bfaa7796b6c68a2c4ce2183efba05882f7ce88f16d68424821c9ecd1f4"
+    },
+    "git-2": {
+      "id": 16398499472,
+      "digest": "sha256:9e8ca44bf5bbbb9975147717aa0ac1b79c0e6427f60a2dde01ad8f278893970d"
+    },
+    "unit": {
+      "id": 16400486397,
+      "digest": "sha256:e113775bcf4f66b940d2c96ae64b7618f3378799ed5de3adcb9eb1b8d033ca9a"
+    },
+    "git-4": {
+      "id": 16400847228,
+      "digest": "sha256:0b91976c2edba340d35f6edc66e7f530aab9fcec33575bff5d045f4cc4e9aea8"
+    },
+    "git-3": {
+      "id": 16398668860,
+      "digest": "sha256:810e1fc1bdfb97be87e14f461f784e3645ea032f0c0bd2d996dfe792f6ea3b2d"
+    }
+  }
+}
