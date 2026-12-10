@@ -4,7 +4,7 @@ The owner directed removal of the 400-sync workload from recurring regression an
 
 ## Recurring regression
 
-Use two installed CLI dispatch paths against real Git clones on one bare planning ref. Set up two disjoint story writes. Commit clone B's installed sync after clone A has prepared its leased push, before A sends that push. Require Git to reject that stale lease, require the publisher to replay A once, and read back both operation records and exact bodies from clone B. Assert one publication per write and exactly two new commits. Retain the four conflict cases and four recovery cases.
+Use the production sync handler in one real Git clone and the installed CLI executable in the other, with one bare planning ref. Set up two disjoint story writes. Commit clone B's installed sync after clone A has prepared its leased push, before A sends that push. Require Git to reject that stale lease, require the publisher to replay A once, and read back both operation records and exact bodies from clone B. Assert one publication per write and exactly two new commits. Retain the four conflict cases and four recovery cases.
 
 The C50 source candidate and EP19 integration require current JIT and source acceptance, exact hosted CI and trusted verification with the bounded regression tests. The CLI witness map names the new bounded selector.
 

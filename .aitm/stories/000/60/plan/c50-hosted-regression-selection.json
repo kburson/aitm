@@ -1,0 +1,30 @@
+{
+  "source": {
+    "commit": "6ba83fae761669bc1aa890efae26308baa2476eb",
+    "parents": [
+      "5098eac1b17ed30946c9adf4c806cba2dd93e1f6",
+      "38c5a33415cd5a7799d9156df25a386a00619fdc"
+    ],
+    "tree": "9bdc0671d53fe11b64c8608d4a928d8da5b053ff"
+  },
+  "lanes": [
+    {
+      "lane": "git-2",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_shared_store.py::test_conflicting_inputs"
+      ]
+    },
+    {
+      "lane": "git-3",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_shared_store.py::test_disjoint_sync_replays_after_stale_lease"
+      ]
+    },
+    {
+      "lane": "git-4",
+      "nodes": [
+        "packages/aitm-core/tests/integration/test_shared_store.py::test_publication_recovery"
+      ]
+    }
+  ]
+}
