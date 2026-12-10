@@ -2,13 +2,16 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+from importlib.metadata import distribution
 from json import dumps, loads
+from pathlib import Path
+from platform import platform, python_version
 from time import monotonic
 
 from aitm_core.models.operations import story_event_path
 from aitm_core.store.git_backend import _record_path
 from tests.integration.test_c08 import PLANNING, PLANNING_REMOTE, git
-from tests.integration.test_c61 import _write
+from tests.integration.test_c61 import EXECUTABLE, _write
 from tests.integration.test_core_walk import _isolated_git
 from tests.integration.test_shared_store import (
     _bind,
@@ -72,8 +75,27 @@ def _run_scale_trial(root, fixture, *, rounds):
     return tip, tuple(operations), {story: data[_path(story)] for story in participants}
 
 
+def _release_identity():
+    checkout = Path(__file__).resolve().parent
+    installed = distribution("aitm-core")
+    installed_record = installed.read_text("RECORD")
+    assert installed_record is not None
+    commit = git(checkout, "rev-parse", "HEAD")
+    return {
+        "release_commit": commit,
+        "release_tree": git(checkout, "rev-parse", f"{commit}^{{tree}}"),
+        "installed_version": installed.version,
+        "installed_record_sha256": sha256(installed_record.encode()).hexdigest(),
+        "installed_cli_sha256": sha256(EXECUTABLE.read_bytes()).hexdigest(),
+        "platform": platform(),
+        "python_version": python_version(),
+        "git_version": git(checkout, "--version"),
+    }
+
+
 def test_c50_release_benchmark(tmp_path, monkeypatch):
     _isolated_git(monkeypatch)
+    identity = _release_identity()
     start = monotonic()
     with SharedStoreFixture.create(
         tmp_path, tmp_path / "schedule-failure.json"
@@ -84,6 +106,7 @@ def test_c50_release_benchmark(tmp_path, monkeypatch):
     assert len(operations) == len(set(operations)) == 400
     assert bodies == {story: _body(story, 50) for story in range(16, 24)}
     receipt = {
+        **identity,
         "elapsed_seconds": monotonic() - start,
         "shared_tip": tip,
         "published_operation_ids": operations,
