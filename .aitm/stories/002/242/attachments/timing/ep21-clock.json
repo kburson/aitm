@@ -1,0 +1,71 @@
+{
+  "issue": 242,
+  "source": "1fce985d7a6fbec50bb96fa6abeaf4bd6de4c8d1",
+  "coverage": "Partial",
+  "intervals": [
+    {
+      "scope": "Codex C89 boundary inventory",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25efd-3aac-7e23-b0f6-436655238846",
+      "started": "2026-12-10T08:06:23.669Z",
+      "cutoff": "2026-12-10T08:07:51.093Z",
+      "seconds": 87.423,
+      "cached_input_tokens": 2140928,
+      "new_input_tokens": 20159,
+      "output_tokens": 3657,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C89 JIT draft",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25f0b-319d-7941-9fc1-4959f7915aa5",
+      "started": "2026-12-10T08:21:38.879Z",
+      "cutoff": "2026-12-10T08:23:27.556Z",
+      "seconds": 108.675,
+      "cached_input_tokens": 2638976,
+      "new_input_tokens": 19310,
+      "output_tokens": 4456,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C89 JIT refinement",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25f13-3534-7930-b80a-eccf5880315a",
+      "started": "2026-12-10T08:30:24.065Z",
+      "cutoff": "2026-12-10T08:31:37.965Z",
+      "seconds": 73.899,
+      "cached_input_tokens": 1950848,
+      "new_input_tokens": 7064,
+      "output_tokens": 3051,
+      "billed_cost": null
+    },
+    {
+      "scope": "Codex C89 plan feasibility",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25f2a-ca65-7dc3-a83b-e7ad0febe9fe",
+      "started": "2026-12-10T08:56:09.595Z",
+      "cutoff": "2026-12-10T08:57:14.391Z",
+      "seconds": 34.767,
+      "cached_input_tokens": 2409984,
+      "new_input_tokens": 11674,
+      "output_tokens": 1080,
+      "billed_cost": null,
+      "passive_seconds": 30.028
+    },
+    {
+      "scope": "Codex C89 implementation",
+      "session": "01a25e7c-ec94-7fd0-8a9d-51448f188726",
+      "turn": "01a25f2e-9913-7882-980c-c6196eb930a8",
+      "started": "2026-12-10T09:00:19.102Z",
+      "cutoff": "2026-12-10T09:09:15.144Z",
+      "seconds": 536.042,
+      "cached_input_tokens": 12863488,
+      "new_input_tokens": 32358,
+      "output_tokens": 21715,
+      "billed_cost": null
+    }
+  ],
+  "measured_seconds": 840.806,
+  "actual_agent_hours": 0.23355722,
+  "basis": "Measured activity covers the attributable planning and implementation intervals through the exact source cutoff. Explicit passive mailbox waits, independent review duration, hosted CI, and unallocated coordinator time are outside measured Actual."
+}
