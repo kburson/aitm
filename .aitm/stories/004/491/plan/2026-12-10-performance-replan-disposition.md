@@ -5,3 +5,5 @@
 The 135 ms criterion is the prototype checkpoint on the provisional one-story C49 fixture. It is distinct from C52's final 150 ms result on the declared release corpus. A failed feasibility checkpoint returns the implementation scope to planning. The source still needs an exact JIT, tested candidate and independent source acceptance. [Diagnostic findings](../../../000/68/plan/2026-12-10-baseline.md#follow-up-attribution)
 
 The second review covers amendment SHA-256 `7247da7cb8c4a2302df2e49f54ba925fea481b9ecb5bf6c93fee63c7044906da`. There is no active new story, changed estimate, dependency edge, Develop admission or release operation yet.
+
+The [read-path pickup draft](2026-12-10-read-path-pickup-draft.md) identifies the exact candidate paths and regression witnesses for the feasibility review. The five additional shared-file predecessors (#55, #240, #691, #831 and #1104) were read back closed and Done with merged PRs #1077, #1134, #716, #846 and #1116 respectively, each ancestral to the pinned trunk. All proposed product paths exist on that trunk.
