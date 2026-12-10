@@ -1,0 +1,219 @@
+{
+  "source": {
+    "type": "identity",
+    "head": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.9",
+    "core": "0.1.0"
+  },
+  "hardware": "Apple M1 Max arm64",
+  "method": "fresh installed locked non-editable CLI with real local Git, rebuilt exact index, no refresh on timed reads. Nine samples per command on local configured fixtures and seven per command on shared file-backed snapshots. Control did not rerun hosted network or the release C50 sync benchmark.",
+  "limits": "One laptop and one source build. The paired-clone shared seed lacks the complete configured workflow, so shared explain is deferred to a suitable fixture. These measurements are evidence of present latency, not stable upper-tail thresholds.",
+  "profiles": [
+    {
+      "type": "profile",
+      "fixture": "local backlog",
+      "stories": 1,
+      "cold_index_rebuild_ms": 508.0,
+      "explain": {
+        "stage": "backlog",
+        "next_stage": "design",
+        "outcome": "completed",
+        "guards": [
+          "pass"
+        ],
+        "pending_actions": 0
+      },
+      "results": {
+        "show": {
+          "samples_ms": [
+            493.6,
+            503.1,
+            527.8,
+            464.2,
+            461.3,
+            497.7,
+            499.4,
+            467.2,
+            450.0
+          ],
+          "median_ms": 493.6,
+          "min_ms": 450.0,
+          "max_ms": 527.8
+        },
+        "list": {
+          "samples_ms": [
+            551.6,
+            455.8,
+            469.9,
+            453.5,
+            460.7,
+            456.2,
+            456.7,
+            477.5,
+            447.9
+          ],
+          "median_ms": 456.7,
+          "min_ms": 447.9,
+          "max_ms": 551.6
+        },
+        "explain": {
+          "samples_ms": [
+            770.0,
+            757.7,
+            764.9,
+            793.5,
+            728.2,
+            706.8,
+            698.6,
+            741.4,
+            731.9
+          ],
+          "median_ms": 741.4,
+          "min_ms": 698.6,
+          "max_ms": 793.5
+        }
+      }
+    },
+    {
+      "type": "profile",
+      "fixture": "local bound development",
+      "stories": 1,
+      "cold_index_rebuild_ms": 542.1,
+      "explain": {
+        "stage": "dev",
+        "next_stage": "review",
+        "outcome": "refused",
+        "guards": [
+          "unknown",
+          "unknown"
+        ],
+        "pending_actions": 0
+      },
+      "results": {
+        "show": {
+          "samples_ms": [
+            486.3,
+            481.4,
+            482.0,
+            465.1,
+            494.8,
+            477.0,
+            470.7,
+            498.7,
+            456.7
+          ],
+          "median_ms": 481.4,
+          "min_ms": 456.7,
+          "max_ms": 498.7
+        },
+        "list": {
+          "samples_ms": [
+            467.9,
+            461.2,
+            472.0,
+            486.3,
+            466.0,
+            460.6,
+            474.3,
+            520.2,
+            482.2
+          ],
+          "median_ms": 472.0,
+          "min_ms": 460.6,
+          "max_ms": 520.2
+        },
+        "explain": {
+          "samples_ms": [
+            1226.4,
+            1391.0,
+            1277.1,
+            1300.2,
+            1255.1,
+            1264.0,
+            1271.4,
+            1222.3,
+            1279.3
+          ],
+          "median_ms": 1271.4,
+          "min_ms": 1222.3,
+          "max_ms": 1391.0
+        }
+      }
+    },
+    {
+      "type": "profile",
+      "fixture": "shared planning snapshot",
+      "stories": 8,
+      "cold_index_rebuild_ms": 686.4,
+      "explain": "not timed because C50 seed policy lacks the configured workflow fields required by full explain",
+      "results": {
+        "show": {
+          "samples_ms": [
+            583.2,
+            837.9,
+            628.2,
+            579.6,
+            607.0,
+            601.7,
+            649.3
+          ],
+          "median_ms": 607.0,
+          "min_ms": 579.6,
+          "max_ms": 837.9
+        },
+        "list": {
+          "samples_ms": [
+            717.5,
+            644.9,
+            588.9,
+            562.0,
+            580.9,
+            588.4,
+            591.6
+          ],
+          "median_ms": 588.9,
+          "min_ms": 562.0,
+          "max_ms": 717.5
+        }
+      }
+    },
+    {
+      "type": "profile",
+      "fixture": "shared planning snapshot",
+      "stories": 64,
+      "cold_index_rebuild_ms": 652.9,
+      "explain": "not timed because C50 seed policy lacks the configured workflow fields required by full explain",
+      "results": {
+        "show": {
+          "samples_ms": [
+            575.4,
+            579.3,
+            575.1,
+            571.9,
+            573.9,
+            565.8,
+            550.3
+          ],
+          "median_ms": 573.9,
+          "min_ms": 550.3,
+          "max_ms": 579.3
+        },
+        "list": {
+          "samples_ms": [
+            588.3,
+            586.2,
+            576.7,
+            589.2,
+            597.0,
+            607.1,
+            569.6
+          ],
+          "median_ms": 588.3,
+          "min_ms": 569.6,
+          "max_ms": 607.1
+        }
+      }
+    }
+  ]
+}

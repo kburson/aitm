@@ -17,3 +17,14 @@ Decide whether Core M1 may proceed under a measured warm-read regression gate wi
 ## Benchmark method for the amendment
 
 Measure the ordinary locked, non-editable CLI in fresh subprocesses. State the OS, interpreter, exact installed distribution, hardware, repository profile, story count, pinned tree and index state. Separate complete `show`, `list` and full `explain`, plus cold index rebuild. Include local and shared file-backed planning, a configured guard path and a larger listing. Compare the same invocation against a pinned baseline with fixed order randomization, enough repeats across separate sessions for a stable upper-tail estimate, and headroom derived from observed variance. Publish the full observed timing as well as any passing margin. Keep action, network, verification and push time separate when checking the local transition contract. Current exploratory data can establish scale and identify a bad target; a formal release threshold needs the declared fixture and repeatability evidence.
+
+## First observed installed baseline
+
+| Pinned warm-index fixture | `show` median | `list` median | Full `explain` median |
+| --- | ---: | ---: | ---: |
+| Local backlog | 494 ms | 457 ms | 741 ms |
+| Local bound Dev to Review, unknown guards | 481 ms | 472 ms | 1,271 ms |
+| Shared file-backed, eight stories | 607 ms | 589 ms | Not measured |
+| Shared file-backed, 64 stories | 574 ms | 588 ms | Not measured |
+
+The two local cases each used nine fresh installed invocations per command. Shared cases each used seven for `show` and `list`. The shared seed does not have the full configured workflow needed for a valid `explain` timing. The baseline shows the current latency and how much full explanation depends on workflow state. It is one pinned build on one laptop, so select a repeatable reference and a conservative upper-tail margin before enforcing final regression limits. [Raw samples and fixture limits](2026-12-10-installed-read-baseline.json)
