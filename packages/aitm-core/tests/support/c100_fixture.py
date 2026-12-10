@@ -3,12 +3,14 @@
 from dataclasses import replace
 from hashlib import sha256
 from json import dumps, loads
+from os import environ
 from pathlib import Path
 
 from c100_host import Host
 
 from aitm_core.cli.managed_catalog import PrReviewDetail
 from aitm_core.delivery.intent import DeliveryClaim, DeliveryIntent, TargetMutationGrant
+from aitm_core.delivery.reconcile import read_admitted_claim
 from aitm_core.delivery.record import _effective
 from aitm_core.delivery.refresh import HostedCheckReceipt, RefreshedDeliveryApplication
 from aitm_core.events import core_reducers, fold
@@ -24,9 +26,11 @@ from aitm_core.managed.incarnations import Incarnation, ManagedAuthority, Resour
 from aitm_core.managed.lifecycle_runtime import (
     GovernedPrEffectInvocation,
     GovernedPrReadInvocation,
+    GovernedPrRecoveryInvocation,
     HostedPhaseInvocation,
     ManagedLifecycleAccess,
     PickupInvocation,
+    RetainedGovernedIntent,
     ScopedReviewEvidence,
 )
 from aitm_core.managed.operations import (
@@ -284,6 +288,8 @@ class Runtime:
                 return self.pickup(self.access(operation))
             if operation == "core.managed.pr.push":
                 return self.governed_push()
+            if operation == "core.managed.pr.reconcile":
+                return self.governed_recovery(operation)
             if operation in {
                 "core.managed.pr.observe",
                 "core.managed.pr.refresh-target",
@@ -868,6 +874,63 @@ class Runtime:
             self.access(operation, operation_id=identity),
             self.service(),
             request,
+        )
+
+    def governed_recovery(self, operation):
+        original = self.state.get("recovery_operation")
+        if (
+            original is None
+            or environ.get("C101_FIXTURE_PRINCIPAL") != self.state["session"]
+        ):
+            return None
+        access = self.access(operation, operation_id=original)
+        authority = self.review_authority()
+        view = _load(authority)
+        record = self.managed.read(self.resource.key)
+        if record is None or record.governed is None:
+            return None
+        retained = record.governed.slot.intent
+        request = retained.request
+        if (
+            not isinstance(request, MergeManagedPullRequest)
+            or request.scope.operation_id != original
+        ):
+            return None
+        observations = [
+            row
+            for row in view.evidence.facts.get("core.delivery.admitted", ())
+            if row.payload.attempt == view.attempt.started.attempt
+        ]
+        if len(observations) != 1:
+            return None
+        claim = read_admitted_claim(view, observations[0])
+        if (
+            claim.intent.digest != request.claim
+            or claim.hosted is None
+            or claim.hosted.dispatch != record.governed.slot.claim.dispatch
+            or claim.binding != access.binding
+        ):
+            return None
+        raw = self.repo.read_blobs(view.snapshot.tree, (record.path,))[record.path]
+        if raw is None:
+            return None
+
+        def current(session, pinned):
+            basis = self.current_pr(session, pinned, for_push=True)
+            return (
+                replace(basis, review_authority=authority, delivery_intent=claim.intent)
+                if basis is not None and basis.snapshot == view.snapshot
+                else None
+            )
+
+        return GovernedPrRecoveryInvocation(
+            access,
+            replace(self.service(), current=current),
+            RetainedGovernedIntent(
+                retained,
+                view.snapshot,
+                ReadExpectation(path=record.path, digest=sha256(raw).hexdigest()),
+            ),
         )
 
     def resolve_hosted_phase(self, request):

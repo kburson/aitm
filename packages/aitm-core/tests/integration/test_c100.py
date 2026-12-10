@@ -600,7 +600,7 @@ def review_and_rework(case, admitted, execution, first):
     return approved, active, passed_capsule, final
 
 
-def refresh_and_signoff(case, approved, active, passed_capsule, final):
+def ready_and_advance(case, approved, final):
     # Establish readiness against the original exact CI/review first. Ready
     # status survives an ordinary advance of the same literal target, so the
     # later stale-CI merge sees a genuinely ready PR and must still hold.
@@ -613,6 +613,22 @@ def refresh_and_signoff(case, approved, active, passed_capsule, final):
     assert snapshot(case.code, RELEASE) == advanced
     tested = merge_candidate(case, advanced, final, "Refreshed exact merge")
     case.update(tested=tested.model_dump(mode="json"))
+    return advanced, tested
+
+
+def publish_merge_candidate(case, final, advanced, tested):
+    case.publish_ci(final, advanced, tested, "passed")
+    git(
+        case.root,
+        "push",
+        "-q",
+        CODE_REMOTE,
+        f"{tested.commit}:refs/heads/c100-fixture-merge-object",
+    )
+
+
+def refresh_and_signoff(case, approved, active, passed_capsule, final):
+    advanced, tested = ready_and_advance(case, approved, final)
     refreshed = case.managed("refresh-target").completed()["detail"]
     assert refreshed["status"] == "retained"
     assert (refreshed["previous_base"], refreshed["current_base"]) == (
@@ -672,14 +688,7 @@ def refresh_and_signoff(case, approved, active, passed_capsule, final):
     assert case.broker()["ordered"] == before_merge
     assert case.state().raw == approved.raw
 
-    case.publish_ci(final, advanced, tested, "passed")
-    git(
-        case.root,
-        "push",
-        "-q",
-        CODE_REMOTE,
-        f"{tested.commit}:refs/heads/c100-fixture-merge-object",
-    )
+    publish_merge_candidate(case, final, advanced, tested)
     merged = case.managed(
         "merge",
         "--operation-id",
@@ -859,7 +868,9 @@ def write_review(case, at, execution, source, identity, verdict, disposition):
                         "required": True,
                         "disposition": disposition,
                     }
-                ],
+                ]
+                if disposition is not None
+                else [],
                 "assurance": "declared-manual",
                 "adapter_version": "1",
                 "responses": [

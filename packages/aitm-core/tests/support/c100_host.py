@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from fcntl import LOCK_EX, flock
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from aitm_core.managed.claims import Effect, EffectClaim
 from aitm_core.managed.incarnations import Incarnation
@@ -56,8 +56,16 @@ class _PullRequest(TypedDict):
     landed: str | None
 
 
+class _MergeFault(TypedDict):
+    operation: str
+    dispatch: str | None
+    hold: bool
+    calls: int
+
+
 class _State(TypedDict):
     lose_next_draft_ack: bool
+    merge_fault: NotRequired[_MergeFault]
     provision: dict[str, dict]
     ordered: dict[str, dict]
     prs: dict[str, _PullRequest]
@@ -101,6 +109,22 @@ class Host:
     def arm_draft_ack_loss(self) -> None:
         with self._edit() as state:
             state["lose_next_draft_ack"] = True
+
+    def arm_merge_ack_loss(self, operation: str) -> None:
+        with self._edit() as state:
+            assert "merge_fault" not in state
+            state["merge_fault"] = {
+                "operation": operation,
+                "dispatch": None,
+                "hold": True,
+                "calls": 0,
+            }
+
+    def release_merge_readback(self, dispatch: str) -> None:
+        with self._edit() as state:
+            fault = state["merge_fault"]
+            assert fault["dispatch"] == dispatch and fault["hold"]
+            fault["hold"] = False
 
     def _git(
         self, *args: str, input_: str | None = None
@@ -355,6 +379,16 @@ class Host:
     def dispatch_ordered(
         self, send: OrderedManagedDispatch, qualification: OrderedManagedQualification
     ) -> None:
+        fault = self.read_state().get("merge_fault")
+        if (
+            isinstance(send.request, MergeManagedPullRequest)
+            and fault is not None
+            and fault["operation"] == send.request.scope.operation_id
+        ):
+            # Count attempts before duplicate refusal. Receipt identity alone
+            # cannot distinguish an accidental repeated provider invocation.
+            with self._edit() as state:
+                state["merge_fault"]["calls"] += 1
         request = send.request
         scope = request.scope
         expected = scope.expected
@@ -375,6 +409,20 @@ class Host:
                 )
             receipt = self._apply(send, binding)
             state["ordered"][send.dispatch] = receipt.model_dump(mode="json")
+            fault = state.get("merge_fault")
+            lose_ack = (
+                isinstance(request, MergeManagedPullRequest)
+                and fault is not None
+                and fault["operation"] == scope.operation_id
+                and fault["dispatch"] is None
+            )
+            if lose_ack:
+                assert fault is not None
+                fault["dispatch"] = send.dispatch
+        if lose_ack:
+            raise ConnectionError(
+                "Fixture host lost the merge response after recording it."
+            )
 
     def _apply(
         self, send: OrderedManagedDispatch, binding: _PullRequest
@@ -448,7 +496,11 @@ class Host:
     def observe_ordered(
         self, request: OrderedManagedRequest, claim: str, dispatch: str
     ) -> OrderedManagedReceipt | None:
-        payload = self.read_state()["ordered"].get(dispatch)
+        state = self.read_state()
+        fault = state.get("merge_fault")
+        if fault is not None and fault["dispatch"] == dispatch and fault["hold"]:
+            return None
+        payload = state["ordered"].get(dispatch)
         if payload is None:
             return None
         receipt = OrderedManagedReceipt.model_validate_json(json.dumps(payload))
