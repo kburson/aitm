@@ -1,0 +1,138 @@
+{
+  "trunk": "c150d8fec1fb40462ec78d5decb7485e1597e87f",
+  "ancestry_verified": true,
+  "required_upstream": {
+    "15": {
+      "number": 554,
+      "state": "MERGED",
+      "mergedAt": "2026-11-27T18:21:38Z",
+      "url": "https://github.com/kburson/aitm/pull/554",
+      "baseRefName": "codex/core-473-integration",
+      "mergeCommit": {
+        "oid": "e8259e9501387731f4f081ef345c06fdfb26e1c1"
+      }
+    },
+    "66": {
+      "number": 1120,
+      "state": "MERGED",
+      "mergedAt": "2026-12-09T23:31:46Z",
+      "url": "https://github.com/kburson/aitm/pull/1120",
+      "baseRefName": "codex/core-487-integration",
+      "mergeCommit": {
+        "oid": "2ee870d4251bc5e2cec9b874af2c21a6122eb53d"
+      }
+    },
+    "81": {
+      "number": 1062,
+      "state": "MERGED",
+      "mergedAt": "2026-12-08T06:36:52Z",
+      "url": "https://github.com/kburson/aitm/pull/1062",
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "6f7abb3f2f48df46d99bee3b1dbc4ba835505cd8"
+      }
+    },
+    "508": {
+      "number": 1070,
+      "state": "MERGED",
+      "mergedAt": "2026-12-08T16:37:25Z",
+      "url": "https://github.com/kburson/aitm/pull/1070",
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "b28309b944b68593af18376e34e746268d94a8fc"
+      }
+    },
+    "512": {
+      "number": 1128,
+      "state": "MERGED",
+      "mergedAt": "2026-12-10T08:01:23Z",
+      "url": "https://github.com/kburson/aitm/pull/1128",
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "c150d8fec1fb40462ec78d5decb7485e1597e87f"
+      }
+    }
+  },
+  "external_leaf_dependencies": {
+    "235": {
+      "number": 1067,
+      "state": "MERGED",
+      "mergedAt": "2026-12-08T15:21:04Z",
+      "url": "https://github.com/kburson/aitm/pull/1067",
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "2a1e6dd92b1bbb7550b3ce9aab8c5c4e84eac5b5"
+      }
+    },
+    "238": {
+      "number": 1131,
+      "state": "MERGED",
+      "mergedAt": "2026-12-10T06:31:57Z",
+      "url": "https://github.com/kburson/aitm/pull/1131",
+      "baseRefName": "codex/489-integration",
+      "mergeCommit": {
+        "oid": "76cf2ddb1624796c80fecfe07c49e4b54af2c72d"
+      }
+    },
+    "509": {
+      "number": 1066,
+      "state": "MERGED",
+      "mergedAt": "2026-12-08T14:56:39Z",
+      "url": "https://github.com/kburson/aitm/pull/1066",
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "19bb4ec49a0711ad2fec9bb3e4642079334b654b"
+      }
+    },
+    "241": {
+      "number": 1132,
+      "state": "MERGED",
+      "mergedAt": "2026-12-10T07:39:10Z",
+      "url": "https://github.com/kburson/aitm/pull/1132",
+      "baseRefName": "codex/489-integration",
+      "mergeCommit": {
+        "oid": "038b5ca58ec3599f914ced88caec924455ee95fd"
+      }
+    },
+    "499": {
+      "number": 553,
+      "state": "MERGED",
+      "mergedAt": "2026-11-27T17:51:40Z",
+      "url": "https://github.com/kburson/aitm/pull/553",
+      "baseRefName": "codex/core-473-integration",
+      "mergeCommit": {
+        "oid": "9f9b6a30be1e69b5a1821893afa31f246eb2b53e"
+      }
+    },
+    "506": {
+      "number": 626,
+      "state": "MERGED",
+      "mergedAt": "2026-11-30T15:42:24Z",
+      "url": "https://github.com/kburson/aitm/pull/626",
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "b93d851dc1791d5f11146f52173011bea9e1e2d1"
+      }
+    },
+    "507": {
+      "number": 629,
+      "state": "MERGED",
+      "mergedAt": "2026-11-30T16:13:48Z",
+      "url": "https://github.com/kburson/aitm/pull/629",
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "2f947994fb551dc51e56af78c1642909a9c21411"
+      }
+    },
+    "511": {
+      "number": 1129,
+      "state": "MERGED",
+      "mergedAt": "2026-12-10T06:13:20Z",
+      "url": "https://github.com/kburson/aitm/pull/1129",
+      "baseRefName": "codex/489-integration",
+      "mergeCommit": {
+        "oid": "45c442ec7182e53cdae19c88d45a1ba734d1c3e6"
+      }
+    }
+  }
+}
