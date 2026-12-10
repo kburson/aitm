@@ -1,0 +1,479 @@
+{
+  "base": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "fixture": "C49 LocalWalk, one story, local-only, installed non-editable Core 0.1.0, CPython 3.13.9 and macOS 26.6.2 on Apple M1 Max arm64",
+  "measurements": {
+    "native_batches_and_cli_startup": [
+      {
+        "route": "show",
+        "mode": "control",
+        "milliseconds": [
+          590.0,
+          532.6,
+          549.7,
+          524.4,
+          532.7
+        ],
+        "median_ms": 532.7,
+        "native_git_starts": null
+      },
+      {
+        "route": "show",
+        "mode": "git",
+        "milliseconds": [
+          416.0,
+          361.6,
+          399.7,
+          357.9,
+          348.3
+        ],
+        "median_ms": 361.6,
+        "native_git_starts": 6
+      },
+      {
+        "route": "show",
+        "mode": "python",
+        "milliseconds": [
+          454.3,
+          428.9,
+          444.4,
+          448.2,
+          438.4
+        ],
+        "median_ms": 444.4,
+        "native_git_starts": null
+      },
+      {
+        "route": "show",
+        "mode": "combined",
+        "milliseconds": [
+          286.9,
+          469.7,
+          304.5,
+          316.7,
+          290.6
+        ],
+        "median_ms": 304.5,
+        "native_git_starts": 6
+      },
+      {
+        "route": "list",
+        "mode": "control",
+        "milliseconds": [
+          517.4,
+          494.6,
+          507.1,
+          508.1,
+          488.6
+        ],
+        "median_ms": 507.1,
+        "native_git_starts": null
+      },
+      {
+        "route": "list",
+        "mode": "git",
+        "milliseconds": [
+          341.8,
+          384.2,
+          336.5,
+          352.5,
+          378.7
+        ],
+        "median_ms": 352.5,
+        "native_git_starts": 6
+      },
+      {
+        "route": "list",
+        "mode": "python",
+        "milliseconds": [
+          420.5,
+          435.3,
+          431.7,
+          443.8,
+          441.3
+        ],
+        "median_ms": 435.3,
+        "native_git_starts": null
+      },
+      {
+        "route": "list",
+        "mode": "combined",
+        "milliseconds": [
+          296.4,
+          286.0,
+          296.5,
+          297.6,
+          290.3
+        ],
+        "median_ms": 296.4,
+        "native_git_starts": 6
+      },
+      {
+        "route": "explain",
+        "mode": "control",
+        "milliseconds": [
+          859.6,
+          795.3,
+          804.3,
+          798.9,
+          816.2
+        ],
+        "median_ms": 804.3,
+        "native_git_starts": null
+      },
+      {
+        "route": "explain",
+        "mode": "git",
+        "milliseconds": [
+          476.3,
+          531.9,
+          481.0,
+          480.2,
+          479.8
+        ],
+        "median_ms": 480.2,
+        "native_git_starts": 6
+      },
+      {
+        "route": "explain",
+        "mode": "python",
+        "milliseconds": [
+          737.2,
+          757.8,
+          829.6,
+          748.8,
+          754.7
+        ],
+        "median_ms": 754.7,
+        "native_git_starts": null
+      },
+      {
+        "route": "explain",
+        "mode": "combined",
+        "milliseconds": [
+          425.2,
+          415.7,
+          419.2,
+          422.1,
+          413.4
+        ],
+        "median_ms": 419.2,
+        "native_git_starts": 6
+      }
+    ],
+    "plus_disposable_deferred_imports": [
+      {
+        "route": "show",
+        "mode": "control",
+        "milliseconds": [
+          471.6,
+          499.7,
+          469.5,
+          502.7,
+          461.6
+        ],
+        "median_ms": 471.6,
+        "native_git_starts": null
+      },
+      {
+        "route": "show",
+        "mode": "git",
+        "milliseconds": [
+          435.7,
+          326.1,
+          339.2,
+          330.0,
+          328.9
+        ],
+        "median_ms": 330.0,
+        "native_git_starts": 6
+      },
+      {
+        "route": "show",
+        "mode": "python",
+        "milliseconds": [
+          411.9,
+          421.3,
+          415.6,
+          415.2,
+          391.6
+        ],
+        "median_ms": 415.2,
+        "native_git_starts": null
+      },
+      {
+        "route": "show",
+        "mode": "combined",
+        "milliseconds": [
+          280.4,
+          273.0,
+          262.5,
+          257.3,
+          262.7
+        ],
+        "median_ms": 262.7,
+        "native_git_starts": 6
+      },
+      {
+        "route": "list",
+        "mode": "control",
+        "milliseconds": [
+          505.7,
+          472.5,
+          475.7,
+          484.2,
+          508.9
+        ],
+        "median_ms": 484.2,
+        "native_git_starts": null
+      },
+      {
+        "route": "list",
+        "mode": "git",
+        "milliseconds": [
+          326.7,
+          357.8,
+          333.4,
+          344.3,
+          341.2
+        ],
+        "median_ms": 341.2,
+        "native_git_starts": 6
+      },
+      {
+        "route": "list",
+        "mode": "python",
+        "milliseconds": [
+          397.9,
+          399.5,
+          384.8,
+          414.0,
+          398.1
+        ],
+        "median_ms": 398.1,
+        "native_git_starts": null
+      },
+      {
+        "route": "list",
+        "mode": "combined",
+        "milliseconds": [
+          259.6,
+          252.4,
+          257.6,
+          284.8,
+          267.2
+        ],
+        "median_ms": 259.6,
+        "native_git_starts": 6
+      },
+      {
+        "route": "explain",
+        "mode": "control",
+        "milliseconds": [
+          860.6,
+          893.9,
+          1805.4,
+          974.0,
+          762.2
+        ],
+        "median_ms": 893.9,
+        "native_git_starts": null
+      },
+      {
+        "route": "explain",
+        "mode": "git",
+        "milliseconds": [
+          475.5,
+          459.7,
+          475.7,
+          465.0,
+          491.7
+        ],
+        "median_ms": 475.5,
+        "native_git_starts": 6
+      },
+      {
+        "route": "explain",
+        "mode": "python",
+        "milliseconds": [
+          721.2,
+          763.8,
+          717.9,
+          853.3,
+          877.3
+        ],
+        "median_ms": 763.8,
+        "native_git_starts": null
+      },
+      {
+        "route": "explain",
+        "mode": "combined",
+        "milliseconds": [
+          419.9,
+          392.8,
+          398.8,
+          412.6,
+          411.9
+        ],
+        "median_ms": 411.9,
+        "native_git_starts": 6
+      }
+    ],
+    "loaded_runtime_without_client": [
+      {
+        "route": "show",
+        "first_ms": 106.7,
+        "loaded_runtime_five_ms": [
+          63.4,
+          70.2,
+          57.5,
+          63.7,
+          65.8
+        ],
+        "median_ms": 63.7,
+        "diagnostic_only": true
+      },
+      {
+        "route": "list",
+        "first_ms": 55.0,
+        "loaded_runtime_five_ms": [
+          71.4,
+          59.5,
+          64.9,
+          60.9,
+          66.7
+        ],
+        "median_ms": 64.9,
+        "diagnostic_only": true
+      },
+      {
+        "route": "explain",
+        "first_ms": 87.5,
+        "loaded_runtime_five_ms": [
+          63.5,
+          71.2,
+          60.4,
+          70.8,
+          76.7
+        ],
+        "median_ms": 70.8,
+        "diagnostic_only": true
+      }
+    ],
+    "fresh_client_with_worker": [
+      {
+        "worker_startup_ms": 213.0
+      },
+      {
+        "route": "show",
+        "fresh_client_loaded_worker_ms": [
+          105.2,
+          81.6,
+          82.1,
+          83.8,
+          86.9
+        ],
+        "median_ms": 83.8,
+        "diagnostic_only": true
+      },
+      {
+        "route": "list",
+        "fresh_client_loaded_worker_ms": [
+          85.8,
+          85.4,
+          82.7,
+          81.7,
+          76.7
+        ],
+        "median_ms": 82.7,
+        "diagnostic_only": true
+      },
+      {
+        "route": "explain",
+        "fresh_client_loaded_worker_ms": [
+          215.0,
+          139.5,
+          90.7,
+          87.5,
+          96.5
+        ],
+        "median_ms": 96.5,
+        "diagnostic_only": true
+      },
+      {
+        "new_planning_commit_visible_to_same_worker": true
+      }
+    ],
+    "fresh_client_with_primed_worker": [
+      {
+        "worker_startup_ms": 215.7
+      },
+      {
+        "first_explain_ms": 237.7,
+        "launch_plus_first_explain_ms": 453.4
+      },
+      {
+        "route": "show",
+        "fresh_client_loaded_worker_ms": [
+          105.7,
+          273.1,
+          112.7,
+          121.0,
+          169.5,
+          90.1,
+          131.5,
+          77.0,
+          80.5,
+          100.0
+        ],
+        "median_ms": 109.2,
+        "diagnostic_only": true
+      },
+      {
+        "route": "list",
+        "fresh_client_loaded_worker_ms": [
+          129.3,
+          96.4,
+          111.0,
+          107.3,
+          86.1,
+          87.7,
+          85.2,
+          92.3,
+          83.4,
+          85.5
+        ],
+        "median_ms": 90.0,
+        "diagnostic_only": true
+      },
+      {
+        "route": "explain",
+        "fresh_client_loaded_worker_ms": [
+          130.7,
+          104.4,
+          89.9,
+          91.0,
+          94.2,
+          102.2,
+          88.9,
+          98.8,
+          112.0,
+          105.0
+        ],
+        "median_ms": 100.5,
+        "diagnostic_only": true
+      },
+      {
+        "new_planning_commit_visible_to_same_worker": true
+      }
+    ]
+  },
+  "faults": {
+    "warm_success_payload": "all routes equal after removal of per-call UUID",
+    "symbolic_planning_ref": "same nonzero outcome with same payload as original for all routes",
+    "moved_during_batched_invocation": "native end fence denied response before any stdout, exit 74 in disposable prototype",
+    "fresh_process_after_planning_ref_move": "new commit and full explanation matched",
+    "loaded_worker_after_planning_ref_move": "new commit and full explanation matched"
+  },
+  "gate": "FAIL. All fresh standalone candidates missed. Worker conditions are diagnostic and do not establish acceptance."
+}
