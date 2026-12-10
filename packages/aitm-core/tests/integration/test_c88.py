@@ -85,6 +85,10 @@ def settle_managed(managed, resource, session):
 
 @pytest.fixture
 def governed_boundary(tmp_path, monkeypatch):
+    return build_governed_boundary(tmp_path, monkeypatch)
+
+
+def build_governed_boundary(tmp_path, monkeypatch, *, findings=()):
     code = tmp_path / "code"
     code.mkdir()
     git(code, "init", "-q", "-b", TARGET.ref.removeprefix("refs/heads/"))
@@ -112,7 +116,7 @@ def governed_boundary(tmp_path, monkeypatch):
         ),
     )
     assert b.enter_review().local == LocalOutcome.COMPLETED
-    assert b.review().local == LocalOutcome.COMPLETED
+    assert b.review(findings=findings).local == LocalOutcome.COMPLETED
 
     # The shared planning transport uses real Core authorization, operation
     # evaluation and evidence folding. Host observations are deterministic.
@@ -366,6 +370,8 @@ def governed_boundary(tmp_path, monkeypatch):
         original=original_capsule,
         repo=repo,
         planning=planning,
+        managed=managed,
+        key=key,
         authority=authority,
         prior=prior,
         old_intent=old_intent,

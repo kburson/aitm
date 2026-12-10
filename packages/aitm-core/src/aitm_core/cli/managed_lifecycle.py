@@ -19,6 +19,7 @@ from aitm_core.cli.managed_catalog import (
     ManagedRouteSpec,
     PickupArguments,
     PickupDetail,
+    PrArguments,
     ProvisionDetail,
     RetirementDetail,
     ScopedArguments,
@@ -176,6 +177,11 @@ def _resolve(
         request.generation,
     ):
         raise _Refused("The managed pickup differs from the authenticated binding.")
+    if isinstance(request, PrArguments) and (access.binding, access.generation) != (
+        request.binding,
+        request.generation,
+    ):
+        raise _Refused("The managed PR differs from the authenticated binding.")
     return invocation
 
 

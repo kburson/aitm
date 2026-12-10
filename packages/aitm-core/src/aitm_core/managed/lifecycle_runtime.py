@@ -6,8 +6,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
-    from aitm_core.cli.managed_catalog import ManagedArguments
+    from collections.abc import Callable
+
+    from aitm_core.cli.managed_catalog import ManagedArguments, PrReviewDetail
+    from aitm_core.managed.governed_state import GovernedIntent
     from aitm_core.managed.integration_resource import IntegrationResourceRequest
+    from aitm_core.managed.operations import GovernedPrService, ObservationScope
     from aitm_core.managed.provision import ProvisioningService, ProvisionRequest
     from aitm_core.managed.retire import RetirementIntent, RetirementService
     from aitm_core.managed.targets import (
@@ -15,7 +19,10 @@ if TYPE_CHECKING:
         ObserveTarget,
         TargetBackfillRequest,
     )
+    from aitm_core.models.operations import ReadExpectation
+    from aitm_core.providers.managed import OrderedManagedRequest
     from aitm_core.services import ServicePorts
+    from aitm_core.store.backend import Snapshot
     from aitm_core.store.installation import Installation
 
 
@@ -62,8 +69,51 @@ class RetirementInvocation:
     intent: RetirementIntent
 
 
+@dataclass(frozen=True, slots=True)
+class GovernedPrEffectInvocation:
+    access: ManagedLifecycleAccess
+    service: GovernedPrService
+    request: OrderedManagedRequest
+
+
+@dataclass(frozen=True, slots=True)
+class ScopedReviewEvidence:
+    scope: ObservationScope
+    detail: PrReviewDetail
+
+
+@dataclass(frozen=True, slots=True)
+class GovernedPrReadInvocation:
+    access: ManagedLifecycleAccess
+    service: GovernedPrService
+    scope: ObservationScope
+    review_evidence: (
+        Callable[[ObservationScope], ScopedReviewEvidence | None] | None
+    ) = None
+
+
+@dataclass(frozen=True, slots=True)
+class RetainedGovernedIntent:
+    intent: GovernedIntent
+    snapshot: Snapshot
+    record: ReadExpectation
+
+
+@dataclass(frozen=True, slots=True)
+class GovernedPrRecoveryInvocation:
+    access: ManagedLifecycleAccess
+    service: GovernedPrService
+    original: RetainedGovernedIntent
+
+
 type ManagedLifecycleInvocation = (
-    ProvisionInvocation | PickupInvocation | BackfillInvocation | RetirementInvocation
+    ProvisionInvocation
+    | PickupInvocation
+    | BackfillInvocation
+    | RetirementInvocation
+    | GovernedPrEffectInvocation
+    | GovernedPrReadInvocation
+    | GovernedPrRecoveryInvocation
 )
 
 
