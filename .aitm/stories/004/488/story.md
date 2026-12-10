@@ -17,7 +17,7 @@ estimate: {"agent-hours": 13.0, "size": "Feature"}
 priority: "P1"
 origin: ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md"
 plan-origin: {"story": 2, "publication": "0945941c6c024b6dd621202b2456696ae1df0154", "path": ".aitm/stories/000/2/plan/2026-11-26-configured-workflow-implementation-plan.md", "ledger-sha256": "0a2c7e2fba1085745032f6e2a6f4c758bda0885e728c6a40042415633d755893", "runtime-acceptance": false, "key": "EP19"}
-files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-delivery.md","plan/2026-12-09-integration-reservation.json","plan/2026-12-09-upstream.json"],"attachments":[]}
+files: {"draft":"draft.md","events":"events.jsonl","design":[],"plan":["plan/2026-12-09-delivery.md","plan/2026-12-09-integration-reservation.json","plan/2026-12-09-upstream.json"],"attachments":["attachments/timing/2026-12-09-ep19-clock.json"]}
 expansions: []
 trips: []
 design-acceptance: {"mode":"owner-directed-manual-inheritance","parent":1,"design_sources":[1,2],"scope_entry":"EP19","evidence":".aitm/stories/000/2/plan/2026-11-27-core-kickoff/refinement-readback.json"}
