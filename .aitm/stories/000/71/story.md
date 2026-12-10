@@ -107,4 +107,4 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 
 ## Approved EP22 performance amendment
 
-Exact source admission consumes all four sibling deliveries #1146, #68, #69 and #70. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)
+Exact source admission consumes the three sibling deliveries #68, #69 and #70. [Recorded decision and scope](../../004/491/plan/2026-12-10-approved-measured-read-gate.md)

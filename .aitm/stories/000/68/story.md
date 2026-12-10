@@ -8,7 +8,7 @@ issue: "https://github.com/kburson/aitm/issues/68"
 parent: 491
 children: []
 blocking: [69]
-blocked-by: [23, 56, 59, 60, 61, 62, 65, 66, 67, 1146]
+blocked-by: [23, 56, 59, 60, 61, 62, 65, 66, 67]
 created: "2026-11-09T08:04:18Z"
 updated: "2026-11-27T06:32:11.294Z"
 last-branch: "planning"
@@ -103,6 +103,6 @@ Original plan-origin metadata (retained as historical source; old events/draft r
 
 **Ready for Planning** · rank **10** · **P1/S** · **3 agent-hours**. Design accepted for this manual workflow through issue #491 with scope entry **C52**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
 
-## Approved EP22 performance amendment
+## Current measured performance requirements
 
-#1146 must deliver before pickup. The approved 3.5-hour forecast adds the pinned test-only runner and the eight-worker reference-laptop timing gate. The full guarded suite remains required on every host. [Recorded decision and scope](../../004/491/plan/2026-12-10-performance-replan-disposition.md)
+The owner-approved per-command measured read gate supersedes the historical `<150ms` acceptance clause above. C52 uses the pinned test-only xdist runner and the eight-worker reference laptop for the guarded 10-second suite. The one-second local transition and full guarded suite on every host remain required. #1146 is a separate follow-up. The 3.5-hour estimate includes existing reference evidence and the second baseline session needed to freeze per-command ceilings. [Approved Core M1 decision](../../004/491/plan/2026-12-10-approved-measured-read-gate.md) · [Current JIT](plan/2026-12-10-c52-pickup.md)

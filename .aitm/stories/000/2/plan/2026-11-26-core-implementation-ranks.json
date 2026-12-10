@@ -1285,20 +1285,11 @@
       ],
       "children": [
         {
-          "issue": 1146,
-          "key": "EP22/C52-read-path",
-          "title": "[Core] Reduce installed Core read latency",
-          "rank": 5,
-          "within_epic_predecessors": []
-        },
-        {
           "issue": 68,
           "key": "C52",
           "title": "[Core C52] Entrypoint performance and unit-isolation budgets",
           "rank": 10,
-          "within_epic_predecessors": [
-            1146
-          ]
+          "within_epic_predecessors": []
         },
         {
           "issue": 69,
@@ -1324,7 +1315,6 @@
           "title": "[Core C69] Read-only release checker and dual-platform workflow",
           "rank": 40,
           "within_epic_predecessors": [
-            1146,
             68,
             69,
             70

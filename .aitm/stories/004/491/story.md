@@ -6,7 +6,7 @@ kind: "epic"
 state: plan
 issue: "https://github.com/kburson/aitm/issues/491"
 parent: 1
-children: [68, 69, 70, 71, 72, 1146]
+children: [68, 69, 70, 71, 72]
 blocking: []
 blocked-by: [8, 23, 56, 58, 62, 66, 81, 505]
 created: "2026-11-27T04:48:57Z"
@@ -53,6 +53,6 @@ Estimate: **15.5 implementation agent-hours**, including verification and review
 
 **Ready for Planning** · rank **220** · **P1/Feature** · **15.5 agent-hours**. Design accepted for this manual workflow through issue #1 with scope entry **EP22**. [Reviewed kickoff and pinned evidence](https://github.com/kburson/aitm/blob/planning/.aitm/stories/000/2/plan/2026-11-27-core-kickoff/kickoff.md).
 
-## Approved EP22 performance amendment
+## Current release scope
 
-#1146 is the bounded installed read-path predecessor for #68 and a fourth source sibling for #71. The approved forecast is 20.5 agent-hours. [Recorded decision and scope](plan/2026-12-10-performance-replan-disposition.md)
+#1146 is an open optimization follow-up outside EP22. #71 admits the three exact sibling deliveries #68, #69 and #70. The 20.5-hour earlier forecast included four hours of #1146 work and will be reassessed after C52 pickup. [Owner-approved measured gate](plan/2026-12-10-approved-measured-read-gate.md)

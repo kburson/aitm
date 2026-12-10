@@ -1,0 +1,33 @@
+{
+  "epic_children": [
+    68,
+    69,
+    70,
+    71,
+    72
+  ],
+  "c52_predecessors": [
+    23,
+    56,
+    59,
+    60,
+    61,
+    62,
+    65,
+    66,
+    67
+  ],
+  "read_optimization_blocks": [],
+  "required_c69_siblings": [
+    68,
+    69,
+    70
+  ],
+  "still_open": "OPEN",
+  "target": "codex/491-integration",
+  "native_ordinary_admission": {
+    "hold": [],
+    "infrastructure": [],
+    "queue": []
+  }
+}

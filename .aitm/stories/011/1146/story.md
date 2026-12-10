@@ -5,9 +5,9 @@ title: "[Core] Reduce installed Core read latency"
 kind: "story"
 state: "plan"
 issue: "https://github.com/kburson/aitm/issues/1146"
-parent: 491
+parent: null
 children: []
-blocking: [68]
+blocking: []
 blocked-by: [23, 55, 56, 59, 60, 61, 62, 65, 66, 67, 240, 691, 831, 1104]
 created: "2026-12-10T13:40:26Z"
 updated: "2026-12-10T13:41:13Z"
@@ -23,9 +23,9 @@ design-acceptance: {"mode": "owner-directed-manual-inheritance", "parent": 491, 
 
 # [Core] Reduce installed Core read latency
 
-Parent #491. Blocks #68. Rank 5, P1/S, four implementation agent-hours.
+Originating epic #491. This open follow-up has its own timing design and does not gate Core M1. Historic estimate four implementation agent-hours, P1/S.
 
-Reduce installed read latency while preserving the pinned tree, committed policy, full guard explanation, and failure semantics. The first 0.5 agent-hour checkpoint measures real installed invocations on the provisional one-story C49 fixture. Five consecutive complete results per route must take at most 135 ms. The final release-corpus gate remains #68's 150 ms.
+Reduce installed read latency while preserving the pinned tree, committed policy, full guard explanation, and failure semantics. The first 0.5 agent-hour checkpoint measures real installed invocations on the provisional one-story C49 fixture. Five consecutive complete results per route must take at most 135 ms. This 135 ms checkpoint is historical context for the optimization spike. Core M1 now uses #68’s measured limits.
 
 [Approved amendment](../../004/491/plan/2026-12-10-performance-replan-draft.md) · [Pickup draft](../../004/491/plan/2026-12-10-read-path-pickup-draft.md)
 
@@ -34,3 +34,5 @@ The [feasibility checkpoint failed](plan/2026-12-10-feasibility.md). The best in
 The [owner-approved broader feasibility run](plan/2026-12-10-broader-feasibility.md) cut native Git starts to six per read. All standalone fresh CLI candidates still exceeded 150 ms. An experimental warmed worker reduced median client wall time but introduced readiness, cold-start, and latency-tail questions. The story remains in Planning.
 
 The [standalone spike and delivery plan](plan/2026-12-10-standalone-delivery-plan.md) records the narrower warm-index path, remaining explanation startup work, and the exact checkpoint for resuming Develop. All disposable spike tests and prototypes were removed. Planning retains measurements and the implementation order.
+
+[Owner decision and Core M1 scope](../../004/491/plan/2026-12-10-approved-measured-read-gate.md)
