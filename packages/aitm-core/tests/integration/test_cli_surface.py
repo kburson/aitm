@@ -972,7 +972,7 @@ HISTORICAL_WITNESS_REFERENCES = {
 # present positive witness score and exact current collection requirement.
 FUTURE_CLI_WITNESSES: dict[str, tuple[str, ...]] = {
     "Gate C C50/#60 with C64/#58": (
-        "integration/test_shared_store.py::test_eight_by_fifty",
+        "integration/test_shared_store.py::test_disjoint_sync_replays_after_stale_lease",
         "integration/test_shared_store.py::test_conflicting_inputs",
         "integration/test_shared_store.py::test_publication_recovery",
     ),

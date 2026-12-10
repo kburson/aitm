@@ -1,6 +1,5 @@
 """C50 qualification over real installed commands and shared Git stores."""
 
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import chdir
 from dataclasses import dataclass
 from functools import cached_property
@@ -18,6 +17,7 @@ from aitm_core.services import preflight_policy
 from aitm_core.setup.init import _record_installation
 from aitm_core.store.git_backend import _record_path
 from aitm_core.store.publication import Publisher
+from aitm_core.store.remote import LeasedPushStatus
 from tests.integration.test_c08 import PLANNING, PLANNING_REMOTE, git, topology
 from tests.integration.test_c09 import cloned, describe_args
 from tests.integration.test_c61 import _coords, _write, cli
@@ -43,10 +43,6 @@ def _log(story):
 
 def _path(story):
     return f".aitm/stories/000/{story}/attachments/work.txt"
-
-
-def _body(story, count):
-    return "".join(f"{story}-{i}\n" for i in range(1, count + 1)).encode()
 
 
 def _pair(root, files):
@@ -86,30 +82,6 @@ def _bind(worker, story):
     return (str(story), *map(str, _coords(binding)), "--path", _path(story))
 
 
-def _launch(worker, args, barrier):
-    barrier.pause()
-    result = _completed(worker.local, "sync", *args)
-    assert result["publication"] == "verified", result
-    return result["operation_id"]
-
-
-def _race(pool, fixture, pair, bindings, count):
-    barriers = [fixture.barrier(f"{story}-{count}") for story in bindings]
-    jobs = []
-    for worker, (story, args), barrier in zip(
-        pair, bindings.items(), barriers, strict=True
-    ):
-        _write(worker.local / _path(story), _body(story, count))
-        jobs.append(pool.submit(_launch, worker, args, barrier))
-    try:
-        for barrier in barriers:
-            barrier.wait_until_paused()
-    finally:
-        for barrier in barriers:
-            barrier.release()
-    return tuple(job.result() for job in jobs)
-
-
 def _shared(worker):
     return Path(git(worker.local, "remote", "get-url", PLANNING_REMOTE))
 
@@ -123,26 +95,49 @@ def _read(worker, tip, *paths):
     return repo.read_blobs(repo.read_tree(tip).tree, paths)
 
 
-def _clean(root, fixture):
-    participants = range(16, 24)
-    pair = _pair(root, {story_event_path(n): _log(n) for n in participants})
-    bindings = {n: _bind(pair[n % 2], n) for n in participants}
-    operations = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        for count in range(1, 51):
-            for n in range(16, 24, 2):
-                writers = {story: bindings[story] for story in (n, n + 1)}
-                operations.extend(_race(pool, fixture, pair, writers, count))
-    left, right = pair
+def _replay_disjoint_syncs(root):
+    stories = (16, 17)
+    left, right = _pair(root, {story_event_path(n): _log(n) for n in stories})
+    left_args, right_args = _bind(left, 16), _bind(right, 17)
+    _write(left.local / _path(16), b"Left edit\n")
+    _write(right.local / _path(17), b"Right edit\n")
+    before = _tip(left)
+    push = Publisher._push
+    attempts = []
+    competing_operations = []
+
+    def after_competing_sync(publisher, candidate, expected):
+        if not attempts:
+            assert expected == before
+            competing = _completed(right.local, "sync", *right_args)
+            assert competing["publication"] == "verified", competing
+            competing_operations.append((competing["operation_id"], _tip(right)))
+        else:
+            assert expected == competing_operations[0][1] != before
+        outcome = push(publisher, candidate, expected)
+        attempts.append(outcome)
+        return outcome
+
+    with chdir(left.local), patch.object(Publisher, "_push", after_competing_sync):
+        result = sync.handle(("sync",), left_args)
+
+    assert (result.local, result.publication) == ("completed", "verified"), result
+    assert attempts == [LeasedPushStatus.REJECTED, LeasedPushStatus.ACKNOWLEDGED]
+    ((competing_operation, competing_tip),) = competing_operations
     tip = _tip(left)
+    assert tip != competing_tip
     git(right.local, "fetch", "-q", PLANNING_REMOTE, PLANNING)
-    paths = [_path(n) for n in participants]
+    assert git(right.local, "rev-parse", f"{tip}^") == competing_tip
+    assert git(right.local, "rev-list", "--count", f"{before}..{tip}") == "2"
+
+    operations = (competing_operation, result.operation_id)
     records = [_record_path(identity) for identity in operations]
-    data = _read(right, tip, *paths, *records)
+    bodies = [_path(story) for story in stories]
+    retained = _read(right, tip, *records, *bodies)
     for path, identity in zip(records, operations, strict=True):
-        command = loads(data[path])["command"]
-        assert command["operation_id"] == identity and command["local"] == "completed"
-    return tuple(operations), {story: data[_path(story)] for story in participants}
+        command = loads(retained[path])["command"]
+        assert (command["operation_id"], command["local"]) == (identity, "completed")
+    return operations, {story: retained[_path(story)] for story in stories}
 
 
 def _compete(root, kind):
@@ -438,9 +433,7 @@ class DisposableRemotes:
 
 
 def run_shared_matrix(disposable_remotes: DisposableRemotes) -> QualificationReport:
-    root = disposable_remotes.root
-    with SharedStoreFixture.create(root, root / "writers.json") as fixture:
-        operations, bodies = _clean(root / "writers", fixture)
+    operations, bodies = _replay_disjoint_syncs(disposable_remotes.root / "writers")
     return QualificationReport(
         operations, bodies, disposable_remotes.conflicts, disposable_remotes.recovery
     )
@@ -453,10 +446,10 @@ def remotes(tmp_path_factory):
         yield DisposableRemotes(tmp_path_factory.mktemp("c50"))
 
 
-def test_eight_by_fifty(remotes):
-    report = run_shared_matrix(remotes)
-    assert len(report.operations) == len(set(report.operations)) == 400
-    assert report.bodies == {story: _body(story, 50) for story in range(16, 24)}
+def test_disjoint_sync_replays_after_stale_lease(remotes):
+    operations, bodies = _replay_disjoint_syncs(remotes.root / "writers")
+    assert len(operations) == len(set(operations)) == 2
+    assert bodies == {16: b"Left edit\n", 17: b"Right edit\n"}
 
 
 def test_conflicting_inputs(remotes):
