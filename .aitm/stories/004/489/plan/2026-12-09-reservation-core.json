@@ -1,0 +1,31 @@
+{
+  "pr": 1128,
+  "base": "a3ac6c8a9e201c5f19146722065cc395f891429f",
+  "head": "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f",
+  "core_ci_run": "https://github.com/kburson/aitm/actions/runs/48482227002",
+  "attempt": 1,
+  "source": {
+    "commit": "1d5b97b7c77f4ad1b02297e098098466cc35cd99",
+    "parents": [
+      "a3ac6c8a9e201c5f19146722065cc395f891429f",
+      "5807dfb04b1461e3c8bd1a7ba6acca4ae9eea93f"
+    ],
+    "tree": "104c96fed8f25682d58940fd875434076668c8f4"
+  },
+  "successful_jobs": {
+    "Core test plan": 148932363481,
+    "Core tests (git-4)": 148932516588,
+    "Core tests (git-1)": 148932516677,
+    "Core tests (git-2)": 148932516688,
+    "Core Linux containment": 148932516692,
+    "Core tests (unit)": 148932516710,
+    "Core tests (git-3)": 148932516720,
+    "Core Python": 148935674938
+  },
+  "qualified_nodes": {},
+  "plan_artifact": {
+    "id": 16370772729,
+    "digest": "sha256:4c79be4f78b0b03c855b51523c7f8eaf21c0487f086eb96b3c42bf4469be5928"
+  },
+  "proof_artifacts": {}
+}
