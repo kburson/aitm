@@ -1,0 +1,83 @@
+{
+  "attempt": 1,
+  "conclusion": "cancelled",
+  "databaseId": 48454377416,
+  "event": "pull_request",
+  "headSha": "ec0d02aebbc1c2214248db9956f5ddd81e84f941",
+  "jobs": [
+    {
+      "name": "Core test plan",
+      "databaseId": 148838444995,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T02:10:48Z",
+      "completedAt": "2026-12-10T02:11:08Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838444995"
+    },
+    {
+      "name": "Core tests (unit)",
+      "databaseId": 148838621043,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T02:11:11Z",
+      "completedAt": "2026-12-10T02:12:06Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838621043"
+    },
+    {
+      "name": "Core Linux containment",
+      "databaseId": 148838621068,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T02:11:11Z",
+      "completedAt": "2026-12-10T02:11:42Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838621068"
+    },
+    {
+      "name": "Core tests (git-3)",
+      "databaseId": 148838621082,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T02:11:11Z",
+      "completedAt": "2026-12-10T02:15:56Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838621082"
+    },
+    {
+      "name": "Core tests (git-4)",
+      "databaseId": 148838621148,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T02:11:11Z",
+      "completedAt": "2026-12-10T02:14:37Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838621148"
+    },
+    {
+      "name": "Core tests (git-1)",
+      "databaseId": 148838621167,
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-10T02:11:10Z",
+      "completedAt": "2026-12-10T02:15:33Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838621167"
+    },
+    {
+      "name": "Core tests (git-2)",
+      "databaseId": 148838621175,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "startedAt": "2026-12-10T02:11:11Z",
+      "completedAt": "2026-12-10T02:26:25Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148838621175"
+    },
+    {
+      "name": "Core Python",
+      "databaseId": 148845715928,
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-10T02:26:28Z",
+      "completedAt": "2026-12-10T02:26:33Z",
+      "url": "https://github.com/kburson/aitm/actions/runs/48454377416/job/148845715928"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/kburson/aitm/actions/runs/48454377416"
+}

@@ -1,0 +1,14 @@
+{
+  "source": {
+    "commit": "a145aa2ececf8d8c46d1a580700fe12fcf368fd0",
+    "parents": [
+      "89efe7fc96065f4a0f1d4cff6a5add224da27490",
+      "ec0d02aebbc1c2214248db9956f5ddd81e84f941"
+    ],
+    "tree": "5a8236459957f88304d8646263c741a0eee47384"
+  },
+  "scale_lane": "git-2",
+  "scale_test": [
+    "packages/aitm-core/tests/integration/test_shared_store.py::test_eight_by_fifty"
+  ]
+}
