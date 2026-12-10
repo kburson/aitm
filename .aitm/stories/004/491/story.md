@@ -3,14 +3,14 @@ schema: "aitm.story/v0"
 id: 491
 title: "[Epic] Core — Core packaging and release qualification"
 kind: "epic"
-state: plan
+state: dev
 issue: "https://github.com/kburson/aitm/issues/491"
 parent: 1
 children: [68, 69, 70, 71, 72]
 blocking: []
 blocked-by: [8, 23, 56, 58, 62, 66, 81, 505]
 created: "2026-11-27T04:48:57Z"
-updated: "2026-11-27T06:32:11.294Z"
+updated: "2026-12-10T23:37:53Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 15.5, "size": "Feature"}
@@ -56,3 +56,7 @@ Estimate: **15.5 implementation agent-hours**, including verification and review
 ## Current release scope
 
 #1146 is an open optimization follow-up outside EP22. #71 admits the three exact sibling deliveries #68, #69 and #70. The 20.5-hour earlier forecast included four hours of #1146 work and will be reassessed after C52 pickup. [Owner-approved measured gate](plan/2026-12-10-approved-measured-read-gate.md)
+
+## Current delivery checkpoint
+
+Dev. The measured-gate amendment and the first-child JIT are independently reviewed. Native ordinary admission returned no holds. #68 had already entered Test when the parent checkpoint was reconciled, and its original dates remain in the delivery evidence. #69 admission follows verified #68 delivery. [Delivery plan](plan/2026-12-10-delivery.md) · [Approved gate](plan/2026-12-10-approved-measured-read-gate.md)
