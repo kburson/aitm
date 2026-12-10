@@ -1,0 +1,97 @@
+{
+  "source_head": "7846ceab238fd77135731e4197ed8f35537f3433",
+  "source_tree": "a7165992ad7f20da4c6979ac95e261a9b518ada5",
+  "laptop_transition": {
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "local_transition": [
+      {
+        "wall_ms": 3249.5355,
+        "evaluation_ms": 32.689542,
+        "commit_ms": 660.318083
+      },
+      {
+        "wall_ms": 3296.716125,
+        "evaluation_ms": 64.106334,
+        "commit_ms": 697.361
+      },
+      {
+        "wall_ms": 3205.406416,
+        "evaluation_ms": 28.034875,
+        "commit_ms": 681.393375
+      },
+      {
+        "wall_ms": 3218.325041,
+        "evaluation_ms": 28.515334,
+        "commit_ms": 642.447625
+      },
+      {
+        "wall_ms": 3224.311417,
+        "evaluation_ms": 30.89375,
+        "commit_ms": 758.931417
+      }
+    ],
+    "load_before": [
+      46.91455078125,
+      52.1640625,
+      45.97216796875
+    ],
+    "load_after": [
+      42.98583984375,
+      51.0439453125,
+      45.6806640625
+    ]
+  },
+  "other_laptop_nodes": [
+    {
+      "read_budgets": {
+        "index_rebuild_ms": {
+          "backlog": 564.571917,
+          "development": 535.006375
+        },
+        "samples_ms": {
+          "show": [
+            502.840625,
+            508.675583,
+            553.935375,
+            480.295417,
+            491.434542
+          ],
+          "list": [
+            497.280625,
+            541.696125,
+            504.78425,
+            514.248625,
+            628.611583
+          ],
+          "explain": [
+            1395.942542,
+            1320.910583,
+            1345.444791,
+            1357.549333,
+            1321.996542
+          ]
+        }
+      }
+    },
+    {
+      "unit_count": 4255,
+      "unit_wall_ms": [
+        9100.331084,
+        8240.03525,
+        8731.97775,
+        8905.747291,
+        8503.167125
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "record_sha256": "961da3280a4005ec6c1635553cf79c4a8000e1f303be6bec51b755200cebb683",
+      "launcher_sha256": "bb039034d655afe5360b1520506e6da6c2ada07b2d7a518dfe6f2ae3ca2dc842"
+    }
+  ],
+  "local_laptop_verdict": "pass",
+  "hosted_verdict": "fail: native adapter boundary missing from external-call policy",
+  "failing_job": "https://github.com/kburson/aitm/actions/runs/48673342225/job/149604853272",
+  "replacement_head": "5f70622d7e60419c0aa88d0fcc47a54d0187f619",
+  "replacement_change": "Register the same read-only adapter method under the existing external-call policy; checker and scope unchanged."
+}
