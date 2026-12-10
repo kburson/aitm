@@ -1,0 +1,205 @@
+{
+  "story": 241,
+  "target": "refs/heads/codex/489-integration",
+  "exact_pinned_base": "0973095989cfb101f95d02d3650e32c89e4ac1ea",
+  "read_only_dependency_ancestry_verified": {
+    "48": {
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "510d3e5655fd41c9247fb21a25de3da9bb78036a"
+      },
+      "number": 605,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/605"
+    },
+    "236": {
+      "baseRefName": "codex/core-485-integration",
+      "mergeCommit": {
+        "oid": "e3226a0f16175dcde10d9551585714eb14a333e2"
+      },
+      "number": 1068,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1068"
+    },
+    "497": {
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "44ca79c17f80a657d6278cfd82cb988e8a19820a"
+      },
+      "number": 536,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/536"
+    },
+    "505": {
+      "baseRefName": "trunk",
+      "mergeCommit": {
+        "oid": "9ea3f1268e0ae09619be1bba5104fcd72cab99a7"
+      },
+      "number": 600,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/600"
+    },
+    "507": {
+      "baseRefName": "codex/core-484-integration",
+      "mergeCommit": {
+        "oid": "2f947994fb551dc51e56af78c1642909a9c21411"
+      },
+      "number": 629,
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/629"
+    },
+    "511": {
+      "headRefOid": "60d8c045f06651e3df0a221a236f9eceb68c14a7",
+      "mergeCommit": {
+        "oid": "45c442ec7182e53cdae19c88d45a1ba734d1c3e6"
+      },
+      "mergedAt": "2026-12-10T06:13:20Z",
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1129",
+      "issue_readback": {
+        "number": 511,
+        "state": "CLOSED",
+        "stateReason": "COMPLETED",
+        "closedAt": "2026-12-10T06:15:27Z",
+        "projectItems": {
+          "nodes": [
+            {
+              "project": {
+                "number": 24
+              },
+              "status": {
+                "name": "Done"
+              },
+              "linked": {
+                "pullRequests": {
+                  "nodes": [
+                    {
+                      "number": 1129,
+                      "url": "https://github.com/kburson/aitm/pull/1129"
+                    }
+                  ]
+                }
+              },
+              "actual": {
+                "number": 0.14349028
+              },
+              "coverage": {
+                "text": "Partial"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "239": {
+      "headRefOid": "54bfb26ef6277b3c519205f815fa7f28f745b871",
+      "mergeCommit": {
+        "oid": "0973095989cfb101f95d02d3650e32c89e4ac1ea"
+      },
+      "mergedAt": "2026-12-10T06:46:41Z",
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1130",
+      "issue_readback": {
+        "number": 239,
+        "state": "CLOSED",
+        "stateReason": "COMPLETED",
+        "closedAt": "2026-12-10T06:48:54Z",
+        "projectItems": {
+          "nodes": [
+            {
+              "project": {
+                "number": 24
+              },
+              "status": {
+                "name": "Done"
+              },
+              "linked": {
+                "pullRequests": {
+                  "nodes": [
+                    {
+                      "number": 1130,
+                      "url": "https://github.com/kburson/aitm/pull/1130"
+                    }
+                  ]
+                }
+              },
+              "actual": {
+                "number": 0.38160778
+              },
+              "coverage": {
+                "text": "Partial"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "238": {
+      "headRefOid": "16c90cb2921c4ac03a64cc78e76aeef91b26a34c",
+      "mergeCommit": {
+        "oid": "76cf2ddb1624796c80fecfe07c49e4b54af2c72d"
+      },
+      "mergedAt": "2026-12-10T06:31:57Z",
+      "state": "MERGED",
+      "url": "https://github.com/kburson/aitm/pull/1131",
+      "issue_readback": {
+        "number": 238,
+        "state": "CLOSED",
+        "stateReason": "COMPLETED",
+        "closedAt": "2026-12-10T06:33:36Z",
+        "projectItems": {
+          "nodes": [
+            {
+              "project": {
+                "number": 24
+              },
+              "status": {
+                "name": "Done"
+              },
+              "linked": {
+                "pullRequests": {
+                  "nodes": [
+                    {
+                      "number": 1131,
+                      "url": "https://github.com/kburson/aitm/pull/1131"
+                    }
+                  ]
+                }
+              },
+              "actual": {
+                "number": 0.23948722
+              },
+              "coverage": {
+                "text": "Partial"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "accepted_c88_design": {
+    "reviewer": "Grok 4.7",
+    "verdict": "PASS",
+    "scope": "C88 architecture and implementation plan. Current exact prerequisite readback and JIT remain separate.",
+    "session": "01a25e9f-fcb5-7630-9148-b50a9dc77e6e",
+    "model_usage": {
+      "grok-4.7-build": {
+        "inputTokens": 164313,
+        "outputTokens": 11845,
+        "cacheReadInputTokens": 533888,
+        "cacheCreationInputTokens": 0,
+        "modelCalls": 18,
+        "costUSD": 0.2266576
+      }
+    },
+    "reviewed_documents": {
+      "2026-12-10-c88-decision-order.md": "51a06a0fd55a679e52e4e18f6b405e67baef7dbf78918d7375d12385e5c50466",
+      "2026-12-10-c88-hosted-application.md": "de0c27ae6752e839c8a4389aff5a614b60f394e98bbfd550bb2e26d5fa1c3cef",
+      "2026-12-10-c88-ordered-effects.md": "1a49c605368561549d8e03a0e36e3cbbc14336e4d99ceb22236f524a351f7bc6",
+      "2026-12-10-c88-plan.md": "452e0270feb1d234da309ba62cee807d522a48294ead7e9e0857baf0d75bbc24"
+    }
+  },
+  "owner_directed": "Deliver #489 through Done",
+  "scope": "Provider-neutral Core C88 fixture qualification for governed PR decisions."
+}
