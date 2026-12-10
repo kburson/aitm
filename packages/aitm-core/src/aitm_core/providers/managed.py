@@ -182,6 +182,9 @@ class ManagedPrCoordinates(_ManagedContract):
     pull_request: Name
     draft: bool
     target_incarnation: Name | None = None
+    authorization_epoch: int = Field(
+        default=0, ge=0, exclude_if=lambda value: value == 0
+    )
 
 
 class OrderedHold(_ManagedContract):
@@ -374,7 +377,12 @@ class OrderedManagedReceipt(_ManagedContract):
         request = self.send.request
         expected = request.scope.expected
         if isinstance(request, (PushManagedSource, RefreshManagedSource)):
-            expected = expected.model_copy(update={"source": request.result})
+            expected = expected.model_copy(
+                update={
+                    "source": request.result,
+                    "authorization_epoch": expected.authorization_epoch + 1,
+                }
+            )
         elif isinstance(request, ChangeManagedReadiness):
             expected = expected.model_copy(update={"draft": request.route == "redraft"})
         elif isinstance(request, RetargetManagedPullRequest):
@@ -383,6 +391,7 @@ class OrderedManagedReceipt(_ManagedContract):
                     "target": request.destination,
                     "target_base": request.destination_base,
                     "target_incarnation": request.destination_incarnation,
+                    "authorization_epoch": expected.authorization_epoch + 1,
                 }
             )
         elif isinstance(request, MergeManagedPullRequest):

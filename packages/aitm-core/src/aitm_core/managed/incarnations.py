@@ -231,6 +231,7 @@ def _check_successor(previous: IncarnationRecord, current: IncarnationRecord) ->
                 effective.source.commit != original.source_head
                 or effective.target != original.target
                 or effective.target_incarnation != original.target_incarnation
+                or effective.authorization_epoch != 0
                 or not effective.draft
             ):
                 raise ValueError(

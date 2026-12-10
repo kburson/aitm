@@ -22,6 +22,7 @@ from aitm_core.providers.managed import (
     OrderedManagedReceipt,
     OrderedScope,
     PushManagedSource,
+    RefreshManagedSource,
     RetargetManagedPullRequest,
 )
 from tests.unit.test_c20_workflow import boundary as boundary
@@ -81,14 +82,20 @@ class Host:
         coords = request.scope.expected
         landed = None
         source_retained = None
-        if isinstance(request, PushManagedSource):
-            coords = coords.model_copy(update={"source": request.result})
+        if isinstance(request, (PushManagedSource, RefreshManagedSource)):
+            coords = coords.model_copy(
+                update={
+                    "source": request.result,
+                    "authorization_epoch": coords.authorization_epoch + 1,
+                }
+            )
         elif isinstance(request, RetargetManagedPullRequest):
             coords = coords.model_copy(
                 update={
                     "target": request.destination,
                     "target_base": request.destination_base,
                     "target_incarnation": request.destination_incarnation,
+                    "authorization_epoch": coords.authorization_epoch + 1,
                 }
             )
         elif isinstance(request, ChangeManagedReadiness):
@@ -367,3 +374,48 @@ def test_pending_c41_admission_resumes_the_same_marker_without_duplicate_send(or
     assert finished.receipt.send.dispatch == first.publication.dispatch
     assert [send.request.route for send in host.sends] == ["ready", "merge"]
     assert cold().execute(merge, before_send=loser) == finished
+
+
+@pytest.mark.parametrize("route", ["push", "retarget"])
+def test_returned_coordinates_do_not_revive_an_old_authorization_epoch(ordered, route):
+    authority, intent, host, cold = ordered
+    destination = DeliveryTarget(repository=KEY.repository, ref="refs/heads/other")
+
+    if route == "push":
+        outbound = intent(PushManagedSource(scope=scope("outbound"), result=NEW_SOURCE))
+
+        def inbound(expected):
+            return PushManagedSource(
+                scope=scope("inbound", expected), result=CURRENT.source
+            )
+    else:
+        outbound = intent(
+            RetargetManagedPullRequest(
+                scope=scope("outbound"),
+                destination=destination,
+                destination_base="7" * 40,
+            )
+        )
+
+        def inbound(expected):
+            return RetargetManagedPullRequest(
+                scope=scope("inbound", expected),
+                destination=CURRENT.target,
+                destination_base=CURRENT.target_base,
+            )
+
+    changed = authority.execute(outbound)
+    assert changed.status == "verified"
+    assert changed.receipt.coordinates.authorization_epoch == 1
+    restored = cold().execute(intent(inbound(changed.receipt.coordinates)))
+    assert restored.status == "verified"
+    assert restored.receipt.coordinates.authorization_epoch == 2
+    assert restored.receipt.coordinates.source == CURRENT.source
+    assert restored.receipt.coordinates.target == CURRENT.target
+
+    stale = outbound.request.model_copy(
+        update={"scope": scope("stale-new-operation", CURRENT)}
+    )
+    assert cold().execute(intent(stale)).status == "held"
+    assert cold().execute(outbound).receipt == changed.receipt
+    assert len(host.sends) == 2
