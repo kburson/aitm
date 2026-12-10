@@ -1,7 +1,7 @@
 {
-  "archive_digest": "sha256:1d1177aba4dc4fa4ac56a16ecfc0a6a006818f4a42c162aae55a7c8a416a5414",
-  "artifact_id": 16357883694,
-  "base": "89efe7fc96065f4a0f1d4cff6a5add224da27490",
+  "archive_digest": "sha256:3473c50fb2a02132d1d4ee668dd22ee255c5cdd6daa2103caee905d361984817",
+  "artifact_id": 16365871800,
+  "base": "6a7654526727f3ca8ef54853da30051993ba8628",
   "controls": {
     "gate": "b5146780f81fbbd7ba915e58a9e6f816673ef916",
     "lock": "49097d5364f13bc3c72059125a76aa0709d49a0d",
@@ -20,27 +20,27 @@
       "num_statements": 23222
     }
   },
-  "head": "d64584c927cc6ef6a55eee682b0938758648ab5d",
+  "head": "a2e90c30d43eebcd586c1ab6b73ce1c239da293c",
   "jobs": {
-    "aitm-ci": 148844567271,
-    "collect-evidence": 148844370816,
-    "file-checks": 148842953425,
-    "python": 148842953898,
-    "python-base": 148842954029,
-    "quality": 148842953782
+    "aitm-ci": 148896833792,
+    "collect-evidence": 148896697574,
+    "file-checks": 148895396973,
+    "python": 148895397400,
+    "python-base": 148895397372,
+    "quality": 148895397271
   },
   "pr": 1126,
   "repository": "kburson/aitm",
   "repository_id": 1450406435,
-  "reviewed_tree": "13516bdab23e37ae27e1f4892ad94397d81f6263",
-  "run": "https://github.com/kburson/aitm/actions/runs/48455662348/attempts/1",
+  "reviewed_tree": "104c96fed8f25682d58940fd875434076668c8f4",
+  "run": "https://github.com/kburson/aitm/actions/runs/48471149081/attempts/1",
   "run_attempt": 1,
-  "run_id": 48455662348,
+  "run_id": 48471149081,
   "status": "pass",
-  "subject_digest": "5164e8a8f45d21e0a3a8fd3d725db6a46f98ba0e6df9f3e27fb544daa21b731e",
+  "subject_digest": "fba7988e2c3aae672ddeb718544ecf223f011ed6c9a1817a28c2016aa86bb7c6",
   "target": "codex/488-integration",
-  "tested": "1c305f7e8c23fd6e151e0c0ebe001bb2d8d83e0d",
-  "tree": "13516bdab23e37ae27e1f4892ad94397d81f6263",
-  "verified_at": "2026-12-10T02:33:04.592322+00:00",
+  "tested": "27a2f4166f190cc6f70c678a9361c4e132ca661c",
+  "tree": "104c96fed8f25682d58940fd875434076668c8f4",
+  "verified_at": "2026-12-10T04:33:06.599217+00:00",
   "workflow_id": 412848571
 }

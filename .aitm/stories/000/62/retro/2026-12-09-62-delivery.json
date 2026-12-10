@@ -1,0 +1,63 @@
+{
+  "pr": {
+    "baseRefName": "codex/488-integration",
+    "id": "PR_kwDOVnNyI88AAAABVn9xyA",
+    "mergeCommit": {
+      "oid": "b4b81fe9cd09704191b42cbebce41e5a98fa1a19"
+    },
+    "mergedAt": "2026-12-10T04:33:10Z",
+    "number": 1126,
+    "state": "MERGED",
+    "url": "https://github.com/kburson/aitm/pull/1126"
+  },
+  "landing": {
+    "sha": "b4b81fe9cd09704191b42cbebce41e5a98fa1a19",
+    "tree": "104c96fed8f25682d58940fd875434076668c8f4",
+    "parents": [
+      "6a7654526727f3ca8ef54853da30051993ba8628",
+      "a2e90c30d43eebcd586c1ab6b73ce1c239da293c"
+    ]
+  },
+  "native_completion": {
+    "closedAt": "2026-12-10T04:51:22Z",
+    "closedByPullRequestsReferences": {
+      "nodes": [
+        {
+          "number": 1126
+        }
+      ]
+    },
+    "id": "I_kwDOVnNyI88AAAABdnQeKg",
+    "number": 62,
+    "projectItems": {
+      "nodes": [
+        {
+          "actual": {
+            "number": 0.952429
+          },
+          "coverage": {
+            "text": "Partial"
+          },
+          "id": "PVTI_lAHOABCEY84Bq1hZzhHL480",
+          "project": {
+            "number": 24
+          },
+          "pulls": {
+            "pullRequests": {
+              "nodes": [
+                {
+                  "number": 1126
+                }
+              ]
+            }
+          },
+          "status": {
+            "name": "Done"
+          }
+        }
+      ]
+    },
+    "state": "CLOSED",
+    "stateReason": "COMPLETED"
+  }
+}

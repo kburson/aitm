@@ -1,0 +1,59 @@
+{
+  "attempt": 1,
+  "conclusion": "success",
+  "databaseId": 48471149147,
+  "event": "pull_request",
+  "headSha": "a2e90c30d43eebcd586c1ab6b73ce1c239da293c",
+  "jobs": [
+    {
+      "name": "Core test plan",
+      "databaseId": 148895397033,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (unit)",
+      "databaseId": 148895517506,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core Linux containment",
+      "databaseId": 148895517510,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-3)",
+      "databaseId": 148895517539,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-4)",
+      "databaseId": 148895517540,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-2)",
+      "databaseId": 148895517579,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core tests (git-1)",
+      "databaseId": 148895517586,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Core Python",
+      "databaseId": 148899046908,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/kburson/aitm/actions/runs/48471149147"
+}
