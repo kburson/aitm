@@ -1,0 +1,34 @@
+{
+  "number": 240,
+  "state": "CLOSED",
+  "stateReason": "COMPLETED",
+  "closedAt": "2026-12-10T08:53:04Z",
+  "projectItems": {
+    "nodes": [
+      {
+        "project": {
+          "number": 24
+        },
+        "status": {
+          "name": "Done"
+        },
+        "linked": {
+          "pullRequests": {
+            "nodes": [
+              {
+                "number": 1134,
+                "url": "https://github.com/kburson/aitm/pull/1134"
+              }
+            ]
+          }
+        },
+        "actual": {
+          "number": 0.39342333
+        },
+        "coverage": {
+          "text": "Partial"
+        }
+      }
+    ]
+  }
+}
