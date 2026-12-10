@@ -1,6 +1,7 @@
 """Supply seeded Core verification workflow authority without installed Git."""
 
 import os
+from functools import partial
 from hashlib import sha256
 from types import SimpleNamespace
 
@@ -232,5 +233,8 @@ def captured_authority(execution_boundary, tmp_path, monkeypatch):
     assert init._active_installation(repo) == (anchor, committed.revision)
     assert (
         committed.config.test.prepare_network == "allow" and not committed.writes_fenced
+    )
+    monkeypatch.setattr(
+        test_cli, "handle", partial(test_cli.handle, ports=services.ServicePorts())
     )
     return root, repo, request, install_tree, settings, policy

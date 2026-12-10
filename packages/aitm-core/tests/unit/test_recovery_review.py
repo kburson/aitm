@@ -19,6 +19,7 @@ from aitm_core.relationships import EventContext
 from aitm_core.reviews import activation, recovery
 from aitm_core.reviews.activation import SourceReviewInput
 from aitm_core.reviews.source import ReviewCapsule, capsule_path
+from aitm_core.services import ServicePorts
 from tests.unit.test_c73 import review as review
 
 
@@ -82,6 +83,7 @@ def test_cli_preserves_published_recovery_completion_identity(monkeypatch):
                 "--session",
                 "recover",
             ),
+            ports=ServicePorts(),
         )
         == command
     )
@@ -269,6 +271,7 @@ def test_recovery_cli_returns_exact_pending_result(monkeypatch):
                 "--session",
                 "recover",
             ),
+            ports=ServicePorts(),
         )
         == command
     )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Literal, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     )
     from aitm_core.models.operations import ReadExpectation
     from aitm_core.providers.managed import OrderedManagedRequest
-    from aitm_core.services import ServicePorts
+    from aitm_core.services import PolicyPreflight, ServicePorts
     from aitm_core.store.backend import Snapshot
     from aitm_core.store.installation import Installation
 
@@ -126,6 +126,43 @@ class ManagedLifecycleRuntime(Protocol):
         ...
 
 
+type HostedPhase = Literal[
+    "promote",
+    "demote",
+    "review.pass",
+    "review.changes",
+    "evidence.reconcile",
+    "signoff",
+    "test",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class HostedPhaseRequest:
+    """Expected input to one existing installed phase command."""
+
+    operation: HostedPhase
+    story: int
+    binding: str
+    generation: int
+    session: str
+
+
+@dataclass(frozen=True, slots=True)
+class HostedPhaseInvocation:
+    access: ManagedLifecycleAccess
+    ports: ServicePorts
+
+
+@runtime_checkable
+class HostedPhaseRuntime(Protocol):
+    def resolve_hosted_phase(
+        self, request: HostedPhaseRequest
+    ) -> HostedPhaseInvocation | None:
+        """Find authenticated authority for the exact phase and holder."""
+        ...
+
+
 @dataclass(frozen=True, slots=True)
 class InstalledManagedRuntime:
     """Keep the installed provider's projected authority inside its selected anchor."""
@@ -144,3 +181,54 @@ class InstalledManagedRuntime:
         ):
             return None
         return invocation
+
+    def resolve_hosted_phase(
+        self, request: HostedPhaseRequest
+    ) -> HostedPhaseInvocation | None:
+        if not isinstance(self.runtime, HostedPhaseRuntime):
+            return None
+        invocation = self.runtime.resolve_hosted_phase(request)
+        if not isinstance(invocation, HostedPhaseInvocation) or not isinstance(
+            invocation.access, ManagedLifecycleAccess
+        ):
+            return None
+        if invocation.access.installation != self.installation:
+            from aitm_core.store.workspace import BindingConflict
+
+            raise BindingConflict(
+                "The authenticated hosted phase uses a different installation."
+            )
+        return invocation
+
+
+def select_installed_managed_runtime(
+    installation: Installation, preflight: PolicyPreflight
+) -> InstalledManagedRuntime | None:
+    """Mount a registered runtime from an already selected installed policy."""
+    from aitm_core.ext.discovery import discover_installed
+    from aitm_core.ext.registry import RegistrationError
+    from aitm_core.models.common import LocalOutcome
+    from aitm_core.store.fetch import Freshness
+    from aitm_core.store.objects import GitCommandError
+
+    policy = preflight.policy
+    if (
+        preflight.outcome != LocalOutcome.COMPLETED
+        or policy is None
+        or policy.writes_fenced
+        or preflight.views.code_freshness not in (Freshness.FRESH, Freshness.LOCAL_ONLY)
+    ):
+        return None
+    provider = policy.config.providers.githost
+    if provider == "none" or provider not in policy.config.extensions.enabled:
+        return None
+    try:
+        extension = discover_installed(policy).extension_status(provider).registration
+        if extension is None or extension.managed_lifecycle is None:
+            return None
+        runtime = extension.managed_lifecycle.factory(installation, policy)
+    except (OSError, GitCommandError, RegistrationError, ValueError):
+        return None
+    if not isinstance(runtime, ManagedLifecycleRuntime):
+        return None
+    return InstalledManagedRuntime(installation, runtime)

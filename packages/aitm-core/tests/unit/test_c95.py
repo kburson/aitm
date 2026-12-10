@@ -455,6 +455,7 @@ def managed_selection(request, execution_boundary, monkeypatch, tmp_path):
                 "--session",
                 coords.session,
             ),
+            ports=services.ServicePorts(),
         )
 
     def selected_run(choose):

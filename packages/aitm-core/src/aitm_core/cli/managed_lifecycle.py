@@ -29,13 +29,13 @@ from aitm_core.managed.claims import ManagedConflict
 from aitm_core.managed.incarnations import ManagedPublicationPending
 from aitm_core.managed.lifecycle_runtime import (
     BackfillInvocation,
-    InstalledManagedRuntime,
     ManagedLifecycleAccess,
     ManagedLifecycleInvocation,
     ManagedLifecycleRuntime,
     PickupInvocation,
     ProvisionInvocation,
     RetirementInvocation,
+    select_installed_managed_runtime,
 )
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 
@@ -187,40 +187,19 @@ def _resolve(
 
 def _installed_runtime() -> ManagedLifecycleRuntime | None:
     """Select only the optional runtime declared by the active, committed provider."""
-
-    from aitm_core.ext.discovery import discover_installed
-    from aitm_core.ext.registry import RegistrationError
     from aitm_core.services import preflight_policy
     from aitm_core.setup.init import _active_installation
-    from aitm_core.store.fetch import Freshness
     from aitm_core.store.objects import GitCommandError, Repository
 
     try:
         installation, _ = _active_installation(
             Repository(Path.cwd(), "refs/heads/aitm-managed-lifecycle-probe")
         )
-        preflight = preflight_policy(installation)
-        policy = preflight.policy
-        if (
-            preflight.outcome != LocalOutcome.COMPLETED
-            or policy is None
-            or policy.writes_fenced
-            or preflight.views.code_freshness
-            not in (Freshness.FRESH, Freshness.LOCAL_ONLY)
-        ):
-            return None
-        provider = policy.config.providers.githost
-        if provider == "none" or provider not in policy.config.extensions.enabled:
-            return None
-        extension = discover_installed(policy).extension_status(provider).registration
-        if extension is None or extension.managed_lifecycle is None:
-            return None
-        runtime = extension.managed_lifecycle.factory(installation, policy)
-    except (OSError, GitCommandError, RegistrationError, ValueError):
+        return select_installed_managed_runtime(
+            installation, preflight_policy(installation)
+        )
+    except (OSError, GitCommandError, ValueError):
         return None
-    if not isinstance(runtime, ManagedLifecycleRuntime):
-        return None
-    return InstalledManagedRuntime(installation, runtime)
 
 
 def _parser(spec: ManagedRouteSpec) -> argparse.ArgumentParser:
