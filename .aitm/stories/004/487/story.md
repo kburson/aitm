@@ -3,14 +3,15 @@ schema: "aitm.story/v0"
 id: 487
 title: "[Epic] Core — Installed local lifecycle and evidence"
 kind: "epic"
-state: review
+state: done
+linked-pr: "https://github.com/kburson/aitm/pull/1080"
 issue: "https://github.com/kburson/aitm/issues/487"
 parent: 1
 children: [51, 52, 57, 65, 66, 67, 1082, 1083, 1084, 1085, 1089, 1090, 1091, 1097, 1098, 1099, 1100, 1101, 1102, 1103, 1104, 1114, 1113, 1121]
 blocking: []
 blocked-by: [15, 23, 27, 31, 35, 48, 56, 58, 81, 500, 502, 504, 505]
 created: "2026-11-27T04:48:54Z"
-updated: "2026-12-10T00:48:15Z"
+updated: "2026-12-10T00:57:19Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 43.9, "size": "Feature"}
