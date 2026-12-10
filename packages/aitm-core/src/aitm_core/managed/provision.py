@@ -166,8 +166,12 @@ class _ProvisionIntent(OperationFact):
 
     @property
     def path(self) -> str:
-        digest = sha256(self.incarnation.model_dump_json().encode()).hexdigest()
-        return _path(self.incarnation.key.story, f"intent-{digest}")
+        return provision_intent_path(self.incarnation)
+
+
+def provision_intent_path(incarnation: Incarnation) -> str:
+    digest = sha256(incarnation.model_dump_json().encode()).hexdigest()
+    return _path(incarnation.key.story, f"intent-{digest}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,6 +238,34 @@ def _readback_matches(
             else (len(evidence.drafts) == 1 and evidence.draft)
         )
     )
+
+
+def read_provision_readback(
+    record: IncarnationRecord,
+    effect: Effect,
+    read: Callable[[str], bytes | None],
+) -> ProvisionReadback:
+    """Read the retained C83 receipt bound to the exact settled effect."""
+    claim = getattr(record, effect)
+    if claim is None or claim.state != "settled" or claim.proof is None:
+        raise ManagedConflict(f"The {effect} has no durable verified association.")
+    path = _receipt_path(
+        record.incarnation, effect, claim.identity, claim.proof.dispatch
+    )
+    content = read(path)
+    if content is None:
+        raise ManagedConflict(f"The published {effect} readback is unavailable.")
+    receipt = ProvisionReadback.model_validate_json(content)
+    if (
+        receipt.path != path
+        or receipt.content != content
+        or not _readback_matches(record.incarnation, claim, receipt)
+        or ProvisioningService._proof(receipt) != claim.proof
+    ):
+        raise ManagedConflict(
+            f"The published {effect} does not match its claimed dispatch."
+        )
+    return receipt
 
 
 class ProvisioningService:
@@ -655,26 +687,9 @@ class ProvisioningService:
     def _retained_readback(
         self, view: _View, record: IncarnationRecord, effect: Effect
     ) -> ProvisionReadback:
-        claim = getattr(record, effect)
-        if claim is None or claim.state != "settled" or claim.proof is None:
-            raise ManagedConflict(f"The {effect} has no durable verified association.")
-        path = _receipt_path(
-            record.incarnation, effect, claim.identity, claim.proof.dispatch
+        return read_provision_readback(
+            record, effect, lambda path: self._blob(view, path)
         )
-        content = self._blob(view, path)
-        if content is None:
-            raise ManagedConflict(f"The published {effect} readback is unavailable.")
-        receipt = ProvisionReadback.model_validate_json(content)
-        if (
-            receipt.path != path
-            or receipt.content != content
-            or not _readback_matches(record.incarnation, claim, receipt)
-            or self._proof(receipt) != claim.proof
-        ):
-            raise ManagedConflict(
-                f"The published {effect} does not match its claimed dispatch."
-            )
-        return receipt
 
     @staticmethod
     def _proof(receipt: ProvisionReadback) -> EffectProof:

@@ -150,3 +150,18 @@ def test_candidate_verification_pins_story_log_only_with_qualified_proof(
         hosted.assert_not_called()
     if condition == "missing log":
         fold.assert_not_called()
+
+
+def test_composed_source_label_without_typed_proof_cannot_grant_candidate():
+    basis = replace(_BASIS, source_proof="composed")
+    local = Mock(side_effect=_local)
+    hosted = Mock(side_effect=_hosted)
+
+    decision = candidate_guard(basis, local, hosted)
+
+    assert (decision.status, decision.code) == (
+        "unavailable",
+        "composed-source-provider-unavailable",
+    )
+    local.assert_not_called()
+    hosted.assert_not_called()

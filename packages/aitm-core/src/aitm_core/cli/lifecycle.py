@@ -468,7 +468,7 @@ def _run(route, args, identity, ports):
             return None
         return ports.implementation_binding(call, lease)
 
-    def ordinary_source(call, basis):
+    def observe_candidate_source(call, basis, *, composed=None):
         with workspace.lock():
             try:
                 current_source = _source(installation, binding(), policy)
@@ -478,10 +478,27 @@ def _run(route, args, identity, ports):
                 )
             if current_source != basis.candidate.source:
                 return GuardDecision("blocked", "candidate-source-stale")
-            return evaluate_source_exit(call, workspace.repo, lease, current_source)
+            return evaluate_source_exit(
+                call,
+                workspace.repo,
+                lease if composed is None else current_binding(),
+                current_source,
+                composed=composed,
+                store=store,
+            )
+
+    def composed_source(call, basis):
+        port = ports.composed_source_observation
+        observed = port(call) if port is not None else None
+        if observed is None:
+            return GuardDecision("unavailable", "composed-source-provider-unavailable")
+        return observe_candidate_source(call, basis, composed=observed)
 
     kind_guard, exit_guard = ports.workflow_guard_ports(
-        lease.source, ordinary_source=ordinary_source, managed_capture=managed_capture
+        lease.source,
+        ordinary_source=observe_candidate_source,
+        composed_source=composed_source,
+        managed_capture=managed_capture,
     )
 
     def guard(call):
