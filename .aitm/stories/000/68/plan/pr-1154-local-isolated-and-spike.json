@@ -1,0 +1,140 @@
+{
+  "source_head": "f1448f11603599717e143c1ecb6780e34fd11b2b",
+  "exact_candidate_transition": {
+    "verdict": "fail",
+    "measurement": {
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "local_transition": [
+        {
+          "wall_ms": 3655.736166,
+          "evaluation_ms": 31.4325,
+          "commit_ms": 1001.947667
+        },
+        {
+          "wall_ms": 3667.744166,
+          "evaluation_ms": 32.750625,
+          "commit_ms": 968.512667
+        },
+        {
+          "wall_ms": 3434.504833,
+          "evaluation_ms": 33.146458,
+          "commit_ms": 910.775208
+        },
+        {
+          "wall_ms": 3598.139208,
+          "evaluation_ms": 29.932583,
+          "commit_ms": 896.906958
+        },
+        {
+          "wall_ms": 3524.081833,
+          "evaluation_ms": 32.646958,
+          "commit_ms": 904.204292
+        }
+      ],
+      "load_before": [
+        40.9462890625,
+        45.3271484375,
+        37.27197265625
+      ],
+      "load_after": [
+        52.99853515625,
+        47.65576171875,
+        38.28515625
+      ]
+    }
+  },
+  "exact_candidate_remaining_nodes": {
+    "verdict": "pass",
+    "measurements": [
+      {
+        "read_budgets": {
+          "index_rebuild_ms": {
+            "backlog": 542.532125,
+            "development": 546.712625
+          },
+          "samples_ms": {
+            "show": [
+              491.472125,
+              569.465916,
+              533.658417,
+              497.797709,
+              503.322917
+            ],
+            "list": [
+              582.451167,
+              574.247708,
+              620.449459,
+              469.35575,
+              479.01325
+            ],
+            "explain": [
+              1312.07925,
+              1276.156042,
+              1317.893875,
+              1319.936542,
+              1273.951375
+            ]
+          }
+        }
+      },
+      {
+        "unit_count": 4242,
+        "unit_wall_ms": [
+          7968.203833,
+          7509.768875,
+          8726.455125,
+          8065.763959,
+          8170.567875
+        ]
+      },
+      {
+        "version": "0.1.0",
+        "record_sha256": "728b3d0758eacbca4fcf3c7619d1ec48d50a5b89ef13b919c3eafe6fd8f17b03",
+        "launcher_sha256": "bb039034d655afe5360b1520506e6da6c2ada07b2d7a518dfe6f2ae3ca2dc842"
+      }
+    ]
+  },
+  "disposable_spike": {
+    "verdict": "feasible; no candidate qualification",
+    "measurement": {
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "local_transition": [
+        {
+          "wall_ms": 3324.64225,
+          "evaluation_ms": 28.613084,
+          "commit_ms": 749.489041
+        },
+        {
+          "wall_ms": 3390.360083,
+          "evaluation_ms": 32.415334,
+          "commit_ms": 721.149625
+        },
+        {
+          "wall_ms": 3562.21425,
+          "evaluation_ms": 27.776084,
+          "commit_ms": 722.589125
+        },
+        {
+          "wall_ms": 3416.7865,
+          "evaluation_ms": 24.911209,
+          "commit_ms": 715.2525
+        },
+        {
+          "wall_ms": 3360.514584,
+          "evaluation_ms": 27.520708,
+          "commit_ms": 716.75275
+        }
+      ],
+      "load_before": [
+        89.4169921875,
+        62.60693359375,
+        44.99609375
+      ],
+      "load_after": [
+        74.9755859375,
+        60.71728515625,
+        44.62890625
+      ]
+    }
+  }
+}
