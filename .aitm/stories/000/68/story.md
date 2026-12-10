@@ -3,7 +3,7 @@ schema: "aitm.story/v0"
 id: 68
 title: "[Core C52] Entrypoint performance and unit-isolation budgets"
 kind: "story"
-state: ready-for-plan
+state: plan
 issue: "https://github.com/kburson/aitm/issues/68"
 parent: 491
 children: []

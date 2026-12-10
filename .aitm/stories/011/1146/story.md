@@ -27,7 +27,7 @@ Originating epic #491. This open follow-up has its own timing design and does no
 
 Reduce installed read latency while preserving the pinned tree, committed policy, full guard explanation, and failure semantics. The first 0.5 agent-hour checkpoint measures real installed invocations on the provisional one-story C49 fixture. Five consecutive complete results per route must take at most 135 ms. This 135 ms checkpoint is historical context for the optimization spike. Core M1 now uses #68’s measured limits.
 
-[Approved amendment](../../004/491/plan/2026-12-10-performance-replan-draft.md) · [Pickup draft](../../004/491/plan/2026-12-10-read-path-pickup-draft.md)
+[Historical optimization amendment](../../004/491/plan/2026-12-10-performance-replan-draft.md) · [Pickup draft](../../004/491/plan/2026-12-10-read-path-pickup-draft.md)
 
 The [feasibility checkpoint failed](plan/2026-12-10-feasibility.md). The best installed samples were 369 ms for `show`, 366 ms for `list`, and 554 ms for `explain`. Carry the measured gap into the [EP22 replan](../../004/491/plan/2026-12-10-read-path-replan.md) before Develop.
 

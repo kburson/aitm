@@ -1,5 +1,7 @@
 # EP22 read-path replan after the feasibility miss
 
+Historical scope for the read optimization. The [current release gate](2026-12-10-approved-measured-read-gate.md) supersedes the 150 ms release rule and #1146 dependencies.
+
 The [#1146 checkpoint](../../../011/1146/plan/2026-12-10-feasibility.md) ruled out the tested bounded approach. The provisional timings missed with the selected-route and immutable-read prototype even on the one-story corpus. Shipping the prototype would leave the accepted release gate unsatisfied.
 
 A wider feasibility scope would compare two parts against the same installed payload and exact source. First, prototype an observable single-invocation Git read context for the anchored code and planning refs. Measure batch object reads, reuse only validated immutable results tied to the repository and selected Git, and preserve live ref observations at their required boundaries. Second, prototype demand-driven startup for fixed reads and a separately loaded guard evaluation path that retains all current explanation fields. Time each part alone and together against the 135 ms provisional checkpoint with real Git. Verify stale, relocated or missing worktree state, symbolic and moved refs, unknown/pending guards, and corrupted or stale index entries. Include the guarded unit suite and the hosted CI inventory in any proposed source plan.

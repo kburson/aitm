@@ -1,5 +1,7 @@
 # EP22 performance pickup amendment, revision 2
 
+Historical scope for the read optimization. The [current release gate](2026-12-10-approved-measured-read-gate.md) supersedes the 150 ms release rule and #1146 dependencies.
+
 **Status** — Proposed design and decomposition revision. [C52 baseline](../../../000/68/plan/2026-12-10-baseline.md) · [Round 1 findings](reviews/2026-12-10-performance-replan-r1.md). Recorded base `e7fd060643959d3f86a1784ee579731e20e9ddfd`, tree `09eadf597f93d2608f4bc5533755fece820b1042`. Reservation [PR #1140](https://github.com/kburson/aitm/pull/1140) has this same tree. Recheck both trunk and the integration ref at each JIT.
 
 ## Proposed sixth leaf `EP22/C52-read-path`

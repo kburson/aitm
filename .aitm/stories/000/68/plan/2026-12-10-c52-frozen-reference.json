@@ -1,0 +1,478 @@
+{
+  "integration_head": "dd6999d5846bb04f139e8e021c378cbf46f174ff",
+  "tree": "09eadf597f93d2608f4bc5533755fece820b1042",
+  "first_baseline": "../../../004/491/plan/2026-12-10-installed-read-baseline.json",
+  "second_baseline": {
+    "show": [
+      635.2,
+      737.3,
+      844.8,
+      958.7,
+      765.9,
+      639.3,
+      571.6,
+      574.8,
+      711.0
+    ],
+    "list": [
+      690.5,
+      849.7,
+      772.7,
+      685.2,
+      628.9,
+      591.7,
+      564.6,
+      635.4,
+      586.7
+    ],
+    "explain": [
+      1511.9,
+      1525.2,
+      1504.5,
+      1508.4,
+      1465.0,
+      1588.3,
+      1752.7,
+      1576.6,
+      1516.9
+    ]
+  },
+  "limits_ms": {
+    "show": 1200,
+    "list": 1100,
+    "explain": 2200
+  },
+  "local_transition_first_sample": {
+    "fixture": "backlog to design",
+    "wall_ms": 4371.0,
+    "local_spans_ms": {
+      "_evaluate": [
+        36.62325
+      ],
+      "transact": [
+        1105.453625
+      ]
+    },
+    "commit": "7aff2ecb1c33c965e6de6de5c6c7f80e12280a8a",
+    "tree": "3df9c1c06bcb3454302da6e2ea6ffd62ebe95601"
+  },
+  "local_transition_repeat_protocol": "Five fresh equivalent backlog-to-design operations. Require each sum of real local evaluation and commit spans strictly under 1000 ms; record total CLI wall separately. Keep every sample and preserve any failed gate.",
+  "normal_git_repeat_observations": [
+    {
+      "sample": 1,
+      "evaluation_ms": 32.91,
+      "commit_ms": 958.11,
+      "local_ms": 991.01,
+      "wall_ms": 4082.28,
+      "git_calls": 338,
+      "git_wall_ms": 3461.63,
+      "git_breakdown": {
+        "check-ref-format": [
+          34,
+          313.43
+        ],
+        "rev-parse": [
+          90,
+          938.52
+        ],
+        "symbolic-ref": [
+          38,
+          366.12
+        ],
+        "show-ref": [
+          17,
+          170.75
+        ],
+        "cat-file": [
+          83,
+          866.3
+        ],
+        "merge-base": [
+          17,
+          177.05
+        ],
+        "--literal-pathspecs": [
+          30,
+          334.58
+        ],
+        "worktree": [
+          4,
+          35.64
+        ],
+        "rev-list": [
+          2,
+          19.72
+        ],
+        "ls-tree": [
+          13,
+          132.77
+        ],
+        "show": [
+          2,
+          19.29
+        ],
+        "read-tree": [
+          1,
+          10.68
+        ],
+        "hash-object": [
+          2,
+          19.69
+        ],
+        "update-index": [
+          1,
+          9.18
+        ],
+        "write-tree": [
+          1,
+          13.14
+        ],
+        "diff-tree": [
+          1,
+          11.22
+        ],
+        "commit-tree": [
+          1,
+          12.08
+        ],
+        "update-ref": [
+          1,
+          11.48
+        ]
+      }
+    },
+    {
+      "sample": 2,
+      "evaluation_ms": 32.14,
+      "commit_ms": 968.72,
+      "local_ms": 1000.86,
+      "wall_ms": 4697.99,
+      "git_calls": 338,
+      "git_wall_ms": 4191.59,
+      "git_breakdown": {
+        "check-ref-format": [
+          34,
+          382.15
+        ],
+        "rev-parse": [
+          90,
+          1006.01
+        ],
+        "symbolic-ref": [
+          38,
+          471.92
+        ],
+        "show-ref": [
+          17,
+          226.17
+        ],
+        "cat-file": [
+          83,
+          1063.24
+        ],
+        "merge-base": [
+          17,
+          240.92
+        ],
+        "--literal-pathspecs": [
+          30,
+          510.43
+        ],
+        "worktree": [
+          4,
+          36.39
+        ],
+        "rev-list": [
+          2,
+          20.89
+        ],
+        "ls-tree": [
+          13,
+          127.92
+        ],
+        "show": [
+          2,
+          20.0
+        ],
+        "read-tree": [
+          1,
+          11.09
+        ],
+        "hash-object": [
+          2,
+          19.7
+        ],
+        "update-index": [
+          1,
+          9.43
+        ],
+        "write-tree": [
+          1,
+          13.35
+        ],
+        "diff-tree": [
+          1,
+          10.12
+        ],
+        "commit-tree": [
+          1,
+          11.38
+        ],
+        "update-ref": [
+          1,
+          10.47
+        ]
+      }
+    },
+    {
+      "sample": 3,
+      "evaluation_ms": 29.59,
+      "commit_ms": 919.39,
+      "local_ms": 948.98,
+      "wall_ms": 3659.86,
+      "git_calls": 338,
+      "git_wall_ms": 3189.33,
+      "git_breakdown": {
+        "check-ref-format": [
+          34,
+          287.43
+        ],
+        "rev-parse": [
+          90,
+          843.63
+        ],
+        "symbolic-ref": [
+          38,
+          337.69
+        ],
+        "show-ref": [
+          17,
+          166.64
+        ],
+        "cat-file": [
+          83,
+          804.45
+        ],
+        "merge-base": [
+          17,
+          169.28
+        ],
+        "--literal-pathspecs": [
+          30,
+          300.23
+        ],
+        "worktree": [
+          4,
+          34.39
+        ],
+        "rev-list": [
+          2,
+          19.72
+        ],
+        "ls-tree": [
+          13,
+          121.57
+        ],
+        "show": [
+          2,
+          18.91
+        ],
+        "read-tree": [
+          1,
+          10.42
+        ],
+        "hash-object": [
+          2,
+          22.04
+        ],
+        "update-index": [
+          1,
+          8.66
+        ],
+        "write-tree": [
+          1,
+          12.53
+        ],
+        "diff-tree": [
+          1,
+          10.39
+        ],
+        "commit-tree": [
+          1,
+          10.71
+        ],
+        "update-ref": [
+          1,
+          10.64
+        ]
+      }
+    },
+    {
+      "sample": 4,
+      "evaluation_ms": 34.53,
+      "commit_ms": 950.59,
+      "local_ms": 985.12,
+      "wall_ms": 3683.15,
+      "git_calls": 338,
+      "git_wall_ms": 3210.75,
+      "git_breakdown": {
+        "check-ref-format": [
+          34,
+          293.0
+        ],
+        "rev-parse": [
+          90,
+          836.63
+        ],
+        "symbolic-ref": [
+          38,
+          333.81
+        ],
+        "show-ref": [
+          17,
+          163.51
+        ],
+        "cat-file": [
+          83,
+          818.71
+        ],
+        "merge-base": [
+          17,
+          169.37
+        ],
+        "--literal-pathspecs": [
+          30,
+          294.77
+        ],
+        "worktree": [
+          4,
+          35.57
+        ],
+        "rev-list": [
+          2,
+          21.52
+        ],
+        "ls-tree": [
+          13,
+          126.08
+        ],
+        "show": [
+          2,
+          20.24
+        ],
+        "read-tree": [
+          1,
+          10.01
+        ],
+        "hash-object": [
+          2,
+          25.63
+        ],
+        "update-index": [
+          1,
+          15.07
+        ],
+        "write-tree": [
+          1,
+          13.68
+        ],
+        "diff-tree": [
+          1,
+          10.9
+        ],
+        "commit-tree": [
+          1,
+          11.54
+        ],
+        "update-ref": [
+          1,
+          10.72
+        ]
+      }
+    },
+    {
+      "sample": 5,
+      "evaluation_ms": 29.54,
+      "commit_ms": 942.38,
+      "local_ms": 971.93,
+      "wall_ms": 3671.23,
+      "git_calls": 338,
+      "git_wall_ms": 3190.75,
+      "git_breakdown": {
+        "check-ref-format": [
+          34,
+          287.05
+        ],
+        "rev-parse": [
+          90,
+          830.64
+        ],
+        "symbolic-ref": [
+          38,
+          346.34
+        ],
+        "show-ref": [
+          17,
+          161.64
+        ],
+        "cat-file": [
+          83,
+          807.37
+        ],
+        "merge-base": [
+          17,
+          173.42
+        ],
+        "--literal-pathspecs": [
+          30,
+          285.48
+        ],
+        "worktree": [
+          4,
+          39.31
+        ],
+        "rev-list": [
+          2,
+          20.43
+        ],
+        "ls-tree": [
+          13,
+          129.88
+        ],
+        "show": [
+          2,
+          19.87
+        ],
+        "read-tree": [
+          1,
+          11.04
+        ],
+        "hash-object": [
+          2,
+          20.97
+        ],
+        "update-index": [
+          1,
+          11.11
+        ],
+        "write-tree": [
+          1,
+          14.03
+        ],
+        "diff-tree": [
+          1,
+          10.51
+        ],
+        "commit-tree": [
+          1,
+          10.73
+        ],
+        "update-ref": [
+          1,
+          10.92
+        ]
+      }
+    }
+  ],
+  "transition_disposition": "Existing PATH Git witness had one of five local measurements over the fixed gate. The unresolved transition gate blocks #68 completion on this evidence."
+}

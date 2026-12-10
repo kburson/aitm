@@ -1,5 +1,7 @@
 # EP22 performance amendment review disposition
 
+Historical scope for the read optimization. The [current release gate](2026-12-10-approved-measured-read-gate.md) supersedes the 150 ms release rule and #1146 dependencies.
+
 [Round 2](reviews/2026-12-10-performance-replan-r2.md) independently passed the proposed work decomposition and authority boundaries. Commissioning the leaf and applying its amended projections require the active plan decision. The reviewer recommended an explicit owner decision on the 10-second fixture. The unchanged design says the unit suite is under 10 seconds without naming a worker topology or machine. The proposed eight-worker reference laptop and the timing rule for other qualification hosts are pending that decision.
 
 The 135 ms criterion is the prototype checkpoint on the provisional one-story C49 fixture. It is distinct from C52's final 150 ms result on the declared release corpus. A failed feasibility checkpoint returns the implementation scope to planning. The source still needs an exact JIT, tested candidate and independent source acceptance. [Diagnostic findings](../../../000/68/plan/2026-12-10-baseline.md#follow-up-attribution)
