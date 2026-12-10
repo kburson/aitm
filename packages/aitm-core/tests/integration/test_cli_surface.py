@@ -1233,6 +1233,27 @@ def _surface_invalid_result(executable, root, argv, expected, mismatches, label)
     return observed
 
 
+_C87_MANAGED_PATHS = frozenset(
+    (
+        "managed",
+        "managed backfill",
+        "managed catalog",
+        "managed create",
+        "managed pickup",
+        "managed reconcile",
+        "managed retire",
+        "managed pr-push",
+        "managed pr-refresh-source",
+        "managed pr-refresh-target",
+        "managed pr-ready",
+        "managed pr-retarget",
+        "managed pr-merge",
+        "managed pr-reconcile",
+        "managed pr-observe",
+    )
+)
+
+
 def _inspect_cli_surface(root, required):
     """Audit the installed catalog, help, parsers and isolated CLI controls."""
     root.mkdir()
@@ -1254,8 +1275,15 @@ def _inspect_cli_surface(root, required):
     if len(required) != 56:
         mismatches.append(f"Expected 56 independent routes, received {len(required)}")
 
+    # C87 uses a separate versioned command/result contract. Keep every
+    # original C67 parser probe and also audit the additive installed help.
+    for route in sorted(_C87_MANAGED_PATHS):
+        if actual.get(route) != "aitm_core.cli.managed_lifecycle":
+            mismatches.append(f"Missing C87 managed route: {route}")
     mismatches.extend(
-        _surface_audit_help(executable, root, required, set(actual.values()))
+        _surface_audit_help(
+            executable, root, (*required, *_C87_MANAGED_PATHS), set(actual.values())
+        )
     )
     unknown, files = _surface_command(
         executable, root, "--json", "no-such-c67-route", _SURFACE_SENTINEL
@@ -1273,7 +1301,7 @@ def _inspect_cli_surface(root, required):
     observations.update(
         (route, {"adapter": adapter, "options": ()})
         for route, adapter in actual.items()
-        if route not in required
+        if route not in required and route not in _C87_MANAGED_PATHS
     )
     for route, expectation in required.items():
         path = tuple(route.split())

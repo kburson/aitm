@@ -13,6 +13,7 @@ from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutc
 from aitm_core.models.deliverable_validation import DeliverableValidationReceipt
 from aitm_core.models.lifecycle import SigningAgent, WorkflowObservation
 from aitm_core.reviews.activation import MissingReviewCapsule, ReviewUnavailable
+from aitm_core.services import ServicePorts
 from aitm_core.store.backend import OperationResult
 from tests.unit.test_spike_archive_delivery import (
     CONTENT,
@@ -489,6 +490,7 @@ def test_installed_spike_reconcile_reports_real_invalidation_id(
             "--session",
             "author",
         ),
+        ports=ServicePorts(),
     )
     assert result.operation_id == command.operation_id
     assert result.publication == command.publication

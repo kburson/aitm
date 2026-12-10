@@ -4,7 +4,9 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.cli.phase_ports import installed_hosted_phase_ports
 from aitm_core.cli.review_turns import _mapping
+from aitm_core.managed.lifecycle_runtime import HostedPhaseRequest
 from aitm_core.models.common import CommandResult, LocalOutcome, PublicationOutcome
 from aitm_core.models.source_review import SourceReviewRecord
 from aitm_core.reviews.activation import (
@@ -18,7 +20,12 @@ from aitm_core.services import ServicePorts, UnavailablePort
 from aitm_core.setup.init import _active_installation
 from aitm_core.store.objects import GitCommandError, Repository
 from aitm_core.store.state_filesystem import STATE_FILESYSTEM
-from aitm_core.store.workspace import BindingConflict, Workspace, read_workspace
+from aitm_core.store.workspace import (
+    AuthorityUnavailable,
+    BindingConflict,
+    Workspace,
+    read_workspace,
+)
 
 
 def handle(
@@ -59,13 +66,24 @@ def handle(
         installation, _ = _active_installation(
             Repository(Path.cwd(), "refs/heads/aitm-review-source-probe")
         )
+        selected = installed_hosted_phase_ports(
+            installation,
+            HostedPhaseRequest(
+                "review.pass" if route[-1] == "pass" else "review.changes",
+                args.story,
+                args.binding,
+                args.generation,
+                args.session,
+            ),
+            existing=ports,
+        )
         authority = ReviewAuthority(
             Workspace(installation),
             args.story,
             args.binding,
             args.generation,
             args.session,
-            ports or ServicePorts(),
+            selected,
         )
         retained = record_source_review(
             authority,
@@ -92,7 +110,7 @@ def handle(
     except BindingConflict as error:
         outcome = LocalOutcome.CONFLICT
         reason = str(error)
-    except (ReviewUnavailable, UnavailablePort, OSError) as error:
+    except (ReviewUnavailable, UnavailablePort, OSError, AuthorityUnavailable) as error:
         outcome = LocalOutcome.UNAVAILABLE
         reason = str(error)
     except (argparse.ArgumentError, ValueError, GitCommandError) as error:

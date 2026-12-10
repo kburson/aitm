@@ -46,6 +46,7 @@ def qualified_lifecycle(monkeypatch):
         views=SimpleNamespace(planning=SimpleNamespace(observed_commit="planning-tip")),
     )
     profile = SimpleNamespace(
+        contract="legacy-test-fixture",
         source=SimpleNamespace(digest=digest),
         recovery=SimpleNamespace(design_rework="design"),
     )
@@ -482,3 +483,67 @@ def test_managed_capture_callback_rejects_foreign_store_or_ref(
     monkeypatch.setattr(ServicePorts, "workflow_guard_ports", wire)
     monkeypatch.setattr(lifecycle, "transition", transition)
     assert lifecycle.handle(("promote",), args).local == LocalOutcome.COMPLETED
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        None,
+        "wrong contract",
+        "wrong source",
+        "wrong target",
+        "wrong operation",
+        "missing prepare",
+    ],
+)
+def test_attested_managed_pickup_requires_the_committed_preparation_edge(
+    qualified_lifecycle, defect, monkeypatch
+):
+    workspace, lease, prepared, args = qualified_lifecycle
+    lease.purpose = BindingPurpose.IMPLEMENTATION
+    installation, _revision = lifecycle._active_installation(workspace.repo)
+    profile = lifecycle.load_profile(prepared.policy)
+    profile.contract = lifecycle.HOSTED_DELIVERY.id
+    profile.lifecycle = SimpleNamespace(reopen_plan="plan")
+    edge = SimpleNamespace(
+        source="plan",
+        target=lifecycle.HOSTED_DELIVERY.implementation,
+        operation=lifecycle.HOSTED_DELIVERY.start,
+        prepare=(lifecycle.BINDING_PREPARATION.id,),
+    )
+    profile.ordinary_edges = (edge,)
+    if defect == "wrong contract":
+        profile.contract = "unrelated"
+    elif defect == "wrong source":
+        edge.source = "design"
+    elif defect == "wrong target":
+        edge.target = "review"
+    elif defect == "wrong operation":
+        edge.operation = "unrelated"
+    elif defect == "missing prepare":
+        edge.prepare = ()
+    dispatched = []
+
+    def transition(request):
+        dispatched.append(request)
+        assert request.target == lifecycle.HOSTED_DELIVERY.implementation
+        return SimpleNamespace(
+            command=CommandResult(operation_id="recorded", local=LocalOutcome.COMPLETED)
+        )
+
+    monkeypatch.setattr(lifecycle, "transition", transition)
+    result = lifecycle.handle(
+        ("promote",),
+        (*args, "--target", lifecycle.HOSTED_DELIVERY.implementation),
+        installed=installation,
+        managed_pickup=True,
+    )
+    if defect is None:
+        assert result.local == LocalOutcome.COMPLETED
+        assert len(dispatched) == 1
+    else:
+        assert result.local == LocalOutcome.UNAVAILABLE
+        assert result.evidence == (
+            "The committed workflow lacks scoped managed pickup preparation.",
+        )
+        assert dispatched == []

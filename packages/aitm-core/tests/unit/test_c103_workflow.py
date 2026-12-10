@@ -10,6 +10,7 @@ from aitm_core.models.attempts import BindingPurpose
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import LocalOutcome, PublicationOutcome
 from aitm_core.relationships import read_graph
+from aitm_core.services import ServicePorts
 from aitm_core.store.workspace import AuthorityUnavailable, BindRequest
 from tests.integration.test_c28 import PROFILE
 from tests.support.c41 import delivery_boundary as delivery_boundary
@@ -68,7 +69,9 @@ def test_uncertain_delivery_fences_mutation_until_exact_result_can_be_signed_off
     assert observed.status == "verified", observed
     assert observed.proof.result == intent.result
     delivery = repo.tip()
-    denied = lifecycle_command(("demote",), (*args, "--reason", "New work"))
+    denied = lifecycle_command(
+        ("demote",), (*args, "--reason", "New work"), ports=ServicePorts()
+    )
     assert denied.local == LocalOutcome.REFUSED, denied
     assert any("verified-delivery-mutation-fenced" in item for item in denied.evidence)
     assert repo.tip() == delivery
@@ -78,7 +81,9 @@ def test_uncertain_delivery_fences_mutation_until_exact_result_can_be_signed_off
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text("# Closeout\n\nThe reconciled result was verified.\n")
     done = evidence_command(
-        ("signoff",), (*args, "--retro", retro, "--confidence", "4")
+        ("signoff",),
+        (*args, "--retro", retro, "--confidence", "4"),
+        ports=ServicePorts(),
     )
     assert (done.local, done.publication) == (
         LocalOutcome.COMPLETED,

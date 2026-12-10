@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from aitm_core.cli.phase_ports import installed_hosted_phase_ports
 from aitm_core.deliverables import (
     DeliverableOperationError,
     check_registration_fence,
@@ -22,6 +23,7 @@ from aitm_core.machine.local_pickup import (
 )
 from aitm_core.machine.obligations import HOSTED_DELIVERY
 from aitm_core.machine.preparation import (
+    BINDING_PREPARATION,
     qualified_shared_preparation,
 )
 from aitm_core.machine.profile import load_profile
@@ -33,6 +35,7 @@ from aitm_core.machine.transitions import (
     transition,
 )
 from aitm_core.managed.integration_resource import WORKFLOW_BUILTINS
+from aitm_core.managed.lifecycle_runtime import HostedPhaseRequest
 from aitm_core.models.attempts import BindingPurpose, ExecutionRecorded
 from aitm_core.models.binding import StoryRef
 from aitm_core.models.common import CommandResult, LocalOutcome
@@ -74,12 +77,14 @@ from aitm_core.verification.local_candidate import (
 from aitm_core.verification.receipts import read_retained_capture
 
 
-def _run(route, args, identity, ports):
+def _run(route, args, identity, ports, *, installed=None, managed_pickup=False):
     from aitm_core.models.operations import OperationOwner
 
-    installation, _ = _active_installation(
-        Repository(Path.cwd(), "refs/heads/aitm-lifecycle-probe")
-    )
+    installation = installed
+    if installation is None:
+        installation, _ = _active_installation(
+            Repository(Path.cwd(), "refs/heads/aitm-lifecycle-probe")
+        )
     workspace = Workspace(installation)
     scope = StoryRef(story=args.story)
 
@@ -99,6 +104,8 @@ def _run(route, args, identity, ports):
                 "Transition requires a current planning or implementation binding."
             )
 
+    existing = ports
+    ports = ports or ServicePorts()
     staged = preflight_policy(installation, ports=ports)
     if staged.outcome != LocalOutcome.COMPLETED or staged.policy is None:
         return CommandResult(
@@ -108,8 +115,50 @@ def _run(route, args, identity, ports):
             evidence=staged.evidence,
         )
     policy = staged.policy
-    store = backend(workspace.repo, installation.store, ports=ports)
     profile = load_profile(policy)
+    if (
+        existing is None
+        and lease.purpose == BindingPurpose.IMPLEMENTATION
+        and (
+            route == ("promote",)
+            and args.target in (None, HOSTED_DELIVERY.review)
+            or route == ("demote",)
+            and args.reason
+            and args.target != profile.recovery.design_rework
+            and args.target in (None, HOSTED_DELIVERY.implementation)
+        )
+        and profile.contract == HOSTED_DELIVERY.id
+    ):
+        ports = installed_hosted_phase_ports(
+            installation,
+            HostedPhaseRequest(
+                "promote" if route == ("promote",) else "demote",
+                args.story,
+                args.binding,
+                args.generation,
+                args.session,
+            ),
+            existing=existing,
+            checked=staged,
+        )
+    store = backend(workspace.repo, installation.store, ports=ports)
+    if managed_pickup and (
+        profile.contract != HOSTED_DELIVERY.id
+        or not any(
+            edge.source == profile.lifecycle.reopen_plan
+            and edge.target == HOSTED_DELIVERY.implementation
+            and edge.operation == HOSTED_DELIVERY.start
+            and BINDING_PREPARATION.id in edge.prepare
+            for edge in profile.ordinary_edges
+        )
+    ):
+        return CommandResult(
+            operation_id=identity,
+            local=LocalOutcome.UNAVAILABLE,
+            evidence=(
+                "The committed workflow lacks scoped managed pickup preparation.",
+            ),
+        )
     registry = load_extensions(
         policy,
         ports.extension_declarations,
@@ -645,6 +694,8 @@ def handle(
     arguments: tuple[str, ...],
     *,
     ports: ServicePorts | None = None,
+    installed=None,
+    managed_pickup=False,
 ) -> CommandResult:
     identity = uuid4().hex
     parser = argparse.ArgumentParser(prog=f"aitm {route[0]}", exit_on_error=False)
@@ -670,8 +721,16 @@ def handle(
     if route == ("split",):
         parser.add_argument("--scope-file", required=True)
     try:
+        parsed = parser.parse_args(arguments)
+        if installed is None and not managed_pickup:
+            return _run(route, parsed, identity, ports)
         return _run(
-            route, parser.parse_args(arguments), identity, ports or ServicePorts()
+            route,
+            parsed,
+            identity,
+            ports,
+            installed=installed,
+            managed_pickup=managed_pickup,
         )
     except BindingConflict as error:
         outcome, reason = LocalOutcome.CONFLICT, str(error)
