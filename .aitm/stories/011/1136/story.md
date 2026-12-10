@@ -3,20 +3,20 @@ schema: "aitm.story/v0"
 id: 1136
 title: "[Core] Supply qualified installed hosted phase ports"
 kind: "story"
-state: dev
+state: test
 issue: "https://github.com/kburson/aitm/issues/1136"
 parent: 490
 children: []
 blocking: [513]
 blocked-by: [242]
 created: "2026-12-10T09:34:23Z"
-updated: "2026-12-10T09:37:36Z"
+updated: "2026-12-10T09:58:44Z"
 last-branch: "planning"
 last-worktree: "/Users/kpburson/projects/aitm-workspace/planning"
 estimate: {"agent-hours": 2.5, "size": "S"}
 priority: "P1"
 origin: ".aitm/stories/004/490/plan/2026-12-10-phase-prerequisite.md"
-files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md"],"attachments":[]}
+files: {"draft":null,"events":"events.jsonl","design":[],"plan":["plan/2026-12-10-jit.md","plan/2026-12-10-jit-acceptance.json","plan/reviews/2026-12-10-jit-review.md","plan/pr-1137-test-candidate.json","plan/2026-12-10-test-admission.md"],"attachments":[]}
 expansions: []
 trips: []
 design-acceptance: {"mode": "owner-directed-manual-inheritance", "parent": 490, "design_sources": [2], "scope_entry": "qualified installed hosted phase ports", "evidence": ".aitm/stories/004/490/plan/2026-12-10-phase-prerequisite.md"}
